@@ -42,6 +42,7 @@
 #include <unistd.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -58,11 +59,6 @@ double const tol = 1e-7;
 double const err_tol = 1e-14;
 
 static void finish_callback(void * user_data);
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

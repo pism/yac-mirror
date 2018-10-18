@@ -37,6 +37,7 @@
 #include <math.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -56,11 +57,6 @@ double const tol = 1e-7;
 static double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
                                double * src_values, unsigned num_src_idx,
                                double tgt_coord_xyz[3]);
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

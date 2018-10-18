@@ -41,6 +41,7 @@
 #endif
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -57,11 +58,6 @@
 #include "field_interpolation_gen_src_tgt.h"
 
 int mapping_on_source;
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main(int argc, char *argv[]) {
 

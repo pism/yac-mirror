@@ -33,14 +33,10 @@
  */
 
 #include "tests.h"
+#include "test_common.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "points.h"
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

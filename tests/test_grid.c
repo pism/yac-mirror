@@ -59,11 +59,6 @@ enum grid_type {
 
 static double const tol = 1.0e-12;
 
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
-
 static int test_grid_cell_corner(
    struct grid_cell cell_a, unsigned corner_index_a,
    struct grid_cell cell_b, unsigned corner_index_b) {

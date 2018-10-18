@@ -37,6 +37,7 @@
 #include <math.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -53,11 +54,6 @@ static void target_main(struct communicator * global_comm,
 
 static void source_main(struct communicator * global_comm,
                         struct communicator * source_comm);
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

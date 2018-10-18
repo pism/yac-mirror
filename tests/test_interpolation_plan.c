@@ -33,12 +33,8 @@
  */
 
 #include "tests.h"
+#include "test_common.h"
 #include "interpolation_plan.h"
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

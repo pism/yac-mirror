@@ -42,17 +42,13 @@
 #include <stdio.h>
 #include <string.h>
 #include "tests.h"
+#include "test_common.h"
 #include "yac_interface.h"
 #include "points.h"
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
 #define NBR_SUBDOMAIN_IDS 1
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 const char * fieldName[] = { "TAUX",    // bundled field containing two components
                              "TAUY",    // bundled field containing two components
@@ -709,7 +705,4 @@ static void dummy_io () {
   yac_cfinalize ();
 
 }
-
 #endif
-
-

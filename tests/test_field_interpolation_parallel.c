@@ -64,16 +64,6 @@ static void target_main(struct communicator * global_comm,
 static void source_main(struct communicator * global_comm,
                         struct communicator * source_comm);
 
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
-
-static int double_are_equal(double a, double b) {
-
-  return (a > b) == (a < b);
-}
-
 int mapping_on_source;
 
 int main(int argc, char *argv[]) {

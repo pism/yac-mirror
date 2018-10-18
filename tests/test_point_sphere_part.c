@@ -36,6 +36,7 @@
 #include <stdio.h>
 
 #include "tests.h"
+#include "test_common.h"
 #include "grid_search.h"
 #include "read_icon_grid.h"
 #include "grid.h"
@@ -44,11 +45,6 @@
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 static void random_test(size_t const num_points);
 static void single_point_test();

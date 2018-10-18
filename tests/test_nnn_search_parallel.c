@@ -41,6 +41,7 @@
 #endif
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -51,11 +52,6 @@
 #include "geometry.h"
 #include "sphere_part.h"
 #include "nnn_search.h"
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 // corner and cell ids for a 7 x 7 grid (x == request point position)
 

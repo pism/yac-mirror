@@ -37,6 +37,7 @@
 #include <stdio.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -56,11 +57,6 @@ static double compute_distance_weighted_ref_value(
   double tgt_coord_x, double tgt_coord_y,
   double * src_coords_x, double * src_coords_y,
   double * src_data_values, unsigned num_src_points);
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

@@ -55,11 +55,7 @@
 #include "field_interpolation_gen_tgt.h"
 #include "utils.h"
 #include "weight_file_common.h"
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
+#include "test_common.h"
 
 int main(void) {
 

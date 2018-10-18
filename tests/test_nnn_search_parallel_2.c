@@ -45,6 +45,7 @@
 #endif
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -57,11 +58,6 @@
 #include "nnn_search.h"
 
 /* ------------------------------------------------- */
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 static void compute_reg2d_decomp(
   unsigned num_points[2], unsigned total_num_procs, unsigned * num_procs);

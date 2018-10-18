@@ -36,6 +36,7 @@
 #include <stdio.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -52,11 +53,6 @@
 static void do_search_callback(
   int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data);
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 int main (void) {
 

@@ -62,11 +62,6 @@ static void submain_1(struct communicator * global_comm,
 static void submain_2(struct communicator * global_comm,
                       struct communicator * domain_comm);
 
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
-
 int mapping_on_source;
 
 int main(int argc, char *argv[]) {

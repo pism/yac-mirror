@@ -43,5 +43,7 @@
 void generate_XYZ(struct grid_cell cell);
 void * to_pointer(void * data, size_t size_data);
 int file_exists(const char * filename);
+int double_are_equal(double a, double b);
+int double_are_unequal(double a, double b);
 
 #endif // TEST_COMMON_H

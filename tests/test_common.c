@@ -62,3 +62,13 @@ int file_exists(const char * filename) {
    }
    return 0;
 }
+
+int double_are_equal(double a, double b) {
+
+  return (a > b) == (a < b);
+}
+
+int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}

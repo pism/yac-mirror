@@ -33,6 +33,7 @@
 #include <stdio.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -46,16 +47,6 @@
 #include "fields.h"
 #include "utils.h"
 #include "test_interpolation_method_common.h"
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
-
-static int double_are_eqal(double a, double b) {
-
-  return (a > b) == (a < b);
-}
 
 int main (void) {
 
@@ -1607,9 +1598,9 @@ int main (void) {
 
       unsigned num_no_interp = 0, num_fixed = 0;
       for (unsigned i = 0; i < 4; ++i)
-         if (double_are_eqal(send_buffer[i][0], fixed_value))
+         if (double_are_equal(send_buffer[i][0], fixed_value))
             num_fixed++;
-         else if (double_are_eqal(send_buffer[i][0], -1))
+         else if (double_are_equal(send_buffer[i][0], -1))
             num_no_interp++;
          else
             PUT_ERR("wrong result buffer f\n");

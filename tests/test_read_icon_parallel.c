@@ -45,6 +45,7 @@
 #include <unistd.h>
 
 #include "tests.h"
+#include "test_common.h"
 #include "read_icon_grid.h"
 #include "grid.h"
 #include "geometry.h"
@@ -57,11 +58,6 @@
 #ifdef USE_MPI
 #include <mpi.h>
 #endif
-
-static int double_are_unequal(double a, double b) {
-
-  return (a > b) != (a < b);
-}
 
 /* the grid file contains the following grid
  * (numbers == global cell/vertex indices, XX == masked cell)
