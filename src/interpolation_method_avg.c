@@ -397,7 +397,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
         malloc(
           yac_get_total_num_dependencies(*(data->compact_tgt_to_src)) *
                                          sizeof(*new_compact_tgt_to_src_deps));
-      unsigned new_num_tgt_to_src_deps = 0;
+      size_t new_num_tgt_to_src_deps = 0;
       unsigned * new_num_src_per_tgt =
         malloc(*(data->num_interpolated_points) * sizeof(*new_num_src_per_tgt));
 
@@ -430,7 +430,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
            new_num_tgt_to_src_deps +=
               data->compact_tgt_to_src->num_deps_per_element[idx];
            new_num_src_per_tgt[i] =
-              data->compact_tgt_to_src->num_deps_per_element[idx];
+              (unsigned)(data->compact_tgt_to_src->num_deps_per_element[idx]);
            new_num_interpolated_points++;
         }
       }
@@ -484,16 +484,15 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
    unsigned remote_points_size = 0;
    unsigned other_subdomain_points_size = 0;
    int rank, comm_rank;
-   unsigned i, j;
    struct domain * domain = method_avg->domain;
 
    comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
-   for (i = 0; i < *(data->num_interpolated_points); ++i) {
+   for (unsigned i = 0; i < *(data->num_interpolated_points); ++i) {
    //check for remote points that are required for the interpolation
 
       unsigned const * src_points;
-      unsigned num_src_points;
+      size_t num_src_points;
       int const * global_src_ids;
 
       src_points = yac_get_dependencies_of_element(*(data->compact_tgt_to_src), i);
@@ -502,7 +501,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
                                           CORNER);
 
       // store requests to other source processes if necessary
-      for (j = 0; j < num_src_points; ++j) {
+      for (size_t j = 0; j < num_src_points; ++j) {
 
          if (yac_is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
                                src_points[j], (unsigned *)&rank)) {
@@ -672,8 +671,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
    num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
-   memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
-          *(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
+   for (i = 0; i < *(data->num_interpolated_points); ++i)
+      num_src_per_tgt[i] =
+         (unsigned)(data->compact_tgt_to_src->num_deps_per_element[i]);
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
@@ -963,22 +963,16 @@ static void
 check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
            struct mask * mask) {
 
-   unsigned i, j;
-
-   unsigned num_tgt_points = tgt_to_src.num_elements;
-
-   for (i = 0; i < num_tgt_points; ++i) {
+   for (size_t i = 0; i < tgt_to_src.num_elements; ++i) {
       if (tgt_to_src.num_deps_per_element[i] > 0) {
 
-         unsigned num_source_points;
-         unsigned const * source_points;
+         size_t num_source_points = tgt_to_src.num_deps_per_element[i];
+         unsigned const * source_points =
+            yac_get_dependencies_of_element(tgt_to_src, (unsigned)i);
 
-         num_source_points = tgt_to_src.num_deps_per_element[i];
-         source_points = yac_get_dependencies_of_element(tgt_to_src, i);
+         size_t num_masked_points = 0;
 
-         unsigned num_masked_points = 0;
-
-         for (j = 0; j < num_source_points; ++j)
+         for (size_t j = 0; j < num_source_points; ++j)
             if (mask->mask[source_points[j]])
                ++num_masked_points;
 
@@ -1027,13 +1021,13 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                         unsigned partial_coverage,
                         struct mask *** mask, unsigned points_idx) {
 
-   unsigned i, j, k;
+   unsigned i, j;
 
    // contains for each interpolated target point the local source
    // indices (independent of the subdomain index)
    unsigned * compact_tgt_to_src_deps = NULL;
    unsigned compact_tgt_to_src_deps_array_size = 0;
-   unsigned num_compact_tgt_to_src_deps = 0;
+   size_t num_compact_tgt_to_src_deps = 0;
    unsigned * num_src_per_tgt;
 
    num_src_per_tgt = malloc(num_tgt_points * sizeof(*num_src_per_tgt));
@@ -1061,7 +1055,8 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                       sizeof(*compact_tgt_to_src_deps));
 
                num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
-               num_src_per_tgt[*num_interpolated_points] = tgt_to_src[j].num_deps_per_element[i];
+               num_src_per_tgt[*num_interpolated_points] =
+                  (unsigned)(tgt_to_src[j].num_deps_per_element[i]);
 
                tgt_to_subdomain[*num_interpolated_points] = j;
 
@@ -1079,15 +1074,16 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                                  num_compact_tgt_to_src_deps +
                                  tgt_to_src[j].num_deps_per_element[i]);
 
-               unsigned num_unmasked_source_points = 0;
+               size_t num_unmasked_source_points = 0;
 
-               for (k = 0; k < tgt_to_src[j].num_deps_per_element[i]; ++k)
+               for (size_t k = 0; k < tgt_to_src[j].num_deps_per_element[i]; ++k)
                   if (!mask[j][points_idx]->mask[curr_deps[k]])
                      compact_tgt_to_src_deps[num_compact_tgt_to_src_deps+
                                              num_unmasked_source_points++] = curr_deps[k];
 
                num_compact_tgt_to_src_deps += num_unmasked_source_points;
-               num_src_per_tgt[*num_interpolated_points] = num_unmasked_source_points;
+               num_src_per_tgt[*num_interpolated_points] =
+                  (unsigned)num_unmasked_source_points;
 
                tgt_to_subdomain[*num_interpolated_points] = j;
 

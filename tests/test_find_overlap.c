@@ -62,14 +62,13 @@ int main (void) {
    unsigned initial_dependencies[4] = {0,0,0,0};
    unsigned * p_initial_dependencies;
 
-   unsigned ref_num_overlap_per_cell[4] = {1,2,2,4};
+   size_t ref_num_overlap_per_cell[4] = {1,2,2,4};
    unsigned ref_overlaps[4][4] = {{0,-1,-1,-1},
                                   {0,1,-1,-1},
                                   {0,2,-1,-1},
                                   {0,1,2,3}};
 
-   unsigned i, j, k;
-   unsigned num_matching_overlaps;
+   unsigned i;
    unsigned const * curr_overlaps;
 
    // set up grid data
@@ -99,11 +98,11 @@ int main (void) {
 
    for (i = 0; i < 4; ++i) {
 
-      num_matching_overlaps = 0;
+      size_t num_matching_overlaps = 0;
       curr_overlaps = yac_get_dependencies_of_element(src_to_tgt, i);
 
-      for (j = 0; j < ref_num_overlap_per_cell[i]; ++j) {
-         for (k = 0; k < ref_num_overlap_per_cell[i]; ++k) {
+      for (size_t j = 0; j < ref_num_overlap_per_cell[i]; ++j) {
+         for (size_t k = 0; k < ref_num_overlap_per_cell[i]; ++k) {
 
             if (curr_overlaps[j] == ref_overlaps[i][k]) ++num_matching_overlaps;
          }

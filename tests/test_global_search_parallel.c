@@ -55,12 +55,12 @@ static void submain_1(struct communicator * global_comm,
 static void submain_2(struct communicator * global_comm,
                       struct communicator * domain_comm);
 
-static int check_ids(int const * ids_a, int const * ids_b, unsigned num_ids) {
+static int check_ids(int const * ids_a, int const * ids_b, size_t num_ids) {
 
-   unsigned num_matches = 0;
+   size_t num_matches = 0;
 
-   for (unsigned i = 0; i < num_ids; ++i)
-      for (unsigned j = 0; j < num_ids; ++j)
+   for (size_t i = 0; i < num_ids; ++i)
+      for (size_t j = 0; j < num_ids; ++j)
          if (ids_a[i] == ids_b[j]) {
             num_matches++;
             break;
@@ -210,7 +210,7 @@ static void submain_2(struct communicator * global_comm,
    //---------------------
 
    // dimensions [process][subdomain][tgt cell]
-   unsigned ref_num_src_per_tgt[2][2][16] =
+   size_t ref_num_src_per_tgt[2][2][16] =
       {{{4,2,0,0, 2,1,0,0, 0,0,0,0, 0,0,0,0},
         {0,0,0,0, 0,1,2,1, 0,2,4,2, 0,1,2,1}},
        {{0,0,0,0, 2,1,0,0, 4,2,0,0, 2,1,0,0},
@@ -266,7 +266,7 @@ static void submain_2(struct communicator * global_comm,
       for (unsigned subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
 
          if (curr_result->num_overlapping_src_cells_per_subdomain[subdomain_idx] !=
-             ref_num_src_per_tgt[my_rank][subdomain_idx][i])
+             (unsigned)(ref_num_src_per_tgt[my_rank][subdomain_idx][i]))
             PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of\n");
 
          if (!check_ids((int*)(curr_result->overlapping_src_cells[subdomain_idx]),
@@ -298,7 +298,7 @@ static void submain_2(struct communicator * global_comm,
    //---------------------
 
    // dimensions [rank][tgt rank][subdomain]
-   unsigned ref_num_overlaping_cells[2][2][2] = {{{4,4},{2,4}},{{4,4},{4,2}}};
+   size_t ref_num_overlaping_cells[2][2][2] = {{{4,4},{2,4}},{{4,4},{4,2}}};
    // dimensions [rank][tgt rank][subdomain][src cells]
    unsigned ref_matching_local_cell_ids[2][2][2][4] =
       {{{{0,1,2,3},{0,1,2,3}},{{2,3},{0,1,2,3}}},
@@ -451,7 +451,7 @@ static void submain_1(struct communicator * global_comm,
    //---------------------
 
    // dimensions [process][subdomain][tgt cell]
-   unsigned ref_num_src_per_tgt[2][2][16] =
+   size_t ref_num_src_per_tgt[2][2][16] =
       {{{0,0,0,0, 0,0,0,0, 1,2,2,2, 1,2,2,2},
         {1,2,2,2, 1,2,2,2, 0,0,0,0, 0,0,0,0}},
        {{0,0,0,0, 0,0,0,0, 0,0,0,0, 1,2,2,2},
@@ -507,7 +507,7 @@ static void submain_1(struct communicator * global_comm,
       for (unsigned subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
 
          if (curr_result->num_overlapping_src_cells_per_subdomain[subdomain_idx] !=
-             ref_num_src_per_tgt[my_rank][subdomain_idx][i])
+             (unsigned)(ref_num_src_per_tgt[my_rank][subdomain_idx][i]))
             PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of\n");
 
          if (!check_ids((int*)(curr_result->overlapping_src_cells[subdomain_idx]),
@@ -539,7 +539,7 @@ static void submain_1(struct communicator * global_comm,
    //---------------------
 
    // dimensions [rank][tgt rank][subdomain]
-   unsigned ref_num_overlaping_cells[2][2][2] = {{{3,2},{2,3}},{{3,4},{2,4}}};
+   size_t ref_num_overlaping_cells[2][2][2] = {{{3,2},{2,3}},{{3,4},{2,4}}};
    // dimensions [rank][tgt rank][subdomain][src cells]
    unsigned ref_matching_local_cell_ids[2][2][2][4] =
       {{{{1,2,3},{0,1}},{{0,1},{1,2,3}}},

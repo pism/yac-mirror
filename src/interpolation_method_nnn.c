@@ -1210,9 +1210,9 @@ do_search_continue_nnn(void * user_data,
 
 static unsigned
 contains_local_cell(struct domain * domain, unsigned subdomain_id,
-                    unsigned const * local_cell_ids, unsigned num_cells) {
+                    unsigned const * local_cell_ids, size_t num_cells) {
 
-  for (unsigned i = 0; i < num_cells; ++i)
+  for (size_t i = 0; i < num_cells; ++i)
     if (!yac_is_halo_value(domain, subdomain_id, CELL, local_cell_ids[i], NULL))
       return 1;
   return 0;

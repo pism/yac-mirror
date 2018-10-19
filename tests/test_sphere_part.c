@@ -77,7 +77,7 @@ int main(void) {
 
         yac_do_cell_search (search, grid[i^1], &tgt_to_src_cells);
 
-        for (unsigned j = 0; j < tgt_to_src_cells.num_elements; ++j)
+        for (size_t j = 0; j < tgt_to_src_cells.num_elements; ++j)
           if (tgt_to_src_cells.num_deps_per_element[j] == 0)
             PUT_ERR("ERROR in yac_do_cell_search\n");
 

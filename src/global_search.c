@@ -1284,7 +1284,7 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
 
             global_tgt_ids[num_global_tgt_ids++] = curr_global_ids[k];
 
-            unsigned num_src_cells =
+            size_t num_src_cells =
                temp_cell_search_results.num_deps_per_element[k];
             const unsigned * src_cells =
                yac_get_dependencies_of_element(temp_cell_search_results, k);
@@ -1311,7 +1311,8 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
             memcpy(curr_search_results->overlapping_src_cells, src_cells,
                    num_src_cells *
                       sizeof(*(curr_search_results->overlapping_src_cells)));
-            curr_search_results->num_overlapping_src_cells = num_src_cells;
+            curr_search_results->num_overlapping_src_cells =
+               (unsigned)num_src_cells;
 
          }
 

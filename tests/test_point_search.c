@@ -111,7 +111,7 @@ int main (void) {
          yac_do_point_search_c(search, grid_data_b, &deps);
 
          {
-            unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
+            size_t ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
             unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
 
             if (yac_get_total_num_dependencies(deps) != 4)
@@ -146,7 +146,7 @@ int main (void) {
          yac_do_point_search_p(search, grid_data_b, &deps);
 
          {
-            unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
+            size_t ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
             unsigned ref_deps[9][4] = {{0,1,4,3}, {1,2,5,4}, {0,0,0,0},
                                        {3,4,7,6}, {4,5,8,7}, {0,0,0,0},
                                        {0,0,0,0}, {0,0,0,0}, {0,0,0,0}};
@@ -251,7 +251,7 @@ int main (void) {
             &(search_results[1]), &points);
 
          { // test p3 data
-            unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
+            size_t ref_num_deps[8] = {0,4,4,0,4,4,4,0};
             unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
                                        {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
 
@@ -280,7 +280,7 @@ int main (void) {
          }
 
          { // test c3 data
-            unsigned ref_num_deps[8] = {0,1,4,0,1,1,1,0};
+            size_t ref_num_deps[8] = {0,1,4,0,1,1,1,0};
             unsigned ref_deps[8][4] = {{-1}, {0}, {2,3,6,7},{-1},
                                        {9}, {12},{14},{-1}};
 
@@ -384,7 +384,7 @@ int main (void) {
             &(search_results[1]), &points);
 
          { // test p3 data
-            unsigned ref_num_deps[10] = {4,4,4,4,4,4,4,0,4,4};
+            size_t ref_num_deps[10] = {4,4,4,4,4,4,4,0,4,4};
             unsigned ref_deps[4][10][4] = {{{4,5,11,10}, {7,8,14,13}, {9,10,16,15},
                                             {12,13,19,18},{14,15,21,20},
                                             {24,25,31,30},{27,28,34,33},{-1},
@@ -428,7 +428,7 @@ int main (void) {
          }
 
          { // test c3 data
-            unsigned ref_num_deps[10] = {1,1,1,1,1,1,1,0,2,4};
+            size_t ref_num_deps[10] = {1,1,1,1,1,1,1,0,2,4};
             unsigned ref_deps[10][4] = {{4}, {6}, {8},{10},
                                         {12}, {20},{23},{-1},{3,4},
                                         {11,12,16,17}};
@@ -541,7 +541,7 @@ int main (void) {
             &(search_results[1]), &points);
 
          { // test p3 data
-            unsigned ref_num_deps[8] = {4,4,4,0,4,4,0,4};
+            size_t ref_num_deps[8] = {4,4,4,0,4,4,0,4};
             unsigned ref_deps[8][4] = {{0,3,9,1}, {14,22,23,20}, {27,30,36,28}, {-1},
                                        {7,15,16,13}, {31,34,38,32},{-1},{24,26,33,25}};
 
@@ -570,7 +570,7 @@ int main (void) {
          }
 
          { // test c3 data
-            unsigned ref_num_deps[8] = {1,1,1,0,1,1,0,3};
+            size_t ref_num_deps[8] = {1,1,1,0,1,1,0,3};
             unsigned ref_deps[8][3] = {{0}, {20}, {12}, {-1},
                                        {18}, {14},{-1},{11,15,24}};
 

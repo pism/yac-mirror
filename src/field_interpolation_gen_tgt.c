@@ -392,12 +392,12 @@ static void receive_interpolation_results_callback(
       recv_points = realloc(recv_points, offset * sizeof(*recv_points));
    }
 
-   yac_set_dependencies(&(curr_recv_msg->list_from), num_subdomains,
-                        num_recv_points_per_subdomain, matching_ids_idx);
    unsigned * num_recv_points_per_subdomain_ =
       malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           num_subdomains * sizeof(*num_recv_points_per_subdomain_));
+   yac_set_dependencies(&(curr_recv_msg->list_from), num_subdomains,
+                        num_recv_points_per_subdomain, matching_ids_idx);
    yac_set_dependencies(&(curr_recv_msg->list_to), num_subdomains,
                         num_recv_points_per_subdomain_, recv_points);
 
@@ -414,19 +414,16 @@ static void pack_points_data_cell(
    unsigned num_subdomains =
       yac_get_num_subdomains(yac_get_local_domain(search));
 
-   struct dep_list const * search_results;
-
-   search_results = yac_get_matching_local_cell_ids(search, rank);
-
-   unsigned const * matching_local_cell_ids;
-   unsigned num_matching_local_cell_ids;
+   struct dep_list const * search_results =
+      yac_get_matching_local_cell_ids(search, rank);
 
    *num_points_to_send = 0;
 
    if (search_results != NULL)
       // for all subdomains
       for (unsigned i = 0; i < num_subdomains; ++i)
-         *num_points_to_send += search_results->num_deps_per_element[i];
+         *num_points_to_send +=
+           (unsigned)(search_results->num_deps_per_element[i]);
 
    *has_coordinates = 1;
 
@@ -452,9 +449,10 @@ static void pack_points_data_cell(
    // for all subdomains
    for (unsigned i = 0; i < num_subdomains; ++i) {
 
-      matching_local_cell_ids =
+      unsigned const * matching_local_cell_ids =
         yac_get_dependencies_of_element(*search_results, i);
-      num_matching_local_cell_ids = search_results->num_deps_per_element[i];
+      size_t num_matching_local_cell_ids =
+        search_results->num_deps_per_element[i];
 
       int const * subdomain_global_ids =
         yac_get_global_ids(yac_get_local_domain(search), i, point_location);
@@ -469,7 +467,7 @@ static void pack_points_data_cell(
       if (*has_coordinates)
          point_grid = yac_get_point_grid(points[i][points_idx]);
 
-      for (unsigned j = 0; j < num_matching_local_cell_ids; ++j) {
+      for (size_t j = 0; j < num_matching_local_cell_ids; ++j) {
 
          unsigned local_id;
          local_id = matching_local_cell_ids[j];
@@ -532,9 +530,6 @@ static void pack_points_data_corner_edge(
 
    if (search_results == NULL) return;
 
-   unsigned const * matching_local_cell_ids;
-   unsigned num_matching_local_cell_ids;
-
    unsigned has_coordinates_ = 1;
 
    if (points == NULL)
@@ -559,15 +554,16 @@ static void pack_points_data_corner_edge(
 
       size_t num_local_ids = 0;
 
-      matching_local_cell_ids =
+      unsigned const * matching_local_cell_ids =
          yac_get_dependencies_of_element(*search_results, i);
-      num_matching_local_cell_ids = search_results->num_deps_per_element[i];
+      size_t num_matching_local_cell_ids =
+         search_results->num_deps_per_element[i];
 
       struct grid * grid;
 
       grid = yac_get_subdomain_grid(*domain, i);
 
-      for (unsigned j = 0; j < num_matching_local_cell_ids; ++j) {
+      for (size_t j = 0; j < num_matching_local_cell_ids; ++j) {
 
          unsigned const * curr_local_ids;
          size_t curr_num_points;
@@ -1761,11 +1757,11 @@ field_interpolation_tgt_get_mapping_on_src(
             yac_get_dependencies_of_element(recv_msgs[i].list_to, j);
          unsigned const * restrict copy_points_from =
             yac_get_dependencies_of_element(recv_msgs[i].list_from, j);
-         unsigned num_points_to_copy =
+         size_t num_points_to_copy =
             recv_msgs[i].list_to.num_deps_per_element[j];
 
          for (int h = 0; h < collection_size; ++h)
-            for (unsigned k = 0; k < num_points_to_copy; ++k)
+            for (size_t k = 0; k < num_points_to_copy; ++k)
                data[h][j][copy_points_to[k]] =
                   curr_recv_buffer[h*num_points_to_copy+copy_points_from[k]];
       }

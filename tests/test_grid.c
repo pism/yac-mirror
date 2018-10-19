@@ -1132,11 +1132,9 @@ static void test_grid_cell_neigh_dep_3x3_0x0(
                                              {3,4,7,-1,-1,-1,-1,-1},
                                              {4,5,8,6,3,-1,-1,-1},
                                              {5,7,4,-1,-1,-1,-1,-1}};
-   unsigned num_neigh[9] = {3,5,3,5,8,5,3,5,3};
+   size_t num_neigh[9] = {3,5,3,5,8,5,3,5,3};
 
    unsigned ref_num_deps;
-   unsigned i, j, k;
-   unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1155,20 +1153,20 @@ static void test_grid_cell_neigh_dep_3x3_0x0(
    if (cell_neigh_dep.num_elements != 9)
       PUT_ERR("wrong number of elements in cell_neigh_dep\n")
       
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
          PUT_ERR("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n")
    }
 
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
-      num_matching_neighs = 0;
+      size_t num_matching_neighs = 0;
 
       curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
-      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
-         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+      for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (size_t k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
 
             if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
          }
@@ -1179,10 +1177,10 @@ static void test_grid_cell_neigh_dep_3x3_0x0(
 #ifdef VERBOSE
          printf("cell index: %d\n", i);
          puts("expected neighs :\n");
-         for (j = 0; j < num_neigh[i]; ++j)
+         for (size_t j = 0; j < num_neigh[i]; ++j)
             printf("%d ", cell_neigh_dependencies[i][j]);
          puts("\nneighs in cell_neigh_dep:\n");
-         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+         for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
             printf("%d ", curr_neighs[j]);
          puts("\n\n");
 #endif
@@ -1204,11 +1202,9 @@ static void test_grid_cell_neigh_dep_3x2_0x0(
                                              {0,1,4,-1,-1},
                                              {1,2,5,3,0},
                                              {2,4,1,-1,-1}};
-   unsigned num_neigh[6] = {3,5,3,3,5,3};
+   size_t num_neigh[6] = {3,5,3,3,5,3};
 
    unsigned ref_num_deps;
-   unsigned i, j, k;
-   unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1227,20 +1223,19 @@ static void test_grid_cell_neigh_dep_3x2_0x0(
    if (cell_neigh_dep.num_elements != 6)
       PUT_ERR("wrong number of elements in cell_neigh_dep\n")
       
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
          PUT_ERR("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n")
    }
 
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
-      num_matching_neighs = 0;
-
+      size_t num_matching_neighs = 0;
       curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
-      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
-         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+      for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (size_t k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
 
             if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
          }
@@ -1251,10 +1246,10 @@ static void test_grid_cell_neigh_dep_3x2_0x0(
 #ifdef VERBOSE
          printf("cell index: %d\n", i);
          puts("expected neighs :\n");
-         for (j = 0; j < num_neigh[i]; ++j)
+         for (size_t j = 0; j < num_neigh[i]; ++j)
             printf("%d ", cell_neigh_dependencies[i][j]);
          puts("\nneighs in cell_neigh_dep:\n");
-         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+         for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
             printf("%d ", curr_neighs[j]);
          puts("\n\n");
 #endif
@@ -1280,11 +1275,9 @@ static void test_grid_cell_neigh_dep_3x3_1x0(
                                              {3,4,7,8,5,-1,-1,-1},
                                              {4,5,8,6,3,-1,-1,-1},
                                              {5,7,4,3,6,-1,-1,-1}};
-   unsigned num_neigh[9] = {5,5,5,8,8,8,5,5,5};
+   size_t num_neigh[9] = {5,5,5,8,8,8,5,5,5};
 
    unsigned ref_num_deps;
-   unsigned i, j, k;
-   unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1303,20 +1296,19 @@ static void test_grid_cell_neigh_dep_3x3_1x0(
    if (cell_neigh_dep.num_elements != 9)
       PUT_ERR("wrong number of elements in cell_neigh_dep\n")
       
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
          PUT_ERR("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n")
    }
 
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
-      num_matching_neighs = 0;
-
+      size_t num_matching_neighs = 0;
       curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
-      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
-         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+      for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (size_t k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
 
             if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
          }
@@ -1327,10 +1319,10 @@ static void test_grid_cell_neigh_dep_3x3_1x0(
 #ifdef VERBOSE
          printf("cell index: %d\n", i);
          puts("expected neighs :\n");
-         for (j = 0; j < num_neigh[i]; ++j)
+         for (size_t j = 0; j < num_neigh[i]; ++j)
             printf("%d ", cell_neigh_dependencies[i][j]);
          puts("\nneighs in cell_neigh_dep:\n");
-         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+         for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
             printf("%d ", curr_neighs[j]);
          puts("\n\n");
 #endif
@@ -1352,11 +1344,9 @@ static void test_grid_cell_neigh_dep_3x2_1x0(
                                              {0,1,2,  4,5},
                                              {0,1,2,3,  5},
                                              {0,1,2,3,4, }};
-   unsigned num_neigh[6] = {5,5,5,5,5,5};
+   size_t num_neigh[6] = {5,5,5,5,5,5};
 
    unsigned ref_num_deps;
-   unsigned i, j, k;
-   unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1375,20 +1365,19 @@ static void test_grid_cell_neigh_dep_3x2_1x0(
    if (cell_neigh_dep.num_elements != 6)
       PUT_ERR("wrong number of elements in cell_neigh_dep\n")
       
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
          PUT_ERR("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n")
    }
 
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
-      num_matching_neighs = 0;
-
+      size_t num_matching_neighs = 0;
       curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
-      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
-         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+      for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (size_t k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
 
             if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
          }
@@ -1399,10 +1388,10 @@ static void test_grid_cell_neigh_dep_3x2_1x0(
 #ifdef VERBOSE
          printf("cell index: %d\n", i);
          puts("expected neighs :\n");
-         for (j = 0; j < num_neigh[i]; ++j)
+         for (size_t j = 0; j < num_neigh[i]; ++j)
             printf("%d ", cell_neigh_dependencies[i][j]);
          puts("\nneighs in cell_neigh_dep:\n");
-         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+         for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
             printf("%d ", curr_neighs[j]);
          puts("\n\n");
 #endif
@@ -1421,11 +1410,9 @@ static void test_grid_cell_neigh_dep_4x1_0x0(
                                              {0, 2}, // neighs of cell 1
                                              {1, 3}, // ...
                                              {2   }};
-   unsigned num_neigh[4] = {1,2,2,1};
+   size_t num_neigh[4] = {1,2,2,1};
 
    unsigned ref_num_deps;
-   unsigned i, j, k;
-   unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1444,20 +1431,19 @@ static void test_grid_cell_neigh_dep_4x1_0x0(
    if (cell_neigh_dep.num_elements != 4)
       PUT_ERR("wrong number of elements in cell_neigh_dep\n")
       
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
          PUT_ERR("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n")
    }
 
-   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+   for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
-      num_matching_neighs = 0;
-
+      size_t num_matching_neighs = 0;
       curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
-      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
-         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+      for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (size_t k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
 
             if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
          }
@@ -1468,10 +1454,10 @@ static void test_grid_cell_neigh_dep_4x1_0x0(
 #ifdef VERBOSE
          printf("cell index: %d\n", i);
          puts("expected neighs :\n");
-         for (j = 0; j < num_neigh[i]; ++j)
+         for (size_t j = 0; j < num_neigh[i]; ++j)
             printf("%d ", cell_neigh_dependencies[i][j]);
          puts("\nneighs in cell_neigh_dep:\n");
-         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+         for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
             printf("%d ", curr_neighs[j]);
          puts("\n\n");
 #endif

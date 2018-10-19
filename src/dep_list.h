@@ -36,6 +36,8 @@
 #ifndef DEP_LIST_H
 #define DEP_LIST_H
 
+#include <stdlib.h>
+
 /** \example test_dep_list.c
  * This contains examples on how to use struct dep_list.
  */
@@ -51,9 +53,9 @@
  * The dependencies can have any valid unsigned integer number. However, one has to be careful when using \ref yac_invert_dep_list, because if the values of the dependencies are to big the resulting dependency list can be big.
  */
 struct dep_list {
-   unsigned num_elements;           //!< total number of elements in the dependency list
-   unsigned * num_deps_per_element; //!< array containing the number of dependencies per element
-   unsigned * dependencies;         //!< array containing all dependencies
+   size_t num_elements;           //!< total number of elements in the dependency list
+   size_t * num_deps_per_element; //!< array containing the number of dependencies per element
+   unsigned * dependencies;       //!< array containing all dependencies
 
    /**
     * \brief exclusive prefix sum for faster access of dependencies array
@@ -62,7 +64,7 @@ struct dep_list {
     *   [0]=0, [1]=num_dep[0], [2]=num_dep[0]+num_dep[1], ...\n
     * see: http://en.wikipedia.org/wiki/Prefix_sum
     */
-   unsigned * prescan;
+   size_t * prescan;
 };
 
 /**

@@ -229,14 +229,14 @@ void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
 
    unsigned const * halo_points =
       yac_get_dependencies_of_element(mapping.halo_points, rank);
-   unsigned num_halo_points = mapping.halo_points.num_deps_per_element[rank];
+   size_t num_halo_points = mapping.halo_points.num_deps_per_element[rank];
 
-   *num_points = num_halo_points;
+   *num_points = (unsigned)num_halo_points;
 
    if (local_ids != NULL)
      memcpy(local_ids, halo_points, num_halo_points * sizeof(*local_ids));
 
-   for (unsigned i = 0; i < num_halo_points; ++i) {
+   for (size_t i = 0; i < num_halo_points; ++i) {
 
       if (global_ids != NULL)
          global_ids[i] = mapping.global_ids[halo_points[i]];
@@ -853,7 +853,7 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
 
     if (yac_get_total_num_dependencies(*halo_points) == 0) continue;
 
-    for (unsigned j = 0; j < halo_points->num_elements; ++j)
+    for (size_t j = 0; j < halo_points->num_elements; ++j)
       if (halo_points->num_deps_per_element[j] > 0) tmp_ranks[j] = 1;
   }
 

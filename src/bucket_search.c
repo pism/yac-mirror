@@ -599,12 +599,11 @@ void bucket_search_do_cell_search (struct grid_search * search,
    unsigned * src_cell_mask; // array that helps double entries of the same tgt-to-src
                              // dependency in initial_tgt_to_src_dependencies
    unsigned const * curr_buckets;
-   unsigned curr_bucket;
    unsigned const * curr_src_cells;
    unsigned num_tgt_grid_cells;
    unsigned num_src_grid_cells;
 
-   unsigned i, j, k;
+   unsigned i;
 
    num_tgt_grid_cells = yac_get_num_grid_cells(grid_data);
    initial_num_srcs_per_tgt = calloc(num_tgt_grid_cells, sizeof(initial_num_srcs_per_tgt[0]));
@@ -621,18 +620,20 @@ void bucket_search_do_cell_search (struct grid_search * search,
       curr_buckets = yac_get_dependencies_of_element(tgt_to_bucket, i);
 
       // for all matching bucket grid cells of the current tgt grid cell
-      for (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
+      for (size_t j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
 
-         curr_bucket = curr_buckets[j];
+         size_t curr_bucket = (unsigned)(curr_buckets[j]);
 
          if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
             continue;
 
          curr_src_cells = yac_get_dependencies_of_element(
-            (bucket_search->bucket_to_cell), curr_bucket);
+            (bucket_search->bucket_to_cell), (unsigned)curr_bucket);
 
          // for all src grid cells that overlap with the current bucket cell
-         for (k = 0; k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket]; ++k) {
+         for (size_t k = 0;
+              k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
+              ++k) {
 
             // check for double src entries
             if (src_cell_mask[curr_src_cells[k]] != i + 1) {
@@ -714,14 +715,14 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
 
       size_t curr_bucket = cell_to_bucket[j];
 
-      if (curr_bucket >= (size_t)(bucket_search->bucket_to_cell.num_elements))
+      if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
 
       curr_src_cells = yac_get_dependencies_of_element(
          (bucket_search->bucket_to_cell), (unsigned)curr_bucket);
 
       // for all src grid cells that overlap with the current bucket cell
-      for (unsigned k = 0;
+      for (size_t k = 0;
            k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
            ++k) {
 
@@ -804,8 +805,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    // actual tgt point to src cell dependency
    //----------------------------------------------------------
 
-   unsigned i, j;
-   unsigned curr_bucket;
+   unsigned i;
    unsigned curr_corner_index_x, curr_corner_index_y;
    unsigned const * curr_src_cells;
    struct grid_cell src_cell;
@@ -831,17 +831,19 @@ void bucket_search_do_point_search_c (struct grid_search * search,
       if (!found_x[curr_corner_index_x] || !found_y[curr_corner_index_y]) continue; // continue with next corner
 
       // compute the current bucket cell index
-      curr_bucket = (unsigned)position_x[curr_corner_index_x] +
-         (unsigned)position_y[curr_corner_index_y] *
-         (unsigned)(bucket_search->num_buckets[0]);
+      size_t curr_bucket = (size_t)position_x[curr_corner_index_x] +
+         (size_t)position_y[curr_corner_index_y] *
+         bucket_search->num_buckets[0];
 
       if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
 
       curr_src_cells = yac_get_dependencies_of_element(
-         (bucket_search->bucket_to_cell), curr_bucket);
+         (bucket_search->bucket_to_cell), (unsigned)curr_bucket);
       // for all source cells associated with the current bucket cell
-      for (j = 0; j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
+      for (size_t j = 0;
+           j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
+           ++j) {
 
          yac_get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
@@ -913,8 +915,6 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    // actual tgt point to src cell dependency
    //----------------------------------------------------------
 
-   unsigned j;
-   unsigned curr_bucket;
    unsigned const * curr_src_cells;
    struct grid_cell src_cell;
    unsigned * tgt_to_src_cell;
@@ -934,16 +934,18 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
       if (!found_x[i] || !found_y[i]) continue; // continue with next corner
 
       // compute the current bucket cell index
-      curr_bucket = (unsigned)position_x[i] + (unsigned)position_y[i] *
-         (unsigned)(bucket_search->num_buckets[0]);
+      size_t curr_bucket = (size_t)position_x[i] + (size_t)position_y[i] *
+         bucket_search->num_buckets[0];
 
       if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
 
       curr_src_cells = yac_get_dependencies_of_element(
-         bucket_search->bucket_to_cell, curr_bucket);
+         bucket_search->bucket_to_cell, (unsigned)curr_bucket);
       // for all source cells associated with the current bucket cell
-      for (j = 0; j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
+      for (size_t j = 0;
+           j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
+           ++j) {
 
          yac_get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);

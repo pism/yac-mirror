@@ -47,7 +47,7 @@ int main (void) {
 
    struct dep_list list;
 
-   unsigned num_elements = 4;
+   size_t num_elements = 4;
    unsigned num_deps_per_element[4] = {1,2,2,4};
    unsigned * p_num_deps_per_element;
    unsigned dependencies[9] = {0, 0,1, 0,2, 0,1,2,3};
@@ -72,8 +72,8 @@ int main (void) {
       struct dep_list inv_list;
 
       // reference data
-      unsigned ref_num_elements = 4;
-      unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+      size_t ref_num_elements = 4;
+      size_t ref_num_deps_per_element[4] = {4,2,2,1};
       unsigned ref_dependencies[9] = {0,1,2,3, 1,3, 2,3, 3};
 
       yac_invert_dep_list(list, &inv_list);
@@ -91,7 +91,7 @@ int main (void) {
 
       // test generation of prescan of inverted list
       {
-         unsigned ref_prescan[4] = {0, 4, 6, 8};
+         size_t ref_prescan[4] = {0, 4, 6, 8};
 
          for (i = 0; i < 4; ++i)
             if (inv_list.prescan[i] != ref_prescan[i])
@@ -129,7 +129,7 @@ int main (void) {
 
       yac_remove_dependencies_of_elements(&temp_list, &element_to_remove, 1);
 
-      unsigned ref_num_deps_per_element[4] = {1,2,0,4};
+      size_t ref_num_deps_per_element[4] = {1,2,0,4};
       unsigned ref_dependencies[7] = {0, 0,1, 0,1,2,3};
 
       if (temp_list.num_elements != 4)
@@ -155,7 +155,7 @@ int main (void) {
 
       yac_remove_dependencies(&temp_list, &index_to_remove, 1);
 
-      unsigned ref_num_deps_per_element[4] = {0,1,1,3};
+      size_t ref_num_deps_per_element[4] = {0,1,1,3};
       unsigned ref_dependencies[5] = {1, 2, 1,2,3};
 
       if (temp_list.num_elements != 4)
@@ -182,7 +182,7 @@ int main (void) {
 
       yac_add_dependencies(&temp_list, 1, 2, new_dependencies);
 
-      unsigned ref_num_deps_per_element[4] = {1,4,2,4};
+      size_t ref_num_deps_per_element[4] = {1,4,2,4};
       unsigned ref_dependencies[11] = {0, 0,1,2,3, 0,2, 0,1,2,3};
 
       if (temp_list.num_elements != 4)
@@ -213,7 +213,7 @@ int main (void) {
       yac_add_dependencies(&temp_list, 0, 2, new_dependencies[0]);
       yac_add_dependencies(&temp_list, 3, 2, new_dependencies[1]);
 
-      unsigned ref_num_deps_per_element[4] = {3,2,2,6};
+      size_t ref_num_deps_per_element[4] = {3,2,2,6};
       unsigned ref_dependencies[13] = {0,1,2, 0,1, 0,2, 0,1,2,3,4,5};
 
       if (temp_list.num_elements != 4)
@@ -259,7 +259,8 @@ int main (void) {
             PUT_ERR("wrong num_elements after unpacking\n")
 
          for (j = 0; j < 4; ++j)
-            if (unpacked_list[i].num_deps_per_element[j] != num_deps_per_element[j])
+            if (unpacked_list[i].num_deps_per_element[j] !=
+                (size_t)(num_deps_per_element[j]))
                PUT_ERR("wrong num_deps_per_element after unpacking\n")
 
          for (j = 0; j < 9; ++j)

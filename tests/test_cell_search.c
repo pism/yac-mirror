@@ -119,7 +119,7 @@ int main (void) {
             PUT_ERR("wrong number of elements in deps\n")
 
          { // test whether the number of overlaps per cell is correct
-            unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+            size_t ref_num_deps_per_element[4] = {4,2,2,1};
 
             for (unsigned j = 0; j < 4; ++j)
                if (deps.num_deps_per_element[j] !=
@@ -130,16 +130,15 @@ int main (void) {
          { // test whether the right cells were found
             unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
                                              {2,3,-1,-1}, {3,-1,-1,-1}};
-            unsigned curr_num_deps;
             unsigned const * curr_deps;
 
             for (unsigned j = 0; j < 4; ++j) {
 
-               curr_num_deps = 0;
+               size_t curr_num_deps = 0;
                curr_deps = yac_get_dependencies_of_element(deps, j);
 
-               for (unsigned k = 0; k < deps.num_deps_per_element[j]; ++k) {
-                  for (unsigned l = 0; l < deps.num_deps_per_element[j]; ++l) {
+               for (size_t k = 0; k < deps.num_deps_per_element[j]; ++k) {
+                  for (size_t l = 0; l < deps.num_deps_per_element[j]; ++l) {
 
                      if (curr_deps[k] == ref_dependencies[j][l]) ++curr_num_deps;
                   }
@@ -337,7 +336,7 @@ static void check_dep_lists(struct dep_list * lists) {
    if (lists[0].num_elements != lists[1].num_elements)
       PUT_ERR("num_elements does not match\n");
 
-   for (unsigned i = 0; i < lists[0].num_elements; ++i) {
+   for (size_t i = 0; i < lists[0].num_elements; ++i) {
 
       if (lists[0].num_deps_per_element[i] != lists[1].num_deps_per_element[i])
          PUT_ERR("num_deps_per_element does not match\n");
@@ -352,7 +351,7 @@ static void check_dep_lists(struct dep_list * lists) {
                compare_uint);
       }
 
-      for (unsigned j = 0; j < lists[0].num_deps_per_element[i]; ++j)
+      for (size_t j = 0; j < lists[0].num_deps_per_element[i]; ++j)
          if (results[0][j] != results[1][j])
             PUT_ERR("dependencies do not match\n");
    }

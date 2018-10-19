@@ -1769,13 +1769,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
           if (method_patch->extend_source_patch) {
 
-             unsigned num_neigh =
+             size_t num_neigh =
                    neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
              unsigned const * neigh =
               yac_get_dependencies_of_element(neigh_dep_list,
                                               overlapping_src_cells[j]);
 
-             for ( unsigned i = 0; i < num_neigh; ++i) {
+             for ( size_t i = 0; i < num_neigh; ++i) {
 
                 if (use_mask &&
                     masks[src_subdomain_idx][points_idx]->mask[neigh[i]])

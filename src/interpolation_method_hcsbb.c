@@ -3696,7 +3696,7 @@ static void do_search_interpolation_method_hcsbb(
       unsigned const * src_point_cell_ids =
         yac_get_dependencies_of_element(tgt_to_src_point_cell, (unsigned)i);
       size_t num_src_point_cell_ids =
-        (size_t)(tgt_to_src_point_cell.num_deps_per_element[i]);
+        tgt_to_src_point_cell.num_deps_per_element[i];
 
       for (size_t j = 0; j < num_src_point_cell_ids; ++j) {
 
