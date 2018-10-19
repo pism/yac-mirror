@@ -1773,7 +1773,7 @@ static void check_cell_triangulation(
       }
 
       // for all start corners of the triangulation
-      for (unsigned k = 0; k < num_corners; ++k) {
+      for (size_t k = 0; k < (size_t)num_corners; ++k) {
 
         // compute triangulation
         yac_triangulate_cell(tmp_cell, k, triangles);

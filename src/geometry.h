@@ -1057,7 +1057,7 @@ int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
  *         3 corners and assumes them to be great circle edges
  */
 void yac_triangulate_cell(
-  struct grid_cell cell, unsigned start_corner, struct grid_cell * triangles);
+  struct grid_cell cell, size_t start_corner, struct grid_cell * triangles);
 
 /**
  * splits given indices of a cell into triangles
@@ -1072,8 +1072,8 @@ void yac_triangulate_cell(
  *         for the argument triangle_indices
  */
 void yac_triangulate_cell_indices(
-  unsigned const * cell_indices, unsigned num_corners, unsigned start_corner,
-  unsigned * triangle_indices);
+  unsigned const * cell_indices, size_t num_corners, size_t start_corner,
+  size_t (*triangle_indices)[3]);
 
 /**
  * computes a spherical triangle that contains all given vertices,

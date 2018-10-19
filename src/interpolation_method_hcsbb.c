@@ -3558,17 +3558,17 @@ static void check_src_point_cell(
     }
 
     size_t num_triangles = num_cell_corners - 2;
-    unsigned triangle_indices[3 * num_triangles];
+    size_t triangle_indices[num_triangles][3];
     yac_triangulate_cell_indices(
-      src_point_corner_local_ids, (unsigned)num_cell_corners,
-      (unsigned)lowest_global_id_idx, &(triangle_indices[0]));
+      src_point_corner_local_ids, num_cell_corners, lowest_global_id_idx,
+      &(triangle_indices[0]));
 
     for (size_t j = 0; j < num_triangles; ++j) {
 
       unsigned local_ids[3] =
-        {triangle_indices[3*j+0],
-         triangle_indices[3*j+1],
-         triangle_indices[3*j+2]};
+        {(unsigned)(triangle_indices[j][0]),
+         (unsigned)(triangle_indices[j][1]),
+         (unsigned)(triangle_indices[j][2])};
       int curr_global_ids[3] =
         {global_ids[local_ids[0]],
          global_ids[local_ids[1]],

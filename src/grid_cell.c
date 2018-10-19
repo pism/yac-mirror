@@ -120,7 +120,7 @@ static void set_triangle(
 }
 
 void yac_triangulate_cell(
-  struct grid_cell cell, unsigned start_corner, struct grid_cell * triangles) {
+  struct grid_cell cell, size_t start_corner, struct grid_cell * triangles) {
 
   switch (cell.num_corners) {
     case(0):
@@ -172,7 +172,7 @@ void yac_triangulate_cell(
       for (size_t i = 0; i < cell.num_corners -2; ++i)
         set_triangle(
           cell, triangles + i,
-          (size_t [3]){(size_t)(start_corner),
+          (size_t [3]){start_corner,
                        (size_t)((start_corner + i + 1)%cell.num_corners),
                        (size_t)((start_corner + i + 2)%cell.num_corners)});
       return;
@@ -180,8 +180,8 @@ void yac_triangulate_cell(
 }
 
 void yac_triangulate_cell_indices(
-  unsigned const * cell_indices, unsigned num_corners, unsigned start_corner,
-  unsigned * triangle_indices) {
+  unsigned const * cell_indices, size_t num_corners, size_t start_corner,
+  size_t (*triangle_indices)[3]) {
 
   switch (num_corners) {
     case(0):
@@ -191,47 +191,37 @@ void yac_triangulate_cell_indices(
         "ERROR(yac_triangulate_cell_indices): number < 3", __FILE__, __LINE__ );
       break;
     case(3):
-
-      if (start_corner == 0) {
-        memcpy(triangle_indices, cell_indices, 3 * sizeof(*cell_indices));
-        return;
-      }
-
-      triangle_indices[0] = cell_indices[(start_corner + 0)%3];
-      triangle_indices[1] = cell_indices[(start_corner + 1)%3];
-      triangle_indices[2] = cell_indices[(start_corner + 2)%3];
+      triangle_indices[0][0] = cell_indices[(start_corner + 0)%3];
+      triangle_indices[0][1] = cell_indices[(start_corner + 1)%3];
+      triangle_indices[0][2] = cell_indices[(start_corner + 2)%3];
       return;
-    case(4): {
-      triangle_indices[0] = cell_indices[start_corner];
-      triangle_indices[1] = cell_indices[(start_corner + 1)%4];
-      triangle_indices[2] = cell_indices[(start_corner + 2)%4];
-      triangle_indices[3] = cell_indices[(start_corner + 2)%4];
-      triangle_indices[4] = cell_indices[(start_corner + 3)%4];
-      triangle_indices[5] = cell_indices[start_corner];
+    case(4):
+      triangle_indices[0][0] = cell_indices[start_corner];
+      triangle_indices[0][1] = cell_indices[(start_corner + 1)%4];
+      triangle_indices[0][2] = cell_indices[(start_corner + 2)%4];
+      triangle_indices[1][0] = cell_indices[(start_corner + 2)%4];
+      triangle_indices[1][1] = cell_indices[(start_corner + 3)%4];
+      triangle_indices[1][2] = cell_indices[start_corner];
       return;
-    }
-    case(6): {
-      triangle_indices[ 0] = cell_indices[start_corner];
-      triangle_indices[ 1] = cell_indices[(start_corner + 1)%6];
-      triangle_indices[ 2] = cell_indices[(start_corner + 2)%6];
-      triangle_indices[ 3] = cell_indices[(start_corner + 2)%6];
-      triangle_indices[ 4] = cell_indices[(start_corner + 3)%6];
-      triangle_indices[ 5] = cell_indices[(start_corner + 4)%6];
-      triangle_indices[ 6] = cell_indices[(start_corner + 4)%6];
-      triangle_indices[ 7] = cell_indices[(start_corner + 5)%6];
-      triangle_indices[ 8] = cell_indices[start_corner];
-      triangle_indices[ 9] = cell_indices[start_corner];
-      triangle_indices[10] = cell_indices[(start_corner + 2)%6];
-      triangle_indices[11] = cell_indices[(start_corner + 4)%6];
+    case(6):
+      triangle_indices[0][0] = cell_indices[start_corner];
+      triangle_indices[0][1] = cell_indices[(start_corner + 1)%6];
+      triangle_indices[0][2] = cell_indices[(start_corner + 2)%6];
+      triangle_indices[1][0] = cell_indices[(start_corner + 2)%6];
+      triangle_indices[1][1] = cell_indices[(start_corner + 3)%6];
+      triangle_indices[1][2] = cell_indices[(start_corner + 4)%6];
+      triangle_indices[2][0] = cell_indices[(start_corner + 4)%6];
+      triangle_indices[2][1] = cell_indices[(start_corner + 5)%6];
+      triangle_indices[2][2] = cell_indices[start_corner];
+      triangle_indices[3][0] = cell_indices[start_corner];
+      triangle_indices[3][1] = cell_indices[(start_corner + 2)%6];
+      triangle_indices[3][2] = cell_indices[(start_corner + 4)%6];
       return;
-    }
-    case(5):
     default:
-
       for (size_t i = 0; i < num_corners-2; ++i) {
-        triangle_indices[3*i+0] = cell_indices[start_corner];
-        triangle_indices[3*i+1] = cell_indices[(start_corner + i + 1)%num_corners];
-        triangle_indices[3*i+2] = cell_indices[(start_corner + i + 2)%num_corners];
+        triangle_indices[i][0] = cell_indices[start_corner];
+        triangle_indices[i][1] = cell_indices[(start_corner + i + 1)%num_corners];
+        triangle_indices[i][2] = cell_indices[(start_corner + i + 2)%num_corners];
       }
       return;
   }
