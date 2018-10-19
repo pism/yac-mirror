@@ -98,24 +98,15 @@ static void set_triangle(
   struct grid_cell cell, struct grid_cell * triangle, size_t idx[3]) {
 
   ensure_grid_cell_size(triangle, 3);
-  triangle->coordinates_x[0] = cell.coordinates_x[idx[0]];
-  triangle->coordinates_y[0] = cell.coordinates_y[idx[0]];
-  triangle->coordinates_xyz[0][0] = cell.coordinates_xyz[idx[0]][0];
-  triangle->coordinates_xyz[0][1] = cell.coordinates_xyz[idx[0]][1];
-  triangle->coordinates_xyz[0][2] = cell.coordinates_xyz[idx[0]][2];
-  triangle->edge_type[0] = GREAT_CIRCLE;
-  triangle->coordinates_x[1] = cell.coordinates_x[idx[1]];
-  triangle->coordinates_y[1] = cell.coordinates_y[idx[1]];
-  triangle->coordinates_xyz[1][0] = cell.coordinates_xyz[idx[1]][0];
-  triangle->coordinates_xyz[1][1] = cell.coordinates_xyz[idx[1]][1];
-  triangle->coordinates_xyz[1][2] = cell.coordinates_xyz[idx[1]][2];
-  triangle->edge_type[1] = GREAT_CIRCLE;
-  triangle->coordinates_x[2] = cell.coordinates_x[idx[2]];
-  triangle->coordinates_y[2] = cell.coordinates_y[idx[2]];
-  triangle->coordinates_xyz[2][0] = cell.coordinates_xyz[idx[2]][0];
-  triangle->coordinates_xyz[2][1] = cell.coordinates_xyz[idx[2]][1];
-  triangle->coordinates_xyz[2][2] = cell.coordinates_xyz[idx[2]][2];
-  triangle->edge_type[2] = GREAT_CIRCLE;
+  for (size_t i = 0; i < 3; ++i) {
+    size_t curr_idx = idx[0];
+    triangle->coordinates_x[i] = cell.coordinates_x[curr_idx];
+    triangle->coordinates_y[i] = cell.coordinates_y[curr_idx];
+    triangle->coordinates_xyz[i][0] = cell.coordinates_xyz[curr_idx][0];
+    triangle->coordinates_xyz[i][1] = cell.coordinates_xyz[curr_idx][1];
+    triangle->coordinates_xyz[i][2] = cell.coordinates_xyz[curr_idx][2];
+    triangle->edge_type[i] = GREAT_CIRCLE;
+  }
   triangle->num_corners = 3;
 }
 
