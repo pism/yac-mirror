@@ -277,8 +277,8 @@ void yac_write_grid_cells_to_file(
 
     // for all edges of the current cell
     for (size_t j = 0; j < num_edges; ++j)
-      get_edge_points(curr_cell->coordinates_xyz + 3 * j,
-                      curr_cell->coordinates_xyz + 3 * ((j + 1) % num_edges),
+      get_edge_points(curr_cell->coordinates_xyz[j],
+                      curr_cell->coordinates_xyz[(j + 1) % num_edges],
                       curr_cell->edge_type[j], &points, &points_array_size,
                       &num_points, num_points_per_edge);
 

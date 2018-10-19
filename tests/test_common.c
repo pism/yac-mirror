@@ -42,7 +42,7 @@
 void generate_XYZ(struct grid_cell cell) {
   for (unsigned i = 0; i < cell.num_corners; ++i)
     LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-            cell.coordinates_xyz + 3 * i);
+            cell.coordinates_xyz[i]);
 }
 
 void * to_pointer(void * data, size_t size_data) {

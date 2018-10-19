@@ -2417,13 +2417,13 @@ static void inline compute_cell_barycenter(
   struct grid_cell cell, double * barycenter) {
 
   if (cell.num_corners == 0) return;
-  barycenter[0] = cell.coordinates_xyz[0];
-  barycenter[1] = cell.coordinates_xyz[1];
-  barycenter[2] = cell.coordinates_xyz[2];
+  barycenter[0] = cell.coordinates_xyz[0][0];
+  barycenter[1] = cell.coordinates_xyz[0][1];
+  barycenter[2] = cell.coordinates_xyz[0][2];
   for (unsigned i = 1; i < cell.num_corners; ++i) {
-    barycenter[0] += cell.coordinates_xyz[3 * i + 0];
-    barycenter[1] += cell.coordinates_xyz[3 * i + 1];
-    barycenter[2] += cell.coordinates_xyz[3 * i + 2];
+    barycenter[0] += cell.coordinates_xyz[i][0];
+    barycenter[1] += cell.coordinates_xyz[i][1];
+    barycenter[2] += cell.coordinates_xyz[i][2];
   }
   normalise_vector(barycenter);
 }
@@ -2926,13 +2926,13 @@ static void init_weight_provenance_data(
 
         struct grid_cell centroid_triangle = {
           .coordinates_x = NULL, .coordinates_y = NULL,
-          .coordinates_xyz = (double[3*3]){},
+          .coordinates_xyz = (double[3][3]){},
           .edge_type =
             (enum yac_edge_type[]) {GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE},
             .num_corners = 3, .array_size = 0};
-        centroid_triangle.coordinates_xyz[0] = curr_src_cell_centroids[j][0];
-        centroid_triangle.coordinates_xyz[1] = curr_src_cell_centroids[j][1];
-        centroid_triangle.coordinates_xyz[2] = curr_src_cell_centroids[j][2];
+        centroid_triangle.coordinates_xyz[0][0] = curr_src_cell_centroids[j][0];
+        centroid_triangle.coordinates_xyz[0][1] = curr_src_cell_centroids[j][1];
+        centroid_triangle.coordinates_xyz[0][2] = curr_src_cell_centroids[j][2];
 
         // the following matrix is used by the routine
         // orthogonalise_weight_vector
@@ -2940,8 +2940,8 @@ static void init_weight_provenance_data(
         double M[3][3];
         for (size_t k = 0; k < 3; ++k)
           for (size_t l = 0; l < 3; ++l)
-            M[k][l] = - centroid_triangle.coordinates_xyz[k] *
-                        centroid_triangle.coordinates_xyz[l];
+            M[k][l] = - centroid_triangle.coordinates_xyz[0][k] *
+                        centroid_triangle.coordinates_xyz[0][l];
         for (size_t k = 0; k < 3; ++k)
           M[k][k] += 1.0;
 
@@ -2954,12 +2954,12 @@ static void init_weight_provenance_data(
             curr_src_cell_barycenters[edge_neighs[k]],
             curr_src_cell_barycenters[edge_neighs[k+1]]};
 
-          centroid_triangle.coordinates_xyz[3+0] = neigh_cell_barycenters[0][0];
-          centroid_triangle.coordinates_xyz[3+1] = neigh_cell_barycenters[0][1];
-          centroid_triangle.coordinates_xyz[3+2] = neigh_cell_barycenters[0][2];
-          centroid_triangle.coordinates_xyz[6+0] = neigh_cell_barycenters[1][0];
-          centroid_triangle.coordinates_xyz[6+1] = neigh_cell_barycenters[1][1];
-          centroid_triangle.coordinates_xyz[6+2] = neigh_cell_barycenters[1][2];
+          centroid_triangle.coordinates_xyz[1][0] = neigh_cell_barycenters[0][0];
+          centroid_triangle.coordinates_xyz[1][1] = neigh_cell_barycenters[0][1];
+          centroid_triangle.coordinates_xyz[1][2] = neigh_cell_barycenters[0][2];
+          centroid_triangle.coordinates_xyz[2][0] = neigh_cell_barycenters[1][0];
+          centroid_triangle.coordinates_xyz[2][1] = neigh_cell_barycenters[1][1];
+          centroid_triangle.coordinates_xyz[2][2] = neigh_cell_barycenters[1][2];
 
           A_C_k += yac_huiliers_area(centroid_triangle);
 
@@ -2970,9 +2970,9 @@ static void init_weight_provenance_data(
           // this factor ensures that C_j_x_C_k points outwards of the centroid
           // cell
           double factor =
-            -copysign(1.0, C_j_x_C_k[0] * centroid_triangle.coordinates_xyz[0] +
-                           C_j_x_C_k[1] * centroid_triangle.coordinates_xyz[1] +
-                           C_j_x_C_k[2] * centroid_triangle.coordinates_xyz[2]);
+            -copysign(1.0, C_j_x_C_k[0] * centroid_triangle.coordinates_xyz[0][0] +
+                           C_j_x_C_k[1] * centroid_triangle.coordinates_xyz[0][1] +
+                           C_j_x_C_k[2] * centroid_triangle.coordinates_xyz[0][2]);
 
           for (size_t l = 0; l < 3; ++l) C_j_x_C_k[l] *= factor;
 

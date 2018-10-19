@@ -1058,12 +1058,12 @@ static void init_basic_patch_data(
     &unique_triangle_global_ids, &num_unique_triangles,
     &unique_edge_vertices, &num_unique_edge_vertices);
 
-  double * required_points_xyz_ =
-    malloc(3 * (num_unique_edge_vertices + num_unique_edges) *
+  double (*required_points_xyz_)[3] =
+    malloc((num_unique_edge_vertices + num_unique_edges) *
            sizeof(*required_points_xyz_));
-  *required_points_xyz = (double(*)[3])required_points_xyz_;
+  *required_points_xyz = required_points_xyz_;
   *num_required_points = num_unique_edge_vertices + num_unique_edges;
-  double * required_vertices_xyz = required_points_xyz_;
+  double (*required_vertices_xyz)[3] = required_points_xyz_;
 
   // we need to estimate derivatives at all unique edge vertices
   size_t d_data_src_point_count = num_unique_edge_vertices;
@@ -1087,14 +1087,14 @@ static void init_basic_patch_data(
       yac_get_corner_x_coord(point_grid, unique_edge_vertices[i].local_id);
     double coordinate_y =
       yac_get_corner_y_coord(point_grid, unique_edge_vertices[i].local_id);
-    LLtoXYZ(coordinate_x, coordinate_y, required_points_xyz_ + 3 * i);
-    d_data_src_point[i].coordinate_xyz[0] = required_points_xyz_[3*i+0];
-    d_data_src_point[i].coordinate_xyz[1] = required_points_xyz_[3*i+1];
-    d_data_src_point[i].coordinate_xyz[2] = required_points_xyz_[3*i+2];
+    LLtoXYZ(coordinate_x, coordinate_y, required_points_xyz_[i]);
+    d_data_src_point[i].coordinate_xyz[0] = required_points_xyz_[i][0];
+    d_data_src_point[i].coordinate_xyz[1] = required_points_xyz_[i][1];
+    d_data_src_point[i].coordinate_xyz[2] = required_points_xyz_[i][2];
     d_data_src_point[i].gauss_nnn_patch = NULL;
     d_data_src_point[i].src_point = unique_edge_vertices[i];
   }
-  required_points_xyz_ += 3 * num_unique_edge_vertices;
+  required_points_xyz_ += num_unique_edge_vertices;
 
   // we need to estimate derivatives at all the middle points of each edge
   size_t d_data_middle_point_count = num_unique_edges;
@@ -1150,9 +1150,9 @@ static void init_basic_patch_data(
           d_data_src_point + curr_vertex_indices[1];
 
         double * vertex_coordinates_xyz[2] = {
-          required_vertices_xyz + 3 * curr_vertex_indices[0],
-          required_vertices_xyz + 3 * curr_vertex_indices[1]};
-        double * middle_point = required_points_xyz_ + 3 * j;
+          required_vertices_xyz[curr_vertex_indices[0]],
+          required_vertices_xyz[curr_vertex_indices[1]]};
+        double * middle_point = required_points_xyz_[j];
         middle_point[0] =
           vertex_coordinates_xyz[0][0] + vertex_coordinates_xyz[1][0];
         middle_point[1] =
@@ -1177,7 +1177,7 @@ static void init_basic_patch_data(
       }
 
       edge_data += curr_num_edges;
-      required_points_xyz_ += 3 * curr_num_edges;
+      required_points_xyz_ += curr_num_edges;
     }
     free(global_ids);
   }

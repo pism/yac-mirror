@@ -182,7 +182,7 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[3*3]){-1},
+                                  .coordinates_xyz = (double[3][3]){{-1}},
                                   .edge_type = edges,
                                   .num_corners = 3};
 
@@ -234,7 +234,7 @@ static void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[4*3]){-1},
+                                  .coordinates_xyz = (double[4][3]){-1},
                                   .edge_type = edges,
                                   .num_corners = 4};
 
@@ -284,7 +284,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[4*3]){-1},
+                                  .coordinates_xyz = (double[4][3]){-1},
                                   .edge_type = edges,
                                   .num_corners = 4};
 
@@ -316,7 +316,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 static void test_circle(struct grid_cell cell, struct bounding_circle circle) {
 
    for (unsigned i = 0; i < cell.num_corners; ++i)
-      if (!point_in_circle(cell.coordinates_xyz + i*3, circle))
+      if (!point_in_circle(cell.coordinates_xyz[i], circle))
          PUT_ERR("point is not in bounding circle\n");
 }
 
@@ -328,7 +328,7 @@ static void test_cirumscribe_circle(
       struct sin_cos_angle inc_angle =
         sum_angles_no_check(circle.inc_angle, SIN_COS_TOL);
       struct sin_cos_angle angle =
-        get_vector_angle_2(circle.base_vector, cell.coordinates_xyz + i * 3);
+        get_vector_angle_2(circle.base_vector, cell.coordinates_xyz[i]);
       struct sin_cos_angle diff_angle;
       int neg = sub_angles(inc_angle, angle, &diff_angle);
 

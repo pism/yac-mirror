@@ -58,13 +58,11 @@ int main (void) {
       LLtoXYZ(0, 0, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (simple inside test)\n")
@@ -85,13 +83,11 @@ int main (void) {
       LLtoXYZ(0, 1.5*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (simple outside test)\n")
@@ -112,13 +108,11 @@ int main (void) {
       LLtoXYZ(0, 1*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
@@ -139,13 +133,11 @@ int main (void) {
       LLtoXYZ(22.5*YAC_RAD, 85.1*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell near the pole)\n")
@@ -166,13 +158,11 @@ int main (void) {
       LLtoXYZ(22.5*YAC_RAD, 85.1*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell near the pole)\n")
@@ -193,13 +183,11 @@ int main (void) {
       LLtoXYZ(45*YAC_RAD, 88.3*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
@@ -220,13 +208,11 @@ int main (void) {
       LLtoXYZ(45*YAC_RAD, 88.3*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
@@ -247,13 +233,11 @@ int main (void) {
       LLtoXYZ(1*YAC_RAD, 1*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of lon-lat cell)\n")
@@ -279,13 +263,11 @@ int main (void) {
       LLtoXYZ(1*YAC_RAD, 1*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
@@ -321,13 +303,11 @@ int main (void) {
       LLtoXYZ(1.5*YAC_RAD, 0.5*YAC_RAD, point_3d);
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell\n")
@@ -354,7 +334,7 @@ int main (void) {
             LLtoXYZ(0.0*YAC_RAD, point_lat[j]*YAC_RAD, point_3d);
             cell.coordinates_x = x_coords;
             cell.coordinates_y = y_coords;
-            cell.coordinates_xyz = (double[3*3]){-1};
+            cell.coordinates_xyz = (double[3][3]){{-1}};
             cell.edge_type = edge_type[i];
             cell.num_corners = 3;
 
@@ -383,7 +363,7 @@ int main (void) {
          LLtoXYZ(5.0*YAC_RAD, 10*YAC_RAD, point_3d);
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords[i];
-         cell.coordinates_xyz = (double[3*3]){-1};
+         cell.coordinates_xyz = (double[3][3]){{-1}};
          cell.edge_type = edge_type;
          cell.num_corners = 3;
 
@@ -412,7 +392,7 @@ int main (void) {
          LLtoXYZ(5.0*YAC_RAD, 0*YAC_RAD, point_3d);
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords[i];
-         cell.coordinates_xyz = (double[3*3]){-1};
+         cell.coordinates_xyz = (double[3][3]){{-1}};
          cell.edge_type = edge_type;
          cell.num_corners = 3;
 
@@ -441,7 +421,7 @@ int main (void) {
          LLtoXYZ(0.0*YAC_RAD, 11*YAC_RAD, point_3d);
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords;
-         cell.coordinates_xyz = (double[3*3]){-1};
+         cell.coordinates_xyz = (double[3][3]){{-1}};
          cell.edge_type = edge_type[i];
          cell.num_corners = 3;
 
@@ -470,7 +450,7 @@ int main (void) {
          LLtoXYZ(0.0*YAC_RAD, 7.0*YAC_RAD, point_3d);
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords;
-         cell.coordinates_xyz = (double[4*3]){-1};
+         cell.coordinates_xyz = (double[4][3]){{-1}};
          cell.edge_type = edge_type[i];
          cell.num_corners = 4;
 
@@ -499,7 +479,7 @@ int main (void) {
          LLtoXYZ(-2.5*YAC_RAD, 6.0*YAC_RAD, point_3d);
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords;
-         cell.coordinates_xyz = (double[4*3]){-1};
+         cell.coordinates_xyz = (double[4][3]){{-1}};
          cell.edge_type = edge_type[i];
          cell.num_corners = 4;
 
@@ -524,7 +504,7 @@ int main (void) {
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[4][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
@@ -550,13 +530,11 @@ int main (void) {
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[3*3]){-1};
+      cell.coordinates_xyz = (double[3][3]){{-1}};
       cell.edge_type = edge_type;
       cell.num_corners = 3;
 
-      for (unsigned i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       LLtoXYZ(-2.5132741229357842, -0.8511807007280388, point_3d);
       if (!yac_point_in_cell(point_3d, cell))

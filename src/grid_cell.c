@@ -61,7 +61,7 @@ static void ensure_grid_cell_size(
                                   sizeof(*(cell->coordinates_x)));
     cell->coordinates_y = realloc(cell->coordinates_y, num_corners *
                                   sizeof(*(cell->coordinates_y)));
-    cell->coordinates_xyz = realloc(cell->coordinates_xyz, 3 * num_corners *
+    cell->coordinates_xyz = realloc(cell->coordinates_xyz, num_corners *
                                     sizeof(*(cell->coordinates_xyz)));
     cell->edge_type = realloc(cell->edge_type, num_corners *
                               sizeof(*(cell->edge_type)));
@@ -78,7 +78,7 @@ void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
    memcpy(out_cell->coordinates_y, in_cell.coordinates_y,
           in_cell.num_corners * sizeof(*(out_cell->coordinates_y)));
    memcpy(out_cell->coordinates_xyz, in_cell.coordinates_xyz,
-          3 * in_cell.num_corners * sizeof(*(out_cell->coordinates_xyz)));
+          in_cell.num_corners * sizeof(*(out_cell->coordinates_xyz)));
    memcpy(out_cell->edge_type, in_cell.edge_type,
           in_cell.num_corners * sizeof(*(out_cell->edge_type)));
    out_cell->num_corners = in_cell.num_corners;
@@ -100,21 +100,21 @@ static void set_triangle(
   ensure_grid_cell_size(triangle, 3);
   triangle->coordinates_x[0] = cell.coordinates_x[idx[0]];
   triangle->coordinates_y[0] = cell.coordinates_y[idx[0]];
-  triangle->coordinates_xyz[0+0] = cell.coordinates_xyz[3*idx[0]+0];
-  triangle->coordinates_xyz[0+1] = cell.coordinates_xyz[3*idx[0]+1];
-  triangle->coordinates_xyz[0+2] = cell.coordinates_xyz[3*idx[0]+2];
+  triangle->coordinates_xyz[0][0] = cell.coordinates_xyz[idx[0]][0];
+  triangle->coordinates_xyz[0][1] = cell.coordinates_xyz[idx[0]][1];
+  triangle->coordinates_xyz[0][2] = cell.coordinates_xyz[idx[0]][2];
   triangle->edge_type[0] = GREAT_CIRCLE;
   triangle->coordinates_x[1] = cell.coordinates_x[idx[1]];
   triangle->coordinates_y[1] = cell.coordinates_y[idx[1]];
-  triangle->coordinates_xyz[3+0] = cell.coordinates_xyz[3*idx[1]+0];
-  triangle->coordinates_xyz[3+1] = cell.coordinates_xyz[3*idx[1]+1];
-  triangle->coordinates_xyz[3+2] = cell.coordinates_xyz[3*idx[1]+2];
+  triangle->coordinates_xyz[1][0] = cell.coordinates_xyz[idx[1]][0];
+  triangle->coordinates_xyz[1][1] = cell.coordinates_xyz[idx[1]][1];
+  triangle->coordinates_xyz[1][2] = cell.coordinates_xyz[idx[1]][2];
   triangle->edge_type[1] = GREAT_CIRCLE;
   triangle->coordinates_x[2] = cell.coordinates_x[idx[2]];
   triangle->coordinates_y[2] = cell.coordinates_y[idx[2]];
-  triangle->coordinates_xyz[6+0] = cell.coordinates_xyz[3*idx[2]+0];
-  triangle->coordinates_xyz[6+1] = cell.coordinates_xyz[3*idx[2]+1];
-  triangle->coordinates_xyz[6+2] = cell.coordinates_xyz[3*idx[2]+2];
+  triangle->coordinates_xyz[2][0] = cell.coordinates_xyz[idx[2]][0];
+  triangle->coordinates_xyz[2][1] = cell.coordinates_xyz[idx[2]][1];
+  triangle->coordinates_xyz[2][2] = cell.coordinates_xyz[idx[2]][2];
   triangle->edge_type[2] = GREAT_CIRCLE;
   triangle->num_corners = 3;
 }

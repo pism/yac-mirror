@@ -196,18 +196,18 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
 
    double middle_point[3];
 
-   middle_point[0] = 0;
-   middle_point[1] = 0;
-   middle_point[2] = 0;
+   middle_point[0] = 0.0;
+   middle_point[1] = 0.0;
+   middle_point[2] = 0.0;
 
    size_t num_corners = (size_t)(cell.num_corners);
 
    // compute the coordinates in rad and 3d
    for (size_t i = 0; i < num_corners; ++i) {
 
-      middle_point[0] += (cell.coordinates_xyz + 3 * i)[0];
-      middle_point[1] += (cell.coordinates_xyz + 3 * i)[1];
-      middle_point[2] += (cell.coordinates_xyz + 3 * i)[2];
+      middle_point[0] += cell.coordinates_xyz[i][0];
+      middle_point[1] += cell.coordinates_xyz[i][1];
+      middle_point[2] += cell.coordinates_xyz[i][2];
    }
 
    normalise_vector(middle_point);
@@ -215,14 +215,14 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    // compute the angle required for the bounding circle
    struct sin_cos_angle max_angle =
       compute_edge_inc_angle(
-         cell.coordinates_xyz+(num_corners-1)*3,
-         cell.coordinates_xyz, middle_point);
+         cell.coordinates_xyz[num_corners-1],
+         cell.coordinates_xyz[0], middle_point);
 
    for (size_t i = 0; i < num_corners-1; ++i) {
 
       struct sin_cos_angle curr_angle =
          compute_edge_inc_angle(
-            cell.coordinates_xyz+3*i, cell.coordinates_xyz+3*i+3, middle_point);
+            cell.coordinates_xyz[i], cell.coordinates_xyz[i+1], middle_point);
 
       if (compare_angles(max_angle, curr_angle) < 0) max_angle = curr_angle;
    }

@@ -80,7 +80,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.num_corners   = nct;
@@ -88,7 +88,7 @@ int main (void) {
 
   TargetCell.coordinates_x = malloc ( nct * sizeof(*TargetCell.coordinates_x) );
   TargetCell.coordinates_y = malloc ( nct * sizeof(*TargetCell.coordinates_y) );
-  TargetCell.coordinates_xyz = malloc ( 3 * nct * sizeof(*TargetCell.coordinates_xyz) );
+  TargetCell.coordinates_xyz = malloc ( nct * sizeof(*TargetCell.coordinates_xyz) );
 
 #ifdef VERBOSE
   printf (" ---------- test 1.) ----------- \n");
@@ -322,7 +322,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] =  -180.0*YAC_RAD;
@@ -440,7 +440,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] =    25.0*YAC_RAD;
@@ -527,7 +527,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] = 0.098707396293595859;
@@ -588,7 +588,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -0.5*YAC_RAD;
@@ -676,7 +676,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -0.5*YAC_RAD;
@@ -738,7 +738,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -1*YAC_RAD;
@@ -800,7 +800,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = 2.5034566458293663;
@@ -883,7 +883,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = 0.6626797003665970;
@@ -959,7 +959,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -2.1798479726998332;
@@ -1076,7 +1076,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
 
@@ -1161,7 +1161,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] =  3.1170489609836229;
@@ -1238,7 +1238,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.num_corners      = 3;
@@ -1301,7 +1301,7 @@ int main (void) {
                                     -1.2946756570757916,
                                     -1.2946797849754812,
                                     -1.2878469125666649},
-        .coordinates_xyz = (double[4*3]){-1},
+        .coordinates_xyz = (double[4][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 4},
        {.coordinates_x = (double[]){5.0078539201557488,
@@ -1312,7 +1312,7 @@ int main (void) {
                                     -1.3015127905423520,
                                     -1.3015170516000960,
                                     -1.2946840460332254},
-        .coordinates_xyz = (double[4*3]){-1},
+        .coordinates_xyz = (double[4][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 4},
        {.coordinates_x = (double[]){5.0078539201557488,
@@ -1323,7 +1323,7 @@ int main (void) {
                                     -1.2946797849754812,
                                     -1.2946840460332254,
                                     -1.2878513067824635},
-        .coordinates_xyz = (double[4*3]){-1},
+        .coordinates_xyz = (double[4][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 4},
        {.coordinates_x = (double[]){4.9999997254688875,
@@ -1334,7 +1334,7 @@ int main (void) {
                                     -1.3015085294846078,
                                     -1.3015127905423520,
                                     -1.2946797849754812},
-        .coordinates_xyz = (double[4*3]){-1},
+        .coordinates_xyz = (double[4][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 4}};
 
@@ -1347,7 +1347,7 @@ int main (void) {
                                    -1.2946797849754812,
                                    -1.2885438618239387,
                                    -1.2885438618239387},
-       .coordinates_xyz = (double[4*3]){-1},
+       .coordinates_xyz = (double[4][3]){{-1}},
        .edge_type = (enum yac_edge_type[]){LAT_CIRCLE, LON_CIRCLE,
                                            LAT_CIRCLE, LON_CIRCLE},
        .num_corners = 4};
@@ -1382,7 +1382,7 @@ int main (void) {
         .coordinates_y = (double[]){-0.0615856127966505,
                                     -0.1228534567110898,
                                     -0.1292806814915037},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3},
        {.coordinates_x = (double[]){-2.9440830021466091,
@@ -1391,7 +1391,7 @@ int main (void) {
         .coordinates_y = (double[]){-0.0558979744839555,
                                     -0.1228534567110898,
                                     -0.0615856127966505},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3}};
 
@@ -1402,7 +1402,7 @@ int main (void) {
        .coordinates_y = (double[]){-0.0961602003314924,
                                    -0.0622820530745658,
                                    -0.0933150814318732},
-       .coordinates_xyz = (double[3*3]){-1},
+       .coordinates_xyz = (double[3][3]){{-1}},
        .edge_type = quad_type,
        .num_corners = 3};
 
@@ -1436,7 +1436,7 @@ int main (void) {
         .coordinates_y = (double[]){0.6123031304013200,
                                     0.5471403770103002,
                                     0.6192726969308253},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3},
        {.coordinates_x = (double[]){2.8889398582596519,
@@ -1445,7 +1445,7 @@ int main (void) {
         .coordinates_y = (double[]){0.5392518296263771,
                                     0.5471403770103002,
                                     0.6123031304013200},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3},
        {.coordinates_x = (double[]){3.0187962726049782,
@@ -1454,7 +1454,7 @@ int main (void) {
         .coordinates_y = (double[]){0.4805223860987507,
                                     0.5471403770103002,
                                     0.4745836829538209},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3},
        {.coordinates_x = (double[]){2.9378118571213374,
@@ -1463,7 +1463,7 @@ int main (void) {
         .coordinates_y = (double[]){0.4745836829538209,
                                     0.5471403770103002,
                                     0.5392518296263771},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3},
        {.coordinates_x = (double[]){3.0565195473916882,
@@ -1472,7 +1472,7 @@ int main (void) {
         .coordinates_y = (double[]){0.5519553785110132,
                                     0.5471403770103002,
                                     0.4805223860987507},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3},
        {.coordinates_x = (double[]){3.0078074923914948,
@@ -1481,7 +1481,7 @@ int main (void) {
         .coordinates_y = (double[]){0.6192726969308253,
                                     0.5471403770103002,
                                     0.5519553785110132},
-        .coordinates_xyz = (double[3*3]){-1},
+        .coordinates_xyz = (double[3][3]){{-1}},
         .edge_type = quad_type,
         .num_corners = 3}};
 
@@ -1492,7 +1492,7 @@ int main (void) {
        .coordinates_y = (double[]){0.5498596133493898,
                                    0.5469967117356207,
                                    0.5140000458840724},
-       .coordinates_xyz = (double[3*3]){-1},
+       .coordinates_xyz = (double[3][3]){{-1}},
        .edge_type = quad_type,
        .num_corners = 3};
 

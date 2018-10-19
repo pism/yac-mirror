@@ -75,8 +75,8 @@ static int test_grid_cell_corner(
    return ((fabs(temp - cell_b.coordinates_x[corner_index_b]) < tol) &&
            (fabs(cell_a.coordinates_y[corner_index_a] -
                  cell_b.coordinates_y[corner_index_b]) < tol) &&
-           (get_vector_angle(cell_a.coordinates_xyz+corner_index_a*3,
-                             cell_b.coordinates_xyz+corner_index_b*3) < tol));
+           (get_vector_angle(cell_a.coordinates_xyz[corner_index_a],
+                             cell_b.coordinates_xyz[corner_index_b]) < tol));
 }
 
 static int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
@@ -178,19 +178,18 @@ static void test_grid_1x1(struct grid * grid, char * grid_name) {
 
   double ref_cell_coords_x[4] = {0.5,0.5,1.5,1.5};
   double ref_cell_coords_y[4] = {0.5,1.5,1.5,0.5};
-  double ref_cell_coords_xyz[4*3];
+  double ref_cell_coords_xyz[4][3];
 
   for (unsigned i = 0; i < 4; ++i) {
     ref_cell_coords_x[i] *= YAC_RAD;
     ref_cell_coords_y[i] *= YAC_RAD;
-    LLtoXYZ(ref_cell_coords_x[i], ref_cell_coords_y[i],
-            &(ref_cell_coords_xyz[i*3]));
+    LLtoXYZ(ref_cell_coords_x[i], ref_cell_coords_y[i], ref_cell_coords_xyz[i]);
   }
 
   ref_cell.num_corners = 4;
-  ref_cell.coordinates_x = &(ref_cell_coords_x[0]);
-  ref_cell.coordinates_y = &(ref_cell_coords_y[0]);
-  ref_cell.coordinates_xyz = &(ref_cell_coords_xyz[0]);
+  ref_cell.coordinates_x = ref_cell_coords_x;
+  ref_cell.coordinates_y = ref_cell_coords_y;
+  ref_cell.coordinates_xyz = ref_cell_coords_xyz;
 
 #ifdef VERBOSE
   printf("testing grid: %s\n", grid_name);
@@ -224,14 +223,14 @@ static void test_grid_2x2(
 
    double ref_cell_coords_x[4][4] = {{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1}};
    double ref_cell_coords_y[4][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2}};
-   double ref_cell_coords_xyz[4][4*3];
+   double ref_cell_coords_xyz[4][4][3];
 
    for ( i = 0; i < 4; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= YAC_RAD;
          ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
-                 &(ref_cell_coords_xyz[i][j*3]));
+                 ref_cell_coords_xyz[i][j]);
       }
    }
 
@@ -423,14 +422,14 @@ static void test_grid_2x3(
 
    double ref_cell_coords_x[6][4] = {{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1}};
    double ref_cell_coords_y[6][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2},{2,2,3,3},{2,2,3,3}};
-   double ref_cell_coords_xyz[6][4*3];
+   double ref_cell_coords_xyz[6][4][3];
 
    for ( i = 0; i < 6; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= YAC_RAD;
          ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
-                 &(ref_cell_coords_xyz[i][j*3]));
+                 ref_cell_coords_xyz[i][j]);
       }
    }
 
@@ -629,14 +628,14 @@ static void test_grid_3x2_1x0
                                      {60,180,180,60},{180,300,300,180},{300,60,60,300}};
    double ref_cell_coords_y[6][4] = {{-60,-60,0,0},{-60,-60,0,0},{-60,-60,0,0},
                                      {0,0,60,60},{0,0,60,60},{0,0,60,60}};
-   double ref_cell_coords_xyz[6][4*3];
+   double ref_cell_coords_xyz[6][4][3];
 
    for ( i = 0; i < 6; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= YAC_RAD;
          ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
-                 &(ref_cell_coords_xyz[i][j*3]));
+                 ref_cell_coords_xyz[i][j]);
       }
    }
 
@@ -897,14 +896,14 @@ static void test_grid_3x3_1x0(
    double ref_cell_coords_y[9][4] = {{-90,-90,-30,-30},{-90,-90,-30,-30},{-90,-90,-30,-30},
                                      {-30,-30,30,30},{-30,-30,30,30},{-30,-30,30,30},
                                      {30,30,90,90},{30,30,90,90},{30,30,90,90}};
-   double ref_cell_coords_xyz[9][4*3];
+   double ref_cell_coords_xyz[9][4][3];
 
    for ( i = 0; i < 9; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= YAC_RAD;
          ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
-                 &(ref_cell_coords_xyz[i][j*3]));
+                 ref_cell_coords_xyz[i][j]);
       }
    }
 
@@ -1507,8 +1506,8 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
 
         unsigned j = (a.num_corners + start + order * i) % a.num_corners;
 
-        if (get_vector_angle(a.coordinates_xyz + i * 3,
-                             b.coordinates_xyz + j * 3) > tol)
+        if (get_vector_angle(a.coordinates_xyz[i],
+                             b.coordinates_xyz[j]) > tol)
           ++differences;
 
         if (fabs(a.coordinates_y[i] - b.coordinates_y[j]) > tol)
@@ -1724,13 +1723,13 @@ static void check_cell_triangulation(
 
   double tmp_coordinates_x[2][num_corners];
   double tmp_coordinates_y[2][num_corners];
-  double tmp_coordinates_xyz[2][3*num_corners];
+  double tmp_coordinates_xyz[2][num_corners][3];
   enum yac_edge_type tmp_edge_type[num_corners];
   for (size_t i = 0; i < num_corners; ++i) {
     tmp_coordinates_x[0][i] = YAC_RAD * coordinates_x[i];
     tmp_coordinates_y[0][i] = YAC_RAD * coordinates_y[i];
     LLtoXYZ(tmp_coordinates_x[0][i], tmp_coordinates_y[0][i],
-            &(tmp_coordinates_xyz[0][3*i]));
+            tmp_coordinates_xyz[0][3]);
     tmp_edge_type[i] = GREAT_CIRCLE;
   }
 
@@ -1768,9 +1767,9 @@ static void check_cell_triangulation(
         unsigned idx = (order*k+j+num_corners)%num_corners;
         tmp_cell.coordinates_x[k] = tmp_coordinates_x[0][idx];
         tmp_cell.coordinates_y[k] = tmp_coordinates_y[0][idx];
-        tmp_cell.coordinates_xyz[3*k+0] = tmp_coordinates_xyz[0][3*idx+0];
-        tmp_cell.coordinates_xyz[3*k+1] = tmp_coordinates_xyz[0][3*idx+1];
-        tmp_cell.coordinates_xyz[3*k+2] = tmp_coordinates_xyz[0][3*idx+2];
+        tmp_cell.coordinates_xyz[k][0] = tmp_coordinates_xyz[0][idx][0];
+        tmp_cell.coordinates_xyz[k][1] = tmp_coordinates_xyz[0][idx][1];
+        tmp_cell.coordinates_xyz[k][2] = tmp_coordinates_xyz[0][idx][2];
       }
 
       // for all start corners of the triangulation

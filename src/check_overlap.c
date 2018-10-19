@@ -65,15 +65,15 @@ static inline void get_edge(struct grid_cell const cell, size_t edge_index,
 
    edge->points[0].lon = cell.coordinates_x[edge_index];
    edge->points[0].lat = cell.coordinates_y[edge_index];
-   double * a_ = cell.coordinates_xyz + edge_index * 3, * b_;
+   double * a_ = cell.coordinates_xyz[edge_index], * b_;
    if (edge_index < num_corners - 1) {
       edge->points[1].lon = cell.coordinates_x[edge_index+1];
       edge->points[1].lat = cell.coordinates_y[edge_index+1];
-      b_ = cell.coordinates_xyz + edge_index * 3 + 3;
+      b_ = cell.coordinates_xyz[edge_index+1];
    } else {
       edge->points[1].lon = cell.coordinates_x[0];
       edge->points[1].lat = cell.coordinates_y[0];
-      b_ = cell.coordinates_xyz;
+      b_ = cell.coordinates_xyz[0];
    }
    *a = a_;
    *b = b_;
@@ -114,8 +114,8 @@ static int point_in_cell_generic(
    // for all edges of cell
    for (size_t i = 0; i < (size_t)(cell.num_corners); ++i) {
 
-      double * a = cell.coordinates_xyz + i * 3;
-      double * b = cell.coordinates_xyz + ((i+1)%cell.num_corners) * 3;
+      double * a = cell.coordinates_xyz[i];
+      double * b = cell.coordinates_xyz[(i+1)%cell.num_corners];
 
       int ret_value;
       double p[3], q[3];
@@ -177,9 +177,9 @@ static int point_in_cell_generic(
 static int point_in_cell_unstruct_triangle(
   double point_coords[3], struct grid_cell cell) {
 
-  double * a = cell.coordinates_xyz + 0;
-  double * b = cell.coordinates_xyz + 3;
-  double * c = cell.coordinates_xyz + 6;
+  double * a = cell.coordinates_xyz[0];
+  double * b = cell.coordinates_xyz[1];
+  double * c = cell.coordinates_xyz[2];
 
   double cross_edges[3][3];
 
@@ -266,9 +266,9 @@ static int point_in_cell_unstruct_triangle(
 static int any_point_in_cell_unstruct_triangle(
   double * point_coords, size_t num_points, struct grid_cell cell) {
 
-  double * a = cell.coordinates_xyz + 0;
-  double * b = cell.coordinates_xyz + 3;
-  double * c = cell.coordinates_xyz + 6;
+  double * a = cell.coordinates_xyz[0];
+  double * b = cell.coordinates_xyz[1];
+  double * c = cell.coordinates_xyz[2];
 
   double cross_edges[3][3];
 
@@ -387,10 +387,10 @@ static inline double dotproduct(double a[], double b[]) {
 static int point_in_cell_unstruct_quad(
   double point_coords[3], struct grid_cell cell) {
 
-  double * a = cell.coordinates_xyz + 0;
-  double * b = cell.coordinates_xyz + 3;
-  double * c = cell.coordinates_xyz + 6;
-  double * d = cell.coordinates_xyz + 9;
+  double * a = cell.coordinates_xyz[0];
+  double * b = cell.coordinates_xyz[1];
+  double * c = cell.coordinates_xyz[2];
+  double * d = cell.coordinates_xyz[3];
 
   double cross[4][3];
 
@@ -447,10 +447,10 @@ static int point_in_cell_unstruct_quad(
 static int any_point_in_cell_unstruct_quad(
   double * point_coords, size_t num_points, struct grid_cell cell) {
 
-  double * a = cell.coordinates_xyz + 0;
-  double * b = cell.coordinates_xyz + 3;
-  double * c = cell.coordinates_xyz + 6;
-  double * d = cell.coordinates_xyz + 9;
+  double * a = cell.coordinates_xyz[0];
+  double * b = cell.coordinates_xyz[1];
+  double * c = cell.coordinates_xyz[2];
+  double * d = cell.coordinates_xyz[3];
 
   double cross[4][3];
 
@@ -588,7 +588,7 @@ static inline int inside (struct grid_cell const cell_a,
 
   return
     any_point_in_cell2(
-      cell_b.coordinates_xyz, cell_b.num_corners, cell_a, circle_a);
+      cell_b.coordinates_xyz[0], cell_b.num_corners, cell_a, circle_a);
 }
 
 static inline int exact (struct grid_cell const cell_a, 
@@ -599,12 +599,12 @@ static inline int exact (struct grid_cell const cell_a,
    for (size_t i = 0; i < (size_t)(cell_a.num_corners); ++i) {
       for (size_t j = 0; j < (size_t)(cell_b.num_corners); ++j) {
 
-         if ((fabs(cell_a.coordinates_xyz[0+3*i] -
-                   cell_b.coordinates_xyz[0+3*j]) < tol) &&
-             (fabs(cell_a.coordinates_xyz[1+3*i] -
-                   cell_b.coordinates_xyz[1+3*j]) < tol) &&
-             (fabs(cell_a.coordinates_xyz[2+3*i] -
-                   cell_b.coordinates_xyz[2+3*j]) < tol)) {
+         if ((fabs(cell_a.coordinates_xyz[i][0] -
+                   cell_b.coordinates_xyz[j][0]) < tol) &&
+             (fabs(cell_a.coordinates_xyz[i][1] -
+                   cell_b.coordinates_xyz[j][1]) < tol) &&
+             (fabs(cell_a.coordinates_xyz[i][2] -
+                   cell_b.coordinates_xyz[j][2]) < tol)) {
 
             if (++n > 2) return 1;
             break;

@@ -76,12 +76,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4*3]){-1};
+      A.coordinates_xyz = (double[4][3]){{-1}};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4*3]){-1};
+      B.coordinates_xyz = (double[4][3]){{-1}};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -118,12 +118,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4*3]){-1};
+      A.coordinates_xyz = (double[4][3]){{-1}};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4*3]){-1};
+      B.coordinates_xyz = (double[4][3]){{-1}};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -162,12 +162,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4*3]){-1};
+      A.coordinates_xyz = (double[4][3]){{-1}};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4*3]){-1};
+      B.coordinates_xyz = (double[4][3]){{-1}};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -195,7 +195,7 @@ int main (void) {
          .coordinates_y = (double[]){29.985135606599414,
                                      28.126432046539517,
                                      28.126432046539499},
-         .coordinates_xyz = (double[3*3]){-1},
+         .coordinates_xyz = (double[3][3]){{-1}},
          .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE, GREAT_CIRCLE,
                                              GREAT_CIRCLE},
          .num_corners = 3};
@@ -203,7 +203,7 @@ int main (void) {
       struct grid_cell B = (struct grid_cell) {
          .coordinates_x = (double[]){0, 1.40625, 1.40625, 0},
          .coordinates_y = (double[]){29.53125, 29.53125, 30.9375, 30.9375},
-         .coordinates_xyz = (double[4*3]){-1},
+         .coordinates_xyz = (double[4][3]){{-1}},
          .edge_type = (enum yac_edge_type[]){LAT_CIRCLE, LON_CIRCLE,
                                              LAT_CIRCLE, LON_CIRCLE},
          .num_corners = 4};
@@ -251,12 +251,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4*3]){-1};
+      A.coordinates_xyz = (double[4][3]){{-1}};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4*3]){-1};
+      B.coordinates_xyz = (double[4][3]){{-1}};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -294,12 +294,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4*3]){-1};
+      A.coordinates_xyz = (double[4][3]){{-1}};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4*3]){-1};
+      B.coordinates_xyz = (double[4][3]){{-1}};
       B.num_corners = 4;
       B.edge_type = edge_type;
 

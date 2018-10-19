@@ -501,7 +501,7 @@ static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
    if (num_corners > cell->array_size) {
       cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
       cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
-      cell->coordinates_xyz = realloc (cell->coordinates_xyz, 3 * num_corners * sizeof(cell->coordinates_xyz[0]));
+      cell->coordinates_xyz = realloc (cell->coordinates_xyz, num_corners * sizeof(cell->coordinates_xyz[0]));
       cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
       cell->array_size = num_corners;
    }
@@ -518,11 +518,11 @@ static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
    for (i = 0; i < 4; ++i) {
       cell->coordinates_x[i] = reg2d_grid->cell_corners_x[x_indices[i]];
       cell->coordinates_y[i] = reg2d_grid->cell_corners_y[y_indices[i]];
-      cell->coordinates_xyz[0+i*3] = reg2d_grid->cos_cell_corners_x[x_indices[i]] *
-                                     reg2d_grid->cos_cell_corners_y[y_indices[i]];
-      cell->coordinates_xyz[1+i*3] = reg2d_grid->sin_cell_corners_x[x_indices[i]] *
-                                     reg2d_grid->cos_cell_corners_y[y_indices[i]];
-      cell->coordinates_xyz[2+i*3] = reg2d_grid->sin_cell_corners_y[y_indices[i]];
+      cell->coordinates_xyz[i][0] = reg2d_grid->cos_cell_corners_x[x_indices[i]] *
+                                    reg2d_grid->cos_cell_corners_y[y_indices[i]];
+      cell->coordinates_xyz[i][1] = reg2d_grid->sin_cell_corners_x[x_indices[i]] *
+                                    reg2d_grid->cos_cell_corners_y[y_indices[i]];
+      cell->coordinates_xyz[i][2] = reg2d_grid->sin_cell_corners_y[y_indices[i]];
    }
 
 
@@ -540,8 +540,8 @@ static void get_grid_cell2_reg2d(struct grid * grid, unsigned cell_index,
    get_grid_cell_reg2d(grid, cell_index, cell);
 
    yac_get_cell_bounding_circle_reg_quad(
-    cell->coordinates_xyz+0, cell->coordinates_xyz+3,
-    cell->coordinates_xyz+6, bnd_circle);
+    cell->coordinates_xyz[0], cell->coordinates_xyz[1],
+    cell->coordinates_xyz[2], bnd_circle);
 }
 
 static unsigned const * get_corner_edges_reg2d(struct grid * grid, unsigned corner_index) {

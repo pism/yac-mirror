@@ -44,7 +44,7 @@ enum yac_edge_type {
 
 struct grid_cell {
    double * coordinates_x, * coordinates_y;
-   double * coordinates_xyz;
+   double (*coordinates_xyz)[3];
    enum yac_edge_type * edge_type;
    unsigned num_corners;
    unsigned array_size; //!< size in elements of the arrays: coordinates_x,

@@ -93,9 +93,9 @@ double yac_triangle_area ( struct grid_cell cell ) {
     return -1;
   }
 
-  triangle[0] = cell.coordinates_xyz + 0*3;
-  triangle[1] = cell.coordinates_xyz + 1*3;
-  triangle[2] = cell.coordinates_xyz + 2*3;
+  triangle[0] = cell.coordinates_xyz[0];
+  triangle[1] = cell.coordinates_xyz[1];
+  triangle[2] = cell.coordinates_xyz[2];
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -170,7 +170,7 @@ double yac_cell_area ( struct grid_cell cell ) {
 
   double area, s[M], ca[M], a[M], * p[M], u[M][3];
 
-  for (size_t i = 0; i < M; ++i) p[i] = cell.coordinates_xyz + i * 3;
+  for (size_t i = 0; i < M; ++i) p[i] = cell.coordinates_xyz[i];
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -479,8 +479,8 @@ double yac_pole_area ( struct grid_cell cell ) {
       double * a;
       double * b;
 
-      a = cell.coordinates_xyz + i * 3;
-      b = cell.coordinates_xyz + ((i+1)%M) * 3;
+      a = cell.coordinates_xyz[i];
+      b = cell.coordinates_xyz[(i+1)%M];
 
       double edge_direction = a[0]*b[1]-a[1]*b[0]; // 3. component of cross product
 
@@ -535,12 +535,12 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   if (M < 3) return 0.0;
 
   for (size_t i0 = M - 1, i1 = 0; i1 < M; i0 = i1, ++i1) {
-    norm[0] += cell.coordinates_xyz[1+i0*3]*cell.coordinates_xyz[2+i1*3] -
-               cell.coordinates_xyz[1+i1*3]*cell.coordinates_xyz[2+i0*3];
-    norm[1] += cell.coordinates_xyz[2+i0*3]*cell.coordinates_xyz[0+i1*3] -
-               cell.coordinates_xyz[2+i1*3]*cell.coordinates_xyz[0+i0*3];
-    norm[2] += cell.coordinates_xyz[0+i0*3]*cell.coordinates_xyz[1+i1*3] -
-               cell.coordinates_xyz[0+i1*3]*cell.coordinates_xyz[1+i0*3];
+    norm[0] += cell.coordinates_xyz[i0][1]*cell.coordinates_xyz[i1][2] -
+               cell.coordinates_xyz[i1][1]*cell.coordinates_xyz[i0][2];
+    norm[1] += cell.coordinates_xyz[i0][2]*cell.coordinates_xyz[i1][0] -
+               cell.coordinates_xyz[i1][2]*cell.coordinates_xyz[i0][0];
+    norm[2] += cell.coordinates_xyz[i0][0]*cell.coordinates_xyz[i1][1] -
+               cell.coordinates_xyz[i1][0]*cell.coordinates_xyz[i0][1];
   };
 
   return 0.5 * sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2]);
@@ -566,25 +566,25 @@ double yac_huiliers_area (struct grid_cell cell) {
     lat_flag |= cell.edge_type[i] == LAT_CIRCLE;
 
   if (M == 3 && !lat_flag)
-    return fabs(tri_area(cell.coordinates_xyz + 0*3,
-                         cell.coordinates_xyz + 1*3,
-                         cell.coordinates_xyz + 2*3));
+    return fabs(tri_area(cell.coordinates_xyz[0],
+                         cell.coordinates_xyz[1],
+                         cell.coordinates_xyz[2]));
 
   // sum areas around cell
   double area = 0.0;
 
   for (size_t i = 2; i < M; ++i) {
 
-    double tmp_area = tri_area(cell.coordinates_xyz + 0*3,
-                               cell.coordinates_xyz + (i-1)*3,
-                               cell.coordinates_xyz + i * 3);
+    double tmp_area = tri_area(cell.coordinates_xyz[0],
+                               cell.coordinates_xyz[i-1],
+                               cell.coordinates_xyz[i]);
 
     double norm[3];
 
-    if (compute_norm_vector(cell.coordinates_xyz + (i-1) * 3,
-                            cell.coordinates_xyz + i * 3, norm)) continue;
+    if (compute_norm_vector(cell.coordinates_xyz[i-1],
+                            cell.coordinates_xyz[i], norm)) continue;
 
-    double scalar_base = scalar_product(norm, cell.coordinates_xyz + 0*3);
+    double scalar_base = scalar_product(norm, cell.coordinates_xyz[0]);
 
     if (scalar_base > 0) area += tmp_area;
     else area -= tmp_area;
@@ -599,9 +599,9 @@ double yac_huiliers_area (struct grid_cell cell) {
 
         size_t i_ = (i+1)%cell.num_corners;
 
-        area += lat_edge_correction(cell.coordinates_xyz + 0 * 3,
-                                    cell.coordinates_xyz + i * 3,
-                                    cell.coordinates_xyz + i_ * 3,
+        area += lat_edge_correction(cell.coordinates_xyz[0],
+                                    cell.coordinates_xyz[i],
+                                    cell.coordinates_xyz[i_],
                                     cell.coordinates_x[i],
                                     cell.coordinates_x[i_]);
       }

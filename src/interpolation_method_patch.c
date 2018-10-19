@@ -1238,15 +1238,15 @@ do_search_final_patch ( struct search_data_patch * data ) {
            struct grid_cell * src_cell = &(data->weight_provenance[n].overlaps[i].SourceCell);
 
            if ( num_corners == 3 ) {
-              triangle[itria].a[0] = src_cell->coordinates_xyz[0+0*3];
-              triangle[itria].a[1] = src_cell->coordinates_xyz[1+0*3];
-              triangle[itria].a[2] = src_cell->coordinates_xyz[2+0*3];
-              triangle[itria].b[0] = src_cell->coordinates_xyz[0+1*3];
-              triangle[itria].b[1] = src_cell->coordinates_xyz[1+1*3];
-              triangle[itria].b[2] = src_cell->coordinates_xyz[2+1*3];
-              triangle[itria].c[0] = src_cell->coordinates_xyz[0+2*3];
-              triangle[itria].c[1] = src_cell->coordinates_xyz[1+2*3];
-              triangle[itria].c[2] = src_cell->coordinates_xyz[2+2*3];
+              triangle[itria].a[0] = src_cell->coordinates_xyz[0][0];
+              triangle[itria].a[1] = src_cell->coordinates_xyz[0][1];
+              triangle[itria].a[2] = src_cell->coordinates_xyz[0][2];
+              triangle[itria].b[0] = src_cell->coordinates_xyz[1][0];
+              triangle[itria].b[1] = src_cell->coordinates_xyz[1][1];
+              triangle[itria].b[2] = src_cell->coordinates_xyz[1][2];
+              triangle[itria].c[0] = src_cell->coordinates_xyz[2][0];
+              triangle[itria].c[1] = src_cell->coordinates_xyz[2][1];
+              triangle[itria].c[2] = src_cell->coordinates_xyz[2][2];
 
               num_total_gausspoints[i] = num_gauss_points ;
 
@@ -1262,9 +1262,9 @@ do_search_final_patch ( struct search_data_patch * data ) {
               polygon[ipoly].z = malloc(num_corners * sizeof(*(polygon[ipoly].z)));
 
               for ( nc = 0; nc < num_corners; ++nc ) {
-                 polygon[ipoly].x[nc] = src_cell->coordinates_xyz[0+nc*3];
-                 polygon[ipoly].y[nc] = src_cell->coordinates_xyz[1+nc*3];
-                 polygon[ipoly].z[nc] = src_cell->coordinates_xyz[2+nc*3];
+                 polygon[ipoly].x[nc] = src_cell->coordinates_xyz[nc][0];
+                 polygon[ipoly].y[nc] = src_cell->coordinates_xyz[nc][1];
+                 polygon[ipoly].z[nc] = src_cell->coordinates_xyz[nc][2];
               }
 
               num_total_gausspoints[i] = num_corners * num_gauss_points;
@@ -2252,7 +2252,7 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
           malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
-          malloc ( 3 * num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
+          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
 
         yac_comm_unpack(msg.buffer, msg.count, &position,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
@@ -2267,7 +2267,7 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
         for ( unsigned nc = 0; nc < num_corners; ++nc)
            LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nc],
-                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nc);
+                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz[nc]);
      }
   }
 
