@@ -99,7 +99,7 @@ static void set_triangle(
 
   ensure_grid_cell_size(triangle, 3);
   for (size_t i = 0; i < 3; ++i) {
-    size_t curr_idx = idx[0];
+    size_t curr_idx = idx[i];
     triangle->coordinates_x[i] = cell.coordinates_x[curr_idx];
     triangle->coordinates_y[i] = cell.coordinates_y[curr_idx];
     triangle->coordinates_xyz[i][0] = cell.coordinates_xyz[curr_idx][0];

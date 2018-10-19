@@ -1730,8 +1730,6 @@ static void check_cell_triangulation(
   for (size_t i = 0; i < num_corners; ++i) {
     tmp_coordinates_x[0][i] = YAC_RAD * coordinates_x[i];
     tmp_coordinates_y[0][i] = YAC_RAD * coordinates_y[i];
-    LLtoXYZ(tmp_coordinates_x[0][i], tmp_coordinates_y[0][i],
-            tmp_coordinates_xyz[0][3]);
     tmp_edge_type[i] = GREAT_CIRCLE;
   }
 
@@ -1743,6 +1741,7 @@ static void check_cell_triangulation(
                              .edge_type = tmp_edge_type,
                              .num_corners = num_corners,
                              .array_size = num_corners};
+    generate_XYZ(cell);
 
     cell_area = yac_huiliers_area(cell);
   }
