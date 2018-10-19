@@ -7,8 +7,8 @@ Description of examples
 3.) Sequential coupling with YAC
 4.) Dummy components for functionality tests
 5.) Performance measurement
-6.) ???
-7.) Comparison of functionality with OASIS3-MCT
+6.) Multiple component coupling
+7.) Complex coupling setup based on OASIS3-MCT paper
 8.) YAC IO Server
 
 
@@ -170,7 +170,7 @@ b) perf_toy_icon.c
 
 
 7.) Complex coupling setup based on OASIS3-MCT paper
----------------------------------------------------
+----------------------------------------------------
 
   OASIS3_MCT_example.c
 
@@ -184,6 +184,7 @@ b) perf_toy_icon.c
 
     The following script contains the run configuration for this example:
       OASIS3_MCT_example.sh
+
 
 8.) YAC IO Server
 -----------------
