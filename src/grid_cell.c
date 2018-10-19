@@ -53,7 +53,7 @@ void yac_init_grid_cell(struct grid_cell * cell) {
 }
 
 static void ensure_grid_cell_size(
-  struct grid_cell * cell, unsigned num_corners) {
+  struct grid_cell * cell, size_t num_corners) {
 
   if (num_corners > cell->array_size) {
 
@@ -222,8 +222,8 @@ void yac_triangulate_cell_indices(
 void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
 
   char * out = NULL;
-  unsigned out_array_size = 0;
-  unsigned out_size = 0;
+  size_t out_array_size = 0;
+  size_t out_size = 0;
 
   if (name != NULL) {
 
@@ -234,7 +234,7 @@ void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
       strcat(out, ":\n");
   }
 
-  for (unsigned i = 0; i < cell.num_corners; ++i) {
+  for (size_t i = 0; i < cell.num_corners; ++i) {
 
       char buffer[1024];
 

@@ -672,7 +672,9 @@ get_num_sampling_points ( struct weight_provenance weight_provenance,
          *num_cells = *num_cells+1;
       }
       else {
-         *num_sampling_points += weight_provenance.overlaps[i].SourceCell.num_corners * num_gauss_points;
+         *num_sampling_points +=
+            (unsigned)(weight_provenance.overlaps[i].SourceCell.num_corners) *
+            num_gauss_points;
          *num_polygons = *num_polygons + 1;
       }
    }
@@ -1235,7 +1237,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         for ( i = 0; i < num_source_cells; ++ i ) {
 
-           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+           size_t num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
            struct grid_cell * src_cell = &(data->weight_provenance[n].overlaps[i].SourceCell);
 
            if ( num_corners == 3 ) {
@@ -1254,7 +1256,6 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
               ++itria;
            }
            else {
-              unsigned nc;
 
               // \todo get rid of this malloc/free
 
@@ -1262,15 +1263,16 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
               polygon[ipoly].y = malloc(num_corners * sizeof(*(polygon[ipoly].y)));
               polygon[ipoly].z = malloc(num_corners * sizeof(*(polygon[ipoly].z)));
 
-              for ( nc = 0; nc < num_corners; ++nc ) {
+              for ( size_t nc = 0; nc < num_corners; ++nc ) {
                  polygon[ipoly].x[nc] = src_cell->coordinates_xyz[nc][0];
                  polygon[ipoly].y[nc] = src_cell->coordinates_xyz[nc][1];
                  polygon[ipoly].z[nc] = src_cell->coordinates_xyz[nc][2];
               }
 
-              num_total_gausspoints[i] = num_corners * num_gauss_points;
+              num_total_gausspoints[i] =
+                (unsigned)num_corners * num_gauss_points;
 
-              polygon[ipoly].num_vertices = num_corners;
+              polygon[ipoly].num_vertices = (unsigned)num_corners;
               ++ipoly;
            }
         }
@@ -1281,7 +1283,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         for ( i = 0; i < num_source_cells; ++ i ) {
 
-           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+           size_t num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
            if ( num_corners == 3 ) {
               yac_reference_to_xyz_triangle ( num_gauss_points, triangle[itria],
@@ -1291,7 +1293,9 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
            else {
               yac_reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly],
                                              abscissa_3d,
-                                             &sampling_points[i*3*num_corners*num_gauss_points] );
+                                             &sampling_points[
+                                                i*3*((unsigned)num_corners)*
+                                                num_gauss_points] );
               ++ipoly;
            }
         }
@@ -1332,13 +1336,12 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         /* 2nd) Get the weights for all corner points of the target cell if necessary */
         if ( 0.0 < corner_weight) {
-          unsigned num_corners;
-          num_corners = data->weight_provenance[n].TargetCell.num_corners;
+          size_t num_corners = data->weight_provenance[n].TargetCell.num_corners;
           double ** corner_weights = (double **) malloc(num_corners*sizeof(double *));
 #ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
-          printf ( "cell %i has %i corners\n",n,num_corners );
+          printf ( "cell %i has %zu corners\n",n,num_corners );
 #endif
-          for (unsigned corner = 0; corner < num_corners; ++corner) {
+          for (size_t corner = 0; corner < num_corners; ++corner) {
             corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
             yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points,
                 data->weight_provenance[n].TargetCell.coordinates_xyz[corner], PT );
@@ -1346,7 +1349,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
                 num_total_gausspoints, PT, corner_weights[corner] );
 #ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
             for (unsigned k = 0; k < num_source_cells; ++k) {
-              printf ("cell[%i], corner[%i], source cell [%i], corner weights: %f \n",n,corner,k,corner_weights[corner][k]);
+              printf ("cell[%i], corner[%zu], source cell [%i], corner weights: %f \n",n,corner,k,corner_weights[corner][k]);
             }
             printf ( "------ next corner -------\n" );
 #endif
@@ -1359,7 +1362,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
           // placeholder for inverse distance sum
           double distance_sum = 0.0;
 
-          for (unsigned corner = 0; corner < num_corners; ++corner) {
+          for (size_t corner = 0; corner < num_corners; ++corner) {
             // compute corner locations in rad and compute the distance
             corner_distances[corner] = get_vector_angle(data->coordinates_xyz[n],
                 data->weight_provenance[n].TargetCell.coordinates_xyz[corner]);
@@ -1367,10 +1370,10 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
           }
           distance_sum = 1.0 / distance_sum;
           // finally compute the distance weights for each corner
-          for (unsigned corner = 0; corner < num_corners; ++corner) {
+          for (size_t corner = 0; corner < num_corners; ++corner) {
             corner_distance_weights[corner] = 1.0 / corner_distances[corner]*distance_sum;
 #ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
-            printf ( "corner_distance_weights[%d] = %g\n",corner,corner_distance_weights[corner] );
+            printf ( "corner_distance_weights[%zu] = %g\n",corner,corner_distance_weights[corner] );
 #endif
           }
 
@@ -1387,16 +1390,16 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
             // reset for summation
             data->weight_provenance[n].weight[i] = 0.0;
 
-            for (unsigned corner = 0; corner < num_corners; ++corner) {
-              data->weight_provenance[n].weight[i] += corner_distance_weights[corner]*corner_weights[corner][i];
+            for (size_t corner = 0; corner < num_corners; ++corner) {
+              data->weight_provenance[n].weight[i] +=
+                corner_distance_weights[corner]*corner_weights[corner][i];
             }
             /* 5th) attach the user given parameter to shift the interpolation between target center and corners */
             data->weight_provenance[n].weight[i] = corner_weight * data->weight_provenance[n].weight[i] + (1.0 - corner_weight)*targetPointWeightAtSourceCell;
           }
           /* }}} */
-          for (unsigned corner = 0; corner < num_corners; ++corner) {
+          for (size_t corner = 0; corner < num_corners; ++corner)
             free(corner_weights[corner]);
-          }
           free(corner_weights);
         }
 
@@ -1939,11 +1942,11 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
     yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &(weight_provenance[n].TargetCell) );
 
 #ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
-    for (unsigned i = 0; i < weight_provenance[n].TargetCell.num_corners; ++i) {
-      printf( "CORNERLOOP corner_x_coordinates[%d][%d]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_x[i] );
-      printf( "CORNERLOOP corner_y_coordinates[%d][%d]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_y[i] );
+    for (size_t i = 0; i < weight_provenance[n].TargetCell.num_corners; ++i) {
+      printf( "CORNERLOOP corner_x_coordinates[%d][%zu]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_x[i] );
+      printf( "CORNERLOOP corner_y_coordinates[%d][%zu]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_y[i] );
     } // for ( i < TargetCell.num_corners)
-    printf ( "CORNER number[%d] : %d\n",n,weight_provenance[n].TargetCell.num_corners );
+    printf ( "CORNER number[%d] : %zu\n",n,weight_provenance[n].TargetCell.num_corners );
 #endif
 
     // set up prerequisites for communication among source processes
@@ -2101,11 +2104,14 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
            send_msg[index].buffer_size +=
               (size_t)yac_comm_pack_size(
-                 3*weight_provenance[n].num_overlaps + 2, COMM_INT,
+                 2*weight_provenance[n].num_overlaps + 2, COMM_INT,
                  domain_comm);
+           send_msg[index].buffer_size +=
+              (size_t)yac_comm_pack_size(
+                 weight_provenance[n].num_overlaps, COMM_SIZE_T, domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
-              unsigned num_corners =
+              size_t num_corners =
                  weight_provenance[n].overlaps[i].SourceCell.num_corners;
               send_msg[index].buffer_size +=
                  (size_t)yac_comm_pack_size(num_corners, COMM_INT, domain_comm);
@@ -2145,7 +2151,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-               unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
+               size_t num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
                yac_comm_pack(&(weight_provenance[n].overlaps[i].rank), 1, COMM_INT,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
@@ -2155,13 +2161,13 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
                              &send_msg[index].position, domain_comm);
 
-               yac_comm_pack(&(weight_provenance[n].overlaps[i].SourceCell.num_corners), 1, COMM_INT,
+               yac_comm_pack(&num_corners, 1, COMM_SIZE_T,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
                              &send_msg[index].position, domain_comm);
 
                int edge_type[num_corners];
 
-               for ( unsigned inum = 0; inum < num_corners; ++inum )
+               for ( size_t inum = 0; inum < num_corners; ++inum )
                   edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
 
                yac_comm_pack(edge_type, num_corners, COMM_INT,
@@ -2344,9 +2350,9 @@ recv_callback_patch_smooth_cells_cont ( struct communicator * comm,
                         1, COMM_INT, comm);
         yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
-                        1, COMM_INT, comm);
+                        1, COMM_SIZE_T, comm);
 
-        unsigned num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
+        size_t num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = num_corners;
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
@@ -2372,7 +2378,7 @@ recv_callback_patch_smooth_cells_cont ( struct communicator * comm,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
                         num_corners, COMM_DBLE, comm);
 
-        for ( unsigned nc = 0; nc < num_corners; ++nc)
+        for ( size_t nc = 0; nc < num_corners; ++nc)
            LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz[nc]);

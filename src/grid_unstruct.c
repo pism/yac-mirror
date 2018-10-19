@@ -693,9 +693,7 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
-   unsigned num_corners;
-
-   num_corners = get_num_cell_corners_unstruct(grid, cell_index);
+   size_t num_corners = (size_t)get_num_cell_corners_unstruct(grid, cell_index);
 
    // if the memory for the coordinates needs to be reallocated
    if (num_corners > cell->array_size) {
@@ -709,13 +707,12 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
    cell->num_corners = num_corners;
 
    // set the corners for of the cell
-   unsigned i;
    unsigned const * curr_vertex;
 
    curr_vertex = yac_get_dependencies_of_element (
       unstruct_grid->cell_to_vertex, cell_index);
 
-   for (i = 0; i < cell->num_corners; ++i) {
+   for (size_t i = 0; i < cell->num_corners; ++i) {
 
       cell->coordinates_x[i] = unstruct_grid->cell_corners_x[curr_vertex[i]];
       cell->coordinates_y[i] = unstruct_grid->cell_corners_y[curr_vertex[i]];
@@ -725,7 +722,7 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
    }
 
    // set the edge type for the cell
-   for (i = 0; i < cell->num_corners; ++i)
+   for (size_t i = 0; i < cell->num_corners; ++i)
          cell->edge_type[i] = GREAT_CIRCLE;
 }
 

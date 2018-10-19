@@ -2420,7 +2420,7 @@ static void inline compute_cell_barycenter(
   barycenter[0] = cell.coordinates_xyz[0][0];
   barycenter[1] = cell.coordinates_xyz[0][1];
   barycenter[2] = cell.coordinates_xyz[0][2];
-  for (unsigned i = 1; i < cell.num_corners; ++i) {
+  for (size_t i = 1; i < cell.num_corners; ++i) {
     barycenter[0] += cell.coordinates_xyz[i][0];
     barycenter[1] += cell.coordinates_xyz[i][1];
     barycenter[2] += cell.coordinates_xyz[i][2];
@@ -2929,7 +2929,7 @@ static void init_weight_provenance_data(
           .coordinates_xyz = (double[3][3]){},
           .edge_type =
             (enum yac_edge_type[]) {GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE},
-            .num_corners = 3, .array_size = 0};
+          .num_corners = 3, .array_size = 0};
         centroid_triangle.coordinates_xyz[0][0] = curr_src_cell_centroids[j][0];
         centroid_triangle.coordinates_xyz[0][1] = curr_src_cell_centroids[j][1];
         centroid_triangle.coordinates_xyz[0][2] = curr_src_cell_centroids[j][2];

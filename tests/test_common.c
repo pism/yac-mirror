@@ -40,7 +40,7 @@
 #include "test_common.h"
 
 void generate_XYZ(struct grid_cell cell) {
-  for (unsigned i = 0; i < cell.num_corners; ++i)
+  for (size_t i = 0; i < cell.num_corners; ++i)
     LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
             cell.coordinates_xyz[i]);
 }

@@ -561,7 +561,7 @@ void yac_xyz_triangle_to_reference ( unsigned num_points, struct xyz_triangle tr
 void yac_reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
                                          double * reference_location,
                                          double * transformed_location ) {
-  unsigned i, n;
+  unsigned i;
   static unsigned const dim = 2;
 
   double const xsi[4] = {-1.0,  1.0, 1.0, -1.0 };
@@ -572,7 +572,7 @@ void yac_reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell c
     transformed_location[i*dim+0] = 0.0;
     transformed_location[i*dim+1] = 0.0;
 
-    for ( n = 0; n < cell.num_corners; ++ n ) {
+    for ( size_t n = 0; n < cell.num_corners; ++ n ) {
 
       transformed_location[i*dim+0] += 0.25
         * ( 1 + xsi[n] * reference_location[i*dim+0] )

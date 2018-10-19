@@ -493,9 +493,7 @@ static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
 
    struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
 
-   unsigned num_corners;
-
-   num_corners = get_num_cell_corners_reg2d(grid, cell_index);
+   size_t num_corners = (size_t)get_num_cell_corners_reg2d(grid, cell_index);
 
    // if the memory for the coordinates needs to be reallocated
    if (num_corners > cell->array_size) {
@@ -756,7 +754,8 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
       get_grid_cell_reg2d(grid, i, &cell);
 
       // check the cell
-      if (yac_cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
+      if (yac_cell_covers_pole((unsigned)cell.num_corners,
+                               cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
             extent[1][1] = M_PI_2;

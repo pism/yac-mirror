@@ -57,13 +57,12 @@ double yac_cell_approx_area ( struct grid_cell cell ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
-  int m, M;
   // double SUM = 0.0;
   double area = 0.0;
 
-  M = cell.num_corners;
+  size_t M = cell.num_corners;
 
-  for ( m = 0; m < M; m++ )
+  for ( size_t m = 0; m < M; m++ )
     area += ( cell.coordinates_x[m] - cell.coordinates_x[(m+2)%M] ) *
               sin(cell.coordinates_y[(m+1)%M]);
 
@@ -166,7 +165,7 @@ double yac_cell_area ( struct grid_cell cell ) {
 
   const double tol = 1e-18;
 
-  size_t const M = (size_t)(cell.num_corners); // number of vertices
+  size_t const M = cell.num_corners; // number of vertices
 
   double area, s[M], ca[M], a[M], * p[M], u[M][3];
 
@@ -246,7 +245,7 @@ double yac_girards_area ( struct grid_cell cell  ) {
   const double tol = 1e-18;
   double area = 0.0;
 
-  size_t const M = (size_t)(cell.num_corners);
+  size_t const M = cell.num_corners;
   if (M < 3) return area;  // a degenerate cell
 
   double * theta = (double *)malloc ( M * sizeof(theta[0]) );
@@ -451,7 +450,7 @@ double yac_pole_area ( struct grid_cell cell ) {
 
   double area = 0.0;
 
-  size_t const M = (size_t)(cell.num_corners);
+  size_t const M = cell.num_corners;
 
   if (M < 2) return 0.0;
 
@@ -530,7 +529,7 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   */
 
   double norm[3] = {0,0,0};
-  size_t M = (size_t)(cell.num_corners);
+  size_t M = cell.num_corners;
 
   if (M < 3) return 0.0;
 
@@ -556,7 +555,7 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   */
 double yac_huiliers_area (struct grid_cell cell) {
 
-  size_t M = (size_t)(cell.num_corners);
+  size_t M = cell.num_corners;
 
   if (M < 2) return 0.0;
 

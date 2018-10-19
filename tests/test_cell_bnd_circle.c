@@ -315,7 +315,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
 static void test_circle(struct grid_cell cell, struct bounding_circle circle) {
 
-   for (unsigned i = 0; i < cell.num_corners; ++i)
+   for (size_t i = 0; i < cell.num_corners; ++i)
       if (!point_in_circle(cell.coordinates_xyz[i], circle))
          PUT_ERR("point is not in bounding circle\n");
 }
@@ -323,7 +323,7 @@ static void test_circle(struct grid_cell cell, struct bounding_circle circle) {
 static void test_cirumscribe_circle(
   struct grid_cell cell, struct bounding_circle circle) {
 
-   for (unsigned i = 0; i < cell.num_corners; ++i) {
+   for (size_t i = 0; i < cell.num_corners; ++i) {
 
       struct sin_cos_angle inc_angle =
         sum_angles_no_check(circle.inc_angle, SIN_COS_TOL);

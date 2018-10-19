@@ -112,7 +112,7 @@ static int point_in_cell_generic(
    edge_crossings = 0;
 
    // for all edges of cell
-   for (size_t i = 0; i < (size_t)(cell.num_corners); ++i) {
+   for (size_t i = 0; i < cell.num_corners; ++i) {
 
       double * a = cell.coordinates_xyz[i];
       double * b = cell.coordinates_xyz[(i+1)%cell.num_corners];
@@ -596,8 +596,8 @@ static inline int exact (struct grid_cell const cell_a,
 
    size_t n = 0;
 
-   for (size_t i = 0; i < (size_t)(cell_a.num_corners); ++i) {
-      for (size_t j = 0; j < (size_t)(cell_b.num_corners); ++j) {
+   for (size_t i = 0; i < cell_a.num_corners; ++i) {
+      for (size_t j = 0; j < cell_b.num_corners; ++j) {
 
          if ((fabs(cell_a.coordinates_xyz[i][0] -
                    cell_b.coordinates_xyz[j][0]) < tol) &&
@@ -719,19 +719,17 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
       double * a, * b, * c, * d;
       struct bounding_circle edge_bnd_circle_ab;
       struct bounding_circle edge_bnd_circle_cd;
-      size_t num_corners_a = (size_t)cell_a.num_corners;
-      size_t num_corners_b = (size_t)cell_b.num_corners;
 
       // Test intersection of two edges
-      for (size_t i = 0; i < num_corners_a; ++i) {
+      for (size_t i = 0; i < cell_a.num_corners; ++i) {
 
          get_edge(
-            cell_a, i, num_corners_a, &edge_a, &a, &b, &edge_bnd_circle_ab);
+            cell_a, i, cell_a.num_corners, &edge_a, &a, &b, &edge_bnd_circle_ab);
 
-         for (size_t j = 0; j < num_corners_b; ++j) {
+         for (size_t j = 0; j < cell_b.num_corners; ++j) {
 
             get_edge(
-               cell_b, j, num_corners_b, &edge_b, &c, &d, &edge_bnd_circle_cd);
+               cell_b, j, cell_b.num_corners, &edge_b, &c, &d, &edge_bnd_circle_cd);
 
             if (yac_extents_overlap(&edge_bnd_circle_ab, &edge_bnd_circle_cd) &&
                 yac_do_intersect (edge_a, a, b, edge_b, c, d)) return 1;

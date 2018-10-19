@@ -5836,13 +5836,14 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
   if (a.num_corners == 0) return 0;
 
   for (int order = -1; order <= 1; order += 2) {
-    for (unsigned start = 0; start < a.num_corners; ++start) {
+    for (int start = 0; start < (int)(a.num_corners); ++start) {
 
       int differences = 0;
 
-      for (unsigned i = 0; i < a.num_corners; ++i) {
+      for (int i = 0; i < (int)(a.num_corners); ++i) {
 
-        int j = (a.num_corners + start + order * i) % a.num_corners;
+        int j =
+          ((int)(a.num_corners) + start + order * i) % (int)(a.num_corners);
 
         if (get_vector_angle(a.coordinates_xyz[i], b.coordinates_xyz[j]) > tol)
           ++differences;
@@ -5853,8 +5854,9 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
                  (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
           ++differences;
         else if ((a.edge_type[i] == LAT_CIRCLE) !=
-                 (b.edge_type[(a.num_corners+j-(order<0))%a.num_corners] ==
-                  LAT_CIRCLE))
+                 (b.edge_type[
+                    (((int)(a.num_corners))+j-(order<0))%
+                    ((int)(a.num_corners))] == LAT_CIRCLE))
           ++differences;
       }
 
@@ -5869,8 +5871,7 @@ static void test_clipping(struct grid_cell cells[2],
                           struct grid_cell * ref_cells,
                           unsigned num_ref_cells) {
 
-  int order[2];
-  unsigned start[2];
+  int order[2], start[2];
   double mem_dummy[2][2][128];
   double mem_dummy_[2][128][3];
   enum yac_edge_type edge_dummy[2][128];
@@ -5886,21 +5887,26 @@ static void test_clipping(struct grid_cell cells[2],
                                     .num_corners = cells[1].num_corners}},
                    overlap_cell;
 
-  for (unsigned i = 0; i < num_ref_cells; ++i) generate_XYZ(ref_cells[i]);
+  for (int i = 0; i < (int)num_ref_cells; ++i)
+    generate_XYZ(ref_cells[i]);
 
   yac_init_grid_cell(&overlap_cell);
 
   for (order[0] = -1; order[0] <= 1; order[0] += 2) {
     for (order[1] = -1; order[1] <= 1; order[1] += 2) {
-      for (start[0] = 0; start[0] < cells[0].num_corners; ++start[0]) {
-        for (start[1] = 0; start[1] < cells[1].num_corners; ++start[1]) {
+      for (start[0] = 0; start[0] < (int)(cells[0].num_corners); ++start[0]) {
+        for (start[1] = 0; start[1] < (int)(cells[1].num_corners); ++start[1]) {
 
           for (int k = 0; k <= 1; ++k) {
-            for (unsigned i = 0; i < cells[k].num_corners; ++i) {
-              int j = (cells[k].num_corners+start[k]+i*order[k])%cells[k].num_corners;
+            for (int i = 0; i < ((int)(cells[k].num_corners)); ++i) {
+              int j =
+                (((int)(cells[k].num_corners))+start[k]+i*order[k])%
+                ((int)(cells[k].num_corners));
               test_cells[k].coordinates_x[i] = cells[k].coordinates_x[j];
               test_cells[k].coordinates_y[i] = cells[k].coordinates_y[j];
-              j = (cells[k].num_corners + j - (order[k] < 0))%cells[k].num_corners;
+              j =
+                (((int)(cells[k].num_corners)) + j - (order[k] < 0))%
+                ((int)(cells[k].num_corners));
               test_cells[k].edge_type[i] = cells[k].edge_type[j];
             }
             generate_XYZ(test_cells[k]);
@@ -5909,7 +5915,7 @@ static void test_clipping(struct grid_cell cells[2],
           for (int k = 0; k <= 1; ++k) {
             yac_cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
             int match = 0;
-            for (unsigned i = 0; i < num_ref_cells; ++i)
+            for (int i = 0; i < (int)num_ref_cells; ++i)
               match |= !compare_cells(overlap_cell, ref_cells[i]);
             if (!match)
               PUT_ERR("ERROR: wrong clipping cell\n");

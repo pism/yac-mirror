@@ -60,8 +60,8 @@ enum grid_type {
 static double const tol = 1.0e-12;
 
 static int test_grid_cell_corner(
-   struct grid_cell cell_a, unsigned corner_index_a,
-   struct grid_cell cell_b, unsigned corner_index_b) {
+   struct grid_cell cell_a, size_t corner_index_a,
+   struct grid_cell cell_b, size_t corner_index_b) {
 
    double temp;
 
@@ -81,7 +81,7 @@ static int test_grid_cell_corner(
 
 static int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
 
-   unsigned i, j;
+   size_t i, j;
 
    if (cell_a.num_corners != cell_b.num_corners) return 0;
 
@@ -1498,13 +1498,14 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
   if (a.num_corners == 0) return 0;
 
   for (int order = -1; order <= 1; order += 2) {
-    for (unsigned start = 0; start < a.num_corners; ++start) {
+    for (int start = 0; start < (int)(a.num_corners); ++start) {
 
       int differences = 0;
 
-      for (unsigned i = 0; i < a.num_corners; ++i) {
+      for (int i = 0; i < (int)(a.num_corners); ++i) {
 
-        unsigned j = (a.num_corners + start + order * i) % a.num_corners;
+        int j =
+          (((int)(a.num_corners)) + start + order * i) % ((int)(a.num_corners));
 
         if (get_vector_angle(a.coordinates_xyz[i],
                              b.coordinates_xyz[j]) > tol)
@@ -1516,7 +1517,8 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
                  (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
           ++differences;
         else if (a.edge_type[i] !=
-            b.edge_type[(a.num_corners+j-(order<0))%a.num_corners])
+                 b.edge_type[(((int)(a.num_corners))+j-(order<0))%
+                             ((int)(a.num_corners))])
           ++differences;
       }
 
@@ -1719,7 +1721,7 @@ static void test_edge_grid(
 }
 
 static void check_cell_triangulation(
-  double * coordinates_x, double * coordinates_y, unsigned num_corners) {
+  double * coordinates_x, double * coordinates_y, size_t num_corners) {
 
   double tmp_coordinates_x[2][num_corners];
   double tmp_coordinates_y[2][num_corners];
@@ -1746,7 +1748,7 @@ static void check_cell_triangulation(
   }
 
   struct grid_cell triangles[num_corners-2];
-  for (unsigned j = 0; j < num_corners-2; ++j)
+  for (size_t j = 0; j < num_corners-2; ++j)
     yac_init_grid_cell(&(triangles[j]));
 
   struct grid_cell tmp_cell =
@@ -1758,13 +1760,13 @@ static void check_cell_triangulation(
      .array_size = num_corners};
 
   // check both directions
-  for (unsigned order = -1; order < 2; order += 2) {
+  for (int order = -1; order < 2; order += 2) {
 
     // for all start corners
-    for (unsigned j = 0; j < num_corners; ++j) {
+    for (int j = 0; j < (int)num_corners; ++j) {
 
-      for (unsigned k = 0; k < num_corners; ++k) {
-        unsigned idx = (order*k+j+num_corners)%num_corners;
+      for (int k = 0; k < (int)num_corners; ++k) {
+        int idx = (order*k+j+((int)num_corners))%((int)num_corners);
         tmp_cell.coordinates_x[k] = tmp_coordinates_x[0][idx];
         tmp_cell.coordinates_y[k] = tmp_coordinates_y[0][idx];
         tmp_cell.coordinates_xyz[k][0] = tmp_coordinates_xyz[0][idx][0];
@@ -1773,7 +1775,7 @@ static void check_cell_triangulation(
       }
 
       // for all start corners of the triangulation
-      for (size_t k = 0; k < (size_t)num_corners; ++k) {
+      for (size_t k = 0; k < num_corners; ++k) {
 
         // compute triangulation
         yac_triangulate_cell(tmp_cell, k, triangles);
@@ -1781,7 +1783,7 @@ static void check_cell_triangulation(
         double total_area = 0.0;
 
         // for all triangles
-        for (unsigned l = 0; l < num_corners - 2; ++l) {
+        for (size_t l = 0; l < num_corners - 2; ++l) {
 
           if (triangles[l].num_corners != 3)
             PUT_ERR("wrong number of corners in triangle\n");
@@ -1795,7 +1797,7 @@ static void check_cell_triangulation(
     }
   }
 
-  for (unsigned j = 0; j < num_corners-2; ++j)
+  for (size_t j = 0; j < num_corners-2; ++j)
     yac_free_grid_cell(&(triangles[j]));
 }
 

@@ -236,7 +236,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
 
    unsigned const * curr_x_coords, * curr_y_coords;
 
-   unsigned i, j, k, num_corners;
+   unsigned i, k;
 
    num_cells = yac_get_num_grid_cells(grid_data);
    cell_to_bucket_dependencies_size = num_cells * 4;
@@ -249,12 +249,12 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    // for all cells
    for (i = 0; i < num_cells; ++i) {
 
-      num_corners = yac_get_num_cell_corners(grid_data, i);
+      size_t num_corners = (size_t)yac_get_num_cell_corners(grid_data, i);
 
       curr_x_coords = yac_get_cell_x_coord_indices(grid_data, i);
       curr_y_coords = yac_get_cell_y_coord_indices(grid_data, i);
 
-      for (j = 0; j < num_corners; ++j) {
+      for (size_t j = 0; j < num_corners; ++j) {
 
          curr_cell_x_corner = curr_x_coords[j];
          curr_cell_y_corner = curr_y_coords[j];
@@ -391,12 +391,14 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
    int found_y[grid_cell.num_corners];
    int position_y[grid_cell.num_corners];
 
-   yac_bisection_search(grid_cell.coordinates_x, grid_cell.num_corners,
+   yac_bisection_search(grid_cell.coordinates_x,
+                        (unsigned)(grid_cell.num_corners),
                         bucket_search->bucket_grid_x_coords,
                         (unsigned)(bucket_search->num_buckets[0])+1,
                         position_x, found_x, 2*M_PI);
 
-   yac_bisection_search(grid_cell.coordinates_y, grid_cell.num_corners,
+   yac_bisection_search(grid_cell.coordinates_y,
+                        (unsigned)(grid_cell.num_corners),
                         bucket_search->bucket_grid_y_coords,
                         (unsigned)(bucket_search->num_buckets[1])+1,
                         position_y, found_y, 0);
@@ -405,12 +407,12 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
    // generate initial cell->bucket dependency list
    //----------------------------------------------
 
-   unsigned j, k;
+   unsigned k;
    unsigned * buckets = NULL;
    unsigned buckets_size = 0;
    unsigned num_buckets = 0;
 
-   for (j = 0; j < grid_cell.num_corners; ++j) {
+   for (size_t j = 0; j < grid_cell.num_corners; ++j) {
 
       if (!found_x[j] || !found_y[j])
          continue;

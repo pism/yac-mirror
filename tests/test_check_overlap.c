@@ -208,13 +208,13 @@ int main (void) {
                                              LAT_CIRCLE, LON_CIRCLE},
          .num_corners = 4};
 
-      for (unsigned i = 0; i < A.num_corners; ++i ) {
+      for (size_t i = 0; i < A.num_corners; ++i ) {
          A.coordinates_x[i] *= YAC_RAD;
          A.coordinates_y[i] *= YAC_RAD;
       }
       generate_XYZ(A);
 
-      for (unsigned i = 0; i < B.num_corners; ++i ) {
+      for (size_t i = 0; i < B.num_corners; ++i ) {
          B.coordinates_x[i] *= YAC_RAD;
          B.coordinates_y[i] *= YAC_RAD;
       }

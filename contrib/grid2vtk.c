@@ -271,7 +271,7 @@ void yac_write_grid_cells_to_file(
   for (size_t i = 0; i < num_cells; ++i) {
 
     struct grid_cell * curr_cell = cells + i;
-    size_t num_edges = (size_t)(curr_cell->num_corners);
+    size_t num_edges = curr_cell->num_corners;
 
     size_t prev_num_points = num_points;
 

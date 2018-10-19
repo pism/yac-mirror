@@ -46,9 +46,9 @@ struct grid_cell {
    double * coordinates_x, * coordinates_y;
    double (*coordinates_xyz)[3];
    enum yac_edge_type * edge_type;
-   unsigned num_corners;
-   unsigned array_size; //!< size in elements of the arrays: coordinates_x,
-                        //!< coordinates_y, edge_type and 1/3 of coordinates_xyz
+   size_t num_corners;
+   size_t array_size; //!< size in elements of the arrays: coordinates_x,
+                      //!< coordinates_y, edge_type and 1/3 of coordinates_xyz
 };
 
 /**

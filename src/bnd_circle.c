@@ -200,7 +200,7 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    middle_point[1] = 0.0;
    middle_point[2] = 0.0;
 
-   size_t num_corners = (size_t)(cell.num_corners);
+   size_t num_corners = cell.num_corners;
 
    // compute the coordinates in rad and 3d
    for (size_t i = 0; i < num_corners; ++i) {

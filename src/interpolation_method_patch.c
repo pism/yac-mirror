@@ -670,7 +670,9 @@ get_num_sampling_points ( struct weight_provenance weight_provenance,
          *num_cells = *num_cells+1;
       }
       else {
-         *num_sampling_points += weight_provenance.overlaps[i].SourceCell.num_corners * num_gauss_points;
+         *num_sampling_points +=
+            (unsigned)(weight_provenance.overlaps[i].SourceCell.num_corners) *
+            num_gauss_points;
          *num_polygons = *num_polygons + 1;
       }
    }
@@ -1234,7 +1236,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
         for ( i = 0; i < num_source_cells; ++ i ) {
 
-           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+           size_t num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
            struct grid_cell * src_cell = &(data->weight_provenance[n].overlaps[i].SourceCell);
 
            if ( num_corners == 3 ) {
@@ -1253,7 +1255,6 @@ do_search_final_patch ( struct search_data_patch * data ) {
               ++itria;
            }
            else {
-              unsigned nc;
 
               // \todo get rid of this malloc/free
 
@@ -1261,15 +1262,16 @@ do_search_final_patch ( struct search_data_patch * data ) {
               polygon[ipoly].y = malloc(num_corners * sizeof(*(polygon[ipoly].y)));
               polygon[ipoly].z = malloc(num_corners * sizeof(*(polygon[ipoly].z)));
 
-              for ( nc = 0; nc < num_corners; ++nc ) {
+              for ( size_t nc = 0; nc < num_corners; ++nc ) {
                  polygon[ipoly].x[nc] = src_cell->coordinates_xyz[nc][0];
                  polygon[ipoly].y[nc] = src_cell->coordinates_xyz[nc][1];
                  polygon[ipoly].z[nc] = src_cell->coordinates_xyz[nc][2];
               }
 
-              num_total_gausspoints[i] = num_corners * num_gauss_points;
+              num_total_gausspoints[i] =
+                (unsigned)num_corners * num_gauss_points;
 
-              polygon[ipoly].num_vertices = num_corners;
+              polygon[ipoly].num_vertices = (unsigned)num_corners;
               ++ipoly;
            }
         }
@@ -1280,7 +1282,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
         for ( i = 0; i < num_source_cells; ++ i ) {
 
-           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+           size_t num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
            if ( num_corners == 3 ) {
               yac_reference_to_xyz_triangle ( num_gauss_points, triangle[itria],
@@ -1290,7 +1292,9 @@ do_search_final_patch ( struct search_data_patch * data ) {
            else {
               yac_reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly],
                                              abscissa_3d,
-                                             &sampling_points[i*3*num_corners*num_gauss_points] );
+                                             &sampling_points[
+                                                i * 3 * (unsigned)num_corners *
+                                                num_gauss_points] );
               ++ipoly;
            }
         }
@@ -1992,12 +1996,15 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
            send_msg[index].buffer_size +=
               (size_t)yac_comm_pack_size(
-                  3*weight_provenance[n].num_overlaps + 2, COMM_INT,
+                  2*weight_provenance[n].num_overlaps + 2, COMM_INT,
                   domain_comm);
+           send_msg[index].buffer_size +=
+              (size_t)yac_comm_pack_size(
+                  weight_provenance[n].num_overlaps, COMM_SIZE_T, domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
               unsigned num_corners =
-                 weight_provenance[n].overlaps[i].SourceCell.num_corners;
+                 (unsigned)(weight_provenance[n].overlaps[i].SourceCell.num_corners);
               send_msg[index].buffer_size +=
                  (size_t)yac_comm_pack_size(
                     num_corners, COMM_INT, domain_comm);
@@ -2005,7 +2012,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                  (size_t)yac_comm_pack_size(
                     2*num_corners, COMM_DBLE, domain_comm);
            }
-
         }
      }
 
@@ -2037,7 +2043,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-               unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
+               size_t num_corners =
+                  weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
                yac_comm_pack(&(weight_provenance[n].overlaps[i].rank), 1, COMM_INT,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
@@ -2047,13 +2054,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
                              &send_msg[index].position, domain_comm);
 
-               yac_comm_pack(&(weight_provenance[n].overlaps[i].SourceCell.num_corners), 1, COMM_INT,
+               yac_comm_pack(&num_corners, 1, COMM_SIZE_T,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
                              &send_msg[index].position, domain_comm);
 
                int edge_type[num_corners];
 
-               for ( unsigned inum = 0; inum < num_corners; ++inum )
+               for ( size_t inum = 0; inum < num_corners; ++inum )
                   edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
 
                yac_comm_pack(edge_type, num_corners, COMM_INT,
@@ -2236,9 +2243,9 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
                         1, COMM_INT, comm);
         yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
-                        1, COMM_INT, comm);
+                        1, COMM_SIZE_T, comm);
 
-        unsigned num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
+        size_t num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = num_corners;
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
@@ -2264,7 +2271,7 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
                         num_corners, COMM_DBLE, comm);
 
-        for ( unsigned nc = 0; nc < num_corners; ++nc)
+        for ( size_t nc = 0; nc < num_corners; ++nc)
            LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz[nc]);

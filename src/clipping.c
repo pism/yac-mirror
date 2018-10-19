@@ -217,10 +217,10 @@ void yac_compute_concave_overlap_info (size_t N,
           target_partial_cell.coordinates_y);
 
   for ( size_t num_corners = 0;
-        num_corners < ((size_t)(target_cell.num_corners)); ++num_corners ) {
+        num_corners < target_cell.num_corners; ++num_corners ) {
 
     size_t corner_a = num_corners;
-    size_t corner_b = (num_corners+1)%((size_t)(target_cell.num_corners));
+    size_t corner_b = (num_corners+1)%target_cell.num_corners;
 
     // skip clipping and area calculation for degenerated triangles
     //
@@ -300,14 +300,12 @@ static inline double dotproduct(double a[], double b[]) {
 
 static int gc_cell_is_convex(struct grid_cell cell) {
 
-  size_t num_corners = (size_t)cell.num_corners;
-
   double const sq_angle_tol = yac_angle_tol * yac_angle_tol;
   double (* restrict coordinates_xyz)[3] = cell.coordinates_xyz;
 
   // for all edges (we skip the edge 0->num_corners-1; because we do not need it
   // to determine whether a polygon is convex or not
-  for (size_t i = 0; i < num_corners-1; ++i) {
+  for (size_t i = 0; i < cell.num_corners-1; ++i) {
 
     // compute norm vector for current edge
     double edge_norm_vec[3];
@@ -330,12 +328,12 @@ static int gc_cell_is_convex(struct grid_cell cell) {
       same_side_count += dotproduct(edge_norm_vec, coordinates_xyz[j]) > 0.0;
 
     // for the remaining corners
-    for (size_t j = i + 2; j < num_corners; ++j)
+    for (size_t j = i + 2; j < cell.num_corners; ++j)
       same_side_count += dotproduct(edge_norm_vec, coordinates_xyz[j]) > 0.0;
 
     // if not all corners are on the same side of the current edge -> concave
     if ((same_side_count != 0) &&
-        (same_side_count != num_corners - 2)) return 0;
+        (same_side_count != cell.num_corners - 2)) return 0;
   }
 
   // the cell is convex
@@ -387,10 +385,10 @@ void yac_compute_concave_overlap_areas (size_t N,
           target_partial_cell.coordinates_y);
 
   for ( size_t num_corners = 0;
-        num_corners < ((size_t)(target_cell.num_corners)); ++num_corners ) {
+        num_corners < target_cell.num_corners; ++num_corners ) {
 
     size_t corner_a = num_corners;
-    size_t corner_b = (num_corners+1)%((size_t)(target_cell.num_corners));
+    size_t corner_b = (num_corners+1)%target_cell.num_corners;
 
     // skip clipping and area calculation for degenerated triangles
     //
@@ -563,7 +561,7 @@ static enum cell_type get_cell_type(struct grid_cell target_cell) {
          target_cell.edge_type[3] == LAT_CIRCLE)))
       return LON_LAT_CELL;
    else
-      for (size_t i = 0; i < ((size_t)(target_cell.num_corners)); ++i)
+      for (size_t i = 0; i < target_cell.num_corners; ++i)
          if (target_cell.edge_type[i] == LON_CIRCLE ||
              target_cell.edge_type[i] == GREAT_CIRCLE)
             count_great_circle_edges++;
@@ -1439,7 +1437,7 @@ static size_t generate_point_list(struct point_list * list,
   curr->vec_coords[1] = cell.coordinates_xyz[0][1];
   curr->vec_coords[2] = cell.coordinates_xyz[0][2];
 
-  for (size_t i = 1; i < ((size_t)(cell.num_corners)); ++i) {
+  for (size_t i = 1; i < cell.num_corners; ++i) {
 
     curr->next = get_free_point_list_element(list);
     curr->edge_type = cell.edge_type[i - 1];
