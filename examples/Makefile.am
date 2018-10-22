@@ -14,8 +14,7 @@ noinst_PROGRAMS =       \
 	toy_mpiom_ocn.x       \
 	perf_toy_icon.x       \
 	perf_toy_cube.x       \
-	yac_ioserver.x        \
-	test_function.h
+	yac_ioserver.x
 
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
 AM_FCFLAGS = -I../src
