@@ -207,9 +207,9 @@ size_t yac_get_dependency_index(
    return (size_t)-1;
 }
 
-unsigned yac_get_dependency_offset(struct dep_list list, unsigned index) {
+size_t yac_get_dependency_offset(struct dep_list list, size_t index) {
 
-   return (unsigned)(list.prescan[index]);
+   return list.prescan[index];
 }
 
 unsigned yac_list_contains_dependency(

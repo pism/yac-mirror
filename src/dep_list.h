@@ -133,7 +133,7 @@ size_t yac_get_dependency_index(struct dep_list list, size_t index, unsigned dep
  * @param[in] index element index
  * @return position of the first dependency of an element in the dep_list::dependencies array
  */
-unsigned yac_get_dependency_offset(struct dep_list list, unsigned index);
+size_t yac_get_dependency_offset(struct dep_list list, size_t index);
 
 /**
  * search for a given dependency in a dependency list
