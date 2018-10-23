@@ -902,30 +902,28 @@ int main (void) {
          //---------------
          // testing
          //---------------
-         double * dble_buf;
-         int * int_buf;
-         unsigned dble_buf_size, int_buf_size;
+         void * buffer;
+         int buffer_size;
          struct bounding_circle domain_extent;
-         unsigned num_packed_cells;
 
          yac_get_subdomain_extents(domain, &domain_extent);
 
-         yac_pack_domain(&domain, &domain_extent, 1, &dble_buf, &dble_buf_size,
-                         &int_buf, &int_buf_size, &num_packed_cells);
+         yac_pack_domain(
+            &domain, &domain_extent, 1, comm, &buffer, &buffer_size);
 
-         if (num_packed_cells != 9) PUT_ERR("wrong number of packed cells\n");
+         if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
          yac_free_domain(&domain);
 
          struct domain unpacked_domain;
 
-         yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, int_buf);
+         yac_unpack_domain(
+            &unpacked_domain, comm, "dummy", buffer, buffer_size);
 
          //---------------
          // cleanup
          //---------------
-         free(dble_buf);
-         free(int_buf);
+         free(buffer);
 
          yac_free_domain(&unpacked_domain);
          yac_delete_grid(grid);
@@ -990,90 +988,75 @@ int main (void) {
          //---------------
 
          { // pack whole domain
-            double * dble_buf;
-            int * int_buf;
-            unsigned dble_buf_size, int_buf_size;
+            void * buffer;
+            int buffer_size;
             struct bounding_circle domain_extents[2];
-            unsigned num_packed_cells;
 
             yac_get_subdomain_extents(domain, domain_extents);
 
-            yac_pack_domain(&domain, domain_extents, 2, &dble_buf,
-                            &dble_buf_size, &int_buf, &int_buf_size,
-                            &num_packed_cells);
+            yac_pack_domain(
+               &domain, domain_extents, 2, comm, &buffer, &buffer_size);
 
-            if (num_packed_cells != 18)
-               PUT_ERR("wrong number of packed cells\n");
+            if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
             struct domain unpacked_domain;
 
             yac_unpack_domain(
-              &unpacked_domain, comm, "dummy", dble_buf, int_buf);
+              &unpacked_domain, comm, "dummy", buffer, buffer_size);
 
-            free(dble_buf);
-            free(int_buf);
+            free(buffer);
 
             yac_free_domain(&unpacked_domain);
          }
 
          { // pack only a part of the domain, which is associated to one subdomain
-            double * dble_buf;
-            int * int_buf;
-            unsigned dble_buf_size, int_buf_size;
+            void * buffer;
+            int buffer_size;
             struct bounding_circle extent;
             double tmp_vec[3];
-            unsigned num_packed_cells;
 
             // the extent is supposed to contain cells with global ids {0,1,4,5}
             LLtoXYZ(1.0 * YAC_RAD, 1.0 * YAC_RAD, extent.base_vector);
             LLtoXYZ(0.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
-            yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
-                            &int_buf, &int_buf_size, &num_packed_cells);
+            yac_pack_domain(&domain, &extent, 1, comm, &buffer, &buffer_size);
 
             // 4 from subdomain 0 and 2 from subdomain 1
-            if (num_packed_cells != 4 + 2)
-               PUT_ERR("wrong number of packed cells\n");
+            if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
             struct domain unpacked_domain;
 
             yac_unpack_domain(
-              &unpacked_domain, comm, "dummy", dble_buf, int_buf);
+               &unpacked_domain, comm, "dummy", buffer, buffer_size);
 
-            free(dble_buf);
-            free(int_buf);
+            free(buffer);
 
             yac_free_domain(&unpacked_domain);
          }
 
          { // pack only a part of the domain, which is associated to both subdomains
-            double * dble_buf;
-            int * int_buf;
-            unsigned dble_buf_size, int_buf_size;
+            void * buffer;
+            int buffer_size;
             struct bounding_circle extent;
             double tmp_vec[3];
-            unsigned num_packed_cells;
 
             // the extent is supposed to contain cells with global ids {0,1,4,5}
             LLtoXYZ(2.0 * YAC_RAD, 1.0 * YAC_RAD, extent.base_vector);
             LLtoXYZ(1.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
-            yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
-                            &int_buf, &int_buf_size, &num_packed_cells);
+            yac_pack_domain(&domain, &extent, 1, comm, &buffer, &buffer_size);
 
             // 4 from subdomain 0 and 4 from subdomain 1
-            if (num_packed_cells != 4 + 4)
-               PUT_ERR("wrong number of packed cells\n");
+            if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
             struct domain unpacked_domain;
 
             yac_unpack_domain(
-              &unpacked_domain, comm, "dummy", dble_buf, int_buf);
+              &unpacked_domain, comm, "dummy", buffer, buffer_size);
 
-            free(dble_buf);
-            free(int_buf);
+            free(buffer);
 
             yac_free_domain(&unpacked_domain);
          }

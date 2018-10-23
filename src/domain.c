@@ -653,29 +653,24 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    free(selected_local_edge_ids);
 }
 
-void
-yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
-                unsigned num_extents, double ** dble_buf,
-                unsigned * dble_buf_size, int ** int_buf,
-                unsigned * int_buf_size, unsigned * num_matching_cells) {
+void yac_pack_domain(
+  struct domain * domain, struct bounding_circle * extents,
+  unsigned num_extents, struct communicator * comm, void ** buffer,
+  int * buffer_size) {
 
-  unsigned dble_buf_offset, int_buf_offset;
+  double * dble_buf = NULL;
+  int * int_buf = NULL;
+  unsigned dble_buf_size = 0;
+  unsigned int_buf_size = 0;
+  unsigned dble_buf_offset = 0;
+  unsigned int_buf_offset = 1;
 
-  *dble_buf = NULL;
-  *int_buf = NULL;
-  *dble_buf_size = 0;
-  *int_buf_size = 0;
-  dble_buf_offset = 0;
-  int_buf_offset = 1;
+  ENSURE_ARRAY_SIZE(int_buf, int_buf_size, 1);
 
-  ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, 1);
-
-  (*int_buf)[0] = 0;
+  int_buf[0] = 0;
 
   unsigned * local_cell_ids = NULL;
   size_t local_cell_ids_array_size = 0;
-
-  *num_matching_cells = 0;
 
   // for all subdomains
   for (unsigned subdomain_idx = 0; subdomain_idx < domain->num_subdomains;
@@ -710,22 +705,47 @@ yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
     // remove duplicated local ids
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);
 
-    *num_matching_cells += (unsigned)num_local_cell_ids;
-
     unsigned dble_buf_data_size, int_buf_data_size;
 
     // pack subdomain
     pack_subdomain(domain->subdomains[subdomain_idx], local_cell_ids,
-                   (unsigned)num_local_cell_ids, dble_buf, dble_buf_offset,
-                   &dble_buf_data_size, dble_buf_size, int_buf, int_buf_offset,
-                   &int_buf_data_size, int_buf_size);
+                   (unsigned)num_local_cell_ids, &dble_buf, dble_buf_offset,
+                   &dble_buf_data_size, &dble_buf_size, &int_buf, int_buf_offset,
+                   &int_buf_data_size, &int_buf_size);
 
-    (*int_buf)[0]++;
+    int_buf[0]++;
 
     dble_buf_offset += dble_buf_data_size;
     int_buf_offset += int_buf_data_size;
   }
 
+  if ((dble_buf_offset > 0) || (int_buf_offset > 1)) {
+
+    int buffer_size_ = yac_comm_pack_size(dble_buf_offset, COMM_DBLE, comm);
+    buffer_size_ +=    yac_comm_pack_size(int_buf_offset, COMM_INT, comm);
+    buffer_size_ +=    yac_comm_pack_size(2, COMM_UINT, comm);
+    void * buffer_ = malloc(buffer_size_);
+
+    int position = 0;
+
+    yac_comm_pack(&dble_buf_offset, 1, COMM_UINT,
+                  buffer_, buffer_size_, &position, comm);
+    yac_comm_pack(&int_buf_offset, 1, COMM_UINT,
+                  buffer_, buffer_size_, &position, comm);
+    yac_comm_pack(dble_buf, dble_buf_offset, COMM_DBLE,
+                  buffer_, buffer_size_, &position, comm);
+    yac_comm_pack(int_buf, int_buf_offset, COMM_INT,
+                  buffer_, buffer_size_, &position, comm);
+
+    *buffer = buffer_;
+    *buffer_size = position;
+  } else {
+    *buffer = NULL;
+    *buffer_size = 0;
+  }
+
+  free(dble_buf);
+  free(int_buf);
   free(local_cell_ids);
 }
 
@@ -774,7 +794,27 @@ void unpack_subdomain(struct subdomain * subdomain, struct communicator * comm,
 }
 
 void yac_unpack_domain(struct domain * domain, struct communicator * comm,
-                       char * domain_name, double * dble_buf, int * int_buf) {
+                       char * domain_name, void * buffer, int buffer_size) {
+
+   if (buffer_size == 0)
+      yac_internal_abort_message(
+         "ERROR(yac_unpack_domain): buffer_size is 0", __FILE__, __LINE__);
+
+   // unpack dble/int buffer sizes
+   unsigned dble_buf_size, int_buf_size;
+   int position = 0;
+   yac_comm_unpack(buffer, buffer_size, &position, &dble_buf_size,
+                   1, COMM_UINT, comm);
+   yac_comm_unpack(buffer, buffer_size, &position, &int_buf_size,
+                   1, COMM_UINT, comm);
+
+   // unpack dble/int buffer
+   double * dble_buf = malloc(dble_buf_size * sizeof(*dble_buf));
+   int * int_buf = malloc(int_buf_size * sizeof(*int_buf));
+   yac_comm_unpack(buffer, buffer_size, &position,
+                   dble_buf, dble_buf_size, COMM_DBLE, comm);
+   yac_comm_unpack(buffer, buffer_size, &position,
+                   int_buf, int_buf_size, COMM_INT, comm);
 
    unsigned num_subdomains = (unsigned)(int_buf[0]);
 
@@ -802,6 +842,9 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm,
          int_offset += int_data_size;
       }
    }
+
+   free(int_buf);
+   free(dble_buf);
 
    init_domain_data(domain, comm, subdomains, num_subdomains, domain_name);
 

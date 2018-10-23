@@ -305,17 +305,16 @@ void yac_get_subdomain_extents(struct domain domain,
  * @param[in] domain
  * @param[in] extents all cell of the domain that overlap with the provided extents will be included (may also contain additional cells)
  * @param[in] num_extents number of entries in num_extents
+ * @param[in] comm communicator that contains all processes that have a part of the same global %domain
  * @param[out] dble_buf contains double data of the %domain (is allocated by this routine)
  * @param[out] dble_buf_size number of elements packed into dble_buf (dble_buf might be bigger)
  * @param[out] int_buf contains integer data of the %domain (is allocated by this routine)
  * @param[out] int_buf_size number of elements packed into int_buf (int_buf might be bigger)
- * @param[out] num_matching_cells number of matching cells
  * @see yac_unpack_domain
  */
 void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
-                     unsigned num_extents, double ** dble_buf,
-                     unsigned * dble_buf_size, int ** int_buf,
-                     unsigned * int_buf_size, unsigned * num_matching_cells);
+                     unsigned num_extents, struct communicator * comm,
+                     void ** buffer, int * buffer_size);
 
 /**
  * unpacks a domain that was previously packed by \ref yac_pack_domain
@@ -327,7 +326,7 @@ void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
  *
  */
 void yac_unpack_domain(struct domain * domain, struct communicator * comm,
-                       char * domain_name, double * dble_buf, int * int_buf);
+                       char * domain_name, void * buffer, int buffer_size);
 
 /**
  * gets the name of the domain

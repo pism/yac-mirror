@@ -268,13 +268,6 @@ struct intermediate_global_search_data {
    unsigned remote_domain_root;
 };
 
-struct temp_receive_grid_data {
-
-   struct intermediate_global_search_data * search_data;
-   unsigned buffer_dble_size;
-   unsigned buffer_int_size;
-};
-
 struct temp_overlappping_ranks_data {
 
    struct intermediate_global_search_data * search_data;
@@ -1193,55 +1186,17 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-static struct domain * unpack_domain(char * domain_buffer,
-                                     unsigned buffer_dble_size,
-                                     unsigned buffer_int_size,
-                                     unsigned recv_buffer_size,
-                                     struct communicator * comm) {
-
-   double * buffer_dble = malloc(buffer_dble_size * sizeof(*buffer_dble));
-   int * buffer_int = malloc(buffer_int_size * sizeof(*buffer_int));
-
-   // receive grid data
-   if (recv_buffer_size > 0) {
-
-      int position = 0;
-
-      yac_comm_unpack(domain_buffer, recv_buffer_size, &position,
-                      buffer_dble, buffer_dble_size, COMM_DBLE, comm);
-      yac_comm_unpack(domain_buffer, recv_buffer_size, &position,
-                      buffer_int, buffer_int_size, COMM_INT, comm);
-   }
-
-   struct domain * domain = malloc(1 * sizeof(*domain));
-
-   // generate a domain containing the grid data of the other process
-   yac_unpack_domain(domain, comm, NULL, buffer_dble, buffer_int);
-
-   free(buffer_dble);
-   free(buffer_int);
-
-   return domain;
-}
-
 static
 void global_search_receive_grid_cont_callback(struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
 
-   struct temp_receive_grid_data * temp_data =
-      (struct temp_receive_grid_data *)user_data;
-   struct intermediate_global_search_data * search_data = temp_data->search_data;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
    struct global_search * search = search_data->search;
 
-   unsigned buffer_dble_size = temp_data->buffer_dble_size;
-   unsigned buffer_int_size = temp_data->buffer_int_size;
-
-   free(temp_data);
-
-   struct domain * remote_domain =
-      unpack_domain(msg.buffer, buffer_dble_size, buffer_int_size, 
-                    msg.count, comm);
+   struct domain * remote_domain = malloc(1 * sizeof(*remote_domain));
+   yac_unpack_domain(remote_domain, comm, NULL, msg.buffer, (int)msg.count);
 
    // receive remote domain and store it in global search data structure
    search->remote_domains = realloc(search->remote_domains,
@@ -1367,47 +1322,27 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
                   search->tags.global_search_send_results_header, comm);
 }
 
-static
-void global_search_receive_grid_callback(struct communicator * comm,
-                                         struct comm_message msg, void * user_data) {
+static void global_search_receive_grid_callback(
+   struct communicator * comm, struct comm_message msg, void * user_data) {
 
    struct intermediate_global_search_data * search_data =
       (struct intermediate_global_search_data *)user_data;
    struct global_search * search = search_data->search;
 
-   unsigned num_matching_cells = ((unsigned *)(msg.buffer))[0];
+   int recv_buffer_size = *(int *)(msg.buffer);
 
    // if there is no grid data
-   if (num_matching_cells == 0) {
-
-      decrement_num_open_source_requests(search_data);
-      return;
-   }
-
-   struct temp_receive_grid_data * temp_data = malloc(1 * sizeof(*temp_data));
-
-   temp_data->search_data = search_data;
-   temp_data->buffer_dble_size = ((unsigned *)(msg.buffer))[1];
-   temp_data->buffer_int_size = ((unsigned *)(msg.buffer))[2];
-   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[3];
-
    if (recv_buffer_size > 0) {
 
-      yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
-                             search->tags.global_search_recv_grid_data, comm,
-                             temp_data,
-                             global_search_receive_grid_cont_callback, NULL,
-                             MSG_PRIO_LOW);
-   } else {
+      yac_comm_recv_callback(
+         recv_buffer_size, COMM_PACKED, msg.src_rank,
+         search->tags.global_search_recv_grid_data, comm, search_data,
+         global_search_receive_grid_cont_callback, NULL, MSG_PRIO_LOW);
 
-     struct comm_message temp_msg = msg;
-     temp_msg.buffer = malloc(0);
-     temp_msg.type = COMM_PACKED;
-     temp_msg.count = 0;
-     temp_msg.tag = search->tags.global_search_recv_grid_data;
-     global_search_receive_grid_cont_callback(comm, temp_msg, temp_data);
-     free(temp_msg.buffer);
+   } else {
+      decrement_num_open_source_requests(search_data);
    }
+
 }
 
 static
@@ -1462,7 +1397,7 @@ static void global_search_scatterv_overlapping_ranks_callback
   for (; i < msg.count; ++i) {
     // set up receive for header of cell data matching local extents
     // from the source
-    yac_comm_recv_callback(4, COMM_UINT,
+    yac_comm_recv_callback(1, COMM_INT,
                            search->remote_domain_ranks[tgt_rank_indices[i]],
                            search->tags.global_search_recv_grid_data_header,
                            comm, search_data,
@@ -1682,30 +1617,16 @@ void global_search_bcast_extents_cont_callback(
 
     extent_buffer_p += extent_buffer_sizes[i];
 
-    double * send_buffer_dble;
-    int * send_buffer_int;
-    unsigned send_buffer_dble_size, send_buffer_int_size;
-    unsigned num_matching_cells;
-
-    send_buffer_dble = NULL, send_buffer_int = NULL;
-    send_buffer_dble_size = 0, send_buffer_int_size = 0;
-
     // match local data with received extents
-    yac_pack_domain(search->local_domain, extents, num_remote_extents,
-                    &send_buffer_dble, &send_buffer_dble_size, &send_buffer_int,
-                    &send_buffer_int_size, &num_matching_cells);
+    void * buffer;
+    int buffer_size;
+    yac_pack_domain(search->local_domain, extents, num_remote_extents, comm,
+                    &buffer, &buffer_size);
 
     free(extents);
 
     // send matching cell data to source process
-    if (num_matching_cells > 0) {
-
-      unsigned cell_data_header[4];
-
-      cell_data_header[0] = num_matching_cells;
-      cell_data_header[1] = send_buffer_dble_size;
-      cell_data_header[2] = send_buffer_int_size;
-      cell_data_header[3] = 0;
+    if (buffer_size > 0) {
 
       unsigned remote_rank = search->remote_domain_ranks[i];
 
@@ -1713,28 +1634,13 @@ void global_search_bcast_extents_cont_callback(
 
       num_target_requests++;
 
-      unsigned buffer_size =
-        yac_comm_pack_size(send_buffer_dble_size, COMM_DBLE, comm);
-      buffer_size +=
-        yac_comm_pack_size(send_buffer_int_size, COMM_INT, comm);
-      char * buffer = malloc(buffer_size);
-
-      cell_data_header[3] = buffer_size;
-
-      yac_comm_bsend(cell_data_header, 4, COMM_UINT, remote_rank,
+      // send header
+      yac_comm_bsend(&buffer_size, 1, COMM_INT, remote_rank,
                      search->tags.global_search_send_grid_data_header, comm);
 
-      position = 0;
-
-      yac_comm_pack(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
-                    buffer, buffer_size, &position, comm);
-      yac_comm_pack(send_buffer_int, send_buffer_int_size, COMM_INT,
-                    buffer, buffer_size, &position, comm);
-
+      // send packed domain
       yac_comm_bsend(buffer, buffer_size, COMM_PACKED, remote_rank,
                      search->tags.global_search_send_grid_data, comm);
-
-      free(buffer);
 
       // set up receive for results of the detailed search on the source
       yac_comm_recv_callback(1, COMM_UINT, remote_rank,
@@ -1746,8 +1652,7 @@ void global_search_bcast_extents_cont_callback(
       decrement_num_open_target_requests(search_data);
     }
 
-    free(send_buffer_dble);
-    free(send_buffer_int);
+    free(buffer);
   }
 
   {
