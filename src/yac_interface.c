@@ -653,26 +653,25 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
 
   /* store connectivity data data */
 
-  unsigned int * num_vertices_per_cell = (unsigned *)num_vertices_per_cell_in;
-
   int len = 0;
 
   for ( int i = 0; i < nbr_cells; i++ )
     len = len + num_vertices_per_cell_in[i];
 
-  num_vertices_per_cell = malloc ( nbr_cells * sizeof (num_vertices_per_cell[0]) );
+  size_t * num_vertices_per_cell =
+    malloc ( nbr_cells * sizeof (num_vertices_per_cell[0]) );
   unsigned int * cell_to_vertex_dep =
     malloc ( len * sizeof (cell_to_vertex_dep[0]) );
 
   memcpy(cell_to_vertex_dep, cell_to_vertex_in,
          len * sizeof (cell_to_vertex_dep[0]));
-  memcpy(num_vertices_per_cell, num_vertices_per_cell_in,
-         nbr_cells * sizeof (num_vertices_per_cell[0]));
+  for (int i = 0; i < nbr_cells; ++i)
+    num_vertices_per_cell[i] = (size_t)num_vertices_per_cell_in[i];
 
   struct dep_list cell_to_vertex;
   yac_init_dep_list ( &cell_to_vertex );
   yac_set_dependencies ( &cell_to_vertex,
-                         nbr_cells,
+                         (size_t)nbr_cells,
                          num_vertices_per_cell,
                          cell_to_vertex_dep );
 

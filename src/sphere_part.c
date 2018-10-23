@@ -1704,7 +1704,7 @@ static void sphere_part_do_cell_search(struct grid_search * search,
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
-   unsigned * num_src_per_tgt_cell =
+   size_t * num_src_per_tgt_cell =
       calloc(num_cells, sizeof(*num_src_per_tgt_cell));
    unsigned * tgt_src_dependencies = NULL;
    size_t tgt_src_dependencies_size = 0;
@@ -1749,7 +1749,7 @@ static void sphere_part_do_cell_search(struct grid_search * search,
    tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
                                   sizeof(tgt_src_dependencies));
    yac_init_dep_list(tgt_to_src_cells);
-   yac_set_dependencies(tgt_to_src_cells, (unsigned)num_cells,
+   yac_set_dependencies(tgt_to_src_cells, num_cells,
                         num_src_per_tgt_cell, tgt_src_dependencies);
 }
 
@@ -1817,7 +1817,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
-   unsigned * num_src_per_tgt_corner =
+   size_t * num_src_per_tgt_corner =
       calloc(num_corners, sizeof(*num_src_per_tgt_corner));
    unsigned * tgt_src_dependencies = NULL;
    size_t tgt_src_dependencies_size = 0;
@@ -1861,7 +1861,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
    tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
                                   sizeof(tgt_src_dependencies));
    yac_init_dep_list(tgt_to_src_cells);
-   yac_set_dependencies(tgt_to_src_cells, (unsigned)num_corners,
+   yac_set_dependencies(tgt_to_src_cells, num_corners,
                         num_src_per_tgt_corner, tgt_src_dependencies);
 }
 
@@ -1888,7 +1888,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
-   unsigned * num_src_per_tgt_corner =
+   size_t * num_src_per_tgt_corner =
       calloc(num_points, sizeof(*num_src_per_tgt_corner));
    unsigned * tgt_src_dependencies = NULL;
    size_t tgt_src_dependencies_size = 0;
@@ -1937,7 +1937,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
    tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
                                   sizeof(tgt_src_dependencies));
    yac_init_dep_list(tgt_to_src_cells);
-   yac_set_dependencies(tgt_to_src_cells, (unsigned)num_points,
+   yac_set_dependencies(tgt_to_src_cells, num_points,
                         num_src_per_tgt_corner, tgt_src_dependencies);
 }
 
@@ -2015,7 +2015,7 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
-   unsigned * num_cells_per_bnd =
+   size_t * num_cells_per_bnd =
       calloc(num_bnd_circles, sizeof(*num_cells_per_bnd));
    unsigned * bnd_to_cells_dependencies = NULL;
    size_t bnd_to_cells_dependencies_size = 0;
@@ -2061,7 +2061,7 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
     realloc(bnd_to_cells_dependencies, total_num_dependencies *
             sizeof(bnd_to_cells_dependencies));
    yac_init_dep_list(bnd_to_cells);
-   yac_set_dependencies(bnd_to_cells, (unsigned)num_bnd_circles,
+   yac_set_dependencies(bnd_to_cells, num_bnd_circles,
                         num_cells_per_bnd, bnd_to_cells_dependencies);
 }
 

@@ -88,10 +88,10 @@ int main (void) {
       double coord_x[9] = {-45,0,45, 270,0,90, 225,180,135};
       double coord_y[9] = {83,85,83, 85,90,85, 83,85,83};
       unsigned num_corners = 9;
-      unsigned num_cells = 4;
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      size_t num_cells = 4;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
-      unsigned * p_num_corners_per_cell;
+      size_t * p_num_corners_per_cell;
       unsigned * p_cell_to_corner_dep;
       struct dep_list cell_to_vertex;
       struct grid * grid;
@@ -130,11 +130,11 @@ int main (void) {
       double coord_x[16] = {0,45,90,135,180,225,270,315,0,45,90,135,180,225,270,315};
       double coord_y[16] = {-5,-5,-5,-5,-5,-5,-5,-5,5,5,5,5,5,5,5,5};
       unsigned num_corners = 16;
-      unsigned num_cells = 8;
-      unsigned num_corners_per_cell[8] = {4,4,4,4,4,4,4,4};
+      size_t num_cells = 8;
+      size_t num_corners_per_cell[8] = {4,4,4,4,4,4,4,4};
       unsigned cell_to_corner_dep[4*8] = {0,1,9,8, 1,2,10,9, 2,3,11,10, 3,4,12,11,
                                           4,5,13,12, 5,6,14,13, 6,7,15,14, 7,0,8,15};
-      unsigned * p_num_corners_per_cell;
+      size_t * p_num_corners_per_cell;
       unsigned * p_cell_to_corner_dep;
       struct dep_list cell_to_vertex;
       struct grid * grid;

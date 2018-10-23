@@ -61,8 +61,8 @@ int main (void) {
       //---------------
       // setup
       //---------------
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
-      unsigned * p_num_corners_per_cell;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
+      size_t * p_num_corners_per_cell;
       unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
       unsigned * p_cell_vertices;
       double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2},
@@ -167,8 +167,8 @@ int main (void) {
       //---------------
       // setup
       //---------------
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
-      unsigned * p_num_corners_per_cell;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
+      size_t * p_num_corners_per_cell;
       unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
       unsigned * p_cell_vertices;
       double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2},

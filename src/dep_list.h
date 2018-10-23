@@ -78,7 +78,7 @@ void yac_init_dep_list (struct dep_list * list);
  * @param[in,out] list dependency list that is to be initialised
  * @param[in] num_elements number of elements in the dependency list
  */
-void yac_init_empty_dep_list(struct dep_list * list, unsigned num_elements);
+void yac_init_empty_dep_list(struct dep_list * list, size_t num_elements);
 
 /**
  * initialises dependency list and sets the dependencies (a previous call to init_dep_list is not mandatory)
@@ -89,8 +89,8 @@ void yac_init_empty_dep_list(struct dep_list * list, unsigned num_elements);
  *
  * \remark This routine makes no copy of the array passed to it. The array are assumed to be on the heap and will be freed by a call to \ref yac_free_dep_list.
  */
-void yac_set_dependencies (struct dep_list * list, unsigned num_elements,
-                           unsigned * num_deps_per_element, unsigned * dependencies);
+void yac_set_dependencies (struct dep_list * list, size_t num_elements,
+                           size_t * num_deps_per_element, unsigned * dependencies);
 /**
  * adds dependencies to an existing dependency list
  * @param[in,out] list dependency list to be edited

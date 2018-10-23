@@ -57,8 +57,8 @@ int main (void) {
    struct dep_list initial_src_to_tgt;
    struct dep_list src_to_tgt;
 
-   unsigned initial_num_deps_per_element[4] = {1,1,1,1};
-   unsigned * p_initial_num_deps_per_element;
+   size_t initial_num_deps_per_element[4] = {1,1,1,1};
+   size_t * p_initial_num_deps_per_element;
    unsigned initial_dependencies[4] = {0,0,0,0};
    unsigned * p_initial_dependencies;
 

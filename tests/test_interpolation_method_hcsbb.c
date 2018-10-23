@@ -648,19 +648,19 @@ int main(void) {
 
     // define a domain on src
     struct grid * grid_src[NUM_SRC];
-    unsigned num_cells_src[NUM_SRC] = {16};
+    size_t num_cells_src[NUM_SRC] = {16};
     unsigned num_vertices_src[NUM_SRC] = {15};
     double coordinates_src_x[NUM_SRC][15] =
       {{-2,-1,0,1,2, -1.5,-0.5,0.5,1.5, -1,0,1, -0.5,0.5, 0}};
     double coordinates_src_y[NUM_SRC][15] =
       {{1.5,1.5,1.5,1.5,1.5, 0.5,0.5,0.5,0.5, -0.5,-0.5,-0.5, -1.5,-1.5, -2.5}};
-    unsigned num_vertices_per_cell_src[NUM_SRC][16] =
+    size_t num_vertices_per_cell_src[NUM_SRC][16] =
       {{3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}};
     unsigned vertices_of_cell_src[NUM_SRC][16][3] =
     {{{0,1,5},{1,5,6},{5,6,9},{6,9,10},{9,10,12},{10,12,13},{12,13,14},
       {10,11,13},{7,10,11},{6,7,10},{2,6,7},{1,2,6},{2,3,7},{3,4,8},{3,7,8},
       {7,8,11}}};
-    unsigned * p_num_vertices_per_cell_src;
+    size_t * p_num_vertices_per_cell_src;
     unsigned * p_vertices_of_cell_src;
     struct dep_list cell_to_vertex_src[NUM_SRC];
 

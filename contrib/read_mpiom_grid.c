@@ -367,11 +367,15 @@ struct grid * read_mpiom_grid(char * filename) {
    free(y_cells);
    free(cell_mask);
 
-   struct dep_list cell_to_vertex_dep_list;
+   size_t * num_vertices_per_cell_ =
+      malloc(nbr_cells * sizeof(*num_vertices_per_cell_));
+   for (int i = 0; i < nbr_cells; ++i)
+      num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
+   free(num_vertices_per_cell);
 
-   yac_set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
-                        (unsigned*)num_vertices_per_cell,
-                        (unsigned*)cell_to_vertex);
+   struct dep_list cell_to_vertex_dep_list;
+   yac_set_dependencies(&cell_to_vertex_dep_list, (size_t)nbr_cells,
+                        num_vertices_per_cell_, (unsigned*)cell_to_vertex);
 
    struct grid * tmp_grid =
       yac_unstruct_grid_new(

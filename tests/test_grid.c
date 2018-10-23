@@ -1581,10 +1581,10 @@ static void test_edge_grid(
   struct grid * ref_edge_grid;
   struct dep_list edge_grid_cell_to_vertex;
   {
-    unsigned num_edge_grid_cells = 0;
+    size_t num_edge_grid_cells = 0;
     unsigned count = yac_get_num_grid_cells(orig_grid);
     count += yac_get_num_grid_corners(orig_grid);
-    unsigned * num_corners_per_edge_grid_cell =
+    size_t * num_corners_per_edge_grid_cell =
       malloc(count * sizeof(*num_corners_per_edge_grid_cell));
     unsigned * corners_of_edge_grid_cells = NULL;
     size_t corners_of_edge_grid_cells_array_size = 0;
@@ -1598,14 +1598,14 @@ static void test_edge_grid(
       // the edges of the current cell build a cell of the edge_grid
       unsigned const * cell_edges =
         yac_get_cell_edge_indices(orig_grid, i);
-      unsigned num_cell_edges = yac_get_num_cell_edges(orig_grid, i);
+      size_t num_cell_edges = (size_t)yac_get_num_cell_edges(orig_grid, i);
 
       ENSURE_ARRAY_SIZE(
         corners_of_edge_grid_cells, corners_of_edge_grid_cells_array_size,
         total_num_corners_per_edge_grid_cell + num_cell_edges);
       num_corners_per_edge_grid_cell[num_edge_grid_cells++] = num_cell_edges;
 
-      for (unsigned j = 0; j < num_cell_edges; ++j)
+      for (size_t j = 0; j < num_cell_edges; ++j)
         corners_of_edge_grid_cells[total_num_corners_per_edge_grid_cell++] =
           cell_edges[j];
     }
@@ -1619,7 +1619,7 @@ static void test_edge_grid(
       unsigned num_neigh_corners = yac_get_num_corner_edges(orig_grid, i);
 
       // get number of neighbour cells
-      unsigned num_neigh_cells = yac_get_num_corner_cells(orig_grid, i);
+      size_t num_neigh_cells = (size_t)yac_get_num_corner_cells(orig_grid, i);
 
       // if number of neighbour corners equals the number of neighbour cells,
       // the current corner is an inner corner
@@ -1632,7 +1632,7 @@ static void test_edge_grid(
 
         unsigned num_cell_edges[num_neigh_cells];
         unsigned max_num_edges_per_cell = 0;
-        for (unsigned j = 0; j < num_neigh_cells; ++j)
+        for (size_t j = 0; j < num_neigh_cells; ++j)
           max_num_edges_per_cell =
             MAX(max_num_edges_per_cell,
                 num_cell_edges[j] =
@@ -1640,7 +1640,7 @@ static void test_edge_grid(
 
         unsigned cell_edges[num_neigh_cells][max_num_edges_per_cell];
 
-        for (unsigned j = 0; j < num_neigh_cells; ++j) {
+        for (size_t j = 0; j < num_neigh_cells; ++j) {
 
           unsigned const * curr_cell_edges =
             yac_get_cell_edge_indices(orig_grid, cell_indices[j]);
@@ -1655,15 +1655,15 @@ static void test_edge_grid(
           num_neigh_cells;
 
         unsigned curr_edge = -1;
-        unsigned curr_cell = 0;
-        for (unsigned j = 0; j < num_neigh_cells; ++j) {
+        size_t curr_cell = 0;
+        for (size_t j = 0; j < num_neigh_cells; ++j) {
 
           unsigned flag = 0;
           for (unsigned k = 0; k < num_cell_edges[curr_cell]; ++k) {
 
             if (cell_edges[curr_cell][k] == curr_edge) continue;
 
-            for (unsigned l = 0; l < num_neigh_cells; ++l) {
+            for (size_t l = 0; l < num_neigh_cells; ++l) {
 
               if (l == curr_cell) continue;
 
@@ -1838,10 +1838,10 @@ int main (void) {
       }
 
       unsigned num_corners = 9;
-      unsigned num_cells = 4;
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      size_t num_cells = 4;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
@@ -1934,11 +1934,11 @@ int main (void) {
       }
 
       unsigned num_corners = 12;
-      unsigned num_cells = 6;
-      unsigned num_corners_per_cell[6] = {4,4,4,4,4,4};
+      size_t num_cells = 6;
+      size_t num_corners_per_cell[6] = {4,4,4,4,4,4};
       unsigned cell_to_corner_dep[24] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7, 6,7,10,9, 7,8,11,10};
-         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
-         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
@@ -2031,13 +2031,13 @@ int main (void) {
       }
 
       unsigned num_corners = 16;
-      unsigned num_cells = 9;
-      unsigned num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
+      size_t num_cells = 9;
+      size_t num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
       unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                                          4,5,9,8, 5,6,10,9, 6,7,11,10,
                                          8,9,13,12, 9,10,14,13, 10,11,15,14};
-         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
-         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
@@ -2115,11 +2115,11 @@ int main (void) {
       }
 
       unsigned num_corners = 12;
-      unsigned num_cells = 6;
-      unsigned num_corners_per_cell[6] = {4,4,4,4,4,4};
+      size_t num_cells = 6;
+      size_t num_corners_per_cell[6] = {4,4,4,4,4,4};
       unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                                          4,5,9,8, 5,6,10,9, 6,7,11,10};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
@@ -2197,10 +2197,10 @@ int main (void) {
       }
 
       unsigned num_corners = 10;
-      unsigned num_cells = 4;
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      size_t num_cells = 4;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[4*4] = {0,1,6,5, 1,2,7,6, 2,3,8,7, 3,4,9,8};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
@@ -2278,10 +2278,10 @@ int main (void) {
       }
 
       unsigned num_corners = 10;
-      unsigned num_cells = 4;
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      size_t num_cells = 4;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[4*4] = {0,1,3,2, 2,3,5,4, 4,5,7,6, 6,7,9,8};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
@@ -2413,12 +2413,12 @@ int main (void) {
       }
 
       unsigned num_corners = 16;
-      unsigned num_cells = 9;
-      unsigned num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
+      size_t num_cells = 9;
+      size_t num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
       unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                                          4,5,9,8, 5,6,10,9, 6,7,11,10,
                                          8,9,13,12, 9,10,14,13, 10,11,15,14};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
@@ -2484,10 +2484,10 @@ int main (void) {
       }
 
       unsigned num_corners = 9;
-      unsigned num_cells = 4;
-      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      size_t num_cells = 4;
+      size_t num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,5, 4,3,8,7, 4,5,6,7, 1,4,3,2};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
@@ -2655,12 +2655,12 @@ int main (void) {
       }
 
       unsigned num_corners = 12;
-      unsigned num_cells = 9;
-      unsigned num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
+      size_t num_cells = 9;
+      size_t num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
       unsigned cell_to_corner_dep[36] = {0,1,4,3, 1,2,5,4, 2,0,3,5,
                                          3,4,7,6, 4,5,8,7, 5,3,6,8,
                                          6,7,10,9, 7,8,11,10, 8,6,9,11};
-      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
@@ -2791,10 +2791,10 @@ int main (void) {
          double coord_x[3] = {0,120*YAC_RAD,240*YAC_RAD};
          double coord_y[3] = {85*YAC_RAD,85*YAC_RAD,85*YAC_RAD};
          unsigned num_corners = 3;
-         unsigned num_cells = 1;
-         unsigned num_corners_per_cell[1] = {3};
+         size_t num_cells = 1;
+         size_t num_corners_per_cell[1] = {3};
          unsigned cell_to_corner_dep[3] = {0,1,2};
-         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
          unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
@@ -2827,10 +2827,10 @@ int main (void) {
          }
 
          unsigned num_corners = 4;
-         unsigned num_cells = 3;
-         unsigned num_corners_per_cell[3] = {3,3,3};
+         size_t num_cells = 3;
+         size_t num_corners_per_cell[3] = {3,3,3};
          unsigned cell_to_corner_dep[9] = {0,1,2, 1,2,3, 0,1,3};
-         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
          unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
@@ -2910,13 +2910,13 @@ int main (void) {
          }
 
          unsigned num_corners = 30;
-         unsigned num_cells = 24;
-         unsigned num_corners_per_cell[30] = {4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4};
+         size_t num_cells = 24;
+         size_t num_corners_per_cell[30] = {4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4};
          unsigned cell_to_corner_dep[96] = {0,1,7,6, 1,2,8,7, 2,3,9,8, 3,4,10,9, 4,5,11,10, 5,0,6,11,
                                             6,7,13,12, 7,8,14,13, 8,9,15,14, 9,10,16,15, 10,11,17,16, 11,6,12,17,
                                             12,13,19,18, 13,14,20,19, 14,15,21,20, 15,16,22,21, 16,17,23,22, 17,12,18,23,
                                             18,19,25,24, 19,20,26,25, 20,21,27,26, 21,22,28,27, 22,23,29,28, 23,18,24,29};
-         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
          unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;

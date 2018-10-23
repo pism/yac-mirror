@@ -226,43 +226,36 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    // generate initial cell->bucket dependency list
    //----------------------------------------------
 
-   unsigned curr_cell_x_corner, curr_cell_y_corner;
-   unsigned num_cells;
-   unsigned * cell_to_bucket_dependencies;
-   unsigned * num_buckets_per_cell;
    struct dep_list initial_cell_to_bucket;
-   unsigned cell_to_bucket_dependencies_size;
-   unsigned num_total_dependencies;
+   size_t num_cells = (size_t)yac_get_num_grid_cells(grid_data);
+   size_t cell_to_bucket_dependencies_size = num_cells * 4;
+   unsigned * cell_to_bucket_dependencies =
+      malloc(cell_to_bucket_dependencies_size *
+             sizeof(*cell_to_bucket_dependencies));
+   size_t * num_buckets_per_cell =
+      calloc (num_cells, sizeof(*num_buckets_per_cell));
 
-   unsigned const * curr_x_coords, * curr_y_coords;
-
-   unsigned i, k;
-
-   num_cells = yac_get_num_grid_cells(grid_data);
-   cell_to_bucket_dependencies_size = num_cells * 4;
-   cell_to_bucket_dependencies = malloc (cell_to_bucket_dependencies_size *
-                                         sizeof (cell_to_bucket_dependencies[0]));
-   num_buckets_per_cell = calloc (num_cells, sizeof (num_buckets_per_cell[0]));
-
-   num_total_dependencies = 0;
+   size_t num_total_dependencies = 0;
 
    // for all cells
-   for (i = 0; i < num_cells; ++i) {
+   for (size_t i = 0; i < num_cells; ++i) {
 
-      size_t num_corners = (size_t)yac_get_num_cell_corners(grid_data, i);
+      size_t num_corners = (size_t)yac_get_num_cell_corners(grid_data, (unsigned)i);
 
-      curr_x_coords = yac_get_cell_x_coord_indices(grid_data, i);
-      curr_y_coords = yac_get_cell_y_coord_indices(grid_data, i);
+      unsigned const * curr_x_coords =
+         yac_get_cell_x_coord_indices(grid_data, (unsigned)i);
+      unsigned const * curr_y_coords =
+         yac_get_cell_y_coord_indices(grid_data, (unsigned)i);
 
       for (size_t j = 0; j < num_corners; ++j) {
 
-         curr_cell_x_corner = curr_x_coords[j];
-         curr_cell_y_corner = curr_y_coords[j];
+         unsigned curr_cell_x_corner = curr_x_coords[j];
+         unsigned curr_cell_y_corner = curr_y_coords[j];
 
          if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner])
             continue;
 
-         unsigned num_matching_buckets = 1;
+         size_t num_matching_buckets = 1;
          unsigned bucket_flags = 0;
          unsigned matching_buckets[4] = {(unsigned)position_x[curr_cell_x_corner] +
                                          (unsigned)position_y[curr_cell_y_corner] *
@@ -346,9 +339,10 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
                            cell_to_bucket_dependencies_size,
                            num_total_dependencies+num_matching_buckets);
 
-         for (k = 0; k < num_matching_buckets; ++k) {
+         for (size_t k = 0; k < num_matching_buckets; ++k) {
 
-            cell_to_bucket_dependencies[num_total_dependencies++] = matching_buckets[k];
+            cell_to_bucket_dependencies[num_total_dependencies++] =
+               matching_buckets[k];
             num_buckets_per_cell[i]++;
          }
       }
@@ -360,8 +354,9 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
                                             sizeof(*cell_to_bucket_dependencies));
 
    yac_init_dep_list(&initial_cell_to_bucket);
-   yac_set_dependencies(&initial_cell_to_bucket, num_cells, num_buckets_per_cell,
-                        cell_to_bucket_dependencies);
+   yac_set_dependencies(
+      &initial_cell_to_bucket, num_cells, num_buckets_per_cell,
+      cell_to_bucket_dependencies);
 
    //----------------------------------------------
    // generate cell->bucket dependency list
@@ -592,43 +587,39 @@ void bucket_search_do_cell_search (struct grid_search * search,
    //----------------------------------------------------------
 
    struct dep_list initial_tgt_to_src;
-   unsigned * initial_num_srcs_per_tgt;
-   unsigned * initial_tgt_to_src_dependencies;
-   unsigned curr_size_tgt_to_src_dependencies;
-   unsigned num_total_initial_tgt_to_src_deps;
-   unsigned * src_cell_mask; // array that helps double entries of the same tgt-to-src
-                             // dependency in initial_tgt_to_src_dependencies
-   unsigned const * curr_buckets;
-   unsigned const * curr_src_cells;
-   unsigned num_tgt_grid_cells;
-   unsigned num_src_grid_cells;
+   unsigned * initial_tgt_to_src_dependencies = NULL;
+   size_t curr_size_tgt_to_src_dependencies = 0;
+   size_t num_total_initial_tgt_to_src_deps = 0;
 
-   unsigned i;
-
-   num_tgt_grid_cells = yac_get_num_grid_cells(grid_data);
-   initial_num_srcs_per_tgt = calloc(num_tgt_grid_cells, sizeof(initial_num_srcs_per_tgt[0]));
-   num_src_grid_cells = yac_get_num_grid_cells(bucket_search->grid_data);
-   src_cell_mask = calloc(num_src_grid_cells, sizeof(src_cell_mask[0]));
-
-   num_total_initial_tgt_to_src_deps = 0;
-   curr_size_tgt_to_src_dependencies = 0;
-   initial_tgt_to_src_dependencies = NULL;
+   size_t num_tgt_grid_cells = (size_t)yac_get_num_grid_cells(grid_data);
+   size_t * initial_num_srcs_per_tgt =
+      calloc(num_tgt_grid_cells, sizeof(*initial_num_srcs_per_tgt));
+   size_t num_src_grid_cells =
+      (size_t)yac_get_num_grid_cells(bucket_search->grid_data);
+   size_t * src_cell_mask =
+      calloc(num_src_grid_cells, sizeof(*src_cell_mask)); // array that helps
+                                                          // double entries of
+                                                          // the same tgt-to-src
+                                                          // dependency in
+                                                          // initial_tgt_to_src_dependencies
 
    // for all target grid cells
-   for (i = 0; i < num_tgt_grid_cells; ++i) {
+   for (size_t i = 0; i < num_tgt_grid_cells; ++i) {
 
-      curr_buckets = yac_get_dependencies_of_element(tgt_to_bucket, i);
+      unsigned const * curr_buckets =
+         yac_get_dependencies_of_element(tgt_to_bucket, (unsigned)i);
 
       // for all matching bucket grid cells of the current tgt grid cell
       for (size_t j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
 
-         size_t curr_bucket = (unsigned)(curr_buckets[j]);
+         size_t curr_bucket = (size_t)(curr_buckets[j]);
 
          if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
             continue;
 
-         curr_src_cells = yac_get_dependencies_of_element(
-            (bucket_search->bucket_to_cell), (unsigned)curr_bucket);
+         unsigned const * curr_src_cells =
+            yac_get_dependencies_of_element(
+               bucket_search->bucket_to_cell, (unsigned)curr_bucket);
 
          // for all src grid cells that overlap with the current bucket cell
          for (size_t k = 0;
@@ -651,8 +642,9 @@ void bucket_search_do_cell_search (struct grid_search * search,
    } // (i = 0; i < num_tgt_grid_cells; ++i)
 
    yac_init_dep_list(&initial_tgt_to_src);
-   yac_set_dependencies(&initial_tgt_to_src, num_tgt_grid_cells, initial_num_srcs_per_tgt,
-                        initial_tgt_to_src_dependencies);
+   yac_set_dependencies(
+      &initial_tgt_to_src, num_tgt_grid_cells, initial_num_srcs_per_tgt,
+      initial_tgt_to_src_dependencies);
 
    //----------------------------------------------
    // generate actual src to tgt grid dependencies
@@ -805,27 +797,24 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    // actual tgt point to src cell dependency
    //----------------------------------------------------------
 
-   unsigned i;
-   unsigned curr_corner_index_x, curr_corner_index_y;
-   unsigned const * curr_src_cells;
    struct grid_cell src_cell;
-   unsigned num_tgt_corners;
-   unsigned * tgt_to_src_cell;
-   unsigned * num_src_per_tgt;
-   unsigned num_total_dependencies;
 
-   num_tgt_corners = yac_get_num_grid_corners(grid_data);
-   num_total_dependencies = 0;
-   num_src_per_tgt = calloc (num_tgt_corners, sizeof (num_src_per_tgt[0]));
-   tgt_to_src_cell = malloc (num_tgt_corners * sizeof (tgt_to_src_cell[0]));
+   size_t num_tgt_corners = (size_t)yac_get_num_grid_corners(grid_data);
+   size_t num_total_dependencies = 0;
+   size_t * num_src_per_tgt =
+      calloc(num_tgt_corners, sizeof(*num_src_per_tgt));
+   unsigned * tgt_to_src_cell =
+      malloc(num_tgt_corners * sizeof(*tgt_to_src_cell));
 
    yac_init_grid_cell(&src_cell);
 
    // for all corners of the target grid
-   for (i = 0; i < num_tgt_corners; ++i) {
+   for (size_t i = 0; i < num_tgt_corners; ++i) {
 
-      curr_corner_index_x = yac_get_corner_x_coord_index(grid_data, i);
-      curr_corner_index_y = yac_get_corner_y_coord_index(grid_data, i);
+      unsigned curr_corner_index_x =
+         yac_get_corner_x_coord_index(grid_data, (unsigned)i);
+      unsigned curr_corner_index_y =
+         yac_get_corner_y_coord_index(grid_data, (unsigned)i);
 
       // if the current target corner was not found on the source grid
       if (!found_x[curr_corner_index_x] || !found_y[curr_corner_index_y]) continue; // continue with next corner
@@ -838,8 +827,9 @@ void bucket_search_do_point_search_c (struct grid_search * search,
       if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
 
-      curr_src_cells = yac_get_dependencies_of_element(
-         (bucket_search->bucket_to_cell), (unsigned)curr_bucket);
+      unsigned const * curr_src_cells =
+         yac_get_dependencies_of_element(
+            bucket_search->bucket_to_cell, (unsigned)curr_bucket);
       // for all source cells associated with the current bucket cell
       for (size_t j = 0;
            j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
@@ -862,10 +852,12 @@ void bucket_search_do_point_search_c (struct grid_search * search,
       } // for j
    } // for i
 
-   tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
-                              sizeof(tgt_to_src_cell[0]));
+   tgt_to_src_cell = realloc(tgt_to_src_cell, num_total_dependencies *
+                             sizeof(*tgt_to_src_cell));
 
-   yac_set_dependencies(tgt_to_src_cells, num_tgt_corners, num_src_per_tgt, tgt_to_src_cell);
+   yac_set_dependencies(
+      tgt_to_src_cells, num_tgt_corners, num_src_per_tgt, tgt_to_src_cell);
+
    //-------------
    // free memory
    //-------------
@@ -915,15 +907,10 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    // actual tgt point to src cell dependency
    //----------------------------------------------------------
 
-   unsigned const * curr_src_cells;
    struct grid_cell src_cell;
-   unsigned * tgt_to_src_cell;
-   unsigned * num_src_per_tgt;
-   unsigned num_total_dependencies;
-
-   num_total_dependencies = 0;
-   num_src_per_tgt = calloc (num_points, sizeof (num_src_per_tgt[0]));
-   tgt_to_src_cell = malloc (num_points * sizeof (tgt_to_src_cell[0]));
+   size_t num_total_dependencies = 0;
+   size_t * num_src_per_tgt = calloc(num_points, sizeof(*num_src_per_tgt));
+   unsigned * tgt_to_src_cell = malloc(num_points * sizeof(*tgt_to_src_cell));
 
    yac_init_grid_cell(&src_cell);
 
@@ -940,8 +927,9 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
       if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
 
-      curr_src_cells = yac_get_dependencies_of_element(
-         bucket_search->bucket_to_cell, (unsigned)curr_bucket);
+      unsigned const * curr_src_cells =
+         yac_get_dependencies_of_element(
+            bucket_search->bucket_to_cell, (unsigned)curr_bucket);
       // for all source cells associated with the current bucket cell
       for (size_t j = 0;
            j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
@@ -969,7 +957,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
                               sizeof(tgt_to_src_cell[0]));
 
-   yac_set_dependencies(tgt_to_src_cells, (unsigned)num_points,
+   yac_set_dependencies(tgt_to_src_cells, num_points,
                         num_src_per_tgt, tgt_to_src_cell);
    //-------------
    // free memory

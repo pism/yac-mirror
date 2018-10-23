@@ -347,8 +347,8 @@ static void receive_interpolation_results_callback(
    struct temp_search_data * search_data = (struct temp_search_data*)user_data;
    struct mapping_data_src * mapping_on_src =
       &(search_data->interp_tgt->interp_data->mapping_on.src);
-   unsigned num_subdomains =
-      search_data->interp_tgt->interp_data->num_subdomains;
+   size_t num_subdomains =
+      (size_t)(search_data->interp_tgt->interp_data->num_subdomains);
    struct recv_msg_src * curr_recv_msg =
       mapping_on_src->recv_msgs + mapping_on_src->num_recv_messages;
 
@@ -357,7 +357,7 @@ static void receive_interpolation_results_callback(
    curr_recv_msg->rank = msg.src_rank;
 
    unsigned * recv_points = malloc(msg.count * sizeof(*recv_points));
-   unsigned * num_recv_points_per_subdomain =
+   size_t * num_recv_points_per_subdomain =
       malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain));
    unsigned * matching_ids_idx = malloc(msg.count * sizeof(*matching_ids_idx));
 
@@ -365,7 +365,7 @@ static void receive_interpolation_results_callback(
 
    // match the received global ids with the global ids of each
    // local subdomain and generate the receive list
-   for (unsigned i = 0; i < num_subdomains; ++i) {
+   for (size_t i = 0; i < num_subdomains; ++i) {
 
       if (i > 0) {
 
@@ -378,12 +378,15 @@ static void receive_interpolation_results_callback(
       }
 
       // the global ids ((int*)(msg.buffer)) have to be sorted
+      unsigned curr_num_recv_points_per_subdomain;
       yac_match_global_ids(
-        search_data->local_domain, i, search_data->point_location,
+        search_data->local_domain, (unsigned)i, search_data->point_location,
         (int*)(msg.buffer), msg.count, NULL, matching_ids_idx + offset,
-        num_recv_points_per_subdomain+i, recv_points + offset,0);
+        &curr_num_recv_points_per_subdomain, recv_points + offset,0);
 
-      offset += num_recv_points_per_subdomain[i];
+      num_recv_points_per_subdomain[i] =
+        (size_t)curr_num_recv_points_per_subdomain;
+      offset += curr_num_recv_points_per_subdomain;
    }
 
    if (offset != msg.count) {
@@ -392,7 +395,7 @@ static void receive_interpolation_results_callback(
       recv_points = realloc(recv_points, offset * sizeof(*recv_points));
    }
 
-   unsigned * num_recv_points_per_subdomain_ =
+   size_t * num_recv_points_per_subdomain_ =
       malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           num_subdomains * sizeof(*num_recv_points_per_subdomain_));

@@ -48,8 +48,8 @@ int main (void) {
    struct dep_list list;
 
    size_t num_elements = 4;
-   unsigned num_deps_per_element[4] = {1,2,2,4};
-   unsigned * p_num_deps_per_element;
+   size_t num_deps_per_element[4] = {1,2,2,4};
+   size_t * p_num_deps_per_element;
    unsigned dependencies[9] = {0, 0,1, 0,2, 0,1,2,3};
    unsigned * p_dependencies;
 

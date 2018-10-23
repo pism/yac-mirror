@@ -392,13 +392,13 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
                         global_ids_to_be_removed, num_points_to_be_removed,
                         &remaining_points);
 
-      unsigned new_num_interpolated_points = 0;
+      size_t new_num_interpolated_points = 0;
       unsigned * new_compact_tgt_to_src_deps =
         malloc(
           yac_get_total_num_dependencies(*(data->compact_tgt_to_src)) *
                                          sizeof(*new_compact_tgt_to_src_deps));
       size_t new_num_tgt_to_src_deps = 0;
-      unsigned * new_num_src_per_tgt =
+      size_t * new_num_src_per_tgt =
         malloc(*(data->num_interpolated_points) * sizeof(*new_num_src_per_tgt));
 
       for (unsigned i = 0; i < new_num_points; ++i) {
@@ -430,7 +430,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
            new_num_tgt_to_src_deps +=
               data->compact_tgt_to_src->num_deps_per_element[idx];
            new_num_src_per_tgt[i] =
-              (unsigned)(data->compact_tgt_to_src->num_deps_per_element[idx]);
+              data->compact_tgt_to_src->num_deps_per_element[idx];
            new_num_interpolated_points++;
         }
       }
@@ -439,7 +439,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
 
       // write back the data that was reduced by the points that are interpolated by
       // another source process
-      *(data->num_interpolated_points) = new_num_interpolated_points;
+      *(data->num_interpolated_points) = (unsigned)new_num_interpolated_points;
       data->num_points = new_num_points;
       data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
                                        new_num_interpolated_points *
@@ -1028,9 +1028,8 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
    unsigned * compact_tgt_to_src_deps = NULL;
    unsigned compact_tgt_to_src_deps_array_size = 0;
    size_t num_compact_tgt_to_src_deps = 0;
-   unsigned * num_src_per_tgt;
 
-   num_src_per_tgt = malloc(num_tgt_points * sizeof(*num_src_per_tgt));
+   size_t * num_src_per_tgt = malloc(num_tgt_points * sizeof(*num_src_per_tgt));
 
    *num_interpolated_points = 0;
 
@@ -1056,7 +1055,7 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
                num_src_per_tgt[*num_interpolated_points] =
-                  (unsigned)(tgt_to_src[j].num_deps_per_element[i]);
+                  tgt_to_src[j].num_deps_per_element[i];
 
                tgt_to_subdomain[*num_interpolated_points] = j;
 
@@ -1083,7 +1082,7 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                num_compact_tgt_to_src_deps += num_unmasked_source_points;
                num_src_per_tgt[*num_interpolated_points] =
-                  (unsigned)num_unmasked_source_points;
+                  num_unmasked_source_points;
 
                tgt_to_subdomain[*num_interpolated_points] = j;
 
@@ -1097,7 +1096,9 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
    // if not all points can be interpolated
    if (*num_interpolated_points != num_tgt_points)
-      num_src_per_tgt = realloc(num_src_per_tgt, *num_interpolated_points * sizeof(*num_src_per_tgt));
+      num_src_per_tgt =
+         realloc(num_src_per_tgt,
+                 *num_interpolated_points * sizeof(*num_src_per_tgt));
 
 
    // store search results in a more compact data format
@@ -1105,7 +1106,7 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                                      num_compact_tgt_to_src_deps *
                                      sizeof(*compact_tgt_to_src_deps));
          
-   yac_set_dependencies(compact_tgt_to_src, *num_interpolated_points,
+   yac_set_dependencies(compact_tgt_to_src, (size_t)*num_interpolated_points,
                         num_src_per_tgt, compact_tgt_to_src_deps);
 }
 

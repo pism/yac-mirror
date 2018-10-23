@@ -1067,7 +1067,7 @@ void global_search_receive_results_cont_callback(
    num_subdomains = yac_get_num_subdomains(search->local_domain);
 
    unsigned * matching_local_cell_ids;
-   unsigned * num_matching_cells_per_subdomain;
+   size_t * num_matching_cells_per_subdomain;
 
    matching_local_cell_ids = malloc(num_matching_cells * sizeof(*matching_local_cell_ids));
    num_matching_cells_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
@@ -1075,11 +1075,13 @@ void global_search_receive_results_cont_callback(
    // convert global to local cell ids
    for (i = 0, offset = 0; i < num_subdomains; ++i) {
 
+      unsigned curr_num_matches;
       yac_match_global_ids(
          search->local_domain, i, CELL, matching_global_cell_ids,
-         num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
+         num_matching_cells, NULL, NULL, &curr_num_matches,
          matching_local_cell_ids + offset, 0);
-      offset += num_matching_cells_per_subdomain[i];
+      num_matching_cells_per_subdomain[i] = (size_t)curr_num_matches;
+      offset += curr_num_matches;
    }
 
    search->tgt_search_results = realloc(search->tgt_search_results,
@@ -1088,7 +1090,7 @@ void global_search_receive_results_cont_callback(
    // store results
    yac_set_dependencies(
       &(search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids),
-      num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
+      (size_t)num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
    search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
    search->tgt_search_results[search->num_overlapping_src_processes].global_tgt_ids = matching_global_cell_ids;
    search->tgt_search_results[search->num_overlapping_src_processes].num_global_tgt_ids = num_matching_cells;

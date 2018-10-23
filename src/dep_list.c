@@ -70,7 +70,7 @@ void generate_prescan (struct dep_list * list) {
    }
 }
 
-static void yac_set_dependencies_(
+void yac_set_dependencies(
   struct dep_list * list, size_t num_elements, size_t * num_deps_per_element,
   unsigned * dependencies) {
 
@@ -80,19 +80,6 @@ static void yac_set_dependencies_(
    list->dependencies         = dependencies;
 
    generate_prescan(list);
-}
-
-void yac_set_dependencies(
-  struct dep_list * list, unsigned num_elements,
-  unsigned * num_deps_per_element, unsigned * dependencies) {
-
-  size_t * num_deps_per_element_ =
-    malloc(num_elements * sizeof(*num_deps_per_element_));
-  for (unsigned i = 0; i < num_elements; ++i)
-    num_deps_per_element_[i] = (size_t)(num_deps_per_element[i]);
-  free(num_deps_per_element);
-  yac_set_dependencies_(
-     list, (size_t)num_elements, num_deps_per_element_, dependencies);
 }
 
 void yac_add_dependencies (struct dep_list * list, unsigned element,
@@ -284,7 +271,7 @@ void yac_copy_dep_list(struct dep_list src, struct dep_list * tgt) {
       memcpy(dependencies, src.dependencies, 
              num_total_deps * sizeof(*dependencies));
 
-      yac_set_dependencies_(
+      yac_set_dependencies(
          tgt, src.num_elements, num_deps_per_element, dependencies);
    }
 }
@@ -310,23 +297,25 @@ void yac_pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
 void yac_unpack_dep_list(
    struct dep_list * list, unsigned * buf, unsigned * data_size) {
 
-   unsigned i;
-   unsigned total_num_dependencies = 0;
+   size_t num_dependencies = (size_t)buf[0];
+    unsigned total_num_dependencies = 0;
 
-   if (buf[0] > 0) {
+   if (num_dependencies > 0) {
 
-      for(i = 1; i <= buf[0]; ++i) total_num_dependencies += buf[i];
+      for(size_t i = 1; i <= num_dependencies; ++i)
+         total_num_dependencies += buf[i];
 
-      unsigned * num_deps_per_element =
+      size_t * num_deps_per_element =
          malloc(buf[0] * sizeof(*num_deps_per_element));
-      memcpy(num_deps_per_element, buf+1,
-             buf[0] * sizeof(*num_deps_per_element));
+      for (size_t i = 0; i < num_dependencies; ++i)
+        num_deps_per_element[i] = (size_t)buf[i + 1];
       unsigned * dependencies =
          malloc(total_num_dependencies * sizeof(*dependencies));
-      memcpy(dependencies, buf+1+buf[0],
+      memcpy(dependencies, buf + 1 + num_dependencies,
              total_num_dependencies * sizeof(*dependencies));
 
-      yac_set_dependencies(list, buf[0], num_deps_per_element, dependencies);
+      yac_set_dependencies(
+         list, num_dependencies, num_deps_per_element, dependencies);
    } else {
 
       yac_init_dep_list(list);

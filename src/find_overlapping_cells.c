@@ -118,8 +118,7 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
                                  struct dep_list initial_src_to_tgt_dep,
                                  struct dep_list * src_to_tgt_dep) {
 
-   unsigned src_index;
-   unsigned num_tgt_cells, num_src_cells;
+   unsigned num_tgt_cells;
    struct grid_cell src_grid_cell;
    unsigned num_total_deps;
 
@@ -129,17 +128,17 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    size_t * curr_src_tgt_dependencies = NULL;
    size_t curr_src_tgt_dependencies_size = 0;
 
-   unsigned * num_tgt_per_src_cell;
    unsigned * src_tgt_dependencies = NULL;
    unsigned curr_dependency_size = 0;
 
    unsigned * tgts_already_touched;
 
    num_tgt_cells = yac_get_num_grid_cells (tgt_grid);
-   num_src_cells = yac_get_num_grid_cells (src_grid);
+   size_t num_src_cells = (size_t)yac_get_num_grid_cells (src_grid);
 
    // allocates memory and initialises it with 0
-   num_tgt_per_src_cell = calloc (num_src_cells, sizeof (num_tgt_per_src_cell[0]));
+   size_t * num_tgt_per_src_cell =
+      calloc(num_src_cells, sizeof (*num_tgt_per_src_cell));
 
    tgts_already_touched = calloc (num_tgt_cells, sizeof (tgts_already_touched[0]));
 
@@ -148,27 +147,29 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    yac_init_grid_cell (&src_grid_cell);
 
    // for all src cells
-   for (src_index = 0; src_index < num_src_cells; ++src_index) {
+   for (size_t src_index = 0; src_index < num_src_cells; ++src_index) {
 
       struct bounding_circle src_bnd_circle;
-      yac_get_grid_cell2 (src_grid, src_index, &src_grid_cell, &src_bnd_circle);
+      yac_get_grid_cell2(
+        src_grid, (unsigned)src_index, &src_grid_cell, &src_bnd_circle);
       size_t num_tgt_per_src_cell_ = 0;
 
       // search for overlapping cells
       yac_find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,
-         yac_get_dependencies_of_element(initial_src_to_tgt_dep, src_index),
+         yac_get_dependencies_of_element(
+            initial_src_to_tgt_dep, (unsigned)src_index),
          (unsigned)(initial_src_to_tgt_dep.num_deps_per_element[src_index]),
          &curr_src_tgt_dependencies, &curr_src_tgt_dependencies_size,
-         &num_tgt_per_src_cell_, src_index, tgts_already_touched,
+         &num_tgt_per_src_cell_, (unsigned)src_index, tgts_already_touched,
          &stack, &stack_size);
-      num_tgt_per_src_cell[src_index] = (unsigned)num_tgt_per_src_cell_;
+      num_tgt_per_src_cell[src_index] = num_tgt_per_src_cell_;
 
       //check whether the current dependency list can hold the dependencies of
       // the current source cell
       ENSURE_ARRAY_SIZE(src_tgt_dependencies, curr_dependency_size,
                         num_total_deps + num_tgt_per_src_cell[src_index]);
 
-      for (unsigned i = 0; i < num_tgt_per_src_cell[src_index]; ++i)
+      for (size_t i = 0; i < num_tgt_per_src_cell[src_index]; ++i)
          src_tgt_dependencies[num_total_deps++] =
             (unsigned)(curr_src_tgt_dependencies[i]);
 

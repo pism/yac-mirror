@@ -45,21 +45,16 @@
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
 static
-void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
+void init_halo_data(unsigned const * is_on_rank, size_t num_total_ranks, 
                     unsigned data_size, struct dep_list * halo_data) {
 
-   unsigned * num_halo_points_per_rank;
+   size_t * num_halo_points_per_rank =
+      calloc(num_total_ranks, sizeof(*num_halo_points_per_rank));
 
-   num_halo_points_per_rank = calloc(num_total_ranks,
-                                     sizeof(*num_halo_points_per_rank));
-
-   unsigned i;
-   unsigned num_total_halo_poins;
-
-   num_total_halo_poins = 0;
+   size_t num_total_halo_poins = 0;
 
    // count the number of halo points per rank
-   for (i = 0; i < data_size; ++i) {
+   for (unsigned i = 0; i < data_size; ++i) {
 
       if (is_on_rank[i] != (unsigned)-1) {
 
@@ -73,7 +68,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
    unsigned accum = 0;
 
    // compute the offsets for each rank (prescan)
-   for (i = 0; i < num_total_ranks; ++i) {
+   for (size_t i = 0; i < num_total_ranks; ++i) {
      rank_offsets[i] = accum;
      accum += num_halo_points_per_rank[i];
    }
@@ -84,7 +79,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
                                      sizeof(*rank_to_point_dependency));
 
    // store the local ids for the halo points
-   for (i = 0; i < data_size; ++i) {
+   for (unsigned i = 0; i < data_size; ++i) {
 
       if (is_on_rank[i] != (unsigned)-1) {
 
@@ -133,7 +128,7 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
                                  int * global_edge_ids,
                                  unsigned * edge_is_on_rank) {
 
-   unsigned comm_size = yac_get_comm_size(comm);
+   size_t comm_size = (size_t)yac_get_comm_size(comm);
 
    init_subdomain_unstruct_data(
       subdomain, grid, global_corner_ids, corner_is_on_rank,
