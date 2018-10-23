@@ -99,7 +99,7 @@ void yac_set_dependencies (struct dep_list * list, size_t num_elements,
  * @param[in] dependencies array containing the dependencies, which are supposed to be added to the list
  */
 void yac_add_dependencies (struct dep_list * list, unsigned element,
-                           unsigned num_dependencies, unsigned * dependencies);
+                           size_t num_dependencies, unsigned * dependencies);
 
 /**
  * gets all dependencies for a given element
