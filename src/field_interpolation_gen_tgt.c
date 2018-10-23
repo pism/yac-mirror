@@ -1724,7 +1724,8 @@ field_interpolation_tgt_get_mapping_on_src(
       //----------------
 
       unsigned num_points_to_recv =
-         collection_size * yac_get_total_num_dependencies(recv_msgs[i].list_to);
+         collection_size *
+         (unsigned)yac_get_total_num_dependencies(recv_msgs[i].list_to);
 
       if (num_points_to_recv == 0) continue;
 
@@ -1751,7 +1752,8 @@ field_interpolation_tgt_get_mapping_on_src(
       //---------------------------
 
       unsigned num_points_to_recv =
-         collection_size * yac_get_total_num_dependencies(recv_msgs[i].list_to);
+         collection_size *
+         (unsigned)yac_get_total_num_dependencies(recv_msgs[i].list_to);
 
       if (num_points_to_recv == 0) continue;
 

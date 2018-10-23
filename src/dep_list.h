@@ -116,7 +116,7 @@ unsigned const * yac_get_dependencies_of_element (struct dep_list list, size_t i
  * @param[in] list dependency list
  * @return total number of dependencies in list
  */
-unsigned yac_get_total_num_dependencies(struct dep_list list);
+size_t yac_get_total_num_dependencies(struct dep_list list);
 
 /**
  * gets the position of a dependency for a given element in the dep_list::dependencies array

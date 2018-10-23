@@ -1134,7 +1134,6 @@ static void test_grid_cell_neigh_dep_3x3_0x0(
                                              {5,7,4,-1,-1,-1,-1,-1}};
    size_t num_neigh[9] = {3,5,3,5,8,5,3,5,3};
 
-   unsigned ref_num_deps;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1145,7 +1144,7 @@ static void test_grid_cell_neigh_dep_3x3_0x0(
    UNUSED(grid_name);
 #endif
 
-   ref_num_deps = 40;
+   size_t ref_num_deps = 40;
 
    if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
@@ -1203,7 +1202,6 @@ static void test_grid_cell_neigh_dep_3x2_0x0(
                                              {2,4,1,-1,-1}};
    size_t num_neigh[6] = {3,5,3,3,5,3};
 
-   unsigned ref_num_deps;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1214,7 +1212,7 @@ static void test_grid_cell_neigh_dep_3x2_0x0(
    UNUSED(grid_name);
 #endif
 
-   ref_num_deps = 22;
+   size_t ref_num_deps = 22;
 
    if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
@@ -1276,7 +1274,6 @@ static void test_grid_cell_neigh_dep_3x3_1x0(
                                              {5,7,4,3,6,-1,-1,-1}};
    size_t num_neigh[9] = {5,5,5,8,8,8,5,5,5};
 
-   unsigned ref_num_deps;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1287,7 +1284,7 @@ static void test_grid_cell_neigh_dep_3x3_1x0(
    UNUSED(grid_name);
 #endif
 
-   ref_num_deps = 54;
+   size_t ref_num_deps = 54;
 
    if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
@@ -1345,7 +1342,6 @@ static void test_grid_cell_neigh_dep_3x2_1x0(
                                              {0,1,2,3,4, }};
    size_t num_neigh[6] = {5,5,5,5,5,5};
 
-   unsigned ref_num_deps;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1356,7 +1352,7 @@ static void test_grid_cell_neigh_dep_3x2_1x0(
    UNUSED(grid_name);
 #endif
 
-   ref_num_deps = 30;
+   size_t ref_num_deps = 30;
 
    if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
@@ -1411,7 +1407,6 @@ static void test_grid_cell_neigh_dep_4x1_0x0(
                                              {2   }};
    size_t num_neigh[4] = {1,2,2,1};
 
-   unsigned ref_num_deps;
    unsigned const * curr_neighs;
 
    struct dep_list cell_neigh_dep = yac_get_cell_neigh_dep_list(grid);
@@ -1422,7 +1417,7 @@ static void test_grid_cell_neigh_dep_4x1_0x0(
    UNUSED(grid_name);
 #endif
 
-   ref_num_deps = 6;
+   size_t ref_num_deps = 6;
 
    if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")

@@ -595,7 +595,8 @@ static unsigned get_num_grid_edges_unstruct(struct grid * grid) {
    if (unstruct_grid->corner_to_corner.num_elements == 0)
       generate_unstruct_edges (grid);
 
-   return yac_get_total_num_dependencies(unstruct_grid->corner_to_corner);
+   return
+      (unsigned)yac_get_total_num_dependencies(unstruct_grid->corner_to_corner);
 }
 
 static unsigned get_num_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {
@@ -1155,7 +1156,7 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
   struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
   size_t num_grid_cells = unstruct_grid->cell_to_vertex.num_elements;
   size_t num_grid_corners = (size_t)(unstruct_grid->num_vertices);
-  unsigned num_grid_edges =
+  size_t num_grid_edges =
     yac_get_total_num_dependencies(unstruct_grid->corner_to_corner);
 
   if (unstruct_grid->corner_to_corner.num_elements == 0)
@@ -1164,7 +1165,7 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
   size_t max_num_edge_grid_cells = num_grid_cells + num_grid_corners;
   // each edge can be a corner of four edge grid cells
   // (a potential cell for each adjacent corner and cell)
-  unsigned max_total_num_corners_per_edge_grid_cell = 4 * num_grid_edges;
+  size_t max_total_num_corners_per_edge_grid_cell = 4 * num_grid_edges;
 
   size_t * num_corners_per_edge_grid_cell =
     malloc(max_num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
@@ -1229,7 +1230,7 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
   {
     struct grid * edge_grid =
       yac_unstruct_grid_new(
-        coordinates_x, coordinates_y, num_grid_edges, cell_to_vertex);
+        coordinates_x, coordinates_y, (unsigned)num_grid_edges, cell_to_vertex);
     ((struct unstruct_grid*)edge_grid)->cell_to_vertex_by_user = 0;
     return edge_grid;
   }

@@ -657,7 +657,6 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    unsigned points_idx = method_avg->points_idx;
 
    unsigned i, j, k;
-   unsigned num_tgt_to_src_deps;
    unsigned * src_indices;
    unsigned * num_src_per_tgt;
    double * weights;
@@ -665,7 +664,8 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    unsigned distance_weighted = method_avg->distance_weighted;
 
-   num_tgt_to_src_deps = yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
+   size_t num_tgt_to_src_deps =
+      yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
 
    src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
    num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));

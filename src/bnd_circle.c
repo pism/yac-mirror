@@ -380,7 +380,7 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
 
    yac_do_bnd_circle_search(search, &extent, 1, &bnd_to_cell);
 
-   *num_matching_cells = (size_t)yac_get_total_num_dependencies (bnd_to_cell);
+   *num_matching_cells = yac_get_total_num_dependencies (bnd_to_cell);
 
    unsigned const * cells = yac_get_dependencies_of_element (bnd_to_cell, 0);
 

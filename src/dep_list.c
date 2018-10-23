@@ -90,7 +90,7 @@ void yac_add_dependencies (struct dep_list * list, unsigned element,
          "ERROR: Wrong umber of elements in list out of range",
          __FILE__, __LINE__);
 
-   size_t old_total_num_deps = (size_t)yac_get_total_num_dependencies(*list);
+   size_t old_total_num_deps = yac_get_total_num_dependencies(*list);
    size_t new_size = old_total_num_deps + num_dependencies;
 
    unsigned * new_dependencies = malloc(new_size * sizeof(*new_dependencies));
@@ -188,14 +188,14 @@ unsigned const * yac_get_dependencies_of_element(
    return list.dependencies + list.prescan[index];
 }
 
-unsigned yac_get_total_num_dependencies(struct dep_list list) {
+size_t yac_get_total_num_dependencies(struct dep_list list) {
 
    if (list.num_elements == 0)
       return 0;
    else
       return
-         (unsigned)(list.prescan[list.num_elements-1] +
-                    list.num_deps_per_element[list.num_elements-1]);
+         list.prescan[list.num_elements-1] +
+         list.num_deps_per_element[list.num_elements-1];
 }
 
 unsigned yac_get_dependency_index(
@@ -215,25 +215,25 @@ unsigned yac_get_dependency_offset(struct dep_list list, unsigned index) {
    return (unsigned)(list.prescan[index]);
 }
 
-unsigned yac_list_contains_dependency(struct dep_list list, unsigned dependency) {
+unsigned yac_list_contains_dependency(
+   struct dep_list list, unsigned dependency) {
 
-   unsigned i, num_dependencies;
+   size_t num_dependencies = yac_get_total_num_dependencies(list);
 
-   num_dependencies = yac_get_total_num_dependencies(list);
-
-   for (i = 0; i < num_dependencies; ++i)
+   for (size_t i = 0; i < num_dependencies; ++i)
       if (list.dependencies[i] == dependency)
          return 1 == 1;
 
    return 1 == 0;
 }
 
-void yac_get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
-                        unsigned * dependency) {
+void yac_get_dependency(
+   struct dep_list list, unsigned dep_index, unsigned * index,
+   unsigned * dependency) {
 
    size_t i;
 
-   if (dep_index >= yac_get_total_num_dependencies(list)) {
+   if ((size_t)dep_index >= yac_get_total_num_dependencies(list)) {
       *index = -1;
       *dependency = -1;
       return;
@@ -241,7 +241,7 @@ void yac_get_dependency(struct dep_list list, unsigned dep_index, unsigned * ind
    
    for (i = 1; i < list.num_elements; ++i) {
 
-      if ((unsigned)(list.prescan[i]) > dep_index) break;
+      if (list.prescan[i] > (size_t)dep_index) break;
    }
 
    *index = (unsigned)(i-1);
@@ -280,7 +280,7 @@ void yac_copy_dep_list(struct dep_list src, struct dep_list * tgt) {
 void yac_pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
                        unsigned * data_size, unsigned * buf_size) {
 
-   size_t total_num_dependencies = (size_t)yac_get_total_num_dependencies(list);
+   size_t total_num_dependencies = yac_get_total_num_dependencies(list);
 
    *data_size = (unsigned)(1 + list.num_elements + total_num_dependencies);
 
@@ -363,8 +363,10 @@ void yac_remove_dependencies_of_elements(struct dep_list * dep, unsigned * eleme
       }
    }
 
-   dep->dependencies = realloc(dep->dependencies, yac_get_total_num_dependencies(*dep) *
-                               sizeof(dep->dependencies[0]));
+   dep->dependencies =
+      realloc(dep->dependencies,
+              yac_get_total_num_dependencies(*dep) *
+              sizeof(dep->dependencies[0]));
 
    free(old_prescan);
 }
@@ -372,19 +374,13 @@ void yac_remove_dependencies_of_elements(struct dep_list * dep, unsigned * eleme
 void yac_remove_dependencies(struct dep_list * dep, unsigned * dependencies,
                              unsigned num_dependencies) {
 
-   unsigned i, l;
-   unsigned num_total_deps;
-   size_t curr_num_deps_per_element;
+   size_t num_total_deps = yac_get_total_num_dependencies(*dep);
 
-   num_total_deps = yac_get_total_num_dependencies(*dep);
-
-   l = 0;
-
-   for (size_t j = 0; j < dep->num_elements; ++j) {
-      curr_num_deps_per_element = dep->num_deps_per_element[j];
+   for (size_t j = 0, l = 0; j < dep->num_elements; ++j) {
+      size_t curr_num_deps_per_element = dep->num_deps_per_element[j];
       for (size_t k = 0; k < curr_num_deps_per_element; ++k, ++l) {
 
-         for (i = 0; i < num_dependencies; ++i) {
+         for (size_t i = 0; i < num_dependencies; ++i) {
 
             if (dependencies[i] == (unsigned)-1)
                continue;
@@ -402,7 +398,7 @@ void yac_remove_dependencies(struct dep_list * dep, unsigned * dependencies,
 
    curr_dep = dep->dependencies;
 
-   for (i = 0; i < num_total_deps; ++i) {
+   for (size_t i = 0; i < num_total_deps; ++i) {
 
       if (dep->dependencies[i] != (unsigned)-1) {
 
@@ -415,6 +411,8 @@ void yac_remove_dependencies(struct dep_list * dep, unsigned * dependencies,
    dep->prescan = NULL;
    generate_prescan(dep);
 
-   dep->dependencies = realloc(dep->dependencies, yac_get_total_num_dependencies(*dep) *
-                               sizeof(dep->dependencies[0]));
+   dep->dependencies =
+      realloc(dep->dependencies,
+              yac_get_total_num_dependencies(*dep) *
+              sizeof(dep->dependencies[0]));
 }

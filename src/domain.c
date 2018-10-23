@@ -185,7 +185,7 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
    if (halo_points->num_elements == 0)
       return 0;
 
-   return yac_get_total_num_dependencies(*halo_points);
+   return (unsigned)yac_get_total_num_dependencies(*halo_points);
 }
 
 struct communicator * yac_get_domain_comm(struct domain * domain) {
