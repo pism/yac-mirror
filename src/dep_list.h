@@ -141,7 +141,7 @@ size_t yac_get_dependency_offset(struct dep_list list, size_t index);
  * @param[in] dependency dependency that is to be searched for
  * @return 0 if the list does not contain the respective dependency
  */
-unsigned yac_list_contains_dependency(struct dep_list list, unsigned dependency);
+int yac_list_contains_dependency(struct dep_list list, unsigned dependency);
 
 /**
  * gets the element and dependency associated to a given position in the dep_list::dependencies array

@@ -212,7 +212,7 @@ size_t yac_get_dependency_offset(struct dep_list list, size_t index) {
    return list.prescan[index];
 }
 
-unsigned yac_list_contains_dependency(
+int yac_list_contains_dependency(
    struct dep_list list, unsigned dependency) {
 
    size_t num_dependencies = yac_get_total_num_dependencies(list);
