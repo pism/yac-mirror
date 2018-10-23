@@ -368,8 +368,8 @@ void yac_remove_dependencies_of_elements(
    free(old_prescan);
 }
 
-void yac_remove_dependencies(struct dep_list * dep, unsigned * dependencies,
-                             unsigned num_dependencies) {
+void yac_remove_dependencies(
+   struct dep_list * dep, unsigned * dependencies, size_t num_dependencies) {
 
    size_t num_total_deps = yac_get_total_num_dependencies(*dep);
 

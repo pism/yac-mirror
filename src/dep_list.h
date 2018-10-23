@@ -177,8 +177,8 @@ void yac_remove_dependencies_of_elements(
  * @param[in] num_dependencies number of dependencies in dependencies array
  * \remark dependencies == -1 are being ignored
  */
-void yac_remove_dependencies(struct dep_list * dep, unsigned * dependencies,
-                             unsigned num_dependencies);
+void yac_remove_dependencies(
+  struct dep_list * dep, unsigned * dependencies, size_t num_dependencies);
 
 /**
  * makes a copy of a dependency list
