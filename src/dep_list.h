@@ -167,8 +167,8 @@ void yac_invert_dep_list(struct dep_list dep, struct dep_list * inv_dep);
  * @param[in] num_elements number of indices in element_indices array
  * \remark element indices == -1 are being ignored
  */
-void yac_remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_indices,
-                                         unsigned num_elements);
+void yac_remove_dependencies_of_elements(
+  struct dep_list * dep, size_t * element_indices, size_t num_elements);
 
 /**
  * removes all given dependencies

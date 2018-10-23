@@ -332,15 +332,15 @@ void yac_free_dep_list(struct dep_list * list) {
   yac_init_dep_list(list);
 }
 
-void yac_remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_indices,
-                                         unsigned num_elements) {
+void yac_remove_dependencies_of_elements(
+   struct dep_list * dep, size_t * element_indices, size_t num_elements) {
 
    size_t * old_prescan = dep->prescan;
    dep->prescan = NULL;
 
-   for (unsigned i = 0; i < num_elements; ++ i) {
+   for (size_t i = 0; i < num_elements; ++ i) {
 
-      if (element_indices[i] == (unsigned)-1) continue;
+      if (element_indices[i] == (size_t)-1) continue;
 
       dep->num_deps_per_element[element_indices[i]] = 0;
    }

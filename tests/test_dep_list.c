@@ -124,7 +124,7 @@ int main (void) {
 
    { // test remove_dependencies_of_elements
       struct dep_list temp_list;
-      unsigned element_to_remove = 2;
+      size_t element_to_remove = 2;
 
       yac_init_dep_list(&temp_list);
       yac_copy_dep_list(list, &temp_list);
