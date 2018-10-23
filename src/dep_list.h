@@ -125,7 +125,7 @@ size_t yac_get_total_num_dependencies(struct dep_list list);
  * @param[in] dependency dependency of provided element
  * @return position of dependency in dep_list::dependencies array \n -1 in case index and/or dependency is invalid
  */
-unsigned yac_get_dependency_index(struct dep_list list, unsigned index, unsigned dependency);
+size_t yac_get_dependency_index(struct dep_list list, size_t index, unsigned dependency);
 
 /**
  * gets the position of the first dependency of an element in the dep_list::dependencies array

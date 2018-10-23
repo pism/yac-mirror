@@ -121,9 +121,6 @@ void yac_add_dependencies (struct dep_list * list, unsigned element,
 
 void yac_invert_dep_list(struct dep_list dep, struct dep_list * inv_dep) {
 
-   unsigned max_index;
-   unsigned const * curr_element_deps;
-
    yac_init_dep_list(inv_dep);
 
    if (dep.num_elements == 0) return;
@@ -136,7 +133,7 @@ void yac_invert_dep_list(struct dep_list dep, struct dep_list * inv_dep) {
    if (num_total_deps == 0) return;
 
    // determine the maximal index in the dependency list of dep
-   max_index = dep.dependencies[0];
+   unsigned max_index = dep.dependencies[0];
    for (size_t i = 1; i < num_total_deps; ++i)
       if (dep.dependencies[i] > max_index) max_index = dep.dependencies[i];
 
@@ -145,7 +142,7 @@ void yac_invert_dep_list(struct dep_list dep, struct dep_list * inv_dep) {
       calloc (max_index+1, sizeof (inv_dep->num_deps_per_element[0]));
 
    // compute the number of dependencies per element in dep_inv
-   curr_element_deps = dep.dependencies;
+   unsigned const * curr_element_deps = dep.dependencies;
    num_total_deps = 0;
    for (size_t i = 0; i < dep.num_elements; ++i) {
 
@@ -198,16 +195,16 @@ size_t yac_get_total_num_dependencies(struct dep_list list) {
          list.num_deps_per_element[list.num_elements-1];
 }
 
-unsigned yac_get_dependency_index(
-   struct dep_list list, unsigned index, unsigned dependency) {
+size_t yac_get_dependency_index(
+   struct dep_list list, size_t index, unsigned dependency) {
 
-   if (index >= (unsigned)(list.num_elements)) return -1;
+   if (index >= list.num_elements) return -1;
    
    for (size_t i = 0; i < list.num_deps_per_element[index]; ++i)
       if (list.dependencies[list.prescan[index] + i] == dependency)
-         return (unsigned)(list.prescan[index] + i);
+         return list.prescan[index] + i;
 
-   return -1;
+   return (size_t)-1;
 }
 
 unsigned yac_get_dependency_offset(struct dep_list list, unsigned index) {

@@ -650,12 +650,16 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
 
          if (curr_cell_corners[k] < curr_cell_corners[j]) {
 
-            ++num_cells_per_edge[yac_get_dependency_index (unstruct_grid->corner_to_corner,
-                                                           curr_cell_corners[k], curr_cell_corners[j])];
+            ++num_cells_per_edge[
+               yac_get_dependency_index(
+                  unstruct_grid->corner_to_corner,
+                  (size_t)curr_cell_corners[k], curr_cell_corners[j])];
          } else {
 
-            ++num_cells_per_edge[yac_get_dependency_index (unstruct_grid->corner_to_corner,
-                                                           curr_cell_corners[j], curr_cell_corners[k])];
+            ++num_cells_per_edge[
+               yac_get_dependency_index(
+                  unstruct_grid->corner_to_corner,
+                  (size_t)curr_cell_corners[j], curr_cell_corners[k])];
          }
       }
    }
@@ -833,11 +837,11 @@ static void get_corner_edge_indices_unstruct(
   }
 
 #define GET_EDGE_INDEX(a) \
-  (((a) < corner_index)? \
-  (yac_get_dependency_index( \
-     unstruct_grid->corner_to_corner, (a), corner_index)): \
-  (yac_get_dependency_index( \
-     unstruct_grid->corner_to_corner, corner_index, (a))))
+  ((unsigned)(((a) < corner_index)? \
+              (yac_get_dependency_index( \
+                 unstruct_grid->corner_to_corner, (size_t)(a), corner_index)): \
+              (yac_get_dependency_index( \
+                 unstruct_grid->corner_to_corner, (size_t)corner_index, (a)))))
 
   edge_indices[0] = GET_EDGE_INDEX(cell_corners[0]);
   edge_indices[1] = GET_EDGE_INDEX(cell_corners[1]);
@@ -884,24 +888,23 @@ static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid, unsig
 
    for (size_t i = 0; i < num_edges-1; ++i) {
 
-      if (curr_cell_corners[i] > curr_cell_corners[i+1])
-         edges[i] = yac_get_dependency_index(unstruct_grid->corner_to_corner,
-                                             curr_cell_corners[i+1],
-                                             curr_cell_corners[i]);
-      else
-         edges[i] = yac_get_dependency_index(unstruct_grid->corner_to_corner,
-                                             curr_cell_corners[i],
-                                             curr_cell_corners[i+1]);
+      int flag = curr_cell_corners[i] > curr_cell_corners[i+1];
+      edges[i] =
+         (unsigned)yac_get_dependency_index(unstruct_grid->corner_to_corner,
+                                            (size_t)curr_cell_corners[i+flag],
+                                            curr_cell_corners[i+(flag^1)]);
    }
 
    if (curr_cell_corners[num_edges-1] > curr_cell_corners[0])
-      edges[num_edges-1] = yac_get_dependency_index(unstruct_grid->corner_to_corner,
-                                                    curr_cell_corners[0],
-                                                    curr_cell_corners[num_edges-1]);
+      edges[num_edges-1] =
+         (unsigned)yac_get_dependency_index(unstruct_grid->corner_to_corner,
+                                            (size_t)curr_cell_corners[0],
+                                            curr_cell_corners[num_edges-1]);
    else
-      edges[num_edges-1] = yac_get_dependency_index(unstruct_grid->corner_to_corner,
-                                                    curr_cell_corners[num_edges-1],
-                                                    curr_cell_corners[0]);
+      edges[num_edges-1] =
+         (unsigned)yac_get_dependency_index(unstruct_grid->corner_to_corner,
+                                            (size_t)curr_cell_corners[num_edges-1],
+                                            curr_cell_corners[0]);
 
    return edges;
 }
@@ -1668,9 +1671,10 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
       for (size_t j = 0; j < num_curr_subgrid_edges; ++j) {
 
-         (*local_edge_ids)[k++] = yac_get_dependency_index(unstruct_grid->corner_to_corner,
-                                                           (*local_corner_ids)[i],
-                                                           (*local_corner_ids)[subgrid_edges[j]]);
+         (*local_edge_ids)[k++] =
+            (unsigned)yac_get_dependency_index(
+               unstruct_grid->corner_to_corner, (size_t)(*local_corner_ids)[i],
+               (*local_corner_ids)[subgrid_edges[j]]);
       }
    }
 
