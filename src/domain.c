@@ -663,11 +663,7 @@ void yac_pack_domain(
   unsigned dble_buf_size = 0;
   unsigned int_buf_size = 0;
   unsigned dble_buf_offset = 0;
-  unsigned int_buf_offset = 1;
-
-  ENSURE_ARRAY_SIZE(int_buf, int_buf_size, 1);
-
-  int_buf[0] = 0;
+  unsigned int_buf_offset = 0;
 
   unsigned * local_cell_ids = NULL;
   size_t local_cell_ids_array_size = 0;
@@ -712,8 +708,6 @@ void yac_pack_domain(
                    (unsigned)num_local_cell_ids, &dble_buf, dble_buf_offset,
                    &dble_buf_data_size, &dble_buf_size, &int_buf, int_buf_offset,
                    &int_buf_data_size, &int_buf_size);
-
-    int_buf[0]++;
 
     dble_buf_offset += dble_buf_data_size;
     int_buf_offset += int_buf_data_size;
@@ -816,39 +810,39 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm,
    yac_comm_unpack(buffer, buffer_size, &position,
                    int_buf, int_buf_size, COMM_INT, comm);
 
-   unsigned num_subdomains = (unsigned)(int_buf[0]);
+   struct subdomain * subdomains = NULL;
+   size_t subdomains_size = 0;
+   size_t num_subdomains = 0;
 
-   struct subdomain ** subdomains =
-      malloc(num_subdomains * sizeof(*subdomains));
+   unsigned dble_offset = 0, int_offset = 0;
+   while ((dble_offset < dble_buf_size) || (int_offset < int_buf_size)) {
 
-   if (num_subdomains > 0) {
+      ENSURE_ARRAY_SIZE(subdomains, subdomains_size, num_subdomains + 1);
 
-      subdomains[0] = malloc(num_subdomains * sizeof(**subdomains));
+      unsigned dble_data_size, int_data_size;
+      unpack_subdomain(subdomains + num_subdomains, comm,
+                       dble_buf + dble_offset, &dble_data_size,
+                       int_buf + int_offset, &int_data_size);
+      dble_offset += dble_data_size;
+      int_offset += int_data_size;
 
-      for (unsigned i = 1; i < num_subdomains; ++i)
-         subdomains[i] = subdomains[0] + i;
-
-      unsigned dble_offset = 0, int_offset = 1;
-
-      for (unsigned i = 0; i < num_subdomains; ++i) {
-
-         unsigned dble_data_size, int_data_size;
-
-         unpack_subdomain(subdomains[i], comm, dble_buf + dble_offset,
-                          &dble_data_size, int_buf + int_offset,
-                          &int_data_size);
-
-         dble_offset += dble_data_size;
-         int_offset += int_data_size;
-      }
+      ++num_subdomains;
    }
 
    free(int_buf);
    free(dble_buf);
 
-   init_domain_data(domain, comm, subdomains, num_subdomains, domain_name);
+   subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
 
-   free(subdomains);
+   struct subdomain ** p_subdomains =
+      malloc(num_subdomains * sizeof(*p_subdomains));
+   for (size_t i = 0; i < num_subdomains; ++i)
+     p_subdomains[i] = subdomains + i;
+
+   init_domain_data(
+      domain, comm, p_subdomains, (unsigned)num_subdomains, domain_name);
+
+   free(p_subdomains);
 
    domain->subdomains_by_user = 0;
 }
