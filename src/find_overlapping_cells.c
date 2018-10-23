@@ -46,11 +46,9 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
 
    struct bounding_circle tgt_bnd_circle;
 
-   unsigned tgt_index;
    struct grid_cell tgt_grid_cell;
 
    unsigned num_elements_on_stack;
-   unsigned const * curr_tgt_neighs;
 
    // allocates memory and initialises it with 0
    *num_deps = 0;
@@ -75,7 +73,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
    while (num_elements_on_stack > 0) {
 
       // pop top element of stack
-      tgt_index = (*stack)[--num_elements_on_stack];
+      unsigned tgt_index = (*stack)[--num_elements_on_stack];
 
       yac_get_grid_cell2 (tgt_grid, tgt_index, &tgt_grid_cell, &tgt_bnd_circle);
 
@@ -97,7 +95,9 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
          ENSURE_ARRAY_SIZE(*stack, *stack_size, num_elements_on_stack + 
                            tgt_cell_neigh_dep.num_deps_per_element[tgt_index]);
          // add neighbours to stack
-         curr_tgt_neighs = yac_get_dependencies_of_element(tgt_cell_neigh_dep, tgt_index);
+         unsigned const * curr_tgt_neighs =
+            yac_get_dependencies_of_element(
+               tgt_cell_neigh_dep, (size_t)tgt_index);
          for (size_t i = 0; i < tgt_cell_neigh_dep.num_deps_per_element[tgt_index]; ++i) {
 
             if (tgts_already_touched[curr_tgt_neighs[i]] != src_index + 1) {
@@ -156,8 +156,7 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 
       // search for overlapping cells
       yac_find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,
-         yac_get_dependencies_of_element(
-            initial_src_to_tgt_dep, (unsigned)src_index),
+         yac_get_dependencies_of_element(initial_src_to_tgt_dep, src_index),
          (unsigned)(initial_src_to_tgt_dep.num_deps_per_element[src_index]),
          &curr_src_tgt_dependencies, &curr_src_tgt_dependencies_size,
          &num_tgt_per_src_cell_, (unsigned)src_index, tgts_already_touched,

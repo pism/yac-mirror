@@ -47,8 +47,6 @@ void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
    // do the actual point search
    yac_do_point_search_c(search, grid_data, &tgt_corner_to_src_cell);
 
-   unsigned curr_src_cell;
-
    // compute the number of src corners per cell and the total number of
    // "target corner to source corner"-dependencies
    size_t * num_src_per_tgt =
@@ -58,7 +56,8 @@ void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
    for (size_t i = 0; i < num_target_corners; ++i) {
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
-         curr_src_cell = yac_get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
+         unsigned curr_src_cell =
+            yac_get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
          num_src_per_tgt[i] =
             (size_t)yac_get_num_cell_corners(search_grid_data, curr_src_cell);
          num_total_src_deps += num_src_per_tgt[i];
@@ -67,25 +66,22 @@ void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
       }
    }
 
-   unsigned j;
    unsigned * tgt_to_src;
-   unsigned const * curr_src_corners;
 
    // generate dependency array
-   tgt_to_src = malloc (num_total_src_deps * sizeof (tgt_to_src[0]));
+   tgt_to_src = malloc(num_total_src_deps * sizeof (tgt_to_src[0]));
    num_total_src_deps = 0;
 
    for (size_t i = 0; i < num_target_corners; ++i) {
 
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
-         curr_src_cell = yac_get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
-         curr_src_corners = yac_get_cell_corner_indices (search_grid_data,
-                                                     curr_src_cell);
-         for (j = 0; j < num_src_per_tgt[i]; ++j) {
-
+         unsigned curr_src_cell =
+            yac_get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
+         unsigned const * curr_src_corners =
+            yac_get_cell_corner_indices (search_grid_data, curr_src_cell);
+         for (size_t j = 0; j < num_src_per_tgt[i]; ++j)
             tgt_to_src[num_total_src_deps++] = curr_src_corners[j];
-         }
       }
    }
 
@@ -123,7 +119,7 @@ void yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
       if (num_cells > 0) {
 
          unsigned const * dependencies =
-            yac_get_dependencies_of_element(tgt_point_to_src_cell, (unsigned)i);
+            yac_get_dependencies_of_element(tgt_point_to_src_cell, i);
 
          unsigned src_cell = dependencies[0];
 
@@ -224,7 +220,7 @@ static unsigned check_point_grid_cells_CORNER_(
   size_t num_neigh_cells =
     cell_neigh_deps.num_deps_per_element[base_cell_index];
   unsigned const * neigh_cells =
-    yac_get_dependencies_of_element(cell_neigh_deps, base_cell_index);
+    yac_get_dependencies_of_element(cell_neigh_deps, (size_t)base_cell_index);
 
   return check_grid_cells(point_coords, point_grid, neigh_cells,
                           num_neigh_cells, tmp_cell);
@@ -341,7 +337,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
     size_t num_matching_cells =
       tgt_point_to_src_cell.num_deps_per_element[i];
     unsigned const * matching_cells =
-      yac_get_dependencies_of_element(tgt_point_to_src_cell,i);
+      yac_get_dependencies_of_element(tgt_point_to_src_cell, i);
 
     for (size_t j = 0; j < num_matching_cells; ++j) {
 
@@ -514,7 +510,7 @@ static void get_point_grid_cell_indices_CORNER(
     memcpy(
       point_grid_cell_indices + num_point_grid_cells,
       yac_get_dependencies_of_element(
-        cell_neigh_deps, base_grid_cell_indices[i]),
+        cell_neigh_deps, (size_t)base_grid_cell_indices[i]),
       curr_num_point_cells * sizeof(*point_grid_cell_indices));
 
     num_point_grid_cells += curr_num_point_cells;
@@ -610,7 +606,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
       size_t num_point_grid_cells =
         get_num_point_grid_cells(
           point_grid, base_grid, tgt_point_to_src_cell.num_deps_per_element[i],
-          yac_get_dependencies_of_element(tgt_point_to_src_cell,(unsigned)i));
+          yac_get_dependencies_of_element(tgt_point_to_src_cell, i));
 
       if (num_point_grid_cells > max_num_point_grid_cells)
         max_num_point_grid_cells = num_point_grid_cells;
@@ -630,7 +626,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
     // get point grid cell indices
     get_point_grid_cell_indices(
       point_grid, base_grid, tgt_point_to_src_cell.num_deps_per_element[i],
-      yac_get_dependencies_of_element(tgt_point_to_src_cell,(unsigned)i),
+      yac_get_dependencies_of_element(tgt_point_to_src_cell, i),
       tmp_point_grid_cell_indices);
 
     size_t num_point_grid_cells = num_dep_per_tgt_point[i];

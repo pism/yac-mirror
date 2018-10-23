@@ -109,7 +109,7 @@ void yac_add_dependencies (struct dep_list * list, unsigned element,
  *
  * \remark the number of dependencies for the respective element can be retrieved from list.num_deps_per_element[index]
  */
-unsigned const * yac_get_dependencies_of_element (struct dep_list list, unsigned index);
+unsigned const * yac_get_dependencies_of_element (struct dep_list list, size_t index);
 
 /**
  * gets the total number of dependencies stored in the given list

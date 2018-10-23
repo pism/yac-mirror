@@ -1772,8 +1772,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
              size_t num_neigh =
                    neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
              unsigned const * neigh =
-              yac_get_dependencies_of_element(neigh_dep_list,
-                                              overlapping_src_cells[j]);
+                yac_get_dependencies_of_element(
+                   neigh_dep_list, (size_t)overlapping_src_cells[j]);
 
              for ( size_t i = 0; i < num_neigh; ++i) {
 

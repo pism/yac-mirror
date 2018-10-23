@@ -1274,7 +1274,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
       yac_get_subdomain_grid_search(method_nnn->search, subdomain_id),
       coordinates_xyz, (size_t)num_points, &tgt_to_src_cell);
 
-    for (unsigned i = 0; i < num_points; ++i)
+    for (size_t i = 0; i < num_points; ++i)
       if (contains_local_cell(
             domain, subdomain_id,
             yac_get_dependencies_of_element(tgt_to_src_cell, i),

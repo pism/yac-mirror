@@ -2376,7 +2376,7 @@ static size_t get_edge_neigbours(
 
   size_t num_neighs = neigh_list.num_deps_per_element[cell_index];
   unsigned const * neighs =
-    yac_get_dependencies_of_element(neigh_list, cell_index);
+    yac_get_dependencies_of_element(neigh_list, (size_t)cell_index);
 
   size_t num_found_edges = 0;
 

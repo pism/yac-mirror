@@ -117,16 +117,15 @@ int main (void) {
             if (yac_get_total_num_dependencies(deps) != 4)
                PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
-            for (unsigned i = 0; i < 9; ++i)
+            for (size_t i = 0; i < 9; ++i)
                if (deps.num_deps_per_element[i] != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
 
-            for (unsigned i = 0; i < 9; ++i) {
+            for (size_t i = 0; i < 9; ++i) {
 
                if (deps.num_deps_per_element[i] == 0) continue;
 
-               if (yac_get_dependencies_of_element(deps,i)[0] !=
-                   ref_deps[i])
+               if (yac_get_dependencies_of_element(deps,i)[0] != ref_deps[i])
                   PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
             }
          }
@@ -158,7 +157,7 @@ int main (void) {
                if (deps.num_deps_per_element[i] != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p(deps.num_deps_per_element[i])\n");
 
-            for (unsigned i = 0; i < 9; ++i) {
+            for (size_t i = 0; i < 9; ++i) {
 
                unsigned const * curr_src_corners =
                   yac_get_dependencies_of_element(deps,i);
@@ -262,7 +261,7 @@ int main (void) {
                if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
-            for (unsigned i = 0; i < 8; ++i) {
+            for (size_t i = 0; i < 8; ++i) {
 
                unsigned const * curr_src_corners =
                   yac_get_dependencies_of_element(search_results[0],i);
@@ -293,7 +292,7 @@ int main (void) {
 
             unsigned const * curr_src_cells;
             unsigned num_matches;
-            for (unsigned i = 0; i < 8; ++i) {
+            for (size_t i = 0; i < 8; ++i) {
 
                curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
 
@@ -403,7 +402,7 @@ int main (void) {
                if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
-            for (unsigned i = 0; i < 10; ++i) {
+            for (size_t i = 0; i < 10; ++i) {
 
                unsigned const * curr_src_corners =
                   yac_get_dependencies_of_element(search_results[0],i);
@@ -442,7 +441,7 @@ int main (void) {
 
             unsigned const * curr_src_cells;
             unsigned num_matches;
-            for (unsigned i = 0; i < 10; ++i) {
+            for (size_t i = 0; i < 10; ++i) {
 
                curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
 
@@ -552,7 +551,7 @@ int main (void) {
                if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
-            for (unsigned i = 0; i < 8; ++i) {
+            for (size_t i = 0; i < 8; ++i) {
 
                unsigned const * curr_src_corners =
                   yac_get_dependencies_of_element(search_results[0],i);
@@ -583,7 +582,7 @@ int main (void) {
 
             unsigned const * curr_src_cells;
             unsigned num_matches;
-            for (unsigned i = 0; i < 8; ++i) {
+            for (size_t i = 0; i < 8; ++i) {
 
                curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
 

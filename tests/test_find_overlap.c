@@ -68,7 +68,6 @@ int main (void) {
                                   {0,2,-1,-1},
                                   {0,1,2,3}};
 
-   unsigned i;
    unsigned const * curr_overlaps;
 
    // set up grid data
@@ -92,11 +91,11 @@ int main (void) {
    if (src_to_tgt.num_elements != 4)
       PUT_ERR("wrong number of elements in src_to_tgt\n")
 
-   for (i = 0; i < 4; ++i)
+   for (size_t i = 0; i < 4; ++i)
       if (src_to_tgt.num_deps_per_element[i] != ref_num_overlap_per_cell[i])
          PUT_ERR("wrong number of overlaps per cell in src_to_tgt\n")
 
-   for (i = 0; i < 4; ++i) {
+   for (size_t i = 0; i < 4; ++i) {
 
       size_t num_matching_overlaps = 0;
       curr_overlaps = yac_get_dependencies_of_element(src_to_tgt, i);

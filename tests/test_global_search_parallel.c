@@ -318,7 +318,7 @@ static void submain_2(struct communicator * global_comm,
       if (matching_local_cells->num_elements != 2)
          PUT_ERR("error in global search results\n");
 
-      for (unsigned subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
+      for (size_t subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
          if (matching_local_cells->num_deps_per_element[subdomain_idx] !=
              ref_num_overlaping_cells[my_rank][i][subdomain_idx])
             PUT_ERR("error in global search results\n");
@@ -553,7 +553,7 @@ static void submain_1(struct communicator * global_comm,
       if (matching_local_cells->num_elements != 2)
          PUT_ERR("error in global search results\n");
 
-      for (unsigned subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
+      for (size_t subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
          if (matching_local_cells->num_deps_per_element[subdomain_idx] !=
              ref_num_overlaping_cells[my_rank][i^2][subdomain_idx])
             PUT_ERR("error in global search results\n");

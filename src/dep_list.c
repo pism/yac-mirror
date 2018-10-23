@@ -182,9 +182,10 @@ void yac_invert_dep_list(struct dep_list dep, struct dep_list * inv_dep) {
    free (curr_num_deps_per_element);
 }
 
-unsigned const * yac_get_dependencies_of_element (struct dep_list list, unsigned index) {
+unsigned const * yac_get_dependencies_of_element(
+   struct dep_list list, size_t index) {
 
-   return list.dependencies + (unsigned)(list.prescan[index]);
+   return list.dependencies + list.prescan[index];
 }
 
 unsigned yac_get_total_num_dependencies(struct dep_list list) {

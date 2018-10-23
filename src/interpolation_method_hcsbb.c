@@ -3526,7 +3526,7 @@ static void check_src_point_cell(
     memcpy(
       src_point_cell_ids+1,
         yac_get_dependencies_of_element(
-          src_point_cell_neighs, src_point_cell_id),
+          src_point_cell_neighs, (size_t)src_point_cell_id),
       (num_src_point_cells_to_check-1)*sizeof(*src_point_cell_ids));
 
   } else {
@@ -3694,7 +3694,7 @@ static void do_search_interpolation_method_hcsbb(
 
       struct tgt_point_search_data * curr_tgt_point_data = tgt_point_data + i;
       unsigned const * src_point_cell_ids =
-        yac_get_dependencies_of_element(tgt_to_src_point_cell, (unsigned)i);
+        yac_get_dependencies_of_element(tgt_to_src_point_cell, i);
       size_t num_src_point_cell_ids =
         tgt_to_src_point_cell.num_deps_per_element[i];
 

@@ -1289,7 +1289,8 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
             size_t num_src_cells =
                temp_cell_search_results.num_deps_per_element[k];
             const unsigned * src_cells =
-               yac_get_dependencies_of_element(temp_cell_search_results, k);
+               yac_get_dependencies_of_element(
+                  temp_cell_search_results, (size_t)k);
 
             ENSURE_ARRAY_SIZE(search_data->temp_src_search_results,
                               search_data->temp_src_search_results_array_size,

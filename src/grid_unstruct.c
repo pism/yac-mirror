@@ -223,7 +223,7 @@ static unsigned const * get_cell_x_coord_indices_unstruct (struct grid * grid,
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
    return yac_get_dependencies_of_element(
-      unstruct_grid->cell_to_vertex, cell_index);
+      unstruct_grid->cell_to_vertex, (size_t)cell_index);
 }
 
 static unsigned const * get_cell_y_coord_indices_unstruct (struct grid * grid,
@@ -348,7 +348,6 @@ static void generate_unstruct_edges(struct grid * grid) {
    size_t * num_edges_per_corner =
       calloc (num_corners, sizeof (*num_edges_per_corner));
 
-   unsigned const * curr_cell_corners;
    size_t max_num_edges_per_corner;
 
    size_t * temp_num_edges_per_corner =
@@ -362,9 +361,8 @@ static void generate_unstruct_edges(struct grid * grid) {
    for (size_t i = 0; i < unstruct_grid->cell_to_vertex.num_elements; ++i) {
 
       // get the corners of the current cell
-      curr_cell_corners =
-         yac_get_dependencies_of_element(
-            unstruct_grid->cell_to_vertex, (unsigned)i);
+      unsigned const * curr_cell_corners =
+         yac_get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
       // for all corners of the current cell
       size_t j;
@@ -412,9 +410,8 @@ static void generate_unstruct_edges(struct grid * grid) {
    for (size_t i = 0; i < unstruct_grid->cell_to_vertex.num_elements; ++i) {
 
       // get the corners of the current cell
-      curr_cell_corners =
-         yac_get_dependencies_of_element(
-            unstruct_grid->cell_to_vertex, (unsigned)i);
+      unsigned const * curr_cell_corners =
+         yac_get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
       // for all corners of the current cell
       size_t j;
@@ -560,7 +557,8 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
          size_t curr_num_cells =
             vertex_to_cell.num_deps_per_element[curr_corners[j]];
          unsigned const * curr_cells =
-            yac_get_dependencies_of_element(vertex_to_cell, curr_corners[j]);
+            yac_get_dependencies_of_element(
+               vertex_to_cell, (size_t)curr_corners[j]);
 
          // for all cells associated to this corner
          for (size_t k = 0; k < curr_num_cells; ++k) {
@@ -637,14 +635,13 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
    // outer edges belong to only on local cell ->
    // corners of outer edges are boundary corners
    //---------------------------------------------
-
-   unsigned const * curr_cell_corners;
    
    // for all cells
    for (unsigned i = 0; i < yac_get_num_grid_cells(grid); ++i) {
 
-      curr_cell_corners =
-         yac_get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
+      unsigned const * curr_cell_corners =
+         yac_get_dependencies_of_element(
+            unstruct_grid->cell_to_vertex, (size_t)i);
 
       size_t k = unstruct_grid->cell_to_vertex.num_deps_per_element[i] - 1;
       // for all corners of the current cell
@@ -702,10 +699,9 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
    cell->num_corners = num_corners;
 
    // set the corners for of the cell
-   unsigned const * curr_vertex;
-
-   curr_vertex = yac_get_dependencies_of_element (
-      unstruct_grid->cell_to_vertex, cell_index);
+   unsigned const * curr_vertex =
+      yac_get_dependencies_of_element(
+         unstruct_grid->cell_to_vertex, (size_t)cell_index);
 
    for (size_t i = 0; i < cell->num_corners; ++i) {
 
@@ -756,12 +752,14 @@ static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned c
       unstruct_grid->inv_corner_to_corner.num_deps_per_element[corner_index];
    unsigned const * curr_edges =
       yac_get_dependencies_of_element(
-         unstruct_grid->inv_corner_to_corner, corner_index);
+         unstruct_grid->inv_corner_to_corner, (size_t)corner_index);
 
    for (i = 0; i < curr_num_edges; ++i) corners[i] = curr_edges[i];
 
    curr_num_edges = unstruct_grid->corner_to_corner.num_deps_per_element[corner_index];
-   curr_edges = yac_get_dependencies_of_element(unstruct_grid->corner_to_corner, corner_index);
+   curr_edges =
+      yac_get_dependencies_of_element(
+         unstruct_grid->corner_to_corner, (size_t)corner_index);
 
    for (j = 0; j < curr_num_edges; ++j) corners[i+j] = curr_edges[j];
 
@@ -774,7 +772,7 @@ static unsigned const * get_cell_corner_indices_unstruct(struct grid * grid,
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
    return yac_get_dependencies_of_element(
-      unstruct_grid->cell_to_vertex, cell_index);
+      unstruct_grid->cell_to_vertex, (size_t)cell_index);
 }
 
 static unsigned const * get_corner_cell_indices_unstruct(struct grid * grid, unsigned corner_index) {
@@ -782,7 +780,7 @@ static unsigned const * get_corner_cell_indices_unstruct(struct grid * grid, uns
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
    return yac_get_dependencies_of_element(
-      unstruct_grid->vertex_to_cell, corner_index);
+      unstruct_grid->vertex_to_cell, (size_t)corner_index);
 }
 
 static void get_corner_edge_indices_unstruct(
@@ -795,7 +793,7 @@ static void get_corner_edge_indices_unstruct(
   // get neighbour cells
   unsigned const * cell_indices =
     yac_get_dependencies_of_element(
-      unstruct_grid->vertex_to_cell, corner_index);
+      unstruct_grid->vertex_to_cell, (size_t)corner_index);
 
   // cell_corners only contains the corners adjacent to corner_index
   if (2 * num_neigh_cells > size_cell_corners) {
@@ -815,7 +813,7 @@ static void get_corner_edge_indices_unstruct(
 
     unsigned const * curr_cell_corners =
       yac_get_dependencies_of_element(
-        unstruct_grid->cell_to_vertex, cell_indices[i]);
+        unstruct_grid->cell_to_vertex, (size_t)cell_indices[i]);
 
     size_t corner_pos;
     for (corner_pos = 0; corner_pos < curr_num_cell_corners; ++corner_pos)
@@ -1023,7 +1021,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
       size_t num_curr_adjacent_cells =
          (size_t)corner_to_cell.num_deps_per_element[i];
       unsigned const * curr_adjacent_cells =
-         yac_get_dependencies_of_element(corner_to_cell, i);
+         yac_get_dependencies_of_element(corner_to_cell, (size_t)i);
          
       // for all cell adjacent to the current corner
       for (size_t j = 0; j < num_curr_adjacent_cells; ++j) {
@@ -1034,7 +1032,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
                cell_to_vertex.num_deps_per_element[curr_adjacent_cells[j]]);
          unsigned const * curr_corners_of_cell =
             yac_get_dependencies_of_element(
-               unstruct_grid->cell_to_vertex, curr_adjacent_cells[j]);
+               unstruct_grid->cell_to_vertex, (size_t)curr_adjacent_cells[j]);
 
          // for all corners of the current cell
          // find the current corner (i) in the boundary definition of the
@@ -1266,7 +1264,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
       unstruct_grid->vertex_to_cell.num_deps_per_element[corner_index];
    unsigned const * adjacent_cells =
       yac_get_dependencies_of_element(
-         unstruct_grid->vertex_to_cell, corner_index);
+         unstruct_grid->vertex_to_cell, (size_t)corner_index);
 
    // for all cell adjacent to the given corner
    for (j = 0; j < num_adjacent_cells; ++j) {
@@ -1276,7 +1274,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
          unstruct_grid->cell_to_vertex.num_deps_per_element[adjacent_cells[j]];
       unsigned const * curr_corners_of_cell =
          yac_get_dependencies_of_element(
-            unstruct_grid->cell_to_vertex, adjacent_cells[j]);
+            unstruct_grid->cell_to_vertex, (size_t)adjacent_cells[j]);
 
       // for all corners of the current cell
       // find the given corner in the boundary definition of the
@@ -1663,7 +1661,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
    for (i = 0; i < num_subgrid_corners; ++i) {
 
       unsigned const * subgrid_edges =
-         yac_get_dependencies_of_element(subgrid->corner_to_corner, i);
+         yac_get_dependencies_of_element(subgrid->corner_to_corner, (size_t)i);
       size_t num_curr_subgrid_edges =
          subgrid->corner_to_corner.num_deps_per_element[i];
 
@@ -1687,7 +1685,7 @@ static int check_cell_to_vertex(struct dep_list cell_to_vertex) {
   for (size_t i = 0; i < cell_to_vertex.num_elements; ++i) {
 
     unsigned const * curr_cell_vertices =
-      yac_get_dependencies_of_element(cell_to_vertex, (unsigned)i);
+      yac_get_dependencies_of_element(cell_to_vertex, i);
     size_t curr_num_cell_vertices = cell_to_vertex.num_deps_per_element[i];
 
     for (size_t j = 1; j < curr_num_cell_vertices; ++j)

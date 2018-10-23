@@ -223,7 +223,7 @@ void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
    };
 
    unsigned const * halo_points =
-      yac_get_dependencies_of_element(mapping.halo_points, rank);
+      yac_get_dependencies_of_element(mapping.halo_points, (size_t)rank);
    size_t num_halo_points = mapping.halo_points.num_deps_per_element[rank];
 
    *num_points = (unsigned)num_halo_points;

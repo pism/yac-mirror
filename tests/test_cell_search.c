@@ -132,7 +132,7 @@ int main (void) {
                                              {2,3,-1,-1}, {3,-1,-1,-1}};
             unsigned const * curr_deps;
 
-            for (unsigned j = 0; j < 4; ++j) {
+            for (size_t j = 0; j < 4; ++j) {
 
                size_t curr_num_deps = 0;
                curr_deps = yac_get_dependencies_of_element(deps, j);
@@ -341,7 +341,7 @@ static void check_dep_lists(struct dep_list * lists) {
       if (lists[0].num_deps_per_element[i] != lists[1].num_deps_per_element[i])
          PUT_ERR("num_deps_per_element does not match\n");
 
-      for (unsigned j = 0; j < 2; ++j) {
+      for (size_t j = 0; j < 2; ++j) {
 
          ENSURE_ARRAY_SIZE(results[j], results_size[j],
                            lists[j].num_deps_per_element[i]);

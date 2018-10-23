@@ -414,8 +414,8 @@ static void pack_points_data_cell(
    struct mask *** masks, unsigned points_idx, unsigned rank,
    struct communicator * comm) {
 
-   unsigned num_subdomains =
-      yac_get_num_subdomains(yac_get_local_domain(search));
+   size_t num_subdomains =
+      (size_t)yac_get_num_subdomains(yac_get_local_domain(search));
 
    struct dep_list const * search_results =
       yac_get_matching_local_cell_ids(search, rank);
@@ -424,13 +424,13 @@ static void pack_points_data_cell(
 
    if (search_results != NULL)
       // for all subdomains
-      for (unsigned i = 0; i < num_subdomains; ++i)
+      for (size_t i = 0; i < num_subdomains; ++i)
          *num_points_to_send +=
            (unsigned)(search_results->num_deps_per_element[i]);
 
    *has_coordinates = 1;
 
-   for (unsigned i = 0; i < num_subdomains; ++i)
+   for (size_t i = 0; i < num_subdomains; ++i)
       if (points == NULL || points[i] == NULL ||
           points[i][points_idx] == NULL ||
           points[i][points_idx]->coordinates_x == NULL ||
@@ -450,7 +450,7 @@ static void pack_points_data_cell(
    if (search_results == NULL) return;
 
    // for all subdomains
-   for (unsigned i = 0; i < num_subdomains; ++i) {
+   for (size_t i = 0; i < num_subdomains; ++i) {
 
       unsigned const * matching_local_cell_ids =
         yac_get_dependencies_of_element(*search_results, i);
@@ -458,7 +458,8 @@ static void pack_points_data_cell(
         search_results->num_deps_per_element[i];
 
       int const * subdomain_global_ids =
-        yac_get_global_ids(yac_get_local_domain(search), i, point_location);
+        yac_get_global_ids(
+          yac_get_local_domain(search), (unsigned)i, point_location);
 
       if (subdomain_global_ids == NULL)
          yac_internal_abort_message(
@@ -558,7 +559,7 @@ static void pack_points_data_corner_edge(
       size_t num_local_ids = 0;
 
       unsigned const * matching_local_cell_ids =
-         yac_get_dependencies_of_element(*search_results, i);
+         yac_get_dependencies_of_element(*search_results, (size_t)i);
       size_t num_matching_local_cell_ids =
          search_results->num_deps_per_element[i];
 
@@ -1705,7 +1706,7 @@ field_interpolation_tgt_get_mapping_on_src(
       &(interp_tgt->interp_data->mapping_on.src);
    unsigned num_recv_messages = mapping_on_src->num_recv_messages;
    struct recv_msg_src * recv_msgs = mapping_on_src->recv_msgs;
-   unsigned num_subdomains = interp_tgt->interp_data->num_subdomains;
+   size_t num_subdomains = (size_t)(interp_tgt->interp_data->num_subdomains);
 
    unsigned num_open_requests = 0;
    struct comm_request ** requests =
@@ -1754,7 +1755,7 @@ field_interpolation_tgt_get_mapping_on_src(
 
       if (num_points_to_recv == 0) continue;
 
-      for (unsigned j = 0; j < num_subdomains; ++j) {
+      for (size_t j = 0; j < num_subdomains; ++j) {
 
          unsigned const * restrict copy_points_to =
             yac_get_dependencies_of_element(recv_msgs[i].list_to, j);

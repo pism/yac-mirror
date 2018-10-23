@@ -1162,7 +1162,6 @@ static void test_grid_cell_neigh_dep_3x3_0x0(
    for (size_t i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       size_t num_matching_neighs = 0;
-
       curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
       for (size_t j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
