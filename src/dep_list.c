@@ -225,23 +225,23 @@ int yac_list_contains_dependency(
 }
 
 void yac_get_dependency(
-   struct dep_list list, unsigned dep_index, unsigned * index,
+   struct dep_list list, size_t dep_index, size_t * index,
    unsigned * dependency) {
 
    size_t i;
 
-   if ((size_t)dep_index >= yac_get_total_num_dependencies(list)) {
-      *index = -1;
+   if (dep_index >= yac_get_total_num_dependencies(list)) {
+      *index = (size_t)-1;
       *dependency = -1;
       return;
    }
    
    for (i = 1; i < list.num_elements; ++i) {
 
-      if (list.prescan[i] > (size_t)dep_index) break;
+      if (list.prescan[i] > dep_index) break;
    }
 
-   *index = (unsigned)(i-1);
+   *index = i-1;
    *dependency = list.dependencies[dep_index];
 }
 

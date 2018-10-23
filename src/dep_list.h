@@ -150,8 +150,8 @@ int yac_list_contains_dependency(struct dep_list list, unsigned dependency);
  * @param[out] index element index associated to dep_index
  * @param[out] dependency dependency associated to dep_index
  */
-void yac_get_dependency(struct dep_list list, unsigned dep_index,
-                        unsigned * index, unsigned * dependency);
+void yac_get_dependency(struct dep_list list, size_t dep_index,
+                        size_t * index, unsigned * dependency);
 
 /**
  * generates an inverted dependency list

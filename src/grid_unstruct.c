@@ -664,18 +664,19 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
       }
    }
 
-   unsigned temp_num_bnd_corners, corner_a, corner_b;
-
-   temp_num_bnd_corners = 0;
+   unsigned temp_num_bnd_corners = 0;
    // for all edges
-   for (unsigned i = 0; i < yac_get_num_grid_edges(grid); ++i) {
+   size_t num_grid_edges = (size_t)yac_get_num_grid_edges(grid);
+   for (size_t i = 0; i < num_grid_edges; ++i) {
 
       if (num_cells_per_edge[i] == 1) {
 
+         size_t corner_a;
+         unsigned corner_b;
          yac_get_dependency(unstruct_grid->corner_to_corner, i,
                             &corner_a, &corner_b);
 
-         insertion_sort(corner_a, bnd_corners, &temp_num_bnd_corners);
+         insertion_sort((unsigned)corner_a, bnd_corners, &temp_num_bnd_corners);
          insertion_sort(corner_b, bnd_corners, &temp_num_bnd_corners);
       }
    }

@@ -104,7 +104,6 @@ int main (void) {
 
       unsigned ref_idx_element_pair[9][2] = {{0,0}, {1,0},{1,1}, {2,0},{2,2},
                                              {3,0},{3,1},{3,2},{3,3}};
-      unsigned index, element;
 
       for (size_t i = 0; i < 9; ++i) {
 
@@ -113,10 +112,12 @@ int main (void) {
                 ref_idx_element_pair[i][1]) != i)
             PUT_ERR("error get_dependency_index\n")
 
-         yac_get_dependency (list, (unsigned)i, &index, &element);
+         size_t index;
+         unsigned element;
+         yac_get_dependency (list, i, &index, &element);
 
-         if (index != ref_idx_element_pair[i][0] || element !=
-             ref_idx_element_pair[i][1])
+         if (index != (size_t)ref_idx_element_pair[i][0] ||
+             element != ref_idx_element_pair[i][1])
             PUT_ERR("error get_dependency\n")
       }
    }
