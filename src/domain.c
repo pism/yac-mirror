@@ -598,13 +598,17 @@ pack_subdomain_data(struct global_mapping mapping,
    *int_buf_data_size = 1 + 2 * num_subgrid_points;
 }
 
-static
-void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
-                    unsigned num_local_cell_ids, double ** dble_buf,
-                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                    unsigned * dble_buf_size, int ** int_buf,
-                    unsigned int_buf_offset, unsigned * int_buf_data_size,
-                    unsigned * int_buf_size) {
+static void pack_subdomain(
+   struct subdomain * subdomain, struct communicator * comm,
+   unsigned * local_cell_ids, unsigned num_local_cell_ids, void ** buffer,
+   int * buffer_size, int * position) {
+
+   double * dble_buf = NULL;
+   unsigned dble_buf_offset = 0;
+   unsigned dble_buf_size = 0;
+   int * int_buf = NULL;
+   unsigned int_buf_offset = 0;
+   unsigned int_buf_size = 0;
 
    struct grid * subgrid;
    unsigned * selected_local_cell_ids;
@@ -619,38 +623,56 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    unsigned dble_buf_subgrid_data_size, int_buf_subgrid_data_size;
 
    // pack the subgrid into the buffers
-   yac_pack_grid(subgrid, dble_buf, dble_buf_offset, &dble_buf_subgrid_data_size, dble_buf_size,
-                 (unsigned**)int_buf, int_buf_offset, &int_buf_subgrid_data_size, int_buf_size);
+   yac_pack_grid(
+      subgrid, &dble_buf, dble_buf_offset, &dble_buf_subgrid_data_size, &dble_buf_size,
+      (unsigned**)&int_buf, int_buf_offset, &int_buf_subgrid_data_size, &int_buf_size);
 
    dble_buf_offset += dble_buf_subgrid_data_size;
    int_buf_offset += int_buf_subgrid_data_size;
 
    unsigned int_buf_subdomain_corner_data_size;
    pack_subdomain_data(subdomain->corner, yac_get_num_grid_corners(subgrid),
-                       selected_local_corner_ids, int_buf, int_buf_offset,
-                       &int_buf_subdomain_corner_data_size, int_buf_size);
+                       selected_local_corner_ids, &int_buf, int_buf_offset,
+                       &int_buf_subdomain_corner_data_size, &int_buf_size);
    int_buf_offset += int_buf_subdomain_corner_data_size;
    unsigned int_buf_subdomain_cell_data_size;
    pack_subdomain_data(subdomain->cell, yac_get_num_grid_cells(subgrid),
-                       selected_local_cell_ids, int_buf, int_buf_offset,
-                       &int_buf_subdomain_cell_data_size, int_buf_size);
+                       selected_local_cell_ids, &int_buf, int_buf_offset,
+                       &int_buf_subdomain_cell_data_size, &int_buf_size);
    int_buf_offset += int_buf_subdomain_cell_data_size;
    unsigned int_buf_subdomain_edge_data_size;
    pack_subdomain_data(subdomain->edge, yac_get_num_grid_edges(subgrid),
-                       selected_local_edge_ids, int_buf, int_buf_offset,
-                       &int_buf_subdomain_edge_data_size, int_buf_size);
+                       selected_local_edge_ids, &int_buf, int_buf_offset,
+                       &int_buf_subdomain_edge_data_size, &int_buf_size);
    int_buf_offset += int_buf_subdomain_edge_data_size;
-
-   *dble_buf_data_size = dble_buf_subgrid_data_size;
-   *int_buf_data_size = int_buf_subgrid_data_size +
-                        int_buf_subdomain_corner_data_size +
-                        int_buf_subdomain_cell_data_size +
-                        int_buf_subdomain_edge_data_size;
 
    yac_delete_grid(subgrid);
    free(selected_local_cell_ids);
    free(selected_local_corner_ids);
    free(selected_local_edge_ids);
+
+   if ((dble_buf_offset == 0) && (int_buf_offset == 0)) return;
+
+   int buffer_size_ = yac_comm_pack_size(dble_buf_offset, COMM_DBLE, comm);
+   buffer_size_    += yac_comm_pack_size(int_buf_offset, COMM_INT, comm);
+   buffer_size_    += yac_comm_pack_size(2, COMM_UINT, comm);
+
+   ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + buffer_size_);
+
+   void * buffer_ = *buffer;
+   buffer_size_ = *buffer_size;
+
+   yac_comm_pack(&dble_buf_offset, 1, COMM_UINT,
+                 buffer_, buffer_size_, position, comm);
+   yac_comm_pack(&int_buf_offset, 1, COMM_UINT,
+                 buffer_, buffer_size_, position, comm);
+   yac_comm_pack(dble_buf, dble_buf_offset, COMM_DBLE,
+                 buffer_, buffer_size_, position, comm);
+   yac_comm_pack(int_buf, int_buf_offset, COMM_INT,
+                 buffer_, buffer_size_, position, comm);
+
+  free(dble_buf);
+  free(int_buf);
 }
 
 void yac_pack_domain(
@@ -658,15 +680,13 @@ void yac_pack_domain(
   unsigned num_extents, struct communicator * comm, void ** buffer,
   int * buffer_size) {
 
-  double * dble_buf = NULL;
-  int * int_buf = NULL;
-  unsigned dble_buf_size = 0;
-  unsigned int_buf_size = 0;
-  unsigned dble_buf_offset = 0;
-  unsigned int_buf_offset = 0;
-
   unsigned * local_cell_ids = NULL;
   size_t local_cell_ids_array_size = 0;
+
+  *buffer = NULL;
+  *buffer_size = 0;
+
+  int position = 0;
 
   // for all subdomains
   for (unsigned subdomain_idx = 0; subdomain_idx < domain->num_subdomains;
@@ -701,55 +721,42 @@ void yac_pack_domain(
     // remove duplicated local ids
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);
 
-    unsigned dble_buf_data_size, int_buf_data_size;
-
     // pack subdomain
-    pack_subdomain(domain->subdomains[subdomain_idx], local_cell_ids,
-                   (unsigned)num_local_cell_ids, &dble_buf, dble_buf_offset,
-                   &dble_buf_data_size, &dble_buf_size, &int_buf, int_buf_offset,
-                   &int_buf_data_size, &int_buf_size);
-
-    dble_buf_offset += dble_buf_data_size;
-    int_buf_offset += int_buf_data_size;
+    pack_subdomain(domain->subdomains[subdomain_idx], comm, local_cell_ids,
+                   (unsigned)num_local_cell_ids, buffer, buffer_size, &position);
   }
 
-  if ((dble_buf_offset > 0) || (int_buf_offset > 1)) {
+  *buffer_size = position;
 
-    int buffer_size_ = yac_comm_pack_size(dble_buf_offset, COMM_DBLE, comm);
-    buffer_size_ +=    yac_comm_pack_size(int_buf_offset, COMM_INT, comm);
-    buffer_size_ +=    yac_comm_pack_size(2, COMM_UINT, comm);
-    void * buffer_ = malloc(buffer_size_);
-
-    int position = 0;
-
-    yac_comm_pack(&dble_buf_offset, 1, COMM_UINT,
-                  buffer_, buffer_size_, &position, comm);
-    yac_comm_pack(&int_buf_offset, 1, COMM_UINT,
-                  buffer_, buffer_size_, &position, comm);
-    yac_comm_pack(dble_buf, dble_buf_offset, COMM_DBLE,
-                  buffer_, buffer_size_, &position, comm);
-    yac_comm_pack(int_buf, int_buf_offset, COMM_INT,
-                  buffer_, buffer_size_, &position, comm);
-
-    *buffer = buffer_;
-    *buffer_size = position;
-  } else {
-    *buffer = NULL;
-    *buffer_size = 0;
-  }
-
-  free(dble_buf);
-  free(int_buf);
   free(local_cell_ids);
 }
 
-static
-void unpack_subdomain(struct subdomain * subdomain, struct communicator * comm,
-                      double * dble_buf, unsigned * dble_buf_data_size,
-                      int * int_buf, unsigned * int_buf_data_size) {
+static void unpack_subdomain(
+   struct subdomain * subdomain, struct communicator * comm,
+   void * buffer, int buffer_size, int * position) {
 
-   struct grid * grid = yac_unpack_grid(dble_buf, dble_buf_data_size,
-                                        (unsigned*)int_buf, int_buf_data_size);
+   // unpack dble/int buffer sizes
+   unsigned dble_buf_size, int_buf_size;
+   yac_comm_unpack(
+      buffer, buffer_size, position, &dble_buf_size, 1, COMM_UINT, comm);
+   yac_comm_unpack(
+      buffer, buffer_size, position, &int_buf_size, 1, COMM_UINT, comm);
+
+   // unpack dble/int buffer
+   double * dble_buf = malloc(dble_buf_size * sizeof(*dble_buf));
+   int * int_buf = malloc(int_buf_size * sizeof(*int_buf));
+   yac_comm_unpack(
+      buffer, buffer_size, position, dble_buf, dble_buf_size, COMM_DBLE, comm);
+   yac_comm_unpack(
+      buffer, buffer_size, position, int_buf, int_buf_size, COMM_INT, comm);
+
+   unsigned dble_offset = 0;
+   unsigned int_offset = 0;
+
+   struct grid * grid = yac_unpack_grid(dble_buf, &dble_offset,
+                                        (unsigned*)int_buf, &int_offset);
+
+   free(dble_buf);
 
    unsigned i;
 
@@ -759,25 +766,26 @@ void unpack_subdomain(struct subdomain * subdomain, struct communicator * comm,
 
    for (i = 0; i < 3; ++i) {
 
-      num_global_ids[i] = int_buf[(*int_buf_data_size)++];
+      num_global_ids[i] = int_buf[int_offset++];
 
       if (num_global_ids[i] > 0) {
 
          global_ids[i] = malloc(num_global_ids[i] * sizeof(*(global_ids[0])));
          global_ranks[i] = malloc(num_global_ids[i] * sizeof(*(global_ranks[0])));
 
-         memcpy(global_ids[i], int_buf + *int_buf_data_size,
+         memcpy(global_ids[i], int_buf + int_offset,
                 num_global_ids[i] * sizeof(*(global_ids[0])));
-         *int_buf_data_size += num_global_ids[i];
-         memcpy(global_ranks[i], int_buf + *int_buf_data_size,
+         int_offset += num_global_ids[i];
+         memcpy(global_ranks[i], int_buf + int_offset,
                 num_global_ids[i] * sizeof(*(global_ranks[0])));
-         *int_buf_data_size += num_global_ids[i];
+         int_offset += num_global_ids[i];
 
       } else {
          global_ids[i] = NULL;
          global_ranks[i] = NULL;
       }
    }
+   free(int_buf);
 
    yac_init_subdomain_unstruct(
       subdomain, grid, comm, global_ids[0], global_ranks[0], global_ids[1],
@@ -792,45 +800,20 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm,
 
    if (buffer_size == 0)
       yac_internal_abort_message(
-         "ERROR(yac_unpack_domain): buffer_size is 0", __FILE__, __LINE__);
-
-   // unpack dble/int buffer sizes
-   unsigned dble_buf_size, int_buf_size;
-   int position = 0;
-   yac_comm_unpack(buffer, buffer_size, &position, &dble_buf_size,
-                   1, COMM_UINT, comm);
-   yac_comm_unpack(buffer, buffer_size, &position, &int_buf_size,
-                   1, COMM_UINT, comm);
-
-   // unpack dble/int buffer
-   double * dble_buf = malloc(dble_buf_size * sizeof(*dble_buf));
-   int * int_buf = malloc(int_buf_size * sizeof(*int_buf));
-   yac_comm_unpack(buffer, buffer_size, &position,
-                   dble_buf, dble_buf_size, COMM_DBLE, comm);
-   yac_comm_unpack(buffer, buffer_size, &position,
-                   int_buf, int_buf_size, COMM_INT, comm);
+         "ERROR(yac_unpack_domain): invalid buffer size", __FILE__, __LINE__);
 
    struct subdomain * subdomains = NULL;
    size_t subdomains_size = 0;
    size_t num_subdomains = 0;
 
-   unsigned dble_offset = 0, int_offset = 0;
-   while ((dble_offset < dble_buf_size) || (int_offset < int_buf_size)) {
+   int position = 0;
+   while (position < buffer_size) {
 
       ENSURE_ARRAY_SIZE(subdomains, subdomains_size, num_subdomains + 1);
-
-      unsigned dble_data_size, int_data_size;
-      unpack_subdomain(subdomains + num_subdomains, comm,
-                       dble_buf + dble_offset, &dble_data_size,
-                       int_buf + int_offset, &int_data_size);
-      dble_offset += dble_data_size;
-      int_offset += int_data_size;
-
+      unpack_subdomain(
+         subdomains + num_subdomains, comm, buffer, buffer_size, &position);
       ++num_subdomains;
    }
-
-   free(int_buf);
-   free(dble_buf);
 
    subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
 
