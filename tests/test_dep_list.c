@@ -38,8 +38,11 @@
 #include "tests.h"
 #include "dep_list.h"
 #include "test_common.h"
+#include "communicator_local.h"
 
 int main (void) {
+
+   struct communicator * comm = yac_local_comm_new();
 
    //---------------
    // setup
@@ -238,24 +241,23 @@ int main (void) {
    { // test packing and unpacking of dep_list
       struct dep_list unpacked_list[2];
 
-      unsigned * buf, data_size, buf_size;
+      int pack_buffer_size = 0;
+      for (size_t i = 0; i < 2; ++i)
+        pack_buffer_size += yac_dep_list_pack_size(list, comm);
 
-      buf = NULL, buf_size = 0, data_size = 0;
+      void * pack_buffer = malloc(pack_buffer_size);
+
+      int position = 0;
+      for (size_t i = 0; i < 2; ++i)
+         yac_pack_dep_list(
+            list, pack_buffer, pack_buffer_size, &position, comm);
+
+      position = 0;
 
       for (size_t i = 0; i < 2; ++i) {
-         yac_pack_dep_list(list, &buf, data_size, &data_size, &buf_size);
 
-         if (data_size != 14)
-            PUT_ERR("wrong data_size returned by pack_dep_list\n")
-      }
-
-      data_size = 0;
-
-      for (size_t i = 0; i < 2; ++i) {
-         yac_unpack_dep_list(unpacked_list+i, buf+data_size, &data_size);
-
-         if (data_size != 14)
-            PUT_ERR("wrong data_size returned by pack_dep_list\n")
+         unpacked_list[i] =
+            yac_unpack_dep_list(pack_buffer, pack_buffer_size, &position, comm);
 
          if (unpacked_list[i].num_elements != num_elements)
             PUT_ERR("wrong num_elements after unpacking\n")
@@ -276,7 +278,7 @@ int main (void) {
 
       yac_free_dep_list(unpacked_list+0);
       yac_free_dep_list(unpacked_list+1);
-      free(buf);
+      free(pack_buffer);
    }
 
    { // test packing and unpacking of an empty dep_list
@@ -287,24 +289,23 @@ int main (void) {
 
       struct dep_list unpacked_list[2];
 
-      unsigned * buf, data_size, buf_size;
+      int pack_buffer_size = 0;
+      for (size_t i = 0; i < 2; ++i)
+        pack_buffer_size += yac_dep_list_pack_size(empty_list, comm);
 
-      buf = NULL, buf_size = 0, data_size = 0;
+      void * pack_buffer = malloc(pack_buffer_size);
+
+      int position = 0;
+      for (size_t i = 0; i < 2; ++i)
+         yac_pack_dep_list(
+            empty_list, pack_buffer, pack_buffer_size, &position, comm);
+
+      position = 0;
 
       for (size_t i = 0; i < 2; ++i) {
-         yac_pack_dep_list(empty_list, &buf, data_size, &data_size, &buf_size);
 
-         if (data_size != 1)
-            PUT_ERR("wrong data_size returned by pack_dep_list\n")
-      }
-
-      data_size = 0;
-
-      for (size_t i = 0; i < 2; ++i) {
-         yac_unpack_dep_list(unpacked_list+i, buf+data_size, &data_size);
-
-         if (data_size != 1)
-            PUT_ERR("wrong data_size returned by pack_dep_list\n")
+         unpacked_list[i] =
+            yac_unpack_dep_list(pack_buffer, pack_buffer_size, &position, comm);
 
          if (unpacked_list[i].num_elements != 0)
             PUT_ERR("wrong num_elements after unpacking\n")
@@ -322,10 +323,13 @@ int main (void) {
 
       yac_free_dep_list(unpacked_list+0);
       yac_free_dep_list(unpacked_list+1);
-      free(buf);
+      free(pack_buffer);
    }
 
    yac_free_dep_list(&list);
+
+   yac_free_communicator(comm);
+   yac_comm_finalize();
 
    return TEST_EXIT_CODE;
 }

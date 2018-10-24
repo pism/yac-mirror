@@ -38,6 +38,9 @@
 
 #include <stdlib.h>
 
+// forward declaration
+struct communicator;
+
 /** \example test_dep_list.c
  * This contains examples on how to use struct dep_list.
  */
@@ -189,24 +192,39 @@ void yac_copy_dep_list(struct dep_list src, struct dep_list * tgt);
 
 /**
  * packs a dependency list into a buffer that can be sent to other processes via the MPI library for example
- * @param[in] list dependency list to be packed
- * @param[in,out] buf pointer to an array into which the dependency list is to packed (if too small this array will be reallocated)
- * @param[in] offset offset in the buffer at which the data is to be written
- * @param[out] data_size size of the data the is added to the buffer
- * @param[in,out] buf_size size of the buffer (this is being updated if necessary)
- * \remark *buf == NULL and *buf_size=0 are valid input values
+ * @param[in]     list        dependency list to be packed
+ * @param[in,out] buffer      pointer to buffer into which the dependency list will be packed
+ * @param[in,out] buffer_size size of the pack buffer
+ * @param[in,out] position    current write position in the buffer
+ * @param[in]     comm
+ * @see \ref yac_dep_list_pack_size
  * @see \ref yac_unpack_dep_list
+ * \remark the size of the buffer provided must be sufficiently large to hold
+ *         the packed dependency list
  */
-void yac_pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
-                       unsigned * data_size, unsigned * buf_size);
+void yac_pack_dep_list(struct dep_list list, void * buffer, int buffer_size,
+                       int * position, struct communicator * comm);
 /**
  * unpacks a packed dependency list
- * @param[out] list dependency into which the unpacked data is to be written (initialising is not required)
- * @param[in] buf buffer containing packed dependency list
- * @param[out] data_size size of the data the was occupied by the packed dependency list
- * @see yac_pack_dep_list
+ * @param[in]     buffer      unpack buffer
+ * @param[in]     buffer_size size of unpack buffer
+ * @param[in,out] position    current read position in the buffer
+ * @param[in]     comm
+ * @return dependency list
+ * @see \ref yac_pack_dep_list
  */
-void yac_unpack_dep_list(struct dep_list * list, unsigned * buf, unsigned * data_size);
+struct dep_list yac_unpack_dep_list(void * buffer, int buffer_size,
+                                    int * position, struct communicator * comm);
+
+/**
+ * computes the number of bytes required in a pack buffer by
+ * \ref yac_pack_dep_list to pack the provided dependency list
+ * @param[in] list dependency list
+ * @param[in] comm
+ * @return number of bytes required for packing
+ * @see \ref yac_pack_dep_list
+ */
+int yac_dep_list_pack_size(struct dep_list list, struct communicator * comm);
 
 /**
  * frees a dependency list

@@ -30,11 +30,13 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+#include <stdlib.h>
+#include <string.h>
+
 #include "dep_list.h"
 #include "utils.h"
 #include "ensure_array_size.h"
-#include <stdlib.h>
-#include <string.h>
+#include "communicator.h"
 
 void yac_init_dep_list (struct dep_list * list) {
 
@@ -274,52 +276,64 @@ void yac_copy_dep_list(struct dep_list src, struct dep_list * tgt) {
    }
 }
 
-void yac_pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
-                       unsigned * data_size, unsigned * buf_size) {
+void yac_pack_dep_list(struct dep_list list, void * buffer, int buffer_size,
+                       int * position, struct communicator * comm) {
 
-   size_t total_num_dependencies = yac_get_total_num_dependencies(list);
+  int num_elements = (int)list.num_elements;
+  int total_num_dependencies = (int)yac_get_total_num_dependencies(list);
 
-   *data_size = (unsigned)(1 + list.num_elements + total_num_dependencies);
-
-   ENSURE_ARRAY_SIZE(*buf, *buf_size, offset + *data_size);
-
-   (*buf)[offset] = (unsigned)(list.num_elements);
-   if (list.num_elements > 0) {
-      for (size_t i = 0; i < list.num_elements; ++i)
-         (*buf)[offset+1+i] = (unsigned)(list.num_deps_per_element[i]);
-      memcpy((*buf)+offset+1+(unsigned)(list.num_elements), list.dependencies,
-             total_num_dependencies * sizeof(**buf));
-   }
+  yac_comm_pack(&(list.num_elements), 1, COMM_SIZE_T,
+                buffer, buffer_size, position, comm);
+  yac_comm_pack(list.num_deps_per_element, num_elements, COMM_SIZE_T,
+                buffer, buffer_size, position, comm);
+  yac_comm_pack(list.dependencies, total_num_dependencies, COMM_UINT,
+                buffer, buffer_size, position, comm);
 }
 
-void yac_unpack_dep_list(
-   struct dep_list * list, unsigned * buf, unsigned * data_size) {
+struct dep_list yac_unpack_dep_list(
+  void * buffer, int buffer_size, int * position, struct communicator * comm) {
 
-   size_t num_dependencies = (size_t)buf[0];
-   unsigned total_num_dependencies = 0;
+  struct dep_list list;
 
-   if (num_dependencies > 0) {
+  size_t num_elements;
+  yac_comm_unpack(buffer, buffer_size, position, &num_elements,
+                  1, COMM_SIZE_T, comm);
 
-      for(size_t i = 1; i <= num_dependencies; ++i)
-         total_num_dependencies += buf[i];
+  if (num_elements == 0) {
+    yac_init_dep_list(&list);
+    return list;
+  }
 
-      size_t * num_deps_per_element =
-         malloc(buf[0] * sizeof(*num_deps_per_element));
-      for (size_t i = 0; i < num_dependencies; ++i)
-        num_deps_per_element[i] = (size_t)buf[i + 1];
-      unsigned * dependencies =
-         malloc(total_num_dependencies * sizeof(*dependencies));
-      memcpy(dependencies, buf + 1 + num_dependencies,
-             total_num_dependencies * sizeof(*dependencies));
+  size_t * num_deps_per_element =
+    malloc(num_elements * sizeof(*num_deps_per_element));
+  yac_comm_unpack(buffer, buffer_size, position, num_deps_per_element,
+                  (int)num_elements, COMM_SIZE_T, comm);
 
-      yac_set_dependencies(
-         list, num_dependencies, num_deps_per_element, dependencies);
-   } else {
+  size_t total_num_dependencies = 0;
+  for (size_t i = 0; i < num_elements; ++i)
+    total_num_dependencies += num_deps_per_element[i];
 
-      yac_init_dep_list(list);
-   }
+  unsigned * dependencies =
+    malloc(total_num_dependencies * sizeof(*dependencies));
 
-   *data_size = 1 + (unsigned)(list->num_elements) + total_num_dependencies;
+  yac_comm_unpack(buffer, buffer_size, position, dependencies,
+                  (int)total_num_dependencies, COMM_UINT, comm);
+
+  yac_set_dependencies(
+     &list, num_elements, num_deps_per_element, dependencies);
+
+  return list;
+}
+
+int yac_dep_list_pack_size(struct dep_list list, struct communicator * comm) {
+
+  int num_elements = (int)list.num_elements;
+  int total_num_dependencies = (int)yac_get_total_num_dependencies(list);
+
+  int pack_size = yac_comm_pack_size(num_elements + 1, COMM_SIZE_T, comm);
+  pack_size    += yac_comm_pack_size(total_num_dependencies, COMM_UINT, comm);
+
+  return pack_size;
 }
 
 void yac_free_dep_list(struct dep_list * list) {

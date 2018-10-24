@@ -1405,15 +1405,9 @@ static void pack_grid_unstruct(
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
-   unsigned * uint_buf = NULL;
-   unsigned uint_buf_size = 0;
-   unsigned uint_buf_data_size = 0;
-   yac_pack_dep_list(unstruct_grid->cell_to_vertex, &uint_buf, 0,
-                     &uint_buf_data_size, &uint_buf_size);
-
    int pack_size = yac_comm_pack_size(2, COMM_UINT, comm);
    pack_size    += yac_comm_pack_size(2* unstruct_grid->num_vertices, COMM_DBLE, comm);
-   pack_size    += yac_comm_pack_size(uint_buf_data_size + 1, COMM_UINT, comm);
+   pack_size    += yac_dep_list_pack_size(unstruct_grid->cell_to_vertex, comm);
 
    void * buffer_ = *buffer;
    int buffer_size_ = *buffer_size;
@@ -1434,12 +1428,8 @@ static void pack_grid_unstruct(
    yac_comm_pack(unstruct_grid->cell_corners_y, unstruct_grid->num_vertices,
                  COMM_DBLE, buffer_, buffer_size_, position, comm);
 
-   yac_comm_pack(&uint_buf_data_size, 1,
-                 COMM_UINT, buffer_, buffer_size_, position, comm);
-   yac_comm_pack(uint_buf, uint_buf_data_size,
-                 COMM_UINT, buffer_, buffer_size_, position, comm);
-
-   free(uint_buf);
+   yac_pack_dep_list(
+      unstruct_grid->cell_to_vertex, buffer_, buffer_size_, position, comm);
 }
 
 struct grid * yac_unpack_unstruct_grid(
@@ -1455,20 +1445,9 @@ struct grid * yac_unpack_unstruct_grid(
                   num_vertices, COMM_DBLE, comm);
   yac_comm_unpack(buffer, buffer_size, position, cell_corners_y,
                   num_vertices, COMM_DBLE, comm);
-
-  unsigned uint_buf_data_size;
-  yac_comm_unpack(buffer, buffer_size, position, &uint_buf_data_size,
-                  1, COMM_UINT, comm);
-
-  unsigned * uint_buf = malloc(uint_buf_data_size * sizeof(*uint_buf));
-  yac_comm_unpack(buffer, buffer_size, position, uint_buf,
-                  uint_buf_data_size, COMM_UINT, comm);
   
-  struct dep_list cell_to_vertex;
-  unsigned dummy = 0;
-  yac_unpack_dep_list(&cell_to_vertex, uint_buf, &dummy);
-
-  free(uint_buf);
+  struct dep_list cell_to_vertex =
+    yac_unpack_dep_list(buffer, buffer_size, position, comm);
 
   struct unstruct_grid * unstruct_grid =
     (struct unstruct_grid *)yac_unstruct_grid_new(
