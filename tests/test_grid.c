@@ -47,6 +47,7 @@
 #include "area.h"
 #include "test_common.h"
 #include "utils.h"
+#include "communicator_local.h"
 
 #pragma warning disable 981
 
@@ -1782,13 +1783,11 @@ static void check_cell_triangulation(
 
 int main (void) {
 
+   struct communicator * comm = yac_local_comm_new();
+
    struct grid * grid_copy;
 
    struct grid * grid_unpacked[2];
-   double * pack_dble_buf;
-   unsigned * pack_uint_buf;
-   unsigned pack_dble_buf_data_size, pack_uint_buf_data_size;
-   unsigned pack_dble_buf_size, pack_uint_buf_size;
 
    { // test setting up of 2d regular 2x2 grids
 
@@ -2588,20 +2587,17 @@ int main (void) {
       test_grid_3x2_1x0(cell_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "regular 2d grid");
 
-      pack_dble_buf = NULL, pack_uint_buf = NULL;
-      pack_dble_buf_size = 0, pack_uint_buf_size = 0;
+      void * pack_buffer = NULL;
+      int pack_buffer_size = 0;
+      int position = 0;
 
-      yac_pack_grid(reg_grid, &pack_dble_buf, 0, &pack_dble_buf_data_size, &pack_dble_buf_size,
-                              &pack_uint_buf, 0, &pack_uint_buf_data_size, &pack_uint_buf_size);
-      yac_pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
-                               &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
+      yac_pack_grid(reg_grid, &pack_buffer, &pack_buffer_size, &position, comm);
+      yac_pack_grid(cell_grid, &pack_buffer, &pack_buffer_size, &position, comm);
 
-      grid_unpacked[0] = yac_unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
-                                         pack_uint_buf, &pack_uint_buf_data_size);
-      grid_unpacked[1] = yac_unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
-                                        &pack_dble_buf_data_size,
-                                         pack_uint_buf+pack_uint_buf_data_size,
-                                        &pack_uint_buf_data_size);
+      position = 0;
+
+      grid_unpacked[0] = yac_unpack_grid(pack_buffer, pack_buffer_size, &position, comm);
+      grid_unpacked[1] = yac_unpack_grid(pack_buffer, pack_buffer_size, &position, comm);
 
       test_grid_3x3_1x0(grid_unpacked[0], "regular 2d grid", REG2D);
       test_grid_3x2_1x0(grid_unpacked[1], "regular 2d grid", REG2D);
@@ -2609,8 +2605,7 @@ int main (void) {
 
       yac_delete_grid(grid_unpacked[0]);
       yac_delete_grid(grid_unpacked[1]);
-      free(pack_dble_buf);
-      free(pack_uint_buf);
+      free(pack_buffer);
       yac_delete_grid(edge_grid);
       yac_delete_grid(cell_grid);
       yac_delete_grid(reg_grid);
@@ -2674,20 +2669,17 @@ int main (void) {
       test_grid_3x2_1x0(cell_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "unstructured grid");
 
-      pack_dble_buf = NULL, pack_uint_buf = NULL;
-      pack_dble_buf_size = 0, pack_uint_buf_size = 0;
+      void * pack_buffer = NULL;
+      int pack_buffer_size = 0;
+      int position = 0;
 
-      yac_pack_grid(unstruct_grid, &pack_dble_buf, 0, &pack_dble_buf_data_size, &pack_dble_buf_size,
-                                   &pack_uint_buf, 0, &pack_uint_buf_data_size, &pack_uint_buf_size);
-      yac_pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
-                               &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
+      yac_pack_grid(unstruct_grid, &pack_buffer, &pack_buffer_size, &position, comm);
+      yac_pack_grid(cell_grid, &pack_buffer, &pack_buffer_size, &position, comm);
 
-      grid_unpacked[0] = yac_unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
-                                         pack_uint_buf, &pack_uint_buf_data_size);
-      grid_unpacked[1] = yac_unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
-                                        &pack_dble_buf_data_size,
-                                         pack_uint_buf+pack_uint_buf_data_size,
-                                        &pack_uint_buf_data_size);
+      position = 0;
+
+      grid_unpacked[0] = yac_unpack_grid(pack_buffer, pack_buffer_size, &position, comm);
+      grid_unpacked[1] = yac_unpack_grid(pack_buffer, pack_buffer_size, &position, comm);
 
       test_grid_3x3_1x0(grid_unpacked[0], "unstructured grid", UNSTRUCT);
       test_grid_3x2_1x0(grid_unpacked[1], "unstructured grid", UNSTRUCT);
@@ -2695,8 +2687,7 @@ int main (void) {
 
       yac_delete_grid(grid_unpacked[0]);
       yac_delete_grid(grid_unpacked[1]);
-      free(pack_dble_buf);
-      free(pack_uint_buf);
+      free(pack_buffer);
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(cell_grid);
       yac_free_dep_list(&cell_to_vertex);
@@ -2751,20 +2742,17 @@ int main (void) {
       test_grid_3x2_1x0(cell_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "curvilinear grid");
 
-      pack_dble_buf = NULL, pack_uint_buf = NULL;
-      pack_dble_buf_size = 0, pack_uint_buf_size = 0;
+      void * pack_buffer = NULL;
+      int pack_buffer_size = 0;
+      int position = 0;
 
-      yac_pack_grid(curvi_grid, &pack_dble_buf, 0, &pack_dble_buf_data_size, &pack_dble_buf_size,
-                                &pack_uint_buf, 0, &pack_uint_buf_data_size, &pack_uint_buf_size);
-      yac_pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
-                               &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
+      yac_pack_grid(curvi_grid, &pack_buffer, &pack_buffer_size, &position, comm);
+      yac_pack_grid(cell_grid, &pack_buffer, &pack_buffer_size, &position, comm);
 
-      grid_unpacked[0] = yac_unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
-                                         pack_uint_buf, &pack_uint_buf_data_size);
-      grid_unpacked[1] = yac_unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
-                                        &pack_dble_buf_data_size,
-                                         pack_uint_buf+pack_uint_buf_data_size,
-                                        &pack_uint_buf_data_size);
+      position = 0;
+
+      grid_unpacked[0] = yac_unpack_grid(pack_buffer, pack_buffer_size, &position, comm);
+      grid_unpacked[1] = yac_unpack_grid(pack_buffer, pack_buffer_size, &position, comm);
 
       test_grid_3x3_1x0(grid_unpacked[0], "unstructured grid", UNSTRUCT);
       test_grid_3x2_1x0(grid_unpacked[1], "unstructured grid", UNSTRUCT);
@@ -2772,8 +2760,7 @@ int main (void) {
 
       yac_delete_grid(grid_unpacked[0]);
       yac_delete_grid(grid_unpacked[1]);
-      free(pack_dble_buf);
-      free(pack_uint_buf);
+      free(pack_buffer);
       yac_delete_grid(curvi_grid);
       yac_delete_grid(cell_grid);
       yac_delete_grid(edge_grid);
@@ -3003,6 +2990,9 @@ int main (void) {
         (double[]){-0.25,0, 0.5,1,1.25,1,0.5,0},
         (double[]){ 0.5 ,0,-0.5,0,0.5 ,1,1.5,1}, 8);
    }
+
+   yac_free_communicator(comm);
+   yac_comm_finalize();
 
    return TEST_EXIT_CODE;
 }

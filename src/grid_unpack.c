@@ -38,19 +38,25 @@
 #include "grid_curve2d.h"
 #include "grid_unstruct.h"
 #include "utils.h"
+#include "communicator.h"
 
-struct grid * yac_unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                              unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_grid(void * buffer, int buffer_size, int * position,
+                              struct communicator * comm) {
 
-   if (uint_buf[0] == yac_hash("REG2D"))
-      return yac_unpack_reg2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
-   else if (uint_buf[0] == yac_hash("CURVE2D"))
-      return yac_unpack_curve2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
-   else if (uint_buf[0] == yac_hash("UNSTRUCT"))
-      return yac_unpack_unstruct_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
-   else {
-      yac_internal_abort_message ( "ERROR: grid must be one of REG2D|CURVE2D|UNSTRUCT.", __FILE__, __LINE__ );
-   }
+   unsigned grid_type;
+   yac_comm_unpack(
+      buffer, buffer_size, position, &grid_type, 1, COMM_UINT, comm);
+
+   if (grid_type == yac_hash("REG2D"))
+      return yac_unpack_reg2d_grid(buffer, buffer_size, position, comm);
+   else if (grid_type == yac_hash("CURVE2D"))
+      return yac_unpack_curve2d_grid(buffer, buffer_size, position, comm);
+   else if (grid_type == yac_hash("UNSTRUCT"))
+      return yac_unpack_unstruct_grid(buffer, buffer_size, position, comm);
+   else
+      yac_internal_abort_message(
+         "ERROR: grid must be one of REG2D|CURVE2D|UNSTRUCT.",
+         __FILE__, __LINE__);
 
    return NULL;
 }

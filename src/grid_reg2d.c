@@ -100,11 +100,8 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
                                             unsigned ** local_cell_ids,
                                             unsigned ** local_corner_ids,
                                             unsigned ** local_edge_ids);
-static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
-                            unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                            unsigned * dble_buf_size, unsigned ** uint_buf,
-                            unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                            unsigned * uint_buf_size);
+static void pack_grid_reg2d(struct grid *, void **, int *, int *,
+                            struct communicator *);
 static struct grid_search * get_grid_search_reg2d(struct grid * grid);
 static int cell_contains_non_gc_edge_reg2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_reg2d(struct grid * grid);
@@ -826,75 +823,68 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
    return (struct grid *)copy;
 }
 
-static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
-                            unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                            unsigned * dble_buf_size, unsigned ** uint_buf,
-                            unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                            unsigned * uint_buf_size) {
+static void pack_grid_reg2d(
+  struct grid * grid, void ** buffer, int * buffer_size, int * position,
+  struct communicator * comm) {
 
-   struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
+  struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
 
-   unsigned size_x_coords, size_y_coords;
+  unsigned size_x_coords = get_size_x_coords_reg2d(grid);
+  unsigned size_y_coords = get_size_y_coords_reg2d(grid);
 
-   size_x_coords = get_size_x_coords_reg2d(grid);
-   size_y_coords = get_size_y_coords_reg2d(grid);
+  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
+  pack_size    += yac_comm_pack_size(size_x_coords, COMM_DBLE, comm);
+  pack_size    += yac_comm_pack_size(size_y_coords, COMM_DBLE, comm);
 
-   unsigned required_dble_buf_size, required_uint_buf_size;
+  void * buffer_ = *buffer;
+  int buffer_size_ = *buffer_size;
 
-   required_dble_buf_size = size_x_coords + size_y_coords;
-   required_uint_buf_size = 5;
+  ENSURE_ARRAY_SIZE(buffer_, buffer_size_, *position + pack_size);
 
-   ENSURE_ARRAY_SIZE(*dble_buf, *dble_buf_size, dble_buf_offset+required_dble_buf_size);
-   ENSURE_ARRAY_SIZE(*uint_buf, *uint_buf_size, uint_buf_offset+required_uint_buf_size);
+  *buffer = buffer_;
+  *buffer_size = buffer_size_;
 
-   memcpy((*dble_buf)+dble_buf_offset, reg2d_grid->cell_corners_x, size_x_coords * sizeof(**dble_buf));
-   dble_buf_offset += size_x_coords;
-   memcpy((*dble_buf)+dble_buf_offset, reg2d_grid->cell_corners_y, size_y_coords * sizeof(**dble_buf));
+  unsigned grid_type = yac_hash("REG2D");
+  yac_comm_pack(&grid_type, 1, COMM_UINT,
+                buffer_, buffer_size_, position, comm);
+  yac_comm_pack(reg2d_grid->num_cells, 2, COMM_UINT,
+                buffer_, buffer_size_, position, comm);
+  yac_comm_pack(reg2d_grid->cyclic, 2, COMM_UINT,
+                buffer_, buffer_size_, position, comm);
 
-   (*uint_buf)[uint_buf_offset+0] = yac_hash("REG2D");
-   (*uint_buf)[uint_buf_offset+1] = reg2d_grid->num_cells[0];
-   (*uint_buf)[uint_buf_offset+2] = reg2d_grid->num_cells[1];
-   (*uint_buf)[uint_buf_offset+3] = reg2d_grid->cyclic[0];
-   (*uint_buf)[uint_buf_offset+4] = reg2d_grid->cyclic[1];
-
-   *dble_buf_data_size = required_dble_buf_size;
-   *uint_buf_data_size = required_uint_buf_size;
+  yac_comm_pack(reg2d_grid->cell_corners_x, size_x_coords,
+                COMM_DBLE, buffer_, buffer_size_, position, comm);
+  yac_comm_pack(reg2d_grid->cell_corners_y, size_y_coords,
+                COMM_DBLE, buffer_, buffer_size_, position, comm);
 }
 
-struct grid * yac_unpack_reg2d_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                                    unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_reg2d_grid(
+  void * buffer, int buffer_size, int * position, struct communicator * comm) {
 
-   unsigned num_cells[2], cyclic[2];
+  unsigned num_cells[2], cyclic[2];
+  yac_comm_unpack(buffer, buffer_size, position, num_cells,
+                  2, COMM_UINT, comm);
+  yac_comm_unpack(buffer, buffer_size, position, cyclic,
+                  2, COMM_UINT, comm);
 
-   num_cells[0] = uint_buf[1];
-   num_cells[1] = uint_buf[2];
-   cyclic[0] = uint_buf[3];
-   cyclic[1] = uint_buf[4];
+  unsigned size_x_coords = num_cells[0] + ((cyclic[0])?0:1);
+  unsigned size_y_coords = num_cells[1] + 1;
 
-   unsigned size_x_coords, size_y_coords;
+  double * cell_corners_x = malloc(size_x_coords * sizeof(*cell_corners_x));
+  double * cell_corners_y = malloc(size_y_coords * sizeof(*cell_corners_y));
+  yac_comm_unpack(buffer, buffer_size, position, cell_corners_x,
+                  size_x_coords, COMM_DBLE, comm);
+  yac_comm_unpack(buffer, buffer_size, position, cell_corners_y,
+                  size_y_coords, COMM_DBLE, comm);
 
-   size_x_coords = num_cells[0] + ((cyclic[0])?0:1);
-   size_y_coords = num_cells[1] + 1;
+  struct reg2d_grid * reg2d_grid =
+    (struct reg2d_grid *)yac_reg2d_grid_new(
+      cell_corners_x, cell_corners_y, num_cells, cyclic);
 
-   double * cell_corners_x, * cell_corners_y;
+  reg2d_grid->cell_corners_x_by_user = 1 == 0;
+  reg2d_grid->cell_corners_y_by_user = 1 == 0;
 
-   cell_corners_x = malloc(size_x_coords * sizeof(*cell_corners_x));
-   cell_corners_y = malloc(size_y_coords * sizeof(*cell_corners_y));
-
-   memcpy(cell_corners_x, dble_buf, size_x_coords * sizeof(*cell_corners_x));
-   memcpy(cell_corners_y, dble_buf+size_x_coords, size_y_coords * sizeof(*cell_corners_y));
-
-   struct reg2d_grid * reg2d_grid;
-
-   reg2d_grid = (struct reg2d_grid *)yac_reg2d_grid_new(cell_corners_x, cell_corners_y, num_cells, cyclic);
-
-   *dble_buf_data_size = size_x_coords + size_y_coords;
-   *uint_buf_data_size = 5;
-
-   reg2d_grid->cell_corners_x_by_user = 1 == 0;
-   reg2d_grid->cell_corners_y_by_user = 1 == 0;
-
-   return (struct grid *)reg2d_grid;
+  return (struct grid *)reg2d_grid;
 }
 
 static void delete_grid_reg2d(struct grid * grid) {

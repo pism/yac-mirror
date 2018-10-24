@@ -296,7 +296,7 @@ void yac_unpack_dep_list(
    struct dep_list * list, unsigned * buf, unsigned * data_size) {
 
    size_t num_dependencies = (size_t)buf[0];
-    unsigned total_num_dependencies = 0;
+   unsigned total_num_dependencies = 0;
 
    if (num_dependencies > 0) {
 

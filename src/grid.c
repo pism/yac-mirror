@@ -481,19 +481,14 @@ struct grid * yac_generate_edge_grid(struct grid * grid, double * coordinates_x,
    return NULL;
 }
 
-void yac_pack_grid(struct grid * grid, double ** dble_buf,
-                   unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                   unsigned * dble_buf_size, unsigned ** uint_buf,
-                   unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                   unsigned * uint_buf_size) {
+void yac_pack_grid(struct grid * grid, void ** buffer, int * buffer_size,
+                   int * position, struct communicator * comm) {
 
    if (grid->vtable->pack_grid != NULL)
-      grid->vtable->pack_grid(grid, dble_buf, dble_buf_offset, dble_buf_data_size,
-                             dble_buf_size, uint_buf, uint_buf_offset,
-                             uint_buf_data_size, uint_buf_size);
+      grid->vtable->pack_grid(grid, buffer, buffer_size, position, comm);
    else
-      yac_internal_abort_message ( "ERROR: missing implementation for pack_grid",
-                                   __FILE__, __LINE__ );
+      yac_internal_abort_message(
+         "ERROR: missing implementation for pack_grid", __FILE__, __LINE__ );
 }
 
 struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,

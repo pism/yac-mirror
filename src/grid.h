@@ -47,6 +47,7 @@
 #include "dep_list.h"
 #include "math.h"
 #include "grid_cell.h"
+#include "communicator.h"
 
 #ifndef  M_PI
 #define  M_PI        3.14159265358979323846264338327950288  /* pi */
@@ -105,8 +106,8 @@ struct grid_vtable {
    struct grid * (*generate_edge_grid)(struct grid *, double *, double *);
    struct grid * (*generate_subgrid)(struct grid *, unsigned *, unsigned,
                                      unsigned **, unsigned **, unsigned **);
-   void (*pack_grid)(struct grid *, double **, unsigned, unsigned *, unsigned *,
-                     unsigned **, unsigned, unsigned *, unsigned *);
+   void (*pack_grid)(struct grid *, void **, int *, int *,
+                     struct communicator *);
    struct grid_search * (*get_grid_search)(struct grid * grid);
    int (*cell_contains_non_gc_edge)(struct grid *, unsigned);
    void (*grid_delete)(struct grid *);
@@ -445,36 +446,29 @@ struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local
                                    unsigned ** local_corner_ids, unsigned ** local_edge_ids);
 
 /**
- * packs given grid into a double and unsigned buffer
- * @param[in] grid
- * @param[in,out] dble_buf pointer to double buffer (buffer is reallocated by this routine if necessary)
- * @param[in] dble_buf_offset number of elements already in the buffer (this data is not overwritten by this routine)
- * @param[out] dble_buf_data_size number of elements added to the buffer by this routine
- * @param[in,out] dble_buf_size size of dble_buf (this is adjusted in case this routine reallocates dble_buf)
- * @param[in,out] uint_buf pointer to double buffer (buffer is reallocated by this routine if necessary)
- * @param[in] uint_buf_offset number of elements already in the buffer (this data is not overwritten by this routine)
- * @param[out] uint_buf_data_size number of elements added to the buffer by this routine
- * @param[in,out] uint_buf_size size of uint_buf (this is adjusted in case this routine reallocates uint_buf)
+ * packs given grid into a buffer
+ * @param[in]     grid
+ * @param[in,out] buffer      pointer to buffer into which the grid will be
+ *                            packed
+ * @param[in,out] buffer_size size of the pack buffer
+ * @param[in,out] position    current write position in the buffer
+ * @param[in]     comm
  * @see \ref yac_unpack_grid
  */
-void yac_pack_grid(struct grid * grid, double ** dble_buf,
-                   unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                   unsigned * dble_buf_size, unsigned ** uint_buf,
-                   unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                   unsigned * uint_buf_size);
+void yac_pack_grid(struct grid * grid, void ** buffer, int * buffer_size,
+                   int * position, struct communicator * comm);
 
 /**
- * unpacks a grid from the provided double and unsigned buffers; the unpacked grid is identical
- * to the one packed into these buffers by \ref yac_pack_grid
- * @param[in] dble_buf
- * @param[out] dble_buf_data_size number of elements extracted from dble_buf
- * @param[in] uint_buf
- * @param[out] uint_buf_data_size number of elements extracted from uint_buf
+ * unpacks a grid from the provided buffer
+ * @param[in]     buffer      unpack buffer
+ * @param[in]     buffer_size size of unpack buffer
+ * @param[in,out] position    current read position in the buffer
+ * @param[in]     comm
  * @returns unpacked grid
  * @see \ref yac_pack_grid
  */
-struct grid * yac_unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                              unsigned * uint_buf, unsigned * uint_buf_data_size);
+struct grid * yac_unpack_grid(void * buffer, int buffer_size, int * position,
+                              struct communicator * comm);
 
 /**
  * generates a grid search object for the given grid

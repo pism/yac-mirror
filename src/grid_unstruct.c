@@ -97,11 +97,9 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
                                                unsigned ** local_cell_ids,
                                                unsigned ** local_corner_ids,
                                                unsigned ** local_edge_ids);
-static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
-                               unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                               unsigned * dble_buf_size, unsigned ** uint_buf,
-                               unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                               unsigned * uint_buf_size);
+static void pack_grid_unstruct(struct grid * grid, void ** buffer,
+                               int * buffer_size, int * position,
+                               struct communicator * comm);
 static struct grid_search * get_grid_search_unstruct(struct grid * grid);
 static int cell_contains_non_gc_edge_unstruct(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_unstruct(struct grid * grid);
@@ -1401,67 +1399,86 @@ static struct grid * copy_grid_unstruct(struct grid * grid) {
    return (struct grid *)copy;
 }
 
-static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
-                               unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                               unsigned * dble_buf_size, unsigned ** uint_buf,
-                               unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                               unsigned * uint_buf_size) {
+static void pack_grid_unstruct(
+   struct grid * grid, void ** buffer, int * buffer_size, int * position,
+   struct communicator * comm) {
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
-   *dble_buf_data_size = 2 * unstruct_grid->num_vertices;
+   unsigned * uint_buf = NULL;
+   unsigned uint_buf_size = 0;
+   unsigned uint_buf_data_size = 0;
+   yac_pack_dep_list(unstruct_grid->cell_to_vertex, &uint_buf, 0,
+                     &uint_buf_data_size, &uint_buf_size);
 
-   ENSURE_ARRAY_SIZE(*dble_buf, *dble_buf_size, dble_buf_offset+*dble_buf_data_size);
+   int pack_size = yac_comm_pack_size(2, COMM_UINT, comm);
+   pack_size    += yac_comm_pack_size(2* unstruct_grid->num_vertices, COMM_DBLE, comm);
+   pack_size    += yac_comm_pack_size(uint_buf_data_size + 1, COMM_UINT, comm);
 
-   memcpy((*dble_buf)+dble_buf_offset, unstruct_grid->cell_corners_x,
-          unstruct_grid->num_vertices * sizeof(**dble_buf));
-   memcpy((*dble_buf)+dble_buf_offset+unstruct_grid->num_vertices, unstruct_grid->cell_corners_y,
-          unstruct_grid->num_vertices * sizeof(**dble_buf));
+   void * buffer_ = *buffer;
+   int buffer_size_ = *buffer_size;
 
-   ENSURE_ARRAY_SIZE(*uint_buf, *uint_buf_size, uint_buf_offset+2);
+   ENSURE_ARRAY_SIZE(buffer_, buffer_size_, *position + pack_size);
 
-   (*uint_buf)[uint_buf_offset+0] = yac_hash("UNSTRUCT");
-   (*uint_buf)[uint_buf_offset+1] = unstruct_grid->num_vertices;
+   *buffer = buffer_;
+   *buffer_size = buffer_size_;
 
-   yac_pack_dep_list(unstruct_grid->cell_to_vertex, uint_buf,
-                     uint_buf_offset+2, uint_buf_data_size, uint_buf_size);
+   unsigned grid_type = yac_hash("UNSTRUCT");
+   yac_comm_pack(&grid_type, 1, COMM_UINT,
+                 buffer_, buffer_size_, position, comm);
+   yac_comm_pack(&(unstruct_grid->num_vertices), 1, COMM_UINT,
+                 buffer_, buffer_size_, position, comm);
 
-   *uint_buf_data_size += 2;
+   yac_comm_pack(unstruct_grid->cell_corners_x, unstruct_grid->num_vertices,
+                 COMM_DBLE, buffer_, buffer_size_, position, comm);
+   yac_comm_pack(unstruct_grid->cell_corners_y, unstruct_grid->num_vertices,
+                 COMM_DBLE, buffer_, buffer_size_, position, comm);
+
+   yac_comm_pack(&uint_buf_data_size, 1,
+                 COMM_UINT, buffer_, buffer_size_, position, comm);
+   yac_comm_pack(uint_buf, uint_buf_data_size,
+                 COMM_UINT, buffer_, buffer_size_, position, comm);
+
+   free(uint_buf);
 }
 
-struct grid * yac_unpack_unstruct_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                                       unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_unstruct_grid(
+  void * buffer, int buffer_size, int * position, struct communicator * comm) {
 
-   unsigned num_vertices = uint_buf[1];
+  unsigned num_vertices;
+  yac_comm_unpack(buffer, buffer_size, position, &num_vertices,
+                  1, COMM_UINT, comm);
 
-   double * cell_corners_x, * cell_corners_y;
+  double * cell_corners_x = malloc(num_vertices * sizeof(*cell_corners_x));
+  double * cell_corners_y = malloc(num_vertices * sizeof(*cell_corners_y));
+  yac_comm_unpack(buffer, buffer_size, position, cell_corners_x,
+                  num_vertices, COMM_DBLE, comm);
+  yac_comm_unpack(buffer, buffer_size, position, cell_corners_y,
+                  num_vertices, COMM_DBLE, comm);
 
-   cell_corners_x = malloc(num_vertices * sizeof(*cell_corners_x));
-   cell_corners_y = malloc(num_vertices * sizeof(*cell_corners_y));
+  unsigned uint_buf_data_size;
+  yac_comm_unpack(buffer, buffer_size, position, &uint_buf_data_size,
+                  1, COMM_UINT, comm);
 
-   memcpy(cell_corners_x, dble_buf, num_vertices * sizeof(*cell_corners_x));
-   memcpy(cell_corners_y, dble_buf+num_vertices, num_vertices * sizeof(*cell_corners_y));
+  unsigned * uint_buf = malloc(uint_buf_data_size * sizeof(*uint_buf));
+  yac_comm_unpack(buffer, buffer_size, position, uint_buf,
+                  uint_buf_data_size, COMM_UINT, comm);
+  
+  struct dep_list cell_to_vertex;
+  unsigned dummy = 0;
+  yac_unpack_dep_list(&cell_to_vertex, uint_buf, &dummy);
 
-   *dble_buf_data_size = 2 * num_vertices;
+  free(uint_buf);
 
-   struct dep_list cell_to_vertex;
+  struct unstruct_grid * unstruct_grid =
+    (struct unstruct_grid *)yac_unstruct_grid_new(
+      cell_corners_x, cell_corners_y, num_vertices, cell_to_vertex);
 
-   yac_unpack_dep_list(&cell_to_vertex, uint_buf+2, uint_buf_data_size);
+  unstruct_grid->cell_to_vertex_by_user = 1 == 0;
+  unstruct_grid->cell_corners_x_by_user = 1 == 0;
+  unstruct_grid->cell_corners_y_by_user = 1 == 0;
 
-   *uint_buf_data_size += 2;
-
-   struct unstruct_grid * unstruct_grid;
-
-   unstruct_grid = (struct unstruct_grid *)yac_unstruct_grid_new(cell_corners_x,
-                                                                 cell_corners_y,
-                                                                 num_vertices,
-                                                                 cell_to_vertex);
-
-   unstruct_grid->cell_to_vertex_by_user = 1 == 0;
-   unstruct_grid->cell_corners_x_by_user = 1 == 0;
-   unstruct_grid->cell_corners_y_by_user = 1 == 0;
-
-   return (struct grid *)unstruct_grid;
+  return (struct grid *)unstruct_grid;
 }
 
 static void delete_grid_unstruct(struct grid * grid) {

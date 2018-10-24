@@ -36,11 +36,12 @@
 
 #include "grid.h"
 
-struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates_y,
-                                    unsigned num_vertices, struct dep_list cell_to_vertex);
+struct grid * yac_unstruct_grid_new(
+  double * coordinates_x, double * coordinates_y, unsigned num_vertices,
+  struct dep_list cell_to_vertex);
 
-struct grid * yac_unpack_unstruct_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                                       unsigned * uint_buf, unsigned * uint_buf_data_size);
+struct grid * yac_unpack_unstruct_grid(
+  void * buffer, int buffer_size, int * position, struct communicator * comm);
 
 void yac_unstruct_grid_set_cell_to_vertex_by_user(
   struct grid * grid, unsigned cell_to_vertex_by_user);
