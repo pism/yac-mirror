@@ -143,7 +143,8 @@ FCFLAGS="-g" \
 --with-netcdf-lib=/opt/local/lib \
 --with-netcdf-include=/opt/local/include \
 --with-xml2-include=/opt/local/include/libxml2 \
---with-xml2-lib=/opt/local/lib
+--with-xml2-lib=/opt/local/lib \
+MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" 
 
 \endcode
 
