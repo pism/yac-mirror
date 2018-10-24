@@ -102,6 +102,7 @@ static struct grid * generate_subgrid_curve2d(struct grid * grid,
                                               unsigned ** local_edge_ids);
 static void pack_grid_curve2d(struct grid *, void **, int *, int *,
                               struct communicator *);
+static int grid_pack_size_curve2d(struct grid *, struct communicator *);
 static struct grid_search * get_grid_search_curve2d(struct grid * grid);
 static int cell_contains_non_gc_edge_curve2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_curve2d(struct grid * grid);
@@ -145,6 +146,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .generate_edge_grid          = generate_edge_grid_curve2d,
    .generate_subgrid            = generate_subgrid_curve2d,
    .pack_grid                   = pack_grid_curve2d,
+   .grid_pack_size              = grid_pack_size_curve2d,
    .get_grid_search             = get_grid_search_curve2d,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_curve2d,
    .grid_delete                 = delete_grid_curve2d
@@ -799,6 +801,21 @@ struct grid * yac_unpack_curve2d_grid(
   curve2d_grid->cell_corners_y_by_user = 1 == 0;
 
   return (struct grid *)curve2d_grid;
+}
+
+static int grid_pack_size_curve2d(
+  struct grid * grid, struct communicator * comm) {
+
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
+
+  unsigned total_num_coords =
+    compute_total_num_coords(curve2d_grid->num_cells, curve2d_grid->cyclic);
+
+  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
+  pack_size    += yac_comm_pack_size(total_num_coords, COMM_DBLE, comm);
+  pack_size    += yac_comm_pack_size(total_num_coords, COMM_DBLE, comm);
+
+  return pack_size;
 }
 
 static void delete_grid_curve2d(struct grid * grid) {

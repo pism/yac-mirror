@@ -491,6 +491,17 @@ void yac_pack_grid(struct grid * grid, void ** buffer, int * buffer_size,
          "ERROR: missing implementation for pack_grid", __FILE__, __LINE__ );
 }
 
+int yac_grid_pack_size(struct grid * grid, struct communicator * comm) {
+
+   if (grid->vtable->grid_pack_size != NULL)
+      return grid->vtable->grid_pack_size(grid, comm);
+   else
+      yac_internal_abort_message(
+         "ERROR: missing implementation for grid_pack_size", __FILE__, __LINE__);
+
+   return -1;
+}
+
 struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
                                    unsigned num_local_cells, unsigned ** local_cell_ids,
                                    unsigned ** local_corner_ids, unsigned ** local_edge_ids) {

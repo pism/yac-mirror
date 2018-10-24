@@ -100,6 +100,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 static void pack_grid_unstruct(struct grid * grid, void ** buffer,
                                int * buffer_size, int * position,
                                struct communicator * comm);
+static int grid_pack_size_unstruct(struct grid * grid, struct communicator * comm);
 static struct grid_search * get_grid_search_unstruct(struct grid * grid);
 static int cell_contains_non_gc_edge_unstruct(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_unstruct(struct grid * grid);
@@ -143,6 +144,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .generate_edge_grid          = generate_edge_grid_unstruct,
    .generate_subgrid            = generate_subgrid_unstruct,
    .pack_grid                   = pack_grid_unstruct,
+   .grid_pack_size              = grid_pack_size_unstruct,
    .get_grid_search             = get_grid_search_unstruct,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_unstruct,
    .grid_delete                 = delete_grid_unstruct
@@ -1458,6 +1460,18 @@ struct grid * yac_unpack_unstruct_grid(
   unstruct_grid->cell_corners_y_by_user = 1 == 0;
 
   return (struct grid *)unstruct_grid;
+}
+
+static int grid_pack_size_unstruct(
+   struct grid * grid, struct communicator * comm) {
+
+   struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
+
+   int pack_size = yac_comm_pack_size(2, COMM_UINT, comm);
+   pack_size    += yac_comm_pack_size(2* unstruct_grid->num_vertices, COMM_DBLE, comm);
+   pack_size    += yac_dep_list_pack_size(unstruct_grid->cell_to_vertex, comm);
+
+   return pack_size;
 }
 
 static void delete_grid_unstruct(struct grid * grid) {

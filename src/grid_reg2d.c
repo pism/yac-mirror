@@ -102,6 +102,7 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
                                             unsigned ** local_edge_ids);
 static void pack_grid_reg2d(struct grid *, void **, int *, int *,
                             struct communicator *);
+static int grid_pack_size_reg2d(struct grid *, struct communicator *);
 static struct grid_search * get_grid_search_reg2d(struct grid * grid);
 static int cell_contains_non_gc_edge_reg2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_reg2d(struct grid * grid);
@@ -145,6 +146,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .generate_edge_grid          = generate_edge_grid_reg2d,
    .generate_subgrid            = generate_subgrid_reg2d,
    .pack_grid                   = pack_grid_reg2d,
+   .grid_pack_size              = grid_pack_size_reg2d,
    .get_grid_search             = get_grid_search_reg2d,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_reg2d,
    .grid_delete                 = delete_grid_reg2d
@@ -885,6 +887,19 @@ struct grid * yac_unpack_reg2d_grid(
   reg2d_grid->cell_corners_y_by_user = 1 == 0;
 
   return (struct grid *)reg2d_grid;
+}
+
+static int grid_pack_size_reg2d(
+   struct grid * grid, struct communicator * comm) {
+
+  unsigned size_x_coords = get_size_x_coords_reg2d(grid);
+  unsigned size_y_coords = get_size_y_coords_reg2d(grid);
+
+  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
+  pack_size    += yac_comm_pack_size(size_x_coords, COMM_DBLE, comm);
+  pack_size    += yac_comm_pack_size(size_y_coords, COMM_DBLE, comm);
+
+  return pack_size;
 }
 
 static void delete_grid_reg2d(struct grid * grid) {

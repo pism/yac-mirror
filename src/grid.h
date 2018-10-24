@@ -108,6 +108,7 @@ struct grid_vtable {
                                      unsigned **, unsigned **, unsigned **);
    void (*pack_grid)(struct grid *, void **, int *, int *,
                      struct communicator *);
+   int (*grid_pack_size)(struct grid *, struct communicator *);
    struct grid_search * (*get_grid_search)(struct grid * grid);
    int (*cell_contains_non_gc_edge)(struct grid *, unsigned);
    void (*grid_delete)(struct grid *);
@@ -469,6 +470,16 @@ void yac_pack_grid(struct grid * grid, void ** buffer, int * buffer_size,
  */
 struct grid * yac_unpack_grid(void * buffer, int buffer_size, int * position,
                               struct communicator * comm);
+
+/**
+ * computes the number of bytes required in a pack buffer by
+ * \ref yac_pack_grid to pack the provided grid
+ * @param[in] grid
+ * @param[in] comm
+ * @return number of bytes required for packing
+ * @see \ref yac_pack_grid
+ */
+int yac_grid_pack_size(struct grid * grid, struct communicator * comm);
 
 /**
  * generates a grid search object for the given grid
