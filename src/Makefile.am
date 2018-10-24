@@ -38,7 +38,11 @@
 lib_LIBRARIES = libyac.a
 
 include_HEADERS = yac_interface.h
+if FORTRAN_MOD_UC
+nodist_include_HEADERS = MO_YAC_FINTERFACE.$(FCMODEXT)
+else
 nodist_include_HEADERS = mo_yac_finterface.$(FCMODEXT)
+endif
 
 libyac_a_SOURCES =                              \
         area.h                                  \
@@ -169,7 +173,11 @@ endif
 
 yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)
 
+if FORTRAN_MOD_UC
+MO_YAC_FINTERFACE.$(FCMODEXT): mo_yac_finterface.$(OBJEXT)
+else
 mo_yac_finterface.$(FCMODEXT): mo_yac_finterface.$(OBJEXT)
+endif
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
 EXTRA_DIST = \
