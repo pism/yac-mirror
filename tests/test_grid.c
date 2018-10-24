@@ -2587,12 +2587,13 @@ int main (void) {
       test_grid_3x2_1x0(cell_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "regular 2d grid");
 
-      void * pack_buffer = NULL;
-      int pack_buffer_size = 0;
+      int pack_buffer_size = yac_grid_pack_size(reg_grid, comm);
+      pack_buffer_size    += yac_grid_pack_size(cell_grid, comm);
+      void * pack_buffer = malloc(pack_buffer_size);
       int position = 0;
 
-      yac_pack_grid(reg_grid, &pack_buffer, &pack_buffer_size, &position, comm);
-      yac_pack_grid(cell_grid, &pack_buffer, &pack_buffer_size, &position, comm);
+      yac_pack_grid(reg_grid, pack_buffer, pack_buffer_size, &position, comm);
+      yac_pack_grid(cell_grid, pack_buffer, pack_buffer_size, &position, comm);
 
       position = 0;
 
@@ -2669,12 +2670,13 @@ int main (void) {
       test_grid_3x2_1x0(cell_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "unstructured grid");
 
-      void * pack_buffer = NULL;
-      int pack_buffer_size = 0;
+      int pack_buffer_size = yac_grid_pack_size(unstruct_grid, comm);
+      pack_buffer_size    += yac_grid_pack_size(cell_grid, comm);
+      void * pack_buffer = malloc(pack_buffer_size);
       int position = 0;
 
-      yac_pack_grid(unstruct_grid, &pack_buffer, &pack_buffer_size, &position, comm);
-      yac_pack_grid(cell_grid, &pack_buffer, &pack_buffer_size, &position, comm);
+      yac_pack_grid(unstruct_grid, pack_buffer, pack_buffer_size, &position, comm);
+      yac_pack_grid(cell_grid, pack_buffer, pack_buffer_size, &position, comm);
 
       position = 0;
 
@@ -2742,12 +2744,13 @@ int main (void) {
       test_grid_3x2_1x0(cell_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "curvilinear grid");
 
-      void * pack_buffer = NULL;
-      int pack_buffer_size = 0;
+      int pack_buffer_size = yac_grid_pack_size(curvi_grid, comm);
+      pack_buffer_size    += yac_grid_pack_size(cell_grid, comm);
+      void * pack_buffer = malloc(pack_buffer_size);
       int position = 0;
 
-      yac_pack_grid(curvi_grid, &pack_buffer, &pack_buffer_size, &position, comm);
-      yac_pack_grid(cell_grid, &pack_buffer, &pack_buffer_size, &position, comm);
+      yac_pack_grid(curvi_grid, pack_buffer, pack_buffer_size, &position, comm);
+      yac_pack_grid(cell_grid, pack_buffer, pack_buffer_size, &position, comm);
 
       position = 0;
 

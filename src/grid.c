@@ -481,7 +481,7 @@ struct grid * yac_generate_edge_grid(struct grid * grid, double * coordinates_x,
    return NULL;
 }
 
-void yac_pack_grid(struct grid * grid, void ** buffer, int * buffer_size,
+void yac_pack_grid(struct grid * grid, void * buffer, int buffer_size,
                    int * position, struct communicator * comm) {
 
    if (grid->vtable->pack_grid != NULL)

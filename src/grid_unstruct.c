@@ -97,8 +97,8 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
                                                unsigned ** local_cell_ids,
                                                unsigned ** local_corner_ids,
                                                unsigned ** local_edge_ids);
-static void pack_grid_unstruct(struct grid * grid, void ** buffer,
-                               int * buffer_size, int * position,
+static void pack_grid_unstruct(struct grid * grid, void * buffer,
+                               int buffer_size, int * position,
                                struct communicator * comm);
 static int grid_pack_size_unstruct(struct grid * grid, struct communicator * comm);
 static struct grid_search * get_grid_search_unstruct(struct grid * grid);
@@ -1402,36 +1402,24 @@ static struct grid * copy_grid_unstruct(struct grid * grid) {
 }
 
 static void pack_grid_unstruct(
-   struct grid * grid, void ** buffer, int * buffer_size, int * position,
+   struct grid * grid, void * buffer, int buffer_size, int * position,
    struct communicator * comm) {
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
-   int pack_size = yac_comm_pack_size(2, COMM_UINT, comm);
-   pack_size    += yac_comm_pack_size(2* unstruct_grid->num_vertices, COMM_DBLE, comm);
-   pack_size    += yac_dep_list_pack_size(unstruct_grid->cell_to_vertex, comm);
-
-   void * buffer_ = *buffer;
-   int buffer_size_ = *buffer_size;
-
-   ENSURE_ARRAY_SIZE(buffer_, buffer_size_, *position + pack_size);
-
-   *buffer = buffer_;
-   *buffer_size = buffer_size_;
-
    unsigned grid_type = yac_hash("UNSTRUCT");
    yac_comm_pack(&grid_type, 1, COMM_UINT,
-                 buffer_, buffer_size_, position, comm);
+                 buffer, buffer_size, position, comm);
    yac_comm_pack(&(unstruct_grid->num_vertices), 1, COMM_UINT,
-                 buffer_, buffer_size_, position, comm);
+                 buffer, buffer_size, position, comm);
 
    yac_comm_pack(unstruct_grid->cell_corners_x, unstruct_grid->num_vertices,
-                 COMM_DBLE, buffer_, buffer_size_, position, comm);
+                 COMM_DBLE, buffer, buffer_size, position, comm);
    yac_comm_pack(unstruct_grid->cell_corners_y, unstruct_grid->num_vertices,
-                 COMM_DBLE, buffer_, buffer_size_, position, comm);
+                 COMM_DBLE, buffer, buffer_size, position, comm);
 
    yac_pack_dep_list(
-      unstruct_grid->cell_to_vertex, buffer_, buffer_size_, position, comm);
+      unstruct_grid->cell_to_vertex, buffer, buffer_size, position, comm);
 }
 
 struct grid * yac_unpack_unstruct_grid(

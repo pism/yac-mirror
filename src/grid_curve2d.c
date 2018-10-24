@@ -100,7 +100,7 @@ static struct grid * generate_subgrid_curve2d(struct grid * grid,
                                               unsigned ** local_cell_ids,
                                               unsigned ** local_corner_ids,
                                               unsigned ** local_edge_ids);
-static void pack_grid_curve2d(struct grid *, void **, int *, int *,
+static void pack_grid_curve2d(struct grid *, void *, int, int *,
                               struct communicator *);
 static int grid_pack_size_curve2d(struct grid *, struct communicator *);
 static struct grid_search * get_grid_search_curve2d(struct grid * grid);
@@ -741,7 +741,7 @@ static struct grid * copy_grid_curve2d(struct grid * grid) {
 }
 
 static void pack_grid_curve2d(
-  struct grid * grid, void ** buffer, int * buffer_size, int * position,
+  struct grid * grid, void * buffer, int buffer_size, int * position,
   struct communicator * comm) {
 
   struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
@@ -749,30 +749,18 @@ static void pack_grid_curve2d(
   unsigned total_num_coords =
     compute_total_num_coords(curve2d_grid->num_cells, curve2d_grid->cyclic);
 
-  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
-  pack_size    += yac_comm_pack_size(total_num_coords, COMM_DBLE, comm);
-  pack_size    += yac_comm_pack_size(total_num_coords, COMM_DBLE, comm);
-
-  void * buffer_ = *buffer;
-  int buffer_size_ = *buffer_size;
-
-  ENSURE_ARRAY_SIZE(buffer_, buffer_size_, *position + pack_size);
-
-  *buffer = buffer_;
-  *buffer_size = buffer_size_;
-
   unsigned grid_type = yac_hash("CURVE2D");
   yac_comm_pack(&grid_type, 1, COMM_UINT,
-                buffer_, buffer_size_, position, comm);
+                buffer, buffer_size, position, comm);
   yac_comm_pack(curve2d_grid->num_cells, 2, COMM_UINT,
-                buffer_, buffer_size_, position, comm);
+                buffer, buffer_size, position, comm);
   yac_comm_pack(curve2d_grid->cyclic, 2, COMM_UINT,
-                buffer_, buffer_size_, position, comm);
+                buffer, buffer_size, position, comm);
 
   yac_comm_pack(curve2d_grid->cell_corners_x, total_num_coords,
-                COMM_DBLE, buffer_, buffer_size_, position, comm);
+                COMM_DBLE, buffer, buffer_size, position, comm);
   yac_comm_pack(curve2d_grid->cell_corners_y, total_num_coords,
-                COMM_DBLE, buffer_, buffer_size_, position, comm);
+                COMM_DBLE, buffer, buffer_size, position, comm);
 }
 
 struct grid * yac_unpack_curve2d_grid(

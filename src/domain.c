@@ -623,7 +623,9 @@ static void pack_subdomain(
                            &selected_local_edge_ids);
 
    // pack the subgrid into the buffers
-   yac_pack_grid(subgrid, buffer, buffer_size, position, comm);
+   int grid_pack_size = yac_grid_pack_size(subgrid, comm);
+   ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + grid_pack_size);
+   yac_pack_grid(subgrid, *buffer, *buffer_size, position, comm);
 
    pack_global_mapping_data(
       subdomain->corner, yac_get_num_grid_corners(subgrid),

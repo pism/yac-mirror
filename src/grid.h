@@ -106,8 +106,7 @@ struct grid_vtable {
    struct grid * (*generate_edge_grid)(struct grid *, double *, double *);
    struct grid * (*generate_subgrid)(struct grid *, unsigned *, unsigned,
                                      unsigned **, unsigned **, unsigned **);
-   void (*pack_grid)(struct grid *, void **, int *, int *,
-                     struct communicator *);
+   void (*pack_grid)(struct grid *, void *, int, int *, struct communicator *);
    int (*grid_pack_size)(struct grid *, struct communicator *);
    struct grid_search * (*get_grid_search)(struct grid * grid);
    int (*cell_contains_non_gc_edge)(struct grid *, unsigned);
@@ -455,8 +454,11 @@ struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local
  * @param[in,out] position    current write position in the buffer
  * @param[in]     comm
  * @see \ref yac_unpack_grid
+ * @see \ref yac_grid_pack_size
+ * \remark the size of the buffer provided must be sufficiently large to hold
+ *         the packed grid
  */
-void yac_pack_grid(struct grid * grid, void ** buffer, int * buffer_size,
+void yac_pack_grid(struct grid * grid, void * buffer, int buffer_size,
                    int * position, struct communicator * comm);
 
 /**

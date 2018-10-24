@@ -100,7 +100,7 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
                                             unsigned ** local_cell_ids,
                                             unsigned ** local_corner_ids,
                                             unsigned ** local_edge_ids);
-static void pack_grid_reg2d(struct grid *, void **, int *, int *,
+static void pack_grid_reg2d(struct grid *, void *, int, int *,
                             struct communicator *);
 static int grid_pack_size_reg2d(struct grid *, struct communicator *);
 static struct grid_search * get_grid_search_reg2d(struct grid * grid);
@@ -826,7 +826,7 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
 }
 
 static void pack_grid_reg2d(
-  struct grid * grid, void ** buffer, int * buffer_size, int * position,
+  struct grid * grid, void * buffer, int buffer_size, int * position,
   struct communicator * comm) {
 
   struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
@@ -834,30 +834,18 @@ static void pack_grid_reg2d(
   unsigned size_x_coords = get_size_x_coords_reg2d(grid);
   unsigned size_y_coords = get_size_y_coords_reg2d(grid);
 
-  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
-  pack_size    += yac_comm_pack_size(size_x_coords, COMM_DBLE, comm);
-  pack_size    += yac_comm_pack_size(size_y_coords, COMM_DBLE, comm);
-
-  void * buffer_ = *buffer;
-  int buffer_size_ = *buffer_size;
-
-  ENSURE_ARRAY_SIZE(buffer_, buffer_size_, *position + pack_size);
-
-  *buffer = buffer_;
-  *buffer_size = buffer_size_;
-
   unsigned grid_type = yac_hash("REG2D");
   yac_comm_pack(&grid_type, 1, COMM_UINT,
-                buffer_, buffer_size_, position, comm);
+                buffer, buffer_size, position, comm);
   yac_comm_pack(reg2d_grid->num_cells, 2, COMM_UINT,
-                buffer_, buffer_size_, position, comm);
+                buffer, buffer_size, position, comm);
   yac_comm_pack(reg2d_grid->cyclic, 2, COMM_UINT,
-                buffer_, buffer_size_, position, comm);
+                buffer, buffer_size, position, comm);
 
   yac_comm_pack(reg2d_grid->cell_corners_x, size_x_coords,
-                COMM_DBLE, buffer_, buffer_size_, position, comm);
+                COMM_DBLE, buffer, buffer_size, position, comm);
   yac_comm_pack(reg2d_grid->cell_corners_y, size_y_coords,
-                COMM_DBLE, buffer_, buffer_size_, position, comm);
+                COMM_DBLE, buffer, buffer_size, position, comm);
 }
 
 struct grid * yac_unpack_reg2d_grid(
