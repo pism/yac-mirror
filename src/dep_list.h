@@ -76,12 +76,6 @@ struct dep_list {
  */
 void yac_init_dep_list (struct dep_list * list);
 
-/**
- * initialises an empty dependency list, can be used if the dependencies themselves are not know a priori
- * @param[in,out] list dependency list that is to be initialised
- * @param[in] num_elements number of elements in the dependency list
- */
-void yac_init_empty_dep_list(struct dep_list * list, size_t num_elements);
 
 /**
  * initialises dependency list and sets the dependencies (a previous call to init_dep_list is not mandatory)

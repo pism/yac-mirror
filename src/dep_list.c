@@ -46,15 +46,6 @@ void yac_init_dep_list (struct dep_list * list) {
    list->prescan = NULL;
 }
 
-void yac_init_empty_dep_list(struct dep_list * list, size_t num_elements) {
-
-   list->num_elements = num_elements;
-   list->num_deps_per_element =
-      calloc(num_elements, sizeof(*(list->num_deps_per_element)));
-   list->dependencies = NULL;
-   list->prescan = calloc(num_elements, sizeof(*(list->prescan)));
-}
-
 static
 void generate_prescan (struct dep_list * list) {
 
