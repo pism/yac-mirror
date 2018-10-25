@@ -751,9 +751,6 @@ static void pack_grid_curve2d(
   unsigned total_num_coords =
     compute_total_num_coords(curve2d_grid->num_cells, curve2d_grid->cyclic);
 
-  unsigned grid_type = yac_hash("CURVE2D");
-  yac_comm_pack(&grid_type, 1, COMM_UINT,
-                buffer, buffer_size, position, comm);
   yac_comm_pack(curve2d_grid->num_cells, 2, COMM_UINT,
                 buffer, buffer_size, position, comm);
   yac_comm_pack(curve2d_grid->cyclic, 2, COMM_UINT,
@@ -801,7 +798,7 @@ static int grid_pack_size_curve2d(
   unsigned total_num_coords =
     compute_total_num_coords(curve2d_grid->num_cells, curve2d_grid->cyclic);
 
-  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
+  int pack_size = yac_comm_pack_size(4, COMM_UINT, comm);
   pack_size    += yac_comm_pack_size(total_num_coords, COMM_DBLE, comm);
   pack_size    += yac_comm_pack_size(total_num_coords, COMM_DBLE, comm);
 

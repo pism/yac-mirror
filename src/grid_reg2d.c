@@ -836,9 +836,6 @@ static void pack_grid_reg2d(
   unsigned size_x_coords = get_size_x_coords_reg2d(grid);
   unsigned size_y_coords = get_size_y_coords_reg2d(grid);
 
-  unsigned grid_type = yac_hash("REG2D");
-  yac_comm_pack(&grid_type, 1, COMM_UINT,
-                buffer, buffer_size, position, comm);
   yac_comm_pack(reg2d_grid->num_cells, 2, COMM_UINT,
                 buffer, buffer_size, position, comm);
   yac_comm_pack(reg2d_grid->cyclic, 2, COMM_UINT,
@@ -885,7 +882,7 @@ static int grid_pack_size_reg2d(
   unsigned size_x_coords = get_size_x_coords_reg2d(grid);
   unsigned size_y_coords = get_size_y_coords_reg2d(grid);
 
-  int pack_size = yac_comm_pack_size(5, COMM_UINT, comm);
+  int pack_size = yac_comm_pack_size(4, COMM_UINT, comm);
   pack_size    += yac_comm_pack_size(size_x_coords, COMM_DBLE, comm);
   pack_size    += yac_comm_pack_size(size_y_coords, COMM_DBLE, comm);
 

@@ -43,20 +43,21 @@
 struct grid * yac_unpack_grid(void * buffer, int buffer_size, int * position,
                               struct communicator * comm) {
 
-   unsigned grid_type;
-   yac_comm_unpack(
-      buffer, buffer_size, position, &grid_type, 1, COMM_UINT, comm);
+  unsigned grid_type;
+  yac_comm_unpack(
+    buffer, buffer_size, position, &grid_type, 1, COMM_UINT, comm);
 
-   if (grid_type == yac_hash("REG2D"))
-      return yac_unpack_reg2d_grid(buffer, buffer_size, position, comm);
-   else if (grid_type == yac_hash("CURVE2D"))
-      return yac_unpack_curve2d_grid(buffer, buffer_size, position, comm);
-   else if (grid_type == yac_hash("UNSTRUCT"))
-      return yac_unpack_unstruct_grid(buffer, buffer_size, position, comm);
-   else
-      yac_internal_abort_message(
-         "ERROR: grid must be one of REG2D|CURVE2D|UNSTRUCT.",
-         __FILE__, __LINE__);
-
-   return NULL;
+  switch ((enum yac_grid_type)grid_type) {
+    case (YAC_REG2D):
+     return yac_unpack_reg2d_grid(buffer, buffer_size, position, comm);
+    case (YAC_CURVE2D):
+     return yac_unpack_curve2d_grid(buffer, buffer_size, position, comm);
+    case (YAC_UNSTRUCT):
+     return yac_unpack_unstruct_grid(buffer, buffer_size, position, comm);
+    default:
+     yac_internal_abort_message(
+        "ERROR: grid type must be one of YAC_REG2D|YAC_CURVE2D|YAC_UNSTRUCT.",
+        __FILE__, __LINE__);
+    return NULL;
+  }
 }

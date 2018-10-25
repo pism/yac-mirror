@@ -1408,9 +1408,6 @@ static void pack_grid_unstruct(
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
-   unsigned grid_type = yac_hash("UNSTRUCT");
-   yac_comm_pack(&grid_type, 1, COMM_UINT,
-                 buffer, buffer_size, position, comm);
    yac_comm_pack(&(unstruct_grid->num_vertices), 1, COMM_UINT,
                  buffer, buffer_size, position, comm);
 
@@ -1456,7 +1453,7 @@ static int grid_pack_size_unstruct(
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
-   int pack_size = yac_comm_pack_size(2, COMM_UINT, comm);
+   int pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
    pack_size    += yac_comm_pack_size(2* unstruct_grid->num_vertices, COMM_DBLE, comm);
    pack_size    += yac_dep_list_pack_size(unstruct_grid->cell_to_vertex, comm);
 

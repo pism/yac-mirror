@@ -484,6 +484,9 @@ struct grid * yac_generate_edge_grid(struct grid * grid, double * coordinates_x,
 void yac_pack_grid(struct grid * grid, void * buffer, int buffer_size,
                    int * position, struct communicator * comm) {
 
+   unsigned temp = (unsigned)(grid->grid_type);
+   yac_comm_pack(&temp, 1, COMM_UINT, buffer, buffer_size, position, comm);
+
    if (grid->vtable->pack_grid != NULL)
       grid->vtable->pack_grid(grid, buffer, buffer_size, position, comm);
    else
@@ -493,8 +496,11 @@ void yac_pack_grid(struct grid * grid, void * buffer, int buffer_size,
 
 int yac_grid_pack_size(struct grid * grid, struct communicator * comm) {
 
+   // for the grid type
+   int pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
+
    if (grid->vtable->grid_pack_size != NULL)
-      return grid->vtable->grid_pack_size(grid, comm);
+      return pack_size + grid->vtable->grid_pack_size(grid, comm);
    else
       yac_internal_abort_message(
          "ERROR: missing implementation for grid_pack_size", __FILE__, __LINE__);
