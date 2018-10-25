@@ -1888,6 +1888,7 @@ static void reduce_callback(
       root = (unsigned)((double*)(orig_data))[3];
       break;
     case (COMM_BYTE):
+    case (COMM_CHAR):
       ((char*)orig_data)[0]++;
       count = (unsigned)((char*)(orig_data))[1];
       type = (enum yac_comm_data_type)((char*)(orig_data))[2];
@@ -1932,6 +1933,7 @@ static void reduce_callback(
             PUT_ERR("error in message.buffer\n");
           break;
         case (COMM_BYTE):
+        case (COMM_CHAR):
           if (buffer_byte[i] != ref_buffer_byte[i])
             PUT_ERR("error in message.buffer\n");
           break;
@@ -1974,6 +1976,7 @@ static void allreduce_callback(
       type = (enum yac_comm_data_type)((double*)(orig_data))[2];
       break;
     case (COMM_BYTE):
+    case (COMM_CHAR):
       ((char*)orig_data)[0]++;
       count = (unsigned)((char*)(orig_data))[1];
       type = (enum yac_comm_data_type)((char*)(orig_data))[2];
@@ -2005,6 +2008,7 @@ static void allreduce_callback(
           PUT_ERR("error in message.buffer\n");
         break;
       case (COMM_BYTE):
+      case (COMM_CHAR):
         if (buffer_byte[i] != ref_buffer_byte[i])
           PUT_ERR("error in message.buffer\n");
         break;

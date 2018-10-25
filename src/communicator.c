@@ -617,16 +617,21 @@ static void comm_op_sum_byte(void * a, void * b) {
   *(char*)b = (char)(*(char*)a + *(char*)b);
 }
 
+static void comm_op_sum_char(void * a, void * b) {
+  *(char*)b = (char)(*(char*)a + *(char*)b);
+}
+
 static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
                         enum yac_comm_data_type type) {
 
   struct {
     size_t size;
     void (*func)(void * a, void * b);
-  } comm_op_sum[4] = {{.size = sizeof(unsigned), .func = comm_op_sum_uint},
-                      {.size = sizeof(int),      .func = comm_op_sum_int},
-                      {.size = sizeof(double),   .func = comm_op_sum_dble},
-                      {.size = sizeof(char),     .func = comm_op_sum_byte}},
+  } comm_op_sum[] = {{.size = sizeof(unsigned), .func = comm_op_sum_uint},
+                     {.size = sizeof(int),      .func = comm_op_sum_int},
+                     {.size = sizeof(double),   .func = comm_op_sum_dble},
+                     {.size = sizeof(char),     .func = comm_op_sum_byte},
+                     {.size = sizeof(char),     .func = comm_op_sum_char}},
     this_comm_op_sum;
 
   switch (type) {
@@ -637,6 +642,7 @@ static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
     case (COMM_INT): this_comm_op_sum = comm_op_sum[1]; break;
     case (COMM_DBLE): this_comm_op_sum = comm_op_sum[2]; break;
     case (COMM_BYTE): this_comm_op_sum = comm_op_sum[3]; break;
+    case (COMM_CHAR): this_comm_op_sum = comm_op_sum[4]; break;
   };
 
   for (unsigned i = 0; i < count; ++i) {
@@ -655,6 +661,9 @@ static void comm_op_or_int(void * a, void * b) {
 static void comm_op_or_byte(void * a, void * b) {
   *(char*)b = (char)(*(char*)a | *(char*)b);
 }
+static void comm_op_or_char(void * a, void * b) {
+  *(char*)b = (char)(*(char*)a | *(char*)b);
+}
 
 static void comm_op_or(void * invec, void * inoutvec, unsigned count,
                        enum yac_comm_data_type type) {
@@ -662,9 +671,10 @@ static void comm_op_or(void * invec, void * inoutvec, unsigned count,
   struct {
     size_t size;
     void (*func)(void * a, void * b);
-  } comm_op_or[3] = {{.size = sizeof(unsigned), .func = comm_op_or_uint},
-                     {.size = sizeof(int),      .func = comm_op_or_int},
-                     {.size = sizeof(char),     .func = comm_op_or_byte}},
+  } comm_op_or[] = {{.size = sizeof(unsigned), .func = comm_op_or_uint},
+                    {.size = sizeof(int),      .func = comm_op_or_int},
+                    {.size = sizeof(char),     .func = comm_op_or_byte},
+                    {.size = sizeof(char),     .func = comm_op_or_char}},
     this_comm_op_or;
 
   switch (type) {
@@ -674,6 +684,7 @@ static void comm_op_or(void * invec, void * inoutvec, unsigned count,
     case (COMM_UINT): this_comm_op_or = comm_op_or[0]; break;
     case (COMM_INT): this_comm_op_or = comm_op_or[1]; break;
     case (COMM_BYTE): this_comm_op_or = comm_op_or[2]; break;
+    case (COMM_CHAR): this_comm_op_or = comm_op_or[3]; break;
   };
 
   for (unsigned i = 0; i < count; ++i) {

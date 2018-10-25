@@ -1765,7 +1765,7 @@ int main (void) {
                 counts[i] = 1;
             unsigned user_data = 0;
 
-            yac_comm_alltoallv_callback(data, counts, COMM_BYTE, tag, split_comm,
+            yac_comm_alltoallv_callback(data, counts, COMM_CHAR, tag, split_comm,
                                         &user_data,
                                         (func)?alltoallv_char_callback:NULL,
                                         MSG_PRIO_HIGH);
@@ -2215,7 +2215,7 @@ static void alltoallv_char_callback(
   if (comm_size != message.count)
     PUT_ERR("error in message.count\n");
 
-  if (message.type != COMM_BYTE)
+  if (message.type != COMM_CHAR)
     PUT_ERR("error in message.type\n");
 
   for (unsigned i = 0; i < comm_size; ++i)
