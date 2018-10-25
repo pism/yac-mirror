@@ -65,6 +65,12 @@
 struct grid;
 struct bounding_circle;
 
+enum yac_grid_type {
+  YAC_REG2D,
+  YAC_CURVE2D,
+  YAC_UNSTRUCT,
+};
+
 struct grid_vtable {
 
    struct grid * (*copy)(struct grid *);
@@ -116,6 +122,7 @@ struct grid_vtable {
 struct grid {
 
    struct grid_vtable *vtable;
+   enum yac_grid_type grid_type;
 };
 
 /**

@@ -153,6 +153,7 @@ static struct grid_vtable unstruct_grid_vtable = {
 struct unstruct_grid {
 
    struct grid_vtable * vtable;
+   enum yac_grid_type grid_type;
 
    struct dep_list cell_to_neigh; //!< dependency list containing cell neighbourhood
                                   //!< information (automatically generated once it is
@@ -1718,6 +1719,7 @@ struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates
    unstruct_grid = malloc(1 * sizeof(*unstruct_grid));
 
    unstruct_grid->vtable = &unstruct_grid_vtable;
+   unstruct_grid->grid_type = YAC_UNSTRUCT;
 
    yac_init_dep_list(&(unstruct_grid->cell_to_neigh));
 
