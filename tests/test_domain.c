@@ -919,8 +919,8 @@ int main (void) {
          struct domain unpacked_domain;
 
          position = 0;
-         yac_unpack_domain(&unpacked_domain, "dummy",
-                           buffer, buffer_size, &position, comm);
+         yac_unpack_domain(
+            &unpacked_domain, buffer, buffer_size, &position, comm);
 
          //---------------
          // cleanup
@@ -1005,8 +1005,8 @@ int main (void) {
             struct domain unpacked_domain;
 
             position = 0;
-            yac_unpack_domain(&unpacked_domain, "dummy",
-                              buffer, buffer_size, &position, comm);
+            yac_unpack_domain(
+               &unpacked_domain, buffer, buffer_size, &position, comm);
 
             free(buffer);
 
@@ -1034,8 +1034,8 @@ int main (void) {
             struct domain unpacked_domain;
 
             position = 0;
-            yac_unpack_domain(&unpacked_domain, "dummy",
-                              buffer, buffer_size, &position, comm);
+            yac_unpack_domain(
+               &unpacked_domain, buffer, buffer_size, &position, comm);
 
             free(buffer);
 
@@ -1063,8 +1063,8 @@ int main (void) {
             struct domain unpacked_domain;
 
             position = 0;
-            yac_unpack_domain(&unpacked_domain, "dummy",
-                              buffer, buffer_size, &position, comm);
+            yac_unpack_domain(
+               &unpacked_domain, buffer, buffer_size, &position, comm);
 
             free(buffer);
 

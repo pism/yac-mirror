@@ -322,7 +322,6 @@ void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
 /**
  * unpacks a domain that was previously packed by \ref yac_pack_domain
  * @param[out]    domain
- * @param[in]     domain_name name of the respective global %domain
  * @param[in]     buffer      unpack buffer
  * @param[in]     buffer_size size of unpack buffer
  * @param[in,out] position    current read position in the buffer
@@ -330,9 +329,8 @@ void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
  *                            a part of the same global %domain
  * @see \ref yac_pack_domain
  */
-void yac_unpack_domain(struct domain * domain, char * domain_name,
-                       void * buffer, int buffer_size, int * position,
-                       struct communicator * comm);
+void yac_unpack_domain(struct domain * domain, void * buffer, int buffer_size,
+                       int * position, struct communicator * comm);
 
 /**
  * gets the name of the domain

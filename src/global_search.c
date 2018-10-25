@@ -1198,7 +1198,7 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
    int position = 0;
    struct domain * remote_domain = malloc(1 * sizeof(*remote_domain));
    yac_unpack_domain(
-      remote_domain, NULL, msg.buffer, (int)msg.count, &position, comm);
+      remote_domain, msg.buffer, (int)msg.count, &position, comm);
 
    // receive remote domain and store it in global search data structure
    search->remote_domains = realloc(search->remote_domains,
@@ -1622,7 +1622,7 @@ void global_search_bcast_extents_cont_callback(
     // match local data with received extents
     void * buffer = NULL;
     int buffer_size = 0;
-    int position = 0;
+    position = 0;
     yac_pack_domain(search->local_domain, extents, num_remote_extents,
                     &buffer, &buffer_size, &position, comm);
 

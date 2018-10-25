@@ -655,10 +655,29 @@ static void pack_subdomain(
    free(selected_local_edge_ids);
 }
 
+static void pack_domain_name(
+  struct domain * domain, void ** buffer, int * buffer_size, int * position,
+  struct communicator * comm) {
+
+  size_t domain_name_len = strlen(domain->name);
+
+  int pack_size = yac_comm_pack_size((int)domain_name_len, COMM_CHAR, comm);
+  pack_size += yac_comm_pack_size(1, COMM_SIZE_T, comm);
+
+  ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + pack_size);
+
+  yac_comm_pack(&domain_name_len, 1, COMM_SIZE_T,
+                *buffer, *buffer_size, position, comm);
+  yac_comm_pack(domain->name, (int)domain_name_len, COMM_CHAR,
+                *buffer, *buffer_size, position, comm);
+}
+
 void yac_pack_domain(
   struct domain * domain, struct bounding_circle * extents,
   unsigned num_extents, void ** buffer, int * buffer_size, int * position,
   struct communicator * comm) {
+
+  pack_domain_name(domain, buffer, buffer_size, position, comm);
 
   unsigned * local_cell_ids = NULL;
   size_t local_cell_ids_array_size = 0;
@@ -762,9 +781,26 @@ static void unpack_subdomain(
    subdomain->grid_by_user = 0;
 }
 
-void yac_unpack_domain(struct domain * domain, char * domain_name,
-                       void * buffer, int buffer_size, int * position,
-                       struct communicator * comm) {
+static char * unpack_domain_name(
+  void * buffer, int buffer_size, int * position, struct communicator * comm) {
+
+  size_t domain_name_len;
+  yac_comm_unpack(buffer, buffer_size, position, &domain_name_len,
+                  1, COMM_SIZE_T, comm);
+
+  char * domain_name = malloc((domain_name_len + 1) * sizeof(*domain_name));
+  yac_comm_unpack(buffer, buffer_size, position, domain_name,
+                  (int)domain_name_len, COMM_CHAR, comm);
+  domain_name[domain_name_len] = '\0';
+
+  return domain_name;
+}
+
+void yac_unpack_domain(
+  struct domain * domain, void * buffer, int buffer_size, int * position,
+  struct communicator * comm) {
+
+  char * domain_name = unpack_domain_name(buffer, buffer_size, position, comm);
 
   struct subdomain * subdomains = NULL;
   size_t subdomains_size = 0;
@@ -792,7 +828,8 @@ void yac_unpack_domain(struct domain * domain, char * domain_name,
     p_subdomains[i] = subdomains + i;
 
   init_domain_data(
-    domain, comm, p_subdomains, (unsigned)num_subdomains, domain_name);
+    domain, comm, p_subdomains, (unsigned)num_subdomains, NULL);
+  domain->name = domain_name;
 
   free(p_subdomains);
 
