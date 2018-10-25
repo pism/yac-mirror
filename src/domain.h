@@ -302,31 +302,37 @@ void yac_get_subdomain_extents(struct domain domain,
 
 /**
  * packs a domain into a double and int buffer based on a provided extent
- * @param[in] domain
- * @param[in] extents all cell of the domain that overlap with the provided extents will be included (may also contain additional cells)
- * @param[in] num_extents number of entries in num_extents
- * @param[in] comm communicator that contains all processes that have a part of the same global %domain
- * @param[out] dble_buf contains double data of the %domain (is allocated by this routine)
- * @param[out] dble_buf_size number of elements packed into dble_buf (dble_buf might be bigger)
- * @param[out] int_buf contains integer data of the %domain (is allocated by this routine)
- * @param[out] int_buf_size number of elements packed into int_buf (int_buf might be bigger)
- * @see yac_unpack_domain
+ * @param[in]     domain
+ * @param[in]     extents     all cell of the domain that overlap with the
+ *                            provided extents will be included (may also
+ *                            contain additional cells)
+ * @param[in]     num_extents number of entries in num_extents
+ * @param[in,out] buffer      pointer to buffer into which the domain will be
+ *                            packed
+ * @param[in,out] buffer_size current size of the pack buffer
+ * @param[in,out] position    current write position in the buffer
+ * @param[in]     comm        communicator that contains all processes that have
+ *                            a part of the same global %domain
+ * @see \ref yac_unpack_domain
  */
 void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
-                     unsigned num_extents, struct communicator * comm,
-                     void ** buffer, int * buffer_size);
+                     unsigned num_extents, void ** buffer, int * buffer_size,
+                     int * position, struct communicator * comm);
 
 /**
  * unpacks a domain that was previously packed by \ref yac_pack_domain
- * @param[out] domain
- * @param[in] comm communicator that contains all processes that have a part of the same global %domain
- * @param[in] domain_name name of the respective global %domain
- * @param[in] dble_buf buffer containing double data of the packed %domain
- * @param[in] int_buf buffer containing integer data of the packed %domain
- *
+ * @param[out]    domain
+ * @param[in]     domain_name name of the respective global %domain
+ * @param[in]     buffer      unpack buffer
+ * @param[in]     buffer_size size of unpack buffer
+ * @param[in,out] position    current read position in the buffer
+ * @param[in]     comm        communicator that contains all processes that have
+ *                            a part of the same global %domain
+ * @see \ref yac_pack_domain
  */
-void yac_unpack_domain(struct domain * domain, struct communicator * comm,
-                       char * domain_name, void * buffer, int buffer_size);
+void yac_unpack_domain(struct domain * domain, char * domain_name,
+                       void * buffer, int buffer_size, int * position,
+                       struct communicator * comm);
 
 /**
  * gets the name of the domain

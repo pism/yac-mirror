@@ -902,14 +902,15 @@ int main (void) {
          //---------------
          // testing
          //---------------
-         void * buffer;
-         int buffer_size;
+         void * buffer = NULL;
+         int buffer_size = 0;
+         int position = 0;
          struct bounding_circle domain_extent;
 
          yac_get_subdomain_extents(domain, &domain_extent);
 
-         yac_pack_domain(
-            &domain, &domain_extent, 1, comm, &buffer, &buffer_size);
+         yac_pack_domain(&domain, &domain_extent, 1,
+                         &buffer, &buffer_size, &position, comm);
 
          if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
@@ -917,8 +918,9 @@ int main (void) {
 
          struct domain unpacked_domain;
 
-         yac_unpack_domain(
-            &unpacked_domain, comm, "dummy", buffer, buffer_size);
+         position = 0;
+         yac_unpack_domain(&unpacked_domain, "dummy",
+                           buffer, buffer_size, &position, comm);
 
          //---------------
          // cleanup
@@ -988,21 +990,23 @@ int main (void) {
          //---------------
 
          { // pack whole domain
-            void * buffer;
-            int buffer_size;
+            void * buffer = NULL;
+            int buffer_size = 0;
+            int position = 0;
             struct bounding_circle domain_extents[2];
 
             yac_get_subdomain_extents(domain, domain_extents);
 
-            yac_pack_domain(
-               &domain, domain_extents, 2, comm, &buffer, &buffer_size);
+            yac_pack_domain(&domain, domain_extents, 2,
+                            &buffer, &buffer_size, &position, comm);
 
             if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
             struct domain unpacked_domain;
 
-            yac_unpack_domain(
-              &unpacked_domain, comm, "dummy", buffer, buffer_size);
+            position = 0;
+            yac_unpack_domain(&unpacked_domain, "dummy",
+                              buffer, buffer_size, &position, comm);
 
             free(buffer);
 
@@ -1010,8 +1014,9 @@ int main (void) {
          }
 
          { // pack only a part of the domain, which is associated to one subdomain
-            void * buffer;
-            int buffer_size;
+            void * buffer = NULL;
+            int buffer_size = 0;
+            int position = 0;
             struct bounding_circle extent;
             double tmp_vec[3];
 
@@ -1020,15 +1025,17 @@ int main (void) {
             LLtoXYZ(0.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
-            yac_pack_domain(&domain, &extent, 1, comm, &buffer, &buffer_size);
+            yac_pack_domain(&domain, &extent, 1,
+                            &buffer, &buffer_size, &position, comm);
 
             // 4 from subdomain 0 and 2 from subdomain 1
             if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
             struct domain unpacked_domain;
 
-            yac_unpack_domain(
-               &unpacked_domain, comm, "dummy", buffer, buffer_size);
+            position = 0;
+            yac_unpack_domain(&unpacked_domain, "dummy",
+                              buffer, buffer_size, &position, comm);
 
             free(buffer);
 
@@ -1036,8 +1043,9 @@ int main (void) {
          }
 
          { // pack only a part of the domain, which is associated to both subdomains
-            void * buffer;
-            int buffer_size;
+            void * buffer = NULL;
+            int buffer_size = 0;
+            int position = 0;
             struct bounding_circle extent;
             double tmp_vec[3];
 
@@ -1046,15 +1054,17 @@ int main (void) {
             LLtoXYZ(1.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
-            yac_pack_domain(&domain, &extent, 1, comm, &buffer, &buffer_size);
+            yac_pack_domain(&domain, &extent, 1,
+                            &buffer, &buffer_size, &position, comm);
 
             // 4 from subdomain 0 and 4 from subdomain 1
             if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
             struct domain unpacked_domain;
 
-            yac_unpack_domain(
-              &unpacked_domain, comm, "dummy", buffer, buffer_size);
+            position = 0;
+            yac_unpack_domain(&unpacked_domain, "dummy",
+                              buffer, buffer_size, &position, comm);
 
             free(buffer);
 

@@ -608,9 +608,9 @@ static inline int global_mapping_data_pack_size(
 }
 
 static void pack_subdomain(
-   struct subdomain * subdomain, struct communicator * comm,
+   struct subdomain * subdomain,
    unsigned * local_cell_ids, unsigned num_local_cell_ids, void ** buffer,
-   int * buffer_size, int * position) {
+   int * buffer_size, int * position, struct communicator * comm) {
 
    unsigned * selected_local_cell_ids;
    unsigned * selected_local_edge_ids;
@@ -657,16 +657,14 @@ static void pack_subdomain(
 
 void yac_pack_domain(
   struct domain * domain, struct bounding_circle * extents,
-  unsigned num_extents, struct communicator * comm, void ** buffer,
-  int * buffer_size) {
+  unsigned num_extents, void ** buffer, int * buffer_size, int * position,
+  struct communicator * comm) {
 
   unsigned * local_cell_ids = NULL;
   size_t local_cell_ids_array_size = 0;
 
-  *buffer = NULL;
-  *buffer_size = 0;
-
-  int position = 0;
+  int flag = 1;
+  int int_pack_size = yac_comm_pack_size(1, COMM_INT, comm);
 
   // for all subdomains
   for (unsigned subdomain_idx = 0; subdomain_idx < domain->num_subdomains;
@@ -701,12 +699,20 @@ void yac_pack_domain(
     // remove duplicated local ids
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);
 
+    // pack (flag == 1) into buffer -> a subdomain is following
+    ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + int_pack_size);
+    yac_comm_pack(&flag, 1, COMM_INT, *buffer, *buffer_size, position, comm);
+
     // pack subdomain
-    pack_subdomain(domain->subdomains[subdomain_idx], comm, local_cell_ids,
-                   (unsigned)num_local_cell_ids, buffer, buffer_size, &position);
+    pack_subdomain(
+      domain->subdomains[subdomain_idx], local_cell_ids,
+      (unsigned)num_local_cell_ids, buffer, buffer_size, position, comm);
   }
 
-  *buffer_size = position;
+  // pack (flag == 0) into buffer -> a subdomain is following
+  ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + int_pack_size);
+  flag = 0;
+  yac_comm_pack(&flag, 1, COMM_INT, *buffer, *buffer_size, position, comm);
 
   free(local_cell_ids);
 }
@@ -735,8 +741,8 @@ static void unpack_global_mapping_data(
 }
 
 static void unpack_subdomain(
-   struct subdomain * subdomain, struct communicator * comm,
-   void * buffer, int buffer_size, int * position) {
+   struct subdomain * subdomain, void * buffer, int buffer_size,
+   int * position, struct communicator * comm) {
 
    struct grid * grid = yac_unpack_grid(buffer, buffer_size, position, comm);
 
@@ -756,39 +762,41 @@ static void unpack_subdomain(
    subdomain->grid_by_user = 0;
 }
 
-void yac_unpack_domain(struct domain * domain, struct communicator * comm,
-                       char * domain_name, void * buffer, int buffer_size) {
+void yac_unpack_domain(struct domain * domain, char * domain_name,
+                       void * buffer, int buffer_size, int * position,
+                       struct communicator * comm) {
 
-   if (buffer_size == 0)
-      yac_internal_abort_message(
-         "ERROR(yac_unpack_domain): invalid buffer size", __FILE__, __LINE__);
+  struct subdomain * subdomains = NULL;
+  size_t subdomains_size = 0;
+  size_t num_subdomains = 0;
 
-   struct subdomain * subdomains = NULL;
-   size_t subdomains_size = 0;
-   size_t num_subdomains = 0;
+  while (1) {
 
-   int position = 0;
-   while (position < buffer_size) {
+    int flag;
+    yac_comm_unpack(buffer, buffer_size, position, &flag, 1, COMM_INT, comm);
+    // if there is no more subdomain in the buffer
+    if (!flag) break;
 
-      ENSURE_ARRAY_SIZE(subdomains, subdomains_size, num_subdomains + 1);
-      unpack_subdomain(
-         subdomains + num_subdomains, comm, buffer, buffer_size, &position);
-      ++num_subdomains;
-   }
+    // unpack subdomain
+    ENSURE_ARRAY_SIZE(subdomains, subdomains_size, num_subdomains + 1);
+    unpack_subdomain(
+       subdomains + num_subdomains, buffer, buffer_size, position, comm);
+    ++num_subdomains;
+  }
 
-   subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
+  subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
 
-   struct subdomain ** p_subdomains =
-      malloc(num_subdomains * sizeof(*p_subdomains));
-   for (size_t i = 0; i < num_subdomains; ++i)
-     p_subdomains[i] = subdomains + i;
+  struct subdomain ** p_subdomains =
+    malloc(num_subdomains * sizeof(*p_subdomains));
+  for (size_t i = 0; i < num_subdomains; ++i)
+    p_subdomains[i] = subdomains + i;
 
-   init_domain_data(
-      domain, comm, p_subdomains, (unsigned)num_subdomains, domain_name);
+  init_domain_data(
+    domain, comm, p_subdomains, (unsigned)num_subdomains, domain_name);
 
-   free(p_subdomains);
+  free(p_subdomains);
 
-   domain->subdomains_by_user = 0;
+  domain->subdomains_by_user = 0;
 }
 
 const char * yac_get_domain_name(struct domain * domain) {

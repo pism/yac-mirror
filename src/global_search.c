@@ -1195,8 +1195,10 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
       (struct intermediate_global_search_data *)user_data;
    struct global_search * search = search_data->search;
 
+   int position = 0;
    struct domain * remote_domain = malloc(1 * sizeof(*remote_domain));
-   yac_unpack_domain(remote_domain, comm, NULL, msg.buffer, (int)msg.count);
+   yac_unpack_domain(
+      remote_domain, NULL, msg.buffer, (int)msg.count, &position, comm);
 
    // receive remote domain and store it in global search data structure
    search->remote_domains = realloc(search->remote_domains,
@@ -1618,15 +1620,16 @@ void global_search_bcast_extents_cont_callback(
     extent_buffer_p += extent_buffer_sizes[i];
 
     // match local data with received extents
-    void * buffer;
-    int buffer_size;
-    yac_pack_domain(search->local_domain, extents, num_remote_extents, comm,
-                    &buffer, &buffer_size);
+    void * buffer = NULL;
+    int buffer_size = 0;
+    int position = 0;
+    yac_pack_domain(search->local_domain, extents, num_remote_extents,
+                    &buffer, &buffer_size, &position, comm);
 
     free(extents);
 
     // send matching cell data to source process
-    if (buffer_size > 0) {
+    if (position > 0) {
 
       unsigned remote_rank = search->remote_domain_ranks[i];
 
@@ -1635,11 +1638,11 @@ void global_search_bcast_extents_cont_callback(
       num_target_requests++;
 
       // send header
-      yac_comm_bsend(&buffer_size, 1, COMM_INT, remote_rank,
+      yac_comm_bsend(&position, 1, COMM_INT, remote_rank,
                      search->tags.global_search_send_grid_data_header, comm);
 
       // send packed domain
-      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, remote_rank,
+      yac_comm_bsend(buffer, position, COMM_PACKED, remote_rank,
                      search->tags.global_search_send_grid_data, comm);
 
       // set up receive for results of the detailed search on the source
