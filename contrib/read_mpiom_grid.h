@@ -53,8 +53,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
  * @param[out] size                  number of MPI ranks
  *
  */
-void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
-                                      int * num_cells, int ** num_vertices_per_cell,
+void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
+                                      int * nbr_cells, int ** num_vertices_per_cell,
                                       int ** cell_to_vertex, double ** x_vertices,
                                       double ** y_vertices, double ** x_cells,
                                       double ** y_cells, int ** global_cell_id,

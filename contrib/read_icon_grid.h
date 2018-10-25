@@ -122,6 +122,7 @@ void read_icon_grid_information_parallel(
  * @param[out] num_vertices_per_cell number of vertices per cell
  * @param[out] global_corner_id      global corner IDs
  * @param[out] global_corner_id_rank ranks of global corner IDs
+ * @param[out] cell_to_vertex        vertex indices for each cell
  * @param[out] x_cells               longitudes of cell center
  * @param[out] y_cells               latitudes of cell center
  * @param[out] x_vertices            longitudes of vertices
@@ -129,7 +130,7 @@ void read_icon_grid_information_parallel(
  */
 
 void delete_icon_grid_data( int ** cell_mask,
-		                    int ** global_cell_id,
+                            int ** global_cell_id,
                             int ** global_cell_id_rank,
                             int ** num_vertices_per_cell,
                             int ** global_corner_id,
