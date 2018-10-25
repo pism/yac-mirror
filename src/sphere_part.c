@@ -521,7 +521,7 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
 
    init_sphere_part_node(&(search->base_node));
 
-   size_t num_grid_cells = yac_get_num_grid_cells(grid);
+   size_t num_grid_cells = (size_t)yac_get_num_grid_cells(grid);
    size_t * local_cell_ids = malloc(num_grid_cells * sizeof(*local_cell_ids));
    search->local_cell_ids = local_cell_ids;
 
@@ -530,7 +530,8 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
       malloc(num_grid_cells * sizeof(*part_data));
    yac_init_grid_cell(&dummy_cell);
    for (size_t i = 0; i < num_grid_cells; ++i) {
-      yac_get_grid_cell2(grid, i, &dummy_cell, &(part_data[i].bnd_circle));
+      yac_get_grid_cell2(
+         grid, (unsigned)i, &dummy_cell, &(part_data[i].bnd_circle));
       part_data[i].local_id = i;
    }
    yac_free_grid_cell(&dummy_cell);
