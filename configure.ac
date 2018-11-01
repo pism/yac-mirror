@@ -166,21 +166,21 @@ AC_ARG_ENABLE([netcdf],
   [AC_HELP_STRING([--disable-netcdf],
      [disable checks for netCDF library @<:@default: auto@:>@])],,
   [enable_netcdf=auto])
+AC_SUBST([HAVE_C_NETCDF],[0])
 AS_IF([test x"$enable_netcdf" != xno],
   [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
     [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
     [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[$CURL_C_LIB],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
     [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
    AS_IF([test x$have_NetCDF_c_bindings = xyes],
-     [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],dnl
+     [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])
+      HAVE_C_NETCDF=1],dnl
      [ASX_VAR_UNSET([NETCDF_C_INCLUDE])
       ASX_VAR_UNSET([NETCDF_C_LIB])
       AS_IF([test x"$enable_netcdf" = xyes],
         [AC_MSG_FAILURE([Requested package NetCDF unavailable.])])
      ])
-   AC_SUBST([HAVE_C_NETCDF],[1])
-  ],
-  [AC_SUBST([HAVE_C_NETCDF],[0])])
+  ])
 AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
 
 dnl
