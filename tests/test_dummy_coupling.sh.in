@@ -3,4 +3,5 @@
 test @HAVE_C_NETCDF@ -eq 1 || exit 77
 test @HAVE_MPI@ -eq 1 || exit 77
 test @HAVE_XML@ -eq 1 || exit 77
+test "@MPI_LAUNCH@" == "true" && exit 77
 @MPI_LAUNCH@ -n 3 ./test_dummy_coupling.x

@@ -1,3 +1,4 @@
 #! @SHELL@
 
+test "@MPI_LAUNCH@" == "true" && exit 77
 @MPI_LAUNCH@ -n 8 ./test_interpolation_method_patch_parallel.x

@@ -1,2 +1,3 @@
 #! @SHELL@
+test "@MPI_LAUNCH@" == "true" && exit 77
 @MPI_LAUNCH@ -n 1 ./test_def_datetime.x

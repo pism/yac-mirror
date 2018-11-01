@@ -1,3 +1,4 @@
 #! @SHELL@
 
+test "@MPI_LAUNCH@" == "true" && exit 77
 @MPI_LAUNCH@ -n 4 ./test_read_icon_parallel.x
