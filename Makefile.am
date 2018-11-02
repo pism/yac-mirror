@@ -1,4 +1,10 @@
-SUBDIRS = src mtime contrib tests
+SUBDIRS = src
+
+if !EXTERNAL_MTIME
+SUBDIRS += mtime
+endif
+
+SUBDIRS += contrib tests
 
 if !ENABLE_LIB_ONLY
 SUBDIRS += examples perf

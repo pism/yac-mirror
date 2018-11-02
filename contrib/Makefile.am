@@ -20,4 +20,4 @@ libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	              \
                       grid2vtk.c grid2vtk.h
 
 weights2vtk_x_SOURCES = weights2vtk.c
-weights2vtk_x_LDADD = libgridio.a ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB) $(MPI_C_LIB)
+weights2vtk_x_LDADD = libgridio.a ../src/libyac.a $(MTIME_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB) $(MPI_C_LIB)

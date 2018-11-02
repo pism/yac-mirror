@@ -163,7 +163,7 @@ libyac_a_SOURCES =                              \
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
-AM_CPPFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include \
+AM_CPPFLAGS = -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE) \
 	$(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(LAPACK_C_INCLUDE)
 
 if USE_MPI

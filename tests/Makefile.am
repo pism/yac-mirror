@@ -134,7 +134,7 @@ XFAIL_TESTS = $(xfail_test_PROGRAMS_) $(xfail_test_SCRIPTS_)
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
             -I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) \
-            -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
+            -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE)
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
@@ -142,9 +142,9 @@ if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
-LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
+LDADD = ../src/libyac.a $(MTIME_C_LIB) $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
-FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
+FCLDADD = ../src/libyac.a $(MTIME_C_LIB) $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 if FORTRAN_MOD_UC
 utest_mod = UTEST.$(FCMODEXT)

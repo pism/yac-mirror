@@ -15,7 +15,7 @@ noinst_PROGRAMS =       \
 	perf_toy_cube.x       \
 	yac_ioserver.x
 
-AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
+AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE)
 AM_FCFLAGS = -I../src
 
 if USE_C_NETCDF
@@ -48,7 +48,7 @@ EXTRA_DIST=             \
 	toy_coupling.c        \
 	toy_common.h
 
-LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
+LDADD = ../src/libyac.a $(MTIME_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 toy_multi_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 

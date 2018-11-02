@@ -35,6 +35,12 @@ ARFLAGS="${ARFLAGS:-cru}"
 AC_SUBST([AR])
 AC_PROG_RANLIB
 
+AC_ARG_ENABLE([lib-only],
+  [AC_HELP_STRING([--enable-lib-only],
+     [omit building examples and utility programs @<:@default: yes@:>@])],,
+  [enable_lib_only=yes])
+AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
+
 # MPI check
 AC_ARG_ENABLE([MPI],
   [AC_HELP_STRING([--enable-MPI],
@@ -256,11 +262,24 @@ ACX_FIND_CFORTRAN_DEF
 ACX_XLF_QEXTNAME_ADD_APPENDUS
 ACX_CHECK_CFORTRAN([$srcdir/src])
 
-AC_ARG_ENABLE([lib-only],
-  [AC_HELP_STRING([--enable-lib-only],
-     [omit building examples and utility programs @<:@default: yes@:>@])],,
-  [enable_lib_only=yes])
-AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
+AC_ARG_ENABLE([external-mtime],
+  [AC_HELP_STRING([--enable-external-mtime],
+     [use external mtime instead of the bundled one @<:@default: no@:>@])],,
+  [enable_external_mtime=no])
+AS_IF([test x"$enable_external_mtime" = xyes],
+  [ACX_C_PACKAGE([mtime], [mtime_datetime.h],,,
+    [AC_MSG_ERROR([external mtime header is not found: enable usage of the bundled dnl
+mtime library by running the configure script with the --disable-external-mtime argument])],
+    [datetimeToString], [mtime],,,
+  [MTIME_C_LIB_expected="-lmtime"
+   AS_IF([test -n $acx_pkg_lib],
+    [MTIME_C_LIB_expected="$acx_pkg_lib $MTIME_C_LIB_expected"])
+   AC_MSG_WARN([cannot link to the external mtime library: make sure that it can dnl
+be linked with the following flags before running 'make': $MTIME_C_LIB_expected])
+   MTIME_C_LIB=$MTIME_C_LIB_expected])],
+  [MTIME_C_INCLUDE="-I\$(top_srcdir)/mtime/include"
+   MTIME_C_LIB="\$(top_builddir)/mtime/libmtime.a"])
+AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$enable_external_mtime" = xyes])
 
 # output
 AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
