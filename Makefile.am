@@ -1,4 +1,8 @@
-SUBDIRS = src mtime contrib examples tests perf
+SUBDIRS = src mtime contrib tests
+
+if !ENABLE_LIB_ONLY
+SUBDIRS += examples perf
+endif
 
 
 # dependencies automake does not yet find automatically

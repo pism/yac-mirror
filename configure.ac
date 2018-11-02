@@ -256,6 +256,12 @@ ACX_FIND_CFORTRAN_DEF
 ACX_XLF_QEXTNAME_ADD_APPENDUS
 ACX_CHECK_CFORTRAN([$srcdir/src])
 
+AC_ARG_ENABLE([lib-only],
+  [AC_HELP_STRING([--enable-lib-only],
+     [omit building examples and utility programs @<:@default: yes@:>@])],,
+  [enable_lib_only=yes])
+AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
+
 # output
 AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_def_comps.sh                              \

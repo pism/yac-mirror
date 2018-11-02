@@ -1,4 +1,11 @@
+if ENABLE_LIB_ONLY
+check_LIBRARIES = libgridio.a
+else
 noinst_LIBRARIES = libgridio.a
+noinst_PROGRAMS = weights2vtk.x
+endif
+
+AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
 
 libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	              \
                       read_icon_data.c read_icon_data.h               \
@@ -12,13 +19,5 @@ libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	              \
                       vtk_output.c vtk_output.h                       \
                       grid2vtk.c grid2vtk.h
 
-noinst_PROGRAMS = weights2vtk.x
-
-LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
-
-AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
-
-weights2vtk_x_LDADD = libgridio.a $(LDADD) $(MPI_C_LIB)
-
 weights2vtk_x_SOURCES = weights2vtk.c
-
+weights2vtk_x_LDADD = libgridio.a ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB) $(MPI_C_LIB)
