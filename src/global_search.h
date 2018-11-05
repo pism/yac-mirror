@@ -168,8 +168,8 @@ int yac_target_process_has_overlap_with(struct global_search * search,
  *                   ids of each subdomain \n
  *                   NULL if there is no overlap with the given process
  */
-struct dep_list const * yac_get_matching_local_cell_ids(struct global_search * search,
-                                                        unsigned rank);
+struct dep_list * yac_get_matching_local_cell_ids(
+   struct global_search * search, unsigned rank);
 
 /**
  * returns the search results for a given target cell

@@ -93,17 +93,16 @@ int main (void) {
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
       size_t * p_num_corners_per_cell;
       unsigned * p_cell_to_corner_dep;
-      struct dep_list cell_to_vertex;
       struct grid * grid;
 
       for (unsigned i = 0; i < 9; ++i) coord_x[i] *= YAC_RAD;
       for (unsigned i = 0; i < 9; ++i) coord_y[i] *= YAC_RAD;
 
-      yac_init_dep_list(&cell_to_vertex);
       p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      struct dep_list * cell_to_vertex = yac_dep_list_new();
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -120,7 +119,7 @@ int main (void) {
       // cleanup
       //---------------
       yac_delete_grid(grid);
-      yac_free_dep_list(&cell_to_vertex);
+      yac_dep_list_delete(cell_to_vertex);
    }
 
    { // test ring around the globe on the equator (1x8 unstructured grid around the equator)
@@ -136,17 +135,16 @@ int main (void) {
                                           4,5,13,12, 5,6,14,13, 6,7,15,14, 7,0,8,15};
       size_t * p_num_corners_per_cell;
       unsigned * p_cell_to_corner_dep;
-      struct dep_list cell_to_vertex;
       struct grid * grid;
 
       for (unsigned i = 0; i < 16; ++i) coord_x[i] *= YAC_RAD;
       for (unsigned i = 0; i < 16; ++i) coord_y[i] *= YAC_RAD;
 
-      yac_init_dep_list(&cell_to_vertex);
       p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      struct dep_list * cell_to_vertex = yac_dep_list_new();
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -163,7 +161,7 @@ int main (void) {
       // cleanup
       //---------------
       yac_delete_grid(grid);
-      yac_free_dep_list(&cell_to_vertex);
+      yac_dep_list_delete(cell_to_vertex);
    }
 
    return TEST_EXIT_CODE;

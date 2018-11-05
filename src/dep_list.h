@@ -45,37 +45,11 @@ struct communicator;
  * This contains examples on how to use struct dep_list.
  */
 
-/** \brief dependency list
- *
- * data structure for storing and working with dependencies between unsigned integer data\n
- * possible applications of a dep_list are:
- *    - the corner ids for all cells (cell 0 -> corners 0, 1, 4, 3; cell 1 -> corners 1, 2, 5, 4; 2 -> 3, 4 , 7, 6; 3 -> 4, 5, 8, 7)
- *    - neighbour cell ids (cell 0 -> neighbours 1, 2, 3; cell 1 -> neighbours 0, 2, 3; 2 -> 0, 1, 3; 3 -> 0, 1, 2)
- *
- * The element index (in the example the cell index) goes from 0 to n-1, where n is the total number of elements in the dependency list.\n
- * The dependencies can have any valid unsigned integer number. However, one has to be careful when using \ref yac_invert_dep_list, because if the values of the dependencies are to big the resulting dependency list can be big.
- */
-struct dep_list {
-   size_t num_elements;           //!< total number of elements in the dependency list
-   size_t * num_deps_per_element; //!< array containing the number of dependencies per element
-   unsigned * dependencies;       //!< array containing all dependencies
-
-   /**
-    * \brief exclusive prefix sum for faster access of dependencies array
-    *
-    * this array is automatically generated and contains a exclusive prefix sum\n
-    *   [0]=0, [1]=num_dep[0], [2]=num_dep[0]+num_dep[1], ...\n
-    * see: http://en.wikipedia.org/wiki/Prefix_sum
-    */
-   size_t * prescan;
-};
-
 /**
- * initialises a dependency list, can be used in order to avoid memory access violations
- * @param[in,out] list dependency list that is to be initialised
+ * allocates a new dependency list
+ * @return list dependency list
  */
-void yac_init_dep_list (struct dep_list * list);
-
+struct dep_list * yac_dep_list_new();
 
 /**
  * initialises dependency list and sets the dependencies (a previous call to init_dep_list is not mandatory)
@@ -88,6 +62,14 @@ void yac_init_dep_list (struct dep_list * list);
  */
 void yac_set_dependencies (struct dep_list * list, size_t num_elements,
                            size_t * num_deps_per_element, unsigned * dependencies);
+
+/**
+ * gets number of elements of a given element dependency list
+ * @param[in] list dependency list
+ * @return number of elements in list
+ */
+size_t yac_get_num_elements(struct dep_list * list);
+
 /**
  * adds dependencies to an existing dependency list
  * @param[in,out] list dependency list to be edited
@@ -99,6 +81,15 @@ void yac_add_dependencies (struct dep_list * list, unsigned element,
                            size_t num_dependencies, unsigned * dependencies);
 
 /**
+ * gets number of dependencies for a given element
+ * @param[in] list dependency list
+ * @param[in] index element index
+ * @return number of dependencies for the given element index
+ */
+size_t yac_get_num_dependencies_of_element (
+  struct dep_list * list, size_t index);
+
+/**
  * gets all dependencies for a given element
  * @param[in] list dependency list
  * @param[in] index element index
@@ -106,14 +97,14 @@ void yac_add_dependencies (struct dep_list * list, unsigned element,
  *
  * \remark the number of dependencies for the respective element can be retrieved from list.num_deps_per_element[index]
  */
-unsigned const * yac_get_dependencies_of_element (struct dep_list list, size_t index);
+unsigned const * yac_get_dependencies_of_element (struct dep_list * list, size_t index);
 
 /**
  * gets the total number of dependencies stored in the given list
  * @param[in] list dependency list
  * @return total number of dependencies in list
  */
-size_t yac_get_total_num_dependencies(struct dep_list list);
+size_t yac_get_total_num_dependencies(struct dep_list * list);
 
 /**
  * gets the position of a dependency for a given element in the dep_list::dependencies array
@@ -122,7 +113,7 @@ size_t yac_get_total_num_dependencies(struct dep_list list);
  * @param[in] dependency dependency of provided element
  * @return position of dependency in dep_list::dependencies array \n -1 in case index and/or dependency is invalid
  */
-size_t yac_get_dependency_index(struct dep_list list, size_t index, unsigned dependency);
+size_t yac_get_dependency_index(struct dep_list * list, size_t index, unsigned dependency);
 
 /**
  * gets the position of the first dependency of an element in the dep_list::dependencies array
@@ -130,7 +121,7 @@ size_t yac_get_dependency_index(struct dep_list list, size_t index, unsigned dep
  * @param[in] index element index
  * @return position of the first dependency of an element in the dep_list::dependencies array
  */
-size_t yac_get_dependency_offset(struct dep_list list, size_t index);
+size_t yac_get_dependency_offset(struct dep_list * list, size_t index);
 
 /**
  * search for a given dependency in a dependency list
@@ -138,7 +129,7 @@ size_t yac_get_dependency_offset(struct dep_list list, size_t index);
  * @param[in] dependency dependency that is to be searched for
  * @return 0 if the list does not contain the respective dependency
  */
-int yac_list_contains_dependency(struct dep_list list, unsigned dependency);
+int yac_list_contains_dependency(struct dep_list * list, unsigned dependency);
 
 /**
  * gets the element and dependency associated to a given position in the dep_list::dependencies array
@@ -147,15 +138,15 @@ int yac_list_contains_dependency(struct dep_list list, unsigned dependency);
  * @param[out] index element index associated to dep_index
  * @param[out] dependency dependency associated to dep_index
  */
-void yac_get_dependency(struct dep_list list, size_t dep_index,
+void yac_get_dependency(struct dep_list * list, size_t dep_index,
                         size_t * index, unsigned * dependency);
 
 /**
  * generates an inverted dependency list
- * @param[in] dep dependency list that is to be inverted
- * @param[out] inv_dep inverted version of dep (initialising inv_dep is no required)
+ * @param[in] list dependency list that is to be inverted
+ * @return inverted version of list
  */
-void yac_invert_dep_list(struct dep_list dep, struct dep_list * inv_dep);
+struct dep_list * yac_invert_dep_list(struct dep_list * list);
 
 /**
  * removes all dependencies of the provided elements
@@ -179,10 +170,10 @@ void yac_remove_dependencies(
 
 /**
  * makes a copy of a dependency list
- * @param[in] src source dependency list
- * @param[out] tgt target dependency list (initialising tgt is not required)
+ * @param[in] list source dependency list
+ * @return copy of provided dependency list
  */
-void yac_copy_dep_list(struct dep_list src, struct dep_list * tgt);
+struct dep_list * yac_copy_dep_list(struct dep_list * list);
 
 /**
  * packs a dependency list into a buffer that can be sent to other processes via the MPI library for example
@@ -196,7 +187,7 @@ void yac_copy_dep_list(struct dep_list src, struct dep_list * tgt);
  * \remark the size of the buffer provided must be sufficiently large to hold
  *         the packed dependency list
  */
-void yac_pack_dep_list(struct dep_list list, void * buffer, int buffer_size,
+void yac_pack_dep_list(struct dep_list * list, void * buffer, int buffer_size,
                        int * position, struct communicator * comm);
 /**
  * unpacks a packed dependency list
@@ -207,8 +198,8 @@ void yac_pack_dep_list(struct dep_list list, void * buffer, int buffer_size,
  * @return dependency list
  * @see \ref yac_pack_dep_list
  */
-struct dep_list yac_unpack_dep_list(void * buffer, int buffer_size,
-                                    int * position, struct communicator * comm);
+struct dep_list * yac_unpack_dep_list(void * buffer, int buffer_size,
+                                      int * position, struct communicator * comm);
 
 /**
  * computes the number of bytes required in a pack buffer by
@@ -218,12 +209,12 @@ struct dep_list yac_unpack_dep_list(void * buffer, int buffer_size,
  * @return number of bytes required for packing
  * @see \ref yac_pack_dep_list
  */
-int yac_dep_list_pack_size(struct dep_list list, struct communicator * comm);
+int yac_dep_list_pack_size(struct dep_list * list, struct communicator * comm);
 
 /**
- * frees a dependency list
- * @param[in,out] list dependency list to be freed
+ * deletes a dependency list
+ * @param[in,out] list dependency list to be deleted
  */
-void yac_free_dep_list(struct dep_list * list);
+void yac_dep_list_delete(struct dep_list * list);
 
 #endif // DEP_LIST_H

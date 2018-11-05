@@ -102,8 +102,8 @@ unsigned yac_get_num_corner_edges_reg2d_common(
   return num_edges;
 }
 
-void yac_generate_cell_neigh_dep_reg2d_common(
-  struct dep_list * cell_to_neigh, unsigned num_cells[2], unsigned cyclic[2]) {
+struct dep_list * yac_generate_cell_neigh_dep_reg2d_common(
+   unsigned num_cells[2], unsigned cyclic[2]) {
 
    unsigned total_num_neighs;
    unsigned num_grid_cells;
@@ -280,9 +280,12 @@ void yac_generate_cell_neigh_dep_reg2d_common(
       }
    }
 
+   struct dep_list * cell_to_neigh = yac_dep_list_new();
    yac_set_dependencies(
       cell_to_neigh, (size_t)num_grid_cells, num_neigh_per_cell,
       cell_neigh_dependencies);
+
+   return cell_to_neigh;
 }
 
 void yac_get_boundary_corners_reg2d_common(
@@ -653,9 +656,9 @@ struct grid * yac_generate_edge_grid_reg2d_common(
           4 * sizeof(*corners_of_edge_grid_cells));
   }
 
-  struct dep_list edge_grid_cell_to_vertex;
+  struct dep_list * edge_grid_cell_to_vertex = yac_dep_list_new();
   yac_set_dependencies(
-    &edge_grid_cell_to_vertex, (size_t)num_edge_grid_cells,
+    edge_grid_cell_to_vertex, (size_t)num_edge_grid_cells,
     num_corners_per_edge_grid_cell, corners_of_edge_grid_cells);
 
   unsigned num_edge_grid_edges =

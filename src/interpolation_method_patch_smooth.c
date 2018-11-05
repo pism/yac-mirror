@@ -1815,7 +1815,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
     for ( unsigned src_subdomain_idx = 0; src_subdomain_idx < num_subdomains;
           ++src_subdomain_idx ) {
 
-       struct dep_list neigh_dep_list;
+       struct dep_list * neigh_dep_list;
 
        if (method_patch_smooth->extend_source_patch_smooth)
         neigh_dep_list =
@@ -1863,7 +1863,8 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
           if (method_patch_smooth->extend_source_patch_smooth) {
 
              size_t num_neigh =
-                   neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
+                yac_get_num_dependencies_of_element(
+                   neigh_dep_list, (size_t)overlapping_src_cells[j]);
              unsigned const * neigh =
                 yac_get_dependencies_of_element(
                    neigh_dep_list, (size_t)overlapping_src_cells[j]);

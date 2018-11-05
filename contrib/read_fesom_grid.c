@@ -145,8 +145,8 @@ struct grid * read_fesom_grid(char * filename) {
       num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
    free(num_vertices_per_cell);
 
-   struct dep_list cell_to_vertex_dep_list;
-   yac_set_dependencies(&cell_to_vertex_dep_list, (size_t)nbr_cells,
+   struct dep_list * cell_to_vertex_dep_list = yac_dep_list_new();
+   yac_set_dependencies(cell_to_vertex_dep_list, (size_t)nbr_cells,
                         num_vertices_per_cell_, (unsigned*)cell_to_vertex);
 
    struct grid * tmp_grid =
@@ -154,7 +154,7 @@ struct grid * read_fesom_grid(char * filename) {
          x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
    struct grid * grid_copy = yac_copy_grid(tmp_grid);
    yac_delete_grid(tmp_grid);
-   yac_free_dep_list(&cell_to_vertex_dep_list);
+   yac_dep_list_delete(cell_to_vertex_dep_list);
    free(x_vertices);
    free(y_vertices);
 

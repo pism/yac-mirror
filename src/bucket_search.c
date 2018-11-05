@@ -43,52 +43,44 @@
 
 static double const tol = 1.0e-12;
 
-static
-void bucket_search_do_cell_search (struct grid_search * search,
-                                   struct grid * grid_data,
-                                   struct dep_list * tgt_to_src_cells);
-static
-void bucket_search_do_cell_search_single (struct grid_search * search,
-                                          struct grid_cell grid_cell,
-                                          size_t * n_cells,
-                                          size_t * cells_size,
-                                          size_t ** cells);
-static
-void bucket_search_do_point_search_c (struct grid_search * search,
-                                      struct grid * grid_data,
-                                      struct dep_list * tgt_to_src_cells);
-static
-void bucket_search_do_point_search_c2 (struct grid_search * search,
-                                       double (*coordinates_xyz)[3],
-                                       size_t num_points,
-                                       struct dep_list * tgt_to_src_cells);
-
-static void bucket_search_do_point_search_c3(struct grid_search * search,
-                                             double (*coordinates_xyz)[3],
-                                             size_t num_points,
-                                             struct dep_list * tgt_to_src_cells,
-                                             struct points * points);
-
-static
-void bucket_search_do_point_search_p (struct grid_search * search,
-                                      struct grid * grid_data,
-                                      struct dep_list * target_to_src_points);
-static
-void bucket_search_do_point_search_p2 (struct grid_search * search,
-                                       double (*coordinates_xyz)[3],
-                                       size_t num_points,
-                                       struct dep_list * target_to_src_points);
-static
-void bucket_search_do_point_search_p3 (struct grid_search * search,
-                                       double (*coordinates_xyz)[3],
-                                       size_t num_points,
-                                       struct dep_list * target_to_src_points,
-                                       struct points * points);
-static
-void bucket_search_do_point_search_p4 (struct grid_search * search,
-                                       double coordinate_xyz[3],
-                                       size_t * n_points, size_t * points_size,
-                                       size_t ** points);
+static struct dep_list *
+bucket_search_do_cell_search (struct grid_search * search,
+                              struct grid * grid_data);
+static void
+bucket_search_do_cell_search_single (struct grid_search * search,
+                                     struct grid_cell grid_cell,
+                                     size_t * n_cells,
+                                     size_t * cells_size,
+                                     size_t ** cells);
+static struct dep_list *
+bucket_search_do_point_search_c (struct grid_search * search,
+                                 struct grid * grid_data);
+static struct dep_list *
+bucket_search_do_point_search_c2 (struct grid_search * search,
+                                  double (*coordinates_xyz)[3],
+                                  size_t num_points);
+static struct dep_list *
+bucket_search_do_point_search_c3(struct grid_search * search,
+                                 double (*coordinates_xyz)[3],
+                                 size_t num_points,
+                                 struct points * points);
+static struct dep_list *
+bucket_search_do_point_search_p (struct grid_search * search,
+                                 struct grid * grid_data);
+static struct dep_list *
+bucket_search_do_point_search_p2 (struct grid_search * search,
+                                  double (*coordinates_xyz)[3],
+                                  size_t num_points);
+static struct dep_list *
+bucket_search_do_point_search_p3 (struct grid_search * search,
+                                  double (*coordinates_xyz)[3],
+                                  size_t num_points,
+                                  struct points * points);
+static void
+bucket_search_do_point_search_p4 (struct grid_search * search,
+                                  double coordinate_xyz[3],
+                                  size_t * n_points, size_t * points_size,
+                                  size_t ** points);
 
 static void delete_bucket_search(struct grid_search * search);
 
@@ -99,7 +91,7 @@ struct bucket_search {
    double * bucket_grid_y_coords;
    struct grid * grid_data;
    size_t num_buckets[2];
-   struct dep_list bucket_to_cell;
+   struct dep_list * bucket_to_cell;
 };
 
 static struct grid_search_vtable bucket_search_vtable =
@@ -124,7 +116,7 @@ static void delete_bucket_search(struct grid_search * search) {
    free(bucket_search->bucket_grid_x_coords);
    free(bucket_search->bucket_grid_y_coords);
    yac_delete_grid(bucket_search->bucket_grid);
-   yac_free_dep_list(&(bucket_search->bucket_to_cell));
+   yac_dep_list_delete(bucket_search->bucket_to_cell);
    free(search);
 }
 
@@ -182,8 +174,6 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
 
    bucket_search->bucket_grid = yac_reg2d_grid_new(coordinates_x, coordinates_y,
                                                    bucket_cells, cyclic);
-
-   yac_init_dep_list(&bucket_search->bucket_to_cell);
 }
 
 // ==============================================================================
@@ -192,9 +182,9 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
 // Because of the properties of the bucket grid this search is
 // being optimised by usage of the function bisection_search.
 //------------------------------------------------------------------
-static
-void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * grid_data,
-                            struct dep_list * cell_to_bucket) {
+static struct dep_list *
+search_on_bucket_grid(
+   struct bucket_search * bucket_search, struct grid * grid_data) {
 
    unsigned num_x_coords, num_y_coords;
    int * found_x, * position_x, * found_y, * position_y;
@@ -226,7 +216,6 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    // generate initial cell->bucket dependency list
    //----------------------------------------------
 
-   struct dep_list initial_cell_to_bucket;
    size_t num_cells = (size_t)yac_get_num_grid_cells(grid_data);
    size_t cell_to_bucket_dependencies_size = num_cells * 4;
    unsigned * cell_to_bucket_dependencies =
@@ -353,24 +342,27 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
                                             num_total_dependencies *
                                             sizeof(*cell_to_bucket_dependencies));
 
-   yac_init_dep_list(&initial_cell_to_bucket);
+   struct dep_list * initial_cell_to_bucket = yac_dep_list_new();
    yac_set_dependencies(
-      &initial_cell_to_bucket, num_cells, num_buckets_per_cell,
+      initial_cell_to_bucket, num_cells, num_buckets_per_cell,
       cell_to_bucket_dependencies);
 
    //----------------------------------------------
    // generate cell->bucket dependency list
    //----------------------------------------------
 
-   yac_init_dep_list(cell_to_bucket);
-   yac_find_overlapping_cells (grid_data, bucket_search->bucket_grid,
-                               initial_cell_to_bucket, cell_to_bucket);
+   struct dep_list * cell_to_bucket =
+      yac_find_overlapping_cells(
+         grid_data, bucket_search->bucket_grid, initial_cell_to_bucket);
+
    //-------------
    // free memory
    //-------------
 
-   yac_free_dep_list(&initial_cell_to_bucket);
+   yac_dep_list_delete(initial_cell_to_bucket);
    free(found_x); free(found_y); free(position_x); free(position_y);
+
+   return cell_to_bucket;
 }
 
 static
@@ -544,21 +536,19 @@ struct grid_search * yac_bucket_search_new (struct grid * grid_data) {
    // generate cell->bucket dependency list
    //----------------------------------------------
 
-   struct dep_list cell_to_bucket;
-
-   search_on_bucket_grid (search, grid_data, &cell_to_bucket);
+   struct dep_list * cell_to_bucket = search_on_bucket_grid(search, grid_data);
 
    //----------------------------------------------
    // generate bucket->cell dependency list
    //----------------------------------------------
 
-   yac_invert_dep_list(cell_to_bucket, &search->bucket_to_cell);
+   search->bucket_to_cell = yac_invert_dep_list(cell_to_bucket);
 
    //-------------
    // free memory
    //-------------
    
-   yac_free_dep_list(&cell_to_bucket);
+   yac_dep_list_delete(cell_to_bucket);
 
    return (struct grid_search *)search;
 }
@@ -566,10 +556,9 @@ struct grid_search * yac_bucket_search_new (struct grid * grid_data) {
 // ==============================================================================
 // This routine searches the given grid data in the data associated with
 //  the search handle and returns a list of dependencies between the grids.
-static
-void bucket_search_do_cell_search (struct grid_search * search,
-                                   struct grid * grid_data,
-                                   struct dep_list * tgt_to_src_cells) {
+static struct dep_list *
+bucket_search_do_cell_search (struct grid_search * search,
+                              struct grid * grid_data) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
@@ -577,16 +566,14 @@ void bucket_search_do_cell_search (struct grid_search * search,
    // find grid cells on bucket grid
    //--------------------------------
 
-   struct dep_list tgt_to_bucket;
-
-   search_on_bucket_grid (bucket_search, grid_data, &tgt_to_bucket);
+   struct dep_list * tgt_to_bucket =
+      search_on_bucket_grid(bucket_search, grid_data);
 
    //----------------------------------------------------------
    // use initial cell-to-bucket-results to fill initial result
    // for src to tgt grid dependencies
    //----------------------------------------------------------
 
-   struct dep_list initial_tgt_to_src;
    unsigned * initial_tgt_to_src_dependencies = NULL;
    size_t curr_size_tgt_to_src_dependencies = 0;
    size_t num_total_initial_tgt_to_src_deps = 0;
@@ -603,28 +590,33 @@ void bucket_search_do_cell_search (struct grid_search * search,
                                                           // dependency in
                                                           // initial_tgt_to_src_dependencies
 
+   size_t bucket_to_cell_num_elements =
+      yac_get_num_elements(bucket_search->bucket_to_cell);
+
    // for all target grid cells
    for (size_t i = 0; i < num_tgt_grid_cells; ++i) {
 
       unsigned const * curr_buckets =
          yac_get_dependencies_of_element(tgt_to_bucket, i);
+      size_t curr_num_buckets =
+         yac_get_num_dependencies_of_element(tgt_to_bucket, i);
 
       // for all matching bucket grid cells of the current tgt grid cell
-      for (size_t j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
+      for (size_t j = 0; j < curr_num_buckets; ++j) {
 
          size_t curr_bucket = (size_t)(curr_buckets[j]);
 
-         if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
-            continue;
+         if (curr_bucket >= bucket_to_cell_num_elements) continue;
 
          unsigned const * curr_src_cells =
             yac_get_dependencies_of_element(
                bucket_search->bucket_to_cell, curr_bucket);
+         size_t curr_num_cells =
+            yac_get_num_dependencies_of_element(
+               bucket_search->bucket_to_cell, curr_bucket);
 
          // for all src grid cells that overlap with the current bucket cell
-         for (size_t k = 0;
-              k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
-              ++k) {
+         for (size_t k = 0; k < curr_num_cells; ++k) {
 
             // check for double src entries
             if (src_cell_mask[curr_src_cells[k]] != i + 1) {
@@ -641,25 +633,28 @@ void bucket_search_do_cell_search (struct grid_search * search,
       } // (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j)
    } // (i = 0; i < num_tgt_grid_cells; ++i)
 
-   yac_init_dep_list(&initial_tgt_to_src);
+   struct dep_list * initial_tgt_to_src = yac_dep_list_new();
    yac_set_dependencies(
-      &initial_tgt_to_src, num_tgt_grid_cells, initial_num_srcs_per_tgt,
+      initial_tgt_to_src, num_tgt_grid_cells, initial_num_srcs_per_tgt,
       initial_tgt_to_src_dependencies);
 
    //----------------------------------------------
    // generate actual src to tgt grid dependencies
    //----------------------------------------------
 
-   yac_find_overlapping_cells(grid_data, bucket_search->grid_data,
-                              initial_tgt_to_src, tgt_to_src_cells);
+   struct dep_list * tgt_to_src_cells =
+      yac_find_overlapping_cells(
+         grid_data, bucket_search->grid_data, initial_tgt_to_src);
    //-------------
    // free memory
    //-------------
 
    free(src_cell_mask);
 
-   yac_free_dep_list(&tgt_to_bucket);
-   yac_free_dep_list(&initial_tgt_to_src);
+   yac_dep_list_delete(tgt_to_bucket);
+   yac_dep_list_delete(initial_tgt_to_src);
+
+   return tgt_to_src_cells;
 }
 
 static
@@ -700,22 +695,25 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    unsigned initial_tgt_to_src_cells_size = 0;
    unsigned initial_num_cells = 0;
 
+   size_t bucket_to_cell_num_elements =
+      yac_get_num_elements(bucket_search->bucket_to_cell);
+
    // for all matching bucket grid cells of the current tgt grid cell
    for (size_t j = 0; j < num_buckets; ++j) {
 
       size_t curr_bucket = cell_to_bucket[j];
 
-      if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
-         continue;
+      if (curr_bucket >= bucket_to_cell_num_elements) continue;
 
       unsigned const * curr_src_cells =
          yac_get_dependencies_of_element(
             bucket_search->bucket_to_cell, curr_bucket);
+      size_t curr_num_src_cells =
+         yac_get_num_dependencies_of_element(
+            bucket_search->bucket_to_cell, curr_bucket);
 
       // for all src grid cells that overlap with the current bucket cell
-      for (size_t k = 0;
-           k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
-           ++k) {
+      for (size_t k = 0; k < curr_num_src_cells; ++k) {
 
          // check for double src entries
          if (helper_array[curr_src_cells[k]] != 2) {
@@ -754,10 +752,9 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
 // ==============================================================================
 // This routine searches the given grid data in the data associated with
 // the search handle and returns a list of dependencies between the grids.
-static
-void bucket_search_do_point_search_c (struct grid_search * search,
-                                      struct grid * grid_data,
-                                      struct dep_list * tgt_to_src_cells) {
+static struct dep_list *
+bucket_search_do_point_search_c (struct grid_search * search,
+                                 struct grid * grid_data) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
@@ -807,6 +804,9 @@ void bucket_search_do_point_search_c (struct grid_search * search,
 
    yac_init_grid_cell(&src_cell);
 
+   size_t bucket_to_cell_num_elements =
+      yac_get_num_elements(bucket_search->bucket_to_cell);
+
    // for all corners of the target grid
    for (size_t i = 0; i < num_tgt_corners; ++i) {
 
@@ -823,16 +823,16 @@ void bucket_search_do_point_search_c (struct grid_search * search,
          (size_t)position_y[curr_corner_index_y] *
          bucket_search->num_buckets[0];
 
-      if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
-         continue;
+      if (curr_bucket >= bucket_to_cell_num_elements) continue;
 
       unsigned const * curr_src_cells =
          yac_get_dependencies_of_element(
             bucket_search->bucket_to_cell, curr_bucket);
+      size_t curr_num_src_cells =
+         yac_get_num_dependencies_of_element(
+            bucket_search->bucket_to_cell, curr_bucket);
       // for all source cells associated with the current bucket cell
-      for (size_t j = 0;
-           j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
-           ++j) {
+      for (size_t j = 0; j < curr_num_src_cells; ++j) {
 
          yac_get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
@@ -854,6 +854,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    tgt_to_src_cell = realloc(tgt_to_src_cell, num_total_dependencies *
                              sizeof(*tgt_to_src_cell));
 
+   struct dep_list * tgt_to_src_cells = yac_dep_list_new();
    yac_set_dependencies(
       tgt_to_src_cells, num_tgt_corners, num_src_per_tgt, tgt_to_src_cell);
 
@@ -863,15 +864,16 @@ void bucket_search_do_point_search_c (struct grid_search * search,
 
    yac_free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
+
+   return tgt_to_src_cells;
 }
 
 // this routine searches the given point data in the data associated with the search
 // handle and returns a dependency list containing the source cell for each point
-static
-void bucket_search_do_point_search_c2 (struct grid_search * search,
-                                       double (*coordinates_xyz)[3],
-                                       size_t num_points,
-                                       struct dep_list * tgt_to_src_cells) {
+static struct dep_list *
+bucket_search_do_point_search_c2 (struct grid_search * search,
+                                  double (*coordinates_xyz)[3],
+                                  size_t num_points) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
@@ -913,6 +915,9 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
 
    yac_init_grid_cell(&src_cell);
 
+   size_t bucket_to_cell_num_elements =
+      yac_get_num_elements(bucket_search->bucket_to_cell);
+
    // for all corners of the target grid
    for (size_t i = 0; i < num_points; ++i) {
 
@@ -923,16 +928,16 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
       size_t curr_bucket = (size_t)position_x[i] + (size_t)position_y[i] *
          bucket_search->num_buckets[0];
 
-      if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
-         continue;
+      if (curr_bucket >= bucket_to_cell_num_elements) continue;
 
       unsigned const * curr_src_cells =
          yac_get_dependencies_of_element(
             bucket_search->bucket_to_cell, curr_bucket);
+      size_t curr_num_src_cells =
+         yac_get_num_dependencies_of_element(
+           bucket_search->bucket_to_cell, curr_bucket);
       // for all source cells associated with the current bucket cell
-      for (size_t j = 0;
-           j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
-           ++j) {
+      for (size_t j = 0; j < curr_num_src_cells; ++j) {
 
          yac_get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
@@ -956,6 +961,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
                               sizeof(tgt_to_src_cell[0]));
 
+   struct dep_list * tgt_to_src_cells = yac_dep_list_new();
    yac_set_dependencies(tgt_to_src_cells, num_points,
                         num_src_per_tgt, tgt_to_src_cell);
    //-------------
@@ -964,52 +970,53 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
 
    yac_free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
+
+   return tgt_to_src_cells;
 }
 
-static void bucket_search_do_point_search_c3(struct grid_search * search,
-                                             double (*coordinates_xyz)[3],
-                                             size_t num_points,
-                                             struct dep_list * tgt_to_src_cells,
-                                             struct points * points) {
+static struct dep_list *
+bucket_search_do_point_search_c3(struct grid_search * search,
+                                 double (*coordinates_xyz)[3],
+                                 size_t num_points,
+                                 struct points * points) {
 
-  yac_grid_search_utils_do_point_search_c3(
-    search, coordinates_xyz, num_points, tgt_to_src_cells, points);
+  return
+    yac_grid_search_utils_do_point_search_c3(
+      search, coordinates_xyz, num_points, points);
 }
 
-static
-void bucket_search_do_point_search_p (struct grid_search * search,
-                                      struct grid * grid_data,
-                                      struct dep_list * target_to_src_points) {
-
+static struct dep_list *
+bucket_search_do_point_search_p (struct grid_search * search,
+                                 struct grid * grid_data) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
-   yac_grid_search_utils_do_point_search_p(search, bucket_search->grid_data,
-                                           grid_data, target_to_src_points);
+   return
+      yac_grid_search_utils_do_point_search_p(
+         search, bucket_search->grid_data, grid_data);
 }
 
-static
-void bucket_search_do_point_search_p2 (struct grid_search * search,
-                                       double (*coordinates_xyz)[3],
-                                       size_t num_points,
-                                       struct dep_list * target_to_src_points) {
+static struct dep_list *
+bucket_search_do_point_search_p2 (struct grid_search * search,
+                                  double (*coordinates_xyz)[3],
+                                  size_t num_points) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
-   yac_grid_search_utils_do_point_search_p2(search, bucket_search->grid_data,
-                                            coordinates_xyz, num_points,
-                                            target_to_src_points);
+   return
+      yac_grid_search_utils_do_point_search_p2(
+         search, bucket_search->grid_data, coordinates_xyz, num_points);
 }
 
-static
-void bucket_search_do_point_search_p3 (struct grid_search * search,
-                                       double (*coordinates_xyz)[3],
-                                       size_t num_points,
-                                       struct dep_list * target_to_src_points,
-                                       struct points * points) {
+static struct dep_list *
+bucket_search_do_point_search_p3 (struct grid_search * search,
+                                  double (*coordinates_xyz)[3],
+                                  size_t num_points,
+                                  struct points * points) {
 
-   yac_grid_search_utils_do_point_search_p3(
-      search, coordinates_xyz, num_points, target_to_src_points, points);
+   return
+      yac_grid_search_utils_do_point_search_p3(
+         search, coordinates_xyz, num_points, points);
 }
 
 static

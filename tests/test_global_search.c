@@ -230,19 +230,18 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct dep_list const * matching_local_cells;
+      struct dep_list * matching_local_cells =
+         yac_get_matching_local_cell_ids(search[1], 0);
 
-      matching_local_cells = yac_get_matching_local_cell_ids(search[1], 0);
-
-      if (matching_local_cells->num_elements != 1)
+      if (yac_get_num_elements(matching_local_cells) != 1)
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
-      if (matching_local_cells->num_deps_per_element[0] != 4)
+      if (yac_get_num_dependencies_of_element(matching_local_cells, 0) != 4)
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
       unsigned ref_matching_local_cell_ids[4] = {0,1,2,3};
 
-      if (!check_ids((int*)yac_get_dependencies_of_element(*matching_local_cells, 0),
+      if (!check_ids((int*)yac_get_dependencies_of_element(matching_local_cells, 0),
                      (int*)ref_matching_local_cell_ids, 4))
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
@@ -784,21 +783,20 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct dep_list const * matching_local_cells;
-
       for (unsigned k = 0; k < 2; ++k) {
 
-         matching_local_cells = yac_get_matching_local_cell_ids(search[k], k^1);
+         struct dep_list  * matching_local_cells =
+            yac_get_matching_local_cell_ids(search[k], k^1);
 
-         if (matching_local_cells->num_elements != 1)
+         if (yac_get_num_elements(matching_local_cells) != 1)
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
 
-         if (matching_local_cells->num_deps_per_element[0] != 4)
+         if (yac_get_num_dependencies_of_element(matching_local_cells, 0) != 4)
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
 
          unsigned ref_matching_local_cell_ids[4] = {0,1,2,3};
 
-         if (!check_ids((int*)yac_get_dependencies_of_element(*matching_local_cells, 0),
+         if (!check_ids((int*)yac_get_dependencies_of_element(matching_local_cells, 0),
                         (int*)ref_matching_local_cell_ids, 4))
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
 
@@ -1043,22 +1041,21 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct dep_list const * matching_local_cells;
-
       for (unsigned k = 0; k < 2; ++k) {
 
-         matching_local_cells = yac_get_matching_local_cell_ids(search[2], k);
+         struct dep_list * matching_local_cells =
+            yac_get_matching_local_cell_ids(search[2], k);
 
-         if (matching_local_cells->num_elements != 1)
+         if (yac_get_num_elements(matching_local_cells) != 1)
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
 
-         if (matching_local_cells->num_deps_per_element[0] != 9)
+         if (yac_get_num_dependencies_of_element(matching_local_cells, 0) != 9)
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
 
          unsigned ref_matching_local_cell_ids[2][9] = {{0,1,2,3,4,5,6,7,8},
                                                        {0,1,2,3,4,5,6,7,8}};
 
-         if (!check_ids((int*)yac_get_dependencies_of_element(*matching_local_cells, 0),
+         if (!check_ids((int*)yac_get_dependencies_of_element(matching_local_cells, 0),
                         (int*)ref_matching_local_cell_ids[k], 6))
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
 

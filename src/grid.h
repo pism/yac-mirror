@@ -106,7 +106,7 @@ struct grid_vtable {
    unsigned (*get_corner_x_coord_index) (struct grid *, unsigned);
    unsigned (*get_corner_y_coord_index) (struct grid *, unsigned);
    int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum yac_edge_type *);
-   struct dep_list (*get_cell_neigh_dep_list)(struct grid *);
+   struct dep_list * (*get_cell_neigh_dep_list)(struct grid *);
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
    struct grid * (*generate_cell_grid)(struct grid *, double *, double *);
    struct grid * (*generate_edge_grid)(struct grid *, double *, double *);
@@ -384,7 +384,7 @@ int yac_get_aux_grid_cell(struct grid * grid, unsigned corner_index,
  * @param[in] grid
  * @return dependency list that contains for each local cell id the local ids of all neighbour cells
  */
-struct dep_list yac_get_cell_neigh_dep_list(struct grid * grid);
+struct dep_list * yac_get_cell_neigh_dep_list(struct grid * grid);
 
 /**
  * makes a complete copy of a grid

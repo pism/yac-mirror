@@ -44,13 +44,13 @@ int main (void) {
    grid_data_b = yac_reg2d_grid_new(coords_x_b, coords_y_b, num_cells, cylcic);
 
    struct grid_search * search;
-   struct dep_list deps;
 
    search = yac_bucket_search_new(grid_data_a);
    //search = sphere_part_search_new(grid_data_a);
 
-   yac_do_cell_search(search, grid_data_b, &deps);
+   struct dep_list * deps = yac_do_cell_search(search, grid_data_b);
 
+   yac_dep_list_delete(deps);
    yac_delete_grid_search(search);
 
    return (EXIT_SUCCESS);

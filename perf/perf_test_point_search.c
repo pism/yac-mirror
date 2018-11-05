@@ -54,13 +54,10 @@ int main (void) {
    // small_grid_b = generate_grid(offset_small_b, range, num_cells_small, cyclic);
 
    {
-      struct grid_search * search;
-      struct dep_list deps;
+      struct grid_search * search = yac_bucket_search_new(big_grid_a);
+      struct dep_list * deps = yac_do_point_search_p(search, big_grid_b);
 
-      search = yac_bucket_search_new(big_grid_a);
-
-      yac_do_point_search_p(search, big_grid_b, &deps);
-
+      yac_dep_list_delete(deps);
       yac_delete_grid_search(search);
    }
 

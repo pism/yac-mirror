@@ -73,15 +73,14 @@ int main(void) {
       for (size_t i = 0; i < 2; ++i) {
 
         struct grid_search * search = yac_sphere_part_search_new(grid[i]);
-        struct dep_list tgt_to_src_cells;
+        struct dep_list * tgt_to_src_cells =
+          yac_do_cell_search(search, grid[i^1]);
 
-        yac_do_cell_search (search, grid[i^1], &tgt_to_src_cells);
-
-        for (size_t j = 0; j < tgt_to_src_cells.num_elements; ++j)
-          if (tgt_to_src_cells.num_deps_per_element[j] == 0)
+        for (size_t j = 0; j < yac_get_num_elements(tgt_to_src_cells); ++j)
+          if (yac_get_num_dependencies_of_element(tgt_to_src_cells, j) == 0)
             PUT_ERR("ERROR in yac_do_cell_search\n");
 
-        yac_free_dep_list(&tgt_to_src_cells);
+        yac_dep_list_delete(tgt_to_src_cells);
 
         unsigned num_cells = yac_get_num_grid_cells(grid[i^1]);
         struct grid_cell cell;
@@ -93,11 +92,11 @@ int main(void) {
 
           yac_get_grid_cell2(grid[i^1], i, &cell, &bnd_circle);
 
-          struct dep_list result_list;
-          yac_do_bnd_circle_search(search, &bnd_circle, 1, &result_list);
-          if (result_list.num_deps_per_element[0] == 0)
+          struct dep_list * result_list =
+            yac_do_bnd_circle_search(search, &bnd_circle, 1);
+          if (yac_get_num_dependencies_of_element(result_list, 0) == 0)
             PUT_ERR("ERROR in yac_do_bnd_circle_search\n");
-          yac_free_dep_list(&result_list);
+          yac_dep_list_delete(result_list);
         }
         yac_free_grid_cell(&cell);
 
@@ -129,16 +128,16 @@ int main(void) {
       struct bounding_circle extent;
       yac_get_grid_bounding_circle(reg_grid, &extent);
 
-      struct dep_list result_list;
-      yac_do_bnd_circle_search(search, &extent, 1, &result_list);
+      struct dep_list * result_list =
+        yac_do_bnd_circle_search(search, &extent, 1);
 
-      if (result_list.num_elements != 1)
+      if (yac_get_num_elements(result_list) != 1)
         PUT_ERR("wrong number of elements in result list");
 
-      if (result_list.num_deps_per_element[0] != 20*20)
+      if (yac_get_num_dependencies_of_element(result_list, 0) != 20*20)
         PUT_ERR("wrong number of dependencies in result list");
 
-      yac_free_dep_list(&result_list);
+      yac_dep_list_delete(result_list);
       yac_delete_grid_search(search);
       yac_delete_grid(reg_grid);
    }

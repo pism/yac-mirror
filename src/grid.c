@@ -403,7 +403,7 @@ int yac_get_aux_grid_cell(struct grid * grid, unsigned corner_index,
    return -1;
 }
 
-struct dep_list yac_get_cell_neigh_dep_list(struct grid * grid) {
+struct dep_list * yac_get_cell_neigh_dep_list(struct grid * grid) {
 
    if (grid->vtable->get_cell_neigh_dep_list != NULL)
       return grid->vtable->get_cell_neigh_dep_list(grid);

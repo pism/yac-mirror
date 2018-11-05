@@ -40,6 +40,8 @@
 #include "test_common.h"
 #include "communicator_local.h"
 
+static void compare_dep_list(struct dep_list * a, struct dep_list * b);
+
 int main (void) {
 
    struct communicator * comm = yac_local_comm_new();
@@ -48,8 +50,6 @@ int main (void) {
    // setup
    //---------------
 
-   struct dep_list list;
-
    size_t num_elements = 4;
    size_t num_deps_per_element[4] = {1,2,2,4};
    size_t * p_num_deps_per_element;
@@ -57,12 +57,11 @@ int main (void) {
    unsigned * p_dependencies;
 
    // test initialisation of dependency list
-   yac_init_dep_list(&list);
-
    p_num_deps_per_element = TO_POINTER(num_deps_per_element);
    p_dependencies = TO_POINTER(dependencies);
+   struct dep_list * list = yac_dep_list_new();
    yac_set_dependencies(
-      &list, num_elements, p_num_deps_per_element, p_dependencies);
+      list, num_elements, p_num_deps_per_element, p_dependencies);
 
    //---------------
    // testing
@@ -70,36 +69,23 @@ int main (void) {
 
    // test inversion of dependency list
    {
-      struct dep_list inv_list;
+      struct dep_list * inv_list = yac_invert_dep_list(list);
 
       // reference data
       size_t ref_num_elements = 4;
       size_t ref_num_deps_per_element[4] = {4,2,2,1};
       unsigned ref_dependencies[9] = {0,1,2,3, 1,3, 2,3, 3};
+      size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
+      unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
+      struct dep_list * ref_dep_list = yac_dep_list_new();
+      yac_set_dependencies(
+         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
+         p_ref_dependencies);
 
-      yac_invert_dep_list(list, &inv_list);
+      compare_dep_list(inv_list, ref_dep_list);
 
-      if (inv_list.num_elements != ref_num_elements)
-         PUT_ERR("wrong num_elements after inversion\n")
-
-      for (size_t i = 0; i < 4; ++i)
-         if (inv_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            PUT_ERR("wrong num_deps_per_element after inversion\n")
-
-      for (size_t i = 0; i < 9; ++i)
-         if (inv_list.dependencies[i] != ref_dependencies[i])
-            PUT_ERR("wrong dependencies after inversion\n")
-
-      // test generation of prescan of inverted list
-      {
-         size_t ref_prescan[4] = {0, 4, 6, 8};
-
-         for (size_t i = 0; i < 4; ++i)
-            if (inv_list.prescan[i] != ref_prescan[i])
-               PUT_ERR("error in prescan generation\n")
-      }
-
-      yac_free_dep_list(&inv_list);
+      yac_dep_list_delete(ref_dep_list);
+      yac_dep_list_delete(inv_list);
    }
 
    // test dependency index <--> index + element index conversion
@@ -126,120 +112,98 @@ int main (void) {
    }
 
    { // test remove_dependencies_of_elements
-      struct dep_list temp_list;
+      struct dep_list * temp_list = yac_copy_dep_list(list);
       size_t element_to_remove = 2;
 
-      yac_init_dep_list(&temp_list);
-      yac_copy_dep_list(list, &temp_list);
+      yac_remove_dependencies_of_elements(temp_list, &element_to_remove, 1);
 
-      yac_remove_dependencies_of_elements(&temp_list, &element_to_remove, 1);
-
+      size_t ref_num_elements = 4;
       size_t ref_num_deps_per_element[4] = {1,2,0,4};
       unsigned ref_dependencies[7] = {0, 0,1, 0,1,2,3};
+      size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
+      unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
+      struct dep_list * ref_dep_list = yac_dep_list_new();
+      yac_set_dependencies(
+         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
+         p_ref_dependencies);
 
-      if (temp_list.num_elements != 4)
-         PUT_ERR("wrong num_elements after removing element\n")
+      compare_dep_list(temp_list, ref_dep_list);
 
-      for (size_t i = 0; i < 4; ++i)
-         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            PUT_ERR("wrong num_deps_per_element after removing element\n")
-
-      for (size_t i = 0; i < 7; ++i)
-         if (temp_list.dependencies[i] != ref_dependencies[i])
-            PUT_ERR("wrong dependencies after removing element\n")
-
-      yac_free_dep_list(&temp_list);
+      yac_dep_list_delete(ref_dep_list);
+      yac_dep_list_delete(temp_list);
    }
 
    { // test remove_dependencies
-      struct dep_list temp_list;
+      struct dep_list * temp_list = yac_copy_dep_list(list);
       unsigned index_to_remove = 0;
 
-      yac_init_dep_list(&temp_list);
-      yac_copy_dep_list(list, &temp_list);
+      yac_remove_dependencies(temp_list, &index_to_remove, 1);
 
-      yac_remove_dependencies(&temp_list, &index_to_remove, 1);
-
+      size_t ref_num_elements = 4;
       size_t ref_num_deps_per_element[4] = {0,1,1,3};
       unsigned ref_dependencies[5] = {1, 2, 1,2,3};
+      size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
+      unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
+      struct dep_list * ref_dep_list = yac_dep_list_new();
+      yac_set_dependencies(
+         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
+         p_ref_dependencies);
 
-      if (temp_list.num_elements != 4)
-         PUT_ERR("wrong num_elements after removing indices\n")
+      compare_dep_list(temp_list, ref_dep_list);
 
-      for (size_t i = 0; i < 4; ++i)
-         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            PUT_ERR("wrong num_deps_per_element after removing indices\n")
-
-      for (size_t i = 0; i < 5; ++i)
-         if (temp_list.dependencies[i] != ref_dependencies[i])
-            PUT_ERR("wrong dependencies after removing indices\n")
-
-      yac_free_dep_list(&temp_list);
+      yac_dep_list_delete(ref_dep_list);
+      yac_dep_list_delete(temp_list);
    }
 
    { // test add_dependencies
-      struct dep_list temp_list;
-
-      yac_init_dep_list(&temp_list);
-      yac_copy_dep_list(list, &temp_list);
+      struct dep_list * temp_list = yac_copy_dep_list(list);
 
       unsigned new_dependencies[2] = {2,3};
 
-      yac_add_dependencies(&temp_list, 1, 2, new_dependencies);
+      yac_add_dependencies(temp_list, 1, 2, new_dependencies);
 
+      size_t ref_num_elements = 4;
       size_t ref_num_deps_per_element[4] = {1,4,2,4};
       unsigned ref_dependencies[11] = {0, 0,1,2,3, 0,2, 0,1,2,3};
+      size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
+      unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
+      struct dep_list * ref_dep_list = yac_dep_list_new();
+      yac_set_dependencies(
+         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
+         p_ref_dependencies);
 
-      if (temp_list.num_elements != 4)
-         PUT_ERR("wrong num_elements after removing adding dependencies\n")
+      compare_dep_list(temp_list, ref_dep_list);
 
-      if (yac_get_total_num_dependencies(temp_list) != 11)
-         PUT_ERR("wrong total number of dependencies after adding dependencies\n")
-
-      for (size_t i = 0; i < 4; ++i)
-         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            PUT_ERR("wrong num_deps_per_element after adding dependencies\n")
-
-      for (size_t i = 0; i < 11; ++i)
-         if (temp_list.dependencies[i] != ref_dependencies[i])
-            PUT_ERR("wrong dependencies after removing adding dependencies\n")
-
-      yac_free_dep_list(&temp_list);
+      yac_dep_list_delete(ref_dep_list);
+      yac_dep_list_delete(temp_list);
    }
 
    { // test add_dependencies
-      struct dep_list temp_list;
-
-      yac_init_dep_list(&temp_list);
-      yac_copy_dep_list(list, &temp_list);
+      struct dep_list * temp_list = yac_copy_dep_list(list);
 
       unsigned new_dependencies[2][2] = {{1,2},{4,5}};
 
-      yac_add_dependencies(&temp_list, 0, 2, new_dependencies[0]);
-      yac_add_dependencies(&temp_list, 3, 2, new_dependencies[1]);
+      yac_add_dependencies(temp_list, 0, 2, new_dependencies[0]);
+      yac_add_dependencies(temp_list, 3, 2, new_dependencies[1]);
 
+      size_t ref_num_elements = 4;
       size_t ref_num_deps_per_element[4] = {3,2,2,6};
       unsigned ref_dependencies[13] = {0,1,2, 0,1, 0,2, 0,1,2,3,4,5};
+      size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
+      unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
+      struct dep_list * ref_dep_list = yac_dep_list_new();
+      yac_set_dependencies(
+         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
+         p_ref_dependencies);
 
-      if (temp_list.num_elements != 4)
-         PUT_ERR("wrong num_elements after removing adding dependencies\n")
+      compare_dep_list(temp_list, ref_dep_list);
 
-      if (yac_get_total_num_dependencies(temp_list) != 13)
-         PUT_ERR("wrong total number of dependencies after adding dependencies\n")
-
-      for (size_t i = 0; i < 4; ++i)
-         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            PUT_ERR("wrong num_deps_per_element after adding dependencies\n")
-
-      for (size_t i = 0; i < 1; ++i)
-         if (temp_list.dependencies[i] != ref_dependencies[i])
-            PUT_ERR("wrong dependencies after removing adding dependencies\n")
-
-      yac_free_dep_list(&temp_list);
+      yac_dep_list_delete(ref_dep_list);
+      yac_dep_list_delete(temp_list);
    }
 
    { // test packing and unpacking of dep_list
-      struct dep_list unpacked_list[2];
+      struct dep_list * unpacked_list[2];
 
       int pack_buffer_size = 0;
       for (size_t i = 0; i < 2; ++i)
@@ -258,36 +222,23 @@ int main (void) {
 
          unpacked_list[i] =
             yac_unpack_dep_list(pack_buffer, pack_buffer_size, &position, comm);
-
-         if (unpacked_list[i].num_elements != num_elements)
-            PUT_ERR("wrong num_elements after unpacking\n")
-
-         for (size_t j = 0; j < 4; ++j)
-            if (unpacked_list[i].num_deps_per_element[j] !=
-                (size_t)(num_deps_per_element[j]))
-               PUT_ERR("wrong num_deps_per_element after unpacking\n")
-
-         for (size_t j = 0; j < 9; ++j)
-            if (unpacked_list[i].dependencies[j] != dependencies[j])
-               PUT_ERR("wrong dependencies after unpacking\n")
+         compare_dep_list(unpacked_list[i], list);
       }
 
       //---------------
       // cleanup
       //---------------
 
-      yac_free_dep_list(unpacked_list+0);
-      yac_free_dep_list(unpacked_list+1);
+      yac_dep_list_delete(unpacked_list[0]);
+      yac_dep_list_delete(unpacked_list[1]);
       free(pack_buffer);
    }
 
    { // test packing and unpacking of an empty dep_list
 
-      struct dep_list empty_list;
+      struct dep_list * empty_list = yac_dep_list_new();
 
-      yac_init_dep_list(&empty_list);
-
-      struct dep_list unpacked_list[2];
+      struct dep_list * unpacked_list[2];
 
       int pack_buffer_size = 0;
       for (size_t i = 0; i < 2; ++i)
@@ -307,29 +258,72 @@ int main (void) {
          unpacked_list[i] =
             yac_unpack_dep_list(pack_buffer, pack_buffer_size, &position, comm);
 
-         if (unpacked_list[i].num_elements != 0)
+         if (unpacked_list[i] == NULL) PUT_ERR("wrong unpacking\n")
+
+         if (yac_get_num_elements(unpacked_list[i]) != 0)
             PUT_ERR("wrong num_elements after unpacking\n")
-
-         if (unpacked_list[i].num_deps_per_element != NULL)
-            PUT_ERR("wrong num_deps_per_element after unpacking\n")
-
-         if (unpacked_list[i].dependencies != NULL)
-            PUT_ERR("wrong dependencies after unpacking\n")
       }
 
       //---------------
       // cleanup
       //---------------
 
-      yac_free_dep_list(unpacked_list+0);
-      yac_free_dep_list(unpacked_list+1);
+      yac_dep_list_delete(unpacked_list[0]);
+      yac_dep_list_delete(unpacked_list[1]);
       free(pack_buffer);
    }
 
-   yac_free_dep_list(&list);
+   yac_dep_list_delete(list);
 
    yac_free_communicator(comm);
    yac_comm_finalize();
 
    return TEST_EXIT_CODE;
+}
+
+static void compare_dep_list(struct dep_list * a, struct dep_list * b) {
+
+  if ((a == NULL) ^ (b == NULL)) {
+    PUT_ERR("wrong (a == NULL) ^ (b == NULL)\n");
+    return;
+  }
+
+  if (a == NULL) return;
+
+  size_t num_elements_a = yac_get_num_elements(a);
+  size_t num_elements_b = yac_get_num_elements(b);
+
+  if (num_elements_a != num_elements_b) {
+    PUT_ERR("wrong num_elements\n");
+    return;
+  }
+
+  for (size_t i = 0; i < num_elements_a; ++i) {
+
+    size_t total_num_dependencies_a = yac_get_total_num_dependencies(a);
+    size_t total_num_dependencies_b = yac_get_total_num_dependencies(b);
+
+    if (total_num_dependencies_a != total_num_dependencies_b) {
+      PUT_ERR("wrong total_num_dependencies\n");
+      return;
+    }
+
+    size_t curr_num_deps_a = yac_get_num_dependencies_of_element(a, i);
+    size_t curr_num_deps_b = yac_get_num_dependencies_of_element(b, i);
+    unsigned const * curr_deps_a = yac_get_dependencies_of_element(a, i);
+    unsigned const * curr_deps_b = yac_get_dependencies_of_element(b, i);
+
+    if (curr_num_deps_a != curr_num_deps_b) {
+       PUT_ERR("wrong num_deps_per_element\n");
+       return;
+    }
+
+    for (size_t j = 0; j < curr_num_deps_a; ++j) {
+
+      if (curr_deps_a[j] != curr_deps_b[j]) {
+        PUT_ERR("wrong dependencies\n");
+        return;
+      }
+    }
+  }
 }

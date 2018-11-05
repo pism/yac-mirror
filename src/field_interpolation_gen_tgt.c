@@ -104,17 +104,17 @@ struct field_interpolation_exchange_tags {
 };
 
 struct recv_msg_src {
-   struct dep_list list_from; //!< contains for each source process that interpolates
-                              //!< points for the local process the positions in the
-                              //!< receive buffer of data designated for each local
-                              //!< subdomain (dimension [message idx]; element in
-                              //!< list_from = domain)
-   struct dep_list list_to;   //!< contains for each source process that interpolates
-                              //!< points for the local process the positions where to
-                              //!< copy the interpolated points in a get operation
-                              //!< (dimension [message idx]; element in
-                              //!< list_to = domain)
-   unsigned rank;             //!< source process ranks for the messages in recv_list
+   struct dep_list * list_from; //!< contains for each source process that interpolates
+                                //!< points for the local process the positions in the
+                                //!< receive buffer of data designated for each local
+                                //!< subdomain (dimension [message idx]; element in
+                                //!< list_from = domain)
+   struct dep_list * list_to;   //!< contains for each source process that interpolates
+                                //!< points for the local process the positions where to
+                                //!< copy the interpolated points in a get operation
+                                //!< (dimension [message idx]; element in
+                                //!< list_to = domain)
+   unsigned rank;               //!< source process ranks for the messages in recv_list
 };
 
 struct src_indices {
@@ -399,9 +399,11 @@ static void receive_interpolation_results_callback(
       malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           num_subdomains * sizeof(*num_recv_points_per_subdomain_));
-   yac_set_dependencies(&(curr_recv_msg->list_from), num_subdomains,
+   curr_recv_msg->list_from = yac_dep_list_new();
+   yac_set_dependencies(curr_recv_msg->list_from, num_subdomains,
                         num_recv_points_per_subdomain, matching_ids_idx);
-   yac_set_dependencies(&(curr_recv_msg->list_to), num_subdomains,
+   curr_recv_msg->list_to = yac_dep_list_new();
+   yac_set_dependencies(curr_recv_msg->list_to, num_subdomains,
                         num_recv_points_per_subdomain_, recv_points);
 
    free(search_data);
@@ -417,7 +419,7 @@ static void pack_points_data_cell(
    size_t num_subdomains =
       (size_t)yac_get_num_subdomains(yac_get_local_domain(search));
 
-   struct dep_list const * search_results =
+   struct dep_list * search_results =
       yac_get_matching_local_cell_ids(search, rank);
 
    *num_points_to_send = 0;
@@ -426,7 +428,7 @@ static void pack_points_data_cell(
       // for all subdomains
       for (size_t i = 0; i < num_subdomains; ++i)
          *num_points_to_send +=
-           (unsigned)(search_results->num_deps_per_element[i]);
+           (unsigned)yac_get_num_dependencies_of_element(search_results, i);
 
    *has_coordinates = 1;
 
@@ -453,9 +455,9 @@ static void pack_points_data_cell(
    for (size_t i = 0; i < num_subdomains; ++i) {
 
       unsigned const * matching_local_cell_ids =
-        yac_get_dependencies_of_element(*search_results, i);
+        yac_get_dependencies_of_element(search_results, i);
       size_t num_matching_local_cell_ids =
-        search_results->num_deps_per_element[i];
+        yac_get_num_dependencies_of_element(search_results, i);
 
       int const * subdomain_global_ids =
         yac_get_global_ids(
@@ -529,7 +531,7 @@ static void pack_points_data_corner_edge(
 
    *num_points_to_send = 0;
 
-   struct dep_list const * search_results
+   struct dep_list * search_results
      = yac_get_matching_local_cell_ids(search, rank);
 
    if (search_results == NULL) return;
@@ -559,9 +561,9 @@ static void pack_points_data_corner_edge(
       size_t num_local_ids = 0;
 
       unsigned const * matching_local_cell_ids =
-         yac_get_dependencies_of_element(*search_results, (size_t)i);
+         yac_get_dependencies_of_element(search_results, (size_t)i);
       size_t num_matching_local_cell_ids =
-         search_results->num_deps_per_element[i];
+         yac_get_num_dependencies_of_element(search_results, (size_t)i);
 
       struct grid * grid;
 
@@ -1764,7 +1766,7 @@ field_interpolation_tgt_get_mapping_on_src(
          unsigned const * restrict copy_points_from =
             yac_get_dependencies_of_element(recv_msgs[i].list_from, j);
          size_t num_points_to_copy =
-            recv_msgs[i].list_to.num_deps_per_element[j];
+            yac_get_num_dependencies_of_element(recv_msgs[i].list_to, j);
 
          for (int h = 0; h < collection_size; ++h)
             for (size_t k = 0; k < num_points_to_copy; ++k)
@@ -1905,8 +1907,8 @@ static void free_mapping_data(union mapping_data * mapping_on,
   if (mapping_on_source) {
 
     for (unsigned i = 0; i < mapping_on->src.num_recv_messages; ++i) {
-      yac_free_dep_list(&(mapping_on->src.recv_msgs[i].list_from));
-      yac_free_dep_list(&(mapping_on->src.recv_msgs[i].list_to));
+      yac_dep_list_delete(mapping_on->src.recv_msgs[i].list_from);
+      yac_dep_list_delete(mapping_on->src.recv_msgs[i].list_to);
     }
     free(mapping_on->src.recv_msgs);
 

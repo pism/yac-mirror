@@ -74,7 +74,7 @@ static struct {
   struct {
     double * x_vertices;
     double * y_vertices;
-    struct dep_list cell_to_vertex;
+    struct dep_list * cell_to_vertex;
     struct grid * grid;
   } grid_data;
   struct {
@@ -164,7 +164,7 @@ void yac_cfinalize () {
     if (list_of_subdomains[i].grid_data.grid != NULL) {
       free(list_of_subdomains[i].grid_data.x_vertices);
       free(list_of_subdomains[i].grid_data.y_vertices);
-      yac_free_dep_list(&(list_of_subdomains[i].grid_data.cell_to_vertex));
+      yac_dep_list_delete(list_of_subdomains[i].grid_data.cell_to_vertex);
       yac_delete_grid(list_of_subdomains[i].grid_data.grid);
     }
     free(list_of_subdomains[i].subdomain);
@@ -668,9 +668,8 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
   for (int i = 0; i < nbr_cells; ++i)
     num_vertices_per_cell[i] = (size_t)num_vertices_per_cell_in[i];
 
-  struct dep_list cell_to_vertex;
-  yac_init_dep_list ( &cell_to_vertex );
-  yac_set_dependencies ( &cell_to_vertex,
+  struct dep_list * cell_to_vertex = yac_dep_list_new();
+  yac_set_dependencies ( cell_to_vertex,
                          (size_t)nbr_cells,
                          num_vertices_per_cell,
                          cell_to_vertex_dep );
@@ -746,8 +745,7 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
                        user_cyclic);
   list_of_subdomains[subdomain_idx].grid_data.x_vertices = user_x_vertices;
   list_of_subdomains[subdomain_idx].grid_data.y_vertices = user_y_vertices;
-  yac_init_dep_list(
-    &(list_of_subdomains[subdomain_idx].grid_data.cell_to_vertex));
+  list_of_subdomains[subdomain_idx].grid_data.cell_to_vertex = NULL;
 }
 
 /* ---------------------------------------------------------------------- */

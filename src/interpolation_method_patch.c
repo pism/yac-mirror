@@ -1722,7 +1722,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     for ( unsigned src_subdomain_idx = 0; src_subdomain_idx < num_subdomains;
           ++src_subdomain_idx ) {
 
-       struct dep_list neigh_dep_list;
+       struct dep_list * neigh_dep_list;
 
        if (method_patch->extend_source_patch)
         neigh_dep_list =
@@ -1769,10 +1769,11 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
           if (method_patch->extend_source_patch) {
 
-             size_t num_neigh =
-                   neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
              unsigned const * neigh =
                 yac_get_dependencies_of_element(
+                   neigh_dep_list, (size_t)overlapping_src_cells[j]);
+             size_t num_neigh =
+                yac_get_num_dependencies_of_element(
                    neigh_dep_list, (size_t)overlapping_src_cells[j]);
 
              for ( size_t i = 0; i < num_neigh; ++i) {

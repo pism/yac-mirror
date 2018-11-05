@@ -1260,28 +1260,28 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
   search_data->num_tgt_points = (size_t)num_points;
   search_data->num_tgt_points_to_interpolate = (size_t)num_points;
 
-  struct dep_list tgt_to_src_cell;
-  unsigned num_subdomains;
-
-  num_subdomains = yac_get_num_subdomains(domain);
+  unsigned num_subdomains = yac_get_num_subdomains(domain);
 
   // do an initial search that tries to find for each target point a matching
   // local cell
   for (unsigned subdomain_id = 0; subdomain_id < num_subdomains;
        ++subdomain_id) {
 
-    yac_do_point_search_c2(
+    struct dep_list * tgt_to_src_cell = yac_do_point_search_c2(
       yac_get_subdomain_grid_search(method_nnn->search, subdomain_id),
-      coordinates_xyz, (size_t)num_points, &tgt_to_src_cell);
+      coordinates_xyz, (size_t)num_points);
 
-    for (size_t i = 0; i < num_points; ++i)
+    for (size_t i = 0; i < num_points; ++i) {
+      unsigned const * curr_src_cells =
+        yac_get_dependencies_of_element(tgt_to_src_cell, i);
+      size_t curr_num_src_cells =
+        yac_get_num_dependencies_of_element(tgt_to_src_cell, i);
       if (contains_local_cell(
-            domain, subdomain_id,
-            yac_get_dependencies_of_element(tgt_to_src_cell, i),
-            tgt_to_src_cell.num_deps_per_element[i]))
+            domain, subdomain_id, curr_src_cells, curr_num_src_cells))
        search_data->tgt_point_data[i].flag = LOCAL;
+    }
 
-    yac_free_dep_list(&tgt_to_src_cell);
+    yac_dep_list_delete(tgt_to_src_cell);
 
     // give the communicator layer the chance to process messages
     yac_comm_check(domain_comm);

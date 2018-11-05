@@ -110,9 +110,9 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    subdomain->edge.global_ids   = global_edge_ids;
    subdomain->global_ids_by_user = 1;
    subdomain->grid_by_user = 1;
-   yac_init_dep_list(&(subdomain->corner.halo_points));
-   yac_init_dep_list(&(subdomain->cell.halo_points));
-   yac_init_dep_list(&(subdomain->edge.halo_points));
+   subdomain->corner.halo_points = yac_dep_list_new();
+   subdomain->cell.halo_points = yac_dep_list_new();
+   subdomain->edge.halo_points = yac_dep_list_new();
    subdomain->corner.global_ranks = global_corner_ranks;
    subdomain->cell.global_ranks = global_cell_ranks;
    subdomain->edge.global_ranks = global_edge_ranks;
@@ -138,19 +138,19 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_corner_ids != NULL && corner_is_on_rank != NULL)
       init_halo_data(corner_is_on_rank, comm_size,
                      yac_get_num_grid_corners(grid),
-                     &(subdomain->corner.halo_points));
+                     subdomain->corner.halo_points);
 
    // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL)
       init_halo_data(cell_is_on_rank, comm_size,
                      yac_get_num_grid_cells(grid),
-                     &(subdomain->cell.halo_points));
+                     subdomain->cell.halo_points);
 
    // if the global ids of the edges are provided
    if (global_edge_ids != NULL && edge_is_on_rank != NULL)
       init_halo_data(edge_is_on_rank, comm_size,
                      yac_get_num_grid_edges(grid),
-                     &(subdomain->edge.halo_points));
+                     subdomain->edge.halo_points);
 
    yac_get_grid_bounding_circle(grid, &(subdomain->extent));
 }
@@ -168,24 +168,24 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
    switch (data_location) {
 
       case (CORNER):
-         halo_points = &(subdomain->corner.halo_points);
+         halo_points = subdomain->corner.halo_points;
          break;
       case (CELL):
-         halo_points = &(subdomain->cell.halo_points);
+         halo_points = subdomain->cell.halo_points;
          break;
       case (EDGE):
-         halo_points = &(subdomain->edge.halo_points);
+         halo_points = subdomain->edge.halo_points;
          break;
       default:
-         yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
-                                    __FILE__, __LINE__);
-         exit(EXIT_FAILURE);
+         yac_internal_abort_message(
+            "ERROR: invalid data location (get_num_halo_points)\n",
+            __FILE__, __LINE__);
    };
 
-   if (halo_points->num_elements == 0)
+   if (yac_get_num_elements(halo_points) == 0)
       return 0;
 
-   return (unsigned)yac_get_total_num_dependencies(*halo_points);
+   return (unsigned)yac_get_total_num_dependencies(halo_points);
 }
 
 struct communicator * yac_get_domain_comm(struct domain * domain) {
@@ -224,7 +224,8 @@ void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
 
    unsigned const * halo_points =
       yac_get_dependencies_of_element(mapping.halo_points, (size_t)rank);
-   size_t num_halo_points = mapping.halo_points.num_deps_per_element[rank];
+   size_t num_halo_points =
+      yac_get_num_dependencies_of_element(mapping.halo_points, (size_t)rank);
 
    *num_points = (unsigned)num_halo_points;
 
@@ -496,9 +497,9 @@ void yac_get_subdomain_extents(struct domain domain,
 static
 void free_subdomain(struct subdomain * subdomain) {
 
-   yac_free_dep_list(&(subdomain->corner.halo_points));
-   yac_free_dep_list(&(subdomain->cell.halo_points));
-   yac_free_dep_list(&(subdomain->edge.halo_points));
+   yac_dep_list_delete(subdomain->corner.halo_points);
+   yac_dep_list_delete(subdomain->cell.halo_points);
+   yac_dep_list_delete(subdomain->edge.halo_points);
 
    if (!subdomain->global_ids_by_user) {
 
@@ -858,13 +859,13 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
 
     switch (location) {
       case (CORNER):
-        halo_points = &(subdomain->corner.halo_points);
+        halo_points = subdomain->corner.halo_points;
         break;
       case (CELL):
-        halo_points = &(subdomain->cell.halo_points);
+        halo_points = subdomain->cell.halo_points;
         break;
       case (EDGE):
-        halo_points = &(subdomain->edge.halo_points);
+        halo_points = subdomain->edge.halo_points;
         break;
       default:
         yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
@@ -872,10 +873,12 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
         exit(EXIT_FAILURE);
     };
 
-    if (yac_get_total_num_dependencies(*halo_points) == 0) continue;
+    if (yac_get_total_num_dependencies(halo_points) == 0) continue;
 
-    for (size_t j = 0; j < halo_points->num_elements; ++j)
-      if (halo_points->num_deps_per_element[j] > 0) tmp_ranks[j] = 1;
+    size_t halo_points_num_elements = yac_get_num_elements(halo_points);
+    for (size_t j = 0; j < halo_points_num_elements; ++j)
+      if (yac_get_num_dependencies_of_element(halo_points, j) > 0)
+         tmp_ranks[j] = 1;
   }
 
   tmp_ranks[comm_rank] = 0;

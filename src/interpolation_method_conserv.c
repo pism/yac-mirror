@@ -2361,7 +2361,7 @@ static inline void orthogonalise_weight_vector(
 }
 
 static size_t get_edge_neigbours(
-  struct grid * grid, unsigned cell_index, struct dep_list neigh_list,
+  struct grid * grid, unsigned cell_index, struct dep_list * neigh_list,
   unsigned * edge_neighs) {
 
   size_t num_edges = yac_get_num_cell_edges(grid, cell_index);
@@ -2374,7 +2374,8 @@ static size_t get_edge_neigbours(
       cell_corner_indices[i] = temp_cell_corner_indices[i];
   }
 
-  size_t num_neighs = neigh_list.num_deps_per_element[cell_index];
+  size_t num_neighs =
+    yac_get_num_dependencies_of_element(neigh_list, (size_t)cell_index);
   unsigned const * neighs =
     yac_get_dependencies_of_element(neigh_list, (size_t)cell_index);
 
@@ -2870,7 +2871,7 @@ static void init_weight_provenance_data(
 
       struct grid * grid = yac_get_subdomain_grid(*domain, i);
       unsigned num_grid_cells = yac_get_num_grid_cells(grid);
-      struct dep_list neigh_list = yac_get_cell_neigh_dep_list(grid);
+      struct dep_list * neigh_list = yac_get_cell_neigh_dep_list(grid);
 
       struct mask *** masks = method_conserv->masks;
       unsigned points_idx = method_conserv->points_idx;

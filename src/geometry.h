@@ -180,15 +180,18 @@ static inline double get_angle (double a_lon, double b_lon) {
 
 /**
  * searches for overlapping cells between grids \n
- * the user needs to provide a dependency list containing an initial search result that is used as a starting point, which is then refined
+ * the user needs to provide a dependency list containing an initial search
+ * result that is used as a starting point, which is then refined
  * @param[in] src_grid source %grid
  * @param[in] tgt_grid target %grid
- * @param[in] initial_src_to_tgt_dep dependency list containing for each source cell a list of target cell that might overlap
- * @param[out] src_to_tgt_dep dependency list containing the result of the search
+ * @param[in] initial_src_to_tgt_dep dependency list containing for each source
+ *                                   cell a list of target cell that might
+ *                                   overlap
+ * @return dependency list containing the result of the search
  */
-void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
-                                 struct dep_list initial_src_to_tgt_dep,
-                                 struct dep_list * src_to_tgt_dep);
+struct dep_list * yac_find_overlapping_cells(
+  struct grid * src_grid, struct grid * tgt_grid,
+  struct dep_list * initial_src_to_tgt_dep);
 
 /**
  * searches for all overlapping cells of a given grid that overlap with a

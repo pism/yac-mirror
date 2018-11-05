@@ -395,8 +395,8 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       size_t new_num_interpolated_points = 0;
       unsigned * new_compact_tgt_to_src_deps =
         malloc(
-          yac_get_total_num_dependencies(*(data->compact_tgt_to_src)) *
-                                         sizeof(*new_compact_tgt_to_src_deps));
+          yac_get_total_num_dependencies(data->compact_tgt_to_src) *
+          sizeof(*new_compact_tgt_to_src_deps));
       size_t new_num_tgt_to_src_deps = 0;
       size_t * new_num_src_per_tgt =
         malloc(*(data->num_interpolated_points) * sizeof(*new_num_src_per_tgt));
@@ -422,15 +422,17 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
         // copy the target to source point dependencies for the current target
         // point
         if (idx < *(data->num_interpolated_points)) {
+           unsigned const * curr_deps =
+              yac_get_dependencies_of_element(
+                 data->compact_tgt_to_src, (size_t)idx);
+           size_t curr_num_deps =
+              yac_get_num_dependencies_of_element(
+                 data->compact_tgt_to_src, (size_t)idx);
            memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
-                  yac_get_dependencies_of_element(*(data->compact_tgt_to_src),
-                                                  (size_t)idx),
-                  data->compact_tgt_to_src->num_deps_per_element[idx] *
+                  curr_deps, curr_num_deps *
                   sizeof(*new_compact_tgt_to_src_deps));
-           new_num_tgt_to_src_deps +=
-              data->compact_tgt_to_src->num_deps_per_element[idx];
-           new_num_src_per_tgt[i] =
-              data->compact_tgt_to_src->num_deps_per_element[idx];
+           new_num_tgt_to_src_deps += curr_num_deps;
+           new_num_src_per_tgt[i] = curr_num_deps;
            new_num_interpolated_points++;
         }
       }
@@ -444,12 +446,13 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
                                        new_num_interpolated_points *
                                        sizeof(*(data->tgt_to_subdomain)));
-      yac_free_dep_list(data->compact_tgt_to_src);
+      yac_dep_list_delete(data->compact_tgt_to_src);
       new_num_src_per_tgt = realloc(new_num_src_per_tgt, new_num_interpolated_points *
                                     sizeof(*new_num_src_per_tgt));
       new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
                                             new_num_tgt_to_src_deps *
                                             sizeof(*new_compact_tgt_to_src_deps));
+      data->compact_tgt_to_src = yac_dep_list_new();
       yac_set_dependencies(data->compact_tgt_to_src, new_num_interpolated_points,
                            new_num_src_per_tgt, new_compact_tgt_to_src_deps);
    }
@@ -493,8 +496,10 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
 
       unsigned const * src_points =
          yac_get_dependencies_of_element(
-            *(data->compact_tgt_to_src), (size_t)i);
-      size_t num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
+            data->compact_tgt_to_src, (size_t)i);
+      size_t num_src_points =
+         yac_get_num_dependencies_of_element(
+            data->compact_tgt_to_src, (size_t)i);
       int const * global_src_ids =
          yac_get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
 
@@ -665,13 +670,14 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    unsigned distance_weighted = method_avg->distance_weighted;
 
    size_t num_tgt_to_src_deps =
-      yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
+      yac_get_total_num_dependencies(data->compact_tgt_to_src);
 
    src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
    num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
    for (i = 0; i < *(data->num_interpolated_points); ++i)
       num_src_per_tgt[i] =
-         (unsigned)(data->compact_tgt_to_src->num_deps_per_element[i]);
+         (unsigned)yac_get_num_dependencies_of_element(
+            data->compact_tgt_to_src, i);
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
@@ -683,8 +689,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       unsigned subdomain_idx = data->tgt_to_subdomain[i];
 
       unsigned const * src_points =
-         yac_get_dependencies_of_element(
-            *(data->compact_tgt_to_src), (size_t)i);
+         yac_get_dependencies_of_element(data->compact_tgt_to_src, (size_t)i);
       int const * global_src_ids =
          yac_get_global_ids(domain, subdomain_idx, CORNER);
 
@@ -942,8 +947,7 @@ do_search_continue_avg(void * user_data,
          method_avg->data_request+1);
 
    free(data->tgt_to_subdomain);
-   yac_free_dep_list(data->compact_tgt_to_src);
-   free(data->compact_tgt_to_src);
+   yac_dep_list_delete(data->compact_tgt_to_src);
    free(data);
 
    if (method_avg->finish_callback != NULL)
@@ -959,13 +963,17 @@ do_search_continue_avg(void * user_data,
  * @param[in]  mask       source points mask
  */
 static void
-check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
+check_mask(enum masked * is_masked, struct dep_list * tgt_to_src,
            struct mask * mask) {
 
-   for (size_t i = 0; i < tgt_to_src.num_elements; ++i) {
-      if (tgt_to_src.num_deps_per_element[i] > 0) {
+   size_t num_tgt = yac_get_num_elements(tgt_to_src);
+   for (size_t i = 0; i < num_tgt; ++i) {
 
-         size_t num_source_points = tgt_to_src.num_deps_per_element[i];
+      size_t num_source_points =
+         yac_get_num_dependencies_of_element(tgt_to_src, i);
+
+      if (num_source_points > 0) {
+
          unsigned const * source_points =
             yac_get_dependencies_of_element(tgt_to_src, i);
 
@@ -988,9 +996,6 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 /**
  * compresses the search results into a single dependency list and an array containing
  * a matching between found target points and an associated local subdomain
- * @param[out] compact_tgt_to_src      dependency list containing for each target point,
- *                                     which can be interpolated by this domain, the
- *                                     associated source points
  * @param[out] tgt_to_subdomain        array containing for each target the local
  *                                     subdomain that contains the source points used
  *                                     to interpolate it
@@ -1009,16 +1014,16 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
  * @param[in]  mask                    mask that is to be used in case partial_coverage is .true.
  * @param[in]  points_idx              which points set of the domain is to be used for
  *                                     the interpolation
+ * @return dependency list containing for each target point, which can be
+ *         interpolated by this domain, the associated source points
  */
- static void
- compact_search_results(struct dep_list * compact_tgt_to_src,
-                        unsigned * tgt_to_subdomain, unsigned * num_interpolated_points,
-                        unsigned num_tgt_points, struct dep_list * tgt_to_src,
-                        unsigned num_subdomains,
-                        enum masked * is_masked,
-                        unsigned use_source_mask,
-                        unsigned partial_coverage,
-                        struct mask *** mask, unsigned points_idx) {
+static struct dep_list *
+compact_search_results(unsigned * tgt_to_subdomain,
+                       unsigned * num_interpolated_points,
+                       unsigned num_tgt_points, struct dep_list ** tgt_to_src,
+                       unsigned num_subdomains, enum masked * is_masked,
+                       unsigned use_source_mask, unsigned partial_coverage,
+                       struct mask *** mask, unsigned points_idx) {
 
    unsigned i, j;
 
@@ -1036,7 +1041,9 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
    // stored in a more compact data format
    for (i = 0; i < num_tgt_points; ++i) {
       for (j = 0; j < num_subdomains; ++j) {
-         if (tgt_to_src[j].num_deps_per_element[i] > 0) {
+         size_t curr_num_deps =
+            yac_get_num_dependencies_of_element(tgt_to_src[j], (size_t)i);
+         if (curr_num_deps > 0) {
             if (!use_source_mask || !is_masked[i]) {
 
                unsigned const * curr_deps =
@@ -1044,16 +1051,14 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
                                  compact_tgt_to_src_deps_array_size,
-                                 num_compact_tgt_to_src_deps +
-                                 tgt_to_src[j].num_deps_per_element[i]);
+                                 num_compact_tgt_to_src_deps + curr_num_deps);
 
                memcpy(compact_tgt_to_src_deps+num_compact_tgt_to_src_deps,
-                      curr_deps, tgt_to_src[j].num_deps_per_element[i] *
+                      curr_deps, curr_num_deps *
                       sizeof(*compact_tgt_to_src_deps));
 
-               num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
-               num_src_per_tgt[*num_interpolated_points] =
-                  tgt_to_src[j].num_deps_per_element[i];
+               num_compact_tgt_to_src_deps += curr_num_deps;
+               num_src_per_tgt[*num_interpolated_points] = curr_num_deps;
 
                tgt_to_subdomain[*num_interpolated_points] = j;
 
@@ -1067,15 +1072,15 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
                                  compact_tgt_to_src_deps_array_size,
-                                 num_compact_tgt_to_src_deps +
-                                 tgt_to_src[j].num_deps_per_element[i]);
+                                 num_compact_tgt_to_src_deps + curr_num_deps);
 
                size_t num_unmasked_source_points = 0;
 
-               for (size_t k = 0; k < tgt_to_src[j].num_deps_per_element[i]; ++k)
+               for (size_t k = 0; k < curr_num_deps; ++k)
                   if (!mask[j][points_idx]->mask[curr_deps[k]])
-                     compact_tgt_to_src_deps[num_compact_tgt_to_src_deps+
-                                             num_unmasked_source_points++] = curr_deps[k];
+                     compact_tgt_to_src_deps[
+                        num_compact_tgt_to_src_deps +
+                        num_unmasked_source_points++] = curr_deps[k];
 
                num_compact_tgt_to_src_deps += num_unmasked_source_points;
                num_src_per_tgt[*num_interpolated_points] =
@@ -1102,9 +1107,11 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
    compact_tgt_to_src_deps = realloc(compact_tgt_to_src_deps,
                                      num_compact_tgt_to_src_deps *
                                      sizeof(*compact_tgt_to_src_deps));
-         
+
+   struct dep_list * compact_tgt_to_src = yac_dep_list_new();
    yac_set_dependencies(compact_tgt_to_src, (size_t)*num_interpolated_points,
                         num_src_per_tgt, compact_tgt_to_src_deps);
+   return compact_tgt_to_src;
 }
 
 static void do_search_interpolation_method_avg(
@@ -1131,22 +1138,19 @@ static void do_search_interpolation_method_avg(
 
       points_idx = method_avg->points_idx;
 
-      struct dep_list * tgt_to_src;
-      unsigned num_subdomains;
-
-      num_subdomains =
+      unsigned num_subdomains =
          yac_get_num_subdomains(method_avg->domain);
-
-      tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
+      struct dep_list ** tgt_to_src =
+         malloc(num_subdomains * sizeof(*tgt_to_src));
 
       struct points *** points = method_avg->points;
 
       // search for the received points in the local data
       for (i = 0; i < num_subdomains; ++i)
-         yac_do_point_search_p3(
+         tgt_to_src[i] = yac_do_point_search_p3(
             yac_get_subdomain_grid_search(
                method_avg->search, i), coordinates_xyz, (size_t)num_points,
-               tgt_to_src+i, points[i][points_idx]);
+               points[i][points_idx]);
 
       // check for masked source points
       enum masked * is_masked;
@@ -1161,19 +1165,18 @@ static void do_search_interpolation_method_avg(
       // indices (independent of the subdomain index)
       struct dep_list * compact_tgt_to_src;
       // contains for each interpolated target point the respective subdomain index
-      unsigned * tgt_to_subdomain;
-
-      compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
-      tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
+      unsigned * tgt_to_subdomain =
+         malloc(num_points * sizeof(*tgt_to_subdomain));
 
       //-------------------------------------------------------------
       // compresses the search results returned by do_point_search_p3
       //-------------------------------------------------------------
-      compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
-                             num_points, tgt_to_src, num_subdomains, is_masked,
-                             method_avg->use_source_mask,
-                             method_avg->partial_coverage, masks,
-                             method_avg->points_idx);
+      compact_tgt_to_src =
+         compact_search_results(tgt_to_subdomain, num_interpolated_points,
+                                num_points, tgt_to_src, num_subdomains,
+                                is_masked, method_avg->use_source_mask,
+                                method_avg->partial_coverage, masks,
+                                method_avg->points_idx);
 
       // if not all points can be interpolated
       if (*num_interpolated_points != num_points) {
@@ -1183,8 +1186,9 @@ static void do_search_interpolation_method_avg(
 
          for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
             for (j = 0; j < num_subdomains; ++j)
-               if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
-                    (!method_avg->use_source_mask ||
+               if (yac_get_num_dependencies_of_element(
+                     tgt_to_src[j], (size_t)i) > 0 &&
+                   (!method_avg->use_source_mask ||
                     (!is_masked[i]) ||
                     ((is_masked[i] == PARTIAL_MASKED) &&
                      (method_avg->partial_coverage))))
@@ -1203,11 +1207,12 @@ static void do_search_interpolation_method_avg(
 
       // if not all points can be interpolated
       if (*num_interpolated_points != num_points)
-         tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
+         tgt_to_subdomain =
+           realloc(tgt_to_subdomain,
+                   *num_interpolated_points * sizeof(*tgt_to_subdomain));
 
       // cleanup
-      for (i = 0; i < num_subdomains; ++i)
-         yac_free_dep_list(tgt_to_src+i);
+      for (i = 0; i < num_subdomains; ++i) yac_dep_list_delete(tgt_to_src[i]);
       free(tgt_to_src);
 
       // store data that is to be passed to do_search_continue_avg

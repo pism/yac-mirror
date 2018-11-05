@@ -306,7 +306,7 @@ static void submain_2(struct communicator * global_comm,
 
    for (unsigned i = 0; i < 2; ++i) {
 
-      struct dep_list const * matching_local_cells =
+      struct dep_list * matching_local_cells =
          yac_get_matching_local_cell_ids(search, i);
 
       if (matching_local_cells == NULL) {
@@ -315,17 +315,18 @@ static void submain_2(struct communicator * global_comm,
         continue;
       }
 
-      if (matching_local_cells->num_elements != 2)
+      if (yac_get_num_elements(matching_local_cells) != 2)
          PUT_ERR("error in global search results\n");
 
       for (size_t subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
-         if (matching_local_cells->num_deps_per_element[subdomain_idx] !=
+         if (yac_get_num_dependencies_of_element(
+                matching_local_cells, subdomain_idx) !=
              ref_num_overlaping_cells[my_rank][i][subdomain_idx])
             PUT_ERR("error in global search results\n");
 
 
          if (!check_ids((int*)yac_get_dependencies_of_element(
-                        *matching_local_cells, subdomain_idx),
+                        matching_local_cells, subdomain_idx),
                         (int*)ref_matching_local_cell_ids[my_rank][i][subdomain_idx],
                         ref_num_overlaping_cells[my_rank][i][subdomain_idx]))
             PUT_ERR("error in global search results\n");
@@ -547,19 +548,20 @@ static void submain_1(struct communicator * global_comm,
 
    for (unsigned i = 2; i < 4; ++i) {
 
-      struct dep_list const * matching_local_cells =
+      struct dep_list * matching_local_cells =
          yac_get_matching_local_cell_ids(search, i);
 
-      if (matching_local_cells->num_elements != 2)
+      if (yac_get_num_elements(matching_local_cells) != 2)
          PUT_ERR("error in global search results\n");
 
       for (size_t subdomain_idx = 0; subdomain_idx < 2; ++subdomain_idx) {
-         if (matching_local_cells->num_deps_per_element[subdomain_idx] !=
+         if (yac_get_num_dependencies_of_element(
+                matching_local_cells, subdomain_idx) !=
              ref_num_overlaping_cells[my_rank][i^2][subdomain_idx])
             PUT_ERR("error in global search results\n");
 
          if (!check_ids((int*)yac_get_dependencies_of_element(
-                        *matching_local_cells, subdomain_idx),
+                        matching_local_cells, subdomain_idx),
                         (int*)ref_matching_local_cell_ids[my_rank][i^2][subdomain_idx],
                         ref_num_overlaping_cells[my_rank][i^2][subdomain_idx]))
             PUT_ERR("error in global search results\n");

@@ -43,8 +43,8 @@ int yac_get_aux_grid_cell_reg2d_common(
 unsigned yac_get_num_corner_edges_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned corner_index);
 
-void yac_generate_cell_neigh_dep_reg2d_common(
-  struct dep_list * cell_to_neigh, unsigned num_cells[2], unsigned cyclic[2]);
+struct dep_list * yac_generate_cell_neigh_dep_reg2d_common(
+  unsigned num_cells[2], unsigned cyclic[2]);
 
 void yac_get_boundary_corners_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned * bnd_corners,

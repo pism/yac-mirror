@@ -48,7 +48,7 @@
 
 typedef struct grid_search * (*grid_search_constructor)(struct grid *);
 
-static void check_dep_lists(struct dep_list * lists);
+static void check_dep_lists(struct dep_list * lists[2]);
 
 int main (void) {
 
@@ -78,23 +78,20 @@ int main (void) {
       }
 
       struct grid * grid_data_a, * grid_data_b;
-      struct dep_list cell_to_vertex_a, cell_to_vertex_b;
-
-      struct dep_list deps;
 
       // set up grid data
-      yac_init_dep_list(&cell_to_vertex_a);
       p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       p_cell_vertices = TO_POINTER(cell_vertices);
-      yac_set_dependencies(&cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
+      struct dep_list * cell_to_vertex_a = yac_dep_list_new();
+      yac_set_dependencies(cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
 
       grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                           9, cell_to_vertex_a);
 
-      yac_init_dep_list(&cell_to_vertex_b);
       p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       p_cell_vertices = TO_POINTER(cell_vertices);
-      yac_set_dependencies(&cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
+      struct dep_list * cell_to_vertex_b = yac_dep_list_new();
+      yac_set_dependencies(cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
 
       grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                           9, cell_to_vertex_b);
@@ -107,22 +104,21 @@ int main (void) {
 
          struct grid_search * search = grid_search_construct[i](grid_data_a);
       
-         yac_do_cell_search(search, grid_data_b, &deps);
+         struct dep_list * deps = yac_do_cell_search(search, grid_data_b);
 
          // test whether the search returned something in deps
-         if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
-             deps.dependencies == NULL)
+         if ((deps == NULL) || (yac_get_num_elements(deps) == 0))
             PUT_ERR("do_cell_search returned no result\n\n")
 
          // test whether the number of found cells is correct
-         if (deps.num_elements != 4)
+         if (yac_get_num_elements(deps) != 4)
             PUT_ERR("wrong number of elements in deps\n")
 
          { // test whether the number of overlaps per cell is correct
             size_t ref_num_deps_per_element[4] = {4,2,2,1};
 
             for (unsigned j = 0; j < 4; ++j)
-               if (deps.num_deps_per_element[j] !=
+               if (yac_get_num_dependencies_of_element(deps, j) !=
                    ref_num_deps_per_element[j])
                   PUT_ERR("wrong number of matching cells in "
                           "deps.num_deps_per_element[j]\n")
@@ -130,21 +126,20 @@ int main (void) {
          { // test whether the right cells were found
             unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
                                              {2,3,-1,-1}, {3,-1,-1,-1}};
-            unsigned const * curr_deps;
 
             for (size_t j = 0; j < 4; ++j) {
 
-               size_t curr_num_deps = 0;
-               curr_deps = yac_get_dependencies_of_element(deps, j);
+               size_t num_matches = 0;
+               unsigned const * curr_deps =
+                  yac_get_dependencies_of_element(deps, j);
+               size_t curr_num_deps =
+                  yac_get_num_dependencies_of_element(deps, j);
 
-               for (size_t k = 0; k < deps.num_deps_per_element[j]; ++k) {
-                  for (size_t l = 0; l < deps.num_deps_per_element[j]; ++l) {
+               for (size_t k = 0; k < curr_num_deps; ++k)
+                  for (size_t l = 0; l < curr_num_deps; ++l)
+                     if (curr_deps[k] == ref_dependencies[j][l]) ++num_matches;
 
-                     if (curr_deps[k] == ref_dependencies[j][l]) ++curr_num_deps;
-                  }
-               }
-
-               if (curr_num_deps != deps.num_deps_per_element[j])
+               if (num_matches != curr_num_deps)
                   PUT_ERR("wrong dependencies in deps\n")
             }
          }
@@ -153,14 +148,14 @@ int main (void) {
       // cleanup
       //---------------
 
-         yac_free_dep_list(&deps);
+         yac_dep_list_delete(deps);
          yac_delete_grid_search(search);
       }
 
       yac_delete_grid(grid_data_a);
       yac_delete_grid(grid_data_b);
-      yac_free_dep_list(&cell_to_vertex_a);
-      yac_free_dep_list(&cell_to_vertex_b);
+      yac_dep_list_delete(cell_to_vertex_a);
+      yac_dep_list_delete(cell_to_vertex_b);
    }
 
    {
@@ -184,21 +179,20 @@ int main (void) {
       }
 
       struct grid * grid_data_a, * grid_data_b;
-      struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
       // set up grid data
-      yac_init_dep_list(&cell_to_vertex_a);
       p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       p_cell_vertices = TO_POINTER(cell_vertices);
-      yac_set_dependencies(&cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
+      struct dep_list * cell_to_vertex_a = yac_dep_list_new();
+      yac_set_dependencies(cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
 
       grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                           9, cell_to_vertex_a);
 
-      yac_init_dep_list(&cell_to_vertex_b);
       p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
       p_cell_vertices = TO_POINTER(cell_vertices);
-      yac_set_dependencies(&cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
+      struct dep_list * cell_to_vertex_b = yac_dep_list_new();
+      yac_set_dependencies(cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
 
       grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                           9, cell_to_vertex_b);
@@ -256,8 +250,8 @@ int main (void) {
 
       yac_delete_grid(grid_data_a);
       yac_delete_grid(grid_data_b);
-      yac_free_dep_list(&cell_to_vertex_a);
-      yac_free_dep_list(&cell_to_vertex_b);
+      yac_dep_list_delete(cell_to_vertex_a);
+      yac_dep_list_delete(cell_to_vertex_b);
    }
 
    { // test cell search for cyclic grids
@@ -292,16 +286,16 @@ int main (void) {
       // testing
       //---------------
 
-      struct dep_list deps[2];
+      struct dep_list * deps[2];
 
       for (unsigned i = 0; i < num_grid_search_construct; ++i) {
 
          struct grid_search * search = grid_search_construct[i](grid_a);
 
-         yac_do_cell_search(search, grid_b, deps + i);
+         deps[i] = yac_do_cell_search(search, grid_b);
 
          // test whether the number of found cells is correct
-         if (deps[i].num_elements != 60)
+         if (yac_get_num_elements(deps[i]) != 60)
             PUT_ERR("error in get_num_elements(deps)\n");
 
          yac_delete_grid_search(search);
@@ -309,8 +303,8 @@ int main (void) {
 
       check_dep_lists(deps);
 
-      yac_free_dep_list(deps+0);
-      yac_free_dep_list(deps+1);
+      yac_dep_list_delete(deps[0]);
+      yac_dep_list_delete(deps[1]);
 
       //---------------
       // cleanup
@@ -328,30 +322,36 @@ static int compare_uint(const void * a, const void * b) {
          ((*(unsigned*)a) < (*(unsigned*)b));
 }
 
-static void check_dep_lists(struct dep_list * lists) {
+static void check_dep_lists(struct dep_list * lists[2]) {
 
    unsigned *results[2] = {NULL, NULL};
    unsigned results_size[2] = {0,0};
 
-   if (lists[0].num_elements != lists[1].num_elements)
+   size_t num_elements[2];
+   num_elements[0] = yac_get_num_elements(lists[0]);
+   num_elements[1] = yac_get_num_elements(lists[1]);
+
+   if (num_elements[0] != num_elements[1])
       PUT_ERR("num_elements does not match\n");
 
-   for (size_t i = 0; i < lists[0].num_elements; ++i) {
+   for (size_t i = 0; i < num_elements[0]; ++i) {
 
-      if (lists[0].num_deps_per_element[i] != lists[1].num_deps_per_element[i])
+      size_t curr_num_deps[2];
+      curr_num_deps[0] = yac_get_num_dependencies_of_element(lists[0], i);
+      curr_num_deps[1] = yac_get_num_dependencies_of_element(lists[1], i);
+
+      if (curr_num_deps[0] != curr_num_deps[1])
          PUT_ERR("num_deps_per_element does not match\n");
 
       for (size_t j = 0; j < 2; ++j) {
 
-         ENSURE_ARRAY_SIZE(results[j], results_size[j],
-                           lists[j].num_deps_per_element[i]);
+         ENSURE_ARRAY_SIZE(results[j], results_size[j], curr_num_deps[j]);
          memcpy(results[j], yac_get_dependencies_of_element(lists[j],i),
-                lists[j].num_deps_per_element[i] * sizeof(**results));
-         qsort(results[j], lists[j].num_deps_per_element[i], sizeof(**results),
-               compare_uint);
+                curr_num_deps[j] * sizeof(**results));
+         qsort(results[j], curr_num_deps[j], sizeof(**results), compare_uint);
       }
 
-      for (size_t j = 0; j < lists[0].num_deps_per_element[i]; ++j)
+      for (size_t j = 0; j < curr_num_deps[0]; ++j)
          if (results[0][j] != results[1][j])
             PUT_ERR("dependencies do not match\n");
    }

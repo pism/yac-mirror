@@ -3512,11 +3512,12 @@ static void check_src_point_cell(
   // the neighbour cells
   if (yac_grid_cell_contains_non_gc_edge(point_grid, src_point_cell_id)) {
 
-    struct dep_list src_point_cell_neighs =
+    struct dep_list * src_point_cell_neighs =
       yac_get_cell_neigh_dep_list(point_grid);
 
     num_src_point_cells_to_check =
-      1 + src_point_cell_neighs.num_deps_per_element[src_point_cell_id];
+      yac_get_num_dependencies_of_element(
+         src_point_cell_neighs, (size_t)src_point_cell_id) + 1;
 
     ENSURE_ARRAY_SIZE(
       *tmp_buffer, *tmp_buffer_size, num_src_point_cells_to_check);
@@ -3682,12 +3683,11 @@ static void do_search_interpolation_method_hcsbb(
     int const * subdomain_global_ids =
       yac_get_global_ids(domain, (unsigned)subdomain_idx, src_location);
 
-    struct dep_list tgt_to_src_point_cell;
-    yac_do_point_search_c3(
-      yac_get_subdomain_grid_search(
-        method_hcsbb->search, (unsigned)subdomain_idx), coordinates_xyz,
-        (size_t)num_points, &tgt_to_src_point_cell, points);
-
+    struct dep_list * tgt_to_src_point_cell =
+      yac_do_point_search_c3(
+        yac_get_subdomain_grid_search(
+          method_hcsbb->search, (unsigned)subdomain_idx), coordinates_xyz,
+          (size_t)num_points, points);
 
     // for each target point
     for (size_t i = 0; i < (size_t)num_points; ++i) {
@@ -3696,7 +3696,7 @@ static void do_search_interpolation_method_hcsbb(
       unsigned const * src_point_cell_ids =
         yac_get_dependencies_of_element(tgt_to_src_point_cell, i);
       size_t num_src_point_cell_ids =
-        tgt_to_src_point_cell.num_deps_per_element[i];
+        yac_get_num_dependencies_of_element(tgt_to_src_point_cell, i);
 
       for (size_t j = 0; j < num_src_point_cell_ids; ++j) {
 
@@ -3744,7 +3744,7 @@ static void do_search_interpolation_method_hcsbb(
       }
     }
 
-    yac_free_dep_list(&tgt_to_src_point_cell);
+    yac_dep_list_delete(tgt_to_src_point_cell);
 
     // give the communicator layer the chance to process messages
     yac_comm_check(domain_comm);

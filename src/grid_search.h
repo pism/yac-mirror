@@ -39,32 +39,36 @@ struct grid_search;
 
 struct grid_search_vtable {
 
-   void (*do_cell_search)(struct grid_search * search, struct grid * grid_data,
-                          struct dep_list * tgt_to_src_cells);
+   struct dep_list *  (*do_cell_search)(struct grid_search * search,
+                                        struct grid * grid_data);
    void (*do_cell_search_single)(struct grid_search * search,
                                  struct grid_cell grid_cell,
                                  size_t * n_cells, size_t * cells_size,
                                  size_t ** cells);
-   void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
-                              struct dep_list * tgt_to_src_cells);
-   void (*do_point_search_c2) (struct grid_search * search, double (*coordinates_xyz)[3],
-                               size_t num_points, struct dep_list * tgt_to_src_cells);
-   void (*do_point_search_c3) (struct grid_search * search, double (*coordinates_xyz)[3],
-                               size_t num_points, struct dep_list * tgt_to_src_cells,
-                               struct points * points);
-   void (*do_point_search_p) (struct grid_search * search, struct grid * grid_data,
-                              struct dep_list * target_to_src_points);
-   void (*do_point_search_p2) (struct grid_search * search, double (*coordinates_xyz)[3],
-                               size_t num_points, struct dep_list * target_to_src_points);
-   void (*do_point_search_p3) (struct grid_search * search, double (*coordinates)[3],
-                               size_t num_points, struct dep_list * target_to_src_points,
-                               struct points * points);
+   struct dep_list * (*do_point_search_c) (struct grid_search * search,
+                                           struct grid * grid_data);
+   struct dep_list * (*do_point_search_c2) (struct grid_search * search,
+                                            double (*coordinates_xyz)[3],
+                                            size_t num_points);
+   struct dep_list * (*do_point_search_c3) (struct grid_search * search,
+                                            double (*coordinates_xyz)[3],
+                                            size_t num_points,
+                                            struct points * points);
+   struct dep_list * (*do_point_search_p) (struct grid_search * search,
+                                           struct grid * grid_data);
+   struct dep_list * (*do_point_search_p2) (struct grid_search * search,
+                                            double (*coordinates_xyz)[3],
+                                            size_t num_points);
+   struct dep_list * (*do_point_search_p3) (struct grid_search * search,
+                                            double (*coordinates)[3],
+                                            size_t num_points,
+                                            struct points * points);
    void (*do_point_search_p4) (struct grid_search * search, double coordinate_xyz[3],
                                size_t * n_points, size_t * points_size,
                                size_t ** points);
-   void (*do_bnd_circle_search) (struct grid_search * search,
-                                 struct bounding_circle * bnd_circles,
-                                 size_t n, struct dep_list * bnd_to_cells);
+   struct dep_list * (*do_bnd_circle_search) (struct grid_search * search,
+                                              struct bounding_circle * bnd_circles,
+                                              size_t n);
    void (*delete_grid_search) (struct grid_search * search);
 };
 
@@ -81,11 +85,10 @@ struct grid_search {
  * does a cell search \n determines for every target cell all overlapping source cells
  * @param[in]  search           grid search object
  * @param[in]  grid_data        grid whose cells are to be searched
- * @param[out] tgt_to_src_cells dependency containing the mapping of target to
- *                              source cells
+ * @return dependency containing the mapping of target to source cells
  */
-void yac_do_cell_search (struct grid_search * search, struct grid * grid_data,
-                         struct dep_list * tgt_to_src_cells);
+struct dep_list * yac_do_cell_search(
+   struct grid_search * search, struct grid * grid_data);
 
 /**
  * does a cell search for a single cell \n determines for the target cell all
@@ -113,11 +116,11 @@ void yac_do_cell_search_single (struct grid_search * search,
  * does a point search \n searches for source cells that match the target corners
  * @param[in]  search           grid search object
  * @param[in]  grid_data        grid whose corners are to be searched
- * @param[out] tgt_to_src_cells dependency list that contains for every target
- *                              grid corner the respective source cell index
+ * @return dependency list that contains for every target grid corner the
+ *         respective source cell index
  */
-void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data,
-                            struct dep_list * tgt_to_src_cells);
+struct dep_list * yac_do_point_search_c(struct grid_search * search,
+                                        struct grid * grid_data);
 
 /**
  * does a point search \n searches for every target point the source cell into
@@ -126,12 +129,12 @@ void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data
  * @param[in]  search           grid search object
  * @param[in]  coordinates_xyz  cartesian coordinates of the target points
  * @param[in]  num_points       number of target points
- * @param[out] tgt_to_src_cells dependency list that contains for every target
- *                              point the respective source cell index
+ * @return dependency list that contains for every target point the respective
+ *         source cell index
  */
-void yac_do_point_search_c2 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], size_t num_points,
-                             struct dep_list * tgt_to_src_cells);
+struct dep_list * yac_do_point_search_c2(struct grid_search * search,
+                                         double (*coordinates_xyz)[3],
+                                         size_t num_points);
 
 /**
  * does a point search \n searches for every target point the source cell into
@@ -140,24 +143,23 @@ void yac_do_point_search_c2 (struct grid_search * search,
  * @param[in]  search           grid search object
  * @param[in]  coordinates_xyz  cartesian coordinates of the target points
  * @param[in]  num_points       number of target points
- * @param[out] tgt_to_src_cells dependency list that contains for every target
- *                              point the respective source cell index
  * @param[in]  points               point set to be used for the search
+ * @return dependency list that contains for every target point the respective
+ *         source cell index
  */
-void yac_do_point_search_c3 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], size_t num_points,
-                             struct dep_list * tgt_to_src_cells,
-                             struct points * points);
+struct dep_list * yac_do_point_search_c3 (struct grid_search * search,
+                                          double (*coordinates_xyz)[3],
+                                          size_t num_points,
+                                          struct points * points);
 /**
  * does a point search \n searches for source cells that matches the target corners
  * @param[in]  search               grid search object
  * @param[in]  grid_data            grid whose corners are to be searched
- * @param[out] target_to_src_points dependency list that contains for every target
- *                                  grid corner the source grid corner indices of
- *                                  the matching cell
+ * @return dependency list that contains for every target grid corner the
+ *         source grid corner indices of the matching cell
  */
-void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data,
-                            struct dep_list * target_to_src_points);
+struct dep_list * yac_do_point_search_p(struct grid_search * search,
+                                        struct grid * grid_data);
 
 /**
  * does a point search\n searches for every target point the source cell into
@@ -166,13 +168,13 @@ void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data
  * @param[in]  search               grid search object
  * @param[in]  coordinates_xyz      cartesian coordinates of the target points
  * @param[in]  num_points           number of target points
- * @param[out] target_to_src_points dependency list that contains for every target point
- *                                  the source points, that build the source cell into
- *                                  which the respective target point falls
+ * @return dependency list that contains for every target point the source
+ *         points, that build the source cell into which the respective
+ *         target point falls
  */
-void yac_do_point_search_p2 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], size_t num_points,
-                             struct dep_list * target_to_src_points);
+struct dep_list * yac_do_point_search_p2 (struct grid_search * search,
+                                          double (*coordinates_xyz)[3],
+                                          size_t num_points);
 /**
  * does a point search\n searches for every target point the source cell into
  * which the point falls\n (source cells are built from the provided point set)\n
@@ -181,16 +183,16 @@ void yac_do_point_search_p2 (struct grid_search * search,
  * @param[in]  search               grid search object
  * @param[in]  coordinates_xyz      cartesian coordinates of the target points
  * @param[in]  num_points           number of target points
- * @param[out] target_to_src_points dependency list that contains for every target point
- *                                  the source points, that build the source cell into
- *                                  which the respective target point falls
  * @param[in]  points               point set to be used for the search
+ * @return dependency list that contains for every target point the source
+ *         points, that build the source cell into which the respective
+ *         target point falls
  * @see global_search_new
  */
-void yac_do_point_search_p3 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], size_t num_points,
-                             struct dep_list * target_to_src_points,
-                             struct points * points);
+struct dep_list * yac_do_point_search_p3 (struct grid_search * search,
+                                          double (*coordinates_xyz)[3],
+                                          size_t num_points,
+                                          struct points * points);
 
 /**
  * does a point search\n searches for the target point the matching source cell\n
@@ -219,11 +221,11 @@ void yac_do_point_search_p4 (struct grid_search * search,
  * @param[in]        search       grid search object
  * @param[in]        bnd_circles  bounding circles
  * @param[in]        n            number of entries in bnd_circles
- * @param[in]        bnd_to_cells results
+ * @return results
  */
-void yac_do_bnd_circle_search (struct grid_search * search,
-                               struct bounding_circle * bnd_circles,
-                               size_t n, struct dep_list * bnd_to_cells);
+struct dep_list * yac_do_bnd_circle_search (struct grid_search * search,
+                                            struct bounding_circle * bnd_circles,
+                                            size_t n);
 
 /**
  * frees all memory associated with a grid search object

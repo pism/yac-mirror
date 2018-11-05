@@ -35,22 +35,22 @@
 #include "grid.h"
 #include "geometry.h"
 
-void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
-                                             struct grid * search_grid_data,
-                                             struct grid * grid_data,
-                                             struct dep_list * target_to_src_points);
+struct dep_list *
+yac_grid_search_utils_do_point_search_p(struct grid_search * search,
+                                        struct grid * search_grid_data,
+                                        struct grid * grid_data);
 
-void yac_grid_search_utils_do_point_search_p2(struct grid_search * search,
-                                              struct grid * search_grid_data,
-                                              double (*coordinates_xyz)[3],
-                                              size_t num_points,
-                                              struct dep_list * target_to_src_points);
+struct dep_list *
+yac_grid_search_utils_do_point_search_p2(struct grid_search * search,
+                                         struct grid * search_grid_data,
+                                         double (*coordinates_xyz)[3],
+                                         size_t num_points);
 
-void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
-                                              double (*coordinates_xyz)[3],
-                                              size_t num_points,
-                                              struct dep_list * target_to_src_points,
-                                              struct points * points);
+struct dep_list *
+yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
+                                         double (*coordinates_xyz)[3],
+                                         size_t num_points,
+                                         struct points * points);
 
 void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                struct grid * search_grid_data,
@@ -59,10 +59,10 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                size_t * points_size,
                                                size_t ** points);
 
-void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
-                                               double (*coordinates_xyz)[3],
-                                               size_t num_points,
-                                               struct dep_list * tgt_to_src_cells,
-                                               struct points * points);
+struct dep_list *
+yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
+                                          double (*coordinates_xyz)[3],
+                                          size_t num_points,
+                                          struct points * points);
 
 #endif // GRID_SEARCH_UTILS_H

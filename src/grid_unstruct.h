@@ -38,7 +38,7 @@
 
 struct grid * yac_unstruct_grid_new(
   double * coordinates_x, double * coordinates_y, unsigned num_vertices,
-  struct dep_list cell_to_vertex);
+  struct dep_list * cell_to_vertex);
 
 struct grid * yac_unpack_unstruct_grid(
   void * buffer, int buffer_size, int * position, struct communicator * comm);

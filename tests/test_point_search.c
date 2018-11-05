@@ -74,24 +74,24 @@ int main (void) {
    }
 
    struct grid * grid_data_a, * grid_data_b;
-   struct dep_list cell_to_vertex_a, cell_to_vertex_b;
+   struct dep_list * cell_to_vertex_a, * cell_to_vertex_b;
 
    { // set up grid data
-   yac_init_dep_list(&cell_to_vertex_a);
    p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
    p_cell_vertices = TO_POINTER(cell_vertices);
+   cell_to_vertex_a = yac_dep_list_new();
    yac_set_dependencies(
-      &cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
+      cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
 
    grid_data_a =
       yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0],
                             9, cell_to_vertex_a);
 
-   yac_init_dep_list(&cell_to_vertex_b);
    p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
    p_cell_vertices = TO_POINTER(cell_vertices);
+   cell_to_vertex_b = yac_dep_list_new();
    yac_set_dependencies(
-      &cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
+      cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
 
    grid_data_b =
       yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1],
@@ -106,9 +106,7 @@ int main (void) {
       for (size_t n = 0; n < num_grid_search_construct; ++n) {
 
          struct grid_search * search = grid_search_construct[n](grid_data_a);
-         struct dep_list deps;
-
-         yac_do_point_search_c(search, grid_data_b, &deps);
+         struct dep_list * deps = yac_do_point_search_c(search, grid_data_b);
 
          {
             size_t ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
@@ -118,19 +116,20 @@ int main (void) {
                PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
             for (size_t i = 0; i < 9; ++i)
-               if (deps.num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(deps, i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
 
             for (size_t i = 0; i < 9; ++i) {
 
-               if (deps.num_deps_per_element[i] == 0) continue;
+               if (yac_get_num_dependencies_of_element(deps, i) == 0) continue;
 
                if (yac_get_dependencies_of_element(deps,i)[0] != ref_deps[i])
                   PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
             }
          }
 
-         yac_free_dep_list(&deps);
+         yac_dep_list_delete(deps);
          yac_delete_grid_search(search);
       }
    }
@@ -140,9 +139,7 @@ int main (void) {
       for (size_t n = 0; n < num_grid_search_construct; ++n) {
 
          struct grid_search * search = grid_search_construct[n](grid_data_a);
-         struct dep_list deps;
-
-         yac_do_point_search_p(search, grid_data_b, &deps);
+         struct dep_list * deps = yac_do_point_search_p(search, grid_data_b);
 
          {
             size_t ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
@@ -154,7 +151,8 @@ int main (void) {
                PUT_ERR("error in do_point_search_p(get_total_num_dependencies(deps))\n");
 
             for (unsigned i = 0; i < 9; ++i)
-               if (deps.num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(deps, i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p(deps.num_deps_per_element[i])\n");
 
             for (size_t i = 0; i < 9; ++i) {
@@ -174,15 +172,15 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&deps);
+         yac_dep_list_delete(deps);
          yac_delete_grid_search(search);
       }
    }
 
    yac_delete_grid(grid_data_a);
    yac_delete_grid(grid_data_b);
-   yac_free_dep_list(&cell_to_vertex_a);
-   yac_free_dep_list(&cell_to_vertex_b);
+   yac_dep_list_delete(cell_to_vertex_a);
+   yac_dep_list_delete(cell_to_vertex_b);
 
    { // test do_point_search_p3 and do_point_search_c3 for YAC_LOCATION_CELL
 
@@ -239,15 +237,13 @@ int main (void) {
          // testing
          //--------------
 
-         struct dep_list search_results[2];
+         struct dep_list * search_results[2];
 
          // do search
-         yac_do_point_search_p3(
-            search, search_points_coord_xyz, num_search_points,
-            &(search_results[0]), &points);
-         yac_do_point_search_c3(
-            search, search_points_coord_xyz, num_search_points,
-            &(search_results[1]), &points);
+         search_results[0] = yac_do_point_search_p3(
+            search, search_points_coord_xyz, num_search_points, &points);
+         search_results[1] = yac_do_point_search_c3(
+            search, search_points_coord_xyz, num_search_points, &points);
 
          { // test p3 data
             size_t ref_num_deps[8] = {0,4,4,0,4,4,4,0};
@@ -258,7 +254,8 @@ int main (void) {
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
 
             for (unsigned i = 0; i < 8; ++i)
-               if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(search_results[0], i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
             for (size_t i = 0; i < 8; ++i) {
@@ -287,14 +284,15 @@ int main (void) {
                PUT_ERR("error in do_point_search_c3(get_total_num_dependencies(search_results))\n");
 
             for (unsigned i = 0; i < 8; ++i)
-               if (search_results[1].num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(search_results[1], i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_c3(search_results[1].num_deps_per_element[i])\n");
 
-            unsigned const * curr_src_cells;
             unsigned num_matches;
             for (size_t i = 0; i < 8; ++i) {
 
-               curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
+               unsigned const * curr_src_cells =
+                  yac_get_dependencies_of_element(search_results[1], i);
 
                num_matches = 0;
 
@@ -308,8 +306,8 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&(search_results[0]));
-         yac_free_dep_list(&(search_results[1]));
+         yac_dep_list_delete(search_results[0]);
+         yac_dep_list_delete(search_results[1]);
          yac_delete_grid_search(search);
       }
 
@@ -372,15 +370,13 @@ int main (void) {
          // testing
          //--------------
 
-         struct dep_list search_results[2];
+         struct dep_list * search_results[2];
 
          // do search
-         yac_do_point_search_p3(
-            search, search_points_coord_xyz, num_search_points,
-            &(search_results[0]), &points);
-         yac_do_point_search_c3(
-            search, search_points_coord_xyz, num_search_points,
-            &(search_results[1]), &points);
+         search_results[0] = yac_do_point_search_p3(
+            search, search_points_coord_xyz, num_search_points, &points);
+         search_results[1] = yac_do_point_search_c3(
+            search, search_points_coord_xyz, num_search_points, &points);
 
          { // test p3 data
             size_t ref_num_deps[10] = {4,4,4,4,4,4,4,0,4,4};
@@ -399,7 +395,8 @@ int main (void) {
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[0]))\n");
 
             for (unsigned i = 0; i < 10; ++i)
-               if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(search_results[0], i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
             for (size_t i = 0; i < 10; ++i) {
@@ -436,14 +433,15 @@ int main (void) {
                PUT_ERR("error in do_point_search_c3(get_total_num_dependencies(search_results[1]))\n");
 
             for (unsigned i = 0; i < 10; ++i)
-               if (search_results[1].num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(search_results[1], i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_c3(search_results[1].num_deps_per_element[i])\n");
 
-            unsigned const * curr_src_cells;
             unsigned num_matches;
             for (size_t i = 0; i < 10; ++i) {
 
-               curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
+               unsigned const * curr_src_cells =
+                  yac_get_dependencies_of_element(search_results[1], i);
 
                num_matches = 0;
 
@@ -457,8 +455,8 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&(search_results[0]));
-         yac_free_dep_list(&(search_results[1]));
+         yac_dep_list_delete(search_results[0]);
+         yac_dep_list_delete(search_results[1]);
          yac_delete_grid_search(search);
       }
 
@@ -529,15 +527,13 @@ int main (void) {
          // testing
          //--------------
 
-         struct dep_list search_results[2];
+         struct dep_list * search_results[2];
 
          // do search
-         yac_do_point_search_p3(
-            search, search_points_coord_xyz, num_search_points,
-            &(search_results[0]), &points);
-         yac_do_point_search_c3(
-            search, search_points_coord_xyz, num_search_points,
-            &(search_results[1]), &points);
+         search_results[0] = yac_do_point_search_p3(
+            search, search_points_coord_xyz, num_search_points, &points);
+         search_results[1] = yac_do_point_search_c3(
+            search, search_points_coord_xyz, num_search_points, &points);
 
          { // test p3 data
             size_t ref_num_deps[8] = {4,4,4,0,4,4,0,4};
@@ -548,13 +544,14 @@ int main (void) {
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[0]))\n");
 
             for (unsigned i = 0; i < 8; ++i)
-               if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(search_results[0], i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
             for (size_t i = 0; i < 8; ++i) {
 
                unsigned const * curr_src_corners =
-                  yac_get_dependencies_of_element(search_results[0],i);
+                  yac_get_dependencies_of_element(search_results[0], i);
 
                unsigned num_matches = 0;
 
@@ -577,14 +574,15 @@ int main (void) {
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[1]))\n");
 
             for (unsigned i = 0; i < 8; ++i)
-               if (search_results[1].num_deps_per_element[i] != ref_num_deps[i])
+               if (yac_get_num_dependencies_of_element(search_results[1], i) !=
+                   ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results[1].num_deps_per_element[i])\n");
 
-            unsigned const * curr_src_cells;
             unsigned num_matches;
             for (size_t i = 0; i < 8; ++i) {
 
-               curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
+               unsigned const * curr_src_cells =
+                  yac_get_dependencies_of_element(search_results[1], i);
 
                num_matches = 0;
 
@@ -598,8 +596,8 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&(search_results[0]));
-         yac_free_dep_list(&(search_results[1]));
+         yac_dep_list_delete(search_results[0]);
+         yac_dep_list_delete(search_results[1]);
          yac_delete_grid_search(search);
       }
 

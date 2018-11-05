@@ -85,7 +85,7 @@ static double get_corner_x_coord_curve2d(struct grid * grid, unsigned corner_ind
 static double get_corner_y_coord_curve2d(struct grid * grid, unsigned corner_index);
 static int get_aux_grid_cell_curve2d(struct grid * grid, unsigned corner_index,
                                      unsigned * cell_indices, enum yac_edge_type * edge_type);
-static struct dep_list get_cell_neigh_dep_list_curve2d(struct grid * grid);
+static struct dep_list * get_cell_neigh_dep_list_curve2d(struct grid * grid);
 static void get_boundary_corners_curve2d(struct grid * grid, unsigned * bnd_corners,
                                          unsigned * num_bnd_corners);
 static struct grid * generate_cell_grid_curve2d(struct grid * grid,
@@ -156,9 +156,9 @@ struct curve2d_grid {
    struct grid_vtable * vtable;
    enum yac_grid_type grid_type;
 
-   struct dep_list cell_to_neigh; //!< dependency list containing cell neighbourhood
-                                  //!< information (automatically generated once it is
-                                  //!< needed)
+   struct dep_list * cell_to_neigh; //!< dependency list containing cell neighbourhood
+                                    //!< information (automatically generated once it is
+                                    //!< needed)
 
    double * cell_corners_x,       //!< latitude data
           * cell_corners_y,       //!< longitude data
@@ -394,9 +394,9 @@ static void generate_cell_neigh_dep_curve2d(struct grid * grid) {
 
   struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-  yac_generate_cell_neigh_dep_reg2d_common(
-    &(curve2d_grid->cell_to_neigh), curve2d_grid->num_cells,
-    curve2d_grid->cyclic);
+  curve2d_grid->cell_to_neigh =
+    yac_generate_cell_neigh_dep_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic);
 }
 
 static void get_boundary_corners_curve2d(struct grid * grid, unsigned * bnd_corners,
@@ -409,11 +409,11 @@ static void get_boundary_corners_curve2d(struct grid * grid, unsigned * bnd_corn
     num_bnd_corners);
 }
 
-static struct dep_list get_cell_neigh_dep_list_curve2d(struct grid * grid) {
+static struct dep_list * get_cell_neigh_dep_list_curve2d(struct grid * grid) {
 
    struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   if (curve2d_grid->cell_to_neigh.num_elements == 0)
+   if (curve2d_grid->cell_to_neigh == NULL)
       generate_cell_neigh_dep_curve2d(grid);
    return curve2d_grid->cell_to_neigh;
 }
@@ -718,7 +718,7 @@ static struct grid * copy_grid_curve2d(struct grid * grid) {
 
    copy->vtable = &curve2d_grid_vtable;
    copy->grid_type = YAC_CURVE2D;
-   yac_init_dep_list(&(copy->cell_to_neigh));
+   copy->cell_to_neigh = NULL;
 
    unsigned x_coords_size = get_size_x_coords_curve2d(grid) * sizeof(*copy->cell_corners_x);
    unsigned y_coords_size = get_size_y_coords_curve2d(grid) * sizeof(*copy->cell_corners_y);
@@ -809,7 +809,7 @@ static void delete_grid_curve2d(struct grid * grid) {
 
    struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   yac_free_dep_list(&(curve2d_grid->cell_to_neigh));
+   yac_dep_list_delete(curve2d_grid->cell_to_neigh);
    if (!curve2d_grid->cell_corners_x_by_user)
       free(curve2d_grid->cell_corners_x);
    if (!curve2d_grid->cell_corners_y_by_user)
@@ -966,7 +966,7 @@ struct grid * yac_curve2d_grid_new(double * coordinates_x, double * coordinates_
    curve2d_grid->vtable = &curve2d_grid_vtable;
    curve2d_grid->grid_type = YAC_CURVE2D;
 
-   yac_init_dep_list(&(curve2d_grid->cell_to_neigh));
+   curve2d_grid->cell_to_neigh = NULL;
 
    curve2d_grid->cell_corners_x = coordinates_x;
    curve2d_grid->cell_corners_y = coordinates_y;
