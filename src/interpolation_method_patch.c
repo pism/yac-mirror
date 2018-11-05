@@ -54,6 +54,7 @@
 #include <string.h>
 #include <math.h>
 #include <assert.h>
+#include <stdint.h>
 
 #include "grid.h"
 #include "interpolation_method.h"
@@ -2001,7 +2002,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                   domain_comm);
            send_msg[index].buffer_size +=
               (size_t)yac_comm_pack_size(
-                  weight_provenance[n].num_overlaps, COMM_SIZE_T, domain_comm);
+                  weight_provenance[n].num_overlaps, COMM_UINT64_T, domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
               unsigned num_corners =
@@ -2044,8 +2045,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-               size_t num_corners =
-                  weight_provenance[n].overlaps[i].SourceCell.num_corners;
+               uint64_t num_corners =
+                  (uint64_t)weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
                yac_comm_pack(&(weight_provenance[n].overlaps[i].rank), 1, COMM_INT,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
@@ -2055,13 +2056,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
                              &send_msg[index].position, domain_comm);
 
-               yac_comm_pack(&num_corners, 1, COMM_SIZE_T,
+               yac_comm_pack(&num_corners, 1, COMM_UINT64_T,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,
                              &send_msg[index].position, domain_comm);
 
                int edge_type[num_corners];
 
-               for ( size_t inum = 0; inum < num_corners; ++inum )
+               for ( uint64_t inum = 0; inum < num_corners; ++inum )
                   edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
 
                yac_comm_pack(edge_type, num_corners, COMM_INT,
@@ -2242,13 +2243,13 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
         yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
                         1, COMM_INT, comm);
-        yac_comm_unpack(msg.buffer, msg.count, &position,
-                        &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
-                        1, COMM_SIZE_T, comm);
+        uint64_t num_corners;
+        yac_comm_unpack(msg.buffer, msg.count, &position, &num_corners,
+                        1, COMM_UINT64_T, comm);
 
-        size_t num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners = (size_t)num_corners;
 
-        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = num_corners;
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = (size_t)num_corners;
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type     =
@@ -2272,7 +2273,7 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
                         num_corners, COMM_DBLE, comm);
 
-        for ( size_t nc = 0; nc < num_corners; ++nc)
+        for ( uint64_t nc = 0; nc < num_corners; ++nc)
            LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nc],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz[nc]);

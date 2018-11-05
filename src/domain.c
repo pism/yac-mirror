@@ -32,6 +32,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 
 #include "utils.h"
 #include "domain.h"
@@ -659,14 +660,14 @@ static void pack_domain_name(
   struct domain * domain, void ** buffer, int * buffer_size, int * position,
   struct communicator * comm) {
 
-  size_t domain_name_len = strlen(domain->name);
+  uint64_t domain_name_len = (uint64_t)strlen(domain->name);
 
   int pack_size = yac_comm_pack_size((int)domain_name_len, COMM_CHAR, comm);
-  pack_size += yac_comm_pack_size(1, COMM_SIZE_T, comm);
+  pack_size += yac_comm_pack_size(1, COMM_UINT64_T, comm);
 
   ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + pack_size);
 
-  yac_comm_pack(&domain_name_len, 1, COMM_SIZE_T,
+  yac_comm_pack(&domain_name_len, 1, COMM_UINT64_T,
                 *buffer, *buffer_size, position, comm);
   yac_comm_pack(domain->name, (int)domain_name_len, COMM_CHAR,
                 *buffer, *buffer_size, position, comm);
@@ -784,9 +785,9 @@ static void unpack_subdomain(
 static char * unpack_domain_name(
   void * buffer, int buffer_size, int * position, struct communicator * comm) {
 
-  size_t domain_name_len;
+  uint64_t domain_name_len;
   yac_comm_unpack(buffer, buffer_size, position, &domain_name_len,
-                  1, COMM_SIZE_T, comm);
+                  1, COMM_UINT64_T, comm);
 
   char * domain_name = malloc((domain_name_len + 1) * sizeof(*domain_name));
   yac_comm_unpack(buffer, buffer_size, position, domain_name,

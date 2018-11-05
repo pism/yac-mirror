@@ -59,6 +59,7 @@
 #include <string.h>
 #include <math.h>
 #include <assert.h>
+#include <stdint.h>
 
 #include "grid.h"
 #include "interpolation_method.h"
@@ -3248,7 +3249,7 @@ do_search_interpolation_method_conserv_continue(
           src_cell_gradients_per_send[i], num_src_cell_gradients_per_send + i);
 
         // number of gradients and gradient weights
-        send_msg[i].buffer_size += yac_comm_pack_size(2, COMM_SIZE_T, comm);
+        send_msg[i].buffer_size += yac_comm_pack_size(2, COMM_UINT64_T, comm);
 
         for (size_t j = 0; j < num_src_cell_gradients_per_send[i]; ++j) {
           size_t n = src_cell_gradients_per_send[i][j].weight_vector->n;
@@ -3256,7 +3257,7 @@ do_search_interpolation_method_conserv_continue(
           send_msg[i].buffer_size +=
             yac_comm_pack_size(1, COMM_INT, comm); // global_id
           send_msg[i].buffer_size +=
-            yac_comm_pack_size(1, COMM_SIZE_T, comm); // n
+            yac_comm_pack_size(1, COMM_UINT64_T, comm); // n
           send_msg[i].buffer_size +=
             n * yac_comm_pack_size(1, COMM_INT, comm); // weight global_id
           send_msg[i].buffer_size +=
@@ -3316,24 +3317,25 @@ do_search_interpolation_method_conserv_continue(
 
         struct weight_vector_3d_subdomain * curr_src_cell_gradients =
           src_cell_gradients_per_send[i];
-        size_t curr_num_gradients = num_src_cell_gradients_per_send[i];
-        size_t curr_num_gradient_weights =
-          num_src_cell_gradient_weights_per_send[i];
+        uint64_t curr_num_gradients =
+          (uint64_t)num_src_cell_gradients_per_send[i];
+        uint64_t curr_num_gradient_weights =
+          (uint64_t)num_src_cell_gradient_weights_per_send[i];
 
-        yac_comm_pack(&curr_num_gradients, 1, COMM_SIZE_T,
+        yac_comm_pack(&curr_num_gradients, 1, COMM_UINT64_T,
                       send_msg[i].cbuffer, send_msg[i].buffer_size,
                       &(send_msg[i].position), comm);
-        yac_comm_pack(&curr_num_gradient_weights, 1, COMM_SIZE_T,
+        yac_comm_pack(&curr_num_gradient_weights, 1, COMM_UINT64_T,
                       send_msg[i].cbuffer, send_msg[i].buffer_size,
                       &(send_msg[i].position), comm);
 
-        for (size_t j = 0; j < curr_num_gradients; ++j) {
+        for (uint64_t j = 0; j < curr_num_gradients; ++j) {
 
           struct weight_vector_3d * curr_src_cell_gradient =
             curr_src_cell_gradients[j].weight_vector;
           unsigned subdomain_id = curr_src_cell_gradients[j].subdomain_id;
           int global_id = curr_src_cell_gradients[j].global_id;
-          size_t n = curr_src_cell_gradient->n;
+          uint64_t n = (uint64_t)curr_src_cell_gradient->n;
           int const * subdomain_global_ids =
             yac_get_global_ids(domain, subdomain_id, CELL);
           unsigned const * global_ranks =
@@ -3342,11 +3344,11 @@ do_search_interpolation_method_conserv_continue(
           yac_comm_pack(&global_id, 1, COMM_INT, send_msg[i].cbuffer,
                         send_msg[i].buffer_size, &(send_msg[i].position),
                         comm);
-          yac_comm_pack(&n, 1, COMM_SIZE_T, send_msg[i].cbuffer,
+          yac_comm_pack(&n, 1, COMM_UINT64_T, send_msg[i].cbuffer,
                         send_msg[i].buffer_size, &(send_msg[i].position),
                         comm);
 
-          for (size_t k = 0; k < n; ++k) {
+          for (uint64_t k = 0; k < n; ++k) {
 
             global_id =
               subdomain_global_ids[curr_src_cell_gradient->data[k].id.local];
@@ -3868,12 +3870,12 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
 
   if (method_conserv->order == 2) {
 
-    size_t num_src_cell_gradients;
-    size_t total_weight_vector_data_3d;
+    uint64_t num_src_cell_gradients;
+    uint64_t total_weight_vector_data_3d;
     yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &num_src_cell_gradients, 1, COMM_SIZE_T, comm);
+                    &num_src_cell_gradients, 1, COMM_UINT64_T, comm);
     yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &total_weight_vector_data_3d, 1, COMM_SIZE_T, comm);
+                    &total_weight_vector_data_3d, 1, COMM_UINT64_T, comm);
 
     struct weight_vector_data_3d * weight_vector_data_3d_buffer =
       malloc(total_weight_vector_data_3d *
@@ -3886,11 +3888,11 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
     curr_remote_gradients->gradients =
       malloc(num_src_cell_gradients *
              sizeof(*(curr_remote_gradients->gradients)));
-    curr_remote_gradients->num_gradients = num_src_cell_gradients;
+    curr_remote_gradients->num_gradients = (size_t)num_src_cell_gradients;
     curr_remote_gradients->weight_vector_data_3d_buffer =
       weight_vector_data_3d_buffer;
     curr_remote_gradients->weight_vector_data_3d_buffer_size =
-      total_weight_vector_data_3d;
+      (size_t)total_weight_vector_data_3d;
     curr_remote_gradients->global_src_cell_ids =
       malloc(num_src_cell_gradients *
              sizeof(*(curr_remote_gradients->global_src_cell_ids)));
@@ -3899,26 +3901,26 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
       malloc(total_weight_vector_data_3d * sizeof(*temp_remote_cells));
     size_t num_remote_cells = 0;
 
-    for (size_t i = 0; i < num_src_cell_gradients; ++i) {
+    for (uint64_t i = 0; i < num_src_cell_gradients; ++i) {
 
       yac_comm_unpack(
         msg.buffer, msg.count, &position,
         curr_remote_gradients->global_src_cell_ids + i, 1, COMM_INT, comm);
 
-      size_t n;
+      uint64_t n;
       yac_comm_unpack(
-        msg.buffer, msg.count, &position, &n, 1, COMM_SIZE_T, comm);
+        msg.buffer, msg.count, &position, &n, 1, COMM_UINT64_T, comm);
 
       struct weight_vector_data_3d * curr_weights =
         weight_vector_data_3d_buffer;
-      weight_vector_data_3d_buffer += n;
+      weight_vector_data_3d_buffer += (size_t)n;
 
       struct weight_vector_3d * curr_weight_vector =
         curr_remote_gradients->gradients + i;
       curr_weight_vector->data = curr_weights;
-      curr_weight_vector->n = n;
+      curr_weight_vector->n = (size_t)n;
 
-      for (size_t j = 0; j < n; ++j, ++num_remote_cells) {
+      for (uint64_t j = 0; j < n; ++j, ++num_remote_cells) {
         int global_id;
         unsigned rank;
         yac_comm_unpack(msg.buffer, msg.count, &position, &global_id, 1,

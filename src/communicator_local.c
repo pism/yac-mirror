@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 
 #include "communicator.h"
 #include "communicator_local.h"
@@ -350,7 +351,7 @@ static unsigned get_data_size(enum yac_comm_data_type type) {
        case COMM_BYTE: return 1;
        case COMM_CHAR: return sizeof(char);
        case COMM_PACKED: return 1;
-       case COMM_SIZE_T: return sizeof(size_t);
+       case COMM_UINT64_T: return sizeof(uint64_t);
        default :
           yac_internal_abort_message(
              "ERROR: invalid datatype in comm_pack_size_local.",

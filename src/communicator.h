@@ -55,7 +55,9 @@ enum yac_comm_data_type {
    COMM_INT,
    COMM_PACKED,
    COMM_BYTE,
-   COMM_SIZE_T,
+   // COMM_SIZE_T, // makes problems on heterogeneous systems
+                   // -> use COMM_UINT64_T instead
+   COMM_UINT64_T,
    COMM_CHAR,
 };
 

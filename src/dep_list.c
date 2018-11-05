@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#include <stdint.h>
 
 #include "dep_list.h"
 #include "utils.h"
@@ -303,45 +304,68 @@ struct dep_list * yac_copy_dep_list(struct dep_list * list) {
       list->num_elements, num_deps_per_element, dependencies);
 }
 
+static void yac_pack_dep_list_uint64(
+  uint64_t num_elements, uint64_t * num_deps_per_element,
+  unsigned * dependencies, int total_num_dependencies, void * buffer,
+  int buffer_size, int * position, struct communicator * comm) {
+
+  yac_comm_pack(&num_elements, 1, COMM_UINT64_T,
+                buffer, buffer_size, position, comm);
+  yac_comm_pack(num_deps_per_element, num_elements, COMM_UINT64_T,
+                buffer, buffer_size, position, comm);
+  yac_comm_pack(dependencies, total_num_dependencies, COMM_UINT,
+                buffer, buffer_size, position, comm);
+}
+
 void yac_pack_dep_list(struct dep_list * list, void * buffer, int buffer_size,
                        int * position, struct communicator * comm) {
 
-  size_t num_elements;
+  if ((list == NULL) || (list->num_elements == 0)) {
 
-  if (list == NULL) {
-    num_elements = 0;
-    yac_comm_pack(&num_elements, 1, COMM_SIZE_T,
+    uint64_t num_elements = 0;
+    yac_comm_pack(&num_elements, 1, COMM_UINT64_T,
                   buffer, buffer_size, position, comm);
-    return;
-  } else {
-    num_elements = list->num_elements;
-  }
 
-  int total_num_dependencies = (int)yac_get_total_num_dependencies(list);
-  yac_comm_pack(&num_elements, 1, COMM_SIZE_T,
-                buffer, buffer_size, position, comm);
-  yac_comm_pack(list->num_deps_per_element, num_elements, COMM_SIZE_T,
-                buffer, buffer_size, position, comm);
-  yac_comm_pack(list->dependencies, total_num_dependencies, COMM_UINT,
-                buffer, buffer_size, position, comm);
+  } else if (sizeof(size_t) == sizeof(uint64_t)) {
+
+    yac_pack_dep_list_uint64(
+      (uint64_t)list->num_elements, (uint64_t*)list->num_deps_per_element,
+      list->dependencies, (int)yac_get_total_num_dependencies(list),
+      buffer, buffer_size, position, comm);
+
+  } else {
+
+    uint64_t * num_deps_per_element_uint64_t =
+      malloc(list->num_elements * sizeof(*num_deps_per_element_uint64_t));
+    for (size_t i = 0; i < list->num_elements; ++i)
+      num_deps_per_element_uint64_t[i] =
+        (uint64_t)list->num_deps_per_element[i];
+
+    yac_pack_dep_list_uint64(
+      (uint64_t)list->num_elements, num_deps_per_element_uint64_t,
+      list->dependencies, (int)yac_get_total_num_dependencies(list),
+      buffer, buffer_size, position, comm);
+
+    free(num_deps_per_element_uint64_t);
+  }
 }
 
 struct dep_list * yac_unpack_dep_list(
   void * buffer, int buffer_size, int * position, struct communicator * comm) {
 
-  size_t num_elements;
+  uint64_t num_elements;
   yac_comm_unpack(buffer, buffer_size, position, &num_elements,
-                  1, COMM_SIZE_T, comm);
+                  1, COMM_UINT64_T, comm);
 
   if (num_elements == 0) return yac_dep_list_new(0, NULL, NULL);
 
-  size_t * num_deps_per_element =
+  uint64_t * num_deps_per_element =
     malloc(num_elements * sizeof(*num_deps_per_element));
   yac_comm_unpack(buffer, buffer_size, position, num_deps_per_element,
-                  (int)num_elements, COMM_SIZE_T, comm);
+                  (int)num_elements, COMM_UINT64_T, comm);
 
-  size_t total_num_dependencies = 0;
-  for (size_t i = 0; i < num_elements; ++i)
+  uint64_t total_num_dependencies = 0;
+  for (uint64_t i = 0; i < num_elements; ++i)
     total_num_dependencies += num_deps_per_element[i];
 
   unsigned * dependencies =
@@ -350,17 +374,38 @@ struct dep_list * yac_unpack_dep_list(
   yac_comm_unpack(buffer, buffer_size, position, dependencies,
                   (int)total_num_dependencies, COMM_UINT, comm);
 
-  return yac_dep_list_new(num_elements, num_deps_per_element, dependencies);
+  if (sizeof(uint64_t) == sizeof(size_t)) {
+
+    return
+      yac_dep_list_new(
+        (size_t)num_elements, (size_t*)num_deps_per_element, dependencies);
+
+  } else {
+
+    size_t * num_deps_per_element_size_t =
+      malloc(num_elements * sizeof(*num_deps_per_element_size_t));
+
+    for (uint64_t i = 0; i < num_elements; ++i)
+      num_deps_per_element_size_t[i] = (size_t)num_deps_per_element[i];
+
+    struct dep_list * list = 
+      yac_dep_list_new(
+        (size_t)num_elements, num_deps_per_element_size_t, dependencies);
+
+    free(num_deps_per_element);
+
+    return list;
+  }
 }
 
 int yac_dep_list_pack_size(struct dep_list * list, struct communicator * comm) {
 
-   if (list == NULL) return yac_comm_pack_size(1, COMM_SIZE_T, comm);
+   if (list == NULL) return yac_comm_pack_size(1, COMM_UINT64_T, comm);
 
   int num_elements = (int)list->num_elements;
   int total_num_dependencies = (int)yac_get_total_num_dependencies(list);
 
-  int pack_size = yac_comm_pack_size(num_elements + 1, COMM_SIZE_T, comm);
+  int pack_size = yac_comm_pack_size(num_elements + 1, COMM_UINT64_T, comm);
   pack_size    += yac_comm_pack_size(total_num_dependencies, COMM_UINT, comm);
 
   return pack_size;
