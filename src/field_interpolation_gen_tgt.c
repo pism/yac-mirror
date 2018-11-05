@@ -399,12 +399,12 @@ static void receive_interpolation_results_callback(
       malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           num_subdomains * sizeof(*num_recv_points_per_subdomain_));
-   curr_recv_msg->list_from = yac_dep_list_new();
-   yac_set_dependencies(curr_recv_msg->list_from, num_subdomains,
-                        num_recv_points_per_subdomain, matching_ids_idx);
-   curr_recv_msg->list_to = yac_dep_list_new();
-   yac_set_dependencies(curr_recv_msg->list_to, num_subdomains,
-                        num_recv_points_per_subdomain_, recv_points);
+   curr_recv_msg->list_from =
+      yac_dep_list_new(
+         num_subdomains, num_recv_points_per_subdomain, matching_ids_idx);
+   curr_recv_msg->list_to =
+      yac_dep_list_new(
+         num_subdomains, num_recv_points_per_subdomain_, recv_points);
 
    free(search_data);
 }

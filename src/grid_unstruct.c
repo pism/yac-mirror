@@ -496,9 +496,8 @@ static void generate_unstruct_edges(struct grid * grid) {
    unsigned * edge_list =
       realloc(temp_edge_list, num_edges * sizeof (*edge_list));
 
-   unstruct_grid->corner_to_corner = yac_dep_list_new();
-   yac_set_dependencies(unstruct_grid->corner_to_corner, (size_t)num_corners,
-                        num_edges_per_corner, edge_list);
+   unstruct_grid->corner_to_corner =
+      yac_dep_list_new((size_t)num_corners, num_edges_per_corner, edge_list);
    unstruct_grid->inv_corner_to_corner =
       yac_invert_dep_list(unstruct_grid->corner_to_corner);
 }
@@ -592,10 +591,8 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
    cell_neigh_dependencies = realloc (cell_neigh_dependencies, total_num_neighs *
                                       sizeof(*cell_neigh_dependencies));
 
-   unstruct_grid->cell_to_neigh = yac_dep_list_new();
-   yac_set_dependencies(
-      unstruct_grid->cell_to_neigh, num_cells, num_neigh_per_cell,
-      cell_neigh_dependencies);
+   unstruct_grid->cell_to_neigh =
+      yac_dep_list_new(num_cells, num_neigh_per_cell, cell_neigh_dependencies);
 
 }
 
@@ -1153,9 +1150,9 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
       realloc(cell_corner_dependencies, num_total_cell_corner_dependencies *
               sizeof (cell_corner_dependencies[0]));
 
-   struct dep_list * cell_to_vertex = yac_dep_list_new();
-   yac_set_dependencies(cell_to_vertex, num_total_cells,
-                        num_corners_per_cell, cell_corner_dependencies);
+   struct dep_list * cell_to_vertex =
+      yac_dep_list_new(
+         num_total_cells, num_corners_per_cell, cell_corner_dependencies);
 
    struct unstruct_grid * cell_grid =
       (struct unstruct_grid *)yac_unstruct_grid_new(
@@ -1243,10 +1240,9 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
             total_num_corners_per_edge_grid_cell *
             sizeof(*corners_of_edge_grid_cells));
 
-  struct dep_list * cell_to_vertex = yac_dep_list_new();
-  yac_set_dependencies(
-    cell_to_vertex, num_edge_grid_cells,
-    num_corners_per_edge_grid_cell, corners_of_edge_grid_cells);
+  struct dep_list * cell_to_vertex =
+    yac_dep_list_new(num_edge_grid_cells, num_corners_per_edge_grid_cell,
+                     corners_of_edge_grid_cells);
 
   {
     struct grid * edge_grid =
@@ -1622,10 +1618,9 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
       total_num_cell_corners += num_corners;
    }
 
-   struct dep_list * cell_to_corner = yac_dep_list_new();
-   yac_set_dependencies(
-      cell_to_corner, (size_t)num_local_cells, num_corners_per_cell,
-      cell_to_corner_dep);
+   struct dep_list * cell_to_corner =
+      yac_dep_list_new(
+         (size_t)num_local_cells, num_corners_per_cell, cell_to_corner_dep);
 
    // get the corner coordinates of the subgrid
 

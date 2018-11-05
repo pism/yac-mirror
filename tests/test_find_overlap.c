@@ -72,9 +72,9 @@ int main (void) {
    // set up initial_src_to_tgt
    p_initial_num_deps_per_element = TO_POINTER(initial_num_deps_per_element);
    p_initial_dependencies = TO_POINTER(initial_dependencies);
-   struct dep_list * initial_src_to_tgt = yac_dep_list_new();
-   yac_set_dependencies(initial_src_to_tgt, 4, p_initial_num_deps_per_element,
-                        p_initial_dependencies);
+   struct dep_list * initial_src_to_tgt =
+      yac_dep_list_new(
+         4, p_initial_num_deps_per_element, p_initial_dependencies);
 
    //---------------
    // testing

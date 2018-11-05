@@ -467,7 +467,6 @@ struct grid * generate_cubed_sphere_grid(unsigned n) {
 
   free(face_id);
 
-  struct dep_list * cell_to_vertex_dep_list = yac_dep_list_new();
   size_t * num_vertices_per_cell =
     malloc(num_cells * sizeof(*num_vertices_per_cell));
 
@@ -485,8 +484,9 @@ struct grid * generate_cubed_sphere_grid(unsigned n) {
   free(y_vertices);
   free(z_vertices);
 
-  yac_set_dependencies(cell_to_vertex_dep_list, (size_t)num_cells,
-                       num_vertices_per_cell, (unsigned*)cell_to_vertex);
+  struct dep_list * cell_to_vertex_dep_list =
+     yac_dep_list_new((size_t)num_cells, num_vertices_per_cell,
+                      (unsigned*)cell_to_vertex);
 
   struct grid * tmp_grid =
      yac_unstruct_grid_new(

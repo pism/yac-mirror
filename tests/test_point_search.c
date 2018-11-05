@@ -79,9 +79,8 @@ int main (void) {
    { // set up grid data
    p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
    p_cell_vertices = TO_POINTER(cell_vertices);
-   cell_to_vertex_a = yac_dep_list_new();
-   yac_set_dependencies(
-      cell_to_vertex_a, 4, p_num_corners_per_cell, p_cell_vertices);
+   cell_to_vertex_a =
+      yac_dep_list_new(4, p_num_corners_per_cell, p_cell_vertices);
 
    grid_data_a =
       yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0],
@@ -89,9 +88,8 @@ int main (void) {
 
    p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
    p_cell_vertices = TO_POINTER(cell_vertices);
-   cell_to_vertex_b = yac_dep_list_new();
-   yac_set_dependencies(
-      cell_to_vertex_b, 4, p_num_corners_per_cell, p_cell_vertices);
+   cell_to_vertex_b =
+      yac_dep_list_new(4, p_num_corners_per_cell, p_cell_vertices);
 
    grid_data_b =
       yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1],

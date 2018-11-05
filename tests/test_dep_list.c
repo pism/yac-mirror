@@ -59,9 +59,8 @@ int main (void) {
    // test initialisation of dependency list
    p_num_deps_per_element = TO_POINTER(num_deps_per_element);
    p_dependencies = TO_POINTER(dependencies);
-   struct dep_list * list = yac_dep_list_new();
-   yac_set_dependencies(
-      list, num_elements, p_num_deps_per_element, p_dependencies);
+   struct dep_list * list =
+      yac_dep_list_new(num_elements, p_num_deps_per_element, p_dependencies);
 
    //---------------
    // testing
@@ -77,10 +76,9 @@ int main (void) {
       unsigned ref_dependencies[9] = {0,1,2,3, 1,3, 2,3, 3};
       size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
       unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
-      struct dep_list * ref_dep_list = yac_dep_list_new();
-      yac_set_dependencies(
-         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
-         p_ref_dependencies);
+      struct dep_list * ref_dep_list =
+         yac_dep_list_new(
+            ref_num_elements, p_ref_num_deps_per_element, p_ref_dependencies);
 
       compare_dep_list(inv_list, ref_dep_list);
 
@@ -122,10 +120,9 @@ int main (void) {
       unsigned ref_dependencies[7] = {0, 0,1, 0,1,2,3};
       size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
       unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
-      struct dep_list * ref_dep_list = yac_dep_list_new();
-      yac_set_dependencies(
-         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
-         p_ref_dependencies);
+      struct dep_list * ref_dep_list =
+         yac_dep_list_new(
+            ref_num_elements, p_ref_num_deps_per_element, p_ref_dependencies);
 
       compare_dep_list(temp_list, ref_dep_list);
 
@@ -144,10 +141,9 @@ int main (void) {
       unsigned ref_dependencies[5] = {1, 2, 1,2,3};
       size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
       unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
-      struct dep_list * ref_dep_list = yac_dep_list_new();
-      yac_set_dependencies(
-         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
-         p_ref_dependencies);
+      struct dep_list * ref_dep_list =
+         yac_dep_list_new(
+            ref_num_elements, p_ref_num_deps_per_element, p_ref_dependencies);
 
       compare_dep_list(temp_list, ref_dep_list);
 
@@ -167,10 +163,9 @@ int main (void) {
       unsigned ref_dependencies[11] = {0, 0,1,2,3, 0,2, 0,1,2,3};
       size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
       unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
-      struct dep_list * ref_dep_list = yac_dep_list_new();
-      yac_set_dependencies(
-         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
-         p_ref_dependencies);
+      struct dep_list * ref_dep_list =
+         yac_dep_list_new(
+            ref_num_elements, p_ref_num_deps_per_element, p_ref_dependencies);
 
       compare_dep_list(temp_list, ref_dep_list);
 
@@ -191,10 +186,9 @@ int main (void) {
       unsigned ref_dependencies[13] = {0,1,2, 0,1, 0,2, 0,1,2,3,4,5};
       size_t * p_ref_num_deps_per_element = TO_POINTER(ref_num_deps_per_element);
       unsigned * p_ref_dependencies = TO_POINTER(ref_dependencies);
-      struct dep_list * ref_dep_list = yac_dep_list_new();
-      yac_set_dependencies(
-         ref_dep_list, ref_num_elements, p_ref_num_deps_per_element,
-         p_ref_dependencies);
+      struct dep_list * ref_dep_list =
+         yac_dep_list_new(
+            ref_num_elements, p_ref_num_deps_per_element, p_ref_dependencies);
 
       compare_dep_list(temp_list, ref_dep_list);
 
@@ -236,7 +230,7 @@ int main (void) {
 
    { // test packing and unpacking of an empty dep_list
 
-      struct dep_list * empty_list = yac_dep_list_new();
+      struct dep_list * empty_list = yac_dep_list_new(0, NULL, NULL);
 
       struct dep_list * unpacked_list[2];
 

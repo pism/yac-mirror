@@ -989,9 +989,9 @@ struct grid * read_icon_grid (char * filename) {
       num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
    free(num_vertices_per_cell);
 
-   struct dep_list * cell_to_vertex_dep_list = yac_dep_list_new();
-   yac_set_dependencies(cell_to_vertex_dep_list, (size_t)nbr_cells,
-                        num_vertices_per_cell_, (unsigned*)cell_to_vertex);
+   struct dep_list * cell_to_vertex_dep_list =
+      yac_dep_list_new((size_t)nbr_cells, num_vertices_per_cell_,
+                       (unsigned*)cell_to_vertex);
 
    struct grid * tmp_grid =
       yac_unstruct_grid_new(

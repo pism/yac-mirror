@@ -1670,10 +1670,9 @@ static void test_edge_grid(
       }
     }
 
-    edge_grid_cell_to_vertex = yac_dep_list_new();
-    yac_set_dependencies(
-      edge_grid_cell_to_vertex, num_edge_grid_cells,
-      num_corners_per_edge_grid_cell, corners_of_edge_grid_cells);
+    edge_grid_cell_to_vertex =
+      yac_dep_list_new(num_edge_grid_cells, num_corners_per_edge_grid_cell,
+                       corners_of_edge_grid_cells);
 
     unsigned num_edge_grid_vertices = yac_get_num_grid_edges(orig_grid);
     ref_edge_grid =
@@ -1826,9 +1825,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1922,9 +1921,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2021,9 +2020,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2103,9 +2102,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2184,9 +2183,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2265,9 +2264,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2401,9 +2400,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
       cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
@@ -2469,9 +2468,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
       cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
@@ -2638,9 +2637,9 @@ int main (void) {
       unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
-      struct dep_list * cell_to_vertex = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2765,9 +2764,9 @@ int main (void) {
          unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct grid * unstruct_grid;
 
-         struct dep_list * cell_to_vertex = yac_dep_list_new();
-         yac_set_dependencies(
-            cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+         struct dep_list * cell_to_vertex =
+           yac_dep_list_new(
+             num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2801,9 +2800,9 @@ int main (void) {
          unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct grid * unstruct_grid;
 
-         struct dep_list * cell_to_vertex = yac_dep_list_new();
-         yac_set_dependencies(
-            cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+         struct dep_list * cell_to_vertex =
+           yac_dep_list_new(
+             num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2888,9 +2887,9 @@ int main (void) {
          struct grid * unstruct_grid;
          struct grid * subgrid;
 
-         struct dep_list * cell_to_vertex = yac_dep_list_new();
-         yac_set_dependencies(
-            cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+         struct dep_list * cell_to_vertex =
+           yac_dep_list_new(
+             num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 

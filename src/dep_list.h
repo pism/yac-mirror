@@ -46,22 +46,25 @@ struct communicator;
  */
 
 /**
- * allocates a new dependency list
+ * allocates and initialises a new dependency list
+ * @param[in] num_elements         number of elements in the dependency list
+ * @param[in] num_deps_per_element array of size num_elements that contains for
+ *                                 each element the number of associated
+ *                                 dependencies
+ * @param[in] dependencies         array that contains all dependencies, entries
+ *                                 0 to num_deps_per_element[0]-1 contain
+ *                                 dependencies for element 0, entries
+ *                                 num_deps_per_element[0] to
+ *                                 num_deps_per_element[0]+num_deps_per_element[1]-1
+ *                                 contain the dependencies for element 1, etc.
  * @return list dependency list
+ * @remark This routine makes no copy of the array passed to it. The array are
+ *         assumed to be on the heap and will be freed by a call to
+ *         \ref yac_dep_list_delete.
  */
-struct dep_list * yac_dep_list_new();
-
-/**
- * initialises dependency list and sets the dependencies (a previous call to init_dep_list is not mandatory)
- * @param[in,out] list dependency list that is to be initialised
- * @param[in] num_elements number of elements in the dependency list
- * @param[in] num_deps_per_element array of size num_elements that contains for each element the number of associated dependencies
- * @param[in] dependencies array that contains all dependencies, entries 0 to num_deps_per_element[0]-1 contain dependencies for element 0, entries num_deps_per_element[0] to num_deps_per_element[0]+num_deps_per_element[1]-1 contain the dependencies for element 1, etc.
- *
- * \remark This routine makes no copy of the array passed to it. The array are assumed to be on the heap and will be freed by a call to \ref yac_free_dep_list.
- */
-void yac_set_dependencies (struct dep_list * list, size_t num_elements,
-                           size_t * num_deps_per_element, unsigned * dependencies);
+struct dep_list * yac_dep_list_new(size_t num_elements,
+                                   size_t * num_deps_per_element,
+                                   unsigned * dependencies);
 
 /**
  * gets number of elements of a given element dependency list

@@ -186,9 +186,9 @@ struct dep_list * yac_find_overlapping_cells(
    src_tgt_dependencies = realloc (src_tgt_dependencies,
       num_total_deps * sizeof (src_tgt_dependencies[0]));
 
-   struct dep_list * src_to_tgt_dep = yac_dep_list_new();
-   yac_set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
-                        src_tgt_dependencies);
+   struct dep_list * src_to_tgt_dep =
+      yac_dep_list_new(
+         num_src_cells, num_tgt_per_src_cell, src_tgt_dependencies);
 
    yac_free_grid_cell(&src_grid_cell);
    free(curr_src_tgt_dependencies);

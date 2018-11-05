@@ -452,9 +452,9 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
                                             new_num_tgt_to_src_deps *
                                             sizeof(*new_compact_tgt_to_src_deps));
-      data->compact_tgt_to_src = yac_dep_list_new();
-      yac_set_dependencies(data->compact_tgt_to_src, new_num_interpolated_points,
-                           new_num_src_per_tgt, new_compact_tgt_to_src_deps);
+      data->compact_tgt_to_src =
+         yac_dep_list_new(new_num_interpolated_points, new_num_src_per_tgt,
+                          new_compact_tgt_to_src_deps);
    }
 }
 
@@ -1108,9 +1108,9 @@ compact_search_results(unsigned * tgt_to_subdomain,
                                      num_compact_tgt_to_src_deps *
                                      sizeof(*compact_tgt_to_src_deps));
 
-   struct dep_list * compact_tgt_to_src = yac_dep_list_new();
-   yac_set_dependencies(compact_tgt_to_src, (size_t)*num_interpolated_points,
-                        num_src_per_tgt, compact_tgt_to_src_deps);
+   struct dep_list * compact_tgt_to_src =
+      yac_dep_list_new((size_t)*num_interpolated_points, num_src_per_tgt,
+                       compact_tgt_to_src_deps);
    return compact_tgt_to_src;
 }
 

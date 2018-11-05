@@ -1081,14 +1081,18 @@ void global_search_receive_results_cont_callback(
                                         (search->num_overlapping_src_processes+1) *
                                         sizeof(*(search->tgt_search_results)));
    // store results
-   search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids =
-      yac_dep_list_new();
-   yac_set_dependencies(
-      search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids,
-      (size_t)num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
-   search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
-   search->tgt_search_results[search->num_overlapping_src_processes].global_tgt_ids = matching_global_cell_ids;
-   search->tgt_search_results[search->num_overlapping_src_processes].num_global_tgt_ids = num_matching_cells;
+   search->tgt_search_results[
+      search->num_overlapping_src_processes].matching_local_cell_ids =
+      yac_dep_list_new((size_t)num_subdomains, num_matching_cells_per_subdomain,
+                       matching_local_cell_ids);
+   search->tgt_search_results[
+      search->num_overlapping_src_processes].rank = msg.src_rank;
+   search->tgt_search_results[
+      search->num_overlapping_src_processes].global_tgt_ids =
+      matching_global_cell_ids;
+   search->tgt_search_results[
+      search->num_overlapping_src_processes].num_global_tgt_ids =
+      num_matching_cells;
    search->num_overlapping_src_processes++;
 
    decrement_num_open_target_requests(search_data);

@@ -81,9 +81,9 @@ struct grid * read_cube_csv_grid(char * filename) {
    for (int i = 0; i < nbr_cells; ++i)
      num_vertices_per_cell[i] = 4;
 
-   struct dep_list * cell_to_vertex_dep_list = yac_dep_list_new();
-   yac_set_dependencies(cell_to_vertex_dep_list, (size_t)nbr_cells,
-                        num_vertices_per_cell, (unsigned*)cell_to_vertex);
+   struct dep_list * cell_to_vertex_dep_list =
+      yac_dep_list_new((size_t)nbr_cells, num_vertices_per_cell,
+                       (unsigned*)cell_to_vertex);
 
    struct grid * tmp_grid =
       yac_unstruct_grid_new(

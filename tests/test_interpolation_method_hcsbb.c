@@ -667,10 +667,9 @@ int main(void) {
     for (size_t i = 0; i < NUM_SRC; ++i) {
       p_num_vertices_per_cell_src = TO_POINTER(num_vertices_per_cell_src[i]);
       p_vertices_of_cell_src = TO_POINTER(vertices_of_cell_src[i]);
-      cell_to_vertex_src[i] = yac_dep_list_new();
-      yac_set_dependencies(
-        cell_to_vertex_src[i], num_cells_src[i],
-        p_num_vertices_per_cell_src, p_vertices_of_cell_src);
+      cell_to_vertex_src[i] =
+        yac_dep_list_new(num_cells_src[i], p_num_vertices_per_cell_src,
+                         p_vertices_of_cell_src);
     }
 
     for (size_t i = 0;

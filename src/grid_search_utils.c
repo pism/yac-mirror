@@ -86,9 +86,8 @@ yac_grid_search_utils_do_point_search_p(struct grid_search * search,
 
    yac_dep_list_delete(tgt_corner_to_src_cell);
 
-   struct dep_list * target_to_src_points = yac_dep_list_new();
-   yac_set_dependencies(
-      target_to_src_points, num_target_corners, num_src_per_tgt, tgt_to_src);
+   struct dep_list * target_to_src_points =
+      yac_dep_list_new(num_target_corners, num_src_per_tgt, tgt_to_src);
    return target_to_src_points;
 }
 
@@ -160,9 +159,8 @@ yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
 
    yac_dep_list_delete(tgt_point_to_src_cell);
 
-   struct dep_list * target_to_src_points = yac_dep_list_new();
-   yac_set_dependencies(
-      target_to_src_points, num_points, num_src_per_tgt, tgt_to_src);
+   struct dep_list * target_to_src_points =
+      yac_dep_list_new(num_points, num_src_per_tgt, tgt_to_src);
    return target_to_src_points;
 }
 
@@ -360,10 +358,9 @@ yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
     realloc(tgt_point_to_src_points_dep,
             total_num_deps * sizeof(*tgt_point_to_src_points_dep));
 
-  struct dep_list * target_to_src_points = yac_dep_list_new();
-  yac_set_dependencies(
-    target_to_src_points, num_points, num_dep_per_tgt_point,
-    tgt_point_to_src_points_dep);
+  struct dep_list * target_to_src_points =
+    yac_dep_list_new(
+      num_points, num_dep_per_tgt_point, tgt_point_to_src_points_dep);
   return target_to_src_points;
 }
 
@@ -676,10 +673,9 @@ yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
     realloc(tgt_point_to_src_cell_dep,
             total_num_deps * sizeof(*tgt_point_to_src_cell_dep));
 
-  struct dep_list * tgt_to_src_cells = yac_dep_list_new();
-  yac_set_dependencies(
-    tgt_to_src_cells, num_points, num_dep_per_tgt_point,
-    tgt_point_to_src_cell_dep);
+  struct dep_list * tgt_to_src_cells =
+    yac_dep_list_new(
+      num_points, num_dep_per_tgt_point, tgt_point_to_src_cell_dep);
   return tgt_to_src_cells;
 
 }

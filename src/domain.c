@@ -44,9 +44,8 @@
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
-static
-void init_halo_data(unsigned const * is_on_rank, size_t num_total_ranks, 
-                    unsigned data_size, struct dep_list * halo_data) {
+static struct dep_list * init_halo_data(
+   unsigned const * is_on_rank, size_t num_total_ranks, unsigned data_size) {
 
    size_t * num_halo_points_per_rank =
       calloc(num_total_ranks, sizeof(*num_halo_points_per_rank));
@@ -90,8 +89,8 @@ void init_halo_data(unsigned const * is_on_rank, size_t num_total_ranks,
    free(rank_offsets);
 
    // generate the dependency list
-   yac_set_dependencies(halo_data, num_total_ranks,
-                        num_halo_points_per_rank, rank_to_point_dependency);
+   return yac_dep_list_new(num_total_ranks, num_halo_points_per_rank,
+                           rank_to_point_dependency);
 }
 
 static
@@ -110,9 +109,9 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    subdomain->edge.global_ids   = global_edge_ids;
    subdomain->global_ids_by_user = 1;
    subdomain->grid_by_user = 1;
-   subdomain->corner.halo_points = yac_dep_list_new();
-   subdomain->cell.halo_points = yac_dep_list_new();
-   subdomain->edge.halo_points = yac_dep_list_new();
+   subdomain->corner.halo_points = NULL;
+   subdomain->cell.halo_points = NULL;
+   subdomain->edge.halo_points = NULL;
    subdomain->corner.global_ranks = global_corner_ranks;
    subdomain->cell.global_ranks = global_cell_ranks;
    subdomain->edge.global_ranks = global_edge_ranks;
@@ -136,21 +135,21 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
 
    // if the global ids of the corners are provided
    if (global_corner_ids != NULL && corner_is_on_rank != NULL)
-      init_halo_data(corner_is_on_rank, comm_size,
-                     yac_get_num_grid_corners(grid),
-                     subdomain->corner.halo_points);
+      subdomain->corner.halo_points =
+         init_halo_data(
+            corner_is_on_rank, comm_size, yac_get_num_grid_corners(grid));
 
    // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL)
-      init_halo_data(cell_is_on_rank, comm_size,
-                     yac_get_num_grid_cells(grid),
-                     subdomain->cell.halo_points);
+      subdomain->cell.halo_points =
+         init_halo_data(
+            cell_is_on_rank, comm_size, yac_get_num_grid_cells(grid));
 
    // if the global ids of the edges are provided
    if (global_edge_ids != NULL && edge_is_on_rank != NULL)
-      init_halo_data(edge_is_on_rank, comm_size,
-                     yac_get_num_grid_edges(grid),
-                     subdomain->edge.halo_points);
+      subdomain->edge.halo_points =
+         init_halo_data(
+            edge_is_on_rank, comm_size, yac_get_num_grid_edges(grid));
 
    yac_get_grid_bounding_circle(grid, &(subdomain->extent));
 }

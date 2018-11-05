@@ -342,10 +342,9 @@ search_on_bucket_grid(
                                             num_total_dependencies *
                                             sizeof(*cell_to_bucket_dependencies));
 
-   struct dep_list * initial_cell_to_bucket = yac_dep_list_new();
-   yac_set_dependencies(
-      initial_cell_to_bucket, num_cells, num_buckets_per_cell,
-      cell_to_bucket_dependencies);
+   struct dep_list * initial_cell_to_bucket =
+      yac_dep_list_new(
+         num_cells, num_buckets_per_cell, cell_to_bucket_dependencies);
 
    //----------------------------------------------
    // generate cell->bucket dependency list
@@ -633,10 +632,9 @@ bucket_search_do_cell_search (struct grid_search * search,
       } // (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j)
    } // (i = 0; i < num_tgt_grid_cells; ++i)
 
-   struct dep_list * initial_tgt_to_src = yac_dep_list_new();
-   yac_set_dependencies(
-      initial_tgt_to_src, num_tgt_grid_cells, initial_num_srcs_per_tgt,
-      initial_tgt_to_src_dependencies);
+   struct dep_list * initial_tgt_to_src =
+      yac_dep_list_new(num_tgt_grid_cells, initial_num_srcs_per_tgt,
+                       initial_tgt_to_src_dependencies);
 
    //----------------------------------------------
    // generate actual src to tgt grid dependencies
@@ -854,9 +852,8 @@ bucket_search_do_point_search_c (struct grid_search * search,
    tgt_to_src_cell = realloc(tgt_to_src_cell, num_total_dependencies *
                              sizeof(*tgt_to_src_cell));
 
-   struct dep_list * tgt_to_src_cells = yac_dep_list_new();
-   yac_set_dependencies(
-      tgt_to_src_cells, num_tgt_corners, num_src_per_tgt, tgt_to_src_cell);
+   struct dep_list * tgt_to_src_cells =
+      yac_dep_list_new(num_tgt_corners, num_src_per_tgt, tgt_to_src_cell);
 
    //-------------
    // free memory
@@ -961,9 +958,8 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
    tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
                               sizeof(tgt_to_src_cell[0]));
 
-   struct dep_list * tgt_to_src_cells = yac_dep_list_new();
-   yac_set_dependencies(tgt_to_src_cells, num_points,
-                        num_src_per_tgt, tgt_to_src_cell);
+   struct dep_list * tgt_to_src_cells =
+      yac_dep_list_new(num_points, num_src_per_tgt, tgt_to_src_cell);
    //-------------
    // free memory
    //-------------
