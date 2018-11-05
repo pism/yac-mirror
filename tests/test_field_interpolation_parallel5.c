@@ -61,10 +61,16 @@
 #include "field_interpolation_gen_tgt.h"
 #include "weight_file_common.h"
 
-#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
+#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
+
+int main(int argc, char *argv[]) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void
 generate_ref_weights();
-#endif
 
 static void submain_src(struct communicator * global_comm,
                         struct communicator * domain_comm);
@@ -203,10 +209,6 @@ int mapping_on_source;
 
 int main(int argc, char *argv[]) {
 
-#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
-   return EXIT_SKIP_TEST;
-#else
-
   if (argc != 2) {
     PUT_ERR("wrong number of arguments\n");
     return TEST_EXIT_CODE;
@@ -257,7 +259,6 @@ int main(int argc, char *argv[]) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-#endif
 }
 
 static void submain_tgt(struct communicator * global_comm,
@@ -369,9 +370,7 @@ static void submain_tgt(struct communicator * global_comm,
       //---------------------------
 
       // ensure that the weight file has been written
-#ifdef USE_MPI
       MPI_Barrier(MPI_COMM_WORLD);
-#endif
 
       double ref_target_field[2][6];
 
@@ -551,9 +550,7 @@ static void submain_src(struct communicator * global_comm,
       //------------------------------
 
       // ensure that the weight file has been written
-#ifdef USE_MPI
       MPI_Barrier(MPI_COMM_WORLD);
-#endif
 
       if (my_rank == 0) {
         enum yac_location ref_src_locations[1] = {CORNER};
@@ -597,7 +594,6 @@ static void submain_src(struct communicator * global_comm,
    }
 }
 
-#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
 static void
 generate_ref_weights() {
 
@@ -614,4 +610,4 @@ generate_ref_weights() {
   for (unsigned i = 0; i < num_links_file; ++i)
     ref_weights[tgt_address_file[i] * 4 + (i & 3)] = weights_file[i];
 }
-#endif
+#endif // !(defined(USE_MPI) && defined(HAVE_C_NETCDF))

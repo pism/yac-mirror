@@ -42,6 +42,7 @@
 #include "weight_file_common.h"
 #include "points.h"
 #include "interpolation_method_file.h"
+#include "utils.h"
 
 #ifdef HAVE_C_NETCDF
 
@@ -560,6 +561,22 @@ void write_weight_file(char const * file_name, int const * src_id,
                        char const * src_grid_name,
                        char const * tgt_grid_name) {
 
+  UNUSED(file_name);
+  UNUSED(src_id);
+  UNUSED(tgt_id);
+  UNUSED(weights);
+  UNUSED(num_links);
+  UNUSED(src_locations);
+  UNUSED(num_src_fields);
+  UNUSED(num_links_per_src_field);
+  UNUSED(tgt_id_fixed);
+  UNUSED(num_fixed_tgt);
+  UNUSED(fixed_values);
+  UNUSED(num_tgt_per_fixed_value);
+  UNUSED(num_fixed_values);
+  UNUSED(tgt_location);
+  UNUSED(src_grid_name);
+  UNUSED(tgt_grid_name);
   yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
                              "netcdf support", __FILE__, __LINE__);
 }
@@ -578,6 +595,21 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        char const * ref_src_grid_name,
                        char const * ref_tgt_grid_name) {
 
+  UNUSED(file_name);
+  UNUSED(ref_src_address);
+  UNUSED(ref_tgt_address);
+  UNUSED(ref_weights);
+  UNUSED(ref_num_links);
+  UNUSED(ref_src_locations);
+  UNUSED(ref_num_src_fields);
+  UNUSED(ref_num_links_per_src_field);
+  UNUSED(ref_tgt_id_fixed);
+  UNUSED(ref_fixed_values);
+  UNUSED(ref_num_tgt_per_fixed_value);
+  UNUSED(ref_num_fixed_values);
+  UNUSED(ref_tgt_location);
+  UNUSED(ref_src_grid_name);
+  UNUSED(ref_tgt_grid_name);
   yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
                              "netcdf support", __FILE__, __LINE__);
 }

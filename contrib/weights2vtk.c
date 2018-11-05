@@ -82,6 +82,12 @@ struct grid_config {
   enum grid_type type;
 };
 
+#ifdef HAVE_C_NETCDF
+static void parse_arguments(int argc, char ** argv,
+                            struct grid_config * src_grid_config,
+                            struct grid_config * tgt_grid_config,
+                            char const ** weight_filename,
+                            char const ** vtk_filename);
 static int file_exists(char const * filename);
 static void read_link_data(char const * weight_filename, int src_address_offset,
                            int tgt_address_offset, struct link_data ** links,
@@ -91,12 +97,8 @@ static void read_link_data(char const * weight_filename, int src_address_offset,
 static void write_data_to_file(char const * filename, struct grid * src_grid,
                                struct grid * tgt_grid, struct link_data * links,
                                unsigned num_links);
-static void parse_arguments(int argc, char ** argv,
-                            struct grid_config * src_grid_config,
-                            struct grid_config * tgt_grid_config,
-                            char const ** weight_filename,
-                            char const ** vtk_filename);
 static struct grid * create_grid(struct grid_config grid_config);
+#endif
 
 #ifdef HAVE_C_NETCDF
 int main(int argc, char ** argv) {

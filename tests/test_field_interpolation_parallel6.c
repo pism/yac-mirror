@@ -67,11 +67,17 @@
 #define NUM_CELLS_X_2 64
 #define NUM_CELLS_Y_2 64
 
-#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
+#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
+
+int main(int argc, char *argv[]) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void generate_input_weights();
 
 static void generate_ref_weights();
-#endif
 
 static void submain_src(struct communicator * global_comm,
                         struct communicator * domain_comm);
@@ -105,10 +111,6 @@ double global_coordinates_y[NUM_CELLS_X + 1];
 int mapping_on_source;
 
 int main(int argc, char *argv[]) {
-
-#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
-   return EXIT_SKIP_TEST;
-#else
 
    if (argc != 2) {
       PUT_ERR("wrong number of arguments\n");
@@ -158,7 +160,6 @@ int main(int argc, char *argv[]) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-#endif
 }
 
 static void submain_tgt(struct communicator * global_comm,
@@ -264,9 +265,7 @@ static void submain_tgt(struct communicator * global_comm,
       //---------------------------
 
       // ensure that the weight file has been written
-#ifdef USE_MPI
       MPI_Barrier(MPI_COMM_WORLD);
-#endif
 
       double ref_target_field[NUM_CELLS_X*NUM_CELLS_Y];
 
@@ -561,9 +560,7 @@ static void submain_src(struct communicator * global_comm,
       //------------------------------
 
       // ensure that the weight file has been written
-#ifdef USE_MPI
       MPI_Barrier(MPI_COMM_WORLD);
-#endif
 
       if (my_rank == 0) {
         enum yac_location ref_src_locations[1] = {CORNER};
@@ -605,7 +602,6 @@ static void submain_src(struct communicator * global_comm,
    }
 }
 
-#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
 static void
 generate_input_weights() {
 
@@ -650,4 +646,4 @@ generate_ref_weights() {
           [tgt_address_file[i][j][k]/NUM_CELLS_X]
           [tgt_address_file[i][j][k]%NUM_CELLS_X][k] = weights_file[i][j][k];
 }
-#endif
+#endif // !(defined(USE_MPI) && defined(HAVE_C_NETCDF))

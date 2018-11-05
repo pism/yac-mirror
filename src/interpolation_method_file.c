@@ -738,6 +738,12 @@ read_link_data(struct link_data ** links, unsigned * num_links,
     (*links)[i].weight = weights[i];
 
   free(weights);
+#else
+  UNUSED(src_locations);
+  UNUSED(num_pointsets);
+  UNUSED(src_grid_name);
+  UNUSED(tgt_grid_name);
+  UNUSED(ncid);
 #endif
 }
 
@@ -2273,6 +2279,8 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
 
   *num_tgt_indices = num_fixed_tgt;
   *num_fixed_values = num_fixed_values_;
+#else
+  UNUSED(ncid);
 #endif
 }
 
@@ -2620,15 +2628,16 @@ yac_new_interpolation_method_file(struct global_search * search,
   get_io_proc_setup(
     comm_size, comm_rank, io_proc_step, &num_io_procs, &is_io_proc);
 
-  int ncid, status;
+  int ncid;
 #ifndef HAVE_C_NETCDF
+  ncid = -1;
   yac_internal_abort_message("ERROR(yac_new_interpolation_method_file): "
                              "HAVE_C_NETCDF not defined", __FILE__, __LINE__);
 #else
   // open weight file on io processes
   if (is_io_proc) {
-    status = nc_open(file_name, NC_NOWRITE, &ncid);
-    if (nc_open(file_name, NC_NOWRITE, &ncid) != NC_NOERR) handle_error(status);
+    int status = nc_open(file_name, NC_NOWRITE, &ncid);
+    if (status != NC_NOERR) handle_error(status);
   }
 #endif
 
@@ -2648,7 +2657,7 @@ yac_new_interpolation_method_file(struct global_search * search,
 #ifdef HAVE_C_NETCDF
   // close weight file on io processes
   if (is_io_proc) {
-    status = nc_close(ncid);
+    int status = nc_close(ncid);
     if (status != NC_NOERR) handle_error(status);
   }
 #endif

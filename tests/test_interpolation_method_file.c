@@ -58,13 +58,17 @@
 double const tol = 1e-7;
 double const err_tol = 1e-14;
 
+#ifndef HAVE_C_NETCDF
+
+int main (void) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void finish_callback(void * user_data);
 
 int main (void) {
-
-#ifndef HAVE_C_NETCDF
-   return EXIT_SKIP_TEST;
-#endif
 
    { // simple weight file interpolation (one link per target point) with two
      // source processes and a single target process the source fields have two
@@ -1329,4 +1333,5 @@ int main (void) {
 static void finish_callback(void * user_data) {
   ++*((unsigned*)user_data);
 }
+#endif // HAVE_C_NETCDF
 

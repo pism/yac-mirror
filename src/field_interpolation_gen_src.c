@@ -2214,6 +2214,7 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
 static void
 write_fixed_to_file(struct temp_fixed_io_proc_data * temp_data) {
 
+  UNUSED(temp_data);
   yac_internal_abort_message("ERROR(write_fixed_to_file): NETCDF not available",
                              __FILE__, __LINE__);
 }
@@ -2221,6 +2222,7 @@ write_fixed_to_file(struct temp_fixed_io_proc_data * temp_data) {
 static void
 write_links_to_file(struct temp_link_io_proc_data * temp_data) {
 
+  UNUSED(temp_data);
   yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
                              __FILE__, __LINE__);
 }
@@ -2384,6 +2386,8 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
 
 static void
 create_weight_file(struct temp_weight_file_data * weight_file_data) {
+
+  UNUSED(weight_file_data);
 
   yac_internal_abort_message("ERROR(create_weight_file): NETCDF not available",
                              __FILE__, __LINE__);

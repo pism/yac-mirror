@@ -61,7 +61,7 @@ int main(void) {
 
 #ifndef HAVE_C_NETCDF
    return EXIT_SKIP_TEST;
-#endif
+#else
 
    int component_id = yac_pointer_to_unique_id(NULL);
 
@@ -977,4 +977,5 @@ int main(void) {
    }
 
    return TEST_EXIT_CODE;
+#endif // HAVE_C_NETCDF
 }
