@@ -349,7 +349,7 @@ test_communicator_local_fail_x_SOURCES = test_communicator_local_fail.c tests.c
 test_read_icon_parallel_x_SOURCES = test_read_icon_parallel.c tests.c test_common.c
 test_read_icon_parallel_x_LDADD = ../contrib/libgridio.a $(LDADD)
 
-AUTOMAKE_OPTIONS = color-tests
+AUTOMAKE_OPTIONS = color-tests serial-tests
 
 clean-local:
 	-rm -f *.$(FCMODEXT) i.*.L
