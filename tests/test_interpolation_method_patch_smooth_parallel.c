@@ -351,12 +351,12 @@ static void source_main(struct communicator * global_comm,
                    polynom_order, gauss_order );
 
      // results should be identical! ref_out_data needs some more work.
-     double epsilon = 4.0;
-     if (fabs(1.0 -
-              ref_out_data[my_source_rank][i] / send_buffer[i]) > epsilon) {
+     double epsilon = 0.2; // 20% Error
+     double rel_error = fabs(1.0 - send_buffer[i] / ref_out_data[my_source_rank][i]);
+     if ( rel_error > epsilon) {
        PUT_ERR("wrong result buffer\n");
-       printf ("wrong results           [%u] %u : %.15f %.15f \n",
-               my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
+       printf ("wrong results           [%u] %u : %.15f %.15f %.4f \n",
+               my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i], rel_error );
      }
    }
 
@@ -573,7 +573,6 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
   double *abscissa_3d;
   double *sampling_points;
 
-  double *PT_target;
   double *PT;
 
   unsigned num_coefficients = yac_get_num_polynomial_coefficients ( polynom_order );
@@ -588,7 +587,6 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
   abscissa_3d = malloc ( num_gauss_points * 3 * sizeof(*abscissa_3d));
   sampling_points = malloc ( num_sampling_points * MAX_POLYGON_SIZE * 3 * sizeof(*sampling_points));
 
-  PT_target =  malloc ( num_coefficients * sizeof(*PT_target));
   PT = malloc ( MAX_POLYGON_SIZE * num_sampling_points * num_coefficients * sizeof(*PT) );
 
   // get the sampling points for the whole patch_smooth
@@ -658,16 +656,12 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
   unsigned num_points = ipoly * num_sampling_points;
   yac_set_polynomial_terms ( polynom_order, num_points, sampling_points, target_xyz, PT );
 
-  // 2nd) Get the polynomial for the target point
-
-  yac_set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
-
-  // 3rd) Get the weights for the target point
+  // 2nd) Get the weights for the target pointep
 
   for ( nc = 0; nc < MAX_POLYGON_SIZE; ++nc ) weight[nc] = 0.0;
 
-  yac_patch_P0weights ( num_points, num_coefficients, ipoly, num_total_sampling_points,
-                        PT_target, PT, weight );
+  yac_patch_P0weights_opt ( num_points, num_coefficients, ipoly, num_total_sampling_points,
+                        PT, weight );
 
   //for ( nc = 0; nc < ipoly; ++nc )
   //   printf ( "Target Cell %d %d : Source Cell %d %d -> Source Cell ID %d: Patch %f\n",
@@ -690,7 +684,6 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
   free(sampling_points);
 
   free(PT);
-  free(PT_target);
 
   return value;
 }
