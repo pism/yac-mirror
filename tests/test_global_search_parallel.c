@@ -49,6 +49,14 @@
 #include "domain.h"
 #include "global_search.h"
 
+#ifndef USE_MPI
+
+int main (void) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void submain_1(struct communicator * global_comm,
                       struct communicator * domain_comm);
 
@@ -70,10 +78,6 @@ static int check_ids(int const * ids_a, int const * ids_b, size_t num_ids) {
 }
 
 int main (void) {
-
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
 
    struct communicator * global_comm;
 
@@ -103,7 +107,6 @@ int main (void) {
    MPI_Finalize();
 
    return TEST_EXIT_CODE;
-#endif
 }
 
 /*
@@ -580,3 +583,4 @@ static void submain_1(struct communicator * global_comm,
    for (unsigned i = 0; i < 2; ++i)
       yac_delete_grid(grid[i]);
 }
+#endif // USE_MPI

@@ -58,6 +58,14 @@
 
 #define MAX_COLLECTION_SIZE (10)
 
+#ifndef USE_MPI
+
+int main(void) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void target_main(struct communicator * global_comm,
                         struct communicator * target_comm);
 
@@ -67,10 +75,6 @@ static void source_main(struct communicator * global_comm,
 int mapping_on_source;
 
 int main(int argc, char *argv[]) {
-
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
 
    if (argc != 2) {
       PUT_ERR("wrong number of arguments\n");
@@ -113,7 +117,6 @@ int main(int argc, char *argv[]) {
    MPI_Finalize();
 
    return TEST_EXIT_CODE;
-#endif
 }
 
 /*
@@ -551,3 +554,4 @@ static void target_main(struct communicator * global_comm,
 
    yac_reset_interpolation_method();
 }
+#endif // USE_MPI

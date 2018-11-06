@@ -49,6 +49,16 @@
 #include "domain.h"
 #include "global_search.h"
 
+#ifndef USE_MPI
+
+int main (void) {
+
+   return EXIT_SKIP_TEST;
+
+}
+
+#else
+
 static void target_main(struct communicator * global_comm,
                         struct communicator * target_comm);
 
@@ -56,10 +66,6 @@ static void source_main(struct communicator * global_comm,
                         struct communicator * source_comm);
 
 int main (void) {
-
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
 
    struct communicator * global_comm = yac_mpi_comm_new();
 
@@ -88,7 +94,6 @@ int main (void) {
    MPI_Finalize();
 
    return TEST_EXIT_CODE;
-#endif
 }
 
 static void source_main(struct communicator * global_comm,
@@ -353,3 +358,4 @@ static void target_main(struct communicator * global_comm,
    yac_free_domain(&domain);
    yac_delete_grid(grid);
 }
+#endif // USE_MPI

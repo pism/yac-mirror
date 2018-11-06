@@ -272,7 +272,8 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
 void yac_get_localcomm ( int *comm, int comp_id ) {
 
-  comm = 0;
+  UNUSED(comp_id);
+  *comm = 0;
 
   return;
 }
@@ -281,7 +282,8 @@ void yac_get_localcomm ( int *comm, int comp_id ) {
 
 void yac_cget_localcomm ( int * comm, int comp_id ) {
 
-  comm = 0;
+  UNUSED(comp_id);
+  *comm = 0;
 
   return;
 }
@@ -339,7 +341,9 @@ void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const cha
 
 void yac_get_pair_rootcomm ( int *comm, const char * comp_name1, const char * comp_name2 ) {
 
-  comm = 0;
+  UNUSED(comp_name1);
+  UNUSED(comp_name2);
+  *comm = 0;
 
   return;
 }
@@ -348,7 +352,9 @@ void yac_get_pair_rootcomm ( int *comm, const char * comp_name1, const char * co
 
 void yac_cget_pair_rootcomm ( int * comm, const char * comp_name1, const char * comp_name2 ) {
 
-  comm = 0;
+  UNUSED(comp_name1);
+  UNUSED(comp_name2);
+  *comm = 0;
 
   return;
 }

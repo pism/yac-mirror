@@ -56,6 +56,14 @@
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
 
+#ifndef USE_MPI
+
+int main(void) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void submain_src(struct communicator * global_comm,
                  struct communicator * domain_comm);
 
@@ -65,10 +73,6 @@ static void submain_tgt(struct communicator * global_comm,
 int mapping_on_source;
 
 int main(int argc, char *argv[]) {
-
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
 
    if (argc != 2) {
       PUT_ERR("wrong number of arguments\n");
@@ -109,7 +113,6 @@ int main(int argc, char *argv[]) {
    MPI_Finalize();
 
    return TEST_EXIT_CODE;
-#endif
 }
 
 /*
@@ -988,3 +991,4 @@ static void submain_src(struct communicator * global_comm,
    for (i = 0; i < 2; ++i)
       yac_delete_grid(grid[i]);
 }
+#endif // USE_MPI

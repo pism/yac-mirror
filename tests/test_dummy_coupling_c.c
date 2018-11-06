@@ -50,6 +50,14 @@
 #define NBR_VERTICES 4
 #define NBR_SUBDOMAIN_IDS 1
 
+#ifndef USE_MPI
+
+int main(void) {
+  return EXIT_SKIP_TEST;
+}
+
+#else
+
 const char * fieldName[] = { "TAUX",    // bundled field containing two components
                              "TAUY",    // bundled field containing two components
                              "SFWFLX",  // bundled field containing three components
@@ -103,7 +111,6 @@ int main (void) {
 
   int size, rank;
 
-#ifdef USE_MPI
   MPI_Init (0, NULL);
 
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -129,14 +136,11 @@ int main (void) {
   }
 
   MPI_Finalize ();
-#endif
 
   return TEST_EXIT_CODE;
 }
 
 /* -------------------------------------------------------------------- */
-
-#ifdef USE_MPI
 
 static void dummy_atmosphere () {
 
@@ -705,4 +709,4 @@ static void dummy_io () {
   yac_cfinalize ();
 
 }
-#endif
+#endif // USE_MPI

@@ -54,6 +54,14 @@
 #include "interpolation_method_check.h"
 #include "yac_interface.h"
 
+#if !(defined(USE_XML2) && defined(USE_MPI))
+
+int main (void) {
+  return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void check_constructor(void * user_data);
 
 static void check_do_search(
@@ -64,8 +72,6 @@ static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
                                          unsigned src_config[3][4][2]);
 
 int main (void) {
-
-#if defined(USE_XML2) && defined(USE_MPI)
 
   yac_world_comm = yac_mpi_comm_new();
   int rank = yac_get_comm_rank(yac_world_comm);
@@ -379,12 +385,6 @@ int main (void) {
   if (rank == 0) unlink(xml_config_filename);
 
   return TEST_EXIT_CODE;
-
-#else // USE_XML2 && USE_MPI
-
-  return EXIT_SKIP_TEST;
-
-#endif // USE_XML2 && USE_MPI
 }
 
 static void check_constructor(void * user_data) {
@@ -432,3 +432,5 @@ static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
 
   return num_configs;
 }
+
+#endif // USE_XML2 && USE_MPI

@@ -53,6 +53,14 @@
 #include "sphere_part.h"
 #include "nnn_search.h"
 
+#ifndef USE_MPI
+
+int main (void) {
+  return EXIT_SKIP_TEST;
+}
+
+#else
+
 // corner and cell ids for a 7 x 7 grid (x == request point position)
 
 // 56-----57-----58-----59-----60-----61-----62-----63
@@ -239,10 +247,6 @@ static struct request_point * generate_ref_request_points(
   unsigned my_rank);
 
 int main (void) {
-
-#ifndef USE_MPI
-  return EXIT_SKIP_TEST;
-#else
 
   struct communicator * global_comm = yac_mpi_comm_new();
 
@@ -441,7 +445,6 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-#endif
 }
 
 static void check_request_points(
@@ -664,3 +667,4 @@ struct request_point * generate_ref_request_points (
 
   return request_points;
 }
+#endif // USE_MPI

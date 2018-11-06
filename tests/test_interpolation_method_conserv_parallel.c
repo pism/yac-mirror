@@ -52,6 +52,14 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
+#ifndef USE_MPI
+
+int main (void) {
+   return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void target_main(struct communicator * global_comm,
                         struct communicator * target_comm);
 
@@ -59,10 +67,6 @@ static void source_main(struct communicator * global_comm,
                         struct communicator * source_comm);
 
 int main (void) {
-
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
 
    struct communicator * global_comm;
 
@@ -95,7 +99,6 @@ int main (void) {
    MPI_Finalize();
 
    return TEST_EXIT_CODE;
-#endif
 }
 
 static void source_main(struct communicator * global_comm,
@@ -473,4 +476,4 @@ static void target_main(struct communicator * global_comm,
 
    yac_reset_interpolation_method();
 }
-
+#endif // USE_MPI

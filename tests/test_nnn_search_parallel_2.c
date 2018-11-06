@@ -59,6 +59,14 @@
 
 /* ------------------------------------------------- */
 
+#ifndef USE_MPI
+
+int main (void) {
+  return EXIT_SKIP_TEST;
+}
+
+#else
+
 static void compute_reg2d_decomp(
   unsigned num_points[2], unsigned total_num_procs, unsigned * num_procs);
 
@@ -66,16 +74,9 @@ static void nnn_finish_callback(
   void * user_data, struct request_point * request_points);
 
 static struct communicator * global_comm;
-#ifdef USE_MPI
-static unsigned my_rank;
-#endif
-static unsigned my_size;
+static unsigned my_rank,  my_size;
 
 int main (void) {
-
-#ifndef USE_MPI
-  return EXIT_SKIP_TEST;
-#else
 
   global_comm = yac_mpi_comm_new();
   my_rank = yac_get_comm_rank(global_comm);
@@ -347,8 +348,6 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-
-#endif
 }
 
 static void compute_reg2d_decomp(
@@ -465,3 +464,4 @@ static void nnn_finish_callback(
   yac_nnn_search_free_request_points(request_points, num_points);
   free(request_points);
 }
+#endif // USE_MPI
