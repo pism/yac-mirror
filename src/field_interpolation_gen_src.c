@@ -1369,27 +1369,42 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
   link_pack_size +=
     yac_comm_pack_size(num_weights_per_link, COMM_DBLE, halo_comm); // weights
 
-  unsigned num_remote_links = msg.count / link_pack_size;
+  unsigned max_num_remote_links = msg.count / link_pack_size;
   struct link_ * remote_links =
-    malloc(num_remote_links * sizeof(*remote_links));
+    malloc(max_num_remote_links * sizeof(*remote_links));
   double * remote_weights =
-    malloc(num_remote_links * num_weights_per_link * sizeof(*remote_weights));
+    malloc(max_num_remote_links * num_weights_per_link * sizeof(*remote_weights));
+  unsigned num_remote_links = 0;
 
-  int pos = 0;
+  unsigned offset = 0;
+  for (unsigned i = 0; offset < msg.count;) {
 
-  for (unsigned i = 0; i < num_remote_links; ++i) {
+    int pos = 0;
+    char * curr_packing_unit = (char*)msg.buffer + (size_t)offset;
+    int max_packing_unit_size = (int)(msg.count - offset);
 
-    yac_comm_unpack(msg.buffer, msg.count, &pos, &(remote_links[i].src_index),
-                    1, COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &pos, &(remote_links[i].tgt_index),
-                    1, COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &pos, &(remote_links[i].pointset_index),
-                    1, COMM_UINT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &pos, &(remote_links[i].rank),
-                    1, COMM_UINT, comm);
-    remote_links[i].weights = remote_weights + i * num_weights_per_link;
-    yac_comm_unpack(msg.buffer, msg.count, &pos, remote_links[i].weights,
-                    num_weights_per_link, COMM_DBLE, comm);
+    unsigned curr_num_remote_links;
+    yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                    &curr_num_remote_links, 1, COMM_UINT, comm);
+
+    num_remote_links += curr_num_remote_links;
+
+    for (unsigned j = 0; j < curr_num_remote_links; ++j, ++i) {
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(remote_links[i].src_index), 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(remote_links[i].tgt_index), 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(remote_links[i].pointset_index), 1, COMM_UINT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(remote_links[i].rank), 1, COMM_UINT, comm);
+      remote_links[i].weights = remote_weights + i * num_weights_per_link;
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      remote_links[i].weights, num_weights_per_link, COMM_DBLE,
+                      comm);
+    }
+
+    offset += (unsigned)pos;
   }
 
   // sort remote links by rank (tgt)
@@ -1508,7 +1523,7 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
     qsort(requested_links, num_requested_links, sizeof(*requested_links),
           compare_links_pointset);
 
-    pos = 0;
+    int pos = 0;
 
     // pack number of weights per links
     yac_comm_pack(&num_weights_per_link, 1, COMM_UINT, send_buffer,
@@ -1760,15 +1775,9 @@ exchange_halo_requests_target(
   // sort links first by source rank then by global target index
   qsort(links, num_links, sizeof(*links), compare_links_src_rank);
 
-  // pack links of halo points for other target processes
   struct communicator * halo_comm =
     search_data->interp_src->interp_data->halo_comm;
   unsigned halo_comm_size = yac_get_comm_size(halo_comm);
-  char * send_buffer = NULL;
-  unsigned send_buffer_size = 0;
-  unsigned * send_size_per_rank =
-    calloc(halo_comm_size, sizeof(*send_size_per_rank));
-  int pos = 0;
 
   int link_pack_size =
     yac_comm_pack_size(2, COMM_INT, halo_comm); // src_index + tgt_index
@@ -1777,10 +1786,19 @@ exchange_halo_requests_target(
   link_pack_size +=
     yac_comm_pack_size(
       interp_plan_data->num_weights_per_link, COMM_DBLE, halo_comm); // weights
+  int packing_unit_header_size =
+    yac_comm_pack_size(1, COMM_UINT, halo_comm);
 
   unsigned k = 0;
   while ((k < num_links) && (links[k].rank == -1)) ++k;
   unsigned new_num_links = k;
+
+  // pack links of halo points for other target processes
+  char * send_buffer = NULL;
+  size_t send_buffer_size = 0;
+  unsigned * send_size_per_rank =
+    calloc(halo_comm_size, sizeof(*send_size_per_rank));
+  int offset = 0;
 
   for (unsigned rank = 0; rank < halo_comm_size; ++rank) {
 
@@ -1789,8 +1807,6 @@ exchange_halo_requests_target(
     if (k == num_links) break;
 
     if (links[k].rank == rank) {
-
-      int prev_pos = pos;
 
       struct link_ * curr_links = links + k;
       unsigned curr_num_links = 0;
@@ -1822,7 +1838,16 @@ exchange_halo_requests_target(
 
         // ensure that pack buffer is big enough
         ENSURE_ARRAY_SIZE(send_buffer, send_buffer_size,
-                          pos + num_matches * link_pack_size);
+                          offset + packing_unit_header_size +
+                          num_matches * link_pack_size);
+
+        int pos = 0;
+        int curr_send_buffer_size = (int)send_buffer_size - offset;
+        char * curr_send_buffer = send_buffer + offset;
+
+        // pack num_matches
+        yac_comm_pack(&num_matches, 1, COMM_UINT, curr_send_buffer,
+                      curr_send_buffer_size, &pos, halo_comm);
 
         // pack links
         for (unsigned j = 0, l = 0;
@@ -1836,23 +1861,24 @@ exchange_halo_requests_target(
                   search_data->target_requests[i].global_ids[j])) {
 
             // pack
-            yac_comm_pack(&(curr_links[l].src_index), 1, COMM_INT, send_buffer,
-                          send_buffer_size, &pos, halo_comm);
-            yac_comm_pack(&(curr_links[l].tgt_index), 1, COMM_INT, send_buffer,
-                          send_buffer_size, &pos, halo_comm);
+            yac_comm_pack(&(curr_links[l].src_index), 1, COMM_INT, curr_send_buffer,
+                          curr_send_buffer_size, &pos, halo_comm);
+            yac_comm_pack(&(curr_links[l].tgt_index), 1, COMM_INT, curr_send_buffer,
+                          curr_send_buffer_size, &pos, halo_comm);
             yac_comm_pack(&(curr_links[l].pointset_index), 1, COMM_UINT,
-                          send_buffer, send_buffer_size, &pos, halo_comm);
+                          curr_send_buffer, curr_send_buffer_size, &pos, halo_comm);
             yac_comm_pack(&(search_data->target_requests[i].rank), 1, COMM_UINT,
-                          send_buffer, send_buffer_size, &pos, halo_comm);
+                          curr_send_buffer, curr_send_buffer_size, &pos, halo_comm);
             yac_comm_pack(curr_links[l].weights,
                           interp_plan_data->num_weights_per_link, COMM_DBLE,
-                          send_buffer, send_buffer_size, &pos, halo_comm);
+                          curr_send_buffer, curr_send_buffer_size, &pos, halo_comm);
 
             ++l;
           }
         }
+        offset += pos;
+        send_size_per_rank[rank] += pos;
       }
-      send_size_per_rank[rank] = pos - prev_pos;
     }
   }
 
