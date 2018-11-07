@@ -821,12 +821,14 @@ void yac_unpack_domain(
     ++num_subdomains;
   }
 
-  subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
+  struct subdomain ** p_subdomains = NULL;
+  if (num_subdomains != 0) {
 
-  struct subdomain ** p_subdomains =
-    malloc(num_subdomains * sizeof(*p_subdomains));
-  for (size_t i = 0; i < num_subdomains; ++i)
-    p_subdomains[i] = subdomains + i;
+    subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
+    p_subdomains = malloc(num_subdomains * sizeof(*p_subdomains));
+    for (size_t i = 0; i < num_subdomains; ++i)
+      p_subdomains[i] = subdomains + i;
+  }
 
   init_domain_data(
     domain, comm, p_subdomains, (unsigned)num_subdomains, NULL);
