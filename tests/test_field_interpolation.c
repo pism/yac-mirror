@@ -976,6 +976,9 @@ int main(void) {
       yac_reset_interpolation_method();
    }
 
+   yac_comm_finalize();
+   yac_free_pointer_unique_lookup();
+
    return TEST_EXIT_CODE;
 #endif // HAVE_C_NETCDF
 }
