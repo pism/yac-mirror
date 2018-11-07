@@ -134,24 +134,28 @@ static void recv_global_ids_callback(struct communicator * comm,
                                   __FILE__, __LINE__);
 
   // unpack data
-  int position = 0;
+  char * curr_packing_unit = (char*)msg.buffer;
+  unsigned max_packing_unit_size = msg.count;
 
   for (unsigned i = 0; i < comm_size; ++i) {
 
-    yac_comm_unpack(msg.buffer, msg.count, &position,
+    int position = 0;
+    yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
                     num_interpolated_values_per_rank + i, 1, COMM_UINT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position,
+    yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
                     num_values_per_rank + i, 1, COMM_UINT, comm);
 
     ENSURE_ARRAY_SIZE(global_ids, global_ids_array_size,
                       num_global_ids + num_values_per_rank[i]);
 
     if (num_values_per_rank[i] > 0)
-      yac_comm_unpack(msg.buffer, msg.count, &position,
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
                       global_ids + num_global_ids, num_values_per_rank[i],
                       COMM_INT, comm);
 
     num_global_ids += num_values_per_rank[i];
+    curr_packing_unit += position;
+    max_packing_unit_size -= position;
   }
 
   struct global_ids_rank * global_ids_rank =
@@ -300,6 +304,19 @@ yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
                       send_buffer + prefix[rank], send_buffer_sizes[rank],
                       positions + rank, comm);
       }
+
+      // the following is just to ensure that the packing does not leave any holes
+      // in the send buffer (should theoretically never happen)
+      char * to_buffer = send_buffer;
+      for (unsigned i = 0; i < comm_size; ++i) {
+        char * from_buffer = send_buffer + prefix[i];
+        unsigned packed_size = positions[i];
+        send_buffer_sizes[i] = packed_size;
+        // should never happen
+        if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
+        to_buffer += packed_size;
+      }
+
       free(positions);
       free(prefix);
    }
