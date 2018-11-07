@@ -3197,8 +3197,12 @@ unpack_fixed_meta_data(void * buffer, unsigned count,
   unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm);
   single_pack_size += yac_comm_pack_size(2, COMM_INT, comm);
   single_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned packing_unit_header_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
-  unsigned tmp_num_fixed_values = count / single_pack_size;
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  unsigned tmp_num_fixed_values =
+    (count - comm_size * packing_unit_header_size) / single_pack_size;
 
   if (tmp_num_fixed_values == 0) {
 
@@ -3215,21 +3219,35 @@ unpack_fixed_meta_data(void * buffer, unsigned count,
     malloc(2 * tmp_num_fixed_values *
            sizeof(*min_max_tgt_index_per_fixed_value));
 
-  for (unsigned i = 0, offset = 0; i < tmp_num_fixed_values;
-       ++i, offset += single_pack_size) {
+  char * curr_packing_unit = (char*)buffer;
+  unsigned max_packing_unit_size = count;
 
-    int position = offset;
+  for (unsigned i = 0; i < comm_size; ++i) {
 
-    yac_comm_unpack(buffer, count, &position, &tmp_fixed_values[i].value,
-                    1, COMM_DBLE, comm);
-    yac_comm_unpack(buffer, count, &position,
-                    min_max_tgt_index_per_fixed_value + 2 * i + 0,
-                    1, COMM_INT, comm);
-    yac_comm_unpack(buffer, count, &position,
-                    min_max_tgt_index_per_fixed_value + 2 * i + 1,
-                    1, COMM_INT, comm);
-    yac_comm_unpack(buffer, count, &position, &tmp_fixed_values[i].count,
-                    1, COMM_UINT, comm);
+    int position = 0;
+    unsigned curr_num_fixed_values;
+
+    yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
+                    &curr_num_fixed_values, 1, COMM_UINT, comm);
+
+    for (unsigned j = 0; j < curr_num_fixed_values; ++j) {
+
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
+                      &tmp_fixed_values[j].value, 1, COMM_DBLE, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
+                      min_max_tgt_index_per_fixed_value + 2 * j + 0,
+                      1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
+                      min_max_tgt_index_per_fixed_value + 2 * j + 1,
+                      1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
+                      &tmp_fixed_values[j].count, 1, COMM_UINT, comm);
+    }
+
+    unsigned curr_packing_unit_size =
+      packing_unit_header_size + curr_num_fixed_values * single_pack_size;
+    curr_packing_unit += curr_packing_unit_size;
+    max_packing_unit_size -= curr_packing_unit_size;
   }
 
   int tmp_min_tgt_index = min_max_tgt_index_per_fixed_value[0];
@@ -3355,17 +3373,20 @@ allgather_num_fixed_values_callback(struct communicator * comm,
   unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm);
   single_pack_size += yac_comm_pack_size(2, COMM_INT, comm);
   single_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned packing_unit_header_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
   unsigned send_buffer_size =
-    weight_file_data->fixed.num_fixed_values * single_pack_size;
+    weight_file_data->fixed.num_fixed_values * single_pack_size +
+    packing_unit_header_size;
 
   char * send_buffer = malloc(send_buffer_size);
 
-  for (unsigned i = 0, offset = 0;
-       i < weight_file_data->fixed.num_fixed_values;
-       ++i, offset += single_pack_size) {
+  int position = 0;
+  yac_comm_pack(&(weight_file_data->fixed.num_fixed_values),
+                1, COMM_UINT, send_buffer, send_buffer_size, &position,
+                comm);
 
-    int position = offset;
+  for (unsigned i = 0; i < weight_file_data->fixed.num_fixed_values; ++i) {
 
     yac_comm_pack(weight_file_data->fixed.fixed_values + i,
                   1, COMM_DBLE, send_buffer, send_buffer_size, &position,
@@ -3390,7 +3411,8 @@ allgather_num_fixed_values_callback(struct communicator * comm,
   unsigned * counts = malloc(comm_size * sizeof(*counts));
 
   for (unsigned i = 0; i < comm_size; ++i)
-    counts[i] = single_pack_size * num_fixed_values_per_rank[i];
+    counts[i] = packing_unit_header_size +
+                single_pack_size * num_fixed_values_per_rank[i];
 
   yac_comm_allgatherv_callback(
     send_buffer, counts, COMM_PACKED,
