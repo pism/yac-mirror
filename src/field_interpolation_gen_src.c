@@ -2715,33 +2715,36 @@ static void alltoallv_fixed_data_callback(struct communicator * comm,
     calloc(num_fixed_values, sizeof(*num_tgt_per_fixed_value));
   unsigned total_num_global_tgt_indices = 0;
 
-  int position = 0;
+  char * curr_packing_unit = (char*)msg.buffer;
+  unsigned max_packing_unit_size = msg.count;
 
   for (unsigned i = 0; i < comm_size; ++i) {
 
+    int position = 0;
     for (unsigned j = 0; j < num_fixed_values; ++j) {
 
       unsigned count;
-
-      yac_comm_unpack(msg.buffer, msg.count, &position, &count, 1, COMM_UINT,
-                      comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
+                      &count, 1, COMM_UINT, comm);
 
       if (count == 0) continue;
 
       ENSURE_ARRAY_SIZE(global_tgt_indices_per_fixed_value[j],
                         array_sizes[j], num_tgt_per_fixed_value[j] + count);
-      yac_comm_unpack(msg.buffer, msg.count, &position,
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &position,
                       global_tgt_indices_per_fixed_value[j] +
                       num_tgt_per_fixed_value[j], count,
                       COMM_INT, comm);
       total_num_global_tgt_indices += count;
       num_tgt_per_fixed_value[j] += count;
     }
+    curr_packing_unit += position;
+    max_packing_unit_size -= position;
   }
 
   free(array_sizes);
 
-  if (position != msg.count)
+  if (max_packing_unit_size != 0)
     yac_internal_abort_message("ERROR(alltoallv_fixed_data_callback): unpacking"
                                " failed\n", __FILE__, __LINE__);
 
@@ -2957,7 +2960,8 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
            sizeof(*num_tgt_per_io_proc));
   unsigned * send_buffer_size_per_proc =
     calloc(comm_size, sizeof(*send_buffer_size_per_proc));
-  int * positions = malloc(num_io_procs * sizeof(*positions));
+  int * positions = calloc(num_io_procs, sizeof(*positions));
+  int * offsets = malloc(num_io_procs * sizeof(*offsets));
 
   unsigned buffer_size_header = yac_comm_pack_size(1, COMM_UINT, comm);
   unsigned buffer_size_tgt = yac_comm_pack_size(1, COMM_INT, comm);
@@ -3001,7 +3005,7 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
 
   int accum = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
-    positions[i] = accum;
+    offsets[i] = accum;
     accum += send_buffer_size_per_proc[i * io_proc_step];
   }
 
@@ -3012,7 +3016,8 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
       yac_comm_pack(
         num_tgt_per_io_proc +
         j * weight_file_data->fixed.collected_num_fixed_values + i, 1,
-        COMM_UINT, send_buffer, send_buffer_size, positions + j, comm);
+        COMM_UINT, send_buffer + offsets[j], send_buffer_size - offsets[j],
+        positions + j, comm);
 
     unsigned offset = 0;
     unsigned fixed_value_idx = 0;
@@ -3033,7 +3038,8 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
          weight_file_data->fixed.min_tgt_index) / fixed_step;
 
       yac_comm_pack(weight_file_data->fixed.global_tgt_indices + offset, 1,
-                    COMM_UINT, send_buffer, send_buffer_size,
+                    COMM_UINT, send_buffer + offsets[io_proc_idx],
+                    send_buffer_size - offsets[io_proc_idx],
                     positions + io_proc_idx, comm);
     }
   }
@@ -3041,17 +3047,16 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
   // the following is just to ensure that the packing does not leave any holes
   // in the send buffer (should theoretically never happen)
   char * to_buffer = send_buffer;
-  int buffer_start = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
-    unsigned packed_size = positions[i] - buffer_start;
-    char * from_buffer = send_buffer + buffer_start;
-    buffer_start += send_buffer_size_per_proc[i * io_proc_step];
+    char * from_buffer = send_buffer + offsets[i];
+    unsigned packed_size = positions[i];
     send_buffer_size_per_proc[i * io_proc_step] = packed_size;
     // should never happen
     if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
     to_buffer += packed_size;
   }
 
+  free(offsets);
   free(positions);
 
   {

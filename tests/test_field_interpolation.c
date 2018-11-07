@@ -649,7 +649,7 @@ int main(void) {
          field[0] = yac_coupling_field_new("target field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
          field[1] = yac_coupling_field_new("source field", component_id, &l_domain_p2, points_set + 2, NULL, 1);
 
-         // set up fixed interpolation method
+         // set up nnn interpolation method
 
          struct interpolation_method * method_nnn;
          unsigned num_pointsets = 1;
