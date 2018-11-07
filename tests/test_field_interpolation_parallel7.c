@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #ifdef USE_MPI
 #include <mpi.h>
@@ -391,20 +392,22 @@ int main(int argc, char *argv[]) {
    // set up field interpolation
    //---------------------------
 
+   char const filename_out[] = "weight_file_out.nc";
+
    struct field_interpolation_gen * interpolation_gen_src,
                                   * interpolation_gen_tgt;
 
    if (is_source && is_target) {
       yac_new_field_interpolation_gen_src_tgt_2(
         points_set_src, 1, "source field", search_src,
-        interpolation_method_stack, NULL, 1, points_set_tgt, 1, "target field",
-        search_tgt, 0, &interpolation_gen_src, &interpolation_gen_tgt,
-        mapping_on_source);
+        interpolation_method_stack, filename_out, 1, points_set_tgt, 1,
+        "target field", search_tgt, 0, &interpolation_gen_src,
+        &interpolation_gen_tgt, mapping_on_source);
    } else if (is_source) {
      interpolation_gen_src =
         yac_new_field_interpolation_gen_src(
            points_set_src, 1, "source field", search_src, "target field",
-           interpolation_method_stack, NULL, 1, mapping_on_source);
+           interpolation_method_stack, filename_out, 1, mapping_on_source);
       interpolation_gen_tgt = NULL;
    } else {
       interpolation_gen_src = NULL;
@@ -531,6 +534,10 @@ int main(int argc, char *argv[]) {
    yac_free_communicator(global_comm);
 
    MPI_Finalize();
+
+   // delete weight file
+   if (my_global_rank == 0)
+     unlink(filename_out);
 
    return TEST_EXIT_CODE;
 #endif

@@ -336,6 +336,7 @@ struct temp_link_io_proc_data {
   char const * weight_file_name;
   unsigned * num_links_per_io_proc;
   struct link * links;
+  int links_have_been_received;
   double * weights;
   unsigned num_links;
   unsigned num_pointsets;
@@ -2591,7 +2592,7 @@ static void allreduce_num_links_callback(struct communicator * comm,
   temp_data->num_links_per_io_proc = num_links_per_io_proc;
 
   // if the links have already been received
-  if (temp_data->links != NULL)
+  if (temp_data->links_have_been_received)
     write_links_to_file(temp_data);
 }
 
@@ -2635,45 +2636,61 @@ static void alltoallv_link_data_callback(struct communicator * comm,
     (struct temp_link_io_proc_data *)user_data;
 
   unsigned num_weights_per_link = temp_data->num_weights_per_link;
-
   unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm);
   buffer_size_per_link += yac_comm_pack_size(1, COMM_UINT, comm);
   buffer_size_per_link +=
     yac_comm_pack_size(num_weights_per_link, COMM_DBLE, comm);
-  unsigned num_links = msg.count / buffer_size_per_link;
+  unsigned max_num_links = msg.count / buffer_size_per_link;
 
-  temp_data->num_links = num_links;
-
-  if (msg.count % buffer_size_per_link)
-    yac_internal_abort_message("ERROR(alltoallv_link_data_callback): "
-                               "invalid buffer size", __FILE__, __LINE__);
-
-  struct link * links = malloc(num_links * sizeof(*links));
+  struct link * links = malloc(max_num_links * sizeof(*links));
   double * weights =
-    malloc(num_links * num_weights_per_link * sizeof(*weights));
+    malloc(max_num_links * num_weights_per_link * sizeof(*weights));
 
-  int position = 0;
+  unsigned num_links = 0;
+  unsigned offset = 0;
+  unsigned i = 0;
 
-  for (unsigned i = 0; i < num_links; ++i) {
+  while (offset < msg.count) {
 
-    yac_comm_unpack(msg.buffer, msg.count, &position, &(links[i].src_index), 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position, &(links[i].tgt_index), 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &(links[i].pointset_index), 1, COMM_UINT, comm);
-    links[i].weights = weights + i * num_weights_per_link;
-    yac_comm_unpack(msg.buffer, msg.count, &position, links[i].weights,
-                    num_weights_per_link, COMM_DBLE, comm);
+    int pos = 0;
+    unsigned curr_num_links;
+    char * curr_packing_unit = (char*)msg.buffer + offset;
+    int max_packing_unit_size = (int)(msg.count - offset);
+
+    yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                    &curr_num_links, 1, COMM_UINT, comm);
+
+    for (unsigned j = 0; j < curr_num_links; ++i, ++j) {
+
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(links[i].src_index), 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(links[i].tgt_index), 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      &(links[i].pointset_index), 1, COMM_UINT, comm);
+      links[i].weights = weights + i * num_weights_per_link;
+      yac_comm_unpack(curr_packing_unit, max_packing_unit_size, &pos,
+                      links[i].weights, num_weights_per_link, COMM_DBLE, comm);
+    }
+
+    num_links += curr_num_links;
+    offset += (unsigned)pos;
   }
+
+  weights = realloc(weights, num_links * num_weights_per_link *
+                                        sizeof(*(temp_data->weights)));
+  for (unsigned j = 0; j < num_links; ++j)
+    links[j].weights = weights + j * num_weights_per_link;
 
   qsort(links, num_links, sizeof(*links), compare_links);
 
   // remark: the assignment of the following points needs to be done after the
   //         unpacking is completed, otherwise a race condition with
   //         allreduce_num_links_callback might occure
-  temp_data->links = links;
+  temp_data->num_links = num_links;
+  temp_data->links = realloc(links, num_links * sizeof(*(temp_data->links)));
   temp_data->weights = weights;
+  temp_data->links_have_been_received = 1;
 
   // if the number of links per io proc is known
   if (temp_data->num_links_per_io_proc != NULL)
@@ -2767,13 +2784,15 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
            sizeof(*num_links_per_io_proc));
   unsigned * send_buffer_size_per_proc =
     calloc(comm_size, sizeof(*send_buffer_size_per_proc));
-  int * positions = malloc(num_io_procs * sizeof(*positions));
+  int * positions = calloc(num_io_procs, sizeof(*positions));
+  int * offsets = malloc(num_io_procs * sizeof(*positions));
 
   unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm);
   buffer_size_per_link += yac_comm_pack_size(1, COMM_UINT, comm);
   buffer_size_per_link +=
     yac_comm_pack_size(
       weight_file_data->link.num_weights_per_link, COMM_DBLE, comm);
+  unsigned packing_unit_header_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
   for (unsigned i = 0; i < weight_file_data->link.num_links; ++i)
     ++num_links_per_io_proc[
@@ -2782,21 +2801,39 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
         weight_file_data->link.min_tgt_index)/num_link_step) +
       weight_file_data->link.pointset_indices[i]];
   for (unsigned i = 0; i < num_io_procs; ++i) {
+    unsigned curr_send_buffer_size_per_proc = 0;
     for (unsigned j = 0; j < weight_file_data->link.num_pointsets; ++j)
-      send_buffer_size_per_proc[i * io_proc_step] +=
+      curr_send_buffer_size_per_proc +=
         num_links_per_io_proc[i * weight_file_data->link.num_pointsets + j];
-    send_buffer_size_per_proc[i * io_proc_step] *= buffer_size_per_link;
+    curr_send_buffer_size_per_proc *= buffer_size_per_link;
+    curr_send_buffer_size_per_proc += packing_unit_header_size;
+
+    send_buffer_size_per_proc[i * io_proc_step] =
+      curr_send_buffer_size_per_proc;
   }
 
   int accum = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
-    positions[i] = accum;
+    offsets[i] = accum;
     accum += send_buffer_size_per_proc[i * io_proc_step];
   }
 
-  unsigned send_buffer_size =
-    weight_file_data->link.num_links * buffer_size_per_link;
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = malloc((unsigned)accum);
+
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+
+    char * curr_send_buffer = send_buffer + offsets[i];
+    unsigned curr_send_buffer_size =
+      send_buffer_size_per_proc[i * io_proc_step];
+
+    unsigned curr_num_links = 0;
+    for (unsigned j = 0; j < weight_file_data->link.num_pointsets; ++j)
+      curr_num_links +=
+        num_links_per_io_proc[i * weight_file_data->link.num_pointsets + j];
+
+    yac_comm_pack(&curr_num_links, 1, COMM_UINT, curr_send_buffer,
+                  curr_send_buffer_size, positions + i, comm);
+  }
 
   for(unsigned i = 0; i < weight_file_data->link.num_links; ++i) {
 
@@ -2804,26 +2841,32 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
       (weight_file_data->link.tgt_indices[i] -
        weight_file_data->link.min_tgt_index) / num_link_step;
 
-    yac_comm_pack(weight_file_data->link.src_indices + i, 1, COMM_INT, send_buffer,
-                  send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(weight_file_data->link.tgt_indices + i, 1, COMM_INT, send_buffer,
-                  send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(weight_file_data->link.pointset_indices + i, 1, COMM_UINT, send_buffer,
-                  send_buffer_size, positions + io_proc_idx, comm);
+    char * curr_send_buffer = send_buffer + offsets[io_proc_idx];
+    unsigned curr_send_buffer_size =
+      send_buffer_size_per_proc[io_proc_idx * io_proc_step];
+
+    yac_comm_pack(weight_file_data->link.src_indices + i, 1, COMM_INT,
+                  curr_send_buffer, curr_send_buffer_size,
+                  positions + io_proc_idx, comm);
+    yac_comm_pack(weight_file_data->link.tgt_indices + i, 1, COMM_INT,
+                  curr_send_buffer, curr_send_buffer_size,
+                  positions + io_proc_idx, comm);
+    yac_comm_pack(weight_file_data->link.pointset_indices + i, 1, COMM_UINT,
+                  curr_send_buffer, curr_send_buffer_size,
+                  positions + io_proc_idx, comm);
     yac_comm_pack(weight_file_data->link.weights +
                   i * weight_file_data->link.num_weights_per_link,
-                  weight_file_data->link.num_weights_per_link, COMM_DBLE, send_buffer,
-                  send_buffer_size, positions + io_proc_idx, comm);
+                  weight_file_data->link.num_weights_per_link, COMM_DBLE,
+                  curr_send_buffer, curr_send_buffer_size,
+                  positions + io_proc_idx, comm);
   }
 
   // the following is just to ensure that the packing does not leave any holes
   // in the send buffer (should theoretically never happen)
   char * to_buffer = send_buffer;
-  int buffer_start = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
-    unsigned packed_size = positions[i] - buffer_start;
-    char * from_buffer = (char*)send_buffer + buffer_start;
-    buffer_start += send_buffer_size_per_proc[i * io_proc_step];
+    char * from_buffer = send_buffer + offsets[i];
+    unsigned packed_size = positions[i];
     send_buffer_size_per_proc[i * io_proc_step] = packed_size;
     // should never happen
     if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
@@ -2843,6 +2886,7 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
       temp_data->num_links_per_io_proc = NULL;
       temp_data->num_pointsets = weight_file_data->link.num_pointsets;
       temp_data->links = NULL;
+      temp_data->links_have_been_received = 0;
       temp_data->weights = NULL;
       temp_data->tags = weight_file_data->link.tags;
     } else {
@@ -2868,6 +2912,7 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
                                 MSG_PRIO_MIDDLE);
   }
 
+  free(offsets);
   free(send_buffer);
   free(positions);
   free(send_buffer_size_per_proc);
