@@ -1521,26 +1521,44 @@ fixed_results_alltoall_callback(struct communicator * comm,
   struct intermediate_results * results =
     (struct intermediate_results *)user_data;
 
-  unsigned fixed_data_pack_size = yac_comm_pack_size(1, COMM_INT, comm);
-  fixed_data_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
+  int * global_tgt_ids = NULL;
+  unsigned * flags = NULL;
+  size_t global_tgt_ids_size = 0;
+  size_t flags_size = 0;
+  unsigned num_fixed_tgt = 0;
 
-  unsigned num_fixed_tgt = msg.count / fixed_data_pack_size;
-  int * global_tgt_ids = malloc(num_fixed_tgt * sizeof(*global_tgt_ids));
-  unsigned * flags = malloc(num_fixed_tgt * sizeof(*flags));
+  unsigned offset = 0;
 
-  int position = 0;
+  while (offset < msg.count) {
 
-  for (unsigned i = 0; i < num_fixed_tgt; ++i) {
+    char * curr_packing_unit = (char*)msg.buffer + offset;
+    unsigned packing_unit_size = msg.count - offset;
+    int position = 0;
 
-    yac_comm_unpack(msg.buffer, msg.count, &position, global_tgt_ids + i, 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position, flags + i, 1,
-                    COMM_UINT, comm);
+    unsigned curr_num_fixed_tgt;
+    yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                    &curr_num_fixed_tgt, 1, COMM_UINT, comm);
+
+    ENSURE_ARRAY_SIZE(global_tgt_ids, global_tgt_ids_size,
+                      num_fixed_tgt + curr_num_fixed_tgt);
+    ENSURE_ARRAY_SIZE(flags, flags_size, num_fixed_tgt + curr_num_fixed_tgt);
+
+    for (unsigned i = 0; i < curr_num_fixed_tgt; ++i) {
+
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                      global_tgt_ids + i, 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                      flags + i, 1, COMM_UINT, comm);
+    }
+    offset += position;
+
+    num_fixed_tgt += curr_num_fixed_tgt;
   }
 
-  results->global_tgt_ids = global_tgt_ids;
+  results->global_tgt_ids = realloc(global_tgt_ids,
+                                    num_fixed_tgt * sizeof(*global_tgt_ids));
+  results->fixed_flags = realloc(flags, num_fixed_tgt * sizeof(*flags));
   results->num_fixed_tgt = num_fixed_tgt;
-  results->fixed_flags = flags;
 
   // if the link results have already been received
   if (results->num_links != (unsigned)-1) finalise_results(results, comm);
@@ -1626,6 +1644,7 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
 
   unsigned fixed_data_pack_size = yac_comm_pack_size(1, COMM_INT, comm);
   fixed_data_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned packing_unit_header_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
   unsigned * send_size_per_rank =
     calloc(comm_size, sizeof(*send_size_per_rank));
@@ -1634,34 +1653,48 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
     if (flags[i] != 0)
       send_size_per_rank[tgt_req[i].rank] += fixed_data_pack_size;
 
-  int * positions = malloc(comm_size * sizeof(*positions));
+  int * offsets = malloc(comm_size * sizeof(*offsets));
+  int * positions = calloc(comm_size, sizeof(*positions));
   unsigned send_buffer_size = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
-    positions[i] = send_buffer_size;
+    offsets[i] = send_buffer_size;
+    if (send_size_per_rank[i] > 0)
+      send_size_per_rank[i] += packing_unit_header_size;
     send_buffer_size += send_size_per_rank[i];
   }
 
   char * send_buffer = malloc(send_buffer_size);
+
+  for (unsigned i = 0; i < comm_size; ++i) {
+    if (send_size_per_rank[i] == 0) continue;
+    unsigned packing_unit_header =
+      (send_size_per_rank[i] - packing_unit_header_size) / fixed_data_pack_size;
+    yac_comm_pack(&packing_unit_header, 1, COMM_UINT, send_buffer + offsets[i],
+                  send_size_per_rank[i], positions + i, comm);
+  }
 
   for (unsigned i = 0; i < num_req; ++i) {
 
     if (flags[i] == 0) continue;
     if (flags[i] != (unsigned)-1) flags[i]--;
 
-    yac_comm_pack(&(tgt_req[i].index), 1, COMM_INT, send_buffer,
-                  send_buffer_size, positions + tgt_req[i].rank, comm);
-    yac_comm_pack(flags + i, 1, COMM_UINT, send_buffer, send_buffer_size,
-                  positions + tgt_req[i].rank, comm);
+    unsigned rank = tgt_req[i].rank;
+    char * curr_packing_unit = send_buffer + offsets[rank];
+    unsigned packing_unit_size = send_size_per_rank[rank];
+    int * position = positions + rank;
+
+    yac_comm_pack(&(tgt_req[i].index), 1, COMM_INT, curr_packing_unit,
+                  packing_unit_size, position, comm);
+    yac_comm_pack(flags + i, 1, COMM_UINT, curr_packing_unit,
+                  packing_unit_size, position, comm);
   }
 
   // the following is just to ensure that the packing does not leave any holes
   // in the send buffer (should theoretically never happen)
   char * to_buffer = send_buffer;
-  int buffer_start = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
-    unsigned packed_size = positions[i] - buffer_start;
-    char * from_buffer = send_buffer + buffer_start;
-    buffer_start += send_size_per_rank[i];
+    char * from_buffer = send_buffer + offsets[i];
+    unsigned packed_size = positions[i];
     send_size_per_rank[i] = packed_size;
     // should never happen
     if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
@@ -1669,6 +1702,7 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
   }
 
   free(positions);
+  free(offsets);
   free(flags);
 
   // distribute fixed results
