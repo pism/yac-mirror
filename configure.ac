@@ -44,24 +44,28 @@ AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
 # MPI check
 AC_ARG_ENABLE([MPI],
   [AC_HELP_STRING([--enable-MPI],
-   [compile for and use MPI environment @<:@default: auto@:>@])],
-   [AS_IF([test x"$enable_MPI" != xno],
-      [force_enable_MPI=yes])])
+     [compile for and use MPI environment @<:@default: auto@:>@])],,
+     [enable_MPI=auto])
+
+m4_define([ACX_MPI_ERROR],
+  [AS_CASE([$enable_MPI],
+     [yes], [AC_MSG_ERROR([$1])],
+     [auto], [AC_MSG_WARN([$1, MPI support is disabled])
+              enable_MPI=no])])
+
 AS_IF([test x"$enable_MPI" = xno],
   [MPI_LIB=""],
-  [enable_MPI=yes
-   ACX_FORTRAN_PACKAGE([MPI], [mpif.h],,,dnl
-     [AC_MSG_WARN([Required include mpif.h not found or not compilable.])
-      enable_MPI=no],[mpi_waitall],dnl
-[mpi mpi_f90 mpi_f77 mpich],[[-lmpi_f77 -lmpi],[-lmpi]],,dnl
-     [AC_MSG_WARN([Cannot link Fortran MPI programs.])
-      enable_MPI=no],[])
-   ACX_C_PACKAGE([MPI],[mpi.h],,,dnl
-     [AC_MSG_WARN([Required header mpi.h not found or not compilable.])
-      enable_MPI=no],[MPI_Waitall],[mpi mpich],,,dnl
-     [AC_MSG_WARN([Cannot link C MPI programs.])
-      enable_MPI=no])
-  ])
+  [ACX_FORTRAN_PACKAGE([MPI],[mpif.h],,,dnl
+     [ACX_MPI_ERROR([mpif.h not found or not compilable])],dnl
+     [mpi_waitall],[mpi mpi_f90 mpi_f77 mpich],[[-lmpi_f77 -lmpi],[-lmpi]],,dnl
+     [ACX_MPI_ERROR([cannot link Fortran MPI programs])])
+   AS_IF([test x"$enable_MPI" != xno],
+     [ACX_C_PACKAGE([MPI],[mpi.h],,,dnl
+        [ACX_MPI_ERROR([mpi.h not found or not compilable])],dnl
+        [MPI_Waitall],[mpi mpich],,,dnl
+        [ACX_MPI_ERROR([cannot link C MPI programs])])
+      AS_IF([test x"$enable_MPI" != xno],[enable_MPI=yes])])])
+
 AS_IF([test x"$enable_MPI" = xyes],
   [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
    AC_SUBST([HAVE_MPI],[1])
