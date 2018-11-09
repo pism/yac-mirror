@@ -2004,37 +2004,35 @@ link_data_alltoall_1_callback(struct communicator * comm,
   struct intermediate_method_file_data_link * temp_data = 
     (struct intermediate_method_file_data_link *)user_data;
 
-  unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm);
-  link_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
-  link_pack_size += yac_comm_pack_size(1, COMM_DBLE, comm);
+  struct link_data * links = NULL;
+  size_t links_array_size = 0;
+  unsigned num_links = 0;
 
-  unsigned num_links = msg.count / link_pack_size;
+  unsigned offset = 0;
+  while (offset < msg.count) {
 
-  temp_data->dist_link_data.links =
-    malloc(num_links * sizeof(*temp_data->dist_link_data.links));
+    ENSURE_ARRAY_SIZE(links, links_array_size, num_links + 128);
 
-  int position, offset = 0;
+    for (unsigned i = 0; (i < 128) && (offset < msg.count); ++i, ++num_links) {
 
-  for (unsigned i = 0; i < num_links; ++i) {
+      char * curr_packing_unit = (char*)msg.buffer + offset;
+      unsigned packing_unit_size = msg.count - offset;
+      int position = 0;
 
-    position = offset;
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                      &(links[num_links].src_idx), 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                      &(links[num_links].tgt_idx), 1, COMM_INT, comm);
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                      &(links[num_links].points_idx), 1, COMM_UINT, comm);
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
+                      &(links[num_links].weight), 1, COMM_DBLE, comm);
 
-    yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &(temp_data->dist_link_data.links[i].src_idx), 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &(temp_data->dist_link_data.links[i].tgt_idx), 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &(temp_data->dist_link_data.links[i].points_idx), 1,
-                    COMM_UINT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &(temp_data->dist_link_data.links[i].weight), 1,
-                    COMM_DBLE, comm);
-
-    offset += link_pack_size;
+      offset += (unsigned)position;
+    }
   }
 
+  temp_data->dist_link_data.links = realloc(links, num_links * sizeof(*links));
   temp_data->dist_link_data.count = num_links;
 
   // if the source indices have already been distributed
@@ -2103,36 +2101,52 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
     send_size_per_rank[links[i].rank] += link_pack_size;
   }
 
-  unsigned * pack_offset_per_rank =
-    malloc(comm_size * sizeof(*pack_offset_per_rank));
+  unsigned * offsets = malloc(comm_size * sizeof(*offsets));
+  int * pack_sizes = calloc(comm_size, sizeof(*pack_sizes));
   unsigned accum = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
-    pack_offset_per_rank[i] = accum;
+    offsets[i] = accum;
     accum += send_size_per_rank[i];
   }
 
   unsigned send_buffer_size = link_pack_size * num_links;
-  void * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = malloc(send_buffer_size);
 
   // pack links into the send buffer
-  int position = 0;
   for (unsigned i = 0; i < num_links; ++i) {
 
-    position = pack_offset_per_rank[links[i].rank];
+    unsigned rank = links[i].rank;
+    char * curr_packing_unit = send_buffer + offsets[rank] + pack_sizes[rank];
+    unsigned packing_unit_size = send_size_per_rank[rank] - pack_sizes[rank];
 
-    yac_comm_pack(&(links[i].src_idx), 1, COMM_INT, send_buffer,
-                  send_buffer_size, &position, comm);
-    yac_comm_pack(&(links[i].tgt_idx), 1, COMM_INT, send_buffer,
-                  send_buffer_size, &position, comm);
-    yac_comm_pack(&(links[i].points_idx), 1, COMM_UINT, send_buffer,
-                  send_buffer_size, &position, comm);
-    yac_comm_pack(&(links[i].weight), 1, COMM_DBLE, send_buffer,
-                  send_buffer_size, &position, comm);
+    int position = 0;
 
-    pack_offset_per_rank[links[i].rank] += link_pack_size;
+    yac_comm_pack(&(links[i].src_idx), 1, COMM_INT, curr_packing_unit,
+                  packing_unit_size, &position, comm);
+    yac_comm_pack(&(links[i].tgt_idx), 1, COMM_INT, curr_packing_unit,
+                  packing_unit_size, &position, comm);
+    yac_comm_pack(&(links[i].points_idx), 1, COMM_UINT, curr_packing_unit,
+                  packing_unit_size, &position, comm);
+    yac_comm_pack(&(links[i].weight), 1, COMM_DBLE, curr_packing_unit,
+                  packing_unit_size, &position, comm);
+
+    pack_sizes[rank] += position;
   }
 
-  free(pack_offset_per_rank);
+  // the following is just to ensure that the packing does not leave any holes
+  // in the send buffer (should theoretically never happen)
+  char * to_buffer = send_buffer;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    char * from_buffer = send_buffer + offsets[i];
+    unsigned packed_size = pack_sizes[i];
+    send_size_per_rank[i] = packed_size;
+    // should never happen
+    if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
+    to_buffer += packed_size;
+  }
+
+  free(pack_sizes);
+  free(offsets);
   free(links);
 
   // distribute the link data 
