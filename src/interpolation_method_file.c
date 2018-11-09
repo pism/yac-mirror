@@ -2177,26 +2177,31 @@ fixed_data_alltoall_callback(struct communicator * comm,
     calloc(temp_data->num_fixed_values,
            sizeof(*num_tgt_indices_per_fixed_value));
 
-  int position = 0;
+  unsigned offset = 0;
 
-  while (position < (int)(msg.count)) {
+  while (offset < msg.count) {
 
     for (unsigned i = 0; i < temp_data->num_fixed_values; ++i) {
 
-      unsigned num_tgt_indices;
+      int position = 0;
+      char * curr_packing_unit = (char*)msg.buffer + offset;
+      unsigned packing_unit_size = msg.count - offset;
 
-      yac_comm_unpack(msg.buffer, msg.count, &position,
+      unsigned num_tgt_indices;
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
                       &num_tgt_indices, 1, COMM_INT, comm);
 
       ENSURE_ARRAY_SIZE(global_tgt_indices_per_fixed_value[i],
                         global_tgt_indices_per_fixed_value_array_size[i],
                         num_tgt_indices_per_fixed_value[i] + num_tgt_indices);
 
-      yac_comm_unpack(msg.buffer, msg.count, &position,
+      yac_comm_unpack(curr_packing_unit, packing_unit_size, &position,
                       global_tgt_indices_per_fixed_value[i] +
                       num_tgt_indices_per_fixed_value[i], num_tgt_indices,
                       COMM_UINT, comm);
       num_tgt_indices_per_fixed_value[i] += num_tgt_indices;
+
+      offset += (int)position;
     }
   }
 
@@ -2422,11 +2427,13 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
     send_buffer_size += send_size_per_rank[i];
   }
 
-  int * positions = malloc(comm_size * sizeof(*positions));
+  int * positions = calloc(comm_size, sizeof(*positions));
+  unsigned * offsets = malloc(comm_size * sizeof(*offsets));
+  int * pack_sizes = calloc(comm_size, sizeof(*pack_sizes));
 
   int accum = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
-    positions[i] = accum;
+    offsets[i] = accum;
     accum += send_size_per_rank[i];
   }
 
@@ -2435,18 +2442,27 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   // pack global target indices
   for (unsigned i = 0, k = 0; i < num_fixed_values; ++i) {
 
-    for (unsigned j = 0; j < comm_size; ++j)
-      if (send_size_per_rank[j] > 0)
+    for (unsigned j = 0; j < comm_size; ++j) {
+      positions[j] = 0;
+      if (send_size_per_rank[j] > 0) {
         yac_comm_pack(num_tgt_per_rank + j * num_fixed_values + i, 1, COMM_UINT,
-                      send_buffer, send_buffer_size, positions + j, comm);
+                      send_buffer + offsets[j] + pack_sizes[j],
+                      send_size_per_rank[j] - pack_sizes[j], positions + j,
+                      comm);
+      }
+    }
 
     for (unsigned j = 0; j < num_tgt_indices_per_fixed_value[i]; ++j, ++k) {
 
       unsigned rank = compute_bucket(global_tgt_indices[k], comm_size);
 
-      yac_comm_pack(global_tgt_indices + k, 1, COMM_INT, send_buffer,
-                    send_buffer_size, positions + rank, comm);
+      yac_comm_pack(global_tgt_indices + k, 1, COMM_INT,
+                    send_buffer + offsets[rank] + pack_sizes[rank],
+                    send_buffer_size - pack_sizes[rank], positions + rank,
+                    comm);
     }
+
+    for (unsigned j = 0; j < comm_size; ++j) pack_sizes[j] += positions[j];
   }
 
   free(global_tgt_indices);
@@ -2456,11 +2472,9 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   // the following is just to ensure that the packing does not leave any holes
   // in the send buffer (should theoretically never happen)
   char * to_buffer = send_buffer;
-  int buffer_start = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
-    unsigned packed_size = positions[i] - buffer_start;
-    char * from_buffer = send_buffer + buffer_start;
-    buffer_start += send_size_per_rank[i];
+    char * from_buffer = send_buffer + offsets[i];
+    unsigned packed_size = pack_sizes[i];
     send_size_per_rank[i] = packed_size;
     // should never happen
     if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
@@ -2474,6 +2488,8 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
                               MSG_PRIO_HIGH);
 
   free(send_buffer);
+  free(pack_sizes);
+  free(offsets);
   free(positions);
   free(send_size_per_rank);
 }
