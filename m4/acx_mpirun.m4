@@ -88,9 +88,8 @@ main(int argc, char **argv)
          AC_LANG_POP([C])],
         [MPI_LAUNCH_failMsg="Cannot execute $MPI_LAUNCH" ; MPI_LAUNCH=true])])
    AS_IF([test x"$MPI_LAUNCH" = xtrue],
-     [AC_MSG_RESULT([no])
-      m4_ifval([$3],[$3],[AC_MSG_FAILURE([$MPI_LAUNCH_failMsg])])],
-     [AC_MSG_RESULT([yes])m4_ifval([$2],[
+     [m4_ifval([$3],[$3],[AC_MSG_FAILURE([$MPI_LAUNCH_failMsg])])],
+     [:m4_ifval([$2],[
       $2])])
 ])
 dnl

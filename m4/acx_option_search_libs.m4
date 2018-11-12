@@ -61,8 +61,8 @@ AC_DEFUN([_ACX_OPTION_SEARCH_LIBS],
        [ac_res="-l$ac_lib"
         LIBS="m4_ifval([$4],[$4 ])$ac_res m4_ifnblank($3,[$3 ])$acx_option_func_search_save_LIBS"])
      AC_LINK_IFELSE([], [AS_IF([test x"$ac_res" = x"none required"],dnl
-        [AS_VAR_SET([ac_Search],["]m4_ifval([$4],[$4 ])[$3"])],dnl
-        [AS_VAR_SET([ac_Search],["]m4_ifval([$4],[$4 ])[-l$ac_lib $3"])])])
+        [AS_VAR_SET([ac_Search],["]$4[]m4_ifnblank($3,[ $3])["])],dnl
+        [AS_VAR_SET([ac_Search],["]m4_ifval([$4],[$4 ])[-l$ac_lib]m4_ifnblank($3,[ $3])["])])])
      AS_VAR_SET_IF([ac_Search], [break])
    done
    rm conftest.$ac_ext

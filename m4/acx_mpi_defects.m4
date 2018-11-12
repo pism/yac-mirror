@@ -69,9 +69,9 @@ AC_DEFUN([ACX_MPI_DEFECTS],
         [enable_cross_mpi_defect_checks=yes])],
      [enable_cross_mpi_defect_checks=no])
    AS_IF([test x"$MPI_LAUNCH" = xtrue],
-     [AC_MSG_NOTICE([Skipping tests for known MPI defects: MPI launcher unavailable])],
+     [AC_MSG_WARN([skipping configuration-time tests for known MPI defects: MPI launcher unavailable])],
      [test $cross_compiling = yes -a $enable_cross_mpi_defect_checks = no],
-     [AC_MSG_NOTICE([Skipping tests for known MPI defects in cross-]dnl
+     [AC_MSG_NOTICE([skipping configuration-time tests for known MPI defects in cross-]dnl
 [compilation mode, consider enabling them via ]dnl
 [--enable-cross-mpi-defect-checks, if possible])],
      [AC_MSG_CHECKING([MPI for known defects])
@@ -87,7 +87,7 @@ AC_DEFUN([ACX_MPI_DEFECTS],
 	   AC_LANG_PUSH([C])],
 	  [f90|F90],[cat "acx_mpi_check_src_" >conftest."$acx_suffix"
 	   AC_LANG_PUSH([Fortran])],
-	  [AC_MSG_FAILURE([Unexpected language in MPI check: ${acx_subtestname}.${acx_suffix}])])
+	  [AC_MSG_FAILURE([unexpected language in MPI check: ${acx_subtestname}.${acx_suffix}])])
 	AC_MSG_CHECKING([$acx_subtestname])
 	acx_mpirun_num_tasks=`sed -n '/acx_mpirun_num_tasks *= *\(@<:@0-9@:>@*\)/{
 s/.*acx_mpirun_num_tasks *= *\(@<:@0-9@:>@*\).*/\1/
