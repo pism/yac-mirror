@@ -44,7 +44,6 @@ test_PROGRAMS_ =                                    \
         test_polecover.x                            \
         test_quicksort.x                            \
         test_sphere_part.x                          \
-        test_version.x                              \
         test_point_sphere_part.x                    \
         test_mergesort.x                            \
         test_read_cube_csv.x                        \
@@ -59,6 +58,7 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                             \
+        test_version.sh                                     \
         test_global_search_parallel.sh                      \
         test_global_search_parallel2.sh                     \
         test_global_search_parallel3.sh                     \
@@ -96,6 +96,7 @@ xfail_test_SCRIPTS_ =                   \
 
 # Build programs associated with test scripts:
 check_PROGRAMS +=                                         \
+        test_version.x                                    \
         test_global_search_parallel.x                     \
         test_global_search_parallel2.x                    \
         test_global_search_parallel3.x                    \

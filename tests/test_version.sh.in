@@ -1,0 +1,6 @@
+#! @SHELL@
+
+expected=' YAC Version: v@PACKAGE_VERSION@'
+returned=`./test_version.x`
+
+test x"$expected" = x"$returned" || exit 1

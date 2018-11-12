@@ -318,6 +318,7 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_read_icon_parallel.sh                     \
         tests/test_nnn_search_parallel.sh                    \
         tests/test_nnn_search_parallel_2.sh                  \
+        tests/test_version.sh                                \
         examples/toy_coupling.sh                             \
         examples/toy_multi.sh                                \
         examples/OASIS3_MCT_example.sh                       \
