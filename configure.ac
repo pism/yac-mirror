@@ -37,14 +37,14 @@ AC_PROG_RANLIB
 
 AC_ARG_ENABLE([lib-only],
   [AC_HELP_STRING([--enable-lib-only],
-     [omit building examples and utility programs @<:@default: yes@:>@])],,
+     [omit building examples and utility programs @<:@default=yes@:>@])],,
   [enable_lib_only=yes])
 AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
 
 # MPI check
 AC_ARG_ENABLE([MPI],
   [AC_HELP_STRING([--enable-MPI],
-     [compile for and use MPI environment @<:@default: auto@:>@])],,
+     [compile for and use MPI environment @<:@default=auto@:>@])],,
      [enable_MPI=auto])
 
 m4_define([ACX_MPI_ERROR],
@@ -79,11 +79,11 @@ AS_IF([test x"$enable_MPI" = xyes],
    # check MPI defects
    AC_ARG_WITH([regard-for-quality],
      [AS_HELP_STRING([--without-regard-for-quality],
-        [ignore results of checks for known defects @<:@default: abort on error@:>@])],
+        [ignore results of checks for known defects @<:@default=yes, regard for quiality and abort on error@:>@])],
      [],[with_regard_for_quality=yes])
    AC_ARG_WITH([mpi-pack-external],
      [AS_HELP_STRING([--without-mpi-pack-external],
-        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default: yes, use MPI_Pack_external@:>@])],,[with_mpi_pack_external=yes])
+        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default=yes, use MPI_Pack_external@:>@])],,[with_mpi_pack_external=yes])
    AS_IF([test x"$with_mpi_pack_external" != xyes],
      [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
    ACX_MPI_DEFECTS(,,
@@ -142,7 +142,7 @@ dnl   test for HDF5 file format library, netCDF 4.x usually requires it
 dnl
 AC_ARG_ENABLE([hdf5],
   [AC_HELP_STRING([--disable-hdf5],dnl
-     [disable checks for HDF5 library @<:@default: auto@:>@])],,
+     [disable checks for HDF5 library @<:@default=auto@:>@])],,
   [enable_hdf5=auto])
 
 AS_IF([test x"$enable_hdf5" != xno],
@@ -174,7 +174,7 @@ dnl   test for netCDF file format library
 dnl
 AC_ARG_ENABLE([netcdf],
   [AC_HELP_STRING([--disable-netcdf],
-     [disable checks for netCDF library @<:@default: auto@:>@])],,
+     [disable checks for netCDF library @<:@default=auto@:>@])],,
   [enable_netcdf=auto])
 AC_SUBST([HAVE_C_NETCDF],[0])
 AS_IF([test x"$enable_netcdf" != xno],
@@ -212,7 +212,7 @@ dnl   test for LAPACK library functions LAPACKE_dgels/dgels
 dnl
 AC_ARG_WITH([lapacke],
   [AC_HELP_STRING([--without-lapacke],
-     [disable checking for base lapacke, use MKL, Atlas clapack or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+     [disable checking for base lapacke, use MKL, Atlas clapack or internal Fortran dgels wrapper instead @<:@default=auto@:>@])],
   [AS_IF([test x"$with_lapacke" = xyes],[],[test x"$with_lapacke" != xno],[with_lapacke=auto])],
   [with_lapacke=auto])
 AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
@@ -222,7 +222,7 @@ AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
 
 AC_ARG_WITH([mkl-lapacke],
   [AC_HELP_STRING([--without-mkl-lapacke],
-     [disable checking for Intel MKL lapacke, use base lapacke, Atlas clapack or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+     [disable checking for Intel MKL lapacke, use base lapacke, Atlas clapack or internal Fortran dgels wrapper instead @<:@default=auto@:>@])],
   [AS_IF([test x"$with_mkl_lapacke" = xyes],[],[test x"$with_mkl_lapacke" != xno],[with_mkl_lapacke=auto])],
   [with_mkl_lapacke=auto])
 AS_IF([test $with_mkl_lapacke = yes -o $with_mkl_lapacke = auto],
@@ -232,7 +232,7 @@ AS_IF([test $with_mkl_lapacke = yes -o $with_mkl_lapacke = auto],
 
 AC_ARG_WITH([clapack],
   [AC_HELP_STRING([--without-clapack],
-     [disable checking for Atlas clapack interface, use base or MKL lapacke or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+     [disable checking for Atlas clapack interface, use base or MKL lapacke or internal Fortran dgels wrapper instead @<:@default=auto@:>@])],
   [AS_IF([test x"$with_clapack" = xyes],[],[test x"$with_clapack" != xno],[with_clapack=auto])],
   [with_clapack=auto])
 AS_IF([test $with_clapack = yes -o $with_clapack = auto],
@@ -268,7 +268,7 @@ ACX_CHECK_CFORTRAN([$srcdir/src])
 
 AC_ARG_ENABLE([external-mtime],
   [AC_HELP_STRING([--enable-external-mtime],
-     [use external mtime instead of the bundled one @<:@default: no@:>@])],,
+     [use external mtime instead of the bundled one @<:@default=no@:>@])],,
   [enable_external_mtime=no])
 AS_IF([test x"$enable_external_mtime" = xyes],
   [ACX_C_PACKAGE([mtime], [mtime_datetime.h],,,
