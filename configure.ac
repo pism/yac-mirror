@@ -121,6 +121,11 @@ AS_IF([test x"$enable_mpi" != xno],
    AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])])
 AM_CONDITIONAL([USE_MPI], [test x"$enable_mpi" = xyes])
 
+dnl Check for libm
+AC_SUBST([LIBM])
+ACX_OPTION_SEARCH_LIBS_MULTI([cos], [m],
+  [LIBM=$ac_res], [AC_MSG_ERROR([cannot link C programs using math library])])
+
 dnl ######################################################################
 dnl Checks for NETCDF.
 dnl ######################################################################

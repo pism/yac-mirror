@@ -165,7 +165,7 @@ if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
-LDADD = ../src/libyac.a $(MTIME_C_LIB) $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
+LDADD = ../src/libyac.a $(LIBM) $(MTIME_C_LIB) $(MPI_C_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 FCLDADD = ../src/libyac.a $(MTIME_C_LIB) $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 

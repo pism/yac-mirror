@@ -5,7 +5,7 @@ noinst_PROGRAMS =            \
 
 AM_CFLAGS = -I$(srcdir)/../src
 
-LDADD = ../src/libyac.a -lm
+LDADD = ../src/libyac.a $(LIBM)
 
 perf_test_cell_search_x_SOURCES = perf_test_cell_search.c
 
