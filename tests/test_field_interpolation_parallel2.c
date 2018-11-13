@@ -37,9 +37,7 @@
 #include <math.h>
 #include <string.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -55,14 +53,6 @@
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src_tgt.h"
 #include "test_common.h"
-
-#ifndef USE_MPI
-
-int main(void) {
-   return EXIT_SKIP_TEST;
-}
-
-#else
 
 static void submain_1(struct communicator * global_comm,
                       struct communicator * domain_comm);
@@ -1134,4 +1124,3 @@ static void submain_1(struct communicator * global_comm,
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i) yac_delete_grid(grid[i]);
 }
-#endif // USE_MPI

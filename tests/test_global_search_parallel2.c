@@ -36,9 +36,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -48,16 +46,6 @@
 #include "communicator_mpi.h"
 #include "domain.h"
 #include "global_search.h"
-
-#ifndef USE_MPI
-
-int main (void) {
-
-   return EXIT_SKIP_TEST;
-
-}
-
-#else
 
 static void target_main(struct communicator * global_comm,
                         struct communicator * target_comm);
@@ -358,4 +346,3 @@ static void target_main(struct communicator * global_comm,
    yac_free_domain(&domain);
    yac_delete_grid(grid);
 }
-#endif // USE_MPI

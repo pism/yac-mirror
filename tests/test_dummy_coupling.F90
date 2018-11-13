@@ -91,8 +91,6 @@ PROGRAM dummy_coupling
 
   USE utest
 
-#ifdef USE_MPI
-
   USE mpi
 
   IMPLICIT NONE
@@ -128,16 +126,12 @@ PROGRAM dummy_coupling
 
   CALL mpi_finalize (ierror)
 
-#endif
-
   CALL stop_test
   CALL exit_tests
 
 END PROGRAM dummy_coupling
 
 ! ------------------------------------------------------------------------
-
-#ifdef USE_MPI
 
 SUBROUTINE dummy_atmosphere ( )
 
@@ -770,5 +764,3 @@ SUBROUTINE dummy_io ( )
   CALL yac_ffinalize
 
 END SUBROUTINE dummy_io
-
-#endif

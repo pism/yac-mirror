@@ -37,9 +37,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 #include "test_common.h"
@@ -61,10 +59,6 @@
 int mapping_on_source;
 
 int main(int argc, char *argv[]) {
-
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
 
    if (argc != 2) {
       PUT_ERR("wrong number of arguments\n");
@@ -540,5 +534,4 @@ int main(int argc, char *argv[]) {
      unlink(filename_out);
 
    return TEST_EXIT_CODE;
-#endif
 }

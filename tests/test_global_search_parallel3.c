@@ -36,9 +36,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -50,10 +48,6 @@
 #include "global_search.h"
 
 int main (void) {
-
-#ifndef USE_MPI
-  return EXIT_SKIP_TEST;
-#else
 
   struct communicator * global_comm = yac_mpi_comm_new();
 
@@ -331,5 +325,4 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-#endif
 }

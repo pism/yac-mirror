@@ -1,0 +1,5 @@
+#! @SHELL@
+
+test @HAVE_XML@ -eq 1 || exit 77
+
+./test_config_xml.x

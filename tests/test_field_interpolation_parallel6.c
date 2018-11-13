@@ -31,19 +31,13 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
 #include <unistd.h>
 #include <string.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -66,14 +60,6 @@
 #define NUM_CELLS_Y 128
 #define NUM_CELLS_X_2 64
 #define NUM_CELLS_Y_2 64
-
-#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
-
-int main(int argc, char *argv[]) {
-   return EXIT_SKIP_TEST;
-}
-
-#else
 
 static void generate_input_weights();
 
@@ -646,4 +632,3 @@ generate_ref_weights() {
           [tgt_address_file[i][j][k]/NUM_CELLS_X]
           [tgt_address_file[i][j][k]%NUM_CELLS_X][k] = weights_file[i][j][k];
 }
-#endif // !(defined(USE_MPI) && defined(HAVE_C_NETCDF))

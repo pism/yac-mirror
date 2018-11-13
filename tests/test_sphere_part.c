@@ -41,12 +41,6 @@
 #include "sphere_part.h"
 #include "grid_reg2d.h"
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
-#ifdef HAVE_C_NETCDF
-
 int main(void) {
 
   {
@@ -144,10 +138,3 @@ int main(void) {
 
    return TEST_EXIT_CODE;
 }
-
-#else
-
-int main(void) {
-   return EXIT_SKIP_TEST;
-}
-#endif

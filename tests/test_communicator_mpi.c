@@ -40,8 +40,6 @@
 
 #include "tests.h"
 
-#ifdef USE_MPI
-
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "yacpar.h"
@@ -2291,11 +2289,3 @@ static void barrier_callback(
 
   ++*((unsigned*)orig_data);
 }
-
-#else
-int main() {
-
-   // no mpi
-   return EXIT_SKIP_TEST;
-}
-#endif

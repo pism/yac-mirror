@@ -7,11 +7,9 @@ test_PROGRAMS_ =                                    \
         test_clipping.x                             \
         test_communicator_local.x                   \
         test_compute_overlap_area.x                 \
-        test_config_xml.x                           \
         test_dep_list.x                             \
         test_domain.x                               \
         test_events.x                               \
-        test_field_interpolation.x                  \
         test_find_overlap.x                         \
         test_gcxgc.x                                \
         test_gcxlatc.x                              \
@@ -25,7 +23,6 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method.x                 \
         test_interpolation_method_avg.x             \
         test_interpolation_method_conserv.x         \
-        test_interpolation_method_file.x            \
         test_interpolation_method_patch.x           \
         test_interpolation_method_patch_smooth.x    \
         test_interpolation_method_spmap.x           \
@@ -43,14 +40,15 @@ test_PROGRAMS_ =                                    \
         test_points.x                               \
         test_polecover.x                            \
         test_quicksort.x                            \
-        test_sphere_part.x                          \
         test_point_sphere_part.x                    \
         test_mergesort.x                            \
         test_read_cube_csv.x                        \
         test_generate_cubed_sphere.x                \
-        test_read_icon.x                            \
-        test_read_mpiom.x                           \
-        test_read_fesom.x
+        test_def_datetime.x                         \
+        test_def_comps.x                            \
+        test_def_elements.x                         \
+        test_def_grid.x                             \
+        test_def_points.x
 
 xfail_test_PROGRAMS_ =
 
@@ -58,7 +56,11 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                             \
+        test_sphere_part.sh                                 \
+        test_config_xml.sh                                  \
         test_version.sh                                     \
+        test_field_interpolation.sh                         \
+        test_interpolation_method_file.sh                   \
         test_global_search_parallel.sh                      \
         test_global_search_parallel2.sh                     \
         test_global_search_parallel3.sh                     \
@@ -71,11 +73,6 @@ test_SCRIPTS_ =                                             \
         test_field_interpolation_parallel5.sh               \
         test_field_interpolation_parallel6.sh               \
         test_field_interpolation_parallel7.sh               \
-        test_def_comps.sh                                   \
-        test_def_datetime.sh                                \
-        test_def_elements.sh                                \
-        test_def_grid.sh                                    \
-        test_def_points.sh                                  \
         test_dummy_coupling.sh                              \
         test_dummy_coupling_c.sh                            \
         test_communicator_mpi.sh                            \
@@ -89,6 +86,9 @@ test_SCRIPTS_ =                                             \
         test_couple_config_parallel.sh                      \
         test_couple_config_2_parallel.sh                    \
         test_couple_config_3_parallel.sh                    \
+        test_read_icon.sh                                   \
+        test_read_fesom.sh                                  \
+        test_read_mpiom.sh                                  \
         test_read_icon_parallel.sh
 
 xfail_test_SCRIPTS_ =                   \
@@ -97,25 +97,34 @@ xfail_test_SCRIPTS_ =                   \
 # Build programs associated with test scripts:
 check_PROGRAMS +=                                         \
         test_version.x                                    \
+        test_init_final.x                                 \
+        test_communicator_local_fail.x
+
+if USE_C_XML2
+check_PROGRAMS +=                                         \
+        test_config_xml.x
+endif
+
+if USE_C_NETCDF
+check_PROGRAMS +=                                         \
+        test_field_interpolation.x                        \
+        test_interpolation_method_file.x                  \
+        test_sphere_part.x                                \
+        test_read_icon.x                                  \
+        test_read_fesom.x                                 \
+        test_read_mpiom.x
+endif
+
+if USE_MPI
+check_PROGRAMS +=                                         \
         test_global_search_parallel.x                     \
         test_global_search_parallel2.x                    \
         test_global_search_parallel3.x                    \
-        test_init_final.x                                 \
         test_interpolation_method_parallel.x              \
         test_field_interpolation_parallel.x               \
         test_field_interpolation_parallel2.x              \
         test_field_interpolation_parallel3.x              \
         test_field_interpolation_parallel4.x              \
-        test_field_interpolation_parallel5.x              \
-        test_field_interpolation_parallel6.x              \
-        test_field_interpolation_parallel7.x              \
-        test_def_comps.x                                  \
-        test_def_datetime.x                               \
-        test_def_elements.x                               \
-        test_def_grid.x                                   \
-        test_def_points.x                                 \
-        test_dummy_coupling.x                             \
-        test_dummy_coupling_c.x                           \
         test_communicator_mpi.x                           \
         test_interpolation_method_conserv_parallel.x      \
         test_interpolation_method_patch_parallel.x        \
@@ -123,12 +132,25 @@ check_PROGRAMS +=                                         \
         test_interpolation_method_spmap_parallel.x        \
         test_interpolation_method_nnn_parallel.x          \
         test_nnn_search_parallel.x                        \
-        test_nnn_search_parallel_2.x                      \
+        test_nnn_search_parallel_2.x
+
+if USE_C_XML2
+check_PROGRAMS +=                                         \
         test_couple_config.x                              \
         test_couple_config_2.x                            \
         test_couple_config_3.x                            \
-        test_read_icon_parallel.x                         \
-        test_communicator_local_fail.x
+        test_dummy_coupling.x                             \
+        test_dummy_coupling_c.x
+endif
+
+if USE_C_NETCDF
+check_PROGRAMS +=                                         \
+        test_field_interpolation_parallel5.x              \
+        test_field_interpolation_parallel6.x              \
+        test_field_interpolation_parallel7.x              \
+        test_read_icon_parallel.x
+endif
+endif
 
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_) $(xfail_test_PROGRAMS_) $(xfail_test_SCRIPTS_)
 XFAIL_TESTS = $(xfail_test_PROGRAMS_) $(xfail_test_SCRIPTS_)

@@ -40,9 +40,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 #include "test_common.h"
@@ -58,14 +56,6 @@
 #include "nnn_search.h"
 
 /* ------------------------------------------------- */
-
-#ifndef USE_MPI
-
-int main (void) {
-  return EXIT_SKIP_TEST;
-}
-
-#else
 
 static void compute_reg2d_decomp(
   unsigned num_points[2], unsigned total_num_procs, unsigned * num_procs);
@@ -464,4 +454,3 @@ static void nnn_finish_callback(
   yac_nnn_search_free_request_points(request_points, num_points);
   free(request_points);
 }
-#endif // USE_MPI

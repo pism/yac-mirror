@@ -34,13 +34,7 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
-#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -50,12 +44,6 @@
 #include "read_fesom_grid.h"
 #include "grid.h"
 #include "grid2vtk.h"
-
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
-#ifdef HAVE_C_NETCDF
 
 static void write_dummy_grid_file(char * name);
 static void check_grid(struct grid * grid);
@@ -174,10 +162,3 @@ static void check_grid(struct grid * grid) {
     if (yac_get_num_cell_corners(grid, i) != ref_num_corners_per_cell[i])
       PUT_ERR("wrong number of corners per CELL");
 }
-#else
-
-int main(void) {
-   return EXIT_SKIP_TEST;
-}
-#endif
-

@@ -50,8 +50,6 @@
 
 int main (void) {
 
-#ifdef USE_XML2
-
   yac_world_comm = yac_mpi_comm_new();
 
   if (yac_get_comm_size(yac_world_comm) != 3) {
@@ -518,10 +516,8 @@ int main (void) {
       yac_setup_couple_config(1, components, 1, coupling_fields);
       yac_enddef_couple_config();
 
-#ifdef USE_MPI
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
-#endif
 
       // check whether weight file exists
       if (rank == 0) {
@@ -617,10 +613,8 @@ int main (void) {
       yac_setup_couple_config(1, components, 3, coupling_fields);
       yac_enddef_couple_config();
 
-#ifdef USE_MPI
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
-#endif
 
       // check whether weight file exists
       if (rank == 0) {
@@ -729,10 +723,4 @@ int main (void) {
   yac_comm_finalize();
 
   return TEST_EXIT_CODE;
-
-#else // USE_XML2
-
-  return EXIT_SKIP_TEST;
-
-#endif // USE_XML2
 }

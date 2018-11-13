@@ -34,9 +34,7 @@
  *
  */
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -49,14 +47,6 @@
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
 #define NBR_SUBDOMAIN_IDS 1
-
-#ifndef USE_MPI
-
-int main(void) {
-  return EXIT_SKIP_TEST;
-}
-
-#else
 
 const char * fieldName[] = { "TAUX",    // bundled field containing two components
                              "TAUY",    // bundled field containing two components
@@ -709,4 +699,3 @@ static void dummy_io () {
   yac_cfinalize ();
 
 }
-#endif // USE_MPI

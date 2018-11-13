@@ -39,9 +39,6 @@ program test_def_datetime
                                 yac_fdef_datetime, &
                                 yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
-#ifdef USE_MPI
-  include 'mpif.h'
-#endif
 
   character(len=YAC_MAX_CHARLEN) :: xml_name
   character(len=YAC_MAX_CHARLEN) :: schema_name

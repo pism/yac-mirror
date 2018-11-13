@@ -41,11 +41,6 @@
 #include "grid.h"
 #include "grid2vtk.h"
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
-#ifdef HAVE_C_NETCDF
 int main(void) {
 
    if (!file_exists("iconR2B00-grid.nc"))
@@ -65,9 +60,3 @@ int main(void) {
 
    return TEST_EXIT_CODE;
 }
-#else
-int main(void) {
-    return EXIT_SKIP_TEST;
-}
-#endif
-

@@ -32,10 +32,6 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <unistd.h>
 
 #include "tests.h"
@@ -58,10 +54,6 @@
 #include "test_common.h"
 
 int main(void) {
-
-#ifndef HAVE_C_NETCDF
-   return EXIT_SKIP_TEST;
-#else
 
    int component_id = yac_pointer_to_unique_id(NULL);
 
@@ -980,5 +972,4 @@ int main(void) {
    yac_free_pointer_unique_lookup();
 
    return TEST_EXIT_CODE;
-#endif // HAVE_C_NETCDF
 }

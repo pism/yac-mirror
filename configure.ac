@@ -41,74 +41,85 @@ AC_ARG_ENABLE([lib-only],
   [enable_lib_only=yes])
 AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
 
-# MPI check
-AC_ARG_ENABLE([MPI],
-  [AC_HELP_STRING([--enable-MPI],
-     [compile for and use MPI environment @<:@default=auto@:>@])],,
-     [enable_MPI=auto])
+dnl Checks for MPI
+AC_ARG_ENABLE([mpi],
+  [AC_HELP_STRING([--enable-mpi],
+     [enable MPI (parallelization) support @<:@default=auto@:>@])],,
+     [enable_mpi=auto])
 
-m4_define([ACX_MPI_ERROR],
-  [AS_CASE([$enable_MPI],
-     [yes], [AC_MSG_ERROR([$1])],
-     [auto], [AC_MSG_WARN([$1, MPI support is disabled])
-              enable_MPI=no])])
+AS_IF([test x"$enable_mpi" != xno],
+  [ACX_C_PACKAGE([MPI],[mpi.h],,,
+     [AS_IF([test x"$enable_mpi" = xauto],
+        [AC_MSG_WARN([mpi.h not found or not compilable, MPI support is disabled])
+         enable_mpi=no],
+        [AC_MSG_ERROR([mpi.h not found or not compilable])])],
+     [MPI_Waitall],[mpi mpich],,,
+     [AS_IF([test x"$enable_mpi" = xauto],
+        [AC_MSG_WARN([cannot link C MPI programs, MPI support is disabled])
+         enable_mpi=no],
+        [AC_MSG_ERROR([cannot link C MPI programs])])])])
 
-AS_IF([test x"$enable_MPI" = xno],
-  [MPI_LIB=""],
-  [ACX_FORTRAN_PACKAGE([MPI],[mpif.h],,,dnl
-     [ACX_MPI_ERROR([mpif.h not found or not compilable])],dnl
-     [mpi_waitall],[mpi mpi_f90 mpi_f77 mpich],[[-lmpi_f77 -lmpi],[-lmpi]],,dnl
-     [ACX_MPI_ERROR([cannot link Fortran MPI programs])])
-   AS_IF([test x"$enable_MPI" != xno],
-     [ACX_C_PACKAGE([MPI],[mpi.h],,,dnl
-        [ACX_MPI_ERROR([mpi.h not found or not compilable])],dnl
-        [MPI_Waitall],[mpi mpich],,,dnl
-        [ACX_MPI_ERROR([cannot link C MPI programs])])
-      AS_IF([test x"$enable_MPI" != xno],[enable_MPI=yes])])])
+AS_IF([test x"$enable_mpi" != xno],
+  [ACX_FORTRAN_PACKAGE([MPI],[mpif.h],,,
+     [AS_IF([test x"$enable_mpi" = xauto],
+        [AC_MSG_WARN([mpif.h not found or not compatible, MPI support is disabled])
+         enable_mpi=no],
+        [AC_MSG_ERROR([mpif.h not found or not compatible])])],
+     [mpi_waitall], [mpi mpi_f90 mpi_f77 mpich],[[-lmpi_f77 -lmpi],[-lmpi]],,
+     [AS_IF([test x"$enable_mpi" = xauto],
+        [AC_MSG_WARN([cannot link Fortran MPI programs, MPI support is disabled])
+         enable_mpi=no],
+        [AC_MSG_ERROR([cannot link C MPI programs])])])])
 
-AS_IF([test x"$enable_MPI" = xyes],
-  [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
-   AC_SUBST([HAVE_MPI],[1])
-   saved_CFLAGS=$CFLAGS
+AS_IF([test x"$enable_mpi" != xno],
+  [saved_CFLAGS=$CFLAGS
    saved_FCFLAGS=$FCFLAGS
    saved_LIBS=$LIBS
    CFLAGS="$CFLAGS $MPI_C_INCLUDE"
    FCFLAGS="$FCFLAGS $MPI_FC_INCLUDE"
    LIBS="$LIBS $MPI_C_LIB"
-   ACX_MPIRUN(,,:)
-   # check MPI defects
-   AC_ARG_WITH([regard-for-quality],
-     [AS_HELP_STRING([--without-regard-for-quality],
-        [ignore results of checks for known defects @<:@default=yes, regard for quiality and abort on error@:>@])],
-     [],[with_regard_for_quality=yes])
-   AC_ARG_WITH([mpi-pack-external],
-     [AS_HELP_STRING([--without-mpi-pack-external],
-        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default=yes, use MPI_Pack_external@:>@])],,[with_mpi_pack_external=yes])
-   AS_IF([test x"$with_mpi_pack_external" != xyes],
-     [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
-   ACX_MPI_DEFECTS(,,
-     [AS_CASE(["$CPPFLAGS$acx_subtestname"],
-        [*-DWITHOUT_PACK_EXTERNAL*test_mpi_pack_external_*],
-        [AS_IF([test x"$acx_mpi_defects_result" = xerror],
-           [acx_mpi_defects_result='error (work-around active)'])],
-        [AS_IF([test "$with_regard_for_quality" != no],
-           [AC_MSG_RESULT([$acx_mpi_defects_result])
-            ACX_MPI_DEFECTS_DOCUMENT
-            AC_MSG_FAILURE([test for known defect $acx_subtestname failed, re-configure with --without-regard-for-quality in case you must use the given MPI implementation, but some tests might fail])],
-           [AS_IF([test x"$acx_mpi_defects_result" = xerror],
-              [acx_mpi_defects_result='error (suppressed)'])])])])
-AS_IF([test "x$MPI_LAUNCH" = xtrue],
-  [AC_MSG_WARN([MPI launch command unavailable])])
-FCFLAGS=$saved_FCFLAGS
-CFLAGS=$saved_CFLAGS
-LIBS=$saved_LIBS
-   ],
-  [MPI_LAUNCH="`pwd`/util/serialrun"
-   AC_SUBST([MPI_LAUNCH])
-   AC_SUBST([HAVE_MPI],[0])])
-AM_CONDITIONAL([USE_MPI],
-  [test x"$enable_MPI" = xyes])
-AC_SUBST([USE_MPI],[$enable_MPI])
+   ACX_MPIRUN(,,[AC_MSG_WARN([cannot find a launcher for MPI programs, skipping MPI tests])])
+   AS_IF([test x"$MPI_LAUNCH" != xtrue],
+     [AC_ARG_WITH([regard-for-quality],
+        [AS_HELP_STRING([--without-regard-for-quality],
+           [ignore results of checks for known defects @<:@default=yes, with regard for quiality: abort on error@:>@])],,
+           [with_regard_for_quality=yes])
+      AC_ARG_WITH([mpi-pack-external],
+        [AS_HELP_STRING([--without-mpi-pack-external],
+           [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default=yes, use MPI_Pack_external@:>@])],,
+           [with_mpi_pack_external=yes])
+      AS_IF([test x"$with_mpi_pack_external" != xyes],
+        [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
+      ACX_MPI_DEFECTS(,,
+        [AS_CASE(["$CPPFLAGS$acx_subtestname"],
+           [*-DWITHOUT_PACK_EXTERNAL*test_mpi_pack_external_*],
+              [AS_IF([test x"$acx_mpi_defects_result" = xerror],
+                 [acx_mpi_defects_result='error (work-around active)'])],
+           [AS_IF([test x"$with_regard_for_quality" != xno],
+              [AC_MSG_RESULT([$acx_mpi_defects_result])
+               ACX_MPI_DEFECTS_DOCUMENT
+               AS_IF([test x"$enable_mpi" = xauto],
+                 [AC_MSG_WARN([test for known defect $acx_subtestname failed, dnl
+MPI support is disabled, re-configure with --without-regard-for-quality in case dnl
+you must use the given MPI implementation (some tests might fail)])
+                  enable_mpi=no],
+                 [AC_MSG_FAILURE([test for known defect $acx_subtestname failed, dnl
+re-configure with --without-regard-for-quality in case you must use the dnl
+given MPI implementation, but some tests might fail])])],
+              [AS_IF([test x"$acx_mpi_defects_result" = xerror],
+                 [acx_mpi_defects_result='error (suppressed)'])])])])])
+   FCFLAGS=$saved_FCFLAGS
+   CFLAGS=$saved_CFLAGS
+   LIBS=$saved_LIBS])
+
+AC_SUBST([TEST_MPI], [0])
+AS_IF([test x"$enable_mpi" != xno],
+  [AS_IF([test x"$enable_mpi" = xauto],
+     [enable_mpi=yes
+      AC_MSG_NOTICE([MPI support enabled])])
+   TEST_MPI=1
+   AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])])
+AM_CONDITIONAL([USE_MPI], [test x"$enable_mpi" = xyes])
 
 dnl ######################################################################
 dnl Checks for NETCDF.
@@ -287,12 +298,11 @@ AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$enable_external_mtime" = xyes])
 
 # output
 AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
-        tests/test_def_comps.sh                              \
-        tests/test_def_datetime.sh                           \
-        tests/test_def_elements.sh                           \
-        tests/test_def_grid.sh                               \
-        tests/test_def_points.sh                             \
+        tests/test_sphere_part.sh                            \
+        tests/test_config_xml.sh                             \
         tests/test_init_final.sh                             \
+        tests/test_field_interpolation.sh                    \
+        tests/test_interpolation_method_file.sh              \
         tests/test_interpolation_method_parallel.sh          \
         tests/test_interpolation_method_conserv_parallel.sh  \
         tests/test_interpolation_method_patch_parallel.sh    \
@@ -319,10 +329,12 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_nnn_search_parallel.sh                    \
         tests/test_nnn_search_parallel_2.sh                  \
         tests/test_version.sh                                \
+        tests/test_read_icon.sh                              \
+        tests/test_read_mpiom.sh                             \
+        tests/test_read_fesom.sh                             \
         examples/toy_coupling.sh                             \
         examples/toy_multi.sh                                \
-        examples/OASIS3_MCT_example.sh                       \
-        util/serialrun],[chmod a+x "$ac_file"])
+        examples/OASIS3_MCT_example.sh],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling.xsd                                   \
         input/couple_config_test_1.xml                       \

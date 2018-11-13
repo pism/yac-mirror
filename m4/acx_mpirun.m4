@@ -41,15 +41,14 @@ dnl
 dnl First determines mpi launcher program (and sets MPI_LAUNCH to its path),
 dnl then builds and runs simple program with 4 tasks
 dnl (or NUM_TASKS if specified).
-dnl MPI_LAUNCH is either set to a valid MPI launcher program path (unless
-dnl cross-compiling, because it can't be tested then) or true (when it
-dnl doesn't work).
+dnl MPI_LAUNCH is either set to a valid MPI launcher program path or true
+dnl (when it doesn't work).
 dnl
 dnl TODO: instead of setting C language, perform test for active AC_LANG
 AC_DEFUN([ACX_MPIRUN],
   [AC_PATH_PROGS([MPI_LAUNCH],[mpirun mpiexec],[true])
-   AC_ARG_VAR([MPI_LAUNCH],[absolute path to launcher for MPI programs, must be working unless configuring in cross-compilation mode])
-   AS_IF([test x"$cross_compiling" = xno -a x"$MPI_LAUNCH" != xtrue],
+   AC_ARG_VAR([MPI_LAUNCH],[absolute path to launcher for MPI programs])
+   AS_IF([test x"$MPI_LAUNCH" != xtrue],
      [AC_MSG_CHECKING([if $MPI_LAUNCH works])
       AS_IF([test -x `echo "$MPI_LAUNCH" | sed -e 's/@<:@ 	@:>@.*//'`],
         [AC_LANG_PUSH([C])
@@ -84,9 +83,13 @@ main(int argc, char **argv)
             _AC_RUN_LOG([LIBC_FATAL_STDERR_=1 $acx_mpirun_test >&2],[echo "running $acx_mpirun_test"])
             AS_IF([test $ac_status -eq 0],,
               [MPI_LAUNCH=true ; MPI_LAUNCH_failMsg="failed to run MPI programs"])],
-           [MPI_LAUNCH=true ; MPI_LAUNCH_failMsg="Cannot compile or link simple MPI program"])
+           [MPI_LAUNCH=true ; MPI_LAUNCH_failMsg="cannot compile or link simple MPI program"])
          AC_LANG_POP([C])],
-        [MPI_LAUNCH_failMsg="Cannot execute $MPI_LAUNCH" ; MPI_LAUNCH=true])])
+        [MPI_LAUNCH_failMsg="cannot execute $MPI_LAUNCH" ; MPI_LAUNCH=true])
+      AS_IF([test x"$MPI_LAUNCH" = xtrue],
+        [AC_MSG_RESULT([no])],
+        [AC_MSG_RESULT([yes])])],
+      [MPI_LAUNCH_failMsg="cannot find a launcher for MPI programs, set argument MPI_LAUNCH to the path of a valid one"])
    AS_IF([test x"$MPI_LAUNCH" = xtrue],
      [m4_ifval([$3],[$3],[AC_MSG_FAILURE([$MPI_LAUNCH_failMsg])])],
      [:m4_ifval([$2],[

@@ -36,9 +36,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -50,15 +48,6 @@
 #include "global_search.h"
 #include "interpolation_method_nnn.h"
 #include "test_interpolation_method_common.h"
-
-#ifndef USE_MPI
-
-int main (void) {
-   return EXIT_SKIP_TEST;
-}
-
-#else
-
 
 double const tol = 1e-7;
 
@@ -627,4 +616,3 @@ static void target_main(struct communicator * global_comm,
    yac_reset_interpolation_method();
 }
 
-#endif // USE_MPI

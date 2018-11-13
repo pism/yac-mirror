@@ -31,19 +31,13 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
 #include <unistd.h>
 #include <string.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -60,14 +54,6 @@
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
 #include "weight_file_common.h"
-
-#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
-
-int main(int argc, char *argv[]) {
-   return EXIT_SKIP_TEST;
-}
-
-#else
 
 static void
 generate_ref_weights();
@@ -610,4 +596,3 @@ generate_ref_weights() {
   for (unsigned i = 0; i < num_links_file; ++i)
     ref_weights[tgt_address_file[i] * 4 + (i & 3)] = weights_file[i];
 }
-#endif // !(defined(USE_MPI) && defined(HAVE_C_NETCDF))

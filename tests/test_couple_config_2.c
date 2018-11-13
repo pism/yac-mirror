@@ -36,9 +36,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 
@@ -53,14 +51,6 @@
 #include "interpolation_method.h"
 #include "interpolation_method_check.h"
 #include "yac_interface.h"
-
-#if !(defined(USE_XML2) && defined(USE_MPI))
-
-int main (void) {
-  return EXIT_SKIP_TEST;
-}
-
-#else
 
 static void check_constructor(void * user_data);
 
@@ -432,5 +422,3 @@ static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
 
   return num_configs;
 }
-
-#endif // USE_XML2 && USE_MPI

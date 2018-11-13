@@ -49,14 +49,6 @@
 #include "patch_recovery.h"
 #include "test_interpolation_method_common.h"
 
-#ifndef USE_MPI
-
-int main (void) {
-   return EXIT_SKIP_TEST;
-}
-
-#else
-
 static void target_main(struct communicator * global_comm,
                         struct communicator * target_comm);
 
@@ -690,4 +682,3 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
 
   return value;
 }
-#endif // USE_MPI

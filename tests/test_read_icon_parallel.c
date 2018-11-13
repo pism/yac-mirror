@@ -34,10 +34,6 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -51,13 +47,9 @@
 #include "geometry.h"
 #include "grid2vtk.h"
 
-#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
-#endif
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 /* the grid file contains the following grid
  * (numbers == global cell/vertex indices, XX == masked cell)
@@ -98,8 +90,6 @@ int cells_of_vertex[6][15] = {{1, 1,11,13,14,1, 2, 9,14,3, 4, 8,5,6,7},
                               {0, 0, 0, 0, 0,0,10,13, 0,0, 8, 0,0,0,0},
                               {0, 0, 0, 0, 0,0,11,15, 0,0, 9, 0,0,0,0},
                                 {0, 0, 0, 0, 0,0,12,16, 0,0,10, 0,0,0,0}};
-
-#if defined(HAVE_C_NETCDF) && defined(USE_MPI)
 
 static void write_test_grid_file(char const * file_name);
 
@@ -312,9 +302,3 @@ static void handle_error(int status) {
   printf ("%s \n", err_string);
   exit(EXIT_FAILURE);
 }
-
-#else
-int main(void) {
-  return EXIT_SKIP_TEST;
-}
-#endif // defined(HAVE_C_NETCDF) && defined(USE_MPI)

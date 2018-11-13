@@ -32,10 +32,6 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -57,14 +53,6 @@
 
 double const tol = 1e-7;
 double const err_tol = 1e-14;
-
-#ifndef HAVE_C_NETCDF
-
-int main (void) {
-   return EXIT_SKIP_TEST;
-}
-
-#else
 
 static void finish_callback(void * user_data);
 
@@ -1333,5 +1321,3 @@ int main (void) {
 static void finish_callback(void * user_data) {
   ++*((unsigned*)user_data);
 }
-#endif // HAVE_C_NETCDF
-

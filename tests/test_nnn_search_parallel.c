@@ -36,9 +36,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
 #include <mpi.h>
-#endif
 
 #include "tests.h"
 #include "test_common.h"
@@ -52,14 +50,6 @@
 #include "geometry.h"
 #include "sphere_part.h"
 #include "nnn_search.h"
-
-#ifndef USE_MPI
-
-int main (void) {
-  return EXIT_SKIP_TEST;
-}
-
-#else
 
 // corner and cell ids for a 7 x 7 grid (x == request point position)
 
@@ -667,4 +657,3 @@ struct request_point * generate_ref_request_points (
 
   return request_points;
 }
-#endif // USE_MPI
