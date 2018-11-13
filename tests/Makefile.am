@@ -100,12 +100,12 @@ check_PROGRAMS +=                                         \
         test_init_final.x                                 \
         test_communicator_local_fail.x
 
-if USE_C_XML2
+if USE_XML2
 check_PROGRAMS +=                                         \
         test_config_xml.x
 endif
 
-if USE_C_NETCDF
+if HAVE_C_NETCDF
 check_PROGRAMS +=                                         \
         test_field_interpolation.x                        \
         test_interpolation_method_file.x                  \
@@ -134,7 +134,7 @@ check_PROGRAMS +=                                         \
         test_nnn_search_parallel.x                        \
         test_nnn_search_parallel_2.x
 
-if USE_C_XML2
+if USE_XML2
 check_PROGRAMS +=                                         \
         test_couple_config.x                              \
         test_couple_config_2.x                            \
@@ -143,7 +143,7 @@ check_PROGRAMS +=                                         \
         test_dummy_coupling_c.x
 endif
 
-if USE_C_NETCDF
+if HAVE_C_NETCDF
 check_PROGRAMS +=                                         \
         test_field_interpolation_parallel5.x              \
         test_field_interpolation_parallel6.x              \

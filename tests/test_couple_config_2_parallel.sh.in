@@ -1,7 +1,7 @@
-#! @SHELL@
+#!@SHELL@
 
-test @HAVE_XML@ -eq 1 || exit 77
-test @TEST_MPI@ -eq 1 || exit 77
+test @USE_XML2@ -eq 1 || exit 77
+test @USE_MPI@ -eq 1 || exit 77
 test x'@MPI_LAUNCH@' != xtrue || exit 77
 
 @MPI_LAUNCH@ -n 9 ./test_couple_config_2.x

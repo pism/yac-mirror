@@ -18,7 +18,7 @@ noinst_PROGRAMS =       \
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE)
 AM_FCFLAGS = -I../src
 
-if USE_C_NETCDF
+if HAVE_C_NETCDF
 noinst_PROGRAMS += OASIS3_MCT_example.x
 endif
 

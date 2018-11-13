@@ -1,6 +1,6 @@
-#! @SHELL@
+#!@SHELL@
 
-test @TEST_MPI@ -eq 1 || exit 77
+test @USE_MPI@ -eq 1 || exit 77
 test x'@MPI_LAUNCH@' != xtrue || exit 77
 
 @MPI_LAUNCH@ -n 7 ./test_global_search_parallel3.x

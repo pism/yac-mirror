@@ -1,4 +1,4 @@
-#! @SHELL@
+#!@SHELL@
 
 ./test_communicator_local_fail.x -t 0 >/dev/null 2>&1 || \
 ./test_communicator_local_fail.x -t 1 >/dev/null 2>&1

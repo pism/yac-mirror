@@ -112,115 +112,85 @@ given MPI implementation, but some tests might fail])])],
    CFLAGS=$saved_CFLAGS
    LIBS=$saved_LIBS])
 
-AC_SUBST([TEST_MPI], [0])
+AC_SUBST([USE_MPI], [0])
 AS_IF([test x"$enable_mpi" != xno],
   [AS_IF([test x"$enable_mpi" = xauto],
      [enable_mpi=yes
-      AC_MSG_NOTICE([MPI support enabled])])
-   TEST_MPI=1
+      AC_MSG_NOTICE([MPI support is enabled])])
+   USE_MPI=1
    AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])])
 AM_CONDITIONAL([USE_MPI], [test x"$enable_mpi" = xyes])
 
 dnl Check for libm
 AC_SUBST([LIBM])
 ACX_OPTION_SEARCH_LIBS_MULTI([cos], [m],
-  [LIBM=$ac_res], [AC_MSG_ERROR([cannot link C programs using math library])])
+  [LIBM=$ac_res], [AC_MSG_ERROR([cannot link to the math library])])
 
-dnl ######################################################################
-dnl Checks for NETCDF.
-dnl ######################################################################
-dnl   NetCDF might use HDF5 on some platforms, which in turn might
-dnl   require szip and almost definitely requires zlib
-dnl ----------------------------------------------------------------------
-dnl   test for ZLIB compression library
-dnl
-ACX_C_PACKAGE([zlib],[zlib.h],,,
-  [AC_MSG_NOTICE([zlib library header not found, zlib compression not supported])],[deflate],[z],,,dnl
-  [AC_MSG_NOTICE([cannot link zlib library, zlib compression not supported])])
-AS_IF([test $have_zlib_c_bindings = no],
-  [ASX_VAR_UNSET([ZLIB_C_INCLUDE])
-   ASX_VAR_UNSET([ZLIB_C_LIB])])
-dnl ----------------------------------------------------------------------
-dnl   test for SZIP compression library
-dnl
-ACX_C_PACKAGE([szip],[szlib.h],[#ifdef STDC_HEADERS
-#include <stdlib.h>
-#endif],,
-  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],
-  [SZ_BufftoBuffDecompress],[sz],,,
-  [AC_MSG_NOTICE([cannot link szip library, szip compression not supported])])
-AS_IF([test $have_szip_c_bindings = no],
-  [ASX_VAR_UNSET([SZIP_C_INCLUDE])
-   ASX_VAR_UNSET([SZIP_C_LIB])])
-dnl
-dnl ----------------------------------------------------------------------
-dnl   test for HDF5 file format library, netCDF 4.x usually requires it
-dnl
-AC_ARG_ENABLE([hdf5],
-  [AC_HELP_STRING([--disable-hdf5],dnl
-     [disable checks for HDF5 library @<:@default=auto@:>@])],,
-  [enable_hdf5=auto])
+dnl Check for NetCDF
+dnl NetCDF library might directly or indirectly depend on about a dozen
+dnl of libraries, e.g. -lhdf5_hl, -lhdf5, -ldf, -lpthread, -lsz, -lm,
+dnl -lcurl, -lssl, -lcrypto -lz, -ljpeg, -lmpi, -lszip, -lpnetcdf, etc.
+dnl This makes it almost impossible to guess how to link to -lnetcdf
+dnl correctly. Thus, we try only -lnetcdf and if this doesn't work,
+dnl users are expected to set LDFLAGS, LIBS or NETCDF_C_LIB accordingly.
 
-AS_IF([test x"$enable_hdf5" != xno],
-  [ACX_C_PACKAGE([hdf5],[hdf5.h],,ACX_M4_GENERATE_SUBSETS([[$SZIP_C_INCLUDE],[$ZLIB_C_INCLUDE],[$MPI_C_INCLUDE]],[ ]),dnl
-     [AC_MSG_NOTICE([HDF5 library header not found, will not support netCDF 4.x])],[H5open],[hdf5],ACX_M4_GENERATE_SUBSETS([[$SZIP_C_LIB],[$ZLIB_C_LIB],[$LIBM]],[ ]),,dnl
-     [AC_MSG_NOTICE([cannot link HDF5 library])])
-   AS_IF([test $have_hdf5_c_bindings = yes],dnl
-     [AC_DEFINE([HAVE_LIBHDF5],[1],[HDF 5 library is present if defined to 1])],dnl
-     [ASX_VAR_UNSET([HDF5_C_INCLUDE])
-      ASX_VAR_UNSET([HDF5_C_LIB])
-      AS_IF([test x"$enable_hdf5" = xyes],
-        [AC_MSG_FAILURE([Requested package HDF5 unavailable.])])
-     ])
-  ])
-dnl
-dnl ----------------------------------------------------------------------
-dnl   test for curl library, possibly needed by netCDF DAP
-dnl
-ACX_C_PACKAGE([curl],[curl/curl.h],,,
-  [AC_MSG_NOTICE([curl library header not found, netCDF remote protocols might be unsupported])],
-  [curl_easy_init],[curl],,,
-  [AC_MSG_NOTICE([cannot link curl library, netCDF remote protocols might be unsupported])])
-AS_IF([test $have_curl_c_bindings = no],
-  [ASX_VAR_UNSET([CURL_C_INCLUDE])
-   ASX_VAR_UNSET([CURL_C_LIB])])
-dnl
-dnl ----------------------------------------------------------------------
-dnl   test for netCDF file format library
-dnl
 AC_ARG_ENABLE([netcdf],
-  [AC_HELP_STRING([--disable-netcdf],
-     [disable checks for netCDF library @<:@default=auto@:>@])],,
-  [enable_netcdf=auto])
-AC_SUBST([HAVE_C_NETCDF],[0])
+  [AC_HELP_STRING([--enable-netcdf],
+     [enable NetCDF support @<:@default=auto@:>@])],,
+     [enable_netcdf=auto])
+
 AS_IF([test x"$enable_netcdf" != xno],
   [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
-    [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
-    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[$CURL_C_LIB],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
-    [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
-   AS_IF([test x$have_NetCDF_c_bindings = xyes],
-     [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])
-      HAVE_C_NETCDF=1],dnl
-     [ASX_VAR_UNSET([NETCDF_C_INCLUDE])
-      ASX_VAR_UNSET([NETCDF_C_LIB])
-      AS_IF([test x"$enable_netcdf" = xyes],
-        [AC_MSG_FAILURE([Requested package NetCDF unavailable.])])
-     ])
-  ])
-AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
+     [AS_IF([test x"$enable_netcdf" = xauto],
+        [AC_MSG_WARN([netcdf.h not found or not compilable, NetCDF support is disabled])
+         enable_netcdf=no],
+        [AC_MSG_ERROR([netcdf.h not found or not compilable])])],
+     [nc_open],[netcdf],,,
+     [AS_IF([test x"$enable_netcdf" = xauto],
+        [AC_MSG_WARN([cannot link to NetCDF library, NetCDF support is disabled])
+         enable_netcdf=no],
+        [AC_MSG_ERROR([cannot link to NetCDF library])])])])
 
-dnl
-dnl ----------------------------------------------------------------------
-dnl   test for XML library
-dnl
-ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
-  [AC_MSG_NOTICE([xml2 library header not found])],[xmlReadFile],[xml2],,,dnl
-  [AC_MSG_NOTICE([cannot link xml2 library])])
-AM_CONDITIONAL([USE_C_XML2],[test x$have_xml2_c_bindings = xyes])
-AS_IF([test x"$have_xml2_c_bindings" = xyes],
-  [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])
-   AC_SUBST([HAVE_XML],[1])],
-  [AC_SUBST([HAVE_XML],[0])])
+AC_SUBST([HAVE_C_NETCDF], [0])
+AS_IF([test x"$enable_netcdf" != xno],
+  [AS_IF([test x"$enable_netcdf" = xauto],
+     [enable_netcdf=yes
+      AC_MSG_NOTICE([NetCDF support is enabled])])
+   HAVE_C_NETCDF=1
+   AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])])
+AM_CONDITIONAL([HAVE_C_NETCDF], [test x"$enable_netcdf" = xyes])
+
+dnl Check for XML library
+dnl Libxml2 might directly or indirectly depend on several libraries,
+dnl e.g. -lz, -llzma, -lm, -lpthread, etc. Thus, as we do with NetCDF
+dnl library, we try only -lxml2 and if this doesn't work, users are
+dnl expected to set LDFLAGS, LIBS or XML2_C_LIB accordingly.
+
+AC_ARG_ENABLE([xml2],
+  [AC_HELP_STRING([--enable-xml2],
+     [enable XML parsing with libxml2 @<:@default=auto@:>@])],,
+     [enable_xml2=auto])
+
+AS_IF([test x"$enable_xml2" != xno],
+  [ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
+     [AS_IF([test x"$enable_xml2" = xauto],
+        [AC_MSG_WARN([libxml/xmlversion.h not found or not compilable, XML parsing is disabled])
+         enable_xml2=no],
+        [AC_MSG_ERROR([libxml/xmlversion.h not found or not compilable])])],
+     [xmlReadFile],[xml2],,,
+     [AS_IF([test x"$enable_xml2" = xauto],
+        [AC_MSG_WARN([cannot link to libxml2, XML parsing is disabled])
+         enable_xml2=no],
+        [AC_MSG_ERROR([cannot link to libxml2])])])])
+
+AC_SUBST([USE_XML2], [0])
+AS_IF([test x"$enable_xml2" != xno],
+  [AS_IF([test x"$enable_xml2" = xauto],
+     [enable_xml2=yes
+      AC_MSG_NOTICE([XML parsing is enabled])])
+   USE_XML2=1
+   AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
+AM_CONDITIONAL([USE_XML2], [test x"$enable_xml2" = xyes])
 
 dnl
 dnl ----------------------------------------------------------------------

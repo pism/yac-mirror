@@ -1,4 +1,4 @@
-#! @SHELL@
+#!@SHELL@
 
 expected=' YAC Version: v@PACKAGE_VERSION@'
 returned=`./test_version.x`

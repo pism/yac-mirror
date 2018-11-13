@@ -1,4 +1,4 @@
-#! @SHELL@
+#!@SHELL@
 
 test @HAVE_C_NETCDF@ -eq 1 || exit 77
 
