@@ -118,13 +118,17 @@ AS_IF([test x"$enable_mpi" != xno],
      [enable_mpi=yes
       AC_MSG_NOTICE([MPI support is enabled])])
    USE_MPI=1
-   AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])])
+   AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])],
+  [MPI_C_INCLUDE=
+   MPI_C_LIB=
+   MPI_FC_INCLUDE=
+   MPI_FC_LIB=])
 AM_CONDITIONAL([USE_MPI], [test x"$enable_mpi" = xyes])
 
 dnl Check for libm
 AC_SUBST([LIBM])
 ACX_OPTION_SEARCH_LIBS_MULTI([cos], [m],
-  [LIBM=$ac_res], [AC_MSG_ERROR([cannot link to the math library])])
+  [LIBM=$ac_Search], [AC_MSG_ERROR([cannot link to the math library])])
 
 dnl Check for NetCDF
 dnl NetCDF library might directly or indirectly depend on about a dozen
@@ -157,7 +161,9 @@ AS_IF([test x"$enable_netcdf" != xno],
      [enable_netcdf=yes
       AC_MSG_NOTICE([NetCDF support is enabled])])
    HAVE_C_NETCDF=1
-   AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])])
+   AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],
+   [NETCDF_C_INCLUDE=
+    NETCDF_C_LIB=])
 AM_CONDITIONAL([HAVE_C_NETCDF], [test x"$enable_netcdf" = xyes])
 
 dnl Check for XML library
@@ -189,7 +195,9 @@ AS_IF([test x"$enable_xml2" != xno],
      [enable_xml2=yes
       AC_MSG_NOTICE([XML parsing is enabled])])
    USE_XML2=1
-   AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
+   AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])],
+  [XML2_C_INCLUDE=
+   XML2_C_LIB=])
 AM_CONDITIONAL([USE_XML2], [test x"$enable_xml2" = xyes])
 
 dnl
