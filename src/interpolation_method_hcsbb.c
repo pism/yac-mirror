@@ -2986,8 +2986,8 @@ static void generate_gauss_legendre_points(
 static void inverse(double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
 
 // LAPACKE_dsytrf_work and LAPACKE_dsytri interfaces are currently not available
-// for clapack
-#if defined HAVE_CLAPACK
+// for ATLAS clapack
+#if defined HAVE_ATLAS_CLAPACK
   int ipiv[HCSBB_NUM_SBB_COEFFS+1];
   double work[HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS];
 

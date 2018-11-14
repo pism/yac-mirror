@@ -39,3 +39,4 @@ a.out
 /gui/manual/*.out
 /gui/manual/*.pdf
 /gui/manual/*.synctex.gz
+/lapack/F2CLIBS/libf2c/sysdep1.h

@@ -36,7 +36,7 @@ dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 dnl
-dnl ACX_FC_XLF_QEXTNAME_ADD_APPENDUS
+dnl ACX_FC_XLF_QEXTNAME_ADD_APPENDUS([ACTION-IF-FAILURE = FAILURE])
 dnl Test if compiler is xlf and if -qextname is in use.
 dnl Add -Dappendus to CPPFLAGS if the above applies.
 dnl
@@ -61,7 +61,11 @@ AC_DEFUN([ACX_XLF_QEXTNAME_ADD_APPENDUS],
               [acx_temp_qextname_fcflags=$acx_temp_qextname_f77flags])])
          AS_CASE([x"$acx_temp_qextname_fcflags$acx_temp_qextname_f77flags"],
            [x-qextname],
-           [AC_MSG_ERROR([Option -qextname must be provided consistently to F77 and FC])],
+           [AC_MSG_RESULT([error])
+            acx_failure_msg="option -qextname must be provided consistently to F77 and FC"
+            m4_default(
+              [$1],
+              [AC_MSG_ERROR([$acx_failure_msg])])],
            [x-qextname-qextname],
            [AC_MSG_RESULT([yes])
             CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-Dappendus"],
@@ -130,8 +134,13 @@ p'`
          AS_IF([test x"$acx_temp" != x],
            [AS_IF([test x"$acx_cv_cf_flag" = x],
               [acx_cv_cf_flag="$acx_temp (user-specified)"],
-              [echo ; echo '"'"$acx_cv_cf_flag $acx_temp"'"'
-               AC_MSG_ERROR([Multiple specification of cfortran.h flags])])])])
+              [acx_failure_msg="multiple specification of cfortran.h flags: `echo "$acx_cv_cf_flag" | sed 's/ (user-specified)$//'` $acx_temp"
+               acx_cv_cf_flag='error'
+               m4_default(
+                 [$1],
+                 [AC_MSG_RESULT([error])
+                  AC_MSG_ERROR([$acx_failure_msg])])
+               break])])])
 dnl find automatically from machine/compiler
       AS_IF([test x"$acx_cv_cf_flag" = x],
         [AC_PROVIDE_IFELSE([AC_PROG_FC],
@@ -158,8 +167,11 @@ dnl check f77 flag matches fc flag
                  [acx_cv_cf_flag="$acx_cv_f77_cf_flag (probed)"],
                  [AS_IF([test x"$acx_cv_f77_cf_flag" = x"$acx_cv_fc_cf_flag"],
                     [acx_cv_cf_flag="$acx_cv_f77_cf_flag (probed)"],
-                    [AC_MSG_ERROR([cfortran.h flag for $F77 does not match the flag for $FC.
-Have you configured compatible compilers?])])])
+                    [acx_failure_msg="cfortran.h flag for $F77 does not match the flag for $FC; have you configured compatible compilers?"
+                     acx_cv_cf_flag='error'
+                     m4_default(
+                       [$1],
+                       [AC_MSG_ERROR([$acx_failure_msg])])])])
               ])],[acx_cv_cf_flag="$acx_cv_fc_cf_flag (probed)"])
         ])
      ])

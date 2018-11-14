@@ -3,6 +3,7 @@ AC_INIT([yac],[1.4.1],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
+AC_CANONICAL_HOST
 AM_INIT_AUTOMAKE([1.10.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CONFIG_HEADER([include/config.h])
@@ -42,6 +43,7 @@ AC_ARG_ENABLE([lib-only],
 AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
 
 dnl Checks for MPI
+dnl ---------------------------------------------------------------------------
 AC_ARG_ENABLE([mpi],
   [AC_HELP_STRING([--enable-mpi],
      [enable MPI (parallelization) support @<:@default=auto@:>@])],,
@@ -137,7 +139,7 @@ dnl -lcurl, -lssl, -lcrypto -lz, -ljpeg, -lmpi, -lszip, -lpnetcdf, etc.
 dnl This makes it almost impossible to guess how to link to -lnetcdf
 dnl correctly. Thus, we try only -lnetcdf and if this doesn't work,
 dnl users are expected to set LDFLAGS, LIBS or NETCDF_C_LIB accordingly.
-
+dnl ---------------------------------------------------------------------------
 AC_ARG_ENABLE([netcdf],
   [AC_HELP_STRING([--enable-netcdf],
      [enable NetCDF support @<:@default=auto@:>@])],,
@@ -171,7 +173,7 @@ dnl Libxml2 might directly or indirectly depend on several libraries,
 dnl e.g. -lz, -llzma, -lm, -lpthread, etc. Thus, as we do with NetCDF
 dnl library, we try only -lxml2 and if this doesn't work, users are
 dnl expected to set LDFLAGS, LIBS or XML2_C_LIB accordingly.
-
+dnl ---------------------------------------------------------------------------
 AC_ARG_ENABLE([xml2],
   [AC_HELP_STRING([--enable-xml2],
      [enable XML parsing with libxml2 @<:@default=auto@:>@])],,
@@ -200,67 +202,146 @@ AS_IF([test x"$enable_xml2" != xno],
    XML2_C_LIB=])
 AM_CONDITIONAL([USE_XML2], [test x"$enable_xml2" = xyes])
 
-dnl
-dnl ----------------------------------------------------------------------
-dnl   test for LAPACK library functions LAPACKE_dgels/dgels
-dnl
-AC_ARG_WITH([lapacke],
-  [AC_HELP_STRING([--without-lapacke],
-     [disable checking for base lapacke, use MKL, Atlas clapack or internal Fortran dgels wrapper instead @<:@default=auto@:>@])],
-  [AS_IF([test x"$with_lapacke" = xyes],[],[test x"$with_lapacke" != xno],[with_lapacke=auto])],
-  [with_lapacke=auto])
-AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
-  [ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
-     [[-llapack],[-lessl],[-pgf90libs]],,
-     [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])])
+dnl Checks for LAPACK library functions LAPACKE_dgels/dgels
+dnl There are several options for enabling LAPACK functions:
+dnl   1. Intel MKL lapacke interface.
+dnl   2. Netlib lapacke interface (Netlib LAPACK, OpenBLAS, etc.).
+dnl   3. ATLAS clapack interface (incompatible with Netlib clapack).
+dnl   4. cfortran-based interface to an external Fortran LAPACK library.
+dnl   5. Netlib clapack interface.
+dnl   6. bundled Netlib clapack library containing only those LAPACK
+dnl      functions that are required by YAC.
+dnl Users can set the command line argument '--with-external-lapack' to
+dnl specify which of the options the configure script should consider.
+dnl The value of the argument is either one or a space-separated list of the
+dnl following:
+dnl   mkl - Intel MKL lapacke interface;
+dnl   lapacke - Netlib lapacke interface;
+dnl   atlas - ATLAS clapack interface;
+dnl   fortran - Fortran LAPACK interface;
+dnl   clapack - Netlib clapack interface.
+dnl If '--with-external-lapack=yes', the configure script goes through
+dnl the list of all possible values (in the mentioned order) and takes
+dnl the first usable option. If none of the options is usable, the
+dnl configuration fails. If '--with-external-lapack=no', the configure
+dnl script enables usage of the bundled LAPACK library.
+dnl If '--with-external-lapack' is set to a single option, the configure
+dnl script checks only that option and fails if the check fails.
+dnl If '--with-external-lapack' is set to a list of options, the
+dnl configure script goes through the list (respecting order) and
+dnl enables the first usable option. If none of the options is usable,
+dnl the configure script fails. By default, '--with-external-lapack=auto',
+dnl which means the same as '--with-external-lapack=yes' but if none of
+dnl the options is usable, the sconfigure script enables usage of the
+dnl bundled LAPACK library.
+dnl ---------------------------------------------------------------------------
+AC_ARG_WITH([external-lapack],
+  [  --with-external-lapack  specify the interface to be used for enabling LAPACK
+                          functions. The value of the argument is either
+                          'yes', 'no', 'auto' or a space-separated list of the
+                          following:
+                              'mkl' - Intel MKL lapacke interface;
+                              'lapacke' - Netlib lapacke interface;
+                              'atlas' - ATLAS clapack interface;
+                              'fortran' - Fortran LAPACK interface;
+                              'clapack' - Netlib clapack interface;
+                          If set to 'no', the bundled (very limited) version
+                          of LAPACK library is used. @<:@default=auto@:>@],,
+     [with_external_lapack=auto])
 
-AC_ARG_WITH([mkl-lapacke],
-  [AC_HELP_STRING([--without-mkl-lapacke],
-     [disable checking for Intel MKL lapacke, use base lapacke, Atlas clapack or internal Fortran dgels wrapper instead @<:@default=auto@:>@])],
-  [AS_IF([test x"$with_mkl_lapacke" = xyes],[],[test x"$with_mkl_lapacke" != xno],[with_mkl_lapacke=auto])],
-  [with_mkl_lapacke=auto])
-AS_IF([test $with_mkl_lapacke = yes -o $with_mkl_lapacke = auto],
-  [ACX_C_PACKAGE([mkl],[mkl_lapacke.h],,,,[LAPACKE_dgels_work],[],
-     [[-mkl]],,
-     [AC_MSG_NOTICE([cannot link MKL library with C interface])])])
+AS_CASE([$with_external_lapack],
+  [yes|auto], [external_lapack_options='mkl lapacke atlas fortran'],
+  [no], [external_lapack_options=],
+  [external_lapack_options=$with_external_lapack])
 
-AC_ARG_WITH([clapack],
-  [AC_HELP_STRING([--without-clapack],
-     [disable checking for Atlas clapack interface, use base or MKL lapacke or internal Fortran dgels wrapper instead @<:@default=auto@:>@])],
-  [AS_IF([test x"$with_clapack" = xyes],[],[test x"$with_clapack" != xno],[with_clapack=auto])],
-  [with_clapack=auto])
-AS_IF([test $with_clapack = yes -o $with_clapack = auto],
-  [ACX_C_PACKAGE([clapack],[clapack.h],,,,[clapack_dgels],[lapack],[[-lf77blas -lcblas -latlas]],,
-     [AC_MSG_NOTICE([cannot link clapack library with C interface])])])
-
-AS_IF([test x"$have_mkl_c_bindings" = xyes],
-  [AC_DEFINE([HAVE_MKL_LAPACKE],[1],[Make use of MKL LAPACK C interface])
-   LAPACK_C_LIB=$MKL_C_LIB
-   LAPACK_C_INCLUDE=$MKL_C_INCLUDE],
-  [test x"$have_lapack_c_bindings" = xyes],
-  [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
-  [test x"$have_clapack_c_bindings" = xyes],
-  [LAPACK_C_LIB=$CLAPACK_C_LIB
-   LAPACK_C_INCLUDE=$CLAPACK_C_INCLUDE
-   AC_DEFINE([HAVE_CLAPACK],[1],[Make use of ATLAS CLAPACK interface])
-   AC_CHECK_DECL([CBLAS_LAYOUT],,[AC_DEFINE([YAC_CBLAS_ENUM_TYPEDEF_MISSING],[1],
-     [use older enum declaration for CBLAS_LAYOUT, CBLAS_TRANSPOSE and CBLAS_UPLO])],[AC_INCLUDES_DEFAULT
+lapack_interface_found=no
+for option in $external_lapack_options; do
+  AS_CASE([$option],
+    [mkl], [ACX_C_PACKAGE([mkl],[mkl_lapacke.h],,,,
+              [LAPACKE_dgels_work],,[[-mkl]])
+            AS_IF([test x"$have_mkl_c_bindings" = xyes],
+              [AC_DEFINE([HAVE_MKL_LAPACKE],[1],[Use Intel MKL lapacke interface])
+               LAPACK_INCLUDE="\$(MKL_C_INCLUDE)"
+               LAPACK_LIB="\$(MKL_C_LIB)"
+               lapack_interface_found=yes
+               AC_MSG_NOTICE([using Intel MKL lapacke interface])])],
+    [lapacke], [ACX_C_PACKAGE([lapacke],[lapacke.h],,,,
+                  [LAPACKE_dgels_work],[lapacke lapack essl],[[-llapack],[-lessl],[-pgf90libs]])
+                AS_IF([test x"$have_lapacke_c_bindings" = xyes],
+                  [AC_DEFINE([HAVE_LAPACKE],[1],[Use Netlib lapacke interface])
+                   LAPACK_INCLUDE="\$(LAPACKE_C_INCLUDE)"
+                   LAPACK_LIB="\$(LAPACKE_C_LIB)"
+                   lapack_interface_found=yes
+                   AC_MSG_NOTICE([using Netlib lapacke interface])])],
+    [atlas], [ACX_C_PACKAGE([atlas],[clapack.h],,,,
+                [clapack_dgels],[lapack],[[-lf77blas -lcblas -latlas]])
+              AS_IF([test x"$have_atlas_c_bindings" = xyes],
+                [AC_DEFINE([HAVE_ATLAS_CLAPACK],[1],[Use ATLAS clapack interface])
+                 AC_CHECK_DECL([CBLAS_LAYOUT],,
+                   [AC_DEFINE([YAC_CBLAS_ENUM_TYPEDEF_MISSING],[1],
+                      [use older enum declaration for CBLAS_LAYOUT, CBLAS_TRANSPOSE and CBLAS_UPLO])],
+                   [AC_INCLUDES_DEFAULT
 [@%:@include <clapack.h>]])
-  ],
-  [ACX_FORTRAN_PACKAGE([lapack],,,,,
-     [dgels],[lapack essl],,,
-     [AC_MSG_FAILURE([LAPACK function dgels is required but dnl
-neither C nor Fortran version can be linked.])])
-   LAPACK_C_LIB=$LAPACK_FC_LIB])
+                 LAPACK_INCLUDE="\$(ATLAS_C_INCLUDE)"
+                 LAPACK_LIB="\$(ATLAS_C_LIB)"
+                 lapack_interface_found=yes
+                 AC_MSG_NOTICE([using ATLAS clapack interface])])],
+    [fortran], [ACX_FORTRAN_PACKAGE([lapack],,,,,[dgels],[lapack essl])
+                AS_IF([test x"$have_lapack_fc_bindings" = xyes],
+                  [ACX_FIND_CFORTRAN_DEF([cfortran_error=$acx_failure_msg])
+                   AS_VAR_SET_IF([cfortran_error],
+                     [AC_MSG_WARN([$cfortran_error])],
+                     [ACX_XLF_QEXTNAME_ADD_APPENDUS([cfortran_error=$acx_failure_msg])
+                      AS_VAR_SET_IF([cfortran_error],
+                        [AC_MSG_WARN([$cfortran_error])],
+                        [ACX_CHECK_CFORTRAN([$srcdir/src],
+                           [AC_DEFINE([HAVE_FORTRAN_LAPACK],[1],[Use Fortran LAPACK interface])
+                            LAPACK_INCLUDE=
+                            LAPACK_LIB="\$(LAPACK_FC_LIB)"
+                            lapack_interface_found=yes
+                            AC_MSG_NOTICE([using Fortran LAPACK interface])],
+                           [AC_MSG_WARN([cannot link Fortran libraries to C programs using cfortran.h])])])])])],
+    [clapack], [ACX_C_PACKAGE([clapack],[clapack.h],[@%:@include <f2c.h>],,,[dgels_])
+                AS_IF([test x"$have_clapack_c_bindings" = xyes],
+                  [AC_DEFINE([HAVE_CLAPACK],[1],[Use Netlib clapack interface])
+                   LAPACK_INCLUDE="\$(CLAPACK_C_INCLUDE)"
+                   LAPACK_LIB="\$(CLAPACK_C_LIB)"
+                   lapack_interface_found=yes
+                   AC_MSG_NOTICE([using Netlib clapack interface])])],
+    [yes|no|auto], [AC_MSG_ERROR(['yes', 'no' and 'auto' cannot be elements of the dnl
+list provided as a value of the argument --with-external-lapack; dnl
+valid elements are 'mkl', 'lapacke', 'atlas', and 'fortran'])],
+    [AC_MSG_ERROR([unexpected value of the argument --with-external-lapack='$option'; dnl
+valid values are either 'yes', 'no', 'auto' or a space-separated list of the dnl
+following: 'mkl', 'lapacke', 'atlas', 'fortran'])])
+  AS_IF([test x"$lapack_interface_found" = xyes], [break])
+done
 
-dnl
-dnl check whether cfortran.h works, still required if lapacke is not available.
-dnl
-ACX_FIND_CFORTRAN_DEF
-ACX_XLF_QEXTNAME_ADD_APPENDUS
-ACX_CHECK_CFORTRAN([$srcdir/src])
+AS_IF([test x"$lapack_interface_found" = xno],
+  [AS_IF(
+     [test x"$with_external_lapack" = xyes],
+        [AC_MSG_ERROR([none of the supported LAPACK interfaces is available])],
+     [test x"$with_external_lapack" = xno || test x"$with_external_lapack" = xauto],
+        [AC_MSG_NOTICE([using bundled LAPACK functionality])],
+        [AC_MSG_ERROR([none of the requested LAPACK interfaces is available])])])
 
-dnl Check for mtime library
+AS_IF([test x"$lapack_interface_found" = xno],
+  [AC_DEFINE([HAVE_CLAPACK],[1],[Use Netlib clapack interface])
+   LAPACK_INCLUDE="-I\$(top_srcdir)/clapack/INCLUDE"
+   LAPACK_LIB="\$(top_builddir)/clapack/libyac_clapack.a \$(LIBM)"])
+AM_CONDITIONAL([EXTERNAL_LAPACK], [test x"$lapack_interface_found" = xyes])
+AC_SUBST([LAPACK_INCLUDE])
+AC_SUBST([LAPACK_LIB])
+
+dnl Checks for mtime library
+dnl We allow for linking against an external libmtime that has not been built
+dnl yet. This is useful when YAC and mtime are bundled packages of some other
+dnl package A (e.g. ICON). In this case, mtime is a bundled package for A and
+dnl an external package for YAC. We want the configure script of A to run the
+dnl configure scripts of mtime and YAC and we want Makefile of A to call, first,
+dnl Makefile of mtime and then Makefile of YAC, which implies that mtime does
+dnl not exist when configuring YAC but it does exist when building YAC.
+dnl ---------------------------------------------------------------------------
 AC_ARG_WITH([external-mtime],
   [AC_HELP_STRING([--with-external-mtime],
      [use external mtime instead of the bundled one @<:@default=no@:>@])],,
@@ -273,13 +354,6 @@ AS_IF([test x"$with_external_mtime" = xyes],
      [AC_MSG_ERROR([mtime_datetime.h not found, enable usage of the bundled dnl
 mtime library by re-configuring with the argument --without-external-mtime])],
      [datetimeToString], [mtime],,,
-dnl We allow for linking against an external libmtime that has not been built
-dnl yet. This is useful when YAC and mtime are bundled packages of some other
-dnl package A (e.g. ICON). In this case, mtime is a bundled package for A and
-dnl an external package for YAC. We want the configure script of A to run the
-dnl configure scripts of mtime and YAC and we want Makefile of A to call, first,
-dnl Makefile of mtime and then Makefile of YAC, which implies that mtime does
-dnl not exist when configuring YAC but it does exist when building YAC.
      [AS_VAR_SET_IF([with_mtime_lib],
         [MTIME_C_LIB="$acx_pkg_lib $ac_res"],
         [AS_VAR_SET_IF([MTIME_C_LIB],
@@ -359,7 +433,13 @@ AC_CONFIG_FILES([input/coupling.xml                          \
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/
 ln -s -f ../"$ac_file" tests/])
-AC_CONFIG_FILES([Makefile src/Makefile mtime/Makefile contrib/Makefile tests/Makefile perf/Makefile \
+AC_CONFIG_FILES([Makefile          \
+                 src/Makefile      \
+                 mtime/Makefile    \
+                 clapack/Makefile  \
+                 contrib/Makefile  \
+                 tests/Makefile    \
+                 perf/Makefile     \
                  examples/Makefile])
 AC_CONFIG_LINKS([examples/GR30_lsm.nc:grids/GR30_lsm.nc  \
     examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc   \
