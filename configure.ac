@@ -260,24 +260,37 @@ ACX_FIND_CFORTRAN_DEF
 ACX_XLF_QEXTNAME_ADD_APPENDUS
 ACX_CHECK_CFORTRAN([$srcdir/src])
 
-AC_ARG_ENABLE([external-mtime],
-  [AC_HELP_STRING([--enable-external-mtime],
+dnl Check for mtime library
+AC_ARG_WITH([external-mtime],
+  [AC_HELP_STRING([--with-external-mtime],
      [use external mtime instead of the bundled one @<:@default=no@:>@])],,
-  [enable_external_mtime=no])
-AS_IF([test x"$enable_external_mtime" = xyes],
-  [ACX_C_PACKAGE([mtime], [mtime_datetime.h],,,
-    [AC_MSG_ERROR([external mtime header is not found: enable usage of the bundled dnl
-mtime library by running the configure script with the --disable-external-mtime argument])],
-    [datetimeToString], [mtime],,,
-  [MTIME_C_LIB_expected="-lmtime"
-   AS_IF([test -n $acx_pkg_lib],
-    [MTIME_C_LIB_expected="$acx_pkg_lib $MTIME_C_LIB_expected"])
-   AC_MSG_WARN([cannot link to the external mtime library: make sure that it can dnl
-be linked with the following flags before running 'make': $MTIME_C_LIB_expected])
-   MTIME_C_LIB=$MTIME_C_LIB_expected])],
+  [with_external_mtime=no])
+
+AS_IF([test x"$with_external_mtime" = xyes],
+  [MTIME_C_LIB_set_by_user=no
+   AS_VAR_SET_IF([MTIME_C_LIB], [MTIME_C_LIB_set_by_user=yes])
+   ACX_C_PACKAGE([mtime], [mtime_datetime.h],,,
+     [AC_MSG_ERROR([mtime_datetime.h not found, enable usage of the bundled dnl
+mtime library by re-configuring with the argument --without-external-mtime])],
+     [datetimeToString], [mtime],,,
+dnl We allow for linking against an external libmtime that has not been built
+dnl yet. This is useful when YAC and mtime are bundled packages of some other
+dnl package A (e.g. ICON). In this case, mtime is a bundled package for A and
+dnl an external package for YAC. We want the configure script of A to run the
+dnl configure scripts of mtime and YAC and we want Makefile of A to call, first,
+dnl Makefile of mtime and then Makefile of YAC, which implies that mtime does
+dnl not exist when configuring YAC but it does exist when building YAC.
+     [AS_VAR_SET_IF([with_mtime_lib],
+        [MTIME_C_LIB="$acx_pkg_lib $ac_res"],
+        [AS_VAR_SET_IF([MTIME_C_LIB],
+           [AS_IF([test x"$MTIME_C_LIB_set_by_user" = xno],
+              [MTIME_C_LIB="$acx_pkg_lib $ac_res"])],
+           [MTIME_C_LIB=$ac_res])])
+      AC_MSG_WARN([cannot link to the external mtime library now, make sure it is dnl
+available at the building stage with the following extra linking flags: '$MTIME_C_LIB'])])],
   [MTIME_C_INCLUDE="-I\$(top_srcdir)/mtime/include"
    MTIME_C_LIB="\$(top_builddir)/mtime/libmtime.a"])
-AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$enable_external_mtime" = xyes])
+AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
 # output
 AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
