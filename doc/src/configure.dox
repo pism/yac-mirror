@@ -19,8 +19,8 @@ autoreconf -i
 With Intel MPI use e.g.
 
 \code
-module load intel/16.0.2
-module load intelmpi/5.1.2.150
+module load intel/17.0.6
+module load intelmpi/2018.1.163
 
 configure CC=mpiicc FC=mpiifort \
 FCFLAGS="-fpp -mkl" \
@@ -28,31 +28,11 @@ CFLAGS="-mkl -g" \
 LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64/ \
---with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14
+--with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 \
+--disable-lib-only \
+--disable-external-mtime \
+--enable-silent-rules
 \endcode
-
-With bullx MPI use e.g.
-
-\code
-
-module load intel/16.0
-module load fca/2.5.2431 
-module load mxm/3.4.3082
-module load bullxmpi_mlx/bullxmpi_mlx-1.2.9.2
-
-configure CC=mpicc FC=mpif90 \
-FCFLAGS="-fpp -mkl" \
-CFLAGS="-mkl -g"    \
-LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib64/ \
---with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 
-
-export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/sw/rhel6-x64/netcdf/netcdf_c-4.4.1.1-parallel-bullxmpi-intel14/lib"
-
-\endcode
-
-
 
 
 
@@ -71,6 +51,9 @@ configure \
 --with-netcdf-lib=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib \
+--disable-lib-only \
+--disable-external-mtime \
+--enable-silent-rules \
 CC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-gcc62/bin/mpicc \
 FC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-gcc62/bin/mpif90 \
 CFLAGS="-g -O0 -pg" \
@@ -95,6 +78,9 @@ configure \
 --with-xml2-lib=/usr/lib \
 --with-mkl-include=/opt/zmaw/sw/jessie-x64/intel/intel-17.0.1/compilers_and_libraries_2016.2.181/linux/mkl/include \
 --with-mkl-lib=/opt/zmaw/sw/jessie-x64/intel/intel-17.0.1/compilers_and_libraries_2016.2.181/linux/mkl/lib \
+--disable-lib-only \
+--disable-external-mtime \
+--enable-silent-rules \
 CC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-intel17/bin/mpicc \
 FC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-intel17/bin/mpif90 \
 CFLAGS="-g" \
@@ -118,6 +104,9 @@ configure \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib \
 --without-mpi-pack-external \
+--disable-lib-only \
+--disable-external-mtime \
+--enable-silent-rules \
 CC=/sw/jessie-x64/mpi/mpich-3.2-static-nag61/bin/mpicc \
 FC=/sw/jessie-x64/mpi/mpich-3.2-static-nag61/bin/mpif90 \
 CFLAGS="-g -O0" \
@@ -144,6 +133,9 @@ FCFLAGS="-g" \
 --with-netcdf-include=/opt/local/include \
 --with-xml2-include=/opt/local/include/libxml2 \
 --with-xml2-lib=/opt/local/lib \
+--disable-lib-only \
+--disable-external-mtime \
+--enable-silent-rules \
 MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" 
 
 \endcode
