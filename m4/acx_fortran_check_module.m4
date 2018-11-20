@@ -49,7 +49,7 @@ AC_DEFUN([ACX_FORTRAN_CHECK_MODULE],
     [AS_TR_SH([acx_cv_fortran_have_module_$1])])dnl
    AC_CACHE_CHECK([Fortran module $1], [have_fortran_module],[
      AC_LANG_PUSH([Fortran])
-     AC_COMPILE_IFELSE([AC_LANG_PROGRAM(,
+     AC_LINK_IFELSE([AC_LANG_PROGRAM(,
 [      use $1
       $2])],
        [AS_VAR_SET([have_fortran_module], [yes])],

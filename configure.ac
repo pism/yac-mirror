@@ -23,8 +23,6 @@ FCFLAGS="$FCFLAGS $FC_FPP_FLAG"
 AC_PROG_FPP
 AC_LANG_POP([Fortran])
 ACX_FORTRAN_CHECK_MODULE([ISO_C_BINDING], [integer(c_int) :: a])
-AM_CONDITIONAL([use_iso_c_fortran],
-  [test x"$acx_cv_fortran_have_module_ISO_C_BINDING" = xyes])
 AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
   [AC_MSG_FAILURE([ISO_C_BINDING is not supported by the chosen Fortran compiler!])])
 ACX_SL_FC_MOD_SUFFIX(,[FCMODEXT=mod])
@@ -79,37 +77,48 @@ AS_IF([test x"$enable_mpi" != xno],
    saved_LIBS=$LIBS
    CFLAGS="$CFLAGS $MPI_C_INCLUDE"
    FCFLAGS="$FCFLAGS $MPI_FC_INCLUDE"
-   LIBS="$LIBS $MPI_C_LIB"
-   ACX_MPIRUN(,,[AC_MSG_WARN([cannot find a launcher for MPI programs, skipping MPI tests])])
-   AS_IF([test x"$MPI_LAUNCH" != xtrue],
-     [AC_ARG_WITH([regard-for-quality],
-        [AS_HELP_STRING([--without-regard-for-quality],
-           [ignore results of checks for known defects @<:@default=yes, with regard for quiality: abort on error@:>@])],,
-           [with_regard_for_quality=yes])
-      AC_ARG_WITH([mpi-pack-external],
-        [AS_HELP_STRING([--without-mpi-pack-external],
-           [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default=yes, use MPI_Pack_external@:>@])],,
-           [with_mpi_pack_external=yes])
-      AS_IF([test x"$with_mpi_pack_external" != xyes],
-        [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
-      ACX_MPI_DEFECTS(,,
-        [AS_CASE(["$CPPFLAGS$acx_subtestname"],
-           [*-DWITHOUT_PACK_EXTERNAL*test_mpi_pack_external_*],
-              [AS_IF([test x"$acx_mpi_defects_result" = xerror],
-                 [acx_mpi_defects_result='error (work-around active)'])],
-           [AS_IF([test x"$with_regard_for_quality" != xno],
-              [AC_MSG_RESULT([$acx_mpi_defects_result])
-               ACX_MPI_DEFECTS_DOCUMENT
-               AS_IF([test x"$enable_mpi" = xauto],
-                 [AC_MSG_WARN([test for known defect $acx_subtestname failed, dnl
+   LIBS="$LIBS $MPI_FC_LIB"
+   ACX_FORTRAN_CHECK_MODULE([MPI], [
+      implicit none
+      integer :: ierror
+      call mpi_init(ierror)])
+   AS_IF([test x"$acx_cv_fortran_have_module_MPI" != xyes],
+     [AS_IF([test x"$enable_mpi" = xauto],
+        [AC_MSG_WARN([Fortran module MPI not found or not compatible, MPI support is disabled])
+         enable_mpi=no],
+        [AC_MSG_ERROR([Fortran module MPI not found or not compatible])])])
+   AS_IF([test x"$enable_mpi" != xno],
+     [LIBS="$saved_LIBS $MPI_C_LIB"
+      ACX_MPIRUN(,,[AC_MSG_WARN([cannot find a launcher for MPI programs, skipping MPI tests])])
+      AS_IF([test x"$MPI_LAUNCH" != xtrue],
+        [AC_ARG_WITH([regard-for-quality],
+           [AS_HELP_STRING([--without-regard-for-quality],
+              [ignore results of checks for known defects @<:@default=yes, with regard for quiality: abort on error@:>@])],,
+              [with_regard_for_quality=yes])
+         AC_ARG_WITH([mpi-pack-external],
+           [AS_HELP_STRING([--without-mpi-pack-external],
+              [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default=yes, use MPI_Pack_external@:>@])],,
+              [with_mpi_pack_external=yes])
+         AS_IF([test x"$with_mpi_pack_external" != xyes],
+           [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
+         ACX_MPI_DEFECTS(,,
+           [AS_CASE(["$CPPFLAGS$acx_subtestname"],
+              [*-DWITHOUT_PACK_EXTERNAL*test_mpi_pack_external_*],
+                 [AS_IF([test x"$acx_mpi_defects_result" = xerror],
+                    [acx_mpi_defects_result='error (work-around active)'])],
+              [AS_IF([test x"$with_regard_for_quality" != xno],
+                 [AC_MSG_RESULT([$acx_mpi_defects_result])
+                  ACX_MPI_DEFECTS_DOCUMENT
+                  AS_IF([test x"$enable_mpi" = xauto],
+                    [AC_MSG_WARN([test for known defect $acx_subtestname failed, dnl
 MPI support is disabled, re-configure with --without-regard-for-quality in case dnl
 you must use the given MPI implementation (some tests might fail)])
-                  enable_mpi=no],
-                 [AC_MSG_FAILURE([test for known defect $acx_subtestname failed, dnl
+                     enable_mpi=no],
+                    [AC_MSG_FAILURE([test for known defect $acx_subtestname failed, dnl
 re-configure with --without-regard-for-quality in case you must use the dnl
 given MPI implementation, but some tests might fail])])],
-              [AS_IF([test x"$acx_mpi_defects_result" = xerror],
-                 [acx_mpi_defects_result='error (suppressed)'])])])])])
+                 [AS_IF([test x"$acx_mpi_defects_result" = xerror],
+                    [acx_mpi_defects_result='error (suppressed)'])])])])])])
    FCFLAGS=$saved_FCFLAGS
    CFLAGS=$saved_CFLAGS
    LIBS=$saved_LIBS])
