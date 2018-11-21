@@ -36,11 +36,9 @@
 
 #undef VERBOSE
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#include "yac_config.h"
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -64,7 +62,7 @@
 
 int main (int argc, char *argv[]) {
 
-#if defined (USE_XML2) && defined (HAVE_C_NETCDF)
+#if defined (YAC_XML_ENABLED) && defined (YAC_NETCDF_ENABLED)
 
   // Initialisation of MPI
 
@@ -614,16 +612,16 @@ int main (int argc, char *argv[]) {
 
 #else
 
-#ifndef USE_XML2
+#ifndef YAC_XML_ENABLED
   fprintf(stderr, "ERROR: toy-woa-ocean requires XML2\n");
 #endif
-#ifndef HAVE_C_NETCDF
+#ifndef YAC_NETCDF_ENABLED
   fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
 #endif
 
   return EXIT_FAILURE;
 
-#endif // USE_XML2
+#endif // YAC_XML_ENABLED
 }
 
 #else

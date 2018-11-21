@@ -18,13 +18,13 @@ noinst_PROGRAMS =       \
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE)
 AM_FCFLAGS = -I../src
 
-if HAVE_C_NETCDF
+if NETCDF_ENABLED
 noinst_PROGRAMS += OASIS3_MCT_example.x
 endif
 
-if USE_MPI
-AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
-AM_FCFLAGS +=  $(MPI_FC_INCLUDE) $(FPP_DEFOPT)USE_MPI
+if MPI_ENABLED
+AM_CFLAGS += -DYAC_MPI_ENABLED  $(MPI_C_INCLUDE)
+AM_FCFLAGS +=  $(MPI_FC_INCLUDE) $(FPP_DEFOPT)YAC_MPI_ENABLED
 
 noinst_PROGRAMS +=     \
 	dummy_atmosphere.x   \

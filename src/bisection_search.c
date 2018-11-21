@@ -34,6 +34,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+// Get the definition of the 'restrict' keyword.
 #include "config.h"
 #endif
 

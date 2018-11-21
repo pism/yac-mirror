@@ -37,10 +37,6 @@
 #ifndef COMPONENT_H
 #define COMPONENT_H
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "communicator.h"
 #include "grid.h"
 #include "dep_list.h"

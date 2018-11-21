@@ -39,7 +39,7 @@
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "couple_config.h"
-#include "config_xml.h"
+#include "xml/config_xml.h"
 #include "component.h"
 #include "dep_list.h"
 #include "domain.h"
@@ -116,7 +116,7 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
    * This can be overwritten by calls to yac_cdef_datetime.
    */
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
   strcpy (job_start_datetime, yac_xml_get_start_date());
   strcpy (job_end_datetime, yac_xml_get_end_date());
 #endif
@@ -203,7 +203,7 @@ void yac_cfinalize () {
 
 void yac_cdef_datetime ( const char * start_datetime, const char * end_datetime ) {
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 
   if ( start_datetime == NULL || strlen(start_datetime) == 0 )
       strcpy (job_start_datetime, yac_xml_get_start_date());
@@ -241,7 +241,7 @@ char * yac_cget_version () {
 
 /* ---------------------------------------------------------------------- */
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 /* internal routine to serve the Fortran interface */
 
@@ -310,12 +310,12 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
 /* ---------------------------------------------------------------------- */
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 /* internal routine to serve the Fortran interface */
 
 void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char * comp_name2 ) {
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
   struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
   *comm = MPI_Comm_c2f(yac_get_comm_mpi(tmp_comm));
 #else
@@ -327,7 +327,7 @@ void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char
 
 void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const char * comp_name2 ) {
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
   struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
   *comm = yac_get_comm_mpi(tmp_comm);
 #else
@@ -374,7 +374,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   if ( redirect ) {
       int ierr;
       int lenstr = (int) strlen(comp_name);
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
       struct communicator * comm =
         yac_component_get_communicator(yac_unique_id_to_pointer(*comp_id));
       int rank = yac_get_comm_rank (comm);
@@ -410,7 +410,7 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
   if ( redirect ) {
       int ierr;
       int lenstr = (int) strlen(comp_names[0]);
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
       struct communicator * comm =
         yac_component_get_communicator(yac_unique_id_to_pointer(comp_ids[0]));
       int rank = yac_get_comm_rank (comm);
@@ -1029,7 +1029,7 @@ void yac_cget ( int const field_id,
   *ierr = -1;
   *info = NONE;
 
-#ifndef USE_XML2
+#ifndef YAC_XML_ENABLED
   yac_internal_abort_message("ERROR: Compiled without xml support! "
                              "Coupling is not possible.", __FILE__, __LINE__);
 #endif
@@ -1227,7 +1227,7 @@ void yac_cput ( int const field_id,
   *info = NONE;
   *ierr = -1;
 
-#ifndef USE_XML2
+#ifndef YAC_XML_ENABLED
   yac_internal_abort_message("ERROR: Compiled without xml support! "
                              "Coupling is not possible.", __FILE__, __LINE__);
 #endif

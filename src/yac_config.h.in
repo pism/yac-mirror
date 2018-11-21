@@ -1,0 +1,8 @@
+#ifndef YAC_CONFIG_H
+#define YAC_CONFIG_H
+
+#undef YAC_MPI_ENABLED
+#undef YAC_NETCDF_ENABLED
+#undef YAC_XML_ENABLED
+
+#endif

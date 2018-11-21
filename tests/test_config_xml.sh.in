@@ -1,5 +1,5 @@
 #!@SHELL@
 
-test @USE_XML2@ -eq 1 || exit 77
+test @XML_ENABLED@ -eq 1 || exit 77
 
 ./test_config_xml.x

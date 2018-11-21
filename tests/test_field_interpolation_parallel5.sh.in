@@ -1,7 +1,7 @@
 #!@SHELL@
 
-test @HAVE_C_NETCDF@ -eq 1 || exit 77
-test @USE_MPI@ -eq 1 || exit 77
+test @NETCDF_ENABLED@ -eq 1 || exit 77
+test @MPI_ENABLED@ -eq 1 || exit 77
 test x'@MPI_LAUNCH@' != xtrue || exit 77
 
 @MPI_LAUNCH@ -n 8 ./test_field_interpolation_parallel5.x tgt && \

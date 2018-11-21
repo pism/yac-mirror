@@ -34,6 +34,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+// Get the definition of the 'restrict' keyword.
 #include "config.h"
 #endif
 
@@ -50,7 +51,7 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 #ifndef WITHOUT_PACK_EXTERNAL
 static const char datarep[] = "external32";

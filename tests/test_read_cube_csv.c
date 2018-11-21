@@ -34,10 +34,6 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -45,10 +41,6 @@
 #include "read_cube_csv_grid.h"
 #include "grid.h"
 #include "grid2vtk.h"
-
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
 
 int main(void) {
 

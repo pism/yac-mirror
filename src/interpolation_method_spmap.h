@@ -38,10 +38,6 @@
 #ifndef INTERPOLATION_METHOD_SPMAP_H
 #define INTERPOLATION_METHOD_SPMAP_H
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "interpolation_method.h"
 
  /** \example test_interpolation_method_spmap.c

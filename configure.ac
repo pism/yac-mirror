@@ -6,8 +6,16 @@ AC_CONFIG_MACRO_DIR([m4])
 AC_CANONICAL_HOST
 AM_INIT_AUTOMAKE([1.10.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
-AC_CONFIG_HEADER([include/config.h])
-
+AC_CONFIG_HEADERS([src/config.h])
+dnl prevent yac_config from overriding macros defined in config.h
+dnl when both headers are included
+AC_DEFINE([YAC_CONFIG_H],[],[do not include yac_config.h])
+dnl avoid C-style block comments in yac_config.h to safely include
+dnl it into a Fortran source file
+AC_CONFIG_HEADERS([src/yac_config.h],
+[sed 's%/\*.*\*/%%g' "$ac_file" > "$tmp/yac_config.h" || AC_MSG_ERROR([could not postprocess $ac_file])
+rm -f "$ac_file"
+mv "$tmp/yac_config.h" "$ac_file" || AC_MSG_ERROR([could not postprocess $ac_file])])
 # tests for programs and corresponding features
 AC_PROG_CC
 AC_PROG_CC_C99
@@ -123,18 +131,18 @@ given MPI implementation, but some tests might fail])])],
    CFLAGS=$saved_CFLAGS
    LIBS=$saved_LIBS])
 
-AC_SUBST([USE_MPI], [0])
+AC_SUBST([MPI_ENABLED], [0])
 AS_IF([test x"$enable_mpi" != xno],
   [AS_IF([test x"$enable_mpi" = xauto],
      [enable_mpi=yes
       AC_MSG_NOTICE([MPI support is enabled])])
-   USE_MPI=1
-   AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])],
+   MPI_ENABLED=1
+   AC_DEFINE([YAC_MPI_ENABLED],[1],[enable MPI (parallelization) support])],
   [MPI_C_INCLUDE=
    MPI_C_LIB=
    MPI_FC_INCLUDE=
    MPI_FC_LIB=])
-AM_CONDITIONAL([USE_MPI], [test x"$enable_mpi" = xyes])
+AM_CONDITIONAL([MPI_ENABLED], [test x"$enable_mpi" = xyes])
 
 dnl Check for libm
 AC_SUBST([LIBM])
@@ -166,16 +174,16 @@ AS_IF([test x"$enable_netcdf" != xno],
          enable_netcdf=no],
         [AC_MSG_ERROR([cannot link to NetCDF library])])])])
 
-AC_SUBST([HAVE_C_NETCDF], [0])
+AC_SUBST([NETCDF_ENABLED], [0])
 AS_IF([test x"$enable_netcdf" != xno],
   [AS_IF([test x"$enable_netcdf" = xauto],
      [enable_netcdf=yes
       AC_MSG_NOTICE([NetCDF support is enabled])])
-   HAVE_C_NETCDF=1
-   AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],
+   NETCDF_ENABLED=1
+   AC_DEFINE([YAC_NETCDF_ENABLED],[1],[enable NetCDF support])],
    [NETCDF_C_INCLUDE=
     NETCDF_C_LIB=])
-AM_CONDITIONAL([HAVE_C_NETCDF], [test x"$enable_netcdf" = xyes])
+AM_CONDITIONAL([NETCDF_ENABLED], [test x"$enable_netcdf" = xyes])
 
 dnl Check for XML library
 dnl Libxml2 might directly or indirectly depend on several libraries,
@@ -200,16 +208,16 @@ AS_IF([test x"$enable_xml2" != xno],
          enable_xml2=no],
         [AC_MSG_ERROR([cannot link to libxml2])])])])
 
-AC_SUBST([USE_XML2], [0])
+AC_SUBST([XML_ENABLED], [0])
 AS_IF([test x"$enable_xml2" != xno],
   [AS_IF([test x"$enable_xml2" = xauto],
      [enable_xml2=yes
       AC_MSG_NOTICE([XML parsing is enabled])])
-   USE_XML2=1
-   AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])],
+   XML_ENABLED=1
+   AC_DEFINE([YAC_XML_ENABLED],[1],[enable XML parsing with libxml2])],
   [XML2_C_INCLUDE=
    XML2_C_LIB=])
-AM_CONDITIONAL([USE_XML2], [test x"$enable_xml2" = xyes])
+AM_CONDITIONAL([XML_ENABLED], [test x"$enable_xml2" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels
 dnl There are several options for enabling LAPACK functions:

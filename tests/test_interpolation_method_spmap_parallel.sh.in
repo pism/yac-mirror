@@ -1,6 +1,6 @@
 #!@SHELL@
 
-test @USE_MPI@ -eq 1 || exit 77
+test @MPI_ENABLED@ -eq 1 || exit 77
 test x'@MPI_LAUNCH@' != xtrue || exit 77
 
 @MPI_LAUNCH@ -n 8 ./test_interpolation_method_spmap_parallel.x

@@ -34,10 +34,6 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "tests.h"
 #include "generate_cubed_sphere.h"
 #include "grid.h"

@@ -37,10 +37,6 @@
 #ifndef TEST_CXC_H
 #define TEST_CXC_H
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "geometry.h"
 #include "tests.h"
 

@@ -38,7 +38,7 @@
 #include "utils.h"
 #include "communicator.h"
 #include "domain.h"
-#include "config_xml.h"
+#include "xml/config_xml.h"
 #include "yac_interface.h"
 #include "event.h"
 #include "yacpar.h"
@@ -63,7 +63,7 @@
 #include "field_interpolation_gen_src_tgt.h"
 #include "ensure_array_size.h"
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 #define MAX_FILE_NAME_LENGHT (512)
 #define MAX_ROUTINE_NAME_LENGTH (256)
 
@@ -2717,7 +2717,7 @@ void yac_free_couple_config() {
   couple_config.status = FREED;
 }
 
-#else // USE_XML2
+#else // YAC_XML_ENABLED
 
 void yac_setup_couple_config(unsigned num_components,
                              struct component * components[num_components],
@@ -2729,4 +2729,4 @@ void yac_setup_couple_config(unsigned num_components,
 void yac_enddef_couple_config() {return;}
 void yac_free_couple_config() {return;}
 
-#endif // USE_XML2
+#endif // YAC_XML_ENABLED

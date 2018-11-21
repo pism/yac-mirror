@@ -45,6 +45,11 @@
 #ifndef YAC_LAPACK_INTERFACE_H
 #define YAC_LAPACK_INTERFACE_H
 
+#ifdef HAVE_CONFIG_H
+// Get the definition of the lapack interface macros.
+#include "config.h"
+#endif
+
 #if defined HAVE_MKL_LAPACKE
 #  include <mkl_lapacke.h>
 #elif defined HAVE_LAPACKE

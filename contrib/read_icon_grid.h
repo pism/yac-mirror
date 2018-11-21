@@ -1,9 +1,8 @@
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#include "yac_config.h"
 
 #include "grid.h"
-#ifdef USE_MPI
+
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #endif
 
@@ -71,7 +70,7 @@ void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size);
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 /**
  * reads in an icon grid netcdf file and return the grid information in

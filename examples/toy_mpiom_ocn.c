@@ -36,11 +36,9 @@
 
 #undef VERBOSE
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#include "yac_config.h"
 
-#if defined USE_MPI && defined HAVE_C_NETCDF
+#if defined YAC_MPI_ENABLED && defined YAC_NETCDF_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -64,7 +62,7 @@
 
 int main (int argc, char *argv[]) {
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 
   // Initialisation of MPI
 
@@ -405,7 +403,7 @@ int main (int argc, char *argv[]) {
 
   return EXIT_FAILURE;
 
-#endif // USE_XML2
+#endif // YAC_XML_ENABLED
 }
 
 #else

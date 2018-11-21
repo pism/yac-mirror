@@ -14,11 +14,13 @@ doxygen_sqlite3.db
 /config/*
 !/config/checksrc
 !/config/checkdoc
-config.h
 config.log
 config.status
-stamp-h1
-/include/config.h.in
+/src/stamp-h1
+/src/config.h.in
+/src/config.h
+/src/stamp-h2
+/src/yac_config.h
 /.deps
 /autom4te.cache
 Makefile.in

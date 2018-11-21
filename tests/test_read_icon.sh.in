@@ -1,5 +1,5 @@
 #!@SHELL@
 
-test @HAVE_C_NETCDF@ -eq 1 || exit 77
+test @NETCDF_ENABLED@ -eq 1 || exit 77
 
 ./test_read_icon.x

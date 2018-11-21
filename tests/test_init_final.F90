@@ -38,7 +38,7 @@ program test_init_finalize
   use mo_yac_finterface, only : yac_finit, &
                                 yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   include 'mpif.h'
 #endif
 
@@ -51,7 +51,7 @@ program test_init_finalize
   integer  :: npes, mype
 #endif
 #ifdef VERBOSE
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   integer  :: ierror
   integer  :: local_communicator
 #endif
@@ -67,7 +67,7 @@ program test_init_finalize
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   call yac_fget_localcomm ( local_communicator, comp_id )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )

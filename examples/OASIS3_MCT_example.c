@@ -39,11 +39,9 @@
 
 #define EXACT
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#include "yac_config.h"
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #endif
 
@@ -110,7 +108,7 @@ int main (void) {
 
   setup_process_config();
 
-#if defined (USE_MPI) && defined (USE_XML2)
+#if defined (YAC_MPI_ENABLED) && defined (YAC_XML_ENABLED)
 
   yac_cinit ("coupling_OASIS3_MCT.xml", "coupling.xsd");
   int global_rank, global_size;

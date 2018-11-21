@@ -1,12 +1,8 @@
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
-#ifdef HAVE_C_NETCDF
-#include <netcdf.h>
 #include <stdint.h>
+
+#include <netcdf.h>
 
 #include "grid.h"
 #include "geometry.h"
@@ -956,4 +952,3 @@ static void handle_error(int status)
     exit(EXIT_FAILURE);
   }
 }
-#endif

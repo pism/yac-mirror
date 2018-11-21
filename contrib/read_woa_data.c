@@ -1,10 +1,5 @@
 //#define VERBOSE
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdio.h>
-#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 
 #include "read_woa_data.h"
@@ -232,5 +227,3 @@ void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   if (status != NC_NOERR) handle_error(status);
 
 }
-
-#endif

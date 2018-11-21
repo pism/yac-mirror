@@ -38,10 +38,11 @@
 lib_LIBRARIES = libyac.a
 
 include_HEADERS = yac_interface.h
+nodist_include_HEADERS = yac_config.h
 if FORTRAN_MOD_UC
-nodist_include_HEADERS = MO_YAC_FINTERFACE.$(FCMODEXT)
+nodist_include_HEADERS += MO_YAC_FINTERFACE.$(FCMODEXT)
 else
-nodist_include_HEADERS = mo_yac_finterface.$(FCMODEXT)
+nodist_include_HEADERS += mo_yac_finterface.$(FCMODEXT)
 endif
 
 libyac_a_SOURCES =                              \
@@ -166,9 +167,9 @@ AM_FCFLAGS = -I$(srcdir)/../src/xml
 AM_CPPFLAGS = -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE) \
 	$(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(LAPACK_INCLUDE)
 
-if USE_MPI
-AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
-AM_CPPFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
+if MPI_ENABLED
+AM_FCFLAGS += $(FPP_DEFOPT)YAC_MPI_ENABLED $(MPI_FC_INCLUDE)
+AM_CPPFLAGS += -DYAC_MPI_ENABLED  $(MPI_C_INCLUDE)
 endif
 
 yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)

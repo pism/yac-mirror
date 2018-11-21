@@ -1,13 +1,11 @@
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#include "yac_config.h"
 
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
 #include <math.h>
-#ifdef HAVE_C_NETCDF
+
 #include <netcdf.h>
 
 #include "grid.h"
@@ -52,7 +50,6 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size) {
 
-#ifdef HAVE_C_NETCDF
  // read the global grid
   read_icon_grid_information(filename, nbr_vertices, nbr_cells,
                              num_vertices_per_cell, cell_to_vertex,
@@ -210,10 +207,6 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
   *nbr_cells = part_num_cells;
   free(required_cells);
   free(global_to_local_vertex);
-#else
-  fprintf(stderr, "YAC configured without C_NETCDF\n");
-  exit(EXIT_FAILURE);
-#endif // HAVE_C_NETCDF
 }
 
 void read_icon_grid_information(const char * filename, int * nbr_vertices,
@@ -336,7 +329,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
    free(vertex_of_cell);
 }
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 // taken from scales-ppm library
 // https://www.dkrz.de/redmine/projects/scales-ppm
@@ -958,7 +951,7 @@ void read_icon_grid_information_parallel(
   *y_cells = cell_lat;
   *cell_msk = cell_mask;
 }
-#endif // USE_MPI
+#endif // YAC_MPI_ENABLED
 
 struct grid * read_icon_grid (char * filename) {
 
@@ -1389,5 +1382,3 @@ static void handle_error(int status)
   printf ( "%s \n", err_string );
   exit(EXIT_FAILURE);
 }
-
-#endif // HAVE_C_NETCDF

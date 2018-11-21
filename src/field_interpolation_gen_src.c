@@ -31,10 +31,11 @@
  */
 
 #ifdef HAVE_CONFIG_H
+// Get the definition of the 'restrict' keyword.
 #include "config.h"
 #endif
 
-#ifdef HAVE_C_NETCDF
+#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
 #endif
 
@@ -2075,7 +2076,7 @@ cleanup_search_data(struct temp_point_search_data * search_data) {
    free(search_data);
 }
 
-#ifdef HAVE_C_NETCDF
+#ifdef YAC_NETCDF_ENABLED
 static void handle_error(int status) {
   const char *err_string;
   err_string = nc_strerror(status);
@@ -2253,9 +2254,9 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
   yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
                              __FILE__, __LINE__);
 }
-#endif // HAVE_C_NETCDF
+#endif // YAC_NETCDF_ENABLED
 
-#ifdef HAVE_C_NETCDF
+#ifdef YAC_NETCDF_ENABLED
 /**
  * create a weight file with basic meta data
  */
@@ -2420,7 +2421,7 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
                              __FILE__, __LINE__);
 }
 
-#endif // HAVE_C_NETCDF
+#endif // YAC_NETCDF_ENABLED
 
 /**
  * exchanges required halo data between source processes in the put operation

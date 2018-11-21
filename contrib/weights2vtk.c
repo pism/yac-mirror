@@ -34,18 +34,12 @@
  *
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
 
-#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
-#endif
 
 #include "read_icon_grid.h"
 #include "read_mpiom_grid.h"
@@ -82,7 +76,6 @@ struct grid_config {
   enum grid_type type;
 };
 
-#ifdef HAVE_C_NETCDF
 static void parse_arguments(int argc, char ** argv,
                             struct grid_config * src_grid_config,
                             struct grid_config * tgt_grid_config,
@@ -98,9 +91,7 @@ static void write_data_to_file(char const * filename, struct grid * src_grid,
                                struct grid * tgt_grid, struct link_data * links,
                                unsigned num_links);
 static struct grid * create_grid(struct grid_config grid_config);
-#endif
 
-#ifdef HAVE_C_NETCDF
 int main(int argc, char ** argv) {
 
   struct grid_config src_grid_config, tgt_grid_config;
@@ -164,7 +155,6 @@ int file_exists(const char * filename) {
    return 0;
 }
 
-#ifdef HAVE_C_NETCDF
 static void handle_error(int status) {
   const char *err_string;
   err_string = nc_strerror(status);
@@ -173,15 +163,12 @@ static void handle_error(int status) {
     exit(EXIT_FAILURE);
   }
 }
-#endif
 
 void read_link_data(char const * weight_filename, int src_address_offset,
                     int tgt_address_offset, struct link_data ** links,
                     unsigned * num_links, enum yac_location ** src_locations,
                     enum yac_location * tgt_location, unsigned * max_src_idx,
                     unsigned * max_tgt_idx) {
-
-#ifdef HAVE_C_NETCDF
 
   int ncid, status, dimid, var_id;
   status = nc_open(weight_filename, NC_NOWRITE, &ncid);
@@ -362,11 +349,6 @@ void read_link_data(char const * weight_filename, int src_address_offset,
 
   status = nc_close(ncid);
   if (status != NC_NOERR) handle_error(status);
-
-#else // HAVE_C_NETCDF
-  yac_internal_abort_message("ERROR(read_link_data): HAVE_C_NETCDF not defined",
-                             __FILE__, __LINE__);
-#endif
 }
 
 static void get_grid_xyz_coordinates(struct grid * grid, double * points) {
@@ -723,9 +705,3 @@ static struct grid * create_grid(struct grid_config grid_config) {
       return NULL;
   }
 }
-
-#else
-int main(void) {
-    return EXIT_FAILURE;
-}
-#endif // HAVE_C_NETCDF

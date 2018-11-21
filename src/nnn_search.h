@@ -40,10 +40,6 @@
 #ifndef NNN_SEARCH_H
 #define NNN_SEARCH_H
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "communicator.h"
 #include "domain.h"
 #include "points.h"

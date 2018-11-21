@@ -100,12 +100,12 @@ check_PROGRAMS +=                                         \
         test_init_final.x                                 \
         test_communicator_local_fail.x
 
-if USE_XML2
+if XML_ENABLED
 check_PROGRAMS +=                                         \
         test_config_xml.x
 endif
 
-if HAVE_C_NETCDF
+if NETCDF_ENABLED
 check_PROGRAMS +=                                         \
         test_field_interpolation.x                        \
         test_interpolation_method_file.x                  \
@@ -115,7 +115,7 @@ check_PROGRAMS +=                                         \
         test_read_mpiom.x
 endif
 
-if USE_MPI
+if MPI_ENABLED
 check_PROGRAMS +=                                         \
         test_global_search_parallel.x                     \
         test_global_search_parallel2.x                    \
@@ -134,7 +134,7 @@ check_PROGRAMS +=                                         \
         test_nnn_search_parallel.x                        \
         test_nnn_search_parallel_2.x
 
-if USE_XML2
+if XML_ENABLED
 check_PROGRAMS +=                                         \
         test_couple_config.x                              \
         test_couple_config_2.x                            \
@@ -143,7 +143,7 @@ check_PROGRAMS +=                                         \
         test_dummy_coupling_c.x
 endif
 
-if HAVE_C_NETCDF
+if NETCDF_ENABLED
 check_PROGRAMS +=                                         \
         test_field_interpolation_parallel5.x              \
         test_field_interpolation_parallel6.x              \
@@ -161,8 +161,8 @@ AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
-if USE_MPI
-AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
+if MPI_ENABLED
+AM_FCFLAGS += $(FPP_DEFOPT)YAC_MPI_ENABLED
 endif
 
 LDADD = ../src/libyac.a $(LIBM) $(MTIME_C_LIB) $(MPI_C_LIB) $(XML2_C_LIB) $(LAPACK_LIB) $(NETCDF_C_LIB)

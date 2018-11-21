@@ -36,11 +36,9 @@
 #ifndef CONFIG_XML_H
 #define CONFIG_XML_H
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#include "yac_config.h"
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>

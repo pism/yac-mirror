@@ -45,6 +45,9 @@
 #define GEOMETRY_H
 
 #ifdef HAVE_CONFIG_H
+// We include 'config.h' in this header file (which is a bad practice)
+// because we need the definition of the 'restrict' keyword for the
+// inlined functions.
 #include "config.h"
 #endif
 

@@ -42,10 +42,6 @@
 #include "grid.h"
 #include "sphere_part.h"
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 static void random_test(size_t const num_points);
 static void single_point_test();
 static void empty_branch_test();
