@@ -191,33 +191,33 @@ dnl e.g. -lz, -llzma, -lm, -lpthread, etc. Thus, as we do with NetCDF
 dnl library, we try only -lxml2 and if this doesn't work, users are
 dnl expected to set LDFLAGS, LIBS or XML2_C_LIB accordingly.
 dnl ---------------------------------------------------------------------------
-AC_ARG_ENABLE([xml2],
-  [AC_HELP_STRING([--enable-xml2],
-     [enable XML parsing with libxml2 @<:@default=auto@:>@])],,
-     [enable_xml2=auto])
+AC_ARG_ENABLE([xml],
+  [AC_HELP_STRING([--enable-xml],
+     [enable XML parsing @<:@default=auto@:>@])],,
+     [enable_xml=auto])
 
-AS_IF([test x"$enable_xml2" != xno],
+AS_IF([test x"$enable_xml" != xno],
   [ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
-     [AS_IF([test x"$enable_xml2" = xauto],
+     [AS_IF([test x"$enable_xml" = xauto],
         [AC_MSG_WARN([libxml/xmlversion.h not found or not compilable, XML parsing is disabled])
-         enable_xml2=no],
+         enable_xml=no],
         [AC_MSG_ERROR([libxml/xmlversion.h not found or not compilable])])],
      [xmlReadFile],[xml2],,,
-     [AS_IF([test x"$enable_xml2" = xauto],
+     [AS_IF([test x"$enable_xml" = xauto],
         [AC_MSG_WARN([cannot link to libxml2, XML parsing is disabled])
-         enable_xml2=no],
+         enable_xml=no],
         [AC_MSG_ERROR([cannot link to libxml2])])])])
 
 AC_SUBST([XML_ENABLED], [0])
-AS_IF([test x"$enable_xml2" != xno],
-  [AS_IF([test x"$enable_xml2" = xauto],
-     [enable_xml2=yes
+AS_IF([test x"$enable_xml" != xno],
+  [AS_IF([test x"$enable_xml" = xauto],
+     [enable_xml=yes
       AC_MSG_NOTICE([XML parsing is enabled])])
    XML_ENABLED=1
-   AC_DEFINE([YAC_XML_ENABLED],[1],[enable XML parsing with libxml2])],
+   AC_DEFINE([YAC_XML_ENABLED],[1],[enable XML parsing])],
   [XML2_C_INCLUDE=
    XML2_C_LIB=])
-AM_CONDITIONAL([XML_ENABLED], [test x"$enable_xml2" = xyes])
+AM_CONDITIONAL([XML_ENABLED], [test x"$enable_xml" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels
 dnl There are several options for enabling LAPACK functions:
