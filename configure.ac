@@ -29,6 +29,8 @@ AC_LANG_PUSH([Fortran])
 ACX_PROG_FC_CHECK_FPP
 FCFLAGS="$FCFLAGS $FC_FPP_FLAG"
 AC_PROG_FPP
+dnl Delete directory that gets created on MacOS
+rm -rf ./a.out.dSYM
 AC_LANG_POP([Fortran])
 ACX_FORTRAN_CHECK_MODULE([ISO_C_BINDING], [integer(c_int) :: a])
 AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
