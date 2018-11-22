@@ -129,6 +129,16 @@ re-configure with --without-regard-for-quality in case you must use the dnl
 given MPI implementation, but some tests might fail])])],
                  [AS_IF([test x"$acx_mpi_defects_result" = xerror],
                     [acx_mpi_defects_result='error (suppressed)'])])])])])])
+   AS_IF([test x"$enable_mpi" != xno],
+     [LIBS="$saved_LIBS $MPI_FC_LIB"
+      ACX_FC_C_MPI_COMPATIBLE([$MPI_LAUNCH],
+        [x"$MPI_LAUNCH" != xtrue -a \
+           \( x"$enable_cross_mpi_defect_checks" = xyes -o x"$cross_compiling" != xyes \)])
+      AS_IF([test x"$acx_cv_fc_c_mpi_compatible" = xno],
+        [AS_IF([test x"$enable_mpi" = xauto],
+           [AC_MSG_WARN([FC and C MPI libraries are not compatible, MPI support is disabled])
+            enable_mpi=no],
+           [AC_MSG_FAILURE([FC and C MPI libraries are not compatible])])])])
    FCFLAGS=$saved_FCFLAGS
    CFLAGS=$saved_CFLAGS
    LIBS=$saved_LIBS])
