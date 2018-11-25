@@ -48,6 +48,10 @@ endif
 
 nodist_include_HEADERS += $(mo_yac_finterface_mod)
 
+pkgconfigdir = $(libdir)/pkgconfig
+dist_noinst_DATA = pkgconfig/yac.pc.in
+nodist_pkgconfig_DATA = pkgconfig/yac.pc
+
 libyac_a_SOURCES =                              \
         area.c                                  \
         area.h                                  \
