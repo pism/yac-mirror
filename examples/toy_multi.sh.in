@@ -1,6 +1,10 @@
 #!@SHELL@
 
-test @MPI_ENABLED@ -eq 1 || exit 77
-test x'@MPI_LAUNCH@' != xtrue || exit 77
-
-@MPI_LAUNCH@ -n 2 ./toy_multi_reg2d.x : -n 3 ./toy_multi_unstruct.x : -n 3 ./toy_multi_unstruct_2.x : -n 6 ./toy_multi_cube.x
+if test @MPI_ENABLED@ -eq 1 && test x'@MPI_LAUNCH@' != xtrue; then
+  @MPI_LAUNCH@ -n 2 ./toy_multi_reg2d.x : -n 3 ./toy_multi_unstruct.x : -n 3 ./toy_multi_unstruct_2.x : -n 6 ./toy_multi_cube.x
+else
+  ./toy_multi_reg2d.x
+  ./toy_multi_unstruct.x
+  ./toy_multi_unstruct_2.x
+  ./toy_multi_cube.x
+fi

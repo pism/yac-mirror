@@ -43,8 +43,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#include "config_xml.h"
-#include "tests.h"
+#include "xml/config_xml.h"
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
@@ -52,7 +51,6 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "read_mpiom_grid.h"
-#include "generate_reg2d.h"
 #include "test_function.h"
 
 /* ------------------------------------------------- */

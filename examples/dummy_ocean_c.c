@@ -205,7 +205,9 @@ int main () {
   yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
 
   yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_atmosphere" );
+#ifdef YAC_MPI_ENABLED
   MPI_Comm_size ( local_comm, &size );
+#endif
   printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
 
   // these queries can only be fulfilled once the search has been completed.

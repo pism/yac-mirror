@@ -4,4 +4,4 @@ test @XML_ENABLED@ -eq 1 || exit 77
 test @MPI_ENABLED@ -eq 1 || exit 77
 test x'@MPI_LAUNCH@' != xtrue || exit 77
 
-@MPI_LAUNCH@ -n 3 ./test_couple_config.x
+@MPI_LAUNCH@ -n 9 ./test_couple_config_parallel3.x

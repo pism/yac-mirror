@@ -396,84 +396,98 @@ available at the building stage with the following extra linking flags: '$MTIME_
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
 # output
-AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
-        tests/test_sphere_part.sh                            \
-        tests/test_config_xml.sh                             \
-        tests/test_init_final.sh                             \
-        tests/test_field_interpolation.sh                    \
-        tests/test_interpolation_method_file.sh              \
-        tests/test_interpolation_method_parallel.sh          \
-        tests/test_interpolation_method_conserv_parallel.sh  \
-        tests/test_interpolation_method_patch_parallel.sh    \
-        tests/test_interpolation_method_patch_smooth_parallel.sh    \
-        tests/test_interpolation_method_spmap_parallel.sh    \
-        tests/test_interpolation_method_nnn_parallel.sh      \
-        tests/test_field_interpolation_parallel.sh           \
-        tests/test_field_interpolation_parallel2.sh          \
-        tests/test_field_interpolation_parallel3.sh          \
-        tests/test_field_interpolation_parallel4.sh          \
-        tests/test_field_interpolation_parallel5.sh          \
-        tests/test_field_interpolation_parallel6.sh          \
-        tests/test_field_interpolation_parallel7.sh          \
-        tests/test_global_search_parallel.sh                 \
-        tests/test_global_search_parallel2.sh                \
-        tests/test_global_search_parallel3.sh                \
-        tests/test_couple_config_parallel.sh                 \
-        tests/test_couple_config_2_parallel.sh               \
-        tests/test_couple_config_3_parallel.sh               \
-        tests/test_dummy_coupling.sh                         \
-        tests/test_dummy_coupling_c.sh                       \
-        tests/test_communicator_local_fail.sh                \
-        tests/test_read_icon_parallel.sh                     \
-        tests/test_nnn_search_parallel.sh                    \
-        tests/test_nnn_search_parallel_2.sh                  \
-        tests/test_version.sh                                \
-        tests/test_read_icon.sh                              \
-        tests/test_read_mpiom.sh                             \
-        tests/test_read_fesom.sh                             \
-        examples/toy_coupling.sh                             \
-        examples/toy_multi.sh                                \
-        examples/OASIS3_MCT_example.sh],[chmod a+x "$ac_file"])
-AC_CONFIG_FILES([input/coupling.xml                          \
-        input/coupling.xsd                                   \
-        input/couple_config_test_1.xml                       \
-        input/couple_config_test_2.xml                       \
-        input/couple_config_test_3.xml                       \
-        input/couple_config_test_4.xml                       \
-        input/couple_config_test_5.xml                       \
-        input/couple_config_test_6.xml                       \
-        input/couple_config_test_7.xml                       \
-        input/couple_config_test_8.xml                       \
-        input/coupling_toy.xml                               \
-        input/coupling_toy_runoff.xml                        \
-        input/check_smooth_patch_recovery.xml                \
-        input/dummy_coupling.xml                             \
-        input/coupling_test.xml                              \
-        input/coupling_woa_step1.xml                         \
-        input/coupling_woa_step2.xml                         \
-        input/coupling_woa_step3.xml                         \
-        input/coupling_grid.xml                              \
-        input/coupling_toy_multi.xml                         \
-        input/perf_toy.xml                                   \
-        input/coupling_OASIS3_MCT.xml                        \
-        input/mesh_compA_convex.txt                          \
-        input/mesh_compA_exact.txt                           \
-	input/cube_10x10.csv],[as_dir=examples; as_fn_mkdir_p examples
+AC_CONFIG_FILES([
+        examples/OASIS3_MCT_example.sh
+        examples/toy_coupling.sh
+        examples/toy_multi.sh
+        tests/test_communicator_local_fail.sh
+        tests/test_communicator_mpi.sh
+        tests/test_config_xml.sh
+        tests/test_couple_config_parallel1.sh
+        tests/test_couple_config_parallel2.sh
+        tests/test_couple_config_parallel3.sh
+        tests/test_dummy_coupling.sh
+        tests/test_dummy_coupling_c.sh
+        tests/test_field_interpolation.sh
+        tests/test_field_interpolation_parallel1.sh
+        tests/test_field_interpolation_parallel2.sh
+        tests/test_field_interpolation_parallel3.sh
+        tests/test_field_interpolation_parallel4.sh
+        tests/test_field_interpolation_parallel5.sh
+        tests/test_field_interpolation_parallel6.sh
+        tests/test_field_interpolation_parallel7.sh
+        tests/test_global_search_parallel1.sh
+        tests/test_global_search_parallel2.sh
+        tests/test_global_search_parallel3.sh
+        tests/test_init_final.sh
+        tests/test_interpolation_method_conserv_parallel.sh
+        tests/test_interpolation_method_file.sh
+        tests/test_interpolation_method_nnn_parallel.sh
+        tests/test_interpolation_method_parallel.sh
+        tests/test_interpolation_method_patch_parallel.sh
+        tests/test_interpolation_method_patch_smooth_parallel.sh
+        tests/test_interpolation_method_spmap_parallel.sh
+        tests/test_nnn_search_parallel1.sh
+        tests/test_nnn_search_parallel2.sh
+        tests/test_read_fesom.sh
+        tests/test_read_icon.sh
+        tests/test_read_icon_parallel.sh
+        tests/test_read_mpiom.sh
+        tests/test_sphere_part.sh
+        tests/test_version.sh
+],
+[chmod a+x "$ac_file"])
+
+AC_CONFIG_FILES([
+	input/cube_10x10.csv
+        input/check_smooth_patch_recovery.xml
+        input/couple_config_test_1.xml
+        input/couple_config_test_2.xml
+        input/couple_config_test_3.xml
+        input/couple_config_test_4.xml
+        input/couple_config_test_5.xml
+        input/couple_config_test_6.xml
+        input/couple_config_test_7.xml
+        input/couple_config_test_8.xml
+        input/coupling.xml
+        input/coupling.xsd
+        input/coupling_OASIS3_MCT.xml
+        input/coupling_grid.xml
+        input/coupling_test.xml
+        input/coupling_toy.xml
+        input/coupling_toy_multi.xml
+        input/coupling_toy_runoff.xml
+        input/coupling_woa_step1.xml
+        input/coupling_woa_step2.xml
+        input/coupling_woa_step3.xml
+        input/dummy_coupling.xml
+        input/mesh_compA_convex.txt
+        input/mesh_compA_exact.txt
+        input/perf_toy.xml
+],
+[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/
 ln -s -f ../"$ac_file" tests/])
-AC_CONFIG_FILES([Makefile          \
-                 src/Makefile      \
-                 mtime/Makefile    \
-                 clapack/Makefile  \
-                 contrib/Makefile  \
-                 tests/Makefile    \
-                 perf/Makefile     \
-                 examples/Makefile])
-AC_CONFIG_LINKS([examples/GR30_lsm.nc:grids/GR30_lsm.nc  \
-    examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc   \
-    tests/iconR2B00-grid.nc:grids/iconR2B00-grid.nc      \
-    tests/iconR2B02-grid.nc:grids/iconR2B02-grid.nc      \
-    tests/iconR2B03-grid.nc:grids/iconR2B03-grid.nc      \
-    tests/GR30_lsm.nc:grids/GR30_lsm.nc])
+
+AC_CONFIG_FILES([
+        Makefile
+        clapack/Makefile
+        contrib/Makefile
+        examples/Makefile
+        mtime/Makefile
+        perf/Makefile
+        src/Makefile
+        tests/Makefile
+])
+
+AC_CONFIG_LINKS([
+        examples/GR30_lsm.nc:grids/GR30_lsm.nc
+        examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc
+        tests/GR30_lsm.nc:grids/GR30_lsm.nc
+        tests/iconR2B00-grid.nc:grids/iconR2B00-grid.nc
+        tests/iconR2B02-grid.nc:grids/iconR2B02-grid.nc
+        tests/iconR2B03-grid.nc:grids/iconR2B03-grid.nc
+])
+
 AC_OUTPUT

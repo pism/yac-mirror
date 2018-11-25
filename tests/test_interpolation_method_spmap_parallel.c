@@ -36,6 +36,8 @@
 #include <stdio.h>
 #include <math.h>
 
+#include <mpi.h>
+
 #include "tests.h"
 #include "test_common.h"
 

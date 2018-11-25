@@ -38,7 +38,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "grid_search.h"
-#include "read_icon_grid.h"
 #include "grid.h"
 #include "sphere_part.h"
 

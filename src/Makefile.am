@@ -39,15 +39,18 @@ lib_LIBRARIES = libyac.a
 
 include_HEADERS = yac_interface.h
 nodist_include_HEADERS = yac_config.h
+
 if FORTRAN_MOD_UC
-nodist_include_HEADERS += MO_YAC_FINTERFACE.$(FCMODEXT)
+mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
 else
-nodist_include_HEADERS += mo_yac_finterface.$(FCMODEXT)
+mo_yac_finterface_mod = mo_yac_finterface.$(FCMODEXT)
 endif
 
+nodist_include_HEADERS += $(mo_yac_finterface_mod)
+
 libyac_a_SOURCES =                              \
-        area.h                                  \
         area.c                                  \
+        area.h                                  \
         bisection_search.c                      \
         bnd_circle.c                            \
         bnd_triangle.c                          \
@@ -75,8 +78,6 @@ libyac_a_SOURCES =                              \
         ensure_array_size.h                     \
         event.c                                 \
         event.h                                 \
-        fields.c                                \
-        fields.h                                \
         field_interpolation_gen.c               \
         field_interpolation_gen.h               \
         field_interpolation_gen_src.c           \
@@ -85,34 +86,35 @@ libyac_a_SOURCES =                              \
         field_interpolation_gen_src_tgt.h       \
         field_interpolation_gen_tgt.c           \
         field_interpolation_gen_tgt.h           \
+        fields.c                                \
+        fields.h                                \
         find_overlapping_cells.c                \
         geometry.h                              \
-        geometry_tools.c                        \
         global_search.c                         \
         global_search.h                         \
         grid.c                                  \
         grid.h                                  \
         grid_cell.c                             \
         grid_cell.h                             \
-        grid_search.c                           \
-        grid_search.h                           \
-        grid_search_utils.c                     \
-        grid_search_utils.h                     \
         grid_curve2d.c                          \
         grid_curve2d.h                          \
         grid_reg2d.c                            \
         grid_reg2d.h                            \
         grid_reg2d_common.c                     \
         grid_reg2d_common.h                     \
+        grid_search.c                           \
+        grid_search.h                           \
+        grid_search_utils.c                     \
+        grid_search_utils.h                     \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \
-        yac_interface.c                         \
-        yac_interface.h                         \
         interpolation_method.c                  \
         interpolation_method.h                  \
         interpolation_method_avg.c              \
         interpolation_method_avg.h              \
+        interpolation_method_check.c            \
+        interpolation_method_check.h            \
         interpolation_method_conserv.c          \
         interpolation_method_conserv.h          \
         interpolation_method_file.c             \
@@ -129,8 +131,6 @@ libyac_a_SOURCES =                              \
         interpolation_method_patch_smooth.h     \
         interpolation_method_spmap.c            \
         interpolation_method_spmap.h            \
-        interpolation_method_check.c            \
-        interpolation_method_check.h            \
         interpolation_plan.c                    \
         interpolation_plan.h                    \
         intersection.c                          \
@@ -152,37 +152,26 @@ libyac_a_SOURCES =                              \
         sphere_part.h                           \
         utils.c                                 \
         utils.h                                 \
-        yac_init.c                              \
-        yac_finterface.f90                      \
-        yac_finalize.c                          \
-        yac_redirstdout.c                       \
-        yacpar.h                                \
+        version.h                               \
         xml/config_xml.c                        \
         xml/config_xml.h                        \
         xml/interpolation_enum.c                \
-        xml/interpolation_enum.h
+        xml/interpolation_enum.h                \
+        yac_finalize.c                          \
+        yac_finterface.f90                      \
+        yac_init.c                              \
+        yac_interface.c                         \
+        yac_interface.h                         \
+        yac_lapack_interface.h                  \
+        yac_redirstdout.c                       \
+        yacpar.h
 
-AM_FCFLAGS = -I$(srcdir)/../src/xml
+AM_CPPFLAGS = $(LAPACK_INCLUDE) $(MTIME_C_INCLUDE) $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
 
-AM_CPPFLAGS = -I$(srcdir)/../src/xml $(MTIME_C_INCLUDE) \
-	$(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(LAPACK_INCLUDE)
-
-if MPI_ENABLED
-AM_FCFLAGS += $(FPP_DEFOPT)YAC_MPI_ENABLED $(MPI_FC_INCLUDE)
-AM_CPPFLAGS += -DYAC_MPI_ENABLED  $(MPI_C_INCLUDE)
-endif
-
-yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)
-
-if FORTRAN_MOD_UC
-MO_YAC_FINTERFACE.$(FCMODEXT): mo_yac_finterface.$(OBJEXT)
-else
-mo_yac_finterface.$(FCMODEXT): mo_yac_finterface.$(OBJEXT)
-endif
+yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
+$(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
-
-EXTRA_DIST = \
-	xml/interpolation.xml
+MOSTLYCLEANFILES = $(mo_yac_finterface_mod)
 
 clean-local:
-	-rm -f *.$(FCMODEXT) i.*.L
+	-rm -f i.*.L

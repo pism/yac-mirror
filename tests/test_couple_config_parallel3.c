@@ -41,7 +41,7 @@
 #include "tests.h"
 
 #include "yacpar.h"
-#include "config_xml.h"
+#include "xml/config_xml.h"
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "grid_reg2d.h"

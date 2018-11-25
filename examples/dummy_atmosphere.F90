@@ -1,3 +1,5 @@
+#include "yac_config.h"
+
 PROGRAM dummy_atmosphere
 
 #ifdef YAC_MPI_ENABLED

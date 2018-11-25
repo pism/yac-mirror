@@ -36,13 +36,14 @@
  *
  */
 
+#include "yac_config.h"
+
 #ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#include "config_xml.h"
-#include "tests.h"
+#include "xml/config_xml.h"
 #include "utils.h"
 #include "component.h"
 #include "fields.h"

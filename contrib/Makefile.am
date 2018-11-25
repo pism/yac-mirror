@@ -1,23 +1,41 @@
-if ENABLE_LIB_ONLY
 check_LIBRARIES = libgridio.a
-else
+
+if !ENABLE_LIB_ONLY
+
 noinst_LIBRARIES = libgridio.a
+if NETCDF_ENABLED
 noinst_PROGRAMS = weights2vtk.x
 endif
 
-AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
+endif
 
-libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	              \
-                      read_icon_data.c read_icon_data.h               \
-                      read_woa_data.c read_woa_data.h 	              \
-                      read_fortran_data.c read_fortran_data.h	      \
-                      read_mpiom_grid.c read_mpiom_grid.h	      \
-                      read_fesom_grid.c read_fesom_grid.h	      \
-                      read_cube_csv_grid.c read_cube_csv_grid.h	      \
-                      generate_cubed_sphere.c generate_cubed_sphere.h \
-                      generate_reg2d.c generate_reg2d.h               \
-                      vtk_output.c vtk_output.h                       \
-                      grid2vtk.c grid2vtk.h
+libgridio_a_SOURCES =           \
+        generate_cubed_sphere.c \
+        generate_cubed_sphere.h \
+        generate_reg2d.c        \
+        generate_reg2d.h        \
+        grid2vtk.c              \
+        grid2vtk.h              \
+        read_cube_csv_grid.c    \
+        read_cube_csv_grid.h    \
+        read_fortran_data.c     \
+        read_fortran_data.h     \
+        vtk_output.c            \
+        vtk_output.h
 
-weights2vtk_x_SOURCES = weights2vtk.c
-weights2vtk_x_LDADD = libgridio.a ../src/libyac.a $(LIBM) $(MTIME_C_LIB) $(XML2_C_LIB) $(LAPACK_LIB) $(NETCDF_C_LIB) $(MPI_C_LIB)
+if NETCDF_ENABLED
+libgridio_a_SOURCES +=          \
+        read_fesom_grid.c       \
+        read_fesom_grid.h       \
+        read_icon_data.c        \
+        read_icon_data.h        \
+        read_icon_grid.c        \
+        read_icon_grid.h        \
+        read_mpiom_grid.c       \
+        read_mpiom_grid.h       \
+        read_woa_data.c         \
+        read_woa_data.h
+endif
+
+AM_CPPFLAGS = -I$(top_srcdir)/src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
+weights2vtk_x_LDADD = libgridio.a $(top_builddir)/src/libyac.a $(LIBM) $(NETCDF_C_LIB) $(MPI_C_LIB)

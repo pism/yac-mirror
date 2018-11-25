@@ -43,14 +43,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#include "config_xml.h"
-#include "tests.h"
+#include "xml/config_xml.h"
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
-#include "vtk_output.h"
 #include "read_icon_grid.h"
 #include "test_function.h"
 

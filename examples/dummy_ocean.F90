@@ -1,3 +1,5 @@
+#include "yac_config.h"
+
 PROGRAM dummy_ocean
 
 #ifdef YAC_MPI_ENABLED

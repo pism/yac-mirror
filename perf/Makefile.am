@@ -1,15 +1,11 @@
-noinst_PROGRAMS =            \
-    perf_test_cell_search.x  \
-    perf_test_bisection.x    \
-    perf_test_point_search.x
+noinst_PROGRAMS =                \
+        perf_test_cell_search.x  \
+        perf_test_bisection.x    \
+        perf_test_point_search.x
 
-AM_CFLAGS = -I$(srcdir)/../src
-
+AM_DEFAULT_SOURCE_EXT = .c
+AM_CPPFLAGS = -I$(top_srcdir)/src
 LDADD = ../src/libyac.a $(LIBM)
 
-perf_test_cell_search_x_SOURCES = perf_test_cell_search.c
-
-perf_test_bisection_x_SOURCES = perf_test_bisection.c
-
-perf_test_point_search_x_SOURCES = perf_test_point_search.c
-
+clean-local:
+	-rm -rf *.x.dSYM

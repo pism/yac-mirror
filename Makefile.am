@@ -16,8 +16,4 @@ endif
 
 SUBDIRS += tests
 
-
-# dependencies automake does not yet find automatically
-
-ACLOCAL_AMFLAGS=-I m4
-
+EXTRA_DIST = config/checksrc config/checkdoc

@@ -38,7 +38,7 @@
 #include <ctype.h>
 
 #include "tests.h"
-#include "config_xml.h"
+#include "xml/config_xml.h"
 
 /**
  * Executes all given interface functions. Based on examples/config_xml_example.c

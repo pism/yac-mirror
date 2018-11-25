@@ -63,4 +63,4 @@ libmtime_a_SOURCES = 					           \
         src/mtime_time.c                                          \
         src/mtime_timedelta.c
 
-AM_CFLAGS = -I$(srcdir)/../mtime/include
+AM_CPPFLAGS = -I$(top_srcdir)/mtime/include

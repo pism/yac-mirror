@@ -50,7 +50,6 @@
 #include <string.h>
 
 #include "yac_interface.h"
-#include "vtk_output.h"
 #include "read_icon_grid.h"
 #include "event.h"
 #include "test_function.h"

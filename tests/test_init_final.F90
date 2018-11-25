@@ -31,6 +31,7 @@
 !
 
 #include "test_macros.inc"
+#include "yac_config.h"
 
 program test_init_finalize
 
@@ -38,8 +39,10 @@ program test_init_finalize
   use mo_yac_finterface, only : yac_finit, &
                                 yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
+#ifdef VERBOSE
 #ifdef YAC_MPI_ENABLED
   include 'mpif.h'
+#endif
 #endif
 
   character(len=YAC_MAX_CHARLEN) :: comp_name

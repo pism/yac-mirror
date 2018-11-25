@@ -40,6 +40,8 @@
 #ifndef COMMUNICATOR_MPI_H
 #define COMMUNICATOR_MPI_H
 
+#include "yac_config.h"
+
 /** \example test_communicator_mpi.c
  * These are some examples on how to work with a mpi communicator.
  */

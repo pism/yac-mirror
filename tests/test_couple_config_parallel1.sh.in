@@ -1,6 +1,7 @@
 #!@SHELL@
 
+test @XML_ENABLED@ -eq 1 || exit 77
 test @MPI_ENABLED@ -eq 1 || exit 77
 test x'@MPI_LAUNCH@' != xtrue || exit 77
 
-@MPI_LAUNCH@ -n 2 ./test_nnn_search_parallel_2.x
+@MPI_LAUNCH@ -n 3 ./test_couple_config_parallel1.x
