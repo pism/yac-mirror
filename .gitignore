@@ -52,6 +52,7 @@ Makefile
 
 # Build stage files
 *.a
+*.i
 *.mod
 *.o
 *.x

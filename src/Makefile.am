@@ -178,4 +178,4 @@ $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 MOSTLYCLEANFILES = $(mo_yac_finterface_mod)
 
 clean-local:
-	-rm -f i.*.L
+	-rm -f i.*.L *.i

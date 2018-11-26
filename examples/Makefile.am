@@ -93,4 +93,4 @@ distclean-local:
 	-rm -f *.xml *.xsd *.csv *.txt
 
 clean-local:
-	-rm -rf *.x.dSYM *.vtk *.0
+	-rm -rf *.x.dSYM *.vtk *.0 *.i

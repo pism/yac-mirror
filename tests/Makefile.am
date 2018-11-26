@@ -387,7 +387,7 @@ distclean-local:
 	-rm -f *.xml *.xsd *.csv *.txt
 
 clean-local:
-	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0
+	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0 *.i
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT)
