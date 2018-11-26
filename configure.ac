@@ -78,9 +78,9 @@ dnl Check for unconditionally included <math.h> and trigger the
 dnl expansion of AC_INCLUDE_DEFAULT here, on the top level,
 dnl to avoid multiple re-checking of the default headers later.
 ACX_LANG_CHECK_INCLUDE_IFELSE([math.h],,
-  [AC_MSG_ERROR([math.h not found or not compilable])])
+  [AC_MSG_FAILURE([math.h not found or not compilable])])
 ACX_OPTION_SEARCH_LIBS_MULTI([cos], [m],
-  [LIBM=$ac_Search], [AC_MSG_ERROR([cannot link to the math library])])
+  [LIBM=$ac_Search], [AC_MSG_FAILURE([cannot link to the math library])])
 AS_IF([test -n "$LIBM"],
   [AS_VAR_APPEND([YAC_PKGCONF_LIBS], [" $LIBM"])])
 
@@ -212,10 +212,10 @@ done
 AS_IF([test x"$lapack_interface_found" = xno],
   [AS_IF(
      [test x"$with_external_lapack" = xyes],
-        [AC_MSG_ERROR([none of the supported LAPACK interfaces is available])],
+        [AC_MSG_FAILURE([none of the supported LAPACK interfaces is available])],
      [test x"$with_external_lapack" = xno || test x"$with_external_lapack" = xauto],
         [AC_MSG_NOTICE([using bundled LAPACK functionality])],
-        [AC_MSG_ERROR([none of the requested LAPACK interfaces is available])])])
+        [AC_MSG_FAILURE([none of the requested LAPACK interfaces is available])])])
 
 AS_IF([test x"$lapack_interface_found" = xno],
   [AC_DEFINE([HAVE_CLAPACK],[1],[Use Netlib clapack interface])
@@ -244,7 +244,7 @@ AS_IF([test x"$with_external_mtime" = xyes],
   [MTIME_C_LIB_set_by_user=no
    AS_VAR_SET_IF([MTIME_C_LIB], [MTIME_C_LIB_set_by_user=yes])
    ACX_C_PACKAGE([mtime], [mtime_datetime.h],,,
-     [AC_MSG_ERROR([mtime_datetime.h not found, enable usage of the bundled dnl
+     [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the bundled dnl
 mtime library by re-configuring with the argument --without-external-mtime])],
      [datetimeToString], [mtime],,,
      [AS_VAR_SET_IF([with_mtime_lib],
@@ -277,12 +277,12 @@ AS_IF([test x"$enable_xml" != xno],
      [AS_IF([test x"$enable_xml" = xauto],
         [AC_MSG_WARN([libxml/xmlversion.h not found or not compilable, XML parsing is disabled])
          enable_xml=no],
-        [AC_MSG_ERROR([libxml/xmlversion.h not found or not compilable])])],
+        [AC_MSG_FAILURE([libxml/xmlversion.h not found or not compilable])])],
      [xmlReadFile],[xml2],,,
      [AS_IF([test x"$enable_xml" = xauto],
         [AC_MSG_WARN([cannot link to libxml2, XML parsing is disabled])
          enable_xml=no],
-        [AC_MSG_ERROR([cannot link to libxml2])])])])
+        [AC_MSG_FAILURE([cannot link to libxml2])])])])
 
 AC_SUBST([XML_ENABLED], [0])
 AS_IF([test x"$enable_xml" != xno],
@@ -314,12 +314,12 @@ AS_IF([test x"$enable_netcdf" != xno],
      [AS_IF([test x"$enable_netcdf" = xauto],
         [AC_MSG_WARN([netcdf.h not found or not compilable, NetCDF support is disabled])
          enable_netcdf=no],
-        [AC_MSG_ERROR([netcdf.h not found or not compilable])])],
+        [AC_MSG_FAILURE([netcdf.h not found or not compilable])])],
      [nc_open],[netcdf],,,
      [AS_IF([test x"$enable_netcdf" = xauto],
         [AC_MSG_WARN([cannot link to NetCDF library, NetCDF support is disabled])
          enable_netcdf=no],
-        [AC_MSG_ERROR([cannot link to NetCDF library])])])])
+        [AC_MSG_FAILURE([cannot link to NetCDF library])])])])
 
 AC_SUBST([NETCDF_ENABLED], [0])
 AS_IF([test x"$enable_netcdf" != xno],
@@ -345,24 +345,24 @@ AS_IF([test x"$enable_mpi" != xno],
      [AS_IF([test x"$enable_mpi" = xauto],
         [AC_MSG_WARN([mpi.h not found or not compilable, MPI support is disabled])
          enable_mpi=no],
-        [AC_MSG_ERROR([mpi.h not found or not compilable])])],
+        [AC_MSG_FAILURE([mpi.h not found or not compilable])])],
      [MPI_Waitall],[mpi mpich],,,
      [AS_IF([test x"$enable_mpi" = xauto],
         [AC_MSG_WARN([cannot link C MPI programs, MPI support is disabled])
          enable_mpi=no],
-        [AC_MSG_ERROR([cannot link C MPI programs])])])])
+        [AC_MSG_FAILURE([cannot link C MPI programs])])])])
 
 AS_IF([test x"$enable_mpi" != xno],
   [ACX_FORTRAN_PACKAGE([MPI],[mpif.h],,,
      [AS_IF([test x"$enable_mpi" = xauto],
         [AC_MSG_WARN([mpif.h not found or not compatible, MPI support is disabled])
          enable_mpi=no],
-        [AC_MSG_ERROR([mpif.h not found or not compatible])])],
+        [AC_MSG_FAILURE([mpif.h not found or not compatible])])],
      [mpi_waitall], [mpi mpi_f90 mpi_f77 mpich],[[-lmpi_f77 -lmpi],[-lmpi]],,
      [AS_IF([test x"$enable_mpi" = xauto],
         [AC_MSG_WARN([cannot link Fortran MPI programs, MPI support is disabled])
          enable_mpi=no],
-        [AC_MSG_ERROR([cannot link C MPI programs])])])])
+        [AC_MSG_FAILURE([cannot link C MPI programs])])])])
 
 AS_IF([test x"$enable_mpi" != xno],
   [saved_CFLAGS=$CFLAGS
@@ -379,7 +379,7 @@ AS_IF([test x"$enable_mpi" != xno],
      [AS_IF([test x"$enable_mpi" = xauto],
         [AC_MSG_WARN([Fortran module MPI not found or not compatible, MPI support is disabled])
          enable_mpi=no],
-        [AC_MSG_ERROR([Fortran module MPI not found or not compatible])])])
+        [AC_MSG_FAILURE([Fortran module MPI not found or not compatible])])])
    AS_IF([test x"$enable_mpi" != xno],
      [LIBS="$saved_LIBS $MPI_C_LIB"
       ACX_MPIRUN(,,[AC_MSG_WARN([cannot find a launcher for MPI programs, skipping MPI tests])])
