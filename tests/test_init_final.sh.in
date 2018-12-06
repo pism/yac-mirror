@@ -1,6 +1,7 @@
 #!@SHELL@
 
-if test @MPI_ENABLED@ -eq 1 && test x'@MPI_LAUNCH@' != xtrue; then
+if test @MPI_ENABLED@ -eq 1; then
+  test x'@MPI_LAUNCH@' != xtrue || exit 77
   @MPI_LAUNCH@ -n 1 ./test_init_final.x
 else
   ./test_init_final.x

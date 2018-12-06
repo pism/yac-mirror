@@ -8,11 +8,6 @@ test_PROGRAMS_ =                                    \
         test_clipping.x                             \
         test_communicator_local.x                   \
         test_compute_overlap_area.x                 \
-        test_def_comps.x                            \
-        test_def_datetime.x                         \
-        test_def_elements.x                         \
-        test_def_grid.x                             \
-        test_def_points.x                           \
         test_dep_list.x                             \
         test_domain.x                               \
         test_events.x                               \
@@ -61,6 +56,11 @@ test_SCRIPTS_ =                                             \
         test_couple_config_parallel1.sh                     \
         test_couple_config_parallel2.sh                     \
         test_couple_config_parallel3.sh                     \
+        test_def_comps.sh                                   \
+        test_def_datetime.sh                                \
+        test_def_elements.sh                                \
+        test_def_grid.sh                                    \
+        test_def_points.sh                                  \
         test_dummy_coupling.sh                              \
         test_dummy_coupling_c.sh                            \
         test_field_interpolation.sh                         \
@@ -97,6 +97,11 @@ xfail_test_SCRIPTS_ =                   \
 # Build programs associated with test scripts:
 check_PROGRAMS +=                      \
         test_communicator_local_fail.x \
+        test_def_comps.x               \
+        test_def_datetime.x            \
+        test_def_elements.x            \
+        test_def_grid.x                \
+        test_def_points.x              \
         test_init_final.x              \
         test_version.x
 
