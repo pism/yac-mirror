@@ -868,15 +868,11 @@ static inline int sub_angles(
   struct sin_cos_angle a, struct sin_cos_angle b,
   struct sin_cos_angle * restrict sub) {
 
-  *sub = sub_angles_no_check(a, b);
-
   int compare_result = compare_angles(a, b);
 
-  // If compare_angles() says that the angles are equal, there
-  // is still a chance that sub_angles_no_check() returns 2*M_PI - eps
-  // (e.g. b - a = eps), which means that the result must be interpreted
-  // as a-b+2*PI, i.e. we need to return 1:
-  if (!compare_result && sub->sin < 0) return 1;
+  // return sin=0.0 and cos=1.0 if the angles are equal to each other,
+  // i.e. compare_result == 0
+  *sub = compare_result ? sub_angles_no_check(a, b) : sin_cos_angle_new(0.0, 1.0);
 
   return compare_result < 0;
 }
