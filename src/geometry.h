@@ -852,7 +852,7 @@ static inline int sum_angles(
   return (compare_angles(sum_, a) < 0) || (compare_angles(sum_, b) < 0);
 }
 
-//! computes (a-b), if (a-b) < 0, the result is (a+b+2*PI)
+//! computes (a-b), if (a-b) < 0, the result is (a-b+2*PI)
 //! a and be have to be in the range [0;2*PI[
 static inline struct sin_cos_angle sub_angles_no_check(
   struct sin_cos_angle a, struct sin_cos_angle b) {
@@ -861,7 +861,7 @@ static inline struct sin_cos_angle sub_angles_no_check(
                            a.cos * b.cos + a.sin * b.sin);
 }
 
-//! computes (a-b), if (a-b) < 0, the result is (a+b+2*PI)
+//! computes (a-b), if (a-b) <= 0, the result is (a-b+2*PI)
 //! a and be have to be in the range [0;2*PI[
 //! \returns 1 if (a-b) < 0
 static inline int sub_angles(
@@ -870,7 +870,15 @@ static inline int sub_angles(
 
   *sub = sub_angles_no_check(a, b);
 
-  return compare_angles(a, b) < 0;
+  int compare_result = compare_angles(a, b);
+
+  // If compare_angles() says that the angles are equal, there
+  // is still a chance that sub_angles_no_check() returns 2*M_PI - eps
+  // (e.g. b - a = eps), which means that the result must be interpreted
+  // as a-b+2*PI, i.e. we need to return 1:
+  if (!compare_result && sub->sin < 0) return 1;
+
+  return compare_result < 0;
 }
 
 //! return angles in the range of [0;2PI[
