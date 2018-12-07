@@ -1414,8 +1414,11 @@ int yac_gcxlatc(struct edge edge_a, struct edge edge_b,
  *          p and q will be identically, but only the p bits will be set
  **/
 
+#if defined __INTEL_COMPILER
 #pragma intel optimization_level 0
-
+#elif defined _CRAYC
+#pragma _CRI noopt
+#endif
 int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
                     double p[3], double q[3]) {
 
@@ -1531,6 +1534,9 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
 
    return result;
 }
+#if defined _CRAYC
+#pragma _CRI opt
+#endif
 
 static int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
 
