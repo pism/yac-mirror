@@ -14,15 +14,11 @@ module load autoconf/2.69
 module load automake/1.14.1
 
 autoreconf -i
-\endcode
 
-With Intel MPI use e.g.
-
-\code
 module load intel/17.0.6
-module load intelmpi/2018.1.163
+module load openmpi/2.0.2p1_hpcx-intel14
 
-configure CC=mpiicc FC=mpiifort \
+configure CC=mpicc FC=mpif90 \
 FCFLAGS="-fpp -mkl" \
 CFLAGS="-mkl -g" \
 LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
