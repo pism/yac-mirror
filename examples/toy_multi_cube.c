@@ -74,7 +74,11 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "reg2d_2nd_conserv_field_out",
                             "unstruct_2nd_conserv_field_out",
                             "unstruct_2_2nd_conserv_field_out",
-                            "cube_2nd_conserv_field_out"};
+                            "cube_2nd_conserv_field_out",
+                            "reg2d_rbf_field_out",
+                            "unstruct_rbf_field_out",
+                            "unstruct_2_rbf_field_out",
+                            "cube_rbf_field_out"};
 
 static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
@@ -129,11 +133,11 @@ int main () {
 
   int ierror = 0;
 
-  int nbr_fields = 20;
+  int nbr_fields = 24;
   int cell_point_id;
   int corner_point_id;
 
-  int field_ids[20];
+  int field_ids[24];
   int domain_id;
   int subdomain_id;
 
@@ -211,6 +215,8 @@ int main () {
     yac_cdef_field(fieldName[i+12], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+12]);
   for (unsigned i = 0; i < 4; ++i)
     yac_cdef_field(fieldName[i+16], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+16]);
+  for (unsigned i = 0; i < 4; ++i)
+    yac_cdef_field(fieldName[i+20], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+20]);
   
   toc=MPI_Wtime();
   time = toc-tic;
@@ -252,6 +258,10 @@ int main () {
   double * conserv_2nd_in_unstruct_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_point_data));
   double * conserv_2nd_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data));
 
+  double * rbf_in_reg2d_point_data = malloc(nbr_cells * sizeof(*rbf_in_reg2d_point_data));
+  double * rbf_in_unstruct_point_data = malloc(nbr_cells * sizeof(*rbf_in_unstruct_point_data));
+  double * rbf_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*rbf_in_unstruct_2_point_data));
+
   double * conserv_in_reg2d_point_data_err = malloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data_err));
   double * conserv_in_unstruct_point_data_err = malloc(nbr_cells * sizeof(*conserv_in_unstruct_point_data_err));
   double * conserv_in_unstruct_2_point_data_err = malloc(nbr_cells * sizeof(*conserv_in_unstruct_2_point_data_err));
@@ -272,6 +282,10 @@ int main () {
   double * conserv_2nd_in_unstruct_point_data_err = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_point_data_err));
   double * conserv_2nd_in_unstruct_2_point_data_err = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data_err));
 
+  double * rbf_in_reg2d_point_data_err = malloc(nbr_cells * sizeof(*rbf_in_reg2d_point_data_err));
+  double * rbf_in_unstruct_point_data_err = malloc(nbr_cells * sizeof(*rbf_in_unstruct_point_data_err));
+  double * rbf_in_unstruct_2_point_data_err = malloc(nbr_cells * sizeof(*rbf_in_unstruct_2_point_data_err));
+
   for (unsigned i = 0; i < nbr_cells; ++i) {
     conserv_in_reg2d_point_data[i] = -10;
     conserv_in_unstruct_point_data[i] = -10;
@@ -288,6 +302,10 @@ int main () {
     conserv_2nd_in_reg2d_point_data[i] = -10;
     conserv_2nd_in_unstruct_point_data[i] = -10;
     conserv_2nd_in_unstruct_2_point_data[i] = -10;
+
+    rbf_in_reg2d_point_data[i] = -10;
+    rbf_in_unstruct_point_data[i] = -10;
+    rbf_in_unstruct_2_point_data[i] = -10;
   }
 
   for (unsigned i = 0; i < nbr_vertices; ++i) {
@@ -327,6 +345,8 @@ int main () {
     yac_cput(field_ids[15], 1, collection_data, &info, &err);
     point_set_data[0] = cell_out_point_data;
     yac_cput(field_ids[19], 1, collection_data, &info, &err);
+    point_set_data[0] = cell_out_point_data;
+    yac_cput(field_ids[23], 1, collection_data, &info, &err);
   }
 
   {
@@ -367,6 +387,13 @@ int main () {
     yac_cget(field_ids[17], 1, collection_data, &info, &err);
     domain_data[0] = conserv_2nd_in_unstruct_2_point_data;
     yac_cget(field_ids[18], 1, collection_data, &info, &err);
+
+    domain_data[0] = rbf_in_reg2d_point_data;
+    yac_cget(field_ids[20], 1, collection_data, &info, &err);
+    domain_data[0] = rbf_in_unstruct_point_data;
+    yac_cget(field_ids[21], 1, collection_data, &info, &err);
+    domain_data[0] = rbf_in_unstruct_2_point_data;
+    yac_cget(field_ids[22], 1, collection_data, &info, &err);
   }
 
   { // compute error for hcsbb field data
@@ -393,6 +420,9 @@ int main () {
       double conserv_2nd_reg2d_err = 0.0;
       double conserv_2nd_unstruct_err = 0.0;
       double conserv_2nd_unstruct_2_err = 0.0;
+      double rbf_reg2d_err = 0.0;
+      double rbf_unstruct_err = 0.0;
+      double rbf_unstruct_2_err = 0.0;
 
       if (global_cell_id_rank[i] == -1) {
 
@@ -456,6 +486,22 @@ int main () {
           conserv_2nd_unstruct_2_err =
             (conserv_2nd_in_unstruct_2_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
+
+        if ((fabs(rbf_in_reg2d_point_data[i] + 6.0) > 0.0) &&
+            (fabs(rbf_in_reg2d_point_data[i] + 10.0) > 0.0))
+          rbf_reg2d_err =
+            (rbf_in_reg2d_point_data[i] - cell_out_point_data[i]) /
+            fabs(cell_out_point_data[i]);
+        if ((fabs(rbf_in_unstruct_point_data[i] + 6.0) > 0.0) &&
+            (fabs(rbf_in_unstruct_point_data[i] + 10.0) > 0.0))
+          rbf_unstruct_err =
+            (rbf_in_unstruct_point_data[i] - cell_out_point_data[i]) /
+            fabs(cell_out_point_data[i]);
+        if ((fabs(rbf_in_unstruct_2_point_data[i] + 6.0) > 0.0) &&
+            (fabs(rbf_in_unstruct_2_point_data[i] + 10.0) > 0.0))
+          rbf_unstruct_2_err =
+            (rbf_in_unstruct_2_point_data[i] - cell_out_point_data[i]) /
+            fabs(cell_out_point_data[i]);
       }
 
       conserv_in_reg2d_point_data_err[i] = conserv_reg2d_err;
@@ -470,6 +516,9 @@ int main () {
       conserv_2nd_in_reg2d_point_data_err[i] = conserv_2nd_reg2d_err;
       conserv_2nd_in_unstruct_point_data_err[i] = conserv_2nd_unstruct_err;
       conserv_2nd_in_unstruct_2_point_data_err[i] = conserv_2nd_unstruct_2_err;
+      rbf_in_reg2d_point_data_err[i] = rbf_reg2d_err;
+      rbf_in_unstruct_point_data_err[i] = rbf_unstruct_err;
+      rbf_in_unstruct_2_point_data_err[i] = rbf_unstruct_2_err;
     }
 
     for (unsigned i = 0; i < nbr_vertices; ++i) {
@@ -601,6 +650,13 @@ int main () {
   vtk_write_cell_scalars_double(vtk_file, conserv_2nd_in_unstruct_2_point_data, nbr_cells,
                                 "2nd_conserv_in_unstruct_2");
 
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_reg2d_point_data, nbr_cells,
+                                "rbf_in_reg2d");
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_point_data, nbr_cells,
+                                "rbf_in_unstruct");
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_2_point_data, nbr_cells,
+                                "rbf_in_unstruct_2");
+
   vtk_write_cell_scalars_double(vtk_file, conserv_in_reg2d_point_data_err, nbr_cells,
                                 "conserv_in_reg2d_err");
   vtk_write_cell_scalars_double(vtk_file, conserv_in_unstruct_point_data_err, nbr_cells,
@@ -635,6 +691,13 @@ int main () {
                                 "2nd_conserv_in_unstruct_err");
   vtk_write_cell_scalars_double(vtk_file, conserv_2nd_in_unstruct_2_point_data_err, nbr_cells,
                                 "2nd_conserv_in_unstruct_2_err");
+
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_reg2d_point_data_err, nbr_cells,
+                                "rbf_in_reg2d_err");
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_point_data_err, nbr_cells,
+                                "rbf_in_unstruct_err");
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_2_point_data_err, nbr_cells,
+                                "rbf_in_unstruct_2_err");
 
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_write_point_scalars_double(vtk_file, corner_out_point_data, nbr_vertices, "corner_out");
@@ -674,6 +737,12 @@ int main () {
   free(conserv_2nd_in_reg2d_point_data_err);
   free(conserv_2nd_in_unstruct_point_data_err);
   free(conserv_2nd_in_unstruct_2_point_data_err);
+  free(rbf_in_reg2d_point_data);
+  free(rbf_in_unstruct_point_data);
+  free(rbf_in_unstruct_2_point_data);
+  free(rbf_in_reg2d_point_data_err);
+  free(rbf_in_unstruct_point_data_err);
+  free(rbf_in_unstruct_2_point_data_err);
   free(corner_out_point_data);
   free(cell_out_point_data);
 

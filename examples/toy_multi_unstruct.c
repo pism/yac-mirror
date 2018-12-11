@@ -76,7 +76,11 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "reg2d_2nd_conserv_field_out",
                             "unstruct_2nd_conserv_field_out",
                             "unstruct_2_2nd_conserv_field_out",
-                            "cube_2nd_conserv_field_out"};
+                            "cube_2nd_conserv_field_out",
+                            "reg2d_rbf_field_out",
+                            "unstruct_rbf_field_out",
+                            "unstruct_2_rbf_field_out",
+                            "cube_rbf_field_out"};
 
 int main (int argc, char *argv[]) {
 
@@ -143,7 +147,7 @@ int main (int argc, char *argv[]) {
 
   /* Grid definition for the first component*/
 
-  char * filename = "iconR2B03-grid.nc";
+  char * filename = "iconR2B06-grid.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
   if ( argc > 1 ) filename = argv[1];
@@ -228,6 +232,8 @@ int main (int argc, char *argv[]) {
     yac_cdef_field(fieldName[i+12], comp_id, domain_id, &corner_point_id, NULL, 1, &field_ids[i+12]);
   for (unsigned i = 0; i < 4; ++i)
     yac_cdef_field(fieldName[i+16], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+16]);
+  for (unsigned i = 0; i < 4; ++i)
+    yac_cdef_field(fieldName[i+20], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+20]);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -269,6 +275,10 @@ int main (int argc, char *argv[]) {
   double * conserv_2nd_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data));
   double * conserv_2nd_in_cube_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_cube_point_data));
 
+  double * rbf_in_reg2d_point_data = malloc(nbr_cells * sizeof(*rbf_in_reg2d_point_data));
+  double * rbf_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*rbf_in_unstruct_2_point_data));
+  double * rbf_in_cube_point_data = malloc(nbr_cells * sizeof(*rbf_in_cube_point_data));
+
   for (int i = 0; i < nbr_cells; ++i) {
     conserv_in_reg2d_point_data[i] = -10;
     conserv_in_unstruct_2_point_data[i] = -10;
@@ -281,6 +291,10 @@ int main (int argc, char *argv[]) {
     conserv_2nd_in_reg2d_point_data[i] = -10;
     conserv_2nd_in_unstruct_2_point_data[i] = -10;
     conserv_2nd_in_cube_point_data[i] = -10;
+
+    rbf_in_reg2d_point_data[i] = -10;
+    rbf_in_unstruct_2_point_data[i] = -10;
+    rbf_in_cube_point_data[i] = -10;
   }
 
   for (int i = 0; i < nbr_vertices; ++i) {
@@ -357,6 +371,8 @@ int main (int argc, char *argv[]) {
     yac_cput(field_ids[13], 1, collection_data, &info, &err);
     point_set_data[0] = cell_out_point_data;
     yac_cput(field_ids[17], 1, collection_data, &info, &err);
+    point_set_data[0] = cell_out_point_data;
+    yac_cput(field_ids[21], 1, collection_data, &info, &err);
   }
 
   {
@@ -397,6 +413,13 @@ int main (int argc, char *argv[]) {
     yac_cget(field_ids[18], 1, collection_data, &info, &err);
     domain_data[0] = conserv_2nd_in_cube_point_data;
     yac_cget(field_ids[19], 1, collection_data, &info, &err);
+
+    domain_data[0] = rbf_in_reg2d_point_data;
+    yac_cget(field_ids[20], 1, collection_data, &info, &err);
+    domain_data[0] = rbf_in_unstruct_2_point_data;
+    yac_cget(field_ids[22], 1, collection_data, &info, &err);
+    domain_data[0] = rbf_in_cube_point_data;
+    yac_cget(field_ids[23], 1, collection_data, &info, &err);
   }
 
   toc=MPI_Wtime();
@@ -464,6 +487,13 @@ int main (int argc, char *argv[]) {
   vtk_write_cell_scalars_double(vtk_file, conserv_2nd_in_cube_point_data, nbr_cells,
                                 "2nd_conserv_in_cube");
 
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_reg2d_point_data, nbr_cells,
+                                "rbf_in_reg2d");
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_2_point_data, nbr_cells,
+                                "rbf_in_unstruct_2");
+  vtk_write_cell_scalars_double(vtk_file, rbf_in_cube_point_data, nbr_cells,
+                                "rbf_in_cube");
+
   vtk_write_point_scalars_double(vtk_file, corner_out_point_data, nbr_vertices, "corner_out");
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_close(vtk_file);
@@ -499,6 +529,9 @@ int main (int argc, char *argv[]) {
   free(conserv_2nd_in_reg2d_point_data);
   free(conserv_2nd_in_unstruct_2_point_data);
   free(conserv_2nd_in_cube_point_data);
+  free(rbf_in_reg2d_point_data);
+  free(rbf_in_unstruct_2_point_data);
+  free(rbf_in_cube_point_data);
   free(corner_out_point_data);
   free(cell_out_point_data);
 

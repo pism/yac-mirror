@@ -35,6 +35,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "yac_lapack_interface.h"
 #include "interpolation_method.h"
 #include "interpolation_method_nnn.h"
 #include "interpolation_plan.h"
@@ -87,16 +88,16 @@ struct interpolation_method_nnn_tags {
 struct interpolation_method_nnn {
 
    struct interpolation_method_vtable * vtable;
-   void (*finish_callback)(void * user_data); //!< callback routine that is called once the interpolation is finished
-   void * finish_user_data;                   //!< user data that is passed to finish_callback
-   struct global_search * search;             //!< global search object used a the basis for the interpolation
+   void (*finish_callback)(void * user_data);  //!< callback routine that is called once the interpolation is finished
+   void * finish_user_data;                    //!< user data that is passed to finish_callback
+   struct global_search * search;              //!< global search object used a the basis for the interpolation
    struct domain * domain;
    struct points *** points;
    struct mask *** masks;
    unsigned num_pointsets;
-   unsigned distance_weighted;                //!< flag to switch on and off weighting by distance
-   unsigned n;                                //!< number of nearest neighbours per target point
-   unsigned points_idx;                       //!< index of the points set of field that is to be used for the interpolation
+   enum yac_nnn_reduction_type reduction_type; //!< reduction type used to compute a target point based on n source points
+   unsigned n;                                 //!< number of nearest neighbours per target point
+   unsigned points_idx;                        //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
    unsigned use_source_mask;
@@ -160,21 +161,22 @@ generate_tag_string(char * buf,  size_t buffer_size,
                     char const * target_domain_name,
                     char const * stack_name,
                     unsigned points_idx,
-                    unsigned distance_weighted,
+                    enum yac_nnn_reduction_type reduction_type,
                     unsigned n,
                     unsigned use_source_mask,
                     int unique_interpolation_method_id,
                     char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%u%u%u%u%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%u%d%u%u%d%s", tag_base_str,
                       source_comp_name, target_comp_name, source_domain_name,
                       target_domain_name, stack_name, points_idx,
-                      distance_weighted, n, use_source_mask,
+                      (int)reduction_type, n, use_source_mask,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || (size_t)ret_val >= buffer_size)
-      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message(
+         "ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -211,7 +213,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    max_str_buf_size += strlen(target_domain_name);
    max_str_buf_size += strlen(stack_name) + 10 + 10 + 10 + 2 + 10 + 1;
                                       // (+ 10) for points_idx
-                                      // (+ 10) for distance_weighted
+                                      // (+ 10) for reduction_type
                                       // (+ 10) for n
                                       // (+ 2)  for mask handling
                                       // (+ 10) for unique_method_id
@@ -220,7 +222,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_generator_string);
@@ -230,7 +232,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    tag_strings[0] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_a);
@@ -238,7 +240,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    tag_strings[1] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_b);
@@ -246,7 +248,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    tag_strings[2] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_a);
@@ -254,7 +256,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    tag_strings[3] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_b);
@@ -262,7 +264,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    tag_strings[4] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[4], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_results_a);
@@ -270,7 +272,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    tag_strings[5] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[5], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
-                       stack_name, method->points_idx, method->distance_weighted,
+                       stack_name, method->points_idx, method->reduction_type,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_results_b);
@@ -648,6 +650,43 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
    return plan;
 }
 
+static void inverse(double * A, int n) {
+
+// LAPACKE_dsytrf_work and LAPACKE_dsytri interfaces are currently not available
+// for clapack
+#if defined HAVE_CLAPACK
+  int ipiv[n+1];
+  double work[n*n];
+
+  for (size_t i = 0; i < n+1; ++i) ipiv[i] = 0;
+  for (size_t i = 0; i < n*n; ++i)
+    work[i] = 0;
+
+  if (LAPACKE_dgetrf(
+        LAPACK_COL_MAJOR, n, n, A, n, &(ipiv[0])) != 0 )
+    yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+
+  if (LAPACKE_dgetri_work(
+        LAPACK_COL_MAJOR, n, A, n, &(ipiv[0]), &(work[0]), n*n) != 0 )
+    yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
+#else
+  int ipiv[n];
+  double work[n];
+
+  if (LAPACKE_dsytrf_work(
+        LAPACK_COL_MAJOR, 'L', n , A, n, &ipiv[0], work, n) != 0)
+    yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
+
+  if (LAPACKE_dsytri_work(
+        LAPACK_COL_MAJOR, 'L', n , A, n, &ipiv[0], work) != 0)
+    yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
+
+  for (size_t i = 0; i < n; ++i)
+    for (size_t j = i + 1; j < n; ++j)
+      A[j*n+i] = A[i*n+j];
+#endif
+}
+
 /**
  * generates the interpolation plan based on the results \n
  * uses a wpointsum as for the interpolation plan
@@ -659,9 +698,9 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
    unsigned points_idx =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
-   unsigned distance_weighted =
+   enum yac_nnn_reduction_type reduction_type =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->
-         distance_weighted;
+         reduction_type;
    unsigned num_src_per_tgt =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->n;
    unsigned num_interpolated_points = data->num_interpolated_points[0];
@@ -713,41 +752,124 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
       calloc(num_pointsets, sizeof(*num_remote_points));
    double * distances = malloc(num_src_per_tgt * sizeof(*distances));
 
-   if ( distance_weighted ) {
+   switch (reduction_type) {
 
-      for (unsigned i = 0; i < num_interpolated_points; ++i) {
+      case (NNN_DISTANCE_WEIGHTED): 
+         for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
-         double distance_sum = 0.0;
-         unsigned j;
+            double distance_sum = 0.0;
+            unsigned j;
 
-         for (j = 0; j < num_src_per_tgt; ++j) {
-            distances[j] = acos(tgt_results[i].results[j].cos_angle);
-            if (distances[j] <= yac_angle_tol) break;
-            distances[j] *= distances[j];
-            distance_sum += 1.0 / distances[j];
+            for (j = 0; j < num_src_per_tgt; ++j) {
+               distances[j] = acos(tgt_results[i].results[j].cos_angle);
+               if (distances[j] <= yac_angle_tol) break;
+               distances[j] *= distances[j];
+               distance_sum += 1.0 / distances[j];
+            }
+
+            // if no source point directly overlaps with the target point
+            if (j == num_src_per_tgt) {
+
+              distance_sum = 1.0 / distance_sum;
+              for (unsigned k = 0; k < num_src_per_tgt; ++k)
+                 weights[i*num_src_per_tgt+k] = 1.0 / distances[k] * distance_sum;
+
+            } else {
+
+              // special case: source and target at same location
+              for ( unsigned k = 0; k < num_src_per_tgt; ++k )
+                 weights[i*num_src_per_tgt+k] = 0.0;
+              weights[i*num_src_per_tgt+j] = 1.0;
+            }
+         }
+         break;
+
+      case (NNN_AVERAGE):
+
+         // arithmetic average
+         for (unsigned i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
+            weights[i] = 1.0 / (double)num_src_per_tgt;
+         break;
+
+      case (NNN_RBF): {
+
+#define RBF_SCALE (1.487973e+01)
+
+         double * distance_matrix =
+           malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*distance_matrix));
+         double * A =
+           malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A));
+         double * A_inv =
+           malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A_inv));
+         double * a = malloc(num_src_per_tgt * sizeof(*a));
+
+         for (unsigned i = 0; i < num_interpolated_points; ++i) {
+
+           // compute distance matrix for all found source points
+           for (int j = 0; j < num_src_per_tgt; ++j)
+             for (int k = 0; k < num_src_per_tgt; ++k)
+               distance_matrix[k + j * num_src_per_tgt] =
+                 get_vector_angle(tgt_results[i].results[j].coordinate_xyz,
+                                  tgt_results[i].results[k].coordinate_xyz);
+
+            // compute and apply scale factor for distance matrix
+            double sum_d = 0.0, scale_d = 1.0;
+            for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j)
+              sum_d += distance_matrix[j];
+            if (sum_d > 0.0)
+              scale_d =
+                ((double)((num_src_per_tgt - 1) * num_src_per_tgt)) / sum_d;
+            for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j)
+              distance_matrix[j] *= scale_d;
+
+            // compute matrix A[num_src_per_tgt][num_src_per_tgt]
+            // with A = rbf(distance_matrix)
+            //      rbf(a) => Radial basis function
+            for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j) {
+              double d = distance_matrix[j];
+              // gauß rbf kernel
+              A[j] = exp(-1.0 * (d / RBF_SCALE) * (d / RBF_SCALE));
+            }
+
+            // compute inverse of A
+            memcpy(A_inv, A, num_src_per_tgt * num_src_per_tgt * sizeof(*A));
+            inverse(A_inv, num_src_per_tgt);
+
+            // compute a[NUM_NEIGH]
+            // with a_i = rbf(d(x_i, y))
+            //      x => vector containing the coordinates of the
+            //           num_src_per_tgt nearest neighbours of the current
+            //           target point
+            //      y => coordinates of target point
+            //      d(a, b) => great circle distance between point a and b
+            //      rbf(a) => Radial basis function
+            for (int j = 0; j < num_src_per_tgt; ++j) {
+              double d = acos(tgt_results[i].results[j].cos_angle) * scale_d;
+              // gauß rbf kernel
+              a[j] = exp(-1.0 * (d / RBF_SCALE) * (d / RBF_SCALE));
+            }
+
+            // compute weights
+            // with w_i = SUM(A_inv[i][j]*a[j]) // j = 0..num_src_per_tgt-1
+            for (int j = 0; j < num_src_per_tgt; ++j) {
+              weights[i*num_src_per_tgt+j] = 0.0;
+              for (int k = 0; k < num_src_per_tgt; ++k)
+                weights[i*num_src_per_tgt+j] +=
+                  A_inv[j*num_src_per_tgt+k] * a[k];
+            }
          }
 
-         // if no source point directly overlaps with the target point
-         if (j == num_src_per_tgt) {
-
-           distance_sum = 1.0 / distance_sum;
-           for (unsigned k = 0; k < num_src_per_tgt; ++k)
-              weights[i*num_src_per_tgt+k] = 1.0 / distances[k] * distance_sum;
-
-         } else {
-
-           // special case: source and target at same location
-           for ( unsigned k = 0; k < num_src_per_tgt; ++k )
-              weights[i*num_src_per_tgt+k] = 0.0;
-           weights[i*num_src_per_tgt+j] = 1.0;
-         }
+         free(a);
+         free(A_inv);
+         free(A);
+         free(distance_matrix);
+         break;
+#undef RBF_SCALE
       }
-
-   } else {
-
-      // arithmetic average
-      for (unsigned i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
-         weights[i] = 1.0 / (double)num_src_per_tgt;
+      default:
+        yac_internal_abort_message(
+           "ERROR(generate_interpolation_plan_nnn): invalid reduction_type",
+           __FILE__, __LINE__);
    }
 
    free(distances);
@@ -989,7 +1111,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       struct points *** points,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
-                                      unsigned distance_weighted,
+                                      enum yac_nnn_reduction_type reduction_type,
                                       unsigned n, unsigned points_idx,
                                       unsigned use_source_mask) {
 
@@ -1016,7 +1138,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->num_pointsets = num_pointsets;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
-   method->distance_weighted = distance_weighted;
+   method->reduction_type = reduction_type;
    method->n = n;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
@@ -1041,7 +1163,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       str_buf_size += strlen(target_domain_name);
       str_buf_size += strlen(stack_name) + 10 + 10 + 10 + 2 + 10 + 1;
          // (+ 10) for points_idx
-         // (+ 10) for distance_weighted
+         // (+ 10) for reduction_type
          // (+ 10) for n
          // (+ 2)  for mask handling
          // (+ 10) for unique_method_id
@@ -1051,7 +1173,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       generate_tag_string(
          unique_nnn_string, str_buf_size, str_base_str, source_comp_name,
          target_comp_name, source_domain_name, target_domain_name, stack_name,
-         points_idx, distance_weighted, n, use_source_mask,
+         points_idx, reduction_type, n, use_source_mask,
          yac_get_unique_id_interpolation_method(
             (struct interpolation_method *)method), str_nnn_search);
    }
@@ -1070,13 +1192,13 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  char const * stack_name,
                                  struct points *** points,
                                  unsigned num_pointsets,
-                                 unsigned distance_weighted,
+                                 enum yac_nnn_reduction_type reduction_type,
                                  unsigned n, unsigned points_idx) {
 
    unsigned use_source_mask = 0;
 
    return (struct interpolation_method *)yac_new_interpolation_method_nnn_mask(
-      search, domain, stack_name, points, NULL, num_pointsets, distance_weighted,
+      search, domain, stack_name, points, NULL, num_pointsets, reduction_type,
       n, points_idx, use_source_mask);
 }
 

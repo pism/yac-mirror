@@ -45,6 +45,7 @@ enum yac_interpolation_list {
    USER_FILE             =  8,
    CHECK                 =  9,
    BERNSTEIN_BEZIER      = 10,
+   RADIAL_BASIS_FUNCTION = 11,
 };
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation);

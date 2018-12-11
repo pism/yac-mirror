@@ -34,6 +34,10 @@
                                 <transient_grid_ref id="18" transient_ref="18" grid_ref="1" collection_size="1"/>
                                 <transient_grid_ref id="19" transient_ref="19" grid_ref="1" collection_size="1"/>
                                 <transient_grid_ref id="20" transient_ref="20" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="21" transient_ref="21" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="22" transient_ref="22" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="23" transient_ref="23" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="24" transient_ref="24" grid_ref="1" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="2">
@@ -61,6 +65,10 @@
                                 <transient_grid_ref id="18" transient_ref="18" grid_ref="2" collection_size="1"/>
                                 <transient_grid_ref id="19" transient_ref="19" grid_ref="2" collection_size="1"/>
                                 <transient_grid_ref id="20" transient_ref="20" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="21" transient_ref="21" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="22" transient_ref="22" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="23" transient_ref="23" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="24" transient_ref="24" grid_ref="2" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="3">
@@ -88,6 +96,10 @@
                                 <transient_grid_ref id="18" transient_ref="18" grid_ref="3" collection_size="1"/>
                                 <transient_grid_ref id="19" transient_ref="19" grid_ref="3" collection_size="1"/>
                                 <transient_grid_ref id="20" transient_ref="20" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="21" transient_ref="21" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="22" transient_ref="22" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="23" transient_ref="23" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="24" transient_ref="24" grid_ref="3" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="4">
@@ -115,6 +127,10 @@
                                 <transient_grid_ref id="18" transient_ref="18" grid_ref="4" collection_size="1"/>
                                 <transient_grid_ref id="19" transient_ref="19" grid_ref="4" collection_size="1"/>
                                 <transient_grid_ref id="20" transient_ref="20" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="21" transient_ref="21" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="22" transient_ref="22" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="23" transient_ref="23" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="24" transient_ref="24" grid_ref="4" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
         </components>
@@ -140,6 +156,10 @@
                 <transient id="18"  transient_standard_name="unstruct_2nd_conserv_field_out" />
                 <transient id="19"  transient_standard_name="unstruct_2_2nd_conserv_field_out" />
                 <transient id="20"  transient_standard_name="cube_2nd_conserv_field_out" />
+                <transient id="21"  transient_standard_name="reg2d_rbf_field_out" />
+                <transient id="22"  transient_standard_name="unstruct_rbf_field_out" />
+                <transient id="23"  transient_standard_name="unstruct_2_rbf_field_out" />
+                <transient id="24"  transient_standard_name="cube_rbf_field_out" />
         </transients>
 
         <grids>
@@ -422,6 +442,54 @@
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
+                        <transient_couple transient_id="22">
+                                <source component_ref="1" transient_grid_ref="22" />
+                                <target                   transient_grid_ref="22" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="21">
+                                <source component_ref="2" transient_grid_ref="21" />
+                                <target                   transient_grid_ref="21" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
 
                 <couple>
@@ -680,6 +748,54 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 order="2" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="22">
+                                <source component_ref="1" transient_grid_ref="22" />
+                                <target                   transient_grid_ref="22" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="23">
+                                <source component_ref="2" transient_grid_ref="23" />
+                                <target                   transient_grid_ref="23" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -956,6 +1072,54 @@
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
+                        <transient_couple transient_id="22">
+                                <source component_ref="1" transient_grid_ref="22" />
+                                <target                   transient_grid_ref="22" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="24">
+                                <source component_ref="2" transient_grid_ref="24" />
+                                <target                   transient_grid_ref="24" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
 
                 <couple>
@@ -1223,6 +1387,54 @@
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
+                        <transient_couple transient_id="21">
+                                <source component_ref="1" transient_grid_ref="21" />
+                                <target                   transient_grid_ref="21" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="23">
+                                <source component_ref="2" transient_grid_ref="23" />
+                                <target                   transient_grid_ref="23" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
 
                 <couple>
@@ -1481,6 +1693,54 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 order="2" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="21">
+                                <source component_ref="1" transient_grid_ref="21" />
+                                <target                   transient_grid_ref="21" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="24">
+                                <source component_ref="2" transient_grid_ref="24" />
+                                <target                   transient_grid_ref="24" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -1748,6 +2008,54 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 order="2" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="23">
+                                <source component_ref="1" transient_grid_ref="23" />
+                                <target                   transient_grid_ref="23" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
+                                        <interpolation method="fixed_value" user_value="-6.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="24">
+                                <source component_ref="2" transient_grid_ref="24" />
+                                <target                   transient_grid_ref="24" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"

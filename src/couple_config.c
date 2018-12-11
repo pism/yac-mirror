@@ -110,7 +110,7 @@ struct transient {
         struct {
           enum yac_interpolation_list type;
           int nn;
-          unsigned distance_weighted;
+          enum yac_nnn_reduction_type reduction_type;
           unsigned points_idx;
         } n_nearest_neighbor;
         struct {
@@ -312,7 +312,7 @@ generate_interpolation_method_stack(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, points, masks, num_pointsets,
             transient->data.src.interpolation_methods[i]
-              .n_nearest_neighbor.distance_weighted,
+              .n_nearest_neighbor.reduction_type,
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.nn,
             transient->data.src.interpolation_methods[i]
@@ -549,7 +549,7 @@ void generate_transient_src(struct transient * transient) {
           yac_xml_get_interpolation_parameter_value_int(
             transient->couple_idx, transient->transient_idx, i, "n" );
 
-        unsigned distance_weighted = 0;
+        enum yac_nnn_reduction_type reduction_type = NNN_AVERAGE;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx,
@@ -563,7 +563,7 @@ void generate_transient_src(struct transient * transient) {
             if (!strcmp(weighted_str, "distance_weighted") ||
                 !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
 
-                distance_weighted = 1;
+                reduction_type = NNN_DISTANCE_WEIGHTED;
             }
 
             yac_xml_free_xml_string(weighted_str);
@@ -571,7 +571,7 @@ void generate_transient_src(struct transient * transient) {
 
         transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;
         transient->data.src.interpolation_methods[i].
-          n_nearest_neighbor.distance_weighted = distance_weighted;
+          n_nearest_neighbor.reduction_type = reduction_type;
         transient->data.src.interpolation_methods[i].
           n_nearest_neighbor.points_idx = 0; //! \todo read points_idx from XML
         break;
@@ -938,6 +938,17 @@ void generate_transient_src(struct transient * transient) {
       {
         transient->data.src.interpolation_methods[i].
           hcsbb.points_idx = 0; //! \todo read points_idx from XML
+        break;
+      }
+      case (RADIAL_BASIS_FUNCTION):
+      {
+        transient->data.src.interpolation_methods[i].general.type =
+          N_NEAREST_NEIGHBOR;
+        transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = 9;
+        transient->data.src.interpolation_methods[i].
+          n_nearest_neighbor.reduction_type = NNN_RBF;
+        transient->data.src.interpolation_methods[i].
+          n_nearest_neighbor.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       default:

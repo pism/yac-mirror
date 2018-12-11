@@ -45,19 +45,26 @@
  * This contains a parallel example for the n-nearest-neighbour interpolation
  * method. The example uses four source processes and one target process.
  */
- 
+
+enum yac_nnn_reduction_type {
+  NNN_AVERAGE,           //!< average of n source points
+  NNN_DISTANCE_WEIGHTED, //!< distance weighted average of n source points
+  NNN_RBF,               //!< radial basis functions
+};
+
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
- * @param[in] search             global search object that is to be used for the
- *                               interpolation
- * @param[in] domain             %domain of the local process
- * @param[in] stack_name         name of the interpolation stack
- * @param[in] points             points to be used for the weight generation
- * @param[in] num_pointsets      number of point sets
- * @param[in] distance_weighted  flag to switch on and off weighting by distance
- * @param[in] n                  number of nearest neighbours per target point
- * @param[in] points_idx         which points set of the domain is to be used for the
- *                               interpolation
+ * @param[in] search         global search object that is to be used for the
+ *                           interpolation
+ * @param[in] domain         %domain of the local process
+ * @param[in] stack_name     name of the interpolation stack
+ * @param[in] points         points to be used for the weight generation
+ * @param[in] num_pointsets  number of point sets
+ * @param[in] reduction_type reduction type used to compute a target point based
+ *                           on n source points
+ * @param[in] n              number of nearest neighbours per target point
+ * @param[in] points_idx     which points set of the domain is to be used for the
+ *                           interpolation
  *
  * \remarks all subdomains need to have a halo of at least one cell in order to
  *          be able to do interpolation across process boundaries
@@ -68,22 +75,23 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  char const * stack_name,
                                  struct points *** points,
                                  unsigned num_pointsets,
-                                 unsigned distance_weighted, unsigned n,
-                                 unsigned points_idx);
+                                 enum yac_nnn_reduction_type reduction_type,
+                                 unsigned n, unsigned points_idx);
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
- * @param[in] search            global search object that is to be used for the interpolation
- * @param[in] domain            %domain of the local process
- * @param[in] stack_name        name of the interpolation stack
- * @param[in] points            points to be used for the weight generation
- * @param[in] masks             mask to be used for the weight generation
- * @param[in] num_pointsets     number of point sets
- * @param[in] distance_weighted flag to switch on and off weighting by distance
- * @param[in] n                 number of nearest neighbours per target point
- * @param[in] points_idx        which points set of the domain is to be used for the
- *                              interpolation
- * @param[in] use_source_mask   specifies how to handle masked source points
+ * @param[in] search          global search object that is to be used for the interpolation
+ * @param[in] domain          %domain of the local process
+ * @param[in] stack_name      name of the interpolation stack
+ * @param[in] points          points to be used for the weight generation
+ * @param[in] masks           mask to be used for the weight generation
+ * @param[in] num_pointsets   number of point sets
+ * @param[in] reduction_type  reduction type used to compute a target point
+ *                            based on n source points
+ * @param[in] n               number of nearest neighbours per target point
+ * @param[in] points_idx      which points set of the domain is to be used for
+ *                            the interpolation
+ * @param[in] use_source_mask specifies how to handle masked source points
  *
  * \remarks all subdomains need to have a halo of at least one cell in order to
  *          be able to do interpolation across process boundaries
@@ -96,8 +104,8 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       struct points *** points,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
-                                      unsigned distance_weighted, unsigned n,
-                                      unsigned points_idx,
+                                      enum yac_nnn_reduction_type reduction_type,
+                                      unsigned n, unsigned points_idx,
                                       unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_NNN_H

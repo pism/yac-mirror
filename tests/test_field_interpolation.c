@@ -405,7 +405,7 @@ int main(void) {
 
          struct interpolation_method * method_nnn;
          unsigned num_pointsets = 1;
-         unsigned distance_weighted = 1;
+         enum yac_nnn_reduction_type reduction_type = NNN_DISTANCE_WEIGHTED;
          unsigned n = 13; // 13 the source grid only has 12 corners, so the
                           // result will be empty
          unsigned points_idx = 0;
@@ -413,7 +413,7 @@ int main(void) {
          method_nnn =
           yac_new_interpolation_method_nnn(
             search[0], &l_domain_p1, "nnn stack", points_set + 0, num_pointsets,
-            distance_weighted, n, points_idx);
+            reduction_type, n, points_idx);
 
       //---------------------------
       // set up field interpolation
@@ -645,6 +645,7 @@ int main(void) {
 
          struct interpolation_method * method_nnn;
          unsigned num_pointsets = 1;
+         enum yac_nnn_reduction_type reduction_type = NNN_DISTANCE_WEIGHTED;
          unsigned distance_weighted = 1;
          unsigned n = 1;
          unsigned points_idx = 0;
@@ -652,7 +653,7 @@ int main(void) {
          method_nnn =
           yac_new_interpolation_method_nnn(
             search[1], &l_domain_p2, "nnn stack", points_set + 2,
-            num_pointsets, distance_weighted, n, points_idx);
+            num_pointsets, reduction_type, n, points_idx);
 
       //---------------------------
       // set up field interpolation
