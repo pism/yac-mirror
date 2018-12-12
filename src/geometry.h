@@ -872,7 +872,7 @@ static inline int sub_angles(
 
   // return sin=0.0 and cos=1.0 if the angles are equal to each other,
   // i.e. compare_result == 0
-  *sub = compare_result ? sub_angles_no_check(a, b) : sin_cos_angle_new(0.0, 1.0);
+  *sub = compare_result ? sub_angles_no_check(a, b) : SIN_COS_ZERO;
 
   return compare_result < 0;
 }
