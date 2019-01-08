@@ -75,7 +75,7 @@
 \ofoot{\pagemark}
 
 \title{A Graphical User Interface for configuring YAC}
-\subtitle{Version 1.4.1}
+\subtitle{Version 1.5}
 
 \author[1]{Rene Redler}
 \author[2]{Moritz Hanke}
@@ -141,7 +141,7 @@ The YAC GUI can be launched via command line
 \texttt{java -jar CouplingGui.jar}
 \end{tightcenter}
 
-In its current version 1.3 the GUI requires a Extensible Markup
+In its current version 1.5 the GUI requires a Extensible Markup
 Language (XML) description of model components as input to allow for
 the configuration of the coupling. An example of a component XML file
 is provided in Appendix \ref{Appendix:A}. Compared to the coupling XML
@@ -422,6 +422,34 @@ normalised to 1.
   average, default Arithmetic average)
 
    Choice for weighting
+
+\end{itemize}
+
+\subsubsection{Radial Basis Functions}
+
+The interpolation finds a number n of nearest neighbours around the target
+location and used radial basis functions to obtain a value at the
+target location.
+
+\begin{itemize}
+
+\item[]\textit{N} (Integer value)
+
+  Number of source point values around a target location requested for the construction 
+  of the radial basis functions.
+
+\item[]\textit{RBF Kernel} (Enumeration: Gauss Kernel, default Gauss
+  Kernel)
+
+\end{itemize}
+
+For further information see  
+
+\begin{itemize}
+
+  \item Joshua Reinheimer, 2018: Vector Field Interpolation using
+    Radial Basis Functions, Master Thesis, Department of Mathematics
+    University of Hamburg, Germany, October 26, 2018, 68 pages.
 
 \end{itemize}
 

@@ -235,6 +235,7 @@
               <xs:enumeration value="undefined"/>
               <xs:enumeration value="average"/>
               <xs:enumeration value="n-nearest_neighbor"/>
+              <xs:enumeration value="rbf"/>
               <xs:enumeration value="conservative"/>
               <xs:enumeration value="bernstein_bezier"/>
               <xs:enumeration value="patch_recovery"/>
@@ -256,6 +257,13 @@
           </xs:simpleType>
         </xs:attribute>
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="rbf_kernel" use="optional" >
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="GAUSS_KERNEL" />
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
         <xs:attribute name="weighted" use="optional" >
           <xs:simpleType>
             <xs:restriction base="xs:string">

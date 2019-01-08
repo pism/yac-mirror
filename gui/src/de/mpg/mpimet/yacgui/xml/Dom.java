@@ -74,8 +74,9 @@ public class Dom {
 		
 		public static final String N = "n";
 		public static final String WEIGHTED = "weighted";
+		public static final String RBF_KERNEL = "rbf_kernel";
 		
-		public static final String CONSERVATIVE_ORDER = "order";
+	        public static final String CONSERVATIVE_ORDER = "order";
 		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
 		public static final String NORMALISATION = "normalisation";
@@ -113,7 +114,8 @@ public class Dom {
 		public static final String EDGE = "EDGE";
 		public static final String CORNER = "CORNER";
 		
-		public static final String DISTANCE_WEIGHTED = "DISTANCE_WEIGHTED";
+		public static final String GAUSS_KERNEL = "GAUSS_KERNEL";
+	        public static final String DISTANCE_WEIGHTED = "DISTANCE_WEIGHTED";
 		public static final String ARITHMETIC_AVERAGE = "ARITHMETIC_AVERAGE";
 	}
 }

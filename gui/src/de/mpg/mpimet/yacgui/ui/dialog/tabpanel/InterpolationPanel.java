@@ -34,7 +34,9 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation.RBFKernel;
 import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.SmoothedPatchRecoveryInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
@@ -58,8 +60,11 @@ public class InterpolationPanel extends JPanel {
 	//for n-nearest neighbor
 	private static final String LABEL_N = "n: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
-	
-	//for conservative and average
+
+        //for rbf
+        private static final String LABEL_RBFKERNEL = "RBF Kernel: ";
+
+        //for conservative and average
 	private static final String LABEL_CONSERVATIVE_ORDER = "order: ";
 	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation";
 	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage";
@@ -253,6 +258,7 @@ public class InterpolationPanel extends JPanel {
 
 		parametersPanel = null;
 		switch (method) {
+
 		case AVERAGE:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -274,6 +280,7 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(averageWeightedPanel);
 			
 			break;
+
 		case N_NEAREST_NEIGHBOR:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -300,6 +307,34 @@ public class InterpolationPanel extends JPanel {
 			parameterComponents.put(LABEL_WEIGHTED, weightedComboBox);
 			parametersPanel.add(weightedPanel);
 			break;
+
+		case RADIAL_BASIS_FUNCTION:
+			parametersPanel = new JPanel();
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
+
+			// rbf n parameter
+			JPanel rbf_nPanel = new JPanel();
+			rbf_nPanel.add(new JLabel(LABEL_N));
+			JFormattedTextField rbf_nInputField = new JFormattedTextField();
+			rbf_nInputField.setColumns(5);
+			rbf_nInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_N));
+			rbf_nInputField.setHorizontalAlignment(JTextField.RIGHT);
+			rbf_nPanel.add(rbf_nInputField);
+			
+			parametersPanel.add(rbf_nPanel);
+			parameterComponents.put(LABEL_N, rbf_nInputField);
+
+                        // RBF kernel // form nnn weighted
+			JPanel rbfKernelPanel = new JPanel();
+			rbfKernelPanel.add(new JLabel(LABEL_RBFKERNEL));
+			
+			JComboBox<String> rbfKernelComboBox = new JComboBox<String>(new String[] {
+					RBFKernel.GAUSS_KERNEL.toString() });
+			rbfKernelPanel.add(rbfKernelComboBox);
+			parameterComponents.put(LABEL_RBFKERNEL, rbfKernelComboBox);
+			parametersPanel.add(rbfKernelPanel);
+			break;
+			
 		case CONSERVATIVE:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -334,10 +369,12 @@ public class InterpolationPanel extends JPanel {
 			parameterComponents.put(LABEL_NORMALISATION, normalisationComboBox);
 			parametersPanel.add(normalisationPanel);
 			break;
+
 		case BERNSTEIN_BEZIER:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
 			break;
+
 		case PATCH_RECOVERY:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -380,6 +417,7 @@ public class InterpolationPanel extends JPanel {
 			parameterComponents.put(LABEL_GAUSS_ORDER, gaussOrderField);
 			parametersPanel.add(gaussOrderPanel);
 			break;
+
 		case FIXED_VALUE:
 			parametersPanel = new JPanel();
 			// user value
@@ -392,6 +430,7 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(userValueInputField);
 			parameterComponents.put(LABEL_USER_VALUE, userValueInputField);
 			break;
+
 		case USER_FILE:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -401,10 +440,12 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(filenamePanel);
 			parameterComponents.put(LABEL_FILE, filenamePanel);
 			break;
+
 		case SOURCE2TARGET_MAP:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
 			break;
+
 		case SMOOTHED_PATCH_RECOVERY:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -461,38 +502,37 @@ public class InterpolationPanel extends JPanel {
 			cornerWeightField.setHorizontalAlignment(JTextField.RIGHT);
 			cornerWeightField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
-		        @Override
-		        public AbstractFormatter getFormatter(JFormattedTextField tf) {
-		        	//set number symbols using US symbols
-		        	NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
-		            DecimalFormat format = (DecimalFormat)nf;
-		            //set maximun fraction digits 5, like 0.00001, for the reason that more digits can not completely show in the field
-		            format.setMaximumFractionDigits(5);
-		            //Behaves as for RoundingMode.UP if the discarded fraction is �� 0.5
-		            format.setRoundingMode(RoundingMode.HALF_UP);
-		            InternationalFormatter formatter = new InternationalFormatter(format);
-		            //allow user to enter any inputs at first time no matter valid or not, check the validation when finish the edit of this field
-		            formatter.setAllowsInvalid(true);
-		            formatter.setMinimum(0.0);
-		            formatter.setMaximum(1.0);
-		            return formatter;         
-		        }
-		    });
-			cornerWeightPanel.add(cornerWeightField);
-			parameterComponents.put(LABEL_CORNER_WEIGHT, cornerWeightField);
-			parametersPanel.add(cornerWeightPanel);
-			if (allowCornerWeightCheckBox.isSelected()) {
-				cornerWeightField.setEnabled(true);
-			} else {
-				cornerWeightField.setEnabled(false);
-			}
-			
-			break;
+		            @Override
+		            public AbstractFormatter getFormatter(JFormattedTextField tf) {
+		                //set number symbols using US symbols
+		                NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+		                DecimalFormat format = (DecimalFormat)nf;
+		                //set maximun fraction digits 5, like 0.00001, for the reason that more digits can not completely show in the field
+		                format.setMaximumFractionDigits(5);
+		                //Behaves as for RoundingMode.UP if the discarded fraction is �� 0.5
+		                format.setRoundingMode(RoundingMode.HALF_UP);
+		                InternationalFormatter formatter = new InternationalFormatter(format);
+		                //allow user to enter any inputs at first time no matter valid or not,
+				//check the validation when finish the edit of this field
+		                formatter.setAllowsInvalid(true);
+		                formatter.setMinimum(0.0);
+		                formatter.setMaximum(1.0);
+		                return formatter;         
+		            }
+		        });
+		        cornerWeightPanel.add(cornerWeightField);
+	                parameterComponents.put(LABEL_CORNER_WEIGHT, cornerWeightField);
+		        parametersPanel.add(cornerWeightPanel);
+		        if (allowCornerWeightCheckBox.isSelected()) {
+			    cornerWeightField.setEnabled(true);
+		        } else {
+                            cornerWeightField.setEnabled(false);
+	                }
+		        break;
 		default:
-			break;
+		        break;
 		}
-
-		return parametersPanel;
+	        return parametersPanel;
 	}
 
 	/**
@@ -500,6 +540,7 @@ public class InterpolationPanel extends JPanel {
 	 */
 	private void showInterpolationParameters() {
 		InterpolationMethod method = interpolation.getMethod();
+		JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 		
 		// according to the method, set the parameter values
 		switch (method) {
@@ -512,16 +553,27 @@ public class InterpolationPanel extends JPanel {
 			JComboBox<String> averageWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			averageWeightedComboBox.setSelectedItem(average.getWeighted().toString());
 			break;
+
 		case N_NEAREST_NEIGHBOR:
 			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
 			
-			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
 			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> weightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			weightedComboBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
 			break;
+
+		case RADIAL_BASIS_FUNCTION:
+			RadialBasisFunctionInterpolation radialBasisFunction = (RadialBasisFunctionInterpolation) interpolation;
+			
+			nInputField.setText(String.valueOf(radialBasisFunction.getN()));
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> kernelComboBox = (JComboBox<String>) parameterComponents.get(LABEL_RBFKERNEL);
+			kernelComboBox.setSelectedItem(radialBasisFunction.getRBFKernel().toString());
+			break;
+
 		case CONSERVATIVE:
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;
 			
@@ -538,9 +590,11 @@ public class InterpolationPanel extends JPanel {
 			JComboBox<String> normalisationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_NORMALISATION);
 			normalisationComboBox.setSelectedItem(conservative.getNormalisation().toString());
 			break;
+
 		case BERNSTEIN_BEZIER:
 			BernsteinBezierInterpolation bernsteinBezier = (BernsteinBezierInterpolation) interpolation;
 			break;
+
 		case PATCH_RECOVERY:
 			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
 			
@@ -556,12 +610,14 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
 			gaussOrderField.setText(String.valueOf(patchRecovery.getGaussOrder()));
 			break;
+
 		case FIXED_VALUE:
 			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
 			
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
 			break;
+
 		case USER_FILE:
 			UserFileInterpolation userFileInterpolation = (UserFileInterpolation) interpolation;
 			
@@ -570,9 +626,11 @@ public class InterpolationPanel extends JPanel {
 			
 			filenamePanel.setFilename(filename);			
 			break;
+
 		case SOURCE2TARGET_MAP:
 			Source2TargetMapInterpolation source2targetmap = (Source2TargetMapInterpolation) interpolation;
 			break;
+
 		case SMOOTHED_PATCH_RECOVERY:
 			SmoothedPatchRecoveryInterpolation smoothedPatchRecovery = (SmoothedPatchRecoveryInterpolation) interpolation;
 			
@@ -633,10 +691,11 @@ public class InterpolationPanel extends JPanel {
 			
 			interpolation = new AverageInterpolation(averagePartialCoverage, Weighted.objectFromString(averageWeightedValue));
 			break;
-		case N_NEAREST_NEIGHBOR:
-			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
-			String nValue = nInputField.getText();
-			
+
+		case N_NEAREST_NEIGHBOR:			
+	         	JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
+	        	String nValue = nInputField.getText();
+
 			@SuppressWarnings("unchecked")
 			JComboBox<String> weightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			String weightedValue = (String) weightedComboBox.getSelectedItem();
@@ -644,6 +703,19 @@ public class InterpolationPanel extends JPanel {
 			interpolation = new NNearestNeighborInterpolation(Integer.valueOf(nValue), 
 					Weighted.objectFromString(weightedValue));
 			break;
+
+                case RADIAL_BASIS_FUNCTION:			
+	         	JFormattedTextField rbfInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
+	        	String rbfnValue = rbfInputField.getText();
+
+			@SuppressWarnings("unchecked")
+			JComboBox<String> rbfkernelComboBox = (JComboBox<String>) parameterComponents.get(LABEL_RBFKERNEL);
+			String rbfkernelValue = (String) rbfkernelComboBox.getSelectedItem();
+			
+			interpolation = new RadialBasisFunctionInterpolation(Integer.valueOf(rbfnValue), 
+					RBFKernel.objectFromString(rbfkernelValue));
+			break;
+
 		case CONSERVATIVE:
 
 			JFormattedTextField conservativeOrderField = (JFormattedTextField) parameterComponents.get(LABEL_CONSERVATIVE_ORDER);
@@ -663,10 +735,12 @@ public class InterpolationPanel extends JPanel {
 			interpolation = new ConservativeInterpolation(Integer.valueOf(conservativeOrderValue), enforcedConservation, 
 					partialCoverage, normalisation);
 			break;
+
 		case BERNSTEIN_BEZIER:
-//          no parameter 
+                        // no parameter 
 			break;
-		case PATCH_RECOVERY:
+
+                case PATCH_RECOVERY:
 			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
 			boolean allowExtrapolation = allowExtrapolationCheckBox.isSelected();
 			
@@ -682,20 +756,24 @@ public class InterpolationPanel extends JPanel {
 			interpolation = new PatchRecoveryInterpolation(allowExtrapolation, Integer.valueOf(extendSourcePatchValue), 
 					Integer.valueOf(polynomialOrderValue), Integer.valueOf(gaussOrderValue));
 			break;
+
 		case FIXED_VALUE:
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			String userValue = userValueInputField.getText();
 			interpolation = new FixedValueInterpolation(Double.valueOf(userValue));
 			break;
+
 		case USER_FILE:
 			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
 			String filePath = filenamePanel.getFilename();
 
 			interpolation = new UserFileInterpolation(filePath);
 			break;
+
 		case SOURCE2TARGET_MAP:
-//          no parameter 
+                        // no parameter 
 			break;
+
 		case SMOOTHED_PATCH_RECOVERY:
 			JCheckBox allowSmoothedExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
 			boolean allowSmoothedExtrapolation = allowSmoothedExtrapolationCheckBox.isSelected();

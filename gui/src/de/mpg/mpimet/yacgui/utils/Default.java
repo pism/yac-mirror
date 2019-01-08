@@ -49,6 +49,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
+	public static final String INTERPOLATION_ATTR_RBF_KERNEL = Dom.Value.GAUSS_KERNEL;
 	
 	public static final String INTERPOLATION_ATTR_CONSERVATIVE_ORDER = "1";
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
@@ -90,6 +91,11 @@ public class Default {
 			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_N});
 			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;
+		case RADIAL_BASIS_FUNCTION:
+			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_N});
+			attributes.add(new String[] {Dom.Attribute.RBF_KERNEL, INTERPOLATION_ATTR_RBF_KERNEL});
+			break;
 		case CONSERVATIVE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.CONSERVATIVE_ORDER, INTERPOLATION_ATTR_CONSERVATIVE_ORDER});
@@ -97,8 +103,8 @@ public class Default {
 			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
-        case BERNSTEIN_BEZIER:
-            attributes = new ArrayList<String[]>();
+                case BERNSTEIN_BEZIER:
+                        attributes = new ArrayList<String[]>();
 			break;
 		case PATCH_RECOVERY:
 			attributes = new ArrayList<String[]>();

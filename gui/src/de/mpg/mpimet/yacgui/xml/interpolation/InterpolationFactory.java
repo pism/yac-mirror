@@ -6,6 +6,7 @@ import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation.RBFKernel;
 
 /**
  * Definite the class of InterpolationFactory for loading current interpolations  
@@ -33,10 +34,12 @@ public class InterpolationFactory {
 			return createAverage(attributes);
 		case N_NEAREST_NEIGHBOR:
 			return createNNearestNeighbor(attributes);
+		case RADIAL_BASIS_FUNCTION:
+			return createRadialBasisFunction(attributes);
 		case CONSERVATIVE:
 			return createConservative(attributes);
-        case BERNSTEIN_BEZIER:
-            return createBernsteinBezier(attributes);
+                case BERNSTEIN_BEZIER:
+                        return createBernsteinBezier(attributes);
 		case PATCH_RECOVERY:
 			return createPatchRecovery(attributes);
 		case FIXED_VALUE:
@@ -112,6 +115,41 @@ public class InterpolationFactory {
 			Weighted weighted = Weighted.objectFromString(attribute2[1]);
 			
 			return new NNearestNeighborInterpolation(n, weighted);
+		} catch (IllegalArgumentException e) {
+			Logger.logError(e.getMessage());
+			return null;
+		}
+	}
+	
+	/**
+	 * Creates an implementation createInterpolation of {@link RadialBasisFunctionInterpolation} 
+	 * @param attributes  List of parameters of RadialBasisFunctionInterpolation: n, kernel
+	 * n is the number of source point values requested for the radial basis function interpolation
+	 * the order of element attributes follows Alphabetical order
+	 * @return a object of {@link NNearestNeighborInterpolation}.
+	 */
+	private static RadialBasisFunctionInterpolation createRadialBasisFunction(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 2);
+			
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.N);
+			
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.RBF_KERNEL);
+			
+			int n = Integer.parseInt(attribute1[1]);
+			if (n < 1) {
+				throw new IllegalArgumentException("n must be bigger than 0");
+			}
+			if (!RBFKernel.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("RBF Kernel String invalid");
+			}
+			RBFKernel rbfkernel = RBFKernel.objectFromString(attribute2[1]);
+			
+			return new RadialBasisFunctionInterpolation(n, rbfkernel);
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;
