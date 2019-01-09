@@ -942,11 +942,44 @@ void generate_transient_src(struct transient * transient) {
       }
       case (RADIAL_BASIS_FUNCTION):
       {
+
+        int nn = 9;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "n") == 0)
+          yac_internal_abort_message(
+            "ERROR: start_search: RADIAL_BASIS_FUNCTION requires n!",
+            __FILE__, __LINE__ );
+
+        nn =
+          yac_xml_get_interpolation_parameter_value_int(
+            transient->couple_idx, transient->transient_idx, i, "n" );
+
+        enum yac_nnn_reduction_type reduction_type = NNN_RBF;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx,
+                                                i, "rbf_kernel")) {
+
+            const char * weighted_str =
+              yac_xml_get_interpolation_parameter_value_string(
+                transient->couple_idx, transient->transient_idx, i,
+                "weighted");
+
+            if (!strcmp(weighted_str, "gauss_kernel") ||
+                !strcmp(weighted_str, "GAUSS_KERNEL")) {
+
+                reduction_type = NNN_RBF;
+            }
+
+            yac_xml_free_xml_string(weighted_str);
+        }
         transient->data.src.interpolation_methods[i].general.type =
           N_NEAREST_NEIGHBOR;
-        transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = 9;
+        transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;
         transient->data.src.interpolation_methods[i].
-          n_nearest_neighbor.reduction_type = NNN_RBF;
+          n_nearest_neighbor.reduction_type = reduction_type;
         transient->data.src.interpolation_methods[i].
           n_nearest_neighbor.points_idx = 0; //! \todo read points_idx from XML
         break;
