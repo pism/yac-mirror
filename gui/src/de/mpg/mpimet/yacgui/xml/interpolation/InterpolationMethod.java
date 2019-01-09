@@ -10,7 +10,7 @@ public enum InterpolationMethod {
 	AVERAGE("average"),
 	N_NEAREST_NEIGHBOR("n-nearest_neighbor"),
 	CONSERVATIVE("conservative"),
-	RADIAL_BASIS_FUNCTION("rbf"),
+	RADIAL_BASIS_FUNCTION("radial_basis_function"),
 	BERNSTEIN_BEZIER("bernstein_bezier"),
 	PATCH_RECOVERY("patch_recovery"),
 	FIXED_VALUE("fixed_value"),

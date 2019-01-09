@@ -324,7 +324,7 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(rbf_nPanel);
 			parameterComponents.put(LABEL_N, rbf_nInputField);
 
-                        // RBF kernel // form nnn weighted
+            // RBF kernel // form nnn weighted
 			JPanel rbfKernelPanel = new JPanel();
 			rbfKernelPanel.add(new JLabel(LABEL_RBFKERNEL));
 			
