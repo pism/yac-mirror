@@ -1,30 +1,29 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <project basedir="." default="build" name="CouplingGUI">
-    
+
     <property environment="env"/>
     <property name="source.dir" location="src"/>
-  	<property name="build.dir" location="bin"/>
-  	<property name="doc.dir" location="doc"/>
-  	<property name="main.class" value="de.mpg.mpimet.yacgui.ui.CouplingGui"/>
-  	
-  	<!-- javadoc packages -->
-	<property name="packages" value="de.mpg.mpimet.yacgui.*"/>
-    
+    <property name="build.dir" location="bin"/>
+    <property name="doc.dir" location="doc"/>
+    <property name="main.class" value="de.mpg.mpimet.yacgui.ui.CouplingGui"/>
+
+    <!-- javadoc packages -->
+    <property name="packages" value="de.mpg.mpimet.yacgui.*"/>
     <property name="junit.output.dir" value="junit"/>
     <property name="debuglevel" value="source,lines,vars"/>
-    <property name="target" value="1.7"/>
-    <property name="source" value="1.7"/>
-    
+    <property name="target" value="target"/>
+    <property name="source" value="source"/>
+
     <path id="JUnit 4.libraryclasspath">
-        <pathelement location="./lib/junit-4.12.jar/"/>
+        <pathelement location="lib/junit-4.12.jar/"/>
         <pathelement location="lib/hamcrest-core-1.3.jar" />
     </path>
-    
+
     <path id="CouplingGUI.classpath">
         <pathelement location="bin"/>
         <path refid="JUnit 4.libraryclasspath"/>
     </path>
-    
+
     <target name="init">
         <mkdir dir="bin"/>
         <copy includeemptydirs="false" todir="bin">
@@ -40,12 +39,12 @@
             </fileset>
         </copy>
     </target>
-    
+
     <target name="clean">
         <delete dir="bin"/>
         <delete file="./CouplingGUI.jar" />
     </target>
-    
+
     <target depends="init" name="build">
         <echo message="${ant.project.name}: ${ant.file}"/>
         <javac debug="true" debuglevel="${debuglevel}" destdir="bin" includeantruntime="false" createMissingPackageInfoClass="false">
@@ -54,32 +53,32 @@
             <classpath refid="CouplingGUI.classpath"/>
         </javac>
     </target>
-    
+
     <target name="create_run_jar" depends="build">
-   		<jar destfile= "./CouplingGUI.jar" >
-       		<manifest>
-           		<attribute name="Main-Class" value="${main.class}"/>
-	        </manifest>
-	        <fileset dir="./bin"/>
-	        <zipfileset dir="./lib"/>
-   		</jar>
-   		<chmod file="./CouplingGUI.jar" perm="ugo+rx"/>
-	</target>
-    
+        <jar destfile= "./CouplingGUI.jar">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+	    </manifest>
+	    <fileset dir="./bin"/>
+	    <zipfileset dir="./lib"/>
+        </jar>
+        <chmod file="./CouplingGUI.jar" perm="ugo+rx"/>
+    </target>
+
     <target name="CouplingGui">
         <java classname="${main.class}" failonerror="true" fork="yes">
             <jvmarg line="-Dsun.awt.disablegrab=true"/>
             <classpath refid="CouplingGUI.classpath"/>
         </java>
     </target>
-    
+
     <target name="generate_javadoc" depends="clean_javadoc" description="generate documentation">
         <mkdir dir="${doc.dir}"/>
         <javadoc sourcepath="${source.dir}" destdir="${doc.dir}" version="true" classpathref="CouplingGUI.classpath" packagenames="${packages}" access="private"/>
     </target>
-    
+
     <target name="clean_javadoc">
         <delete dir="${doc.dir}"/>
     </target>
-    
+
 </project>
