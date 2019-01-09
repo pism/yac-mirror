@@ -646,7 +646,6 @@ int main(void) {
          struct interpolation_method * method_nnn;
          unsigned num_pointsets = 1;
          enum yac_nnn_reduction_type reduction_type = NNN_DISTANCE_WEIGHTED;
-         unsigned distance_weighted = 1;
          unsigned n = 1;
          unsigned points_idx = 0;
 
@@ -655,7 +654,7 @@ int main(void) {
             search[1], &l_domain_p2, "nnn stack", points_set + 2,
             num_pointsets, reduction_type, n, points_idx);
 
-      //---------------------------
+      //---------------------------‚
       // set up field interpolation
       //---------------------------
 
