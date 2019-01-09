@@ -965,7 +965,7 @@ void generate_transient_src(struct transient * transient) {
             const char * weighted_str =
               yac_xml_get_interpolation_parameter_value_string(
                 transient->couple_idx, transient->transient_idx, i,
-                "weighted");
+                "rbf_kernel");
 
             if (!strcmp(weighted_str, "gauss_kernel") ||
                 !strcmp(weighted_str, "GAUSS_KERNEL")) {
