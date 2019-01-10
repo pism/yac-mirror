@@ -49,6 +49,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
+	public static final String INTERPOLATION_ATTR_RBF_N = "9";
 	public static final String INTERPOLATION_ATTR_RBF_KERNEL = Dom.Value.GAUSS_KERNEL;
 	
 	public static final String INTERPOLATION_ATTR_CONSERVATIVE_ORDER = "1";
@@ -93,7 +94,7 @@ public class Default {
 			break;
 		case RADIAL_BASIS_FUNCTION:
 			attributes = new ArrayList<String[]>();
-			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_N});
+			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_RBF_N});
 			attributes.add(new String[] {Dom.Attribute.RBF_KERNEL, INTERPOLATION_ATTR_RBF_KERNEL});
 			break;
 		case CONSERVATIVE:

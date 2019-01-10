@@ -317,7 +317,7 @@ public class InterpolationPanel extends JPanel {
 			rbf_nPanel.add(new JLabel(LABEL_N));
 			JFormattedTextField rbf_nInputField = new JFormattedTextField();
 			rbf_nInputField.setColumns(5);
-			rbf_nInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_N));
+			rbf_nInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_RBF_N));
 			rbf_nInputField.setHorizontalAlignment(JTextField.RIGHT);
 			rbf_nPanel.add(rbf_nInputField);
 			
