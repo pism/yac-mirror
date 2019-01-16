@@ -41,14 +41,14 @@ public enum InterpolationMethod {
 		if (name == null) return false;
 
 		if (AVERAGE.equalsName(name)
-		|| N_NEAREST_NEIGHBOR.equalsName(name)
+			|| N_NEAREST_NEIGHBOR.equalsName(name)
 	       	|| RADIAL_BASIS_FUNCTION.equalsName(name)
        		|| CONSERVATIVE.equalsName(name)
        		|| BERNSTEIN_BEZIER.equalsName(name)
        		|| PATCH_RECOVERY.equalsName(name)
-       	        || FIXED_VALUE.equalsName(name)
+			|| FIXED_VALUE.equalsName(name)
        		|| USER_FILE.equalsName(name)
-       	        || SOURCE2TARGET_MAP.equalsName(name)
+			|| SOURCE2TARGET_MAP.equalsName(name)
        		|| SMOOTHED_PATCH_RECOVERY.equalsName(name))
        		return true;
 		return false;

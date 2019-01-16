@@ -38,8 +38,8 @@ public class InterpolationFactory {
 			return createRadialBasisFunction(attributes);
 		case CONSERVATIVE:
 			return createConservative(attributes);
-                case BERNSTEIN_BEZIER:
-                        return createBernsteinBezier(attributes);
+		case BERNSTEIN_BEZIER:
+			return createBernsteinBezier(attributes);
 		case PATCH_RECOVERY:
 			return createPatchRecovery(attributes);
 		case FIXED_VALUE:
@@ -123,33 +123,45 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link RadialBasisFunctionInterpolation} 
-	 * @param attributes  List of parameters of RadialBasisFunctionInterpolation: n, kernel
+	 * @param attributes  List of parameters of RadialBasisFunctionInterpolation: n, scale, kernel
 	 * n is the number of source point values requested for the radial basis function interpolation
-	 * the order of element attributes follows Alphabetical order
+	 * scale is the factor applied to the function
+	 * the order of element attributes is alphabetical
 	 * @return a object of {@link NNearestNeighborInterpolation}.
 	 */
 	private static RadialBasisFunctionInterpolation createRadialBasisFunction(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 2);
-			
+			checkAttributesSize(attributes, 3);
+
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
 			checkAttributeName(attribute1, Dom.Attribute.N);
-			
-			String[] attribute2 = attributes.get(1);
+
+			String[] attribute2 = attributes.get(2);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.RBF_KERNEL);
-			
+			checkAttributeName(attribute2, Dom.Attribute.RBF_SCALE);
+
+			String[] attribute3 = attributes.get(1);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.RBF_KERNEL);
+
 			int n = Integer.parseInt(attribute1[1]);
 			if (n < 1) {
-				throw new IllegalArgumentException("n must be bigger than 0");
+				throw new IllegalArgumentException("n must be larger than 0");
 			}
-			if (!RBFKernel.isValidString(attribute2[1])) {
+
+			double rbfscalefactor = Double.parseDouble(attribute2[1]);
+			if (rbfscalefactor < 0) {
+				throw new IllegalArgumentException("rbf scale factor must be larger than 0");
+			}
+
+			if (!RBFKernel.isValidString(attribute3[1])) {
 				throw new IllegalArgumentException("RBF Kernel String invalid");
 			}
-			RBFKernel rbfkernel = RBFKernel.objectFromString(attribute2[1]);
-			
-			return new RadialBasisFunctionInterpolation(n, rbfkernel);
+			RBFKernel rbfkernel = RBFKernel.objectFromString(attribute3[1]);
+
+			return new RadialBasisFunctionInterpolation(n, rbfkernel, rbfscalefactor);
+
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;
@@ -285,7 +297,6 @@ public class InterpolationFactory {
 	private static UserFileInterpolation createUserFile(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
-			
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
 			checkAttributeName(attribute1, Dom.Attribute.FILENAME);

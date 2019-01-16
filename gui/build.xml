@@ -47,10 +47,11 @@
 
     <target depends="init" name="build">
         <echo message="${ant.project.name}: ${ant.file}"/>
-        <javac debug="true" debuglevel="${debuglevel}" destdir="bin" includeantruntime="false" createMissingPackageInfoClass="false">
+        <javac debug="true" deprecation="on" debuglevel="${debuglevel}" destdir="bin" includeantruntime="false" createMissingPackageInfoClass="false">
             <src path="src"/>
             <src path="res"/>
             <classpath refid="CouplingGUI.classpath"/>
+            <compilerarg value="-Xlint:deprecation"/> 
         </javac>
     </target>
 

@@ -256,6 +256,7 @@
           </xs:simpleType>
         </xs:attribute>
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="rbf_scale" type="xs:double" use="optional" />
         <xs:attribute name="rbf_kernel" use="optional" >
           <xs:simpleType>
             <xs:restriction base="xs:string">
