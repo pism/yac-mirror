@@ -22,6 +22,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.InternationalFormatter;
+import javax.swing.text.NumberFormatter;
+import javax.swing.text.DefaultFormatterFactory;
 
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.utils.Utils;
@@ -257,6 +259,13 @@ public class InterpolationPanel extends JPanel {
 		InterpolationMethod method = interpolation.getMethod();
 
 		parametersPanel = null;
+
+		// ... following By Mark O. Pendergast, May 06, 2010 http://www.drdobbs.com
+		NumberFormatter defaultFormatter = new NumberFormatter(new DecimalFormat("#.########"));
+		NumberFormatter displayFormatter = 
+		   new NumberFormatter(new DecimalFormat("##########0.##########"));
+		NumberFormatter editFormatter = new NumberFormatter(new DecimalFormat("#.##########")); 
+
 		switch (method) {
 
 		case AVERAGE:
@@ -326,14 +335,25 @@ public class InterpolationPanel extends JPanel {
 			JPanel rbfScalePanel = new JPanel();
 			rbfScalePanel.add(new JLabel(LABEL_RBFSCALE));
 			JFormattedTextField rbfScaleInputField = new JFormattedTextField();
-			rbfScaleInputField.setColumns(10);
+
+			// set their value classes
+			defaultFormatter.setValueClass(Double.class);
+			displayFormatter.setValueClass(Double.class);
+			editFormatter.setValueClass(Double.class);   
+			// create and set the DefaultFormatterFactory
+			DefaultFormatterFactory rbfScaleFactory = 
+			   new DefaultFormatterFactory(defaultFormatter,displayFormatter,editFormatter);
+			rbfScaleInputField.setFormatterFactory(rbfScaleFactory);
+			// ...
+
+			rbfScaleInputField.setColumns(21);
 			rbfScaleInputField.setValue(new Double(Default.INTERPOLATION_ATTR_RBF_SCALE));
 			rbfScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
 			rbfScalePanel.add(rbfScaleInputField);
 			parametersPanel.add(rbfScalePanel);
 			parameterComponents.put(LABEL_RBFSCALE, rbfScaleInputField);
 
-            // rbf kernel
+			// rbf kernel
 			JPanel rbfKernelPanel = new JPanel();
 			rbfKernelPanel.add(new JLabel(LABEL_RBFKERNEL));
 			
@@ -432,7 +452,18 @@ public class InterpolationPanel extends JPanel {
 			// user value
 			JLabel userValueLabel = new JLabel(LABEL_USER_VALUE);
 			JFormattedTextField userValueInputField = new JFormattedTextField();
-			userValueInputField.setColumns(10);
+
+			// set their value classes
+			defaultFormatter.setValueClass(Double.class);
+			displayFormatter.setValueClass(Double.class);
+			editFormatter.setValueClass(Double.class);   
+			// create and set the DefaultFormatterFactory
+			DefaultFormatterFactory userValueFactory = 
+			   new DefaultFormatterFactory(defaultFormatter,displayFormatter,editFormatter);
+			userValueInputField.setFormatterFactory(userValueFactory);
+			// ...
+
+			userValueInputField.setColumns(21);
 			userValueInputField.setValue(new Double(Default.INTERPOLATION_ATTR_USER_VALUE));
 			userValueInputField.setHorizontalAlignment(JTextField.RIGHT);
 			parametersPanel.add(userValueLabel);
@@ -458,12 +489,12 @@ public class InterpolationPanel extends JPanel {
 		case SMOOTHED_PATCH_RECOVERY:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
-			
+
 			//allow extrapolation
 			JCheckBox allowSmoothedExtrapolCheckBox = new JCheckBox(LABEL_ALLOW_EXTRAPOLATION);
 			parameterComponents.put(LABEL_ALLOW_EXTRAPOLATION, allowSmoothedExtrapolCheckBox);
 			parametersPanel.add(allowSmoothedExtrapolCheckBox);
-			
+
 			//extend Source Patch
 			JPanel extendSmoothedSourcePatchPanel = new JPanel();
 			extendSmoothedSourcePatchPanel.add(new JLabel(LABEL_EXTEND_SOURCE_PATCH));
@@ -474,7 +505,7 @@ public class InterpolationPanel extends JPanel {
 			extendSmoothedSourcePatchPanel.add(extendSmoothedSourcePatchField);
 			parameterComponents.put(LABEL_EXTEND_SOURCE_PATCH, extendSmoothedSourcePatchField);
 			parametersPanel.add(extendSmoothedSourcePatchPanel);
-			
+
 			// polynomial order
 			JPanel polynomialSmoothedOrderPanel = new JPanel();
 			polynomialSmoothedOrderPanel.add(new JLabel(LABEL_POLYNOMIAL_ORDER));
@@ -485,7 +516,7 @@ public class InterpolationPanel extends JPanel {
 			polynomialSmoothedOrderPanel.add(polynomialSmoothedOrderField);
 			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, polynomialSmoothedOrderField);
 			parametersPanel.add(polynomialSmoothedOrderPanel);
-			
+
 			// gauss order
 			JPanel gaussSmoothedOrderPanel = new JPanel();
 			gaussSmoothedOrderPanel.add(new JLabel(LABEL_GAUSS_ORDER));
@@ -496,12 +527,12 @@ public class InterpolationPanel extends JPanel {
 			gaussSmoothedOrderPanel.add(gaussSmoothedOrderField);
 			parameterComponents.put(LABEL_GAUSS_ORDER, gaussSmoothedOrderField);
 			parametersPanel.add(gaussSmoothedOrderPanel);
-			
+
 			//allow corner weight
 			JCheckBox allowCornerWeightCheckBox = new JCheckBox(LABEL_ALLOW_CORNER_WEIGHT);
 			parameterComponents.put(LABEL_ALLOW_CORNER_WEIGHT, allowCornerWeightCheckBox);
 			parametersPanel.add(allowCornerWeightCheckBox);
-			
+
 			//corner weight
 			JPanel cornerWeightPanel = new JPanel();
 			cornerWeightPanel.add(new JLabel(LABEL_CORNER_WEIGHT));
@@ -511,23 +542,24 @@ public class InterpolationPanel extends JPanel {
 			cornerWeightField.setHorizontalAlignment(JTextField.RIGHT);
 			cornerWeightField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
-		            @Override
-		            public AbstractFormatter getFormatter(JFormattedTextField tf) {
-		                //set number symbols using US symbols
-		                NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
-		                DecimalFormat format = (DecimalFormat)nf;
-		                //set maximun fraction digits 5, like 0.00001, for the reason that more digits can not completely show in the field
-		                format.setMaximumFractionDigits(5);
-		                //Behaves as for RoundingMode.UP if the discarded fraction is �� 0.5
-		                format.setRoundingMode(RoundingMode.HALF_UP);
-		                InternationalFormatter formatter = new InternationalFormatter(format);
-		                //allow user to enter any inputs at first time no matter valid or not,
-		                //check the validation when finish the edit of this field
-		                formatter.setAllowsInvalid(true);
-		                formatter.setMinimum(0.0);
-		                formatter.setMaximum(1.0);
-		                return formatter;         
-		            }
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				// set number symbols using US symbols
+				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+				DecimalFormat format = (DecimalFormat)nf;
+				// set maximun fraction digits 5, like 0.00001, for the reason
+				// that more digits can not completely show in the field
+				format.setMaximumFractionDigits(5);
+				// Behaves as for RoundingMode.UP if the discarded fraction is > 0.5
+				format.setRoundingMode(RoundingMode.HALF_UP);
+				InternationalFormatter formatter = new InternationalFormatter(format);
+				// allow user to enter any inputs at first time no matter valid or not,
+				// check the validation when finish the edit of this field
+				formatter.setAllowsInvalid(true);
+				formatter.setMinimum(0.0);
+				formatter.setMaximum(1.0);
+				return formatter;
+				}
 		        });
 		        cornerWeightPanel.add(cornerWeightField);
 	                parameterComponents.put(LABEL_CORNER_WEIGHT, cornerWeightField);
@@ -684,7 +716,7 @@ public class InterpolationPanel extends JPanel {
 	
 	/**
 	* get the parameter values according to the method, at the end of each case stores informations in to the member object interpolation
-    */
+	*/
 	private void collectInterpolationParameters() {
 		if (interpolation == null) { //no interpolation is selected, just return
 			return; 
