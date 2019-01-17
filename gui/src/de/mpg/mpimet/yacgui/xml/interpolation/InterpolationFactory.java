@@ -139,26 +139,26 @@ public class InterpolationFactory {
 
 			String[] attribute2 = attributes.get(2);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.RBF_SCALE);
+			checkAttributeName(attribute2, Dom.Attribute.RBF_KERNEL);
 
 			String[] attribute3 = attributes.get(1);
 			checkAttributeLength(attribute3);
-			checkAttributeName(attribute3, Dom.Attribute.RBF_KERNEL);
+			checkAttributeName(attribute3, Dom.Attribute.RBF_SCALE);
 
 			int n = Integer.parseInt(attribute1[1]);
 			if (n < 1) {
 				throw new IllegalArgumentException("n must be larger than 0");
 			}
 
-			double rbfscalefactor = Double.parseDouble(attribute2[1]);
+			if (!RBFKernel.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("RBF Kernel String invalid");
+			}
+			RBFKernel rbfkernel = RBFKernel.objectFromString(attribute2[1]);
+
+			double rbfscalefactor = Double.parseDouble(attribute3[1]);
 			if (rbfscalefactor < 0) {
 				throw new IllegalArgumentException("rbf scale factor must be larger than 0");
 			}
-
-			if (!RBFKernel.isValidString(attribute3[1])) {
-				throw new IllegalArgumentException("RBF Kernel String invalid");
-			}
-			RBFKernel rbfkernel = RBFKernel.objectFromString(attribute3[1]);
 
 			return new RadialBasisFunctionInterpolation(n, rbfkernel, rbfscalefactor);
 
