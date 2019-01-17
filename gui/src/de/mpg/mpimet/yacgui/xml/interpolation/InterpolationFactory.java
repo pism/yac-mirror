@@ -137,11 +137,11 @@ public class InterpolationFactory {
 			checkAttributeLength(attribute1);
 			checkAttributeName(attribute1, Dom.Attribute.N);
 
-			String[] attribute2 = attributes.get(2);
+			String[] attribute2 = attributes.get(1);
 			checkAttributeLength(attribute2);
 			checkAttributeName(attribute2, Dom.Attribute.RBF_KERNEL);
 
-			String[] attribute3 = attributes.get(1);
+			String[] attribute3 = attributes.get(2);
 			checkAttributeLength(attribute3);
 			checkAttributeName(attribute3, Dom.Attribute.RBF_SCALE);
 
