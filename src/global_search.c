@@ -1629,13 +1629,10 @@ void global_search_bcast_extents_cont_callback(
     void * buffer = NULL;
     int buffer_size = 0;
     position = 0;
-    yac_pack_domain(search->local_domain, extents, num_remote_extents,
-                    &buffer, &buffer_size, &position, comm);
-
-    free(extents);
 
     // send matching cell data to source process
-    if (position > 0) {
+    if (yac_pack_domain(search->local_domain, extents, num_remote_extents,
+                        &buffer, &buffer_size, &position, comm)) {
 
       unsigned remote_rank = search->remote_domain_ranks[i];
 
@@ -1660,6 +1657,7 @@ void global_search_bcast_extents_cont_callback(
     } else {
       decrement_num_open_target_requests(search_data);
     }
+    free(extents);
 
     free(buffer);
   }

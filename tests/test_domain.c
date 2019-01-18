@@ -870,6 +870,63 @@ int main (void) {
 
       comm = yac_local_comm_new();
 
+      { // tests a domain with only a single subdomain, which has no overlap
+        // with the packing extent
+
+         //---------------
+         // setup
+         //---------------
+         struct grid * grid;
+         unsigned num_cells[2] = {3,3};
+         unsigned cyclic[2] = {0,0};
+
+         double coords_x[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+         double coords_y[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+
+         grid = yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
+
+         struct subdomain subdomain;
+
+         int global_cell_ids_a[9] = {0,1,2,3,4,5,6,7,8};
+         unsigned cell_is_on_rank_a[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
+
+         yac_init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
+                                     global_cell_ids_a, cell_is_on_rank_a, NULL, NULL);
+
+         struct domain domain;
+
+         struct subdomain * subdomains[1] = {&subdomain};
+
+         yac_init_domain(&domain, comm, subdomains, 1, "dummy");
+         yac_enddef_domain(&domain);
+
+         //---------------
+         // testing
+         //---------------
+         void * buffer = NULL;
+         int buffer_size = 0;
+         int position = 0;
+         struct bounding_circle packing_extent;
+
+         LLtoXYZ(180.0*YAC_RAD, 0.0*YAC_RAD, &(packing_extent.base_vector[0]));
+         packing_extent.inc_angle = SIN_COS_ZERO;
+
+         if (yac_pack_domain(&domain, &packing_extent, 1, &buffer,
+                              &buffer_size, &position, comm))
+           PUT_ERR("domain should not overlap with provided extent");
+
+         if (position != 0) PUT_ERR("invalid packing size\n");
+
+         yac_free_domain(&domain);
+
+         //---------------
+         // cleanup
+         //---------------
+         free(buffer);
+
+         yac_delete_grid(grid);
+      }
+
       { // tests a domain with only a single subdomain
 
          //---------------
@@ -909,8 +966,9 @@ int main (void) {
 
          yac_get_subdomain_extents(domain, &domain_extent);
 
-         yac_pack_domain(&domain, &domain_extent, 1,
-                         &buffer, &buffer_size, &position, comm);
+         if (!yac_pack_domain(&domain, &domain_extent, 1,
+                              &buffer, &buffer_size, &position, comm))
+            PUT_ERR("domain does not overlap with provided extent");
 
          if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
@@ -997,8 +1055,9 @@ int main (void) {
 
             yac_get_subdomain_extents(domain, domain_extents);
 
-            yac_pack_domain(&domain, domain_extents, 2,
-                            &buffer, &buffer_size, &position, comm);
+            if (!yac_pack_domain(&domain, domain_extents, 2,
+                                 &buffer, &buffer_size, &position, comm))
+               PUT_ERR("domain does not overlap with provided extent");
 
             if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
 
@@ -1025,8 +1084,9 @@ int main (void) {
             LLtoXYZ(0.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
-            yac_pack_domain(&domain, &extent, 1,
-                            &buffer, &buffer_size, &position, comm);
+            if (!yac_pack_domain(&domain, &extent, 1,
+                                 &buffer, &buffer_size, &position, comm))
+               PUT_ERR("domain does not overlap with provided extent");
 
             // 4 from subdomain 0 and 2 from subdomain 1
             if (buffer_size == 0) PUT_ERR("invalid buffer size\n");
@@ -1054,8 +1114,9 @@ int main (void) {
             LLtoXYZ(1.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
-            yac_pack_domain(&domain, &extent, 1,
-                            &buffer, &buffer_size, &position, comm);
+            if (!yac_pack_domain(&domain, &extent, 1,
+                                 &buffer, &buffer_size, &position, comm))
+               PUT_ERR("domain does not overlap with provided extent");
 
             // 4 from subdomain 0 and 4 from subdomain 1
             if (buffer_size == 0) PUT_ERR("invalid buffer size\n");

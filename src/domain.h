@@ -313,11 +313,12 @@ void yac_get_subdomain_extents(struct domain domain,
  * @param[in,out] position    current write position in the buffer
  * @param[in]     comm        communicator that contains all processes that have
  *                            a part of the same global %domain
+ * @return 1 if the domain has an actual overlap with the provided extent
  * @see \ref yac_unpack_domain
  */
-void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
-                     unsigned num_extents, void ** buffer, int * buffer_size,
-                     int * position, struct communicator * comm);
+int yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
+                    unsigned num_extents, void ** buffer, int * buffer_size,
+                    int * position, struct communicator * comm);
 
 /**
  * unpacks a domain that was previously packed by \ref yac_pack_domain

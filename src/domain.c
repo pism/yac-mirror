@@ -673,11 +673,12 @@ static void pack_domain_name(
                 *buffer, *buffer_size, position, comm);
 }
 
-void yac_pack_domain(
+int yac_pack_domain(
   struct domain * domain, struct bounding_circle * extents,
   unsigned num_extents, void ** buffer, int * buffer_size, int * position,
   struct communicator * comm) {
 
+  int flag_has_overlap = 0, old_position = *position;
   pack_domain_name(domain, buffer, buffer_size, position, comm);
 
   unsigned * local_cell_ids = NULL;
@@ -713,6 +714,8 @@ void yac_pack_domain(
 
     if (num_local_cell_ids == 0) continue;
 
+    flag_has_overlap = 1;
+
     // sort local ids
     yac_quicksort_index((int*)local_cell_ids, (int)num_local_cell_ids, NULL);
 
@@ -735,6 +738,10 @@ void yac_pack_domain(
   yac_comm_pack(&flag, 1, COMM_INT, *buffer, *buffer_size, position, comm);
 
   free(local_cell_ids);
+
+  if (!flag_has_overlap) *position = old_position;
+
+  return flag_has_overlap;
 }
 
 static void unpack_global_mapping_data(
