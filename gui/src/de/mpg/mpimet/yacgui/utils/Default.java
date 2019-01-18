@@ -69,7 +69,9 @@ public class Default {
 
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
-	 * given method, and uses default values as parameters.
+	 * given method, and uses default values as parameters. Sequence of
+	 * attributes must be according to alphabetical order of attribute
+	 * string values! see class {@link Dom}  
 	 * 
 	 * @param method	String representation of {@link InterpolationMethod}
 	 * @return Interpolation with default values as parameters.
@@ -96,14 +98,14 @@ public class Default {
 		case RADIAL_BASIS_FUNCTION:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_RBF_N});
-			attributes.add(new String[] {Dom.Attribute.RBF_SCALE, INTERPOLATION_ATTR_RBF_SCALE});
 			attributes.add(new String[] {Dom.Attribute.RBF_KERNEL, INTERPOLATION_ATTR_RBF_KERNEL});
+			attributes.add(new String[] {Dom.Attribute.RBF_SCALE, INTERPOLATION_ATTR_RBF_SCALE});
 			break;
 		case CONSERVATIVE:
 			attributes = new ArrayList<String[]>();
-			attributes.add(new String[] {Dom.Attribute.CONSERVATIVE_ORDER, INTERPOLATION_ATTR_CONSERVATIVE_ORDER});
 			attributes.add(new String[] {Dom.Attribute.ENFORCED_CONSERVATION, INTERPOLATION_ATTR_ENFORCED_CONSERVATION});
 			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
+			attributes.add(new String[] {Dom.Attribute.CONSERVATIVE_ORDER, INTERPOLATION_ATTR_CONSERVATIVE_ORDER});
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
         case BERNSTEIN_BEZIER:

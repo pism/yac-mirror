@@ -127,7 +127,7 @@ public class InterpolationFactory {
 	 * n is the number of source point values requested for the radial basis function interpolation
 	 * scale is the factor applied to the function
 	 * the order of element attributes is alphabetical
-	 * @return a object of {@link NNearestNeighborInterpolation}.
+	 * @return a object of {@link RadialBasisFunctionInterpolation}.
 	 */
 	private static RadialBasisFunctionInterpolation createRadialBasisFunction(List<String[]> attributes) {
 		try {
@@ -172,7 +172,7 @@ public class InterpolationFactory {
 	 * Creates an implementation createInterpolation of {@link ConservativeInterpolation} 
 	 * @param attributes  List of parameters of ConservativeInterpolation: enforced conservation, partial coverage, normalisation
  	 * the order of element attributes follows Alphabetical order when they are read from xml 
- 	 * meaning attributes[0] &rarr; enforced conservation, attributes[1] &rarr; normalisation, attributes[2] &rarr; partial coverage 
+ 	 * meaning attributes[0] &rarr; enforced conservation, attributes[1] &rarr; normalisation, attributes[2] &rarr; partial coverage, attributes[3] &rarr; partial coverage 
 	 * @return a object of {@link ConservativeInterpolation}.
 	 */
 	private static ConservativeInterpolation createConservative(List<String[]> attributes) {
