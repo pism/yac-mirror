@@ -335,23 +335,30 @@ public class InterpolationPanel extends JPanel {
 			JPanel rbfScalePanel = new JPanel();
 			rbfScalePanel.add(new JLabel(LABEL_RBFSCALE));
 			JFormattedTextField rbfScaleInputField = new JFormattedTextField();
-
-			// set their value classes
-			defaultFormatter.setValueClass(Double.class);
-			displayFormatter.setValueClass(Double.class);
-			editFormatter.setValueClass(Double.class);   
-			// create and set the DefaultFormatterFactory
-			DefaultFormatterFactory rbfScaleFactory = 
-			   new DefaultFormatterFactory(defaultFormatter,displayFormatter,editFormatter);
-			rbfScaleInputField.setFormatterFactory(rbfScaleFactory);
-			// ...
-
 			rbfScaleInputField.setColumns(21);
 			rbfScaleInputField.setValue(new Double(Default.INTERPOLATION_ATTR_RBF_SCALE));
 			rbfScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
+
+			rbfScaleInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				// set number symbols using US symbols
+				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+				DecimalFormat format = (DecimalFormat)nf;
+				format.setMaximumIntegerDigits(10);
+				format.setMaximumFractionDigits(10);
+				// deactivate grouping, 123456.123 but not 123,456.123 
+				format.setGroupingUsed(false);
+				InternationalFormatter formatter = new InternationalFormatter(format);
+				formatter.setAllowsInvalid(true);
+				return formatter;
+				}
+			});
+
 			rbfScalePanel.add(rbfScaleInputField);
-			parametersPanel.add(rbfScalePanel);
 			parameterComponents.put(LABEL_RBFSCALE, rbfScaleInputField);
+			parametersPanel.add(rbfScalePanel);
 
 			// rbf kernel
 			JPanel rbfKernelPanel = new JPanel();
@@ -452,23 +459,32 @@ public class InterpolationPanel extends JPanel {
 			// user value
 			JLabel userValueLabel = new JLabel(LABEL_USER_VALUE);
 			JFormattedTextField userValueInputField = new JFormattedTextField();
-
-			// set their value classes
-			defaultFormatter.setValueClass(Double.class);
-			displayFormatter.setValueClass(Double.class);
-			editFormatter.setValueClass(Double.class);   
-			// create and set the DefaultFormatterFactory
-			DefaultFormatterFactory userValueFactory = 
-			   new DefaultFormatterFactory(defaultFormatter,displayFormatter,editFormatter);
-			userValueInputField.setFormatterFactory(userValueFactory);
-			// ...
-
 			userValueInputField.setColumns(21);
 			userValueInputField.setValue(new Double(Default.INTERPOLATION_ATTR_USER_VALUE));
 			userValueInputField.setHorizontalAlignment(JTextField.RIGHT);
+			
+			userValueInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				// set number symbols using US symbols
+				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+				DecimalFormat format = (DecimalFormat)nf;
+				format.setMaximumIntegerDigits(10);
+				format.setMaximumFractionDigits(10);
+				// deactivate grouping, 123456.123 but not 123,456.123 
+				format.setGroupingUsed(false);
+				InternationalFormatter formatter = new InternationalFormatter(format);
+				// allow user to enter any inputs at first time no matter valid or not,
+				// check the validation when finish the edit of this field
+				formatter.setAllowsInvalid(true);
+				return formatter;
+				}
+			});
+
 			parametersPanel.add(userValueLabel);
-			parametersPanel.add(userValueInputField);
 			parameterComponents.put(LABEL_USER_VALUE, userValueInputField);
+			parametersPanel.add(userValueInputField);
 			break;
 
 		case USER_FILE:
@@ -540,6 +556,7 @@ public class InterpolationPanel extends JPanel {
 			cornerWeightField.setColumns(5);
 			cornerWeightField.setValue(new Integer(Default.INTERPOLATION_ATTR_CORNER_WEIGHT));
 			cornerWeightField.setHorizontalAlignment(JTextField.RIGHT);
+
 			cornerWeightField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
 			@Override
@@ -560,18 +577,19 @@ public class InterpolationPanel extends JPanel {
 				formatter.setMaximum(1.0);
 				return formatter;
 				}
-		        });
-		        cornerWeightPanel.add(cornerWeightField);
-	                parameterComponents.put(LABEL_CORNER_WEIGHT, cornerWeightField);
-		        parametersPanel.add(cornerWeightPanel);
-		        if (allowCornerWeightCheckBox.isSelected()) {
-			    cornerWeightField.setEnabled(true);
-		        } else {
-                            cornerWeightField.setEnabled(false);
-	                }
-		        break;
+			});
+
+			cornerWeightPanel.add(cornerWeightField);
+			parameterComponents.put(LABEL_CORNER_WEIGHT, cornerWeightField);
+			parametersPanel.add(cornerWeightPanel);
+			if (allowCornerWeightCheckBox.isSelected()) {
+				cornerWeightField.setEnabled(true);
+			} else {
+				cornerWeightField.setEnabled(false);
+			}
+			break;
 		default:
-		        break;
+			break;
 		}
 	    return parametersPanel;
 	}
