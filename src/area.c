@@ -655,3 +655,4 @@ static inline double scalar_product(double a[], double b[]) {
 }
 
 /* ----------------------------------- */
+

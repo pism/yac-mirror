@@ -2583,3 +2583,4 @@ set_finish_callback ( struct interpolation_method * method,
   method_patch_smooth->finish_callback = callback;
   method_patch_smooth->finish_user_data = user_data;
 }
+

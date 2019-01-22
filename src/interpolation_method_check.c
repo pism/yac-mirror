@@ -275,3 +275,4 @@ void yac_interpolation_method_get_do_search_callback(
   interpolation_method_get_callback(key, (func_dummy*)do_search_callback,
                                     DO_SEARCH, user_data);
 }
+

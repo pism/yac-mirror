@@ -461,3 +461,4 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
   free(cpl_field->name);
   free(cpl_field);
 }
+

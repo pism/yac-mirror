@@ -86,3 +86,4 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
                                      int mapping_on_source);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_H
+

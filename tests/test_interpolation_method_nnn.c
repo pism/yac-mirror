@@ -2656,3 +2656,4 @@ static double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
 
   return result;
 }
+

@@ -809,3 +809,4 @@ int main(void) {
    yac_xml_destroy_config_xml();
    return TEST_EXIT_CODE;
 }
+

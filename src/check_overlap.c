@@ -739,3 +739,4 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
 
    return 0;
 }
+

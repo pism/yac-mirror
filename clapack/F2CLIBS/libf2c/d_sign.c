@@ -16,3 +16,4 @@ return( *b >= 0 ? x : -x);
 #ifdef __cplusplus
 }
 #endif
+

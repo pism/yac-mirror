@@ -518,3 +518,4 @@ int yac_grid_cell_contains_non_gc_edge(
 void yac_delete_grid(struct grid * grid);
 
 #endif // GRID_H
+

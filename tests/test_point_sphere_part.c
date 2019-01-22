@@ -285,3 +285,4 @@ static void empty_branch_test() {
   free(num_local_point_ids);
   yac_delete_point_sphere_part_search(search);
 }
+

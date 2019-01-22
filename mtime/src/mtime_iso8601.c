@@ -854,3 +854,4 @@ deallocate_iso8601_duration(struct iso8601_duration* iso8601_durationObj)
   }
 
 /*! \endcond */
+

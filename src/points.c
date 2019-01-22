@@ -230,3 +230,4 @@ void yac_get_point_coordinates (struct points * points, unsigned local_point_id,
                                      __FILE__, __LINE__);
    };
 }
+

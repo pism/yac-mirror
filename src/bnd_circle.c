@@ -407,3 +407,4 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
 
    yac_dep_list_delete(bnd_to_cell);
 }
+

@@ -191,3 +191,4 @@ getEventisLastInYear(struct _event* e);
  */
 
 #endif
+

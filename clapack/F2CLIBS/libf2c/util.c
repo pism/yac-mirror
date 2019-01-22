@@ -55,3 +55,4 @@ long f__inode(char *a, int *dev)
 #ifdef __cplusplus
 }
 #endif
+

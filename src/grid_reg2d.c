@@ -1107,3 +1107,4 @@ static struct grid_search * get_grid_search_reg2d(struct grid * grid) {
 
    return reg2d_grid->grid_search;
 }
+

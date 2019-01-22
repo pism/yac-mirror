@@ -2214,3 +2214,4 @@ int yac_xml_redirect_stdout() {
 }
 
 #endif
+

@@ -286,3 +286,4 @@ void yac_delete_field_interpolation(struct field_interpolation * interpolation) 
 
    interpolation->vtable->delete(interpolation);
 }
+

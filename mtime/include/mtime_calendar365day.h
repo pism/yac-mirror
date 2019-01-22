@@ -35,3 +35,4 @@ getJulianFromDate365(struct _datetime* gd, struct _julianday *jd);
 #endif
 
 /*! \endcond */
+

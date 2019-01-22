@@ -47,3 +47,4 @@ struct communicator * yac_named_local_comm_new(
    // is problematic for local comms
 int yac_is_local_comm(struct communicator * comm);
 #endif // COMMUNICATOR_LOCAL_H
+

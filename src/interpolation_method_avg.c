@@ -1302,3 +1302,4 @@ void delete_interpolation_method_avg(struct interpolation_method * method) {
    method_avg->finish_callback = callback;
    method_avg->finish_user_data = user_data;
 }
+

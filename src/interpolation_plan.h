@@ -253,3 +253,4 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
 void yac_free_interpolation_plan_element(struct interpolation_plan_element * plan);
 
 #endif // INTERPLOATION_PLAN_H
+

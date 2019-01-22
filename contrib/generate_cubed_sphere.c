@@ -499,3 +499,4 @@ struct grid * generate_cubed_sphere_grid(unsigned n) {
 
   return grid_copy;
 }
+

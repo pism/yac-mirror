@@ -2108,3 +2108,4 @@ void yac_delete_point_sphere_part_search(
    free(search->points);
    free(search);
 }
+

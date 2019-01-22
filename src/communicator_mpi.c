@@ -3336,3 +3336,4 @@ struct communicator * yac_mpi_comm_new() {
    return (struct communicator *)NULL;
 }
 #endif
+

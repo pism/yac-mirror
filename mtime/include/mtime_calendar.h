@@ -151,3 +151,4 @@ calendarToString(char *calendar);
  * @}
  */
 #endif
+

@@ -355,3 +355,4 @@ get_global_search(struct interpolation_method * method) {
    method_fixed->finish_callback = callback;
    method_fixed->finish_user_data = user_data;
 }
+

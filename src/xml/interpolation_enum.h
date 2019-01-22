@@ -62,3 +62,4 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
 char * yac_verified_interpolation(const char * interpolation);
 
 #endif /* INTERPOLATION_ENUM_H_ */
+

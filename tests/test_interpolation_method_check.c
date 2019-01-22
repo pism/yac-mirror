@@ -401,3 +401,4 @@ static void do_search_callback(
   UNUSED(coordinates_xyz);
   ((unsigned*)user_data)[0] = num_points;
 }
+

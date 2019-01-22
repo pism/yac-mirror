@@ -101,3 +101,4 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
                                       unsigned partial_coverage);
 
 #endif // INTERPOLATION_METHOD_AVG_H
+

@@ -632,3 +632,4 @@ generate_ref_weights() {
           [tgt_address_file[i][j][k]/NUM_CELLS_X]
           [tgt_address_file[i][j][k]%NUM_CELLS_X][k] = weights_file[i][j][k];
 }
+

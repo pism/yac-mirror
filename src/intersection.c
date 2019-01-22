@@ -1859,3 +1859,4 @@ int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
          exit(EXIT_FAILURE);
    };
 }
+

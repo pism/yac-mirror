@@ -32,3 +32,4 @@ void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, i
 void read_fortran_data ( double * cell_data, struct fieldMetadata fieldInfo, FILE *fileId);
 
 #endif
+

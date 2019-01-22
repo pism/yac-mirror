@@ -49,3 +49,4 @@ yac_new_interpolation_method_fixed(double fixed_value,
                                    struct global_search * search);
 
 #endif // INTERPOLATION_METHOD_FIXED_H
+

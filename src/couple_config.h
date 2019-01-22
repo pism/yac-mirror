@@ -95,3 +95,4 @@ struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
 void yac_free_couple_config();
 
 #endif // COUPLE_CONFIG_H
+

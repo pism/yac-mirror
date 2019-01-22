@@ -145,3 +145,4 @@ int yac_point_sphere_part_search_bnd_circle_contains_points(
   struct point_sphere_part_search * search, struct bounding_circle circle);
 
 #endif // SPHERE_PART_H
+

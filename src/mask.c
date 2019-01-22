@@ -52,3 +52,4 @@ void yac_free_mask(struct mask * mask) {
    free(mask->mask);
    mask->mask = NULL;
 }
+

@@ -905,3 +905,4 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
     *ranks = realloc(tmp_ranks, tmp_num_ranks * sizeof(*tmp_ranks));
   }
 }
+

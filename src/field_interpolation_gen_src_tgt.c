@@ -322,3 +322,4 @@ field_interpolation_src_tgt_delete(struct field_interpolation * interpolation) {
    yac_delete_field_interpolation(inter_src_tgt->inter_tgt);
    free(interpolation);
 }
+

@@ -271,3 +271,4 @@ static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
             yac_gcxgc, yac_gcxgc_vec);
 }
+

@@ -573,3 +573,4 @@ static void submain_1(struct communicator * global_comm,
    for (unsigned i = 0; i < 2; ++i)
       yac_delete_grid(grid[i]);
 }
+

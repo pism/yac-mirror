@@ -45,3 +45,4 @@ void yac_write_grid_cells_to_file(
   size_t num_points_per_edge);
 
 #endif // GRID2VTK_H
+

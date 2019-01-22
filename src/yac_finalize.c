@@ -48,3 +48,4 @@ void yac_finalize ( ) {
   yac_xml_destroy_config_xml();
 #endif
 }
+

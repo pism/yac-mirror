@@ -1099,3 +1099,4 @@ void yac_compute_bnd_triangle(
   double * vertices, size_t num_vertices, double * triangle, size_t num_tests);
 
 #endif // GEOMETRY_H
+

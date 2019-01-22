@@ -39,3 +39,4 @@ return(pow);
 #ifdef __cplusplus
 }
 #endif
+

@@ -47,3 +47,4 @@ int double_are_equal(double a, double b);
 int double_are_unequal(double a, double b);
 
 #endif // TEST_COMMON_H
+

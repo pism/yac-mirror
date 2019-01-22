@@ -165,3 +165,4 @@ void yac_delete_grid_search (struct grid_search * search) {
 
    search->vtable->delete_grid_search(search);
 }
+

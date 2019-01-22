@@ -105,3 +105,4 @@ void yac_interpolation_method_get_do_search_callback(
   char const * key, func_do_search * do_search_callback, void ** user_data);
 
 #endif // INTERPOLATION_METHOD_CHECK_H
+

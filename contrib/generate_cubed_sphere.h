@@ -42,3 +42,4 @@ void generate_cubed_sphere_grid_information(
 struct grid * generate_cubed_sphere_grid(unsigned n);
 
 #endif // GENERATE_CUBED_SPHERE_H
+

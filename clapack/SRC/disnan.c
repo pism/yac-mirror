@@ -50,3 +50,4 @@ logical disnan_(doublereal *din)
     ret_val = dlaisnan_(din, din);
     return ret_val;
 } /* disnan_ */
+

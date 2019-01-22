@@ -76,3 +76,4 @@ struct grid * yac_generate_edge_grid_reg2d_common(
   double * coordinates_x, double * coordinates_y);
 
 #endif // GRID_REG2D_COMMON_H
+

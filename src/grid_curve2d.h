@@ -42,3 +42,4 @@ struct grid * yac_unpack_curve2d_grid(
   void * buffer, int buffer_size, int * position, struct communicator * comm);
 
 #endif // GRID_CURVE2D_H
+

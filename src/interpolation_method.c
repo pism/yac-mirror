@@ -573,3 +573,4 @@ void yac_sort_points(
   free(tmp_coordinates_xyz);
   free(orig_order);
 }
+

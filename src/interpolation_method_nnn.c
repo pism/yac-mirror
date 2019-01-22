@@ -1373,3 +1373,4 @@ set_finish_callback(struct interpolation_method * method,
    method_nnn->finish_callback = callback;
    method_nnn->finish_user_data = user_data;
 }
+

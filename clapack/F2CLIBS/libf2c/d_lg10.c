@@ -19,3 +19,4 @@ return( log10e * log(*x) );
 #ifdef __cplusplus
 }
 #endif
+

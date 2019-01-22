@@ -2149,3 +2149,4 @@ set_finish_callback(struct interpolation_method * method,
   method_spmap->finish_callback = callback;
   method_spmap->finish_user_data = user_data;
 }
+

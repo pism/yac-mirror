@@ -252,3 +252,4 @@ double yac_planar_3dcell_area (struct grid_cell cell);
 double yac_huiliers_area(struct grid_cell cell);
 
 #endif // AREA_H
+

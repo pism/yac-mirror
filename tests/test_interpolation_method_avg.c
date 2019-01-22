@@ -1363,3 +1363,4 @@ static double compute_distance_weighted_ref_value(
 
   return ref_value / inv_dist_sum;
 }
+

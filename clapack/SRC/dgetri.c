@@ -262,3 +262,4 @@ static doublereal c_b22 = 1.;
 /*     End of DGETRI */
 
 } /* dgetri_ */
+

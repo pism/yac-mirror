@@ -47,3 +47,4 @@ struct grid * yac_unpack_reg2d_grid(
   void * buffer, int buffer_size, int * position, struct communicator * comm);
 
 #endif // GRID_REG2D_H
+

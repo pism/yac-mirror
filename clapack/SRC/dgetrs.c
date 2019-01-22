@@ -184,3 +184,4 @@ static integer c_n1 = -1;
 /*     End of DGETRS */
 
 } /* dgetrs_ */
+

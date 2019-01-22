@@ -358,3 +358,4 @@ static void check_dep_lists(struct dep_list * lists[2]) {
 
    free(results[0]), free(results[1]);
 }
+

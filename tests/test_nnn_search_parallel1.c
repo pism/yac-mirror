@@ -657,3 +657,4 @@ struct request_point * generate_ref_request_points (
 
   return request_points;
 }
+

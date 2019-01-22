@@ -163,3 +163,4 @@ char * yac_get_event_coupling_timestep ( int event_id, char * timedelta_str );
 char * yac_get_event_model_timestep ( int event_id, char * timedelta_str );
 
 #endif
+

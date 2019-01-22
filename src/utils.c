@@ -104,3 +104,4 @@ unsigned int yac_hash(const char *str) {
     h = MULT * h + *str;
   return h % NHASH;
 }
+

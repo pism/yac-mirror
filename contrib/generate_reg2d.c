@@ -33,3 +33,4 @@ void generate_reg2d_decomp(int num_points[2], int total_num_procs, int * num_pro
   num_procs[0] = prev_num_procs[0];
   num_procs[1] = prev_num_procs[1];
 }
+

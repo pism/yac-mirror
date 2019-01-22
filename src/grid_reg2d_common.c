@@ -672,3 +672,4 @@ struct grid * yac_generate_edge_grid_reg2d_common(
 
   return grid;
 }
+

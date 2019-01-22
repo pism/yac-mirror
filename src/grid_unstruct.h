@@ -47,3 +47,4 @@ void yac_unstruct_grid_set_cell_to_vertex_by_user(
   struct grid * grid, unsigned cell_to_vertex_by_user);
 
 #endif // GRID_UNSTRUCT_H
+

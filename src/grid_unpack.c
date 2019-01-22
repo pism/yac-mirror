@@ -61,3 +61,4 @@ struct grid * yac_unpack_grid(void * buffer, int buffer_size, int * position,
     return NULL;
   }
 }
+

@@ -1538,3 +1538,4 @@ getEventisLastInYear(struct _event* e)
   else
     return false;
 }
+

@@ -60,3 +60,4 @@ void yac_init_mask(struct mask * mask, unsigned const * mask_values,
 void yac_free_mask(struct mask * mask);
 
 #endif // MASK_H
+

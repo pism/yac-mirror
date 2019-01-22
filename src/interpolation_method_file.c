@@ -2955,3 +2955,4 @@ set_finish_callback(struct interpolation_method * method,
   method_file->finish_callback = callback;
   method_file->finish_user_data = user_data;
 }
+

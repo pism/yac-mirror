@@ -245,3 +245,4 @@ void yac_component_delete(struct component * comp) {
 void yac_components_new_first_call_reset() {
   yac_components_new_first_call = 1;
 }
+

@@ -174,3 +174,4 @@ void vtk_write_point_scalars_double(VTK_FILE * vtk_file, double * scalars,
 void vtk_close(VTK_FILE * vtk_file);
 
 #endif // VTK_OUTPUT_H
+

@@ -181,3 +181,4 @@ getJulianFromDate365(struct _datetime *d365, struct _julianday* jd)
 else
   return NULL;
 }
+

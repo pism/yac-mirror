@@ -24,3 +24,4 @@ struct grid * read_cube_csv_grid(char * filename);
 void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
                                     int * nbr_cells, int ** cell_to_vertex,
                                     double ** x_vertices, double ** y_vertices);
+

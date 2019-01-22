@@ -237,3 +237,4 @@ void yac_get_field(struct field_interpolation * interpolation, double *** data, 
 void yac_delete_field_interpolation(struct field_interpolation * interpolation);
 
 #endif // FIELD_INTERPOLATION_GEN_H
+

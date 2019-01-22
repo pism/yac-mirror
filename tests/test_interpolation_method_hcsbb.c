@@ -1396,3 +1396,4 @@ static void compute_field_data(
 
   free(vertices);
 }
+

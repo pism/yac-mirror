@@ -1028,3 +1028,4 @@ void bucket_search_do_point_search_p4 (struct grid_search * search,
                                             coordinate_xyz, n_points,
                                             points_size, points);
 }
+

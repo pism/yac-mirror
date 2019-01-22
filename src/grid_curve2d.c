@@ -1003,3 +1003,4 @@ static int cell_contains_non_gc_edge_curve2d(
 
   return 0;
 }
+

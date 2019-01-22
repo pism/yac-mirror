@@ -61,3 +61,4 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                       int ** cell_mask,
                                       int ** global_cell_id_rank, int ** global_corner_id,
                                       int ** global_corner_id_rank, int rank, int size);
+

@@ -787,3 +787,4 @@ void yac_comm_check(struct communicator * comm);
 void yac_comm_finalize();
 
 #endif // COMMUNICATOR_H
+

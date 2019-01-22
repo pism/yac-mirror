@@ -101,3 +101,4 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_NNN_H
+

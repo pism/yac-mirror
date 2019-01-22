@@ -557,3 +557,4 @@ void yac_delete_grid(struct grid * grid) {
    else
       yac_internal_abort_message("ERROR: missing implementation for delete_grid", __FILE__, __LINE__);
 }
+

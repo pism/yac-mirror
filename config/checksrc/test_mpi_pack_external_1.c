@@ -86,3 +86,4 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
       MPI_Abort(comm, error_code);
    }
 }
+

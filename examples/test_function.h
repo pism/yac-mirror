@@ -56,3 +56,4 @@ static inline double test_func_point(struct point p) {
 }
 
 #endif // TEST_FUNCTION
+

@@ -84,3 +84,4 @@ s_cat(char *lp, char *rpp[], ftnint rnp[], ftnint *np, ftnlen ll)
 #ifdef __cplusplus
 }
 #endif
+

@@ -4448,3 +4448,4 @@ field_interpolation_src_delete(struct field_interpolation * interpolation) {
 
    free(interpolation);
 }
+

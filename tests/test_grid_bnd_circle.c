@@ -198,3 +198,4 @@ static unsigned point_in_circle(
 
    return compare_angles(angle, inc_angle) <= 0;
 }
+

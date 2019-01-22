@@ -376,3 +376,4 @@ void vtk_close(VTK_FILE * vtk_file) {
 
    free(vtk_file);
 }
+

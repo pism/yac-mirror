@@ -596,3 +596,4 @@ generate_ref_weights() {
   for (unsigned i = 0; i < num_links_file; ++i)
     ref_weights[tgt_address_file[i] * 4 + (i & 3)] = weights_file[i];
 }
+

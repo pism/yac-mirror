@@ -56,3 +56,4 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   return;
 }
+

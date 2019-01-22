@@ -55,3 +55,4 @@ void s_copy(register char *a, register char *b, ftnlen la, ftnlen lb)
 #ifdef __cplusplus
 }
 #endif
+

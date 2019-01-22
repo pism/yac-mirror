@@ -79,3 +79,4 @@ verify_string_duration(const char* test_string, struct iso8601_duration* dummy_i
 #endif
 
 /*! \endcond */
+

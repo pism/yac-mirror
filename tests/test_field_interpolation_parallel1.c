@@ -544,3 +544,4 @@ static void target_main(struct communicator * global_comm,
 
    yac_reset_interpolation_method();
 }
+

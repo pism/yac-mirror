@@ -298,3 +298,4 @@ char const * yac_get_remote_component_name(struct global_search * search);
 void yac_global_search_delete(struct global_search * search);
 
 #endif // GLOBAL_SEARCH_H
+

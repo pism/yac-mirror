@@ -504,3 +504,4 @@ void yac_remove_dependencies(
               yac_get_total_num_dependencies(dep) *
               sizeof(dep->dependencies[0]));
 }
+

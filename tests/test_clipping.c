@@ -5926,3 +5926,4 @@ static void test_clipping(struct grid_cell cells[2],
   }
   yac_free_grid_cell(&overlap_cell);
 }
+

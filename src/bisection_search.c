@@ -141,3 +141,4 @@ void yac_bisection_search (double const * data, unsigned data_length,
 
    } // i
 }
+

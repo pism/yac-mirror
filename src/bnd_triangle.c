@@ -268,3 +268,4 @@ void yac_compute_bnd_triangle(
   compute_triangle(
     &best_a[0], &x_middle[0], &best_x_t[0][0], (double(*)[3])triangle);
 }
+

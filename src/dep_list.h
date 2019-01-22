@@ -221,3 +221,4 @@ int yac_dep_list_pack_size(struct dep_list * list, struct communicator * comm);
 void yac_dep_list_delete(struct dep_list * list);
 
 #endif // DEP_LIST_H
+

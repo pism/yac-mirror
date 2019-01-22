@@ -352,3 +352,4 @@ LAPACKE_dsytri_work(int matrix_order, char UPLO, int N,
 #endif
 
 #endif // YAC_LAPACK_INTERFACE_H
+

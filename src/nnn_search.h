@@ -159,3 +159,4 @@ unsigned yac_nnn_search_wait(struct nnn_search * search);
 void yac_nnn_search_delete(struct nnn_search * search);
 
 #endif // NNN_SEARCH_H
+

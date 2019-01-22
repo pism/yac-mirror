@@ -257,3 +257,4 @@ void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
   free(out);
 }
 #endif
+

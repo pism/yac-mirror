@@ -528,3 +528,4 @@ fmt_bg(Void)
 #ifdef __cplusplus
 }
 #endif
+

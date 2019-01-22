@@ -301,3 +301,4 @@ void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
 void yac_coupling_field_delete(struct coupling_field * cpl_field);
 
 #endif // FIELDS_H
+

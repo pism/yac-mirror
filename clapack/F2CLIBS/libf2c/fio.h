@@ -139,3 +139,4 @@ extern OFF_T f__hiwater;	/* so TL doesn't confuse us */
 #define INT	8
 
 #define buf_end(x) (x->_flag & _IONBF ? x->_ptr : x->_base + BUFSIZ)
+

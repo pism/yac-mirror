@@ -194,3 +194,4 @@ void yac_compute_concave_overlap_info (size_t N,
 void yac_correct_weights (size_t N, double * weight);
 
 #endif // CLIPPING_H
+

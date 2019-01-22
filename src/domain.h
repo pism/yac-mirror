@@ -379,3 +379,4 @@ void yac_get_matching_domain_neighbours(struct domain domain,
 void yac_free_domain(struct domain * domain);
 
 #endif // DOMAIN_H
+

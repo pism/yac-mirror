@@ -194,3 +194,4 @@ void yac_new_field_interpolation_gen_src_tgt_mask_2(
   struct field_interpolation_gen ** interp_gen_tgt, int mapping_on_source);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_TGT_H
+

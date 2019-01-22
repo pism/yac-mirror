@@ -1595,3 +1595,4 @@ static void generate_overlap_cell(struct point_list * list,
     curr = curr->next;
   }
 }
+

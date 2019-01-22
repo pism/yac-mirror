@@ -116,3 +116,4 @@ yac_new_interpolation_method_patch_smooth_mask ( struct global_search * search,
                                           unsigned use_source_mask );
 
 #endif // INTERPOLATION_METHOD_PATCH_SMOOTH_H
+

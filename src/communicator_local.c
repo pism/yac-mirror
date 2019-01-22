@@ -1734,3 +1734,4 @@ int yac_is_local_comm(struct communicator * comm) {
 
    return comm->vtable == &local_communicator_vtable;
 }
+

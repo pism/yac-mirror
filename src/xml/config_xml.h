@@ -1552,3 +1552,4 @@ int yac_xml_get_transient_collection_size(const int component_id, const int tran
 
 
 #endif /* CONFIG_XML_H */
+

@@ -157,3 +157,4 @@ char * yac_verified_interpolation(const char * interpolation) {
       return NULL;
    }
 }
+

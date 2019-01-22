@@ -321,3 +321,4 @@ void yac_write_grid_cells_to_file(
   free(num_points_per_cell);
   free(points);
 }
+

@@ -144,3 +144,4 @@ void yac_redirstdout ( const char *filestem, int lenstr,
         free (ename);
         free (sname);
 }
+

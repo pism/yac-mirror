@@ -705,3 +705,4 @@ static struct grid * create_grid(struct grid_config grid_config) {
       return NULL;
   }
 }
+

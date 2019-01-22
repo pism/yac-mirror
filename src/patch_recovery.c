@@ -1142,3 +1142,4 @@ static int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d
   return 0;
 
 }
+

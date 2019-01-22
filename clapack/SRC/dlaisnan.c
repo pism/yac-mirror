@@ -56,3 +56,4 @@ logical dlaisnan_(doublereal *din1, doublereal *din2)
     ret_val = *din1 != *din2;
     return ret_val;
 } /* dlaisnan_ */
+

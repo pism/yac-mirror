@@ -33,3 +33,4 @@ getJulianFromDateGregorian(struct _datetime* gd, struct _julianday *jd);
 #endif
 
 /*! \endcond */
+

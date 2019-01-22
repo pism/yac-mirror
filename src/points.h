@@ -131,3 +131,4 @@ void yac_get_point_coordinates (struct points * points, unsigned local_point_id,
 void yac_free_points(struct points * points);
 
 #endif // POINTS_H
+

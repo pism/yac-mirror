@@ -53,3 +53,4 @@ MPI_Comm yac_get_comm_mpi(struct communicator * comm);
 #endif
 struct communicator * yac_mpi_comm_new();
 #endif // COMMUNICATOR_MPI_H
+

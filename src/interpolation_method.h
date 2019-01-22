@@ -302,3 +302,4 @@ void yac_sort_points(
 void yac_reset_interpolation_method(void);
 
 #endif //INTERPOLATION_METHOD_H
+

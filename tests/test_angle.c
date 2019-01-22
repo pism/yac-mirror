@@ -268,3 +268,4 @@ static void check_compare_angles(double dble_angle_a, double dble_angle_b,
   if (ret != compare_double(temp[0], temp[1]))
     PUT_ERR("error in sin_cos_angle_to_dble");
 }
+

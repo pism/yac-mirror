@@ -108,3 +108,4 @@ L60:
     ret_val = dtemp;
     return ret_val;
 } /* ddot_ */
+

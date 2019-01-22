@@ -33,3 +33,4 @@ int getRepetitions (const char *repetitionString);
  * @}
  */
 
+

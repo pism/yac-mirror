@@ -422,3 +422,4 @@ static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
 
   return num_configs;
 }
+

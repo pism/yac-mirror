@@ -72,3 +72,4 @@ yac_search_interval_tree(struct interval_node tree[], size_t num_nodes,
                          struct interval query, struct overlaps *overlaps);
 
 #endif
+

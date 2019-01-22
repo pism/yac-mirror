@@ -163,3 +163,4 @@ getJulianFromDate360(struct _datetime *d360, struct _julianday *jd)
 else
   return NULL;
 }
+

@@ -696,3 +696,4 @@ static void comm_op_or(void * invec, void * inoutvec, unsigned count,
 
 func_comm_op COMM_OP_SUM = comm_op_sum;
 func_comm_op COMM_OP_OR  = comm_op_or;
+

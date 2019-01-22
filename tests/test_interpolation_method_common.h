@@ -48,3 +48,4 @@ void delete_interpolation_method_data_request_stack(
    unsigned num_points_per_subdomain);
 
 #endif // TEST_INTERPOLATION_METHOD_COMMON_H
+

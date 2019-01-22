@@ -66,3 +66,4 @@ yac_new_interpolation_method_file(struct global_search * search,
                                   unsigned io_proc_step);
 
 #endif // INTERPOLATION_METHOD_FILE_H
+

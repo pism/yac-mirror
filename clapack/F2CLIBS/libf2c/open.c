@@ -299,3 +299,4 @@ fk_open(int seq, int fmt, ftnint n)
 #ifdef __cplusplus
 }
 #endif
+

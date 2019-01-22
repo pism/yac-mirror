@@ -116,3 +116,4 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        char const * ref_tgt_grid_name);
 
 #endif // WEIGHT_FILE_COMMON_H
+

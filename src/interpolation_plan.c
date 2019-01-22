@@ -1288,3 +1288,4 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
   *num_tgt_per_fixed_value = tmp_num_tgt_per_fixed_value;
   *num_fixed_values = num_unique_fixed_values;
 }
+

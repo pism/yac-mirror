@@ -61,3 +61,4 @@ void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
                                             double *, double *, double *));
 
 #endif // TEST_CXC_H
+

@@ -2634,3 +2634,4 @@ void yac_global_search_delete(struct global_search * search) {
 
    free(search);
 }
+

@@ -679,3 +679,4 @@ yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
   return tgt_to_src_cells;
 
 }
+

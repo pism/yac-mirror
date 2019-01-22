@@ -2289,3 +2289,4 @@ static void barrier_callback(
 
   ++*((unsigned*)orig_data);
 }
+

@@ -351,3 +351,4 @@ static unsigned point_in_circle(double point[3], struct bounding_circle circle) 
       compare_angles(
          get_vector_angle_2(circle.base_vector, point), inc_angle) <= 0;
 }
+

@@ -1786,3 +1786,4 @@ void yac_unstruct_grid_set_cell_to_vertex_by_user(
 
   unstruct_grid->cell_to_vertex_by_user = cell_to_vertex_by_user;
 }
+

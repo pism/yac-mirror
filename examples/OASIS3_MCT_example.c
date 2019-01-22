@@ -351,3 +351,4 @@ static void setup_process_config() {
     config_per_global_rank[rank].grid_idx[0] = -1;
   }
 }
+

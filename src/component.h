@@ -60,3 +60,4 @@ void yac_component_delete(struct component * component);
 void yac_components_new_first_call_reset();
 
 #endif
+

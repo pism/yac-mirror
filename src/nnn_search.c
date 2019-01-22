@@ -1408,3 +1408,4 @@ void yac_nnn_search_delete(struct nnn_search * search) {
 
   free(search);
 }
+

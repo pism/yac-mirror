@@ -66,3 +66,4 @@ yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
                                           struct points * points);
 
 #endif // GRID_SEARCH_UTILS_H
+

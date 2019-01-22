@@ -1530,3 +1530,4 @@ static int compare_area(double a, double b) {
   if (diff < tol) return 0;
   else return (a > b) - (a < b);
 }
+

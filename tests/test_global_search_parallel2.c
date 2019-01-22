@@ -346,3 +346,4 @@ static void target_main(struct communicator * global_comm,
    yac_free_domain(&domain);
    yac_delete_grid(grid);
 }
+

@@ -234,3 +234,4 @@ struct dep_list * yac_do_bnd_circle_search (struct grid_search * search,
 void yac_delete_grid_search(struct grid_search * search);
 
 #endif
+

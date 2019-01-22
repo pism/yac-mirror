@@ -49,3 +49,4 @@ char *f__icvt(longint value, int *ndigit, int *sign, int base)
 #ifdef __cplusplus
 }
 #endif
+

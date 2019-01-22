@@ -454,3 +454,4 @@ static void nnn_finish_callback(
   yac_nnn_search_free_request_points(request_points, num_points);
   free(request_points);
 }
+

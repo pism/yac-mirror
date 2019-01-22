@@ -104,3 +104,4 @@ static void trailer ( FILE *fileId ) {
   printf("trailer: %i bytes \n", tail);
 #endif
 }
+

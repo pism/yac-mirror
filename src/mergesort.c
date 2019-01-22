@@ -176,3 +176,4 @@ void yac_mergesort(void * base, size_t num, size_t size,
   free(runs);
   free(buffer);
 }
+

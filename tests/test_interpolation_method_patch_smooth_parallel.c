@@ -684,3 +684,4 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
 
   return value;
 }
+

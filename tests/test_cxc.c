@@ -326,3 +326,4 @@ void test_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
                 lon_ref_q*YAC_RAD, lat_ref_q*YAC_RAD, ref_ret_val,
                 intersect_func, intersect_func_vec);
 }
+

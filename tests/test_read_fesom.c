@@ -162,3 +162,4 @@ static void check_grid(struct grid * grid) {
     if (yac_get_num_cell_corners(grid, i) != ref_num_corners_per_cell[i])
       PUT_ERR("wrong number of corners per CELL");
 }
+

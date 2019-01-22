@@ -373,3 +373,4 @@ double yac_patch_value_alt1 ( unsigned num_points, unsigned num_coeff, double *P
 double yac_patch_value_alt2 ( unsigned num_coeff, double *PT, double *a );
 
 #endif // PATCH_RECOVERY_H
+

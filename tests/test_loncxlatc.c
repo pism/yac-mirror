@@ -303,3 +303,4 @@ static void test_loncxlatc(double lon_a, double lat_a, double lon_b, double lat_
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
             yac_loncxlatc, yac_loncxlatc_vec);
 }
+
