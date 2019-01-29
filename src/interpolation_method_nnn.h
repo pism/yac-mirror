@@ -52,6 +52,8 @@ enum yac_nnn_reduction_type {
   NNN_RBF,               //!< radial basis functions
 };
 
+#define YAC_DEFAULT_RBF_SCALE (1.487973e+01)
+
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
  * @param[in] search         global search object that is to be used for the
@@ -63,6 +65,9 @@ enum yac_nnn_reduction_type {
  * @param[in] reduction_type reduction type used to compute a target point based
  *                           on n source points
  * @param[in] n              number of nearest neighbours per target point
+ * @param[in] rbf_scale      scaling factor for rbf kernel (only used if
+ *                           reduction_type == NNN_RBF) has to be identical on
+ *                           all processes
  * @param[in] points_idx     which points set of the domain is to be used for the
  *                           interpolation
  *
@@ -76,7 +81,8 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  struct points *** points,
                                  unsigned num_pointsets,
                                  enum yac_nnn_reduction_type reduction_type,
-                                 unsigned n, unsigned points_idx);
+                                 unsigned n, double rbf_scale,
+                                 unsigned points_idx);
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
@@ -89,6 +95,9 @@ yac_new_interpolation_method_nnn(struct global_search * search,
  * @param[in] reduction_type  reduction type used to compute a target point
  *                            based on n source points
  * @param[in] n               number of nearest neighbours per target point
+ * @param[in] rbf_scale      scaling factor for rbf kernel (only used if
+ *                           reduction_type == NNN_RBF) has to be identical on
+ *                           all processes
  * @param[in] points_idx      which points set of the domain is to be used for
  *                            the interpolation
  * @param[in] use_source_mask specifies how to handle masked source points
@@ -105,7 +114,8 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
                                       enum yac_nnn_reduction_type reduction_type,
-                                      unsigned n, unsigned points_idx,
+                                      unsigned n, double rbf_scale,
+                                      unsigned points_idx,
                                       unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_NNN_H

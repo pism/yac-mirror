@@ -315,6 +315,7 @@ generate_interpolation_method_stack(
               .n_nearest_neighbor.reduction_type,
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.nn,
+            YAC_DEFAULT_RBF_SCALE,
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.points_idx,
             transient->data.src.use_source_mask);

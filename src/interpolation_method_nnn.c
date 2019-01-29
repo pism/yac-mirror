@@ -1114,7 +1114,8 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
                                       enum yac_nnn_reduction_type reduction_type,
-                                      unsigned n, unsigned points_idx,
+                                      unsigned n, double rbf_scale,
+                                      unsigned points_idx,
                                       unsigned use_source_mask) {
 
    // ensure that the right point data is available
@@ -1142,7 +1143,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->finish_user_data = NULL;
    method->reduction_type = reduction_type;
    method->n = n;
-   method->rbf_scale = 1.487973e+01;
+   method->rbf_scale = rbf_scale;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
 
@@ -1177,7 +1178,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       generate_tag_string(
          unique_nnn_string, str_buf_size, str_base_str, source_comp_name,
          target_comp_name, source_domain_name, target_domain_name, stack_name,
-         points_idx, reduction_type, n, use_source_mask, method->rbf_scale,
+         points_idx, reduction_type, n, use_source_mask, rbf_scale,
          yac_get_unique_id_interpolation_method(
             (struct interpolation_method *)method), str_nnn_search);
    }
@@ -1197,13 +1198,14 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  struct points *** points,
                                  unsigned num_pointsets,
                                  enum yac_nnn_reduction_type reduction_type,
-                                 unsigned n, unsigned points_idx) {
+                                 unsigned n, double rbf_scale,
+                                 unsigned points_idx) {
 
    unsigned use_source_mask = 0;
 
    return (struct interpolation_method *)yac_new_interpolation_method_nnn_mask(
       search, domain, stack_name, points, NULL, num_pointsets, reduction_type,
-      n, points_idx, use_source_mask);
+      n, rbf_scale, points_idx, use_source_mask);
 }
 
 static void finish_nnn_callback(

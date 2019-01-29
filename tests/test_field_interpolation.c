@@ -413,7 +413,7 @@ int main(void) {
          method_nnn =
           yac_new_interpolation_method_nnn(
             search[0], &l_domain_p1, "nnn stack", points_set + 0, num_pointsets,
-            reduction_type, n, points_idx);
+            reduction_type, n, YAC_DEFAULT_RBF_SCALE, points_idx);
 
       //---------------------------
       // set up field interpolation
@@ -652,7 +652,7 @@ int main(void) {
          method_nnn =
           yac_new_interpolation_method_nnn(
             search[1], &l_domain_p2, "nnn stack", points_set + 2,
-            num_pointsets, reduction_type, n, points_idx);
+            num_pointsets, reduction_type, n, YAC_DEFAULT_RBF_SCALE, points_idx);
 
       //---------------------------‚
       // set up field interpolation
