@@ -943,18 +943,17 @@ void generate_transient_src(struct transient * transient) {
       case (RADIAL_BASIS_FUNCTION):
       {
 
-        int nn = 9;
+        int nn;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx, i,
-                                                "n") == 0)
-          yac_internal_abort_message(
-            "ERROR: start_search: RADIAL_BASIS_FUNCTION requires n!",
-            __FILE__, __LINE__ );
-
-        nn =
-          yac_xml_get_interpolation_parameter_value_int(
-            transient->couple_idx, transient->transient_idx, i, "n" );
+                                                "n")) {
+          nn =
+            yac_xml_get_interpolation_parameter_value_int(
+              transient->couple_idx, transient->transient_idx, i, "n" );
+        } else {
+          nn = 9;
+        }
 
         enum yac_nnn_reduction_type reduction_type = NNN_RBF;
 
