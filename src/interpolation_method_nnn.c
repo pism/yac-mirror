@@ -801,8 +801,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
            malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*distance_matrix));
          double * A =
            malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A));
-         double * A_inv =
-           malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A_inv));
+         double * A_inv = A;
          double * a = malloc(num_src_per_tgt * sizeof(*a));
 
          for (unsigned i = 0; i < num_interpolated_points; ++i) {
@@ -840,7 +839,6 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             }
 
             // compute inverse of A
-            memcpy(A_inv, A, num_src_per_tgt * num_src_per_tgt * sizeof(*A));
             inverse(A_inv, num_src_per_tgt);
 
             // compute a[NUM_NEIGH]
@@ -868,7 +866,6 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
          }
 
          free(a);
-         free(A_inv);
          free(A);
          free(distance_matrix);
          break;
@@ -1506,4 +1503,3 @@ set_finish_callback(struct interpolation_method * method,
    method_nnn->finish_callback = callback;
    method_nnn->finish_user_data = user_data;
 }
-
