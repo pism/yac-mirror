@@ -820,6 +820,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             if (sum_d > 0.0)
               scale_d =
                 ((double)((num_src_per_tgt - 1) * num_src_per_tgt)) / sum_d;
+            scale_d /= rbf_scale;
             for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j)
               distance_matrix[j] *= scale_d;
 
@@ -829,7 +830,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j) {
               double d = distance_matrix[j];
               // gauß rbf kernel
-              A[j] = exp(-1.0 * (d / rbf_scale) * (d / rbf_scale));
+              A[j] = exp(-1.0 * d * d);
             }
 
             // compute inverse of A
@@ -847,7 +848,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             for (int j = 0; j < num_src_per_tgt; ++j) {
               double d = acos(tgt_results[i].results[j].cos_angle) * scale_d;
               // gauß rbf kernel
-              a[j] = exp(-1.0 * (d / rbf_scale) * (d / rbf_scale));
+              a[j] = exp(-1.0 * d * d);
             }
 
             // compute weights
