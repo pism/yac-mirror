@@ -797,14 +797,15 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
       case (NNN_RBF): {
 
-         double * distance_matrix =
-           malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*distance_matrix));
          double * A =
            malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A));
+         double * distance_matrix = A;
          double * A_inv = A;
          double * a = malloc(num_src_per_tgt * sizeof(*a));
 
          for (unsigned i = 0; i < num_interpolated_points; ++i) {
+
+           double sum_d = 0.0, scale_d = 1.0;
 
            // compute distance matrix for all found source points
            for (int j = 0; j < num_src_per_tgt; ++j) {
@@ -815,60 +816,57 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
                                   tgt_results[i].results[k].coordinate_xyz);
                distance_matrix[k + j * num_src_per_tgt] = d;
                distance_matrix[j + k * num_src_per_tgt] = d;
+               sum_d += d;
              }
            }
 
-            // compute and apply scale factor for distance matrix
-            double sum_d = 0.0, scale_d = 1.0;
-            for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j)
-              sum_d += distance_matrix[j];
-            if (sum_d > 0.0)
-              scale_d =
-                ((double)((num_src_per_tgt - 1) * num_src_per_tgt)) / sum_d;
-            scale_d /= rbf_scale;
-            for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j)
-              distance_matrix[j] *= scale_d;
+           // compute and apply scale factor for distance matrix
+           if (sum_d > 0.0)
+             scale_d =
+               ((double)((num_src_per_tgt - 1) * num_src_per_tgt)) / (2.0 * sum_d);
+           scale_d /= rbf_scale;
 
-            // compute matrix A[num_src_per_tgt][num_src_per_tgt]
-            // with A = rbf(distance_matrix)
-            //      rbf(a) => Radial basis function
-            for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j) {
-              double d = distance_matrix[j];
-              // gauß rbf kernel
-              A[j] = exp(-1.0 * d * d);
-            }
+           double sq_scale_d = scale_d * scale_d;
 
-            // compute inverse of A
-            inverse(A_inv, num_src_per_tgt);
+           // compute matrix A[num_src_per_tgt][num_src_per_tgt]
+           // with A = rbf(distance_matrix)
+           //      rbf(a) => Radial basis function
+           for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j) {
+             double d = distance_matrix[j];
+             // gauß rbf kernel
+             A[j] = exp(-1.0 * d * d * sq_scale_d);
+           }
 
-            // compute a[NUM_NEIGH]
-            // with a_i = rbf(d(x_i, y))
-            //      x => vector containing the coordinates of the
-            //           num_src_per_tgt nearest neighbours of the current
-            //           target point
-            //      y => coordinates of target point
-            //      d(a, b) => great circle distance between point a and b
-            //      rbf(a) => Radial basis function
-            for (int j = 0; j < num_src_per_tgt; ++j) {
-              double d = acos(tgt_results[i].results[j].cos_angle) * scale_d;
-              // gauß rbf kernel
-              a[j] = exp(-1.0 * d * d);
-            }
+           // compute inverse of A
+           inverse(A_inv, num_src_per_tgt);
 
-            // compute weights
-            // with w_i = SUM(A_inv[i][j]*a[j]) // j = 0..num_src_per_tgt-1
-            for (int j = 0; j < num_src_per_tgt; ++j) {
-              weights[i*num_src_per_tgt+j] = 0.0;
-              for (int k = 0; k < num_src_per_tgt; ++k)
-                weights[i*num_src_per_tgt+j] +=
-                  A_inv[j*num_src_per_tgt+k] * a[k];
-            }
-         }
+           // compute a[NUM_NEIGH]
+           // with a_i = rbf(d(x_i, y))
+           //      x => vector containing the coordinates of the
+           //           num_src_per_tgt nearest neighbours of the current
+           //           target point
+           //      y => coordinates of target point
+           //      d(a, b) => great circle distance between point a and b
+           //      rbf(a) => Radial basis function
+           for (int j = 0; j < num_src_per_tgt; ++j) {
+             double d = acos(tgt_results[i].results[j].cos_angle);
+             // gauß rbf kernel
+             a[j] = exp(-1.0 * d * d * sq_scale_d);
+           }
 
-         free(a);
-         free(A);
-         free(distance_matrix);
-         break;
+           // compute weights
+           // with w_i = SUM(A_inv[i][j]*a[j]) // j = 0..num_src_per_tgt-1
+           for (int j = 0; j < num_src_per_tgt; ++j) {
+             weights[i*num_src_per_tgt+j] = 0.0;
+             for (int k = 0; k < num_src_per_tgt; ++k)
+               weights[i*num_src_per_tgt+j] +=
+                 A_inv[j*num_src_per_tgt+k] * a[k];
+           }
+        }
+
+        free(a);
+        free(A);
+        break;
       }
       default:
         yac_internal_abort_message(
