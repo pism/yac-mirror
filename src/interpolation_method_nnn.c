@@ -165,14 +165,15 @@ generate_tag_string(char * buf,  size_t buffer_size,
                     enum yac_nnn_reduction_type reduction_type,
                     unsigned n,
                     unsigned use_source_mask,
+                    double rbf_scale,
                     int unique_interpolation_method_id,
                     char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%u%d%u%u%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%u%d%u%u%e%d%s", tag_base_str,
                       source_comp_name, target_comp_name, source_domain_name,
                       target_domain_name, stack_name, points_idx,
-                      (int)reduction_type, n, use_source_mask,
+                      (int)reduction_type, n, use_source_mask, rbf_scale,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || (size_t)ret_val >= buffer_size)
@@ -224,7 +225,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_generator_string);
 
@@ -234,7 +235,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_a);
 
@@ -242,7 +243,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_b);
 
@@ -250,7 +251,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_a);
 
@@ -258,7 +259,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_b);
 
@@ -266,7 +267,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(tag_strings[4], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_results_a);
 
@@ -274,7 +275,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(tag_strings[5], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
-                       method->n, method->use_source_mask,
+                       method->n, method->use_source_mask, method->rbf_scale,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_results_b);
 
@@ -1163,11 +1164,12 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       str_buf_size += strlen(target_comp_name);
       str_buf_size += strlen(source_domain_name);
       str_buf_size += strlen(target_domain_name);
-      str_buf_size += strlen(stack_name) + 10 + 10 + 10 + 2 + 10 + 1;
+      str_buf_size += strlen(stack_name) + 10 + 10 + 10 + 2 + 16 + 10 + 1;
          // (+ 10) for points_idx
          // (+ 10) for reduction_type
          // (+ 10) for n
          // (+ 2)  for mask handling
+         // (+ 16) for rbf scale
          // (+ 10) for unique_method_id
          // (+ 1)  for '\0'
 
@@ -1175,7 +1177,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       generate_tag_string(
          unique_nnn_string, str_buf_size, str_base_str, source_comp_name,
          target_comp_name, source_domain_name, target_domain_name, stack_name,
-         points_idx, reduction_type, n, use_source_mask,
+         points_idx, reduction_type, n, use_source_mask, method->rbf_scale,
          yac_get_unique_id_interpolation_method(
             (struct interpolation_method *)method), str_nnn_search);
    }
