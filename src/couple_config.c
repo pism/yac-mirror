@@ -966,10 +966,12 @@ void generate_transient_src(struct transient * transient) {
                 transient->couple_idx, transient->transient_idx, i,
                 "rbf_kernel");
 
-            if (!strcmp(weighted_str, "gauss_kernel") ||
+            if (!strcmp(weighted_str, "gauss_kernel") &&
                 !strcmp(weighted_str, "GAUSS_KERNEL")) {
 
-                reduction_type = NNN_RBF;
+              yac_internal_abort_message(
+                "ERROR: invalid value for RBF XML parameter "
+                "rbf_kernel", __FILE__, __LINE__);
             }
 
             yac_xml_free_xml_string(weighted_str);
