@@ -808,11 +808,16 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
          for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
            // compute distance matrix for all found source points
-           for (int j = 0; j < num_src_per_tgt; ++j)
-             for (int k = 0; k < num_src_per_tgt; ++k)
-               distance_matrix[k + j * num_src_per_tgt] =
+           for (int j = 0; j < num_src_per_tgt; ++j) {
+             distance_matrix[j + j * num_src_per_tgt] = 0.0;
+             for (int k = j + 1; k < num_src_per_tgt; ++k) {
+               double d =
                  get_vector_angle(tgt_results[i].results[j].coordinate_xyz,
                                   tgt_results[i].results[k].coordinate_xyz);
+               distance_matrix[k + j * num_src_per_tgt] = d;
+               distance_matrix[j + k * num_src_per_tgt] = d;
+             }
+           }
 
             // compute and apply scale factor for distance matrix
             double sum_d = 0.0, scale_d = 1.0;
