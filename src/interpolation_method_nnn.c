@@ -97,6 +97,7 @@ struct interpolation_method_nnn {
    unsigned num_pointsets;
    enum yac_nnn_reduction_type reduction_type; //!< reduction type used to compute a target point based on n source points
    unsigned n;                                 //!< number of nearest neighbours per target point
+   double rbf_scale;                           //!< scaling factor in case reduction_type == NNN_RBF
    unsigned points_idx;                        //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
@@ -703,6 +704,8 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
          reduction_type;
    unsigned num_src_per_tgt =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->n;
+   double rbf_scale =
+      ((struct interpolation_method_nnn*)(data->method_stack[0]))->rbf_scale;
    unsigned num_interpolated_points = data->num_interpolated_points[0];
    struct tgt_point_search_data * tgt_results =
       data->search_data.tgt_point_data;
@@ -793,8 +796,6 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
       case (NNN_RBF): {
 
-#define RBF_SCALE (1.487973e+01)
-
          double * distance_matrix =
            malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*distance_matrix));
          double * A =
@@ -828,7 +829,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             for (int j = 0; j < num_src_per_tgt * num_src_per_tgt; ++j) {
               double d = distance_matrix[j];
               // gauß rbf kernel
-              A[j] = exp(-1.0 * (d / RBF_SCALE) * (d / RBF_SCALE));
+              A[j] = exp(-1.0 * (d / rbf_scale) * (d / rbf_scale));
             }
 
             // compute inverse of A
@@ -846,7 +847,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             for (int j = 0; j < num_src_per_tgt; ++j) {
               double d = acos(tgt_results[i].results[j].cos_angle) * scale_d;
               // gauß rbf kernel
-              a[j] = exp(-1.0 * (d / RBF_SCALE) * (d / RBF_SCALE));
+              a[j] = exp(-1.0 * (d / rbf_scale) * (d / rbf_scale));
             }
 
             // compute weights
@@ -864,7 +865,6 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
          free(A);
          free(distance_matrix);
          break;
-#undef RBF_SCALE
       }
       default:
         yac_internal_abort_message(
@@ -1140,6 +1140,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->finish_user_data = NULL;
    method->reduction_type = reduction_type;
    method->n = n;
+   method->rbf_scale = 1.487973e+01;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
 
