@@ -40,11 +40,6 @@
 
 #include "interpolation_method.h"
 
-unsigned AVG_ALLOW_PARTIAL_ELEMENT;  //!< if masked source information shall be ignored but not
-                                     //!< all associated source points are masked, the
-                                     //!< interpolated value will be computed by the average of
-                                     //!< of the remaining points
-
 /**
  * constructor for a interpolation method of type interpolation_method_avg
  * @param[in] search           global search object that is to be used for the
