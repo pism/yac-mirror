@@ -1,8 +1,9 @@
 /**
  * \page version_info Condensed release information
 
-\section version_141 Version 1.4.1 (in preparation)
+\section version_150 Version 1.5.0 (Feb 2019)
 
+- a frist implementation of interpolation with radial basis functions (experimental)
 - refactoring of configure
 - refactoring of internal routines and structs
 - bug fixes
