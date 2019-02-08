@@ -1,8 +1,8 @@
-#include "yac_config.h"
+! #include "yac_config.h"
 
 PROGRAM dummy_ocean
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   USE mpi
 #endif
 
@@ -70,7 +70,7 @@ PROGRAM dummy_ocean
 
   INTEGER :: local_comm, npes, rank
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   CALL mpi_init (ierror)
 #endif
 
@@ -89,7 +89,7 @@ PROGRAM dummy_ocean
   CALL yac_fget_localcomm ( local_comm, comp_id )
   print *, 'Local Comm', local_comm
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
 #else
@@ -363,7 +363,7 @@ PROGRAM dummy_ocean
 
   CALL yac_ffinalize
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   CALL mpi_finalize (ierror)
 #endif
 

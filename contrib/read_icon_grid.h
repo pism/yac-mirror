@@ -2,7 +2,7 @@
 
 #include "grid.h"
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 #include <mpi.h>
 #endif
 
@@ -70,7 +70,7 @@ void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size);
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 
 /**
  * reads in an icon grid netcdf file and return the grid information in

@@ -449,7 +449,7 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
   { // tests with couple_config_test_6.xml
     yac_xml_init_config_xml("couple_config_test_6.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
@@ -541,7 +541,7 @@ int main (void) {
   }
 #endif
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
   { // tests with couple_config_test_7.xml
     yac_xml_init_config_xml("couple_config_test_7.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;

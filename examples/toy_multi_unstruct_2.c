@@ -38,7 +38,7 @@
 
 #include "yac_config.h"
 
-#if defined YAC_MPI_ENABLED && defined YAC_NETCDF_ENABLED
+#if defined USE_MPI && defined HAVE_C_NETCDF
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -84,7 +84,7 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
 
 int main (int argc, char *argv[]) {
 
-#ifdef YAC_XML_ENABLED
+#ifdef USE_XML2
 
   // Initialisation of MPI
 
@@ -525,7 +525,7 @@ int main (int argc, char *argv[]) {
 
   return EXIT_FAILURE;
 
-#endif // YAC_XML_ENABLED
+#endif // USE_XML2
 }
 
 #else

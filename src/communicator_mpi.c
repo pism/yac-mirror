@@ -51,7 +51,7 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 
 #ifndef WITHOUT_PACK_EXTERNAL
 static const char datarep[] = "external32";

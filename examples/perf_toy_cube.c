@@ -38,7 +38,7 @@
 
 #include "yac_config.h"
 
-#if defined YAC_MPI_ENABLED && defined YAC_NETCDF_ENABLED
+#if defined USE_MPI && defined HAVE_C_NETCDF
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -65,7 +65,7 @@ static void generate_part_cube_grid_information(
 
 int main () {
 
-#ifdef YAC_XML_ENABLED
+#ifdef USE_XML2
 
   // Initialisation of MPI
 
@@ -305,7 +305,7 @@ int main () {
 
   return EXIT_FAILURE;
 
-#endif // YAC_XML_ENABLED
+#endif // USE_XML2
 }
 
 static void decompose_domain_simple(unsigned n, int size, int * cell_owner) {

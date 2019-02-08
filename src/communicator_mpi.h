@@ -47,7 +47,7 @@
  */
 
 #include "communicator.h"
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 #include <mpi.h>
 MPI_Comm yac_get_comm_mpi(struct communicator * comm);
 #endif

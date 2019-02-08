@@ -35,7 +35,7 @@
 #include "config.h"
 #endif
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 #endif
 
@@ -2076,7 +2076,7 @@ cleanup_search_data(struct temp_point_search_data * search_data) {
    free(search_data);
 }
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 static void handle_error(int status) {
   const char *err_string;
   err_string = nc_strerror(status);
@@ -2254,9 +2254,9 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
   yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
                              __FILE__, __LINE__);
 }
-#endif // YAC_NETCDF_ENABLED
+#endif // HAVE_C_NETCDF
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 /**
  * create a weight file with basic meta data
  */
@@ -2421,7 +2421,7 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
                              __FILE__, __LINE__);
 }
 
-#endif // YAC_NETCDF_ENABLED
+#endif // HAVE_C_NETCDF
 
 /**
  * exchanges required halo data between source processes in the put operation

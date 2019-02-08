@@ -34,7 +34,7 @@
 #include "config.h"
 #endif
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 #endif
 
@@ -420,7 +420,7 @@ static int compare_link_data_src_idx (const void* a, const void* b) {
     return (((struct link_data*)a)->src_idx - ((struct link_data*)b)->src_idx);
 }
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 static void handle_error(int status) {
   const char *err_string;
   err_string = nc_strerror(status);
@@ -462,7 +462,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   if (!is_io_proc) return;
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 
   //\todo use parallel netcdf if available
 
@@ -2291,7 +2291,7 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
 
   if (!is_io_proc) return;
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
 
   //\todo use parallel netcdf if available
 
@@ -2723,10 +2723,10 @@ yac_new_interpolation_method_file(struct global_search * search,
     comm_size, comm_rank, io_proc_step, &num_io_procs, &is_io_proc);
 
   int ncid;
-#ifndef YAC_NETCDF_ENABLED
+#ifndef HAVE_C_NETCDF
   ncid = -1;
   yac_internal_abort_message("ERROR(yac_new_interpolation_method_file): "
-                             "YAC_NETCDF_ENABLED not defined", __FILE__, __LINE__);
+                             "HAVE_C_NETCDF not defined", __FILE__, __LINE__);
 #else
   // open weight file on io processes
   if (is_io_proc) {
@@ -2748,7 +2748,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   // file
   setup_dist_fixed_data(temp_data_fixed, ncid);
 
-#ifdef YAC_NETCDF_ENABLED
+#ifdef HAVE_C_NETCDF
   // close weight file on io processes
   if (is_io_proc) {
     int status = nc_close(ncid);

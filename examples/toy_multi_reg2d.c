@@ -38,7 +38,7 @@
 
 #include "yac_config.h"
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -84,7 +84,7 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
 
 int main () {
 
-#ifdef YAC_XML_ENABLED
+#ifdef USE_XML2
 
   // Initialisation of MPI
 
@@ -666,7 +666,7 @@ int main () {
 
   return EXIT_FAILURE;
 
-#endif // YAC_XML_ENABLED
+#endif // USE_XML2
 }
 
 #else

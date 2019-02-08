@@ -1,4 +1,4 @@
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 #include <mpi.h>
 #endif
 
@@ -65,7 +65,7 @@ int main () {
   int * cell_mask;
   int * field_id;
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   MPI_Comm local_comm;
 #else
   int local_comm;
@@ -73,7 +73,7 @@ int main () {
 
   int size, rank;
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   MPI_Init (0, NULL);
 #endif
 
@@ -87,7 +87,7 @@ int main () {
 
   yac_cget_localcomm ( &local_comm, comp_id );
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 #else
@@ -205,7 +205,7 @@ int main () {
   yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
 
   yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_ocean" );
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   MPI_Comm_size ( local_comm, &size );
 #endif
   printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
@@ -356,7 +356,7 @@ int main () {
 
   yac_cfinalize ();
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   MPI_Finalize ();
 #endif
 

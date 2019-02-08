@@ -36,7 +36,7 @@
  *
  */
 
-#if defined YAC_MPI_ENABLED && defined YAC_XML_ENABLED
+#if defined USE_MPI && defined USE_XML2
 
 #include <mpi.h>
 #include <stdlib.h>

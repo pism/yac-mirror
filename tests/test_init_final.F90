@@ -31,7 +31,7 @@
 !
 
 #include "test_macros.inc"
-#include "yac_config.h"
+! #include "yac_config.h"
 
 program test_init_finalize
 
@@ -40,7 +40,7 @@ program test_init_finalize
                                 yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
 #ifdef VERBOSE
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   include 'mpif.h'
 #endif
 #endif
@@ -54,7 +54,7 @@ program test_init_finalize
   integer  :: npes, mype
 #endif
 #ifdef VERBOSE
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   integer  :: ierror
   integer  :: local_communicator
 #endif
@@ -70,7 +70,7 @@ program test_init_finalize
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
   call yac_fget_localcomm ( local_communicator, comp_id )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )

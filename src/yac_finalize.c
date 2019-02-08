@@ -44,7 +44,7 @@ void yac_finalize ( ) {
   yac_comm_finalize();
   yac_reset_interpolation_method();
   yac_free_pointer_unique_lookup();
-#ifdef YAC_XML_ENABLED
+#ifdef USE_XML2
   yac_xml_destroy_config_xml();
 #endif
 }

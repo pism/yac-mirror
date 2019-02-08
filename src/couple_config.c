@@ -63,7 +63,7 @@
 #include "field_interpolation_gen_src_tgt.h"
 #include "ensure_array_size.h"
 
-#ifdef YAC_XML_ENABLED
+#ifdef USE_XML2
 #define MAX_FILE_NAME_LENGHT (512)
 #define MAX_ROUTINE_NAME_LENGTH (256)
 
@@ -2797,7 +2797,7 @@ void yac_free_couple_config() {
   couple_config.status = FREED;
 }
 
-#else // YAC_XML_ENABLED
+#else // USE_XML2
 
 void yac_setup_couple_config(unsigned num_components,
                              struct component * components[num_components],
@@ -2809,5 +2809,5 @@ void yac_setup_couple_config(unsigned num_components,
 void yac_enddef_couple_config() {return;}
 void yac_free_couple_config() {return;}
 
-#endif // YAC_XML_ENABLED
+#endif // USE_XML2
 

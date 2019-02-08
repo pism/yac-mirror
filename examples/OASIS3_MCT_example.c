@@ -41,7 +41,7 @@
 
 #include "yac_config.h"
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 #include <mpi.h>
 #endif
 
@@ -107,7 +107,7 @@ int main (void) {
 
   setup_process_config();
 
-#if defined (YAC_MPI_ENABLED) && defined (YAC_XML_ENABLED)
+#if defined (USE_MPI) && defined (USE_XML2)
 
   yac_cinit ("coupling_OASIS3_MCT.xml", "coupling.xsd");
   int global_rank, global_size;

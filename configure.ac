@@ -7,15 +7,18 @@ AC_CANONICAL_HOST
 AM_INIT_AUTOMAKE([1.10.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CONFIG_HEADERS([src/config.h])
+dnl Temporarily remove the generation of the public header.
+dnl
 dnl prevent yac_config from overriding macros defined in config.h
 dnl when both headers are included
-AC_DEFINE([YAC_CONFIG_H],[],[do not include yac_config.h])
+dnl AC_DEFINE([YAC_CONFIG_H],[],[do not include yac_config.h])
 dnl avoid C-style block comments in yac_config.h to safely include
 dnl it into a Fortran source file
-AC_CONFIG_HEADERS([src/yac_config.h],
-[sed 's%/\*.*\*/%%g' "$ac_file" > "$tmp/yac_config.h" || AC_MSG_ERROR([could not postprocess $ac_file])
-rm -f "$ac_file"
-mv "$tmp/yac_config.h" "$ac_file" || AC_MSG_ERROR([could not postprocess $ac_file])])
+dnl AC_CONFIG_HEADERS([src/yac_config.h],
+dnl [sed 's%/\*.*\*/%%g' "$ac_file" > "$tmp/yac_config.h" || AC_MSG_ERROR([could not postprocess $ac_file])
+dnl rm -f "$ac_file"
+dnl mv "$tmp/yac_config.h" "$ac_file" || AC_MSG_ERROR([could not postprocess $ac_file])])
+
 # tests for programs and corresponding features
 AC_PROG_CC
 AC_PROG_CC_C99
@@ -290,7 +293,7 @@ AS_IF([test x"$enable_xml" != xno],
      [enable_xml=yes
       AC_MSG_NOTICE([XML parsing is enabled])])
    XML_ENABLED=1
-   AC_DEFINE([YAC_XML_ENABLED],[1],[enable XML parsing])],
+   AC_DEFINE([USE_XML2],[1],[enable XML parsing])],
   [XML2_C_INCLUDE=
    XML2_C_LIB=])
 AM_CONDITIONAL([XML_ENABLED], [test x"$enable_xml" = xyes])
@@ -327,7 +330,7 @@ AS_IF([test x"$enable_netcdf" != xno],
      [enable_netcdf=yes
       AC_MSG_NOTICE([NetCDF support is enabled])])
    NETCDF_ENABLED=1
-   AC_DEFINE([YAC_NETCDF_ENABLED],[1],[enable NetCDF support])],
+   AC_DEFINE([HAVE_C_NETCDF],[1],[enable NetCDF support])],
    [NETCDF_C_INCLUDE=
     NETCDF_C_LIB=])
 AM_CONDITIONAL([NETCDF_ENABLED], [test x"$enable_netcdf" = xyes])
@@ -432,7 +435,7 @@ AS_IF([test x"$enable_mpi" != xno],
      [enable_mpi=yes
       AC_MSG_NOTICE([MPI support is enabled])])
    MPI_ENABLED=1
-   AC_DEFINE([YAC_MPI_ENABLED],[1],[enable MPI (parallelization) support])],
+   AC_DEFINE([USE_MPI],[1],[enable MPI (parallelization) support])],
   [MPI_C_INCLUDE=
    MPI_C_LIB=
    MPI_FC_INCLUDE=

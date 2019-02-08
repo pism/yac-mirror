@@ -38,7 +38,7 @@
 
 #include "yac_config.h"
 
-#ifdef YAC_MPI_ENABLED
+#ifdef USE_MPI
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -61,7 +61,7 @@
 
 int main (int argc, char *argv[]) {
 
-#if defined (YAC_XML_ENABLED) && defined (YAC_NETCDF_ENABLED)
+#if defined (USE_XML2) && defined (HAVE_C_NETCDF)
 
   // Initialisation of MPI
 
@@ -611,16 +611,16 @@ int main (int argc, char *argv[]) {
 
 #else
 
-#ifndef YAC_XML_ENABLED
+#ifndef USE_XML2
   fprintf(stderr, "ERROR: toy-woa-ocean requires XML2\n");
 #endif
-#ifndef YAC_NETCDF_ENABLED
+#ifndef HAVE_C_NETCDF
   fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
 #endif
 
   return EXIT_FAILURE;
 
-#endif // YAC_XML_ENABLED
+#endif // USE_XML2
 }
 
 #else
