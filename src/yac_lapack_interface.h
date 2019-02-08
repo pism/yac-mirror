@@ -50,6 +50,11 @@
 #include "config.h"
 #endif
 
+#if !defined HAVE_MKL_LAPACKE && !defined HAVE_LAPACKE && !defined HAVE_ATLAS_CLAPACK && !defined HAVE_CLAPACK
+#define HAVE_FORTRAN_LAPACK 1
+#  include <assert.h>
+#endif
+
 #if defined HAVE_MKL_LAPACKE
 #  include <mkl_lapacke.h>
 #elif defined HAVE_LAPACKE
@@ -348,7 +353,9 @@ LAPACKE_dsytri_work(int matrix_order, char UPLO, int N,
   return (int)INFO_;
 }
 #else
+
 #  error None of the supported LAPACK interfaces is available
+
 #endif
 
 #endif // YAC_LAPACK_INTERFACE_H
