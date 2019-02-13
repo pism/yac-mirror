@@ -2,7 +2,8 @@
  * \page Configuration Configuration examples for different systems
 \tableofcontents
    - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/mistral">Mistral</A>
-   - Debian Linux
+   - Stretch Linux
+   - Jessie Linux
    - macOS
 
 
@@ -31,7 +32,7 @@ LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 
 
 
-\section Linux Linux PC Debian 9 (Stretch)
+\section Stretch Linux PC Debian 9 (Stretch)
 
 \code
 
@@ -57,7 +58,7 @@ LDFLAGS="-g -pg"
 \endcode
 
 
-\section Linux Linux PC Debian 8.2 (Jessie)
+\section Jessie Linux PC Debian 8.2 (Jessie)
 
 \code
 
