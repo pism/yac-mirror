@@ -52,5 +52,18 @@ yac_realloc_array(void **array, size_t elem_size, size_t *curr_array_size,
   }                                                                     \
   while(0)
 
+#define ENSURE_BYTE_ARRAY_SIZE(arrayp, curr_array_size, req_size) \
+  do {                                                            \
+    if ((req_size) > (curr_array_size))                           \
+    {                                                             \
+       size_t casize = (curr_array_size);                         \
+                                                                  \
+       yac_realloc_array(&(arrayp), 1, &casize, (req_size));      \
+                                                                  \
+       (curr_array_size) = casize;                                \
+    }                                                             \
+  }                                                               \
+  while(0)
+
 #endif
 

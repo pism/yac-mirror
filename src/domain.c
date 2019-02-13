@@ -635,7 +635,7 @@ static void pack_subdomain(
    pack_size += global_mapping_data_pack_size(subdomain->edge,
                                               num_subgrid_edges, comm);
 
-   ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + pack_size);
+   ENSURE_BYTE_ARRAY_SIZE(*buffer, *buffer_size, *position + pack_size);
 
    // pack the subgrid into the buffers
    yac_pack_grid(subgrid, *buffer, *buffer_size, position, comm);
@@ -665,7 +665,7 @@ static void pack_domain_name(
   int pack_size = yac_comm_pack_size((int)domain_name_len, COMM_CHAR, comm);
   pack_size += yac_comm_pack_size(1, COMM_UINT64_T, comm);
 
-  ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + pack_size);
+  ENSURE_BYTE_ARRAY_SIZE(*buffer, *buffer_size, *position + pack_size);
 
   yac_comm_pack(&domain_name_len, 1, COMM_UINT64_T,
                 *buffer, *buffer_size, position, comm);
@@ -723,7 +723,7 @@ int yac_pack_domain(
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);
 
     // pack (flag == 1) into buffer -> a subdomain is following
-    ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + int_pack_size);
+    ENSURE_BYTE_ARRAY_SIZE(*buffer, *buffer_size, *position + int_pack_size);
     yac_comm_pack(&flag, 1, COMM_INT, *buffer, *buffer_size, position, comm);
 
     // pack subdomain
@@ -733,7 +733,7 @@ int yac_pack_domain(
   }
 
   // pack (flag == 0) into buffer -> a subdomain is following
-  ENSURE_ARRAY_SIZE(*buffer, *buffer_size, *position + int_pack_size);
+  ENSURE_BYTE_ARRAY_SIZE(*buffer, *buffer_size, *position + int_pack_size);
   flag = 0;
   yac_comm_pack(&flag, 1, COMM_INT, *buffer, *buffer_size, position, comm);
 
