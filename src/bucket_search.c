@@ -876,8 +876,24 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
 
    double * x_coordinates = malloc(num_points * sizeof(*x_coordinates));
    double * y_coordinates = malloc(num_points * sizeof(*y_coordinates));
-   for (size_t i = 0; i < num_points; ++i)
+   for (size_t i = 0; i < num_points; ++i) {
+
+     // Intel compilers starting version 16.0.2 and ending version 17.0.6 (at
+     // least) fail to vectorize this loop and inline 'XYZtoLL' at the same
+     // time correctly. One of the two optimizations has to be disabled at the
+     // optimization level -O2. The negative effect we want to avoid is that
+     // some elements of the array 'y_coordinates' become significantly less
+     // than zero, whereas are expected to be greater than or equal to zero
+     // (e.g. M_PI_2 - acos(0.0) < -1e-16).
+     // This case is covered by test 'tests/test_point_search.c'.
+     #if (defined __INTEL_COMPILER) &&                                  \
+          ((__INTEL_COMPILER == 1600 && __INTEL_COMPILER_UPDATE > 1) || \
+           (__INTEL_COMPILER == 1700))
+       #pragma noinline
+     #endif
+
      XYZtoLL(coordinates_xyz[i], x_coordinates + i, y_coordinates + i);
+   }
 
    //--------------------------------
    // find grid cells on bucket grid
