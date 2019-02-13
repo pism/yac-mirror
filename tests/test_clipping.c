@@ -47,8 +47,6 @@
 #include "area.h"
 #include "test_common.h"
 
-#pragma warning disable 981
-
 static void test_clipping(struct grid_cell cells[2],
                           struct grid_cell * ref_cells,
                           unsigned num_ref_cells);

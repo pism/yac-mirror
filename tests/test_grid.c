@@ -49,8 +49,6 @@
 #include "utils.h"
 #include "communicator_local.h"
 
-#pragma warning disable 981
-
 enum grid_type {
 
    REG2D,

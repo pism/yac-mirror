@@ -50,8 +50,6 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
-#pragma warning disable 981
-
 double const tol = 1e-7;
 
 static double get_weighted_nnn(struct points * src_points, unsigned * src_idx,

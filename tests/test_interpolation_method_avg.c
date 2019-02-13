@@ -51,8 +51,6 @@
 #include "geometry.h"
 #include "test_interpolation_method_common.h"
 
-#pragma warning disable 981
-
 static double compute_distance_weighted_ref_value(
   double tgt_coord_x, double tgt_coord_y,
   double * src_coords_x, double * src_coords_y,
