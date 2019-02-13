@@ -234,7 +234,7 @@ static void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[4][3]){-1},
+                                  .coordinates_xyz = (double[4][3]){{-1}},
                                   .edge_type = edges,
                                   .num_corners = 4};
 
@@ -284,7 +284,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[4][3]){-1},
+                                  .coordinates_xyz = (double[4][3]){{-1}},
                                   .edge_type = edges,
                                   .num_corners = 4};
 
