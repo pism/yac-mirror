@@ -2928,7 +2928,7 @@ static void init_weight_provenance_data(
 
         struct grid_cell centroid_triangle = {
           .coordinates_x = NULL, .coordinates_y = NULL,
-          .coordinates_xyz = (double[3][3]){},
+          .coordinates_xyz = (double[3][3]){{0}},
           .edge_type =
             (enum yac_edge_type[]) {GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE},
           .num_corners = 3, .array_size = 0};
