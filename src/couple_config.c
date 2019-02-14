@@ -252,9 +252,10 @@ static void check_status(enum couple_status desired_status) {
 
   if (couple_config.status != desired_status) {
 
-    char const * msg_template = "ERROR: couple_config status is %d, "
-                                "but should be %d\n";
-    char msg[sizeof(msg_template)];
+    static char const msg_template[] = "ERROR: couple_config status is %d, "
+                                       "but should be %d\n";
+    char msg[sizeof(msg_template) + 3 * sizeof(couple_config.status) +
+             3 * sizeof(desired_status)];
     sprintf(msg, msg_template, couple_config.status, desired_status);
     yac_internal_abort_message(msg, __FILE__, __LINE__);
     exit(EXIT_FAILURE);
@@ -267,9 +268,10 @@ static void check_status_or(enum couple_status desired_status_a,
   if (couple_config.status != desired_status_a &&
       couple_config.status != desired_status_b) {
 
-    char const * msg_template = "ERROR: couple_config status is %d, "
-                                "but should be %d or %d\n";
-    char msg[sizeof(msg_template)];
+    static char const msg_template[] = "ERROR: couple_config status is %d, "
+                                       "but should be %d or %d\n";
+    char msg[sizeof(msg_template) + 3 * sizeof(couple_config.status) +
+             3 * sizeof(desired_status_a) + 3 * sizeof(desired_status_b)];
     sprintf(msg, msg_template, couple_config.status, desired_status_a,
             desired_status_b);
     yac_internal_abort_message(msg, __FILE__, __LINE__);
