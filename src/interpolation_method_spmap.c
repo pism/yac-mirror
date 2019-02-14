@@ -488,7 +488,7 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
                 src_point_data[num_src_points].circle.base_vector);
         src_point_data[num_src_points].circle.inc_angle = SIN_COS_M_PI;
         src_point_data[num_src_points].tgt_point.global_id = -1;
-        src_point_data[num_src_points].tgt_point.rank = -2;
+        src_point_data[num_src_points].tgt_point.rank = (unsigned)-2;
         src_point_data[num_src_points].checked_ranks = NULL;
         src_point_data[num_src_points].num_checked_ranks = 0;
         src_point_data[num_src_points].to_be_checked_ranks = NULL;
