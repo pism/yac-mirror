@@ -117,7 +117,7 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
             bnd_circle->base_vector, a), SIN_COS_TOL);
 }
 
-static double inline get_sin_vector_angle(
+static inline double get_sin_vector_angle(
   double a[3], double b[3]) {
 
   double cross_ab[3];
@@ -184,7 +184,7 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
 //             point of the polygon
 //          b) half of the angle between between the two vertices of the edge
 // returns the sum of both angles
-static struct sin_cos_angle inline compute_edge_inc_angle(
+static inline struct sin_cos_angle compute_edge_inc_angle(
   double * restrict a, double * restrict b, double * restrict middle_point) {
 
   double edge_middle_point[3] = {a[0] + b[0], a[1] + b[1], a[2] + b[2]};
