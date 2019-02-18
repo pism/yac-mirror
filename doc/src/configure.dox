@@ -43,8 +43,8 @@ module load openmpi/2.1.5-gcc63
 autoreconf -i
 
 ./configure \
---with-netcdf-include=/sw/stretch-x64/netcdf/netcdf_c-4.6.1-gccsys/include \
---with-netcdf-lib=/sw/stretch-x64/netcdf/netcdf_c-4.6.1-gccsys/lib \
+--with-netcdf-include=/sw/stretch-x64/netcdf/netcdf_c-4.6.2/include \
+--with-netcdf-lib=/sw/stretch-x64/netcdf/netcdf_c-4.6.2/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib \
 --disable-lib-only \
