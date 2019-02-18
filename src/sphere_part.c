@@ -1222,10 +1222,10 @@ static size_t initial_point_bnd_search_NNN(
   for (size_t i = 0; i < num_points; ++i) {
 
     *(struct point_id_xyz*)(results_ + i) = points[i];
-    results_[i].cos_angle =
+    results_[i].cos_angle = clamp_abs_one(
       points[i].coordinates_xyz[0] * point_coordinates_xyz[0] +
       points[i].coordinates_xyz[1] * point_coordinates_xyz[1] +
-      points[i].coordinates_xyz[2] * point_coordinates_xyz[2];
+      points[i].coordinates_xyz[2] * point_coordinates_xyz[2]);
   }
 
   qsort(results_, num_points, sizeof(*results_), compare_point_id_xyz_angle);

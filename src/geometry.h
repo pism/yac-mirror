@@ -711,17 +711,16 @@ static inline double get_vector_angle(double a[3], double b[3]) {
    */
 }
 
+static inline double clamp_abs_one(double val) {
+  return val > -1.0 ? (val < 1.0 ? val : 1.0) : -1.0;
+}
+
 static inline struct sin_cos_angle sin_cos_angle_new(double sin, double cos) {
 
   struct sin_cos_angle angle;
 
-  if (fabs(sin) <= 1.0) angle.sin = sin;
-  else if (sin < 0.0) angle.sin = -1.0;
-  else angle.sin = 1.0;
-
-  if (fabs(cos) <= 1.0) angle.cos = cos;
-  else if (cos < 0.0) angle.cos = -1.0;
-  else angle.cos = 1.0;
+  angle.sin = clamp_abs_one(sin);
+  angle.cos = clamp_abs_one(cos);
 
   return angle;
 }
