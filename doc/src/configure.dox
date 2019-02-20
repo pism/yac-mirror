@@ -53,7 +53,7 @@ CC=/sw/stretch-x64/mpi/openmpi-2.1.5-gcc63/bin/mpicc \
 FC=/sw/stretch-x64/mpi/openmpi-2.1.5-gcc63/bin/mpif90 \
 CFLAGS="-g -O0 -pg" \
 FCFLAGS="-g -pg" \
-LDFLAGS="-g -pg"
+LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.2/lib"
 
 \endcode
 
