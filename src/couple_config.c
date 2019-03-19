@@ -468,6 +468,7 @@ generate_interpolation_method_stack(
           method_stack_name, points, masks, num_pointsets,
           transient->data.src.interpolation_methods[i].hcsbb.points_idx,
           transient->data.src.use_source_mask);
+        break;
       }
       default:
         break;

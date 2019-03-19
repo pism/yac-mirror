@@ -80,16 +80,18 @@ int * owner_local;
 
 int * field_id;
 
+#ifdef USE_MPI
 static void dummy_compA ();
 static void dummy_compB ();
+#endif
 
 /* -------------------------------------------------------------------- */
 
 int main (void) {
 
+#ifdef USE_MPI
   int size, rank;
 
-#ifdef USE_MPI
   MPI_Init (0, NULL);
 
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
