@@ -62,23 +62,24 @@
 #define M_SQRT3_4 (0.866025403784438646764) /* sqrt(0.75) */
 #endif
 
-#define SIN_COS_M_PI_2 ((struct sin_cos_angle){.sin = 1.0, .cos = 0.0}) /* PI/2 */
-#define SIN_COS_M_PI ((struct sin_cos_angle){.sin = 0.0, .cos = -1.0}) /* PI */
-#define SIN_COS_7_M_PI_4 \
-  ((struct sin_cos_angle){.sin = -0.707106781186547524401, \
-                          .cos = +0.707106781186547524401}) /* (7 * PI)/4 */
-#define SIN_COS_ZERO ((struct sin_cos_angle){.sin = 0.0, .cos = 1.0}) /* 0.0 */
-#define SIN_COS_TOL \
-  ((struct sin_cos_angle){.sin = yac_angle_tol, \
-                          .cos = yac_cos_angle_tol}) /* yac_angle_tol */
-#define SIN_COS_LOW_TOL \
-  ((struct sin_cos_angle){.sin = yac_angle_low_tol, \
-                          .cos = yac_cos_angle_low_tol}) /* yac_angle_low_tol */
+// angle tolerance
 
-extern const double yac_angle_tol;
-extern const double yac_cos_angle_tol;
-extern const double yac_angle_low_tol;
-extern const double yac_cos_angle_low_tol;
+#define yac_angle_tol         (1e-9)
+#define yac_cos_angle_tol     (0.9999999999999999995)
+#define yac_angle_low_tol     (1e-11)
+#define yac_cos_angle_low_tol (1.0)
+
+struct sin_cos_angle {
+  double sin, cos;
+};
+
+static const struct sin_cos_angle SIN_COS_ZERO = {0.0, 1.0};
+static const struct sin_cos_angle SIN_COS_TOL = {yac_angle_tol, yac_cos_angle_tol};
+static const struct sin_cos_angle SIN_COS_LOW_TOL = {yac_angle_low_tol, yac_cos_angle_low_tol};
+
+static const struct sin_cos_angle SIN_COS_M_PI_2 = {1.0, 0.0}; /* PI/2 */
+static const struct sin_cos_angle SIN_COS_M_PI = {0.0, -1.0}; /* PI */
+static const struct sin_cos_angle SIN_COS_7_M_PI_4 = {-0.707106781186547524401, +0.707106781186547524401}; /* (7 * PI)/4 */
 
 struct line {
    struct {
@@ -94,10 +95,6 @@ struct point {
 struct edge {
    struct point points[2];
    enum yac_edge_type edge_type;
-};
-
-struct sin_cos_angle {
-  double sin, cos;
 };
 
 /**
