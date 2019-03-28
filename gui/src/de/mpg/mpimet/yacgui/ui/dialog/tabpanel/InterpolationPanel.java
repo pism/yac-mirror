@@ -310,7 +310,7 @@ public class InterpolationPanel extends JPanel {
 			weightedPanel.add(new JLabel(LABEL_WEIGHTED));
 			
 			JComboBox<String> weightedComboBox = new JComboBox<String>(new String[] {
-					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.GAUSS_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
 			weightedPanel.add(weightedComboBox);
 			parameterComponents.put(LABEL_WEIGHTED, weightedComboBox);
 			parametersPanel.add(weightedPanel);

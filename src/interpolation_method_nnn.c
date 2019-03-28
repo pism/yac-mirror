@@ -815,7 +815,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
             }
 
          }
-      break;
+         break;
 
       case (NNN_DISTANCE_WEIGHTED): 
          for (unsigned i = 0; i < num_interpolated_points; ++i) {

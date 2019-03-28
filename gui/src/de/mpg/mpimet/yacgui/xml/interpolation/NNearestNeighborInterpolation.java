@@ -11,19 +11,23 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	
 	/**
 	 * the method of weighted
-	 * {@code DISTANCE_WEIGHTED, ARITHMETIC_AVERAGE}
+	 * {@code DISTANCE_WEIGHTED, GAUSS_WEIGHTED, ARITHMETIC_AVERAGE}
 	 */
 	public enum Weighted {
 		DISTANCE_WEIGHTED,
+		GAUSS_WEIGHTED,
 		ARITHMETIC_AVERAGE;
 		
 		public static boolean isValidString(String s) {
-			return (s.equals(Dom.Value.DISTANCE_WEIGHTED) || 
+			return (s.equals(Dom.Value.DISTANCE_WEIGHTED) ||
+					s.equals(Dom.Value.GAUSS_WEIGHTED) ||
 					s.equals(Dom.Value.ARITHMETIC_AVERAGE));
 		}
 		public static Weighted objectFromString(String s) {
 			if (s.equals(Dom.Value.DISTANCE_WEIGHTED)) {
 				return DISTANCE_WEIGHTED;
+			} else if (s.equals(Dom.Value.GAUSS_WEIGHTED)) {
+				return GAUSS_WEIGHTED;
 			} else if (s.equals(Dom.Value.ARITHMETIC_AVERAGE)) {
 				return ARITHMETIC_AVERAGE;
 			}
@@ -34,6 +38,8 @@ public class NNearestNeighborInterpolation extends Interpolation {
 		public String toString() {
 			if (this == DISTANCE_WEIGHTED) {
 				return Dom.Value.DISTANCE_WEIGHTED;
+			} else if (this == GAUSS_WEIGHTED) {
+				return Dom.Value.GAUSS_WEIGHTED;
 			} else if (this == ARITHMETIC_AVERAGE) {
 				return Dom.Value.ARITHMETIC_AVERAGE;
 			}

@@ -591,6 +591,12 @@ void generate_transient_src(struct transient * transient) {
                 reduction_type = NNN_DISTANCE_WEIGHTED;
             }
 
+            if (!strcmp(weighted_str, "gauss_weighted") ||
+                !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
+
+                reduction_type = NNN_GAUSS_WEIGHTED;
+            }
+
             yac_xml_free_xml_string(weighted_str);
         }
 

@@ -117,6 +117,7 @@ public class Dom {
 		
 		public static final String GAUSS_KERNEL = "GAUSS_KERNEL";
 		public static final String DISTANCE_WEIGHTED = "DISTANCE_WEIGHTED";
+		public static final String GAUSS_WEIGHTED = "GAUSS_WEIGHTED";
 		public static final String ARITHMETIC_AVERAGE = "ARITHMETIC_AVERAGE";
 	}
 }
