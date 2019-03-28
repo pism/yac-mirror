@@ -112,6 +112,7 @@ struct transient {
           int nn;
           enum yac_nnn_reduction_type reduction_type;
           unsigned points_idx;
+          double gauss_scale;
         } n_nearest_neighbor;
         struct {
           enum yac_interpolation_list type;
@@ -324,7 +325,9 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.nn,
             YAC_DEFAULT_RBF_SCALE,
-            transient->data.src.interpolation_methods[i]
+	        transient->data.src.interpolation_methods[i]
+	          .n_nearest_neighbor.gauss_scale,
+	        transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.points_idx,
             transient->data.src.use_source_mask);
         break;
@@ -339,6 +342,7 @@ generate_interpolation_method_stack(
               radial_basis_function.nn,
             transient->data.src.interpolation_methods[i].
               radial_basis_function.rbf_scale,
+			YAC_DEFAULT_GAUSS_SCALE,
             transient->data.src.interpolation_methods[i].
               radial_basis_function.points_idx,
             transient->data.src.use_source_mask);
@@ -600,9 +604,27 @@ void generate_transient_src(struct transient * transient) {
             yac_xml_free_xml_string(weighted_str);
         }
 
-        transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;
+        double gauss_scale;
+
+       if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                               transient->transient_idx,
+                                               i, "gauss_scale")) {
+
+           gauss_scale =
+              yac_xml_get_interpolation_parameter_value_double(
+                transient->couple_idx, transient->transient_idx, i,
+                "gauss_scale");
+        } else {
+           gauss_scale = YAC_DEFAULT_GAUSS_SCALE;
+        }
+
+        transient->data.src.interpolation_methods[i].
+          n_nearest_neighbor.gauss_scale = gauss_scale;
+        transient->data.src.interpolation_methods[i].
+          n_nearest_neighbor.nn = nn;
         transient->data.src.interpolation_methods[i].
           n_nearest_neighbor.reduction_type = reduction_type;
+
         transient->data.src.interpolation_methods[i].
           n_nearest_neighbor.points_idx = 0; //! \todo read points_idx from XML
         break;
@@ -1016,17 +1038,18 @@ void generate_transient_src(struct transient * transient) {
               yac_xml_get_interpolation_parameter_value_double(
                 transient->couple_idx, transient->transient_idx, i,
                 "rbf_scale");
-        } else
+        } else {
           rbf_scale = YAC_DEFAULT_RBF_SCALE;
 
-        transient->data.src.interpolation_methods[i].general.type =
-          RADIAL_BASIS_FUNCTION;
-        transient->data.src.interpolation_methods[i].
-          radial_basis_function.nn = nn;
-        transient->data.src.interpolation_methods[i].
-          radial_basis_function.rbf_scale = rbf_scale;
-        transient->data.src.interpolation_methods[i].
-          radial_basis_function.points_idx = 0; //! \todo read points_idx from XML
+          transient->data.src.interpolation_methods[i].general.type =
+            RADIAL_BASIS_FUNCTION;
+          transient->data.src.interpolation_methods[i].
+            radial_basis_function.nn = nn;
+          transient->data.src.interpolation_methods[i].
+            radial_basis_function.rbf_scale = rbf_scale;
+          transient->data.src.interpolation_methods[i].
+            radial_basis_function.points_idx = 0; //! \todo read points_idx from XML
+        }
         break;
       }
       default:

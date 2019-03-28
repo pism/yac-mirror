@@ -174,13 +174,13 @@ int main (void) {
 
       method_1nn =
         yac_new_interpolation_method_nnn(
-          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_AVERAGE, 1, 0.0, 0);
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_AVERAGE, 1, 0.0, 0.0, 0);
       method_3nn =
         yac_new_interpolation_method_nnn(
-          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_AVERAGE, 3, 0.0, 0);
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_AVERAGE, 3, 0.0, 0.0, 0);
       method_4nn =
         yac_new_interpolation_method_nnn(
-          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_AVERAGE, 4, 0.0, 0);
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_AVERAGE, 4, 0.0, 0.0, 0);
 
       //----------
       // do search
@@ -413,13 +413,13 @@ int main (void) {
 
       method_1nn =
         yac_new_interpolation_method_nnn(
-          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_DISTANCE_WEIGHTED, 1, 0.0, 0);
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_DISTANCE_WEIGHTED, 1, 0.0, 0.0, 0);
       method_3nn =
         yac_new_interpolation_method_nnn(
-          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_DISTANCE_WEIGHTED, 2, 0.0, 0);
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_DISTANCE_WEIGHTED, 2, 0.0, 0.0, 0);
       method_4nn =
         yac_new_interpolation_method_nnn(
-          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_DISTANCE_WEIGHTED, 4, 0.0, 0);
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, NNN_DISTANCE_WEIGHTED, 4, 0.0, 0.0, 0);
 
       //----------
       // do search
@@ -664,7 +664,7 @@ int main (void) {
       method_1nn =
         yac_new_interpolation_method_nnn_mask(
           search[0], &l_domain_src, "nnn stack", points_set, mask_set,
-          1, NNN_AVERAGE, 1, 0.0, 0, 1);
+          1, NNN_AVERAGE, 1, 0.0, 0.0, 0, 1);
 
       //----------
       // do search
@@ -874,7 +874,7 @@ int main (void) {
       method_rbf =
         yac_new_interpolation_method_nnn_mask(
           search[0], &l_domain_src, "nnn stack", points_set, NULL,
-          1, NNN_RBF, 9, YAC_DEFAULT_RBF_SCALE, 0, 0);
+          1, NNN_RBF, 9, YAC_DEFAULT_RBF_SCALE, 0.0, 0, 0);
 
       //----------
       // do search
@@ -1147,13 +1147,13 @@ int main (void) {
       for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 1, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 1, 0.0, 0.0, 0);
          method_3nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 3, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 3, 0.0, 0.0, 0);
          method_4nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 4, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 4, 0.0, 0.0, 0);
       }
 
       //----------
@@ -1562,13 +1562,13 @@ int main (void) {
       for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 1, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 1, 0.0, 0.0, 0);
          method_3nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 3, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 3, 0.0, 0.0, 0);
          method_4nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 4, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 4, 0.0, 0.0, 0);
       }
 
       //----------
@@ -1955,13 +1955,13 @@ int main (void) {
       for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 1, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 1, 0.0, 0.0, 0);
          method_3nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 3, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 3, 0.0, 0.0, 0);
          method_21nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 21, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_AVERAGE, 21, 0.0, 0.0, 0);
       }
 
       //----------
@@ -2366,13 +2366,13 @@ int main (void) {
       for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_DISTANCE_WEIGHTED, 1, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_DISTANCE_WEIGHTED, 1, 0.0, 0.0, 0);
          method_3nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_DISTANCE_WEIGHTED, 3, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_DISTANCE_WEIGHTED, 3, 0.0, 0.0, 0);
          method_4nn[i] =
           yac_new_interpolation_method_nnn(
-            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_DISTANCE_WEIGHTED, 4, 0.0, 0);
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, NNN_DISTANCE_WEIGHTED, 4, 0.0, 0.0, 0);
       }
 
       //----------
@@ -2748,7 +2748,7 @@ int main (void) {
 
       method_1nn =
          yac_new_interpolation_method_nnn(
-          search[0], &domain_src, "nnn stack", &points_set, 1, NNN_DISTANCE_WEIGHTED, 1, 0.0, 0);
+          search[0], &domain_src, "nnn stack", &points_set, 1, NNN_DISTANCE_WEIGHTED, 1, 0.0, 0.0, 0);
 
       //----------
       // do search

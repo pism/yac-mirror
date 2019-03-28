@@ -54,6 +54,7 @@ enum yac_nnn_reduction_type {
 };
 
 #define YAC_DEFAULT_RBF_SCALE (1.487973e+01)
+#define YAC_DEFAULT_GAUSS_SCALE (1.0)
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
@@ -82,7 +83,7 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  struct points *** points,
                                  unsigned num_pointsets,
                                  enum yac_nnn_reduction_type reduction_type,
-                                 unsigned n, double rbf_scale,
+                                 unsigned n, double rbf_scale, double gauss_scale,
                                  unsigned points_idx);
 
 /**
@@ -96,9 +97,10 @@ yac_new_interpolation_method_nnn(struct global_search * search,
  * @param[in] reduction_type  reduction type used to compute a target point
  *                            based on n source points
  * @param[in] n               number of nearest neighbours per target point
- * @param[in] rbf_scale      scaling factor for rbf kernel (only used if
- *                           reduction_type == NNN_RBF) has to be identical on
- *                           all processes
+ * @param[in] rbf_scale       scaling factor for rbf kernel (only used if
+ *                            reduction_type == NNN_RBF) has to be identical on
+ *                            all processes
+ * @param[in] gauss_scale     scaling factor for inverse distance gauss weighting
  * @param[in] points_idx      which points set of the domain is to be used for
  *                            the interpolation
  * @param[in] use_source_mask specifies how to handle masked source points
@@ -115,7 +117,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
                                       enum yac_nnn_reduction_type reduction_type,
-                                      unsigned n, double rbf_scale,
+                                      unsigned n, double rbf_scale, double gauss_scale,
                                       unsigned points_idx,
                                       unsigned use_source_mask);
 
