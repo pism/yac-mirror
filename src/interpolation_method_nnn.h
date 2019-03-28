@@ -49,6 +49,7 @@
 enum yac_nnn_reduction_type {
   NNN_AVERAGE,           //!< average of n source points
   NNN_DISTANCE_WEIGHTED, //!< distance weighted average of n source points
+  NNN_GAUSS_WEIGHTED,    //!< distance with Gauss weights of n source points
   NNN_RBF,               //!< radial basis functions
 };
 
