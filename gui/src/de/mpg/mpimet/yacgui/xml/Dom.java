@@ -76,6 +76,7 @@ public class Dom {
 		public static final String WEIGHTED = "weighted";
 		public static final String RBF_KERNEL = "rbf_kernel";
 		public static final String RBF_SCALE = "rbf_scale";
+		public static final String GAUSS_SCALE = "gauss_scale";
 		
 		public static final String CONSERVATIVE_ORDER = "order";
 		public static final String ENFORCED_CONSERVATION = "enforced_conservation";

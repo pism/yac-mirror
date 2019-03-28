@@ -61,6 +61,7 @@ public class InterpolationPanel extends JPanel {
 	
 	//for n-nearest neighbor
 	private static final String LABEL_N = "n: ";
+	private static final String LABEL_GAUSSCALE = "Gauss Scale Factor: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 
     //for rbf
@@ -305,6 +306,35 @@ public class InterpolationPanel extends JPanel {
 			parameterComponents.put(LABEL_N, nInputField);
 			parametersPanel.add(nPanel);
 			
+			// gauss scale parameter
+			JPanel gaussScalePanel = new JPanel();
+			gaussScalePanel.add(new JLabel(LABEL_GAUSSCALE));
+			JFormattedTextField gaussScaleInputField = new JFormattedTextField();
+			gaussScaleInputField.setColumns(21);
+			gaussScaleInputField.setValue(new Double(Default.INTERPOLATION_ATTR_GAUSS_SCALE));
+			gaussScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
+
+			gaussScaleInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				// set number symbols using US symbols
+				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+				DecimalFormat format = (DecimalFormat)nf;
+				format.setMaximumIntegerDigits(10);
+				format.setMaximumFractionDigits(10);
+				// deactivate grouping, 123456.123 but not 123,456.123 
+				format.setGroupingUsed(false);
+				InternationalFormatter formatter = new InternationalFormatter(format);
+				formatter.setAllowsInvalid(true);
+				return formatter;
+				}
+			});
+
+			gaussScalePanel.add(gaussScaleInputField);
+			parameterComponents.put(LABEL_GAUSSCALE, gaussScaleInputField);
+			parametersPanel.add(gaussScalePanel);
+
 			// Weighted parameter
 			JPanel weightedPanel = new JPanel();
 			weightedPanel.add(new JLabel(LABEL_WEIGHTED));
@@ -614,10 +644,12 @@ public class InterpolationPanel extends JPanel {
 
 		case N_NEAREST_NEIGHBOR:
 			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
+			JFormattedTextField gausswgtInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSSCALE);
+			gausswgtInputField.setText(String.valueOf(nnearestNeighbor.getGaussWgt()));
+
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
-			
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
-			
+
 			@SuppressWarnings("unchecked")
 			JComboBox<String> weightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			weightedComboBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
@@ -759,11 +791,14 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			String nValue = nInputField.getText();
 
+			JFormattedTextField gausswgtInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSSCALE);
+			String gausswgtValue = gausswgtInputField.getText();
+
 			@SuppressWarnings("unchecked")
 			JComboBox<String> weightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			String weightedValue = (String) weightedComboBox.getSelectedItem();
 
-			interpolation = new NNearestNeighborInterpolation(Integer.valueOf(nValue), 
+			interpolation = new NNearestNeighborInterpolation(Double.valueOf(gausswgtValue), Integer.valueOf(nValue), 
 					Weighted.objectFromString(weightedValue));
 			break;
 	

@@ -51,6 +51,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
 	public static final String INTERPOLATION_ATTR_RBF_N = "9";
 	public static final String INTERPOLATION_ATTR_RBF_SCALE = "14.87973";
+	public static final String INTERPOLATION_ATTR_GAUSS_SCALE = "2.0";
 	public static final String INTERPOLATION_ATTR_RBF_KERNEL = Dom.Value.GAUSS_KERNEL;
 	
 	public static final String INTERPOLATION_ATTR_CONSERVATIVE_ORDER = "1";
@@ -92,6 +93,7 @@ public class Default {
 			break;
 		case N_NEAREST_NEIGHBOR:
 			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] {Dom.Attribute.GAUSS_SCALE, INTERPOLATION_ATTR_GAUSS_SCALE});
 			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_N});
 			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;

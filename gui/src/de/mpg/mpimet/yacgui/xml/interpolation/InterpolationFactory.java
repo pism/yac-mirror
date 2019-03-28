@@ -88,33 +88,41 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link NNearestNeighborInterpolation} 
-	 * @param attributes  List of parameters of NNearestNeighborInterpolation: n, weighted
+	 * @param attributes  List of parameters of NNearestNeighborInterpolation: gauss_scale, n, weighted
 	 * n is the number of source point values requested for the nearest neighbor interpolation
 	 * the order of element attributes follows Alphabetical order
 	 * @return a object of {@link NNearestNeighborInterpolation}.
 	 */
 	private static NNearestNeighborInterpolation createNNearestNeighbor(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 2);
-			
+			checkAttributesSize(attributes, 3);
+
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
-			checkAttributeName(attribute1, Dom.Attribute.N);
+			checkAttributeName(attribute1, Dom.Attribute.GAUSS_SCALE);
 			
 			String[] attribute2 = attributes.get(1);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.WEIGHTED);
+			checkAttributeName(attribute2, Dom.Attribute.N);
 			
-			int n = Integer.parseInt(attribute1[1]);
+			String[] attribute3 = attributes.get(2);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.WEIGHTED);
+			
+			double gaussscalefactor = Double.parseDouble(attribute1[1]);
+
+			int n = Integer.parseInt(attribute2[1]);
 			if (n < 1) {
 				throw new IllegalArgumentException("n must be bigger than 0");
 			}
-			if (!Weighted.isValidString(attribute2[1])) {
+
+			if (!Weighted.isValidString(attribute3[1])) {
 				throw new IllegalArgumentException("Weighted String invalid");
 			}
-			Weighted weighted = Weighted.objectFromString(attribute2[1]);
+			Weighted weighted = Weighted.objectFromString(attribute3[1]);
 			
-			return new NNearestNeighborInterpolation(n, weighted);
+			return new NNearestNeighborInterpolation(gaussscalefactor, n, weighted);
+
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;

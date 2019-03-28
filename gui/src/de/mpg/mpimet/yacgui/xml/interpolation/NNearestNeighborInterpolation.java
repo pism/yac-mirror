@@ -47,16 +47,18 @@ public class NNearestNeighborInterpolation extends Interpolation {
 		}
 	}
 
+	private double gausscalefactor;
 	private int n;
 	private Weighted weighted;
 	
-	public NNearestNeighborInterpolation(int n, Weighted weighted) throws IllegalArgumentException {
+	public NNearestNeighborInterpolation(double gausscalefactor, int n, Weighted weighted) throws IllegalArgumentException {
 		if (n < 1) {
 			throw new IllegalArgumentException("n must be bigger than 0");
 		}
 		
-		attributesNumber = 2;
+		attributesNumber = 3;
 		method = InterpolationMethod.N_NEAREST_NEIGHBOR;
+		this.gausscalefactor = gausscalefactor;
 		this.n = n;
 		this.weighted = weighted;
 	}
@@ -68,7 +70,15 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	public int getN() {
 		return n;
 	}
-	
+
+	/**
+	 * 
+	 * @return gauss scale value
+	 */
+	public double getGaussWgt() {
+		return gausscalefactor;
+	}
+
 	/**
 	 * 
 	 * @return object of {@link Weighted} indicating method of weighted
@@ -81,12 +91,14 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * 				if 0 return N, if 1 return WEIGHTED
+	 * 				if 1 return N, if 2 return WEIGHTED
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
-			return Dom.Attribute.N;
+			return Dom.Attribute.GAUSS_SCALE;
 		} else if (index == 1) {
+			return Dom.Attribute.N;
+		} else if (index == 2) {
 			return Dom.Attribute.WEIGHTED;
 		}
 		return null;
@@ -96,12 +108,14 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 *				if 0 return n, if 1 return weighted
+	 *				if 0 return gauss scale, if 1 return n, if 2 return weighted
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
-			return String.valueOf(n);
+			return String.valueOf(gausscalefactor);
 		} else if (index == 1) {
+			return String.valueOf(n);
+		} else if (index == 2) {
 			return weighted.toString();
 		}
 		return null;

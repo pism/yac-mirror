@@ -344,9 +344,9 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(interpolations.get(1) instanceof NNearestNeighborInterpolation);
 			NNearestNeighborInterpolation nNearestNeighbor = 
 					(NNearestNeighborInterpolation) interpolations.get(1);
-			assertTrue(nNearestNeighbor.getAttributesNumber() == 2);
-			assertEquals(nNearestNeighbor.getAttributeName(0), "n");
-			assertEquals(nNearestNeighbor.getAttributeValue(0), "3");
+			assertTrue(nNearestNeighbor.getAttributesNumber() == 3);
+			assertEquals(nNearestNeighbor.getAttributeName(1), "n");
+			assertEquals(nNearestNeighbor.getAttributeValue(1), "3");
 			
 			assertTrue(interpolations.get(2) instanceof ConservativeInterpolation);
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolations.get(2);
