@@ -768,27 +768,23 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
          for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
-        	unsigned j;
+            unsigned j;
 
-            double scale_d = 1.0; // shall be user defined in xml
-        	double distance_sum = 0.0;
-
-        	for (j = 0; j < num_src_per_tgt; ++j) {
+         for (j = 0; j < num_src_per_tgt; ++j) {
                distances[j] = acos(tgt_results[i].results[j].cos_angle);
                if (distances[j] <= yac_angle_tol) break;
                distances[j] *= distances[j];
-               distance_sum += 1.0 / distances[j];
             }
 
             if (j == num_src_per_tgt) {
 
-            	// if no source point directly overlaps with the target point
+                // if no source point directly overlaps with the target point
 
-            	// a) compute average distance between source points
+                // a) compute average distance between source points
 
-            	double sum_d = 0.0;
+                double sum_d = 0.0;
 
-            	for (int j = 0; j < num_src_per_tgt; ++j) {
+                for (int j = 0; j < num_src_per_tgt; ++j) {
                    for (int k = j + 1; k < num_src_per_tgt; ++k) {
                       double d =
                          get_vector_angle(tgt_results[i].results[j].coordinate_xyz,
@@ -797,23 +793,20 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
                    }
                 }
 
-            	sum_d = sum_d * sum_d / (double)num_src_per_tgt;;
+                sum_d = sum_d * sum_d / (double)num_src_per_tgt;;
 
-            	// b) calculate weights from Gauss weighted inverse distances
-
-            	distance_sum = 1.0 / distance_sum;
+                // b) calculate weights from Gauss weighted inverse distances
 
                 double sum_weights = 0.0;
 
                 for (unsigned k = 0; k < num_src_per_tgt; ++k) {
-                   weights[i*num_src_per_tgt+k] = exp ( -0.5 * distances[k] / scale_d * sum_d );
+                   weights[i*num_src_per_tgt+k] = exp ( -0.5 * distances[k] / gauss_scale * sum_d );
                    sum_weights += weights[i*num_src_per_tgt+k];
                 }
                 for (unsigned k = 0; k < num_src_per_tgt; ++k)
                    weights[i*num_src_per_tgt+k] = weights[i*num_src_per_tgt+k] / sum_weights;
 
             } else {
-
               // special case: source and target at same location
               for ( unsigned k = 0; k < num_src_per_tgt; ++k )
                  weights[i*num_src_per_tgt+k] = 0.0;
