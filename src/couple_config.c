@@ -1039,17 +1039,17 @@ void generate_transient_src(struct transient * transient) {
                 transient->couple_idx, transient->transient_idx, i,
                 "rbf_scale");
         } else {
-          rbf_scale = YAC_DEFAULT_RBF_SCALE;
-
-          transient->data.src.interpolation_methods[i].general.type =
-            RADIAL_BASIS_FUNCTION;
-          transient->data.src.interpolation_methods[i].
-            radial_basis_function.nn = nn;
-          transient->data.src.interpolation_methods[i].
-            radial_basis_function.rbf_scale = rbf_scale;
-          transient->data.src.interpolation_methods[i].
-            radial_basis_function.points_idx = 0; //! \todo read points_idx from XML
+            rbf_scale = YAC_DEFAULT_RBF_SCALE;
         }
+
+        transient->data.src.interpolation_methods[i].general.type =
+          RADIAL_BASIS_FUNCTION;
+        transient->data.src.interpolation_methods[i].
+          radial_basis_function.nn = nn;
+        transient->data.src.interpolation_methods[i].
+          radial_basis_function.rbf_scale = rbf_scale;
+        transient->data.src.interpolation_methods[i].
+          radial_basis_function.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       default:
