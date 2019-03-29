@@ -54,7 +54,7 @@ enum yac_nnn_reduction_type {
 };
 
 #define YAC_DEFAULT_RBF_SCALE (1.487973e+01)
-#define YAC_DEFAULT_GAUSS_SCALE (1.0)
+#define YAC_DEFAULT_GAUSS_SCALE (2.0e-6)
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
