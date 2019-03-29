@@ -325,9 +325,9 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.nn,
             YAC_DEFAULT_RBF_SCALE,
-	        transient->data.src.interpolation_methods[i]
-	          .n_nearest_neighbor.gauss_scale,
-	        transient->data.src.interpolation_methods[i]
+            transient->data.src.interpolation_methods[i]
+              .n_nearest_neighbor.gauss_scale,
+            transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.points_idx,
             transient->data.src.use_source_mask);
         break;
@@ -342,7 +342,7 @@ generate_interpolation_method_stack(
               radial_basis_function.nn,
             transient->data.src.interpolation_methods[i].
               radial_basis_function.rbf_scale,
-			YAC_DEFAULT_GAUSS_SCALE,
+            YAC_DEFAULT_GAUSS_SCALE,
             transient->data.src.interpolation_methods[i].
               radial_basis_function.points_idx,
             transient->data.src.use_source_mask);
@@ -565,7 +565,6 @@ void generate_transient_src(struct transient * transient) {
         break;
       }
       case (N_NEAREST_NEIGHBOR): {
-        int nn;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx, i,
@@ -574,7 +573,7 @@ void generate_transient_src(struct transient * transient) {
             "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
             __FILE__, __LINE__ );
 
-        nn =
+        int nn =
           yac_xml_get_interpolation_parameter_value_int(
             transient->couple_idx, transient->transient_idx, i, "n" );
 
@@ -593,10 +592,9 @@ void generate_transient_src(struct transient * transient) {
                 !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
 
                 reduction_type = NNN_DISTANCE_WEIGHTED;
-            }
 
-            if (!strcmp(weighted_str, "gauss_weighted") ||
-                !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
+            } else if (!strcmp(weighted_str, "gauss_weighted") ||
+                       !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
 
                 reduction_type = NNN_GAUSS_WEIGHTED;
             }
@@ -606,9 +604,9 @@ void generate_transient_src(struct transient * transient) {
 
         double gauss_scale;
 
-       if (yac_xml_interpolation_has_parameter(transient->couple_idx,
-                                               transient->transient_idx,
-                                               i, "gauss_scale")) {
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx,
+                                                i, "gauss_scale")) {
 
            gauss_scale =
               yac_xml_get_interpolation_parameter_value_double(
