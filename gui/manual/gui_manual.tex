@@ -414,9 +414,15 @@ to a bi-linear interpolation.
 The interpolation finds a number n of nearest neighbours to the target
 location. The n nearest neighbours can be combined to a simple
 arithmetic average or can contribute weighted by their distances to
-the source points. In the latter case distances between sources and
-target location are calculated on the sphere. These distances are then
-normalised to 1.
+the source points. For the latter case the ``DISTANCE\_WEIGHTED''
+operation uses normalised inverse distances between sources and target
+location are on the sphere. ``GAUSS\_WEIGHTED'' uses a Gauss kernel
+
+\centering{$\exp(-\frac{1}{2}\frac{d^2}{sL^2})$}
+
+where d is the betwenn source and target points, L is a length scale
+derived from the source points of the individual stencil, and s is a
+scaling factor provided by the user.
 
 \begin{itemize}
 
@@ -425,8 +431,7 @@ normalised to 1.
   Number of source point values requested for the nearest-neighbour
   interpolation.
 
-\item[]\textit{Weighted} (Enumeration: Distance weighted or Arithmetic
-  average, default Arithmetic average)
+\item[]\textit{Weighted} (Enumeration: ``DISTANCE\_WEIGHTED'', ``GAUSS\_WEIGHTED'', or default ``ARITHMETIC\_AVERAGE'')
 
    Choice for weighting
 
