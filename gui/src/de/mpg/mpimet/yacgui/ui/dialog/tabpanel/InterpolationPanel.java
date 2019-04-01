@@ -300,7 +300,7 @@ public class InterpolationPanel extends JPanel {
 			nPanel.add(new JLabel(LABEL_N));
 			JFormattedTextField nInputField = new JFormattedTextField();
 			nInputField.setColumns(5);
-			nInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_N));
+			nInputField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_N));
 			nInputField.setHorizontalAlignment(JTextField.RIGHT);
 			nPanel.add(nInputField);
 			parameterComponents.put(LABEL_N, nInputField);
@@ -311,7 +311,7 @@ public class InterpolationPanel extends JPanel {
 			gaussScalePanel.add(new JLabel(LABEL_GAUSSCALE));
 			JFormattedTextField gaussScaleInputField = new JFormattedTextField();
 			gaussScaleInputField.setColumns(21);
-			gaussScaleInputField.setValue(new Double(Default.INTERPOLATION_ATTR_GAUSS_SCALE));
+			gaussScaleInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_GAUSS_SCALE));
 			gaussScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
 
 			gaussScaleInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
@@ -355,7 +355,7 @@ public class InterpolationPanel extends JPanel {
 			rbfnPanel.add(new JLabel(LABEL_N));
 			JFormattedTextField rbfnInputField = new JFormattedTextField();
 			rbfnInputField.setColumns(5);
-			rbfnInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_RBF_N));
+			rbfnInputField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_RBF_N));
 			rbfnInputField.setHorizontalAlignment(JTextField.RIGHT);
 			rbfnPanel.add(rbfnInputField);
 			parameterComponents.put(LABEL_N, rbfnInputField);
@@ -366,7 +366,7 @@ public class InterpolationPanel extends JPanel {
 			rbfScalePanel.add(new JLabel(LABEL_RBFSCALE));
 			JFormattedTextField rbfScaleInputField = new JFormattedTextField();
 			rbfScaleInputField.setColumns(21);
-			rbfScaleInputField.setValue(new Double(Default.INTERPOLATION_ATTR_RBF_SCALE));
+			rbfScaleInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_RBF_SCALE));
 			rbfScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
 
 			rbfScaleInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
@@ -410,7 +410,7 @@ public class InterpolationPanel extends JPanel {
 			conservativeOrderPanel.add(new JLabel(LABEL_CONSERVATIVE_ORDER));
 			JFormattedTextField conservativeOrderField = new JFormattedTextField();
 			conservativeOrderField.setColumns(5);
-			conservativeOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_CONSERVATIVE_ORDER));
+			conservativeOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_CONSERVATIVE_ORDER));
 			conservativeOrderField.setHorizontalAlignment(JTextField.RIGHT);
 			conservativeOrderPanel.add(conservativeOrderField);
 			parameterComponents.put(LABEL_CONSERVATIVE_ORDER, conservativeOrderField);
@@ -455,7 +455,7 @@ public class InterpolationPanel extends JPanel {
 			extendSourcePatchPanel.add(new JLabel(LABEL_EXTEND_SOURCE_PATCH));
 			JFormattedTextField extendSourcePatchField = new JFormattedTextField();
 			extendSourcePatchField.setColumns(5);
-			extendSourcePatchField.setValue(new Integer(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
+			extendSourcePatchField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
 			extendSourcePatchField.setHorizontalAlignment(JTextField.RIGHT);
 			extendSourcePatchPanel.add(extendSourcePatchField);
 			parameterComponents.put(LABEL_EXTEND_SOURCE_PATCH, extendSourcePatchField);
@@ -466,7 +466,7 @@ public class InterpolationPanel extends JPanel {
 			polynomialOrderPanel.add(new JLabel(LABEL_POLYNOMIAL_ORDER));
 			JFormattedTextField polynomialOrderField = new JFormattedTextField();
 			polynomialOrderField.setColumns(5);
-			polynomialOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
+			polynomialOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
 			polynomialOrderField.setHorizontalAlignment(JTextField.RIGHT);
 			polynomialOrderPanel.add(polynomialOrderField);
 			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, polynomialOrderField);
@@ -477,7 +477,7 @@ public class InterpolationPanel extends JPanel {
 			gaussOrderPanel.add(new JLabel(LABEL_GAUSS_ORDER));
 			JFormattedTextField gaussOrderField = new JFormattedTextField();
 			gaussOrderField.setColumns(5);
-			gaussOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
+			gaussOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
 			gaussOrderField.setHorizontalAlignment(JTextField.RIGHT);
 			gaussOrderPanel.add(gaussOrderField);
 			parameterComponents.put(LABEL_GAUSS_ORDER, gaussOrderField);
@@ -490,7 +490,7 @@ public class InterpolationPanel extends JPanel {
 			JLabel userValueLabel = new JLabel(LABEL_USER_VALUE);
 			JFormattedTextField userValueInputField = new JFormattedTextField();
 			userValueInputField.setColumns(21);
-			userValueInputField.setValue(new Double(Default.INTERPOLATION_ATTR_USER_VALUE));
+			userValueInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_USER_VALUE));
 			userValueInputField.setHorizontalAlignment(JTextField.RIGHT);
 			
 			userValueInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
@@ -546,7 +546,7 @@ public class InterpolationPanel extends JPanel {
 			extendSmoothedSourcePatchPanel.add(new JLabel(LABEL_EXTEND_SOURCE_PATCH));
 			JFormattedTextField extendSmoothedSourcePatchField = new JFormattedTextField();
 			extendSmoothedSourcePatchField.setColumns(5);
-			extendSmoothedSourcePatchField.setValue(new Integer(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
+			extendSmoothedSourcePatchField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
 			extendSmoothedSourcePatchField.setHorizontalAlignment(JTextField.RIGHT);
 			extendSmoothedSourcePatchPanel.add(extendSmoothedSourcePatchField);
 			parameterComponents.put(LABEL_EXTEND_SOURCE_PATCH, extendSmoothedSourcePatchField);
@@ -557,7 +557,7 @@ public class InterpolationPanel extends JPanel {
 			polynomialSmoothedOrderPanel.add(new JLabel(LABEL_POLYNOMIAL_ORDER));
 			JFormattedTextField polynomialSmoothedOrderField = new JFormattedTextField();
 			polynomialSmoothedOrderField.setColumns(5);
-			polynomialSmoothedOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
+			polynomialSmoothedOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
 			polynomialSmoothedOrderField.setHorizontalAlignment(JTextField.RIGHT);
 			polynomialSmoothedOrderPanel.add(polynomialSmoothedOrderField);
 			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, polynomialSmoothedOrderField);
@@ -568,7 +568,7 @@ public class InterpolationPanel extends JPanel {
 			gaussSmoothedOrderPanel.add(new JLabel(LABEL_GAUSS_ORDER));
 			JFormattedTextField gaussSmoothedOrderField = new JFormattedTextField();
 			gaussSmoothedOrderField.setColumns(5);
-			gaussSmoothedOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
+			gaussSmoothedOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
 			gaussSmoothedOrderField.setHorizontalAlignment(JTextField.RIGHT);
 			gaussSmoothedOrderPanel.add(gaussSmoothedOrderField);
 			parameterComponents.put(LABEL_GAUSS_ORDER, gaussSmoothedOrderField);
@@ -584,7 +584,7 @@ public class InterpolationPanel extends JPanel {
 			cornerWeightPanel.add(new JLabel(LABEL_CORNER_WEIGHT));
 			JFormattedTextField cornerWeightField = new JFormattedTextField();
 			cornerWeightField.setColumns(5);
-			cornerWeightField.setValue(new Integer(Default.INTERPOLATION_ATTR_CORNER_WEIGHT));
+			cornerWeightField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_CORNER_WEIGHT));
 			cornerWeightField.setHorizontalAlignment(JTextField.RIGHT);
 
 			cornerWeightField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {

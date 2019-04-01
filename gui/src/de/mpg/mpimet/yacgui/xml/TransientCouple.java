@@ -153,7 +153,7 @@ public class TransientCouple {
 		
 		this.interpolations = couple.interpolations == null ? null : new ArrayList<Interpolation>(couple.interpolations);
 		
-		this.maskValue = couple.maskValue == null ? null : new Double(couple.maskValue.doubleValue());
+		this.maskValue = couple.maskValue == null ? null : Double.valueOf(couple.maskValue.doubleValue());
 
 		if (couple.debugMode != null) {
 			this.debugMode = new DebugMode(couple.debugMode.isAtSourceBeforeInterpolation(),

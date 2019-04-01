@@ -312,7 +312,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc1.getTimestep().getTargetTimeLag() == "0");
 			List<Interpolation> interpolations = tc1.getInterpolations();
 			assertTrue(interpolations.size() == 2);
-			assertEquals(tc1.getMaskValue(), new Double(999.0));
+			assertEquals(tc1.getMaskValue(), Double.valueOf(999.0));
 			DebugMode debugMode = tc1.getDebugMode();
 			assertTrue(debugMode.isAtSourceBeforeInterpolation());
 			assertTrue(debugMode.isAtSourceAfterInterpolation());

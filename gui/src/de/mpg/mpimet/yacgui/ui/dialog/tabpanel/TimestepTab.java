@@ -359,11 +359,11 @@ public class TimestepTab extends AbstractTab {
 			//targetTimeLagInputField.setValue(timestep.getTargetTimeLag());
 			break;
 		default:
-			sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
-			targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
-			couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
-			//sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
-			//targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
+			sourceTimestepInputField.setValue(Integer.valueOf(timestep.getSource()));
+			targetTimestepInputField.setValue(Integer.valueOf(timestep.getTarget()));
+			couplingPeriodInputField.setValue(Integer.valueOf(timestep.getCouplingPeriod()));
+			//sourceTimeLagInputField.setValue(Integer.valueOf(timestep.getSourceTimeLag()));
+			//targetTimeLagInputField.setValue(Integer.valueOf(timestep.getTargetTimeLag()));
 			break;
 		}
 

@@ -147,10 +147,10 @@ public class MoreTab extends AbstractTab {
 		maskValueCheckBox.setSelected(maskValue != null);
 		
 		if (maskValue != null) {
-			maskValueTextField.setValue(new Double(maskValue));
+			maskValueTextField.setValue(Double.valueOf(maskValue));
 			maskValueTextField.setEnabled(true);
 		} else {
-			maskValueTextField.setValue(new Double(0.0));
+			maskValueTextField.setValue(Double.valueOf(0.0));
 			maskValueTextField.setEnabled(false);
 		}		
 	}

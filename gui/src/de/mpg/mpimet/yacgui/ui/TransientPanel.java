@@ -270,7 +270,7 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 		} else {
 			Integer timerinterval = (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
 			if (timerinterval == null) {
-				timerinterval = new Integer(400); //in millisec
+				timerinterval = Integer.valueOf(400); //in millisec
 			}
             Timer timer = new Timer(timerinterval.intValue(), new ActionListener() {
 
