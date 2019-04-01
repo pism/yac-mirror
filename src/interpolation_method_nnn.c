@@ -784,7 +784,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
                double sum_d = 0.0;
 
-               for (int j = 0; j < num_src_per_tgt; ++j) {
+               for (int j = 0; j < num_src_per_tgt-1; ++j) {
                   for (int k = j + 1; k < num_src_per_tgt; ++k) {
                      double d =
                         get_vector_angle(tgt_results[i].results[j].coordinate_xyz,
