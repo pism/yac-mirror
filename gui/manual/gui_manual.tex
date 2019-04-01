@@ -399,13 +399,17 @@ to a bi-linear interpolation.
 
 \item[]\textit{Partial coverage} (Boolean)
 
+  \begin{quote}
   By setting this to \texttt{true}, partially covered target cells will
   receive an interpolated value.
+  \end{quote}
 
 \item[]\textit{Weighted} (Enumeration: Distance weighted or Arithmetic
   average, default Arithmetic average)
 
+  \begin{quote}
   Choice for weighting
+  \end{quote}
 
 \end{itemize}
 
@@ -418,22 +422,34 @@ the source points. For the latter case the ``DISTANCE\_WEIGHTED''
 operation uses normalised inverse distances between sources and target
 location are on the sphere. ``GAUSS\_WEIGHTED'' uses a Gauss kernel
 
-\centering{$\exp(-\frac{1}{2}\frac{d^2}{sL^2})$}
+\centerline{$\exp(-\frac{d^2}{sL^2})$}
 
-where d is the betwenn source and target points, L is a length scale
-derived from the source points of the individual stencil, and s is a
-scaling factor provided by the user.
+where \textit{d} is the between source and target points, \textit{L} is a length scale
+derived from the source points of the individual stencil (average
+distance over all pairs of source points of the local stencil), and \textit{s}
+is a scaling factor provided by the user. The default of $s = 0.1$ showed
+the lowest relative error for our test cases.
 
 \begin{itemize}
 
 \item[]\textit{N} (Integer value)
 
+  \begin{quote}
   Number of source point values requested for the nearest-neighbour
   interpolation.
+  \end{quote}
 
 \item[]\textit{Weighted} (Enumeration: ``DISTANCE\_WEIGHTED'', ``GAUSS\_WEIGHTED'', or default ``ARITHMETIC\_AVERAGE'')
 
-   Choice for weighting
+  \begin{quote}
+  Choice for weighting
+  \end{quote}
+
+\item[]\textit{gauss\_scale} (Double value)
+
+  \begin{quote}
+  Scaling factor of the Gauss kernel, default 0.1
+  \end{quote}
 
 \end{itemize}
 
@@ -447,8 +463,10 @@ target location.
 
 \item[]\textit{N} (Integer value)
 
+  \begin{quote}
   Number of source point values around a target location requested for the construction 
   of the radial basis functions.
+  \end{quote}
 
 \item[]\textit{RBF Kernel} (Enumeration: Gauss Kernel, default Gauss
   Kernel)
@@ -477,33 +495,40 @@ YAC algorithm works seamlessly across poles.
 
 \item[]\textit{Order} (Integer, default \texttt{1})
 
+  \begin{quote}
   YAC supports 1st order (1) and 2nd order (2) conservative remapping.
-
   For further information see
 
   E. Kritsikis, M. Aechtner, Y. Meurdesoif and T. Dubos, 2017: Conservative
   interpolation between general spherical meshes, Geosci. Model Dev., 
   10, 425-431, {\url{https://doi.org/10.5194/gmd-10-425-2017, 2017}}. 
+  \end{quote}
 
 
 \item[]\textit{Enforced conservation} (Boolean, default \texttt{false})
 
+  \begin{quote}
   By setting this to \texttt{true}, local conservation is achieved by
   correcting the local weights obtained from the partial area
   contributions such that they locally add up to 1 as far as numerical
   precision allows.
+  \end{quote}
 
 \item[]\textit{Partial coverage} (Boolean, default \texttt{false})
 
+  \begin{quote}
   By setting this to \texttt{true}, partially covered source cells will be
   interpolated.
+  \end{quote}
 
 \item[]\textit{Normalization} (Enumeration: FRACAREA or DESTAREA, default DESTAREA)
 
+  \begin{quote}
   In case \textit{Partially coverage} is set to \texttt{true}, a request for FRACAREA
   will use the fractional (partially covered) area to normalise the
   weights. When DESTAREA is selected weights will be normalised with
   the destination area, the area of the target cell.
+  \end{quote}
 
 \end{itemize}
 
@@ -576,13 +601,16 @@ For further information see
 
 \item[]\textit{Allow extrapolation} (Boolean, default \texttt{false})
 
+  \begin{quote}
   By default we apply the interpolation only if the target location
   is located inside any of the cells of the source patch. By setting
   \textit{Allow extrapolation} to \texttt{true} we use the polynomial to extrapolate
   to the target location.
+  \end{quote}
 
 \item[]\textit{Extend source patch} (Integer value, default 1)
 
+  \begin{quote}
   For a particular target cell the original source patch is made up of
   all source cells which have an overlap with this target cell
   (exactly those cells that are used for the 1st order conservative
@@ -591,9 +619,11 @@ For further information see
   only support 0 or 1, where 0 represents the original patch. By
   selecting 1 we extend the patch by one more ring of cells around the
   original patch.
+  \end{quote}
 
 \item[]\textit{Polynomial order} (Integer value, default 1)
 
+  \begin{quote}
   The order of the polynomial is selected here. Currently we support
   full 3d 1st, 2nd and 3rd order polynomials. The polynomial fit is
   applied to the fix points on the sphere in the Cartesian x-y-z
@@ -601,9 +631,11 @@ For further information see
   \begin{tightcenter}
     $P_1 = a_0 + a_1 x + a_2 y + a_3 z$.
   \end{tightcenter}
+  \end{quote}
 
 \item[]\textit{Gauss order} (Integer value, default 1)
 
+  \begin{quote}
   This value defines in an abstract way the number of fix points per
   source cell over which the polynomials are fitted. The number of fix
   points is set for a triangle. All other elements (number of edges
@@ -633,6 +665,7 @@ Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \par
       \end{tabular}
     \end{center}
   \end{table*}
+  \end{quote}
 
 \end{itemize}
 
@@ -665,7 +698,9 @@ stack.  \underline{No warning is thrown if this is not the case.}
 
 \item[]\textit{User value} (Float/Real value)
 
+  \begin{quote}
   The fixed value assigned to all (remaining) target points
+  \end{quote}
 
 \end{itemize}
 
@@ -688,9 +723,11 @@ be used in subsequent settings for the user file interpolation.
 
 \item[]\textit{YAC location} (Enumeration: CELL, EDGE or CORNER)
 
+  \begin{quote}
   For the user file interpolation it is still required to specify whether
   the data are located on cell edges, cell corners (vertices) or somewhere
   in the cell center. 
+  \end{quote}
 
 \end{itemize}
 

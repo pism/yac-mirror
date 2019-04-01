@@ -402,8 +402,7 @@ int main (int argc, char *argv[]) {
       cell_in_patch_err_rel[i] = fabs(cell_in_patch_err_abs[i] / cell_data_field[i]);
     }
 
-#define DEBUG
-#ifdef DEBUG
+#if 0
 
     double f1err_1 = 0.0;
     double f1err_100 = 0.0;
