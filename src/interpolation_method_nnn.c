@@ -800,7 +800,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
                double sum_weights = 0.0;
 
                for (unsigned k = 0; k < num_src_per_tgt; ++k) {
-                  weights[i*num_src_per_tgt+k] = exp ( -0.5 * distances[k] / gauss_scale * sum_d );
+                  weights[i*num_src_per_tgt+k] = exp ( -1.0 * distances[k] / ( gauss_scale * sum_d ) );
                   sum_weights += weights[i*num_src_per_tgt+k];
                }
                for (unsigned k = 0; k < num_src_per_tgt; ++k)

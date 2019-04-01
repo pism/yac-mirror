@@ -51,7 +51,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
 	public static final String INTERPOLATION_ATTR_RBF_N = "9";
 	public static final String INTERPOLATION_ATTR_RBF_SCALE = "14.87973";
-	public static final String INTERPOLATION_ATTR_GAUSS_SCALE = "0.000002";
+	public static final String INTERPOLATION_ATTR_GAUSS_SCALE = "0.1";
 	public static final String INTERPOLATION_ATTR_RBF_KERNEL = Dom.Value.GAUSS_KERNEL;
 	
 	public static final String INTERPOLATION_ATTR_CONSERVATIVE_ORDER = "1";
