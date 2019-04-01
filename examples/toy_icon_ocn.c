@@ -433,11 +433,11 @@ int main (int argc, char *argv[]) {
       }
     }
 
-    f1err_1 = f1err_1 / (double)if1err_1;
-    f2err_1 = f2err_1 / (double)if2err_1;
+    if (if1err_1 > 0.0) f1err_1 = f1err_1 / (double)if1err_1;
+    if (if1err_1 > 0.0) f2err_1 = f2err_1 / (double)if2err_1;
 
-    f1err_100 = f1err_100 / (double)if1err_100;
-    f2err_100 = f2err_100 / (double)if2err_100;
+    if (if1err_100 > 0.0) f1err_100 = f1err_100 / (double)if1err_100;
+    if (if2err_100 > 0.0) f2err_100 = f2err_100 / (double)if2err_100;
 
     printf ("avg. rel err. for 1st field %f\n", f1err_1);
     printf ("avg. rel err. for 2nd field %f\n", f2err_1);
