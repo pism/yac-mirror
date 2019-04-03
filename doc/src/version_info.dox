@@ -1,6 +1,10 @@
 /**
  * \page version_info Condensed release information
 
+\section version_151 Version 1.5.1 (planned)
+
+- gauss weighted distance n-nearest neighbours
+
 \section version_150 Version 1.5.0 (Feb 2019)
 
 - a frist implementation of interpolation with radial basis functions (experimental)
