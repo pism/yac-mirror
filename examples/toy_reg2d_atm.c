@@ -34,6 +34,8 @@
  *
  */
 
+#include "yac_config.h"
+
 #undef VERBOSE
 
 #define T106
@@ -42,8 +44,6 @@
  *
  *     T21, T31, T42, T63, T85, T106, T127, T159, T255
  */
-
-#include "yac_config.h"
 
 #if defined USE_MPI
 #include <mpi.h>

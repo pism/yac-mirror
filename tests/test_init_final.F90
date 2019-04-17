@@ -30,8 +30,8 @@
 !  along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
-#include "test_macros.inc"
 ! #include "yac_config.h"
+#include "test_macros.inc"
 
 program test_init_finalize
 

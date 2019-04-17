@@ -34,6 +34,8 @@
  *
  */
 
+#include "yac_config.h"
+
 #define EXACT
 
 #ifdef USE_MPI

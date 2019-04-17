@@ -34,9 +34,9 @@
  *
  */
 
-#undef VERBOSE
-
 #include "yac_config.h"
+
+#undef VERBOSE
 
 #if defined USE_MPI && defined HAVE_C_NETCDF
 #include <mpi.h>

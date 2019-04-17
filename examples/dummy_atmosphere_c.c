@@ -1,3 +1,5 @@
+#include "yac_config.h"
+
 #ifdef USE_MPI
 #include <mpi.h>
 #endif

@@ -93,6 +93,9 @@ toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_woa_ocn_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(XML2_C_INCLUDE) $(MPI_C_INCLUDE)
 toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
+yac_ioserver_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(XML2_C_INCLUDE) $(MPI_C_INCLUDE)
+yac_ioserver_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+
 distclean-local:
 	-rm -f *.xml *.xsd *.csv *.txt
 
