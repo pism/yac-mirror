@@ -659,8 +659,8 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
 static void inverse(double * A, int n) {
 
 // LAPACKE_dsytrf_work and LAPACKE_dsytri interfaces are currently not available
-// for clapack
-#if defined HAVE_CLAPACK
+// for ATLAS clapack
+#if defined HAVE_ATLAS_CLAPACK
   int ipiv[n+1];
   double work[n*n];
 
