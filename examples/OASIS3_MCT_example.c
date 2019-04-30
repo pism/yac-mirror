@@ -104,10 +104,9 @@ static void setup_process_config();
 /* -------------------------------------------------------------------- */
 
 int main (void) {
+#if defined (USE_MPI) && defined (USE_XML2) && defined(HAVE_C_NETCDF)
 
   setup_process_config();
-
-#if defined (USE_MPI) && defined (USE_XML2)
 
   yac_cinit ("coupling_OASIS3_MCT.xml", "coupling.xsd");
   int global_rank, global_size;
@@ -294,8 +293,10 @@ int main (void) {
   yac_cfinalize();
 
 #else
-  fprintf(stderr, "YAC configured without MPI and/or XML\n");
+
+  fprintf(stderr, "YAC configured without MPI or XML or NetCDF\n");
   exit(EXIT_FAILURE);
+
 #endif
 }
 
