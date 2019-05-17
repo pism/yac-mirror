@@ -123,8 +123,7 @@ int main (int argc, char *argv[]) {
   struct component * component;
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
-  char * filename = "iconR2B03-grid.nc";
-  //char * filename = "icon_grid_0013_R02B04_G.nc";
+  char * filename = "iconR02B03_G.nc";
 
   if ( argc > 1 ) filename = argv[1];
   printf ( "atmo input grid file: %s\n",filename );

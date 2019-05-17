@@ -542,11 +542,12 @@ AC_CONFIG_FILES([
 
 AC_CONFIG_LINKS([
         examples/GR30_lsm.nc:grids/GR30_lsm.nc
-        examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc
+        examples/iconR02B03_G.nc:grids/iconR02B03_G.nc
+        examples/iconR02B03_O.nc:grids/iconR02B03_O.nc
         tests/GR30_lsm.nc:grids/GR30_lsm.nc
         tests/iconR2B00-grid.nc:grids/iconR2B00-grid.nc
         tests/iconR2B02-grid.nc:grids/iconR2B02-grid.nc
-        tests/iconR2B03-grid.nc:grids/iconR2B03-grid.nc
+        tests/iconR02B03_G.nc:grids/iconR02B03_G.nc
 ])
 
 AC_OUTPUT

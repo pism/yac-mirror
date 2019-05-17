@@ -58,11 +58,11 @@ int main(void) {
 
   {
       if ((!file_exists("iconR2B02-grid.nc")) ||
-          (!file_exists("iconR2B03-grid.nc")))
+          (!file_exists("iconR02B03_G.nc")))
          return EXIT_SKIP_TEST;
 
       struct grid * grid[2] = {read_icon_grid("iconR2B02-grid.nc"),
-                               read_icon_grid("iconR2B03-grid.nc")};
+                               read_icon_grid("iconR02B03_G.nc")};
 
       for (size_t i = 0; i < 2; ++i) {
 
