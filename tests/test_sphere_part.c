@@ -57,7 +57,7 @@ int main(void) {
    }
 
   {
-      if ((!file_exists("icon_grid_R2B02-grid.nc")) ||
+      if ((!file_exists("icon_grid_R02B02.nc")) ||
           (!file_exists("icon_grid_R02B03_G.nc")))
          return EXIT_SKIP_TEST;
 
