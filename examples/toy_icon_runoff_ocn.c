@@ -122,8 +122,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  // char * filename = "iconR2B04-grid.nc";
-  char * filename = "Earth_Icos_0039km_from160km-amip-cor.nc";
+  char * filename = "icon_grid_R02B03.nc";
 
   int num_vertices;
   int num_cells;

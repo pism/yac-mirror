@@ -124,7 +124,7 @@ int main (int argc, char *argv[]) {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  char * filename = "iconR02B03_O.nc";
+  char * filename = "icon_grid_R02B03_O.nc";
 
   if ( argc > 1 ) filename = argv[1];
   printf ( "ocean input grid file: %s\n",filename );

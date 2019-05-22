@@ -122,7 +122,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
-  char * filename = "r2b4_amip.nc";
+  char * filename = "icon_grid_R02B03_G.nc";
 
   int num_vertices;
   int num_cells;

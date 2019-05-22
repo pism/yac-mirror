@@ -43,10 +43,10 @@
 
 int main(void) {
 
-   if (!file_exists("iconR2B00-grid.nc"))
+   if (!file_exists("icon_grid_R02B00.nc"))
       return EXIT_SKIP_TEST;
 
-   struct grid * icon_grid = read_icon_grid("iconR2B00-grid.nc");
+   struct grid * icon_grid = read_icon_grid("icon_grid_R02B00.nc");
 
    if (yac_get_num_grid_cells(icon_grid) != 80)
       PUT_ERR("wrong number of grid cells");

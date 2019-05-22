@@ -147,9 +147,7 @@ int main (int argc, char *argv[]) {
 
   /* Grid definition for the first component*/
 
-  char * filename = "iconR2B06-grid.nc";
-  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
-  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
+  char * filename = "icon_grid_R02B06.nc";
   if ( argc > 1 ) filename = argv[1];
   printf ( "toy_multi_unstruct: input grid file: %s\n",filename );
 

@@ -44,10 +44,10 @@
 int main(void) {
 
   {
-      if (!file_exists("iconR2B00-grid.nc"))
+      if (!file_exists("icon_grid_R02B00.nc"))
          return EXIT_SKIP_TEST;
 
-      struct grid * icon_grid = read_icon_grid("iconR2B00-grid.nc");
+      struct grid * icon_grid = read_icon_grid("icon_grid_R02B00.nc");
 
       struct grid_search * search = yac_sphere_part_search_new(icon_grid);
 
@@ -57,12 +57,12 @@ int main(void) {
    }
 
   {
-      if ((!file_exists("iconR2B02-grid.nc")) ||
-          (!file_exists("iconR02B03_G.nc")))
+      if ((!file_exists("icon_grid_R2B02-grid.nc")) ||
+          (!file_exists("icon_grid_R02B03_G.nc")))
          return EXIT_SKIP_TEST;
 
-      struct grid * grid[2] = {read_icon_grid("iconR2B02-grid.nc"),
-                               read_icon_grid("iconR02B03_G.nc")};
+      struct grid * grid[2] = {read_icon_grid("icon_grid_R02B02.nc"),
+                               read_icon_grid("icon_grid_R02B03_G.nc")};
 
       for (size_t i = 0; i < 2; ++i) {
 

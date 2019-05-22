@@ -117,8 +117,8 @@ int main () {
 
   /* Grid definition for the first component (ICON) */
 
-  char * filename = "iconR2B06-grid.nc";
-  //char * filename = "iconR2B07-grid.nc";
+  char * filename = "icon_grid_R02B06.nc";
+  //char * filename = "icon_grid_R02B07.nc";
   int num_vertices;
   int num_cells;
   int * num_vertices_per_cell;
