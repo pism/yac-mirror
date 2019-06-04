@@ -36,6 +36,7 @@
 #include "yac_config.h"
 
 #include "grid.h"
+#include "dist_grid.h"
 
 #ifdef YAC_MPI_ENABLED
 #include <mpi.h>
@@ -145,7 +146,10 @@ void read_icon_grid_information_parallel(
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
   double ** y_cells, int ** cell_mask, unsigned io_proc_step);
-#endif
+
+struct basic_grid_data * read_icon_grid_information_parallel2(
+  const char * filename, MPI_Comm comm, unsigned io_proc_step);
+#endif // YAC_MPI_ENABLED
 
 /**
  * destroys remaining icon grid data

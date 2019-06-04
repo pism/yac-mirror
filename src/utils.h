@@ -55,6 +55,10 @@
 
 #include <stdlib.h>
 #include "core/ppm_xfuncs.h"
+#include "core/core.h"
+
+typedef double(*coordinate_pointer)[3];
+typedef double const (* const const_coordinate_pointer)[3] ;
 
 /**
  * gives a unique index for a given pointer
@@ -91,8 +95,15 @@ void yac_abort_message ( char * text, char * file, int line );
 /** \example test_quicksort.c
  * This contains an example of how to use quicksort_index.
  */
-
 void yac_quicksort_index ( int * a, size_t n, int * idx);
+void yac_quicksort_index_yac_int_size_t ( yac_int * a, size_t n, size_t * idx);
+void yac_quicksort_index_size_t_yac_int ( size_t * a, size_t n, yac_int * idx);
+void yac_quicksort_index_yac_int_uint64_t ( yac_int * a, size_t n, uint64_t * idx);
+void yac_quicksort_index_yac_int_int ( yac_int * a, size_t n, int * idx);
+void yac_quicksort_index_size_t_size_t ( size_t * a, size_t n, size_t * idx);
+void yac_quicksort_index_uint64_t_size_t ( size_t * a, size_t n, size_t * idx);
+void yac_quicksort_index_int_size_t ( int * a, size_t n, size_t * idx);
+void yac_quicksort_index_size_t_int ( size_t * a, size_t n, int * idx);
 
 /** \example test_mergesort.c
  *
@@ -195,8 +206,6 @@ if (!(c)) {\
            #c, __FILE__, __LINE__);\
    abort ();\
 }
-
-#define UNUSED(x) (void)(x)
 
 #endif // UTILS_H
 

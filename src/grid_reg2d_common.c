@@ -338,7 +338,7 @@ void yac_get_boundary_corners_reg2d_common(
    }
 }
 
-unsigned const * yac_get_corner_edges_reg2d_common(
+unsigned const * yac_get_corner_neighbours_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned corner_index) {
 
    static unsigned corners[4];
@@ -388,6 +388,31 @@ unsigned const * yac_get_corner_edges_reg2d_common(
    return corners;
 }
 
+unsigned const * yac_get_edge_corner_indices_reg2d_common(
+  unsigned num_cells[2], unsigned cyclic, unsigned edge_index) {
+
+  if (cyclic)
+    yac_internal_abort_message(
+      "ERROR(yac_get_edge_corner_indices_reg2d_common): cyclic grids not yet "
+      "supported", __FILE__, __LINE__);
+
+  static unsigned corners[2];
+
+  unsigned num_edges_per_row = 2 * num_cells[0] + 1;
+  unsigned row = edge_index / num_edges_per_row;
+  unsigned column_index = (edge_index % num_edges_per_row);
+
+  if (row == num_cells[1])
+    column_index *= 2;
+  else if (column_index == num_edges_per_row - 1)
+    ++column_index;
+
+  corners[0] = column_index / 2 + row * (num_cells[0] + 1);
+  corners[1] = corners[0] + 1 + ((column_index & 1)?num_cells[0]:0);
+
+  return corners;
+}
+
 unsigned const * yac_get_corner_edge_indices_reg2d_common_cyclic(
   unsigned num_cells[2], unsigned row, unsigned column) {
 
@@ -430,30 +455,29 @@ unsigned const * yac_get_corner_edge_indices_reg2d_common_non_cyclic(
   unsigned num_cells[2], unsigned row, unsigned column) {
 
   unsigned temp = 2 * num_cells[0] + 1;
+  int i = 0;
 
-  static unsigned edges[4];
+  static unsigned edges[4] = {-1, -1, -1, -1};
 
   // upper edge
-  if (row == num_cells[1]) edges[0] = -1;
-  else {
-    edges[0] = temp * row + 2 * column + 1;
-    if (column == num_cells[0]) edges[0] -= 1;
+  if (row < num_cells[1]) {
+    edges[i] = temp * row + 2 * column + 1;
+    if (column == num_cells[0]) edges[i] -= 1;
+    ++i;
   }
 
   // left edge
-  if (column == 0) edges[1] = -1;
-  else edges[1] = temp * row + 2 * column - 2;
+  if (column > 0) edges[i++] = temp * row + 2 * column - 2;
 
   // lower edge
-  if (row == 0) edges[2] = -1;
-  else {
-    edges[2] = temp * (row - 1) + 2 * column + 1;
-    if (column == num_cells[0]) edges[2] -= 1;
+  if (row > 0) {
+    edges[i] = temp * (row - 1) + 2 * column + 1;
+    if (column == num_cells[0]) edges[i] -= 1;
+    ++i;
   }
 
   // right edge
-  if (row == num_cells[0]) edges[3] = -1;
-  else edges[3] = temp * row + 2 * column;
+  if (column < num_cells[0]) edges[i] = temp * row + 2 * column;
 
   return edges;
 }

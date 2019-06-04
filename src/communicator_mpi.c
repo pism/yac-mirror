@@ -1935,6 +1935,9 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
       group_b, mpi_comm_b->size, ranks_b, group_a, (int*)ranks),
       mpi_comm_a->comm);
 
+    mpi_err_handler(MPI_Group_free(&group_b), mpi_comm_b->comm);
+    mpi_err_handler(MPI_Group_free(&group_a), mpi_comm_a->comm);
+
    free(ranks_b);
 }
 

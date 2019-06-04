@@ -64,7 +64,7 @@ void yac_get_boundary_corners_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned * bnd_corners,
   unsigned * num_bnd_corners);
 
-unsigned const * yac_get_corner_edges_reg2d_common(
+unsigned const * yac_get_corner_neighbours_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned corner_index);
 
 unsigned const * yac_get_corner_edge_indices_reg2d_common_cyclic(
@@ -88,6 +88,9 @@ unsigned const * yac_get_corner_cell_indices_reg2d_common(
 struct grid * yac_generate_edge_grid_reg2d_common(
   unsigned num_cells[2], unsigned cyclic[2],
   double * coordinates_x, double * coordinates_y);
+
+unsigned const * yac_get_edge_corner_indices_reg2d_common(
+  unsigned num_cells[2], unsigned cyclic, unsigned edge_index);
 
 #endif // GRID_REG2D_COMMON_H
 

@@ -50,7 +50,17 @@
 #include <config.h>
 #endif
 
+#include <stdint.h>
 #include <mpi.h>
+#include "utils.h"
+
+extern MPI_Comm yac_mpi_comm_world;
+
+struct yac_group_comm {
+  int start;
+  int size;
+  MPI_Comm comm;
+};
 
 /**
  * check return code of MPI call and call abort function if needed
@@ -70,6 +80,55 @@
  */
 void yac_mpi_error(int error_code, MPI_Comm comm);
 
+#define YAC_ALLTOALLV_P2P_DEC(N, T) \
+void yac_alltoallv_ ## N ## _p2p( \
+  T const * send_buffer, int const * sendcounts, int const * sdispls, \
+  T * recv_buffer, int const * recvcounts, int const * rdispls, \
+  MPI_Comm comm); \
+
+YAC_ALLTOALLV_P2P_DEC(int, int)
+YAC_ALLTOALLV_P2P_DEC(yac_int, yac_int)
+YAC_ALLTOALLV_P2P_DEC(uint64, uint64_t)
+YAC_ALLTOALLV_P2P_DEC(packed, void)
+
+#undef YAC_ALLTOALLV_P2P_DEC
+
+void yac_alltoallv_p2p(
+  void const * send_buffer, int const * sendcounts, int const * sdispls,
+  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  size_t dt_size, MPI_Datatype dt, MPI_Comm comm);
+
+void yac_alltoallv_p2p_group(
+  void const * send_buffer, int const * sendcounts, int const * sdispls,
+  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  size_t dt_size, MPI_Datatype dt, struct yac_group_comm group_comm);
+
+void yac_allreduce_sum_dble(
+  double * buffer, int count, struct yac_group_comm group_comm);
+
+void yac_allgather_uint64(
+  const uint64_t * sendbuf, uint64_t * recvbuf, int count,
+  struct yac_group_comm group_comm);
+
+void yac_bcast_group(
+  void * buffer, int count, MPI_Datatype datatype, int root,
+  struct yac_group_comm group_comm);
+
+struct yac_group_comm yac_group_comm_new(MPI_Comm comm);
+void yac_group_comm_delete(struct yac_group_comm group_comm);
+int yac_group_comm_get_rank(struct yac_group_comm group_comm);
+int yac_group_comm_get_size(struct yac_group_comm group_comm);
+int yac_group_comm_get_global_rank(struct yac_group_comm group_comm);
+int yac_group_comm_get_global_size(struct yac_group_comm group_comm);
+
+void yac_group_comm_split(
+  struct yac_group_comm group_comm, int split_rank,
+  struct yac_group_comm * local_group_comm,
+  struct yac_group_comm * remote_group_comm);
+
+MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm);
+
+extern MPI_Comm yac_mpi_world_comm;
 
 #endif // YAC_MPI_H
 

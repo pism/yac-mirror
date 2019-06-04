@@ -983,6 +983,564 @@ void read_icon_grid_information_parallel(
   *y_cells = cell_lat;
   *cell_msk = cell_mask;
 }
+
+static int * generate_simple_core_mask(size_t N) {
+  int * mask = xmalloc(N * sizeof(*mask));
+  for (size_t i = 0; i < N; ++i) mask[i] = 1;
+  return mask;
+}
+
+static size_t * generate_offsets(size_t N, int * counts) {
+
+  size_t * offsets = xmalloc(N * sizeof(*offsets));
+  for (size_t i = 0, accu = 0; i < N; ++i) {
+    offsets[i] = accu;
+    accu += (size_t)(counts[i]);
+  }
+  return offsets;
+}
+
+struct basic_grid_data * read_icon_grid_information_parallel2(
+  const char * filename, MPI_Comm comm, unsigned io_proc_step) {
+
+  int comm_rank, comm_size;
+
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
+
+  if (io_proc_step >= (unsigned)comm_size)
+    io_proc_step = (unsigned)sqrtf((float)comm_size);
+  io_proc_step = MAX(1, io_proc_step);
+
+  size_t ncells, nvertices, nedges;
+
+  size_t read_local_start_cell = 0;
+  size_t read_num_local_cells = 0;
+  size_t read_local_start_vertex = 0;
+  size_t read_num_local_vertices = 0;
+  size_t read_local_start_edge = 0;
+  size_t read_num_local_edges = 0;
+  double * read_vertex_lon = NULL;
+  double * read_vertex_lat = NULL;
+  int * read_dist_vertex_of_cell = NULL;
+  int * read_dist_edge_of_cell = NULL;
+  int * read_dist_edge_vertices = NULL;
+
+  if (((unsigned long)comm_rank % io_proc_step) == 0) {
+
+    unsigned long io_proc_idx =
+      (unsigned long)comm_rank/(unsigned long)io_proc_step;
+    unsigned long num_io_procs =
+      ((unsigned long)comm_size + (unsigned long)io_proc_step - 1)/
+      (unsigned long)io_proc_step;
+
+    // open file
+    int ncid;
+    open_icon_file ( &ncid, filename );
+
+    // get number of cells and vertices
+    int dim_id;
+    handle_error(nc_inq_dimid(ncid, "cell", &dim_id));
+    handle_error(nc_inq_dimlen(ncid, dim_id, &ncells));
+    handle_error(nc_inq_dimid(ncid, "vertex", &dim_id));
+    handle_error(nc_inq_dimlen(ncid, dim_id, &nvertices));
+    handle_error(nc_inq_dimid(ncid, "edge", &dim_id));
+    handle_error(nc_inq_dimlen(ncid, dim_id, &nedges));
+
+    // determine local range for cell and vertex data
+    read_local_start_cell =
+      ((unsigned long)ncells * io_proc_idx) / num_io_procs;
+    read_num_local_cells =
+      ((unsigned long)ncells * (io_proc_idx+1)) / num_io_procs -
+      (unsigned long)read_local_start_cell;
+    read_local_start_vertex =
+      ((unsigned long)nvertices * io_proc_idx) / num_io_procs;
+    read_num_local_vertices =
+      ((unsigned long)nvertices * (io_proc_idx+1)) / num_io_procs -
+      (unsigned long)read_local_start_vertex;
+    read_local_start_edge =
+      ((unsigned long)nedges * io_proc_idx) / num_io_procs;
+    read_num_local_edges =
+      ((unsigned long)nedges * (io_proc_idx+1)) / num_io_procs -
+      (unsigned long)read_local_start_edge;
+
+    // read basic grid data (each process its individual part)
+    read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));
+    read_vertex_lat = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lat));
+    read_dist_vertex_of_cell =
+      xmalloc(read_num_local_cells * 3 * sizeof(*read_dist_vertex_of_cell));
+    read_dist_edge_of_cell =
+      xmalloc(read_num_local_cells * 3 * sizeof(*read_dist_edge_of_cell));
+    read_dist_edge_vertices =
+      xmalloc(read_num_local_edges * 2 * sizeof(*read_dist_edge_vertices));
+    int varid;
+    handle_error(nc_inq_varid(ncid, "vlon", &varid));
+    handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
+                                    &read_num_local_vertices, read_vertex_lon));
+    handle_error(nc_inq_varid(ncid, "vlat", &varid));
+    handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
+                                    &read_num_local_vertices, read_vertex_lat));
+    {
+      int * buffer =
+        xmalloc(
+          MAX(3*read_num_local_cells, 2*read_num_local_edges) *
+          sizeof(*buffer));
+      size_t tmp_start[2], tmp_count[2];
+      tmp_start[0] = 0, tmp_start[1] = read_local_start_cell;
+      tmp_count[0] = 3, tmp_count[1] = read_num_local_cells;
+      handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+      for (size_t i = 0; i < read_num_local_cells; ++i)
+        for (int j = 0; j < 3; ++j)
+          read_dist_vertex_of_cell[i * 3 + j] =
+            buffer[i + j * read_num_local_cells];
+      handle_error(nc_inq_varid(ncid, "edge_of_cell", &varid));
+      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+      for (size_t i = 0; i < read_num_local_cells; ++i)
+        for (int j = 0; j < 3; ++j)
+          read_dist_edge_of_cell[i * 3 + j] =
+            buffer[i + j * read_num_local_cells];
+      tmp_start[0] = 0, tmp_start[1] = read_local_start_edge;
+      tmp_count[0] = 2, tmp_count[1] = read_num_local_edges;
+      handle_error(nc_inq_varid(ncid, "edge_vertices", &varid));
+      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+      for (size_t i = 0; i < read_num_local_edges; ++i)
+        for (int j = 0; j < 2; ++j)
+          read_dist_edge_vertices[i * 2 + j] =
+            buffer[i + j * read_num_local_edges];
+      free(buffer);
+
+      // adjust for c indices
+      for (size_t i = 0; i < read_num_local_cells * 3; ++i)
+        if (read_dist_vertex_of_cell[i] > 0) read_dist_vertex_of_cell[i]--;
+      for (size_t i = 0; i < read_num_local_cells * 3; ++i)
+        if (read_dist_edge_of_cell[i] > 0) read_dist_edge_of_cell[i]--;
+      for (size_t i = 0; i < read_num_local_edges * 2; ++i)
+        if (read_dist_edge_vertices[i] > 0) read_dist_edge_vertices[i]--;
+    }
+
+    close_icon_file(ncid);
+  } else {
+    read_vertex_lon = xmalloc(1 * sizeof(*read_vertex_lon));
+    read_vertex_lat = xmalloc(1 * sizeof(*read_vertex_lat));
+    read_dist_vertex_of_cell = xmalloc(1 * sizeof(*read_dist_vertex_of_cell));
+    read_dist_edge_of_cell = xmalloc(1 * sizeof(*read_dist_edge_of_cell));
+    read_dist_edge_vertices = xmalloc(1 * sizeof(*read_dist_edge_vertices));
+  }
+
+  {
+    int tmp;
+    if (comm_rank == 0) tmp = (int)ncells;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    ncells = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)nvertices;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    nvertices = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)nedges;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    nedges = (size_t)tmp;
+  }
+
+  // determine local range for cell and vertex data
+  size_t local_start_cell =
+    ((unsigned long)ncells * (unsigned long)comm_rank) /
+    (unsigned long)comm_size;
+  size_t num_local_cells =
+    ((unsigned long)ncells * (unsigned long)(comm_rank+1)) /
+    (unsigned long)comm_size - (unsigned long)local_start_cell;
+  size_t local_start_vertex =
+    ((unsigned long)nvertices * (unsigned long)comm_rank) /
+    (unsigned long)comm_size;
+  size_t num_local_vertices =
+    ((unsigned long)nvertices * (unsigned long)(comm_rank+1)) /
+    (unsigned long)comm_size - (unsigned long)local_start_vertex;
+  size_t local_start_edge =
+    ((unsigned long)nedges * (unsigned long)comm_rank) /
+    (unsigned long)comm_size;
+  size_t num_local_edges =
+    ((unsigned long)nedges * (unsigned long)(comm_rank+1)) /
+    (unsigned long)comm_size - (unsigned long)local_start_edge;
+
+  // redistribute basic cell data (from io decomposition)
+  int * dist_vertex_of_cell =
+    xmalloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
+  int * dist_edge_of_cell =
+    xmalloc(num_local_cells * 3 * sizeof(*dist_edge_of_cell));
+  {
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+
+    for (unsigned i = 0; i < read_num_local_cells; ++i)
+      send_count[
+        partition_idx_from_element_idx(
+          read_local_start_cell + i, ncells, comm_size)] += 3;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
+    }
+
+    MPI_Alltoallv(read_dist_vertex_of_cell, send_count, send_displ, MPI_INT,
+                  dist_vertex_of_cell, recv_count, recv_displ, MPI_INT, comm);
+    MPI_Alltoallv(read_dist_edge_of_cell, send_count, send_displ, MPI_INT,
+                  dist_edge_of_cell, recv_count, recv_displ, MPI_INT, comm);
+
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(read_dist_vertex_of_cell);
+    free(read_dist_edge_of_cell);
+  }
+
+  // redistribute basic vertex data (from io decomposition)
+  double * vertex_lon = xmalloc(num_local_vertices * sizeof(*vertex_lon));
+  double * vertex_lat = xmalloc(num_local_vertices * sizeof(*vertex_lat));
+  {
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+
+    for (unsigned i = 0; i < read_num_local_vertices; ++i)
+      send_count[
+        partition_idx_from_element_idx(
+          read_local_start_vertex + i, nvertices, comm_size)]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
+    }
+
+    MPI_Alltoallv(read_vertex_lon, send_count, send_displ, MPI_DOUBLE,
+                  vertex_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
+    MPI_Alltoallv(read_vertex_lat, send_count, send_displ, MPI_DOUBLE,
+                  vertex_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
+
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(read_vertex_lon);
+    free(read_vertex_lat);
+  }
+
+  // redistribute basic edge data (from io decomposition)
+  int * dist_edge_vertices =
+    xmalloc(num_local_edges * 2 * sizeof(*dist_edge_vertices));
+  {
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+
+    for (unsigned i = 0; i < read_num_local_edges; ++i)
+      send_count[
+        partition_idx_from_element_idx(
+          read_local_start_edge + i, nedges, comm_size)] += 2;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
+    }
+
+    MPI_Alltoallv(read_dist_edge_vertices, send_count, send_displ, MPI_INT,
+                  dist_edge_vertices, recv_count, recv_displ, MPI_INT, comm);
+
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(read_dist_edge_vertices);
+  }
+
+  // determine required vertices for core cells
+  // in additional compute num_cells_per_vertex, vertex_to_cell,
+  // and cell_to_vertex
+  size_t num_core_vertices;
+  yac_int * core_vertices;
+  int * num_cells_per_vertex;
+  size_t * vertex_to_cell;
+  size_t * cell_to_vertex;
+  {
+    size_t N = num_local_cells * 3;
+    core_vertices = xmalloc(N * sizeof(*core_vertices));
+    num_cells_per_vertex = xmalloc(N * sizeof(*num_cells_per_vertex));
+    vertex_to_cell = xmalloc(N * sizeof(*vertex_to_cell));
+    cell_to_vertex = xmalloc(N * sizeof(*cell_to_vertex));
+    for (size_t i = 0; i < N; ++i)
+      core_vertices[i] = (yac_int)dist_vertex_of_cell[i];
+    size_t * permutation = vertex_to_cell;
+    for (size_t i = 0; i < N; ++i) permutation[i] = i;
+    yac_quicksort_index_yac_int_size_t(core_vertices, N, permutation);
+    // remove duplicated core vertices and count number of cells per vertex
+    yac_int prev_vertex_id = XT_INT_MAX;
+    num_core_vertices = 0;
+    for (size_t i = 0; i < N; ++i) {
+      yac_int curr_vertex_id = core_vertices[i];
+      if (prev_vertex_id == curr_vertex_id) {
+        num_cells_per_vertex[num_core_vertices-1]++;
+      } else {
+        num_cells_per_vertex[num_core_vertices] = 1;
+        core_vertices[num_core_vertices] = (prev_vertex_id = curr_vertex_id);
+        ++num_core_vertices;
+      }
+      cell_to_vertex[permutation[i]] = num_core_vertices-1;
+      permutation[i] /= 3;
+    }
+    core_vertices =
+      realloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
+    num_cells_per_vertex =
+      xrealloc(num_cells_per_vertex,
+               num_core_vertices * sizeof(*num_cells_per_vertex));
+    free(dist_vertex_of_cell);
+  }
+
+  // determine required edges for core cells
+  // in additional compute edge_to_cell and cell_to_edge
+  size_t num_core_edges;
+  yac_int * core_edges;
+  size_t * cell_to_edge;
+  {
+    size_t N = num_local_cells * 3;
+    core_edges = xmalloc(N * sizeof(*core_edges));
+    size_t * permutation = xmalloc(N * sizeof(*permutation));
+    cell_to_edge = xmalloc(N * sizeof(*cell_to_edge));
+    for (size_t i = 0; i < N; ++i)
+      core_edges[i] = (yac_int)dist_edge_of_cell[i];
+    for (size_t i = 0; i < N; ++i) permutation[i] = i;
+    yac_quicksort_index_yac_int_size_t(core_edges, N, permutation);
+    // remove duplicated core edges and count number of cells per edge
+    yac_int prev_edge_id = XT_INT_MAX;
+    num_core_edges = 0;
+    for (size_t i = 0; i < N; ++i) {
+      yac_int curr_edge_id = core_edges[i];
+      if (prev_edge_id != curr_edge_id)
+        core_edges[num_core_edges++] = (prev_edge_id = curr_edge_id);
+      cell_to_edge[permutation[i]] = num_core_edges-1;
+      permutation[i] /= 3;
+    }
+    free(permutation);
+    core_edges =
+      realloc(core_edges, num_core_edges * sizeof(*core_edges));
+    free(dist_edge_of_cell);
+  }
+
+  // generate vertex coordinate data
+  coordinate_pointer vertex_coordinates =
+    xmalloc(num_core_vertices * sizeof(*vertex_coordinates));
+  {
+    double * local_vertex_lon =
+      xmalloc(num_core_vertices * sizeof(*local_vertex_lon));
+    double * local_vertex_lat =
+      xmalloc(num_core_vertices * sizeof(*local_vertex_lat));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+
+    for (size_t i = 0; i < num_core_vertices; ++i)
+      send_count[((unsigned long)(core_vertices[i]) *
+                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
+                 (unsigned long)nvertices]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
+    }
+
+    int num_all_local_vertices_remote = 0;
+    for (int i = 0; i < comm_size; ++i)
+      num_all_local_vertices_remote += recv_count[i];
+
+    yac_int * remote_vertex_buffer =
+      xmalloc(num_all_local_vertices_remote * sizeof(*remote_vertex_buffer));
+
+    MPI_Alltoallv(core_vertices, send_count, send_displ, Xt_int_dt,
+                  remote_vertex_buffer, recv_count, recv_displ, Xt_int_dt, comm);
+
+    double * send_vertex_lon =
+      xmalloc(num_all_local_vertices_remote * sizeof(*send_vertex_lon));
+    double * send_vertex_lat =
+      xmalloc(num_all_local_vertices_remote * sizeof(*send_vertex_lat));
+
+    for (int i = 0, l = 0; i < comm_size; ++i) {
+      for (int j = 0; j < recv_count[i]; ++j, ++l) {
+        size_t idx = (size_t)(remote_vertex_buffer[l]) - local_start_vertex;
+        send_vertex_lon[l] = vertex_lon[idx];
+        send_vertex_lat[l] = vertex_lat[idx];
+      }
+    }
+
+    free(remote_vertex_buffer);
+    free(vertex_lon);
+    free(vertex_lat);
+
+    MPI_Alltoallv(send_vertex_lon, recv_count, recv_displ, MPI_DOUBLE,
+                  local_vertex_lon, send_count, send_displ, MPI_DOUBLE, comm);
+    MPI_Alltoallv(send_vertex_lat, recv_count, recv_displ, MPI_DOUBLE,
+                  local_vertex_lat, send_count, send_displ, MPI_DOUBLE, comm);
+
+    for (unsigned i = 0; i < num_core_vertices; ++i)
+      LLtoXYZ_deg(
+        local_vertex_lon[i], local_vertex_lat[i], &(vertex_coordinates[i][0]));
+
+    free(send_vertex_lat);
+    free(send_vertex_lon);
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(local_vertex_lon);
+    free(local_vertex_lat);
+  }
+
+  // generate edge vertex data
+  size_t * edge_to_vertex =
+    xmalloc(2 * num_core_edges * sizeof(*edge_to_vertex));
+  {
+    int * local_edge_to_vertex =
+      xmalloc(2 * num_core_edges * sizeof(*local_edge_to_vertex));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+
+    for (size_t i = 0; i < num_core_edges; ++i)
+      send_count[((unsigned long)(core_edges[i]) *
+                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
+                 (unsigned long)nedges]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
+    }
+
+    int num_all_local_edges_remote = 0;
+    for (int i = 0; i < comm_size; ++i)
+      num_all_local_edges_remote += recv_count[i];
+
+    yac_int * remote_edge_buffer =
+      xmalloc(num_all_local_edges_remote * sizeof(*remote_edge_buffer));
+
+    MPI_Alltoallv(core_edges, send_count, send_displ, Xt_int_dt,
+                  remote_edge_buffer, recv_count, recv_displ, Xt_int_dt, comm);
+
+    int * send_edge_vertices =
+      xmalloc(2 * num_all_local_edges_remote * sizeof(*send_edge_vertices));
+
+    for (int i = 0, l = 0; i < comm_size; ++i) {
+      for (int j = 0; j < recv_count[i]; ++j, ++l) {
+        size_t idx = (size_t)(remote_edge_buffer[l]) - local_start_edge;
+        send_edge_vertices[2*l+0] = dist_edge_vertices[2*idx+0];
+        send_edge_vertices[2*l+1] = dist_edge_vertices[2*idx+1];
+
+      }
+      send_count[i] *= 2;
+      recv_count[i] *= 2;
+      send_displ[i] *= 2;
+      recv_displ[i] *= 2;
+    }
+
+    free(remote_edge_buffer);
+    free(dist_edge_vertices);
+
+    MPI_Alltoallv(send_edge_vertices, recv_count, recv_displ, MPI_INT,
+                  local_edge_to_vertex, send_count, send_displ, MPI_INT, comm);
+
+    size_t * permutation = xmalloc(2 * num_core_edges * sizeof(*permutation));
+    for (size_t i = 0; i < 2 * num_core_edges; ++i) permutation[i] = i;
+
+    yac_quicksort_index_int_size_t(
+      local_edge_to_vertex, 2 * num_core_edges, permutation);
+
+    for (size_t i = 0, j = 0; i < 2 * num_core_edges; ++i) {
+      yac_int curr_vertex = (yac_int)(local_edge_to_vertex[i]);
+      while ((j < nvertices) && (core_vertices[j] < curr_vertex)) ++j;
+      if ((j >= nvertices) || (core_vertices[j] != curr_vertex))
+        yac_internal_abort_message(
+          "ERROR(read_icon_grid_information_parallel2): vertex id missmatch",
+          __FILE__, __LINE__);
+      edge_to_vertex[permutation[i]] = j;
+    }
+
+    free(permutation);
+    free(send_edge_vertices);
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(local_edge_to_vertex);
+  }
+
+  // generate cell ids for local partition
+  yac_int * cell_ids = xmalloc(num_local_cells * sizeof(*cell_ids));
+  for (size_t i = 0; i < num_local_cells; ++i)
+    cell_ids[i] = (yac_int)(local_start_cell + i);
+
+  // generate num_vertices_per_cell (for icon grids this is always 3)
+  int * num_vertices_per_cell =
+    xmalloc(num_local_cells * sizeof(*num_vertices_per_cell));
+  for (size_t i = 0; i < num_local_cells; ++i) num_vertices_per_cell[i] = 3;
+
+  // generate edge_type (for icon grids this is always GREAT_CIRCLE)
+  enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
+  for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = GREAT_CIRCLE;
+
+  struct basic_grid_data * grid_data = xmalloc(1 * sizeof(*grid_data));
+  grid_data->vertex_coordinates      = vertex_coordinates;
+  grid_data->cell_ids                = cell_ids;
+  grid_data->vertex_ids              = core_vertices;
+  grid_data->edge_ids                = core_edges;
+  grid_data->num_cells               = num_local_cells;
+  grid_data->num_vertices            = num_core_vertices;
+  grid_data->num_edges               = num_core_edges;
+  grid_data->core_cell_mask          = generate_simple_core_mask(num_local_cells);
+  grid_data->core_vertex_mask        = generate_simple_core_mask(num_core_vertices);
+  grid_data->core_edge_mask          = generate_simple_core_mask(num_core_edges);
+  grid_data->num_vertices_per_cell   = num_vertices_per_cell;
+  grid_data->num_cells_per_vertex    = num_cells_per_vertex;
+  grid_data->cell_to_vertex          = cell_to_vertex;
+  grid_data->cell_to_vertex_offsets  = generate_offsets(num_local_cells, num_vertices_per_cell);
+  grid_data->cell_to_edge            = cell_to_edge;
+  grid_data->cell_to_edge_offsets    = grid_data->cell_to_vertex_offsets;
+  grid_data->vertex_to_cell          = vertex_to_cell;
+  grid_data->vertex_to_cell_offsets  = generate_offsets(num_core_vertices, num_cells_per_vertex);
+  grid_data->edge_to_vertex          = (size_t_2_pointer)&(edge_to_vertex[0]);
+  grid_data->edge_type               = edge_type;
+  grid_data->num_total_cells         = num_local_cells;
+  grid_data->num_total_vertices      = num_core_vertices;
+  grid_data->num_total_edges         = num_core_edges;
+
+  return grid_data;
+}
 #endif // YAC_MPI_ENABLED
 
 struct grid * read_icon_grid (char * filename) {

@@ -83,9 +83,11 @@ static unsigned get_num_corner_cells_reg2d(struct grid * grid, unsigned corner_i
 static unsigned get_num_grid_edges_reg2d(struct grid * grid);
 static unsigned get_num_corner_edges_reg2d(struct grid * grid, unsigned corner_index);
 static unsigned get_num_cell_edges_reg2d(struct grid * grid, unsigned cell_index);
-static unsigned const * get_corner_edges_reg2d(struct grid * grid, unsigned corner_index);
+static unsigned const * get_corner_neighbours_reg2d(struct grid * grid, unsigned corner_index);
 static unsigned const * get_cell_edge_indices_reg2d(struct grid * grid,
                                                     unsigned cell_index);
+static unsigned const * get_corner_edge_indices_reg2d(struct grid * grid,
+                                                      unsigned corner_index);
 static enum yac_edge_type get_edge_type_reg2d(struct grid * grid, unsigned edge_index);
 static unsigned const * get_cell_corner_indices_reg2d(struct grid * grid,
                                                       unsigned cell_index);
@@ -104,6 +106,8 @@ static int get_aux_grid_cell_reg2d(struct grid * grid, unsigned corner_index,
 static struct dep_list * get_cell_neigh_dep_list_reg2d(struct grid * grid);
 static void get_boundary_corners_reg2d(struct grid * grid, unsigned * bnd_corners,
                                        unsigned * num_bnd_corners);
+static unsigned const * get_edge_corner_indices_reg2d (struct grid * grid,
+                                                       unsigned edge_index);
 static struct grid * generate_cell_grid_reg2d(struct grid * grid, double * coordinates_x, 
                                               double * coordinates_y);
 static struct grid * generate_edge_grid_reg2d(struct grid * grid, double * coordinates_x, 
@@ -142,8 +146,9 @@ static struct grid_vtable reg2d_grid_vtable = {
    .get_num_grid_edges          = get_num_grid_edges_reg2d,
    .get_num_corner_edges        = get_num_corner_edges_reg2d,
    .get_num_cell_edges          = get_num_cell_edges_reg2d,
-   .get_corner_edges            = get_corner_edges_reg2d,
+   .get_corner_neighbours       = get_corner_neighbours_reg2d,
    .get_cell_edge_indices       = get_cell_edge_indices_reg2d,
+   .get_corner_edge_indices     = get_corner_edge_indices_reg2d,
    .get_edge_type               = get_edge_type_reg2d,
    .get_cell_corner_indices     = get_cell_corner_indices_reg2d,
    .get_corner_cell_indices     = get_corner_cell_indices_reg2d,
@@ -156,6 +161,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .get_aux_grid_cell           = get_aux_grid_cell_reg2d,
    .get_cell_neigh_dep_list     = get_cell_neigh_dep_list_reg2d,
    .get_boundary_corners        = get_boundary_corners_reg2d,
+   .get_edge_corner_indices     = get_edge_corner_indices_reg2d,
    .generate_cell_grid          = generate_cell_grid_reg2d,
    .generate_edge_grid          = generate_edge_grid_reg2d,
    .generate_subgrid            = generate_subgrid_reg2d,
@@ -554,12 +560,12 @@ static void get_grid_cell2_reg2d(struct grid * grid, unsigned cell_index,
     cell->coordinates_xyz[2], bnd_circle);
 }
 
-static unsigned const * get_corner_edges_reg2d(struct grid * grid, unsigned corner_index) {
+static unsigned const * get_corner_neighbours_reg2d(struct grid * grid, unsigned corner_index) {
 
   struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
 
   return
-    yac_get_corner_edges_reg2d_common(
+    yac_get_corner_neighbours_reg2d_common(
       reg2d_grid->num_cells, reg2d_grid->cyclic[0], corner_index);
 }
 
@@ -585,6 +591,32 @@ static unsigned const * get_cell_edge_indices_reg2d(struct grid * grid,
       return
         yac_get_cell_edge_indices_reg2d_common_cyclic(
           reg2d_grid->num_cells, row, column);
+
+   } // if (!reg2d_grid->cyclic[0])
+}
+
+static unsigned const * get_corner_edge_indices_reg2d(struct grid * grid,
+                                                      unsigned corner_index) {
+
+  struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
+
+  if (!reg2d_grid->cyclic[0]) {
+
+    unsigned row = corner_index / (reg2d_grid->num_cells[0] + 1);
+    unsigned column = corner_index - (reg2d_grid->num_cells[0] + 1) * row;
+
+    return
+      yac_get_corner_edge_indices_reg2d_common_non_cyclic(
+        reg2d_grid->num_cells, row, column);
+
+  } else {
+
+    unsigned row = corner_index / reg2d_grid->num_cells[0];
+    unsigned column = corner_index - reg2d_grid->num_cells[0] * row;
+
+    return
+      yac_get_corner_edge_indices_reg2d_common_cyclic(
+        reg2d_grid->num_cells, row, column);
 
    } // if (!reg2d_grid->cyclic[0])
 }
@@ -706,7 +738,7 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
 
          curr_corner = corner_stack[--corner_stack_size];
          curr_num_neigh_corners = get_num_corner_edges_reg2d(grid, curr_corner);
-         curr_neigh_corners = get_corner_edges_reg2d(grid, curr_corner);
+         curr_neigh_corners = get_corner_neighbours_reg2d(grid, curr_corner);
 
          double edge_angle;
          double edge_x_coord[2];
@@ -1122,3 +1154,16 @@ static struct grid_search * get_grid_search_reg2d(struct grid * grid) {
    return reg2d_grid->grid_search;
 }
 
+static unsigned const * get_edge_corner_indices_reg2d(
+  struct grid * grid, unsigned edge_index) {
+
+  if (edge_index >= get_num_grid_edges_reg2d(grid))
+    yac_internal_abort_message(
+      "ERROR(get_edge_corner_indices_reg2d): invalid edge_index",
+      __FILE__, __LINE__);
+
+  struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
+
+  return yac_get_edge_corner_indices_reg2d_common(
+           reg2d_grid->num_cells, reg2d_grid->cyclic[0], edge_index);
+}

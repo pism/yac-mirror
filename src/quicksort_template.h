@@ -46,6 +46,24 @@
 
 #define STACK_SIZE_INC (64)
 
+/**
+  * Non-recursive stack version of Quicksort
+  *
+  *   ... from N. Wirth's Pascal Book, 'Algorithms + Data Structures = Programms'.
+  *       by Alan Miller ( 19 Jul 1995 )
+  *
+  *  taken from:
+  * - http://www.nag.com/nagware/examples.asp
+  * - http://www.nag.com/nagware/Examples/nur.f90
+  *
+  *  see also:
+  * - http://en.wikipedia.org/wiki/Quicksort
+  *
+  * @param[in,out]  a            data to be sorted
+  * @param[in]      n            length of data
+  * @param[out]     idx          old index of sorted returned a
+  *
+ **/
 void YAC_QSORT_NAME(
   YAC_QSORT_ARRAY_TYPE * a, size_t n, YAC_QSORT_INDEX_TYPE * idx) {
 

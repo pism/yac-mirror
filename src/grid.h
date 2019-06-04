@@ -108,8 +108,9 @@ struct grid_vtable {
    unsigned (*get_num_grid_edges)(struct grid *);
    unsigned (*get_num_corner_edges)(struct grid *, unsigned);
    unsigned (*get_num_cell_edges) (struct grid *, unsigned);
-   unsigned const * (*get_corner_edges)(struct grid *, unsigned);
+   unsigned const * (*get_corner_neighbours)(struct grid *, unsigned);
    unsigned const * (*get_cell_edge_indices)(struct grid *, unsigned);
+   unsigned const * (*get_corner_edge_indices)(struct grid *, unsigned);
    enum yac_edge_type (*get_edge_type)(struct grid *, unsigned);
    unsigned const * (*get_cell_corner_indices)(struct grid *, unsigned);
    unsigned const * (*get_corner_cell_indices)(struct grid *, unsigned);
@@ -122,6 +123,7 @@ struct grid_vtable {
    int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum yac_edge_type *);
    struct dep_list * (*get_cell_neigh_dep_list)(struct grid *);
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
+   unsigned const * (*get_edge_corner_indices)(struct grid *, unsigned);
    struct grid * (*generate_cell_grid)(struct grid *, double *, double *);
    struct grid * (*generate_edge_grid)(struct grid *, double *, double *);
    struct grid * (*generate_subgrid)(struct grid *, unsigned *, unsigned,
@@ -287,7 +289,7 @@ unsigned yac_get_num_cell_edges (struct grid * grid, unsigned cell_index);
  * @return array containing the local ids of all corners directly linked to the given corner
  * @see \ref yac_get_num_corner_edges
  */
-unsigned const * yac_get_corner_edges (struct grid * grid, unsigned corner_index);
+unsigned const * yac_get_corner_neighbours (struct grid * grid, unsigned corner_index);
 
 /**
  * gets the %edges of a cell for a given %grid
@@ -297,6 +299,15 @@ unsigned const * yac_get_corner_edges (struct grid * grid, unsigned corner_index
  * @see \ref yac_get_num_cell_edges
  */
 unsigned const * yac_get_cell_edge_indices (struct grid * grid, unsigned cell_index);
+
+/**
+ * gets the adjecent %edges of a corner for a given %grid
+ * @param[in] grid
+ * @param[in] corner_index local id of the respective corner
+ * @return array that contains the local ids of all adjecent edges for the given corner
+ * @see \ref yac_get_num_corner_edges
+ */
+unsigned const * yac_get_corner_edge_indices (struct grid * grid, unsigned corner_index);
 
 /**
  * gets the type of an %edge for a given %grid
@@ -429,6 +440,16 @@ unsigned yac_cell_covers_pole (unsigned num_corners, double * const corners_lon,
  */
 void yac_get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
                                unsigned * num_bnd_corners);
+
+/**
+ * gets the corners at the endpoints of the given edge
+ * @param[in] grid
+ * @param[in] edge_index local id of the respective edge
+ * @return array that contains the local ids of the two corners at the endpoint
+ *         of the given edge
+ */
+unsigned const * yac_get_edge_corner_indices (struct grid * grid,
+                                              unsigned edge_index);
 
 /**
  * generates a grid that has a corner for each cell of the input %grid

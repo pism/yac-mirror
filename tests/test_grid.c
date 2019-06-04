@@ -183,7 +183,8 @@ static int test_indices(unsigned const * indices_a, unsigned const * indices_b,
    return count == num_indices;
 }
 
-static void test_grid_1x1(struct grid * grid, char * grid_name) {
+static void test_grid_1x1(
+  struct grid * grid, char * grid_name, enum grid_type type) {
 
   struct grid_cell cell, ref_cell;
 
@@ -191,10 +192,28 @@ static void test_grid_1x1(struct grid * grid, char * grid_name) {
   double ref_cell_coords_y[4] = {0.5,1.5,1.5,0.5};
   double ref_cell_coords_xyz[4][3];
 
+  unsigned ref_edge_corner_indices[4][2] = {{0,1},{1,3},{3,2},{2,0}};
+
+  unsigned const * curr_edge_corners;
+  unsigned edge_mask[4] = {0, 0, 0, 0};
+  double ref_edge_coords_x[4][2] = {{0.5,0.5}, {0.5,1.5}, {1.5,1.5}, {1.5,0.5}};
+  double ref_edge_coords_y[4][2] = {{0.5,1.5}, {1.5,1.5}, {1.5,0.5}, {0.5,0.5}};
+  double ref_edge_coords_xyz[4][2][3];
+  double edge_coords_xyz[2][3];
+
+  unsigned const * curr_corner_edges;
+  unsigned ref_corner_edges[4][2] = {{-1,-1},{-1,-1},{-1,-1},{-1,-1}};
+
   for (unsigned i = 0; i < 4; ++i) {
     ref_cell_coords_x[i] *= YAC_RAD;
     ref_cell_coords_y[i] *= YAC_RAD;
     LLtoXYZ(ref_cell_coords_x[i], ref_cell_coords_y[i], ref_cell_coords_xyz[i]);
+    for (unsigned j = 0; j < 2; ++j) {
+      ref_edge_coords_x[i][j] *= YAC_RAD;
+      ref_edge_coords_y[i][j] *= YAC_RAD;
+      LLtoXYZ(ref_edge_coords_x[i][j], ref_edge_coords_y[i][j],
+              ref_edge_coords_xyz[i][j]);
+    }
   }
 
   ref_cell.num_corners = 4;
@@ -218,9 +237,58 @@ static void test_grid_1x1(struct grid * grid, char * grid_name) {
     PUT_ERR("error in get_grid_cell \n")
   yac_free_grid_cell(&cell);
 
+  if (type == REG2D) {
+
+    enum yac_edge_type ref_edge_type[4] =
+      {LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE, LAT_CIRCLE};
+
+    for (unsigned i = 0; i < 4; ++i)
+      if (yac_get_edge_type(grid, i) != ref_edge_type[i])
+        PUT_ERR("error in get_edge_type\n")
+
+  } else if (type == CURVE2D || type == UNSTRUCT) {
+
+    for (unsigned i = 0; i < 4; ++i)
+      if (yac_get_edge_type(grid, i) != GREAT_CIRCLE)
+        PUT_ERR("error in get_edge_type\n")
+  }
+
+  for (unsigned i = 0; i < 4; ++i) {
+
+    curr_edge_corners = yac_get_edge_corner_indices(grid, i);
+
+    for (unsigned j = 0; j < 2; ++j) {
+      unsigned curr_corner = curr_edge_corners[j];
+      LLtoXYZ(yac_get_corner_x_coord(grid, curr_corner),
+              yac_get_corner_y_coord(grid, curr_corner), edge_coords_xyz[j]);
+      ref_corner_edges[curr_corner][ref_corner_edges[curr_corner][0] != -1] = i;
+    }
+
+    for (unsigned j = 0; j < 4; ++j) {
+      if (((get_vector_angle(
+              ref_edge_coords_xyz[j][0], edge_coords_xyz[0]) < tol) &&
+           (get_vector_angle(
+              ref_edge_coords_xyz[j][1], edge_coords_xyz[1]) < tol)) ||
+          ((get_vector_angle(
+              ref_edge_coords_xyz[j][0], edge_coords_xyz[1]) < tol) &&
+           (get_vector_angle(
+              ref_edge_coords_xyz[j][1], edge_coords_xyz[0]) < tol)))
+        edge_mask[j]++;
+    }
+  }
+
   for (unsigned i = 0; i < 4; ++i)
-    if (yac_get_edge_type(grid, i) != GREAT_CIRCLE)
-      PUT_ERR("error in get_edge_type\n")
+    if (edge_mask[i] != 1) PUT_ERR("error in get_edge_corner_indices\n");
+
+  for (unsigned i = 0; i < 4; ++i) {
+
+    curr_corner_edges = yac_get_corner_edge_indices(grid, i);
+    if (((curr_corner_edges[0] == ref_corner_edges[i][0]) &&
+         (curr_corner_edges[1] == ref_corner_edges[i][1])) ||
+        ((curr_corner_edges[0] == ref_corner_edges[i][1]) &&
+         (curr_corner_edges[1] == ref_corner_edges[i][0]))) continue;
+    PUT_ERR("error in get_corner_edges\n");
+  }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -270,6 +338,9 @@ static void test_grid_2x2(
                                       {0,2,-1,-1},{0,1,2,3},{1,3,-1,-1},
                                       {2,-1,-1,-1},{2,3,-1,-1},{3,-1,-1,-1}};
    unsigned ref_aux_grid_cell_indices[9][4] = {{-1},{-1},{-1}, {-1},{0,1,3,2},{-1}, {-1},{-1},{-1}};
+
+   unsigned ref_edge_corner_indices[12][2] =
+    {{0,1},{0,3},{1,2},{1,4},{2,5},{3,4},{3,6},{4,5},{4,7},{5,8},{6,7},{7,8}};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -335,7 +406,7 @@ static void test_grid_2x2(
       if (yac_get_num_corner_edges(grid, i) != ref_num_edges[i])
          PUT_ERR("error in get_num_corner_edges\n")
 
-      curr_edge_corners = yac_get_corner_edges(grid, i);
+      curr_edge_corners = yac_get_corner_neighbours(grid, i);
 
       matching_edges = 0;
 
@@ -348,7 +419,7 @@ static void test_grid_2x2(
       }
 
       if (matching_edges != ref_num_edges[i])
-         PUT_ERR("error in get_corner_edges\n")
+         PUT_ERR("error in get_corner_neighbours\n")
    }
 
    for (i = 0; i < 4; ++i) {
@@ -420,6 +491,13 @@ static void test_grid_2x2(
             PUT_ERR("error in get_aux_grid_cell\n");
       }
    }
+
+  for (i = 0; i < 12; ++i) {
+    curr_edge_corners = yac_get_edge_corner_indices(grid, i);
+    if ((curr_edge_corners[0] != ref_edge_corner_indices[i][0]) ||
+        (curr_edge_corners[1] != ref_edge_corner_indices[i][1]))
+      PUT_ERR("error in get_edge_corner_indices\n");
+  }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -538,7 +616,7 @@ static void test_grid_2x3(
       if (yac_get_num_corner_edges(grid, i) != ref_num_edges[i])
          PUT_ERR("error in get_num_corner_edges\n")
 
-      curr_edge_corners = yac_get_corner_edges(grid, i);
+      curr_edge_corners = yac_get_corner_neighbours(grid, i);
 
       matching_edges = 0;
 
@@ -551,7 +629,7 @@ static void test_grid_2x3(
       }
 
       if (matching_edges != ref_num_edges[i])
-         PUT_ERR("error in get_corner_edges\n")
+         PUT_ERR("error in get_corner_neighbours\n")
    }
 
    for (i = 0; i < 6; ++i) {
@@ -760,7 +838,7 @@ static void test_grid_3x2_1x0
       if (yac_get_num_corner_edges(grid, i) != ref_num_edges[i])
          PUT_ERR("error in get_num_corner_edges\n")
 
-      curr_edge_corners = yac_get_corner_edges(grid, i);
+      curr_edge_corners = yac_get_corner_neighbours(grid, i);
 
       matching_edges = 0;
 
@@ -773,7 +851,7 @@ static void test_grid_3x2_1x0
       }
 
       if (matching_edges != ref_num_edges[i])
-         PUT_ERR("error in get_corner_edges\n")
+         PUT_ERR("error in get_corner_neighbours\n")
    }
 
    num_matching_cells = 0;
@@ -1029,7 +1107,7 @@ static void test_grid_3x3_1x0(
       if (yac_get_num_corner_edges(grid, i) != ref_num_edges[i])
          PUT_ERR("error in get_num_corner_edges\n")
 
-      curr_edge_corners = yac_get_corner_edges(grid, i);
+      curr_edge_corners = yac_get_corner_neighbours(grid, i);
 
       matching_edges = 0;
 
@@ -1042,7 +1120,7 @@ static void test_grid_3x3_1x0(
       }
 
       if (matching_edges != ref_num_edges[i])
-         PUT_ERR("error in get_corner_edges\n")
+         PUT_ERR("error in get_corner_neighbours\n")
    }
 
    num_matching_cells = 0;
@@ -1786,6 +1864,78 @@ int main (void) {
 
    struct grid * grid_unpacked[2];
 
+   { // test setting up of 2d regular 1x1 grids
+
+      double coord_x[2] = {0.5,1.5};
+      double coord_y[2] = {0.5,1.5};
+
+      for ( unsigned i = 0; i < 2 ; ++i ) {
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
+      }
+
+      unsigned num_cells[2] = {1,1};
+      unsigned cyclic[2] = {0,0};
+      struct grid * reg_grid;
+
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_1x1(reg_grid, "regular 2d grid", REG2D);
+
+      yac_delete_grid(reg_grid);
+   }
+
+   { // test setting up of 2d unstructured 1x1 grids
+
+      double coord_x[4] = {0.5,1.5,1.5,0.5};
+      double coord_y[4] = {0.5,0.5,1.5,1.5};
+
+      for ( unsigned i = 0; i < 4 ; ++i ) {
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
+      }
+
+      unsigned num_corners = 4;
+      size_t num_cells = 1;
+      size_t num_corners_per_cell[1] = {4};
+      unsigned cell_to_corner_dep[4] = {0,1,2,3};
+      size_t * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      struct grid * unstruct_grid;
+
+      struct dep_list * cell_to_vertex =
+        yac_dep_list_new(
+          num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
+
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+
+      test_grid_1x1(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+
+      yac_delete_grid(unstruct_grid);
+      yac_dep_list_delete(cell_to_vertex);
+   }
+
+   { // test setting up of 2d curvilinear 1x1 grids
+
+      double coord_x[4] = {0.5,1.5,0.5,1.5};
+      double coord_y[4] = {0.5,0.5,1.5,1.5};
+
+      for ( unsigned i = 0; i < 4 ; ++i ) {
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
+      }
+
+      unsigned num_cells[2] = {1,1};
+      unsigned cyclic[2] = {0,0};
+      struct grid * curvi_grid;
+
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_1x1(curvi_grid, "curvilinear 2d grid", CURVE2D);
+
+      yac_delete_grid(curvi_grid);
+   }
+
    { // test setting up of 2d regular 2x2 grids
 
       double coord_x[3] = {0,1,2};
@@ -2486,7 +2636,7 @@ int main (void) {
       cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
       edge_grid = yac_generate_edge_grid(unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
-      test_grid_1x1(cell_grid, "unstructured grid");
+      test_grid_1x1(cell_grid, "unstructured grid", UNSTRUCT);
       test_edge_grid(edge_grid, unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(unstruct_grid);

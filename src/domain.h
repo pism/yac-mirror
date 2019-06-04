@@ -82,13 +82,14 @@ struct subdomain {
    struct grid * grid;
    //! contains mapping information for corners
    struct global_mapping corner;
+   int global_mapping_corner_generated;
    //! contains mapping information for cells
    struct global_mapping cell;
+   int global_mapping_cell_generated;
    //! contains mapping information for edges
    struct global_mapping edge;
+   int global_mapping_edge_generated;
 
-   //! are the global id arrays provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
-   unsigned global_ids_by_user;
    //! is the grid provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
    unsigned grid_by_user;
 
@@ -385,6 +386,8 @@ void yac_get_matching_domain_neighbours(struct domain domain,
                                         unsigned * curr_ranks_array_size,
                                         unsigned * num_ranks,
                                         unsigned offset);
+
+struct basic_grid_data * yac_get_basic_grid_data(struct domain * domain);
 
 /**
  * frees memory associated the a %domain

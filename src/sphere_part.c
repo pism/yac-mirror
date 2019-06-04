@@ -108,6 +108,11 @@ struct sphere_part_search {
    struct grid * grid_data;
 };
 
+struct bnd_sphere_part_search {
+  struct sphere_part_node base_node;
+  size_t * ids;
+};
+
 enum node_type {
   I_NODE = 0,
   U_NODE = 1,
@@ -228,9 +233,8 @@ static int compare_temp_partition_data(const void * a, const void * b) {
 }
 
 static void partition_data (
-   struct grid * grid, size_t * local_cell_ids,
-   struct temp_partition_data * part_data, size_t num_cell_ids,
-   size_t threshold, struct sphere_part_node * parent_node,
+   size_t * local_cell_ids, struct temp_partition_data * part_data,
+   size_t num_cell_ids, size_t threshold, struct sphere_part_node * parent_node,
    double prev_gc_norm_vector[]) {
 
    double balance_point[3] = {0.0,0.0,0.0};
@@ -383,7 +387,7 @@ static void partition_data (
    } else {
 
       parent_node->U = get_sphere_part_node();
-      partition_data(grid, local_cell_ids, part_data, U_size, threshold,
+      partition_data(local_cell_ids, part_data, U_size, threshold,
                      parent_node->U, parent_node->gc_norm_vector);
    }
    local_cell_ids += U_size;
@@ -400,7 +404,7 @@ static void partition_data (
    } else {
 
       parent_node->T = get_sphere_part_node();
-      partition_data(grid, local_cell_ids, part_data, T_size, threshold,
+      partition_data(local_cell_ids, part_data, T_size, threshold,
                      parent_node->T, parent_node->gc_norm_vector);
    }
 }
@@ -493,7 +497,7 @@ static struct point_sphere_part_node * partition_point_data (
   node->flags = 0;
 
   // check whether the lists are small enough (if not -> partition again)
-  if (U_size <= threshold) {
+  if ((U_size <= threshold) ||(U_size == num_points)) {
 
     node->U = points;
     node->flags |= U_IS_LEAF;
@@ -505,7 +509,7 @@ static struct point_sphere_part_node * partition_point_data (
                                    curr_tree_depth + 1, max_tree_depth);
   }
 
-  if (T_size <= threshold) {
+  if ((T_size <= threshold) || (T_size == num_points)) {
 
     node->T = points + U_size;
     node->flags |= T_IS_LEAF;
@@ -547,12 +551,39 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
    }
    yac_free_grid_cell(&dummy_cell);
 
-   partition_data(grid, local_cell_ids, part_data, num_grid_cells,
+   partition_data(local_cell_ids, part_data, num_grid_cells,
                   I_list_tree_min_size, &(search->base_node), gc_norm_vector);
 
    free(part_data);
 
    return (struct grid_search *)search;
+}
+
+struct bnd_sphere_part_search * yac_bnd_sphere_part_search_new(
+  struct bounding_circle * circles, size_t num_circles) {
+
+  struct bnd_sphere_part_search * search = xmalloc(1 * sizeof(*search));
+
+  double gc_norm_vector[3] = {0.0,0.0,1.0};
+
+  init_sphere_part_node(&(search->base_node));
+
+  size_t * ids = xmalloc(num_circles * sizeof(*ids));
+  search->ids = ids;
+
+  struct temp_partition_data * part_data =
+    xmalloc(num_circles * sizeof(*part_data));
+   for (size_t i = 0; i < num_circles; ++i) {
+      part_data[i].bnd_circle = circles[i];
+      part_data[i].local_id = i;
+   }
+
+   partition_data(ids, part_data, num_circles, I_list_tree_min_size,
+                  &(search->base_node), gc_norm_vector);
+
+   free(part_data);
+
+   return search;
 }
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
@@ -1698,6 +1729,52 @@ static void search_point(struct sphere_part_node * node,
    }
 }
 
+void yac_bnd_sphere_part_search_do_point_search(
+  struct bnd_sphere_part_search * search, coordinate_pointer coordinates_xyz,
+  size_t count, size_t ** cells, size_t * num_cells_per_coordinate) {
+
+  struct sphere_part_node * base_node = &(search->base_node);
+
+  size_t * temp_search_results = NULL;
+  size_t temp_search_results_array_size = 0;
+  size_t num_temp_search_results = 0;
+
+  struct overlaps search_interval_tree_buffer = {0, 0, NULL};
+
+  memset(
+    num_cells_per_coordinate, 0, count * sizeof(*num_cells_per_coordinate));
+  size_t * cells_ = NULL;
+  size_t cells_array_size = 0;
+  size_t num_cells = 0;
+  ENSURE_ARRAY_SIZE(cells_, cells_array_size, count);
+
+  for (size_t i = 0; i < count; ++i) {
+
+    double * curr_coordinates_xyz = &(coordinates_xyz[i][0]);
+
+    num_temp_search_results = 0;
+
+    double gc_norm_vector[3] = {0.0,0.0,1.0};
+
+    search_point(base_node, curr_coordinates_xyz, &temp_search_results,
+                 &temp_search_results_array_size, &num_temp_search_results,
+                 &search_interval_tree_buffer, gc_norm_vector);
+
+    ENSURE_ARRAY_SIZE(
+      cells_, cells_array_size, num_cells + num_temp_search_results);
+
+    memcpy(cells_ + num_cells, temp_search_results,
+           num_temp_search_results * sizeof(*temp_search_results));
+    num_cells_per_coordinate[i] = num_temp_search_results;
+    num_cells += num_temp_search_results;
+  }
+
+  free(temp_search_results);
+  free(search_interval_tree_buffer.overlap_iv);
+
+   *cells = xrealloc(cells_, num_cells * sizeof(*cells_));
+}
+
 static struct dep_list * sphere_part_do_cell_search(struct grid_search * search,
                                                     struct grid * grid_data) {
 
@@ -2130,3 +2207,11 @@ void yac_delete_point_sphere_part_search(
    free(search);
 }
 
+void yac_bnd_sphere_part_search_delete(struct bnd_sphere_part_search * search) {
+
+  if (search == NULL) return;
+
+  free_sphere_part_tree(search->base_node);
+  free(search->ids);
+  free(search);
+}

@@ -4,5 +4,6 @@
 #undef YAC_MPI_ENABLED
 #undef YAC_NETCDF_ENABLED
 #undef YAC_XML_ENABLED
+#undef YAC_YAXT_ENABLED
 
 #endif

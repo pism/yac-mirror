@@ -78,9 +78,11 @@ static unsigned get_num_corner_cells_unstruct(struct grid * grid, unsigned corne
 static unsigned get_num_grid_edges_unstruct(struct grid * grid);
 static unsigned get_num_corner_edges_unstruct(struct grid * grid, unsigned corner_index);
 static unsigned get_num_cell_edges_unstruct(struct grid * grid, unsigned cell_index);
-static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index);
+static unsigned const * get_corner_neighbours_unstruct(struct grid * grid, unsigned corner_index);
 static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid,
                                                        unsigned cell_index);
+static unsigned const * get_corner_edge_indices_unstruct(struct grid * grid,
+                                                         unsigned corner_index);
 static enum yac_edge_type get_edge_type_unstruct(struct grid * grid, unsigned edge_index);
 static unsigned const * get_cell_corner_indices_unstruct(struct grid * grid,
                                                          unsigned cell_index);
@@ -99,6 +101,8 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
 static struct dep_list * get_cell_neigh_dep_list_unstruct(struct grid * grid);
 static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_corners,
                                           unsigned * num_bnd_corners);
+static unsigned const * get_edge_corner_indices_unstruct(struct grid * grid,
+                                                         unsigned edge_index);
 static struct grid * generate_cell_grid_unstruct(struct grid * grid,
                                                  double * coordinates_x, 
                                                  double * coordinates_y);
@@ -140,8 +144,9 @@ static struct grid_vtable unstruct_grid_vtable = {
    .get_num_grid_edges          = get_num_grid_edges_unstruct,
    .get_num_corner_edges        = get_num_corner_edges_unstruct,
    .get_num_cell_edges          = get_num_cell_edges_unstruct,
-   .get_corner_edges            = get_corner_edges_unstruct,
+   .get_corner_neighbours       = get_corner_neighbours_unstruct,
    .get_cell_edge_indices       = get_cell_edge_indices_unstruct,
+   .get_corner_edge_indices     = get_corner_edge_indices_unstruct,
    .get_edge_type               = get_edge_type_unstruct,
    .get_cell_corner_indices     = get_cell_corner_indices_unstruct,
    .get_corner_cell_indices     = get_corner_cell_indices_unstruct,
@@ -154,6 +159,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .get_aux_grid_cell           = get_aux_grid_cell_unstruct,
    .get_cell_neigh_dep_list     = get_cell_neigh_dep_list_unstruct,
    .get_boundary_corners        = get_boundary_corners_unstruct,
+   .get_edge_corner_indices     = get_edge_corner_indices_unstruct,
    .generate_cell_grid          = generate_cell_grid_unstruct,
    .generate_edge_grid          = generate_edge_grid_unstruct,
    .generate_subgrid            = generate_subgrid_unstruct,
@@ -197,11 +203,13 @@ struct unstruct_grid {
                                        //!< the lowest id)
    struct dep_list * inv_corner_to_corner; //!< inverted version of corner_to_corner
 
+   unsigned (*edge_corners)[2]; //!< local corner indices for each edge
+
    struct grid_search * grid_search;
 };
 
 
-// static data used by get_corner_edges_unstruct
+// static data used by get_corner_neighbours_unstruct
 static unsigned * corners = NULL;
 static size_t size_corners = 0;
 // static data used by get_cell_edge_indices_unstruct
@@ -764,7 +772,7 @@ static void get_grid_cell2_unstruct(struct grid * grid, unsigned cell_index,
       yac_get_cell_bounding_circle(*cell, bnd_circle);
 }
 
-static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {
+static unsigned const * get_corner_neighbours_unstruct(struct grid * grid, unsigned corner_index) {
 
    struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
 
@@ -817,7 +825,7 @@ static unsigned const * get_corner_cell_indices_unstruct(struct grid * grid, uns
       unstruct_grid->vertex_to_cell, (size_t)corner_index);
 }
 
-static void get_corner_edge_indices_unstruct(
+static void get_corner_edge_indices_unstruct_(
   struct unstruct_grid * unstruct_grid, unsigned corner_index,
   unsigned * edge_indices) {
 
@@ -939,6 +947,49 @@ static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid, unsig
    return edges;
 }
 
+static unsigned const * get_corner_edge_indices_unstruct(
+  struct grid * grid, unsigned corner_index) {
+
+  struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
+
+  if (yac_get_num_elements(unstruct_grid->corner_to_corner) == 0)
+    generate_unstruct_edges (grid);
+
+  size_t c2c_num_edges =
+    yac_get_num_dependencies_of_element(
+      unstruct_grid->corner_to_corner, (size_t)corner_index);
+  size_t inv_c2c_num_edges =
+    yac_get_num_dependencies_of_element(
+      unstruct_grid->inv_corner_to_corner, (size_t)corner_index);
+
+  size_t max_num_edges = c2c_num_edges + inv_c2c_num_edges;
+
+  if (size_edges < max_num_edges) {
+
+    edges = xrealloc (edges, max_num_edges * sizeof (edges[0]));
+    size_edges = max_num_edges;
+  }
+
+  unsigned c2c_edge =
+    (unsigned)(
+      yac_get_dependency_offset(unstruct_grid->corner_to_corner, corner_index));
+
+  for (size_t i = 0; i < c2c_num_edges; ++i, ++c2c_edge) edges[i] = c2c_edge;
+
+  unsigned const * inv_corners =
+    yac_get_dependencies_of_element(
+      unstruct_grid->inv_corner_to_corner, corner_index);
+
+  for (size_t i = 0; i < inv_c2c_num_edges; ++i)
+    edges[c2c_num_edges + i] =
+      (unsigned)(
+        yac_get_dependency_index(
+          unstruct_grid->corner_to_corner, (size_t)(inv_corners[i]),
+          corner_index));
+
+  return edges;
+}
+
 static enum yac_edge_type get_edge_type_unstruct(struct grid * grid, unsigned edge_index) {
 
    UNUSED(grid);
@@ -1033,7 +1084,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
       // an edge
       size_t num_adjacent_corners =
         (size_t)get_num_corner_edges_unstruct(grid, i);
-      unsigned const * adjacent_corners = get_corner_edges_unstruct(grid, i);
+      unsigned const * adjacent_corners = get_corner_neighbours_unstruct(grid, i);
 
       // check whether num_cell_per_edge is big enough
       if (size_num_cell_per_edge < num_adjacent_corners) {
@@ -1238,7 +1289,7 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
       num_corners_per_edge_grid_cell[num_edge_grid_cells] =
         curr_num_corner_edges;
 
-      get_corner_edge_indices_unstruct(
+      get_corner_edge_indices_unstruct_(
         unstruct_grid, (unsigned)i,
         corners_of_edge_grid_cells + total_num_corners_per_edge_grid_cell);
 
@@ -1290,7 +1341,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
    size_t num_adjacent_corners =
       (size_t)(get_num_corner_edges_unstruct(grid, corner_index));
    unsigned const * adjacent_corners =
-      get_corner_edges_unstruct(grid, corner_index);
+      get_corner_neighbours_unstruct(grid, corner_index);
 
    num_cell_per_edge = xcalloc (num_adjacent_corners, sizeof (num_cell_per_edge[0]));
    edge_to_cell = xmalloc (2 * num_adjacent_corners * sizeof (edge_to_cell[0]));
@@ -1507,6 +1558,8 @@ static void delete_grid_unstruct(struct grid * grid) {
 
    if (unstruct_grid->grid_search != NULL)
       yac_delete_grid_search(unstruct_grid->grid_search);
+
+   free(unstruct_grid->edge_corners);
 
    free(corners);
    corners = NULL;
@@ -1772,6 +1825,8 @@ struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates
 
    unstruct_grid->grid_search = NULL;
 
+   unstruct_grid->edge_corners = NULL;
+
    return (struct grid *)unstruct_grid;
 }
 
@@ -1802,3 +1857,40 @@ void yac_unstruct_grid_set_cell_to_vertex_by_user(
   unstruct_grid->cell_to_vertex_by_user = cell_to_vertex_by_user;
 }
 
+static void generate_edge_corners(struct grid * grid) {
+
+  struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
+
+  if (yac_get_num_elements(unstruct_grid->corner_to_corner) == 0)
+    generate_unstruct_edges(grid);
+
+  size_t num_edges =
+    yac_get_total_num_dependencies(unstruct_grid->corner_to_corner);
+  size_t num_corners = yac_get_num_elements(unstruct_grid->corner_to_corner);
+
+  unstruct_grid->edge_corners =
+    xmalloc(num_edges * sizeof(*(unstruct_grid->edge_corners)));
+
+  for (size_t i = 0, k = 0; i < num_corners; ++i) {
+
+    size_t curr_num_edges =
+      yac_get_num_dependencies_of_element(unstruct_grid->corner_to_corner, i);
+    unsigned curr_corner = (unsigned)i;
+    unsigned const * curr_corner_neighs =
+      yac_get_dependencies_of_element(unstruct_grid->corner_to_corner, i);
+    for (size_t j = 0; j < curr_num_edges; ++j, ++k) {
+      unstruct_grid->edge_corners[k][0] = curr_corner;
+      unstruct_grid->edge_corners[k][1] = curr_corner_neighs[j];
+    }
+  }
+}
+
+static unsigned const * get_edge_corner_indices_unstruct(
+  struct grid * grid, unsigned edge_index) {
+
+  struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
+
+  if (unstruct_grid->edge_corners == NULL) generate_edge_corners(grid);
+
+  return (unsigned const *)&(unstruct_grid->edge_corners[edge_index][0]);
+}

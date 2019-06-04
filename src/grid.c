@@ -272,12 +272,12 @@ unsigned yac_get_num_corner_edges (struct grid * grid, unsigned corner_index) {
    return -1;
 }
 
-unsigned const * yac_get_corner_edges (struct grid * grid, unsigned corner_index) {
+unsigned const * yac_get_corner_neighbours (struct grid * grid, unsigned corner_index) {
 
-   if (grid->vtable->get_corner_edges != NULL)
-      return grid->vtable->get_corner_edges(grid, corner_index);
+   if (grid->vtable->get_corner_neighbours != NULL)
+      return grid->vtable->get_corner_neighbours(grid, corner_index);
    else
-      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_edges",
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_neighbours",
                                    __FILE__, __LINE__ );
 
    // routine will never reach this point
@@ -290,6 +290,18 @@ unsigned const * yac_get_cell_edge_indices (struct grid * grid, unsigned cell_in
       return grid->vtable->get_cell_edge_indices(grid, cell_index);
    else
       yac_internal_abort_message ( "ERROR: missing implementation for get_cell_edge_indices",
+                                   __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
+}
+
+unsigned const * yac_get_corner_edge_indices (struct grid * grid, unsigned corner_index) {
+
+   if (grid->vtable->get_corner_edge_indices != NULL)
+      return grid->vtable->get_corner_edge_indices(grid, corner_index);
+   else
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_edge_indices",
                                    __FILE__, __LINE__ );
 
    // routine will never reach this point
@@ -469,6 +481,17 @@ void yac_get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
    else
       yac_internal_abort_message ( "ERROR: missing implementation get_boundary_corners",
                                    __FILE__, __LINE__ );
+}
+
+unsigned const * yac_get_edge_corner_indices (struct grid * grid,
+                                              unsigned edge_index) {
+
+   if (grid->vtable->get_edge_corner_indices != NULL)
+      return grid->vtable->get_edge_corner_indices(grid, edge_index);
+   else
+      yac_internal_abort_message ( "ERROR: missing implementation get_edge_corner_indices",
+                                   __FILE__, __LINE__ );
+   return NULL;
 }
 
 struct grid * yac_generate_cell_grid(struct grid * grid, double * coordinates_x, 

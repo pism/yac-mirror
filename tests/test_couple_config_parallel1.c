@@ -63,10 +63,13 @@
 #include "couple_config.h"
 #include "utils.h"
 #include "yac_interface.h"
+#include "yac_mpi.h"
 
 int main (void) {
 
+  yac_mpi_comm_world = MPI_COMM_WORLD;
   yac_world_comm = yac_mpi_comm_new();
+  xt_initialize(yac_mpi_comm_world);
 
   if (yac_get_comm_size(yac_world_comm) != 3) {
 
@@ -736,7 +739,10 @@ int main (void) {
 
   yac_free_communicator(yac_world_comm);
 
+  xt_finalize();
   yac_comm_finalize();
+
+  yac_finalize();
 
   return TEST_EXIT_CODE;
 }

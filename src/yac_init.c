@@ -53,6 +53,7 @@
 #include "yac_interface.h"
 #include "xml/config_xml.h"
 #include "yacpar.h"
+#include "yac_mpi.h"
 #include "communicator_mpi.h"
 #include "communicator_local.h"
 
@@ -68,6 +69,8 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 #ifdef YAC_MPI_ENABLED
   /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
   yac_world_comm = yac_mpi_comm_new();
+  yac_mpi_call(
+    MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
 #else
   yac_world_comm = yac_local_comm_new();
 #endif

@@ -277,17 +277,23 @@ void yac_get_dependency(
    struct dep_list * list, size_t dep_index, size_t * index,
    unsigned * dependency) {
 
-   size_t i;
-
    if ((list == NULL) ||(dep_index >= yac_get_total_num_dependencies(list))) {
       *index = (size_t)-1;
       *dependency = -1;
       return;
    }
-   
-   for (i = 1; i < list->num_elements; ++i) {
 
-      if (list->prescan[i] > dep_index) break;
+   size_t i = (size_t)(((long long)dep_index * (long long)(list->num_elements))/
+                       ((long long)yac_get_total_num_dependencies(list)));
+
+   if (i >= list->num_elements) i = list->num_elements - 1;
+
+   if (list->prescan[i] <= dep_index) {
+      for (; i < list->num_elements; ++i)
+         if (list->prescan[i] > dep_index) break;
+   } else {
+      for (; i > 0; --i) if (list->prescan[i] <= dep_index) break;
+      ++i;
    }
 
    *index = i-1;

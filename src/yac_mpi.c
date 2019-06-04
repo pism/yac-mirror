@@ -51,10 +51,13 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <mpi.h>
 #include "yac_mpi.h"
+#include "geometry.h"
 
+MPI_Comm yac_mpi_comm_world;
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 void yac_mpi_error(int error_code, MPI_Comm comm) {
@@ -70,6 +73,411 @@ void yac_mpi_error(int error_code, MPI_Comm comm) {
   MPI_Error_string(error_code, error_string, &length_of_error_string);
   fprintf(stderr, "%3d: %s\n", rank, error_string);
   MPI_Abort(comm, error_code);
+}
+
+void yac_alltoallv_p2p(
+  void const * send_buffer, int const * sendcounts, int const * sdispls,
+  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  size_t dt_size, MPI_Datatype dt, MPI_Comm comm) {
+
+#define USE_P2P_ALLTOALLV
+#ifdef USE_P2P_ALLTOALLV
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int req_count = 0;
+  for (int i = 0; i < comm_size; ++i)
+    req_count += (sendcounts[i] > 0) + (recvcounts[i] > 0);
+  MPI_Request * req = xmalloc((size_t)req_count * sizeof(*req));
+
+  req_count = 0;
+  for (int j = 0, lb = comm_rank, ub = comm_size; j < 2;
+       ++j, lb = 0, ub = comm_rank) {
+    for (int i = lb; i < ub; ++i) {
+      if (sendcounts[i] > 0) {
+
+        yac_mpi_call(
+          MPI_Isend(
+            (void const *)((unsigned char *)send_buffer +
+                           dt_size * (size_t)(sdispls[i])),
+            sendcounts[i], dt, i, 0,
+            comm, req + req_count), comm);
+        ++req_count;
+      }
+      if (recvcounts[i] > 0) {
+        yac_mpi_call(
+          MPI_Irecv(
+            (void *)((unsigned char *)recv_buffer +
+                     dt_size * (size_t)(rdispls[i])),
+            recvcounts[i], dt, i, 0,
+            comm, req + req_count), comm);
+        ++req_count;
+      }
+    }
+  }
+  yac_mpi_call(MPI_Waitall(req_count, req, MPI_STATUSES_IGNORE), comm);
+  free(req);
+#else // USE_P2P_ALLTOALLV
+  yac_mpi_call(
+    MPI_Alltoallv(send_buffer, sendcounts, sdispls, dt,
+                  recv_buffer, recvcounts, rdispls, dt, comm), comm);
+#endif // USE_P2P_ALLTOALLV
+}
+
+void yac_alltoallv_int_p2p(
+  int const * send_buffer, int const * sendcounts, int const * sdispls,
+  int * recv_buffer, int const * recvcounts, int const * rdispls,
+  MPI_Comm comm) {
+
+  yac_alltoallv_p2p(
+    (void const *)send_buffer, sendcounts, sdispls,
+    (void *)recv_buffer, recvcounts, rdispls,
+    sizeof(int), MPI_INT, comm);
+}
+
+void yac_alltoallv_yac_int_p2p(
+  yac_int const * send_buffer, int const * sendcounts, int const * sdispls,
+  yac_int * recv_buffer, int const * recvcounts, int const * rdispls,
+  MPI_Comm comm) {
+
+  yac_alltoallv_p2p(
+    (void const *)send_buffer, sendcounts, sdispls,
+    (void *)recv_buffer, recvcounts, rdispls,
+    sizeof(yac_int), Xt_int_dt, comm);
+}
+
+void yac_alltoallv_uint64_p2p(
+  uint64_t const * send_buffer, int const * sendcounts, int const * sdispls,
+  uint64_t * recv_buffer, int const * recvcounts, int const * rdispls,
+  MPI_Comm comm) {
+
+  yac_alltoallv_p2p(
+    (void const *)send_buffer, sendcounts, sdispls,
+    (void *)recv_buffer, recvcounts, rdispls,
+    sizeof(uint64_t), MPI_UINT64_T, comm);
+}
+
+void yac_alltoallv_packed_p2p(
+  void const * send_buffer, int const * sendcounts, int const * sdispls,
+  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  MPI_Comm comm) {
+
+  yac_alltoallv_p2p(
+    (void const *)send_buffer, sendcounts, sdispls,
+    (void *)recv_buffer, recvcounts, rdispls, 1, MPI_PACKED, comm);
+}
+
+void yac_alltoallv_p2p_group(
+  void const * send_buffer, int const * sendcounts, int const * sdispls,
+  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  size_t dt_size, MPI_Datatype dt, struct yac_group_comm group_comm) {
+
+  MPI_Comm comm = group_comm.comm;
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  int rank = comm_rank - group_comm.start;
+
+  int req_count = 0;
+  for (int i = 0; i < group_comm.size; ++i)
+    req_count += (sendcounts[i] > 0) + (recvcounts[i] > 0);
+  MPI_Request * req = xmalloc((size_t)req_count * sizeof(*req));
+
+  req_count = 0;
+  for (int j = 0, lb = rank, ub = group_comm.size; j < 2;
+       ++j, lb = 0, ub = rank) {
+    for (int i = lb; i < ub; ++i) {
+      if (sendcounts[i] > 0) {
+
+        yac_mpi_call(
+          MPI_Isend(
+            (void const *)((unsigned char *)send_buffer +
+                           dt_size * (size_t)(sdispls[i])),
+            sendcounts[i], dt, i + group_comm.start, 0,
+            comm, req + req_count), comm);
+        ++req_count;
+      }
+      if (recvcounts[i] > 0) {
+        yac_mpi_call(
+          MPI_Irecv(
+            (void *)((unsigned char *)recv_buffer +
+                     dt_size * (size_t)(rdispls[i])),
+            recvcounts[i], dt, i + group_comm.start, 0,
+            comm, req + req_count), comm);
+        ++req_count;
+      }
+    }
+  }
+  yac_mpi_call(MPI_Waitall(req_count, req, MPI_STATUSES_IGNORE), comm);
+  free(req);
+}
+
+static int nearest_power_of_two(int x) {
+  int power = 1;
+
+  while(power < x) power *= 2;
+
+  return power / 2;
+}
+
+// based on https://doi.org/10.1016/j.parco.2017.08.004
+void yac_allreduce_sum_dble(
+  double * buffer, int count, struct yac_group_comm group_comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(group_comm.comm, &comm_rank), group_comm.comm);
+
+  int rank = comm_rank - group_comm.start;
+  int pof2 = nearest_power_of_two(group_comm.size);
+  int rem = group_comm.size - pof2;
+  int my_rank;
+  double * recv_buffer = xmalloc((size_t)count * sizeof(*recv_buffer));
+
+  if (rank < 2 * rem) {
+
+    if (rank & 1) {
+      yac_mpi_call(
+        MPI_Recv(
+          recv_buffer, count, MPI_DOUBLE, rank - 1 + group_comm.start, 0,
+          group_comm.comm, MPI_STATUS_IGNORE), group_comm.comm);
+      for (int i = 0; i < count; ++i) buffer[i] += recv_buffer[i];
+      my_rank = rank / 2;
+    } else {
+      yac_mpi_call(
+        MPI_Send(
+          buffer, count, MPI_DOUBLE, rank + 1 + group_comm.start, 0,
+          group_comm.comm), group_comm.comm);
+      my_rank = -1;
+    }
+  } else {
+    my_rank = rank - rem;
+  }
+  if (my_rank != -1) {
+    int mask = 1;
+    while (mask < pof2) {
+      int newdst = my_rank ^ mask;
+      int dst;
+      if (newdst < rem) dst = newdst * 2 + 1;
+      else              dst = newdst + rem;
+      yac_mpi_call(
+        MPI_Sendrecv(
+          buffer, count, MPI_DOUBLE, dst + group_comm.start, 0,
+          recv_buffer, count, MPI_DOUBLE, dst + group_comm.start, 0,
+          group_comm.comm, MPI_STATUS_IGNORE),
+        group_comm.comm);
+      for (int i = 0; i < count; ++i) buffer[i] += recv_buffer[i];
+      mask <<= 1;
+    }
+  }
+  free(recv_buffer);
+  if (rank < 2 * rem) {
+    if (rank & 1) {
+      yac_mpi_call(
+        MPI_Send(
+          buffer, count, MPI_DOUBLE, rank - 1 + group_comm.start, 0,
+          group_comm.comm), group_comm.comm);
+    } else {
+      yac_mpi_call(
+        MPI_Recv(
+          buffer, count, MPI_DOUBLE, rank + 1 + group_comm.start, 0,
+          group_comm.comm, MPI_STATUS_IGNORE), group_comm.comm);
+    }
+  }
+}
+
+static int log2_(int x) {
+  if (x <= 1) return 0;
+  int l2 = 0;
+  while (x >>= 1) ++l2;
+  return l2;
+}
+
+// based on https://doi.org/10.1109/71.642949
+void yac_allgather_uint64(
+  const uint64_t * sendbuf, uint64_t * recvbuf, int count,
+  struct yac_group_comm group_comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(group_comm.comm, &comm_rank), group_comm.comm);
+  int rank = comm_rank - group_comm.start;
+
+  uint64_t * temp = xmalloc((size_t)group_comm.size * (size_t)count * sizeof(*temp));
+
+  int lg2 = log2_(group_comm.size);
+  memcpy(temp, sendbuf, (size_t)count * sizeof(*temp));
+  int nblk = 1;
+  int curr_len = count;
+
+  for (int r = 0; r < lg2; ++r) {
+    int dst = (rank - nblk + group_comm.size) % group_comm.size;
+    int src = (rank + nblk) % group_comm.size;
+    yac_mpi_call(
+      MPI_Sendrecv(
+        temp,                    curr_len, MPI_UINT64_T, dst + group_comm.start, 0,
+        temp + (size_t)curr_len, curr_len, MPI_UINT64_T, src + group_comm.start, 0,
+        group_comm.comm, MPI_STATUS_IGNORE),
+      group_comm.comm);
+    nblk *= 2;
+    curr_len *= 2;
+  }
+  int rest = count * group_comm.size - curr_len;
+  int dst = (rank - nblk + group_comm.size) % group_comm.size;
+  int src = (rank + nblk) % group_comm.size;
+  yac_mpi_call(
+    MPI_Sendrecv(
+      temp,                    rest, MPI_UINT64_T, dst + group_comm.start, 0,
+      temp + (size_t)curr_len, rest, MPI_UINT64_T, src + group_comm.start, 0,
+      group_comm.comm, MPI_STATUS_IGNORE),
+    group_comm.comm);
+  memcpy(recvbuf + (size_t)count * (size_t)rank,
+         temp, (size_t)count * (size_t)(group_comm.size - rank) * sizeof(*temp));
+  memcpy(recvbuf, temp + (size_t)count * (size_t)(group_comm.size - rank),
+         (size_t)count * (size_t)rank * sizeof(*temp));
+
+  free(temp);
+}
+
+void yac_bcast_group(
+  void * buffer, int count, MPI_Datatype datatype, int root,
+  struct yac_group_comm group_comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(group_comm.comm, &comm_rank), group_comm.comm);
+  int rank = comm_rank - group_comm.start;
+
+  // if root is not part of the group
+  if ((root < group_comm.start) ||
+      (root >= group_comm.start + group_comm.size)) {
+
+    if (comm_rank == root) {
+      yac_mpi_call(
+        MPI_Send(buffer, count, datatype, group_comm.start, 0, group_comm.comm),
+        group_comm.comm);
+      return;
+    } else if (comm_rank == group_comm.start) {
+      yac_mpi_call(
+        MPI_Recv(buffer, count, datatype, root, 0, group_comm.comm,
+                 MPI_STATUS_IGNORE), group_comm.comm);
+    }
+    root = 0;
+  } else {
+    root -= group_comm.start;
+  }
+
+  // if not root, receive data
+  if (rank != root) {
+
+    int temp_rank = (group_comm.size + rank - root) % group_comm.size;
+    int bit = 1;
+
+    while (bit <= temp_rank) bit <<= 1;
+    bit >>= 1;
+
+    int src_rank =
+      (((temp_rank ^ bit) + root) % group_comm.size) + group_comm.start;
+
+    yac_mpi_call(
+      MPI_Recv(buffer, count, datatype, src_rank, 0, group_comm.comm,
+               MPI_STATUS_IGNORE), group_comm.comm);
+  }
+
+  // relative rank in respect to root
+  int temp_rank = (group_comm.size + rank - root) % group_comm.size;
+  int bit = 1, send_rank;
+
+  while(bit <= temp_rank) bit <<= 1;
+
+  while ((send_rank = temp_rank | bit) < group_comm.size) {
+
+    bit <<= 1;
+
+    send_rank = ((send_rank + root) % group_comm.size) + group_comm.start;
+
+    yac_mpi_call(
+      MPI_Send(buffer, count, datatype, send_rank, 0, group_comm.comm),
+      group_comm.comm);
+  }
+}
+
+struct yac_group_comm yac_group_comm_new(MPI_Comm comm) {
+
+  struct yac_group_comm group_comm;
+  group_comm.start = 0;
+  yac_mpi_call(MPI_Comm_size(comm, &(group_comm.size)), comm);
+  yac_mpi_call(MPI_Comm_dup(comm, &(group_comm.comm)), comm);
+
+  return group_comm;
+}
+
+void yac_group_comm_delete(struct yac_group_comm group_comm) {
+
+  yac_mpi_call(MPI_Comm_free(&(group_comm.comm)), group_comm.comm);
+}
+
+int yac_group_comm_get_rank(struct yac_group_comm group_comm) {
+  return yac_group_comm_get_global_rank(group_comm) - group_comm.start;
+}
+
+int yac_group_comm_get_size(struct yac_group_comm group_comm) {
+  return group_comm.size;
+}
+
+int yac_group_comm_get_global_rank(struct yac_group_comm group_comm) {
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(group_comm.comm, &comm_rank), group_comm.comm);
+  return comm_rank;
+}
+
+int yac_group_comm_get_global_size(struct yac_group_comm group_comm) {
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(group_comm.comm, &comm_size), group_comm.comm);
+  return comm_size;
+}
+
+void yac_group_comm_split(
+  struct yac_group_comm group_comm, int split_rank,
+  struct yac_group_comm * local_group_comm,
+  struct yac_group_comm * remote_group_comm) {
+
+  int comm_rank;
+  MPI_Comm comm = group_comm.comm;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  if ((split_rank < 0) || (split_rank >= group_comm.size))
+    yac_internal_abort_message(
+      "ERROR(yac_group_comm_split): invalid split rank", __FILE__, __LINE__);
+
+  int start[2] = {group_comm.start, group_comm.start + split_rank};
+  int size[2] = {split_rank, group_comm.size - split_rank};
+  int local_idx = (comm_rank - group_comm.start) >= split_rank;
+
+  local_group_comm->start = start[local_idx];
+  local_group_comm->size = size[local_idx];
+  local_group_comm->comm = comm;
+  remote_group_comm->start = start[local_idx^1];
+  remote_group_comm->size = size[local_idx^1];
+  remote_group_comm->comm = comm;
+}
+
+MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
+
+  struct bounding_circle dummy;
+  MPI_Datatype bnd_circle_dt_, bnd_circle_dt;
+  int array_of_blocklengths[] = {3, 1, 1};
+  const MPI_Aint array_of_displacements[] =
+    {(MPI_Aint)((void*)&(dummy.base_vector[0]) - (void*)&dummy),
+     (MPI_Aint)((void*)&(dummy.inc_angle.sin) - (void*)&dummy),
+     (MPI_Aint)((void*)&(dummy.inc_angle.cos) - (void*)&dummy)};
+  const MPI_Datatype array_of_types[] =
+    {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE};
+  yac_mpi_call(
+    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
+                           array_of_types, &bnd_circle_dt_), comm);
+  yac_mpi_call(
+    MPI_Type_create_resized(
+      bnd_circle_dt_, 0, (MPI_Aint)sizeof(dummy), &bnd_circle_dt), comm);
+  yac_mpi_call(MPI_Type_free(&bnd_circle_dt_), comm);
+  return bnd_circle_dt;
 }
 
 /*

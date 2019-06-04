@@ -653,7 +653,8 @@ static inline void XYZtoLL (double p_in[], double * lon, double * lat) {
    *lat = M_PI_2 - acos(p_in[2]);
 }
 
-static inline void crossproduct_ld (double a[], double b[], double cross[]) {
+static inline void crossproduct_ld (
+  double const a[], double const b[], double cross[]) {
 
 /* crossproduct in Cartesian coordinates */
 
@@ -669,7 +670,8 @@ static inline void crossproduct_ld (double a[], double b[], double cross[]) {
  * for small angles <= 1e-?8? the crossproduct is inaccurate\n
  * use \ref crossproduct_ld for these cases
  */
-static inline void crossproduct_d (double a[], double b[], double cross[]) {
+static inline void crossproduct_d (
+  const double a[], const double b[], double cross[]) {
 
 /* crossproduct in Cartesian coordinates */
 
@@ -972,7 +974,7 @@ static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
  * @param[in] b point coordinates of point b
  * @return true if both points are (nearly) identically
  */
-static inline int points_are_identically(double * a, double * b) {
+static inline int points_are_identically(double const * a, double const * b) {
 
    double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 

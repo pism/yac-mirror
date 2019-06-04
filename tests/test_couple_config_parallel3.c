@@ -62,12 +62,16 @@
 #include "utils.h"
 #include "interpolation_method.h"
 #include "yac_interface.h"
+#include "yac_mpi.h"
+#include <yaxt.h>
 
 char * str_logical[2] = {"true", "false"};
 
 int main (void) {
 
   yac_world_comm = yac_mpi_comm_new();
+  yac_mpi_comm_world = MPI_COMM_WORLD;
+  xt_initialize(yac_mpi_comm_world);
   int rank = yac_get_comm_rank(yac_world_comm);
 
   if (yac_get_comm_size(yac_world_comm) != 9) {
@@ -127,6 +131,10 @@ int main (void) {
     unsigned cell_is_on_rank = -1;
     int global_corner_ids[2][4];
     unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
+    int global_edge_ids[2][4];
+    int ref_global_edge_ids[6][4] = {{0,3,13,1},{2,5,14,3},{4,7,15,5},
+                                     {6,9,16,7},{8,11,17,9},{10,12,18,11}};
+    unsigned edge_is_on_rank[4] = {-1,-1,-1,-1};
 
     for (unsigned i = 0; i < 2; ++i) {
       coordinates_x[i][0] = comp_ranks[i];
@@ -135,13 +143,18 @@ int main (void) {
         yac_reg2d_grid_new(coordinates_x[i], coordinates_y, num_cells, cyclic);
       global_corner_ids[i][0] = comp_ranks[i] + 0;
       global_corner_ids[i][1] = comp_ranks[i] + 1;
-      global_corner_ids[i][2] = comp_ranks[i] + 8;
-      global_corner_ids[i][3] = comp_ranks[i] + 7;
+      global_corner_ids[i][2] = comp_ranks[i] + 7;
+      global_corner_ids[i][3] = comp_ranks[i] + 8;
+      global_edge_ids[i][0] = ref_global_edge_ids[comp_ranks[i]][0];
+      global_edge_ids[i][1] = ref_global_edge_ids[comp_ranks[i]][1];
+      global_edge_ids[i][2] = ref_global_edge_ids[comp_ranks[i]][2];
+      global_edge_ids[i][3] = ref_global_edge_ids[comp_ranks[i]][3];
       global_cell_ids[i] = comp_ranks[i];
       yac_init_subdomain_unstruct(&subdomain[i], grid[i],
                                   component_comms[i], global_corner_ids[i],
                                   corner_is_on_rank, &global_cell_ids[i],
-                                  &cell_is_on_rank, NULL, NULL);
+                                  &cell_is_on_rank, global_edge_ids[i],
+                                  edge_is_on_rank);
     }
 
     struct domain domain[2];
@@ -221,6 +234,7 @@ int main (void) {
 
   yac_free_communicator(yac_world_comm);
 
+  xt_finalize();
   yac_comm_finalize();
 
   if (rank == 0) unlink(xml_config_filename);

@@ -96,12 +96,30 @@ libyac_a_SOURCES =                              \
         couple_config.h                         \
         dep_list.c                              \
         dep_list.h                              \
+        dist_grid.c                             \
+        dist_grid.h                             \
+        dist_grid_utils.c                       \
+        dist_grid_utils.h                       \
+        interp_grid.c                           \
+        interp_grid.h                           \
+        interp_method.c                         \
+        interp_method.h                         \
+        interp_method_avg.c                     \
+        interp_method_avg.h                     \
+        interp_method_fixed.c                   \
+        interp_method_fixed.h                   \
+        interp_weights.c                        \
+        interp_weights.h                        \
+        interpolation.c                         \
+        interpolation.h                         \
         domain.c                                \
         domain.h                                \
         ensure_array_size.c                     \
         ensure_array_size.h                     \
         event.c                                 \
         event.h                                 \
+        field_interpolation.c                   \
+        field_interpolation.h                   \
         field_interpolation_gen.c               \
         field_interpolation_gen.h               \
         field_interpolation_gen_src.c           \
@@ -170,6 +188,8 @@ libyac_a_SOURCES =                              \
         patch_recovery.h                        \
         points.c                                \
         points.h                                \
+        proc_sphere_part.c                      \
+        proc_sphere_part.h                      \
         quicksort.c                             \
         quicksort_template.h                    \
         search.h                                \

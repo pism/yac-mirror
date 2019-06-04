@@ -612,6 +612,11 @@ AC_CONFIG_FILES([
         tests/test_def_elements.sh
         tests/test_def_grid.sh
         tests/test_def_points.sh
+        tests/test_dist_grid_pair_parallel.sh
+        tests/test_interp_grid_parallel.sh
+        tests/test_interp_method_parallel.sh
+        tests/test_interp_method_avg_parallel.sh
+        tests/test_interp_weights_parallel.sh
         tests/test_dummy_coupling.sh
         tests/test_dummy_coupling_c.sh
         tests/test_field_interpolation.sh

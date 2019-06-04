@@ -37,7 +37,7 @@ libgridio_a_SOURCES +=          \
         read_woa_data.h
 endif
 
-AM_CFLAGS = -I$(top_srcdir)/src $(NETCDF_CFLAGS) $(MPI_CFLAGS)
+AM_CFLAGS = -I$(top_srcdir)/src $(NETCDF_CFLAGS) $(MPI_CFLAGS) $(YAXT_CFLAGS)
 weights2vtk_x_LDADD = libgridio.a $(top_builddir)/src/libyac.a $(NETCDF_CLIBS) $(MPI_CLIBS)
 
 clean-local:

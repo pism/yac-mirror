@@ -48,27 +48,73 @@
 
 #include "utils.h"
 
-/**
-  * Non-recursive stack version of Quicksort
-  *
-  *   ... from N. Wirth's Pascal Book, 'Algorithms + Data Structures = Programms'.
-  *       by Alan Miller ( 19 Jul 1995 )
-  *
-  *  taken from:
-  * - http://www.nag.com/nagware/examples.asp
-  * - http://www.nag.com/nagware/Examples/nur.f90
-  *
-  *  see also:
-  * - http://en.wikipedia.org/wiki/Quicksort
-  *
-  * @param[in,out]  a            data to be sorted
-  * @param[in]      n            length of data
-  * @param[out]     idx          old index of sorted returned a
-  *
- **/
 #define YAC_QSORT_ARRAY_TYPE int
 #define YAC_QSORT_INDEX_TYPE int
 #define YAC_QSORT_NAME yac_quicksort_index
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE yac_int
+#define YAC_QSORT_INDEX_TYPE size_t
+#define YAC_QSORT_NAME yac_quicksort_index_yac_int_size_t
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE yac_int
+#define YAC_QSORT_INDEX_TYPE uint64_t
+#define YAC_QSORT_NAME yac_quicksort_index_yac_int_uint64_t
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE yac_int
+#define YAC_QSORT_INDEX_TYPE int
+#define YAC_QSORT_NAME yac_quicksort_index_yac_int_int
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE size_t
+#define YAC_QSORT_INDEX_TYPE size_t
+#define YAC_QSORT_NAME yac_quicksort_index_size_t_size_t
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE uint64_t
+#define YAC_QSORT_INDEX_TYPE size_t
+#define YAC_QSORT_NAME yac_quicksort_index_uint64_t_size_t
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE int
+#define YAC_QSORT_INDEX_TYPE size_t
+#define YAC_QSORT_NAME yac_quicksort_index_int_size_t
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE size_t
+#define YAC_QSORT_INDEX_TYPE yac_int
+#define YAC_QSORT_NAME yac_quicksort_index_size_t_yac_int
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE size_t
+#define YAC_QSORT_INDEX_TYPE int
+#define YAC_QSORT_NAME yac_quicksort_index_size_t_int
 #include "quicksort_template.h"
 #undef YAC_QSORT_NAME
 #undef YAC_QSORT_INDEX_TYPE

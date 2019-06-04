@@ -51,6 +51,7 @@
 #include <stdio.h>
 #include "yac_interface.h"
 #include "yacpar.h"
+#include "yac_mpi.h"
 #include "utils.h"
 #include "communicator.h"
 #include "interpolation_method.h"
@@ -59,6 +60,9 @@
 void yac_finalize ( ) {
 
   yac_free_communicator(yac_world_comm);
+#ifdef YAC_MPI_ENABLED
+  yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
+#endif
   yac_comm_finalize();
   yac_reset_interpolation_method();
   yac_free_pointer_unique_lookup();
