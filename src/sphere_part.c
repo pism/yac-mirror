@@ -770,7 +770,7 @@ static void search_bnd_circle(struct sphere_part_node * node,
       num_overlap_cells, search_interval_tree_buffer, prev_gc_norm_vector);
 }
 
-static void inline check_leaf_NN(
+static inline void check_leaf_NN(
   struct point_id_xyz * points, size_t num_points,
   double * point_coordinates_xyz, struct sin_cos_angle * best_angle,
   double (**result_coordinates_xyz)[3],
@@ -1243,7 +1243,7 @@ static size_t initial_point_bnd_search_NNN(
   return num_results;
 }
 
-static struct sin_cos_angle inline check_leaf_NNN(
+static inline struct sin_cos_angle check_leaf_NNN(
   size_t n, double * point_coordinates_xyz,
   struct point_id_xyz * points, size_t num_points,
   struct point_id_xyz_angle ** results, size_t * results_array_size,
