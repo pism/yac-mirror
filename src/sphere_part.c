@@ -1445,7 +1445,11 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     return;
   }
 
-  if (search == NULL) return;
+
+  if (search == NULL) {
+    memset(num_local_point_ids, 0, num_points * sizeof(*num_local_point_ids));
+    return;
+  }
 
   struct point_sphere_part_node * base_node = &(search->base_node);
 
