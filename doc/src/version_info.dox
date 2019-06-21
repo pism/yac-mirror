@@ -1,9 +1,10 @@
 /**
  * \page version_info Condensed release information
 
-\section version_151 Version 1.5.1 (planned)
+\section version_151 Version 1.5.1 (Jun 2019)
 
 - gauss weighted distance n-nearest neighbours
+- bug  fix to prevent a segmentation fault in nnn_search_local, if the number of unmasked point on a process is zero
 
 \section version_150 Version 1.5.0 (Feb 2019)
 
