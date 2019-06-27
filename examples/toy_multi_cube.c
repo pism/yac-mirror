@@ -807,8 +807,8 @@ static void generate_part_cube_grid_information(
     MIN(num_cells_per_process, (int)(*nbr_cells) - local_start);
 
   // mask for required vertices and cells
-  int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
-  int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
+  int * required_vertices = xcalloc(*nbr_vertices, sizeof(*required_vertices));
+  int * required_cells = xcalloc(*nbr_cells, sizeof(*required_cells));
 
   int offset = 0;
   for (int i = 0; i < local_start; ++i)

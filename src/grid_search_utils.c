@@ -49,7 +49,7 @@ yac_grid_search_utils_do_point_search_p(struct grid_search * search,
    // compute the number of src corners per cell and the total number of
    // "target corner to source corner"-dependencies
    size_t * num_src_per_tgt =
-      calloc(num_target_corners, sizeof(*num_src_per_tgt));
+      xcalloc(num_target_corners, sizeof(*num_src_per_tgt));
    size_t num_total_src_deps = 0;
 
    for (size_t i = 0; i < num_target_corners; ++i) {
@@ -103,7 +103,7 @@ yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
 
    // compute the number of src corners per cell and the total number of
    // "target corner to source corner"-dependencies
-   size_t * num_src_per_tgt = calloc (num_points, sizeof(*num_src_per_tgt));
+   size_t * num_src_per_tgt = xcalloc (num_points, sizeof(*num_src_per_tgt));
    size_t num_total_src_deps = 0;
 
    unsigned * src_cells = malloc (num_points * sizeof(*src_cells));
@@ -300,7 +300,7 @@ yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
   unsigned * tgt_point_to_src_points_dep = NULL;
   unsigned tgt_point_to_src_points_dep_array_size = 0;
   size_t * num_dep_per_tgt_point =
-    calloc(num_points, sizeof(*num_dep_per_tgt_point));
+    xcalloc(num_points, sizeof(*num_dep_per_tgt_point));
   size_t total_num_deps = 0;
 
   unsigned (*check_point_grid_cells_)(

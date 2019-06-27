@@ -222,7 +222,7 @@ search_on_bucket_grid(
       malloc(cell_to_bucket_dependencies_size *
              sizeof(*cell_to_bucket_dependencies));
    size_t * num_buckets_per_cell =
-      calloc (num_cells, sizeof(*num_buckets_per_cell));
+      xcalloc (num_cells, sizeof(*num_buckets_per_cell));
 
    size_t num_total_dependencies = 0;
 
@@ -579,15 +579,15 @@ bucket_search_do_cell_search (struct grid_search * search,
 
    size_t num_tgt_grid_cells = (size_t)yac_get_num_grid_cells(grid_data);
    size_t * initial_num_srcs_per_tgt =
-      calloc(num_tgt_grid_cells, sizeof(*initial_num_srcs_per_tgt));
+      xcalloc(num_tgt_grid_cells, sizeof(*initial_num_srcs_per_tgt));
    size_t num_src_grid_cells =
       (size_t)yac_get_num_grid_cells(bucket_search->grid_data);
    size_t * src_cell_mask =
-      calloc(num_src_grid_cells, sizeof(*src_cell_mask)); // array that helps
-                                                          // double entries of
-                                                          // the same tgt-to-src
-                                                          // dependency in
-                                                          // initial_tgt_to_src_dependencies
+      xcalloc(num_src_grid_cells, sizeof(*src_cell_mask)); // array that helps
+                                                           // double entries of
+                                                           // the same tgt-to-src
+                                                           // dependency in
+                                                           // initial_tgt_to_src_dependencies
 
    size_t bucket_to_cell_num_elements =
       yac_get_num_elements(bucket_search->bucket_to_cell);
@@ -675,7 +675,7 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    size_t num_grid_cells_base =
       (size_t)yac_get_num_grid_cells(bucket_search->grid_data);
    unsigned * helper_array =
-     calloc(
+     xcalloc(
        MAX(num_grid_cells_bucket, num_grid_cells_base), sizeof(*helper_array));
    unsigned * stack = NULL;
    unsigned stack_size = 0;
@@ -796,7 +796,7 @@ bucket_search_do_point_search_c (struct grid_search * search,
    size_t num_tgt_corners = (size_t)yac_get_num_grid_corners(grid_data);
    size_t num_total_dependencies = 0;
    size_t * num_src_per_tgt =
-      calloc(num_tgt_corners, sizeof(*num_src_per_tgt));
+      xcalloc(num_tgt_corners, sizeof(*num_src_per_tgt));
    unsigned * tgt_to_src_cell =
       malloc(num_tgt_corners * sizeof(*tgt_to_src_cell));
 
@@ -918,7 +918,7 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
 
    struct grid_cell src_cell;
    size_t num_total_dependencies = 0;
-   size_t * num_src_per_tgt = calloc(num_points, sizeof(*num_src_per_tgt));
+   size_t * num_src_per_tgt = xcalloc(num_points, sizeof(*num_src_per_tgt));
    unsigned * tgt_to_src_cell = malloc(num_points * sizeof(*tgt_to_src_cell));
 
    yac_init_grid_cell(&src_cell);

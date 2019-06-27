@@ -192,8 +192,8 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
                             *num_cells - local_start);
 
   // mask for required vertices and cells
-  int * required_vertices = calloc(*num_vertices, sizeof(*required_vertices));
-  int * required_cells = calloc(*num_cells, sizeof(*required_cells));
+  int * required_vertices = xcalloc(*num_vertices, sizeof(*required_vertices));
+  int * required_cells = xcalloc(*num_cells, sizeof(*required_cells));
 
   int offset = 0;
   for (int i = 0; i < local_start; ++i)

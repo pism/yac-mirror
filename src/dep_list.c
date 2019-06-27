@@ -158,7 +158,7 @@ struct dep_list * yac_invert_dep_list(struct dep_list * list) {
 
    inv_list->num_elements = (size_t)(max_index+1);
    inv_list->num_deps_per_element =
-      calloc (max_index+1, sizeof (inv_list->num_deps_per_element[0]));
+      xcalloc (max_index+1, sizeof (inv_list->num_deps_per_element[0]));
 
    // compute the number of dependencies per element in dep_inv
    unsigned const * curr_element_deps = list->dependencies;
@@ -180,7 +180,7 @@ struct dep_list * yac_invert_dep_list(struct dep_list * list) {
    inv_list->dependencies =
       malloc (num_total_deps * sizeof (inv_list->dependencies[0]));
    size_t * curr_num_deps_per_element =
-      calloc (inv_list->num_elements, sizeof(*curr_num_deps_per_element));
+      xcalloc (inv_list->num_elements, sizeof(*curr_num_deps_per_element));
    curr_element_deps = list->dependencies;
    for (size_t i = 0; i < list->num_elements; ++i) {
 

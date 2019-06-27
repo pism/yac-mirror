@@ -587,8 +587,8 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
 
       unsigned * checked_corners;
 
-      checked_corners = calloc(get_num_grid_corners_curve2d(grid),
-                               sizeof (checked_corners[0]));
+      checked_corners = xcalloc(get_num_grid_corners_curve2d(grid),
+                                sizeof (checked_corners[0]));
 
       unsigned * corner_stack;
       unsigned corner_stack_size;
@@ -918,7 +918,7 @@ static struct grid * generate_subgrid_curve2d(struct grid * grid,
    unsigned const * cell_edges;
 
    num_grid_edges = get_num_grid_edges_curve2d(grid);
-   edge_mask = calloc(num_grid_edges, sizeof(*edge_mask));
+   edge_mask = xcalloc(num_grid_edges, sizeof(*edge_mask));
 
    k = 0;
 

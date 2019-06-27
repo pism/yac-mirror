@@ -347,12 +347,12 @@ static void generate_unstruct_edges(struct grid * grid) {
 
    size_t num_corners = (size_t)get_num_grid_corners_unstruct(grid);
    size_t * num_edges_per_corner =
-      calloc (num_corners, sizeof (*num_edges_per_corner));
+      xcalloc (num_corners, sizeof (*num_edges_per_corner));
 
    size_t max_num_edges_per_corner;
 
    size_t * temp_num_edges_per_corner =
-      calloc (2 * num_corners, sizeof (*temp_num_edges_per_corner));
+      xcalloc (2 * num_corners, sizeof (*temp_num_edges_per_corner));
 
    //----------------------------------------------
    // count the maximum amount of edges per corner
@@ -546,7 +546,7 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
    size_t total_num_neighs = 0;
    size_t num_cells = (size_t)get_num_grid_cells_unstruct(grid);
 
-   size_t * num_neigh_per_cell = calloc(num_cells, sizeof(*num_neigh_per_cell));
+   size_t * num_neigh_per_cell = xcalloc(num_cells, sizeof(*num_neigh_per_cell));
    unsigned * cell_neigh_dependencies = NULL;
    size_t cell_neigh_dependencies_array_size = 0;
 
@@ -639,8 +639,8 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
 
    unsigned * num_cells_per_edge; // contains the number cell associated with each edge
 
-   num_cells_per_edge = calloc (yac_get_num_grid_edges(grid),
-                                sizeof (num_cells_per_edge[0]));
+   num_cells_per_edge = xcalloc (yac_get_num_grid_edges(grid),
+                                 sizeof (num_cells_per_edge[0]));
 
    //---------------------------------------------
    // each inner edges belongs to two edges
@@ -994,7 +994,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
 
    size_t num_total_cells = 0;
    size_t * num_corners_per_cell =
-      calloc(yac_get_num_grid_corners(grid), sizeof(*num_corners_per_cell));
+      xcalloc(yac_get_num_grid_corners(grid), sizeof(*num_corners_per_cell));
    unsigned * cell_corner_dependencies = NULL;
    size_t size_cell_corner_dependencies = 0;
    size_t num_total_cell_corner_dependencies = 0;
@@ -1278,7 +1278,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
    unsigned const * adjacent_corners =
       get_corner_edges_unstruct(grid, corner_index);
 
-   num_cell_per_edge = calloc (num_adjacent_corners, sizeof (num_cell_per_edge[0]));
+   num_cell_per_edge = xcalloc (num_adjacent_corners, sizeof (num_cell_per_edge[0]));
    edge_to_cell = malloc (2 * num_adjacent_corners * sizeof (edge_to_cell[0]));
 
    // gets all cells that have the given corner on their boundary definition
@@ -1539,7 +1539,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
    // an unsigned normally has 32 bit -> for a grid with 128 corners we need a
    // corner_mask with an array size of 4
-   corner_mask = calloc(((num_grid_corners + NBITS - 1) / NBITS ), sizeof(*corner_mask));
+   corner_mask = xcalloc(((num_grid_corners + NBITS - 1) / NBITS ), sizeof(*corner_mask));
 
    num_corners_per_cell = malloc(num_local_cells * sizeof(*num_corners_per_cell));
    total_num_cell_corners = 0;

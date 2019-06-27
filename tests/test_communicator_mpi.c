@@ -340,8 +340,8 @@ int main (void) {
 
       { // a packing/unpacking example
 
-        unsigned * uint_data = calloc(2, sizeof(*uint_data));
-        double * dble_data = calloc(24, sizeof(*dble_data));
+        unsigned * uint_data = xcalloc(2, sizeof(*uint_data));
+        double * dble_data = xcalloc(24, sizeof(*dble_data));
 
         unsigned pack_buffer_size = 0;
         pack_buffer_size += yac_comm_pack_size(2, COMM_UINT, comm);
@@ -513,7 +513,7 @@ int main (void) {
         unsigned size = yac_get_comm_size(comm);
         unsigned rank = yac_get_comm_rank(comm);
         unsigned count = 3;
-        unsigned * user_data = calloc(3 + count, sizeof(*user_data));
+        unsigned * user_data = xcalloc(3 + count, sizeof(*user_data));
         user_data[1] = count;
         for (unsigned i = 0; i < size; ++i) {
           for (unsigned j = 0; j < count; ++j) {
@@ -548,7 +548,7 @@ int main (void) {
         unsigned size = yac_get_comm_size(comm);
         unsigned rank = yac_get_comm_rank(comm);
         unsigned count = 3;
-        unsigned * user_data = calloc(2 + count, sizeof(*user_data));
+        unsigned * user_data = xcalloc(2 + count, sizeof(*user_data));
         user_data[1] = count;
         for (unsigned i = 0; i < size; ++i) {
           for (unsigned j = 0; j < count; ++j) {
@@ -1010,7 +1010,7 @@ int main (void) {
 
           unsigned size = yac_get_comm_size(comm);
           unsigned count = 3;
-          unsigned * user_data = calloc(3 + count, sizeof(*user_data));
+          unsigned * user_data = xcalloc(3 + count, sizeof(*user_data));
           user_data[1] = count;
           for (unsigned i = 0; i < size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1044,7 +1044,7 @@ int main (void) {
 
           unsigned size = yac_get_comm_size(comm);
           unsigned count = 3;
-          unsigned * user_data = calloc(2 + count, sizeof(*user_data));
+          unsigned * user_data = xcalloc(2 + count, sizeof(*user_data));
           user_data[1] = count;
           for (unsigned i = 0; i < size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1412,7 +1412,7 @@ int main (void) {
         { // test reduce with callback
 
           unsigned count = 3;
-          unsigned * user_data = calloc(3 + count, sizeof(*user_data));
+          unsigned * user_data = xcalloc(3 + count, sizeof(*user_data));
           user_data[1] = count;
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1445,7 +1445,7 @@ int main (void) {
         { // test allreduce with callback
 
           unsigned count = 3;
-          unsigned * user_data = calloc(2 + count, sizeof(*user_data));
+          unsigned * user_data = xcalloc(2 + count, sizeof(*user_data));
           user_data[1] = count;
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1857,7 +1857,7 @@ int main (void) {
             unsigned size = yac_get_comm_size(split_comm);
             unsigned rank = yac_get_comm_rank(split_comm);
             unsigned count = 3;
-            unsigned * user_data = calloc(3 + count, sizeof(*user_data));
+            unsigned * user_data = xcalloc(3 + count, sizeof(*user_data));
             user_data[1] = count;
             for (unsigned i = 0; i < size; ++i) {
               for (unsigned j = 0; j < count; ++j) {
@@ -1894,7 +1894,7 @@ int main (void) {
             unsigned size = yac_get_comm_size(split_comm);
             unsigned rank = yac_get_comm_rank(split_comm);
             unsigned count = 3;
-            unsigned * user_data = calloc(2 + count, sizeof(*user_data));
+            unsigned * user_data = xcalloc(2 + count, sizeof(*user_data));
             user_data[1] = count;
             for (unsigned i = 0; i < size; ++i) {
               for (unsigned j = 0; j < count; ++j) {

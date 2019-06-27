@@ -918,7 +918,7 @@ generate_interpolation_plan_spmap(struct search_results * results,
   }
 
   unsigned * num_remote_points_per_point_set =
-    calloc(num_pointsets, sizeof(*num_remote_points_per_point_set));
+    xcalloc(num_pointsets, sizeof(*num_remote_points_per_point_set));
   num_remote_points_per_point_set[points_idx] = num_remote_points;
 
   struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
@@ -1385,7 +1385,7 @@ generate_result_dist_dir(struct intermediate_method_data * data,
   // M - local source points
   // M * (tgt_global_id, src_global_id)
 
-  unsigned * tmp_buffer = calloc(4 * comm_size, sizeof(*tmp_buffer));
+  unsigned * tmp_buffer = xcalloc(4 * comm_size, sizeof(*tmp_buffer));
 
   // count number of tgt's per rank
   unsigned * num_tgt_per_rank = tmp_buffer + 0 * comm_size;
@@ -1692,7 +1692,7 @@ pack_and_send_requests(struct intermediate_method_data * data) {
   struct src_point_search_data * src_point_data = search_data->src_point_data;
   unsigned num_src_points = search_data->num_src_points;
 
-  unsigned * num_src_per_rank = calloc(domain_size, sizeof(*num_src_per_rank));
+  unsigned * num_src_per_rank = xcalloc(domain_size, sizeof(*num_src_per_rank));
 
   // count the number of source points per ranks
   for (unsigned src_idx = 0; src_idx < num_src_points; ++src_idx) {

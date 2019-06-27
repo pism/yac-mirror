@@ -1516,8 +1516,8 @@ static void compare_grid(struct grid * grid_a, struct grid * grid_b) {
     struct grid_cell * grid_cells_a = malloc(num_cells * sizeof(*grid_cells_a));
     struct grid_cell * grid_cells_b = malloc(num_cells * sizeof(*grid_cells_b));
 
-    unsigned * flag_a = calloc(num_cells, sizeof(*flag_a));
-    unsigned * flag_b = calloc(num_cells, sizeof(*flag_b));
+    unsigned * flag_a = xcalloc(num_cells, sizeof(*flag_a));
+    unsigned * flag_b = xcalloc(num_cells, sizeof(*flag_b));
 
     for (unsigned i = 0; i < num_cells; ++i) {
 

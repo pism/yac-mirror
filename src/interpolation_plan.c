@@ -1020,7 +1020,7 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
                        unsigned ** pointset_indices, double ** weights) {
 
   *num_links_per_point_set =
-    calloc(num_pointsets, sizeof(**num_links_per_point_set));
+    xcalloc(num_pointsets, sizeof(**num_links_per_point_set));
 
   unsigned num_plans = 0;
 
@@ -1046,12 +1046,12 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
   unsigned * num_weights_per_link_per_plan =
     malloc(num_plans * sizeof(*num_weights_per_link_per_plan));
   unsigned ** num_links_per_tgt_per_plan =
-    calloc(num_plans, sizeof(*num_links_per_tgt_per_plan));
+    xcalloc(num_plans, sizeof(*num_links_per_tgt_per_plan));
   int ** src_indices_per_plan =
-    calloc(num_plans, sizeof(*src_indices_per_plan));
+    xcalloc(num_plans, sizeof(*src_indices_per_plan));
   unsigned ** pointset_indices_per_plan =
-    calloc(num_plans, sizeof(*pointset_indices_per_plan));
-  double ** weights_per_plan = calloc(num_plans, sizeof(*weights_per_plan));
+    xcalloc(num_plans, sizeof(*pointset_indices_per_plan));
+  double ** weights_per_plan = xcalloc(num_plans, sizeof(*weights_per_plan));
 
   plan_stack[0]->get_link_data(plan_stack, global_indices, num_targets_per_plan,
                                num_links_per_plan,
@@ -1242,7 +1242,7 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
 
   // copy global target points of all plans into single array
   unsigned * tmp_num_tgt_per_fixed_value =
-    calloc(num_unique_fixed_values, sizeof(*tmp_num_tgt_per_fixed_value));
+    xcalloc(num_unique_fixed_values, sizeof(*tmp_num_tgt_per_fixed_value));
   int * tmp_global_tgt_indices =
     malloc(total_num_tgt_indices * sizeof(*tmp_global_tgt_indices));
   *fixed_values = malloc(num_unique_fixed_values * sizeof(**fixed_values));

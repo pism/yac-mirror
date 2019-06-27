@@ -918,7 +918,7 @@ generate_interpolation_plan_patch_smooth ( struct search_data_patch_smooth * dat
 
   unsigned * num_remote_cells_;
 
-  num_remote_cells_ = calloc(num_pointsets, sizeof(*num_remote_cells_));
+  num_remote_cells_ = xcalloc(num_pointsets, sizeof(*num_remote_cells_));
   num_remote_cells_[points_idx] = num_remote_cells;
 
   // generate a plan to execute the interpolation
@@ -2085,7 +2085,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
   if ( num_sends > 0 ) {
 
-     send_msg = calloc ( num_sends, sizeof(*send_msg) );
+     send_msg = xcalloc ( num_sends, sizeof(*send_msg) );
 
      for ( size_t index = 0; index < num_sends; ++index ) {
          send_msg[index].buffer_size = 0;

@@ -2657,13 +2657,13 @@ new_temp_alltoallv_data(unsigned num_ranks, unsigned local_rank,
   temp_data->max_send_buffer_size = 0;
   temp_data->max_tmp_buffer_size = 0;
   temp_data->data_size_per_rank =
-    calloc(num_ranks, sizeof(*(temp_data->data_size_per_rank)));
+    xcalloc(num_ranks, sizeof(*(temp_data->data_size_per_rank)));
   temp_data->send_data_size_per_rank =
-    calloc(num_ranks, sizeof(*(temp_data->send_data_size_per_rank)));
+    xcalloc(num_ranks, sizeof(*(temp_data->send_data_size_per_rank)));
   temp_data->tmp_data_size_per_rank =
-    calloc(num_ranks, sizeof(*(temp_data->tmp_data_size_per_rank)));
+    xcalloc(num_ranks, sizeof(*(temp_data->tmp_data_size_per_rank)));
   temp_data->msg_data_size_per_rank =
-    calloc(num_ranks, sizeof(*(temp_data->msg_data_size_per_rank)));
+    xcalloc(num_ranks, sizeof(*(temp_data->msg_data_size_per_rank)));
   temp_data->data_type = data_type;
   temp_data->priority = priority;
   temp_data->alltoallv_callback = alltoallv_callback;

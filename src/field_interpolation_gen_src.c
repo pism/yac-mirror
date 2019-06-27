@@ -1279,7 +1279,7 @@ generate_send_msg(struct link_ * requested_links, unsigned num_requested_links,
   // get all global src_indices that need to be sent
   int * global_src_indices = malloc(num_points * sizeof(*global_src_indices));
   unsigned * num_points_per_pointset =
-    calloc((max_pointset_index + 1), sizeof(*num_points_per_pointset));
+    xcalloc((max_pointset_index + 1), sizeof(*num_points_per_pointset));
   unsigned * local_ids = malloc(num_points * sizeof(*local_ids));
   unsigned * matching_global_ids_idx =
     malloc(num_points * sizeof(*matching_global_ids_idx));
@@ -1421,7 +1421,7 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
   char * send_buffer = NULL;
   unsigned send_buffer_size = 0;
 
-  unsigned * send_flags = calloc(comm_size, sizeof(*send_flags));
+  unsigned * send_flags = xcalloc(comm_size, sizeof(*send_flags));
 
   // for ranks in comm
   for (unsigned tgt_rank = 0; tgt_rank < comm_size; ++tgt_rank) {
@@ -1799,7 +1799,7 @@ exchange_halo_requests_target(
   char * send_buffer = NULL;
   size_t send_buffer_size = 0;
   unsigned * send_size_per_rank =
-    calloc(halo_comm_size, sizeof(*send_size_per_rank));
+    xcalloc(halo_comm_size, sizeof(*send_size_per_rank));
   int offset = 0;
 
   for (unsigned rank = 0; rank < halo_comm_size; ++rank) {
@@ -1946,7 +1946,7 @@ exchange_halo_requests_source(
       yac_get_comm_rank(interp_src->interp_data->halo_comm);
 
    unsigned * num_points_per_rank =
-      calloc(halo_comm_size, sizeof(*num_points_per_rank));
+      xcalloc(halo_comm_size, sizeof(*num_points_per_rank));
 
    // get the total number of requested points from all interpolation methods on the
    // interpolation method stack
@@ -2710,10 +2710,10 @@ static void alltoallv_fixed_data_callback(struct communicator * comm,
   unsigned num_fixed_values = temp_data->num_fixed_values;
 
   int ** global_tgt_indices_per_fixed_value =
-    calloc(num_fixed_values, sizeof(*global_tgt_indices_per_fixed_value));
-  unsigned * array_sizes = calloc(num_fixed_values, sizeof(*array_sizes));
+    xcalloc(num_fixed_values, sizeof(*global_tgt_indices_per_fixed_value));
+  unsigned * array_sizes = xcalloc(num_fixed_values, sizeof(*array_sizes));
   unsigned * num_tgt_per_fixed_value =
-    calloc(num_fixed_values, sizeof(*num_tgt_per_fixed_value));
+    xcalloc(num_fixed_values, sizeof(*num_tgt_per_fixed_value));
   unsigned total_num_global_tgt_indices = 0;
 
   char * curr_packing_unit = (char*)msg.buffer;
@@ -2784,11 +2784,11 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
      weight_file_data->link.min_tgt_index) / num_io_procs + 1;
 
   unsigned * num_links_per_io_proc =
-    calloc(num_io_procs * weight_file_data->link.num_pointsets,
+    xcalloc(num_io_procs * weight_file_data->link.num_pointsets,
            sizeof(*num_links_per_io_proc));
   unsigned * send_buffer_size_per_proc =
-    calloc(comm_size, sizeof(*send_buffer_size_per_proc));
-  int * positions = calloc(num_io_procs, sizeof(*positions));
+    xcalloc(comm_size, sizeof(*send_buffer_size_per_proc));
+  int * positions = xcalloc(num_io_procs, sizeof(*positions));
   int * offsets = malloc(num_io_procs * sizeof(*positions));
 
   unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm);
@@ -2957,11 +2957,11 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
      weight_file_data->fixed.min_tgt_index) / num_io_procs + 1;
 
   unsigned * num_tgt_per_io_proc =
-    calloc(num_io_procs * weight_file_data->fixed.collected_num_fixed_values,
-           sizeof(*num_tgt_per_io_proc));
+    xcalloc(num_io_procs * weight_file_data->fixed.collected_num_fixed_values,
+            sizeof(*num_tgt_per_io_proc));
   unsigned * send_buffer_size_per_proc =
-    calloc(comm_size, sizeof(*send_buffer_size_per_proc));
-  int * positions = calloc(num_io_procs, sizeof(*positions));
+    xcalloc(comm_size, sizeof(*send_buffer_size_per_proc));
+  int * positions = xcalloc(num_io_procs, sizeof(*positions));
   int * offsets = malloc(num_io_procs * sizeof(*offsets));
 
   unsigned buffer_size_header = yac_comm_pack_size(1, COMM_UINT, comm);
@@ -3852,8 +3852,8 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
    interp_src->interp_data->max_send_buffer_size = 0;
    interp_src->interp_data->reference_counter = 1;
    interp_src->num_interpolated_points_per_method =
-      calloc(num_interpolation_methods,
-             sizeof(*(interp_src->num_interpolated_points_per_method)));
+      xcalloc(num_interpolation_methods,
+              sizeof(*(interp_src->num_interpolated_points_per_method)));
    interp_src->collected_global_ids = NULL;
    interp_src->src_locations =
       malloc(num_pointsets * sizeof(*interp_src->src_locations));
@@ -3908,7 +3908,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
    interp_src->interp_data->num_halo_recv_points_per_points_set = NULL;
 
    interp_src->interp_data->num_halo_recv_points_per_points_set =
-     calloc(interp_src->interp_data->num_pointsets,
+     xcalloc(interp_src->interp_data->num_pointsets,
        sizeof(*(interp_src->interp_data->num_halo_recv_points_per_points_set)));
 
    func_recv_callback p_tgt_point_location_bcast_callback;

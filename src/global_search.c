@@ -631,15 +631,15 @@ void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_
       return;
 
    unsigned * curr_global_tgt_id_per_rank =
-      calloc(search->num_overlapping_src_processes,
-      sizeof(*curr_global_tgt_id_per_rank));
+      xcalloc(search->num_overlapping_src_processes,
+              sizeof(*curr_global_tgt_id_per_rank));
 
    int smallest_idx[2];
    unsigned * other_src_ranks =
       malloc(search->num_overlapping_src_processes * sizeof(*other_src_ranks));
    int * pack_buffer_per_rank_array_size =
-      calloc(search->num_overlapping_src_processes,
-             sizeof(*pack_buffer_per_rank_array_size));
+      xcalloc(search->num_overlapping_src_processes,
+              sizeof(*pack_buffer_per_rank_array_size));
 
    while (1) {
 
@@ -757,10 +757,10 @@ static void return_multi_match_cells(struct global_search * search) {
                                          search->num_overlapping_src_processes *
                                          sizeof(*search->tgt_search_results));
 
-   int * pack_size_per_rank = calloc(search->num_overlapping_src_processes,
-                                     sizeof(*pack_size_per_rank));
-   int ** pack_buffer_per_rank = calloc(search->num_overlapping_src_processes,
-                                        sizeof(*pack_buffer_per_rank));
+   int * pack_size_per_rank = xcalloc(search->num_overlapping_src_processes,
+                                      sizeof(*pack_size_per_rank));
+   int ** pack_buffer_per_rank = xcalloc(search->num_overlapping_src_processes,
+                                         sizeof(*pack_buffer_per_rank));
 
    pack_multi_overlap_cells(search, pack_buffer_per_rank, pack_size_per_rank);
 
@@ -794,12 +794,12 @@ static void set_source_search_results(
    results->local_tgt_cell_id = temp_results->local_tgt_cell_id;
    results->tgt_subdomain_idx = temp_results->tgt_subdomain_idx;
    results->overlapping_src_cells =
-      calloc(num_subdomains, sizeof(*results->overlapping_src_cells));
+      xcalloc(num_subdomains, sizeof(*results->overlapping_src_cells));
    results->overlapping_src_cells[temp_results->subdomain_idx] =
       temp_results->overlapping_src_cells;
    results->num_overlapping_src_cells_per_subdomain =
-      calloc(num_subdomains,
-             sizeof(*(results->num_overlapping_src_cells_per_subdomain)));
+      xcalloc(num_subdomains,
+              sizeof(*(results->num_overlapping_src_cells_per_subdomain)));
    results->num_overlapping_src_cells_per_subdomain[temp_results->subdomain_idx] =
       temp_results->num_overlapping_src_cells;
    results->other_src_ranks = NULL;
@@ -1434,7 +1434,7 @@ void global_search_recv_overlapping_ranks_callback
   unsigned * tgt_rank_indices_per_src =
     malloc(msg.count * sizeof(*tgt_rank_indices_per_src));
   unsigned * num_tgt_per_src =
-    calloc(search->local_domain_size, sizeof(*num_tgt_per_src));
+    xcalloc(search->local_domain_size, sizeof(*num_tgt_per_src));
   unsigned * offsets = malloc(search->local_domain_size * sizeof(*offsets));
 
   for (unsigned i = 0; i < msg.count; ++i)

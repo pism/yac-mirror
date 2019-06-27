@@ -1705,7 +1705,7 @@ static struct dep_list * sphere_part_do_cell_search(struct grid_search * search,
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
    size_t * num_src_per_tgt_cell =
-      calloc(num_cells, sizeof(*num_src_per_tgt_cell));
+      xcalloc(num_cells, sizeof(*num_src_per_tgt_cell));
    unsigned * tgt_src_dependencies = NULL;
    size_t tgt_src_dependencies_size = 0;
    size_t total_num_dependencies = 0;
@@ -1818,7 +1818,7 @@ static struct dep_list * sphere_part_do_point_search_c(struct grid_search * sear
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
    size_t * num_src_per_tgt_corner =
-      calloc(num_corners, sizeof(*num_src_per_tgt_corner));
+      xcalloc(num_corners, sizeof(*num_src_per_tgt_corner));
    unsigned * tgt_src_dependencies = NULL;
    size_t tgt_src_dependencies_size = 0;
    size_t total_num_dependencies = 0;
@@ -1890,7 +1890,7 @@ static struct dep_list * sphere_part_do_point_search_c2(struct grid_search * sea
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
    size_t * num_src_per_tgt_corner =
-      calloc(num_points, sizeof(*num_src_per_tgt_corner));
+      xcalloc(num_points, sizeof(*num_src_per_tgt_corner));
    unsigned * tgt_src_dependencies = NULL;
    size_t tgt_src_dependencies_size = 0;
    size_t total_num_dependencies = 0;
@@ -2016,7 +2016,7 @@ static struct dep_list * sphere_part_do_bnd_circle_search (struct grid_search * 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
    size_t * num_cells_per_bnd =
-      calloc(num_bnd_circles, sizeof(*num_cells_per_bnd));
+      xcalloc(num_bnd_circles, sizeof(*num_cells_per_bnd));
    unsigned * bnd_to_cells_dependencies = NULL;
    size_t bnd_to_cells_dependencies_size = 0;
    size_t total_num_dependencies = 0;

@@ -492,7 +492,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     if (ref_num_fixed_values != num_fixed_values) {
       PUT_ERR("wrong number of fixed values\n");
     } else {
-      unsigned * used_flag = calloc(num_fixed_values, sizeof(*used_flag));
+      unsigned * used_flag = xcalloc(num_fixed_values, sizeof(*used_flag));
       unsigned match_count = 0;
       for (unsigned i = 0, ref_offset = 0; i < ref_num_fixed_values;
            ref_offset += ref_num_tgt_per_fixed_value[i++]) {

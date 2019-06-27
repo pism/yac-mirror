@@ -117,7 +117,7 @@ struct dep_list * yac_generate_cell_neigh_dep_reg2d_common(
    total_num_neighs = 0;
 
    num_grid_cells = num_cells[0] * num_cells[1];
-   num_neigh_per_cell = calloc (num_grid_cells, sizeof (num_neigh_per_cell[0]));
+   num_neigh_per_cell = xcalloc (num_grid_cells, sizeof (num_neigh_per_cell[0]));
 
    // compute the number of total neighbours
    total_num_neighs = 0;

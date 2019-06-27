@@ -756,7 +756,7 @@ reorder_target_points(struct interpolation_method_file * method_file,
                       unsigned * num_remaining_points) {
 
   unsigned * tmp_num_interpolated_points =
-    calloc(num_fixed_values + 2, sizeof(*tmp_num_interpolated_points));
+    xcalloc(num_fixed_values + 2, sizeof(*tmp_num_interpolated_points));
 
   for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i)
     if (flags[i] != (unsigned)-1)
@@ -873,7 +873,7 @@ lookup_local_global_src_ids(struct link_data * links, unsigned num_links,
         compare_link_data_reorder);
 
   unsigned * num_local_points_per_pointset =
-    calloc(num_pointsets, sizeof(*num_local_points_per_pointset));
+    xcalloc(num_pointsets, sizeof(*num_local_points_per_pointset));
   int * src_indices = malloc(num_local_src_indices * sizeof(*src_indices));
 
   for (unsigned i = 0; i < num_local_src_indices; ++i) {
@@ -1362,8 +1362,8 @@ process_tgt_requests_links(struct intermediate_results * results) {
   struct index_data * tgt_req = method_file->dist_tgt_indices.data;
   struct link_data * links = method_file->dist_link_data.links;
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
-  unsigned * flags = calloc(num_req, sizeof(*flags));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
+  unsigned * flags = xcalloc(num_req, sizeof(*flags));
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm);
   link_pack_size += yac_comm_pack_size(2, COMM_UINT, comm);
@@ -1438,7 +1438,7 @@ process_tgt_requests_links(struct intermediate_results * results) {
     send_size_per_rank[tgt_req[req_idx].rank] += uint_pack_size;
 
   unsigned * offsets = malloc(comm_size * sizeof(*offsets));
-  int * pack_sizes = calloc(comm_size, sizeof(*pack_sizes));
+  int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
   unsigned send_buffer_size = 0;
 
   for (unsigned i = 0; i < comm_size; ++i) {
@@ -1577,7 +1577,7 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
 
   struct index_data * tgt_req = method_file->dist_tgt_indices.data;
 
-  unsigned * flags = calloc(num_req, sizeof(*flags));
+  unsigned * flags = xcalloc(num_req, sizeof(*flags));
 
   // for all fixed values
   for (unsigned fixed_value_idx = 0; fixed_value_idx < num_fixed_values;
@@ -1647,14 +1647,14 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
   unsigned packing_unit_header_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
 
   for (unsigned i = 0; i < num_req; ++i)
     if (flags[i] != 0)
       send_size_per_rank[tgt_req[i].rank] += fixed_data_pack_size;
 
   int * offsets = malloc(comm_size * sizeof(*offsets));
-  int * positions = calloc(comm_size, sizeof(*positions));
+  int * positions = xcalloc(comm_size, sizeof(*positions));
   unsigned send_buffer_size = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
     offsets[i] = send_buffer_size;
@@ -1926,7 +1926,7 @@ finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
   link_pack_size += yac_comm_pack_size(1, COMM_DBLE, comm);
 
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
 
   for (unsigned i = 0; i < num_links; ++i) {
     unsigned rank = compute_bucket(links[i].tgt_idx, comm_size);
@@ -1934,7 +1934,7 @@ finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
   }
 
   unsigned * offsets = malloc(comm_size * sizeof(*offsets));
-  int * pack_sizes = calloc(comm_size, sizeof(*pack_sizes));
+  int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
 
   unsigned accum = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
@@ -2094,7 +2094,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
   link_pack_size += yac_comm_pack_size(1, COMM_DBLE, comm);
 
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
   for (unsigned i = 0; i < num_links; ++i) {
 
     links[i].rank = compute_bucket(links[i].src_idx, comm_size);
@@ -2102,7 +2102,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
   }
 
   unsigned * offsets = malloc(comm_size * sizeof(*offsets));
-  int * pack_sizes = calloc(comm_size, sizeof(*pack_sizes));
+  int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
   unsigned accum = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
     offsets[i] = accum;
@@ -2168,14 +2168,14 @@ fixed_data_alltoall_callback(struct communicator * comm,
     (struct intermediate_method_file_data_fixed *)user_data;
 
   int ** global_tgt_indices_per_fixed_value =
-    calloc(temp_data->num_fixed_values,
-           sizeof(*global_tgt_indices_per_fixed_value));
+    xcalloc(temp_data->num_fixed_values,
+            sizeof(*global_tgt_indices_per_fixed_value));
   unsigned * global_tgt_indices_per_fixed_value_array_size =
-    calloc(temp_data->num_fixed_values,
-           sizeof(*global_tgt_indices_per_fixed_value_array_size));
+    xcalloc(temp_data->num_fixed_values,
+            sizeof(*global_tgt_indices_per_fixed_value_array_size));
   unsigned * num_tgt_indices_per_fixed_value =
-    calloc(temp_data->num_fixed_values,
-           sizeof(*num_tgt_indices_per_fixed_value));
+    xcalloc(temp_data->num_fixed_values,
+            sizeof(*num_tgt_indices_per_fixed_value));
 
   unsigned offset = 0;
 
@@ -2242,7 +2242,7 @@ fixed_data_fixed_value_bcast_callback(struct communicator * comm,
   unsigned comm_size = yac_get_comm_size(comm);
 
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
 
   // distribute the fixed data 
   yac_comm_alltoallv_callback(NULL, send_size_per_rank, COMM_PACKED,
@@ -2406,11 +2406,11 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   temp_data->fixed_values = fixed_values;
 
   unsigned * num_tgt_per_rank =
-    calloc(comm_size * num_fixed_values, sizeof(*num_tgt_per_rank));
+    xcalloc(comm_size * num_fixed_values, sizeof(*num_tgt_per_rank));
   unsigned uint_pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
   unsigned int_pack_size = yac_comm_pack_size(1, COMM_INT, comm);
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
   unsigned send_buffer_size = 0;
 
   for (unsigned i = 0, k = 0; i < num_fixed_values; ++i) {
@@ -2427,9 +2427,9 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
     send_buffer_size += send_size_per_rank[i];
   }
 
-  int * positions = calloc(comm_size, sizeof(*positions));
+  int * positions = xcalloc(comm_size, sizeof(*positions));
   unsigned * offsets = malloc(comm_size * sizeof(*offsets));
-  int * pack_sizes = calloc(comm_size, sizeof(*pack_sizes));
+  int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
 
   int accum = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
@@ -2586,7 +2586,7 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
   int * src_indices = malloc(total_num_src_indices * sizeof(*src_indices));
   int * ranks = malloc(total_num_src_indices * sizeof(*ranks));
   unsigned * num_points_per_rank =
-    calloc(comm_size, sizeof(*num_points_per_rank));
+    xcalloc(comm_size, sizeof(*num_points_per_rank));
 
   // gather source indices
   for (unsigned i = 0, offset = 0; i < num_subdomains; ++i) {
@@ -2817,7 +2817,7 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
   struct tgt_reorder_data * tgt_data =
     malloc(num_global_tgt_ids * sizeof(*tgt_data));
   unsigned * num_points_per_rank =
-    calloc(comm_size, sizeof(*num_points_per_rank));
+    xcalloc(comm_size, sizeof(*num_points_per_rank));
 
   unsigned have_coordinates = (method_file->coordinates_xyz != NULL);
 

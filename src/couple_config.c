@@ -496,8 +496,8 @@ void generate_transient_src(struct transient * transient) {
                                          transient->transient_idx);
 
   transient->data.src.interpolation_methods =
-    calloc(num_interpolations,
-           sizeof(*(transient->data.src.interpolation_methods)));
+    xcalloc(num_interpolations,
+            sizeof(*(transient->data.src.interpolation_methods)));
 
   for (int i = 0; i < num_interpolations; ++i) {
 

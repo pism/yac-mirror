@@ -644,7 +644,7 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
    }
 
    unsigned * num_remote_points =
-      calloc(num_pointsets, sizeof(*num_remote_points));
+      xcalloc(num_pointsets, sizeof(*num_remote_points));
    num_remote_points[points_idx] = data_request->num_values;
 
    // generate a plan to execute the interpolation
@@ -763,7 +763,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    unsigned * num_src_per_tgt_array =
       malloc(num_interpolated_points * sizeof(*num_src_per_tgt_array));
    unsigned * num_remote_points =
-      calloc(num_pointsets, sizeof(*num_remote_points));
+      xcalloc(num_pointsets, sizeof(*num_remote_points));
    double * distances = malloc(num_src_per_tgt * sizeof(*distances));
 
    switch (reduction_type) {

@@ -436,8 +436,8 @@ static void generate_part_cube_grid_information(
   decompose_domain(n, size, cell_is_on_rank);
 
   // mask for required vertices and cells
-  int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
-  int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
+  int * required_vertices = xcalloc(*nbr_vertices, sizeof(*required_vertices));
+  int * required_cells = xcalloc(*nbr_cells, sizeof(*required_cells));
 
   // mark all local cells and their vertices as required
   for (unsigned i = 0, offset = 0; i < *nbr_cells;

@@ -1013,7 +1013,7 @@ static void get_src_indices_1st_order(
   unsigned (*src_indices_)[3] =
     malloc(max_num_total_weights * sizeof(*src_indices_));
   unsigned * num_src_per_tgt_ =
-    calloc(num_interpolated_cells, sizeof(*num_src_per_tgt_));
+    xcalloc(num_interpolated_cells, sizeof(*num_src_per_tgt_));
   double * weights_ = malloc(max_num_total_weights * sizeof(*weights_));
 
   *src_indices = src_indices_;
@@ -1291,7 +1291,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   unsigned * num_remote_global_ids_;
 
   num_remote_global_ids_ =
-    calloc(num_pointsets, sizeof(*num_remote_global_ids_));
+    xcalloc(num_pointsets, sizeof(*num_remote_global_ids_));
   num_remote_global_ids_[points_idx] = num_remote_global_ids;
 
   // generate a plan to execute the interpolation
@@ -2090,7 +2090,7 @@ do_search_interpolation_method_conserv_continue_2(
 
   user_data->num_interpolated_cells[0] = 0;
 
-  int * send_rank_to_msg_idx = calloc(comm_size, sizeof(*send_rank_to_msg_idx));
+  int * send_rank_to_msg_idx = xcalloc(comm_size, sizeof(*send_rank_to_msg_idx));
 
   for (unsigned n = 0; n < user_data->num_cells; ++n)
     if (weight_provenance[n].is_master)
@@ -2498,7 +2498,7 @@ static void init_weight_provenance_data(
     src_cell_barycenters = malloc(num_subdomains * sizeof(*src_cell_barycenters));
     total_overlap_areas = malloc(num_subdomains * sizeof(*total_overlap_areas));
     src_cell_gradients =
-      calloc((num_subdomains + 1), sizeof(*src_cell_gradients));
+      xcalloc((num_subdomains + 1), sizeof(*src_cell_gradients));
     src_cell_gradients++; // at positions -1 we will store the source cell
                           // gradients from remote processes
 
@@ -3084,8 +3084,8 @@ do_search_interpolation_method_conserv_continue(
   size_t * num_src_cell_gradient_weights_per_send = NULL;
   struct weight_vector_3d_subdomain * src_cell_gradient_buffer = NULL;
 
-  int * send_rank_to_msg_idx = calloc(comm_size, sizeof(*send_rank_to_msg_idx));
-  int * recv_rank_flag_list = calloc(comm_size, sizeof(*recv_rank_flag_list));
+  int * send_rank_to_msg_idx = xcalloc(comm_size, sizeof(*send_rank_to_msg_idx));
+  int * recv_rank_flag_list = xcalloc(comm_size, sizeof(*recv_rank_flag_list));
 
   // determine the send and receive operations
   for (unsigned n = 0; n < num_cells; ++n ) {
@@ -3181,9 +3181,9 @@ do_search_interpolation_method_conserv_continue(
     if (method_conserv->order == 2) {
 
       num_src_cell_gradients_per_send =
-        calloc(num_sends, sizeof(*num_src_cell_gradients_per_send));
+        xcalloc(num_sends, sizeof(*num_src_cell_gradients_per_send));
       num_src_cell_gradient_weights_per_send =
-        calloc(num_sends, sizeof(*num_src_cell_gradient_weights_per_send));
+        xcalloc(num_sends, sizeof(*num_src_cell_gradient_weights_per_send));
 
       // compute maximum number of gradients and gradient weights per send
       // operation
@@ -3600,7 +3600,7 @@ static void alltoallv_uncertain_tgt_callback(
   // return results
   int * send_list = malloc(2 * num_received_tgt * sizeof(*send_list));
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
+    xcalloc(comm_size, sizeof(*send_size_per_rank));
 
   for (unsigned i = 0; i < num_received_tgt; ++i) {
 
@@ -3637,7 +3637,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
 
   unsigned send_list_size = 0;
   unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(send_size_per_rank));
+    xcalloc(comm_size, sizeof(send_size_per_rank));
   unsigned * send_list_offsets =
     malloc(comm_size * sizeof(send_list_offsets));
 

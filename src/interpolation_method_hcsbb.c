@@ -1437,7 +1437,7 @@ static struct interpolation_plan_element * generate_interpolation_plan_1nn(
   }
 
   unsigned * num_remote_points =
-     calloc(num_pointsets, sizeof(*num_remote_points));
+     xcalloc(num_pointsets, sizeof(*num_remote_points));
   num_remote_points[points_idx] =
     method_hcsbb->data_request[0][points_idx].num_values;
 
@@ -1478,7 +1478,7 @@ static struct interpolation_plan_element * generate_interpolation_plan_hcsbb(
   }
 
   unsigned * num_remote_points =
-    calloc(num_pointsets, sizeof(*num_remote_points));
+    xcalloc(num_pointsets, sizeof(*num_remote_points));
   num_remote_points[points_idx] =
     method_hcsbb->data_request[0][points_idx].num_values;
 

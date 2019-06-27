@@ -144,9 +144,9 @@ struct dep_list * yac_find_overlapping_cells(
 
    // allocates memory and initialises it with 0
    size_t * num_tgt_per_src_cell =
-      calloc(num_src_cells, sizeof (*num_tgt_per_src_cell));
+      xcalloc(num_src_cells, sizeof (*num_tgt_per_src_cell));
 
-   tgts_already_touched = calloc (num_tgt_cells, sizeof (tgts_already_touched[0]));
+   tgts_already_touched = xcalloc (num_tgt_cells, sizeof (tgts_already_touched[0]));
 
    num_total_deps = 0;
 

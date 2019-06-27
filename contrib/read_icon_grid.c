@@ -62,8 +62,8 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                         (unsigned long)size - (unsigned long)local_start;
 
   // mask for required vertices and cells
-  int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
-  int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
+  int * required_vertices = xcalloc(*nbr_vertices, sizeof(*required_vertices));
+  int * required_cells = xcalloc(*nbr_cells, sizeof(*required_cells));
 
   int offset = 0;
   for (int i = 0; i < local_start; ++i)
@@ -501,8 +501,8 @@ void read_icon_grid_information_parallel(
   int * dist_vertex_of_cell =
     malloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
   {
-    int * send_count = calloc(comm_size, sizeof(*send_count));
-    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (unsigned i = 0; i < read_num_local_cells; ++i)
       send_count[
@@ -554,8 +554,8 @@ void read_icon_grid_information_parallel(
   int * dist_cells_of_vertex =
     malloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
   {
-    int * send_count = calloc(comm_size, sizeof(*send_count));
-    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (unsigned i = 0; i < read_num_local_vertices; ++i)
       send_count[
@@ -616,8 +616,8 @@ void read_icon_grid_information_parallel(
   int * dist_vertex_owner =
     malloc(num_local_vertices * sizeof(*dist_vertex_owner));
   {
-    int * send_count = calloc(comm_size, sizeof(*send_count));
-    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (unsigned i = 0; i < num_core_vertices; ++i)
       send_count[((unsigned long)(core_vertices[i]) *
@@ -722,8 +722,8 @@ void read_icon_grid_information_parallel(
   cell_mask = realloc(cell_mask, (num_local_cells + num_halo_cells) *
                       sizeof(*cell_mask));
   {
-    int * send_count = calloc(comm_size, sizeof(*send_count));
-    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (unsigned i = 0; i < num_halo_cells; ++i)
       send_count[((unsigned long)(halo_cells[i]) *
@@ -824,8 +824,8 @@ void read_icon_grid_information_parallel(
   int * all_local_vertices_owner =
     malloc(num_all_local_vertices * sizeof(*all_local_vertices_owner));
   {
-    int * send_count = calloc(comm_size, sizeof(*send_count));
-    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+    int * send_count = xcalloc(comm_size, sizeof(*send_count));
+    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (unsigned i = 0; i < num_all_local_vertices; ++i)
       send_count[((unsigned long)(all_local_vertices[i]) *

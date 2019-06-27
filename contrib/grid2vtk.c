@@ -173,7 +173,7 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
   // generate the file name
   //------------------------------------
 
-  char * filename = calloc((strlen(name) + 5), sizeof(*filename));
+  char * filename = xcalloc((strlen(name) + 5), sizeof(*filename));
   strcpy(filename, name);
   strcat(filename, ".vtk");
 
@@ -299,7 +299,7 @@ void yac_write_grid_cells_to_file(
   // generate the file name
   //------------------------------------
 
-  char * filename = calloc((strlen(name) + 5), sizeof(*filename));
+  char * filename = xcalloc((strlen(name) + 5), sizeof(*filename));
   strcpy(filename, name);
   strcat(filename, ".vtk");
 

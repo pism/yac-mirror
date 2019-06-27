@@ -808,7 +808,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    unsigned * num_remote_points_;
 
-   num_remote_points_ = calloc(num_pointsets, sizeof(*num_remote_points_));
+   num_remote_points_ = xcalloc(num_pointsets, sizeof(*num_remote_points_));
    num_remote_points_[points_idx] = num_remote_points;
 
    // generate a plan to execute the interpolation
@@ -1154,7 +1154,7 @@ static void do_search_interpolation_method_avg(
 
       // check for masked source points
       enum masked * is_masked;
-      is_masked = calloc(num_points, sizeof(*(is_masked)));
+      is_masked = xcalloc(num_points, sizeof(*(is_masked)));
       struct mask *** masks = method_avg->masks;
       if (masks != NULL)
       for (i = 0; i < num_subdomains; ++i)
@@ -1182,7 +1182,7 @@ static void do_search_interpolation_method_avg(
       if (*num_interpolated_points != num_points) {
 
          int * point_can_be_interpolated;
-         point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
+         point_can_be_interpolated = xcalloc(num_points, sizeof(*point_can_be_interpolated));
 
          for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
             for (j = 0; j < num_subdomains; ++j)

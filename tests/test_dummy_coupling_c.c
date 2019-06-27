@@ -43,6 +43,7 @@
 #include "test_common.h"
 #include "yac_interface.h"
 #include "points.h"
+#include "utils.h"
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
@@ -266,7 +267,7 @@ static void dummy_atmosphere () {
   // these queries can only be fulfilled once the search has been completed.
 
   char * timestep_string;
-  timestep_string = (char *) calloc ( 132, sizeof(timestep_string));
+  timestep_string = (char *) xcalloc ( 132, sizeof(timestep_string));
 
   for (unsigned i = 0; i < no_of_fields; ++i ) {
     yac_cget_model_timestep_id ( field_id[i], timestep_string );

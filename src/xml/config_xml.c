@@ -338,7 +338,7 @@ void yac_xml_init_config_xml(const char * xml_filename, const char * schema_file
    no_of_transients = get_number_of_transient_elements(coupling);
    no_of_grids = get_number_of_grid_elements(coupling);
    no_of_couples = get_number_of_couple_elements(coupling);
-   no_of_transient_couples = (int *) calloc(no_of_couples, sizeof(int));
+   no_of_transient_couples = (int *) xcalloc(no_of_couples, sizeof(int));
 #ifdef YAC_VERBOSE_XML
    fprintf(stdout, "XML parsed, contains %d components and %d couples. \n",
          no_of_components, no_of_couples);

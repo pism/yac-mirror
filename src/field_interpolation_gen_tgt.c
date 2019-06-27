@@ -882,7 +882,7 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
 
     struct link_data * link_data = &mapping_on_tgt->link_data;
     link_data->num_links_per_point
-      = calloc(num_linked_points, sizeof(*(link_data->num_links_per_point)));
+      = xcalloc(num_linked_points, sizeof(*(link_data->num_links_per_point)));
     link_data->src_indices
       = malloc(num_links * sizeof(*(link_data->src_indices)));
     link_data->tgt_indices
@@ -934,8 +934,8 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
       malloc(num_subdomains * temp_interp_data->num_fixed *
              sizeof(*(mapping_on_tgt->fixed.values)));
     mapping_on_tgt->fixed.num_points_per_value =
-      calloc(num_subdomains * temp_interp_data->num_fixed,
-             sizeof(*(mapping_on_tgt->fixed.num_points_per_value)));
+      xcalloc(num_subdomains * temp_interp_data->num_fixed,
+              sizeof(*(mapping_on_tgt->fixed.num_points_per_value)));
     unsigned num_values = 0;
 
     // sort global ids for each fixed value
@@ -1057,8 +1057,8 @@ finalise_interp_data(struct temp_interp_data * temp_interp_data) {
     qsort(links, num_links, sizeof(*links), compare_links_src_rank);
 
     unsigned * recv_count_per_rank =
-      calloc(yac_get_comm_size(interp_tgt->interp_data->comm),
-             sizeof(*recv_count_per_rank));
+      xcalloc(yac_get_comm_size(interp_tgt->interp_data->comm),
+              sizeof(*recv_count_per_rank));
 
     recv_count_per_rank[links[0].src_rank] = 1;
     links[0].index = 0;
@@ -1439,8 +1439,8 @@ static void init_mapping_data(union mapping_data * mapping_on,
   } else {
 
     mapping_on->tgt.link_data.num_points_per_subdomain =
-      calloc(num_subdomains,
-             sizeof(*(mapping_on->tgt.link_data.num_points_per_subdomain)));
+      xcalloc(num_subdomains,
+              sizeof(*(mapping_on->tgt.link_data.num_points_per_subdomain)));
     mapping_on->tgt.link_data.num_links_per_point = NULL;
     mapping_on->tgt.link_data.src_indices = NULL;
     mapping_on->tgt.link_data.tgt_indices = NULL;
@@ -1451,8 +1451,8 @@ static void init_mapping_data(union mapping_data * mapping_on,
     mapping_on->tgt.fixed.tgt_indices = NULL;
     mapping_on->tgt.fixed.values = NULL;
     mapping_on->tgt.fixed.num_values_per_subdomain =
-      calloc(num_subdomains,
-             sizeof(*(mapping_on->tgt.fixed.num_values_per_subdomain)));
+      xcalloc(num_subdomains,
+              sizeof(*(mapping_on->tgt.fixed.num_values_per_subdomain)));
     mapping_on->tgt.fixed.num_points_per_value = NULL;
 
     mapping_on->tgt.recv.msgs = NULL;

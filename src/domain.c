@@ -49,7 +49,7 @@ static struct dep_list * init_halo_data(
    unsigned const * is_on_rank, size_t num_total_ranks, unsigned data_size) {
 
    size_t * num_halo_points_per_rank =
-      calloc(num_total_ranks, sizeof(*num_halo_points_per_rank));
+      xcalloc(num_total_ranks, sizeof(*num_halo_points_per_rank));
 
    size_t num_total_halo_poins = 0;
 
@@ -541,7 +541,7 @@ void yac_get_matching_domain_neighbours(struct domain domain,
   unsigned comm_size = yac_get_comm_size(domain.comm);
   unsigned comm_rank = yac_get_comm_rank(domain.comm);
 
-  unsigned * rank_mask = calloc(comm_size, sizeof(*rank_mask));
+  unsigned * rank_mask = xcalloc(comm_size, sizeof(*rank_mask));
 
   unsigned * local_ids = NULL;
   size_t curr_local_ids_array_size = 0;
@@ -858,7 +858,7 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
   unsigned comm_rank = yac_get_comm_rank(domain.comm);
   unsigned comm_size = yac_get_comm_size(domain.comm);
 
-  unsigned * tmp_ranks = calloc(comm_size, sizeof(*tmp_ranks));
+  unsigned * tmp_ranks = xcalloc(comm_size, sizeof(*tmp_ranks));
   unsigned tmp_num_ranks = 0;
 
   for (unsigned i = 0; i < num_subdomains; ++i) {

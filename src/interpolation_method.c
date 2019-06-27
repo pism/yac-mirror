@@ -255,7 +255,7 @@ yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
 
    // compute number of global ids per rank responsible rank
    unsigned * num_values_per_rank =
-      calloc(2 * comm_size, sizeof(*num_values_per_rank));
+      xcalloc(2 * comm_size, sizeof(*num_values_per_rank));
    unsigned * num_interpolated_values_per_rank =
       num_values_per_rank + comm_size;
    {
@@ -288,7 +288,7 @@ yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
         prefix[i] = accum;
         accum += send_buffer_sizes[i];
       }
-      int * positions = calloc(comm_size, sizeof(*positions));
+      int * positions = xcalloc(comm_size, sizeof(*positions));
       for (unsigned i = 0; i < comm_size; ++i) {
         yac_comm_pack(num_interpolated_values_per_rank + i, 1, COMM_UINT,
                       send_buffer + prefix[i], send_buffer_sizes[i],
@@ -362,7 +362,7 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
 
    while (method[num_interpolation_methods] != NULL) ++num_interpolation_methods;
 
-   data_request = calloc(num_interpolation_methods, sizeof(*data_request));
+   data_request = xcalloc(num_interpolation_methods, sizeof(*data_request));
 
    // execute method stack
    method[0]->vtable->do_search(
