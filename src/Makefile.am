@@ -173,7 +173,13 @@ libyac_a_SOURCES =                              \
         yac_interface.h                         \
         yac_lapack_interface.h                  \
         yac_redirstdout.c                       \
-        yacpar.h
+        yacpar.h                                \
+        core/core.c                             \
+        core/core.h                             \
+        core/ppm_xfuncs.h                       \
+        core/symprefix.h                        \
+        core/xmalloc.c                          \
+        core/xstdio.c
 
 AM_CPPFLAGS = $(LAPACK_INCLUDE) $(MTIME_C_INCLUDE) $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
 
