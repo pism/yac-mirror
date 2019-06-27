@@ -121,8 +121,8 @@ int main (void) {
 
   nbr_points[1] = nbr_cells[1] + 1;
 
-  double * global_x_vertices = malloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = malloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
+  double * global_x_vertices = xmalloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = xmalloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
   double * x_vertices;
   double * y_vertices;
 
@@ -143,8 +143,8 @@ int main (void) {
 
   if (block_pos[1] != 0) y_vertices -= 1;
 
-  double * x_cell_points = malloc(nbr_cells[0] * sizeof(*x_cell_points));
-  double * y_cell_points = malloc(nbr_cells[1] * sizeof(*y_cell_points));
+  double * x_cell_points = xmalloc(nbr_cells[0] * sizeof(*x_cell_points));
+  double * y_cell_points = xmalloc(nbr_cells[1] * sizeof(*y_cell_points));
 
   for (unsigned i = 0; i < nbr_cells[0]; ++i)
     x_cell_points[i] = (x_vertices[i] + x_vertices[i + 1]) * 0.5;
@@ -155,9 +155,9 @@ int main (void) {
   // compute domain data
   //--------------------
 
-  int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  unsigned * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
-  int * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
+  int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
+  unsigned * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
+  int * global_global_corner_id = xmalloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
   for (unsigned j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
 
@@ -202,10 +202,10 @@ int main (void) {
   for (unsigned i = 0; i < (NUM_CELLS_Y)*(NUM_CELLS_X + 2); ++i)
     if(global_global_cell_id_rank[i] == my_rank) global_global_cell_id_rank[i] = -1;
 
-  int * local_global_cell_id = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
-  unsigned * local_global_cell_id_rank = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
-  int * local_global_corner_id = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
-  unsigned * local_global_corner_id_rank = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
+  int * local_global_cell_id = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
+  unsigned * local_global_cell_id_rank = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
+  int * local_global_corner_id = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
+  unsigned * local_global_corner_id_rank = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
   unsigned offset_x, offset_y;
 
@@ -382,7 +382,7 @@ static void nnn_finish_callback(
   unsigned num_points = *(unsigned*)user_data;
 
   unsigned * all_num_result_points =
-    malloc(my_size * sizeof(*all_num_result_points));
+    xmalloc(my_size * sizeof(*all_num_result_points));
 
   for (size_t i = 0; i < num_points; ++i) {
 
@@ -404,14 +404,14 @@ static void nnn_finish_callback(
       total_num_result_points += all_num_result_points[j];
     }
     total_result_global_ids =
-      malloc(total_num_result_points * sizeof(*total_result_global_ids));
+      xmalloc(total_num_result_points * sizeof(*total_result_global_ids));
     total_result_distances =
-      malloc(total_num_result_points * sizeof(*total_result_distances));
+      xmalloc(total_num_result_points * sizeof(*total_result_distances));
 
     int * result_global_ids =
-      malloc(num_result_points * sizeof(*result_global_ids));
+      xmalloc(num_result_points * sizeof(*result_global_ids));
     double * result_distances =
-      malloc(num_result_points * sizeof(*result_distances));
+      xmalloc(num_result_points * sizeof(*result_distances));
 
     for (unsigned j = 0; j < num_result_points; ++j) {
       result_global_ids[j] = request_points[i].results[j].global_id;

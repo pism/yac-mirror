@@ -57,8 +57,8 @@ int main (void) {
 
    unsigned i;
 
-   position = malloc(MAX(DATA_LENGTH, TEST_LENGTH) * sizeof(*position));
-   found = malloc(MAX(DATA_LENGTH, TEST_LENGTH) * sizeof(*found));
+   position = xmalloc(MAX(DATA_LENGTH, TEST_LENGTH) * sizeof(*position));
+   found = xmalloc(MAX(DATA_LENGTH, TEST_LENGTH) * sizeof(*found));
 
    // set the test data
    search_data[0] = -0.5;

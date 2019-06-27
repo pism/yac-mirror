@@ -47,7 +47,7 @@ void generate_XYZ(struct grid_cell cell) {
 
 void * to_pointer(void * data, size_t size_data) {
 
-  void * ret_value = malloc(size_data);
+  void * ret_value = xmalloc(size_data);
   memcpy(ret_value, data, size_data);
   return ret_value;
 }

@@ -39,6 +39,7 @@
 #include "dep_list.h"
 #include "test_common.h"
 #include "communicator_local.h"
+#include "utils.h"
 
 static void compare_dep_list(struct dep_list * a, struct dep_list * b);
 
@@ -203,7 +204,7 @@ int main (void) {
       for (size_t i = 0; i < 2; ++i)
         pack_buffer_size += yac_dep_list_pack_size(list, comm);
 
-      void * pack_buffer = malloc(pack_buffer_size);
+      void * pack_buffer = xmalloc(pack_buffer_size);
 
       int position = 0;
       for (size_t i = 0; i < 2; ++i)
@@ -238,7 +239,7 @@ int main (void) {
       for (size_t i = 0; i < 2; ++i)
         pack_buffer_size += yac_dep_list_pack_size(empty_list, comm);
 
-      void * pack_buffer = malloc(pack_buffer_size);
+      void * pack_buffer = xmalloc(pack_buffer_size);
 
       int position = 0;
       for (size_t i = 0; i < 2; ++i)

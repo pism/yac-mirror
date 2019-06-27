@@ -346,7 +346,7 @@ int main (void) {
         unsigned pack_buffer_size = 0;
         pack_buffer_size += yac_comm_pack_size(2, COMM_UINT, comm);
         pack_buffer_size += yac_comm_pack_size(24, COMM_DBLE, comm);
-        void * pack_buffer = malloc(pack_buffer_size);
+        void * pack_buffer = xmalloc(pack_buffer_size);
 
         int position = 0;
         yac_comm_pack(uint_data, 2, COMM_UINT, pack_buffer, pack_buffer_size,
@@ -380,11 +380,11 @@ int main (void) {
 
         unsigned rank = yac_get_comm_rank(comm);
         unsigned size = yac_get_comm_size(comm);
-        unsigned * data = malloc((rank + 1) * sizeof(data));
+        unsigned * data = xmalloc((rank + 1) * sizeof(data));
         for (unsigned i = 0; i <= rank; ++i)
           data[i] = rank * (rank + 1) / 2 + i;
         unsigned tag = 1;
-        unsigned * counts = malloc(size * sizeof(*counts));
+        unsigned * counts = xmalloc(size * sizeof(*counts));
         for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
         unsigned root = 0;
         unsigned user_data[2] = {root, -1};
@@ -419,11 +419,11 @@ int main (void) {
 
         unsigned rank = yac_get_comm_rank(comm);
         unsigned size = yac_get_comm_size(comm);
-        unsigned * data = malloc((rank + 1) * sizeof(data));
+        unsigned * data = xmalloc((rank + 1) * sizeof(data));
         for (unsigned i = 0; i <= rank; ++i)
           data[i] = rank * (rank + 1) / 2 + i;
         unsigned tag = 1;
-        unsigned * counts = malloc(size * sizeof(*counts));
+        unsigned * counts = xmalloc(size * sizeof(*counts));
         for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
         unsigned user_data[1] = {-1};
 
@@ -441,7 +441,7 @@ int main (void) {
 
         unsigned size = yac_get_comm_size(comm);
         unsigned count = 4;
-        unsigned * data = malloc(size * count * sizeof(data));
+        unsigned * data = xmalloc(size * count * sizeof(data));
         for (unsigned i = 0; i < size * count; ++i) data[i] = i;
         unsigned tag = 1;
         unsigned root = 0;
@@ -461,10 +461,10 @@ int main (void) {
       { // test scatterv with callback
 
         unsigned size = yac_get_comm_size(comm);
-        unsigned * data = malloc(size * (size + 1) / 2 * sizeof(data));
+        unsigned * data = xmalloc(size * (size + 1) / 2 * sizeof(data));
         for (unsigned i = 0; i < size * (size + 1) / 2; ++i) data[i] = i;
         unsigned tag = 1;
-        unsigned * counts = malloc(size * sizeof(*counts));
+        unsigned * counts = xmalloc(size * sizeof(*counts));
         for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
         unsigned root = 0;
         unsigned user_data[2] = {root, -1};
@@ -485,12 +485,12 @@ int main (void) {
 
         unsigned size = yac_get_comm_size(comm);
         unsigned rank = yac_get_comm_rank(comm);
-        unsigned * data = malloc(size * (rank + 1) * sizeof(*data));
+        unsigned * data = xmalloc(size * (rank + 1) * sizeof(*data));
         for (unsigned i = 0, offset = 0; i < size; ++i)
           for (unsigned j = 0; j <= rank; ++j, ++offset)
             data[offset] = (rank * (rank + 1)) / 2 + j;
         unsigned tag = 1;
-        unsigned * counts = malloc(size * sizeof(*counts));
+        unsigned * counts = xmalloc(size * sizeof(*counts));
         for (unsigned i = 0; i < size; ++i)
             counts[i] = rank + 1;
         unsigned user_data = 0;
@@ -520,7 +520,7 @@ int main (void) {
             user_data[3 + j] += i * count + j;
           }
         }
-        unsigned * data = malloc(count * sizeof(*data));
+        unsigned * data = xmalloc(count * sizeof(*data));
         for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
         unsigned tag = 1;
 
@@ -555,7 +555,7 @@ int main (void) {
             user_data[2 + j] += i * count + j;
           }
         }
-        unsigned * data = malloc(count * sizeof(*data));
+        unsigned * data = xmalloc(count * sizeof(*data));
         for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
         unsigned tag = 1;
 
@@ -861,11 +861,11 @@ int main (void) {
         { // test gatherv with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          unsigned * data = xmalloc((comm_rank + 1) * sizeof(data));
           for (unsigned i = 0; i <= comm_rank; ++i)
             data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
+          unsigned * counts = xmalloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
 
           // for all possible root's
@@ -905,11 +905,11 @@ int main (void) {
         { // test allgatherv with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          unsigned * data = xmalloc((comm_rank + 1) * sizeof(data));
           for (unsigned i = 0; i <= comm_rank; ++i)
             data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
+          unsigned * counts = xmalloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
           unsigned user_data[1] = {-1};
 
@@ -927,7 +927,7 @@ int main (void) {
 
           unsigned size = yac_get_comm_size(comm);
           unsigned count = 3;
-          unsigned * data = malloc(size * count * sizeof(data));
+          unsigned * data = xmalloc(size * count * sizeof(data));
           for (unsigned i = 0; i < size * count; ++i) data[i] = i;
           unsigned tag = 1;
 
@@ -953,10 +953,10 @@ int main (void) {
         { // test scatterv with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc(size * (size + 1) / 2 * sizeof(data));
+          unsigned * data = xmalloc(size * (size + 1) / 2 * sizeof(data));
           for (unsigned i = 0; i < size * (size + 1) / 2; ++i) data[i] = i;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
+          unsigned * counts = xmalloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
 
           // for all possible root's
@@ -983,12 +983,12 @@ int main (void) {
         { // test alltoallv with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc(size * (comm_rank + 1) * sizeof(*data));
+          unsigned * data = xmalloc(size * (comm_rank + 1) * sizeof(*data));
           for (unsigned i = 0, offset = 0; i < size; ++i)
             for (unsigned j = 0; j <= comm_rank; ++j, ++offset)
               data[offset] = (comm_rank * (comm_rank + 1)) / 2 + j;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
+          unsigned * counts = xmalloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i)
               counts[i] = comm_rank + 1;
           unsigned user_data = 0;
@@ -1017,7 +1017,7 @@ int main (void) {
               user_data[3 + j] += i * count + j;
             }
           }
-          unsigned * data = malloc(count * sizeof(*data));
+          unsigned * data = xmalloc(count * sizeof(*data));
           for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
@@ -1051,7 +1051,7 @@ int main (void) {
               user_data[2 + j] += i * count + j;
             }
           }
-          unsigned * data = malloc(count * sizeof(*data));
+          unsigned * data = xmalloc(count * sizeof(*data));
           for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
@@ -1290,11 +1290,11 @@ int main (void) {
 
         { // test gatherv with callback
 
-          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          unsigned * data = xmalloc((comm_rank + 1) * sizeof(data));
           for (unsigned i = 0; i <= comm_rank; ++i)
             data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
-          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * sizeof(*counts));
           for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
 
           // for all possible root's
@@ -1335,11 +1335,11 @@ int main (void) {
 
         { // test allgatherv with callback
 
-          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          unsigned * data = xmalloc((comm_rank + 1) * sizeof(data));
           for (unsigned i = 0; i <= comm_rank; ++i)
             data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
-          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * sizeof(*counts));
           for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
           unsigned user_data[1] = {-1};
 
@@ -1356,7 +1356,7 @@ int main (void) {
         { // test scatter with callback
 
           unsigned count = 6;
-          unsigned * data = malloc(comm_size * count * sizeof(data));
+          unsigned * data = xmalloc(comm_size * count * sizeof(data));
           for (unsigned i = 0; i < comm_size * count; ++i) data[i] = i;
           unsigned tag = 1;
 
@@ -1382,10 +1382,10 @@ int main (void) {
 
         { // test scatterv with callback
 
-          unsigned * data = malloc(comm_size * (comm_size + 1) / 2 * sizeof(data));
+          unsigned * data = xmalloc(comm_size * (comm_size + 1) / 2 * sizeof(data));
           for (unsigned i = 0; i < comm_size * (comm_size + 1) / 2; ++i) data[i] = i;
           unsigned tag = 1;
-          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * sizeof(*counts));
           for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
 
           // for all possible root's
@@ -1419,7 +1419,7 @@ int main (void) {
               user_data[3 + j] += i * count + j;
             }
           }
-          unsigned * data = malloc(count * sizeof(*data));
+          unsigned * data = xmalloc(count * sizeof(*data));
           for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
@@ -1452,7 +1452,7 @@ int main (void) {
               user_data[2 + j] += i * count + j;
             }
           }
-          unsigned * data = malloc(count * sizeof(*data));
+          unsigned * data = xmalloc(count * sizeof(*data));
           for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
@@ -1585,11 +1585,11 @@ int main (void) {
 
             unsigned rank = yac_get_comm_rank(split_comm);
             unsigned size = yac_get_comm_size(split_comm);
-            unsigned * data = malloc((rank + 1) * sizeof(data));
+            unsigned * data = xmalloc((rank + 1) * sizeof(data));
             for (unsigned i = 0; i <= rank; ++i)
               data[i] = rank * (rank + 1) / 2 + i;
             unsigned tag = 1;
-            unsigned * counts = malloc(size * sizeof(*counts));
+            unsigned * counts = xmalloc(size * sizeof(*counts));
             for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
 
             // for all possible root's
@@ -1639,11 +1639,11 @@ int main (void) {
 
             unsigned rank = yac_get_comm_rank(split_comm);
             unsigned size = yac_get_comm_size(split_comm);
-            unsigned * data = malloc((rank + 1) * sizeof(data));
+            unsigned * data = xmalloc((rank + 1) * sizeof(data));
             for (unsigned i = 0; i <= rank; ++i)
               data[i] = rank * (rank + 1) / 2 + i;
             unsigned tag = 1;
-            unsigned * counts = malloc(size * sizeof(*counts));
+            unsigned * counts = xmalloc(size * sizeof(*counts));
             for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
             unsigned user_data[1] = {-1};
 
@@ -1664,7 +1664,7 @@ int main (void) {
 
             unsigned count = 5;
             unsigned size = yac_get_comm_size(split_comm);
-            unsigned * data = malloc(size * count * sizeof(data));
+            unsigned * data = xmalloc(size * count * sizeof(data));
             for (unsigned i = 0; i < size * count; ++i) data[i] = i;
             unsigned tag = 1;
 
@@ -1693,10 +1693,10 @@ int main (void) {
           { // test scatterv with callback
 
             unsigned size = yac_get_comm_size(split_comm);
-            unsigned * data = malloc(size * (size + 1) / 2 * sizeof(data));
+            unsigned * data = xmalloc(size * (size + 1) / 2 * sizeof(data));
             for (unsigned i = 0; i < size * (size + 1) / 2; ++i) data[i] = i;
             unsigned tag = 1;
-            unsigned * counts = malloc(size * sizeof(*counts));
+            unsigned * counts = xmalloc(size * sizeof(*counts));
             for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
 
             // for all possible root's
@@ -1726,12 +1726,12 @@ int main (void) {
 
             unsigned size = yac_get_comm_size(split_comm);
             unsigned rank = yac_get_comm_rank(split_comm);
-            unsigned * data = malloc(size * (rank + 1) * sizeof(*data));
+            unsigned * data = xmalloc(size * (rank + 1) * sizeof(*data));
             for (unsigned i = 0, offset = 0; i < size; ++i)
               for (unsigned j = 0; j <= rank; ++j, ++offset)
                 data[offset] = (rank * (rank + 1)) / 2 + j;
             unsigned tag = 1;
-            unsigned * counts = malloc(size * sizeof(*counts));
+            unsigned * counts = xmalloc(size * sizeof(*counts));
             for (unsigned i = 0; i < size; ++i)
                 counts[i] = rank + 1;
             unsigned user_data = 0;
@@ -1755,10 +1755,10 @@ int main (void) {
 
             unsigned size = yac_get_comm_size(split_comm);
             unsigned rank = yac_get_comm_rank(split_comm);
-            char * data = malloc(size * sizeof(*data));
+            char * data = xmalloc(size * sizeof(*data));
             for (unsigned i = 0; i < size; ++i) data[i] = (char)rank;
             unsigned tag = 1;
-            unsigned * counts = malloc(size * sizeof(*counts));
+            unsigned * counts = xmalloc(size * sizeof(*counts));
             for (unsigned i = 0; i < size; ++i)
                 counts[i] = 1;
             unsigned user_data = 0;
@@ -1785,7 +1785,7 @@ int main (void) {
             unsigned rank = yac_get_comm_rank(split_comm);
             unsigned tag = 1;
 
-            unsigned * counts = malloc(size * size * sizeof(*counts));
+            unsigned * counts = xmalloc(size * size * sizeof(*counts));
             unsigned * local_counts = counts + size * rank;
 
             srand(23094875);
@@ -1799,7 +1799,7 @@ int main (void) {
               for (unsigned i = 0; i < size * size; ++i)
                 data_size += counts[i];
 
-              unsigned * data = malloc(data_size * sizeof(*data));
+              unsigned * data = xmalloc(data_size * sizeof(*data));
               for (unsigned i = 0; i < data_size; ++i)
                 data[i] = rand();
 
@@ -1813,7 +1813,7 @@ int main (void) {
                 ref_data_size += counts[i * size + rank];
 
               unsigned * ref_data =
-                malloc((2 + ref_data_size) * sizeof(*ref_data));
+                xmalloc((2 + ref_data_size) * sizeof(*ref_data));
               ref_data[0] = 0;
               ref_data[1] = ref_data_size;
               {
@@ -1864,7 +1864,7 @@ int main (void) {
                 user_data[3 + j] += i * count + j;
               }
             }
-            unsigned * data = malloc(count * sizeof(*data));
+            unsigned * data = xmalloc(count * sizeof(*data));
             for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
             unsigned tag = 1;
 
@@ -1901,7 +1901,7 @@ int main (void) {
                 user_data[2 + j] += i * count + j;
               }
             }
-            unsigned * data = malloc(count * sizeof(*data));
+            unsigned * data = xmalloc(count * sizeof(*data));
             for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
             unsigned tag = 1;
 

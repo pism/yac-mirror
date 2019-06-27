@@ -1513,8 +1513,8 @@ static void compare_grid(struct grid * grid_a, struct grid * grid_b) {
   } else {
     unsigned num_cells = yac_get_num_grid_cells(grid_a);
 
-    struct grid_cell * grid_cells_a = malloc(num_cells * sizeof(*grid_cells_a));
-    struct grid_cell * grid_cells_b = malloc(num_cells * sizeof(*grid_cells_b));
+    struct grid_cell * grid_cells_a = xmalloc(num_cells * sizeof(*grid_cells_a));
+    struct grid_cell * grid_cells_b = xmalloc(num_cells * sizeof(*grid_cells_b));
 
     unsigned * flag_a = xcalloc(num_cells, sizeof(*flag_a));
     unsigned * flag_b = xcalloc(num_cells, sizeof(*flag_b));
@@ -1565,7 +1565,7 @@ static void test_edge_grid(
     unsigned count = yac_get_num_grid_cells(orig_grid);
     count += yac_get_num_grid_corners(orig_grid);
     size_t * num_corners_per_edge_grid_cell =
-      malloc(count * sizeof(*num_corners_per_edge_grid_cell));
+      xmalloc(count * sizeof(*num_corners_per_edge_grid_cell));
     unsigned * corners_of_edge_grid_cells = NULL;
     size_t corners_of_edge_grid_cells_array_size = 0;
     size_t total_num_corners_per_edge_grid_cell = 0;
@@ -2570,7 +2570,7 @@ int main (void) {
 
       int pack_buffer_size = yac_grid_pack_size(reg_grid, comm);
       pack_buffer_size    += yac_grid_pack_size(cell_grid, comm);
-      void * pack_buffer = malloc(pack_buffer_size);
+      void * pack_buffer = xmalloc(pack_buffer_size);
       int position = 0;
 
       yac_pack_grid(reg_grid, pack_buffer, pack_buffer_size, &position, comm);
@@ -2652,7 +2652,7 @@ int main (void) {
 
       int pack_buffer_size = yac_grid_pack_size(unstruct_grid, comm);
       pack_buffer_size    += yac_grid_pack_size(cell_grid, comm);
-      void * pack_buffer = malloc(pack_buffer_size);
+      void * pack_buffer = xmalloc(pack_buffer_size);
       int position = 0;
 
       yac_pack_grid(unstruct_grid, pack_buffer, pack_buffer_size, &position, comm);
@@ -2726,7 +2726,7 @@ int main (void) {
 
       int pack_buffer_size = yac_grid_pack_size(curvi_grid, comm);
       pack_buffer_size    += yac_grid_pack_size(cell_grid, comm);
-      void * pack_buffer = malloc(pack_buffer_size);
+      void * pack_buffer = xmalloc(pack_buffer_size);
       int position = 0;
 
       yac_pack_grid(curvi_grid, pack_buffer, pack_buffer_size, &position, comm);

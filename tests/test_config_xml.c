@@ -38,6 +38,7 @@
 #include <ctype.h>
 
 #include "tests.h"
+#include "utils.h"
 #include "xml/config_xml.h"
 
 /**
@@ -136,7 +137,7 @@ int main(void) {
 #endif
    if ( c != 1 ) PUT_ERR ("ERROR: ERROR: unexpected component id.\n");
 
-   yac_xml_component * a_component = malloc(sizeof(yac_xml_component));
+   yac_xml_component * a_component = xmalloc(sizeof(yac_xml_component));
    yac_xml_get_component(FIRST, a_component);
 #ifdef VERBOSE
    printf("Get component %d: name %s and id %d\n", FIRST, a_component->name,
@@ -144,7 +145,7 @@ int main(void) {
 #endif
    yac_xml_free_xml_component(a_component);
 
-   yac_xml_component * b_component = malloc(sizeof(yac_xml_component));
+   yac_xml_component * b_component = xmalloc(sizeof(yac_xml_component));
    yac_xml_get_component_by_component_id(SECOND_ID, b_component);
 #ifdef VERBOSE
    printf("Get component by ID %d: name %s and id %d\n", SECOND_ID,
@@ -152,7 +153,7 @@ int main(void) {
 #endif
    yac_xml_free_xml_component(b_component);
 
-   yac_xml_component * c_component = malloc(sizeof(yac_xml_component));
+   yac_xml_component * c_component = xmalloc(sizeof(yac_xml_component));
    yac_xml_get_component_by_component_name(FIRST_NAME, c_component);
 #ifdef VERBOSE
    printf("Component by name w/ name %s and id %d\n", c_component->name,
@@ -333,7 +334,7 @@ int main(void) {
 #endif
    if ( exists ) PUT_ERR ("ERROR: unexpected entry.\n");
 
-   yac_xml_transient * a_t = malloc(sizeof(yac_xml_transient));
+   yac_xml_transient * a_t = xmalloc(sizeof(yac_xml_transient));
    yac_xml_get_transient(FIRST, a_t);
 #ifdef VERBOSE
    printf("Get transient %d: name '%s', ID %d \n", FIRST, a_t->name,
@@ -341,7 +342,7 @@ int main(void) {
 #endif
    yac_xml_free_xml_transient(a_t);
 
-   yac_xml_transient * t_by_id = malloc(sizeof(yac_xml_transient));
+   yac_xml_transient * t_by_id = xmalloc(sizeof(yac_xml_transient));
    yac_xml_get_transient_by_id(FIRST_ID, t_by_id);
 #ifdef VERBOSE
    printf("Get transient by ID %d: name '%s', ID %d \n", FIRST_ID,
@@ -349,7 +350,7 @@ int main(void) {
 #endif
    yac_xml_free_xml_transient(t_by_id);
 
-   yac_xml_transient * transients = malloc(no_t_total * sizeof(yac_xml_transient));
+   yac_xml_transient * transients = xmalloc(no_t_total * sizeof(yac_xml_transient));
    yac_xml_get_all_transients(transients);
 #ifdef VERBOSE
    printf("Get all transients: \n");
@@ -398,7 +399,7 @@ int main(void) {
    // expected error: no such ID
    //   const char * a_error_name = get_grid_alias_name_by_grid_id(THIRTEENTH_ID);
 
-   yac_xml_grid * g = malloc(sizeof(yac_xml_grid));
+   yac_xml_grid * g = xmalloc(sizeof(yac_xml_grid));
    yac_xml_get_grid(FIRST, g);
 #ifdef VERBOSE
    printf("Get grid %d: ID %d, alias name '%s' \n", FIRST, g->global_id,
@@ -406,7 +407,7 @@ int main(void) {
 #endif
    yac_xml_free_xml_grid(g);
 
-   yac_xml_grid * g_by_id = malloc(sizeof(yac_xml_grid));
+   yac_xml_grid * g_by_id = xmalloc(sizeof(yac_xml_grid));
    yac_xml_get_grid_by_id(SECOND_ID, g_by_id);
 #ifdef VERBOSE
    printf("Get grid by ID %d: ID %d, alias name '%s' \n", SECOND_ID,
@@ -414,7 +415,7 @@ int main(void) {
 #endif
    yac_xml_free_xml_grid(g_by_id);
 
-   yac_xml_grid * grids = malloc(a_no_grids * sizeof(yac_xml_grid));
+   yac_xml_grid * grids = xmalloc(a_no_grids * sizeof(yac_xml_grid));
    yac_xml_get_all_grids(grids);
 #ifdef VERBOSE
    for (int i = 0; i < a_no_grids; i++) {
@@ -531,7 +532,7 @@ int main(void) {
 #endif
    if ( t_c_id != 1 ) PUT_ERR ("ERROR: unexpected transient ID.\n");
 
-   yac_xml_transient * t_c_t = malloc(sizeof(yac_xml_transient));
+   yac_xml_transient * t_c_t = xmalloc(sizeof(yac_xml_transient));
    yac_xml_get_transient_couple_transient(FIRST, FIRST, t_c_t);
 #ifdef VERBOSE
    printf(

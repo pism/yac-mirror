@@ -154,8 +154,8 @@ void write_weight_file(char const * file_name, int const * src_id,
   // write mapping data
 
   if (num_links > 0) {
-    int * src_address = malloc(num_links * sizeof(*src_address));
-    int * tgt_address = malloc(num_links * sizeof(*tgt_address));
+    int * src_address = xmalloc(num_links * sizeof(*src_address));
+    int * tgt_address = xmalloc(num_links * sizeof(*tgt_address));
 
     for (unsigned i = 0; i < num_links; i++) {
       src_address[i] = src_id[i] + 1;
@@ -198,7 +198,7 @@ void write_weight_file(char const * file_name, int const * src_id,
   if (num_fixed_values > 0) {
 
     int * tgt_address_fixed =
-      malloc(num_fixed_tgt * sizeof(*tgt_address_fixed));
+      xmalloc(num_fixed_tgt * sizeof(*tgt_address_fixed));
     for (unsigned i = 0; i < num_fixed_tgt; i++)
       tgt_address_fixed[i] = tgt_id_fixed[i] + 1;
 
@@ -253,7 +253,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   var_id = NC_GLOBAL;
   status = nc_inq_attlen(ncid, var_id, "version", &str_version_len);
   if (status != NC_NOERR) handle_error(status);
-  str_version = malloc(str_version_len + 1);
+  str_version = xmalloc(str_version_len + 1);
   str_version[str_version_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "version", str_version);
   if (status != NC_NOERR) handle_error(status);
@@ -262,7 +262,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   char * str_fixed;
   status = nc_inq_attlen(ncid, var_id, "contains_fixed_dst", &str_fixed_len);
   if (status != NC_NOERR) handle_error(status);
-  str_fixed = malloc(str_fixed_len + 1);
+  str_fixed = xmalloc(str_fixed_len + 1);
   str_fixed[str_fixed_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "contains_fixed_dst", str_fixed);
   if (status != NC_NOERR) handle_error(status);
@@ -284,14 +284,14 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   var_id = NC_GLOBAL;
   status = nc_inq_attlen(ncid, var_id, "src_grid_name", &src_grid_name_len);
   if (status != NC_NOERR) handle_error(status);
-  src_grid_name = malloc(src_grid_name_len + 1);
+  src_grid_name = xmalloc(src_grid_name_len + 1);
   src_grid_name[src_grid_name_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "src_grid_name", src_grid_name);
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_attlen(ncid, var_id, "dst_grid_name", &tgt_grid_name_len);
   if (status != NC_NOERR) handle_error(status);
-  tgt_grid_name = malloc(tgt_grid_name_len + 1);
+  tgt_grid_name = xmalloc(tgt_grid_name_len + 1);
   tgt_grid_name[tgt_grid_name_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "dst_grid_name", tgt_grid_name);
   if (status != NC_NOERR) handle_error(status);
@@ -301,7 +301,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   var_id = NC_GLOBAL;
   status = nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len);
   if (status != NC_NOERR) handle_error(status);
-  str_link = malloc(str_link_len + 1);
+  str_link = xmalloc(str_link_len + 1);
   str_link[str_link_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "contains_links", str_link);
   if (status != NC_NOERR) handle_error(status);
@@ -374,18 +374,18 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     if (status != NC_NOERR) handle_error(status);
   }
 
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
-  double * weights = malloc(num_links * sizeof(*weights));
+  int * src_address = xmalloc(num_links * sizeof(*src_address));
+  int * tgt_address = xmalloc(num_links * sizeof(*tgt_address));
+  double * weights = xmalloc(num_links * sizeof(*weights));
   int * num_links_per_src_field =
-    malloc(num_src_fields * sizeof(*num_links_per_src_field));
+    xmalloc(num_src_fields * sizeof(*num_links_per_src_field));
   enum yac_location * src_locations =
-    malloc(num_src_fields * sizeof(*src_locations));
+    xmalloc(num_src_fields * sizeof(*src_locations));
   enum yac_location tgt_location;
-  double * fixed_values = malloc(num_fixed_values * sizeof(*fixed_values));
+  double * fixed_values = xmalloc(num_fixed_values * sizeof(*fixed_values));
   int * num_tgt_per_fixed_value =
-    malloc(num_fixed_values * sizeof(*num_tgt_per_fixed_value));
-  int * tgt_address_fixed = malloc(num_fixed_tgt * sizeof(*tgt_address_fixed));
+    xmalloc(num_fixed_values * sizeof(*num_tgt_per_fixed_value));
+  int * tgt_address_fixed = xmalloc(num_fixed_tgt * sizeof(*tgt_address_fixed));
 
   // read data
   if (contains_links) {

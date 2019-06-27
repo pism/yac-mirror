@@ -73,22 +73,22 @@ int main (void) {
 
   enum yac_edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
-  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+  SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
   for (size_t n = 0; n <  nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
-    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.num_corners   = nct;
   TargetCell.edge_type     = quad_type;
 
-  TargetCell.coordinates_x = malloc ( nct * sizeof(*TargetCell.coordinates_x) );
-  TargetCell.coordinates_y = malloc ( nct * sizeof(*TargetCell.coordinates_y) );
-  TargetCell.coordinates_xyz = malloc ( nct * sizeof(*TargetCell.coordinates_xyz) );
+  TargetCell.coordinates_x = xmalloc ( nct * sizeof(*TargetCell.coordinates_x) );
+  TargetCell.coordinates_y = xmalloc ( nct * sizeof(*TargetCell.coordinates_y) );
+  TargetCell.coordinates_xyz = xmalloc ( nct * sizeof(*TargetCell.coordinates_xyz) );
 
 #ifdef VERBOSE
   printf (" ---------- test 1.) ----------- \n");
@@ -315,14 +315,14 @@ int main (void) {
 
   nSourceCells = 1;
 
-  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+  SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
   for ( size_t n = 0; n < nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
-    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] =  -180.0*YAC_RAD;
@@ -433,14 +433,14 @@ int main (void) {
 
   nSourceCells = 3;
 
-  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+  SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
   for ( size_t n = 0; n < nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
-    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] =    25.0*YAC_RAD;
@@ -520,14 +520,14 @@ int main (void) {
 
   nSourceCells = 1;
 
-  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+  SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
   for ( size_t n = 0; n < nSourceCells; n++ ) {
     SourceCell[n].num_corners   = 3;
     SourceCell[n].edge_type     = quad_type;
-    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-    SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+    SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] = 0.098707396293595859;
@@ -577,7 +577,7 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 4;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     // TargetCell.edge_type = quad_type;
     TargetCell.edge_type = edge_types;
@@ -586,9 +586,9 @@ int main (void) {
       SourceCell[n].num_corners   = 4;
       // SourceCell[n].edge_type     = quad_type;
       SourceCell[n].edge_type     = edge_types;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -0.5*YAC_RAD;
@@ -667,16 +667,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 1;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = quad_type;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       SourceCell[n].edge_type     = edge_types;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -0.5*YAC_RAD;
@@ -729,16 +729,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 1;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = edge_types;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -1*YAC_RAD;
@@ -791,16 +791,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 4;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = edge_types;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = 2.5034566458293663;
@@ -874,16 +874,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 3;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = edge_types;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = 0.6626797003665970;
@@ -950,16 +950,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 7;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = quad_type;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       SourceCell[n].edge_type     = edge_types;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -2.1798479726998332;
@@ -1067,16 +1067,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 4;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = edge_types;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
 
@@ -1152,16 +1152,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 3;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = edge_types;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] =  3.1170489609836229;
@@ -1229,16 +1229,16 @@ int main (void) {
                                         LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 198;
 
-    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+    SourceCell = xmalloc ( nSourceCells  * sizeof(*SourceCell) );
 
     TargetCell.edge_type = quad_type;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       SourceCell[n].edge_type     = edge_types;
-      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
-      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
-      SourceCell[n].coordinates_xyz = malloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
+      SourceCell[n].coordinates_x = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = xmalloc ( ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.num_corners      = 3;

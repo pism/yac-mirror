@@ -1083,7 +1083,7 @@ int main (void) {
     // for a communicator size of 1 to 16
     for (unsigned comm_size = 1; comm_size <= 16; ++comm_size) {
 
-      struct communicator ** comms = malloc(comm_size * sizeof(*comms));
+      struct communicator ** comms = xmalloc(comm_size * sizeof(*comms));
 
       for (unsigned i = 0; i < comm_size; ++i)
         comms[i] = yac_local_comm_new();
@@ -1102,7 +1102,7 @@ int main (void) {
 
             unsigned root = j;
             // contents {root, data size, ranks of proc that received the bcast}
-            unsigned * user_data = malloc((comm_size + 2) * sizeof(*user_data));
+            unsigned * user_data = xmalloc((comm_size + 2) * sizeof(*user_data));
             user_data[0] = root;
             user_data[1] = sizeof(data)/sizeof(data[0]);
             for (unsigned i = 0; i < comm_size; ++i) user_data[i+2] = -1;
@@ -1126,10 +1126,10 @@ int main (void) {
         { // test gatherv with callback
 
           unsigned total_size = (comm_size * (comm_size + 1)) / 2;
-          unsigned * data = malloc(total_size * sizeof(*data));
+          unsigned * data = xmalloc(total_size * sizeof(*data));
           for (unsigned i = 0; i < total_size; ++i) data[i] = i;
 
-          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * sizeof(*counts));
           for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
 
           unsigned tag = 1;
@@ -1158,7 +1158,7 @@ int main (void) {
 
         { // test allgather with callback
 
-          unsigned * data = malloc(2 * comm_size * sizeof(*data));
+          unsigned * data = xmalloc(2 * comm_size * sizeof(*data));
           for (unsigned i = 0; i < 2 * comm_size; ++i) data[i] = i;
           unsigned tag = 1;
           unsigned count = 2;
@@ -1184,10 +1184,10 @@ int main (void) {
         { // test allgatherv with callback
 
           unsigned total_size = (comm_size * (comm_size + 1)) / 2;
-          unsigned * data = malloc(total_size * sizeof(*data));
+          unsigned * data = xmalloc(total_size * sizeof(*data));
           for (unsigned i = 0; i < total_size; ++i) data[i] = i;
 
-          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * sizeof(*counts));
           for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
 
           unsigned tag = 1;
@@ -1215,7 +1215,7 @@ int main (void) {
 
           unsigned count = 3;
           unsigned total_size = count * comm_size;
-          unsigned * data = malloc(total_size * sizeof(*data));
+          unsigned * data = xmalloc(total_size * sizeof(*data));
           for (unsigned i = 0; i < total_size; ++i) data[i] = i;
 
           unsigned tag = 1;
@@ -1246,10 +1246,10 @@ int main (void) {
         { // test scatterv with callback
 
           unsigned total_size = (comm_size * (comm_size + 1)) / 2;
-          unsigned * data = malloc(total_size * sizeof(*data));
+          unsigned * data = xmalloc(total_size * sizeof(*data));
           for (unsigned i = 0; i < total_size; ++i) data[i] = i;
 
-          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * sizeof(*counts));
           counts[0] = 1;
           for (unsigned i = 1; i < comm_size; ++i) counts[i] = i + 1;
 
@@ -1281,15 +1281,15 @@ int main (void) {
 
         { // test alltoallv with callback
 
-          unsigned ** data = malloc(comm_size * sizeof(*data));
+          unsigned ** data = xmalloc(comm_size * sizeof(*data));
           for (unsigned i = 0; i < comm_size; ++i) {
-            data[i] = malloc(comm_size * (i + 1) * sizeof(**data));
+            data[i] = xmalloc(comm_size * (i + 1) * sizeof(**data));
             for (unsigned j = 0, offset = 0; j < comm_size; ++j)
               for (unsigned k = 0; k <= i; ++k, ++offset)
                 data[i][offset] = (i * (i + 1)) / 2 + k;
           }
           unsigned tag = 1;
-          unsigned * counts = malloc(comm_size * comm_size * sizeof(*counts));
+          unsigned * counts = xmalloc(comm_size * comm_size * sizeof(*counts));
           for (unsigned i = 0; i < comm_size; ++i)
             for (unsigned j = 0; j < comm_size; ++j)
               counts[comm_size * i + j] = i + 1;
@@ -1316,7 +1316,7 @@ int main (void) {
         { // test reduce with callback (unsigned)
 
           unsigned count = 3;
-          unsigned  * data = malloc(comm_size * count * sizeof(*data));
+          unsigned  * data = xmalloc(comm_size * count * sizeof(*data));
           unsigned user_data[7] = {0, count, COMM_UINT, -1, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1351,7 +1351,7 @@ int main (void) {
         { // test allreduce with callback (unsigned)
 
           unsigned count = 3;
-          unsigned  * data = malloc(comm_size * count * sizeof(*data));
+          unsigned  * data = xmalloc(comm_size * count * sizeof(*data));
           unsigned user_data[6] = {0, count, COMM_UINT, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1380,7 +1380,7 @@ int main (void) {
         { // test reduce with callback (int)
 
           unsigned count = 3;
-          int  * data = malloc(comm_size * count * sizeof(*data));
+          int  * data = xmalloc(comm_size * count * sizeof(*data));
           int user_data[7] = {0, count, COMM_INT, -1, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1415,7 +1415,7 @@ int main (void) {
         { // test allreduce with callback (int)
 
           unsigned count = 3;
-          int  * data = malloc(comm_size * count * sizeof(*data));
+          int  * data = xmalloc(comm_size * count * sizeof(*data));
           int user_data[6] = {0, count, COMM_INT, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1444,7 +1444,7 @@ int main (void) {
         { // test reduce with callback (double)
 
           unsigned count = 3;
-          double  * data = malloc(comm_size * count * sizeof(*data));
+          double  * data = xmalloc(comm_size * count * sizeof(*data));
           double user_data[7] = {0, count, COMM_DBLE, -1, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1479,7 +1479,7 @@ int main (void) {
         { // test allreduce with callback (double)
 
           unsigned count = 3;
-          double  * data = malloc(comm_size * count * sizeof(*data));
+          double  * data = xmalloc(comm_size * count * sizeof(*data));
           double user_data[6] = {0, count, COMM_DBLE, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1508,7 +1508,7 @@ int main (void) {
         { // test reduce with callback (char)
 
           unsigned count = 3;
-          char  * data = malloc(comm_size * count * sizeof(*data));
+          char  * data = xmalloc(comm_size * count * sizeof(*data));
           char user_data[7] = {0, (char)count, COMM_BYTE, -1, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1543,7 +1543,7 @@ int main (void) {
         { // test allreduce with callback (char)
 
           unsigned count = 3;
-          char  * data = malloc(comm_size * count * sizeof(*data));
+          char  * data = xmalloc(comm_size * count * sizeof(*data));
           char user_data[6] = {0, (char)count, COMM_BYTE, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
@@ -1590,8 +1590,8 @@ int main (void) {
 
       { // test irecv and waitall
 
-        unsigned * recv_buffer = malloc(comm_size * sizeof(*recv_buffer));
-        struct comm_request ** requests = malloc(comm_size * sizeof(*requests));
+        unsigned * recv_buffer = xmalloc(comm_size * sizeof(*recv_buffer));
+        struct comm_request ** requests = xmalloc(comm_size * sizeof(*requests));
 
         unsigned tag = 1;
 
@@ -1623,8 +1623,8 @@ int main (void) {
 
       { // test irecv, isend and waitall
 
-        unsigned * recv_buffer = malloc(comm_size * sizeof(*recv_buffer));
-        struct comm_request ** requests = malloc(2 * comm_size * sizeof(*requests));
+        unsigned * recv_buffer = xmalloc(comm_size * sizeof(*recv_buffer));
+        struct comm_request ** requests = xmalloc(2 * comm_size * sizeof(*requests));
 
         unsigned tag = 1;
 

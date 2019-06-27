@@ -129,16 +129,16 @@ static void random_test(size_t const num_points) {
   double (*coordinates_xyz_a)[3];
   double (*coordinates_xyz_b)[3];
 
-  coordinates_xyz = malloc(2 * num_points * sizeof(*coordinates_xyz));
+  coordinates_xyz = xmalloc(2 * num_points * sizeof(*coordinates_xyz));
   coordinates_xyz_a = coordinates_xyz;
   coordinates_xyz_b = coordinates_xyz + num_points;
 
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
-    malloc(num_points * sizeof(*num_local_point_ids));
+    xmalloc(num_points * sizeof(*num_local_point_ids));
   struct distance_index * distances =
-    malloc(num_points * num_points * sizeof(*distances));
+    xmalloc(num_points * num_points * sizeof(*distances));
 
   for (size_t k = 0; k < 2 * num_points; ++k) {
 
@@ -197,7 +197,7 @@ static void single_point_test() {
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
-    malloc(num_points * sizeof(*num_local_point_ids));
+    xmalloc(num_points * sizeof(*num_local_point_ids));
 
   yac_point_sphere_part_search_NN(
     search, num_points, xyz_coordinates, NULL, NULL, NULL, &local_point_ids,
@@ -227,7 +227,7 @@ static void zero_point_test() {
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
-    malloc(num_points * sizeof(*num_local_point_ids));
+    xmalloc(num_points * sizeof(*num_local_point_ids));
 
   for (size_t i = 0; i < num_points; ++i) num_local_point_ids[i] = -1;
   yac_point_sphere_part_search_NN(
@@ -272,7 +272,7 @@ static void empty_branch_test() {
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
-    malloc(num_points_b * sizeof(*num_local_point_ids));
+    xmalloc(num_points_b * sizeof(*num_local_point_ids));
 
   struct distance_index distances[num_points_a * num_points_b];
 

@@ -1387,7 +1387,7 @@ static void compute_field_data(
   double * coordinates_x, double * coordinates_y,
   size_t num_vertices, double * f_v) {
 
-  double (*vertices)[3] = malloc(num_vertices * sizeof(*vertices));
+  double (*vertices)[3] = xmalloc(num_vertices * sizeof(*vertices));
 
   for (size_t i = 0; i < num_vertices; ++i)
     LLtoXYZ(coordinates_x[i], coordinates_y[i], vertices[i]);

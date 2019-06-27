@@ -556,9 +556,9 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
 
   struct xyz_polygon polygon[MAX_POLYGON_SIZE];
   for ( i = 0; i < MAX_POLYGON_SIZE; ++i ) {
-    polygon[i].x = malloc ( 4 * sizeof(*(polygon[i].x)));
-    polygon[i].y = malloc ( 4 * sizeof(*(polygon[i].y)));
-    polygon[i].z = malloc ( 4 * sizeof(*(polygon[i].z)));
+    polygon[i].x = xmalloc ( 4 * sizeof(*(polygon[i].x)));
+    polygon[i].y = xmalloc ( 4 * sizeof(*(polygon[i].y)));
+    polygon[i].z = xmalloc ( 4 * sizeof(*(polygon[i].z)));
   }
 
   double weight[MAX_POLYGON_SIZE];
@@ -580,11 +580,11 @@ static double ref_value(unsigned i_tgt, unsigned j_tgt, unsigned polynom_order,
  for ( i = 0; i < MAX_POLYGON_SIZE; ++i )
     num_total_sampling_points[i] = num_sampling_points;
 
-  abscissa = malloc ( num_gauss_points * 2 * sizeof(*abscissa));
-  abscissa_3d = malloc ( num_gauss_points * 3 * sizeof(*abscissa_3d));
-  sampling_points = malloc ( num_sampling_points * MAX_POLYGON_SIZE * 3 * sizeof(*sampling_points));
+  abscissa = xmalloc ( num_gauss_points * 2 * sizeof(*abscissa));
+  abscissa_3d = xmalloc ( num_gauss_points * 3 * sizeof(*abscissa_3d));
+  sampling_points = xmalloc ( num_sampling_points * MAX_POLYGON_SIZE * 3 * sizeof(*sampling_points));
 
-  PT = malloc ( MAX_POLYGON_SIZE * num_sampling_points * num_coefficients * sizeof(*PT) );
+  PT = xmalloc ( MAX_POLYGON_SIZE * num_sampling_points * num_coefficients * sizeof(*PT) );
 
   // get the sampling points for the whole patch_smooth
 

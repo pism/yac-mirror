@@ -72,7 +72,7 @@ int main (void) {
 
   for ( gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
-    abscissa = malloc ( gauss_order * sizeof(*abscissa) );
+    abscissa = xmalloc ( gauss_order * sizeof(*abscissa) );
 
     yac_linear_gauss_legendre ( gauss_order, abscissa );
 
@@ -96,7 +96,7 @@ int main (void) {
 
   for ( gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
-    abscissa = malloc ( dim2 * gauss_order * gauss_order * sizeof(*abscissa) );
+    abscissa = xmalloc ( dim2 * gauss_order * gauss_order * sizeof(*abscissa) );
 
     yac_quad_2d_locations ( gauss_order, abscissa );
 
@@ -113,8 +113,8 @@ int main (void) {
 
   test_cell.num_corners = 4;
 
-  test_cell.coordinates_x = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
-  test_cell.coordinates_y = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
+  test_cell.coordinates_x = xmalloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
+  test_cell.coordinates_y = xmalloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
 
   test_cell.coordinates_x[0] = 0.0*YAC_RAD; test_cell.coordinates_y[0] = 0.0*YAC_RAD;
   test_cell.coordinates_x[1] = 2.0*YAC_RAD; test_cell.coordinates_y[1] = 0.0*YAC_RAD;
@@ -124,9 +124,9 @@ int main (void) {
   gauss_order = 3;
   num_points = gauss_order * gauss_order;
 
-  quad_xyzlocation = malloc ( dim3 * num_points * sizeof(*quad_xyzlocation) );
-  quad_location    = malloc ( dim2 * num_points * sizeof(*quad_location) );
-  abscissa         = malloc ( dim2 * num_points * sizeof(*abscissa) );
+  quad_xyzlocation = xmalloc ( dim3 * num_points * sizeof(*quad_xyzlocation) );
+  quad_location    = xmalloc ( dim2 * num_points * sizeof(*quad_location) );
+  abscissa         = xmalloc ( dim2 * num_points * sizeof(*abscissa) );
 
   /* get the reference locations for a particular order */
 
@@ -185,7 +185,7 @@ int main (void) {
 
     num_points = yac_get_number_of_quadrature_points (gauss_order);
 
-    abscissa = malloc ( 2* num_points * sizeof(*abscissa) );
+    abscissa = xmalloc ( 2* num_points * sizeof(*abscissa) );
 
     yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
@@ -201,8 +201,8 @@ int main (void) {
 
   /* transformations between reference and real world triangle */
 
-  test_cell.coordinates_x = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
-  test_cell.coordinates_y = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
+  test_cell.coordinates_x = xmalloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
+  test_cell.coordinates_y = xmalloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
 
   test_cell.coordinates_x[0] = 0.0*YAC_RAD; test_cell.coordinates_y[0] = 0.0*YAC_RAD;
   test_cell.coordinates_x[1] = 0.0*YAC_RAD; test_cell.coordinates_y[1] = 2.0*YAC_RAD;
@@ -216,13 +216,13 @@ int main (void) {
 
   num_points = yac_get_number_of_quadrature_points (gauss_order);
 
-  triangle_location = malloc ( dim3 * num_points * sizeof(*triangle_location) );
-  abscissa          = malloc ( dim3 * num_points * sizeof(*abscissa) );
-  test_location     = malloc ( dim3 * num_points * sizeof(*test_location) );
+  triangle_location = xmalloc ( dim3 * num_points * sizeof(*triangle_location) );
+  abscissa          = xmalloc ( dim3 * num_points * sizeof(*abscissa) );
+  test_location     = xmalloc ( dim3 * num_points * sizeof(*test_location) );
 
   yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
-  double * abscissa_3d = malloc ( 3 * num_points * sizeof(*abscissa_3d) );
+  double * abscissa_3d = xmalloc ( 3 * num_points * sizeof(*abscissa_3d) );
 
   for (unsigned i = 0; i < num_points; ++ i ) {
      abscissa_3d[i*3+0] = abscissa[i*2+0];
@@ -363,7 +363,7 @@ int main (void) {
      }
   }
 
-  double * target_location = malloc ( 3 * sizeof(*target_location) );
+  double * target_location = xmalloc ( 3 * sizeof(*target_location) );
 
   target_location[0] = cscale * 3.0;
   target_location[1] = cscale * 2.0;
@@ -409,7 +409,7 @@ int main (void) {
 
       if ( gauss_order > 0 ) {
 
-        abscissa = malloc ( 2 * num_points * sizeof(*abscissa) );
+        abscissa = xmalloc ( 2 * num_points * sizeof(*abscissa) );
 
         num_sampling_points = NUM_CELLS * num_points;
 
@@ -427,9 +427,9 @@ int main (void) {
          For simplicity we first assume that we have a P0 element,
          i.e. the value is constant of the whole element. */
 
-      double *gauss_values = malloc ( num_sampling_points * sizeof(*gauss_values) );
+      double *gauss_values = xmalloc ( num_sampling_points * sizeof(*gauss_values) );
 
-      triangle_location = malloc ( 3 * num_sampling_points * sizeof(*triangle_location) );
+      triangle_location = xmalloc ( 3 * num_sampling_points * sizeof(*triangle_location) );
 
       if ( gauss_order == 0 ) {
          // for more clarity this should better be the cell centers
@@ -441,7 +441,7 @@ int main (void) {
 
       else {
 
-        abscissa_3d = malloc ( 3 * num_points * sizeof(*abscissa_3d) );
+        abscissa_3d = xmalloc ( 3 * num_points * sizeof(*abscissa_3d) );
 
         for (unsigned i = 0; i < num_points; ++ i ) {
            abscissa_3d[i*dim3+0] = abscissa[i*dim2+0];
@@ -467,21 +467,21 @@ int main (void) {
 
          /* 1st) Determine Polynomial terms P for each integration point */
 
-         double *PT = malloc ( num_sampling_points*num_coeff * sizeof(*PT) );
+         double *PT = xmalloc ( num_sampling_points*num_coeff * sizeof(*PT) );
 
          yac_set_polynomial_terms ( polynom_order, num_sampling_points, triangle_location, reference, PT );
 
          /* 2nd) Get the polynomial for the target point */
 
-         double *target_pterm = malloc ( num_coeff * sizeof(*target_pterm) );
+         double *target_pterm = xmalloc ( num_coeff * sizeof(*target_pterm) );
 
          yac_set_polynomial_terms ( polynom_order, 1, target_location, target_location, target_pterm );
 
          /* 3rd) Get the new value at the target point */
 
-         double *weights = malloc ( NUM_CELLS * sizeof(*weights) );
+         double *weights = xmalloc ( NUM_CELLS * sizeof(*weights) );
 
-         unsigned *num_gausspoints_per_cell = malloc ( NUM_CELLS * sizeof(*num_gausspoints_per_cell) );
+         unsigned *num_gausspoints_per_cell = xmalloc ( NUM_CELLS * sizeof(*num_gausspoints_per_cell) );
 
          for (unsigned n = 0; n < NUM_CELLS; ++n)
             num_gausspoints_per_cell[n] = num_points;
@@ -523,7 +523,7 @@ int main (void) {
 
          Attention: P and gauss_values get overwritten! */
 
-         double *a = malloc ( num_coeff * sizeof(*a) );
+         double *a = xmalloc ( num_coeff * sizeof(*a) );
 
          yac_get_polynomial_coefficients ( num_sampling_points, num_coeff, PT, gauss_values, a );
 

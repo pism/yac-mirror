@@ -164,9 +164,9 @@ static void dummy_atmosphere () {
 
   subdomain_ids[0] = subdomain_id;
 
-  buffer_lon = malloc ( nbr_vertices * sizeof(*buffer_lon) );
-  buffer_lat = malloc ( nbr_vertices * sizeof(*buffer_lat) );
-  cell_to_vertex = malloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
+  buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
+  buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
+  cell_to_vertex = xmalloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
 
   /* Define vertices
 
@@ -240,7 +240,7 @@ static void dummy_atmosphere () {
 
   // Mask generation
 
-  cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
+  cell_mask = xmalloc (nbr_cells * sizeof(*cell_mask));
 
   for (unsigned i = 0; i < nbr_cells; ++i )
     cell_mask[i] = 0;
@@ -251,7 +251,7 @@ static void dummy_atmosphere () {
 
   free (cell_mask);
 
-  field_id = malloc ( no_of_fields * sizeof(*field_id));
+  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for (unsigned i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
@@ -284,7 +284,7 @@ static void dummy_atmosphere () {
 
   // Data exchange
 
-  buffer = malloc (5 * nbr_cells * sizeof (*buffer));
+  buffer = xmalloc (5 * nbr_cells * sizeof (*buffer));
 
   /* field_id[0] represents "TAUX"   wind stress component
      field_id[1] represents "TAUY"   wind stress component
@@ -300,7 +300,7 @@ static void dummy_atmosphere () {
   */
 
   yac_cget_nbr_fields ( &nbr_fields );
-  field_id = malloc ( nbr_fields * sizeof(*field_id));
+  field_id = xmalloc ( nbr_fields * sizeof(*field_id));
 
   yac_cget_field_ids ( nbr_fields, field_id );
 
@@ -453,9 +453,9 @@ static void dummy_ocean () {
 
   subdomain_ids[0] = subdomain_id;
 
-  buffer_lon = malloc ( nbr_vertices * sizeof(*buffer_lon) );
-  buffer_lat = malloc ( nbr_vertices * sizeof(*buffer_lat) );
-  cell_to_vertex = malloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
+  buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
+  buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
+  cell_to_vertex = xmalloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
 
   /* Define vertices
 
@@ -530,7 +530,7 @@ static void dummy_ocean () {
 
   // Mask generation
 
-  cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
+  cell_mask = xmalloc (nbr_cells * sizeof(*cell_mask));
 
   for (unsigned i = 0; i < nbr_cells; ++i )
     cell_mask[i] = 0;
@@ -541,7 +541,7 @@ static void dummy_ocean () {
 
   free (cell_mask);
 
-  field_id = malloc ( no_of_fields * sizeof(*field_id));
+  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for (unsigned i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
@@ -558,7 +558,7 @@ static void dummy_ocean () {
 
   // Data exchange
 
-  buffer = malloc (5 * nbr_cells * sizeof (*buffer));
+  buffer = xmalloc (5 * nbr_cells * sizeof (*buffer));
 
   /* field_id[0] represents "TAUX"   wind stress component
      field_id[1] represents "TAUY"   wind stress component
@@ -574,7 +574,7 @@ static void dummy_ocean () {
   */
 
   yac_cget_nbr_fields ( &nbr_fields );
-  field_id = malloc ( nbr_fields * sizeof(*field_id));
+  field_id = xmalloc ( nbr_fields * sizeof(*field_id));
 
   yac_cget_field_ids ( nbr_fields, field_id );
 

@@ -552,7 +552,7 @@ struct request_point * generate_ref_request_points (
     for (size_t rank = 0; rank < NUM_PROCS; ++rank)
       for (size_t x_idx = 0; x_idx <= num_cells[rank][0]; ++x_idx)
         max_num_vertices += (num_cells[rank][0]+1)*(num_cells[rank][1]+1);
-    vertices = malloc(max_num_vertices * sizeof(*vertices));
+    vertices = xmalloc(max_num_vertices * sizeof(*vertices));
   }
 
   size_t num_vertices = 0;
@@ -580,7 +580,7 @@ struct request_point * generate_ref_request_points (
   struct point_sphere_part_search * search;
   {
     double (*coordinates_xyz)[3] =
-      malloc(num_vertices * sizeof(*coordinates_xyz));
+      xmalloc(num_vertices * sizeof(*coordinates_xyz));
 
     for (size_t i = 0; i < num_vertices; ++i) {
       coordinates_xyz[i][0] = vertices[i].coordinate_xyz[0];
@@ -596,7 +596,7 @@ struct request_point * generate_ref_request_points (
   double (*result_coordinates_xyz)[3] = NULL;
   size_t * local_point_ids = NULL;
   size_t * num_local_point_ids =
-    malloc(num_points * sizeof(*num_local_point_ids));
+    xmalloc(num_points * sizeof(*num_local_point_ids));
 
   size_t cos_angles_array_size = 0;
   size_t result_coordinates_xyz_array_size = 0;
@@ -608,7 +608,7 @@ struct request_point * generate_ref_request_points (
     &local_point_ids_array_size, num_local_point_ids);
 
   struct request_point * request_points =
-    malloc(num_points * sizeof(*request_points));
+    xmalloc(num_points * sizeof(*request_points));
   for (size_t i = 0, k = 0; i < num_points; ++i) {
 
     unsigned num_found_points = MIN(n, num_local_point_ids[i]);
@@ -618,7 +618,7 @@ struct request_point * generate_ref_request_points (
     request_points[i].coordinate_xyz[1] = point_coordinates_xyz[i][1];
     request_points[i].coordinate_xyz[2] = point_coordinates_xyz[i][2];
     request_points[i].results =
-      malloc(num_local_point_ids[i] * sizeof(*(request_points[i].results)));
+      xmalloc(num_local_point_ids[i] * sizeof(*(request_points[i].results)));
     for (size_t j = 0; j < num_local_point_ids[i]; ++j, ++k) {
       unsigned local_id = (unsigned)(local_point_ids[k]);
       request_points[i].results[j].cos_angle = cos_angles[k];
