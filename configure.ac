@@ -389,7 +389,7 @@ AS_IF([test x"$enable_mpi" != xno],
       AS_IF([test x"$MPI_LAUNCH" != xtrue],
         [AC_ARG_WITH([regard-for-quality],
            [AS_HELP_STRING([--without-regard-for-quality],
-              [ignore results of checks for known defects @<:@default=yes, with regard for quiality: abort on error@:>@])],,
+              [ignore results of checks for known defects @<:@default=yes, with regard for quality: abort on error@:>@])],,
               [with_regard_for_quality=yes])
          AC_ARG_WITH([mpi-pack-external],
            [AS_HELP_STRING([--without-mpi-pack-external],
