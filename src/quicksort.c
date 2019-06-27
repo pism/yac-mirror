@@ -69,8 +69,8 @@ void yac_quicksort_index ( int * a, int n, int * idx) {
 
   pointer_size = pointer_inc;
 
-  stackl = malloc ( pointer_size * sizeof(stackl[0]) );
-  stackr = malloc ( pointer_size * sizeof(stackr[0]) );
+  stackl = xmalloc ( pointer_size * sizeof(stackl[0]) );
+  stackr = xmalloc ( pointer_size * sizeof(stackr[0]) );
 
   s = 0;
   stackl[0] = 0;

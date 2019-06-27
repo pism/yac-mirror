@@ -277,7 +277,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                                          + 10      // for use of source mask
                                          +  1;     // for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string ( unique_generator_string, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
@@ -287,7 +287,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          str_generator_string );
 
    char * tag_strings[5];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[0], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
@@ -297,7 +297,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          str_header1_exchange );
 
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[1], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
@@ -307,7 +307,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          str_header2_exchange );
 
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[2], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
@@ -317,7 +317,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          str_global_id_exchange );
 
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[3], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
@@ -327,7 +327,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          str_patch_smooth_cells_exchange );
 
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[4], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
@@ -389,7 +389,7 @@ yac_new_interpolation_method_patch_smooth_mask ( struct global_search * search,
 
   struct interpolation_method_patch_smooth * method;
 
-  method = malloc(1 * sizeof(*method));
+  method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interpolation_method_patch_smooth_vtable;
   method->search = search;
@@ -854,7 +854,7 @@ generate_interpolation_plan_patch_smooth ( struct search_data_patch_smooth * dat
   double * weights;
   unsigned num_src_indices;
 
-  num_src_per_tgt = malloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
+  num_src_per_tgt = xmalloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
 
   unsigned num_total_weights = 0;
 
@@ -867,8 +867,8 @@ generate_interpolation_plan_patch_smooth ( struct search_data_patch_smooth * dat
   }
 
   // store weights in a single stream
-  weights = malloc(num_total_weights * sizeof(*weights));
-  src_indices = malloc(3 * num_total_weights * sizeof(*src_indices));
+  weights = xmalloc(num_total_weights * sizeof(*weights));
+  src_indices = xmalloc(3 * num_total_weights * sizeof(*src_indices));
 
   j = 0;
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
@@ -924,7 +924,7 @@ generate_interpolation_plan_patch_smooth ( struct search_data_patch_smooth * dat
   // generate a plan to execute the interpolation
   struct interpolation_plan_element * plan;
 
-  plan = malloc(1 * sizeof(*plan));
+  plan = xmalloc(1 * sizeof(*plan));
 
   // construct interpolation plan as a weighted sum of points
   yac_init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
@@ -987,7 +987,7 @@ detect_local_points(struct search_data_patch_smooth * data) {
       // sort the entries by their global ids (this is required by match_global_ids)
       qsort(local_points, num_local_points, sizeof(*local_points), compare_local_points);
 
-      int * global_ids = malloc(num_local_points * sizeof(*global_ids));
+      int * global_ids = xmalloc(num_local_points * sizeof(*global_ids));
 
       for (unsigned i = 0; i < num_local_points; ++i)
          global_ids[i] = local_points[i].global_cell_id;
@@ -997,8 +997,8 @@ detect_local_points(struct search_data_patch_smooth * data) {
       unsigned curr_num_matched_global_ids = 0;
       unsigned num_subdomains;
 
-      matched_global_ids_idx = malloc(num_local_points * sizeof(*matched_global_ids_idx));
-      local_ids = malloc(num_local_points * sizeof(*local_ids));
+      matched_global_ids_idx = xmalloc(num_local_points * sizeof(*matched_global_ids_idx));
+      local_ids = xmalloc(num_local_points * sizeof(*local_ids));
 
       num_subdomains = yac_get_num_subdomains(domain);
 
@@ -1258,11 +1258,11 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
            }
            else {
 
-              // \todo get rid of this malloc/free
+              // \todo get rid of this xmalloc/free
 
-              polygon[ipoly].x = malloc(num_corners * sizeof(*(polygon[ipoly].x)));
-              polygon[ipoly].y = malloc(num_corners * sizeof(*(polygon[ipoly].y)));
-              polygon[ipoly].z = malloc(num_corners * sizeof(*(polygon[ipoly].z)));
+              polygon[ipoly].x = xmalloc(num_corners * sizeof(*(polygon[ipoly].x)));
+              polygon[ipoly].y = xmalloc(num_corners * sizeof(*(polygon[ipoly].y)));
+              polygon[ipoly].z = xmalloc(num_corners * sizeof(*(polygon[ipoly].z)));
 
               for ( size_t nc = 0; nc < num_corners; ++nc ) {
                  polygon[ipoly].x[nc] = src_cell->coordinates_xyz[nc][0];
@@ -1312,7 +1312,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         /* memory + reset for target weights */
         data->weight_provenance[n].weight =
-          malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
+          xmalloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
         for (unsigned j = 0; j < num_source_cells; ++j)
           data->weight_provenance[n].weight[j] = 0.0;
 
@@ -1338,12 +1338,12 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         /* 2nd) Get the weights for all corner points of the target cell if necessary */
         if ( 0.0 < corner_weight) {
           size_t num_corners = data->weight_provenance[n].TargetCell.num_corners;
-          double ** corner_weights = (double **) malloc(num_corners*sizeof(double *));
+          double ** corner_weights = (double **) xmalloc(num_corners*sizeof(double *));
 #ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
           printf ( "cell %i has %zu corners\n",n,num_corners );
 #endif
           for (size_t corner = 0; corner < num_corners; ++corner) {
-            corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
+            corner_weights[corner] = (double*) xmalloc(num_source_cells*sizeof(double));
             yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points,
                 data->weight_provenance[n].TargetCell.coordinates_xyz[corner], PT );
             yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells,
@@ -1452,8 +1452,8 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
   // structure of data_request is given and cannot be modified
 
-  method_patch_smooth->data_request[0] = malloc(num_pointsets *
-                                     sizeof(*(method_patch_smooth->data_request[0])));
+  method_patch_smooth->data_request[0] =
+    xmalloc(num_pointsets * sizeof(*(method_patch_smooth->data_request[0])));
 
   method_patch_smooth->data_request[0][points_idx].num_values = num_remote_cells;
   method_patch_smooth->data_request[0][points_idx].global_ids = remote_cells;
@@ -1566,7 +1566,7 @@ do_search_interpolation_method_patch_smooth_continue ( struct search_data_patch_
     }
   }
 
-  send_msg = malloc(num_sends * sizeof(*send_msg));
+  send_msg = xmalloc(num_sends * sizeof(*send_msg));
 
   for ( size_t i = 0; i < num_sends; ++i ) {
     send_msg[i].ibuffer          = NULL;
@@ -1750,12 +1750,12 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   unsigned num_subdomains = yac_get_num_subdomains(domain);
 
   struct weight_provenance *weight_provenance;
-  weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
+  weight_provenance = xmalloc ( num_cells * sizeof(*weight_provenance) );
 
   struct communicator * global_comm = yac_get_communicator(method_patch_smooth->search);
   unsigned global_comm_size = yac_get_comm_size(global_comm);
-  unsigned * global_to_domain_ranks = malloc(global_comm_size *
-                                             sizeof(*global_to_domain_ranks));
+  unsigned * global_to_domain_ranks = xmalloc(global_comm_size *
+                                              sizeof(*global_to_domain_ranks));
   for (unsigned i = 0; i < global_comm_size; ++i)
     global_to_domain_ranks[i] = -1;
 
@@ -1765,8 +1765,8 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   unsigned domain_comm_size = yac_get_comm_size(domain_comm);
 
   {
-    unsigned * domain_to_global_ranks = malloc(domain_comm_size *
-                                               sizeof(*domain_to_global_ranks));
+    unsigned * domain_to_global_ranks = xmalloc(domain_comm_size *
+                                                sizeof(*domain_to_global_ranks));
 
     yac_comm_translate_ranks(global_comm, domain_comm, domain_to_global_ranks);
     for (unsigned i = 0; i < domain_comm_size; ++i)
@@ -1919,7 +1919,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
     // additional costly checking in loops further down.
 
     weight_provenance[n].overlaps =
-          malloc(num_temp_overlaps * sizeof(*(weight_provenance[n].overlaps)));
+          xmalloc(num_temp_overlaps * sizeof(*(weight_provenance[n].overlaps)));
 
     memcpy(weight_provenance[n].overlaps, temp_overlaps,
            num_temp_overlaps * sizeof(*(weight_provenance[n].overlaps)));
@@ -1969,8 +1969,8 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
       if ( domain_comm_rank == weight_provenance[n].master_rank ) {
 
         weight_provenance[n].servant_ranks =
-          malloc ( source_target_relation->num_other_src_ranks *
-                   sizeof(*(weight_provenance[n].servant_ranks)) );
+          xmalloc ( source_target_relation->num_other_src_ranks *
+                    sizeof(*(weight_provenance[n].servant_ranks)) );
 
         for (unsigned i = 0; i < source_target_relation->num_other_src_ranks;
              ++i)
@@ -2058,7 +2058,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   // recv_callback_patch_smooth_cells)
   // setup of search data object {{{
   struct search_data_patch_smooth * user_data;
-  user_data                       = malloc(1 * sizeof(*user_data));
+  user_data                       = xmalloc(1 * sizeof(*user_data));
   user_data->method_stack                        = method;
   user_data->plan_stack                          = plan_stack;
   user_data->global_ids                          = global_ids;
@@ -2359,15 +2359,15 @@ recv_callback_patch_smooth_cells_cont ( struct communicator * comm,
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type     =
-          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type)) );
+          xmalloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type)) );
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x =
-          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x)) );
+          xmalloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x)) );
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y =
-          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
+          xmalloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
 
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
-          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
+          xmalloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
 
         yac_comm_unpack(msg.buffer, msg.count, &position,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
@@ -2447,7 +2447,7 @@ recv_callback_patch_smooth_cells ( struct communicator * comm,
   struct interpolation_method_patch_smooth * method_patch_smooth =
     (struct interpolation_method_patch_smooth*)(data->method_stack[0]);
 
-  struct temp_recv_patch_smooth_cells * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_recv_patch_smooth_cells * temp_data = xmalloc(1 * sizeof(*temp_data));
 
   temp_data->data = data;
   temp_data->num_target_cells  = num_target_cells;
@@ -2464,7 +2464,7 @@ recv_callback_patch_smooth_cells ( struct communicator * comm,
   } else {
 
     struct comm_message temp_msg = msg;
-    temp_msg.buffer = malloc(0);
+    temp_msg.buffer = xmalloc(0);
     temp_msg.type = COMM_PACKED;
     temp_msg.count = 0;
     temp_msg.tag = method_patch_smooth->tags.patch_cells_exchange;
@@ -2560,7 +2560,7 @@ recv_callback_accepts ( struct communicator * comm,
   } else {
 
     struct comm_message temp_msg = message;
-    temp_msg.buffer = malloc(0);
+    temp_msg.buffer = xmalloc(0);
     temp_msg.type = COMM_INT;
     temp_msg.count = 0;
     temp_msg.tag = method_patch_smooth->tags.accepts_exchange;

@@ -121,9 +121,9 @@ static void recv_global_ids_callback(struct communicator * comm,
   unsigned comm_size = yac_get_comm_size(comm);
 
   unsigned * num_interpolated_values_per_rank =
-    malloc(comm_size * sizeof(*num_interpolated_values_per_rank));
+    xmalloc(comm_size * sizeof(*num_interpolated_values_per_rank));
   unsigned * num_values_per_rank =
-    malloc(comm_size * sizeof(*num_values_per_rank));
+    xmalloc(comm_size * sizeof(*num_values_per_rank));
 
   int * global_ids = NULL;
   unsigned global_ids_array_size = 0;
@@ -159,7 +159,7 @@ static void recv_global_ids_callback(struct communicator * comm,
   }
 
   struct global_ids_rank * global_ids_rank =
-    malloc(num_global_ids * sizeof(*global_ids_rank));
+    xmalloc(num_global_ids * sizeof(*global_ids_rank));
 
   for (unsigned i = 0, idx = 0; i < comm_size; ++i) {
 
@@ -243,7 +243,7 @@ yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
    }
 
    // sort global ids
-   int * sorted_global_ids = malloc(num_values * sizeof(*sorted_global_ids));
+   int * sorted_global_ids = xmalloc(num_values * sizeof(*sorted_global_ids));
    {
      memcpy(sorted_global_ids, global_ids, num_values * sizeof(*global_ids));
      yac_mergesort(sorted_global_ids, num_interpolated_values,
@@ -274,15 +274,15 @@ yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
    // pack sorted_global_ids into send buffers
    int send_buffer_size = yac_comm_pack_size(2 * comm_size, COMM_UINT, comm);
    send_buffer_size += yac_comm_pack_size(num_values, COMM_INT, comm);
-   int * send_buffer_sizes = malloc(comm_size * sizeof(*send_buffer_sizes));
+   int * send_buffer_sizes = xmalloc(comm_size * sizeof(*send_buffer_sizes));
    for (unsigned i = 0; i < comm_size; ++i) {
      send_buffer_sizes[i] =  yac_comm_pack_size(2, COMM_UINT, comm);
      send_buffer_sizes[i] +=
         yac_comm_pack_size(num_values_per_rank[i], COMM_INT, comm);
    }
-   char * send_buffer = malloc(send_buffer_size);
+   char * send_buffer = xmalloc(send_buffer_size);
    {
-      unsigned * prefix = malloc(comm_size * sizeof(*prefix));
+      unsigned * prefix = xmalloc(comm_size * sizeof(*prefix));
       unsigned accum = 0;
       for (unsigned i = 0; i < comm_size; ++i) {
         prefix[i] = accum;
@@ -324,7 +324,7 @@ yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
    free(num_values_per_rank);
    free(sorted_global_ids);
 
-   struct temp_exchange_data * temp_data = malloc(1 * sizeof(*temp_data));
+   struct temp_exchange_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
    temp_data->user_data = user_data;
    temp_data->do_search_continue = do_search_continue;
@@ -521,7 +521,7 @@ void yac_remove_points(int * global_ids, unsigned * num_global_ids,
 
   unsigned old_num_global_ids = *num_global_ids;
 
-  int * permutation = malloc(old_num_global_ids * sizeof(*permutation));
+  int * permutation = xmalloc(old_num_global_ids * sizeof(*permutation));
   for (unsigned i = 0; i < old_num_global_ids; ++i) permutation[i] = i;
   yac_quicksort_index(global_ids, old_num_global_ids, permutation);
 
@@ -551,14 +551,14 @@ void yac_sort_points(
 
   if (i == num_points) return;
 
-  int * orig_order = malloc(num_points * sizeof(*orig_order));
+  int * orig_order = xmalloc(num_points * sizeof(*orig_order));
 
   for (int j = 0; j < (int)num_points; ++j) orig_order[j] = j;
 
   yac_quicksort_index(global_ids, num_points, orig_order);
 
   double (*tmp_coordinates_xyz)[3] =
-    malloc(num_points * sizeof(*tmp_coordinates_xyz));
+    xmalloc(num_points * sizeof(*tmp_coordinates_xyz));
 
   memcpy(tmp_coordinates_xyz, coordinates_xyz,
          num_points * sizeof(*coordinates_xyz));

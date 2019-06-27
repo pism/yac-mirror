@@ -229,7 +229,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                                       // (+ 10) for gauss_scale
                                       // (+ 1)  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -239,7 +239,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
 
    char * tag_strings[6];
 
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -247,7 +247,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_a);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -255,7 +255,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_b);
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -263,7 +263,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_a);
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -271,7 +271,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_b);
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[4], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -279,7 +279,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_results_a);
 
-   tag_strings[5] = malloc(max_str_buf_size);
+   tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[5], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->reduction_type,
@@ -330,7 +330,7 @@ tgt_point_search_data_new(unsigned num_points,
                           double (*coordinates_xyz)[3],
                           int * global_ids) {
 
-   struct tgt_point_search_data * data = malloc(num_points * sizeof(*data));
+   struct tgt_point_search_data * data = xmalloc(num_points * sizeof(*data));
 
    for (unsigned i = 0; i < num_points; ++i)
       init_tgt_search_data(
@@ -387,9 +387,9 @@ static void detect_local_points(struct intermediate_method_data * data) {
       unsigned curr_num_matched_global_ids = 0;
       unsigned num_subdomains;
 
-      matched_global_ids = malloc(num_global_ids * sizeof(*matched_global_ids));
-      local_ids = malloc(num_global_ids * sizeof(*local_ids));
-      subdomain_ids = malloc(num_global_ids * sizeof(*subdomain_ids));
+      matched_global_ids = xmalloc(num_global_ids * sizeof(*matched_global_ids));
+      local_ids = xmalloc(num_global_ids * sizeof(*local_ids));
+      subdomain_ids = xmalloc(num_global_ids * sizeof(*subdomain_ids));
 
       num_subdomains = yac_get_num_subdomains(domain);
 
@@ -503,8 +503,8 @@ static void generate_data_request(struct intermediate_method_data * data) {
    struct interpolation_method_nnn * method =
       (struct interpolation_method_nnn *)(data->method_stack[0]);
    unsigned num_pointsets = method->num_pointsets;
-   method->data_request[0] = malloc(num_pointsets *
-                                    sizeof(*(method->data_request[0])));
+   method->data_request[0] = xmalloc(num_pointsets *
+                                     sizeof(*(method->data_request[0])));
    struct interpolation_method_data_request * data_request =
       method->data_request[0];
    size_t num_interpolated_points = (size_t)(data->num_interpolated_points[0]);
@@ -523,7 +523,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
    size_t num_requested_points = 0;
 
    struct data_request_point * tmp_data_request_points =
-      malloc(MAX(1024, 256 * method->n) * sizeof(*tmp_data_request_points));
+      xmalloc(MAX(1024, 256 * method->n) * sizeof(*tmp_data_request_points));
 
    for (size_t i = 0; i < (num_interpolated_points + 255)/256; ++i) {
 
@@ -568,9 +568,9 @@ static void generate_data_request(struct intermediate_method_data * data) {
 
    data_request->num_values = (unsigned)num_requested_points;
    int * global_ids =
-      malloc(num_requested_points * sizeof(*(data_request->global_ids)));
+      xmalloc(num_requested_points * sizeof(*(data_request->global_ids)));
   int * ranks =
-      malloc(num_requested_points * sizeof(*(data_request->ranks)));
+      xmalloc(num_requested_points * sizeof(*(data_request->ranks)));
    data_request->global_ids = global_ids;
    data_request->ranks = ranks;
 
@@ -620,7 +620,7 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
          num_pointsets;
 
    unsigned * src_indices =
-      malloc(3  * num_interpolated_points * sizeof(*src_indices));
+      xmalloc(3  * num_interpolated_points * sizeof(*src_indices));
 
    for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
@@ -648,7 +648,7 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
    num_remote_points[points_idx] = data_request->num_values;
 
    // generate a plan to execute the interpolation
-   struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+   struct interpolation_plan_element * plan = xmalloc(1 * sizeof(*plan));
 
    yac_init_interpolation_plan_element_point(
       plan, num_interpolated_points, src_indices, num_remote_points,
@@ -728,7 +728,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
          num_pointsets;
 
    unsigned * src_indices =
-      malloc(
+      xmalloc(
          3 * num_src_per_tgt * num_interpolated_points * sizeof(*src_indices));
 
    unsigned * curr_src_indices = src_indices;
@@ -759,12 +759,12 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    }
 
    double * weights =
-      malloc(num_interpolated_points * num_src_per_tgt * sizeof(*weights));
+      xmalloc(num_interpolated_points * num_src_per_tgt * sizeof(*weights));
    unsigned * num_src_per_tgt_array =
-      malloc(num_interpolated_points * sizeof(*num_src_per_tgt_array));
+      xmalloc(num_interpolated_points * sizeof(*num_src_per_tgt_array));
    unsigned * num_remote_points =
       xcalloc(num_pointsets, sizeof(*num_remote_points));
-   double * distances = malloc(num_src_per_tgt * sizeof(*distances));
+   double * distances = xmalloc(num_src_per_tgt * sizeof(*distances));
 
    switch (reduction_type) {
 
@@ -860,10 +860,10 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
       case (NNN_RBF): {
 
          double * A =
-           malloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A));
+           xmalloc(num_src_per_tgt * num_src_per_tgt * sizeof(*A));
          double * distance_matrix = A;
          double * A_inv = A;
-         double * a = malloc(num_src_per_tgt * sizeof(*a));
+         double * a = xmalloc(num_src_per_tgt * sizeof(*a));
 
          for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
@@ -944,7 +944,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    num_remote_points[points_idx] = data_request->num_values;
 
    // generate a plan to execute the interpolation
-   struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+   struct interpolation_plan_element * plan = xmalloc(1 * sizeof(*plan));
 
    yac_init_interpolation_plan_element_wpointsum(
       plan, num_interpolated_points, src_indices, num_src_per_tgt_array,
@@ -1194,7 +1194,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): no point set "
                                   "data available", __FILE__, __LINE__);
 
-   struct interpolation_method_nnn * method = malloc(1 * sizeof(*method));
+   struct interpolation_method_nnn * method = xmalloc(1 * sizeof(*method));
 
    method->vtable = &interpolation_method_nnn_vtable;
    method->search = search;
@@ -1239,7 +1239,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
          // (+ 10) for unique_method_id
          // (+ 1)  for '\0'
 
-      unique_nnn_string = malloc(str_buf_size);
+      unique_nnn_string = xmalloc(str_buf_size);
       generate_tag_string(
          unique_nnn_string, str_buf_size, str_base_str, source_comp_name,
          target_comp_name, source_domain_name, target_domain_name, stack_name,
@@ -1345,7 +1345,7 @@ do_search_continue_nnn_2(void * user_data,
       num_tgt_points_to_interpolate;
 
    double (*tgt_coordinates_xyz)[3] =
-      malloc(num_tgt_points_to_interpolate * sizeof(*tgt_coordinates_xyz));
+      xmalloc(num_tgt_points_to_interpolate * sizeof(*tgt_coordinates_xyz));
    int * global_tgt_ids = data->global_ids;
    struct tgt_point_search_data * tgt_point_data =
       data->search_data.tgt_point_data;
@@ -1438,7 +1438,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
 
   // initialise data that is required for the nearest neighbourhood search
 
-  data = malloc(1 * sizeof(*data));
+  data = xmalloc(1 * sizeof(*data));
   data->method_stack = method;
   data->plan_stack = plan_stack;
   data->num_interpolated_points = num_interpolated_points;

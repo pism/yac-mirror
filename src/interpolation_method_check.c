@@ -88,7 +88,7 @@ yac_new_interpolation_method_check(func_constructor constructor_callback,
 
    struct interpolation_method_check * method;
 
-   method = malloc(1 * sizeof(*method));
+   method = xmalloc(1 * sizeof(*method));
 
    method->vtable = &interpolation_method_check_vtable;
    method->do_search_callback = do_search_callback;
@@ -223,7 +223,7 @@ static void interpolation_method_check_add_callback(
                     callback_lookup_table_size + 1);
 
   callback_lookup_table[callback_lookup_table_size].key =
-    malloc((strlen(key)+1) * sizeof(*key));
+    xmalloc((strlen(key)+1) * sizeof(*key));
   strcpy(callback_lookup_table[callback_lookup_table_size].key, key);
   callback_lookup_table[callback_lookup_table_size].type = type;
   callback_lookup_table[callback_lookup_table_size].value.callback = callback;

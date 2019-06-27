@@ -548,7 +548,7 @@ void yac_xml_get_transient_by_id(const int transient_id,
  *
  * Make sure to allocate memory for as many transient types as given by
  * @ref yac_xml_get_number_of_transients<br>
- * Example: \code yac_xml_transient * transients = malloc(number_of_transients * sizeof(yac_xml_transient)); \endcode
+ * Example: \code yac_xml_transient * transients = xmalloc(number_of_transients * sizeof(yac_xml_transient)); \endcode
  *
  * After using it, \ref yac_xml_free_xml_transients has to be called on
  * transients[].
@@ -619,7 +619,7 @@ void yac_xml_get_grid_by_id(const int grid_id, yac_xml_grid * grid);
  *
  * Make sure to allocate memory for as many transient types as given by
  * @ref yac_xml_get_number_of_grids<br>
- * Example: \code yac_xml_grid * grids = malloc(number_of_grids * sizeof(yac_xml_grid)); \endcode
+ * Example: \code yac_xml_grid * grids = xmalloc(number_of_grids * sizeof(yac_xml_grid)); \endcode
  *
  * After using it, \ref yac_xml_free_xml_grids has to be called on grid.
  *

@@ -259,7 +259,7 @@ generate_interpolation_method_spmap_tag(
                                                             // (+ 10) for unique_method_id
                                                             // (+ 1)  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
@@ -267,49 +267,49 @@ generate_interpolation_method_spmap_tag(
                        str_generator_string);
 
    char * tag_strings[7];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_header);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_data);
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_answer_header);
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_answer_data);
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[4], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_continue_barrier);
 
-   tag_strings[5] = malloc(max_str_buf_size);
+   tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[5], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_create_dist_dir);
 
-   tag_strings[6] = malloc(max_str_buf_size);
+   tag_strings[6] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[6], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
@@ -345,7 +345,7 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
                                         unsigned use_source_mask) {
 
   struct interpolation_method_spmap * method_spmap =
-    malloc (1 * sizeof(*method_spmap));
+    xmalloc (1 * sizeof(*method_spmap));
 
   method_spmap->vtable = &interpolation_method_spmap_vtable;
   method_spmap->finish_callback = NULL;
@@ -508,7 +508,7 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
   search_data->num_src_points = num_src_points;
 
   search_data->coordinates_xyz =
-    malloc(num_src_points * sizeof(*(search_data->coordinates_xyz)));
+    xmalloc(num_src_points * sizeof(*(search_data->coordinates_xyz)));
   for (unsigned i = 0; i < num_src_points; ++i) {
 
     search_data->coordinates_xyz[i][0] =
@@ -531,7 +531,7 @@ static void search_local(struct search_data * search_data,
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
-    malloc(num_src_points * sizeof(*num_local_point_ids));
+    xmalloc(num_src_points * sizeof(*num_local_point_ids));
 
   yac_point_sphere_part_search_NN(
     tgt_points.point_sphere_part, num_src_points, search_data->coordinates_xyz,
@@ -596,7 +596,7 @@ init_halo_cells(struct halo_cells ** halo_cells, unsigned * num_halo_cells,
       yac_get_num_total_halo_points(domain, subdomain_idx, CELL);
   }
 
-  tmp_halo_cells = malloc(tmp_num_halo_cells * sizeof(*tmp_halo_cells));
+  tmp_halo_cells = xmalloc(tmp_num_halo_cells * sizeof(*tmp_halo_cells));
   tmp_num_halo_cells = 0;
 
   struct grid_cell src_cell;
@@ -707,7 +707,7 @@ reorder_target_points(struct tgt_point_data tgt_points,
   unsigned i = 0;
 
   double (*tmp_coordinates_xyz)[3] =
-    malloc(tgt_points.num_tgt_points * sizeof(*tmp_coordinates_xyz));
+    xmalloc(tgt_points.num_tgt_points * sizeof(*tmp_coordinates_xyz));
 
   memcpy(tmp_coordinates_xyz, tgt_points.coordinates_xyz,
     tgt_points.num_tgt_points * sizeof(*tmp_coordinates_xyz));
@@ -764,9 +764,9 @@ check_for_remote_points(unsigned * num_remote_points,
     tmp_num_remote_points += results[i].num_src;
 
   int * tmp_remote_points =
-    malloc(tmp_num_remote_points * sizeof(*tmp_remote_points));
+    xmalloc(tmp_num_remote_points * sizeof(*tmp_remote_points));
   unsigned * tmp_remote_point_ranks =
-    malloc(tmp_num_remote_points * sizeof(*tmp_remote_points));
+    xmalloc(tmp_num_remote_points * sizeof(*tmp_remote_points));
 
   tmp_num_remote_points = 0;
 
@@ -866,7 +866,7 @@ generate_interpolation_plan_spmap(struct search_results * results,
 
   unsigned total_num_mapped_source_cells = 0;
   unsigned * num_src_per_tgt =
-    malloc(num_interpolated_points * sizeof(*num_src_per_tgt));
+    xmalloc(num_interpolated_points * sizeof(*num_src_per_tgt));
 
   for (unsigned i = 0; i < num_interpolated_points; ++i) {
     total_num_mapped_source_cells += results[i].num_src;
@@ -874,7 +874,7 @@ generate_interpolation_plan_spmap(struct search_results * results,
   }
 
   unsigned * src_indices =
-    malloc(3 * total_num_mapped_source_cells * sizeof(*src_indices));
+    xmalloc(3 * total_num_mapped_source_cells * sizeof(*src_indices));
   unsigned * curr_src_indices = src_indices;
   unsigned src_idx = 0;
 
@@ -921,7 +921,7 @@ generate_interpolation_plan_spmap(struct search_results * results,
     xcalloc(num_pointsets, sizeof(*num_remote_points_per_point_set));
   num_remote_points_per_point_set[points_idx] = num_remote_points;
 
-  struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+  struct interpolation_plan_element * plan = xmalloc(1 * sizeof(*plan));
    yac_init_interpolation_plan_element_pointsum(
     plan, num_interpolated_points, src_indices, num_src_per_tgt,
     num_remote_points_per_point_set, num_pointsets);
@@ -939,7 +939,7 @@ generate_data_request(unsigned num_remote_points, int * remote_points,
                       unsigned points_idx) {
 
   struct interpolation_method_data_request * data_request =
-    malloc(num_pointsets * sizeof(*data_request));
+    xmalloc(num_pointsets * sizeof(*data_request));
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
     data_request[i].num_values = 0;
@@ -1047,7 +1047,7 @@ alltoallv_distribute_results_callback(struct communicator * comm,
   int * recv_buffer = (int *)(msg.buffer);
 
   struct search_results * results =
-    malloc(data->tgt_points.num_tgt_points * sizeof(*results));
+    xmalloc(data->tgt_points.num_tgt_points * sizeof(*results));
 
   // unpack results
   for (unsigned i = 0; i < data->tgt_points.num_tgt_points; ++i) {
@@ -1166,11 +1166,11 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
 
   // allocate distributed data
   struct dist_dir_data * dist_dir_data =
-    malloc(num_tgt_global_ids * sizeof(*dist_dir_data));
+    xmalloc(num_tgt_global_ids * sizeof(*dist_dir_data));
   int * src_global_ids_buffer =
-    malloc(num_src_global_ids * sizeof(*src_global_ids_buffer));
+    xmalloc(num_src_global_ids * sizeof(*src_global_ids_buffer));
   unsigned * src_owner_buffer =
-    malloc(num_src_global_ids * sizeof(*src_owner_buffer));
+    xmalloc(num_src_global_ids * sizeof(*src_owner_buffer));
 
   for (unsigned i = 0; i < num_tgt_global_ids; ++i) {
     dist_dir_data[i].tgt_global_id = tgt_global_ids[i];
@@ -1307,7 +1307,7 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
   unsigned prev_send_buffer_size = 0;
   unsigned send_buffer_size = 0;
   unsigned * send_buffer_size_per_rank =
-    malloc(comm_size * sizeof(*send_buffer_size_per_rank));
+    xmalloc(comm_size * sizeof(*send_buffer_size_per_rank));
 
   recv_buffer = (int*)(msg.buffer);
   for (unsigned rank = 0; rank < comm_size; ++rank) {
@@ -1410,7 +1410,7 @@ generate_result_dist_dir(struct intermediate_method_data * data,
 
   unsigned buffer_size = 2 * comm_size + data->tgt_points.num_tgt_points +
                          2 * data->search_data.num_src_points;
-  int * send_buffer = malloc(buffer_size * sizeof(*send_buffer));
+  int * send_buffer = xmalloc(buffer_size * sizeof(*send_buffer));
 
   for (unsigned i = 0; i < comm_size; ++i)
     send_buffer[pack_offsets[i]++] = num_tgt_per_rank[i];
@@ -1725,8 +1725,8 @@ pack_and_send_requests(struct intermediate_method_data * data) {
     yac_comm_pack_size(5, COMM_DBLE, domain_comm); // bnd_circle
 
   int send_buffer_size = src_point_pack_size * total_num_points_to_send;
-  char * send_buffer = malloc(send_buffer_size);
-  int * position = malloc(domain_size * sizeof(*position));
+  char * send_buffer = xmalloc(send_buffer_size);
+  int * position = xmalloc(domain_size * sizeof(*position));
   int accum = 0;
 
   for (unsigned i = 0; i < domain_size; ++i) {
@@ -1851,7 +1851,7 @@ pack_and_send_search_request_answer(
     }
   }
 
-  char * buffer = malloc(buffer_size);
+  char * buffer = xmalloc(buffer_size);
   int position = 0;
 
   curr_src_point_data = search_data->src_point_data;
@@ -1930,12 +1930,12 @@ recv_search_request_cont_callback(struct communicator * comm,
 
   search_data.num_src_points = msg.count / src_point_pack_size;
   search_data.src_point_data =
-    malloc(search_data.num_src_points * sizeof(*(search_data.src_point_data)));
+    xmalloc(search_data.num_src_points * sizeof(*(search_data.src_point_data)));
 
   int position = 0;
 
   search_data.coordinates_xyz =
-    malloc(search_data.num_src_points * sizeof(*(search_data.coordinates_xyz)));
+    xmalloc(search_data.num_src_points * sizeof(*(search_data.coordinates_xyz)));
 
   // unpack and initialise search_data
   for (unsigned i = 0; i < search_data.num_src_points; ++i) {
@@ -2031,7 +2031,7 @@ do_search_interpolation_method_spmap(
   // initialise intermediate method data
 
   struct intermediate_method_data * data =
-    (struct intermediate_method_data *)malloc(1 * sizeof(*data));
+    (struct intermediate_method_data *)xmalloc(1 * sizeof(*data));
 
   data->method_stack = method;
   data->plan_stack = plan_stack;
@@ -2064,7 +2064,7 @@ do_search_interpolation_method_spmap(
   // set up receive for requests from other processes
   {
     struct search_request_user_data * search_request_data =
-      malloc(1*sizeof(*search_request_data));
+      xmalloc(1*sizeof(*search_request_data));
     search_request_data->tgt_points = data->tgt_points;
     search_request_data->halo_cells = halo_cells;
     search_request_data->num_halo_cells = num_halo_cells;

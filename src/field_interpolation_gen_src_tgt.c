@@ -115,7 +115,7 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
 
    struct field_interpolation_gen_src_tgt * inter_src_tgt;
 
-   inter_src_tgt = malloc(1 * sizeof(*inter_src_tgt));
+   inter_src_tgt = xmalloc(1 * sizeof(*inter_src_tgt));
    inter_src_tgt->vtable = &field_interpolation_gen_src_tgt_vtable;
 
    for (int i = 0; i < 2; ++i) {
@@ -198,7 +198,7 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
    else order = cmp_field_names > 0;
 
    struct field_interpolation_gen_src_tgt * inter_src_tgt =
-      malloc(1 * sizeof(*inter_src_tgt));
+      xmalloc(1 * sizeof(*inter_src_tgt));
 
    inter_src_tgt->vtable = &field_interpolation_gen_src_tgt_vtable;
 
@@ -244,7 +244,7 @@ field_interpolation_gen_src_tgt_get_field_interpolation
    struct field_interpolation_src_tgt * interp_src_tgt;
 
    interp_gen_src_tgt = (struct field_interpolation_gen_src_tgt *)interpolation_gen;
-   interp_src_tgt = malloc(1 * sizeof(*interp_src_tgt));
+   interp_src_tgt = xmalloc(1 * sizeof(*interp_src_tgt));
 
    interp_src_tgt->vtable = &field_interpolation_src_tgt_vtable;
    interp_src_tgt->inter_src =

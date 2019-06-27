@@ -267,7 +267,7 @@ generate_interpolation_method_file_tag(
                                                          // (+ 10) for unique_method_id
                                                          // (+ 1)  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -276,7 +276,7 @@ generate_interpolation_method_file_tag(
                        str_generator_string);
 
    char * tag_strings[12];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -284,7 +284,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_tgt_indices_alltoall);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -292,7 +292,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_cell);
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -300,7 +300,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_corner);
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -308,7 +308,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_edge);
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[4], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -316,7 +316,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_tgt_location_bcast);
 
-   tag_strings[5] = malloc(max_str_buf_size);
+   tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[5], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -324,7 +324,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_link_data_alltoall_1);
 
-   tag_strings[6] = malloc(max_str_buf_size);
+   tag_strings[6] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[6], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -332,7 +332,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_link_data_alltoall_2);
 
-   tag_strings[7] = malloc(max_str_buf_size);
+   tag_strings[7] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[7], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -340,7 +340,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_link_results_alltoall);
 
-   tag_strings[8] = malloc(max_str_buf_size);
+   tag_strings[8] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[8], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -348,7 +348,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_fixed_data_alltoall);
 
-   tag_strings[9] = malloc(max_str_buf_size);
+   tag_strings[9] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[9], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -356,7 +356,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_fixed_data_fixed_value_bcast);
 
-   tag_strings[10] = malloc(max_str_buf_size);
+   tag_strings[10] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[10], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -364,7 +364,7 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_fixed_data_num_fixed_bcast);
 
-   tag_strings[11] = malloc(max_str_buf_size);
+   tag_strings[11] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[11], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -475,7 +475,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   char * version;
   status = nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len);
   if (status != NC_NOERR) handle_error(status);
-  version = malloc(version_len + 1);
+  version = xmalloc(version_len + 1);
   version[version_len] = '\0';
   status = nc_get_att_text(ncid, NC_GLOBAL, "version", version);
   if (status != NC_NOERR) handle_error(status);
@@ -494,7 +494,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   char * grid_name;
   status = nc_inq_attlen(ncid, NC_GLOBAL, "src_grid_name", &grid_name_len);
   if (status != NC_NOERR) handle_error(status);
-  grid_name = malloc(grid_name_len + 1);
+  grid_name = xmalloc(grid_name_len + 1);
   grid_name[grid_name_len] = '\0';
   status = nc_get_att_text(ncid, NC_GLOBAL, "src_grid_name", grid_name);
   if (status != NC_NOERR) handle_error(status);
@@ -512,7 +512,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   status = nc_inq_attlen(ncid, NC_GLOBAL, "dst_grid_name", &grid_name_len);
   if (status != NC_NOERR) handle_error(status);
-  grid_name = malloc(grid_name_len + 1);
+  grid_name = xmalloc(grid_name_len + 1);
   grid_name[grid_name_len] = '\0';
   status = nc_get_att_text(ncid, NC_GLOBAL, "dst_grid_name", grid_name);
   if (status != NC_NOERR) handle_error(status);
@@ -533,7 +533,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   var_id = NC_GLOBAL;
   status = nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len);
   if (status != NC_NOERR) handle_error(status);
-  str_link = malloc(str_link_len + 1);
+  str_link = xmalloc(str_link_len + 1);
   str_link[str_link_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "contains_links", str_link);
   if (status != NC_NOERR) handle_error(status);
@@ -608,7 +608,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   // get source locations
   enum yac_location * tmp_src_locations =
-    malloc(num_pointsets * sizeof(*tmp_src_locations));
+    xmalloc(num_pointsets * sizeof(*tmp_src_locations));
   status = nc_inq_varid(ncid, "src_locations", &var_id);
   if (status != NC_NOERR) handle_error(status);
 
@@ -667,7 +667,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   // get number of links per pointset
   unsigned * num_links_per_pointset =
-    malloc(num_pointsets * sizeof(*num_links_per_pointset));
+    xmalloc(num_pointsets * sizeof(*num_links_per_pointset));
   status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
   if (status != NC_NOERR) handle_error(status);
   status = nc_get_var_uint(ncid, var_id, num_links_per_pointset);
@@ -680,7 +680,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   *num_links = count;
 
-  *links = malloc(count * sizeof(**links));
+  *links = xmalloc(count * sizeof(**links));
 
   if (count > 0) {
     unsigned points_idx = 0, points_idx_offset = 0;
@@ -710,7 +710,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   free(num_links_per_pointset);
 
   // get links
-  int * address = malloc(count * sizeof(*address));
+  int * address = xmalloc(count * sizeof(*address));
   status = nc_inq_varid(ncid, "src_address", &var_id);
   if (status != NC_NOERR) handle_error(status);
   status = nc_get_vara_int(ncid, var_id, &offset, &count, address);
@@ -726,7 +726,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
     (*links)[i].tgt_idx = address[i] - 1;
   free(address);
 
-  double * weights = malloc(count * sizeof(*weights));
+  double * weights = xmalloc(count * sizeof(*weights));
 
   status = nc_inq_varid(ncid, "remap_matrix", &var_id);
   if (status != NC_NOERR) handle_error(status);
@@ -762,7 +762,7 @@ reorder_target_points(struct interpolation_method_file * method_file,
     if (flags[i] != (unsigned)-1)
       tmp_num_interpolated_points[flags[i]]++;
 
-  unsigned * offsets = malloc((num_fixed_values + 2) * sizeof(*offsets));
+  unsigned * offsets = xmalloc((num_fixed_values + 2) * sizeof(*offsets));
   unsigned tmp_num_remaining_points = tmp_num_interpolated_points[0];
   unsigned total_num_interpolated_points = tmp_num_interpolated_points[1];
 
@@ -782,11 +782,11 @@ reorder_target_points(struct interpolation_method_file * method_file,
   unsigned new_num_global_tgt_ids =
     tmp_num_remaining_points + total_num_interpolated_points;
   int * new_global_tgt_ids =
-    malloc(new_num_global_tgt_ids * sizeof(*new_global_tgt_ids));
+    xmalloc(new_num_global_tgt_ids * sizeof(*new_global_tgt_ids));
   unsigned have_coordinates = (method_file->coordinates_xyz != NULL);
   double (*new_coordinates_xyz)[3] =
     (have_coordinates)?
-    (malloc(new_num_global_tgt_ids * sizeof(*new_coordinates_xyz))):(NULL);
+    (xmalloc(new_num_global_tgt_ids * sizeof(*new_coordinates_xyz))):(NULL);
 
   for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i) {
 
@@ -849,7 +849,7 @@ lookup_local_global_src_ids(struct link_data * links, unsigned num_links,
   unsigned num_local_src_indices = 0;
 
   struct link_data_reorder * links_reorder =
-    malloc(num_links * sizeof(*links_reorder));
+    xmalloc(num_links * sizeof(*links_reorder));
 
   for (unsigned i = 0; i < num_links; ++i) {
 
@@ -874,7 +874,7 @@ lookup_local_global_src_ids(struct link_data * links, unsigned num_links,
 
   unsigned * num_local_points_per_pointset =
     xcalloc(num_pointsets, sizeof(*num_local_points_per_pointset));
-  int * src_indices = malloc(num_local_src_indices * sizeof(*src_indices));
+  int * src_indices = xmalloc(num_local_src_indices * sizeof(*src_indices));
 
   for (unsigned i = 0; i < num_local_src_indices; ++i) {
 
@@ -884,10 +884,10 @@ lookup_local_global_src_ids(struct link_data * links, unsigned num_links,
 
   unsigned num_subdomains = yac_get_num_subdomains(domain);
 
-  unsigned * matching_ids_idx = malloc(num_local_src_indices *
-                                       sizeof(*matching_ids_idx));
-  unsigned * temp_local_src_ids = malloc(num_local_src_indices *
-                                         sizeof(*temp_local_src_ids));
+  unsigned * matching_ids_idx = xmalloc(num_local_src_indices *
+                                        sizeof(*matching_ids_idx));
+  unsigned * temp_local_src_ids = xmalloc(num_local_src_indices *
+                                          sizeof(*temp_local_src_ids));
   unsigned num_matching_ids;
 
   for (unsigned i = 0, offset = 0; i < num_pointsets;
@@ -924,7 +924,7 @@ generate_data_request(struct interpolation_method_file * method_file,
 
   // initialise data request
   method_file->data_request[0] =
-    malloc(method_file->num_pointsets * sizeof(*(method_file->data_request[0])));
+    xmalloc(method_file->num_pointsets * sizeof(*(method_file->data_request[0])));
   struct interpolation_method_data_request * data_request =
     method_file->data_request[0];
 
@@ -949,10 +949,10 @@ generate_data_request(struct interpolation_method_file * method_file,
 
   if (total_remote_src_indices == 0) return;
 
-  int * remote_src_indices = malloc(total_remote_src_indices *
-                                    sizeof(*remote_src_indices));
+  int * remote_src_indices = xmalloc(total_remote_src_indices *
+                                     sizeof(*remote_src_indices));
   unsigned * remote_src_indices_orig_pos =
-    malloc(total_remote_src_indices * sizeof(*remote_src_indices_orig_pos));
+    xmalloc(total_remote_src_indices * sizeof(*remote_src_indices_orig_pos));
 
   for (unsigned i = 0, j = 0; i < num_links; ++i) {
     if (links[i].rank != -1) {
@@ -965,8 +965,8 @@ generate_data_request(struct interpolation_method_file * method_file,
   yac_quicksort_index(remote_src_indices, total_remote_src_indices,
                       (int*)remote_src_indices_orig_pos);
 
-  unsigned * ranks = malloc(total_remote_src_indices * sizeof(*ranks));
-  unsigned * points_idx = malloc(total_remote_src_indices * sizeof(*points_idx)); 
+  unsigned * ranks = xmalloc(total_remote_src_indices * sizeof(*ranks));
+  unsigned * points_idx = xmalloc(total_remote_src_indices * sizeof(*points_idx)); 
 
   unsigned num_unique_src_indices = 1;
   local_src_ids[remote_src_indices_orig_pos[0]] = 0;
@@ -1004,9 +1004,9 @@ generate_data_request(struct interpolation_method_file * method_file,
 
       data_request[i].num_values = 0;
       data_request[i].global_ids =
-        malloc(num_values * sizeof(*(data_request[i].global_ids)));
+        xmalloc(num_values * sizeof(*(data_request[i].global_ids)));
       data_request[i].ranks =
-        malloc(num_values * sizeof(*(data_request[i].ranks)));
+        xmalloc(num_values * sizeof(*(data_request[i].ranks)));
     }
   }
 
@@ -1034,7 +1034,7 @@ generate_interpolation_plan_wpointsum(
 
   if (num_links == 0) return NULL;
 
-  unsigned * src_indices = malloc(3 * num_links * sizeof(*src_indices));
+  unsigned * src_indices = xmalloc(3 * num_links * sizeof(*src_indices));
 
   for (unsigned i = 0; i < num_links; ++i) {
 
@@ -1045,8 +1045,8 @@ generate_interpolation_plan_wpointsum(
     src_indices[3 * i + 2] = local_src_ids[i];
   }
 
-  struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
-  double * weights = malloc(num_links * sizeof(*weights));
+  struct interpolation_plan_element * plan = xmalloc(1 * sizeof(*plan));
+  double * weights = xmalloc(num_links * sizeof(*weights));
 
   for (unsigned i = 0; i < num_links; ++i) weights[i] = links[i].weight;
 
@@ -1097,7 +1097,7 @@ generate_interpolation_plan(struct interpolation_method_file * method_file,
     for (unsigned i = 0; i < results->num_fixed_values; ++i) {
       if (num_interpolated_points_fixed[i] > 0) {
         struct interpolation_plan_element * plan_fixed =
-          malloc(1 * sizeof(*plan_fixed));
+          xmalloc(1 * sizeof(*plan_fixed));
         yac_init_interpolation_plan_element_fixed(
           plan_fixed, num_interpolated_points_fixed[i],
           results->fixed_values[i]);
@@ -1107,13 +1107,13 @@ generate_interpolation_plan(struct interpolation_method_file * method_file,
   }
 
   struct interpolation_plan_element ** plans =
-    malloc((has_links + num_used_fixed_values) * sizeof(*plans));
+    xmalloc((has_links + num_used_fixed_values) * sizeof(*plans));
 
   if (has_links) plans[0] = plan_wpointsum;
 
   for (unsigned i = 0, offset = has_links; i < results->num_fixed_values; ++i) {
     if (num_interpolated_points_fixed[i] != 0) {
-      plans[offset] = malloc(1 * sizeof(**plans));
+      plans[offset] = xmalloc(1 * sizeof(**plans));
       yac_init_interpolation_plan_element_fixed(
         plans[offset], num_interpolated_points_fixed[i],
         results->fixed_values[i]);
@@ -1122,7 +1122,7 @@ generate_interpolation_plan(struct interpolation_method_file * method_file,
   }
 
   struct interpolation_plan_element * plan_coll =
-    malloc(1 * sizeof(*plan_coll));
+    xmalloc(1 * sizeof(*plan_coll));
   yac_init_interpolation_plan_element_collection(
     plan_coll, has_links + num_used_fixed_values, plans);
 
@@ -1149,7 +1149,7 @@ merge_flags(struct intermediate_results * results) {
   struct interpolation_method_file * method_file = results->method_file;
 
   unsigned * merged_flags =
-    malloc(method_file->num_global_tgt_ids * sizeof(*merged_flags));
+    xmalloc(method_file->num_global_tgt_ids * sizeof(*merged_flags));
 
   for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i) {
     switch(results->link_flags[i]) {
@@ -1222,10 +1222,10 @@ finalise_results(struct intermediate_results * results,
 
   // subdomain id for each source point required for the interpolation
   unsigned * subdomain_ids =
-    malloc(results->num_links * sizeof(*subdomain_ids));
+    xmalloc(results->num_links * sizeof(*subdomain_ids));
   // local index for each source point required for the interpolation
   unsigned * local_src_ids =
-    malloc(results->num_links * sizeof(*local_src_ids));
+    xmalloc(results->num_links * sizeof(*local_src_ids));
 
   //--------------------------------------------------------------------
   // the link data contains only global ids
@@ -1242,7 +1242,7 @@ finalise_results(struct intermediate_results * results,
   // generate data request and prepare local indices
   //--------------------------------------------------------------------
   unsigned * num_remote_points_per_pointset =
-    malloc(method_file->num_pointsets * sizeof(*num_remote_points_per_pointset));
+    xmalloc(method_file->num_pointsets * sizeof(*num_remote_points_per_pointset));
   generate_data_request(method_file, results->links, results->num_links,
                         local_src_ids, num_remote_points_per_pointset);
   //--------------------------------------------------------------------
@@ -1300,7 +1300,7 @@ link_results_alltoall_callback(struct communicator * comm,
 
   struct interpolation_method_file * method_file = results->method_file;
 
-  unsigned * flags = malloc(method_file->num_global_tgt_ids * sizeof(*flags));
+  unsigned * flags = xmalloc(method_file->num_global_tgt_ids * sizeof(*flags));
   struct link_data * links = NULL;
   size_t links_array_size = 0;
 
@@ -1437,7 +1437,7 @@ process_tgt_requests_links(struct intermediate_results * results) {
   for (; req_idx < num_req; ++req_idx)
     send_size_per_rank[tgt_req[req_idx].rank] += uint_pack_size;
 
-  unsigned * offsets = malloc(comm_size * sizeof(*offsets));
+  unsigned * offsets = xmalloc(comm_size * sizeof(*offsets));
   int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
   unsigned send_buffer_size = 0;
 
@@ -1446,7 +1446,7 @@ process_tgt_requests_links(struct intermediate_results * results) {
     send_buffer_size += send_size_per_rank[i];
   }
 
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   // pack answers
   for (req_idx = 0, link_idx = 0; req_idx < num_req; ++req_idx) {
@@ -1653,7 +1653,7 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
     if (flags[i] != 0)
       send_size_per_rank[tgt_req[i].rank] += fixed_data_pack_size;
 
-  int * offsets = malloc(comm_size * sizeof(*offsets));
+  int * offsets = xmalloc(comm_size * sizeof(*offsets));
   int * positions = xcalloc(comm_size, sizeof(*positions));
   unsigned send_buffer_size = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
@@ -1663,7 +1663,7 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
     send_buffer_size += send_size_per_rank[i];
   }
 
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   for (unsigned i = 0; i < comm_size; ++i) {
     if (send_size_per_rank[i] == 0) continue;
@@ -1746,7 +1746,7 @@ process_tgt_requests(struct interpolation_method_file * method_file) {
                                __FILE__, __LINE__);
   }
 
-  struct intermediate_results * results = malloc(1 * sizeof(*results));
+  struct intermediate_results * results = xmalloc(1 * sizeof(*results));
 
   results->method_file = method_file;
   results->links = NULL;
@@ -1933,7 +1933,7 @@ finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
     send_size_per_rank[rank] += link_pack_size;
   }
 
-  unsigned * offsets = malloc(comm_size * sizeof(*offsets));
+  unsigned * offsets = xmalloc(comm_size * sizeof(*offsets));
   int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
 
   unsigned accum = 0;
@@ -1943,7 +1943,7 @@ finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
   }
 
   unsigned send_buffer_size = num_links * link_pack_size;
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   // pack links into the send buffer
   for (unsigned i = 0; i < num_links; ++i) {
@@ -2101,7 +2101,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
     send_size_per_rank[links[i].rank] += link_pack_size;
   }
 
-  unsigned * offsets = malloc(comm_size * sizeof(*offsets));
+  unsigned * offsets = xmalloc(comm_size * sizeof(*offsets));
   int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
   unsigned accum = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
@@ -2110,7 +2110,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
   }
 
   unsigned send_buffer_size = link_pack_size * num_links;
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   // pack links into the send buffer
   for (unsigned i = 0; i < num_links; ++i) {
@@ -2236,7 +2236,7 @@ fixed_data_fixed_value_bcast_callback(struct communicator * comm,
 
   unsigned buffer_size =
     temp_data->num_fixed_values * sizeof(*temp_data->fixed_values);
-  temp_data->fixed_values = malloc(buffer_size);
+  temp_data->fixed_values = xmalloc(buffer_size);
   memcpy(temp_data->fixed_values, msg.buffer, buffer_size);
 
   unsigned comm_size = yac_get_comm_size(comm);
@@ -2303,7 +2303,7 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
   var_id = NC_GLOBAL;
   status = nc_inq_attlen(ncid, var_id, "contains_fixed_dst", &str_fixed_len);
   if (status != NC_NOERR) handle_error(status);
-  str_fixed = malloc(str_fixed_len + 1);
+  str_fixed = xmalloc(str_fixed_len + 1);
   str_fixed[str_fixed_len] = '\0';
   status = nc_get_att_text(ncid, var_id, "contains_fixed_dst", str_fixed);
   if (status != NC_NOERR) handle_error(status);
@@ -2335,10 +2335,10 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
   status = nc_inq_dimlen(ncid, dimid, &num_fixed_tgt);
   if (status != NC_NOERR) handle_error(status);
 
-  *fixed_values = malloc(num_fixed_values_ * sizeof(*fixed_values));
+  *fixed_values = xmalloc(num_fixed_values_ * sizeof(*fixed_values));
   *num_tgt_indices_per_fixed_value =
-    malloc(num_fixed_values_ * sizeof(*num_tgt_indices_per_fixed_value));
-  *global_tgt_indices = malloc(num_fixed_tgt * sizeof(*global_tgt_indices));
+    xmalloc(num_fixed_values_ * sizeof(*num_tgt_indices_per_fixed_value));
+  *global_tgt_indices = xmalloc(num_fixed_tgt * sizeof(*global_tgt_indices));
 
   // read data
   status = nc_inq_varid(ncid, "fixed_values", &var_id);
@@ -2428,7 +2428,7 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   }
 
   int * positions = xcalloc(comm_size, sizeof(*positions));
-  unsigned * offsets = malloc(comm_size * sizeof(*offsets));
+  unsigned * offsets = xmalloc(comm_size * sizeof(*offsets));
   int * pack_sizes = xcalloc(comm_size, sizeof(*pack_sizes));
 
   int accum = 0;
@@ -2437,7 +2437,7 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
     accum += send_size_per_rank[i];
   }
 
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   // pack global target indices
   for (unsigned i = 0, k = 0; i < num_fixed_values; ++i) {
@@ -2537,8 +2537,8 @@ static void src_indices_alltoall_callback(
   unsigned num_src_indices = msg.count / 2;
 
   temp_data->dist_src_indices[dist_src_indices_idx].data =
-    malloc(num_src_indices *
-           sizeof(*(temp_data->dist_src_indices[dist_src_indices_idx].data)));
+    xmalloc(num_src_indices *
+            sizeof(*(temp_data->dist_src_indices[dist_src_indices_idx].data)));
 
   int * recv_buffer = msg.buffer;
 
@@ -2583,8 +2583,8 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
     total_num_src_indices -= yac_get_num_total_halo_points(domain, i, location);
   }
 
-  int * src_indices = malloc(total_num_src_indices * sizeof(*src_indices));
-  int * ranks = malloc(total_num_src_indices * sizeof(*ranks));
+  int * src_indices = xmalloc(total_num_src_indices * sizeof(*src_indices));
+  int * ranks = xmalloc(total_num_src_indices * sizeof(*ranks));
   unsigned * num_points_per_rank =
     xcalloc(comm_size, sizeof(*num_points_per_rank));
 
@@ -2605,7 +2605,7 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
   // sort source indices based on the ranks they are assigned to
   yac_quicksort_index(ranks, total_num_src_indices, src_indices);
 
-  int * send_buffer = malloc(2 * total_num_src_indices * sizeof(*send_buffer));
+  int * send_buffer = xmalloc(2 * total_num_src_indices * sizeof(*send_buffer));
 
   for (unsigned i = 0; i < total_num_src_indices; ++i) {
     send_buffer[2 * i + 0] = src_indices[i];
@@ -2654,14 +2654,14 @@ yac_new_interpolation_method_file(struct global_search * search,
                                   unsigned io_proc_step) {
 
   struct interpolation_method_file * method_file =
-    malloc(1 * sizeof(*method_file));
+    xmalloc(1 * sizeof(*method_file));
 
   method_file->vtable = &interpolation_method_file_vtable;
   method_file->finish_callback = NULL;
   method_file->finish_user_data = NULL;
   method_file->search = search;
   method_file->domain = domain;
-  method_file->src_locations = malloc(num_pointsets * sizeof(*(src_locations)));
+  method_file->src_locations = xmalloc(num_pointsets * sizeof(*(src_locations)));
   memcpy(method_file->src_locations, src_locations,
          num_pointsets * sizeof(*(src_locations)));
   method_file->num_pointsets = num_pointsets;
@@ -2681,7 +2681,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   struct communicator * comm = yac_get_domain_comm(method_file->domain);
 
   struct intermediate_method_file_data_link * temp_data_link =
-    malloc(1 * sizeof(*temp_data_link));
+    xmalloc(1 * sizeof(*temp_data_link));
 
   temp_data_link->method_file = method_file;
   temp_data_link->comm = comm;
@@ -2699,8 +2699,8 @@ yac_new_interpolation_method_file(struct global_search * search,
     }
     temp_data_link->num_locations = cell_flag + corner_flag + edge_flag;
     temp_data_link->dist_src_indices =
-      malloc(temp_data_link->num_locations *
-             sizeof(*(temp_data_link->dist_src_indices)));
+      xmalloc(temp_data_link->num_locations *
+              sizeof(*(temp_data_link->dist_src_indices)));
     if (cell_flag)
       temp_data_link->dist_src_indices[0].location = CELL;
     if (corner_flag)
@@ -2739,7 +2739,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   setup_dist_link_data(temp_data_link, ncid);
 
   struct intermediate_method_file_data_fixed * temp_data_fixed =
-    malloc(1 * sizeof(*temp_data_fixed));
+    xmalloc(1 * sizeof(*temp_data_fixed));
 
   temp_data_fixed->method_file = method_file;
   temp_data_fixed->comm = comm;
@@ -2770,8 +2770,8 @@ static void tgt_indices_alltoall_callback(
   unsigned num_tgt_indices = msg.count / 2;
 
   method_file->dist_tgt_indices.data =
-    malloc(num_tgt_indices *
-           sizeof(*(method_file->dist_tgt_indices.data)));
+    xmalloc(num_tgt_indices *
+            sizeof(*(method_file->dist_tgt_indices.data)));
 
   int * recv_buffer = msg.buffer;
 
@@ -2815,7 +2815,7 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
   unsigned comm_size = yac_get_comm_size(comm);
 
   struct tgt_reorder_data * tgt_data =
-    malloc(num_global_tgt_ids * sizeof(*tgt_data));
+    xmalloc(num_global_tgt_ids * sizeof(*tgt_data));
   unsigned * num_points_per_rank =
     xcalloc(comm_size, sizeof(*num_points_per_rank));
 
@@ -2838,7 +2838,7 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
   qsort(tgt_data, num_global_tgt_ids, sizeof(*tgt_data),
         compare_tgt_reorder_data);
 
-  int * send_buffer = malloc(2 * num_global_tgt_ids * sizeof(*send_buffer));
+  int * send_buffer = xmalloc(2 * num_global_tgt_ids * sizeof(*send_buffer));
 
   for (unsigned i = 0; i < num_global_tgt_ids; ++i) {
 

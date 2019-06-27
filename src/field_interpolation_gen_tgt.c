@@ -306,7 +306,7 @@ yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
    max_str_buf_size += strlen(source_field_name);
    max_str_buf_size += strlen(target_field_name) + 1;
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name,
@@ -314,7 +314,7 @@ yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
 
    char * tag_strings[1];
 
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        source_field_name, target_field_name,
@@ -361,10 +361,10 @@ static void receive_interpolation_results_callback(
    mapping_on_src->total_recv_buffer_size += msg.count;
    curr_recv_msg->rank = msg.src_rank;
 
-   unsigned * recv_points = malloc(msg.count * sizeof(*recv_points));
+   unsigned * recv_points = xmalloc(msg.count * sizeof(*recv_points));
    size_t * num_recv_points_per_subdomain =
-      malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain));
-   unsigned * matching_ids_idx = malloc(msg.count * sizeof(*matching_ids_idx));
+      xmalloc(num_subdomains * sizeof(*num_recv_points_per_subdomain));
+   unsigned * matching_ids_idx = xmalloc(msg.count * sizeof(*matching_ids_idx));
 
    unsigned offset = 0;
 
@@ -401,7 +401,7 @@ static void receive_interpolation_results_callback(
    }
 
    size_t * num_recv_points_per_subdomain_ =
-      malloc(num_subdomains * sizeof(*num_recv_points_per_subdomain_));
+      xmalloc(num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    curr_recv_msg->list_from =
@@ -451,7 +451,7 @@ static void pack_points_data_cell(
    if (*has_coordinates)
       max_buffer_size +=
          yac_comm_pack_size(3 * *num_points_to_send, COMM_DBLE, comm);
-   *buffer = malloc(max_buffer_size);
+   *buffer = xmalloc(max_buffer_size);
    *buffer_size = 0;
 
    if (search_results == NULL) return;
@@ -753,7 +753,7 @@ static void send_interpolation_data(
 
    if (interp_tgt->interp_data->mapping_on_source) {
 
-      struct temp_search_data * search_data = malloc(1 * sizeof(*search_data));
+      struct temp_search_data * search_data = xmalloc(1 * sizeof(*search_data));
       search_data->local_domain = yac_get_local_domain(search);
       search_data->point_location = point_location;
       search_data->interp_tgt = interp_tgt;
@@ -826,7 +826,7 @@ generate_receive_data(struct mapping_data_tgt * mapping_on_tgt,
     if (recv_count_per_rank[i] != 0) ++num_recv_messages;
 
   mapping_on_tgt->recv.msgs =
-    malloc(num_recv_messages * sizeof(*(mapping_on_tgt->recv.msgs)));
+    xmalloc(num_recv_messages * sizeof(*(mapping_on_tgt->recv.msgs)));
   mapping_on_tgt->recv.num_msgs = num_recv_messages;
 
   unsigned total_buffer_size = 0;
@@ -884,11 +884,11 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
     link_data->num_links_per_point
       = xcalloc(num_linked_points, sizeof(*(link_data->num_links_per_point)));
     link_data->src_indices
-      = malloc(num_links * sizeof(*(link_data->src_indices)));
+      = xmalloc(num_links * sizeof(*(link_data->src_indices)));
     link_data->tgt_indices
-      = malloc(num_linked_points * sizeof(*(link_data->tgt_indices)));
+      = xmalloc(num_linked_points * sizeof(*(link_data->tgt_indices)));
     link_data->weights
-      = malloc(num_links * sizeof(*(link_data->weights)));
+      = xmalloc(num_links * sizeof(*(link_data->weights)));
     link_data->num_points = num_linked_points;
     link_data->num_weights_per_link = temp_interp_data->num_weights_per_link;
 
@@ -931,8 +931,8 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
     unsigned tgt_indices_array_size = 0;
     unsigned num_tgt_indices = 0;
     mapping_on_tgt->fixed.values =
-      malloc(num_subdomains * temp_interp_data->num_fixed *
-             sizeof(*(mapping_on_tgt->fixed.values)));
+      xmalloc(num_subdomains * temp_interp_data->num_fixed *
+              sizeof(*(mapping_on_tgt->fixed.values)));
     mapping_on_tgt->fixed.num_points_per_value =
       xcalloc(num_subdomains * temp_interp_data->num_fixed,
               sizeof(*(mapping_on_tgt->fixed.num_points_per_value)));
@@ -1076,9 +1076,9 @@ finalise_interp_data(struct temp_interp_data * temp_interp_data) {
     ++total_buffer_size;
 
     src_index_to_collection_offset =
-      malloc(total_buffer_size * sizeof(*src_index_to_collection_offset));
+      xmalloc(total_buffer_size * sizeof(*src_index_to_collection_offset));
     src_index_to_collection_stride =
-      malloc(total_buffer_size * sizeof(*src_index_to_collection_stride));
+      xmalloc(total_buffer_size * sizeof(*src_index_to_collection_stride));
 
     // generate receive data
     generate_receive_data(&(interp_tgt->interp_data->mapping_on.tgt),
@@ -1157,14 +1157,14 @@ static void unpack_link_data(
     num_packed_links = (size_t)num_packed_links_;
   }
 
-  int * src_indices = malloc(num_packed_links * sizeof(*src_indices));
+  int * src_indices = xmalloc(num_packed_links * sizeof(*src_indices));
   int * global_target_ids =
-    malloc(num_packed_links * sizeof(*global_target_ids));
+    xmalloc(num_packed_links * sizeof(*global_target_ids));
   unsigned * pointset_indices =
-    malloc(num_packed_links * sizeof(*pointset_indices));
+    xmalloc(num_packed_links * sizeof(*pointset_indices));
   double * weights =
-    malloc(num_packed_links * num_weights_per_link * sizeof(*weights));
-  int * orig_pos = malloc(num_packed_links * sizeof(*orig_pos));
+    xmalloc(num_packed_links * num_weights_per_link * sizeof(*weights));
+  int * orig_pos = xmalloc(num_packed_links * sizeof(*orig_pos));
 
   // unpack link data
   for (size_t i = 0; i < num_packed_links; ++i) {
@@ -1180,9 +1180,9 @@ static void unpack_link_data(
     orig_pos[i] = (int)i;
   }
 
-  unsigned * local_ids = malloc(num_packed_links * sizeof(*local_ids));
+  unsigned * local_ids = xmalloc(num_packed_links * sizeof(*local_ids));
   unsigned * matching_ids_idx =
-    malloc(num_packed_links * sizeof(*matching_ids_idx));
+    xmalloc(num_packed_links * sizeof(*matching_ids_idx));
 
   yac_quicksort_index(global_target_ids, (int)num_packed_links, orig_pos);
 
@@ -1344,11 +1344,11 @@ receive_interp_data_msg_count_callback(struct communicator * comm,
   unsigned domain_comm_rank = yac_get_comm_rank(domain_comm);
   unsigned domain_comm_size = yac_get_comm_size(domain_comm);
 
-  unsigned * comm_ranks = malloc(domain_comm_size * sizeof(*comm_ranks));
+  unsigned * comm_ranks = xmalloc(domain_comm_size * sizeof(*comm_ranks));
   yac_comm_translate_ranks(comm, domain_comm, comm_ranks);
 
   unsigned * num_interp_data_msgs_per_target =
-    malloc(domain_comm_size * sizeof(*num_interp_data_msgs_per_target));
+    xmalloc(domain_comm_size * sizeof(*num_interp_data_msgs_per_target));
   for (unsigned i = 0;  i < domain_comm_size; ++i)
     num_interp_data_msgs_per_target[i] =
       ((unsigned*)(msg.buffer))[comm_ranks[i]];
@@ -1379,7 +1379,7 @@ receive_interp_data(struct field_interpolation_gen_tgt * interp_tgt) {
   unsigned remote_root_rank =
     yac_get_lowest_remote_domain_rank(interp_tgt->search);
 
-  struct temp_interp_data * interp_data = malloc(1 * sizeof(*interp_data));
+  struct temp_interp_data * interp_data = xmalloc(1 * sizeof(*interp_data));
 
   interp_data->interp_tgt = interp_tgt;
   interp_data->links = NULL;
@@ -1432,7 +1432,7 @@ static void init_mapping_data(union mapping_data * mapping_on,
   if (mapping_on_source) {
 
     mapping_on->src.recv_msgs =
-      malloc(num_result_requests * sizeof(*(mapping_on->src.recv_msgs)));
+      xmalloc(num_result_requests * sizeof(*(mapping_on->src.recv_msgs)));
     mapping_on->src.num_recv_messages = 0;
     mapping_on->src.total_recv_buffer_size = 0;
 
@@ -1475,8 +1475,8 @@ yac_new_field_interpolation_gen_tgt_mask_(
 
    struct field_interpolation_gen_tgt * interp_tgt;
 
-   interp_tgt = malloc(1 * sizeof(*interp_tgt));
-   interp_tgt->interp_data = malloc(1 * sizeof(*(interp_tgt->interp_data)));
+   interp_tgt = xmalloc(1 * sizeof(*interp_tgt));
+   interp_tgt->interp_data = xmalloc(1 * sizeof(*(interp_tgt->interp_data)));
 
    interp_tgt->vtable = &field_interpolation_gen_tgt_vtable;
    interp_tgt->interp_data->num_subdomains =
@@ -1526,7 +1526,7 @@ yac_new_field_interpolation_gen_tgt_mask_(
                      interp_tgt->tags.tgt_point_location_send, comm);
    }
 
-   int * has_overlap = malloc(comm_size * sizeof(*has_overlap));
+   int * has_overlap = xmalloc(comm_size * sizeof(*has_overlap));
    unsigned num_result_requests = 0;
 
    for (unsigned i = 0; i < comm_size; ++i) {
@@ -1625,7 +1625,7 @@ field_interpolation_gen_tgt_get_field_interpolation(
   struct field_interpolation_tgt * interp_tgt;
 
   interp_gen_tgt = (struct field_interpolation_gen_tgt*)interpolation_gen;
-  interp_tgt = malloc(1 * sizeof(*interp_tgt));
+  interp_tgt = xmalloc(1 * sizeof(*interp_tgt));
 
   if (interp_gen_tgt->interp_data->mapping_on_source)
     interp_tgt->vtable = &field_interpolation_tgt_mapping_on_src_vtable;
@@ -1717,11 +1717,11 @@ field_interpolation_tgt_get_mapping_on_src(
 
    unsigned num_open_requests = 0;
    struct comm_request ** requests =
-      malloc(mapping_on_src->num_recv_messages * sizeof(*requests));
+      xmalloc(mapping_on_src->num_recv_messages * sizeof(*requests));
 
    double * recv_buffer =
-      malloc(collection_size * mapping_on_src->total_recv_buffer_size *
-             sizeof(*recv_buffer));
+      xmalloc(collection_size * mapping_on_src->total_recv_buffer_size *
+              sizeof(*recv_buffer));
 
    double * restrict curr_recv_buffer = recv_buffer;
    for (unsigned i = 0; i < num_recv_messages; ++i) {
@@ -1799,10 +1799,10 @@ field_interpolation_tgt_get_mapping_on_tgt(
 
   // receive data
   unsigned num_open_requests = 0;
-  struct comm_request ** requests = malloc(recv->num_msgs * sizeof(*requests));
+  struct comm_request ** requests = xmalloc(recv->num_msgs * sizeof(*requests));
 
   double * recv_buffer =
-    malloc(collection_size * recv->total_buffer_size * sizeof(*recv_buffer));
+    xmalloc(collection_size * recv->total_buffer_size * sizeof(*recv_buffer));
 
   for (unsigned i = 0; i < recv->num_msgs; ++i) {
 

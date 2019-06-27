@@ -537,95 +537,95 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
    max_str_buf_size += strlen(local_field_name);
    max_str_buf_size += strlen(remote_field_name) + 1;
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_generator_string);
 
    char * halo_tag_strings[15];
-   halo_tag_strings[0] = malloc(max_str_buf_size);
+   halo_tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[0], str_base_str, remote_comp_name,
                        local_comp_name, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name,
                        str_point_data_barrier);
 
-   halo_tag_strings[1] = malloc(max_str_buf_size);
+   halo_tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[1], str_base_str, remote_comp_name,
                        local_comp_name, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_init_data);
 
-   halo_tag_strings[2] = malloc(max_str_buf_size);
+   halo_tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[2], str_base_str, remote_comp_name,
                        local_comp_name, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name,
                        str_halo_init_exchange);
 
-   halo_tag_strings[3] = malloc(max_str_buf_size);
+   halo_tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[3], str_base_str, remote_comp_name,
                        local_comp_name, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name,
                        str_tgt_point_location_bcast);
 
-   halo_tag_strings[4] = malloc(max_str_buf_size);
+   halo_tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[4], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_allreduce_num_weights_per_link);
 
-   halo_tag_strings[5] = malloc(max_str_buf_size);
+   halo_tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[5], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_reduce_send_flag);
 
-   halo_tag_strings[6] = malloc(max_str_buf_size);
+   halo_tag_strings[6] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[6], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_alltoallv_link_data);
 
-   halo_tag_strings[7] = malloc(max_str_buf_size);
+   halo_tag_strings[7] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[7], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_allreduce_num_links);
 
-   halo_tag_strings[8] = malloc(max_str_buf_size);
+   halo_tag_strings[8] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[8], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_allreduce_meta_data);
 
-   halo_tag_strings[9] = malloc(max_str_buf_size);
+   halo_tag_strings[9] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[9], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_allgather_num_fixed_values);
 
-   halo_tag_strings[10] = malloc(max_str_buf_size);
+   halo_tag_strings[10] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[10], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_allgatherv_meta_data);
 
-   halo_tag_strings[11] = malloc(max_str_buf_size);
+   halo_tag_strings[11] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[11], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_alltoallv_fixed_data);
 
-   halo_tag_strings[12] = malloc(max_str_buf_size);
+   halo_tag_strings[12] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[12], str_base_str, local_comp_name,
                        remote_comp_name, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name,
                        str_allreduce_num_fixed);
 
-   halo_tag_strings[13] = malloc(max_str_buf_size);
+   halo_tag_strings[13] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[13], str_base_str, remote_comp_name,
                        local_comp_name, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   halo_tag_strings[14] = malloc(max_str_buf_size);
+   halo_tag_strings[14] = xmalloc(max_str_buf_size);
    generate_tag_string(halo_tag_strings[14], str_base_str, remote_comp_name,
                        local_comp_name, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
@@ -693,12 +693,12 @@ collect_target_requests_barrier_callback(struct communicator * comm,
    }
 
    int * collected_global_ids =
-      malloc(total_num_points * sizeof(*collected_global_ids));
+      xmalloc(total_num_points * sizeof(*collected_global_ids));
    double (*collected_coordinates_xyz)[3] = NULL;
 
    if (point_coordinates_are_available) {
       collected_coordinates_xyz =
-         malloc(total_num_points * sizeof(*collected_coordinates_xyz));
+         xmalloc(total_num_points * sizeof(*collected_coordinates_xyz));
    }
 
    enum yac_location tgt_point_location =
@@ -737,7 +737,7 @@ collect_target_requests_barrier_callback(struct communicator * comm,
    if (point_coordinates_are_available) {
 
       int * collected_global_ids_idx =
-         malloc(total_num_points * sizeof(*collected_global_ids_idx));
+         xmalloc(total_num_points * sizeof(*collected_global_ids_idx));
       for (unsigned i = 0; i < total_num_points; ++i)
          collected_global_ids_idx[i] = (int)i;
 
@@ -821,7 +821,7 @@ receive_interpolation_point_data_callback(struct communicator * comm,
    struct temp_recv_init_head_data * temp_data =
      (struct temp_recv_init_head_data *)user_data;
 
-   int * global_ids = malloc(temp_data->num_points * sizeof(*global_ids));
+   int * global_ids = xmalloc(temp_data->num_points * sizeof(*global_ids));
    double (*coordinates_xyz)[3] = NULL;
 
    // receive point coordinates and global ids and unpack them
@@ -831,7 +831,7 @@ receive_interpolation_point_data_callback(struct communicator * comm,
 
       if (temp_data->contains_point_data_coords) {
 
-         coordinates_xyz = malloc(temp_data->num_points * sizeof(*coordinates_xyz));
+         coordinates_xyz = xmalloc(temp_data->num_points * sizeof(*coordinates_xyz));
 
          for (unsigned i = 0; i < temp_data->num_points; ++i) {
 
@@ -883,7 +883,7 @@ receive_interpolation_init_header_callback(struct communicator * comm,
                                            struct comm_message msg,
                                            void * user_data) {
 
-   struct temp_recv_init_head_data * temp_data = malloc(1 * sizeof(*temp_data));
+   struct temp_recv_init_head_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
    temp_data->search_data = (struct temp_point_search_data *) user_data;
 
@@ -938,8 +938,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    interp_src->interp_data->total_num_interpolated_points =
      total_num_interpolated_points;
 
-   int * global_id_idx = malloc(total_num_interpolated_points *
-                                sizeof(*global_id_idx));
+   int * global_id_idx = xmalloc(total_num_interpolated_points *
+                                 sizeof(*global_id_idx));
 
    for (unsigned i = 0; i< total_num_interpolated_points; ++i)
       global_id_idx[i] = i;
@@ -955,7 +955,7 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    struct mapping_data_src * mapping_on_src =
       &(interp_src->interp_data->mapping_on.src);
    struct interp_data_send_msg * send_msgs =
-      malloc(num_target_requests * sizeof(*send_msgs));
+      xmalloc(num_target_requests * sizeof(*send_msgs));
    unsigned num_send_msgs = num_target_requests;
    struct communicator * comm = interp_src->interp_data->comm;
 
@@ -974,8 +974,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
             max_num_points = target_requests[i].num_points;
 
       interpolated_points =
-         malloc(max_num_points * sizeof(*interpolated_points));
-      send_points = malloc(max_num_points * sizeof(*send_points));
+         xmalloc(max_num_points * sizeof(*interpolated_points));
+      send_points = xmalloc(max_num_points * sizeof(*send_points));
    }
 
    for (unsigned i = 0; i < num_target_requests; ++i) {
@@ -999,8 +999,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
       }
 
       send_msgs[i].send_points =
-        malloc(curr_num_interpolated_points *
-               sizeof(*(send_msgs[i].send_points)));
+        xmalloc(curr_num_interpolated_points *
+                sizeof(*(send_msgs[i].send_points)));
       memcpy(send_msgs[i].send_points, send_points,
              curr_num_interpolated_points * sizeof(*send_points));
       send_msgs[i].num_send_points = curr_num_interpolated_points;
@@ -1086,7 +1086,7 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
   }
 
   struct field_data_send_msg * halo_send_msgs =
-    malloc(num_halo_send_msgs * sizeof(*halo_send_msgs));
+    xmalloc(num_halo_send_msgs * sizeof(*halo_send_msgs));
 
   interp_src->interp_data->total_num_halo_send_points =
     total_num_halo_send_points;
@@ -1116,7 +1116,7 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
     if (curr_num_halo_points == 0) continue;
 
     curr_halo_send_msg->send_points =
-      malloc(curr_num_halo_points * sizeof(*(curr_halo_send_msg->send_points)));
+      xmalloc(curr_num_halo_points * sizeof(*(curr_halo_send_msg->send_points)));
     curr_halo_send_msg->num_points = curr_num_halo_points;
     curr_halo_send_msg->rank = i;
 
@@ -1277,12 +1277,12 @@ generate_send_msg(struct link_ * requested_links, unsigned num_requested_links,
   }
 
   // get all global src_indices that need to be sent
-  int * global_src_indices = malloc(num_points * sizeof(*global_src_indices));
+  int * global_src_indices = xmalloc(num_points * sizeof(*global_src_indices));
   unsigned * num_points_per_pointset =
     xcalloc((max_pointset_index + 1), sizeof(*num_points_per_pointset));
-  unsigned * local_ids = malloc(num_points * sizeof(*local_ids));
+  unsigned * local_ids = xmalloc(num_points * sizeof(*local_ids));
   unsigned * matching_global_ids_idx =
-    malloc(num_points * sizeof(*matching_global_ids_idx));
+    xmalloc(num_points * sizeof(*matching_global_ids_idx));
   prev_pointset_index = -1;
   prev_src_index = -1;
   num_points = 0;
@@ -1298,7 +1298,7 @@ generate_send_msg(struct link_ * requested_links, unsigned num_requested_links,
     }
   }
 
-  msg.send_points = malloc(num_points * sizeof(*(msg.send_points)));
+  msg.send_points = xmalloc(num_points * sizeof(*(msg.send_points)));
   msg.num_points = num_points;
   msg.rank = tgt_rank;
   num_points = 0;
@@ -1373,9 +1373,9 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
 
   unsigned max_num_remote_links = msg.count / link_pack_size;
   struct link_ * remote_links =
-    malloc(max_num_remote_links * sizeof(*remote_links));
+    xmalloc(max_num_remote_links * sizeof(*remote_links));
   double * remote_weights =
-    malloc(max_num_remote_links * num_weights_per_link * sizeof(*remote_weights));
+    xmalloc(max_num_remote_links * num_weights_per_link * sizeof(*remote_weights));
   unsigned num_remote_links = 0;
 
   unsigned offset = 0;
@@ -1556,8 +1556,8 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
                   send_buffer_size, &pos, comm);
 
     int * temp_fixed_global_tgt_ids =
-      malloc(temp_data->num_tgt_indices_fixed *
-             sizeof(*temp_fixed_global_tgt_ids));
+      xmalloc(temp_data->num_tgt_indices_fixed *
+              sizeof(*temp_fixed_global_tgt_ids));
 
     // for each fixed value
     for (unsigned j = 0; j < temp_data->num_fixed_values; ++j) {
@@ -1630,7 +1630,7 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
 
   struct temp_send_flag_data * send_flag_data = NULL;
   if (yac_get_comm_rank(halo_comm) == 0) {
-    send_flag_data = malloc(1 * sizeof(*send_flag_data));
+    send_flag_data = xmalloc(1 * sizeof(*send_flag_data));
     send_flag_data->rank =
       yac_get_lowest_remote_domain_rank(interp_src->search);
     send_flag_data->tag = interp_src->tags.interp_data_msg_count;
@@ -1720,9 +1720,9 @@ exchange_halo_requests_target(
        i < search_data->interp_src->interp_data->num_pointsets; ++i)
     num_links += interp_plan_data->num_links_per_pointset[i];
 
-  struct link_ * links = malloc(num_links * sizeof(*links));
-  double * weights = malloc(num_links * interp_plan_data->num_weights_per_link *
-                            sizeof(*weights));
+  struct link_ * links = xmalloc(num_links * sizeof(*links));
+  double * weights = xmalloc(num_links * interp_plan_data->num_weights_per_link *
+                             sizeof(*weights));
   memcpy(weights, interp_plan_data->weights,
          num_links * interp_plan_data->num_weights_per_link * sizeof(*weights));
 
@@ -1885,30 +1885,30 @@ exchange_halo_requests_target(
   }
 
   struct temp_halo_requests_target_data * temp_data =
-    malloc(1 * sizeof(*temp_data));
+    xmalloc(1 * sizeof(*temp_data));
 
   temp_data->links = links;
   temp_data->num_links = new_num_links;
   temp_data->num_weights_per_link = interp_plan_data->num_weights_per_link;
   temp_data->weights = weights;
   temp_data->global_tgt_indices =
-    malloc(interp_plan_data->num_tgt_indices_fixed *
-           sizeof(*(temp_data->global_tgt_indices)));
+    xmalloc(interp_plan_data->num_tgt_indices_fixed *
+            sizeof(*(temp_data->global_tgt_indices)));
   memcpy(temp_data->global_tgt_indices,
          interp_plan_data->global_tgt_indices,
          interp_plan_data->num_tgt_indices_fixed *
          sizeof(*(temp_data->global_tgt_indices)));
   temp_data->num_tgt_indices_fixed = interp_plan_data->num_tgt_indices_fixed;
   temp_data->num_tgt_per_fixed_value =
-    malloc(interp_plan_data->num_fixed_values *
-           sizeof(*(temp_data->num_tgt_per_fixed_value)));
+    xmalloc(interp_plan_data->num_fixed_values *
+            sizeof(*(temp_data->num_tgt_per_fixed_value)));
   memcpy(temp_data->num_tgt_per_fixed_value,
          interp_plan_data->num_tgt_per_fixed_value,
          interp_plan_data->num_fixed_values *
          sizeof(*(temp_data->num_tgt_per_fixed_value)));
   temp_data->fixed_values =
-    malloc(interp_plan_data->num_fixed_values *
-           sizeof(*(temp_data->fixed_values)));
+    xmalloc(interp_plan_data->num_fixed_values *
+            sizeof(*(temp_data->fixed_values)));
   memcpy(temp_data->fixed_values, interp_plan_data->fixed_values,
          interp_plan_data->num_fixed_values *
          sizeof(*(temp_data->fixed_values)));
@@ -1965,15 +1965,15 @@ exchange_halo_requests_source(
 
    unsigned num_halo_recv_msgs = 0;
    unsigned * rank_to_halo_msg =
-      malloc(halo_comm_size * sizeof(*rank_to_halo_msg));
+      xmalloc(halo_comm_size * sizeof(*rank_to_halo_msg));
    for (unsigned i = 0; i < halo_comm_size; ++i) {
      rank_to_halo_msg[i] = num_halo_recv_msgs;
      if (num_points_per_rank[i] > 0) num_halo_recv_msgs++;
    }
 
    struct field_data_recv_msg * halo_recv_msgs =
-      malloc(num_halo_recv_msgs *
-             sizeof(*(interp_src->interp_data->halo_recv_msgs)));
+      xmalloc(num_halo_recv_msgs *
+              sizeof(*(interp_src->interp_data->halo_recv_msgs)));
    interp_src->interp_data->halo_recv_msgs = halo_recv_msgs;
    interp_src->interp_data->num_halo_recv_msgs = num_halo_recv_msgs;
    interp_src->interp_data->total_num_halo_recv_points = total_num_halo_points;
@@ -1982,22 +1982,22 @@ exchange_halo_requests_source(
    for (unsigned i = 0; i < halo_comm_size; ++i) {
      if (num_points_per_rank[i] > 0) {
        halo_recv_msgs[num_halo_recv_msgs].recv_points =
-          malloc(num_points_per_rank[i] *
-                 sizeof(*(halo_recv_msgs[num_halo_recv_msgs].recv_points)));
+          xmalloc(num_points_per_rank[i] *
+                  sizeof(*(halo_recv_msgs[num_halo_recv_msgs].recv_points)));
        halo_recv_msgs[num_halo_recv_msgs].num_recv_points = 0;
        halo_recv_msgs[num_halo_recv_msgs].rank = i;
        num_halo_recv_msgs++;
      }
    }
 
-   int * send_buffer = malloc((total_num_halo_points + halo_comm_size *
-                              interp_src->interp_data->num_pointsets) *
-                              sizeof(*send_buffer));
+   int * send_buffer = xmalloc((total_num_halo_points + halo_comm_size *
+                               interp_src->interp_data->num_pointsets) *
+                               sizeof(*send_buffer));
    int ** send_buffer_num_points_per_point_set_per_rank =
-      malloc(halo_comm_size *
-             sizeof(*send_buffer_num_points_per_point_set_per_rank));
+      xmalloc(halo_comm_size *
+              sizeof(*send_buffer_num_points_per_point_set_per_rank));
    int ** send_buffer_global_ids_per_rank =
-      malloc(halo_comm_size * sizeof(*send_buffer_global_ids_per_rank));
+      xmalloc(halo_comm_size * sizeof(*send_buffer_global_ids_per_rank));
    for (unsigned i = 0, offset = 0; i < halo_comm_size; ++i) {
       send_buffer_num_points_per_point_set_per_rank[i] = send_buffer + offset;
       send_buffer_global_ids_per_rank[i] =
@@ -2033,7 +2033,7 @@ exchange_halo_requests_source(
    free(rank_to_halo_msg);
 
    struct temp_halo_search_data * halo_search_data =
-      malloc(1 * sizeof(*halo_search_data));
+      xmalloc(1 * sizeof(*halo_search_data));
    halo_search_data->src_locations = interp_src->src_locations;
    halo_search_data->local_domain = yac_get_local_domain(interp_src->search);
    halo_search_data->interp_src = interp_src;
@@ -2182,10 +2182,10 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
   unsigned num_links = temp_data->num_links;
   unsigned num_weights_per_link = temp_data->num_weights_per_link;
   struct link * links = temp_data->links;
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
+  int * src_address = xmalloc(num_links * sizeof(*src_address));
+  int * tgt_address = xmalloc(num_links * sizeof(*tgt_address));
   double * weights =
-    malloc(num_links * num_weights_per_link * sizeof(*weights));
+    xmalloc(num_links * num_weights_per_link * sizeof(*weights));
   unsigned * num_links_per_pointset = temp_data->num_links_per_io_proc +
                                       temp_data->num_pointsets *
                                       temp_data->io_proc_idx;
@@ -2390,9 +2390,9 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
   }
   if (num_fixed_values > 0) {
 
-    double * fixed_values = malloc(num_fixed_values * sizeof(*fixed_values));
+    double * fixed_values = xmalloc(num_fixed_values * sizeof(*fixed_values));
     int * num_dst_per_fixed_value =
-      malloc(num_fixed_values * sizeof(*num_dst_per_fixed_value));
+      xmalloc(num_fixed_values * sizeof(*num_dst_per_fixed_value));
     for (unsigned i = 0; i < num_fixed_values; ++i) {
       fixed_values[i] = weight_file_data->fixed.collected_fixed_values[i].value;
       num_dst_per_fixed_value[i] = weight_file_data->fixed.collected_fixed_values[i].count;
@@ -2438,7 +2438,7 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
 
    unsigned num_requests =
       interp_data->num_halo_send_msgs + interp_data->num_halo_recv_msgs;
-   struct comm_request ** requests = malloc(num_requests * sizeof(*requests));
+   struct comm_request ** requests = xmalloc(num_requests * sizeof(*requests));
 
    // recv halo data
    struct field_data_recv_msg *
@@ -2446,8 +2446,8 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
    void * recv_buffer = NULL;
    if (data_type == COMM_DBLE) {
       double * restrict recv_buffer_dble;
-      recv_buffer = malloc(interp_data->total_num_halo_recv_points *
-                           collection_size * sizeof(*recv_buffer_dble));
+      recv_buffer = xmalloc(interp_data->total_num_halo_recv_points *
+                            collection_size * sizeof(*recv_buffer_dble));
       recv_buffer_dble = (double *)recv_buffer;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
@@ -2460,8 +2460,8 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
       }
    } else {
       int * restrict recv_buffer_int;
-      recv_buffer = malloc(interp_data->total_num_halo_recv_points *
-                           collection_size * sizeof(*recv_buffer_int));
+      recv_buffer = xmalloc(interp_data->total_num_halo_recv_points *
+                            collection_size * sizeof(*recv_buffer_int));
       recv_buffer_int = (int *)recv_buffer;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
@@ -2480,8 +2480,8 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
    char * send_buffer = NULL;
    if (data_type == COMM_DBLE) {
       double * restrict send_buffer_dble =
-         malloc(interp_data->total_num_halo_send_points * collection_size *
-                sizeof(*send_buffer_dble));
+         xmalloc(interp_data->total_num_halo_send_points * collection_size *
+                 sizeof(*send_buffer_dble));
       send_buffer = (void*)send_buffer_dble;
       for (unsigned i = 0; i < interp_data->num_halo_send_msgs;
           ++i, ++curr_halo_send_msg) {
@@ -2506,8 +2506,8 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
       }
    } else {
       int * restrict send_buffer_int =
-         malloc(interp_data->total_num_halo_send_points * collection_size *
-                sizeof(*send_buffer_int));
+         xmalloc(interp_data->total_num_halo_send_points * collection_size *
+                 sizeof(*send_buffer_int));
       send_buffer = (void*)send_buffer_int;
       for(unsigned i = 0; i < interp_data->num_halo_send_msgs;
           ++i, ++curr_halo_send_msg) {
@@ -2588,7 +2588,7 @@ static void allreduce_num_links_callback(struct communicator * comm,
 
   unsigned buffer_size = temp_data->num_io_procs * temp_data->num_pointsets *
        sizeof(unsigned);
-  unsigned * num_links_per_io_proc = malloc(buffer_size);
+  unsigned * num_links_per_io_proc = xmalloc(buffer_size);
   memcpy(num_links_per_io_proc, msg.buffer, buffer_size);
   temp_data->num_links_per_io_proc = num_links_per_io_proc;
 
@@ -2607,7 +2607,7 @@ static void allreduce_num_fixed_callback(struct communicator * comm,
     (struct temp_fixed_io_proc_data *)user_data;
 
   unsigned buffer_size = msg.count * sizeof(*temp_data->num_tgt_per_io_proc);
-  unsigned * num_tgt_per_io_proc = malloc(buffer_size);
+  unsigned * num_tgt_per_io_proc = xmalloc(buffer_size);
   memcpy(num_tgt_per_io_proc, msg.buffer, buffer_size);
 
   temp_data->num_tgt_per_io_proc = num_tgt_per_io_proc;
@@ -2643,9 +2643,9 @@ static void alltoallv_link_data_callback(struct communicator * comm,
     yac_comm_pack_size(num_weights_per_link, COMM_DBLE, comm);
   unsigned max_num_links = msg.count / buffer_size_per_link;
 
-  struct link * links = malloc(max_num_links * sizeof(*links));
+  struct link * links = xmalloc(max_num_links * sizeof(*links));
   double * weights =
-    malloc(max_num_links * num_weights_per_link * sizeof(*weights));
+    xmalloc(max_num_links * num_weights_per_link * sizeof(*weights));
 
   unsigned num_links = 0;
   unsigned offset = 0;
@@ -2789,7 +2789,7 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
   unsigned * send_buffer_size_per_proc =
     xcalloc(comm_size, sizeof(*send_buffer_size_per_proc));
   int * positions = xcalloc(num_io_procs, sizeof(*positions));
-  int * offsets = malloc(num_io_procs * sizeof(*positions));
+  int * offsets = xmalloc(num_io_procs * sizeof(*positions));
 
   unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm);
   buffer_size_per_link += yac_comm_pack_size(1, COMM_UINT, comm);
@@ -2822,7 +2822,7 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
     accum += send_buffer_size_per_proc[i * io_proc_step];
   }
 
-  char * send_buffer = malloc((unsigned)accum);
+  char * send_buffer = xmalloc((unsigned)accum);
 
   for (unsigned i = 0; i < num_io_procs; ++i) {
 
@@ -2881,7 +2881,7 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
     struct temp_link_io_proc_data * temp_data;
 
     if (is_io_proc) {
-      temp_data = malloc(1 * sizeof(*temp_data));
+      temp_data = xmalloc(1 * sizeof(*temp_data));
       temp_data->io_proc_idx = comm_rank / io_proc_step;
       temp_data->num_io_procs = num_io_procs;
       temp_data->num_weights_per_link =
@@ -2962,7 +2962,7 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
   unsigned * send_buffer_size_per_proc =
     xcalloc(comm_size, sizeof(*send_buffer_size_per_proc));
   int * positions = xcalloc(num_io_procs, sizeof(*positions));
-  int * offsets = malloc(num_io_procs * sizeof(*offsets));
+  int * offsets = xmalloc(num_io_procs * sizeof(*offsets));
 
   unsigned buffer_size_header = yac_comm_pack_size(1, COMM_UINT, comm);
   unsigned buffer_size_tgt = yac_comm_pack_size(1, COMM_INT, comm);
@@ -3002,7 +3002,7 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
     send_buffer_size += send_buffer_size_per_proc[i * io_proc_step];
   }
 
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   int accum = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
@@ -3064,7 +3064,7 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
     struct temp_fixed_io_proc_data * temp_data;
 
     if (is_io_proc) {
-      temp_data = malloc(1 * sizeof(*temp_data));
+      temp_data = xmalloc(1 * sizeof(*temp_data));
       temp_data->io_proc_idx = comm_rank / io_proc_step;
       temp_data->num_io_procs = num_io_procs;
       temp_data->num_tgt_per_io_proc = NULL;
@@ -3129,8 +3129,8 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   weight_file_data->link.min_tgt_index = ((int*)msg.buffer)[3];
   weight_file_data->link.max_tgt_index = ((int*)msg.buffer)[4];
   weight_file_data->link.num_links_per_pointset =
-    malloc(weight_file_data->link.num_pointsets *
-           sizeof(*weight_file_data->link.num_links_per_pointset));
+    xmalloc(weight_file_data->link.num_pointsets *
+            sizeof(*weight_file_data->link.num_links_per_pointset));
   memcpy(weight_file_data->link.num_links_per_pointset,
          ((unsigned*)msg.buffer) + 5,
          weight_file_data->link.num_pointsets *
@@ -3220,10 +3220,10 @@ unpack_fixed_meta_data(void * buffer, unsigned count,
   }
 
   struct fixed_value_meta_data * tmp_fixed_values =
-    malloc(tmp_num_fixed_values * sizeof(*tmp_fixed_values));
+    xmalloc(tmp_num_fixed_values * sizeof(*tmp_fixed_values));
   int * min_max_tgt_index_per_fixed_value =
-    malloc(2 * tmp_num_fixed_values *
-           sizeof(*min_max_tgt_index_per_fixed_value));
+    xmalloc(2 * tmp_num_fixed_values *
+            sizeof(*min_max_tgt_index_per_fixed_value));
 
   char * curr_packing_unit = (char*)buffer;
   unsigned max_packing_unit_size = count;
@@ -3348,8 +3348,8 @@ allgather_num_fixed_values_callback(struct communicator * comm,
   //---------------------------------------------------------------
 
   int * min_max_tgt_index_per_fixed_value =
-    malloc(2 * weight_file_data->fixed.num_fixed_values *
-           sizeof(*min_max_tgt_index_per_fixed_value));
+    xmalloc(2 * weight_file_data->fixed.num_fixed_values *
+            sizeof(*min_max_tgt_index_per_fixed_value));
 
   for (unsigned i = 0, offset = 0;
        i < weight_file_data->fixed.num_fixed_values; ++i) {
@@ -3385,7 +3385,7 @@ allgather_num_fixed_values_callback(struct communicator * comm,
     weight_file_data->fixed.num_fixed_values * single_pack_size +
     packing_unit_header_size;
 
-  char * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = xmalloc(send_buffer_size);
 
   int position = 0;
   yac_comm_pack(&(weight_file_data->fixed.num_fixed_values),
@@ -3414,7 +3414,7 @@ allgather_num_fixed_values_callback(struct communicator * comm,
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned * num_fixed_values_per_rank = (unsigned *)(msg.buffer);
 
-  unsigned * counts = malloc(comm_size * sizeof(*counts));
+  unsigned * counts = xmalloc(comm_size * sizeof(*counts));
 
   for (unsigned i = 0; i < comm_size; ++i)
     counts[i] = packing_unit_header_size +
@@ -3441,8 +3441,8 @@ static void handle_interp_stack_fixed_data(
   //-----------------------------------------------------------------
 
   weight_file_data->fixed.global_tgt_indices =
-    malloc(interp_plan_data->num_tgt_indices_fixed *
-           sizeof(*(weight_file_data->fixed.global_tgt_indices)));
+    xmalloc(interp_plan_data->num_tgt_indices_fixed *
+            sizeof(*(weight_file_data->fixed.global_tgt_indices)));
   memcpy(weight_file_data->fixed.global_tgt_indices,
          interp_plan_data->global_tgt_indices,
          interp_plan_data->num_tgt_indices_fixed *
@@ -3450,15 +3450,15 @@ static void handle_interp_stack_fixed_data(
   weight_file_data->fixed.num_tgt_indices =
     interp_plan_data->num_tgt_indices_fixed;
   weight_file_data->fixed.num_tgt_per_fixed_value =
-    malloc(interp_plan_data->num_fixed_values *
-           sizeof(*(weight_file_data->fixed.num_tgt_per_fixed_value)));
+    xmalloc(interp_plan_data->num_fixed_values *
+            sizeof(*(weight_file_data->fixed.num_tgt_per_fixed_value)));
   memcpy(weight_file_data->fixed.num_tgt_per_fixed_value,
          interp_plan_data->num_tgt_per_fixed_value,
          interp_plan_data->num_fixed_values *
          sizeof(*(weight_file_data->fixed.num_tgt_per_fixed_value)));
   weight_file_data->fixed.fixed_values =
-    malloc(interp_plan_data->num_fixed_values *
-           sizeof(*(weight_file_data->fixed.fixed_values)));
+    xmalloc(interp_plan_data->num_fixed_values *
+            sizeof(*(weight_file_data->fixed.fixed_values)));
   memcpy(weight_file_data->fixed.fixed_values, interp_plan_data->fixed_values,
          interp_plan_data->num_fixed_values *
          sizeof(*(weight_file_data->fixed.fixed_values)));
@@ -3485,16 +3485,16 @@ static void handle_interp_stack_link_data(
     num_links += interp_plan_data->num_links_per_pointset[i];
 
   weight_file_data->link.src_indices =
-    malloc(num_links * sizeof(*(weight_file_data->link.src_indices)));
+    xmalloc(num_links * sizeof(*(weight_file_data->link.src_indices)));
   memcpy(weight_file_data->link.src_indices, interp_plan_data->src_indices,
          num_links * sizeof(*(weight_file_data->link.src_indices)));
   weight_file_data->link.pointset_indices =
-    malloc(num_links * sizeof(*(weight_file_data->link.pointset_indices)));
+    xmalloc(num_links * sizeof(*(weight_file_data->link.pointset_indices)));
   memcpy(weight_file_data->link.pointset_indices,
          interp_plan_data->pointset_indices,
          num_links * sizeof(*(weight_file_data->link.pointset_indices)));
   weight_file_data->link.weights =
-    malloc(num_links * sizeof(*(weight_file_data->link.weights)));
+    xmalloc(num_links * sizeof(*(weight_file_data->link.weights)));
   memcpy(weight_file_data->link.weights, interp_plan_data->weights,
          num_links * sizeof(*(weight_file_data->link.weights)));
 
@@ -3502,7 +3502,7 @@ static void handle_interp_stack_link_data(
   // gather local link data
   //-----------------------
 
-  int * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
+  int * tgt_indices = xmalloc(num_links * sizeof(*tgt_indices));
 
   for (unsigned num_remaining_links = num_links, tgt_idx = 0, offset = 0;
        num_remaining_links > 0;
@@ -3539,8 +3539,8 @@ static void handle_interp_stack_link_data(
   }
 
   unsigned * weight_file_meta_data =
-    malloc((5 + weight_file_data->link.num_pointsets) *
-           sizeof(*weight_file_meta_data));
+    xmalloc((5 + weight_file_data->link.num_pointsets) *
+            sizeof(*weight_file_meta_data));
   weight_file_meta_data[0] = num_links;
   weight_file_meta_data[1] = interp_plan_data->num_weights_per_link;
   weight_file_meta_data[2] = weight_file_data->link.num_pointsets;
@@ -3568,7 +3568,7 @@ write_interpolation_to_file(
   struct temp_interpolation_plan_data * interp_plan_data) {
 
   struct temp_weight_file_data * weight_file_data =
-    malloc(1 * sizeof(*weight_file_data));
+    xmalloc(1 * sizeof(*weight_file_data));
 
   weight_file_data->link.total_num_links = -1;
   weight_file_data->fixed.collected_num_fixed_values = -1;
@@ -3599,18 +3599,18 @@ get_interpolation_plan_data(
   struct interpolation_method_data_request * data_request) {
 
   struct temp_interpolation_plan_data * interp_plan_data =
-    malloc(1 * sizeof(*interp_plan_data));
+    xmalloc(1 * sizeof(*interp_plan_data));
 
   //--------------------------------------------------------------------------
   // create input data for interpolation plan containing global source indices
   //--------------------------------------------------------------------------
 
   int *** global_indices =
-    malloc((interp_src->interp_data->num_subdomains + 1) *
-           sizeof(*global_indices));
+    xmalloc((interp_src->interp_data->num_subdomains + 1) *
+            sizeof(*global_indices));
   global_indices[0] =
-    malloc(interp_src->interp_data->num_pointsets *
-           sizeof(**global_indices));
+    xmalloc(interp_src->interp_data->num_pointsets *
+            sizeof(**global_indices));
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
     global_indices[0][i] = data_request[i].global_ids;
 
@@ -3618,8 +3618,8 @@ get_interpolation_plan_data(
 
   for (unsigned i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
 
-     global_indices[i+1] = malloc(interp_src->interp_data->num_pointsets *
-                                  sizeof(**global_indices));
+     global_indices[i+1] = xmalloc(interp_src->interp_data->num_pointsets *
+                                   sizeof(**global_indices));
 
      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
         global_indices[i+1][j] =
@@ -3712,8 +3712,8 @@ static void method_finish_callback(void * data) {
 
    // get the data_requests of the interpolation methods
    struct interpolation_method_data_request * data_request =
-      malloc(search_data->interp_src->interp_data->num_pointsets *
-             sizeof(*data_request));
+      xmalloc(search_data->interp_src->interp_data->num_pointsets *
+              sizeof(*data_request));
    yac_get_source_exchange_data_interpolation_method(
       search_data->methods, &data_request,
       search_data->interp_src->interp_data->num_pointsets);
@@ -3817,8 +3817,8 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
 
    struct field_interpolation_gen_src * interp_src;
 
-   interp_src = malloc(1 * sizeof(*interp_src));
-   interp_src->interp_data = malloc(1 * sizeof(*(interp_src->interp_data)));
+   interp_src = xmalloc(1 * sizeof(*interp_src));
+   interp_src->interp_data = xmalloc(1 * sizeof(*(interp_src->interp_data)));
 
    interp_src->vtable = &field_interpolation_gen_src_vtable;
    interp_src->search = search;
@@ -3856,7 +3856,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
               sizeof(*(interp_src->num_interpolated_points_per_method)));
    interp_src->collected_global_ids = NULL;
    interp_src->src_locations =
-      malloc(num_pointsets * sizeof(*interp_src->src_locations));
+      xmalloc(num_pointsets * sizeof(*interp_src->src_locations));
    interp_src->num_interpolation_methods = num_interpolation_methods;
    for (unsigned i = 0; i < num_pointsets; ++i)
       interp_src->src_locations[i] = points[0][i]->location;
@@ -3865,8 +3865,8 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
    interp_src->num_weight_file_names = 0;
    field_interpolation_gen_src_add_weight_file_name(
      (field_interpolation_gen)interp_src, weight_file_name);
-   interp_src->interp_data->plans = malloc((num_interpolation_methods + 1)*
-                                           sizeof(*(interp_src->interp_data->plans)));
+   interp_src->interp_data->plans = xmalloc((num_interpolation_methods + 1)*
+                                            sizeof(*(interp_src->interp_data->plans)));
    for (unsigned i = 0; i < num_interpolation_methods+1; ++i)
       interp_src->interp_data->plans[i] = NULL;
    interp_src->io_proc_step = io_proc_step;
@@ -3882,7 +3882,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
          num_open_target_requests++;
 
    struct temp_point_search_data * search_data;
-   search_data = malloc(1 * sizeof(*search_data));
+   search_data = xmalloc(1 * sizeof(*search_data));
    search_data->methods = methods;
    search_data->interp_src = interp_src;
    search_data->num_interpolation_methods = num_interpolation_methods;
@@ -3894,8 +3894,8 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
 
    search_data->num_open_target_requests = num_open_target_requests;
    search_data->num_target_requests = 0;
-   search_data->target_requests = malloc(search_data->num_open_target_requests *
-                                         sizeof(*(search_data->target_requests)));
+   search_data->target_requests = xmalloc(search_data->num_open_target_requests *
+                                          sizeof(*(search_data->target_requests)));
    search_data->collected_global_ids = NULL;
    search_data->collected_coordinates_xyz = NULL;
 
@@ -3947,7 +3947,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
    if (local_root_rank == yac_get_comm_rank(interp_src->interp_data->comm)) {
 
       struct temp_tgt_point_location_data * temp_data =
-         malloc(1 * sizeof(*temp_data));
+         xmalloc(1 * sizeof(*temp_data));
 
       temp_data->callback = p_tgt_point_location_bcast_callback;
       temp_data->comm = interp_src->interp_data->halo_comm;
@@ -4098,7 +4098,7 @@ field_interpolation_gen_src_get_field_interpolation
   struct field_interpolation_src * interp_src;
 
   interp_gen_src = (struct field_interpolation_gen_src *)interpolation_gen;
-  interp_src = malloc(1 * sizeof(*interp_src));
+  interp_src = xmalloc(1 * sizeof(*interp_src));
 
   if (interp_gen_src->mapping_on_source)
     interp_src->vtable = &field_interpolation_src_mapping_on_src_vtable;
@@ -4143,20 +4143,20 @@ get_put_buffers(struct field_interpolation_src * interp_src,
   interp_src->num_put_buffers++;
 
   put_buffers->buffer =
-    malloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
-           sizeof(*(put_buffers->buffer)));
+    xmalloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
+            sizeof(*(put_buffers->buffer)));
   put_buffers->requests =
-    malloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
-           sizeof(*(put_buffers->requests)));
+    xmalloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
+            sizeof(*(put_buffers->requests)));
   put_buffers->num_open_requests = 0;
   put_buffers->collection_size = collection_size;
 
   for (unsigned i = 0;
        i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i)
     put_buffers->buffer[i] =
-      malloc(collection_size *
-             interp_src->interp_data->mapping_on.src.send_msgs[i].
-             num_send_points * sizeof(*(put_buffers->buffer[i])));
+      xmalloc(collection_size *
+              interp_src->interp_data->mapping_on.src.send_msgs[i].
+              num_send_points * sizeof(*(put_buffers->buffer[i])));
 
   return put_buffers;
 }
@@ -4178,15 +4178,15 @@ field_interpolation_src_put_mapping_on_src(
    double *** extended_data_single;
 
    if (collection_size == 1) extended_data = &extended_data_single;
-   else extended_data = malloc(collection_size * sizeof(*extended_data));
+   else extended_data = xmalloc(collection_size * sizeof(*extended_data));
 
-   extended_data[0] = malloc((interp_src->interp_data->num_subdomains + 1) *
-                             collection_size * sizeof(**extended_data));
-   extended_data[0][0] = malloc(interp_src->interp_data->num_pointsets *
-                                collection_size * sizeof(***extended_data));
+   extended_data[0] = xmalloc((interp_src->interp_data->num_subdomains + 1) *
+                              collection_size * sizeof(**extended_data));
+   extended_data[0][0] = xmalloc(interp_src->interp_data->num_pointsets *
+                                 collection_size * sizeof(***extended_data));
    extended_data[0][0][0] =
-      malloc(interp_src->interp_data->total_num_halo_recv_points *
-             collection_size * sizeof(****extended_data));
+      xmalloc(interp_src->interp_data->total_num_halo_recv_points *
+              collection_size * sizeof(****extended_data));
    {
       size_t offset = 0;
       for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j) {
@@ -4227,8 +4227,8 @@ field_interpolation_src_put_mapping_on_src(
    double ** restrict send_buffers = put_buffers->buffer;
 
    double * interpolated_data =
-    malloc(interp_src->interp_data->total_num_interpolated_points *
-           sizeof(*interpolated_data));
+    xmalloc(interp_src->interp_data->total_num_interpolated_points *
+            sizeof(*interpolated_data));
 
    for (int h = 0; h < collection_size; ++h) {
 
@@ -4370,7 +4370,7 @@ field_interpolation_gen_src_add_weight_file_name
                     interp_src->weight_file_names_array_size,
                     interp_src->num_weight_file_names);
   size_t str_size = strlen(weight_file_name)+1;
-  interp_src->weight_file_names[idx] = malloc(str_size);
+  interp_src->weight_file_names[idx] = xmalloc(str_size);
   memcpy(interp_src->weight_file_names[idx], weight_file_name, str_size);
 }
 

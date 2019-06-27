@@ -353,10 +353,10 @@ static void set_x_coords_reg2d(struct grid * grid, double * x_coords) {
 
       if (reg2d_grid->cos_cell_corners_x == NULL)
          reg2d_grid->cos_cell_corners_x =
-            malloc(num_x_coords * sizeof(*(reg2d_grid->cos_cell_corners_x)));
+            xmalloc(num_x_coords * sizeof(*(reg2d_grid->cos_cell_corners_x)));
       if (reg2d_grid->sin_cell_corners_x == NULL)
          reg2d_grid->sin_cell_corners_x =
-            malloc(num_x_coords * sizeof(*(reg2d_grid->sin_cell_corners_x)));
+            xmalloc(num_x_coords * sizeof(*(reg2d_grid->sin_cell_corners_x)));
 
       for (unsigned i = 0; i < num_x_coords; ++i) {
 
@@ -388,10 +388,10 @@ static void set_y_coords_reg2d(struct grid * grid, double * y_coords) {
 
       if (reg2d_grid->cos_cell_corners_y == NULL)
          reg2d_grid->cos_cell_corners_y =
-            malloc(num_y_coords * sizeof(*(reg2d_grid->cos_cell_corners_y)));
+            xmalloc(num_y_coords * sizeof(*(reg2d_grid->cos_cell_corners_y)));
       if (reg2d_grid->sin_cell_corners_y == NULL)
          reg2d_grid->sin_cell_corners_y =
-            malloc(num_y_coords * sizeof(*(reg2d_grid->sin_cell_corners_y)));
+            xmalloc(num_y_coords * sizeof(*(reg2d_grid->sin_cell_corners_y)));
 
       for (unsigned i = 0; i < num_y_coords; ++i) {
 
@@ -679,7 +679,7 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
       unsigned corner_stack_size;
       
       corner_stack_size = 0;
-      corner_stack = malloc(yac_get_num_grid_corners(grid) * sizeof(corner_stack[0]));
+      corner_stack = xmalloc(yac_get_num_grid_corners(grid) * sizeof(corner_stack[0]));
 
       corner_stack[corner_stack_size++] = 0;
       extent[0][0] = extent[0][1] = reg2d_grid->cell_corners_x[yac_get_corner_x_coord_index(grid, 0)];
@@ -793,7 +793,7 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
 
    struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
 
-   struct reg2d_grid * copy = malloc(1 * sizeof(*copy));
+   struct reg2d_grid * copy = xmalloc(1 * sizeof(*copy));
 
    copy->vtable = &reg2d_grid_vtable;
    copy->grid_type = YAC_REG2D;
@@ -802,12 +802,12 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
    unsigned x_coords_size = get_size_x_coords_reg2d(grid) * sizeof(*copy->cell_corners_x);
    unsigned y_coords_size = get_size_y_coords_reg2d(grid) * sizeof(*copy->cell_corners_y);
 
-   copy->cell_corners_x = malloc(x_coords_size);
-   copy->cell_corners_y = malloc(y_coords_size);
-   copy->sin_cell_corners_x = malloc(x_coords_size);
-   copy->cos_cell_corners_x = malloc(x_coords_size);
-   copy->sin_cell_corners_y = malloc(y_coords_size);
-   copy->cos_cell_corners_y = malloc(y_coords_size);
+   copy->cell_corners_x = xmalloc(x_coords_size);
+   copy->cell_corners_y = xmalloc(y_coords_size);
+   copy->sin_cell_corners_x = xmalloc(x_coords_size);
+   copy->cos_cell_corners_x = xmalloc(x_coords_size);
+   copy->sin_cell_corners_y = xmalloc(y_coords_size);
+   copy->cos_cell_corners_y = xmalloc(y_coords_size);
    memcpy(copy->cell_corners_x, reg2d_grid->cell_corners_x, x_coords_size);
    memcpy(copy->cell_corners_y, reg2d_grid->cell_corners_y, y_coords_size);
    memcpy(copy->sin_cell_corners_x, reg2d_grid->sin_cell_corners_x, x_coords_size);
@@ -860,8 +860,8 @@ struct grid * yac_unpack_reg2d_grid(
   unsigned size_x_coords = num_cells[0] + ((cyclic[0])?0:1);
   unsigned size_y_coords = num_cells[1] + 1;
 
-  double * cell_corners_x = malloc(size_x_coords * sizeof(*cell_corners_x));
-  double * cell_corners_y = malloc(size_y_coords * sizeof(*cell_corners_y));
+  double * cell_corners_x = xmalloc(size_x_coords * sizeof(*cell_corners_x));
+  double * cell_corners_y = xmalloc(size_y_coords * sizeof(*cell_corners_y));
   yac_comm_unpack(buffer, buffer_size, position, cell_corners_x,
                   size_x_coords, COMM_DBLE, comm);
   yac_comm_unpack(buffer, buffer_size, position, cell_corners_y,
@@ -957,8 +957,8 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
    unsigned num_cells[2], cyclic[2];
    double * cell_x_coords, * cell_y_coords;
 
-   cell_x_coords = malloc(index_range_extent[0] * sizeof(*cell_x_coords));
-   cell_y_coords = malloc(index_range_extent[1] * sizeof(*cell_y_coords));
+   cell_x_coords = xmalloc(index_range_extent[0] * sizeof(*cell_x_coords));
+   cell_y_coords = xmalloc(index_range_extent[1] * sizeof(*cell_y_coords));
 
    memcpy(cell_x_coords, reg2d_grid->cell_corners_x + index_range[0][0], index_range_extent[0] * sizeof(*cell_x_coords));
    memcpy(cell_y_coords, reg2d_grid->cell_corners_y + index_range[1][0], index_range_extent[1] * sizeof(*cell_y_coords));
@@ -978,9 +978,9 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
    ((struct reg2d_grid *)subgrid)->cell_corners_y_by_user = 1 == 0;
 
    //generate the local id mapping between grid and subgrid
-   *local_cell_ids = malloc(get_num_grid_cells_reg2d(subgrid) * sizeof(**local_cell_ids));
-   *local_corner_ids = malloc(get_num_grid_corners_reg2d(subgrid) * sizeof(**local_corner_ids));
-   *local_edge_ids = malloc(get_num_grid_edges_reg2d(subgrid) * sizeof(**local_edge_ids));
+   *local_cell_ids = xmalloc(get_num_grid_cells_reg2d(subgrid) * sizeof(**local_cell_ids));
+   *local_corner_ids = xmalloc(get_num_grid_corners_reg2d(subgrid) * sizeof(**local_corner_ids));
+   *local_edge_ids = xmalloc(get_num_grid_edges_reg2d(subgrid) * sizeof(**local_edge_ids));
 
    unsigned index_range_stride;
 
@@ -1036,7 +1036,7 @@ struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
 
    struct reg2d_grid * reg2d_grid;
 
-   reg2d_grid = malloc(1 * sizeof(*reg2d_grid));
+   reg2d_grid = xmalloc(1 * sizeof(*reg2d_grid));
 
    reg2d_grid->vtable = &reg2d_grid_vtable;
    reg2d_grid->grid_type = YAC_REG2D;
@@ -1055,9 +1055,9 @@ struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    if (coordinates_x != NULL) {
       unsigned num_x_coords = get_size_x_coords_reg2d((struct grid *) reg2d_grid);
       reg2d_grid->sin_cell_corners_x =
-         malloc(num_x_coords * sizeof(*(reg2d_grid->sin_cell_corners_x)));
+         xmalloc(num_x_coords * sizeof(*(reg2d_grid->sin_cell_corners_x)));
       reg2d_grid->cos_cell_corners_x = 
-         malloc(num_x_coords * sizeof(*(reg2d_grid->cos_cell_corners_x)));
+         xmalloc(num_x_coords * sizeof(*(reg2d_grid->cos_cell_corners_x)));
 
       for (unsigned i = 0; i < num_x_coords; ++i) {
 
@@ -1072,9 +1072,9 @@ struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    if (coordinates_y != NULL) {
       unsigned num_y_coords = get_size_y_coords_reg2d((struct grid *) reg2d_grid);
       reg2d_grid->sin_cell_corners_y =
-         malloc(num_y_coords * sizeof(*(reg2d_grid->sin_cell_corners_y)));
+         xmalloc(num_y_coords * sizeof(*(reg2d_grid->sin_cell_corners_y)));
       reg2d_grid->cos_cell_corners_y = 
-         malloc(num_y_coords * sizeof(*(reg2d_grid->cos_cell_corners_y)));
+         xmalloc(num_y_coords * sizeof(*(reg2d_grid->cos_cell_corners_y)));
 
       for (unsigned i = 0; i < num_y_coords; ++i) {
 

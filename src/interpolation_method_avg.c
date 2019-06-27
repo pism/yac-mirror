@@ -163,7 +163,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
                                                          // (+ 10) for unique_method_id
                                                          // (+ 1)  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->distance_weighted,
@@ -171,14 +171,14 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
                        str_generator_string);
 
    char * tag_strings[2];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->distance_weighted,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_a);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->distance_weighted,
@@ -212,7 +212,7 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
 
    struct interpolation_method_avg * method;
 
-   method = malloc(1 * sizeof(*method));
+   method = xmalloc(1 * sizeof(*method));
 
    method->vtable = &interpolation_method_avg_vtable;
    method->search = search;
@@ -394,12 +394,12 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
 
       size_t new_num_interpolated_points = 0;
       unsigned * new_compact_tgt_to_src_deps =
-        malloc(
+        xmalloc(
           yac_get_total_num_dependencies(data->compact_tgt_to_src) *
           sizeof(*new_compact_tgt_to_src_deps));
       size_t new_num_tgt_to_src_deps = 0;
       size_t * new_num_src_per_tgt =
-        malloc(*(data->num_interpolated_points) * sizeof(*new_num_src_per_tgt));
+        xmalloc(*(data->num_interpolated_points) * sizeof(*new_num_src_per_tgt));
 
       for (unsigned i = 0; i < new_num_points; ++i) {
 
@@ -563,8 +563,8 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
 
       num_open_other_subdomain_points = num_other_subdomain_points;
 
-      matching_ids_idx = malloc(num_other_subdomain_points * sizeof(*matching_ids_idx));
-      temp_local_ids = malloc(num_other_subdomain_points * sizeof(*temp_local_ids));
+      matching_ids_idx = xmalloc(num_other_subdomain_points * sizeof(*matching_ids_idx));
+      temp_local_ids = xmalloc(num_other_subdomain_points * sizeof(*temp_local_ids));
 
       // set subdomain index to not-found
       for (i = 0; i < num_other_subdomain_points; ++i)
@@ -672,13 +672,13 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    size_t num_tgt_to_src_deps =
       yac_get_total_num_dependencies(data->compact_tgt_to_src);
 
-   src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
-   num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
+   src_indices = xmalloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
+   num_src_per_tgt = xmalloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
    for (i = 0; i < *(data->num_interpolated_points); ++i)
       num_src_per_tgt[i] =
          (unsigned)yac_get_num_dependencies_of_element(
             data->compact_tgt_to_src, i);
-   weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
+   weights = xmalloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
    comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
@@ -814,7 +814,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    // generate a plan to execute the interpolation
    struct interpolation_plan_element * plan;
 
-   plan = malloc(1 * sizeof(*plan));
+   plan = xmalloc(1 * sizeof(*plan));
 
    yac_init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
                                                  src_indices, num_src_per_tgt, weights,
@@ -865,10 +865,10 @@ do_search_continue_avg(void * user_data,
    unsigned * other_subdomain_indices;
    unsigned * other_subdomain_points_local_ids;
 
-   other_subdomain_indices = malloc(num_other_subdomain_points *
-                                    sizeof(*other_subdomain_indices));
-   other_subdomain_points_local_ids =  malloc(num_other_subdomain_points *
-                                              sizeof(*other_subdomain_points_local_ids));
+   other_subdomain_indices = xmalloc(num_other_subdomain_points *
+                                     sizeof(*other_subdomain_indices));
+   other_subdomain_points_local_ids =  xmalloc(num_other_subdomain_points *
+                                               sizeof(*other_subdomain_points_local_ids));
 
    //------------------------------------------------------------------
    // get the subdomain indices and local indices for all source points
@@ -881,7 +881,7 @@ do_search_continue_avg(void * user_data,
    int * remote_point_ranks;
 
    if (num_remote_points > 0)
-      remote_point_ranks = malloc(num_remote_points * sizeof(*remote_point_ranks));
+      remote_point_ranks = xmalloc(num_remote_points * sizeof(*remote_point_ranks));
    else
       remote_point_ranks = NULL;
 
@@ -915,8 +915,8 @@ do_search_continue_avg(void * user_data,
    points_idx = method_avg->points_idx;
 
    num_pointsets = method_avg->num_pointsets;
-   method_avg->data_request[0] = malloc(num_pointsets *
-                                        sizeof(*(method_avg->data_request[0])));
+   method_avg->data_request[0] = xmalloc(num_pointsets *
+                                         sizeof(*(method_avg->data_request[0])));
 
    method_avg->data_request[0][points_idx].num_values = num_remote_points;
    method_avg->data_request[0][points_idx].global_ids = remote_points;
@@ -1033,7 +1033,7 @@ compact_search_results(unsigned * tgt_to_subdomain,
    unsigned compact_tgt_to_src_deps_array_size = 0;
    size_t num_compact_tgt_to_src_deps = 0;
 
-   size_t * num_src_per_tgt = malloc(num_tgt_points * sizeof(*num_src_per_tgt));
+   size_t * num_src_per_tgt = xmalloc(num_tgt_points * sizeof(*num_src_per_tgt));
 
    *num_interpolated_points = 0;
 
@@ -1130,7 +1130,7 @@ static void do_search_interpolation_method_avg(
 
    struct search_data_avg * user_data;
 
-   user_data = malloc(1 * sizeof(*user_data));
+   user_data = xmalloc(1 * sizeof(*user_data));
 
    if (coordinates_xyz != NULL) {
 
@@ -1141,7 +1141,7 @@ static void do_search_interpolation_method_avg(
       unsigned num_subdomains =
          yac_get_num_subdomains(method_avg->domain);
       struct dep_list ** tgt_to_src =
-         malloc(num_subdomains * sizeof(*tgt_to_src));
+         xmalloc(num_subdomains * sizeof(*tgt_to_src));
 
       struct points *** points = method_avg->points;
 
@@ -1166,7 +1166,7 @@ static void do_search_interpolation_method_avg(
       struct dep_list * compact_tgt_to_src;
       // contains for each interpolated target point the respective subdomain index
       unsigned * tgt_to_subdomain =
-         malloc(num_points * sizeof(*tgt_to_subdomain));
+         xmalloc(num_points * sizeof(*tgt_to_subdomain));
 
       //-------------------------------------------------------------
       // compresses the search results returned by do_point_search_p3

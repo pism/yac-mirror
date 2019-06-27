@@ -90,54 +90,54 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
    max_str_buf_size += strlen(source_field_name);
    max_str_buf_size += strlen(target_field_name) + 1;
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name,
                        str_generator_string);
 
    char * tag_strings[8];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name, str_results);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        source_field_name, target_field_name, str_point_data);
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        source_field_name, target_field_name,
                        str_point_data_header);
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name,
                        str_tgt_point_location);
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[4], str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        source_field_name, target_field_name,
                        str_interp_data_msg_count);
 
-   tag_strings[5] = malloc(max_str_buf_size);
+   tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[5], str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        source_field_name, target_field_name,
                        str_interp_data_header);
 
-   tag_strings[6] = malloc(max_str_buf_size);
+   tag_strings[6] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[6], str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        source_field_name, target_field_name,
                        str_interp_data);
 
-   tag_strings[7] = malloc(max_str_buf_size);
+   tag_strings[7] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[7], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name, str_point_put_get);

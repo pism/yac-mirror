@@ -147,8 +147,8 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
    // even though we do not need "bucket_cells[0]+1" coordinates in case of a
    // cyclic grid we still allocate them for the bisection search done later
    // MoHa: I do not like this
-   coordinates_x = malloc((bucket_cells[0]+1)*sizeof(double));
-   coordinates_y = malloc((bucket_cells[1]+1)*sizeof(double));
+   coordinates_x = xmalloc((bucket_cells[0]+1)*sizeof(double));
+   coordinates_y = xmalloc((bucket_cells[1]+1)*sizeof(double));
 
    dx = (grid_extent[0][1] - grid_extent[0][0]) / (double)(bucket_cells[0]);
    dy = (grid_extent[1][1] - grid_extent[1][0]) / (double)(bucket_cells[1]);
@@ -197,10 +197,10 @@ search_on_bucket_grid(
    num_x_coords = yac_get_size_x_coords(grid_data);
    num_y_coords = yac_get_size_y_coords(grid_data);
 
-   found_x    = malloc (num_x_coords * sizeof(*found_x));
-   found_y    = malloc (num_y_coords * sizeof(*found_y));
-   position_x = malloc (num_x_coords * sizeof(*position_x));
-   position_y = malloc (num_y_coords * sizeof(*position_y));
+   found_x    = xmalloc (num_x_coords * sizeof(*found_x));
+   found_y    = xmalloc (num_y_coords * sizeof(*found_y));
+   position_x = xmalloc (num_x_coords * sizeof(*position_x));
+   position_y = xmalloc (num_y_coords * sizeof(*position_y));
 
    yac_bisection_search(x_coords, num_x_coords, 
                         bucket_search->bucket_grid_x_coords,
@@ -219,8 +219,8 @@ search_on_bucket_grid(
    size_t num_cells = (size_t)yac_get_num_grid_cells(grid_data);
    size_t cell_to_bucket_dependencies_size = num_cells * 4;
    unsigned * cell_to_bucket_dependencies =
-      malloc(cell_to_bucket_dependencies_size *
-             sizeof(*cell_to_bucket_dependencies));
+      xmalloc(cell_to_bucket_dependencies_size *
+              sizeof(*cell_to_bucket_dependencies));
    size_t * num_buckets_per_cell =
       xcalloc (num_cells, sizeof(*num_buckets_per_cell));
 
@@ -511,7 +511,7 @@ struct grid_search * yac_bucket_search_new (struct grid * grid_data) {
 
    struct bucket_search * search;
 
-   search = malloc(1 * sizeof(*search));
+   search = xmalloc(1 * sizeof(*search));
 
    search->vtable = &bucket_search_vtable;
 
@@ -771,10 +771,10 @@ bucket_search_do_point_search_c (struct grid_search * search,
    num_x_coords = yac_get_size_x_coords(grid_data);
    num_y_coords = yac_get_size_y_coords(grid_data);
 
-   found_x    = malloc (num_x_coords * sizeof(*found_x));
-   found_y    = malloc (num_y_coords * sizeof(*found_y));
-   position_x = malloc (num_x_coords * sizeof(*position_x));
-   position_y = malloc (num_y_coords * sizeof(*position_y));
+   found_x    = xmalloc (num_x_coords * sizeof(*found_x));
+   found_y    = xmalloc (num_y_coords * sizeof(*found_y));
+   position_x = xmalloc (num_x_coords * sizeof(*position_x));
+   position_y = xmalloc (num_y_coords * sizeof(*position_y));
 
    yac_bisection_search(x_coords, num_x_coords, 
                         bucket_search->bucket_grid_x_coords,
@@ -798,7 +798,7 @@ bucket_search_do_point_search_c (struct grid_search * search,
    size_t * num_src_per_tgt =
       xcalloc(num_tgt_corners, sizeof(*num_src_per_tgt));
    unsigned * tgt_to_src_cell =
-      malloc(num_tgt_corners * sizeof(*tgt_to_src_cell));
+      xmalloc(num_tgt_corners * sizeof(*tgt_to_src_cell));
 
    yac_init_grid_cell(&src_cell);
 
@@ -874,8 +874,8 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
-   double * x_coordinates = malloc(num_points * sizeof(*x_coordinates));
-   double * y_coordinates = malloc(num_points * sizeof(*y_coordinates));
+   double * x_coordinates = xmalloc(num_points * sizeof(*x_coordinates));
+   double * y_coordinates = xmalloc(num_points * sizeof(*y_coordinates));
 
    // Intel compilers starting version 16.0.2 and ending (at least) version
    // 17.0.6 fail to vectorize this loop correctly. Versions 16.0.1 and before
@@ -896,10 +896,10 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
 
    int * found_x, * position_x, * found_y, * position_y;
 
-   found_x    = malloc (num_points * sizeof(*found_x));
-   found_y    = malloc (num_points * sizeof(*found_y));
-   position_x = malloc (num_points * sizeof(*position_x));
-   position_y = malloc (num_points * sizeof(*position_y));
+   found_x    = xmalloc (num_points * sizeof(*found_x));
+   found_y    = xmalloc (num_points * sizeof(*found_y));
+   position_x = xmalloc (num_points * sizeof(*position_x));
+   position_y = xmalloc (num_points * sizeof(*position_y));
 
    yac_bisection_search(x_coordinates, (unsigned)num_points,
                         bucket_search->bucket_grid_x_coords,
@@ -919,7 +919,7 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
    struct grid_cell src_cell;
    size_t num_total_dependencies = 0;
    size_t * num_src_per_tgt = xcalloc(num_points, sizeof(*num_src_per_tgt));
-   unsigned * tgt_to_src_cell = malloc(num_points * sizeof(*tgt_to_src_cell));
+   unsigned * tgt_to_src_cell = xmalloc(num_points * sizeof(*tgt_to_src_cell));
 
    yac_init_grid_cell(&src_cell);
 

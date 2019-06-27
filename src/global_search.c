@@ -327,7 +327,7 @@ void generate_global_search_tags(struct global_search_tags * tags,
    max_str_buf_size += strlen(comp_b_name);
    max_str_buf_size += strlen(str_global_search) + 1;
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
 
    int cmp_comp_names = strcmp(comp_a_name, comp_b_name);
    int cmp_domain_names = strcmp(domain_a_name, domain_b_name);
@@ -345,122 +345,122 @@ void generate_global_search_tags(struct global_search_tags * tags,
                           str_global_search, str_generator_string);
 
    char * tag_strings[24];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_grid_data_header);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_grid_data);
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_grid_data_header);
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_grid_data);
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[4], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_extents_header);
 
-   tag_strings[5] = malloc(max_str_buf_size);
+   tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[5], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_extents);
 
-   tag_strings[6] = malloc(max_str_buf_size);
+   tag_strings[6] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[6], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_extents_header);
 
-   tag_strings[7] = malloc(max_str_buf_size);
+   tag_strings[7] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[7], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_extents);
 
-   tag_strings[8] = malloc(max_str_buf_size);
+   tag_strings[8] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[8], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_results_header);
 
-   tag_strings[9] = malloc(max_str_buf_size);
+   tag_strings[9] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[9], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_results);
 
-   tag_strings[10] = malloc(max_str_buf_size);
+   tag_strings[10] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[10], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_results_header);
 
-   tag_strings[11] = malloc(max_str_buf_size);
+   tag_strings[11] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[11], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_results);
 
-   tag_strings[12] = malloc(max_str_buf_size);
+   tag_strings[12] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[12], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_multi_match_cells_header);
 
-   tag_strings[13] = malloc(max_str_buf_size);
+   tag_strings[13] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[13], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_multi_match_cells);
 
-   tag_strings[14] = malloc(max_str_buf_size);
+   tag_strings[14] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[14], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_multi_match_cells_header);
 
-   tag_strings[15] = malloc(max_str_buf_size);
+   tag_strings[15] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[15], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_multi_match_cells);
 
-   tag_strings[16] = malloc(max_str_buf_size);
+   tag_strings[16] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[16], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_overlapping_ranks);
 
-   tag_strings[17] = malloc(max_str_buf_size);
+   tag_strings[17] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[17], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_overlapping_ranks);
 
-   tag_strings[18] = malloc(max_str_buf_size);
+   tag_strings[18] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[18], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_num_overlapping_ranks);
 
-   tag_strings[19] = malloc(max_str_buf_size);
+   tag_strings[19] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[19], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_num_overlapping_ranks);
 
-   tag_strings[20] = malloc(max_str_buf_size);
+   tag_strings[20] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[20], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_ranks_domain_header);
 
-   tag_strings[21] = malloc(max_str_buf_size);
+   tag_strings[21] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[21], comp_a_name, domain_a_name, comp_b_name,
                        domain_b_name, str_global_search,
                        str_global_search_ranks_domain);
 
-   tag_strings[22] = malloc(max_str_buf_size);
+   tag_strings[22] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[22], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_ranks_domain_header);
 
-   tag_strings[23] = malloc(max_str_buf_size);
+   tag_strings[23] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[23], comp_b_name, domain_b_name, comp_a_name,
                        domain_a_name, str_global_search,
                        str_global_search_ranks_domain);
@@ -532,7 +532,7 @@ static void generate_global_search_domain_tags(
    max_str_buf_size += strlen(comp_b_name);
    max_str_buf_size += strlen(str_global_search) + 1;
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
 
    int cmp_comp_names = strcmp(comp_a_name, comp_b_name);
    int cmp_domain_names = strcmp(domain_a_name, domain_b_name);
@@ -551,52 +551,52 @@ static void generate_global_search_domain_tags(
 
    char * domain_tag_strings[10];
 
-   domain_tag_strings[0] = malloc(max_str_buf_size);
+   domain_tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[0], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_gather_extents);
 
-   domain_tag_strings[1] = malloc(max_str_buf_size);
+   domain_tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[1], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_ranks_domain_header);
 
-   domain_tag_strings[2] = malloc(max_str_buf_size);
+   domain_tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[2], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_ranks_domain);
 
-   domain_tag_strings[3] = malloc(max_str_buf_size);
+   domain_tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[3], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_bcast_extents_header);
 
-   domain_tag_strings[4] = malloc(max_str_buf_size);
+   domain_tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[4], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_bcast_extents);
 
-   domain_tag_strings[5] = malloc(max_str_buf_size);
+   domain_tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[5], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_gatherv_overlapping_ranks);
 
-   domain_tag_strings[6] = malloc(max_str_buf_size);
+   domain_tag_strings[6] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[6], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_scatterv_overlapping_ranks);
 
-   domain_tag_strings[7] = malloc(max_str_buf_size);
+   domain_tag_strings[7] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[7], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_allgather_num_overlapping_ranks);
 
-   domain_tag_strings[8] = malloc(max_str_buf_size);
+   domain_tag_strings[8] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[8], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_bcast_num_overlapping_ranks);
 
-   domain_tag_strings[9] = malloc(max_str_buf_size);
+   domain_tag_strings[9] = xmalloc(max_str_buf_size);
    generate_tag_string(domain_tag_strings[9], comp_a_name, domain_a_name,
                        comp_b_name, domain_b_name, str_global_search,
                        str_global_search_allgather_num_subdomains);
@@ -636,7 +636,7 @@ void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_
 
    int smallest_idx[2];
    unsigned * other_src_ranks =
-      malloc(search->num_overlapping_src_processes * sizeof(*other_src_ranks));
+      xmalloc(search->num_overlapping_src_processes * sizeof(*other_src_ranks));
    int * pack_buffer_per_rank_array_size =
       xcalloc(search->num_overlapping_src_processes,
               sizeof(*pack_buffer_per_rank_array_size));
@@ -882,7 +882,7 @@ finalise_src_search_results(
                  compare_intermediate_source_search_results);
 
    search->src_search_results =
-      malloc(search_data->num_temp_src_search_results *
+      xmalloc(search_data->num_temp_src_search_results *
              sizeof(*(search->src_search_results)));
 
    struct source_search_results *
@@ -1047,7 +1047,7 @@ void global_search_receive_results_cont_callback(
    unsigned num_matching_cells = msg.count;
 
    int * matching_global_cell_ids =
-      malloc(num_matching_cells * sizeof(*matching_global_cell_ids));
+      xmalloc(num_matching_cells * sizeof(*matching_global_cell_ids));
 
    memcpy(matching_global_cell_ids, msg.buffer,
           num_matching_cells * sizeof(*matching_global_cell_ids));
@@ -1062,8 +1062,8 @@ void global_search_receive_results_cont_callback(
    unsigned * matching_local_cell_ids;
    size_t * num_matching_cells_per_subdomain;
 
-   matching_local_cell_ids = malloc(num_matching_cells * sizeof(*matching_local_cell_ids));
-   num_matching_cells_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
+   matching_local_cell_ids = xmalloc(num_matching_cells * sizeof(*matching_local_cell_ids));
+   num_matching_cells_per_subdomain = xmalloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
 
    // convert global to local cell ids
    for (i = 0, offset = 0; i < num_subdomains; ++i) {
@@ -1153,8 +1153,8 @@ void global_search_receive_multi_match_tgt_cells_cont_callback(
       curr_multimatch_data->global_id = recv_buffer[i++];
       curr_multimatch_data->num_other_src_ranks = recv_buffer[i++];
       curr_multimatch_data->other_src_ranks =
-         malloc(curr_multimatch_data->num_other_src_ranks *
-                sizeof(*(curr_multimatch_data->other_src_ranks)));
+         xmalloc(curr_multimatch_data->num_other_src_ranks *
+                 sizeof(*(curr_multimatch_data->other_src_ranks)));
       memcpy(curr_multimatch_data->other_src_ranks, recv_buffer + i,
              curr_multimatch_data->num_other_src_ranks *
              sizeof(*(curr_multimatch_data->other_src_ranks)));
@@ -1203,7 +1203,7 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
    struct global_search * search = search_data->search;
 
    int position = 0;
-   struct domain * remote_domain = malloc(1 * sizeof(*remote_domain));
+   struct domain * remote_domain = xmalloc(1 * sizeof(*remote_domain));
    yac_unpack_domain(
       remote_domain, msg.buffer, (int)msg.count, &position, comm);
 
@@ -1273,8 +1273,8 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
             curr_search_results->tgt_subdomain_idx = j;
             curr_search_results->subdomain_idx = i;
             curr_search_results->overlapping_src_cells =
-               malloc(num_src_cells *
-                      sizeof(*(curr_search_results->overlapping_src_cells)));
+               xmalloc(num_src_cells *
+                       sizeof(*(curr_search_results->overlapping_src_cells)));
             memcpy(curr_search_results->overlapping_src_cells, src_cells,
                    num_src_cells *
                       sizeof(*(curr_search_results->overlapping_src_cells)));
@@ -1358,7 +1358,7 @@ static
 void pack_extents(double * buf, struct domain * domain,
                   unsigned num_subdomains) {
 
-  struct bounding_circle * extents = malloc(num_subdomains * sizeof(*extents));
+  struct bounding_circle * extents = xmalloc(num_subdomains * sizeof(*extents));
   yac_get_subdomain_extents(*domain, extents);
 
   for (unsigned i = 0; i < num_subdomains; ++i) {
@@ -1432,10 +1432,10 @@ void global_search_recv_overlapping_ranks_callback
 
   unsigned * src_rank_indices_per_tgt = (unsigned*)(msg.buffer);
   unsigned * tgt_rank_indices_per_src =
-    malloc(msg.count * sizeof(*tgt_rank_indices_per_src));
+    xmalloc(msg.count * sizeof(*tgt_rank_indices_per_src));
   unsigned * num_tgt_per_src =
     xcalloc(search->local_domain_size, sizeof(*num_tgt_per_src));
-  unsigned * offsets = malloc(search->local_domain_size * sizeof(*offsets));
+  unsigned * offsets = xmalloc(search->local_domain_size * sizeof(*offsets));
 
   for (unsigned i = 0; i < msg.count; ++i)
     ++num_tgt_per_src[src_rank_indices_per_tgt[i]];
@@ -1490,10 +1490,10 @@ void global_search_receive_num_overlapping_ranks_callback
     num_total_overlaps += ((unsigned*)(msg.buffer))[i];
 
   struct temp_recv_overlapping_ranks_data * temp_data =
-    malloc(1 * sizeof(*temp_data));
+    xmalloc(1 * sizeof(*temp_data));
 
   temp_data->num_src_per_tgt =
-    malloc(msg.count * sizeof(*(temp_data->num_src_per_tgt)));
+    xmalloc(msg.count * sizeof(*(temp_data->num_src_per_tgt)));
   memcpy(temp_data->num_src_per_tgt, msg.buffer,
          msg.count * sizeof(*(temp_data->num_src_per_tgt)));
   temp_data->search_data = search_data;
@@ -1589,7 +1589,7 @@ void global_search_bcast_extents_cont_callback(
 
   unsigned remote_domain_size = search->remote_domain_size;
   unsigned * extent_buffer_sizes =
-    malloc(remote_domain_size * sizeof(*(extent_buffer_sizes)));
+    xmalloc(remote_domain_size * sizeof(*(extent_buffer_sizes)));
 
   int position = 0;
 
@@ -1602,7 +1602,7 @@ void global_search_bcast_extents_cont_callback(
     total_extent_buffer_sizes += extent_buffer_sizes[i];
 
   double * extent_buffer =
-    malloc(total_extent_buffer_sizes * sizeof(*extent_buffer));
+    xmalloc(total_extent_buffer_sizes * sizeof(*extent_buffer));
 
   yac_comm_unpack(msg.buffer, msg.count, &position, extent_buffer,
                   total_extent_buffer_sizes, COMM_DBLE, domain_comm);
@@ -1610,7 +1610,7 @@ void global_search_bcast_extents_cont_callback(
   double * extent_buffer_p = extent_buffer;
 
   unsigned * tgt_rank_indices =
-    malloc(remote_domain_size * sizeof(*tgt_rank_indices));
+    xmalloc(remote_domain_size * sizeof(*tgt_rank_indices));
 
   unsigned num_target_requests = 0;
 
@@ -1619,7 +1619,7 @@ void global_search_bcast_extents_cont_callback(
     unsigned num_remote_extents = extent_buffer_sizes[i] / 5;
 
     struct bounding_circle * extents =
-       malloc(num_remote_extents * sizeof(*extents));
+       xmalloc(num_remote_extents * sizeof(*extents));
 
     // unpack extents received from source
     unpack_extents(extent_buffer_p, extents, num_remote_extents);
@@ -1665,7 +1665,7 @@ void global_search_bcast_extents_cont_callback(
 
   {
     struct temp_overlappping_ranks_data * temp_data =
-      malloc(1 * sizeof(*temp_data));
+      xmalloc(1 * sizeof(*temp_data));
 
     temp_data->search_data = search_data;
     temp_data->tgt_rank_indices = tgt_rank_indices;
@@ -1763,7 +1763,7 @@ void global_search_gather_extents(struct communicator * domain_comm,
   send_buffer_size +=
     yac_comm_pack_size(total_extent_buffer_size, COMM_DBLE, comm);
 
-  void * send_buffer = malloc(send_buffer_size);
+  void * send_buffer = xmalloc(send_buffer_size);
   int position = 0;
 
   // pack extent_buffer_sizes of each process of the local domain and the actual
@@ -1834,7 +1834,7 @@ void global_search_allgather_num_subdomains
   for (unsigned i = 0; i < search->local_domain_size; ++i)
     extent_buffer_sizes[i] *= 5;
 
-  double * extents = malloc(num_subdomains * 5 * sizeof(*extents));
+  double * extents = xmalloc(num_subdomains * 5 * sizeof(*extents));
   pack_extents(extents, search->local_domain, num_subdomains);
 
   unsigned is_root = yac_get_comm_rank(domain_comm) ==
@@ -1845,7 +1845,7 @@ void global_search_allgather_num_subdomains
     unsigned buffer_size = yac_get_comm_size(domain_comm) *
                            sizeof(*(search_data->extent_buffer_sizes));
 
-    search_data->extent_buffer_sizes = malloc(buffer_size);
+    search_data->extent_buffer_sizes = xmalloc(buffer_size);
     memcpy(search_data->extent_buffer_sizes, extent_buffer_sizes, buffer_size);
 
   } else {
@@ -1916,8 +1916,8 @@ void global_search_bcast_domain_ranks_cont
 
    // store the ranks from the remote domain
    search->remote_domain_size = msg.count;
-   search->remote_domain_ranks = malloc(search->remote_domain_size *
-                                        sizeof(*(search->remote_domain_ranks)));
+   search->remote_domain_ranks = xmalloc(search->remote_domain_size *
+                                         sizeof(*(search->remote_domain_ranks)));
    memcpy(search->remote_domain_ranks, msg.buffer,
           search->remote_domain_size * sizeof(*(search->remote_domain_ranks)));
 
@@ -1941,7 +1941,7 @@ void global_search_bcast_domain_ranks_cont
 
       unsigned num_subdomains  = yac_get_num_subdomains(search->local_domain);
 
-      search->grid_search = malloc(num_subdomains * sizeof(*(search->grid_search)));
+      search->grid_search = xmalloc(num_subdomains * sizeof(*(search->grid_search)));
 
       for (unsigned i = 0; i < num_subdomains; ++i)
          search->grid_search[i] =
@@ -2087,7 +2087,7 @@ yac_global_search_new_(struct domain * local_domain,
                        char const * local_component_name,
                        char const * remote_component_name) {
 
-   struct global_search * search = malloc(1 * sizeof(*search));
+   struct global_search * search = xmalloc(1 * sizeof(*search));
 
    struct communicator * domain_comm = yac_get_domain_comm(local_domain);
    unsigned domain_size = yac_get_comm_size(domain_comm);
@@ -2111,18 +2111,18 @@ yac_global_search_new_(struct domain * local_domain,
    size_t name_length;
 
    name_length = strlen(remote_domain_name) + 1;
-   search->remote_domain_name = malloc(name_length);
+   search->remote_domain_name = xmalloc(name_length);
    strcpy(search->remote_domain_name, remote_domain_name);
    name_length = strlen(local_component_name) + 1;
-   search->local_component_name = malloc(name_length);
+   search->local_component_name = xmalloc(name_length);
    strcpy(search->local_component_name, local_component_name);
    name_length = strlen(remote_component_name) + 1;
-   search->remote_component_name = malloc(name_length);
+   search->remote_component_name = xmalloc(name_length);
    strcpy(search->remote_component_name, remote_component_name);
 
    search->local_domain_size = domain_size;
    search->local_domain_ranks =
-      malloc(domain_size * sizeof(*(search->local_domain_ranks)));
+      xmalloc(domain_size * sizeof(*(search->local_domain_ranks)));
    
 
    // determine ranks of all processes of the local domain within
@@ -2135,7 +2135,7 @@ yac_global_search_new_(struct domain * local_domain,
 
    struct intermediate_global_search_data * search_data;
 
-   search_data = malloc(1 * sizeof(*search_data));
+   search_data = xmalloc(1 * sizeof(*search_data));
 
    search_data->search = search;
    search_data->temp_multimatch_data = NULL;

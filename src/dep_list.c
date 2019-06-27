@@ -69,7 +69,7 @@ static void generate_prescan (struct dep_list * list) {
 
    size_t num_total_deps = 0;
 
-   list->prescan = malloc(list->num_elements * sizeof(list->prescan[0]));
+   list->prescan = xmalloc(list->num_elements * sizeof(list->prescan[0]));
 
    for (size_t i = 0; i < list->num_elements; ++i) {
 
@@ -81,7 +81,7 @@ static void generate_prescan (struct dep_list * list) {
 struct dep_list * yac_dep_list_new(
   size_t num_elements, size_t * num_deps_per_element, unsigned * dependencies) {
 
-  struct dep_list * list = malloc(1 * sizeof(*list));
+  struct dep_list * list = xmalloc(1 * sizeof(*list));
 
   list->num_elements         = num_elements;
   list->num_deps_per_element = num_deps_per_element;
@@ -112,7 +112,7 @@ void yac_add_dependencies (struct dep_list * list, unsigned element,
    size_t old_total_num_deps = yac_get_total_num_dependencies(list);
    size_t new_size = old_total_num_deps + num_dependencies;
 
-   unsigned * new_dependencies = malloc(new_size * sizeof(*new_dependencies));
+   unsigned * new_dependencies = xmalloc(new_size * sizeof(*new_dependencies));
 
    size_t copy_size =
     list->prescan[element] + list->num_deps_per_element[element];
@@ -149,7 +149,7 @@ struct dep_list * yac_invert_dep_list(struct dep_list * list) {
 
    if (num_total_deps == 0) return NULL;
 
-   struct dep_list * inv_list = malloc(1 * sizeof(*list));
+   struct dep_list * inv_list = xmalloc(1 * sizeof(*list));
 
    // determine the maximal index in the dependency list of list
    unsigned max_index = list->dependencies[0];
@@ -178,7 +178,7 @@ struct dep_list * yac_invert_dep_list(struct dep_list * list) {
 
    // set the dependencies
    inv_list->dependencies =
-      malloc (num_total_deps * sizeof (inv_list->dependencies[0]));
+      xmalloc (num_total_deps * sizeof (inv_list->dependencies[0]));
    size_t * curr_num_deps_per_element =
       xcalloc (inv_list->num_elements, sizeof(*curr_num_deps_per_element));
    curr_element_deps = list->dependencies;
@@ -292,8 +292,8 @@ struct dep_list * yac_copy_dep_list(struct dep_list * list) {
       list->num_deps_per_element[list->num_elements-1];
 
    size_t * num_deps_per_element =
-      malloc(list->num_elements * sizeof(*num_deps_per_element));
-   unsigned * dependencies = malloc(num_total_deps * sizeof(*dependencies));
+      xmalloc(list->num_elements * sizeof(*num_deps_per_element));
+   unsigned * dependencies = xmalloc(num_total_deps * sizeof(*dependencies));
 
    memcpy(num_deps_per_element, list->num_deps_per_element,
           list->num_elements * sizeof(*num_deps_per_element));
@@ -336,7 +336,7 @@ void yac_pack_dep_list(struct dep_list * list, void * buffer, int buffer_size,
   } else {
 
     uint64_t * num_deps_per_element_uint64_t =
-      malloc(list->num_elements * sizeof(*num_deps_per_element_uint64_t));
+      xmalloc(list->num_elements * sizeof(*num_deps_per_element_uint64_t));
     for (size_t i = 0; i < list->num_elements; ++i)
       num_deps_per_element_uint64_t[i] =
         (uint64_t)list->num_deps_per_element[i];
@@ -360,7 +360,7 @@ struct dep_list * yac_unpack_dep_list(
   if (num_elements == 0) return yac_dep_list_new(0, NULL, NULL);
 
   uint64_t * num_deps_per_element =
-    malloc(num_elements * sizeof(*num_deps_per_element));
+    xmalloc(num_elements * sizeof(*num_deps_per_element));
   yac_comm_unpack(buffer, buffer_size, position, num_deps_per_element,
                   (int)num_elements, COMM_UINT64_T, comm);
 
@@ -369,7 +369,7 @@ struct dep_list * yac_unpack_dep_list(
     total_num_dependencies += num_deps_per_element[i];
 
   unsigned * dependencies =
-    malloc(total_num_dependencies * sizeof(*dependencies));
+    xmalloc(total_num_dependencies * sizeof(*dependencies));
 
   yac_comm_unpack(buffer, buffer_size, position, dependencies,
                   (int)total_num_dependencies, COMM_UINT, comm);
@@ -383,7 +383,7 @@ struct dep_list * yac_unpack_dep_list(
   } else {
 
     size_t * num_deps_per_element_size_t =
-      malloc(num_elements * sizeof(*num_deps_per_element_size_t));
+      xmalloc(num_elements * sizeof(*num_deps_per_element_size_t));
 
     for (uint64_t i = 0; i < num_elements; ++i)
       num_deps_per_element_size_t[i] = (size_t)num_deps_per_element[i];

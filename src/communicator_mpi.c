@@ -523,7 +523,7 @@ static void init_mpi_env() {
 
 static struct communicator * mpi_comm_new_(MPI_Comm mpi_comm) {
 
-   struct mpi_communicator * comm = malloc(1 * sizeof(*comm));
+   struct mpi_communicator * comm = xmalloc(1 * sizeof(*comm));
 
    comm->vtable = &mpi_communicator_vtable;
    comm->comm = mpi_comm;
@@ -1040,12 +1040,12 @@ static unsigned get_bsend_buffer(size_t buffer_size) {
       for (unsigned i = curr_num_bsend_buffers; i < max_num_bsend_buffers; ++i){
         bsend_buffers[i] = NULL;
         bsend_buffer_sizes[i] = 0;
-        buffer_is_free[i] = malloc(sizeof(**buffer_is_free));
+        buffer_is_free[i] = xmalloc(sizeof(**buffer_is_free));
         *(buffer_is_free[i]) = 1;
       }
     }
 
-    bsend_buffers[curr_num_bsend_buffers] = malloc(buffer_size);
+    bsend_buffers[curr_num_bsend_buffers] = xmalloc(buffer_size);
     bsend_buffer_sizes[curr_num_bsend_buffers] = buffer_size;
     curr_num_bsend_buffers++;
     total_bsend_buffer_size += buffer_size;
@@ -1114,7 +1114,7 @@ static struct comm_request_mpi * get_free_comm_request_mpi() {
                sizeof(*mpi_requests_buffer));
 
     for (unsigned i = 0; i < MAX_NUM_COMM_REQUEST_MPI_INC; ++i) {
-      struct comm_request_mpi * request_mpi = malloc(1 * sizeof(*request_mpi));
+      struct comm_request_mpi * request_mpi = xmalloc(1 * sizeof(*request_mpi));
       request_mpi->waitall = comm_waitall_mpi;
       request_mpi->testsome = comm_testsome_mpi;
       request_mpi->free_request = free_comm_request_mpi;
@@ -1164,7 +1164,7 @@ static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
 
    // allocate memory for message
    void * buffer =
-      malloc((size_t)count * (size_t)get_data_type_size(data_type));
+      xmalloc((size_t)count * (size_t)get_data_type_size(data_type));
 
    // get free request handle
    message_idx = get_free_message_handle();
@@ -1466,7 +1466,7 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
    if (identifier_string != NULL) {
       size_t string_length = strlen(identifier_string) + 1;
       mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string =
-         malloc(string_length);
+         xmalloc(string_length);
       strcpy(mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string,
              identifier_string);
    } else {
@@ -1507,7 +1507,7 @@ static unsigned register_tag_string(
     }
   }
 
-  mpi_comm->registered_tags[i].str = malloc(strlen(str) + 1);
+  mpi_comm->registered_tags[i].str = xmalloc(strlen(str) + 1);
   strcpy(mpi_comm->registered_tags[i].str, str);
   mpi_comm->registered_tags[i].free = 0;
 
@@ -1540,7 +1540,7 @@ get_unique_comm_tags_mpi(struct communicator * comm,
        "num_tag_strings do not match", __FILE__, __LINE__);
 
   // min reduce unique_generator_string
-  char * min_unique_generator_string = malloc(unique_generator_string_len + 1);
+  char * min_unique_generator_string = xmalloc(unique_generator_string_len + 1);
   min_unique_generator_string[unique_generator_string_len] = '\0';
   mpi_err_handler(
     MPI_Allreduce( (void*) unique_generator_string, min_unique_generator_string,
@@ -1556,7 +1556,7 @@ get_unique_comm_tags_mpi(struct communicator * comm,
 
   // sort tag strings
   struct indexed_strings * indexed_tag_strings =
-    malloc(num_tag_strings * sizeof(*indexed_tag_strings));
+    xmalloc(num_tag_strings * sizeof(*indexed_tag_strings));
   for (unsigned i = 0; i < num_tag_strings; ++i) {
     indexed_tag_strings[i].str = tag_strings[i];
     indexed_tag_strings[i].idx = i;
@@ -1603,7 +1603,7 @@ static void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
    // we assume the simplest method of using MPI_Allgatherv, therefore we can generate
    // the displ array automatically
 
-   int * displs = malloc(comm_size * sizeof(*displs));
+   int * displs = xmalloc(comm_size * sizeof(*displs));
    int accum = 0;
    for (unsigned i = 0; i < comm_size; ++i) {
       displs[i] = accum;
@@ -1713,7 +1713,7 @@ static struct communicator * comm_split_intercomm_mpi(
 
       unsigned * local_ranks;
 
-      local_ranks = malloc(max_size * sizeof(*local_ranks));
+      local_ranks = xmalloc(max_size * sizeof(*local_ranks));
 
       unsigned i;
 
@@ -1913,7 +1913,7 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
    mpi_err_handler(MPI_Comm_group(mpi_comm_a->comm, &group_a), mpi_comm_a->comm);
    mpi_err_handler(MPI_Comm_group(mpi_comm_b->comm, &group_b), mpi_comm_b->comm);
 
-   int * ranks_b = malloc(mpi_comm_b->size * sizeof(*ranks_b));
+   int * ranks_b = xmalloc(mpi_comm_b->size * sizeof(*ranks_b));
 
    for (int i = 0; i < mpi_comm_b->size; ++i)
       ranks_b[i] = i;
@@ -1998,7 +1998,7 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
   if (root >= comm_size)
     yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
 
-  struct temp_bcast_data * user_data = malloc(1 * sizeof(*user_data));
+  struct temp_bcast_data * user_data = xmalloc(1 * sizeof(*user_data));
   user_data->data.root = root;
   user_data->callback = bcast_callback;
   user_data->user_data = bcast_user_data;
@@ -2010,7 +2010,7 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
     struct comm_message temp_message;
 
     unsigned buffer_size = count * get_data_type_size(data_type);
-    temp_message.buffer = malloc(buffer_size);
+    temp_message.buffer = xmalloc(buffer_size);
     memcpy(temp_message.buffer, buffer, buffer_size);
     temp_message.type = data_type;
     temp_message.count = count;
@@ -2117,7 +2117,7 @@ static void recv_gatherv_callback(struct communicator * comm,
     for (unsigned i = 0; i < comm_size; ++i)
       gather_count += temp_data->counts[i];
 
-    gather_buffer = malloc(gather_count * data_type_size);
+    gather_buffer = xmalloc(gather_count * data_type_size);
 
     unsigned offset = 0;
 
@@ -2163,13 +2163,13 @@ static void comm_gatherv_callback_mpi(void * send_buffer, unsigned * counts,
   for (unsigned i = rel_rank; i < comm_size; ++i)
     local_buffer_size += counts[(i + root) % comm_size];
 
-  struct temp_gatherv_data * temp_data = malloc(1 * sizeof(*temp_data));
-  temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+  struct temp_gatherv_data * temp_data = xmalloc(1 * sizeof(*temp_data));
+  temp_data->counts = xmalloc(comm_size * sizeof(*(temp_data->counts)));
   memcpy(temp_data->counts, counts,
          comm_size * sizeof(*(temp_data->counts)));
   temp_data->root = root;
   temp_data->priority = convert_msg_prio(priority);
-  temp_data->buffer = malloc(get_data_type_size(data_type) * local_buffer_size);
+  temp_data->buffer = xmalloc(get_data_type_size(data_type) * local_buffer_size);
   temp_data->buffer_p = temp_data->buffer;
   temp_data->user_data = user_data;
   temp_data->gatherv_callback = gatherv_callback;
@@ -2253,13 +2253,13 @@ static void comm_allgather_callback_mpi(void * send_buffer, unsigned count,
   unsigned comm_rank = (unsigned)(mpi_comm->rank);
   unsigned comm_size = (unsigned)(mpi_comm->size);
 
-  struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+  struct temp_allgather_data * temp_data = xmalloc(sizeof(*temp_data));
   temp_data->count = count;
   temp_data->step = 1;
   temp_data->data_type = data_type;
   temp_data->priority = convert_msg_prio(priority);
-  temp_data->buffer = malloc(get_data_type_size(data_type) * count *
-                             (comm_size + comm_rank));
+  temp_data->buffer = xmalloc(get_data_type_size(data_type) * count *
+                              (comm_size + comm_rank));
   temp_data->buffer_p_send = ((char*)temp_data->buffer) +
                              get_data_type_size(data_type) * count *
                              comm_rank;
@@ -2367,15 +2367,15 @@ static void comm_allgatherv_callback_mpi(void * send_buffer, unsigned * counts,
   for (unsigned i = 0; i < comm_size; ++i) total_count += counts[i];
   for (unsigned i = 0; i < comm_rank; ++i) extra_count += counts[i];
 
-  struct temp_allgatherv_data * temp_data = malloc(sizeof(*temp_data));
-  temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+  struct temp_allgatherv_data * temp_data = xmalloc(sizeof(*temp_data));
+  temp_data->counts = xmalloc(comm_size * sizeof(*(temp_data->counts)));
   memcpy(temp_data->counts, counts,
          comm_size * sizeof(*(temp_data->counts)));
   temp_data->step = 1;
   temp_data->data_type = data_type;
   temp_data->priority = convert_msg_prio(priority);
-  temp_data->buffer = malloc(get_data_type_size(data_type) *
-                             (total_count + extra_count));
+  temp_data->buffer = xmalloc(get_data_type_size(data_type) *
+                              (total_count + extra_count));
   temp_data->buffer_p_send = ((char*)temp_data->buffer) +
                              get_data_type_size(data_type) * extra_count;
   temp_data->buffer_p_recv = temp_data->buffer_p_send;
@@ -2450,7 +2450,7 @@ static void comm_scatter_callback_mpi(void * send_buffer, unsigned count,
   unsigned comm_rank = (unsigned)(mpi_comm->rank);
   unsigned comm_size = (unsigned)(mpi_comm->size);
 
-  struct temp_scatter_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_scatter_data * temp_data = xmalloc(1 * sizeof(*temp_data));
   temp_data->count = count;
   temp_data->root = root;
   temp_data->user_data = user_data;
@@ -2467,7 +2467,7 @@ static void comm_scatter_callback_mpi(void * send_buffer, unsigned count,
     if (root != 0) {
 
       unsigned data_type_size = get_data_type_size(data_type);
-      void * temp_send_buffer = malloc(total_count * data_type_size);
+      void * temp_send_buffer = xmalloc(total_count * data_type_size);
 
       unsigned offset = count * comm_rank;
 
@@ -2572,8 +2572,8 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
   unsigned comm_rank = (unsigned)(mpi_comm->rank);
   unsigned comm_size = (unsigned)(mpi_comm->size);
 
-  struct temp_scatterv_data * temp_data = malloc(1 * sizeof(*temp_data));
-  temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+  struct temp_scatterv_data * temp_data = xmalloc(1 * sizeof(*temp_data));
+  temp_data->counts = xmalloc(comm_size * sizeof(*(temp_data->counts)));
   memcpy(temp_data->counts, counts,
          comm_size * sizeof(*(temp_data->counts)));
   temp_data->root = root;
@@ -2594,7 +2594,7 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
 
       unsigned data_type_size = get_data_type_size(data_type);
       void * temp_send_buffer =
-        malloc(total_count * data_type_size);
+        xmalloc(total_count * data_type_size);
 
       unsigned offset = 0;
       for (unsigned i = 0; i < comm_rank; ++i) offset += counts[i];
@@ -2645,7 +2645,7 @@ new_temp_alltoallv_data(unsigned num_ranks, unsigned local_rank,
                         func_recv_callback alltoallv_callback,
                         void * user_data) {
 
-  struct temp_alltoallv_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_alltoallv_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
   temp_data->num_ranks = num_ranks;
   temp_data->local_rank = local_rank;
@@ -2924,7 +2924,7 @@ static void recv_data_alltoallv_callback(struct communicator * comm,
       unsigned total_size = 0;
       for (unsigned i = 0; i < temp_data->num_ranks; ++i)
         total_size += temp_data->send_data_size_per_rank[i];
-      void * send_buffer_copy = malloc(total_size);
+      void * send_buffer_copy = xmalloc(total_size);
       memcpy(send_buffer_copy, temp_data->send_buffer, total_size);
       total_size /= get_data_type_size(temp_data->data_type);
       yac_comm_bsend(temp_data->send_data_size_per_rank, temp_data->num_ranks,
@@ -2969,7 +2969,7 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
   for (unsigned i = 0; i < comm_size; ++i)
     buffer_size += counts[i];
   buffer_size *= data_size;
-  temp_data->buffer = malloc(buffer_size);
+  temp_data->buffer = xmalloc(buffer_size);
   memcpy(temp_data->buffer, send_buffer, buffer_size);
 
   struct comm_message msg = {.buffer = NULL,
@@ -3058,12 +3058,12 @@ static void comm_reduce_callback_mpi(void * buffer, unsigned count,
 
   struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
 
-  struct temp_reduce_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_reduce_data * temp_data = xmalloc(1 * sizeof(*temp_data));
   temp_data->op = op;
   temp_data->root = root;
   temp_data->priority = convert_msg_prio(priority);
   unsigned buffer_size = count * get_data_type_size(data_type);
-  temp_data->buffer = malloc(buffer_size);
+  temp_data->buffer = xmalloc(buffer_size);
   memcpy(temp_data->buffer, buffer, buffer_size);
   temp_data->user_data = user_data;
   temp_data->reduce_callback = reduce_callback;
@@ -3124,13 +3124,13 @@ static void recv_data_allreduce_callback(struct communicator * comm,
 
       // the "process" does not yet exist, we have to create it
       struct temp_allreduce_data * new_temp_data =
-        malloc(1 * sizeof(*new_temp_data));
+        xmalloc(1 * sizeof(*new_temp_data));
       new_temp_data->op = temp_data->op;
       new_temp_data->rank_mask = temp_data->rank_mask;
       new_temp_data->local_rank = logical_exchange_rank;
       new_temp_data->priority = temp_data->priority;
       unsigned buffer_size = msg.count * data_size;
-      new_temp_data->buffer = malloc(buffer_size);
+      new_temp_data->buffer = xmalloc(buffer_size);
       memcpy(new_temp_data->buffer, temp_data->buffer, buffer_size);
       new_temp_data->user_data = NULL;
       new_temp_data->allreduce_callback = NULL;
@@ -3169,13 +3169,13 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         enum yac_message_priority priority) {
 
   unsigned rank = yac_get_comm_rank(comm);
-  struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_allreduce_data * temp_data = xmalloc(1 * sizeof(*temp_data));
   temp_data->op = op;
   temp_data->rank_mask = 1;
   temp_data->local_rank = rank;
   temp_data->priority = convert_msg_prio(priority);
   unsigned buffer_size = count * get_data_type_size(data_type);
-  temp_data->buffer = malloc(buffer_size);
+  temp_data->buffer = xmalloc(buffer_size);
   memcpy(temp_data->buffer, buffer, buffer_size);
   temp_data->user_data = user_data;
   temp_data->allreduce_callback = allreduce_callback;
@@ -3239,7 +3239,7 @@ static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
                                       func_recv_callback barrier_callback,
                                       enum yac_message_priority priority) {
 
-  struct temp_barrier_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_barrier_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
   temp_data->user_data = user_data;
   temp_data->barrier_callback = barrier_callback;

@@ -200,7 +200,7 @@ static void init_sphere_part_node(struct sphere_part_node * node) {
 
 static struct sphere_part_node * get_sphere_part_node() {
 
-   struct sphere_part_node * node = malloc(1 * sizeof(*node));
+   struct sphere_part_node * node = xmalloc(1 * sizeof(*node));
 
    init_sphere_part_node(node);
 
@@ -308,7 +308,7 @@ static void partition_data (
       if (I_size > I_list_tree_min_size) {
 
          assert(sizeof(struct interval_node) > sizeof(size_t));
-         struct interval_node * head_node = malloc(I_size * sizeof(*head_node));
+         struct interval_node * head_node = xmalloc(I_size * sizeof(*head_node));
          parent_node->I.ivt.head_node = head_node;
          parent_node->I.ivt.num_nodes = I_size;
 
@@ -403,7 +403,7 @@ static struct point_sphere_part_node * partition_point_data (
 
   if (curr_tree_depth > *max_tree_depth) *max_tree_depth = curr_tree_depth;
 
-  struct point_sphere_part_node * node = malloc(1 * sizeof(*node));
+  struct point_sphere_part_node * node = xmalloc(1 * sizeof(*node));
 
   double balance_point[3] = {0.0,0.0,0.0};
 
@@ -509,7 +509,7 @@ static struct point_sphere_part_node * partition_point_data (
 
 struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
 
-   struct sphere_part_search * search = malloc(1 * sizeof(*search));
+   struct sphere_part_search * search = xmalloc(1 * sizeof(*search));
 
    search->vtable = &sphere_part_search_vtable;
    search->grid_data = grid;
@@ -519,12 +519,12 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
    init_sphere_part_node(&(search->base_node));
 
    size_t num_grid_cells = (size_t)yac_get_num_grid_cells(grid);
-   size_t * local_cell_ids = malloc(num_grid_cells * sizeof(*local_cell_ids));
+   size_t * local_cell_ids = xmalloc(num_grid_cells * sizeof(*local_cell_ids));
    search->local_cell_ids = local_cell_ids;
 
    struct grid_cell dummy_cell;
    struct temp_partition_data * part_data =
-      malloc(num_grid_cells * sizeof(*part_data));
+      xmalloc(num_grid_cells * sizeof(*part_data));
    yac_init_grid_cell(&dummy_cell);
    for (size_t i = 0; i < num_grid_cells; ++i) {
       yac_get_grid_cell2(
@@ -546,8 +546,8 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
 
   if (num_points == 0) return NULL;
 
-  struct point_sphere_part_search * search = malloc(1 * sizeof(*search));
-  struct point_id_xyz * points = malloc(num_points * sizeof(*points));
+  struct point_sphere_part_search * search = xmalloc(1 * sizeof(*search));
+  struct point_id_xyz * points = xmalloc(num_points * sizeof(*points));
   search->points = points;
 
   for (size_t i = 0; i < num_points; ++i) {
@@ -1082,10 +1082,10 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
   size_t total_num_local_point_ids = 0;
 
-  double * dot_stack = malloc(search->max_tree_depth * sizeof(*dot_stack));
+  double * dot_stack = xmalloc(search->max_tree_depth * sizeof(*dot_stack));
   struct point_sphere_part_node ** node_stack =
-    malloc(search->max_tree_depth * sizeof(*node_stack));
-  int * flags = malloc(search->max_tree_depth * sizeof(*flags));
+    xmalloc(search->max_tree_depth * sizeof(*node_stack));
+  int * flags = xmalloc(search->max_tree_depth * sizeof(*flags));
 
   for (size_t i = 0; i < num_points; ++i) {
 
@@ -1455,10 +1455,10 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
 
   size_t total_num_local_point_ids = 0;
 
-  double * dot_stack = malloc(search->max_tree_depth * sizeof(*dot_stack));
+  double * dot_stack = xmalloc(search->max_tree_depth * sizeof(*dot_stack));
   struct point_sphere_part_node ** node_stack =
-    malloc(search->max_tree_depth * sizeof(*node_stack));
-  int * flags = malloc(search->max_tree_depth * sizeof(*flags));
+    xmalloc(search->max_tree_depth * sizeof(*node_stack));
+  int * flags = xmalloc(search->max_tree_depth * sizeof(*flags));
 
   struct point_id_xyz_angle * results = NULL;
   size_t results_array_size = 0;

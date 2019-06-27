@@ -63,7 +63,7 @@ static struct dep_list * init_halo_data(
       }
    }
 
-   unsigned *rank_offsets = malloc(num_total_ranks * sizeof(*rank_offsets));
+   unsigned *rank_offsets = xmalloc(num_total_ranks * sizeof(*rank_offsets));
 
    unsigned accum = 0;
 
@@ -75,8 +75,8 @@ static struct dep_list * init_halo_data(
 
    unsigned * rank_to_point_dependency;
 
-   rank_to_point_dependency = malloc(num_total_halo_poins *
-                                     sizeof(*rank_to_point_dependency));
+   rank_to_point_dependency = xmalloc(num_total_halo_poins *
+                                      sizeof(*rank_to_point_dependency));
 
    // store the local ids for the halo points
    for (unsigned i = 0; i < data_size; ++i) {
@@ -293,12 +293,12 @@ void init_domain_data(struct domain * domain, struct communicator * comm,
    if (num_local_subdomains == 0) {
       domain->subdomains = NULL;
    } else {
-      domain->subdomains = malloc(num_local_subdomains * sizeof(domain->subdomains[0]));
+      domain->subdomains = xmalloc(num_local_subdomains * sizeof(domain->subdomains[0]));
       memcpy(domain->subdomains, subdomains, num_local_subdomains * sizeof(domain->subdomains[0]));
    }
    domain->comm = comm;
    if (domain_name != NULL) {
-      domain->name = malloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
+      domain->name = xmalloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
       strncpy(domain->name, domain_name, strlen(domain_name) + 1);
    } else {
       domain->name = NULL;
@@ -758,8 +758,8 @@ static void unpack_global_mapping_data(
     return;
   }
 
-  mapping->global_ids = malloc(num_points * sizeof(*(mapping->global_ids)));
-  mapping->global_ranks = malloc(num_points * sizeof(*(mapping->global_ranks)));
+  mapping->global_ids = xmalloc(num_points * sizeof(*(mapping->global_ids)));
+  mapping->global_ranks = xmalloc(num_points * sizeof(*(mapping->global_ranks)));
 
   yac_comm_unpack(buffer, buffer_size, position, mapping->global_ids,
                   num_points, COMM_INT, comm);
@@ -796,7 +796,7 @@ static char * unpack_domain_name(
   yac_comm_unpack(buffer, buffer_size, position, &domain_name_len,
                   1, COMM_UINT64_T, comm);
 
-  char * domain_name = malloc((domain_name_len + 1) * sizeof(*domain_name));
+  char * domain_name = xmalloc((domain_name_len + 1) * sizeof(*domain_name));
   yac_comm_unpack(buffer, buffer_size, position, domain_name,
                   (int)domain_name_len, COMM_CHAR, comm);
   domain_name[domain_name_len] = '\0';
@@ -832,7 +832,7 @@ void yac_unpack_domain(
   if (num_subdomains != 0) {
 
     subdomains = xrealloc(subdomains, num_subdomains * sizeof(*subdomains));
-    p_subdomains = malloc(num_subdomains * sizeof(*p_subdomains));
+    p_subdomains = xmalloc(num_subdomains * sizeof(*p_subdomains));
     for (size_t i = 0; i < num_subdomains; ++i)
       p_subdomains[i] = subdomains + i;
   }

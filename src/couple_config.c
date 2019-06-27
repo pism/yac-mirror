@@ -290,8 +290,8 @@ generate_interpolation_method_stack(
   struct transient * transient) {
 
   struct interpolation_method ** interpolation_method_stack =
-    malloc((transient->data.src.num_interpolations + 1) *
-           sizeof(*interpolation_method_stack));
+    xmalloc((transient->data.src.num_interpolations + 1) *
+            sizeof(*interpolation_method_stack));
   interpolation_method_stack[transient->data.src.num_interpolations] = NULL;
 
   struct points *** points = yac_get_coupling_field_pointsets(transient->field);
@@ -423,7 +423,7 @@ generate_interpolation_method_stack(
       case (USER_FILE):
       {
         enum yac_location * locations =
-          malloc(num_pointsets * sizeof(*locations));
+          xmalloc(num_pointsets * sizeof(*locations));
 
         for (unsigned j = 0; j < num_pointsets; ++j)
           locations[j] =
@@ -1608,7 +1608,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     comp_pair->num_domain_pairs++;
 
     curr_domain_pair->local_domain = local_domain;
-    curr_domain_pair->remote_domain_name = malloc((strlen(remote_domain_name) + 1));
+    curr_domain_pair->remote_domain_name = xmalloc((strlen(remote_domain_name) + 1));
     strcpy(curr_domain_pair->remote_domain_name, remote_domain_name);
     curr_domain_pair->search = NULL;
     curr_domain_pair->transients = NULL;
@@ -1649,7 +1649,7 @@ int check_comp_pair(struct communicator * comm,
   unsigned flags = (local_component[0] != NULL) |
                    ((local_component[1] != NULL) << 1);
   unsigned comm_size = yac_get_comm_size(comm);
-  unsigned * all_flags = malloc(comm_size * sizeof(*all_flags));
+  unsigned * all_flags = xmalloc(comm_size * sizeof(*all_flags));
 
   yac_comm_allgather(&flags, 1, all_flags, 1, COMM_UINT, comm);
 
@@ -1670,12 +1670,12 @@ void generate_component_pairs(unsigned num_components,
   int num_couples = yac_xml_get_number_of_couples();
 
   couple_config.component_pairs =
-    malloc(2 * num_couples * sizeof(*(couple_config.component_pairs)));
+    xmalloc(2 * num_couples * sizeof(*(couple_config.component_pairs)));
   couple_config.num_component_pairs = 0;
 
   struct {
     int local, remote;
-  } * global_component_ids = malloc(2 * num_couples * sizeof(*global_component_ids));
+  } * global_component_ids = xmalloc(2 * num_couples * sizeof(*global_component_ids));
 
   for (int couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
 
@@ -1781,7 +1781,7 @@ void generate_global_search_information() {
         couple_config.component_pairs[component_pair_idx].num_domain_pairs;
 
   struct global_search_information * global_search_info =
-    malloc(num_global_search_info * sizeof(*global_search_info));
+    xmalloc(num_global_search_info * sizeof(*global_search_info));
 
   for (unsigned component_pair_idx = 0, global_search_idx = 0;
        component_pair_idx < couple_config.num_component_pairs;
@@ -1966,7 +1966,7 @@ bcast_field_interpolation_config_idx_callback (struct communicator * comm,
       // global results
       struct local_remote_index * local_remote_index;
 
-      local_remote_index = malloc(num_transients * sizeof(*local_remote_index));
+      local_remote_index = xmalloc(num_transients * sizeof(*local_remote_index));
 
       for (unsigned i = 0; i < num_transients; ++i) {
 
@@ -2111,7 +2111,7 @@ static void determine_unique_field_interpolation_configs() {
 
     curr_comp_pair->num_transients = num_transients;
     curr_comp_pair->transients =
-      malloc(num_transients * sizeof(*(curr_comp_pair->transients)));
+      xmalloc(num_transients * sizeof(*(curr_comp_pair->transients)));
 
     unsigned offset = 0;
 
@@ -2221,11 +2221,11 @@ static void determine_unique_field_interpolation_configs() {
 
       struct transient_field_interpolation_config_idx *
         field_interpolation_config_idxs =
-          malloc((comp_size + 1) * curr_comp_pair->num_transients *
-                 sizeof(*field_interpolation_config_idxs));
+          xmalloc((comp_size + 1) * curr_comp_pair->num_transients *
+                  sizeof(*field_interpolation_config_idxs));
       int * field_interpolation_config_idx_buffer =
-          malloc(comp_size * curr_comp_pair->num_transients *
-                 sizeof(*field_interpolation_config_idx_buffer));
+          xmalloc(comp_size * curr_comp_pair->num_transients *
+                  sizeof(*field_interpolation_config_idx_buffer));
 
       for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
 
@@ -2348,7 +2348,7 @@ static void determine_unique_field_interpolation_configs() {
       if (local_comp_root_rank == yac_get_comm_rank(comm)) {
 
         struct temp_field_interpolation_config_idx_data * temp_data =
-          malloc(1 * sizeof(*temp_data));
+          xmalloc(1 * sizeof(*temp_data));
 
         temp_data->comp_pair = curr_comp_pair;
         temp_data->tag = comp_tags[i];

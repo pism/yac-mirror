@@ -84,7 +84,7 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
                        struct domain * domain, struct points *** points,
                        struct mask *** masks, unsigned num_pointsets ) {
 
-   struct coupling_field * cpl_field = malloc(1 * sizeof(*cpl_field));
+   struct coupling_field * cpl_field = xmalloc(1 * sizeof(*cpl_field));
    struct component * component = yac_unique_id_to_pointer(local_comp_id);
 
    if ( component != NULL ) 
@@ -92,17 +92,17 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
    else
        cpl_field->global_comp_id = -1;
 
-   cpl_field->name            = malloc((strlen(field_name) + 1));
+   cpl_field->name            = xmalloc((strlen(field_name) + 1));
    strcpy(cpl_field->name, field_name);
    cpl_field->local_comp_id   = local_comp_id;
    cpl_field->domain          = domain;
    if (points != NULL) {
       unsigned nbr_subdomains = yac_get_num_subdomains(domain);
       cpl_field->points =
-         malloc(nbr_subdomains * sizeof(*cpl_field->points));
+         xmalloc(nbr_subdomains * sizeof(*cpl_field->points));
       for (unsigned i = 0; i < nbr_subdomains; ++i) {
          cpl_field->points[i] =
-            malloc(num_pointsets * sizeof(**cpl_field->points));
+            xmalloc(num_pointsets * sizeof(**cpl_field->points));
          for (unsigned j = 0; j < num_pointsets; ++j)
             cpl_field->points[i][j] = points[i][j];
       }
@@ -112,10 +112,10 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
    if (masks != NULL) {
       unsigned nbr_subdomains = yac_get_num_subdomains(domain);
       cpl_field->masks =
-         malloc(nbr_subdomains * sizeof(*cpl_field->masks));
+         xmalloc(nbr_subdomains * sizeof(*cpl_field->masks));
       for (unsigned i = 0; i < nbr_subdomains; ++i) {
          cpl_field->masks[i] =
-            malloc(num_pointsets * sizeof(**cpl_field->masks));
+            xmalloc(num_pointsets * sizeof(**cpl_field->masks));
          for (unsigned j = 0; j < num_pointsets; ++j)
             cpl_field->masks[i][j] = masks[i][j];
       }
@@ -234,18 +234,18 @@ yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
 
   /* Allocate memory for the accumulation */
 
-  send_field_acc = malloc(collection_size * sizeof(*send_field_acc));
+  send_field_acc = xmalloc(collection_size * sizeof(*send_field_acc));
 
   for (int h = 0; h < collection_size; ++h) {
 
-    send_field_acc[h] = malloc(num_subdomains * sizeof(**send_field_acc));
+    send_field_acc[h] = xmalloc(num_subdomains * sizeof(**send_field_acc));
 
     for (int i = 0; i < num_subdomains; i++) {
-      send_field_acc[h][i] = malloc(num_pointsets * sizeof(***send_field_acc));
+      send_field_acc[h][i] = xmalloc(num_pointsets * sizeof(***send_field_acc));
 
       for (int j = 0; j < num_pointsets; j++ ) {
-        send_field_acc[h][i][j] = malloc(yac_get_data_size(*(field->points[i][j])) *
-                                         sizeof(****send_field_acc));
+        send_field_acc[h][i][j] = xmalloc(yac_get_data_size(*(field->points[i][j])) *
+                                          sizeof(****send_field_acc));
       }
     }
   }

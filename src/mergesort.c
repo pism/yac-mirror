@@ -164,7 +164,7 @@ void yac_mergesort(void * base, size_t num, size_t size,
   struct run * runs;
   size_t num_runs;
 
-  char * buffer = malloc(num * size);
+  char * buffer = xmalloc(num * size);
 
   determine_runs((char*)base, num, size, compar, &runs, &num_runs);
 

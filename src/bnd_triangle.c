@@ -155,7 +155,7 @@ void yac_compute_bnd_triangle(
   double min_cos_angle = -2.0; // is an invalid value
   double best_x_t[3][3], best_a[2];
 
-  double * a = malloc(3 * num_vertices * 3 * sizeof(*a));
+  double * a = xmalloc(3 * num_vertices * 3 * sizeof(*a));
 
   // we have one solution that should work. now we check whether different
   // rotations of the current solution give better results

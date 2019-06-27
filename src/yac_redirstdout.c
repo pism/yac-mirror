@@ -45,6 +45,7 @@
 #include <string.h>
 #include "yacpar.h"
 #include "yac_interface.h"
+#include "utils.h"
 
 /**
  * redirect stderr and stdout into files with names depending on the process ID
@@ -95,8 +96,8 @@ void yac_redirstdout ( const char *filestem, int lenstr,
 
         len_alloc += n_digits + NUMBER_OF_EXTENSIONS + LENGTH_OF_ERR + 1;
 
-        sname = (char *) malloc (len_alloc);
-        ename = (char *) malloc (len_alloc);
+        sname = (char *) xmalloc (len_alloc);
+        ename = (char *) xmalloc (len_alloc);
 
         if (!sname || !ename) {
                 fprintf (stderr, "PSMILe_redirstdout: Cannot allocate memory. %d bytes\n", (int) len_alloc);

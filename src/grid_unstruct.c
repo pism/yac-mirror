@@ -406,7 +406,7 @@ static void generate_unstruct_edges(struct grid * grid) {
    //--------------------------------------------------------------
 
    unsigned * temp_edge_list =
-      malloc(
+      xmalloc(
          num_corners * max_num_edges_per_corner * sizeof (temp_edge_list[0]));
    for (size_t i = 0; i < num_corners; ++i) temp_num_edges_per_corner[i] = 0;
 
@@ -1185,10 +1185,10 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
   size_t max_total_num_corners_per_edge_grid_cell = 4 * num_grid_edges;
 
   size_t * num_corners_per_edge_grid_cell =
-    malloc(max_num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
+    xmalloc(max_num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
   unsigned * corners_of_edge_grid_cells =
-    malloc(max_total_num_corners_per_edge_grid_cell *
-           sizeof(*corners_of_edge_grid_cells));
+    xmalloc(max_total_num_corners_per_edge_grid_cell *
+            sizeof(*corners_of_edge_grid_cells));
 
   size_t num_edge_grid_cells = num_grid_cells;
   size_t total_num_corners_per_edge_grid_cell = 0;
@@ -1279,7 +1279,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
       get_corner_edges_unstruct(grid, corner_index);
 
    num_cell_per_edge = xcalloc (num_adjacent_corners, sizeof (num_cell_per_edge[0]));
-   edge_to_cell = malloc (2 * num_adjacent_corners * sizeof (edge_to_cell[0]));
+   edge_to_cell = xmalloc (2 * num_adjacent_corners * sizeof (edge_to_cell[0]));
 
    // gets all cells that have the given corner on their boundary definition
    unsigned const * adjacent_cells =
@@ -1396,8 +1396,8 @@ static struct grid * copy_grid_unstruct(struct grid * grid) {
    unsigned y_coords_size = get_size_y_coords_unstruct(grid) * sizeof(*coordinates_y);
    unsigned num_vertices;
 
-   coordinates_x = malloc(x_coords_size);
-   coordinates_y = malloc(y_coords_size);
+   coordinates_x = xmalloc(x_coords_size);
+   coordinates_y = xmalloc(y_coords_size);
    memcpy(coordinates_x, unstruct_grid->cell_corners_x, x_coords_size);
    memcpy(coordinates_y, unstruct_grid->cell_corners_y, y_coords_size);
 
@@ -1441,8 +1441,8 @@ struct grid * yac_unpack_unstruct_grid(
   yac_comm_unpack(buffer, buffer_size, position, &num_vertices,
                   1, COMM_UINT, comm);
 
-  double * cell_corners_x = malloc(num_vertices * sizeof(*cell_corners_x));
-  double * cell_corners_y = malloc(num_vertices * sizeof(*cell_corners_y));
+  double * cell_corners_x = xmalloc(num_vertices * sizeof(*cell_corners_x));
+  double * cell_corners_y = xmalloc(num_vertices * sizeof(*cell_corners_y));
   yac_comm_unpack(buffer, buffer_size, position, cell_corners_x,
                   num_vertices, COMM_DBLE, comm);
   yac_comm_unpack(buffer, buffer_size, position, cell_corners_y,
@@ -1541,7 +1541,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
    // corner_mask with an array size of 4
    corner_mask = xcalloc(((num_grid_corners + NBITS - 1) / NBITS ), sizeof(*corner_mask));
 
-   num_corners_per_cell = malloc(num_local_cells * sizeof(*num_corners_per_cell));
+   num_corners_per_cell = xmalloc(num_local_cells * sizeof(*num_corners_per_cell));
    total_num_cell_corners = 0;
    num_subgrid_corners = 0;
 
@@ -1572,7 +1572,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
       }
    }
 
-   subgrid_corners = malloc(num_subgrid_corners * sizeof(*subgrid_corners));
+   subgrid_corners = xmalloc(num_subgrid_corners * sizeof(*subgrid_corners));
 
    num_subgrid_corners = 0;
 
@@ -1596,7 +1596,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
    unsigned * cell_to_corner_dep;
 
-   cell_to_corner_dep = malloc(total_num_cell_corners * sizeof(*cell_to_corner_dep));
+   cell_to_corner_dep = xmalloc(total_num_cell_corners * sizeof(*cell_to_corner_dep));
 
    total_num_cell_corners = 0;
 
@@ -1627,8 +1627,8 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
    double * cell_corners_x, * cell_corners_y;
 
-   cell_corners_x = malloc(num_subgrid_corners * sizeof(*cell_corners_x));
-   cell_corners_y = malloc(num_subgrid_corners * sizeof(*cell_corners_y));
+   cell_corners_x = xmalloc(num_subgrid_corners * sizeof(*cell_corners_x));
+   cell_corners_y = xmalloc(num_subgrid_corners * sizeof(*cell_corners_y));
 
    for (i = 0; i < num_subgrid_corners; ++i) {
 
@@ -1650,7 +1650,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
    // set the local_cell_ids array
 
-   *local_cell_ids = malloc(num_local_cells * sizeof(**local_cell_ids));
+   *local_cell_ids = xmalloc(num_local_cells * sizeof(**local_cell_ids));
 
    memcpy(*local_cell_ids, selected_local_cell_ids, num_local_cells * sizeof(**local_cell_ids));
 
@@ -1664,7 +1664,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
    num_subgrid_edges = get_num_grid_edges_unstruct((struct grid*)subgrid);
 
-   *local_edge_ids = malloc(num_subgrid_edges * sizeof(**local_edge_ids));
+   *local_edge_ids = xmalloc(num_subgrid_edges * sizeof(**local_edge_ids));
 
    k = 0;
 
@@ -1728,7 +1728,7 @@ struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates
 
    struct unstruct_grid * unstruct_grid;
 
-   unstruct_grid = malloc(1 * sizeof(*unstruct_grid));
+   unstruct_grid = xmalloc(1 * sizeof(*unstruct_grid));
 
    unstruct_grid->vtable = &unstruct_grid_vtable;
    unstruct_grid->grid_type = YAC_UNSTRUCT;
@@ -1738,7 +1738,7 @@ struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates
    unstruct_grid->cell_corners_x = coordinates_x;
    unstruct_grid->cell_corners_y = coordinates_y;
    unstruct_grid->cell_corners_xyz =
-      malloc(num_vertices * sizeof(*(unstruct_grid->cell_corners_xyz)));
+      xmalloc(num_vertices * sizeof(*(unstruct_grid->cell_corners_xyz)));
 
    for (unsigned i = 0; i < num_vertices; ++i)
       LLtoXYZ(unstruct_grid->cell_corners_x[i],

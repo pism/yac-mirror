@@ -166,7 +166,7 @@ struct dep_list * yac_generate_cell_neigh_dep_reg2d_common(
    }
 
    //as an upper estimate we assume that there are 4 neighbours per cell
-   cell_neigh_dependencies = malloc (total_num_neighs * sizeof(cell_neigh_dependencies[0]));
+   cell_neigh_dependencies = xmalloc (total_num_neighs * sizeof(cell_neigh_dependencies[0]));
 
    enum position {
       LOW   = 1 << 0,
@@ -609,10 +609,10 @@ struct grid * yac_generate_edge_grid_reg2d_common(
     num_edge_grid_cells * 4;
 
   size_t * num_corners_per_edge_grid_cell =
-    malloc(num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
+    xmalloc(num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
   unsigned * corners_of_edge_grid_cells =
-    malloc(total_num_corners_per_edge_grid_cell *
-           sizeof(*corners_of_edge_grid_cells));
+    xmalloc(total_num_corners_per_edge_grid_cell *
+            sizeof(*corners_of_edge_grid_cells));
 
   total_num_corners_per_edge_grid_cell = 0;
 

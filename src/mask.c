@@ -32,6 +32,7 @@
 
 #include "points.h"
 #include "mask.h"
+#include "utils.h"
 
 void yac_init_mask(struct mask * mask, unsigned const * mask_values,
                    struct points * points) {
@@ -42,7 +43,7 @@ void yac_init_mask(struct mask * mask, unsigned const * mask_values,
 
    num_points = yac_get_data_size(*points);
 
-   mask->mask = malloc(num_points * sizeof(*(mask->mask)));
+   mask->mask = xmalloc(num_points * sizeof(*(mask->mask)));
    memcpy(mask->mask, mask_values, num_points * sizeof(*(mask->mask)));
    mask->unique_id = unique_id++;
 }

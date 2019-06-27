@@ -99,8 +99,8 @@ void yac_components_new(char const ** names, unsigned num_names,
   int total_num_components = num_names;
 #endif
 
-  unsigned * global_comp_ids = malloc(num_names * sizeof(*global_comp_ids));
-  int * idx = malloc(num_names * sizeof(*idx));
+  unsigned * global_comp_ids = xmalloc(num_names * sizeof(*global_comp_ids));
+  int * idx = xmalloc(num_names * sizeof(*idx));
 
   // for all names get component ids from xml
   for (unsigned i = 0; i < num_names; ++i) {
@@ -144,10 +144,10 @@ void yac_components_new(char const ** names, unsigned num_names,
     // if the local process has the current component
     if (curr_comp_idx < num_names) {
 
-      struct component * comp = malloc(1 * sizeof(*comp));
+      struct component * comp = xmalloc(1 * sizeof(*comp));
 
       char const * curr_comp_name = names[idx[curr_comp_idx]];
-      comp->name = malloc(strlen(curr_comp_name) + 1);
+      comp->name = xmalloc(strlen(curr_comp_name) + 1);
       strcpy(comp->name, curr_comp_name);
       
       comp->global_comp_id = curr_comp_id;

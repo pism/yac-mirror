@@ -380,7 +380,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                                          + 10 // for use_source_mask
                                          + 1; //  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string ( unique_generator_string, max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -395,7 +395,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          str_generator_string );
 
    char * tag_strings[6];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[0], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -409,7 +409,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_alltoallv_uncertain_tgt );
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[1], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -423,7 +423,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_alltoallv_master_ranks );
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[2], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -437,7 +437,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_header1_exchange );
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[3], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -451,7 +451,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_header2_exchange );
 
-   tag_strings[4] = malloc(max_str_buf_size);
+   tag_strings[4] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[4], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -465,7 +465,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_partial_areas_exchange );
 
-   tag_strings[5] = malloc(max_str_buf_size);
+   tag_strings[5] = xmalloc(max_str_buf_size);
    generate_tag_string ( tag_strings[5], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
@@ -528,7 +528,7 @@ struct interpolation_method * yac_new_interpolation_method_conserv_mask(
       "ERROR(new_interpolation_method_conserv_mask): "
       "invalid interpolation order", __FILE__, __LINE__);
 
-  struct interpolation_method_conserv * method = malloc(1 * sizeof(*method));
+  struct interpolation_method_conserv * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interpolation_method_conserv_vtable;
   method->search = search;
@@ -748,8 +748,8 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
     struct weight_vector_3d * remote_gradients =
       remote_gradients = data->remote_src_cell_gradients->gradients;
     global_ids_from_remote_gradients =
-      malloc(num_global_ids_in_remote_gradients *
-             sizeof(*global_ids_from_remote_gradients));
+      xmalloc(num_global_ids_in_remote_gradients *
+              sizeof(*global_ids_from_remote_gradients));
 
     // get all global ids from used remote gradients
     for (size_t i = 0, j = 0; i < num_interpolated_cells; ++i) {
@@ -779,8 +779,8 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
   }
 
   struct temp_remote_cell * temp_remote_cells =
-    malloc((num_remote_global_ids_ + num_global_ids_in_remote_gradients) *
-           sizeof(*temp_remote_cells));
+    xmalloc((num_remote_global_ids_ + num_global_ids_in_remote_gradients) *
+            sizeof(*temp_remote_cells));
 
    num_remote_global_ids_ = 0;
 
@@ -865,9 +865,9 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
   remove_duplicated_remote_cells(temp_remote_cells, &num_remote_global_ids_);
 
   int * remote_global_ids_ =
-    malloc(num_remote_global_ids_ * sizeof(*remote_global_ids_));
+    xmalloc(num_remote_global_ids_ * sizeof(*remote_global_ids_));
   int * remote_global_id_ranks_ =
-    malloc(num_remote_global_ids_ * sizeof(*remote_global_id_ranks_));
+    xmalloc(num_remote_global_ids_ * sizeof(*remote_global_id_ranks_));
 
   for (size_t i = 0; i < num_remote_global_ids_; ++i) {
     remote_global_ids_[i] = temp_remote_cells[i].global_id;
@@ -1011,10 +1011,10 @@ static void get_src_indices_1st_order(
     max_num_total_weights += weight_provenance[n].nbr_overlaps;
 
   unsigned (*src_indices_)[3] =
-    malloc(max_num_total_weights * sizeof(*src_indices_));
+    xmalloc(max_num_total_weights * sizeof(*src_indices_));
   unsigned * num_src_per_tgt_ =
     xcalloc(num_interpolated_cells, sizeof(*num_src_per_tgt_));
-  double * weights_ = malloc(max_num_total_weights * sizeof(*weights_));
+  double * weights_ = xmalloc(max_num_total_weights * sizeof(*weights_));
 
   *src_indices = src_indices_;
   *num_src_per_tgt = num_src_per_tgt_;
@@ -1038,9 +1038,9 @@ static void get_src_indices_1st_order(
   }
 
   int * remote_global_ids_to_check =
-    malloc(num_remote_overlaps * sizeof(*remote_global_ids_to_check));
+    xmalloc(num_remote_overlaps * sizeof(*remote_global_ids_to_check));
   unsigned * remote_global_ids_to_check_pos =
-    malloc(num_remote_overlaps * sizeof(*remote_global_ids_to_check_pos));
+    xmalloc(num_remote_overlaps * sizeof(*remote_global_ids_to_check_pos));
   num_remote_overlaps = 0;
 
   // loop over all target cells that can be interpolated by this process
@@ -1123,29 +1123,29 @@ static void get_src_indices_2nd_order(
   }
 
   unsigned (*src_indices_)[3] =
-    malloc(max_num_total_weights * sizeof(*src_indices_));
+    xmalloc(max_num_total_weights * sizeof(*src_indices_));
   unsigned * num_src_per_tgt_ =
-    malloc(num_interpolated_cells * sizeof(*num_src_per_tgt_));
-  double * weights_ = malloc(max_num_total_weights * sizeof(*weights_));
+    xmalloc(num_interpolated_cells * sizeof(*num_src_per_tgt_));
+  double * weights_ = xmalloc(max_num_total_weights * sizeof(*weights_));
 
   *src_indices = src_indices_;
   *num_src_per_tgt = num_src_per_tgt_;
   *weights = weights_;
 
   unsigned num_subdomains = yac_get_num_subdomains(domain);
-  int const ** global_ids = malloc(num_subdomains * sizeof(*global_ids));
-  unsigned const ** ranks = malloc(num_subdomains * sizeof(*ranks));
+  int const ** global_ids = xmalloc(num_subdomains * sizeof(*global_ids));
+  unsigned const ** ranks = xmalloc(num_subdomains * sizeof(*ranks));
   for (unsigned i = 0; i < num_subdomains; ++i) {
     global_ids[i] = yac_get_global_ids(domain, i, CELL);
     ranks[i] = yac_get_global_ranks(domain, i, CELL);
   }
 
   struct weight_vector_data * weight_buffer =
-    malloc(max_num_weights * sizeof(*weight_buffer));
+    xmalloc(max_num_weights * sizeof(*weight_buffer));
   int * remote_global_ids_to_check =
-    malloc(max_num_weights * sizeof(*remote_global_ids_to_check));
+    xmalloc(max_num_weights * sizeof(*remote_global_ids_to_check));
   int * remote_global_ids_to_check_pos =
-    malloc(max_num_weights * sizeof(*remote_global_ids_to_check_pos));
+    xmalloc(max_num_weights * sizeof(*remote_global_ids_to_check_pos));
 
   // loop over all target cells that can be interpolated by this process
   for ( unsigned n = 0, num_src_indices = 0; n < num_interpolated_cells; ++n ) {
@@ -1297,7 +1297,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   // generate a plan to execute the interpolation
   struct interpolation_plan_element * plan;
 
-  plan = malloc(1 * sizeof(*plan));
+  plan = xmalloc(1 * sizeof(*plan));
 
   yac_init_interpolation_plan_element_wpointsum(
     plan, *(data->num_interpolated_cells), &((*src_indices)[0]),
@@ -1323,7 +1323,7 @@ static void convert_remote_src_cell_gradients(
   // (for some remote cells we might not have a gradient)
   //-----------------------------------------------------
   struct weight_vector_3d * gradients_ =
-    malloc(num_remote_global_ids * sizeof(**gradients));
+    xmalloc(num_remote_global_ids * sizeof(**gradients));
   *gradients = gradients_;
   for (unsigned i = 0; i < num_remote_global_ids; ++i)
     gradients_[i] = (struct weight_vector_3d){.data = NULL, .n = 0};
@@ -1357,9 +1357,9 @@ static void convert_remote_src_cell_gradients(
   struct weight_vector_data_3d * weight_vector_data_3d_buffer =
     remote_gradients->weight_vector_data_3d_buffer;
   int * global_ids_to_convert =
-    malloc(num_global_ids_to_convert * sizeof(*global_ids_to_convert));
+    xmalloc(num_global_ids_to_convert * sizeof(*global_ids_to_convert));
   int * global_ids_to_convert_pos =
-    malloc(num_global_ids_to_convert * sizeof(*global_ids_to_convert_pos));
+    xmalloc(num_global_ids_to_convert * sizeof(*global_ids_to_convert_pos));
   for (size_t i = 0; i < num_global_ids_to_convert; ++i) {
     global_ids_to_convert[i] = weight_vector_data_3d_buffer[i].id.global;
     global_ids_to_convert_pos[i] = (int)i;
@@ -1409,7 +1409,7 @@ static void get_required_remote_overlaps(
         num_remote_overlaps_++;
 
   struct remote_overlap * remote_overlaps_ =
-    malloc(num_remote_overlaps_ * sizeof(*remote_overlaps_));
+    xmalloc(num_remote_overlaps_ * sizeof(*remote_overlaps_));
 
   // get remote overlaps
   for (size_t i = 0, offset = 0; i < num_cells; ++i) {
@@ -1554,7 +1554,7 @@ static void set_local_ids_in_remote_cells(
   size_t num_remote_cells =
     data->remote_src_cell_gradients->num_remote_cells;
 
-  int * global_ids = malloc(num_remote_cells * sizeof(*global_ids));
+  int * global_ids = xmalloc(num_remote_cells * sizeof(*global_ids));
 
   for (size_t i = 0; i < num_remote_cells; ++i)
     global_ids[i] = remote_cells[i].global_id;
@@ -1588,9 +1588,9 @@ static void set_local_ids_in_remote_cells(
   unsigned num_subdomains = yac_get_num_subdomains(domain);
 
   unsigned * matching_ids_idx =
-    malloc(num_local_points * sizeof(*matching_ids_idx));
+    xmalloc(num_local_points * sizeof(*matching_ids_idx));
   unsigned num_matching_ids = 0;
-  unsigned * local_ids = malloc(num_local_points * sizeof(*local_ids));
+  unsigned * local_ids = xmalloc(num_local_points * sizeof(*local_ids));
 
   // get the local ids of all points the are available locally
   for (unsigned i = 0; i < num_subdomains; ++i) {
@@ -1801,7 +1801,7 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
   // structure of data_request is given and cannot be modified
 
   method_conserv->data_request[0] =
-    malloc(num_pointsets * sizeof(*(method_conserv->data_request[0])));
+    xmalloc(num_pointsets * sizeof(*(method_conserv->data_request[0])));
 
   method_conserv->data_request[0][points_idx].num_values = num_remote_global_ids;
   method_conserv->data_request[0][points_idx].global_ids = remote_global_ids;
@@ -1877,7 +1877,7 @@ static void compact_remote_gradients(
     total_num_gradients += remote_gradients[i].num_gradients;
 
   struct compact_remote_gradients_data * temp_data =
-    malloc(total_num_gradients * sizeof(*temp_data));
+    xmalloc(total_num_gradients * sizeof(*temp_data));
 
   for (size_t i = 0; i < num_remote_gradients; ++i) {
 
@@ -1916,9 +1916,9 @@ static void compact_remote_gradients(
   }
 
   struct weight_vector_3d * new_gradients =
-    malloc(new_num_gradients * sizeof(*new_gradients));
+    xmalloc(new_num_gradients * sizeof(*new_gradients));
   int * new_global_src_cell_ids =
-    malloc(new_num_gradients * sizeof(*new_global_src_cell_ids));
+    xmalloc(new_num_gradients * sizeof(*new_global_src_cell_ids));
   size_t new_weight_vector_data_3d_buffer_size = 0;
 
   for (size_t i = 0; i < new_num_gradients; ++i) {
@@ -1932,8 +1932,8 @@ static void compact_remote_gradients(
   }
 
   struct weight_vector_data_3d * new_weight_vector_data_3d_buffer =
-    malloc(new_weight_vector_data_3d_buffer_size *
-           sizeof(*new_weight_vector_data_3d_buffer));
+    xmalloc(new_weight_vector_data_3d_buffer_size *
+            sizeof(*new_weight_vector_data_3d_buffer));
 
   for (size_t i = 0, offset = 0; i < new_num_gradients; ++i) {
 
@@ -1953,7 +1953,7 @@ static void compact_remote_gradients(
     new_num_remote_cells += remote_gradients[i].num_remote_cells;
 
   struct temp_remote_cell * new_remote_cells =
-    malloc(new_num_remote_cells * sizeof(*new_remote_cells));
+    xmalloc(new_num_remote_cells * sizeof(*new_remote_cells));
 
   for (size_t i = 0, offset = 0; i < num_remote_gradients; ++i) {
     size_t curr_num_remote_cells = remote_gradients[i].num_remote_cells;
@@ -2001,7 +2001,7 @@ static void compact_remote_gradients(
   }
 
   struct remote_cell * remote_cells =
-    malloc(new_num_remote_cells * sizeof(*remote_cells));
+    xmalloc(new_num_remote_cells * sizeof(*remote_cells));
   for (size_t i = 0; i < new_num_remote_cells; ++i) {
     remote_cells[i].global_id = new_remote_cells[i].global_id;
     remote_cells[i].rank = new_remote_cells[i].rank;
@@ -2102,7 +2102,7 @@ do_search_interpolation_method_conserv_continue_2(
   for (unsigned i = 0; i < comm_size; ++i)
     if (send_rank_to_msg_idx[i]) ++num_sends;
 
-  unsigned * send_rank_list = malloc(num_sends * sizeof(*send_rank_list));
+  unsigned * send_rank_list = xmalloc(num_sends * sizeof(*send_rank_list));
   num_sends = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
     unsigned tmp = send_rank_to_msg_idx[i];
@@ -2113,7 +2113,7 @@ do_search_interpolation_method_conserv_continue_2(
     }
   }
 
-  struct send_buffer * send_msg = malloc(num_sends * sizeof(*send_msg));
+  struct send_buffer * send_msg = xmalloc(num_sends * sizeof(*send_msg));
 
   for (unsigned i = 0; i < num_sends; ++i) {
     send_msg[i].ibuffer          = NULL;
@@ -2367,7 +2367,7 @@ static size_t get_edge_neigbours(
 
   size_t num_edges = yac_get_num_cell_edges(grid, cell_index);
   unsigned * cell_corner_indices =
-    malloc(num_edges * sizeof(*cell_corner_indices));
+    xmalloc(num_edges * sizeof(*cell_corner_indices));
   {
     unsigned const * temp_cell_corner_indices =
       yac_get_cell_corner_indices(grid, cell_index);
@@ -2442,9 +2442,9 @@ static unsigned * get_global_search_to_domain_ranks(
   unsigned global_search_comm_size = yac_get_comm_size(global_search_comm);
 
   unsigned * domain_to_global_search_ranks =
-    malloc(domain_comm_size * sizeof(*domain_to_global_search_ranks));
+    xmalloc(domain_comm_size * sizeof(*domain_to_global_search_ranks));
   unsigned * global_search_to_domain_ranks =
-    malloc(global_search_comm_size * sizeof(*global_search_to_domain_ranks));
+    xmalloc(global_search_comm_size * sizeof(*global_search_to_domain_ranks));
 
   yac_comm_translate_ranks(
     global_search_comm, domain_comm, domain_to_global_search_ranks);
@@ -2494,9 +2494,9 @@ static void init_weight_provenance_data(
   // set up basic data for 2nd order
   if (method_conserv->order == 2) {
 
-    src_cell_centroids = malloc(num_subdomains * sizeof(*src_cell_centroids));
-    src_cell_barycenters = malloc(num_subdomains * sizeof(*src_cell_barycenters));
-    total_overlap_areas = malloc(num_subdomains * sizeof(*total_overlap_areas));
+    src_cell_centroids = xmalloc(num_subdomains * sizeof(*src_cell_centroids));
+    src_cell_barycenters = xmalloc(num_subdomains * sizeof(*src_cell_barycenters));
+    total_overlap_areas = xmalloc(num_subdomains * sizeof(*total_overlap_areas));
     src_cell_gradients =
       xcalloc((num_subdomains + 1), sizeof(*src_cell_gradients));
     src_cell_gradients++; // at positions -1 we will store the source cell
@@ -2508,13 +2508,13 @@ static void init_weight_provenance_data(
       unsigned num_grid_cells = yac_get_num_grid_cells(subdomain_grid);
 
       double (*curr_src_cell_centroids)[3] =
-        malloc(num_grid_cells * sizeof(*curr_src_cell_centroids));
+        xmalloc(num_grid_cells * sizeof(*curr_src_cell_centroids));
       double (*curr_src_cell_barycenters)[3] =
-        malloc(num_grid_cells * sizeof(*curr_src_cell_barycenters));
+        xmalloc(num_grid_cells * sizeof(*curr_src_cell_barycenters));
       double * curr_total_overlap_areas =
-        malloc(num_grid_cells * sizeof(*curr_total_overlap_areas));
+        xmalloc(num_grid_cells * sizeof(*curr_total_overlap_areas));
       struct weight_vector_3d * curr_src_cell_gradients =
-        malloc(num_grid_cells * sizeof(*curr_src_cell_gradients));
+        xmalloc(num_grid_cells * sizeof(*curr_src_cell_gradients));
       src_cell_centroids[i] = curr_src_cell_centroids;
       src_cell_barycenters[i] = curr_src_cell_barycenters;
       total_overlap_areas[i] = curr_total_overlap_areas;
@@ -2592,7 +2592,7 @@ static void init_weight_provenance_data(
     // additional costly checking in loops further down.
 
     struct overlap * curr_overlaps =
-      malloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
+      xmalloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
     weight_provenance[n].overlaps = curr_overlaps;
 
     // loop over subdomains and collect geographical information plus provenance
@@ -2659,7 +2659,7 @@ static void init_weight_provenance_data(
       unsigned * other_src_ranks =
         source_target_relation->other_src_ranks;
       unsigned * servant_ranks =
-        malloc(num_other_src_ranks * sizeof(*servant_ranks));
+        xmalloc(num_other_src_ranks * sizeof(*servant_ranks));
       unsigned master_rank = comm_rank;
 
       // the preliminary master is the one with the lowest rank, we later switch
@@ -2853,14 +2853,14 @@ static void init_weight_provenance_data(
     }
 
     unsigned * edge_neighs =
-      malloc((max_num_edge_neighs + 1) * sizeof(*edge_neighs));
+      xmalloc((max_num_edge_neighs + 1) * sizeof(*edge_neighs));
 
     struct weight_vector_data_3d * weight_vector_data_buffer =
-      malloc(max_num_total_gradient_weights *
-             sizeof(*weight_vector_data_buffer));
+      xmalloc(max_num_total_gradient_weights *
+              sizeof(*weight_vector_data_buffer));
     size_t weight_vector_data_buffer_offset = 0;
     struct weight_vector_data_3d * orth_buffer =
-      malloc((max_num_edge_neighs + 1) * sizeof(*orth_buffer));
+      xmalloc((max_num_edge_neighs + 1) * sizeof(*orth_buffer));
 
     user_data->weight_vector_data_buffer = weight_vector_data_buffer;
 
@@ -3109,7 +3109,7 @@ do_search_interpolation_method_conserv_continue(
   }
   free(recv_rank_flag_list);
 
-  unsigned * send_rank_list = malloc(num_sends * sizeof(*send_rank_list));
+  unsigned * send_rank_list = xmalloc(num_sends * sizeof(*send_rank_list));
   num_sends = 0;
   for (unsigned i = 0; i < comm_size; ++i) {
     unsigned tmp = send_rank_to_msg_idx[i];
@@ -3126,7 +3126,7 @@ do_search_interpolation_method_conserv_continue(
   user_data->num_accepts_messages_to_receive = num_sends;
   if (method_conserv->order == 2) {
     user_data->remote_src_cell_gradients =
-      malloc(num_receives * sizeof(*(user_data->remote_src_cell_gradients)));
+      xmalloc(num_receives * sizeof(*(user_data->remote_src_cell_gradients)));
     user_data->remote_src_cell_gradients_size = (size_t)num_receives;
   } else {
     user_data->remote_src_cell_gradients = NULL;
@@ -3142,7 +3142,7 @@ do_search_interpolation_method_conserv_continue(
 
   // fill send buffer
 
-  struct send_buffer * send_msg = malloc(num_sends * sizeof(*send_msg));
+  struct send_buffer * send_msg = xmalloc(num_sends * sizeof(*send_msg));
   for (unsigned i = 0; i < num_sends; ++i ) {
     send_msg[i].num_target_cells   = 0;
     send_msg[i].buffer_size        = 0;
@@ -3201,9 +3201,9 @@ do_search_interpolation_method_conserv_continue(
       }
 
       src_cell_gradients_per_send =
-        malloc(num_sends * sizeof(*src_cell_gradients_per_send));
+        xmalloc(num_sends * sizeof(*src_cell_gradients_per_send));
       src_cell_gradient_buffer =
-        malloc(total_num_gradients_per_tgt * sizeof(*src_cell_gradient_buffer));
+        xmalloc(total_num_gradients_per_tgt * sizeof(*src_cell_gradient_buffer));
 
       size_t offset = 0;
       for (unsigned i = 0; i < num_sends; ++i) {
@@ -3447,8 +3447,8 @@ static void alltoallv_master_ranks_callback(
   int * recv_buffer = (int*)(msg.buffer);
   unsigned num_tgt_points = msg.count / 2;
 
-  int * tgt_global_id = malloc(num_tgt_points * sizeof(*tgt_global_id));
-  int * master_ranks = malloc(num_tgt_points * sizeof(*master_ranks));
+  int * tgt_global_id = xmalloc(num_tgt_points * sizeof(*tgt_global_id));
+  int * master_ranks = xmalloc(num_tgt_points * sizeof(*master_ranks));
 
   for (unsigned i = 0; i < num_tgt_points; ++i) {
 
@@ -3532,7 +3532,7 @@ static void alltoallv_uncertain_tgt_callback(
   unsigned offset = 0;
 
   struct temp_uncertain_tgt * tgt_points =
-    malloc((msg.count / 2) * sizeof(*tgt_points));
+    xmalloc((msg.count / 2) * sizeof(*tgt_points));
 
   unsigned num_received_tgt = 0;
 
@@ -3598,7 +3598,7 @@ static void alltoallv_uncertain_tgt_callback(
         compare_uncertain_tgt_src_rank);
 
   // return results
-  int * send_list = malloc(2 * num_received_tgt * sizeof(*send_list));
+  int * send_list = xmalloc(2 * num_received_tgt * sizeof(*send_list));
   unsigned * send_size_per_rank =
     xcalloc(comm_size, sizeof(*send_size_per_rank));
 
@@ -3639,7 +3639,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
   unsigned * send_size_per_rank =
     xcalloc(comm_size, sizeof(send_size_per_rank));
   unsigned * send_list_offsets =
-    malloc(comm_size * sizeof(send_list_offsets));
+    xmalloc(comm_size * sizeof(send_list_offsets));
 
   // count number of target cells that are currently assigned to another source
   // process
@@ -3662,7 +3662,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
     accum += send_size_per_rank[i];
   }
 
-  int * send_list = malloc(2 * send_list_size * sizeof(*send_list));
+  int * send_list = xmalloc(2 * send_list_size * sizeof(*send_list));
   // set local rank and number of target points in front of each message
   for (unsigned i = 0; i < comm_size; ++i) {
     if (send_size_per_rank[i] > 0) {
@@ -3716,7 +3716,7 @@ static void do_search_interpolation_method_conserv(
   method_conserv->data_request = data_request;
   num_interpolated_cells[0] = 0;
 
-  struct search_data_conserv * user_data = malloc(1 * sizeof(*user_data));
+  struct search_data_conserv * user_data = xmalloc(1 * sizeof(*user_data));
 
   // sort target points by global ids
   yac_sort_points(global_ids, coordinates_xyz, (size_t)num_cells);
@@ -3732,7 +3732,7 @@ static void do_search_interpolation_method_conserv(
   user_data->num_partial_areas_messages_to_receive = 0;
   user_data->num_accepts_messages_to_receive = 0;
   user_data->weight_provenance =
-    malloc(num_cells * sizeof(*(user_data->weight_provenance)));
+    xmalloc(num_cells * sizeof(*(user_data->weight_provenance)));
   user_data->target_cell_ids_to_remove = NULL;
   user_data->num_target_cell_ids_to_remove = 0;
 
@@ -3878,27 +3878,27 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
                     &total_weight_vector_data_3d, 1, COMM_UINT64_T, comm);
 
     struct weight_vector_data_3d * weight_vector_data_3d_buffer =
-      malloc(total_weight_vector_data_3d *
-             sizeof(*weight_vector_data_3d_buffer));
+      xmalloc(total_weight_vector_data_3d *
+              sizeof(*weight_vector_data_3d_buffer));
 
     struct remote_gradients * curr_remote_gradients =
       search_data->remote_src_cell_gradients;
     search_data->remote_src_cell_gradients++;
 
     curr_remote_gradients->gradients =
-      malloc(num_src_cell_gradients *
-             sizeof(*(curr_remote_gradients->gradients)));
+      xmalloc(num_src_cell_gradients *
+              sizeof(*(curr_remote_gradients->gradients)));
     curr_remote_gradients->num_gradients = (size_t)num_src_cell_gradients;
     curr_remote_gradients->weight_vector_data_3d_buffer =
       weight_vector_data_3d_buffer;
     curr_remote_gradients->weight_vector_data_3d_buffer_size =
       (size_t)total_weight_vector_data_3d;
     curr_remote_gradients->global_src_cell_ids =
-      malloc(num_src_cell_gradients *
-             sizeof(*(curr_remote_gradients->global_src_cell_ids)));
+      xmalloc(num_src_cell_gradients *
+              sizeof(*(curr_remote_gradients->global_src_cell_ids)));
 
     struct temp_remote_cell * temp_remote_cells =
-      malloc(total_weight_vector_data_3d * sizeof(*temp_remote_cells));
+      xmalloc(total_weight_vector_data_3d * sizeof(*temp_remote_cells));
     size_t num_remote_cells = 0;
 
     for (uint64_t i = 0; i < num_src_cell_gradients; ++i) {
@@ -3938,7 +3938,7 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
 
     remove_duplicated_remote_cells(temp_remote_cells, &num_remote_cells);
     struct remote_cell * remote_cells =
-      malloc(num_remote_cells * sizeof(*curr_remote_gradients->remote_cells));
+      xmalloc(num_remote_cells * sizeof(*curr_remote_gradients->remote_cells));
     curr_remote_gradients->remote_cells = remote_cells;
     for (size_t i = 0; i < num_remote_cells; ++i) {
       remote_cells[i].global_id = temp_remote_cells[i].global_id;
@@ -4007,7 +4007,7 @@ recv_callback_partial_areas ( struct communicator * comm,
   unsigned packed_buffer_size = ((unsigned *)(msg.buffer))[0];
 
   struct temp_recv_partial_areas_data * temp_data =
-    malloc(1 * sizeof(*temp_data));
+    xmalloc(1 * sizeof(*temp_data));
 
   temp_data->num_target_cells = ((unsigned *)(msg.buffer))[1];
   temp_data->search_data = search_data;
@@ -4024,7 +4024,7 @@ recv_callback_partial_areas ( struct communicator * comm,
 
     struct comm_message temp_msg = msg;
 
-    temp_msg.buffer = malloc(0);
+    temp_msg.buffer = xmalloc(0);
     temp_msg.type = COMM_PACKED;
     temp_msg.count = 0;
     temp_msg.tag = method_conserv->tags.partial_areas_exchange;
@@ -4120,7 +4120,7 @@ recv_callback_accepts ( struct communicator * comm,
 
     struct comm_message temp_msg = message;
 
-    temp_msg.buffer = malloc(0);
+    temp_msg.buffer = xmalloc(0);
     temp_msg.type = COMM_INT;
     temp_msg.count = 0;
     temp_msg.tag = method_conserv->tags.accepts_exchange;

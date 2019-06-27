@@ -136,7 +136,7 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
    max_str_buf_size += strlen(target_domain_name) + 10 + 1; // (+ 10) for unique_method_id
                                                             // (+ 1)  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name,
@@ -144,14 +144,14 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
                        str_generator_string);
 
    char * tag_strings[2];
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_a);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name,
@@ -177,7 +177,7 @@ yac_new_interpolation_method_fixed(double fixed_value,
 
    struct interpolation_method_fixed * method;
 
-   method = malloc(1 * sizeof(*method));
+   method = xmalloc(1 * sizeof(*method));
 
    method->fixed_value = fixed_value;
    method->search = search;
@@ -243,7 +243,7 @@ do_search_continue_fixed(void * user_data,
       // generate a plan to execute the interpolation
       struct interpolation_plan_element * plan;
 
-      plan = malloc(1 * sizeof(*plan));
+      plan = xmalloc(1 * sizeof(*plan));
 
       yac_init_interpolation_plan_element_fixed(plan, *(data->num_interpolated_points),
                                                 method_fixed->fixed_value);
@@ -285,7 +285,7 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
 
    struct search_data_fixed * data;
 
-   data = malloc(1 * sizeof(*data));
+   data = xmalloc(1 * sizeof(*data));
 
    data->method_stack = method;
    data->plan_stack = plan_stack;

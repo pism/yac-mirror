@@ -801,7 +801,7 @@ void yac_get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
   int nrhs  = 1;
 
   /* int lwork = MIN(num_coeff, num_points) * 64;
-     work = malloc ( lwork * sizeof(*work) ); */
+     work = xmalloc ( lwork * sizeof(*work) ); */
 
   double work[num_points*64];
 

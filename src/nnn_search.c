@@ -150,29 +150,29 @@ static void generate_nnn_search_tags(
   max_str_buf_size += strlen(str_base_str);
   max_str_buf_size += strlen(unique_string) + 1;
 
-  char * unique_generator_string = malloc(max_str_buf_size);
+  char * unique_generator_string = xmalloc(max_str_buf_size);
   generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
                       unique_string, str_generator_string);
 
   char * tag_strings[5];
   size_t num_tags = 0;
-  tag_strings[num_tags] = malloc(max_str_buf_size);
+  tag_strings[num_tags] = xmalloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
                       unique_string, str_results_or_search_request_header);
 
-  tag_strings[num_tags] = malloc(max_str_buf_size);
+  tag_strings[num_tags] = xmalloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
                       unique_string, str_search_request);
 
-  tag_strings[num_tags] = malloc(max_str_buf_size);
+  tag_strings[num_tags] = xmalloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
                       unique_string, str_finished);
 
-  tag_strings[num_tags] = malloc(max_str_buf_size);
+  tag_strings[num_tags] = xmalloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
                       unique_string, str_finished_cont);
 
-  tag_strings[num_tags] = malloc(max_str_buf_size);
+  tag_strings[num_tags] = xmalloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
                       unique_string, str_results);
 
@@ -216,18 +216,18 @@ static void generate_point_sphere_part_searches(
       if (data_size > max_num_local_ids) max_num_local_ids = data_size;
       total_num_local_ids += data_size;
     }
-    local_ids = malloc(max_num_local_ids * sizeof(*local_ids));
-    coordinates_xyz = malloc(total_num_local_ids * sizeof(*coordinates_xyz));
+    local_ids = xmalloc(max_num_local_ids * sizeof(*local_ids));
+    coordinates_xyz = xmalloc(total_num_local_ids * sizeof(*coordinates_xyz));
   }
 
   // generate sphere part point search for all non halo points
   unsigned * non_halo_local_ids =
-    malloc(total_num_local_ids * sizeof(*(non_halo_local_ids)));
+    xmalloc(total_num_local_ids * sizeof(*(non_halo_local_ids)));
   size_t * num_non_halo_local_ids_per_subdomain_prefix = NULL;
   if (num_subdomains > 1) {
     num_non_halo_local_ids_per_subdomain_prefix =
-      malloc((num_subdomains + 1) *
-             sizeof(*(num_non_halo_local_ids_per_subdomain_prefix)));
+      xmalloc((num_subdomains + 1) *
+              sizeof(*(num_non_halo_local_ids_per_subdomain_prefix)));
   }
 
   size_t num_non_masked_points = 0;
@@ -277,7 +277,7 @@ static void generate_point_sphere_part_searches(
 
   // generate sphere part point search for all halo points
   struct point_sphere_part_search ** halo_point_search =
-    malloc(num_neighbours * sizeof(*halo_point_search));
+    xmalloc(num_neighbours * sizeof(*halo_point_search));
   for (size_t neigh_idx = 0; neigh_idx < num_neighbours; ++neigh_idx) {
 
     unsigned rank = search->domain_neighbour_ranks[neigh_idx];
@@ -336,7 +336,7 @@ struct nnn_search * yac_nnn_search_new(
       "ERROR(yac_nnn_search_new): no point set data available",
       __FILE__, __LINE__);
 
-  struct nnn_search * search = malloc(1 * sizeof(*search));
+  struct nnn_search * search = xmalloc(1 * sizeof(*search));
 
   search->domain = domain;
   search->comm = yac_get_domain_comm(domain);
@@ -380,7 +380,7 @@ static struct request_point * generate_request_points(
   int * global_ids, int ** reorder_idx) {
 
   struct request_point * request_points =
-    malloc(num_points * sizeof(*request_points));
+    xmalloc(num_points * sizeof(*request_points));
 
   for (size_t i = 0; i < num_points; ++i)
     init_request_point(
@@ -392,10 +392,10 @@ static struct request_point * generate_request_points(
 
   if (sort_flag) {
 
-    int * sorted_global_ids = malloc(num_points * sizeof(*sorted_global_ids));
+    int * sorted_global_ids = xmalloc(num_points * sizeof(*sorted_global_ids));
     memcpy(
       sorted_global_ids, global_ids, num_points * sizeof(*sorted_global_ids));
-    *reorder_idx = malloc(num_points * sizeof(**reorder_idx));
+    *reorder_idx = xmalloc(num_points * sizeof(**reorder_idx));
     for (size_t i = 0; i < num_points; ++i) (*reorder_idx)[i] = (int)i;
     yac_quicksort_index(sorted_global_ids, (int)num_points, *reorder_idx);
     free(sorted_global_ids);
@@ -431,7 +431,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
   size_t num_points = search_data->num_points;
 
   double (*curr_coordinates_xyz)[3] =
-    malloc(MIN(ITERATION_LENGTH, num_points) * sizeof(*curr_coordinates_xyz));
+    xmalloc(MIN(ITERATION_LENGTH, num_points) * sizeof(*curr_coordinates_xyz));
 
   struct domain * domain = search->domain;
   size_t num_subdomains = (size_t)(yac_get_num_subdomains(domain));
@@ -443,7 +443,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
-    malloc(num_points * sizeof(*num_local_point_ids));
+    xmalloc(num_points * sizeof(*num_local_point_ids));
 
   union {
     int const * one_sub;
@@ -455,7 +455,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
     if (num_subdomains == 1) {
       global_ids.one_sub = yac_get_global_ids(domain, 0, location);
     } else {
-      global_ids.n_sub = malloc(num_subdomains * sizeof(*(global_ids.n_sub)));
+      global_ids.n_sub = xmalloc(num_subdomains * sizeof(*(global_ids.n_sub)));
       for (size_t i = 0; i < num_subdomains; ++i)
         global_ids.n_sub[i] = yac_get_global_ids(domain, (unsigned)i, location);
     }
@@ -494,7 +494,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
     for (size_t j = 0, result_offset = 0; j < curr_num_points; ++j) {
 
       struct result_point * results =
-        malloc(MAX(num_local_point_ids[j], n) * sizeof(*results));
+        xmalloc(MAX(num_local_point_ids[j], n) * sizeof(*results));
 
       // if there is only one subdomain
       if (num_subdomains == 1) {
@@ -563,7 +563,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
 static struct request_record *
 request_records_new(size_t n, unsigned * ranks) {
 
-  struct request_record * records = malloc(n * sizeof(*records));
+  struct request_record * records = xmalloc(n * sizeof(*records));
 
   for (size_t i = 0; i < n; ++i) {
     records[i].rank = ranks[i];
@@ -713,7 +713,7 @@ static void unpack_results(
                   COMM_UINT, comm);
   *num_records = (size_t)num_remote_rank;
 
-  *records = malloc(num_remote_rank * sizeof(**records));
+  *records = xmalloc(num_remote_rank * sizeof(**records));
 
   for (size_t i = 0; i < *num_records; ++i) {
 
@@ -729,7 +729,7 @@ static void unpack_results(
     record.global_ids_array_size = (size_t)num_global_ids;
     if (record.num_global_ids > 0) {
       record.global_ids =
-        malloc(record.num_global_ids * sizeof(*(record.global_ids)));
+        xmalloc(record.num_global_ids * sizeof(*(record.global_ids)));
       yac_comm_unpack(
         buffer, buffer_size, &position, record.global_ids,
         record.num_global_ids, COMM_INT, comm);
@@ -755,7 +755,7 @@ static void unpack_results(
       *curr_request_record = record;
       size_t global_ids_size =
         record.num_global_ids * sizeof(*(record.global_ids));
-      curr_request_record->global_ids = malloc(global_ids_size);
+      curr_request_record->global_ids = xmalloc(global_ids_size);
       memcpy(
         curr_request_record->global_ids, record.global_ids, global_ids_size);
 
@@ -933,7 +933,7 @@ static void finish_barrier_cont_callback(
 
   if (search_data->reorder_idx != NULL) {
 
-    int * global_ids = malloc(search_data->num_points * sizeof(*global_ids));
+    int * global_ids = xmalloc(search_data->num_points * sizeof(*global_ids));
     for (size_t i = 0; i < search_data->num_points; ++i) {
       global_ids[i] = search_data->request_points[i].global_id;
       search_data->request_points[i].global_id = search_data->reorder_idx[i];
@@ -1045,7 +1045,7 @@ static struct request_point * unpack_request_points(
   struct communicator * comm) {
 
   struct request_point * request_points =
-    malloc(num_points * sizeof(*request_points));
+    xmalloc(num_points * sizeof(*request_points));
 
   for (size_t i = 0; i < num_points; ++i) {
 
@@ -1248,7 +1248,7 @@ recv_search_request_callback(struct communicator * comm,
   struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
   struct nnn_search * search = search_data->search;
 
-  struct temp_search_request_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_search_request_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
   unsigned buffer_size = ((unsigned *)(msg.buffer))[0];
   size_t num_points = (size_t)(((unsigned *)(msg.buffer))[1]);
@@ -1313,7 +1313,7 @@ void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
 
   search->state = ACTIVE;
 
-  struct nnn_search_data * search_data = malloc(1 * sizeof(*search_data));
+  struct nnn_search_data * search_data = xmalloc(1 * sizeof(*search_data));
   search_data->search = search;
   search_data->request_points =
     generate_request_points(

@@ -363,7 +363,7 @@ static unsigned get_data_size(enum yac_comm_data_type type) {
 struct communicator * yac_named_local_comm_new(
    struct communicator * parent_comm, char const * name) {
 
-   struct local_communicator * comm = malloc(1 * sizeof(*comm));
+   struct local_communicator * comm = xmalloc(1 * sizeof(*comm));
 
    comm->vtable = &local_communicator_vtable;
    comm->open_receives = NULL;
@@ -430,7 +430,7 @@ static struct local_comm_message * get_free_local_comm_message(
 
    if (local_comm->free_messages == NULL) {
 
-      msg = malloc(1 * sizeof(*msg));
+      msg = xmalloc(1 * sizeof(*msg));
    } else {
 
       msg = local_comm->free_messages;
@@ -498,7 +498,7 @@ static void send_internal(void const * send_buffer, unsigned count,
    void * buffer;
    unsigned buffer_size = get_data_size(data_type) * count;
 
-   buffer = malloc(buffer_size);
+   buffer = xmalloc(buffer_size);
 
    memcpy(buffer, send_buffer, buffer_size);
 
@@ -629,7 +629,7 @@ get_free_comm_request_local(struct local_communicator * local_comm) {
   struct comm_request_local * request = local_comm->free_requests;
 
   if (request == NULL) {
-    request = malloc(1 * sizeof(*request));
+    request = xmalloc(1 * sizeof(*request));
     request->waitall = comm_waitall_local;
     request->testsome = NULL;
     request->free_request = free_comm_request_local;
@@ -955,7 +955,7 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
    if (identifier_string != NULL) {
       size_t string_length = strlen(identifier_string) + 1;
       local_comm->unique_tags[local_comm->num_unique_tags].identifier_string =
-         malloc(string_length);
+         xmalloc(string_length);
       strcpy(local_comm->unique_tags[local_comm->num_unique_tags].identifier_string,
              identifier_string);
    } else {
@@ -989,7 +989,7 @@ static void get_unique_comm_tags_local(struct communicator * comm,
       ENSURE_ARRAY_SIZE(unique_tag_stings, unique_tags_array_size,
                         num_unique_tags + 1);
       unsigned tag_string_length = strlen(tag_strings[i]);
-      unique_tag_stings[j] = malloc(tag_string_length + 1);
+      unique_tag_stings[j] = xmalloc(tag_string_length + 1);
       memcpy(unique_tag_stings[j], tag_strings[i], tag_string_length + 1);
       tags[i] = j;
       ++num_unique_tags;
@@ -1255,15 +1255,15 @@ static void comm_gatherv_callback_local(void * send_buffer, unsigned * counts,
 
     for (unsigned i = 0; i < comm_size; ++i) total_count += counts[i];
 
-    struct temp_gatherv_data * temp_data = malloc(1 * sizeof(*temp_data));
+    struct temp_gatherv_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
-    temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+    temp_data->counts = xmalloc(comm_size * sizeof(*(temp_data->counts)));
     memcpy(temp_data->counts, counts, comm_size * sizeof(*(temp_data->counts)));
     temp_data->user_data = user_data;
     temp_data->priority = priority;
     temp_data->num_open_recv = comm_size;
     temp_data->gatherv_callback = gatherv_callback;
-    temp_data->buffer = malloc(total_count * get_data_size(data_type));
+    temp_data->buffer = xmalloc(total_count * get_data_size(data_type));
 
     for (unsigned i = 0; i < comm_size; ++i)
       comm_recv_callback_local(counts[i], data_type, i, tag, comm, temp_data,
@@ -1354,12 +1354,12 @@ static void comm_allgather_callback_local(void * send_buffer, unsigned count,
 
   if (get_comm_rank_local(comm) == 0) {
 
-    struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+    struct temp_allgather_data * temp_data = xmalloc(sizeof(*temp_data));
     temp_data->count = count;
     temp_data->data_type = data_type;
     temp_data->tag = tag;
     temp_data->priority = priority;
-    temp_data->buffer = malloc(get_data_size(data_type) * count * comm_size);
+    temp_data->buffer = xmalloc(get_data_size(data_type) * count * comm_size);
     temp_data->recv_count = 0;
     temp_data->user_data = user_data;
     temp_data->allgather_callback = allgather_callback;
@@ -1370,7 +1370,7 @@ static void comm_allgather_callback_local(void * send_buffer, unsigned count,
 
   } else {
 
-    struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+    struct temp_allgather_data * temp_data = xmalloc(sizeof(*temp_data));
     temp_data->buffer = NULL;
     temp_data->user_data = user_data;
     temp_data->allgather_callback = allgather_callback;
@@ -1464,12 +1464,12 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
 
   if (comm_rank == 0) {
 
-    struct temp_allgatherv_data * temp_data = malloc(sizeof(*temp_data));
-    temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+    struct temp_allgatherv_data * temp_data = xmalloc(sizeof(*temp_data));
+    temp_data->counts = xmalloc(comm_size * sizeof(*(temp_data->counts)));
     memcpy(temp_data->counts, counts, comm_size * sizeof(*(temp_data->counts)));
     temp_data->data_type = data_type;
     temp_data->priority = priority;
-    temp_data->buffer = malloc(get_data_size(data_type) * count);
+    temp_data->buffer = xmalloc(get_data_size(data_type) * count);
     temp_data->user_data = user_data;
     temp_data->allgatherv_callback = allgatherv_callback;
 
@@ -1485,7 +1485,7 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
 
   } else {
 
-    struct temp_allgatherv_data * temp_data = malloc(sizeof(*temp_data));
+    struct temp_allgatherv_data * temp_data = xmalloc(sizeof(*temp_data));
     temp_data->counts = NULL;
     temp_data->buffer = NULL;
     temp_data->user_data = user_data;
@@ -1624,7 +1624,7 @@ static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
   }
 
   struct temp_alltoallv_data * alltoallv_user_data =
-    malloc(1 * sizeof(*alltoallv_user_data));
+    xmalloc(1 * sizeof(*alltoallv_user_data));
 
   alltoallv_user_data->alltoallv_callback = alltoallv_callback;
   alltoallv_user_data->user_data = user_data;
@@ -1652,7 +1652,7 @@ static void allgather_allreduce_data_callback(struct communicator * comm,
   unsigned data_size = get_data_size(msg.type);
   func_comm_op op = temp_data->op;
 
-  char * buffer = malloc(count * data_size);
+  char * buffer = xmalloc(count * data_size);
 
   memcpy(buffer, msg.buffer, count * data_size);
 
@@ -1691,7 +1691,7 @@ static void comm_allreduce_callback_local(void * buffer, unsigned count,
                                           func_recv_callback allreduce_callback,
                                           enum yac_message_priority priority) {
 
-  struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
+  struct temp_allreduce_data * temp_data = xmalloc(1 * sizeof(*temp_data));
 
   temp_data->user_data = user_data;
   temp_data->allreduce_callback = allreduce_callback;

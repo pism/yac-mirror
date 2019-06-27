@@ -424,7 +424,7 @@ static void generate_interpolation_method_hcsbb_tag(
                                                              // (+ 10) for unique_method_id
                                                              // (+ 1)  for '\0'
 
-   char * unique_generator_string = malloc(max_str_buf_size);
+   char * unique_generator_string = xmalloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->use_source_mask,
@@ -433,28 +433,28 @@ static void generate_interpolation_method_hcsbb_tag(
 
    char * tag_strings[4];
 
-   tag_strings[0] = malloc(max_str_buf_size);
+   tag_strings[0] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_inital_results_a);
 
-   tag_strings[1] = malloc(max_str_buf_size);
+   tag_strings[1] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_inital_results_b);
 
-   tag_strings[2] = malloc(max_str_buf_size);
+   tag_strings[2] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_exchange_results_a);
 
-   tag_strings[3] = malloc(max_str_buf_size);
+   tag_strings[3] = xmalloc(max_str_buf_size);
    generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name,  source_domain_name, target_domain_name,
                        stack_name, method->points_idx, method->use_source_mask,
@@ -490,7 +490,7 @@ static void init_tgt_search_data(
 static struct tgt_point_search_data * tgt_point_search_data_new(
   size_t num_points, double (*coordinates_xyz)[3], int * global_ids) {
 
-  struct tgt_point_search_data * data = malloc(num_points * sizeof(*data));
+  struct tgt_point_search_data * data = xmalloc(num_points * sizeof(*data));
   
   for (size_t i = 0; i < num_points; ++i)
     init_tgt_search_data(data+i, coordinates_xyz[i], global_ids[i]);
@@ -699,7 +699,7 @@ struct interpolation_method * yac_new_interpolation_method_hcsbb_mask(
   }
 
   struct interpolation_method_hcsbb * method_hcsbb =
-    malloc(1 * sizeof(*method_hcsbb));
+    xmalloc(1 * sizeof(*method_hcsbb));
 
   method_hcsbb->vtable = &interpolation_method_hcsbb_vtable;
   method_hcsbb->search = search;
@@ -737,7 +737,7 @@ struct interpolation_method * yac_new_interpolation_method_hcsbb_mask(
                                                           // (+ 10) for unique_method_id
                                                           // (+ 1)  for '\0'
 
-    unique_hcsbb_string = malloc(str_buf_size);
+    unique_hcsbb_string = xmalloc(str_buf_size);
     generate_tag_string(
       unique_hcsbb_string, str_buf_size, str_base_str, source_comp_name,
       target_comp_name, source_domain_name, target_domain_name, stack_name,
@@ -806,7 +806,7 @@ static void get_unique_interp_data(
   struct src_point ** unique_edge_vertices, size_t * num_unique_edge_vertices) {
 
   struct src_point * unique_edge_vertices_ =
-    malloc(2*(num_edges + 3*num_triangles)*sizeof(*unique_edge_vertices_));
+    xmalloc(2*(num_edges + 3*num_triangles)*sizeof(*unique_edge_vertices_));
 
   size_t tmp_num_edges = 0;
 
@@ -854,7 +854,7 @@ static void get_unique_interp_data(
   // triangles
   {
     int (*triangle_global_ids_)[3] =
-      malloc(num_triangles * sizeof(*triangle_global_ids_));
+      xmalloc(num_triangles * sizeof(*triangle_global_ids_));
 
     for (size_t i = 0; i < num_triangles; ++i) {
       unsigned subdomain_id = tgt_point_data[i].subdomain_id;
@@ -944,7 +944,7 @@ static void get_unique_interp_data(
   }
 
   int (*edge_global_ids_)[2] =
-    malloc(num_unique_edges_ * sizeof(*edge_global_ids_));
+    xmalloc(num_unique_edges_ * sizeof(*edge_global_ids_));
   for (size_t i = 0; i < num_unique_edges_; ++i) {
     edge_global_ids_[i][0] = edges[i][0].global_id;
     edge_global_ids_[i][1] = edges[i][1].global_id;
@@ -1063,8 +1063,8 @@ static void init_basic_patch_data(
     &unique_edge_vertices, &num_unique_edge_vertices);
 
   double (*required_points_xyz_)[3] =
-    malloc((num_unique_edge_vertices + num_unique_edges) *
-           sizeof(*required_points_xyz_));
+    xmalloc((num_unique_edge_vertices + num_unique_edges) *
+            sizeof(*required_points_xyz_));
   *required_points_xyz = required_points_xyz_;
   *num_required_points = num_unique_edge_vertices + num_unique_edges;
   double (*required_vertices_xyz)[3] = required_points_xyz_;
@@ -1072,7 +1072,7 @@ static void init_basic_patch_data(
   // we need to estimate derivatives at all unique edge vertices
   size_t d_data_src_point_count = num_unique_edge_vertices;
   struct derivative_data_src_point * d_data_src_point =
-    malloc(d_data_src_point_count * sizeof(*d_data_src_point));
+    xmalloc(d_data_src_point_count * sizeof(*d_data_src_point));
   patch_data->d_data_src_point = d_data_src_point;
   patch_data->d_data_src_point_count = d_data_src_point_count;
 
@@ -1103,16 +1103,16 @@ static void init_basic_patch_data(
   // we need to estimate derivatives at all the middle points of each edge
   size_t d_data_middle_point_count = num_unique_edges;
   struct derivative_data_middle_point * d_data_middle_point =
-    malloc(d_data_middle_point_count * sizeof(*d_data_middle_point));
+    xmalloc(d_data_middle_point_count * sizeof(*d_data_middle_point));
   patch_data->d_data_middle_point = d_data_middle_point;
   patch_data->d_data_middle_point_count = d_data_middle_point_count;
 
   // add middle points of all unique edges and generate links between
   // edge_interp_data and derivative_data of its vertices
-  patch_data->edges = malloc(num_unique_edges * sizeof(*(patch_data->edges)));
+  patch_data->edges = xmalloc(num_unique_edges * sizeof(*(patch_data->edges)));
   patch_data->num_edges = num_unique_edges;
   {
-    int * global_ids = malloc(2 * 1024 * sizeof(*global_ids));
+    int * global_ids = xmalloc(2 * 1024 * sizeof(*global_ids));
     int * orig_pos = global_ids + 1024;
     for (size_t i = 0; i < 1024; ++i) orig_pos[i] = (int)i;
 
@@ -1188,11 +1188,11 @@ static void init_basic_patch_data(
 
   // generate links between the triangles and its edges
   struct triangle_interp_data * triangle_data =
-    malloc(num_unique_triangles * sizeof(*triangle_data));
+    xmalloc(num_unique_triangles * sizeof(*triangle_data));
   patch_data->triangles = triangle_data;
   patch_data->num_triangles = num_unique_triangles;
   {
-    struct edge_pos * tmp_edges = malloc(3 * 256 * sizeof(*tmp_edges));
+    struct edge_pos * tmp_edges = xmalloc(3 * 256 * sizeof(*tmp_edges));
     for (size_t i = 0; i < 3 * 256; ++i) tmp_edges[i].orig_pos = i;
 
     struct edge_interp_data * edge_data = patch_data->edges;
@@ -1295,7 +1295,7 @@ static void generate_data_request(
     (struct interpolation_method_hcsbb *)(data->method_stack[0]);
   size_t num_pointsets = method_hcsbb->num_pointsets;
   struct interpolation_method_data_request * data_request =
-    malloc(num_pointsets * sizeof(*data_request));
+    xmalloc(num_pointsets * sizeof(*data_request));
   method_hcsbb->data_request[0] = data_request;
 
   for (size_t i = 0; i < num_pointsets; ++i) {
@@ -1312,8 +1312,8 @@ static void generate_data_request(
   size_t num_requested_points = 0;
 
   struct data_request_point * tmp_data_request_points =
-    malloc(MAX(1024, 16 * HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN) *
-           sizeof(*tmp_data_request_points));
+    xmalloc(MAX(1024, 16 * HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN) *
+            sizeof(*tmp_data_request_points));
 
   // get the remote src points that are directly associated to the respective
   // target points
@@ -1400,9 +1400,9 @@ static void generate_data_request(
 
   data_request->num_values = (unsigned)num_requested_points;
   int * global_ids =
-    malloc(num_requested_points * sizeof(*(data_request->global_ids)));
+    xmalloc(num_requested_points * sizeof(*(data_request->global_ids)));
   int * ranks =
-    malloc(num_requested_points * sizeof(*(data_request->ranks)));
+    xmalloc(num_requested_points * sizeof(*(data_request->ranks)));
   data_request->global_ids = global_ids;
   data_request->ranks = ranks;
 
@@ -1426,7 +1426,7 @@ static struct interpolation_plan_element * generate_interpolation_plan_1nn(
   unsigned num_pointsets = method_hcsbb->num_pointsets;
 
   unsigned * src_indices =
-    malloc(3 * num_interpolated_points * sizeof(*src_indices));
+    xmalloc(3 * num_interpolated_points * sizeof(*src_indices));
 
   for (size_t i = 0; i < num_interpolated_points; ++i) {
 
@@ -1442,7 +1442,7 @@ static struct interpolation_plan_element * generate_interpolation_plan_1nn(
     method_hcsbb->data_request[0][points_idx].num_values;
 
   // generate a plan to execute the interpolation
-  struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+  struct interpolation_plan_element * plan = xmalloc(1 * sizeof(*plan));
 
   yac_init_interpolation_plan_element_point(
     plan, num_interpolated_points, src_indices, num_remote_points,
@@ -1465,8 +1465,8 @@ static struct interpolation_plan_element * generate_interpolation_plan_hcsbb(
   unsigned * num_weights_per_tgt = data->search_data.num_weights_per_tgt;
   size_t total_num_weights = data->search_data.total_num_weights;
 
-  unsigned * src_indices = malloc(3 * total_num_weights * sizeof(*src_indices));
-  double * weights = malloc(total_num_weights * sizeof(*weights));
+  unsigned * src_indices = xmalloc(3 * total_num_weights * sizeof(*src_indices));
+  double * weights = xmalloc(total_num_weights * sizeof(*weights));
 
   for (size_t i = 0; i < total_num_weights; ++i) {
 
@@ -1483,7 +1483,7 @@ static struct interpolation_plan_element * generate_interpolation_plan_hcsbb(
     method_hcsbb->data_request[0][points_idx].num_values;
 
   // generate a plan to execute the interpolation
-  struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+  struct interpolation_plan_element * plan = xmalloc(1 * sizeof(*plan));
 
   yac_init_interpolation_plan_element_wpointsum(
     plan, num_interpolated_points, src_indices, num_weights_per_tgt, weights,
@@ -2066,8 +2066,8 @@ static void compute_edge_coefficients(
   // 2*(HCSBB_NUM_GAUSS_POINTS*HCSBB_GAUSS_NNN+1)
   //   -> maximum number of weights per edge coefficient
   struct weight_vector_data * curr_edge_weight_vector_data =
-    malloc(edge_weight_vector_data_buffer_size *
-           sizeof(*curr_edge_weight_vector_data));
+    xmalloc(edge_weight_vector_data_buffer_size *
+            sizeof(*curr_edge_weight_vector_data));
   patch_data->edge_weight_vector_data_buffer = curr_edge_weight_vector_data;
 
   for (size_t i = 0; i < num_edges; ++i) {
@@ -2122,13 +2122,13 @@ static void compute_triangle_coefficients(
   // 2 corner coefficients (1)
   // 1 middle point coefficient (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS)
   struct weight_vector_data * weight_vector_data_buffer =
-    malloc((6 * (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1) + 2 * 1 +
-            HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS) *
-            sizeof(*weight_vector_data_buffer));
+    xmalloc((6 * (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1) + 2 * 1 +
+             HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS) *
+             sizeof(*weight_vector_data_buffer));
   struct weight_vector_data_pos * weight_vector_data_pos_buffer =
-    malloc((6 * (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1) + 2 * 1 +
-            HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS) *
-            sizeof(*weight_vector_data_pos_buffer));
+    xmalloc((6 * (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1) + 2 * 1 +
+             HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS) *
+             sizeof(*weight_vector_data_pos_buffer));
 
   struct triangle_interp_data * curr_triangle = patch_data->triangles;
   size_t num_triangles = patch_data->num_triangles;
@@ -2282,7 +2282,7 @@ static void compute_triangle_coefficients(
     compact_weight_vector_data( \
       weight_vector_data_buffer, &n, weight_vector_data_pos_buffer); \
     curr_triangle->c_111_a[edge_idx].data = \
-      malloc(n * sizeof(*(curr_triangle->c_111_a[edge_idx].data))); \
+      xmalloc(n * sizeof(*(curr_triangle->c_111_a[edge_idx].data))); \
     memcpy(curr_triangle->c_111_a[edge_idx].data, weight_vector_data_buffer, \
            n * sizeof(*weight_vector_data_buffer)); \
     curr_triangle->c_111_a[edge_idx].n = n; \
@@ -2373,13 +2373,13 @@ static void compute_weights(
   size_t weight_vector_data_array_size = 0;
   size_t total_num_weights = 0;
   unsigned * num_weights_per_tgt =
-    malloc(num_interpolated_points * sizeof(*num_weights_per_tgt));
+    xmalloc(num_interpolated_points * sizeof(*num_weights_per_tgt));
   struct weight_vector_data_pos * compact_buffer =
-    malloc((3 * 1 + // c_300, c_030, c_003
-            3 * (1 + HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN) + // c_012, c_021, c_102, ...
-            3 * (HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN + 2 +
-                 6 * (1 + HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN))) * // c_111_a[3]
-            sizeof(*compact_buffer));
+    xmalloc((3 * 1 + // c_300, c_030, c_003
+             3 * (1 + HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN) + // c_012, c_021, c_102, ...
+             3 * (HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN + 2 +
+                  6 * (1 + HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN))) * // c_111_a[3]
+             sizeof(*compact_buffer));
 
   //--------------------------------------
   // compute weights for the target points
@@ -2430,8 +2430,8 @@ static void adjust_src_point_data(
   struct interpolation_method_data_request data_request) {
 
   int * global_ids = data_request.global_ids;
-  int * tmp_global_ids = malloc(3 * 256 * sizeof(*tmp_global_ids));
-  int * orig_pos = malloc(3 * 256 * sizeof(*orig_pos));
+  int * tmp_global_ids = xmalloc(3 * 256 * sizeof(*tmp_global_ids));
+  int * orig_pos = xmalloc(3 * 256 * sizeof(*orig_pos));
   for (size_t i = 0; i < 3 * 256; ++i) orig_pos[i] = (int)i;
 
   for (size_t i = 0; i < (num_points + 255)/256; ++i) {
@@ -2491,8 +2491,8 @@ static void adjust_patch_data(
   int * global_ids = data_request.global_ids;
 
   size_t const max_src_points = 16 * HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN;
-  int * tmp_global_ids = malloc(max_src_points * sizeof(*tmp_global_ids));
-  int * orig_pos = malloc(max_src_points * sizeof(*orig_pos));
+  int * tmp_global_ids = xmalloc(max_src_points * sizeof(*tmp_global_ids));
+  int * orig_pos = xmalloc(max_src_points * sizeof(*orig_pos));
 
   for (size_t k = 0; k < max_src_points; ++k) orig_pos[k] = (int)k;
 
@@ -2782,9 +2782,9 @@ static void compute_gauss_nnn_patch(
 
     // get unique source points
     struct src_point * curr_src_point =
-      malloc(num_unique_result_points * sizeof(*curr_src_point));
+      xmalloc(num_unique_result_points * sizeof(*curr_src_point));
     unsigned * curr_src_point_rank =
-      malloc(num_unique_result_points * sizeof(*curr_src_point_rank));
+      xmalloc(num_unique_result_points * sizeof(*curr_src_point_rank));
     gauss_nnn_patch->src_points = curr_src_point;
     gauss_nnn_patch->src_point_ranks = curr_src_point_rank;
     gauss_nnn_patch->num_src_points = num_unique_result_points;
@@ -2864,7 +2864,7 @@ static void compute_gauss_nnn_patch(
 
   // compute and store w_g * w_nnn
   double (*weights)[HCSBB_NUM_SBB_COEFFS] =
-    malloc(num_unique_result_points * sizeof(*weights));
+    xmalloc(num_unique_result_points * sizeof(*weights));
   gauss_nnn_patch->weights = (double*)weights;
   for (size_t i = 0; i < num_unique_result_points; ++i) {
     for (size_t j = 0; j < HCSBB_NUM_SBB_COEFFS; ++j) {
@@ -3046,7 +3046,7 @@ static void init_gauss_nnn_patch(
     (double(*)[3])gauss_vertices, gauss_sb_coords, (double(*)[3])bnd_triangle);
 
   double (*w_g)[HCSBB_NUM_GAUSS_POINTS] =
-    malloc(HCSBB_NUM_SBB_COEFFS * sizeof(w_g[0]));
+    xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(w_g[0]));
   gauss_nnn_patch->weights = (double*)w_g;
 
   // compute w_g
@@ -3147,9 +3147,9 @@ static void nnn_finish_callback_2(
   // generate the nnn weights for the interpolation of the gauss integration
   // points which are required for the derivative estimates
   struct result_point (*result_point_buffer)[HCSBB_GAUSS_NNN] =
-    malloc(HCSBB_NUM_GAUSS_POINTS * sizeof(*result_point_buffer));
+    xmalloc(HCSBB_NUM_GAUSS_POINTS * sizeof(*result_point_buffer));
   double (*w_nnn_buffer)[HCSBB_NUM_GAUSS_POINTS] =
-    malloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*w_nnn_buffer));
+    xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*w_nnn_buffer));
   for (size_t i = 0; i < num_gauss_nnn_patches; ++i)
     compute_gauss_nnn_patch(
       curr_gauss_nnn_patch++, request_points + i * HCSBB_NUM_GAUSS_POINTS,
@@ -3275,7 +3275,7 @@ static void nnn_finish_callback(
   size_t new_num_requested_points = 0;
 
   size_t * request_point_to_gauss_nnn_patch =
-    malloc(num_requested_points * sizeof(*request_point_to_gauss_nnn_patch));
+    xmalloc(num_requested_points * sizeof(*request_point_to_gauss_nnn_patch));
 
   for (size_t i = 0; i < num_requested_points; ++i) {
     // if enough source points were found for the current request point
@@ -3312,9 +3312,9 @@ static void nnn_finish_callback(
 
   // generate bounding triangle for all unqiue search results
   struct bnd_triangle_gid * bnd_triangle_gid =
-    malloc(new_num_requested_points * sizeof(*bnd_triangle_gid));
+    xmalloc(new_num_requested_points * sizeof(*bnd_triangle_gid));
   double * bnd_triangle_buffer =
-    malloc(9 * new_num_requested_points * sizeof(*bnd_triangle_buffer));
+    xmalloc(9 * new_num_requested_points * sizeof(*bnd_triangle_buffer));
   double * prev_bnd_triangle = bnd_triangle_buffer - 9;
   for (size_t i = 0; i < new_num_requested_points; ++i) {
 
@@ -3371,19 +3371,19 @@ static void nnn_finish_callback(
 
   size_t num_gauss_nnn_patches = num_unique_bnd_triangle_gids;
   struct gauss_nnn_patch * gauss_nnn_patches =
-    malloc(num_gauss_nnn_patches * sizeof(*gauss_nnn_patches));
+    xmalloc(num_gauss_nnn_patches * sizeof(*gauss_nnn_patches));
   patch_data->gauss_nnn_patches = gauss_nnn_patches;
   patch_data->num_gauss_nnn_patches = num_gauss_nnn_patches;
   double (*gauss_vertices_xyz)[3] =
-    malloc(num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS *
-           sizeof(*gauss_vertices_xyz));
+    xmalloc(num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS *
+            sizeof(*gauss_vertices_xyz));
 
   // initialise a gauss integration point patch for each unique bounding triangle
   {
     double (*gauss_sbb_polynomials_buffer)[HCSBB_NUM_GAUSS_POINTS] =
-      malloc(HCSBB_NUM_SBB_COEFFS * sizeof(*gauss_sbb_polynomials_buffer));
+      xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(*gauss_sbb_polynomials_buffer));
     double (*work_buffer)[HCSBB_NUM_SBB_COEFFS] =
-      malloc(HCSBB_NUM_SBB_COEFFS * sizeof(*work_buffer));
+      xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(*work_buffer));
     for (size_t i = 0; i < num_gauss_nnn_patches; ++i)
       init_gauss_nnn_patch(
         gauss_nnn_patches + i, bnd_triangle_gid[i].bnd_triangle,
@@ -3414,8 +3414,8 @@ static void nnn_finish_callback(
   request_point_to_gauss_nnn_patch -= d_data_src_point_count;
 
   int * global_ids =
-    malloc(num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS *
-           sizeof(*global_ids));
+    xmalloc(num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS *
+            sizeof(*global_ids));
   for (size_t i = 0; i < num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS; ++i)
     global_ids[i] = (int)i;
 
@@ -3478,7 +3478,7 @@ static void do_search_continue_hcsbb(
   size_t num_subdomains = (size_t)yac_get_num_subdomains(method_hcsbb->domain);
   size_t points_idx = method_hcsbb->points_idx;
   struct points *** points = method_hcsbb->points;
-  struct grid ** point_grids = malloc(num_subdomains * sizeof(*point_grids));
+  struct grid ** point_grids = xmalloc(num_subdomains * sizeof(*point_grids));
   for (size_t i = 0; i < num_subdomains; ++i)
     point_grids[i] = yac_get_point_grid(points[i][points_idx]);
 
@@ -3493,7 +3493,7 @@ static void do_search_continue_hcsbb(
   free(point_grids);
 
   int * dummy_global_ids =
-    malloc(num_required_points * sizeof(*dummy_global_ids));
+    xmalloc(num_required_points * sizeof(*dummy_global_ids));
   for (size_t i = 0; i < num_required_points; ++i) dummy_global_ids[i] = (int)i;
 
   yac_nnn_search_do_search(
@@ -3648,7 +3648,7 @@ static void do_search_interpolation_method_hcsbb(
 
   // initialise data that is required for the hybrid cubic spherical
   // Bernstein-Bezier patch interpolation
-  struct intermediate_method_data * data = malloc(1 * sizeof(*data));
+  struct intermediate_method_data * data = xmalloc(1 * sizeof(*data));
   data->method_stack = method;
   data->plan_stack = plan_stack;
   data->num_interpolated_points = num_interpolated_points;

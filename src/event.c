@@ -46,7 +46,7 @@ void yac_event_init ( int * event_id ) {
 
   /* allocate memory for one event */
 
-  event = malloc(1 * sizeof (*event));
+  event = xmalloc(1 * sizeof (*event));
 
   /* get a handle to the event */
 
