@@ -180,8 +180,8 @@ int main () {
 
   nbr_points[1] = nbr_cells[1] + 1;
 
-  double * global_x_vertices = malloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = malloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
+  double * global_x_vertices = xmalloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = xmalloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
   double * x_vertices;
   double * y_vertices;
   double * x_corner_points;
@@ -205,8 +205,8 @@ int main () {
     y_corner_points -= 1;
   }
 
-  double * x_cell_points = malloc(nbr_cells[0] * sizeof(*x_cell_points));
-  double * y_cell_points = malloc(nbr_cells[1] * sizeof(*y_cell_points));
+  double * x_cell_points = xmalloc(nbr_cells[0] * sizeof(*x_cell_points));
+  double * y_cell_points = xmalloc(nbr_cells[1] * sizeof(*y_cell_points));
 
   for (int i = 0; i < nbr_cells[0]; ++i)
     x_cell_points[i] = (x_corner_points[i] + x_corner_points[i + 1]) * 0.5;
@@ -219,9 +219,9 @@ int main () {
   yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id );
   yac_cdef_points_reg2d ( subdomain_id, nbr_points, CORNER, x_corner_points, y_corner_points, &corner_point_id );
 
-  int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  int * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
-  int * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
+  int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
+  int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
+  int * global_global_corner_id = xmalloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
   for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
 
@@ -266,10 +266,10 @@ int main () {
   for (int i = 0; i < (NUM_CELLS_Y)*(NUM_CELLS_X + 2); ++i)
     if(global_global_cell_id_rank[i] == rank) global_global_cell_id_rank[i] = -1;
 
-  int * local_global_cell_id = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
-  int * local_global_cell_id_rank = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
-  int * local_global_corner_id = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
-  int * local_global_corner_id_rank = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
+  int * local_global_cell_id = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
+  int * local_global_cell_id_rank = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
+  int * local_global_corner_id = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
+  int * local_global_corner_id_rank = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
   int offset_x, offset_y;
 
@@ -366,29 +366,29 @@ int main () {
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
   unsigned num_corners = nbr_points[0] * nbr_points[1];
 
-  double * conserv_in_unstruct_point_data = malloc(num_cells * sizeof(*conserv_in_unstruct_point_data));
-  double * conserv_in_unstruct_2_point_data = malloc(num_cells * sizeof(*conserv_in_unstruct_2_point_data));
-  double * conserv_in_cube_point_data = malloc(num_cells * sizeof(*conserv_in_cube_point_data));
+  double * conserv_in_unstruct_point_data = xmalloc(num_cells * sizeof(*conserv_in_unstruct_point_data));
+  double * conserv_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*conserv_in_unstruct_2_point_data));
+  double * conserv_in_cube_point_data = xmalloc(num_cells * sizeof(*conserv_in_cube_point_data));
 
-  double * avg_in_unstruct_point_data = malloc(num_corners * sizeof(*avg_in_unstruct_point_data));
-  double * avg_in_unstruct_2_point_data = malloc(num_corners * sizeof(*avg_in_unstruct_2_point_data));
-  double * avg_in_cube_point_data = malloc(num_corners * sizeof(*avg_in_cube_point_data));
+  double * avg_in_unstruct_point_data = xmalloc(num_corners * sizeof(*avg_in_unstruct_point_data));
+  double * avg_in_unstruct_2_point_data = xmalloc(num_corners * sizeof(*avg_in_unstruct_2_point_data));
+  double * avg_in_cube_point_data = xmalloc(num_corners * sizeof(*avg_in_cube_point_data));
 
-  double * patch_in_unstruct_point_data = malloc(num_cells * sizeof(*patch_in_unstruct_point_data));
-  double * patch_in_unstruct_2_point_data = malloc(num_cells * sizeof(*patch_in_unstruct_2_point_data));
-  double * patch_in_cube_point_data = malloc(num_cells * sizeof(*patch_in_cube_point_data));
+  double * patch_in_unstruct_point_data = xmalloc(num_cells * sizeof(*patch_in_unstruct_point_data));
+  double * patch_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*patch_in_unstruct_2_point_data));
+  double * patch_in_cube_point_data = xmalloc(num_cells * sizeof(*patch_in_cube_point_data));
 
-  double * hcsbb_in_unstruct_point_data = malloc(num_cells * sizeof(*hcsbb_in_unstruct_point_data));
-  double * hcsbb_in_unstruct_2_point_data = malloc(num_cells * sizeof(*hcsbb_in_unstruct_2_point_data));
-  double * hcsbb_in_cube_point_data = malloc(num_cells * sizeof(*hcsbb_in_cube_point_data));
+  double * hcsbb_in_unstruct_point_data = xmalloc(num_cells * sizeof(*hcsbb_in_unstruct_point_data));
+  double * hcsbb_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*hcsbb_in_unstruct_2_point_data));
+  double * hcsbb_in_cube_point_data = xmalloc(num_cells * sizeof(*hcsbb_in_cube_point_data));
 
-  double * conserv_2nd_in_unstruct_point_data = malloc(num_cells * sizeof(*conserv_2nd_in_unstruct_point_data));
-  double * conserv_2nd_in_unstruct_2_point_data = malloc(num_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data));
-  double * conserv_2nd_in_cube_point_data = malloc(num_cells * sizeof(*conserv_2nd_in_cube_point_data));
+  double * conserv_2nd_in_unstruct_point_data = xmalloc(num_cells * sizeof(*conserv_2nd_in_unstruct_point_data));
+  double * conserv_2nd_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data));
+  double * conserv_2nd_in_cube_point_data = xmalloc(num_cells * sizeof(*conserv_2nd_in_cube_point_data));
 
-  double * rbf_in_unstruct_point_data = malloc(num_cells * sizeof(*rbf_in_unstruct_point_data));
-  double * rbf_in_unstruct_2_point_data = malloc(num_cells * sizeof(*rbf_in_unstruct_2_point_data));
-  double * rbf_in_cube_point_data = malloc(num_cells * sizeof(*rbf_in_cube_point_data));
+  double * rbf_in_unstruct_point_data = xmalloc(num_cells * sizeof(*rbf_in_unstruct_point_data));
+  double * rbf_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*rbf_in_unstruct_2_point_data));
+  double * rbf_in_cube_point_data = xmalloc(num_cells * sizeof(*rbf_in_cube_point_data));
 
   for (unsigned i = 0; i < num_cells; ++i) {
     conserv_in_unstruct_point_data[i] = -10;
@@ -418,14 +418,14 @@ int main () {
     avg_in_cube_point_data[i] = -10;
   }
 
-  double * cell_out_point_data = malloc(num_cells * sizeof(*cell_out_point_data));
-  double * corner_out_point_data = malloc(num_corners * sizeof(*corner_out_point_data));
+  double * cell_out_point_data = xmalloc(num_cells * sizeof(*cell_out_point_data));
+  double * corner_out_point_data = xmalloc(num_corners * sizeof(*corner_out_point_data));
 
   int err;
   int info;
 
-  unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
-  unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
+  unsigned * cell_corners = xmalloc(num_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = xmalloc(num_cells * sizeof(*num_points_per_cell));
   for (unsigned i = 0; i < num_cells; ++i) {
 
     {
@@ -551,7 +551,7 @@ int main () {
   // write field to vtk output file
   //----------------------------------------------------------
 
-  double * point_data = malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
+  double * point_data = xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i) {
     for (int j = 0; j < nbr_points[0]; ++j) {
 

@@ -53,6 +53,7 @@
 #include "read_icon_grid.h"
 #include "event.h"
 #include "test_function.h"
+#include "utils.h"
 
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 
@@ -225,7 +226,7 @@ int main (void) {
         component_ids[i], domain_id, &cell_point_id, &mask_id, 1,
         &field_ids[num_fields]);
 
-      field_data[i][j] = malloc(nbr_cells * sizeof(*(field_data[i][j])));
+      field_data[i][j] = xmalloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (int k = 0; k < nbr_cells; ++k)
         field_data[i][j][k] = test_func_deg(x_cells[k], y_cells[k]);
 

@@ -4,14 +4,15 @@
 #include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
+#include "utils.h"
 
 static struct grid * generate_grid(double offset[2], double range[2][2],
                                    unsigned * num_cells, unsigned * cyclic) {
 
    double *coords_x, *coords_y;
 
-   coords_x = malloc((num_cells[0] + 1) * sizeof(*coords_x));
-   coords_y = malloc((num_cells[1] + 1) * sizeof(*coords_y));
+   coords_x = xmalloc((num_cells[0] + 1) * sizeof(*coords_x));
+   coords_y = xmalloc((num_cells[1] + 1) * sizeof(*coords_y));
 
    unsigned i;
    double dx, dy;

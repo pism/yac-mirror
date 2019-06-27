@@ -179,7 +179,7 @@ int main () {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  cell_mask_own = malloc (num_cells * sizeof(*cell_mask_own));
+  cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
 
   // negative value represent sea, positive values represent land
   // -+2 inner, -+1 boundary
@@ -264,8 +264,8 @@ int main () {
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-  double * cell_out_runoff_data = (double *) malloc(num_cells * sizeof(*cell_out_runoff_data));
-  double * cell_in_runoff_data  = (double *) malloc(num_cells * sizeof(*cell_in_runoff_data));
+  double * cell_out_runoff_data = (double *) xmalloc(num_cells * sizeof(*cell_out_runoff_data));
+  double * cell_in_runoff_data  = (double *) xmalloc(num_cells * sizeof(*cell_in_runoff_data));
 
   int err;
   int info;

@@ -248,29 +248,29 @@ int main (int argc, char *argv[]) {
   time = toc-tic;
   printf ("toy_multi_unstruct_2: Time for search %f\n", time );
 
-  double * conserv_in_reg2d_point_data = malloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data));
-  double * conserv_in_unstruct_point_data = malloc(nbr_cells * sizeof(*conserv_in_unstruct_point_data));
-  double * conserv_in_cube_point_data = malloc(nbr_cells * sizeof(*conserv_in_cube_point_data));
+  double * conserv_in_reg2d_point_data = xmalloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data));
+  double * conserv_in_unstruct_point_data = xmalloc(nbr_cells * sizeof(*conserv_in_unstruct_point_data));
+  double * conserv_in_cube_point_data = xmalloc(nbr_cells * sizeof(*conserv_in_cube_point_data));
 
-  double * avg_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*avg_in_reg2d_point_data));
-  double * avg_in_unstruct_point_data = malloc(nbr_vertices * sizeof(*avg_in_unstruct_point_data));
-  double * avg_in_cube_point_data = malloc(nbr_vertices * sizeof(*avg_in_cube_point_data));
+  double * avg_in_reg2d_point_data = xmalloc(nbr_vertices * sizeof(*avg_in_reg2d_point_data));
+  double * avg_in_unstruct_point_data = xmalloc(nbr_vertices * sizeof(*avg_in_unstruct_point_data));
+  double * avg_in_cube_point_data = xmalloc(nbr_vertices * sizeof(*avg_in_cube_point_data));
 
-  double * patch_in_reg2d_point_data = malloc(nbr_cells * sizeof(*patch_in_reg2d_point_data));
-  double * patch_in_unstruct_point_data = malloc(nbr_cells * sizeof(*patch_in_unstruct_point_data));
-  double * patch_in_cube_point_data = malloc(nbr_cells * sizeof(*patch_in_cube_point_data));
+  double * patch_in_reg2d_point_data = xmalloc(nbr_cells * sizeof(*patch_in_reg2d_point_data));
+  double * patch_in_unstruct_point_data = xmalloc(nbr_cells * sizeof(*patch_in_unstruct_point_data));
+  double * patch_in_cube_point_data = xmalloc(nbr_cells * sizeof(*patch_in_cube_point_data));
 
-  double * hcsbb_in_reg2d_point_data = malloc(nbr_cells * sizeof(*hcsbb_in_reg2d_point_data));
-  double * hcsbb_in_unstruct_point_data = malloc(nbr_cells * sizeof(*hcsbb_in_unstruct_point_data));
-  double * hcsbb_in_cube_point_data = malloc(nbr_cells * sizeof(*hcsbb_in_cube_point_data));
+  double * hcsbb_in_reg2d_point_data = xmalloc(nbr_cells * sizeof(*hcsbb_in_reg2d_point_data));
+  double * hcsbb_in_unstruct_point_data = xmalloc(nbr_cells * sizeof(*hcsbb_in_unstruct_point_data));
+  double * hcsbb_in_cube_point_data = xmalloc(nbr_cells * sizeof(*hcsbb_in_cube_point_data));
 
-  double * conserv_2nd_in_reg2d_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_reg2d_point_data));
-  double * conserv_2nd_in_unstruct_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_point_data));
-  double * conserv_2nd_in_cube_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_cube_point_data));
+  double * conserv_2nd_in_reg2d_point_data = xmalloc(nbr_cells * sizeof(*conserv_2nd_in_reg2d_point_data));
+  double * conserv_2nd_in_unstruct_point_data = xmalloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_point_data));
+  double * conserv_2nd_in_cube_point_data = xmalloc(nbr_cells * sizeof(*conserv_2nd_in_cube_point_data));
 
-  double * rbf_in_reg2d_point_data = malloc(nbr_cells * sizeof(*rbf_in_reg2d_point_data));
-  double * rbf_in_unstruct_point_data = malloc(nbr_cells * sizeof(*rbf_in_unstruct_point_data));
-  double * rbf_in_cube_point_data = malloc(nbr_cells * sizeof(*rbf_in_cube_point_data));
+  double * rbf_in_reg2d_point_data = xmalloc(nbr_cells * sizeof(*rbf_in_reg2d_point_data));
+  double * rbf_in_unstruct_point_data = xmalloc(nbr_cells * sizeof(*rbf_in_unstruct_point_data));
+  double * rbf_in_cube_point_data = xmalloc(nbr_cells * sizeof(*rbf_in_cube_point_data));
 
   for (int i = 0; i < nbr_cells; ++i) {
     conserv_in_reg2d_point_data[i] = -10;
@@ -300,8 +300,8 @@ int main (int argc, char *argv[]) {
     avg_in_cube_point_data[i] = -10;
   }
 
-  double * cell_out_point_data = malloc(nbr_cells * sizeof(*cell_out_point_data));
-  double * corner_out_point_data = malloc(nbr_vertices * sizeof(*corner_out_point_data));
+  double * cell_out_point_data = xmalloc(nbr_cells * sizeof(*cell_out_point_data));
+  double * corner_out_point_data = xmalloc(nbr_vertices * sizeof(*corner_out_point_data));
 
   int err;
   int info;

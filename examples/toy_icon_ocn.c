@@ -184,7 +184,7 @@ int main (int argc, char *argv[]) {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  cell_mask_own = malloc (num_cells * sizeof(*cell_mask_own));
+  cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
 
   // negative value represent sea, positive values represent land
   // -+2 inner, -+1 boundary
@@ -267,15 +267,15 @@ int main (int argc, char *argv[]) {
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
-  double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
-  double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
-  double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
-  double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
-  double * cell_in_conserv_err_abs = malloc(num_cells * sizeof(*cell_in_conserv_err_abs));
-  double * cell_in_patch_err_abs = malloc(num_cells * sizeof(*cell_in_patch_err_abs));
-  double * cell_in_conserv_err_rel = malloc(num_cells * sizeof(*cell_in_conserv_err_rel));
-  double * cell_in_patch_err_rel = malloc(num_cells * sizeof(*cell_in_patch_err_rel));
+  double * cell_data_field = xmalloc(num_cells * sizeof(*cell_data_field));
+  double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
+  double * cell_out_patch_data = xmalloc(num_cells * sizeof(*cell_out_patch_data));
+  double * cell_in_conserv_data = xmalloc(num_cells * sizeof(*cell_in_conserv_data));
+  double * cell_in_patch_data = xmalloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_conserv_err_abs = xmalloc(num_cells * sizeof(*cell_in_conserv_err_abs));
+  double * cell_in_patch_err_abs = xmalloc(num_cells * sizeof(*cell_in_patch_err_abs));
+  double * cell_in_conserv_err_rel = xmalloc(num_cells * sizeof(*cell_in_conserv_err_rel));
+  double * cell_in_patch_err_rel = xmalloc(num_cells * sizeof(*cell_in_patch_err_rel));
 
   int err;
   int info;

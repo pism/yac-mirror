@@ -50,6 +50,7 @@
 #include "points.h"
 #include "geometry.h"
 #include "vtk_output.h"
+#include "utils.h"
 
 const char * fieldName[] = { "AtoB",
                              "BtoA"};
@@ -156,7 +157,7 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
                                        int * old_to_new_id) {
 
    struct point_with_index * sort_array =
-      malloc(*temp_nbr_vertices * sizeof(*sort_array));
+      xmalloc(*temp_nbr_vertices * sizeof(*sort_array));
 
    for (i = 0; i < *temp_nbr_vertices; ++i) {
 
@@ -262,10 +263,10 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
 
   *nbr_vertices = nbr_vertices_per_cell * (*nbr_cells);
 
-  *buffer_lon = malloc ( *nbr_cells * sizeof(*buffer_lon) );
-  *buffer_lat = malloc ( *nbr_cells * sizeof(*buffer_lat) );
-  *buffer_lonv = malloc ( (*nbr_vertices) * sizeof(*buffer_lonv) );
-  *buffer_latv = malloc ( (*nbr_vertices) * sizeof(*buffer_latv) );
+  *buffer_lon = xmalloc ( *nbr_cells * sizeof(*buffer_lon) );
+  *buffer_lat = xmalloc ( *nbr_cells * sizeof(*buffer_lat) );
+  *buffer_lonv = xmalloc ( (*nbr_vertices) * sizeof(*buffer_lonv) );
+  *buffer_latv = xmalloc ( (*nbr_vertices) * sizeof(*buffer_latv) );
 
   for ( i = 0; i < *nbr_cells; ++i ) {
     fscanf ( inData, inFormat1, &((*buffer_lon)[i]) );
@@ -315,11 +316,11 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
 
   // Connectivity
 
-  (*cell_to_vertex) = malloc ( (*nbr_cells) * nbr_vertices_per_cell *
+  (*cell_to_vertex) = xmalloc ( (*nbr_cells) * nbr_vertices_per_cell *
                                 sizeof(**cell_to_vertex) );
-  (*num_vertices_per_cell) = malloc ( *nbr_cells * sizeof(**num_vertices_per_cell) );
+  (*num_vertices_per_cell) = xmalloc ( *nbr_cells * sizeof(**num_vertices_per_cell) );
 
-  int * old_to_new_id = malloc((*nbr_vertices) * sizeof(*old_to_new_id));
+  int * old_to_new_id = xmalloc((*nbr_vertices) * sizeof(*old_to_new_id));
   remove_duplicated_vertices(*buffer_lonv, *buffer_latv, nbr_vertices,
                              old_to_new_id);
 
@@ -405,8 +406,8 @@ static void dummy_compA () {
 
   // Decomposition information
 
-  global_index = malloc ( nbr_cells * sizeof(*global_index) ) ;
-  owner_local  = malloc ( nbr_cells * sizeof(*owner_local) );
+  global_index = xmalloc ( nbr_cells * sizeof(*global_index) ) ;
+  owner_local  = xmalloc ( nbr_cells * sizeof(*owner_local) );
 
   for ( i = 0; i < nbr_cells; ++i ) {
     global_index[i] = i;
@@ -428,7 +429,7 @@ static void dummy_compA () {
 
   // Define fields
 
-  field_id = malloc ( no_of_fields * sizeof(*field_id));
+  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for ( i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
@@ -445,8 +446,8 @@ static void dummy_compA () {
 
   // Data exchange
 
-  recv_buffer = malloc (nbr_cells * sizeof (*recv_buffer) );
-  send_buffer = malloc (nbr_cells * sizeof (*send_buffer) );
+  recv_buffer = xmalloc (nbr_cells * sizeof (*recv_buffer) );
+  send_buffer = xmalloc (nbr_cells * sizeof (*send_buffer) );
 
   for ( i = 0; i < nbr_cells; ++i ) recv_buffer[i] = 20.0;
   for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = (double) i;
@@ -582,8 +583,8 @@ static void dummy_compB () {
   nbr_vertices[0] = nbr_cells[0] + 1;
   nbr_vertices[1] = nbr_cells[1] + 1;
 
-  double * buffer_lonv = malloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
-  double * buffer_latv = malloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
+  double * buffer_lonv = xmalloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
+  double * buffer_latv = xmalloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
 
   // Description of reg2d elements
 
@@ -604,8 +605,8 @@ static void dummy_compB () {
 
   // Center points in cells
 
-  double * buffer_lon = malloc ( nbr_cells[0] * sizeof(*buffer_lon) );
-  double * buffer_lat = malloc ( nbr_cells[1] * sizeof(*buffer_lat) );
+  double * buffer_lon = xmalloc ( nbr_cells[0] * sizeof(*buffer_lon) );
+  double * buffer_lat = xmalloc ( nbr_cells[1] * sizeof(*buffer_lat) );
 
   buffer_lon[0] = 265.6;
   buffer_lat[0] =  58.5;
@@ -627,8 +628,8 @@ static void dummy_compB () {
 
   int total_nbr_cells =  nbr_cells[0] * nbr_cells[1];
 
-  global_index = malloc ( total_nbr_cells * sizeof(*global_index) ) ;
-  owner_local  = malloc ( total_nbr_cells * sizeof(*owner_local) );
+  global_index = xmalloc ( total_nbr_cells * sizeof(*global_index) ) ;
+  owner_local  = xmalloc ( total_nbr_cells * sizeof(*owner_local) );
 
   for ( j = 0; j < nbr_cells[1]; ++j ) {
      for ( i = 0; i < nbr_cells[0]; ++i ) {
@@ -652,7 +653,7 @@ static void dummy_compB () {
 
   // Define fields
 
-  field_id = malloc ( no_of_fields * sizeof(*field_id));
+  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for ( i = 0; i < 2; ++i )
     yac_cdef_field ( fieldName[i],
@@ -669,8 +670,8 @@ static void dummy_compB () {
 
  // Data exchange
 
-  recv_buffer = malloc ( total_nbr_cells * sizeof (*recv_buffer) );
-  send_buffer = malloc ( total_nbr_cells * sizeof (*send_buffer) );
+  recv_buffer = xmalloc ( total_nbr_cells * sizeof (*recv_buffer) );
+  send_buffer = xmalloc ( total_nbr_cells * sizeof (*send_buffer) );
 
   for ( j = 0; j < nbr_cells[1]; ++j ) {
      for ( i = 0; i < nbr_cells[0]; ++i ) {
@@ -720,15 +721,15 @@ static void dummy_compB () {
   // write field to vtk output file
   //----------------------------------------------------------
 
-  double * point_data = malloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
+  double * point_data = xmalloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
   for (i = 0; i < nbr_vertices[1]; ++i) {
     for (j = 0; j < nbr_vertices[0]; ++j) {
       LLtoXYZ_deg(buffer_lonv[j], buffer_latv[i], &point_data[3*(i * nbr_vertices[0] + j)]);
     }
   }
 
-  unsigned * cell_corners = malloc(total_nbr_cells * 4 * sizeof(*cell_corners));
-  unsigned * num_points_per_cell = malloc(total_nbr_cells * sizeof(*num_points_per_cell));
+  unsigned * cell_corners = xmalloc(total_nbr_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = xmalloc(total_nbr_cells * sizeof(*num_points_per_cell));
 
   for (i = 0; i < total_nbr_cells; ++i) {
 

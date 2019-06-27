@@ -5,6 +5,7 @@
 #include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
+#include "utils.h"
 
 int main (void) {
 
@@ -23,10 +24,10 @@ int main (void) {
    dx = (x_max - x_min) / (double) num_cells[0];
    dy = (y_max - y_min) / (double) num_cells[1];
 
-   coords_x_a = malloc((num_cells[0] + 1) * sizeof(*coords_x_a));
-   coords_y_a = malloc((num_cells[1] + 1) * sizeof(*coords_y_a));
-   coords_x_b = malloc((num_cells[0] + 1) * sizeof(*coords_x_b));
-   coords_y_b = malloc((num_cells[1] + 1) * sizeof(*coords_y_b));
+   coords_x_a = xmalloc((num_cells[0] + 1) * sizeof(*coords_x_a));
+   coords_y_a = xmalloc((num_cells[1] + 1) * sizeof(*coords_y_a));
+   coords_x_b = xmalloc((num_cells[0] + 1) * sizeof(*coords_x_b));
+   coords_y_b = xmalloc((num_cells[1] + 1) * sizeof(*coords_y_b));
 
    for (i = 0; i <= num_cells[0]; ++i) {
 

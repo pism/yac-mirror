@@ -47,6 +47,7 @@
 #include "fields.h"
 #include "yac_interface.h"
 #include "generate_reg2d.h"
+#include "utils.h"
 
 char * fieldName;
 
@@ -156,7 +157,7 @@ int main () {
 
   nbr_fields = set_fields ( comp_id, domain_id, point_id );
 
-  int * field_ids  = malloc ( nbr_fields * sizeof(field_ids) );
+  int * field_ids  = xmalloc ( nbr_fields * sizeof(field_ids) );
 
   yac_cget_field_ids ( nbr_fields, field_ids );
 
@@ -202,7 +203,7 @@ int main () {
       int err;
       int info;
 
-      double * recv_data = malloc(nbr_hor_cells * sizeof(*recv_data));
+      double * recv_data = xmalloc(nbr_hor_cells * sizeof(*recv_data));
 
       for (int i = 0; i < nbr_hor_cells; ++i)
         recv_data[i] = -10;
@@ -259,9 +260,9 @@ int set_connectivity ( int comp_id,
 
   int domain_id;
 
-  int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  int * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
-  int * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
+  int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
+  int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
+  int * global_global_corner_id = xmalloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
   for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
 
@@ -306,10 +307,10 @@ int set_connectivity ( int comp_id,
   for (int i = 0; i < (NUM_CELLS_Y)*(NUM_CELLS_X + 2); ++i)
     if(global_global_cell_id_rank[i] == rank) global_global_cell_id_rank[i] = -1;
 
-  int * local_global_cell_id = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
-  int * local_global_cell_id_rank = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
-  int * local_global_corner_id = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
-  int * local_global_corner_id_rank = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
+  int * local_global_cell_id = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
+  int * local_global_cell_id_rank = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
+  int * local_global_corner_id = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
+  int * local_global_corner_id_rank = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
   int offset_x, offset_y;
 
@@ -395,8 +396,8 @@ int set_points_and_elements ( int comp_id,
                               int NUM_CELLS_Y,
                               int * subdomain_id ) {
 
-  double * global_x_vertices = malloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = malloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
+  double * global_x_vertices = xmalloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = xmalloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
   double * x_vertices;
   double * y_vertices;
   double * x_points;

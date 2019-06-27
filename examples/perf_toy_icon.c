@@ -210,12 +210,12 @@ int main () {
   time = toc-tic;
   printf ("ICON: Time for search %f\n", time ); 
 
-  double * conserv_in = malloc(num_cells * sizeof(*conserv_in));
+  double * conserv_in = xmalloc(num_cells * sizeof(*conserv_in));
 
   for (int i = 0; i < num_cells; ++i)
     conserv_in[i] = -10;
 
-  double * cell_out = malloc(num_cells * sizeof(*cell_out));
+  double * cell_out = xmalloc(num_cells * sizeof(*cell_out));
 
   int err, info;
 

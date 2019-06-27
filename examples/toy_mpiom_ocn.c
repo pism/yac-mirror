@@ -166,7 +166,7 @@ int main (int argc, char *argv[]) {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  cell_mask_own = malloc (num_cells * sizeof(*cell_mask_own));
+  cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
 
   // water : 0 ; land  : 1
 
@@ -229,10 +229,10 @@ int main (int argc, char *argv[]) {
   if ( rank == 0 )
     printf ("toy-mpiom-ocn:       Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-  double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
-  double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
-  double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
-  double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
+  double * cell_out_patch_data = xmalloc(num_cells * sizeof(*cell_out_patch_data));
+  double * cell_in_conserv_data = xmalloc(num_cells * sizeof(*cell_in_conserv_data));
+  double * cell_in_patch_data = xmalloc(num_cells * sizeof(*cell_in_patch_data));
 
   int err;
   int info;
