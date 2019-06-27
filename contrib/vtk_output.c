@@ -39,7 +39,7 @@ struct VTK_FILE_ {
 
 VTK_FILE * vtk_open(const char * filename, const char * title) {
 
-   VTK_FILE * vtk_file = malloc(1 * sizeof(*vtk_file));
+   VTK_FILE * vtk_file = xmalloc(1 * sizeof(*vtk_file));
    FILE * file;
 
    file = fopen(filename, "w+");
@@ -171,9 +171,9 @@ static void vtk_write_cell_scalars(
    }
 
    vtk_file->scalars_cell_data[scalar_index].dt = dt;
-   vtk_file->scalars_cell_data[scalar_index].data = malloc(data_size);
+   vtk_file->scalars_cell_data[scalar_index].data = xmalloc(data_size);
    memcpy(vtk_file->scalars_cell_data[scalar_index].data, scalars, data_size);
-   vtk_file->scalars_cell_data[scalar_index].name = malloc((strlen(name) + 1));
+   vtk_file->scalars_cell_data[scalar_index].name = xmalloc((strlen(name) + 1));
    memcpy(vtk_file->scalars_cell_data[scalar_index].name, name, strlen(name) + 1);
 }
 
@@ -209,9 +209,9 @@ static void vtk_write_point_scalars(
    }
 
    vtk_file->scalars_point_data[scalar_index].dt = dt;
-   vtk_file->scalars_point_data[scalar_index].data = malloc(data_size);
+   vtk_file->scalars_point_data[scalar_index].data = xmalloc(data_size);
    memcpy(vtk_file->scalars_point_data[scalar_index].data, scalars, data_size);
-   vtk_file->scalars_point_data[scalar_index].name = malloc((strlen(name) + 1));
+   vtk_file->scalars_point_data[scalar_index].name = xmalloc((strlen(name) + 1));
    memcpy(vtk_file->scalars_point_data[scalar_index].name, name, strlen(name) + 1);
 }
 

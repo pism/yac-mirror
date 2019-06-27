@@ -5,6 +5,7 @@
 #include "generate_cubed_sphere.h"
 #include "grid_unstruct.h"
 #include "geometry.h"
+#include "utils.h"
 
 // This routine is based on Mathlab code provided by Mike Hobson and written by
 // Mike Rezny (both from MetOffice)
@@ -22,31 +23,31 @@ void generate_cubed_sphere_grid_information(
   *num_vertices = *num_cells + 2;
 
   // allocation of output variables
-  *x_vertices = malloc(*num_vertices * sizeof(**x_vertices));
-  *y_vertices = malloc(*num_vertices * sizeof(**y_vertices));
-  *z_vertices = malloc(*num_vertices * sizeof(**z_vertices));
+  *x_vertices = xmalloc(*num_vertices * sizeof(**x_vertices));
+  *y_vertices = xmalloc(*num_vertices * sizeof(**y_vertices));
+  *z_vertices = xmalloc(*num_vertices * sizeof(**z_vertices));
 
-  *cell_to_vertex = malloc(*num_cells * 4 * sizeof(**cell_to_vertex));
+  *cell_to_vertex = xmalloc(*num_cells * 4 * sizeof(**cell_to_vertex));
 
-  *face_id = malloc(*num_cells * sizeof(**face_id));
+  *face_id = xmalloc(*num_cells * sizeof(**face_id));
 
   // allocation of temporary coordinate variables
   unsigned num_edge_coords = n - 1;
-  double * cube_edge_x_vertices = malloc(12 * num_edge_coords * sizeof(*cube_edge_x_vertices));
-  double * cube_edge_y_vertices = malloc(12 * num_edge_coords * sizeof(*cube_edge_y_vertices));
-  double * cube_edge_z_vertices = malloc(12 * num_edge_coords * sizeof(*cube_edge_z_vertices));
+  double * cube_edge_x_vertices = xmalloc(12 * num_edge_coords * sizeof(*cube_edge_x_vertices));
+  double * cube_edge_y_vertices = xmalloc(12 * num_edge_coords * sizeof(*cube_edge_y_vertices));
+  double * cube_edge_z_vertices = xmalloc(12 * num_edge_coords * sizeof(*cube_edge_z_vertices));
 
   unsigned num_inner_coords = num_edge_coords * num_edge_coords;
-  double * cube_inner_x_vertices = malloc(num_inner_coords * sizeof(*cube_inner_x_vertices));
-  double * cube_inner_y_vertices = malloc(num_inner_coords * sizeof(*cube_inner_y_vertices));
-  double * cube_inner_z_vertices = malloc(num_inner_coords * sizeof(*cube_inner_z_vertices));
+  double * cube_inner_x_vertices = xmalloc(num_inner_coords * sizeof(*cube_inner_x_vertices));
+  double * cube_inner_y_vertices = xmalloc(num_inner_coords * sizeof(*cube_inner_y_vertices));
+  double * cube_inner_z_vertices = xmalloc(num_inner_coords * sizeof(*cube_inner_z_vertices));
 
-  double * temp_x_vertices = malloc((n + 1) * (n + 1) * sizeof(*temp_x_vertices));
-  double * temp_y_vertices = malloc((n + 1) * (n + 1) * sizeof(*temp_y_vertices));
-  double * temp_z_vertices = malloc((n + 1) * (n + 1) * sizeof(*temp_z_vertices));
+  double * temp_x_vertices = xmalloc((n + 1) * (n + 1) * sizeof(*temp_x_vertices));
+  double * temp_y_vertices = xmalloc((n + 1) * (n + 1) * sizeof(*temp_y_vertices));
+  double * temp_z_vertices = xmalloc((n + 1) * (n + 1) * sizeof(*temp_z_vertices));
 
   {
-    double * theta = malloc((n + 1) * sizeof(*theta));
+    double * theta = xmalloc((n + 1) * sizeof(*theta));
 
     {
       double d = (M_PI_2 / (double)n);
@@ -273,13 +274,13 @@ void generate_cubed_sphere_grid_information(
     for (unsigned j = 0; j < n * n; ++j)
       (*face_id)[i * n * n + j] = i + 1;
 
-  unsigned * edge_vertices = malloc(num_edge_coords * 12 * sizeof(*edge_vertices));
+  unsigned * edge_vertices = xmalloc(num_edge_coords * 12 * sizeof(*edge_vertices));
 
   Fstart = Estart + 12 * num_edge_coords;
 
   for (unsigned i = 0; i < num_edge_coords * 12; ++i) edge_vertices[i] = i + Estart;
 
-  unsigned * F = malloc((n + 1) * (n + 1) * sizeof(*F));
+  unsigned * F = xmalloc((n + 1) * (n + 1) * sizeof(*F));
   unsigned cell_to_vertex_offset = 0;
 
 // Calculate the indices for all the vertices on face 1
@@ -468,13 +469,13 @@ struct grid * generate_cubed_sphere_grid(unsigned n) {
   free(face_id);
 
   size_t * num_vertices_per_cell =
-    malloc(num_cells * sizeof(*num_vertices_per_cell));
+    xmalloc(num_cells * sizeof(*num_vertices_per_cell));
 
   for (unsigned i = 0; i < num_cells; ++i)
     num_vertices_per_cell[i] = 4;
 
-  double * lon_vertices = malloc(num_vertices * sizeof(*lon_vertices));
-  double * lat_vertices = malloc(num_vertices * sizeof(*lat_vertices));
+  double * lon_vertices = xmalloc(num_vertices * sizeof(*lon_vertices));
+  double * lat_vertices = xmalloc(num_vertices * sizeof(*lat_vertices));
 
   for (unsigned i = 0; i < num_vertices; ++i)
     XYZtoLL((double[]){x_vertices[i], y_vertices[i], z_vertices[i]},

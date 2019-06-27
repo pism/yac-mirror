@@ -3,6 +3,7 @@
 #include <netcdf.h>
 
 #include "read_woa_data.h"
+#include "utils.h"
 
 /* ------------------------------------------------ */
 
@@ -76,8 +77,8 @@ void read_woa_dimensions ( int fileId, char * fieldName,
   status = nc_inq_dimid ( fileId, "lat", &latId );
   if (status != NC_NOERR) handle_error(status);
 
-  fieldInfo->start = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
-  fieldInfo->count = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
+  fieldInfo->start = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
+  fieldInfo->count = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
 
   switch(varType) {
   case NC_FLOAT:
@@ -151,13 +152,13 @@ void get_woa_memory ( void ** cell_data, struct fieldMetadata fieldInfo ) {
 
   switch(fieldInfo.varType) {
   case FLOAT:
-    *cell_data = malloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof( float ) );
+    *cell_data = xmalloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof( float ) );
 #ifdef VERBOSE
     printf ("Allocated %i elements with datatype NC_FLOAT.\n", fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints);
 #endif
     break;
   case DOUBLE:
-    *cell_data = malloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof ( double ) );
+    *cell_data = xmalloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof ( double ) );
 #ifdef VERBOSE
     printf ("Allocated %i elements with datatype NC_DOUBLE.\n", fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints);
 #endif

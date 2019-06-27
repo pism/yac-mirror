@@ -80,7 +80,7 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
   }
 
   // mask for halo cells
-  int * cell_is_on_rank = malloc(*nbr_cells * sizeof(*cell_is_on_rank));
+  int * cell_is_on_rank = xmalloc(*nbr_cells * sizeof(*cell_is_on_rank));
 
   // mark all halo cells as required and generate cell_is_on_rank
   offset = 0;
@@ -108,7 +108,7 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
   }
 
   // mask for halo vertices
-  int * vertex_is_on_rank = malloc(*nbr_vertices * sizeof(*vertex_is_on_rank));
+  int * vertex_is_on_rank = xmalloc(*nbr_vertices * sizeof(*vertex_is_on_rank));
 
   // mark all halo vertices as required and generate vertex_is_on_rank
   offset = 0;
@@ -142,14 +142,14 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
     if(required_cells[i])
       part_num_cells++;
 
-  *global_cell_id = malloc(part_num_cells * sizeof(**global_cell_id));
-  *global_cell_id_rank = malloc(part_num_cells * sizeof(**global_cell_id_rank));
-  *global_corner_id = malloc(part_num_vertices * sizeof(**global_corner_id));
-  *global_corner_id_rank = malloc(part_num_vertices * sizeof(**global_corner_id_rank));
+  *global_cell_id = xmalloc(part_num_cells * sizeof(**global_cell_id));
+  *global_cell_id_rank = xmalloc(part_num_cells * sizeof(**global_cell_id_rank));
+  *global_corner_id = xmalloc(part_num_vertices * sizeof(**global_corner_id));
+  *global_corner_id_rank = xmalloc(part_num_vertices * sizeof(**global_corner_id_rank));
 
   // generate final vertex data
   part_num_vertices = 0;
-  int * global_to_local_vertex = malloc(*nbr_vertices * sizeof(*global_to_local_vertex));
+  int * global_to_local_vertex = xmalloc(*nbr_vertices * sizeof(*global_to_local_vertex));
   for (int i = 0; i < *nbr_vertices; ++i) {
 
     if (required_vertices[i]) {
@@ -237,8 +237,8 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
       if (vertex_type == NC_FLOAT) {
 
-         *x_vertices = malloc(temp_nbr_vertices * sizeof(**x_vertices));
-         *y_vertices = malloc(temp_nbr_vertices * sizeof(**y_vertices));
+         *x_vertices = xmalloc(temp_nbr_vertices * sizeof(**x_vertices));
+         *y_vertices = xmalloc(temp_nbr_vertices * sizeof(**y_vertices));
 
          for (size_t i = 0; i < temp_nbr_vertices; ++i) {
 
@@ -267,8 +267,8 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
       if (cell_type == NC_FLOAT) {
 
-         *x_cells = malloc(temp_nbr_cells * sizeof(**x_cells));
-         *y_cells = malloc(temp_nbr_cells * sizeof(**y_cells));
+         *x_cells = xmalloc(temp_nbr_cells * sizeof(**x_cells));
+         *y_cells = xmalloc(temp_nbr_cells * sizeof(**y_cells));
 
          for (size_t i = 0; i < temp_nbr_cells; ++i) {
 
@@ -313,10 +313,10 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
    //-------------------------------------------------------------------------//
 
-   *num_vertices_per_cell = malloc(*nbr_cells * sizeof(**num_vertices_per_cell));
+   *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
    for (int i = 0; i < *nbr_cells; (*num_vertices_per_cell)[i++] = 3);
 
-   *cell_to_vertex = malloc(*nbr_cells * 3 * sizeof(**cell_to_vertex));
+   *cell_to_vertex = xmalloc(*nbr_cells * 3 * sizeof(**cell_to_vertex));
 
    // Unfortunately the data is only available in Fortran order
    for (int i = 0; i < *nbr_cells; ++i) {
@@ -405,15 +405,15 @@ void read_icon_grid_information_parallel(
       (unsigned long)read_local_start_vertex;
 
     // read basic grid data (each process its individual part)
-    read_cell_lon = malloc(read_num_local_cells * sizeof(*read_cell_lon));
-    read_cell_lat = malloc(read_num_local_cells * sizeof(*read_cell_lat));
-    read_cell_mask = malloc(read_num_local_cells * sizeof(*read_cell_mask));
-    read_vertex_lon = malloc(read_num_local_vertices * sizeof(*read_vertex_lon));
-    read_vertex_lat = malloc(read_num_local_vertices * sizeof(*read_vertex_lat));
+    read_cell_lon = xmalloc(read_num_local_cells * sizeof(*read_cell_lon));
+    read_cell_lat = xmalloc(read_num_local_cells * sizeof(*read_cell_lat));
+    read_cell_mask = xmalloc(read_num_local_cells * sizeof(*read_cell_mask));
+    read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));
+    read_vertex_lat = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lat));
     read_dist_vertex_of_cell =
-      malloc(read_num_local_cells * 3 * sizeof(*read_dist_vertex_of_cell));
+      xmalloc(read_num_local_cells * 3 * sizeof(*read_dist_vertex_of_cell));
     read_dist_cells_of_vertex =
-      malloc(read_num_local_vertices * 6 * sizeof(*read_dist_cells_of_vertex));
+      xmalloc(read_num_local_vertices * 6 * sizeof(*read_dist_cells_of_vertex));
     int varid;
     handle_error(nc_inq_varid(ncid, "clon", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
@@ -431,8 +431,8 @@ void read_icon_grid_information_parallel(
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lat));
     {
-      int * buffer = malloc(MAX(3*read_num_local_cells,
-                                6*read_num_local_vertices) * sizeof(*buffer));
+      int * buffer = xmalloc(MAX(3*read_num_local_cells,
+                                 6*read_num_local_vertices) * sizeof(*buffer));
       size_t tmp_start[2], tmp_count[2];
       tmp_start[0] = 0, tmp_start[1] = read_local_start_cell;
       tmp_count[0] = 3, tmp_count[1] = read_num_local_cells;
@@ -461,13 +461,13 @@ void read_icon_grid_information_parallel(
 
     close_icon_file(ncid);
   } else {
-    read_cell_lon = malloc(1 * sizeof(*read_cell_lon));
-    read_cell_lat = malloc(1 * sizeof(*read_cell_lat));
-    read_cell_mask = malloc(1 * sizeof(*read_cell_mask));
-    read_vertex_lon = malloc(1 * sizeof(*read_vertex_lon));
-    read_vertex_lat = malloc(1 * sizeof(*read_vertex_lat));
-    read_dist_vertex_of_cell = malloc(1 * sizeof(*read_dist_vertex_of_cell));
-    read_dist_cells_of_vertex = malloc(1 * sizeof(*read_dist_cells_of_vertex));
+    read_cell_lon = xmalloc(1 * sizeof(*read_cell_lon));
+    read_cell_lat = xmalloc(1 * sizeof(*read_cell_lat));
+    read_cell_mask = xmalloc(1 * sizeof(*read_cell_mask));
+    read_vertex_lon = xmalloc(1 * sizeof(*read_vertex_lon));
+    read_vertex_lat = xmalloc(1 * sizeof(*read_vertex_lat));
+    read_dist_vertex_of_cell = xmalloc(1 * sizeof(*read_dist_vertex_of_cell));
+    read_dist_cells_of_vertex = xmalloc(1 * sizeof(*read_dist_cells_of_vertex));
   }
 
   {
@@ -495,11 +495,11 @@ void read_icon_grid_information_parallel(
     (unsigned long)comm_size - (unsigned long)local_start_vertex;
 
   // redistribute basic cell data (from io decomposition)
-  double * cell_lon = malloc(num_local_cells * sizeof(*cell_lon));
-  double * cell_lat = malloc(num_local_cells * sizeof(*cell_lat));
-  int * cell_mask = malloc(num_local_cells * sizeof(*cell_mask));
+  double * cell_lon = xmalloc(num_local_cells * sizeof(*cell_lon));
+  double * cell_lat = xmalloc(num_local_cells * sizeof(*cell_lat));
+  int * cell_mask = xmalloc(num_local_cells * sizeof(*cell_mask));
   int * dist_vertex_of_cell =
-    malloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
+    xmalloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -511,8 +511,8 @@ void read_icon_grid_information_parallel(
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
-    int * send_displ = malloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
     int send_accum = 0, recv_accum = 0;
     for (int i = 0; i < comm_size; ++i) {
       send_displ[i] = send_accum;
@@ -549,10 +549,10 @@ void read_icon_grid_information_parallel(
   }
 
   // redistribute basic vertex data (from io decomposition)
-  double * vertex_lon = malloc(num_local_vertices * sizeof(*vertex_lon));
-  double * vertex_lat = malloc(num_local_vertices * sizeof(*vertex_lat));
+  double * vertex_lon = xmalloc(num_local_vertices * sizeof(*vertex_lon));
+  double * vertex_lat = xmalloc(num_local_vertices * sizeof(*vertex_lat));
   int * dist_cells_of_vertex =
-    malloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
+    xmalloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -564,8 +564,8 @@ void read_icon_grid_information_parallel(
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
-    int * send_displ = malloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
     int send_accum = 0, recv_accum = 0;
     for (int i = 0; i < comm_size; ++i) {
       send_displ[i] = send_accum;
@@ -600,7 +600,7 @@ void read_icon_grid_information_parallel(
 
   // determine required vertices for core cells
   unsigned num_core_vertices = num_local_cells * 3;
-  int * core_vertices = malloc(num_core_vertices * sizeof(*core_vertices));
+  int * core_vertices = xmalloc(num_core_vertices * sizeof(*core_vertices));
   {
     memcpy(core_vertices, dist_vertex_of_cell,
            num_core_vertices * sizeof(*core_vertices));
@@ -612,9 +612,9 @@ void read_icon_grid_information_parallel(
 
   // get cells_of_vertex for core vertices and compute dist_vertex_owner
   int * cells_of_vertex_core =
-    malloc(num_core_vertices * 6 * sizeof(*cells_of_vertex_core));
+    xmalloc(num_core_vertices * 6 * sizeof(*cells_of_vertex_core));
   int * dist_vertex_owner =
-    malloc(num_local_vertices * sizeof(*dist_vertex_owner));
+    xmalloc(num_local_vertices * sizeof(*dist_vertex_owner));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -626,8 +626,8 @@ void read_icon_grid_information_parallel(
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
-    int * send_displ = malloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
     int send_accum = 0, recv_accum = 0;
     for (int i = 0; i < comm_size; ++i) {
       send_displ[i] = send_accum;
@@ -641,7 +641,7 @@ void read_icon_grid_information_parallel(
       num_core_vertices_remote += recv_count[i];
 
     int * remote_vertex_buffer =
-      malloc(num_core_vertices_remote * sizeof(*remote_vertex_buffer));
+      xmalloc(num_core_vertices_remote * sizeof(*remote_vertex_buffer));
 
     MPI_Alltoallv(core_vertices, send_count, send_displ, MPI_INT,
                   remote_vertex_buffer, recv_count, recv_displ, MPI_INT, comm);
@@ -653,7 +653,7 @@ void read_icon_grid_information_parallel(
         dist_vertex_owner[remote_vertex_buffer[j] - local_start_vertex] = i;
 
     int * send_cell_of_vertex =
-      malloc(num_core_vertices_remote * 6 * sizeof(*send_cell_of_vertex));
+      xmalloc(num_core_vertices_remote * 6 * sizeof(*send_cell_of_vertex));
 
     for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
       for (int j = 0; j < recv_count[i]; ++j, ++l) {
@@ -697,7 +697,7 @@ void read_icon_grid_information_parallel(
       tmp_cells++;
     }
 
-    halo_cells = malloc((num_tmp_cells - num_local_cells) * sizeof(*halo_cells));
+    halo_cells = xmalloc((num_tmp_cells - num_local_cells) * sizeof(*halo_cells));
 
     unsigned i = 0;
     for (; i < num_tmp_cells && tmp_cells[i] < (int)local_start_cell; ++i)
@@ -732,8 +732,8 @@ void read_icon_grid_information_parallel(
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
-    int * send_displ = malloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
     int send_accum = 0, recv_accum = 0;
     for (int i = 0; i < comm_size; ++i) {
       send_displ[i] = send_accum;
@@ -747,20 +747,20 @@ void read_icon_grid_information_parallel(
       num_halo_cells_remote += recv_count[i];
 
     int * remote_halo_cell_buffer =
-      malloc(num_halo_cells_remote * sizeof(*remote_halo_cell_buffer));
+      xmalloc(num_halo_cells_remote * sizeof(*remote_halo_cell_buffer));
 
     MPI_Alltoallv(halo_cells, send_count, send_displ, MPI_INT,
                   remote_halo_cell_buffer, recv_count, recv_displ, MPI_INT,
                   comm);
 
     int * send_halo_cell_vertices =
-      malloc(num_halo_cells_remote * 3 * sizeof(*send_halo_cell_vertices));
+      xmalloc(num_halo_cells_remote * 3 * sizeof(*send_halo_cell_vertices));
     double * send_cell_lon =
-      malloc(num_halo_cells_remote * sizeof(*send_cell_lon));
+      xmalloc(num_halo_cells_remote * sizeof(*send_cell_lon));
     double * send_cell_lat =
-      malloc(num_halo_cells_remote * sizeof(*send_cell_lat));
+      xmalloc(num_halo_cells_remote * sizeof(*send_cell_lat));
     int * send_cell_mask =
-      malloc(num_halo_cells_remote * sizeof(*send_cell_mask));
+      xmalloc(num_halo_cells_remote * sizeof(*send_cell_mask));
 
     for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
       for (int j = 0; j < recv_count[i]; ++j, ++l) {
@@ -818,11 +818,11 @@ void read_icon_grid_information_parallel(
 
   // determine owner and coordinates for all vertices
   double * all_vertex_lon =
-    malloc(num_all_local_vertices * sizeof(*all_vertex_lon));
+    xmalloc(num_all_local_vertices * sizeof(*all_vertex_lon));
   double * all_vertex_lat =
-    malloc(num_all_local_vertices * sizeof(*all_vertex_lat));
+    xmalloc(num_all_local_vertices * sizeof(*all_vertex_lat));
   int * all_local_vertices_owner =
-    malloc(num_all_local_vertices * sizeof(*all_local_vertices_owner));
+    xmalloc(num_all_local_vertices * sizeof(*all_local_vertices_owner));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -834,8 +834,8 @@ void read_icon_grid_information_parallel(
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
-    int * send_displ = malloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
     int send_accum = 0, recv_accum = 0;
     for (int i = 0; i < comm_size; ++i) {
       send_displ[i] = send_accum;
@@ -849,16 +849,16 @@ void read_icon_grid_information_parallel(
       num_all_local_vertices_remote += recv_count[i];
 
     int * remote_vertex_buffer =
-      malloc(num_all_local_vertices_remote * sizeof(*remote_vertex_buffer));
+      xmalloc(num_all_local_vertices_remote * sizeof(*remote_vertex_buffer));
 
     MPI_Alltoallv(all_local_vertices, send_count, send_displ, MPI_INT,
                   remote_vertex_buffer, recv_count, recv_displ, MPI_INT, comm);
 
     int * send_vertex_owner = remote_vertex_buffer;
     double * send_vertex_lon =
-      malloc(num_all_local_vertices_remote * sizeof(*send_vertex_lon));
+      xmalloc(num_all_local_vertices_remote * sizeof(*send_vertex_lon));
     double * send_vertex_lat =
-      malloc(num_all_local_vertices_remote * sizeof(*send_vertex_lat));
+      xmalloc(num_all_local_vertices_remote * sizeof(*send_vertex_lat));
 
     for (int i = 0, l = 0; i < comm_size; ++i) {
       for (int j = 0; j < recv_count[i]; ++j, ++l) {
@@ -893,7 +893,7 @@ void read_icon_grid_information_parallel(
   // convert global ids within all_cell_to_vertex into local ids
   {
     int * permutation =
-      malloc(3 * (num_local_cells + num_halo_cells) * sizeof(*permutation));
+      xmalloc(3 * (num_local_cells + num_halo_cells) * sizeof(*permutation));
     for (unsigned i = 0; i < 3 * (num_local_cells + num_halo_cells); ++i)
       permutation[i] = i;
 
@@ -915,14 +915,14 @@ void read_icon_grid_information_parallel(
   *nbr_cells = num_local_cells + num_halo_cells;
 
   *num_vertices_per_cell =
-    malloc((num_local_cells + num_halo_cells) * sizeof(**num_vertices_per_cell));
+    xmalloc((num_local_cells + num_halo_cells) * sizeof(**num_vertices_per_cell));
   for (unsigned i = 0; i < num_local_cells + num_halo_cells; ++i)
     (*num_vertices_per_cell)[i] = 3;
 
   *cell_to_vertex = all_cell_to_vertex;
 
   *global_cell_ids =
-    malloc((num_local_cells + num_halo_cells) * sizeof(**global_cell_ids));
+    xmalloc((num_local_cells + num_halo_cells) * sizeof(**global_cell_ids));
   for (unsigned i = 0; i < num_local_cells; ++i)
     (*global_cell_ids)[i] = local_start_cell + i;
   memcpy(*global_cell_ids + num_local_cells, halo_cells,
@@ -931,7 +931,7 @@ void read_icon_grid_information_parallel(
                                sizeof(*all_local_vertices));
 
   *cell_owner =
-    malloc((num_local_cells + num_halo_cells) * sizeof(**cell_owner));
+    xmalloc((num_local_cells + num_halo_cells) * sizeof(**cell_owner));
   for (unsigned i = 0; i < num_local_cells; ++i)
     (*cell_owner)[i] = -1;
   for (unsigned i = 0; i < num_halo_cells; ++i)
@@ -977,7 +977,7 @@ struct grid * read_icon_grid (char * filename) {
    free(cell_mask);
 
    size_t * num_vertices_per_cell_ =
-      malloc(nbr_cells * sizeof(*num_vertices_per_cell_));
+      xmalloc(nbr_cells * sizeof(*num_vertices_per_cell_));
    for (int i = 0; i < nbr_cells; ++i)
       num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
    free(num_vertices_per_cell);
@@ -1093,8 +1093,8 @@ static void get_icon_vertices ( int ncid,
 
   case NC_FLOAT:
 
-    *vertex_lon = (float * ) malloc ( *nbr_vertices * sizeof ( float ) );
-    *vertex_lat = (float * ) malloc ( *nbr_vertices * sizeof ( float ) );
+    *vertex_lon = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
+    *vertex_lat = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
 
     status = nc_get_vara (ncid, glon_id, &start, nbr_vertices, (*vertex_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -1106,8 +1106,8 @@ static void get_icon_vertices ( int ncid,
 
   case NC_DOUBLE:
 
-    *vertex_lon = (double * ) malloc ( *nbr_vertices * sizeof ( double ) );
-    *vertex_lat = (double * ) malloc ( *nbr_vertices * sizeof ( double ) );
+    *vertex_lon = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
+    *vertex_lat = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
 
     status = nc_get_vara_double (ncid, glon_id, &start, nbr_vertices, (*vertex_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -1196,8 +1196,8 @@ static void get_icon_cell_center ( int ncid,
 
   case NC_FLOAT:
 
-    *cell_lon = (float * ) malloc ( *nbr_cells * sizeof ( float ) );
-    *cell_lat = (float * ) malloc ( *nbr_cells * sizeof ( float ) );
+    *cell_lon = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
+    *cell_lat = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
 
     status = nc_get_vara (ncid, glon_id, &start, nbr_cells, (*cell_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -1209,8 +1209,8 @@ static void get_icon_cell_center ( int ncid,
 
   case NC_DOUBLE:
 
-    *cell_lon = (double * ) malloc ( *nbr_cells * sizeof ( double ) );
-    *cell_lat = (double * ) malloc ( *nbr_cells * sizeof ( double ) );
+    *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
+    *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
 
     status = nc_get_vara_double (ncid, glon_id, &start, nbr_cells, (*cell_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -1274,7 +1274,7 @@ if (status != NC_NOERR) handle_error(status);
 
   case NC_INT:
 
-    *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
+    *cell_mask = (int * ) xmalloc ( *nbr_cells * sizeof ( int ) );
 
     status = nc_get_vara_int (ncid, mask_id, &start, nbr_cells, (*cell_mask));
     if (status != NC_NOERR) handle_error(status);
@@ -1314,10 +1314,10 @@ static void get_icon_connect ( int ncid, int **vertex_of_cell, size_t **dimlen )
   size_t *start;
   size_t *count;
 
-  start = ( size_t * ) malloc ( conn_ndims * sizeof (size_t) );
-  count = ( size_t * ) malloc ( conn_ndims * sizeof (size_t) );
+  start = ( size_t * ) xmalloc ( conn_ndims * sizeof (size_t) );
+  count = ( size_t * ) xmalloc ( conn_ndims * sizeof (size_t) );
 
-  *dimlen = ( size_t * ) malloc ( conn_ndims * sizeof (size_t) );
+  *dimlen = ( size_t * ) xmalloc ( conn_ndims * sizeof (size_t) );
 
   int length = 1;
 
@@ -1337,7 +1337,7 @@ static void get_icon_connect ( int ncid, int **vertex_of_cell, size_t **dimlen )
 
   /* read connectivity */
 
-  *vertex_of_cell = ( int *) malloc ( length * sizeof ( int ) );
+  *vertex_of_cell = ( int *) xmalloc ( length * sizeof ( int ) );
 
   status = nc_get_vara_int(ncid, conn_id, start, count, (*vertex_of_cell));
   if (status != NC_NOERR) handle_error(status);

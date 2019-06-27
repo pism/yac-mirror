@@ -41,6 +41,7 @@
 #include "vtk_output.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
+#include "utils.h"
 
 static void
 get_grid_xyz_coordinates(struct grid * grid, double * points) {
@@ -121,7 +122,7 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
   // it will contain data for all corners of the grid and the points for the equator
   //-------------------------------------
   double * points =
-    malloc(
+    xmalloc(
       3 * (num_grid_corners + num_points_per_great_circle) *sizeof(*points));
 
   // get the point data of the grid
@@ -136,7 +137,7 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
 
   // has entries for all cells of the grid and one for the equator
   unsigned * num_points_per_cell =
-    malloc((num_grid_cells + 1) * sizeof(*num_points_per_cell));
+    xmalloc((num_grid_cells + 1) * sizeof(*num_points_per_cell));
 
   // get the number of points per grid cell
   for (unsigned i = 0; i < num_grid_cells; ++i)
@@ -150,7 +151,7 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
   for (unsigned i = 0; i <= num_grid_cells; ++i)
      total_num_cell_points += num_points_per_cell[i];
 
-  unsigned * cell_data = malloc(total_num_cell_points * sizeof(*cell_data));
+  unsigned * cell_data = xmalloc(total_num_cell_points * sizeof(*cell_data));
 
   // get the cell data of the grid
   get_grid_cell_data(grid, cell_data);
@@ -164,7 +165,7 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
   // generate scalar data
   // we write a cell type that differentiates grid cells and the equator
   //------------------------------------
-  unsigned * cell_type = malloc((num_grid_cells + 1) * sizeof(*cell_type));
+  unsigned * cell_type = xmalloc((num_grid_cells + 1) * sizeof(*cell_type));
 
   for (unsigned i = 0; i < num_grid_cells; ++i) cell_type[i] = 0;
   cell_type[num_grid_cells] = 1;
@@ -258,7 +259,7 @@ void yac_write_grid_cells_to_file(
   if (num_cells == 0) return;
 
   unsigned * num_points_per_cell =
-    malloc(num_cells * sizeof(*num_points_per_cell));
+    xmalloc(num_cells * sizeof(*num_points_per_cell));
 
   //-------------------------------------
   // get the points for all cells
@@ -290,7 +291,7 @@ void yac_write_grid_cells_to_file(
   // generate cell data for the vtk file
   //------------------------------------
 
-  unsigned * cell_data = malloc(num_points * sizeof(*cell_data));
+  unsigned * cell_data = xmalloc(num_points * sizeof(*cell_data));
 
   // write the cell data for the great circle
   for (size_t i = 0; i < num_points; ++i) cell_data[i] = (unsigned)i;

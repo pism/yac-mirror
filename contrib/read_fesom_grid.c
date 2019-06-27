@@ -9,6 +9,7 @@
 #include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_fesom_grid.h"
+#include "utils.h"
 
 static void open_fesom_file    ( int *ncid, const char *filename);
 
@@ -58,7 +59,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
 
       temp_nbr_vertices = *nbr_cells * nbr_vertices_per_cell;
 
-      int * old_to_new_id = malloc(temp_nbr_vertices * sizeof(*old_to_new_id));
+      int * old_to_new_id = xmalloc(temp_nbr_vertices * sizeof(*old_to_new_id));
 
       remove_duplicated_vertices(temp_vertex_lon, temp_vertex_lat,
                                  &temp_nbr_vertices, old_to_new_id);
@@ -70,11 +71,11 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
       *y_vertices = realloc(temp_vertex_lat,
                             temp_nbr_vertices * sizeof(**y_vertices));
 
-      *num_vertices_per_cell = malloc(*nbr_cells * sizeof(**num_vertices_per_cell));
+      *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
       for (int i = 0; i < *nbr_cells; ++i)
          (*num_vertices_per_cell)[i] = nbr_vertices_per_cell;
 
-      *cell_to_vertex = malloc(*nbr_cells * nbr_vertices_per_cell *
+      *cell_to_vertex = xmalloc(*nbr_cells * nbr_vertices_per_cell *
                                sizeof(**cell_to_vertex));
 
       // Unfortunately the data is only available in Fortran order
@@ -136,7 +137,7 @@ struct grid * read_fesom_grid(char * filename) {
    free(y_cells);
 
    size_t * num_vertices_per_cell_ =
-      malloc(nbr_cells * sizeof(*num_vertices_per_cell_));
+      xmalloc(nbr_cells * sizeof(*num_vertices_per_cell_));
    for (int i = 0; i < nbr_cells; ++i)
       num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
    free(num_vertices_per_cell);
@@ -251,8 +252,8 @@ static void get_fesom_vertices ( int ncid,
   /* read coordinates and convert radians into degrees */
 
 
-  *vertex_lon = (double * ) malloc ( nbr_vertices * sizeof ( double ) );
-  *vertex_lat = (double * ) malloc ( nbr_vertices * sizeof ( double ) );
+  *vertex_lon = (double * ) xmalloc ( nbr_vertices * sizeof ( double ) );
+  *vertex_lat = (double * ) xmalloc ( nbr_vertices * sizeof ( double ) );
 
   status = nc_get_var_double (ncid, glon_id, (*vertex_lon));
   if (status != NC_NOERR) handle_error(status);
@@ -321,8 +322,8 @@ static void get_fesom_cell_center ( int ncid,
 
   /* read coordinates and convert radians into degrees */
 
-  *cell_lon = (double * ) malloc ( *nbr_cells * sizeof ( **cell_lon ) );
-  *cell_lat = (double * ) malloc ( *nbr_cells * sizeof ( **cell_lat ) );
+  *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( **cell_lon ) );
+  *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( **cell_lat ) );
 
   status = nc_get_var_double (ncid, glon_id, *cell_lon);
   if (status != NC_NOERR) handle_error(status);
@@ -366,7 +367,7 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
                                        int * old_to_new_id) {
 
    struct point_with_index * sort_array =
-      malloc(*temp_nbr_vertices * sizeof(*sort_array));
+      xmalloc(*temp_nbr_vertices * sizeof(*sort_array));
 
    for (int i = 0; i < *temp_nbr_vertices; ++i) {
 

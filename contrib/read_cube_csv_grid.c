@@ -7,6 +7,7 @@
 #include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_cube_csv_grid.h"
+#include "utils.h"
 
 static FILE * open_cube_csv_file    ( const char *filename);
 
@@ -36,8 +37,8 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
 
   // read coordinates of vertices
 
-  *x_vertices = malloc (*nbr_vertices * sizeof(**x_vertices));
-  *y_vertices = malloc (*nbr_vertices * sizeof(**y_vertices));
+  *x_vertices = xmalloc (*nbr_vertices * sizeof(**x_vertices));
+  *y_vertices = xmalloc (*nbr_vertices * sizeof(**y_vertices));
 
   for (int i = 0, dummy; i < *nbr_vertices; ++i)
     check_status(fscanf(file, "%d,%lf,%lf\n", &dummy, *x_vertices+i,
@@ -45,7 +46,7 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
 
   // read indices of cell vertices
 
-  *cell_to_vertex = malloc(4 * *nbr_cells * sizeof(**cell_to_vertex));
+  *cell_to_vertex = xmalloc(4 * *nbr_cells * sizeof(**cell_to_vertex));
 
   for (int i = 0, dummy; i < *nbr_cells; ++i) {
     check_status(fscanf(file, "%d,%d,%d,%d,%d\n", &dummy, *cell_to_vertex+4*i+0,
@@ -72,7 +73,7 @@ struct grid * read_cube_csv_grid(char * filename) {
                                   &cell_to_vertex, &x_vertices, &y_vertices);
 
    size_t * num_vertices_per_cell =
-    malloc(nbr_cells * sizeof(*num_vertices_per_cell));
+    xmalloc(nbr_cells * sizeof(*num_vertices_per_cell));
 
    for (int i = 0; i < nbr_cells; ++i)
      num_vertices_per_cell[i] = 4;

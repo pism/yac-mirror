@@ -10,6 +10,7 @@
 #include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_mpiom_grid.h"
+#include "utils.h"
 
 static void open_mpiom_file    ( int *ncid, const char *filename);
 
@@ -69,7 +70,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       *nbr_cells = temp_nbr_vertices / 4;
 
-      int * old_to_new_id = malloc(temp_nbr_vertices * sizeof(*old_to_new_id));
+      int * old_to_new_id = xmalloc(temp_nbr_vertices * sizeof(*old_to_new_id));
 
       remove_duplicated_vertices(temp_vertex_lon, temp_vertex_lat,
                                  &temp_nbr_vertices, old_to_new_id,
@@ -79,8 +80,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       if (vertex_type == NC_FLOAT) {
 
-         *x_vertices = malloc(temp_nbr_vertices * sizeof(**x_vertices));
-         *y_vertices = malloc(temp_nbr_vertices * sizeof(**y_vertices));
+         *x_vertices = xmalloc(temp_nbr_vertices * sizeof(**x_vertices));
+         *y_vertices = xmalloc(temp_nbr_vertices * sizeof(**y_vertices));
 
          for (size_t i = 0; i < temp_nbr_vertices; ++i) {
 
@@ -96,11 +97,11 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
                temp_nbr_vertices * sizeof(double));
       }
 
-      *num_vertices_per_cell = malloc(*nbr_cells * sizeof(**num_vertices_per_cell));
+      *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
       for (int i = 0; i < *nbr_cells; ++i)
          (*num_vertices_per_cell)[i] = 4;
 
-      *cell_to_vertex = malloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
+      *cell_to_vertex = xmalloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
 
       // Unfortunately the data is only available in Fortran order
       for (int i = 0; i < *nbr_cells; ++i) {
@@ -136,7 +137,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       if ( temp_nbr_cells != temp_nbr_masks ) exit(EXIT_FAILURE);
 
-      int * old_to_new_id = malloc(temp_nbr_cells * sizeof(*old_to_new_id));
+      int * old_to_new_id = xmalloc(temp_nbr_cells * sizeof(*old_to_new_id));
 
       remove_duplicated_cells(temp_cell_lon, temp_cell_lat, temp_cell_mask,
                               &temp_nbr_cells, old_to_new_id,
@@ -146,8 +147,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       if (cell_type == NC_FLOAT) {
 
-         *x_cells = malloc(temp_nbr_cells * sizeof(**x_cells));
-         *y_cells = malloc(temp_nbr_cells * sizeof(**y_cells));
+         *x_cells = xmalloc(temp_nbr_cells * sizeof(**x_cells));
+         *y_cells = xmalloc(temp_nbr_cells * sizeof(**y_cells));
 
          for (size_t i = 0; i < temp_nbr_cells; ++i) {
 
@@ -210,7 +211,7 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
   }
 
   // mask for halo cells
-  int * cell_is_on_rank = malloc(*num_cells * sizeof(*cell_is_on_rank));
+  int * cell_is_on_rank = xmalloc(*num_cells * sizeof(*cell_is_on_rank));
 
   // mark all halo cells as required and generate cell_is_on_rank
   offset = 0;
@@ -236,7 +237,7 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
   }
 
   // mask for halo vertices
-  int * vertex_is_on_rank = malloc(*num_vertices * sizeof(*vertex_is_on_rank));
+  int * vertex_is_on_rank = xmalloc(*num_vertices * sizeof(*vertex_is_on_rank));
 
   // mark all halo vertices as required and generate vertex_is_on_rank
   offset = 0;
@@ -270,14 +271,14 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
     if(required_cells[i])
       part_num_cells++;
 
-  *global_cell_id = malloc(part_num_cells * sizeof(**global_cell_id));
-  *global_cell_id_rank = malloc(part_num_cells * sizeof(**global_cell_id_rank));
-  *global_corner_id = malloc(part_num_vertices * sizeof(**global_corner_id));
-  *global_corner_id_rank = malloc(part_num_vertices * sizeof(**global_corner_id_rank));
+  *global_cell_id = xmalloc(part_num_cells * sizeof(**global_cell_id));
+  *global_cell_id_rank = xmalloc(part_num_cells * sizeof(**global_cell_id_rank));
+  *global_corner_id = xmalloc(part_num_vertices * sizeof(**global_corner_id));
+  *global_corner_id_rank = xmalloc(part_num_vertices * sizeof(**global_corner_id_rank));
 
   // generate final vertex data
   part_num_vertices = 0;
-  int * global_to_local_vertex = malloc(*num_vertices * sizeof(*global_to_local_vertex));
+  int * global_to_local_vertex = xmalloc(*num_vertices * sizeof(*global_to_local_vertex));
   for (int i = 0; i < *num_vertices; ++i) {
 
     if (required_vertices[i]) {
@@ -364,7 +365,7 @@ struct grid * read_mpiom_grid(char * filename) {
    free(cell_mask);
 
    size_t * num_vertices_per_cell_ =
-      malloc(nbr_cells * sizeof(*num_vertices_per_cell_));
+      xmalloc(nbr_cells * sizeof(*num_vertices_per_cell_));
    for (int i = 0; i < nbr_cells; ++i)
       num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
    free(num_vertices_per_cell);
@@ -489,8 +490,8 @@ static void get_mpiom_vertices ( int ncid,
 
   case NC_FLOAT:
 
-    *vertex_lon = (float * ) malloc ( *nbr_vertices * sizeof ( float ) );
-    *vertex_lat = (float * ) malloc ( *nbr_vertices * sizeof ( float ) );
+    *vertex_lon = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
+    *vertex_lat = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
 
     status = nc_get_vara (ncid, glon_id, start, dimlen_lon, (*vertex_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -502,8 +503,8 @@ static void get_mpiom_vertices ( int ncid,
 
   case NC_DOUBLE:
 
-    *vertex_lon = (double * ) malloc ( *nbr_vertices * sizeof ( double ) );
-    *vertex_lat = (double * ) malloc ( *nbr_vertices * sizeof ( double ) );
+    *vertex_lon = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
+    *vertex_lat = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
 
     status = nc_get_vara_double (ncid, glon_id, start, dimlen_lon, (*vertex_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -592,8 +593,8 @@ static void get_mpiom_cell_center ( int ncid,
 
   case NC_FLOAT:
 
-    *cell_lon = (float * ) malloc ( *nbr_cells * sizeof ( float ) );
-    *cell_lat = (float * ) malloc ( *nbr_cells * sizeof ( float ) );
+    *cell_lon = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
+    *cell_lat = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
 
     status = nc_get_vara (ncid, glon_id, start, dimlen_lon, (*cell_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -605,8 +606,8 @@ static void get_mpiom_cell_center ( int ncid,
 
   case NC_DOUBLE:
 
-    *cell_lon = (double * ) malloc ( *nbr_cells * sizeof ( double ) );
-    *cell_lat = (double * ) malloc ( *nbr_cells * sizeof ( double ) );
+    *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
+    *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
 
     status = nc_get_vara_double (ncid, glon_id, start, dimlen_lon, (*cell_lon));
     if (status != NC_NOERR) handle_error(status);
@@ -663,9 +664,9 @@ static void get_mpiom_cell_mask ( int ncid,
   size_t * start;
   size_t * dimlen_mask;
 
-  dimlen_mask = malloc ( mask_ndims * sizeof(*dimlen_mask)) ; // dimension size for mask
+  dimlen_mask = xmalloc ( mask_ndims * sizeof(*dimlen_mask)) ; // dimension size for mask
 
-  start = (size_t * ) malloc ( mask_ndims * sizeof(size_t) ) ;
+  start = (size_t * ) xmalloc ( mask_ndims * sizeof(size_t) ) ;
   for ( int i = 0; i < mask_ndims; ++ i ) start[i] = 0;
 
 
@@ -696,7 +697,7 @@ static void get_mpiom_cell_mask ( int ncid,
 
   /* read mask */
 
-  int * temp_cell_mask = malloc ( *nbr_cells * sizeof ( *temp_cell_mask ) );
+  int * temp_cell_mask = xmalloc ( *nbr_cells * sizeof ( *temp_cell_mask ) );
 
   status = nc_get_vara_int (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
   if (status != NC_NOERR) handle_error(status);
@@ -734,7 +735,7 @@ static void remove_duplicated_vertices(
   int * old_to_new_id, int vertex_type) {
 
    struct point_with_index * sort_array =
-      malloc(*temp_nbr_vertices * sizeof(*sort_array));
+      xmalloc(*temp_nbr_vertices * sizeof(*sort_array));
 
    if (vertex_type == NC_FLOAT) {
 
@@ -841,7 +842,7 @@ static void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
                                     int cell_type) {
 
    struct point_with_index * sort_array =
-      malloc(*temp_nbr_cells * sizeof(*sort_array));
+      xmalloc(*temp_nbr_cells * sizeof(*sort_array));
 
    if (cell_type == NC_FLOAT) {
 

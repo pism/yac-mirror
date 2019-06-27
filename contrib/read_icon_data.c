@@ -3,6 +3,7 @@
 #include <netcdf.h>
 
 #include "read_icon_data.h"
+#include "utils.h"
 
 /* ------------------------------------------------ */
 
@@ -79,8 +80,8 @@ void read_icon_dimensions ( int fileId, char * fieldName,
      if (status != NC_NOERR) handle_error(status);
   }
 
-  fieldInfo->start = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
-  fieldInfo->count = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
+  fieldInfo->start = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
+  fieldInfo->count = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
 
   switch(varType) {
   case NC_FLOAT:
@@ -145,13 +146,13 @@ void get_memory ( void ** cell_data, struct fieldMetadata fieldInfo ) {
 
   switch(fieldInfo.varType) {
   case FLOAT:
-    *cell_data = malloc ( fieldInfo.nbrHorPoints * sizeof( float ) );
+    *cell_data = xmalloc ( fieldInfo.nbrHorPoints * sizeof( float ) );
 #ifdef DEBUG
     printf ("Allocated %i elements with datatype NC_FLOAT.\n", fieldInfo.nbrHorPoints);
 #endif
     break;
   case DOUBLE:
-    *cell_data = malloc ( fieldInfo.nbrHorPoints * sizeof ( double ) );
+    *cell_data = xmalloc ( fieldInfo.nbrHorPoints * sizeof ( double ) );
 #ifdef DEBUG
     printf ("Allocated %i elements with datatype NC_DOUBLE.\n", fieldInfo.nbrHorPoints);
 #endif
