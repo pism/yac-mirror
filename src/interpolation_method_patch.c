@@ -1944,7 +1944,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   yac_remove_duplicates_uint(sends_rank_list, &num_sends);
 
   sends_rank_list =
-    realloc(sends_rank_list, num_sends * sizeof(*sends_rank_list));
+    xrealloc(sends_rank_list, num_sends * sizeof(*sends_rank_list));
 
   struct search_data_patch * user_data;
   user_data = malloc(1 * sizeof(*user_data));
@@ -2228,9 +2228,9 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
      // increase size of data->weight_provenance[m].overlaps
 
      data->weight_provenance[m].overlaps =
-        realloc ( data->weight_provenance[m].overlaps,
-                ( data->weight_provenance[m].num_overlaps + num_overlaps ) *
-                sizeof(*(data->weight_provenance[m].overlaps)) );
+        xrealloc ( data->weight_provenance[m].overlaps,
+                 ( data->weight_provenance[m].num_overlaps + num_overlaps ) *
+                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
      unsigned offset = data->weight_provenance[m].num_overlaps;
      data->weight_provenance[m].num_overlaps += num_overlaps;
@@ -2384,7 +2384,7 @@ recv_callback_accepts_cont ( struct communicator * comm,
 
   if ( num_target_cells > 0 ) {
 
-    data->target_cell_ids_to_remove = realloc(data->target_cell_ids_to_remove,
+    data->target_cell_ids_to_remove = xrealloc(data->target_cell_ids_to_remove,
                                              (data->num_target_cell_ids_to_remove +
                                               num_target_cells) *
                                               sizeof(*(data->target_cell_ids_to_remove)));

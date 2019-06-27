@@ -648,8 +648,8 @@ static inline void push_msg_prio_stack(int prio) {
 
       msg_prio_stack_size = curr_msg_prio_stack_pos + 2;
 
-      msg_prio_stack = realloc(msg_prio_stack, msg_prio_stack_size *
-                               sizeof(*msg_prio_stack));
+      msg_prio_stack = xrealloc(msg_prio_stack, msg_prio_stack_size *
+                                sizeof(*msg_prio_stack));
    }
 
    ++curr_msg_prio_stack_pos;
@@ -826,8 +826,8 @@ static unsigned get_free_request_handle(unsigned global_message_idx,
 
    if ((priority > max_priority) || (max_priority == MPI_MSG_PRIO_INVALID)) {
 
-      global_requests = realloc(global_requests,
-                                (p + 1) * sizeof(*global_requests));
+      global_requests = xrealloc(global_requests,
+                                 (p + 1) * sizeof(*global_requests));
       for (unsigned i = (max_priority == MPI_MSG_PRIO_INVALID)?
                         MPI_MSG_PRIO_BASIC_SEND:((unsigned)max_priority + 1);
            i <= p; ++i) {
@@ -847,10 +847,10 @@ static unsigned get_free_request_handle(unsigned global_message_idx,
 
       num_global_requests_ += inc_size;
 
-      global_requests_ = realloc(global_requests_, num_global_requests_ *
-                                 sizeof(*global_requests_));
-      global_message_ids_ = realloc(global_message_ids_, num_global_requests_ *
-                                    sizeof(*global_message_ids_));
+      global_requests_ = xrealloc(global_requests_, num_global_requests_ *
+                                  sizeof(*global_requests_));
+      global_message_ids_ = xrealloc(global_message_ids_, num_global_requests_ *
+                                     sizeof(*global_message_ids_));
 
       unsigned offset = 0;
       unsigned copy_offset = 0;
@@ -910,9 +910,9 @@ static unsigned get_free_message_handle() {
 
       unsigned new_global_message_size = num_global_messages + 128;
 
-      global_messages = realloc(global_messages,
-                                new_global_message_size *
-                                sizeof(*global_messages));
+      global_messages = xrealloc(global_messages,
+                                 new_global_message_size *
+                                 sizeof(*global_messages));
 
       for (; num_global_messages < new_global_message_size;
            ++num_global_messages) {
@@ -938,9 +938,9 @@ static void register_message_idx(struct mpi_communicator * mpi_comm,
 
       mpi_comm->message_indices_size += 128;
 
-      mpi_comm->message_indices = realloc(mpi_comm->message_indices,
-                                          mpi_comm->message_indices_size *
-                                          sizeof(*(mpi_comm->message_indices)));
+      mpi_comm->message_indices = xrealloc(mpi_comm->message_indices,
+                                           mpi_comm->message_indices_size *
+                                           sizeof(*(mpi_comm->message_indices)));
 
       for (unsigned j = i + 1; j < mpi_comm->message_indices_size; ++j)
          mpi_comm->message_indices[j] = -1;
@@ -1029,13 +1029,13 @@ static unsigned get_bsend_buffer(size_t buffer_size) {
     if (curr_num_bsend_buffers == max_num_bsend_buffers) {
 
       max_num_bsend_buffers += 32;
-      bsend_buffers = realloc(bsend_buffers,
-                              max_num_bsend_buffers * sizeof(*bsend_buffers));
-      bsend_buffer_sizes = realloc(bsend_buffer_sizes,
-                                   max_num_bsend_buffers *
-                                   sizeof(*bsend_buffer_sizes));
-      buffer_is_free = realloc(buffer_is_free,
-                               max_num_bsend_buffers * sizeof(*buffer_is_free));
+      bsend_buffers = xrealloc(bsend_buffers,
+                               max_num_bsend_buffers * sizeof(*bsend_buffers));
+      bsend_buffer_sizes = xrealloc(bsend_buffer_sizes,
+                                    max_num_bsend_buffers *
+                                    sizeof(*bsend_buffer_sizes));
+      buffer_is_free = xrealloc(buffer_is_free,
+                                max_num_bsend_buffers * sizeof(*buffer_is_free));
 
       for (unsigned i = curr_num_bsend_buffers; i < max_num_bsend_buffers; ++i){
         bsend_buffers[i] = NULL;
@@ -1107,11 +1107,11 @@ static struct comm_request_mpi * get_free_comm_request_mpi() {
 
     max_num_comm_request_mpi += MAX_NUM_COMM_REQUEST_MPI_INC;
     free_comm_requests_stack =
-      realloc(free_comm_requests_stack, max_num_comm_request_mpi *
-              sizeof(*free_comm_requests_stack));
+      xrealloc(free_comm_requests_stack, max_num_comm_request_mpi *
+               sizeof(*free_comm_requests_stack));
     mpi_requests_buffer =
-      realloc(mpi_requests_buffer, max_num_comm_request_mpi *
-              sizeof(*mpi_requests_buffer));
+      xrealloc(mpi_requests_buffer, max_num_comm_request_mpi *
+               sizeof(*mpi_requests_buffer));
 
     for (unsigned i = 0; i < MAX_NUM_COMM_REQUEST_MPI_INC; ++i) {
       struct comm_request_mpi * request_mpi = malloc(1 * sizeof(*request_mpi));

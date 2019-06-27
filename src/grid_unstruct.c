@@ -494,7 +494,7 @@ static void generate_unstruct_edges(struct grid * grid) {
    }
 
    unsigned * edge_list =
-      realloc(temp_edge_list, num_edges * sizeof (*edge_list));
+      xrealloc(temp_edge_list, num_edges * sizeof (*edge_list));
 
    unstruct_grid->corner_to_corner =
       yac_dep_list_new((size_t)num_corners, num_edges_per_corner, edge_list);
@@ -588,8 +588,9 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
    }
    yac_dep_list_delete(vertex_to_cell);
 
-   cell_neigh_dependencies = realloc (cell_neigh_dependencies, total_num_neighs *
-                                      sizeof(*cell_neigh_dependencies));
+   cell_neigh_dependencies =
+     xrealloc(cell_neigh_dependencies, total_num_neighs *
+              sizeof(*cell_neigh_dependencies));
 
    unstruct_grid->cell_to_neigh =
       yac_dep_list_new(num_cells, num_neigh_per_cell, cell_neigh_dependencies);
@@ -708,10 +709,10 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
 
    // if the memory for the coordinates needs to be reallocated
    if (num_corners > cell->array_size) {
-      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
-      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
-      cell->coordinates_xyz = realloc (cell->coordinates_xyz, num_corners * sizeof(cell->coordinates_xyz[0]));
-      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+      cell->coordinates_x = xrealloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = xrealloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->coordinates_xyz = xrealloc (cell->coordinates_xyz, num_corners * sizeof(cell->coordinates_xyz[0]));
+      cell->edge_type = xrealloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
       cell->array_size = num_corners;
    }
 
@@ -767,7 +768,7 @@ static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned c
 
    if (max_num_edges > size_corners) {
 
-      corners = realloc (corners, max_num_edges * sizeof (corners[0]));
+      corners = xrealloc (corners, max_num_edges * sizeof (corners[0]));
       size_corners = max_num_edges;
    }
 
@@ -819,7 +820,7 @@ static void get_corner_edge_indices_unstruct(
   if (2 * num_neigh_cells > size_cell_corners) {
 
     cell_corners =
-      realloc(cell_corners, 2 * num_neigh_cells * sizeof(*cell_corners));
+      xrealloc(cell_corners, 2 * num_neigh_cells * sizeof(*cell_corners));
     size_cell_corners = 2 * num_neigh_cells;
   }
 
@@ -894,7 +895,7 @@ static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid, unsig
 
    if (size_edges < num_edges) {
 
-      edges = realloc (edges, num_edges * sizeof (edges[0]));
+      edges = xrealloc (edges, num_edges * sizeof (edges[0]));
       size_edges = num_edges;
    }
 
@@ -1025,10 +1026,10 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
 
          size_num_cell_per_edge = num_adjacent_corners;
          num_cell_per_edge =
-            realloc(num_cell_per_edge, size_num_cell_per_edge *
+            xrealloc(num_cell_per_edge, size_num_cell_per_edge *
                     sizeof (*num_cell_per_edge));
          edge_to_cell =
-            realloc(edge_to_cell, 2 * size_num_cell_per_edge *
+            xrealloc(edge_to_cell, 2 * size_num_cell_per_edge *
                     sizeof(*edge_to_cell));
       }
 
@@ -1144,11 +1145,11 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
 
 
    num_corners_per_cell =
-      realloc(num_corners_per_cell,
-              num_total_cells * sizeof(*num_corners_per_cell));
+      xrealloc(num_corners_per_cell,
+               num_total_cells * sizeof(*num_corners_per_cell));
    cell_corner_dependencies =
-      realloc(cell_corner_dependencies, num_total_cell_corner_dependencies *
-              sizeof (cell_corner_dependencies[0]));
+      xrealloc(cell_corner_dependencies, num_total_cell_corner_dependencies *
+               sizeof (cell_corner_dependencies[0]));
 
    struct dep_list * cell_to_vertex =
       yac_dep_list_new(
@@ -1233,12 +1234,12 @@ static struct grid * generate_edge_grid_unstruct(struct grid * grid,
   }
 
   num_corners_per_edge_grid_cell =
-    realloc(num_corners_per_edge_grid_cell,
-            num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
+    xrealloc(num_corners_per_edge_grid_cell,
+             num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
   corners_of_edge_grid_cells =
-    realloc(corners_of_edge_grid_cells,
-            total_num_corners_per_edge_grid_cell *
-            sizeof(*corners_of_edge_grid_cells));
+    xrealloc(corners_of_edge_grid_cells,
+             total_num_corners_per_edge_grid_cell *
+             sizeof(*corners_of_edge_grid_cells));
 
   struct dep_list * cell_to_vertex =
     yac_dep_list_new(num_edge_grid_cells, num_corners_per_edge_grid_cell,

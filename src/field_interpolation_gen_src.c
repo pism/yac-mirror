@@ -759,8 +759,8 @@ collect_target_requests_barrier_callback(struct communicator * comm,
 
          total_num_points = new_total_num_points;
          collected_global_ids =
-            realloc(collected_global_ids,
-                    new_total_num_points * sizeof(*collected_global_ids));
+            xrealloc(collected_global_ids,
+                     new_total_num_points * sizeof(*collected_global_ids));
 
          if (point_coordinates_are_available) {
 
@@ -780,8 +780,8 @@ collect_target_requests_barrier_callback(struct communicator * comm,
             }
 
             collected_coordinates_xyz =
-               realloc(collected_coordinates_xyz, new_total_num_points *
-                       sizeof(*collected_coordinates_xyz));
+               xrealloc(collected_coordinates_xyz, new_total_num_points *
+                        sizeof(*collected_coordinates_xyz));
          }
       }
       free(collected_global_ids_idx);
@@ -1611,9 +1611,9 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
       &(interp_src->interp_data->mapping_on.tgt);
 
     mapping_on_tgt->send_msgs =
-      realloc(mapping_on_tgt->send_msgs,
-              (mapping_on_tgt->num_send_msgs + 1) *
-              sizeof(*(mapping_on_tgt->send_msgs)));
+      xrealloc(mapping_on_tgt->send_msgs,
+               (mapping_on_tgt->num_send_msgs + 1) *
+               sizeof(*(mapping_on_tgt->send_msgs)));
     struct field_data_send_msg * curr_send_msg =
       mapping_on_tgt->send_msgs + mapping_on_tgt->num_send_msgs;
     mapping_on_tgt->num_send_msgs++;
@@ -2678,8 +2678,8 @@ static void alltoallv_link_data_callback(struct communicator * comm,
     offset += (unsigned)pos;
   }
 
-  weights = realloc(weights, num_links * num_weights_per_link *
-                                        sizeof(*(temp_data->weights)));
+  weights = xrealloc(weights, num_links * num_weights_per_link *
+                     sizeof(*(temp_data->weights)));
   for (unsigned j = 0; j < num_links; ++j)
     links[j].weights = weights + j * num_weights_per_link;
 
@@ -2689,7 +2689,7 @@ static void alltoallv_link_data_callback(struct communicator * comm,
   //         unpacking is completed, otherwise a race condition with
   //         allreduce_num_links_callback might occure
   temp_data->num_links = num_links;
-  temp_data->links = realloc(links, num_links * sizeof(*(temp_data->links)));
+  temp_data->links = xrealloc(links, num_links * sizeof(*(temp_data->links)));
   temp_data->weights = weights;
   temp_data->links_have_been_received = 1;
 

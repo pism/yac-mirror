@@ -570,8 +570,8 @@ void yac_add_comm_finalize_callback(void (*callback)(void)) {
    for (int i = 0; i < num_finalize_callback; ++i)
       if (finalize_callback[i] == callback) return;
 
-   finalize_callback = realloc(finalize_callback, (num_finalize_callback + 1) *
-                               sizeof(*finalize_callback));
+   finalize_callback = xrealloc(finalize_callback, (num_finalize_callback + 1) *
+                                sizeof(*finalize_callback));
 
    finalize_callback[num_finalize_callback++] = callback;
 }

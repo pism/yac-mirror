@@ -451,9 +451,9 @@ void yac_remove_dependencies_of_elements(
    }
 
    dep->dependencies =
-      realloc(dep->dependencies,
-              yac_get_total_num_dependencies(dep) *
-              sizeof(dep->dependencies[0]));
+      xrealloc(dep->dependencies,
+               yac_get_total_num_dependencies(dep) *
+               sizeof(dep->dependencies[0]));
 
    free(old_prescan);
 }
@@ -500,8 +500,8 @@ void yac_remove_dependencies(
    generate_prescan(dep);
 
    dep->dependencies =
-      realloc(dep->dependencies,
-              yac_get_total_num_dependencies(dep) *
-              sizeof(dep->dependencies[0]));
+      xrealloc(dep->dependencies,
+               yac_get_total_num_dependencies(dep) *
+               sizeof(dep->dependencies[0]));
 }
 

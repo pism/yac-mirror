@@ -338,9 +338,9 @@ search_on_bucket_grid(
    }
 
    if (cell_to_bucket_dependencies_size != num_total_dependencies)
-      cell_to_bucket_dependencies = realloc(cell_to_bucket_dependencies,
-                                            num_total_dependencies *
-                                            sizeof(*cell_to_bucket_dependencies));
+      cell_to_bucket_dependencies = xrealloc(cell_to_bucket_dependencies,
+                                             num_total_dependencies *
+                                             sizeof(*cell_to_bucket_dependencies));
 
    struct dep_list * initial_cell_to_bucket =
       yac_dep_list_new(
@@ -849,8 +849,8 @@ bucket_search_do_point_search_c (struct grid_search * search,
       } // for j
    } // for i
 
-   tgt_to_src_cell = realloc(tgt_to_src_cell, num_total_dependencies *
-                             sizeof(*tgt_to_src_cell));
+   tgt_to_src_cell = xrealloc(tgt_to_src_cell, num_total_dependencies *
+                              sizeof(*tgt_to_src_cell));
 
    struct dep_list * tgt_to_src_cells =
       yac_dep_list_new(num_tgt_corners, num_src_per_tgt, tgt_to_src_cell);
@@ -966,8 +966,8 @@ bucket_search_do_point_search_c2 (struct grid_search * search,
    free(x_coordinates);
    free(y_coordinates);
 
-   tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
-                              sizeof(tgt_to_src_cell[0]));
+   tgt_to_src_cell = xrealloc (tgt_to_src_cell, num_total_dependencies *
+                               sizeof(tgt_to_src_cell[0]));
 
    struct dep_list * tgt_to_src_cells =
       yac_dep_list_new(num_points, num_src_per_tgt, tgt_to_src_cell);

@@ -57,14 +57,14 @@ static void ensure_grid_cell_size(
 
   if (num_corners > cell->array_size) {
 
-    cell->coordinates_x = realloc(cell->coordinates_x, num_corners *
-                                  sizeof(*(cell->coordinates_x)));
-    cell->coordinates_y = realloc(cell->coordinates_y, num_corners *
-                                  sizeof(*(cell->coordinates_y)));
-    cell->coordinates_xyz = realloc(cell->coordinates_xyz, num_corners *
-                                    sizeof(*(cell->coordinates_xyz)));
-    cell->edge_type = realloc(cell->edge_type, num_corners *
-                              sizeof(*(cell->edge_type)));
+    cell->coordinates_x = xrealloc(cell->coordinates_x, num_corners *
+                                   sizeof(*(cell->coordinates_x)));
+    cell->coordinates_y = xrealloc(cell->coordinates_y, num_corners *
+                                   sizeof(*(cell->coordinates_y)));
+    cell->coordinates_xyz = xrealloc(cell->coordinates_xyz, num_corners *
+                                     sizeof(*(cell->coordinates_xyz)));
+    cell->edge_type = xrealloc(cell->edge_type, num_corners *
+                               sizeof(*(cell->edge_type)));
     cell->array_size = num_corners;
   }
 }

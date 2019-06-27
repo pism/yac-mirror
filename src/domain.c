@@ -831,7 +831,7 @@ void yac_unpack_domain(
   struct subdomain ** p_subdomains = NULL;
   if (num_subdomains != 0) {
 
-    subdomains = realloc(subdomains, num_subdomains * sizeof(*subdomains));
+    subdomains = xrealloc(subdomains, num_subdomains * sizeof(*subdomains));
     p_subdomains = malloc(num_subdomains * sizeof(*p_subdomains));
     for (size_t i = 0; i < num_subdomains; ++i)
       p_subdomains[i] = subdomains + i;
@@ -902,7 +902,7 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
     free(tmp_ranks);
     return;
   } else {
-    *ranks = realloc(tmp_ranks, tmp_num_ranks * sizeof(*tmp_ranks));
+    *ranks = xrealloc(tmp_ranks, tmp_num_ranks * sizeof(*tmp_ranks));
   }
 }
 

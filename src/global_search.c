@@ -753,9 +753,9 @@ static void return_multi_match_cells(struct global_search * search) {
    qsort(search->tgt_search_results, search->num_overlapping_src_processes,
          sizeof(*(search->tgt_search_results)), compare_tgt_search_results);
 
-   search->tgt_search_results = realloc(search->tgt_search_results,
-                                        search->num_overlapping_src_processes *
-                                        sizeof(*search->tgt_search_results));
+   search->tgt_search_results = xrealloc(search->tgt_search_results,
+                                         search->num_overlapping_src_processes *
+                                         sizeof(*search->tgt_search_results));
 
    int * pack_size_per_rank = calloc(search->num_overlapping_src_processes,
                                      sizeof(*pack_size_per_rank));
@@ -911,9 +911,9 @@ finalise_src_search_results(
    }
 
    search->src_search_results =
-      realloc(search->src_search_results,
-              search->num_src_search_results *
-             sizeof(*(search->src_search_results)));
+      xrealloc(search->src_search_results,
+               search->num_src_search_results *
+               sizeof(*(search->src_search_results)));
 }
 
 static void
@@ -1077,9 +1077,10 @@ void global_search_receive_results_cont_callback(
       offset += curr_num_matches;
    }
 
-   search->tgt_search_results = realloc(search->tgt_search_results,
-                                        (search->num_overlapping_src_processes+1) *
-                                        sizeof(*(search->tgt_search_results)));
+   search->tgt_search_results =
+     xrealloc(search->tgt_search_results,
+              (search->num_overlapping_src_processes+1) *
+              sizeof(*(search->tgt_search_results)));
    // store results
    search->tgt_search_results[
       search->num_overlapping_src_processes].matching_local_cell_ids =
@@ -1207,9 +1208,9 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
       remote_domain, msg.buffer, (int)msg.count, &position, comm);
 
    // receive remote domain and store it in global search data structure
-   search->remote_domains = realloc(search->remote_domains,
-                                    (search->num_remote_domains+1) *
-                                    sizeof(*(search->remote_domains)));
+   search->remote_domains = xrealloc(search->remote_domains,
+                                     (search->num_remote_domains+1) *
+                                     sizeof(*(search->remote_domains)));
    search->remote_domains[search->num_remote_domains].remote_domain =
       remote_domain;
    search->remote_domains[search->num_remote_domains].rank = msg.src_rank;
@@ -1298,9 +1299,9 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
       yac_remove_duplicates_int(global_tgt_ids, &num_global_tgt_ids);
 
       search->overlapping_tgt_ranks =
-         realloc(search->overlapping_tgt_ranks,
-                 (search->num_overlapping_tgt_processes + 1) *
-                 sizeof(*(search->overlapping_tgt_ranks)));
+         xrealloc(search->overlapping_tgt_ranks,
+                  (search->num_overlapping_tgt_processes + 1) *
+                  sizeof(*(search->overlapping_tgt_ranks)));
 
       search->overlapping_tgt_ranks[search->num_overlapping_tgt_processes++] =
          msg.src_rank;

@@ -443,15 +443,15 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       // another source process
       *(data->num_interpolated_points) = (unsigned)new_num_interpolated_points;
       data->num_points = new_num_points;
-      data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
-                                       new_num_interpolated_points *
-                                       sizeof(*(data->tgt_to_subdomain)));
+      data->tgt_to_subdomain = xrealloc(data->tgt_to_subdomain,
+                                        new_num_interpolated_points *
+                                        sizeof(*(data->tgt_to_subdomain)));
       yac_dep_list_delete(data->compact_tgt_to_src);
-      new_num_src_per_tgt = realloc(new_num_src_per_tgt, new_num_interpolated_points *
-                                    sizeof(*new_num_src_per_tgt));
-      new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
-                                            new_num_tgt_to_src_deps *
-                                            sizeof(*new_compact_tgt_to_src_deps));
+      new_num_src_per_tgt = xrealloc(new_num_src_per_tgt, new_num_interpolated_points *
+                                     sizeof(*new_num_src_per_tgt));
+      new_compact_tgt_to_src_deps = xrealloc(new_compact_tgt_to_src_deps,
+                                             new_num_tgt_to_src_deps *
+                                             sizeof(*new_compact_tgt_to_src_deps));
       data->compact_tgt_to_src =
          yac_dep_list_new(new_num_interpolated_points, new_num_src_per_tgt,
                           new_compact_tgt_to_src_deps);
@@ -1099,14 +1099,14 @@ compact_search_results(unsigned * tgt_to_subdomain,
    // if not all points can be interpolated
    if (*num_interpolated_points != num_tgt_points)
       num_src_per_tgt =
-         realloc(num_src_per_tgt,
-                 *num_interpolated_points * sizeof(*num_src_per_tgt));
+         xrealloc(num_src_per_tgt,
+                  *num_interpolated_points * sizeof(*num_src_per_tgt));
 
 
    // store search results in a more compact data format
-   compact_tgt_to_src_deps = realloc(compact_tgt_to_src_deps,
-                                     num_compact_tgt_to_src_deps *
-                                     sizeof(*compact_tgt_to_src_deps));
+   compact_tgt_to_src_deps = xrealloc(compact_tgt_to_src_deps,
+                                      num_compact_tgt_to_src_deps *
+                                      sizeof(*compact_tgt_to_src_deps));
 
    struct dep_list * compact_tgt_to_src =
       yac_dep_list_new((size_t)*num_interpolated_points, num_src_per_tgt,
@@ -1208,8 +1208,8 @@ static void do_search_interpolation_method_avg(
       // if not all points can be interpolated
       if (*num_interpolated_points != num_points)
          tgt_to_subdomain =
-           realloc(tgt_to_subdomain,
-                   *num_interpolated_points * sizeof(*tgt_to_subdomain));
+           xrealloc(tgt_to_subdomain,
+                    *num_interpolated_points * sizeof(*tgt_to_subdomain));
 
       // cleanup
       for (i = 0; i < num_subdomains; ++i) yac_dep_list_delete(tgt_to_src[i]);

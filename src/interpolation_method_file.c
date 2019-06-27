@@ -1340,7 +1340,7 @@ link_results_alltoall_callback(struct communicator * comm,
     offset += position;
   }
 
-  results->links = realloc(links, link_idx * sizeof(*links));
+  results->links = xrealloc(links, link_idx * sizeof(*links));
   results->num_links = link_idx;
   results->link_flags = flags;
 
@@ -1555,9 +1555,9 @@ fixed_results_alltoall_callback(struct communicator * comm,
     num_fixed_tgt += curr_num_fixed_tgt;
   }
 
-  results->global_tgt_ids = realloc(global_tgt_ids,
-                                    num_fixed_tgt * sizeof(*global_tgt_ids));
-  results->fixed_flags = realloc(flags, num_fixed_tgt * sizeof(*flags));
+  results->global_tgt_ids = xrealloc(global_tgt_ids,
+                                     num_fixed_tgt * sizeof(*global_tgt_ids));
+  results->fixed_flags = xrealloc(flags, num_fixed_tgt * sizeof(*flags));
   results->num_fixed_tgt = num_fixed_tgt;
 
   // if the link results have already been received
@@ -1853,7 +1853,7 @@ link_data_alltoall_2_callback(struct communicator * comm,
   remove_invalid_links(links, &num_links);
 
   method_file->dist_link_data.links =
-    realloc(links, num_links * sizeof(*links));
+    xrealloc(links, num_links * sizeof(*links));
   method_file->dist_link_data.count = num_links;
 
   // if the target requests, target location (from file) and fixed target points
@@ -2032,7 +2032,7 @@ link_data_alltoall_1_callback(struct communicator * comm,
     }
   }
 
-  temp_data->dist_link_data.links = realloc(links, num_links * sizeof(*links));
+  temp_data->dist_link_data.links = xrealloc(links, num_links * sizeof(*links));
   temp_data->dist_link_data.count = num_links;
 
   // if the source indices have already been distributed

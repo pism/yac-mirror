@@ -272,8 +272,8 @@ static void generate_point_sphere_part_searches(
       num_non_masked_points, coordinates_xyz);
   if (num_non_masked_points)
     non_halo_local_ids =
-      realloc(non_halo_local_ids, num_non_masked_points *
-              sizeof(*non_halo_local_ids));
+      xrealloc(non_halo_local_ids, num_non_masked_points *
+               sizeof(*non_halo_local_ids));
 
   // generate sphere part point search for all halo points
   struct point_sphere_part_search ** halo_point_search =
@@ -745,9 +745,9 @@ static void unpack_results(
     if (j == search_data->num_request_records) {
 
       search_data->request_records =
-        realloc(search_data->request_records,
-                (search_data->num_request_records + 1) *
-                sizeof(*(search_data->request_records)));
+        xrealloc(search_data->request_records,
+                 (search_data->num_request_records + 1) *
+                 sizeof(*(search_data->request_records)));
       struct request_record * curr_request_record =
         search_data->request_records + search_data->num_request_records;
       search_data->num_request_records++;

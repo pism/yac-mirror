@@ -30,9 +30,10 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
-#include "search.h"
 #include <stdlib.h>
+#include "search.h"
 #include "ensure_array_size.h"
+#include "utils.h"
 
 void yac_find_overlapping_cells_s (struct grid_cell src_cell,
                                    struct bounding_circle src_bnd_circle,
@@ -113,7 +114,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
       } // if (check_overlap_cells(src_grid_cell, tgt_grid_cell))
    } // while (num_elements_on_stack > 0)
 
-   *deps = realloc (*deps, *num_deps * sizeof (**deps));
+   *deps = xrealloc (*deps, *num_deps * sizeof (**deps));
    *deps_size = *num_deps;
 
    yac_free_grid_cell(&tgt_grid_cell);
@@ -183,8 +184,9 @@ struct dep_list * yac_find_overlapping_cells(
 
    } // for (src_index = 0; src_index < num_src_cells; ++src_index)
 
-   src_tgt_dependencies = realloc (src_tgt_dependencies,
-      num_total_deps * sizeof (src_tgt_dependencies[0]));
+   src_tgt_dependencies =
+     xrealloc (src_tgt_dependencies, num_total_deps * 
+               sizeof (src_tgt_dependencies[0]));
 
    struct dep_list * src_to_tgt_dep =
       yac_dep_list_new(

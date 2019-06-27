@@ -1121,9 +1121,9 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       "ERROR(generate_transient): invalid transient_type", __FILE__, __LINE__);
 
   domain_pair->transients =
-    realloc(domain_pair->transients,
-            (domain_pair->num_transients + 1) *
-            sizeof(*(domain_pair->transients)));
+    xrealloc(domain_pair->transients,
+             (domain_pair->num_transients + 1) *
+             sizeof(*(domain_pair->transients)));
   curr_transient = domain_pair->transients +
                    domain_pair->num_transients;
   domain_pair->num_transients++;
@@ -1598,9 +1598,9 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     }
 
     comp_pair->domain_pairs =
-      realloc(comp_pair->domain_pairs,
-              (comp_pair->num_domain_pairs + 1) *
-              sizeof(*(comp_pair->domain_pairs)));
+      xrealloc(comp_pair->domain_pairs,
+               (comp_pair->num_domain_pairs + 1) *
+               sizeof(*(comp_pair->domain_pairs)));
 
     struct domain_pair_couple * curr_domain_pair =
       comp_pair->domain_pairs + comp_pair->num_domain_pairs;
@@ -1764,9 +1764,9 @@ void generate_component_pairs(unsigned num_components,
   free(global_component_ids);
 
   couple_config.component_pairs =
-    realloc(couple_config.component_pairs,
-            couple_config.num_component_pairs *
-            sizeof(*(couple_config.component_pairs)));
+    xrealloc(couple_config.component_pairs,
+             couple_config.num_component_pairs *
+             sizeof(*(couple_config.component_pairs)));
 }
 
 static

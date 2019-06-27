@@ -1521,9 +1521,9 @@ static void remove_unused_remote_gradients(
   // update
   if (new_num_gradients != num_gradients) {
     weight_vector_data_3d_buffer =
-      realloc(weight_vector_data_3d_buffer,
-              new_weight_vector_data_3d_buffer_size *
-              sizeof(*weight_vector_data_3d_buffer));
+      xrealloc(weight_vector_data_3d_buffer,
+               new_weight_vector_data_3d_buffer_size *
+               sizeof(*weight_vector_data_3d_buffer));
     remote_gradients->weight_vector_data_3d_buffer =
       weight_vector_data_3d_buffer;
     for (size_t i = 0, offset = 0; i < new_num_gradients; ++i) {
@@ -1531,9 +1531,9 @@ static void remove_unused_remote_gradients(
       offset += gradients[i].n;
     }
     remote_gradients->gradients =
-      realloc(gradients, new_num_gradients * sizeof(*gradients));
+      xrealloc(gradients, new_num_gradients * sizeof(*gradients));
     remote_gradients->global_src_cell_ids =
-      realloc(global_ids, new_num_gradients * sizeof(*global_ids));
+      xrealloc(global_ids, new_num_gradients * sizeof(*global_ids));
     remote_gradients->num_gradients = new_num_gradients;
     remote_gradients->weight_vector_data_3d_buffer_size =
       new_weight_vector_data_3d_buffer_size;
@@ -2730,8 +2730,8 @@ static void init_weight_provenance_data(
 
     if (new_nSourceCells != nSourceCells)
       weight_provenance[n].overlaps =
-        realloc(weight_provenance[n].overlaps,
-                new_nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
+        xrealloc(weight_provenance[n].overlaps,
+                 new_nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
 
     if (method_conserv->order == 2) {
 
@@ -3837,7 +3837,7 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
     // increase size of search_data->weight_provenance[m].overlaps
 
     search_data->weight_provenance[m].overlaps =
-      realloc(search_data->weight_provenance[m].overlaps,
+      xrealloc(search_data->weight_provenance[m].overlaps,
              (search_data->weight_provenance[m].nbr_overlaps +
              (size_t)(nbr_overlaps) ) *
              sizeof(*(search_data->weight_provenance[m].overlaps)) );
@@ -4052,9 +4052,9 @@ recv_callback_accepts_cont ( struct communicator * comm,
   if ( num_target_cells > 0 ) {
 
     search_data->target_cell_ids_to_remove =
-      realloc(search_data->target_cell_ids_to_remove,
-              (search_data->num_target_cell_ids_to_remove + num_target_cells) *
-              sizeof(*(search_data->target_cell_ids_to_remove)));
+      xrealloc(search_data->target_cell_ids_to_remove,
+               (search_data->num_target_cell_ids_to_remove + num_target_cells) *
+               sizeof(*(search_data->target_cell_ids_to_remove)));
 
     memcpy(search_data->target_cell_ids_to_remove +
            search_data->num_target_cell_ids_to_remove, message.buffer,

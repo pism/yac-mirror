@@ -1746,8 +1746,9 @@ static struct dep_list * sphere_part_do_cell_search(struct grid_search * search,
    free(temp_search_results);
    free(search_interval_tree_buffer.overlap_iv);
 
-   tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
-                                  sizeof(tgt_src_dependencies));
+   tgt_src_dependencies =
+     xrealloc(tgt_src_dependencies, total_num_dependencies *
+              sizeof(tgt_src_dependencies));
    struct dep_list * tgt_to_src_cells =
       yac_dep_list_new(num_cells, num_src_per_tgt_cell, tgt_src_dependencies);
    return tgt_to_src_cells;
@@ -1857,8 +1858,9 @@ static struct dep_list * sphere_part_do_point_search_c(struct grid_search * sear
    free(temp_search_results);
    free(search_interval_tree_buffer.overlap_iv);
 
-   tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
-                                  sizeof(tgt_src_dependencies));
+   tgt_src_dependencies =
+     xrealloc(tgt_src_dependencies, total_num_dependencies *
+              sizeof(tgt_src_dependencies));
    struct dep_list * tgt_to_src_cells =
       yac_dep_list_new(
          num_corners, num_src_per_tgt_corner, tgt_src_dependencies);
@@ -1933,8 +1935,9 @@ static struct dep_list * sphere_part_do_point_search_c2(struct grid_search * sea
    free(temp_search_results);
    free(search_interval_tree_buffer.overlap_iv);
 
-   tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
-                                  sizeof(tgt_src_dependencies));
+   tgt_src_dependencies =
+     xrealloc(tgt_src_dependencies, total_num_dependencies *
+              sizeof(tgt_src_dependencies));
    struct dep_list * tgt_to_src_cells =
       yac_dep_list_new(
          num_points, num_src_per_tgt_corner, tgt_src_dependencies);
@@ -2055,8 +2058,8 @@ static struct dep_list * sphere_part_do_bnd_circle_search (struct grid_search * 
    free(search_interval_tree_buffer.overlap_iv);
 
    bnd_to_cells_dependencies =
-    realloc(bnd_to_cells_dependencies, total_num_dependencies *
-            sizeof(bnd_to_cells_dependencies));
+    xrealloc(bnd_to_cells_dependencies, total_num_dependencies *
+             sizeof(bnd_to_cells_dependencies));
    struct dep_list * bnd_to_cells =
       yac_dep_list_new(
          num_bnd_circles, num_cells_per_bnd, bnd_to_cells_dependencies);

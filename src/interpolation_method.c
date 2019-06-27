@@ -398,12 +398,12 @@ void yac_get_source_exchange_data_interpolation_method(
             if (method_data_request[i][j].num_values){
 
                (*data_request)[j].num_values += method_data_request[i][j].num_values;
-               (*data_request)[j].global_ids = realloc((*data_request)[j].global_ids,
-                                                       (*data_request)[j].num_values *
-                                                       sizeof(*((*data_request)[j].global_ids)));
-               (*data_request)[j].ranks = realloc((*data_request)[j].ranks,
-                                                  (*data_request)[j].num_values *
-                                                  sizeof(*((*data_request)[j].ranks)));
+               (*data_request)[j].global_ids = xrealloc((*data_request)[j].global_ids,
+                                                        (*data_request)[j].num_values *
+                                                        sizeof(*((*data_request)[j].global_ids)));
+               (*data_request)[j].ranks = xrealloc((*data_request)[j].ranks,
+                                                   (*data_request)[j].num_values *
+                                                   sizeof(*((*data_request)[j].ranks)));
 
                memcpy((*data_request)[j].global_ids + (*data_request)[j].num_values -
                       method_data_request[i][j].num_values,
@@ -453,7 +453,7 @@ void yac_init_interpolation_method(struct interpolation_method * method,
                                     __FILE__, __LINE__);
    }
 
-   id_lookup = realloc(id_lookup, (num_ids_in_lookup+1) * sizeof(*id_lookup));
+   id_lookup = xrealloc(id_lookup, (num_ids_in_lookup+1) * sizeof(*id_lookup));
 
    id_lookup[num_ids_in_lookup].search_pointer = search;
    id_lookup[num_ids_in_lookup].method_pointer = method;

@@ -375,11 +375,11 @@ static void receive_interpolation_results_callback(
       if (i > 0) {
 
         matching_ids_idx =
-          realloc(matching_ids_idx,
-                  (offset + msg.count) * sizeof(*matching_ids_idx));
+          xrealloc(matching_ids_idx,
+                   (offset + msg.count) * sizeof(*matching_ids_idx));
         recv_points =
-          realloc(recv_points,
-                  (offset + msg.count) * sizeof(*recv_points));
+          xrealloc(recv_points,
+                   (offset + msg.count) * sizeof(*recv_points));
       }
 
       // the global ids ((int*)(msg.buffer)) have to be sorted
@@ -396,8 +396,8 @@ static void receive_interpolation_results_callback(
 
    if (offset != msg.count) {
       matching_ids_idx =
-        realloc(matching_ids_idx, offset * sizeof(*matching_ids_idx));
-      recv_points = realloc(recv_points, offset * sizeof(*recv_points));
+        xrealloc(matching_ids_idx, offset * sizeof(*matching_ids_idx));
+      recv_points = xrealloc(recv_points, offset * sizeof(*recv_points));
    }
 
    size_t * num_recv_points_per_subdomain_ =
@@ -650,7 +650,7 @@ static void pack_points_data_corner_edge(
         max_buffer_size +=
           yac_comm_pack_size(3 * (unsigned)num_local_ids, COMM_DBLE, comm);
 
-      *buffer = realloc(*buffer, max_buffer_size);
+      *buffer = xrealloc(*buffer, max_buffer_size);
 
       int const * subdomain_global_ids =
         yac_get_global_ids(domain, i, point_location);
@@ -1021,11 +1021,11 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
     }
 
     mapping_on_tgt->fixed.num_points_per_value =
-      realloc(mapping_on_tgt->fixed.num_points_per_value, num_values *
-              sizeof(*(mapping_on_tgt->fixed.num_points_per_value)));
+      xrealloc(mapping_on_tgt->fixed.num_points_per_value, num_values *
+               sizeof(*(mapping_on_tgt->fixed.num_points_per_value)));
     mapping_on_tgt->fixed.tgt_indices =
-      realloc(mapping_on_tgt->fixed.tgt_indices, num_tgt_indices *
-              sizeof(*(mapping_on_tgt->fixed.tgt_indices)));
+      xrealloc(mapping_on_tgt->fixed.tgt_indices, num_tgt_indices *
+               sizeof(*(mapping_on_tgt->fixed.tgt_indices)));
   }
 }
 
@@ -1201,12 +1201,12 @@ static void unpack_link_data(
     unsigned new_num_links = num_links + num_matching_ids;
     temp_interp_data->num_links = new_num_links;
     struct link * links =
-      realloc(temp_interp_data->links, new_num_links * sizeof(*links));
+      xrealloc(temp_interp_data->links, new_num_links * sizeof(*links));
     temp_interp_data->links = links;
     links += num_links;
     double * link_weights =
-      realloc(temp_interp_data->weights,
-              new_num_links * num_weights_per_link * sizeof(*link_weights));
+      xrealloc(temp_interp_data->weights,
+               new_num_links * num_weights_per_link * sizeof(*link_weights));
     temp_interp_data->weights = link_weights;
     link_weights += num_links * num_weights_per_link;
 
@@ -1250,11 +1250,11 @@ static void unpack_fixed_data(
   int * fixed_tgt_indices = temp_interp_data->fixed_tgt_indices;
   unsigned num_fixed_tgt_indices = temp_interp_data->num_fixed_tgt_indices;
 
-  fixed = realloc(fixed, (num_fixed + curr_num_packed_fixed) * sizeof(*fixed));
+  fixed = xrealloc(fixed, (num_fixed + curr_num_packed_fixed) * sizeof(*fixed));
   fixed_tgt_indices =
-    realloc(fixed_tgt_indices,
-            (num_fixed_tgt_indices + curr_num_fixed_tgt_indices) *
-            sizeof(*fixed_tgt_indices));
+    xrealloc(fixed_tgt_indices,
+             (num_fixed_tgt_indices + curr_num_fixed_tgt_indices) *
+             sizeof(*fixed_tgt_indices));
 
   temp_interp_data->fixed = fixed;
   temp_interp_data->num_fixed += curr_num_packed_fixed;
@@ -1670,9 +1670,9 @@ static void field_interpolation_gen_tgt_enddef(
          &(interp_tgt->interp_data->mapping_on.src);
       unsigned num_recv_messages = mapping_on_src->num_recv_messages;
       struct recv_msg_src * recv_msgs =
-         realloc(mapping_on_src->recv_msgs,
-                 mapping_on_src->num_recv_messages *
-                 sizeof(*(mapping_on_src->recv_msgs)));
+         xrealloc(mapping_on_src->recv_msgs,
+                  mapping_on_src->num_recv_messages *
+                  sizeof(*(mapping_on_src->recv_msgs)));
       mapping_on_src->recv_msgs = recv_msgs;
 
       // reorder receive messages

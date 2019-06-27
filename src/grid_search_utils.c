@@ -355,8 +355,8 @@ yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
   yac_dep_list_delete(tgt_point_to_src_cell);
 
   tgt_point_to_src_points_dep =
-    realloc(tgt_point_to_src_points_dep,
-            total_num_deps * sizeof(*tgt_point_to_src_points_dep));
+    xrealloc(tgt_point_to_src_points_dep,
+             total_num_deps * sizeof(*tgt_point_to_src_points_dep));
 
   struct dep_list * target_to_src_points =
     yac_dep_list_new(
@@ -670,8 +670,8 @@ yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
   yac_dep_list_delete(tgt_point_to_src_cell);
 
   tgt_point_to_src_cell_dep =
-    realloc(tgt_point_to_src_cell_dep,
-            total_num_deps * sizeof(*tgt_point_to_src_cell_dep));
+    xrealloc(tgt_point_to_src_cell_dep,
+             total_num_deps * sizeof(*tgt_point_to_src_cell_dep));
 
   struct dep_list * tgt_to_src_cells =
     yac_dep_list_new(

@@ -569,10 +569,10 @@ static void generate_part_cube_grid_information(
   free(y_vertices_3d);
   free(z_vertices_3d);
 
-  *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
-                                   sizeof(**num_vertices_per_cell));
-  *cell_to_vertex = realloc(*cell_to_vertex, num_cell_vertex_dependencies *
-                            sizeof(**cell_to_vertex));
+  *num_vertices_per_cell = xrealloc(*num_vertices_per_cell, part_num_cells *
+                                    sizeof(**num_vertices_per_cell));
+  *cell_to_vertex = xrealloc(*cell_to_vertex, num_cell_vertex_dependencies *
+                             sizeof(**cell_to_vertex));
   free(cell_is_on_rank);
   *nbr_cells = part_num_cells;
   free(required_cells);

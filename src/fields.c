@@ -389,8 +389,8 @@ void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
    field->exchange_data.put.num_puts++;
 
    field->exchange_data.put.puts =
-      realloc(field->exchange_data.put.puts, (num_puts + 1) *
-              sizeof(*(field->exchange_data.put.puts)));
+      xrealloc(field->exchange_data.put.puts, (num_puts + 1) *
+               sizeof(*(field->exchange_data.put.puts)));
 
    field->exchange_data.put.puts[num_puts].event_id = event_id;
    field->exchange_data.put.puts[num_puts].interpolation = interpolation;

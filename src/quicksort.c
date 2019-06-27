@@ -144,8 +144,8 @@ void yac_quicksort_index ( int * a, int n, int * idx) {
 
       if ( s > pointer_size ) {
         pointer_size = pointer_size + pointer_inc;
-        stackl = realloc (stackl, pointer_size * sizeof(stackl[0]) );
-        stackr = realloc (stackr, pointer_size * sizeof(stackr[0]) );
+        stackl = xrealloc (stackl, pointer_size * sizeof(stackl[0]) );
+        stackr = xrealloc (stackr, pointer_size * sizeof(stackr[0]) );
       }
 
       s = s + 1;
@@ -164,8 +164,8 @@ void yac_quicksort_index ( int * a, int n, int * idx) {
 
       if ( s > pointer_size ) {
         pointer_size = pointer_size + pointer_inc;
-        stackl = realloc (stackl, pointer_size * sizeof(stackl[0]) );
-        stackr = realloc (stackr, pointer_size * sizeof(stackr[0]) );
+        stackl = xrealloc (stackl, pointer_size * sizeof(stackl[0]) );
+        stackr = xrealloc (stackr, pointer_size * sizeof(stackr[0]) );
       }
 
       s = s + 1;

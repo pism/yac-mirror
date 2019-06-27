@@ -40,6 +40,7 @@
 #define UTILS_H
 
 #include <stdlib.h>
+#include "core/ppm_xfuncs.h"
 
 /**
  * gives a unique index for a given pointer

@@ -920,8 +920,8 @@ static void get_unique_interp_data(
     }
 
     *unique_triangle_global_ids =
-      realloc(triangle_global_ids_,
-              num_unique_triangles_ * sizeof(*triangle_global_ids_));
+      xrealloc(triangle_global_ids_,
+               num_unique_triangles_ * sizeof(*triangle_global_ids_));
     *num_unique_triangles = num_unique_triangles_;
 
     // remove duplicated entries from edges
@@ -974,8 +974,8 @@ static void get_unique_interp_data(
   }
 
   *unique_edge_vertices = 
-    realloc(unique_edge_vertices_,
-            num_unique_edge_vertices_ * sizeof(*unique_edge_vertices_));
+    xrealloc(unique_edge_vertices_,
+             num_unique_edge_vertices_ * sizeof(*unique_edge_vertices_));
   *num_unique_edge_vertices = num_unique_edge_vertices_;
 }
 
@@ -2413,7 +2413,7 @@ static void compute_weights(
 
   free(compact_buffer);
   search_data->weights =
-    realloc(
+    xrealloc(
       weight_vector_data, total_num_weights * sizeof(*weight_vector_data));
   search_data->num_weights_per_tgt = num_weights_per_tgt;
   search_data->total_num_weights = total_num_weights;

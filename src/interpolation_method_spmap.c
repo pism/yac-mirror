@@ -40,6 +40,7 @@
 #include "geometry.h"
 #include "grid.h"
 #include "sphere_part.h"
+#include "utils.h"
 
 static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
@@ -503,7 +504,7 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
   qsort(src_point_data, num_src_points, sizeof(*src_point_data),
         compare_src_point_data);
   search_data->src_point_data =
-    realloc(src_point_data, num_src_points * sizeof(*src_point_data));
+    xrealloc(src_point_data, num_src_points * sizeof(*src_point_data));
   search_data->num_src_points = num_src_points;
 
   search_data->coordinates_xyz =
@@ -796,11 +797,11 @@ check_for_remote_points(unsigned * num_remote_points,
 
   *num_remote_points = j;
   *remote_points =
-    realloc(tmp_remote_points,
-            tmp_num_remote_points * sizeof(*tmp_remote_points));
+    xrealloc(tmp_remote_points,
+             tmp_num_remote_points * sizeof(*tmp_remote_points));
   *remote_point_ranks =
-    realloc(tmp_remote_point_ranks,
-            tmp_num_remote_points * sizeof(*tmp_remote_point_ranks));
+    xrealloc(tmp_remote_point_ranks,
+             tmp_num_remote_points * sizeof(*tmp_remote_point_ranks));
 }
 
 /**
@@ -1762,7 +1763,7 @@ pack_and_send_requests(struct intermediate_method_data * data) {
     }
 
     src_point_data[src_idx].checked_ranks =
-      realloc(src_point_data[src_idx].checked_ranks,
+      xrealloc(src_point_data[src_idx].checked_ranks,
               (src_point_data[src_idx].num_checked_ranks +
                src_point_data[src_idx].num_to_be_checked_ranks) *
               sizeof(*(src_point_data[src_idx].checked_ranks)));

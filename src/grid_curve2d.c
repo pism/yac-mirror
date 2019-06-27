@@ -447,10 +447,10 @@ static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
 
    // if the memory for the coordintes needs to be reallocated
    if (num_corners > cell->array_size) {
-      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
-      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
-      cell->coordinates_xyz = realloc (cell->coordinates_xyz, num_corners * sizeof(cell->coordinates_xyz[0]));
-      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+      cell->coordinates_x = xrealloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = xrealloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->coordinates_xyz = xrealloc (cell->coordinates_xyz, num_corners * sizeof(cell->coordinates_xyz[0]));
+      cell->edge_type = xrealloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
       cell->array_size = num_corners;
    }
 

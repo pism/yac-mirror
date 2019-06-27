@@ -374,7 +374,7 @@ struct communicator * yac_named_local_comm_new(
    comm->name_hash = yac_hash(name);
    comm->parent_comm = (struct local_communicator *)parent_comm;
 
-   local_comms = realloc(local_comms, ++num_local_comms * sizeof(*local_comms));
+   local_comms = xrealloc(local_comms, ++num_local_comms * sizeof(*local_comms));
    local_comms[num_local_comms-1] = comm;
 
    comm->rank = get_comm_size_local((struct communicator *)comm) - 1;
