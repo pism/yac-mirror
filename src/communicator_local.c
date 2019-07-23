@@ -554,6 +554,13 @@ static void send_internal(void const * send_buffer, unsigned count,
         yac_internal_abort_message("ERROR: message truncated",
                                    __FILE__, __LINE__);
       }
+      if (send_msg->message.type != recv_msg->message.type) {
+         printf(
+            "WARNING send_msg->message.type %d > recv_msg->message.type %d\n",
+            (int)(send_msg->message.type), (int)(recv_msg->message.type));
+        yac_internal_abort_message(
+          "WARNING: datatype of messages does not match", __FILE__, __LINE__);
+      }
       // deliver message
       if (recv_msg->callback.recv.f != NULL)
          recv_msg->callback.recv.f((struct communicator *)recv_comm,
