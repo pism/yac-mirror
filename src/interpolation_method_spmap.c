@@ -1453,7 +1453,7 @@ check_search_results(struct search_data search_data) {
 
     char str_err[1024];
     sprintf(str_err, "ERROR(interpolation_method_spmap) for source point %d "
-            "(%lf, %lf, %lf) not matching target point was found\n",
+            "(%lf, %lf, %lf) no matching target point was found\n",
             search_data.src_point_data[src_idx].global_id,
             search_data.src_point_data[src_idx].circle.base_vector[0],
             search_data.src_point_data[src_idx].circle.base_vector[1],
@@ -1482,7 +1482,7 @@ static void do_search_spmap_continue(
   struct intermediate_method_data * data =
     (struct intermediate_method_data *)user_data;
 
-  // at this point all we have found for each source point on all participating
+  // at this point, we have found for each source point on all participating
   // source processes the closest target point
   check_search_results(data->search_data);
 
@@ -1588,8 +1588,7 @@ unpack_search_request_answer(struct search_data search_data, void * buffer,
         search_data.src_point_data[src_idx].to_be_checked_ranks +
         search_data.src_point_data[src_idx].num_to_be_checked_ranks;
       yac_comm_unpack(
-        buffer, buffer_size, &position, to_be_checked_ranks +
-        search_data.src_point_data[src_idx].num_to_be_checked_ranks,
+        buffer, buffer_size, &position, to_be_checked_ranks,
         num_to_be_checked_ranks, COMM_UINT, comm);
 
       qsort(to_be_checked_ranks, num_to_be_checked_ranks,
@@ -2002,7 +2001,7 @@ recv_search_request_callback(struct communicator * comm,
   unsigned recv_buffer_size = ((unsigned*)(msg.buffer))[0];
 
   // set up receive for search request data
-  yac_comm_recv_callback(recv_buffer_size, COMM_UINT, msg.src_rank,
+  yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
                          search_request_data->tags.request_data,
                          comm, user_data, recv_search_request_cont_callback,
                          NULL, MSG_PRIO_HIGH);
