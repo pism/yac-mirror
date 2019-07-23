@@ -1,6 +1,12 @@
 /**
  * \page version_info Condensed release information
 
+\section version_152 Version 1.5.2 (Jul 2019)
+
+- bug fix in interpolation method spmap
+- error checking for all allocation routines
+- new configure test for bug in cray-mpich
+
 \section version_151 Version 1.5.1 (Jun 2019)
 
 - gauss weighted distance n-nearest neighbours
