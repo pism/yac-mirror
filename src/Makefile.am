@@ -192,7 +192,12 @@ libyac_a_SOURCES =                              \
         yac_redirstdout.c                       \
         yacpar.h
 
-AM_CFLAGS = $(LAPACK_CFLAGS) $(MTIME_CFLAGS) $(XML2_CFLAGS) $(NETCDF_CFLAGS) $(MPI_CFLAGS)
+AM_CFLAGS = $(LAPACK_CFLAGS) \
+	$(MTIME_CFLAGS) \
+	$(XML2_CFLAGS) \
+	$(NETCDF_CFLAGS) \
+	$(MPI_CFLAGS) \
+	$(YAXT_CFLAGS)
 
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)

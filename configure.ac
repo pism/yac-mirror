@@ -406,6 +406,43 @@ AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
 AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
 AM_CONDITIONAL([TEST_NETCDF], [test x"$enable_netcdf" = xyes])
 
+dnl Checks for YAXT library.
+
+AC_ARG_ENABLE([yaxt],
+  [AC_HELP_STRING([--enable-yaxt],
+     [enable YAXT support @<:@default=auto@:>@])], [],
+  [enable_yaxt=auto])
+
+ACX_LANG_PACKAGE_INIT([YAXT], [-I], [-L])
+
+AS_IF([test x"$enable_yaxt" != xno],
+  [yac_save_CFLAGS=$CFLAGS
+   YAXT_CFLAGS=${YAXT_CFLAGS-$acx_c_YAXT_inc_search_args}
+   CFLAGS="$YAXT_CFLAGS $CFLAGS"
+   AC_CHECK_HEADER([yaxt.h],
+     [ACX_LANG_LIB_SEARCH([YAXT_CLIBS], [xt_initialized],
+        [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt -lyaxt_c])],
+        [YAXT_CLIBS=$acx_cv_c_lib_func_xt_initialized
+         AS_IF([test -n "$YAXT_CLIBS"],
+           [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $YAXT_CLIBS"])])
+         AC_DEFINE([YAC_YAXT_ENABLED], [], [Enable YAXT support])
+         AC_MSG_NOTICE([YAXT support is enabled])
+         enable_yaxt=yes],
+        [AS_VAR_IF([enable_yaxt], [auto],
+           [AC_MSG_WARN([cannot link to YAXT library, dnl
+YAXT support is disabled])
+            enable_yaxt=no],
+           [AC_MSG_FAILURE([cannot link to YAXT library])])])],
+     [AS_VAR_IF([enable_yaxt], [auto],
+        [AC_MSG_WARN([yaxt.h not found, YAXT support is disabled])
+         enable_yaxt=no],
+        [AC_MSG_FAILURE([yaxt.h not found])])], [//])
+   CFLAGS=$yac_save_CFLAGS])
+
+AS_VAR_IF([enable_yaxt], [no], [YAXT_CLIBS=;YAXT_CFLAGS=])
+AM_CONDITIONAL([HAVE_YAXT], [test x"$enable_yaxt" = xyes])
+AM_CONDITIONAL([TEST_YAXT], [test x"$enable_yaxt" = xyes])
+
 dnl Checks for MPI libraries.
 
 AC_ARG_ENABLE([mpi],

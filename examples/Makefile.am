@@ -26,7 +26,7 @@ noinst_PROGRAMS =              \
 AM_CFLAGS = -I$(top_srcdir)/src $(MPI_CFLAGS)
 AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_FCFLAGS)
 
-LDADD_COMMON = $(top_builddir)/src/libyac.a $(LAPACK_CLIBS) $(MTIME_CLIBS) $(XML2_CLIBS) $(NETCDF_CLIBS)
+LDADD_COMMON = $(top_builddir)/src/libyac.a $(LAPACK_CLIBS) $(MTIME_CLIBS) $(XML2_CLIBS) $(NETCDF_CLIBS) $(YAXT_CLIBS)
 LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
 FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 
