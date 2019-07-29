@@ -263,6 +263,7 @@ int main (void) {
       // cleanup
       //---------------
 
+      yac_dep_list_delete(empty_list);
       yac_dep_list_delete(unpacked_list[0]);
       yac_dep_list_delete(unpacked_list[1]);
       free(pack_buffer);
