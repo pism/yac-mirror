@@ -190,7 +190,8 @@ libyac_a_SOURCES =                              \
         yac_lapack_interface.c                  \
         yac_lapack_interface.h                  \
         yac_redirstdout.c                       \
-        yacpar.h
+        yac_mpi.c				\
+        yac_mpi.h
 
 AM_CFLAGS = $(LAPACK_CFLAGS) \
 	$(MTIME_CFLAGS) \
