@@ -936,7 +936,7 @@ generate_data_request(struct interpolation_method_file * method_file,
     num_remote_points_per_pointset[i] = 0;
   }
 
-  unsigned total_remote_src_indices = 0;
+  size_t total_remote_src_indices = 0;
 
   for (unsigned i = 0; i < num_links; ++i) {
 
@@ -975,7 +975,7 @@ generate_data_request(struct interpolation_method_file * method_file,
   num_remote_points_per_pointset[
     links[remote_src_indices_orig_pos[0]].points_idx]++;
 
-  for (unsigned i = 1; i < total_remote_src_indices; ++i) {
+  for (size_t i = 1; i < total_remote_src_indices; ++i) {
 
     if (remote_src_indices[i] != remote_src_indices[i-1]) {
 
@@ -2576,12 +2576,12 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
 
   // distribute all non-halo global source indices among the source processes
   unsigned num_subdomains = yac_get_num_subdomains(domain);
-  unsigned total_num_src_indices = 0;
+  size_t total_num_src_indices = 0;
 
-  for (unsigned i = 0; i < num_subdomains; ++i) {
-    total_num_src_indices += yac_get_subdomain_data_size(domain, i, location);
-    total_num_src_indices -= yac_get_num_total_halo_points(domain, i, location);
-  }
+  for (unsigned i = 0; i < num_subdomains; ++i)
+    total_num_src_indices +=
+      (size_t)(yac_get_subdomain_data_size(domain, i, location) -
+               yac_get_num_total_halo_points(domain, i, location));
 
   int * src_indices = xmalloc(total_num_src_indices * sizeof(*src_indices));
   int * ranks = xmalloc(total_num_src_indices * sizeof(*ranks));
@@ -2596,7 +2596,7 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
     offset -= yac_get_num_total_halo_points(domain, i, location);
   }
 
-  for (unsigned i = 0; i < total_num_src_indices; ++i) {
+  for (size_t i = 0; i < total_num_src_indices; ++i) {
 
     ranks[i] = compute_bucket(src_indices[i], comm_size);
     num_points_per_rank[ranks[i]] += 2;
@@ -2607,7 +2607,7 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
 
   int * send_buffer = xmalloc(2 * total_num_src_indices * sizeof(*send_buffer));
 
-  for (unsigned i = 0; i < total_num_src_indices; ++i) {
+  for (size_t i = 0; i < total_num_src_indices; ++i) {
     send_buffer[2 * i + 0] = src_indices[i];
     send_buffer[2 * i + 1] = comm_rank;
   }

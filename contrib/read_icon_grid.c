@@ -604,7 +604,7 @@ void read_icon_grid_information_parallel(
   {
     memcpy(core_vertices, dist_vertex_of_cell,
            num_core_vertices * sizeof(*core_vertices));
-    yac_quicksort_index(core_vertices, num_core_vertices, NULL);
+    yac_quicksort_index(core_vertices, (size_t)num_core_vertices, NULL);
     yac_remove_duplicates_int(core_vertices, &num_core_vertices);
     core_vertices =
       realloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
@@ -689,7 +689,7 @@ void read_icon_grid_information_parallel(
     int * tmp_cells = cells_of_vertex_core;
     unsigned num_tmp_cells = num_core_vertices * 6;
 
-    yac_quicksort_index(tmp_cells, num_tmp_cells, NULL);
+    yac_quicksort_index(tmp_cells, (size_t)num_tmp_cells, NULL);
     yac_remove_duplicates_int(tmp_cells, &num_tmp_cells);
 
     if ((num_tmp_cells > 0) && (tmp_cells[0] == -1)) {
@@ -812,7 +812,8 @@ void read_icon_grid_information_parallel(
     free(recv_count);
     free(send_count);
 
-    yac_quicksort_index(all_local_vertices, num_all_local_vertices, NULL);
+    yac_quicksort_index(
+      all_local_vertices, (size_t)num_all_local_vertices, NULL);
     yac_remove_duplicates_int(all_local_vertices, &num_all_local_vertices);
   }
 
@@ -892,22 +893,18 @@ void read_icon_grid_information_parallel(
 
   // convert global ids within all_cell_to_vertex into local ids
   {
-    int * permutation =
-      xmalloc(3 * (num_local_cells + num_halo_cells) * sizeof(*permutation));
-    for (unsigned i = 0; i < 3 * (num_local_cells + num_halo_cells); ++i)
-      permutation[i] = i;
+    size_t vertex_count = (size_t)(3 * (num_local_cells + num_halo_cells));
+    int * permutation = xmalloc(vertex_count * sizeof(*permutation));
+    for (size_t i = 0; i < vertex_count; ++i) permutation[i] = (int)i;
 
-    yac_quicksort_index(
-      all_cell_to_vertex, (num_local_cells + num_halo_cells) * 3, permutation);
+    yac_quicksort_index(all_cell_to_vertex, vertex_count, permutation);
 
-    for (unsigned i = 0, j = 0; i < (num_local_cells + num_halo_cells) * 3; ++i) {
+    for (size_t i = 0, j = 0; i < vertex_count; ++i) {
       while (all_local_vertices[j] != all_cell_to_vertex[i]) ++j;
-      all_cell_to_vertex[i] = j;
+      all_cell_to_vertex[i] = (int)j;
     }
 
-    yac_quicksort_index(permutation, (num_local_cells + num_halo_cells) * 3,
-                        all_cell_to_vertex);
-
+    yac_quicksort_index(permutation, vertex_count, all_cell_to_vertex);
     free(permutation);
   }
 

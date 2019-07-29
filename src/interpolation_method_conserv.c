@@ -1365,7 +1365,7 @@ static void convert_remote_src_cell_gradients(
     global_ids_to_convert_pos[i] = (int)i;
   }
 
-  yac_quicksort_index(global_ids_to_convert, (int)num_global_ids_to_convert,
+  yac_quicksort_index(global_ids_to_convert, num_global_ids_to_convert,
                       global_ids_to_convert_pos);
 
   for (size_t i = 0, j = 0; i < num_global_ids_to_convert; ++i) {
@@ -3456,7 +3456,7 @@ static void alltoallv_master_ranks_callback(
     master_ranks[i] = recv_buffer[2*i+1];
   }
 
-  yac_quicksort_index(tgt_global_id, num_tgt_points, master_ranks);
+  yac_quicksort_index(tgt_global_id, (size_t)num_tgt_points, master_ranks);
 
   struct weight_provenance * weight_provenance = search_data->weight_provenance;
   unsigned num_cells = search_data->num_cells;

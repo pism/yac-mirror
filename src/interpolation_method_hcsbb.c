@@ -2449,8 +2449,7 @@ static void adjust_src_point_data(
     }
 
     // sort global ids
-    yac_quicksort_index(
-      tmp_global_ids, (int)num_tmp_global_ids, orig_pos);
+    yac_quicksort_index(tmp_global_ids, num_tmp_global_ids, orig_pos);
 
     // match the tmp_global_ids with the global_ids from the data_request
     for (size_t j = 0, k = 0; j < num_tmp_global_ids; ++j) {
@@ -2464,8 +2463,7 @@ static void adjust_src_point_data(
     }
 
     // get results into original order
-    yac_quicksort_index(
-      orig_pos, (int)num_tmp_global_ids, tmp_global_ids);
+    yac_quicksort_index(orig_pos, num_tmp_global_ids, tmp_global_ids);
 
     num_tmp_global_ids = 0;
 
@@ -2515,8 +2513,7 @@ static void adjust_patch_data(
     }
 
     // sort global ids
-    yac_quicksort_index(
-      tmp_global_ids, (int)num_tmp_global_ids, orig_pos);
+    yac_quicksort_index(tmp_global_ids, num_tmp_global_ids, orig_pos);
 
     // match the tmp_global_ids with the global_ids from the data_request
     for (size_t j = 0, k = 0; j < num_tmp_global_ids; ++j) {
@@ -2530,8 +2527,7 @@ static void adjust_patch_data(
     }
 
     // get results into original order
-    yac_quicksort_index(
-      orig_pos, (int)num_tmp_global_ids, tmp_global_ids);
+    yac_quicksort_index(orig_pos, num_tmp_global_ids, tmp_global_ids);
 
     num_tmp_global_ids = 0;
 
@@ -2565,8 +2561,7 @@ static void adjust_patch_data(
           curr_d_data_src_point[j].src_point.global_id;
 
     // sort global ids
-    yac_quicksort_index(
-      tmp_global_ids, (int)num_tmp_global_ids, orig_pos);
+    yac_quicksort_index(tmp_global_ids, num_tmp_global_ids, orig_pos);
 
     // match the tmp_global_ids with the global_ids from the data_request
     for (size_t j = 0, k = 0; j < num_tmp_global_ids; ++j) {
@@ -2580,8 +2575,7 @@ static void adjust_patch_data(
     }
 
     // get results into original order
-    yac_quicksort_index(
-      orig_pos, (int)num_tmp_global_ids, tmp_global_ids);
+    yac_quicksort_index(orig_pos, num_tmp_global_ids, tmp_global_ids);
 
     num_tmp_global_ids = 0;
 

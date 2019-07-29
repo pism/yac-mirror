@@ -118,7 +118,7 @@ void yac_components_new(char const ** names, unsigned num_names,
     idx[i] = i;
   }
 
-  yac_quicksort_index((int*)global_comp_ids, num_names, idx);
+  yac_quicksort_index((int*)global_comp_ids, (size_t)num_names, idx);
 
   // check for duplicated component ids
   for (unsigned i = 1; i < num_names; ++i) {

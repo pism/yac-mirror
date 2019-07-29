@@ -62,7 +62,7 @@ int main (void) {
    }
 #endif
 
-   yac_quicksort_index ( a, len, idx );
+   yac_quicksort_index ( a, (size_t)len, idx );
 
    for (i = 0; i < len; ++i) {
 

@@ -1053,7 +1053,8 @@ void global_search_receive_results_cont_callback(
           num_matching_cells * sizeof(*matching_global_cell_ids));
 
    // the input data to match_global_ids needs to sorted
-   yac_quicksort_index(matching_global_cell_ids, num_matching_cells, NULL);
+   yac_quicksort_index(
+      matching_global_cell_ids, (size_t)num_matching_cells, NULL);
 
    unsigned num_subdomains, i, offset;
 

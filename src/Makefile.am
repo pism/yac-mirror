@@ -156,6 +156,7 @@ libyac_a_SOURCES =                              \
         points.c                                \
         points.h                                \
         quicksort.c                             \
+        quicksort_template.h                    \
         search.h                                \
         sphere_part.c                           \
         sphere_part.h                           \

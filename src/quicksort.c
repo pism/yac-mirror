@@ -1,7 +1,7 @@
 /**
  * @file quicksort.c
  *
- * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ * @copyright Copyright  (C)  2019 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *
  * @version 1.0
@@ -52,137 +52,10 @@
   * @param[out]     idx          old index of sorted returned a
   *
  **/
-
-void yac_quicksort_index ( int * a, int n, int * idx) {
-
-  int pointer_inc = 64;
-  int pointer_size;
-
-  int * stackl;
-  int * stackr;
-
-  int i, j, k, l, r, s;
-  int ww;
-  int w, x;
-
-  /*  Initialization */
-
-  pointer_size = pointer_inc;
-
-  stackl = xmalloc ( pointer_size * sizeof(stackl[0]) );
-  stackr = xmalloc ( pointer_size * sizeof(stackr[0]) );
-
-  s = 0;
-  stackl[0] = 0;
-  stackr[0] = n-1;
-
-  /*  Start sorting
-            
-  ... keep taking the top request from the stack until s = 0.
-
-  */
-
-  while  ( s > -1 ) {
-
-    l = stackl[s];
-    r = stackr[s];
-    s = s - 1;
-
-    /* ... keep splitting a[l], ... ,a[r] until l>= r. */
-
-    while ( l < r ) {
-
-      i = l;
-      j = r;
-      k = (l+r) / 2;
-      x = a[k];
-
-      /* Search from lower end */
-
-      for (;;) {
-        for (;;) {
-          if ( a[i] < x ) {
-            i = i + 1;
-          }
-          else break;
-        }
-
-        /* Search from upper end */
-
-        for (;;) {
-          if ( x < a[j] ) {
-            j = j - 1;
-          }
-          else break;
-        }
-
-        /* Swap positions i & j */
-
-        if ( i <= j ) {
-
-        w      = a[i];
-        a[i]   = a[j];        
-        a[j]   = w;
-
-        if (idx != NULL) {
-           ww     = idx[i];
-           idx[i] = idx[j];
-           idx[j] = ww;
-        }
-
-        i = i + 1;
-        j = j - 1;
-
-        if ( i > j ) break;
-      }
-      else break;
-      }
-
-      if ( j-l >= r-i ) {
-
-      if ( l < j ) {
-
-      if ( s > pointer_size ) {
-        pointer_size = pointer_size + pointer_inc;
-        stackl = xrealloc (stackl, pointer_size * sizeof(stackl[0]) );
-        stackr = xrealloc (stackr, pointer_size * sizeof(stackr[0]) );
-      }
-
-      s = s + 1;
-      stackl[s] = l;
-      stackr[s] = j;
-
-      }
-
-      l = i;
-
-      }
-
-      else {
-
-      if ( i < r ) {
-
-      if ( s > pointer_size ) {
-        pointer_size = pointer_size + pointer_inc;
-        stackl = xrealloc (stackl, pointer_size * sizeof(stackl[0]) );
-        stackr = xrealloc (stackr, pointer_size * sizeof(stackr[0]) );
-      }
-
-      s = s + 1;
-      stackl[s] = i;
-      stackr[s] = r;
-
-      }
-
-      r = j;
-
-      }
-
-    } /* ( l < r ) */
-
-  } /* ( s /= 0 ) */
-
-  free(stackl);
-  free(stackr);
-}
-
+#define YAC_QSORT_ARRAY_TYPE int
+#define YAC_QSORT_INDEX_TYPE int
+#define YAC_QSORT_NAME yac_quicksort_index
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE

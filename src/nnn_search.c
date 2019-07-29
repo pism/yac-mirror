@@ -397,7 +397,7 @@ static struct request_point * generate_request_points(
       sorted_global_ids, global_ids, num_points * sizeof(*sorted_global_ids));
     *reorder_idx = xmalloc(num_points * sizeof(**reorder_idx));
     for (size_t i = 0; i < num_points; ++i) (*reorder_idx)[i] = (int)i;
-    yac_quicksort_index(sorted_global_ids, (int)num_points, *reorder_idx);
+    yac_quicksort_index(sorted_global_ids, num_points, *reorder_idx);
     free(sorted_global_ids);
     qsort(request_points, num_points, sizeof(*request_points),
           compare_request_points);

@@ -941,7 +941,8 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
     // sort global ids for each fixed value
     for (unsigned i = 0; i < temp_interp_data->num_fixed; ++i)
       yac_quicksort_index(temp_interp_data->fixed[i].tgt_indices,
-                          temp_interp_data->fixed[i].num_points, NULL);
+                          (size_t)(temp_interp_data->fixed[i].num_points),
+                          NULL);
 
     // for all subdomains
     for (unsigned subdomain_idx = 0;
@@ -1004,7 +1005,7 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
               yac_quicksort_index(
                 (int*)(mapping_on_tgt->fixed.tgt_indices +
                        temp_num_tgt_indices),
-                mapping_on_tgt->fixed.num_points_per_value[i], NULL);
+                (size_t)(mapping_on_tgt->fixed.num_points_per_value[i]), NULL);
           temp_num_tgt_indices += mapping_on_tgt->fixed.num_points_per_value[i];
 
           if (i != temp_num_values) {
@@ -1184,7 +1185,7 @@ static void unpack_link_data(
   unsigned * matching_ids_idx =
     xmalloc(num_packed_links * sizeof(*matching_ids_idx));
 
-  yac_quicksort_index(global_target_ids, (int)num_packed_links, orig_pos);
+  yac_quicksort_index(global_target_ids, num_packed_links, orig_pos);
 
   struct domain * local_domain = temp_interp_data->local_domain;
   unsigned num_subdomains =

@@ -517,13 +517,14 @@ void yac_remove_points(int * global_ids, unsigned * num_global_ids,
                        int ** remaining_points) {
 
   // sort global ids
-  yac_quicksort_index(global_ids_to_remove, num_global_ids_to_remove, NULL);
+  yac_quicksort_index(
+    global_ids_to_remove, (size_t)num_global_ids_to_remove, NULL);
 
   unsigned old_num_global_ids = *num_global_ids;
 
   int * permutation = xmalloc(old_num_global_ids * sizeof(*permutation));
   for (unsigned i = 0; i < old_num_global_ids; ++i) permutation[i] = i;
-  yac_quicksort_index(global_ids, old_num_global_ids, permutation);
+  yac_quicksort_index(global_ids, (size_t)old_num_global_ids, permutation);
 
   unsigned new_num_global_ids = old_num_global_ids;
   for (unsigned i = 0, j = 0; i < old_num_global_ids; ++i) {
@@ -536,7 +537,7 @@ void yac_remove_points(int * global_ids, unsigned * num_global_ids,
     }
   }
 
-  yac_quicksort_index(permutation, old_num_global_ids, global_ids);
+  yac_quicksort_index(permutation, (size_t)old_num_global_ids, global_ids);
 
   *remaining_points = permutation;
   *num_global_ids = new_num_global_ids;

@@ -717,7 +717,7 @@ int yac_pack_domain(
     flag_has_overlap = 1;
 
     // sort local ids
-    yac_quicksort_index((int*)local_cell_ids, (int)num_local_cell_ids, NULL);
+    yac_quicksort_index((int*)local_cell_ids, num_local_cell_ids, NULL);
 
     // remove duplicated local ids
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);

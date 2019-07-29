@@ -742,7 +742,7 @@ collect_target_requests_barrier_callback(struct communicator * comm,
          collected_global_ids_idx[i] = (int)i;
 
       yac_quicksort_index(
-         collected_global_ids, total_num_points, collected_global_ids_idx);
+         collected_global_ids, (size_t)total_num_points, collected_global_ids_idx);
       unsigned new_total_num_points = total_num_points;
 
       for (unsigned i = 1; i < total_num_points; ++i) {
@@ -751,8 +751,8 @@ collect_target_requests_barrier_callback(struct communicator * comm,
             new_total_num_points--;
          }
       }
-      yac_quicksort_index(
-         collected_global_ids_idx, total_num_points, collected_global_ids);
+      yac_quicksort_index(collected_global_ids_idx, (size_t)total_num_points,
+                          collected_global_ids);
 
       // if there are duplicated global ids
       if (new_total_num_points != total_num_points) {
@@ -944,8 +944,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    for (unsigned i = 0; i< total_num_interpolated_points; ++i)
       global_id_idx[i] = i;
 
-   yac_quicksort_index(collected_global_ids, total_num_interpolated_points,
-                       global_id_idx);
+   yac_quicksort_index(collected_global_ids,
+                       (size_t)total_num_interpolated_points, global_id_idx);
 
    //---------------------------------------------------------------------
    // return to the target processes the global ids of the points that are
@@ -1034,7 +1034,7 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
      if (send_msgs[i].rank >= size) send_msgs[i].rank -= size;
 
    // bring collected_global_ids into original order
-   yac_quicksort_index(global_id_idx, total_num_interpolated_points,
+   yac_quicksort_index(global_id_idx, (size_t)total_num_interpolated_points,
                        collected_global_ids);
 
    free(global_id_idx);
@@ -1141,7 +1141,7 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
       }
 
       // sort the global ids (required by matching_global_ids_idx)
-      yac_quicksort_index(buffer, num_points_per_pointset[j],
+      yac_quicksort_index(buffer, (size_t)(num_points_per_pointset[j]),
                           global_ids_sort_idx);
 
       for (unsigned k = 0; k < interp_src->interp_data->num_subdomains; ++k) {
@@ -1751,12 +1751,12 @@ exchange_halo_requests_target(
 
     int * global_src_indices = data_request[i].global_ids;
     int * src_ranks = data_request[i].ranks;
-    unsigned num_global_src_indices = data_request[i].num_values;
+    size_t num_global_src_indices = (size_t)(data_request[i].num_values);
 
     // sort request points by global indices, which makes lookup easier
     yac_quicksort_index(global_src_indices, num_global_src_indices, src_ranks);
 
-    for (unsigned k = 0; k < num_global_src_indices; ++k) {
+    for (size_t k = 0; k < num_global_src_indices; ++k) {
 
       if ((k > 0) && (global_src_indices[k] == global_src_indices[k-1]))
         continue;

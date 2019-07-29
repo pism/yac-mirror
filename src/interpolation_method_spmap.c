@@ -758,10 +758,10 @@ check_for_remote_points(unsigned * num_remote_points,
                         unsigned num_interpolated_points,
                         unsigned comm_rank) {
 
-  unsigned tmp_num_remote_points = 0;
+  size_t tmp_num_remote_points = 0;
 
   for (unsigned i = 0; i < num_interpolated_points; ++i)
-    tmp_num_remote_points += results[i].num_src;
+    tmp_num_remote_points += (size_t)(results[i].num_src);
 
   int * tmp_remote_points =
     xmalloc(tmp_num_remote_points * sizeof(*tmp_remote_points));
@@ -785,8 +785,8 @@ check_for_remote_points(unsigned * num_remote_points,
                       (int*)tmp_remote_point_ranks);
 
   // remote duplicated entries
-  unsigned j = tmp_num_remote_points > 0;
-  for (unsigned i = 1; i < tmp_num_remote_points; ++i) {
+  size_t j = tmp_num_remote_points > 0;
+  for (size_t i = 1; i < tmp_num_remote_points; ++i) {
     if (tmp_remote_points[i] == tmp_remote_points[i-1]) continue;
     if (i != j) {
       tmp_remote_points[j] = tmp_remote_points[i];
@@ -795,7 +795,7 @@ check_for_remote_points(unsigned * num_remote_points,
     ++j;
   }
 
-  *num_remote_points = j;
+  *num_remote_points = (unsigned)j;
   *remote_points =
     xrealloc(tmp_remote_points,
              tmp_num_remote_points * sizeof(*tmp_remote_points));
@@ -1110,7 +1110,7 @@ remove_duplicated_src_points(struct dist_dir_data * dist_dir_data,
   for (unsigned i = 0; i < num_dist_dir_data; ++i) {
 
     yac_quicksort_index(dist_dir_data[i].src_global_ids,
-                        dist_dir_data[i].num_src,
+                        (size_t)(dist_dir_data[i].num_src),
                         (int*)(dist_dir_data[i].src_owner));
     unsigned tmp_num_src = dist_dir_data[i].num_src > 0;
     for (unsigned j = 1; j < dist_dir_data[i].num_src; ++j) {
