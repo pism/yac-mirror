@@ -230,11 +230,14 @@ int main(int argc, char *argv[]) {
       points_set_src[0] = points_per_subdomain_src[0];
       points_set_src[1] = points_per_subdomain_src[1];
 
+      struct component * component = NULL;
+      unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
       if (my_rank_src == 0)
-         field_src = yac_coupling_field_new("source field", 0, &domain_src,
+         field_src = yac_coupling_field_new("source field", local_comp_id, &domain_src,
                                             points_set_src, NULL, 1);
       else
-         field_src = yac_coupling_field_new("source field", 0, &domain_src,
+         field_src = yac_coupling_field_new("source field", local_comp_id, &domain_src,
                                             points_set_src, NULL, 1);
    }
 
@@ -330,9 +333,12 @@ int main(int argc, char *argv[]) {
       points_per_subdomain_tgt[0] = &points_tgt;
       points_set_tgt[0] = points_per_subdomain_tgt;
 
+      struct component * component = NULL;
+      unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
       field_tgt =
-         yac_coupling_field_new("target field", 1, &domain_tgt, points_set_tgt,
-                                NULL, 1);
+         yac_coupling_field_new("target field", local_comp_id, &domain_tgt,
+                                points_set_tgt, NULL, 1);
    }
 
    //---------------------------------------------

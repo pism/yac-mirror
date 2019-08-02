@@ -245,10 +245,13 @@ static void source_main(struct communicator * global_comm,
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
    struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
 
+   struct component * component = NULL;
+   unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
    if (my_rank == 0)
-      field = yac_coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
+      field = yac_coupling_field_new("source field", local_comp_id, &domain, points_set, NULL, 1);
    else
-      field = yac_coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
+      field = yac_coupling_field_new("source field", local_comp_id, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
@@ -456,11 +459,15 @@ static void target_main(struct communicator * global_comm,
 
    yac_init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
 
+   struct component * component = NULL;
+   unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
    struct coupling_field * field;
    struct points * points_per_subdomain[1] = {&points};
    struct points ** points_set[1] = {points_per_subdomain};
 
-   field = yac_coupling_field_new("target field", 1, &domain, points_set, NULL, 1);
+   field = yac_coupling_field_new("target field", local_comp_id, &domain,
+                                  points_set, NULL, 1);
 
    //---------------------------
    // set up field interpolation

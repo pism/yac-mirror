@@ -271,7 +271,10 @@ static void submain_tgt(struct communicator * global_comm,
        {mask_cell+1, mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = yac_coupling_field_new("field 2", 0, &domain, points_set, mask_set, 3);
+   struct component * component = NULL;
+   unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
+   field = yac_coupling_field_new("field 2", local_comp_id, &domain, points_set, mask_set, 3);
 
    { // test interpolation using a target mask (TGT_NO_INTERP)
      // locally no points coordinates are given
@@ -722,7 +725,10 @@ static void submain_src(struct communicator * global_comm,
       {{mask_corner+0, mask_edge+0},{mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = yac_coupling_field_new("field 1", 0, &domain, points_set, mask_set, 2);
+   struct component * component = NULL;
+   unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
+   field = yac_coupling_field_new("field 1", local_comp_id, &domain, points_set, mask_set, 2);
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
 

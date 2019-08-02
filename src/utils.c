@@ -53,8 +53,11 @@ void * yac_unique_id_to_pointer(unsigned id) {
 
    if (id < pointer_lookup_table_size)
       return pointer_lookup_table[id];
-   else
+   else {
+      yac_internal_abort_message(
+        "ERROR(yac_unique_id_to_pointer): invalid id", __FILE__, __LINE__);
       return NULL;
+   }
 }
 
 void yac_free_pointer_unique_lookup() {

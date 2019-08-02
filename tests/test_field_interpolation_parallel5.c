@@ -314,7 +314,10 @@ static void submain_tgt(struct communicator * global_comm,
 
    struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
 
-   field = yac_coupling_field_new("field 2", 0, &domain, points_set, NULL, 1);
+   struct component * component = NULL;
+   unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
+   field = yac_coupling_field_new("field 2", local_comp_id, &domain, points_set, NULL, 1);
 
    { // test interpolation
 
@@ -476,7 +479,10 @@ static void submain_src(struct communicator * global_comm,
    struct points **
     points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
 
-   field = yac_coupling_field_new("field 1", 0, &domain, points_set, NULL, 1);
+   struct component * component = NULL;
+   unsigned local_comp_id = yac_pointer_to_unique_id((void*)component);
+
+   field = yac_coupling_field_new("field 1", local_comp_id, &domain, points_set, NULL, 1);
 
    { // test interpolation using weights from file and avg
 
