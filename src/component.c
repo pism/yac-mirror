@@ -93,7 +93,7 @@ void yac_components_new(char const ** names, unsigned num_names,
    else yac_internal_abort_message(
      "ERROR: yac_component_new can only be called once", __FILE__, __LINE__ );
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
   int total_num_components = yac_xml_get_number_of_components();
 #else
   int total_num_components = num_names;
@@ -104,7 +104,7 @@ void yac_components_new(char const ** names, unsigned num_names,
 
   // for all names get component ids from xml
   for (unsigned i = 0; i < num_names; ++i) {
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
     global_comp_ids[i] = yac_xml_get_component_id_by_component_name(names[i]);
 #else
     global_comp_ids[i] = yac_hash(names[i]);
@@ -131,7 +131,7 @@ void yac_components_new(char const ** names, unsigned num_names,
   // for all components in xml
   for (int i = 0; i < total_num_components; ++i) {
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
     int curr_comp_id = yac_xml_get_component_id(i);
 #else
     int curr_comp_id = global_comp_ids[i];

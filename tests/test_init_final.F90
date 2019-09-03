@@ -30,7 +30,7 @@
 !  along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
-! #include "yac_config.h"
+#include "yac_config.h"
 #include "test_macros.inc"
 
 program test_init_finalize
@@ -40,7 +40,7 @@ program test_init_finalize
                                 yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
 #ifdef VERBOSE
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   include 'mpif.h'
 #endif
 #endif
@@ -54,7 +54,7 @@ program test_init_finalize
   integer  :: npes, mype
 #endif
 #ifdef VERBOSE
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   integer  :: ierror
   integer  :: local_communicator
 #endif
@@ -70,7 +70,7 @@ program test_init_finalize
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   call yac_fget_localcomm ( local_communicator, comp_id )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )

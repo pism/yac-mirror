@@ -41,7 +41,7 @@
 
 #define EXACT
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #endif
 
@@ -105,7 +105,7 @@ static void setup_process_config();
 /* -------------------------------------------------------------------- */
 
 int main (void) {
-#if defined (USE_MPI) && defined (USE_XML2) && defined(HAVE_C_NETCDF)
+#if defined (YAC_MPI_ENABLED) && defined (YAC_XML_ENABLED) && defined(YAC_NETCDF_ENABLED)
 
   setup_process_config();
 

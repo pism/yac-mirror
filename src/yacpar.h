@@ -46,7 +46,7 @@
 
 #include "yac_config.h"
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #endif
 

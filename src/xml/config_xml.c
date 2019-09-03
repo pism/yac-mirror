@@ -42,7 +42,7 @@
 #include "config_xml.h"
 #include "interpolation_enum.h"
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 
 //* macros and constants representing xml elements and attributes *************/
 

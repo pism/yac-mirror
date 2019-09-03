@@ -38,7 +38,7 @@
 
 #include "yac_config.h"
 
-#if defined USE_MPI && defined USE_XML2
+#if defined YAC_MPI_ENABLED && defined YAC_XML_ENABLED
 
 #include <mpi.h>
 #include <stdlib.h>

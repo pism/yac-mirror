@@ -37,7 +37,7 @@
 
 #include "yac_config.h"
 
-#if defined USE_MPI && defined HAVE_C_NETCDF
+#if defined YAC_MPI_ENABLED && defined YAC_NETCDF_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -64,7 +64,7 @@ const int num_steps = 1;
 
 int main () {
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 
   // Initialisation of MPI
 
@@ -441,7 +441,7 @@ int main () {
 
   return EXIT_FAILURE;
 
-#endif // USE_XML2
+#endif // YAC_XML_ENABLED
 }
 
 #else

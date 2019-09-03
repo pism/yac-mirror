@@ -52,10 +52,10 @@
  */
 #ifndef PPM_CORE_H
 #define PPM_CORE_H
-#ifdef HAVE_CONFIG_H
-#include <config.h>
-#endif
-#ifdef USE_MPI
+
+#include "yac_config.h"
+
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #else
 /**

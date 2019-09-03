@@ -38,7 +38,7 @@
 
 #define EXACT
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #endif
 
@@ -83,7 +83,7 @@ int * owner_local;
 
 int * field_id;
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 static void dummy_compA ();
 static void dummy_compB ();
 #endif
@@ -92,7 +92,7 @@ static void dummy_compB ();
 
 int main (void) {
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   int size, rank;
 
   MPI_Init (0, NULL);
@@ -122,7 +122,7 @@ int main (void) {
 
 /* -------------------------------------------------------------------- */
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 struct point_with_index {
 

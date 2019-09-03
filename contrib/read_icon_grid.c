@@ -329,7 +329,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
    free(vertex_of_cell);
 }
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 
 // taken from scales-ppm library
 // https://www.dkrz.de/redmine/projects/scales-ppm
@@ -948,7 +948,7 @@ void read_icon_grid_information_parallel(
   *y_cells = cell_lat;
   *cell_msk = cell_mask;
 }
-#endif // USE_MPI
+#endif // YAC_MPI_ENABLED
 
 struct grid * read_icon_grid (char * filename) {
 

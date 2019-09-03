@@ -53,7 +53,7 @@
  * Code:
  */
 #ifdef HAVE_CONFIG_H
-#include <config.h>
+#include "config.h"
 #endif
 #include <stdio.h>
 #if defined __clang__
@@ -86,7 +86,7 @@ void
 SymPrefix(set_default_comm)(MPI_Comm comm)
 {
   MPI_Fint comm_f;
-#if defined(USE_MPI)
+#if defined(YAC_MPI_ENABLED)
   comm_f = MPI_Comm_c2f(comm);
 #else
   comm_f = comm;
@@ -100,7 +100,7 @@ SymPrefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
 {
   int flag = 0;
   fprintf(stderr, "Fatal error in %s, line %d: %s\n", source, line, msg);
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
 #if defined (__xlC__) && defined (_AIX)
 #pragma omp critical
 #endif

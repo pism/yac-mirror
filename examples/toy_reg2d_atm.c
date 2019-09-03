@@ -45,7 +45,7 @@
  *     T21, T31, T42, T63, T85, T106, T127, T159, T255
  */
 
-#if defined USE_MPI
+#if defined YAC_MPI_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -68,7 +68,7 @@
 
 int main (int argc, char *argv[]) {
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 
   // Initialisation of MPI
 
@@ -670,7 +670,7 @@ int main (int argc, char *argv[]) {
 
   return EXIT_FAILURE;
 
-#endif // USE_XML2
+#endif // YAC_XML_ENABLED
 }
 
 #else

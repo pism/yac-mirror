@@ -48,9 +48,6 @@
 #ifdef HAVE_CONFIG_H
 // Get the definition of the lapack interface macros.
 #include "config.h"
-#else
-// Use Fortran lapack if there is no config.h.
-#define HAVE_FORTRAN_LAPACK 1
 #endif
 
 #if defined HAVE_MKL_LAPACKE

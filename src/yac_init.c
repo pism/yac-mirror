@@ -47,11 +47,11 @@ struct communicator * yac_world_comm = NULL;
 void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   /* Get the XML configuration tree */
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
   yac_xml_init_config_xml ( xml_filename , schema_filename );
 #endif
 
-#ifdef USE_MPI 
+#ifdef YAC_MPI_ENABLED
   /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
   yac_world_comm = yac_mpi_comm_new();
 #else

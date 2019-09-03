@@ -1,8 +1,8 @@
-! #include "yac_config.h"
+#include "yac_config.h"
 
 PROGRAM dummy_atmosphere
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   USE mpi
 #endif
 
@@ -70,7 +70,7 @@ PROGRAM dummy_atmosphere
 
   INTEGER :: local_comm, npes, rank
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   CALL mpi_init (ierror)
 #endif
 
@@ -89,7 +89,7 @@ PROGRAM dummy_atmosphere
   CALL yac_fget_localcomm ( local_comm, comp_id )
   print *, 'Local Comm', local_comm
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
 #else
@@ -378,7 +378,7 @@ PROGRAM dummy_atmosphere
 
   CALL yac_ffinalize
 
-#ifdef USE_MPI
+#ifdef YAC_MPI_ENABLED
   CALL mpi_finalize (ierror)
 #endif
 

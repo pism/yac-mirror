@@ -38,7 +38,7 @@
 
 #include "yac_config.h"
 
-#ifdef USE_XML2
+#ifdef YAC_XML_ENABLED
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>

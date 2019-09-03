@@ -1,8 +1,8 @@
 #ifndef YAC_CONFIG_H
 #define YAC_CONFIG_H
 
-#undef USE_MPI
-#undef HAVE_C_NETCDF
-#undef USE_XML2
+#undef YAC_MPI_ENABLED
+#undef YAC_NETCDF_ENABLED
+#undef YAC_XML_ENABLED
 
 #endif
