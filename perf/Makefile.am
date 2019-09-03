@@ -4,8 +4,8 @@ noinst_PROGRAMS =                \
         perf_test_point_search.x
 
 AM_DEFAULT_SOURCE_EXT = .c
-AM_CPPFLAGS = -I$(top_srcdir)/src
-LDADD = ../src/libyac.a $(LIBM)
+AM_CFLAGS = -I$(top_srcdir)/src
+LDADD = $(top_builddir)/src/libyac.a
 
 clean-local:
 	-rm -rf *.x.dSYM

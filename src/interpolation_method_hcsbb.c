@@ -1534,7 +1534,7 @@ static void compute_sb_coords(
   double * sb_coords, unsigned num_vertices, double triangle[3][3]) {
 
   double A[3][3];
-  int n = 3, nrhs = num_vertices, lda = n, ldx = n, ipiv[3], info;
+  lapack_int n = 3, nrhs = (lapack_int) num_vertices, lda = n, ldx = n, ipiv[3], info;
   memcpy(A, triangle, sizeof(A));
 
   // for a vertex v the spherical barycentric coordinates b are defined as
@@ -1544,7 +1544,7 @@ static void compute_sb_coords(
   // corners of the triangle
   // we compute b by solving this linear system using LAPACK
   if (0 < (info = LAPACKE_dgesv(LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
-                                &ipiv[0], sb_coords, ldx)))
+                                ipiv, sb_coords, ldx)))
     yac_internal_abort_message(
       "ERROR: internal error (could not solve linear 3x3 system)\n",
       __FILE__, __LINE__);
@@ -2983,38 +2983,33 @@ static void generate_gauss_legendre_points(
 
 static void inverse(double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
 
-// LAPACKE_dsytrf_work and LAPACKE_dsytri interfaces are currently not available
-// for ATLAS clapack
-#if defined HAVE_ATLAS_CLAPACK
-  int ipiv[HCSBB_NUM_SBB_COEFFS+1];
-  double work[HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS];
-
-  for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS+1; ++i) ipiv[i] = 0;
-  for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS; ++i)
-    work[i] = 0;
+// LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available (see yac_lapack_interface.h).
+#ifdef YAC_LAPACK_NO_DSYTR
+  lapack_int ipiv[HCSBB_NUM_SBB_COEFFS + 1] = {0};
+  double work[HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS] = {0};
 
   if (LAPACKE_dgetrf(
-        LAPACK_COL_MAJOR, HCSBB_NUM_SBB_COEFFS, HCSBB_NUM_SBB_COEFFS,
-        &(A[0][0]), HCSBB_NUM_SBB_COEFFS, &(ipiv[0])) != 0 )
+        LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS,
+        (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0], (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv) != 0 )
     yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
 
   if (LAPACKE_dgetri_work(
-        LAPACK_COL_MAJOR, HCSBB_NUM_SBB_COEFFS, &(A[0][0]),
-        HCSBB_NUM_SBB_COEFFS, &(ipiv[0]), &(work[0]),
-        HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS) != 0 )
+        LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0],
+        (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work,
+        (lapack_int) (HCSBB_NUM_SBB_COEFFS * HCSBB_NUM_SBB_COEFFS)) != 0 )
     yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 #else
-  int ipiv[HCSBB_NUM_SBB_COEFFS];
-  double work[HCSBB_NUM_SBB_COEFFS];
+  lapack_int ipiv[HCSBB_NUM_SBB_COEFFS] = {0};
+  double work[HCSBB_NUM_SBB_COEFFS] = {0};
 
   if (LAPACKE_dsytrf_work(
-        LAPACK_COL_MAJOR, 'L', HCSBB_NUM_SBB_COEFFS , &(A[0][0]) ,
-        HCSBB_NUM_SBB_COEFFS, &ipiv[0], work, HCSBB_NUM_SBB_COEFFS) != 0)
+        LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
+        (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work, (lapack_int) HCSBB_NUM_SBB_COEFFS) != 0)
     yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
 
   if (LAPACKE_dsytri_work(
-        LAPACK_COL_MAJOR, 'L', HCSBB_NUM_SBB_COEFFS , &(A[0][0]),
-        HCSBB_NUM_SBB_COEFFS, &ipiv[0], work) != 0)
+        LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
+        (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work) != 0)
     yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
 
   for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS; ++i)

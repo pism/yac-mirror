@@ -91,8 +91,8 @@ static void dummy_compB ();
 /* -------------------------------------------------------------------- */
 
 int main (void) {
-
 #ifdef YAC_MPI_ENABLED
+
   int size, rank;
 
   MPI_Init (0, NULL);
@@ -116,8 +116,15 @@ int main (void) {
   }
 
   MPI_Finalize ();
-#endif
 
+  return EXIT_SUCCESS;
+
+#else
+
+  printf ("Examples requires compiling with MPI.\n");
+  return EXIT_FAILURE;
+
+#endif
 }
 
 /* -------------------------------------------------------------------- */

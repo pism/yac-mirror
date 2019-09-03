@@ -1,8 +1,10 @@
 #!@SHELL@
 
-if test @MPI_ENABLED@ -eq 1; then
-  test x'@MPI_LAUNCH@' != xtrue || exit 77
-  @MPI_LAUNCH@ -n 1 ./test_def_points.x
-else
-  ./test_def_points.x
-fi
+# Do not run an MPI application without an MPI launcher:
+@TEST_MPI_FALSE@@HAVE_MPI_TRUE@exit 77
+
+# Run a non-MPI application without an MPI launcher:
+@TEST_MPI_FALSE@@HAVE_MPI_FALSE@./test_def_points.x
+
+# Run an MPI application with an MPI launcher:
+@TEST_MPI_TRUE@@MPI_LAUNCH@ -n 1 ./test_def_points.x

@@ -1,0 +1,7 @@
+Your MPI library has a serious defect in its implementation
+of external32 data packing. This is the only serialization guaranteed to be
+portable across different MPI communicators. You can switch to the regular data
+packing routines with the configure argument "--disable-mpi-pack-external".
+
+Alternatively, you can disable this test with the configure argument
+"--disable-mpi-checks" but this might result into a non-working YAC build.

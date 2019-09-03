@@ -797,8 +797,8 @@ void yac_set_polynomial_terms ( unsigned order, unsigned num_rows,
 void yac_get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
                                        double *PT, double *b, double*a ) {
 
-  int lwork = num_points * 64;
-  int nrhs  = 1;
+  lapack_int lwork = num_points * 64;
+  lapack_int nrhs  = 1;
 
   /* int lwork = MIN(num_coeff, num_points) * 64;
      work = xmalloc ( lwork * sizeof(*work) ); */
@@ -807,8 +807,10 @@ void yac_get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
 
   /* Fortran ordering */
 
-  int info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N', num_points, num_coeff,
-                                nrhs, PT, num_points, b, num_points, work, lwork);
+  lapack_int info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N',
+                                       (lapack_int) num_points, (lapack_int) num_coeff,
+                                       nrhs, PT, (lapack_int) num_points,
+                                       b, (lapack_int) num_points, work, lwork);
   if ( info != 0 ) yac_internal_abort_message("internal ERROR: dgels", __FILE__, __LINE__);
 
   memcpy ( a , b, num_coeff * sizeof(*b) );
@@ -1060,19 +1062,21 @@ double yac_patch_value_alt2 ( unsigned num_coeff, double *P, double *a ) {
 
 static void inverse ( double* A, int n ) {
 
-   int ipiv[n+1];
-   int info;
-   int lwork = n*n;
+   lapack_int ipiv[n + 1];
+   lapack_int info;
+   lapack_int lwork = (lapack_int) n * n;
 
    if ( n > 512 ) yac_internal_abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
 
    double work[lwork];
 
-   info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, n, n, A, n, ipiv);
+   info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, (lapack_int) n,
+                         (lapack_int) n, A, (lapack_int) n, ipiv);
    if ( info != 0 )
        yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
 
-   info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, n, A, n, ipiv, work, lwork);
+   info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, (lapack_int) n,
+                              A, (lapack_int) n, ipiv, work, lwork);
    if ( info != 0 )
        yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 

@@ -63,10 +63,6 @@
  */
 typedef int MPI_Comm;
 /**
- * fall back to int in case no MPI implementation was found
- */
-typedef int MPI_Fint;
-/**
  * provide value to use in case no actual communicators exist
  */
 enum {
@@ -82,7 +78,6 @@ enum {
 #  define  __attribute__(x)  /*NOTHING*/
 #endif
 #define XT_UNUSED(x) UNUSED_ ## x __attribute__((__unused__))
-
 
 /**
  * functions used as error handler must conform to this interface

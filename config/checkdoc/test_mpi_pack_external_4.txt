@@ -1,1 +1,0 @@
-test_mpi_pack_external_1.txt

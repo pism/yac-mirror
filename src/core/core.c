@@ -55,44 +55,19 @@
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
+
+#include <stdlib.h>
 #include <stdio.h>
-#if defined __clang__
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wreserved-id-macro"
-#pragma GCC diagnostic ignored "-Wstrict-prototypes"
-#endif
-#include <cfortran.h>
-#if defined __clang__
-#pragma GCC diagnostic pop
-#endif
 
 #include "core.h"
 #include "symprefix.h"
 
 MPI_Comm SymPrefix(default_comm) = MPI_COMM_WORLD;
 
-#define XT_F2C_Data COMMON_BLOCK(XT_F2C_DATA,xt_f2c_data)
-
-typedef struct
-{
-  MPI_Fint xt_default_comm;
-} XT_F2C_Def;
-
-COMMON_BLOCK_DEF(XT_F2C_Def,XT_F2C_Data);
-
-XT_F2C_Def XT_F2C_Data;
-
 void
 SymPrefix(set_default_comm)(MPI_Comm comm)
 {
-  MPI_Fint comm_f;
-#if defined(YAC_MPI_ENABLED)
-  comm_f = MPI_Comm_c2f(comm);
-#else
-  comm_f = comm;
-#endif
   SymPrefix(default_comm) = comm;
-  XT_F2C_Data.xt_default_comm = comm_f;
 }
 
 void
@@ -117,19 +92,6 @@ SymPrefix(restore_default_abort_handler)(void)
 {
   SymPrefix(abort) = SymPrefix(abort_default);
 }
-
-#if (defined __GNUC__ && __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ > 5))\
-  || (defined __clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wmissing-prototypes"
-#endif
-FCALLSCSUB0(SymPrefix(restore_default_abort_handler),
-            SYMPREFIX(RESTORE_DEFAULT_ABORT_HNDL),
-            symprefix(restore_default_abort_hndl))
-#if (defined __GNUC__ && __GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ > 5))\
-  || (defined __clang__)
-#pragma GCC diagnostic pop
-#endif
 
 /*
  * Local Variables:

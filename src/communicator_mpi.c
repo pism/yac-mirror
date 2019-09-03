@@ -34,7 +34,6 @@
  */
 
 #ifdef HAVE_CONFIG_H
-// Get the definition of the 'restrict' keyword.
 #include "config.h"
 #endif
 
@@ -53,7 +52,7 @@
 
 #ifdef YAC_MPI_ENABLED
 
-#ifndef WITHOUT_PACK_EXTERNAL
+#ifdef YAC_MPI_PACK_EXTERNAL
 static const char datarep[] = "external32";
 #endif
 
@@ -1815,7 +1814,7 @@ static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-#ifndef WITHOUT_PACK_EXTERNAL
+#ifdef YAC_MPI_PACK_EXTERNAL
    MPI_Aint asize;
 
    mpi_err_handler(MPI_Pack_external_size((char *)datarep, count,
@@ -1843,7 +1842,7 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-#ifndef WITHOUT_PACK_EXTERNAL
+#ifdef YAC_MPI_PACK_EXTERNAL
 
    MPI_Aint a_out_buffer_size = (MPI_Aint) out_buffer_size;
    MPI_Aint a_position        = (MPI_Aint)(*position);
@@ -1876,7 +1875,7 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-#ifndef WITHOUT_PACK_EXTERNAL
+#ifdef YAC_MPI_PACK_EXTERNAL
    MPI_Aint a_in_size = (MPI_Aint) in_size;
    MPI_Aint a_position = (MPI_Aint)(*position);
 

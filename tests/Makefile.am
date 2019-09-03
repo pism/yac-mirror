@@ -105,12 +105,12 @@ check_PROGRAMS +=                      \
         test_init_final.x              \
         test_version.x
 
-if XML_ENABLED
+if TEST_XML
 check_PROGRAMS +=         \
         test_config_xml.x
 endif
 
-if NETCDF_ENABLED
+if TEST_NETCDF
 check_PROGRAMS +=                        \
         test_field_interpolation.x       \
         test_interpolation_method_file.x \
@@ -120,7 +120,7 @@ check_PROGRAMS +=                        \
         test_sphere_part.x
 endif
 
-if MPI_ENABLED
+if TEST_MPI
 check_PROGRAMS +=                                         \
         test_communicator_mpi.x                           \
         test_field_interpolation_parallel1.x              \
@@ -139,7 +139,7 @@ check_PROGRAMS +=                                         \
         test_nnn_search_parallel1.x                       \
         test_nnn_search_parallel2.x
 
-if XML_ENABLED
+if TEST_XML
 check_PROGRAMS +=                      \
         test_couple_config_parallel1.x \
         test_couple_config_parallel2.x \
@@ -148,7 +148,7 @@ check_PROGRAMS +=                      \
         test_dummy_coupling_c.x
 endif
 
-if NETCDF_ENABLED
+if TEST_NETCDF
 check_PROGRAMS +=                            \
         test_field_interpolation_parallel5.x \
         test_field_interpolation_parallel6.x \
@@ -167,13 +167,13 @@ XFAIL_TESTS =                   \
         $(xfail_test_PROGRAMS_) \
         $(xfail_test_SCRIPTS_)
 
-AM_CFLAGS = -I$(top_srcdir)/src $(MPI_C_INCLUDE)
-AM_FCFLAGS = $(MPI_FC_INCLUDE)
+AM_CFLAGS = -I$(top_srcdir)/src $(MPI_CFLAGS)
+AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_FCFLAGS)
 
-LDADD_COMMON = $(top_builddir)/src/libyac.a $(LIBM) $(LAPACK_LIB) $(MTIME_C_LIB) $(XML2_C_LIB) $(NETCDF_C_LIB)
-LDADD = $(LDADD_COMMON) $(MPI_C_LIB)
+LDADD_COMMON = $(top_builddir)/src/libyac.a $(LAPACK_CLIBS) $(MTIME_CLIBS) $(XML2_CLIBS) $(NETCDF_CLIBS)
+LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
 
-if FORTRAN_MOD_UC
+if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
 else
 utest_mod = utest.$(FCMODEXT)
@@ -213,27 +213,27 @@ test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c
 
 test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_common.c test_common.h
 
-test_config_xml_x_CFLAGS = -I$(top_srcdir)/src $(XML2_C_INCLUDE)
+test_config_xml_x_CFLAGS = -I$(top_srcdir)/src $(XML2_CFLAGS)
 test_config_xml_x_SOURCES = test_config_xml.c tests.c
 
-test_couple_config_parallel1_x_CFLAGS = -I$(top_srcdir)/src $(XML2_C_INCLUDE) $(MPI_C_INCLUDE)
+test_couple_config_parallel1_x_CFLAGS = -I$(top_srcdir)/src $(XML2_CFLAGS) $(MPI_CFLAGS)
 test_couple_config_parallel1_x_SOURCES = test_couple_config_parallel1.c tests.c
 
-test_couple_config_parallel2_x_CFLAGS = -I$(top_srcdir)/src $(XML2_C_INCLUDE) $(MPI_C_INCLUDE)
+test_couple_config_parallel2_x_CFLAGS = -I$(top_srcdir)/src $(XML2_CFLAGS) $(MPI_CFLAGS)
 test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c test_couple_config_xml_string.h
 
-test_couple_config_parallel3_x_CFLAGS = -I$(top_srcdir)/src $(XML2_C_INCLUDE) $(MPI_C_INCLUDE)
+test_couple_config_parallel3_x_CFLAGS = -I$(top_srcdir)/src $(XML2_CFLAGS) $(MPI_CFLAGS)
 test_couple_config_parallel3_x_SOURCES = test_couple_config_parallel3.c tests.c test_couple_config_3_xml_string.h
 
-test_def_comps_x_SOURCES = test_def_comps.F90 utest.F90 test_macros.inc
+test_def_comps_x_SOURCES = test_def_comps.f90 utest.f90 test_macros.inc
 
-test_def_datetime_x_SOURCES = test_def_datetime.F90 utest.F90 test_macros.inc
+test_def_datetime_x_SOURCES = test_def_datetime.f90 utest.f90 test_macros.inc
 
-test_def_elements_x_SOURCES = test_def_elements.F90 utest.F90 test_macros.inc
+test_def_elements_x_SOURCES = test_def_elements.f90 utest.f90 test_macros.inc
 
-test_def_grid_x_SOURCES = test_def_grid.F90 utest.F90 test_macros.inc
+test_def_grid_x_SOURCES = test_def_grid.f90 utest.f90 test_macros.inc
 
-test_def_points_x_SOURCES = test_def_points.F90 utest.F90 test_macros.inc
+test_def_points_x_SOURCES = test_def_points.f90 utest.f90 test_macros.inc
 
 test_dep_list_x_SOURCES = test_dep_list.c tests.c test_common.c test_common.h
 
@@ -241,10 +241,10 @@ test_domain_x_SOURCES = test_domain.c tests.c
 
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c test_common.c test_common.h
 
-test_dummy_coupling_x_LDADD = $(LDADD_COMMON) $(MPI_FC_LIB)
-test_dummy_coupling_x_SOURCES = test_dummy_coupling.F90 utest.F90 test_macros.inc
+test_dummy_coupling_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
 
-test_events_x_CFLAGS = -I$(top_srcdir)/src $(MTIME_C_INCLUDE)
+test_events_x_CFLAGS = -I$(top_srcdir)/src $(MTIME_CFLAGS)
 test_events_x_SOURCES = test_events.c tests.c tests.h
 
 test_field_interpolation_parallel1_x_SOURCES = test_field_interpolation_parallel1.c tests.c test_common.c test_common.h
@@ -255,15 +255,15 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c
 
-test_field_interpolation_parallel5_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
+test_field_interpolation_parallel5_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_CFLAGS) $(MPI_CFLAGS)
 test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c weight_file_common.c weight_file_common.h tests.c
 
-test_field_interpolation_parallel6_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
+test_field_interpolation_parallel6_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_CFLAGS) $(MPI_CFLAGS)
 test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c weight_file_common.c weight_file_common.h tests.c
 
 test_field_interpolation_parallel7_x_SOURCES = test_field_interpolation_parallel7.c tests.c test_common.c test_common.h
 
-test_field_interpolation_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_C_INCLUDE)
+test_field_interpolation_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_CFLAGS)
 test_field_interpolation_x_SOURCES = test_field_interpolation.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
 
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c test_common.c test_common.h
@@ -290,8 +290,8 @@ test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c test_common.c te
 
 test_grid_x_SOURCES = test_grid.c tests.c test_common.c test_common.h
 
-test_init_final_x_LDADD = $(LDADD_COMMON) $(MPI_FC_LIB)
-test_init_final_x_SOURCES = test_init_final.F90 utest.F90 test_macros.inc
+test_init_final_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+test_init_final_x_SOURCES = test_init_final.f90 utest.f90 test_macros.inc
 
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
 
@@ -301,7 +301,7 @@ test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method
 
 test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
 
-test_interpolation_method_file_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_C_INCLUDE)
+test_interpolation_method_file_x_CFLAGS = -I$(top_srcdir)/src $(NETCDF_CFLAGS)
 test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c weight_file_common.c weight_file_common.h tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
 
 test_interpolation_method_hcsbb_x_SOURCES = test_interpolation_method_hcsbb.c tests.c test_common.c test_interpolation_method_common.c test_common.h test_interpolation_method_common.h
@@ -364,15 +364,15 @@ test_read_cube_csv_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib
 test_read_cube_csv_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_cube_csv_x_SOURCES = test_read_cube_csv.c tests.c
 
-test_read_fesom_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(NETCDF_C_INCLUDE)
+test_read_fesom_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(NETCDF_CFLAGS)
 test_read_fesom_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_fesom_x_SOURCES = test_read_fesom.c tests.c
 
-test_read_icon_parallel_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
+test_read_icon_parallel_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(NETCDF_CFLAGS) $(MPI_CFLAGS)
 test_read_icon_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_icon_parallel_x_SOURCES = test_read_icon_parallel.c tests.c test_common.c test_common.h
 
-test_read_icon_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(MPI_C_INCLUDE)
+test_read_icon_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(MPI_CFLAGS)
 test_read_icon_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_icon_x_SOURCES = test_read_icon.c tests.c test_common.c test_common.h
 
@@ -380,16 +380,13 @@ test_read_mpiom_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib
 test_read_mpiom_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c test_common.c test_common.h
 
-test_sphere_part_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(MPI_C_INCLUDE)
+test_sphere_part_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(MPI_CFLAGS)
 test_sphere_part_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_sphere_part_x_SOURCES = test_sphere_part.c tests.c test_common.c test_common.h
 
-test_version_x_SOURCES = test_version.F90 utest.F90 test_macros.inc
+test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
 
 AUTOMAKE_OPTIONS = color-tests serial-tests
-
-distclean-local:
-	-rm -f *.xml *.xsd *.csv *.txt
 
 clean-local:
 	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0 *.i

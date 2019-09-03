@@ -1,5 +1,5 @@
 #!@SHELL@
 
-test @NETCDF_ENABLED@ -eq 1 || exit 77
+@TEST_NETCDF_FALSE@exit 77
 
 ./test_read_mpiom.x

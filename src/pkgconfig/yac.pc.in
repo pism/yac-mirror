@@ -9,5 +9,5 @@ Name: @PACKAGE_NAME@
 Description: Yet Another Coupler
 URL: @PACKAGE_URL@
 Version: @VERSION@
-Cflags: -I${includedir}@YAC_PKGCONF_CFLAGS@
-Libs: -L${libdir}@YAC_PKGCONF_LIBS@
+Cflags: -I${includedir}
+Libs: -L${libdir} @YAC_PKGCONF_CLIBS@

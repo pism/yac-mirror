@@ -194,7 +194,7 @@ void yac_compute_bnd_triangle(
       // where: A is a matrix consisting of (x_middle, x_ti_, x_o) and
       //        a is the vector (a0, a1, a2)
 
-      int n = 3, nrhs = num_vertices, lda = n, ldx = n, ipiv[3];
+      lapack_int n = 3, nrhs = (lapack_int) num_vertices, lda = n, ldx = n, ipiv[3];
       A[0][0] = x_middle[0], A[0][1] = x_middle[1], A[0][2] = x_middle[2];
       A[1][0] = x_t_[i][0], A[1][1] = x_t_[i][1], A[1][2] = x_t_[i][2];
 
@@ -202,7 +202,7 @@ void yac_compute_bnd_triangle(
       // initially a contains all vertices, after the call to LAPACKE_dgesv it
       // contains the results
       if (0 < LAPACKE_dgesv(LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
-                            &ipiv[0], a + i * 3*num_vertices, ldx))
+                            &ipiv[0], a + i * 3 * num_vertices, ldx))
         yac_internal_abort_message(
           "ERROR: internal error (could not solve linear 3x3 system)\n",
           __FILE__, __LINE__);

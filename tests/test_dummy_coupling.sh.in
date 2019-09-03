@@ -1,7 +1,6 @@
 #!@SHELL@
 
-test @XML_ENABLED@ -eq 1 || exit 77
-test @MPI_ENABLED@ -eq 1 || exit 77
-test x'@MPI_LAUNCH@' != xtrue || exit 77
+@TEST_XML_FALSE@exit 77
+@TEST_MPI_FALSE@exit 77
 
 @MPI_LAUNCH@ -n 3 ./test_dummy_coupling.x

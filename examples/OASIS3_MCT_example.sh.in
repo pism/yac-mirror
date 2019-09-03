@@ -1,7 +1,10 @@
 #!@SHELL@
 
-if test @MPI_ENABLED@ -eq 1 && test x'@MPI_LAUNCH@' != xtrue; then
-  @MPI_LAUNCH@ -n 38 ./OASIS3_MCT_example.x
-else
-  ./OASIS3_MCT_example.x
-fi
+# Do not run an MPI application without an MPI launcher:
+@TEST_MPI_FALSE@@HAVE_MPI_TRUE@exit 77
+
+# Run a non-MPI application without an MPI launcher:
+@TEST_MPI_FALSE@@HAVE_MPI_FALSE@./OASIS3_MCT_example.x
+
+# Run an MPI application with an MPI launcher:
+@TEST_MPI_TRUE@@MPI_LAUNCH@ -n 38 ./OASIS3_MCT_example.x

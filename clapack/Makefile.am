@@ -5,9 +5,9 @@ CLEANFILES = sysdep1.h
 EXTRA_DIST = F2CLIBS/libf2c/sysdep1.h0
 
 sysdep1.h: F2CLIBS/libf2c/sysdep1.h0
-	$(AM_V_GEN)cp $^ $@
+	$(AM_V_GEN)cp $< $@
 
-AM_CPPFLAGS = -I$(top_srcdir)/clapack/INCLUDE
+AM_CPPFLAGS = -I$(srcdir)/INCLUDE
 
 libyac_clapack_a_SOURCES =        \
         BLAS/SRC/dcopy.c          \

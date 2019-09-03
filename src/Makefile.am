@@ -40,7 +40,7 @@ lib_LIBRARIES = libyac.a
 include_HEADERS = yac_interface.h
 nodist_include_HEADERS = yac_config.h
 
-if FORTRAN_MOD_UC
+if FCMODUC
 mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
 else
 mo_yac_finterface_mod = mo_yac_finterface.$(FCMODEXT)
@@ -60,7 +60,6 @@ libyac_a_SOURCES =                              \
         bnd_triangle.c                          \
         bucket_search.c                         \
         bucket_search.h                         \
-        cfortran.h                              \
         check_overlap.c                         \
         clipping.c                              \
         clipping.h                              \
@@ -72,6 +71,12 @@ libyac_a_SOURCES =                              \
         communicator_mpi.h                      \
         component.c                             \
         component.h                             \
+        core/core.c                             \
+        core/core.h                             \
+        core/ppm_xfuncs.h                       \
+        core/symprefix.h                        \
+        core/xmalloc.c                          \
+        core/xstdio.c                           \
         couple_config.c                         \
         couple_config.h                         \
         dep_list.c                              \
@@ -167,17 +172,12 @@ libyac_a_SOURCES =                              \
         yac_init.c                              \
         yac_interface.c                         \
         yac_interface.h                         \
+        yac_lapack_interface.c                  \
         yac_lapack_interface.h                  \
         yac_redirstdout.c                       \
-        yacpar.h                                \
-        core/core.c                             \
-        core/core.h                             \
-        core/ppm_xfuncs.h                       \
-        core/symprefix.h                        \
-        core/xmalloc.c                          \
-        core/xstdio.c
+        yacpar.h
 
-AM_CPPFLAGS = $(LAPACK_INCLUDE) $(MTIME_C_INCLUDE) $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
+AM_CFLAGS = $(LAPACK_CFLAGS) $(MTIME_CFLAGS) $(XML2_CFLAGS) $(NETCDF_CFLAGS) $(MPI_CFLAGS)
 
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)

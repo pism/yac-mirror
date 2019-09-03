@@ -662,10 +662,9 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
 
 static void inverse(double * A, int n) {
 
-// LAPACKE_dsytrf_work and LAPACKE_dsytri interfaces are currently not available
-// for ATLAS clapack
-#if defined HAVE_ATLAS_CLAPACK
-  int ipiv[n+1];
+// LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available (see yac_lapack_interface.h).
+#ifdef YAC_LAPACK_NO_DSYTR
+  lapack_int ipiv[n+1];
   double work[n*n];
 
   for (size_t i = 0; i < n+1; ++i) ipiv[i] = 0;
@@ -673,22 +672,26 @@ static void inverse(double * A, int n) {
     work[i] = 0;
 
   if (LAPACKE_dgetrf(
-        LAPACK_COL_MAJOR, n, n, A, n, &(ipiv[0])) != 0 )
+        LAPACK_COL_MAJOR, (lapack_int) n, (lapack_int) n,
+        A, (lapack_int) n, ipiv) != 0 )
     yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
 
   if (LAPACKE_dgetri_work(
-        LAPACK_COL_MAJOR, n, A, n, &(ipiv[0]), &(work[0]), n*n) != 0 )
+        LAPACK_COL_MAJOR, (lapack_int) n, A, (lapack_int) n,
+        ipiv, work, (lapack_int) (n * n)) != 0 )
     yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 #else
-  int ipiv[n];
+  lapack_int ipiv[n];
   double work[n];
 
   if (LAPACKE_dsytrf_work(
-        LAPACK_COL_MAJOR, 'L', n , A, n, &ipiv[0], work, n) != 0)
+        LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+        (lapack_int) n, ipiv, work, (lapack_int) n) != 0)
     yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
 
   if (LAPACKE_dsytri_work(
-        LAPACK_COL_MAJOR, 'L', n , A, n, &ipiv[0], work) != 0)
+        LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+        (lapack_int) n, ipiv, work) != 0)
     yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
 
   for (size_t i = 0; i < n; ++i)
