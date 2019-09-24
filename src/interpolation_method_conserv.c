@@ -6,6 +6,11 @@
  * \section interpolation_method_conserv Communication schema for conservative
  *          remapping
  *
+ * The second-order conservative interpolation is based on:
+ * Kritsikis, E., Aechtner, M., Meurdesoif, Y., and Dubos, T.: Conservative
+ * interpolation between general spherical meshes, Geosci. Model Dev., 10,
+ * 425–431, https://doi.org/10.5194/gmd-10-425-2017, 2017
+ *
  * Prerequisite for this algorithm is the availability of a list of target
  * cells with its associated overlapping source cell on the local rank
  * plus information about ranks which may contain additional source cell
