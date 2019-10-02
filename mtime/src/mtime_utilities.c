@@ -126,4 +126,3 @@ int getRepetitions (const char *repetitionString)
 
   return (r);
 }
-

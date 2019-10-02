@@ -286,6 +286,10 @@ static const char _date_machine_trans_actions[] = {
 };
 
 static const int date_machine_start = 1;
+static const int date_machine_first_final = 103;
+static const int date_machine_error = 0;
+
+static const int date_machine_en_main = 1;
 
 
 #line 41 "mtime_iso8601.rl"
@@ -854,4 +858,3 @@ deallocate_iso8601_duration(struct iso8601_duration* iso8601_durationObj)
   }
 
 /*! \endcond */
-

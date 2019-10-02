@@ -295,12 +295,12 @@ newEvent(const char* _en,
       && e->eventInterval->hour == 0 && e->eventInterval->minute == 0 && e->eventInterval->second == 0 && e->eventInterval->ms == 0)
     {
       e->neverTriggerEvent   = true;
-      
+
       e->triggerCurrentEvent = false;
 
       e->nextEventIsFirst    = false;
       e->lastEventWasFinal   = false;
-      
+ 
       e->eventisFirstInDay   = false;
       e->eventisFirstInMonth = false;
       e->eventisFirstInYear  = false;
@@ -309,7 +309,7 @@ newEvent(const char* _en,
       e->eventisLastInYear   = false;
 
       /* Removed to prevent segfaults ... deallocateTimeDelta(e->eventInterval); */
-      
+
       e->eventOffset = NULL;      
       e->triggeredPreviousEventDateTime = NULL;
       e->triggerNextEventDateTime = NULL;
@@ -341,7 +341,7 @@ newEvent(const char* _en,
 
   /* Init the Flags. */
   e->neverTriggerEvent          = false;
-  
+
   e->triggerCurrentEvent 	= false;
 
   e->nextEventIsFirst 		= true;
@@ -480,7 +480,7 @@ newEventWithDataType(const char* _en,
 
       e->nextEventIsFirst    = false;
       e->lastEventWasFinal   = false;
-      
+
       e->eventisFirstInDay   = false;
       e->eventisFirstInMonth = false;
       e->eventisFirstInYear  = false;
@@ -610,6 +610,47 @@ deallocateEvent(struct _event* e)
     }
 }
 
+struct _event*
+constructAndCopyEvent(struct _event* ev)
+{
+  struct _event* ev_copy;
+
+  if ( ev != NULL )
+    {
+      ev_copy = newEventWithDataType(ev->eventName,
+                                     ev->eventReferenceDateTime,
+                                     ev->eventFirstDateTime,
+                                     ev->eventLastDateTime,
+                                     ev->eventInterval,
+                                     ev->eventOffset);
+
+      ev_copy->eventId = ev->eventId;
+      ev_copy->nextEventInGroup = ev->nextEventInGroup;
+
+      ev_copy->neverTriggerEvent =   ev->neverTriggerEvent;
+      ev_copy->triggerCurrentEvent = ev->triggerCurrentEvent;
+
+      ev_copy->nextEventIsFirst =    ev->nextEventIsFirst;
+      ev_copy->lastEventWasFinal =   ev->lastEventWasFinal;
+
+      ev_copy->eventisFirstInDay =   ev->eventisFirstInDay;
+      ev_copy->eventisFirstInMonth = ev->eventisFirstInMonth;
+      ev_copy->eventisFirstInYear =  ev->eventisFirstInYear;
+      ev_copy->eventisLastInDay =    ev->eventisLastInDay;
+      ev_copy->eventisLastInMonth =  ev->eventisLastInMonth;
+      ev_copy->eventisLastInYear =   ev->eventisLastInYear;
+
+      ev_copy->triggeredPreviousEventDateTime = constructAndCopyDateTime(ev->triggeredPreviousEventDateTime);
+      ev_copy->triggerNextEventDateTime = constructAndCopyDateTime(ev->triggerNextEventDateTime);
+
+      return ev_copy;
+    }
+    else
+      return NULL;
+}
+
+
+
 
 /* INTERNAL FUNCTION. */
 //Get if trigger is true. Trigger true in [T-minus_slack,T+plus_slack].
@@ -679,7 +720,7 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
   deallocateTimeDelta(plus_slack_local);
   deallocateTimeDelta(minus_slack_local);
 
-  return (compare_return_val)cmp_val_flag;
+  return cmp_val_flag;
 }
 
 
@@ -1538,4 +1579,3 @@ getEventisLastInYear(struct _event* e)
   else
     return false;
 }
-

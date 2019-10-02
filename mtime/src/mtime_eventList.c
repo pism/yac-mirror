@@ -10,6 +10,9 @@
  * @note All functions in this file are internal.
  */
 
+
+// FIXME: This FILE is CALLed mtime_eventList.c, but the STRUCT as well the fortran TYPE is CALLed eventGroup!
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,4 +130,3 @@ return false;
 }
 
 /*! \endcond */
-

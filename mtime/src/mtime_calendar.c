@@ -239,4 +239,3 @@ calendarToString(char *calendar)
   else
     return NULL;
 }
-

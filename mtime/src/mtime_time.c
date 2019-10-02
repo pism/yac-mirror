@@ -321,4 +321,3 @@ timeToPosixString(struct _time* t, char* toStr, char* fmtString)
   else
     return NULL;
 }
-

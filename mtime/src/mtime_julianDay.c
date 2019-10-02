@@ -150,6 +150,10 @@ newJulianDay(int64_t _day, int64_t _ms)
 struct _juliandelta*
 newJulianDelta(char _sign, int64_t _day, int64_t _ms)
 {
+  if (_sign != '+' && _sign != '-')
+  {
+    return NULL;
+  }
   if (getCalendarType())
     {
       struct _juliandelta* jd = (struct _juliandelta *)calloc(1,sizeof(struct _juliandelta));
@@ -257,7 +261,7 @@ else
 /* Internal function. */
 /* Return jd1 >= jd2 */
 
-static bool
+bool
 compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
 {
   if (jd1->day > jd2->day)
@@ -357,5 +361,4 @@ juliandayToString(struct _julianday* jd, char* toStr)
     else
       return NULL;
   }
-
 

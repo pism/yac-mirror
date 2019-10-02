@@ -38,4 +38,3 @@ removeEventWithNameFromGroup(char* nodeName, struct _eventGroup* eg);
 #endif
 
 /*! \endcond */
-

@@ -123,6 +123,9 @@ newEventWithDataType(const char* _eventName, struct _datetime* _eventReferenceDa
 void
 deallocateEvent(struct _event* e);
 
+struct _event*
+constructAndCopyEvent(struct _event* e);
+
 bool
 isCurrentEventActive(struct _event* e, struct _datetime* current_dt, struct _timedelta* plus_slack, struct _timedelta* minus_slack);
 
@@ -191,4 +194,3 @@ getEventisLastInYear(struct _event* e);
  */
 
 #endif
-
