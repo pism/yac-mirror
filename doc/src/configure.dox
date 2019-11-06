@@ -57,7 +57,7 @@ LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.1/lib"
 
 
 
-\section macOS macOS 10.14 (Mojave) (gcc 8.3.0, Open MPI 3.0.0, netcdf 4.6.2)
+\section macOS macOS 10.15 (Catalina) (gcc 9.2.0, Open MPI 4.0.1, netcdf 4.7.0)
 
 \code
 
@@ -66,15 +66,15 @@ autoreconf -i
 configure \
 CC=/opt/local/bin/mpicc \
 FC=/opt/local/bin/mpif90 \
-CFLAGS="-g" \
-FCFLAGS="-g" \
---with-netcdf-lib=/opt/local/lib \
---with-netcdf-include=/opt/local/include \
+CFLAGS="-g -Wall" \
+FCFLAGS="-g -Wall" \
+--with-netcdf-root=/opt/local \
 --with-xml2-include=/opt/local/include/libxml2 \
 --with-xml2-lib=/opt/local/lib \
 --disable-lib-only \
+--without-external-mtime \
 --enable-silent-rules \
-MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" 
+MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
 
 \endcode
 
