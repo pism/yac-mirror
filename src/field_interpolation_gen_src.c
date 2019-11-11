@@ -4075,11 +4075,21 @@ field_interpolation_gen_src_enddef(
 
         for (unsigned i = 1; i < interp_src->num_weight_file_names; ++i) {
 
-          unsigned to_size = strlen(interp_src->weight_file_names[1]);
+          unsigned to_size = strlen(interp_src->weight_file_names[i]);
           ENSURE_ARRAY_SIZE(command, command_size, 5 + from_size + to_size);
           sprintf(command, "cp %s %s", interp_src->weight_file_names[0],
-                  interp_src->weight_file_names[1]);
-          system(command);
+                  interp_src->weight_file_names[i]);
+
+          int exitcode = WEXITSTATUS(system(command));
+          if (exitcode != 0) {
+            char * error_msg = NULL;
+            unsigned error_msg_size = 0;
+            ENSURE_ARRAY_SIZE(error_msg, error_msg_size, 512 + command_size);
+            sprintf(error_msg, "ERROR: system call '%s' exited with non-zero code: %i",
+                    command, exitcode);
+            yac_internal_abort_message(error_msg, __FILE__, __LINE__);
+            free(error_msg);
+          }
         }
 
         free(command);
