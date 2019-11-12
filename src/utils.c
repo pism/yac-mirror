@@ -108,3 +108,29 @@ unsigned int yac_hash(const char *str) {
   return h % NHASH;
 }
 
+#define BUF_SIZE 4096
+
+int yac_copy_file(const char *src, const char *dst) {
+  char buf[BUF_SIZE];
+
+  FILE* src_stream = fopen(src, "r");
+  if (NULL == src_stream)
+    return 1;
+
+  FILE* dst_stream = fopen(dst, "w");
+  if (NULL == dst_stream)
+    return 1;
+
+  while (!feof(src_stream)) {
+    size_t bytes = fread(buf, 1, sizeof(buf), src_stream);
+    if (bytes) {
+      fwrite(buf, 1, bytes, dst_stream);
+    }
+  }
+
+  fclose(src_stream);
+  fclose(dst_stream);
+
+  return 0;
+}
+

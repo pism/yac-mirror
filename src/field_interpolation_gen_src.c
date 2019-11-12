@@ -4069,30 +4069,24 @@ field_interpolation_gen_src_enddef(
       if ((interp_src->num_weight_file_names > 1) &&
           (yac_get_comm_rank(interp_src->interp_data->halo_comm) == 0)) {
 
-        char * command = NULL;
-        unsigned command_size = 0;
-        unsigned from_size = strlen(interp_src->weight_file_names[0]);
 
         for (unsigned i = 1; i < interp_src->num_weight_file_names; ++i) {
+          if (yac_copy_file(interp_src->weight_file_names[0],
+                            interp_src->weight_file_names[i])) {
+            char * msg = NULL;
+            unsigned msg_size = 0;
+            unsigned required_msg_size = strlen(interp_src->weight_file_names[0]) +
+                                         strlen(interp_src->weight_file_names[i]) +
+                                         512;
+            ENSURE_ARRAY_SIZE(msg, msg_size, required_msg_size);
 
-          unsigned to_size = strlen(interp_src->weight_file_names[i]);
-          ENSURE_ARRAY_SIZE(command, command_size, 5 + from_size + to_size);
-          sprintf(command, "cp %s %s", interp_src->weight_file_names[0],
-                  interp_src->weight_file_names[i]);
-
-          int exitcode = WEXITSTATUS(system(command));
-          if (exitcode != 0) {
-            char * error_msg = NULL;
-            unsigned error_msg_size = 0;
-            ENSURE_ARRAY_SIZE(error_msg, error_msg_size, 512 + command_size);
-            sprintf(error_msg, "ERROR: system call '%s' exited with non-zero code: %i",
-                    command, exitcode);
-            yac_internal_abort_message(error_msg, __FILE__, __LINE__);
-            free(error_msg);
+            sprintf(msg, "ERROR: failed to copy '%s' to '%s'",
+                    interp_src->weight_file_names[0],
+                    interp_src->weight_file_names[i]);
+            yac_internal_abort_message(msg, __FILE__, __LINE__);
+            free(msg);
           }
         }
-
-        free(command);
       }
    }
 }
