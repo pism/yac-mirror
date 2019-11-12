@@ -2077,12 +2077,11 @@ cleanup_search_data(struct temp_point_search_data * search_data) {
 }
 
 #ifdef HAVE_C_NETCDF
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
+static void handle_error(int status, int line) {
   if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
+    yac_internal_abort_message(nc_strerror(status),
+                               __FILE__,
+                               line);
   }
 }
 
@@ -2102,13 +2101,13 @@ write_fixed_to_file(struct temp_fixed_io_proc_data * temp_data) {
   // open file
 
   status = nc_open(temp_data->weight_file_name, NC_WRITE | NC_SHARE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   // inquire variable ids
 
   int var_dst_add_fixed_id;
   status = nc_inq_varid(ncid, "dst_address_fixed", &var_dst_add_fixed_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   // write fixed data to file
 
@@ -2130,7 +2129,7 @@ write_fixed_to_file(struct temp_fixed_io_proc_data * temp_data) {
     size_t count[1] = {num_tgt_per_fixed_value[i]};
     status = nc_put_vara_int(ncid, var_dst_add_fixed_id, start, count,
                              temp_data->global_tgt_indices_per_fixed_value[i]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     free(temp_data->global_tgt_indices_per_fixed_value[i]);
 
     for (unsigned j = temp_data->io_proc_idx; j < temp_data->num_io_procs; ++j)
@@ -2165,17 +2164,17 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
   // open file
 
   status = nc_open(temp_data->weight_file_name, NC_WRITE | NC_SHARE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   // inquire variable ids
 
   int var_src_add_id, var_dst_add_id, var_weight_id;
   status = nc_inq_varid(ncid, "src_address", &var_src_add_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   status = nc_inq_varid(ncid, "dst_address", &var_dst_add_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   status = nc_inq_varid(ncid, "remap_matrix", &var_weight_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   // write mapping data
 
@@ -2211,13 +2210,13 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
     size_t count[2] = {num_links_per_pointset[i], num_weights_per_link};
     status = nc_put_vara_int(ncid, var_src_add_id, start, count,
                              src_address + link_offset);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_put_vara_int(ncid, var_dst_add_id, start, count,
                              tgt_address + link_offset);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_put_vara_double(ncid, var_weight_id, start, count,
                                 weights + link_offset);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
 
     link_offset += num_links_per_pointset[i];
 
@@ -2228,7 +2227,7 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
 
   // close file
   status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   free(weights);
   free(tgt_address);
@@ -2270,34 +2269,34 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
 
   // create file
   status = nc_create(weight_file_data->weight_file_name, NC_CLOBBER, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   int dim_weight_id[6];
 
   // define dimensions
   if (num_links > 0) {
     status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_def_dim(ncid, "num_wgts",
                         weight_file_data->link.num_weights_per_link,
                         &dim_weight_id[1]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
   status = nc_def_dim(ncid, "num_src_fields",
                       weight_file_data->link.num_pointsets, &dim_weight_id[2]);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   status = nc_def_dim(ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   if (num_fixed_values > 0) {
     status = nc_def_dim(ncid, "num_fixed_values", num_fixed_values,
                         &dim_weight_id[4]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     unsigned num_fixed_dst = 0;
     for (unsigned i = 0; i < num_fixed_values; ++i)
       num_fixed_dst += weight_file_data->fixed.collected_fixed_values[i].count;
     status = nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
 
   int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
@@ -2307,61 +2306,61 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
   // define variables
   if (num_links > 0) {
     status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1,
                         &dim_weight_id[2], &var_num_links_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
   status = nc_def_var(ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2],
                       &src_var_locs_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   status = nc_def_var(ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3],
                       &tgt_var_loc_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   if (num_fixed_values > 0) {
     status = nc_def_var(ncid, "fixed_values", NC_DOUBLE, 1, &dim_weight_id[4],
                         &var_fixed_values_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_def_var(ncid, "num_dst_per_fixed_value", NC_INT, 1, &dim_weight_id[4],
                         &var_num_dst_per_fixed_value_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_def_var(ncid, "dst_address_fixed", NC_INT, 1, &dim_weight_id[5],
                         &var_dst_add_fixed_id);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
 
   // put attributes
   status = nc_put_att_text(ncid, NC_GLOBAL, "version",
                            strlen(YAC_WEIGHT_FILE_VERSION_STRING),
                            YAC_WEIGHT_FILE_VERSION_STRING);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   status = nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
                            strlen(weight_file_data->src_grid_name),
                            weight_file_data->src_grid_name);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   status = nc_put_att_text(ncid, NC_GLOBAL, "dst_grid_name",
                            strlen(weight_file_data->tgt_grid_name),
                            weight_file_data->tgt_grid_name);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
   {
     char const * str_logical[2] = {"FALSE", "TRUE"};
     status = nc_put_att_text(ncid, NC_GLOBAL, "contains_links",
                              strlen(str_logical[num_links > 0]),
                              str_logical[num_links > 0]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_put_att_text(ncid, NC_GLOBAL, "contains_fixed_dst",
                              strlen(str_logical[num_fixed_values > 0]),
                              str_logical[num_fixed_values > 0]);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
 
   // end definition
   status = nc_enddef(ncid);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 
   // write some basic data
 
@@ -2369,7 +2368,7 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
     status =
        nc_put_var_int(ncid, var_num_links_id,
                       (int*)(weight_file_data->link.num_links_per_pointset));
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
 
   for (unsigned i = 0; i < weight_file_data->link.num_pointsets; ++i) {
@@ -2378,7 +2377,7 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
     size_t str_count[2] = {1, strlen(loc_str)};
     status = nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count,
                               loc_str);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
   }
 
   {
@@ -2398,17 +2397,17 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
       num_dst_per_fixed_value[i] = weight_file_data->fixed.collected_fixed_values[i].count;
     }
     status = nc_put_var_double(ncid, var_fixed_values_id, fixed_values);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_put_var_int(ncid, var_num_dst_per_fixed_value_id,
                             num_dst_per_fixed_value);
-    if (status != NC_NOERR) handle_error(status);
+    if (status != NC_NOERR) handle_error(status, __LINE__);
     free(num_dst_per_fixed_value);
     free(fixed_values);
   }
 
   // close file
   status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) handle_error(status, __LINE__);
 }
 #else
 
@@ -4068,7 +4067,6 @@ field_interpolation_gen_src_enddef(
       // if the weight file is to be stored under multiple file names
       if ((interp_src->num_weight_file_names > 1) &&
           (yac_get_comm_rank(interp_src->interp_data->halo_comm) == 0)) {
-
 
         for (unsigned i = 1; i < interp_src->num_weight_file_names; ++i) {
           if (yac_copy_file(interp_src->weight_file_names[0],
