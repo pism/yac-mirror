@@ -1622,6 +1622,16 @@ unpack_search_request_answer(struct search_data search_data, void * buffer,
         qsort(search_data.src_point_data[src_idx].to_be_checked_ranks,
               search_data.src_point_data[src_idx].num_to_be_checked_ranks,
               sizeof(*to_be_checked_ranks), compare_uint);
+
+      size_t num_to_be_checked_ranks_ =
+        (size_t)(search_data.src_point_data[src_idx].num_to_be_checked_ranks);
+
+      yac_remove_duplicates_uint(
+        search_data.src_point_data[src_idx].to_be_checked_ranks,
+        &num_to_be_checked_ranks_);
+
+      search_data.src_point_data[src_idx].num_to_be_checked_ranks =
+        (unsigned)num_to_be_checked_ranks_;
     }
   }
 }
@@ -1775,6 +1785,10 @@ pack_and_send_requests(struct intermediate_method_data * data) {
           src_point_data[src_idx].num_checked_ranks,
           sizeof(*(src_point_data[src_idx].checked_ranks)),
           compare_uint);
+
+    if (src_point_data[src_idx].num_checked_ranks > domain_size)
+      yac_internal_abort_message(
+        "ERROR(pack_and_send_requests): internal error", __FILE__, __LINE__);
 
     src_point_data[src_idx].num_to_be_checked_ranks = 0;
   }
