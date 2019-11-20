@@ -1,5 +1,8 @@
 /**
  * \page version_info Condensed release information
+\section version_153 Version 1.5.3 (Nov 2019)
+
+- bug fix in interpolation method spmap
 
 \section version_152 Version 1.5.2 (Jul 2019)
 

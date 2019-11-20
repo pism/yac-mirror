@@ -1,5 +1,5 @@
 AC_PREREQ([2.61])
-AC_INIT([yac],[1.5.2],[hanke@dkrz.de],,[https://doc.redmine.dkrz.de/YAC/html/index.html])
+AC_INIT([yac],[1.5.3],[hanke@dkrz.de],,[https://doc.redmine.dkrz.de/YAC/html/index.html])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
