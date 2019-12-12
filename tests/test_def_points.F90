@@ -136,8 +136,8 @@ program test_def_points
 
   x_points(1) =   0.0
   y_points(1) =   0.5
-  x_points(1) =   0.0
-  y_points(1) =  -0.5
+  x_points(2) =   0.0
+  y_points(2) =  -0.5
 
   point_id = 99
 
