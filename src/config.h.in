@@ -1,0 +1,74 @@
+/* src/config.h.in.  Generated from configure.ac by autoheader.  */
+
+/* Define to 1 if the type `long double' works and has more range or precision
+   than `double'. */
+#undef HAVE_LONG_DOUBLE_WIDER
+
+/* Name of package */
+#undef PACKAGE
+
+/* Define to the address where bug reports for this package should be sent. */
+#undef PACKAGE_BUGREPORT
+
+/* Define to the full name of this package. */
+#undef PACKAGE_NAME
+
+/* Define to the full name and version of this package. */
+#undef PACKAGE_STRING
+
+/* Define to the one symbol short name of this package. */
+#undef PACKAGE_TARNAME
+
+/* Define to the home page for this package. */
+#undef PACKAGE_URL
+
+/* Define to the version of this package. */
+#undef PACKAGE_VERSION
+
+/* Version number of package */
+#undef VERSION
+
+/* do not include yac_config.h */
+#undef YAC_CONFIG_H
+
+/* Define to a macro mangling the given C identifier (in lower and upper
+   case), which must not contain underscores, for linking Fortran global
+   functions. */
+#undef YAC_FC_GLOBAL
+
+/* As YAC_FC_GLOBAL, but for identifiers containing underscores. */
+#undef YAC_FC_GLOBAL_
+
+/* Define to the ID of LAPACK interface to be used:
+   1 - for Intel MKL LAPACKE;
+   2 - for Netlib LAPACKE;
+   3 - for ATLAS CLAPACK;
+   4 - for Netlib CLAPACK;
+   5 - for Fortran LAPACK. */
+#undef YAC_LAPACK_INTERFACE_ID
+
+/* Enable MPI (parallelization) support */
+#undef YAC_MPI_ENABLED
+
+/* Use MPI_Pack_external */
+#undef YAC_MPI_PACK_EXTERNAL
+
+/* Enable NetCDF support */
+#undef YAC_NETCDF_ENABLED
+
+/* Enable XML parsing */
+#undef YAC_XML_ENABLED
+
+/* Define to the equivalent of the C99 'restrict' keyword, or to
+   nothing if this is not supported.  Do not define if restrict is
+   supported directly.  */
+#undef restrict
+/* Work around a bug in Sun C++: it does not support _Restrict or
+   __restrict__, even though the corresponding Sun C compiler ends up with
+   "#define restrict _Restrict" or "#define restrict __restrict__" in the
+   previous line.  Perhaps some future version of Sun C++ will work with
+   restrict; if so, hopefully it defines __RESTRICT like Sun C does.  */
+#if defined __SUNPRO_CC && !defined __RESTRICT
+# define _Restrict
+# define __restrict__
+#endif
