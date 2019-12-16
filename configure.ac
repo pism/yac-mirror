@@ -1,5 +1,5 @@
 AC_PREREQ([2.69])
-AC_INIT([yac], [1.5.3], [hanke@dkrz.de], [],
+AC_INIT([yac], [1.5.4], [hanke@dkrz.de], [],
   [https://doc.redmine.dkrz.de/YAC/html/index.html])
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([config])
