@@ -763,10 +763,12 @@ static inline int compare_angles(
     case(4):
     default:
       if ((a.sin < 0.0) == (b.sin < 0.0)) {
-        ret = (a.sin > b.sin) - (a.sin < b.sin);
+        ret = (b.sin < a.sin + yac_angle_low_tol) -
+              (a.sin < b.sin + yac_angle_low_tol);
         if (ret) return ret;
         else {
-          ret = (a.cos < b.cos) - (a.cos > b.cos);
+          ret = (a.cos < b.cos + yac_angle_low_tol) -
+                (b.cos < a.cos + yac_angle_low_tol);
           if (a.sin >= 0.0) return ret;
           else return -ret;
         }
@@ -774,26 +776,32 @@ static inline int compare_angles(
         return (a.sin < 0.0) - (b.sin < 0.0);
       }
     case(1):
-      ret = (a.cos < b.cos) - (a.cos > b.cos);
+      ret = (a.cos < b.cos + yac_angle_low_tol) -
+            (b.cos < a.cos + yac_angle_low_tol);
       if (ret) return ret;
       else {
-        ret = (a.sin > b.sin) - (a.sin < b.sin);
+        ret = (b.sin < a.sin + yac_angle_low_tol) -
+              (a.sin < b.sin + yac_angle_low_tol);
         if (a.cos >= 0.0) return ret;
         else return -ret;
       }
     case(2):
-      ret = (a.sin < b.sin) - (a.sin > b.sin);
+      ret = (a.sin < b.sin + yac_angle_low_tol) -
+            (b.sin < a.sin + yac_angle_low_tol);
       if (ret) return ret;
       else {
-        ret = (a.cos < b.cos) - (a.cos > b.cos);
+        ret = (a.cos < b.cos + yac_angle_low_tol) -
+              (b.cos < a.cos + yac_angle_low_tol);
         if (a.sin >= 0.0) return ret;
         else return -ret;
       }
     case(3):
-      ret = (a.cos > b.cos) - (a.cos < b.cos);
+      ret = (b.cos < a.cos + yac_angle_low_tol) -
+            (a.cos < b.cos + yac_angle_low_tol);
       if (ret) return ret;
       else {
-        ret = (a.sin < b.sin) - (a.sin > b.sin);
+        ret = (a.sin < b.sin + yac_angle_low_tol) -
+              (b.sin < a.sin + yac_angle_low_tol);
         if (a.cos <= 0.0) return ret;
         else return -ret;
       }
