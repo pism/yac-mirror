@@ -162,12 +162,16 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 
   index = 0
 
-  call yac_check_strlength ( start_datetime )
-  call yac_check_strlength ( end_datetime )
 
-  if (present(start_datetime)) index = index + 1
+  if (present(start_datetime)) then
+    call yac_check_strlength ( start_datetime )
+    index = index + 1
+  end if
 
-  if (present(end_datetime))   index = index + 2
+  if (present(end_datetime)) then
+    call yac_check_strlength ( end_datetime )
+    index = index + 2
+  end if
 
   select case ( index )
 
