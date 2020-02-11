@@ -172,6 +172,7 @@ AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_
 
 LDADD_COMMON = $(top_builddir)/src/libyac.a $(LAPACK_CLIBS) $(MTIME_CLIBS) $(XML2_CLIBS) $(NETCDF_CLIBS)
 LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
+FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
@@ -225,14 +226,19 @@ test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c 
 test_couple_config_parallel3_x_CFLAGS = -I$(top_srcdir)/src $(XML2_CFLAGS) $(MPI_CFLAGS)
 test_couple_config_parallel3_x_SOURCES = test_couple_config_parallel3.c tests.c test_couple_config_3_xml_string.h
 
+test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.f90 utest.f90 test_macros.inc
 
+test_def_datetime_x_LDADD = $(FCLDADD)
 test_def_datetime_x_SOURCES = test_def_datetime.f90 utest.f90 test_macros.inc
 
+test_def_elements_x_LDADD = $(FCLDADD)
 test_def_elements_x_SOURCES = test_def_elements.f90 utest.f90 test_macros.inc
 
+test_def_grid_x_LDADD = $(FCLDADD)
 test_def_grid_x_SOURCES = test_def_grid.f90 utest.f90 test_macros.inc
 
+test_def_points_x_LDADD = $(FCLDADD)
 test_def_points_x_SOURCES = test_def_points.f90 utest.f90 test_macros.inc
 
 test_dep_list_x_SOURCES = test_dep_list.c tests.c test_common.c test_common.h
@@ -241,7 +247,7 @@ test_domain_x_SOURCES = test_domain.c tests.c
 
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c test_common.c test_common.h
 
-test_dummy_coupling_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+test_dummy_coupling_x_LDADD = $(FCLDADD)
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
 
 test_events_x_CFLAGS = -I$(top_srcdir)/src $(MTIME_CFLAGS)
@@ -290,7 +296,7 @@ test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c test_common.c te
 
 test_grid_x_SOURCES = test_grid.c tests.c test_common.c test_common.h
 
-test_init_final_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+test_init_final_x_LDADD = $(FCLDADD)
 test_init_final_x_SOURCES = test_init_final.f90 utest.f90 test_macros.inc
 
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
@@ -384,6 +390,7 @@ test_sphere_part_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(MPI_CF
 test_sphere_part_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_sphere_part_x_SOURCES = test_sphere_part.c tests.c test_common.c test_common.h
 
+test_version_x_LDADD = $(FCLDADD)
 test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
 
 AUTOMAKE_OPTIONS = color-tests serial-tests

@@ -5,7 +5,7 @@ noinst_PROGRAMS =                \
 
 AM_DEFAULT_SOURCE_EXT = .c
 AM_CFLAGS = -I$(top_srcdir)/src
-LDADD = $(top_builddir)/src/libyac.a
+LDADD = $(top_builddir)/src/libyac.a $(MPI_CLIBS)
 
 clean-local:
 	-rm -rf *.x.dSYM

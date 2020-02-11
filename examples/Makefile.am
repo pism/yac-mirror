@@ -28,6 +28,7 @@ AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_
 
 LDADD_COMMON = $(top_builddir)/src/libyac.a $(LAPACK_CLIBS) $(MTIME_CLIBS) $(XML2_CLIBS) $(NETCDF_CLIBS)
 LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
+FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 
 AM_DEFAULT_SOURCE_EXT = .c
 EXTRA_DIST = test_function.h toy_common.h
@@ -35,13 +36,13 @@ EXTRA_DIST = test_function.h toy_common.h
 OASIS3_MCT_example_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(MTIME_CFLAGS) $(MPI_CFLAGS)
 OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-dummy_atmosphere_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+dummy_atmosphere_x_LDADD = $(FCLDADD)
 dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90
 
-dummy_io_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+dummy_io_x_LDADD = $(FCLDADD)
 dummy_io_x_SOURCES = dummy_io.f90
 
-dummy_ocean_x_LDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+dummy_ocean_x_LDADD = $(FCLDADD)
 dummy_ocean_x_SOURCES = dummy_ocean.f90
 
 perf_toy_cube_x_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib $(XML2_CFLAGS) $(MPI_CFLAGS)

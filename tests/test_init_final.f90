@@ -38,12 +38,12 @@ program test_init_finalize
   use utest
   use mo_yac_finterface, only : yac_finit, &
                                 yac_ffinalize, YAC_MAX_CHARLEN
-  implicit none
 #ifdef VERBOSE
 #ifdef YAC_MPI_ENABLED
-  include 'mpif.h'
+  use mpi
 #endif
 #endif
+  implicit none
 
   character(len=YAC_MAX_CHARLEN) :: comp_name
   character(len=YAC_MAX_CHARLEN) :: xml_name

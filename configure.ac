@@ -434,8 +434,8 @@ AS_IF([test x"$enable_mpi" != xno],
   [MPI_CFLAGS=${MPI_CFLAGS-$acx_c_MPI_inc_search_args}
    CFLAGS="$MPI_CFLAGS $CFLAGS"
    AC_CHECK_HEADER([mpi.h],
-     [ACX_LANG_LIB_SEARCH([MPI_CLIBS], [MPI_Waitall], [],
-        [MPI_CLIBS=$acx_cv_c_lib_func_MPI_Waitall
+     [ACX_LANG_LIB_SEARCH([MPI_CLIBS], [MPI_Init], [],
+        [MPI_CLIBS=$acx_cv_c_lib_func_MPI_Init
          LIBS="$MPI_CLIBS $LIBS"],
         [AS_VAR_IF([enable_mpi], [auto],
            [AC_MSG_WARN([cannot link to MPI C library, MPI support is dnl
@@ -482,27 +482,24 @@ yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
 AS_IF([test x"$enable_mpi" != xno],
   [MPI_FCFLAGS=${MPI_FCFLAGS-$acx_fc_MPI_inc_search_args}
    FCFLAGS="$MPI_FCFLAGS $FCFLAGS"
-   ACX_FC_INCLUDE_CHECK([mpif.h],
-     [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_waitall], [],
-        [MPI_FCLIBS=$acx_cv_fc_lib_func_MPI_WAITALL
-         LIBS="$MPI_FCLIBS $LIBS"
-         ACX_FC_MODULE_PROC_CHECK([MPI], [MPI_INIT], [[
-      integer :: ierror
-      call mpi_init(ierror)]], [],
-            [AS_VAR_IF([enable_mpi], [auto],
-               [AC_MSG_WARN([MPI Fortran module is not available, MPI dnl
-support is disabled])
-            enable_mpi=no],
-           [AC_MSG_FAILURE([MPI Fortran module is not available])])])],
+   ACX_FC_MODULE_CHECK([MPI],
+     [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_init], [],
+        [MPI_FCLIBS=$acx_cv_fc_lib_func_MPI_INIT
+         LIBS="$MPI_FCLIBS $LIBS"],
         [AS_VAR_IF([enable_mpi], [auto],
            [AC_MSG_WARN([cannot link to MPI Fortran library, MPI support is dnl
 disabled])
             enable_mpi=no],
-           [AC_MSG_FAILURE([cannot link to MPI Fortran library])])])],
+           [AC_MSG_FAILURE([cannot link to MPI Fortran library])])],
+        [AC_LANG_PROGRAM([],[[      use MPI, only : MPI_INIT
+      implicit none
+      integer :: ierror
+      call MPI_INIT(ierror)]])])],
      [AS_VAR_IF([enable_mpi], [auto],
-        [AC_MSG_WARN([mpif.h not found, MPI support is disabled])
+        [AC_MSG_WARN([MPI Fortran module is not available, MPI support is dnl
+disabled])
          enable_mpi=no],
-        [AC_MSG_FAILURE([mpif.h not found])])])])
+        [AC_MSG_FAILURE([MPI Fortran module is not available])])])])
 
 dnl Check for compatibility of Fortran and C MPI libraries
 AS_IF([test x"$enable_mpi" != xno],
