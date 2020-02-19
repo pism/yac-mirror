@@ -15,7 +15,7 @@
 			<simulated>ocean</simulated>
 			<transient_grid_refs>
 				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="5"/>
-				<transient_grid_ref id="2" transient_ref="3" grid_ref="1" collection_size="6"/>
+				<transient_grid_ref id="2" transient_ref="3" grid_ref="1" collection_size="7"/>
 			</transient_grid_refs>
 		</component>
 		<component id="2">
@@ -23,8 +23,8 @@
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
 			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="6"/>
-				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="7"/>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="5"/>
+				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="6"/>
 			</transient_grid_refs>
 		</component>
 		<component id="3">
@@ -32,8 +32,8 @@
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
 			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="2" grid_ref="3" collection_size="8"/>
-				<transient_grid_ref id="2" transient_ref="3" grid_ref="3" collection_size="9"/>
+				<transient_grid_ref id="1" transient_ref="2" grid_ref="3" collection_size="6"/>
+				<transient_grid_ref id="2" transient_ref="3" grid_ref="3" collection_size="7"/>
 			</transient_grid_refs>
 		</component>
 	</components>
