@@ -82,9 +82,7 @@ void yac_setup_couple_config(unsigned num_components,
                              struct coupling_field * coupling_fields[num_fields]);
 
 /**
- * Finishes the generation of the data structures required for coupling
- * \remarks this routine can only be called once
- * \see yac_free_couple_config
+ * \deprecated not needed anymore
  */
 void yac_enddef_couple_config();
 
@@ -100,11 +98,9 @@ struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
 /**
  * frees all memory allocated for the coupling configuration
  * \remarks this routine can only be called once
- * \remarks this routine must be called after \ref yac_enddef_couple_config
  * \remarks the couple configuration generates communicators for all
  *          active component pairs, this routine can only be called once
  *          it is guaranteed that non of these will be used anymore
- * \see yac_enddef_couple_config
  */
 void yac_free_couple_config();
 
