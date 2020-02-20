@@ -71,6 +71,7 @@
 #include "interp_weights.h"
 #include "interp_method.h"
 #include "interp_method_avg.h"
+#include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 
 #ifdef YAC_XML_ENABLED
@@ -111,17 +112,10 @@ struct src_transient_config {
       unsigned distance_weighted;
       unsigned partial_coverage;
     } average;
-    // struct {
-      // enum yac_interpolation_list type;
-      // int nn;
-      // enum yac_nnn_reduction_type reduction_type;
-      // double gauss_scale;
-    // } n_nearest_neighbor;
-    // struct {
-      // enum yac_interpolation_list type;
-      // int nn;
-      // double rbf_scale;
-    // } radial_basis_function;
+    struct {
+      struct yac_nnn_config config;
+    } n_nearest_neighbor,
+      radial_basis_function;
     // struct {
       // enum yac_interpolation_list type;
       // int order;
@@ -371,68 +365,68 @@ static struct src_transient_config read_src_interp_config_from_xml(
           distance_weighted;
         break;
       }
-      // case (N_NEAREST_NEIGHBOR): {
+      case (N_NEAREST_NEIGHBOR): {
 
-        // if (yac_xml_interpolation_has_parameter(
-              // couple_idx, transient_idx, i, "n") == 0)
-          // yac_internal_abort_message(
-            // "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
-            // __FILE__, __LINE__ );
+        if (yac_xml_interpolation_has_parameter(
+              couple_idx, transient_idx, i, "n") == 0)
+          yac_internal_abort_message(
+            "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
+            __FILE__, __LINE__ );
 
-        // int nn =
-          // yac_xml_get_interpolation_parameter_value_int(
-            // couple_idx, transient_idx, i, "n" );
+        int nn =
+          yac_xml_get_interpolation_parameter_value_int(
+            couple_idx, transient_idx, i, "n" );
 
-        // enum yac_nnn_reduction_type reduction_type = NNN_AVERAGE;
+        enum yac_nnn_reduction_type reduction_type = NNN_AVG;
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "weighted")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "weighted")) {
 
-            // const char * weighted_str =
-              // yac_xml_get_interpolation_parameter_value_string(
-                // couple_idx, transient_idx, i,
-                // "weighted");
+            const char * weighted_str =
+              yac_xml_get_interpolation_parameter_value_string(
+                couple_idx, transient_idx, i,
+                "weighted");
 
-            // if (!strcmp(weighted_str, "distance_weighted") ||
-                // !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
 
-                // reduction_type = NNN_DISTANCE_WEIGHTED;
+                reduction_type = NNN_DIST;
 
-            // } else if (!strcmp(weighted_str, "gauss_weighted") ||
-                       // !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
+            } else if (!strcmp(weighted_str, "gauss_weighted") ||
+                       !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
 
-                // reduction_type = NNN_GAUSS_WEIGHTED;
-            // }
+                reduction_type = NNN_GAUSS;
 
-            // yac_xml_free_xml_string(weighted_str);
-        // }
+            }
 
-        // double gauss_scale;
+            yac_xml_free_xml_string(weighted_str);
+        }
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "gauss_scale")) {
+        double gauss_scale = -1;
 
-           // gauss_scale =
-              // yac_xml_get_interpolation_parameter_value_double(
-                // couple_idx, transient_idx, i,
-                // "gauss_scale");
-        // } else {
-           // gauss_scale = YAC_DEFAULT_GAUSS_SCALE;
-        // }
+        if (reduction_type == NNN_GAUSS) {
+          if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                  transient_idx,
+                                                  i, "gauss_scale")) {
 
-        // src_config.interp_stack_config[i].
-          // n_nearest_neighbor.gauss_scale = gauss_scale;
-        // src_config.interp_stack_config[i].
-          // n_nearest_neighbor.nn = nn;
-        // src_config.interp_stack_config[i].
-          // n_nearest_neighbor.reduction_type = reduction_type;
 
-        // src_config.interp_stack_config[i].
-          // n_nearest_neighbor.points_idx = 0; //! \todo read points_idx from XML
-        // break;
-      // }
+          gauss_scale =
+            yac_xml_get_interpolation_parameter_value_double(
+              couple_idx, transient_idx, i, "gauss_scale");
+          } else {
+            gauss_scale = YAC_DEFAULT_GAUSS_SCALE;
+          }
+        }
+
+        src_config.interp_stack_config[i].
+          n_nearest_neighbor.config.data.gauss_scale = gauss_scale;
+        src_config.interp_stack_config[i].
+          n_nearest_neighbor.config.n = (size_t)nn;
+        src_config.interp_stack_config[i].
+          n_nearest_neighbor.config.type = reduction_type;
+        break;
+      }
       // case (CONSERVATIVE): {
         // int order = 1;
         // int enforced_conserv = 0;
@@ -792,65 +786,63 @@ static struct src_transient_config read_src_interp_config_from_xml(
           // hcsbb.points_idx = 0; //! \todo read points_idx from XML
         // break;
       // }
-      // case (RADIAL_BASIS_FUNCTION):
-      // {
+      case (RADIAL_BASIS_FUNCTION):
+      {
 
-        // int nn;
+        int nn;
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx, i,
-                                                // "n")) {
-          // nn =
-            // yac_xml_get_interpolation_parameter_value_int(
-              // couple_idx, transient_idx, i, "n" );
-        // } else {
-          // nn = 9;
-        // }
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx, i,
+                                                "n")) {
+          nn =
+            yac_xml_get_interpolation_parameter_value_int(
+              couple_idx, transient_idx, i, "n" );
+        } else {
+          nn = 9;
+        }
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "rbf_kernel")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "rbf_kernel")) {
 
-            // const char * weighted_str =
-              // yac_xml_get_interpolation_parameter_value_string(
-                // couple_idx, transient_idx, i,
-                // "rbf_kernel");
+            const char * weighted_str =
+              yac_xml_get_interpolation_parameter_value_string(
+                couple_idx, transient_idx, i,
+                "rbf_kernel");
 
-            // if (!strcmp(weighted_str, "gauss_kernel") &&
-                // !strcmp(weighted_str, "GAUSS_KERNEL")) {
+            if (!strcmp(weighted_str, "gauss_kernel") &&
+                !strcmp(weighted_str, "GAUSS_KERNEL")) {
 
-              // yac_internal_abort_message(
-                // "ERROR: invalid value for RBF XML parameter "
-                // "rbf_kernel", __FILE__, __LINE__);
-            // }
+              yac_internal_abort_message(
+                "ERROR: invalid value for RBF XML parameter "
+                "rbf_kernel", __FILE__, __LINE__);
+            }
 
-            // yac_xml_free_xml_string(weighted_str);
-        // }
+            yac_xml_free_xml_string(weighted_str);
+        }
 
-        // double rbf_scale;
+        double rbf_scale;
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "rbf_scale")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "rbf_scale")) {
 
-            // rbf_scale =
-              // yac_xml_get_interpolation_parameter_value_double(
-                // couple_idx, transient_idx, i,
-                // "rbf_scale");
-        // } else {
-            // rbf_scale = YAC_DEFAULT_RBF_SCALE;
-        // }
+            rbf_scale =
+              yac_xml_get_interpolation_parameter_value_double(
+                couple_idx, transient_idx, i,
+                "rbf_scale");
+        } else {
+            rbf_scale = YAC_DEFAULT_RBF_SCALE;
+        }
 
-        // src_config.interp_stack_config[i].general.type =
-          // RADIAL_BASIS_FUNCTION;
-        // src_config.interp_stack_config[i].
-          // radial_basis_function.nn = nn;
-        // src_config.interp_stack_config[i].
-          // radial_basis_function.rbf_scale = rbf_scale;
-        // src_config.interp_stack_config[i].
-          // radial_basis_function.points_idx = 0; //! \todo read points_idx from XML
-        // break;
-      // }
+        src_config.interp_stack_config[i].
+          radial_basis_function.config.data.rbf_scale = rbf_scale;
+        src_config.interp_stack_config[i].
+          radial_basis_function.config.n = (size_t)nn;
+        src_config.interp_stack_config[i].
+          n_nearest_neighbor.config.type = NNN_RBF;
+        break;
+      }
       default:
         yac_internal_abort_message(
           "ERROR(read_src_interp_config_from_xml): start_search: unknown "

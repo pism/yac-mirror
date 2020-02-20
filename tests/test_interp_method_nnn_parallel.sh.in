@@ -1,0 +1,5 @@
+#!@SHELL@
+
+@TEST_MPI_FALSE@exit 77
+
+@MPI_LAUNCH@ -n 5 ./test_interp_method_nnn_parallel.x

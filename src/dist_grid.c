@@ -147,9 +147,9 @@ struct dist_grid {
   size_t_2_pointer edge_to_vertex;
   struct bounding_circle * cell_bnd_circles;
   enum yac_edge_type * edge_type;
-  struct remote_point_infos * cell_owners;
-  struct remote_point_infos * vertex_owners;
-  struct remote_point_infos * edge_owners;
+  struct remote_point_infos * cell_owners;   // original cell owner(s)
+  struct remote_point_infos * vertex_owners; // original vertex owner(s)
+  struct remote_point_infos * edge_owners;   // original edge owner(s)
   size_t num_cells;
   size_t num_vertices;
   size_t num_edges;
@@ -185,6 +185,11 @@ struct temp_interp_field {
   size_t coordinates_array_size;
   int * mask;
   size_t mask_array_size;
+};
+
+struct nnn_search_result {
+  struct single_remote_point point_info;
+  double cos_angle;
 };
 
 static void id2idx(
@@ -1998,7 +2003,7 @@ static void setup_search_data(struct dist_grid_pair * dist_grid_pair) {
     dist_grid_pair->vertex_sphere_part[i] =
       yac_point_sphere_part_search_new(
         dist_grid_pair->dist_grid[i].num_vertices,
-        dist_grid_pair->dist_grid[i].vertex_coordinates);
+          dist_grid_pair->dist_grid[i].vertex_coordinates);
 
   // build sphere part for bounding circle of cells
   for (int i = 0; i < 2; ++i) {
@@ -2126,13 +2131,16 @@ size_t yac_dist_grid_get_local_count(
   switch (location) {
     case(CELL):
       return
-        determine_local_count(dist_grid->num_cells, dist_grid->core_cell_mask);
+        determine_local_count(
+          dist_grid->num_cells, dist_grid->core_cell_mask);
     case (CORNER):
       return
-        determine_local_count(dist_grid->num_vertices, dist_grid->core_vertex_mask);
+        determine_local_count(
+          dist_grid->num_vertices, dist_grid->core_vertex_mask);
     case (EDGE):
       return
-        determine_local_count(dist_grid->num_edges, dist_grid->core_edge_mask);
+        determine_local_count(
+          dist_grid->num_edges, dist_grid->core_edge_mask);
     default:
       yac_internal_abort_message(
         "ERROR(yac_dist_grid_get_local_count): invalid location",
@@ -2416,9 +2424,9 @@ static size_t yac_dist_grid_get_count(
   struct dist_grid * dist_grid, enum yac_location location) {
 
   switch (location) {
-    case(CELL): return dist_grid->num_cells;
-    case (CORNER): return dist_grid->num_vertices;
-    case (EDGE): return dist_grid->num_edges;
+    case(CELL): return dist_grid->num_total_cells;
+    case (CORNER): return dist_grid->num_total_vertices;
+    case (EDGE): return dist_grid->num_total_edges;
     default:
       yac_internal_abort_message(
         "ERROR(yac_dist_grid_get_count): invalid location",
@@ -2441,7 +2449,23 @@ static int const * yac_dist_grid_get_core_mask(
         __FILE__, __LINE__);
   };
 
-  return 0;
+  return NULL;
+}
+
+static yac_int const * yac_dist_grid_get_global_ids(
+  struct dist_grid * dist_grid, enum yac_location location) {
+
+  switch (location) {
+    case(CELL): return dist_grid->cell_ids;
+    case (CORNER): return dist_grid->vertex_ids;
+    case (EDGE): return dist_grid->edge_ids;
+    default:
+      yac_internal_abort_message(
+        "ERROR(yac_dist_grid_get_global_ids): invalid location",
+        __FILE__, __LINE__);
+  };
+
+  return NULL;
 }
 
 void yac_dist_grid_get_local_unmasked_points(
@@ -2465,6 +2489,24 @@ void yac_dist_grid_get_local_unmasked_points(
 
   *indices = xrealloc(temp_indices, count_ * sizeof(**indices));
   *count = count_;
+}
+
+size_t yac_dist_grid_get_unmasked_local_count(
+  struct dist_grid * dist_grid, struct interp_field field) {
+
+  size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
+
+  int * mask = field.mask;
+  if (mask == NULL)
+    return yac_dist_grid_get_local_count(dist_grid, field.location);
+
+  int const * core_mask =
+    yac_dist_grid_get_core_mask(dist_grid, field.location);
+
+  size_t unmasked_local_count = 0;
+  for (size_t i = 0; i < total_count; ++i)
+    if (core_mask[i] && mask[i]) ++unmasked_local_count;
+  return unmasked_local_count;
 }
 
 static void remote_points_free(struct remote_points * points) {
@@ -3179,7 +3221,7 @@ static void yac_dist_grid_add_vertices(
 
     // if the current global id is a duplicate
     if (prev_global_id == curr_global_id) {
-      idx[curr_reorder_idx] = prev_idx;
+      if (idx != NULL) idx[curr_reorder_idx] = prev_idx;
       yac_remote_point_infos_single_free(&(vertices[i].owners));
       continue;
     }
@@ -3193,14 +3235,14 @@ static void yac_dist_grid_add_vertices(
     // if we found a match in the local data
     if ((j < num_total_vertices) && (sorted_vertex_ids[j] == curr_global_id)) {
 
-      idx[curr_reorder_idx] = sorted_vertex_reorder_idx[j];
+      if (idx != NULL) idx[curr_reorder_idx] = sorted_vertex_reorder_idx[j];
       prev_idx = sorted_vertex_reorder_idx[j];
       yac_remote_point_infos_single_free(&(vertices[i].owners));
 
     // if we need to add the current vertex to the local data
     } else {
 
-      idx[curr_reorder_idx] = num_total_vertices + add_count;
+      if (idx != NULL) idx[curr_reorder_idx] = num_total_vertices + add_count;
       prev_idx = num_total_vertices + add_count;
       if (add_count != i) vertices[add_count] = vertices[i];
       ++add_count;
@@ -4074,6 +4116,560 @@ void yac_dist_grid_pair_do_point_search(
   free(coord_buffer);
   free(int_buffer);
   free(ranks);
+}
+
+static coordinate_pointer yac_dist_grid_get_field_coords(
+  struct dist_grid * grid, struct interp_field field) {
+
+  switch (field.location) {
+    case(CELL):
+    case(EDGE):
+      if (field.coordinates == NULL)
+        yac_internal_abort_message(
+          "ERROR(yac_dist_grid_get_field_coords): missing field coordinates",
+          __FILE__, __LINE__);
+      return field.coordinates;
+    case(CORNER):
+      if (field.coordinates == NULL) return grid->vertex_coordinates;
+      else return field.coordinates;
+    default:
+      yac_internal_abort_message(
+        "ERROR(yac_dist_grid_get_field_coords): invalid location",
+        __FILE__, __LINE__);
+  }
+  return NULL;
+}
+
+static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
+  struct dist_grid * grid, struct interp_field field) {
+
+  coordinate_pointer field_coords = yac_dist_grid_get_field_coords(grid, field);
+  int * mask = field.mask;
+  size_t total_count = yac_dist_grid_get_count(grid, field.location);
+
+  if (mask == NULL)
+    return yac_point_sphere_part_search_new(total_count, field_coords);
+  else
+    return
+      yac_point_sphere_part_search_mask_new(total_count, field_coords, mask);
+}
+
+static void yac_dist_grid_get_n_unmasked_local_points(
+  struct dist_grid * grid, struct interp_field field, int comm_rank,
+  size_t n, struct single_remote_point * points) {
+
+  size_t total_count = yac_dist_grid_get_count(grid, field.location);
+  int * mask = field.mask;
+  int const * core_mask =
+    yac_dist_grid_get_core_mask(grid, field.location);
+  yac_int const * global_ids =
+    yac_dist_grid_get_global_ids(grid, field.location);
+
+  if (mask == NULL) {
+
+    for (size_t i = 0, j = 0; i < total_count; ++i) {
+      if (core_mask[i]) {
+        points[j].global_id = global_ids[i];
+        points[j].data.rank = comm_rank;
+        points[j].data.orig_pos = i;
+        if (n == ++j) return;
+      }
+    }
+
+  } else {
+
+    for (size_t i = 0, j = 0; i < total_count; ++i) {
+      if (core_mask[i] && mask[i]) {
+        points[j].global_id = global_ids[i];
+        points[j].data.rank = comm_rank;
+        points[j].data.orig_pos = i;
+        if (n == ++j) return;
+      }
+    }
+  }
+}
+
+static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
+
+  MPI_Datatype coord_dt;
+  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
+  yac_mpi_call(MPI_Type_commit(&coord_dt), comm);
+  return coord_dt;
+}
+
+static MPI_Datatype yac_get_nnn_search_result_mpi_datatype(
+  size_t n, MPI_Comm comm) {
+
+  struct nnn_search_result dummy;
+  MPI_Datatype single_remote_point_dt =
+                 yac_get_single_remote_point_mpi_datatype(comm),
+               single_nnn_search_result_dt_,
+               single_nnn_search_result_dt,
+               nnn_search_result_dt;
+  int array_of_blocklengths[] = {1, 1};
+  const MPI_Aint array_of_displacements[] =
+    {(MPI_Aint)((void*)&(dummy.point_info) - (void*)&dummy),
+     (MPI_Aint)((void*)&(dummy.cos_angle) - (void*)&dummy)};
+  const MPI_Datatype array_of_types[] = {single_remote_point_dt, MPI_DOUBLE};
+  yac_mpi_call(
+    MPI_Type_create_struct(
+      2, array_of_blocklengths, array_of_displacements,
+      array_of_types, &single_nnn_search_result_dt_), comm);
+  yac_mpi_call(
+    MPI_Type_create_resized(
+      single_nnn_search_result_dt_, 0, (MPI_Aint)sizeof(dummy),
+      &single_nnn_search_result_dt), comm);
+  yac_mpi_call(
+    MPI_Type_contiguous(
+      (int)n, single_nnn_search_result_dt, &nnn_search_result_dt), comm);
+  yac_mpi_call(MPI_Type_commit(&nnn_search_result_dt), comm);
+  yac_mpi_call(MPI_Type_free(&single_nnn_search_result_dt), comm);
+  yac_mpi_call(MPI_Type_free(&single_nnn_search_result_dt_), comm);
+  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+  return nnn_search_result_dt;
+}
+
+static int compare_nnn_search_results_global_id(
+  void const * a, void const * b) {
+
+  struct nnn_search_result const * result_a =
+    (struct nnn_search_result const *)a;
+  struct nnn_search_result const * result_b =
+    (struct nnn_search_result const *)b;
+
+  return (result_a->point_info.global_id > result_b->point_info.global_id) -
+         (result_a->point_info.global_id < result_b->point_info.global_id);
+}
+
+static int compare_nnn_search_results_cos_angle(
+  void const * a, void const * b) {
+
+  struct nnn_search_result const * result_a =
+    (struct nnn_search_result const *)a;
+  struct nnn_search_result const * result_b =
+    (struct nnn_search_result const *)b;
+
+  int ret = (result_a->cos_angle < result_b->cos_angle) -
+            (result_a->cos_angle > result_b->cos_angle);
+  if (ret) return ret;
+  return (result_a->point_info.global_id > result_b->point_info.global_id) -
+         (result_a->point_info.global_id < result_b->point_info.global_id);
+}
+
+static void insert_nnn_result_points(
+  struct nnn_search_result * array, size_t array_size,
+  struct nnn_search_result * insert, size_t insert_size) {
+
+  if (insert_size == 0) return;
+
+  // sort arrays by global ids
+  qsort(array, array_size, sizeof(*array),
+        compare_nnn_search_results_global_id);
+  qsort(insert, insert_size, sizeof(*insert),
+        compare_nnn_search_results_global_id);
+
+  size_t new_insert_size = 0, j = 0;
+
+  // remove duplicated global ids
+  for (size_t i = 0; i < array_size; ++i) {
+    struct nnn_search_result curr_elem = array[i];
+    while ((j < insert_size) &&
+           (insert[j].point_info.global_id < curr_elem.point_info.global_id))
+      insert[new_insert_size++] = insert[j++];
+    while ((j < insert_size) &&
+           (insert[j].point_info.global_id == curr_elem.point_info.global_id))
+      ++j;
+  }
+  while (j < insert_size) insert[new_insert_size++] = insert[j++];
+
+  if (new_insert_size == 0) return;
+
+  // sort arrays first by cos_angle and second by global id
+  qsort(
+    array, array_size, sizeof(*array),
+    compare_nnn_search_results_cos_angle);
+  qsort(
+    insert, new_insert_size, sizeof(*insert),
+    compare_nnn_search_results_cos_angle);
+
+  // merge insert into array
+  {
+    size_t i = array_size;
+    size_t j = new_insert_size;
+
+    while ((i + j) > array_size) {
+
+      if (array[i-1].cos_angle < insert[j-1].cos_angle) --i;
+      else if (array[i-1].cos_angle > insert[j-1].cos_angle) --j;
+      else if (array[i-1].point_info.global_id >
+               insert[j-1].point_info.global_id) --i;
+      else --j;
+    }
+
+    while (j > 0) {
+      if (array[i-1].cos_angle < insert[j-1].cos_angle) {
+        array[i+j-1] = array[i-1];
+        --i;
+      } else if (array[i-1].cos_angle > insert[j-1].cos_angle) {
+        array[i+j-1] = insert[j-1];
+        --j;
+      } else if (array[i-1].point_info.global_id >
+                 insert[j-1].point_info.global_id) {
+        array[i+j-1] = array[i-1];
+        --i;
+      } else {
+        array[i+j-1] = insert[j-1];
+        --j;
+      }
+    }
+  }
+}
+
+void yac_dist_grid_pair_do_nnn_search(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  coordinate_pointer search_coords, size_t count, size_t * local_ids,
+  size_t n, struct interp_field * field) {
+
+  MPI_Comm comm = grid_pair->comm;
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  struct dist_grid * grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+
+  uint64_t unmasked_local_count =
+    yac_dist_grid_get_unmasked_local_count(grid, *field);
+
+  uint64_t * unmasked_local_counts =
+    xmalloc((size_t)comm_size * sizeof(*unmasked_local_counts));
+
+  // exchange number of local source points and target points
+  yac_mpi_call(
+    MPI_Allgather(
+      &unmasked_local_count, 1, MPI_UINT64_T,
+      unmasked_local_counts, 1, MPI_UINT64_T, comm), comm);
+
+  // check whether there is a rank with too few source points
+  int flag = 0;
+  for (int i = 0; i < comm_size; ++i)
+    flag |= unmasked_local_counts[i] < (uint64_t)n;
+
+  // if ranks with insufficient number of local source points
+  if (flag) {
+
+    uint64_t global_num_unmasked_count = 0;
+    for (int i = 0; i < comm_size; ++i)
+      global_num_unmasked_count += unmasked_local_counts[i];
+
+    if ((size_t)global_num_unmasked_count < n)
+      yac_internal_abort_message(
+        "ERROR(yac_dist_grid_pair_do_nnn_search): insufficient number of "
+        "unmasked points", __FILE__, __LINE__);
+
+    int * int_buffer = xmalloc(4 * comm_size * sizeof(*int_buffer));
+    int * send_flags = int_buffer;
+    int * recv_flags = int_buffer + comm_size;
+    int * sendcounts = int_buffer + 0 * comm_size;
+    int * recvcounts = int_buffer + 1 * comm_size;
+    int * sdispls =    int_buffer + 2 * comm_size;
+    int * rdispls =    int_buffer + 3 * comm_size;
+
+    memset(send_flags, 0, 2 * (size_t)comm_size * sizeof(*send_flags));
+
+    // get ranks of processes that have additional data or require data in
+    // order to have enough source points to do a initial nnn search
+    yac_proc_sphere_part_get_neigh_ranks(
+      grid_pair->proc_sphere_part, unmasked_local_counts, (uint64_t)n,
+      send_flags, recv_flags, comm_rank, comm_size);
+
+    size_t local_send_count = (size_t)(MIN(unmasked_local_count, n));
+
+    for (int i = 0, raccu = 0; i < comm_size; ++i) {
+      sdispls[i] = 0;
+      rdispls[i] = raccu;
+      sendcounts[i] *= (int)local_send_count;
+      raccu += (recvcounts[i] *= (int)(MIN(unmasked_local_counts[i], n)));
+    }
+
+    size_t recv_count =
+      (size_t)(recvcounts[comm_size-1]) + (size_t)(rdispls[comm_size-1]);
+
+    struct single_remote_point * single_remote_point_buffer =
+      xmalloc(
+        (local_send_count + recv_count) * sizeof(*single_remote_point_buffer));
+    struct single_remote_point * local_send_ids = single_remote_point_buffer;
+    struct single_remote_point * recv_ids =
+      single_remote_point_buffer + local_send_count;
+
+    // get local source points that can be sent to other processes
+    yac_dist_grid_get_n_unmasked_local_points(
+      grid, *field, comm_rank, local_send_count, local_send_ids);
+
+    MPI_Datatype single_remote_point_dt =
+      yac_get_single_remote_point_mpi_datatype(comm);
+
+    // exchange source points (integrate points into local data)
+    yac_alltoallv_p2p(
+      local_send_ids, sendcounts, sdispls, recv_ids, recvcounts, rdispls,
+      sizeof(*local_send_ids), single_remote_point_dt, comm);
+
+    yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+    size_t * dummy = xmalloc(recv_count * sizeof(*dummy));
+
+    // convert all remote ids to local ones, extend local dist_grid data,
+    // if necessary
+    yac_dist_grid_single_remote_point_to_local(
+      grid, recv_ids, recv_count, field->location, dummy,
+      1, field, comm);
+
+    free(dummy);
+    free(single_remote_point_buffer);
+    free(int_buffer);
+  }
+  free(unmasked_local_counts);
+
+  struct point_sphere_part_search * sphere_part =
+    yac_dist_grid_get_field_sphere_part(grid, *field);
+
+  double * cos_angles = NULL;
+  size_t cos_angles_array_size = 0;
+  coordinate_pointer result_coords = NULL;
+  size_t result_coords_array_size = 0;
+  size_t * result_points = NULL;
+  size_t result_points_array_size = 0;
+  size_t * num_results = xcalloc(count, sizeof(*num_results));
+
+  // do local search
+  yac_point_sphere_part_search_NNN(
+    sphere_part, count, search_coords, n, &cos_angles, &cos_angles_array_size,
+    &result_coords, &result_coords_array_size, &result_points,
+    &result_points_array_size, num_results);
+
+  size_t max_num_results = 0;
+  for (size_t i = 0; i < count; ++i)
+    if (max_num_results < num_results[i]) max_num_results = num_results[i];
+
+  // extract results (only the local core points)
+  struct nnn_search_result * results = xmalloc(n * count * sizeof(*results));
+  yac_int const * global_ids =
+    yac_dist_grid_get_global_ids(grid, field->location);
+
+  struct nnn_search_result * temp_results =
+    xmalloc(max_num_results * sizeof(*temp_results));
+
+  for (size_t i = 0, k = 0; i < count; ++i) {
+
+    struct nnn_search_result * curr_results = results + i * n;
+    for (size_t j = 0; j < n; ++j, ++k) {
+      size_t curr_local_id = result_points[k];
+      curr_results[j].point_info.global_id = global_ids[curr_local_id];
+      curr_results[j].point_info.data.rank = comm_rank;
+      curr_results[j].point_info.data.orig_pos = (uint64_t)curr_local_id;
+      curr_results[j].cos_angle = cos_angles[k];
+    }
+
+    for (size_t j = n; j < num_results[i]; ++j, ++k) {
+      size_t curr_local_id = result_points[k];
+      temp_results[j-n].point_info.global_id = global_ids[curr_local_id];
+      temp_results[j-n].point_info.data.rank = comm_rank;
+      temp_results[j-n].point_info.data.orig_pos = (uint64_t)curr_local_id;
+      temp_results[j-n].cos_angle = cos_angles[k];
+    }
+    insert_nnn_result_points(curr_results, n, temp_results, num_results[i] - n);
+  }
+
+  coordinate_pointer field_coords =
+    yac_dist_grid_get_field_coords(grid, *field);
+  int * request_ranks = NULL;
+  size_t request_ranks_array_size = 0;
+  size_t num_request_ranks = 0;
+  int * num_requests = xmalloc(count * sizeof(*num_requests));
+
+  // for all search points
+  for (size_t i = 0; i < count; ++i) {
+
+    // generate bounding circles for all search points
+    struct bounding_circle result_bnd_circle;
+    memcpy(result_bnd_circle.base_vector, search_coords[i],
+           3 * sizeof(search_coords[0][0]));
+    result_bnd_circle.inc_angle =
+      get_vector_angle_2(
+        search_coords[i],
+        field_coords[results[(i + 1) * n - 1].point_info.data.orig_pos]);
+
+    ENSURE_ARRAY_SIZE(request_ranks, request_ranks_array_size,
+                      num_request_ranks + (size_t)comm_size);
+
+    // search for processes that might be able to contribute to the search
+    // results
+    int * curr_request_ranks = request_ranks + num_request_ranks;
+    yac_proc_sphere_part_do_bnd_circle_search(
+      grid_pair->proc_sphere_part, result_bnd_circle,
+      curr_request_ranks, num_requests + i);
+
+    // remove requests for local process
+    int new_num_requests = 0;
+    for (int j = 0; j < num_requests[i]; ++j) {
+      if (curr_request_ranks[j] == comm_rank) continue;
+      if (new_num_requests != j)
+        curr_request_ranks[new_num_requests] = curr_request_ranks[j];
+      ++new_num_requests;
+    }
+
+    num_request_ranks += (size_t)(num_requests[i] = new_num_requests);
+  }
+
+  int * int_buffer = xmalloc((4 * (size_t)comm_size + 1) * sizeof(*int_buffer));
+  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
+      * recvcounts = int_buffer + 1 * (size_t)comm_size,
+      * sdispls =    int_buffer + 2 * (size_t)comm_size,
+      * rdispls =    int_buffer + 3 * (size_t)comm_size + 1;
+  memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
+
+  for (size_t i = 0; i < num_request_ranks; ++i) sendcounts[request_ranks[i]]++;
+
+  // exchange number of requests
+  yac_mpi_call(
+    MPI_Alltoall(sendcounts, 1, MPI_INT, recvcounts, 1, MPI_INT, comm), comm);
+
+  int num_src_msg = 0, num_dst_msg = 0;
+  sdispls[0] = 0;
+  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+    sdispls[i+1] = saccu;
+    rdispls[i] = raccu;
+    saccu += sendcounts[i];
+    raccu += recvcounts[i];
+    if (recvcounts[i] > 0) ++num_src_msg;
+    if (sendcounts[i] > 0) ++num_dst_msg;
+  }
+
+  size_t recv_count =
+    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+
+  coordinate_pointer coord_buffer =
+    xmalloc((num_request_ranks + recv_count) * sizeof(*coord_buffer));
+  coordinate_pointer send_request_coords = coord_buffer;
+  coordinate_pointer recv_request_coords = coord_buffer + num_request_ranks;
+
+  // pack bounding circles
+  for (size_t i = 0, k = 0; i < count; ++i)
+    for (size_t j = 0; j < num_requests[i]; ++j, ++k)
+      memcpy(send_request_coords[sdispls[request_ranks[k]+1]++],
+             search_coords[i], 3 * sizeof(double));
+
+  MPI_Datatype coord_dt = yac_get_coordinate_mpi_datatype(comm);
+
+  // exchange requests to other processes
+  yac_alltoallv_p2p(
+    send_request_coords, sendcounts, sdispls,
+    recv_request_coords, recvcounts, rdispls,
+    sizeof(*send_request_coords), coord_dt, comm);
+
+  yac_mpi_call(MPI_Type_free(&coord_dt), comm);
+
+  num_results = xrealloc(num_results, recv_count * sizeof(*num_results));
+  memset(num_results, 0, recv_count * sizeof(*num_results));
+
+  // do local search for requests
+  yac_point_sphere_part_search_NNN(
+    sphere_part, recv_count, recv_request_coords, n, &cos_angles,
+    &cos_angles_array_size, &result_coords, &result_coords_array_size,
+    &result_points, &result_points_array_size, num_results);
+  yac_delete_point_sphere_part_search(sphere_part);
+  free(coord_buffer);
+
+  for (size_t i = 0; i < recv_count; ++i)
+    if (max_num_results < num_results[i]) max_num_results = num_results[i];
+
+  // extract results (only the ones, that are local core points)
+  struct nnn_search_result * request_results =
+    xmalloc(n * (num_request_ranks + recv_count) * sizeof(*request_results));
+  struct nnn_search_result * send_request_results = request_results;
+  struct nnn_search_result * recv_request_results =
+    request_results + n * recv_count;
+
+  for (size_t i = 0, k = 0; i < recv_count; ++i) {
+
+    struct nnn_search_result * curr_results = send_request_results + i * n;
+    for (size_t j = 0; j < n; ++j, ++k) {
+      size_t curr_local_id = result_points[k];
+      curr_results[j].point_info.global_id = global_ids[curr_local_id];
+      curr_results[j].point_info.data.rank = comm_rank;
+      curr_results[j].point_info.data.orig_pos = (uint64_t)curr_local_id;
+      curr_results[j].cos_angle = cos_angles[k];
+    }
+
+    for (size_t j = n; j < num_results[i]; ++j, ++k) {
+      size_t curr_local_id = result_points[k];
+      struct nnn_search_result temp_result;
+      temp_results[j-n].point_info.global_id = global_ids[curr_local_id];
+      temp_results[j-n].point_info.data.rank = comm_rank;
+      temp_results[j-n].point_info.data.orig_pos = (uint64_t)curr_local_id;
+      temp_results[j-n].cos_angle = cos_angles[k];
+    }
+    insert_nnn_result_points(curr_results, n, temp_results, num_results[i]-n);
+  }
+
+  free(cos_angles);
+  free(result_coords);
+  free(result_points);
+  free(num_results);
+
+  MPI_Datatype nnn_search_result_dt =
+    yac_get_nnn_search_result_mpi_datatype(n, comm);
+
+  // return results
+  yac_alltoallv_p2p(
+    send_request_results, recvcounts, rdispls,
+    recv_request_results, sendcounts, sdispls,
+    n * sizeof(*send_request_results), nnn_search_result_dt, comm);
+
+  yac_mpi_call(MPI_Type_free(&nnn_search_result_dt), comm);
+
+  // unpack results of remote search and integrate them into local results
+  for (size_t i = 0, k = 0; i < count; ++i) {
+    struct nnn_search_result * curr_results = results + n * i;
+    for (size_t j = 0; j < num_requests[i]; ++k, ++j) {
+      size_t pos = (size_t)(sdispls[request_ranks[k]]++);
+      struct nnn_search_result * curr_request_results =
+        recv_request_results + n * pos;
+      insert_nnn_result_points(curr_results, n, curr_request_results, n);
+    }
+  }
+  free(request_ranks);
+  free(request_results);
+  free(num_requests);
+  free(int_buffer);
+
+  size_t remote_count = 0;
+  for (size_t i = 0; i < n * count; ++i)
+    if (results[i].point_info.data.rank != comm_rank) ++remote_count;
+
+  // gather remote points from search results
+  struct single_remote_point * remote_points =
+    xmalloc(remote_count * sizeof(*remote_points));
+  for (size_t i = 0, k = 0; i < n * count; ++i)
+    if (results[i].point_info.data.rank != comm_rank)
+      remote_points[k++] = results[i].point_info;
+
+  // convert all remote ids to local ones, extend local dist_grid data,
+  // if necessary
+  yac_dist_grid_single_remote_point_to_local(
+    grid, remote_points, remote_count, field->location,
+    local_ids + n * count - remote_count, 1, field, comm);
+
+  free(remote_points);
+
+  // gather final result
+  for (size_t i = 0, offset = n * count - remote_count; i < n * count; ++i) {
+    if (results[i].point_info.data.rank == comm_rank)
+      local_ids[i] = (size_t)(results[i].point_info.data.orig_pos);
+    else local_ids[i] = local_ids[offset++];
+  }
+  free(temp_results);
+  free(results);
 }
 
 void yac_dist_grid_determine_local_pos(

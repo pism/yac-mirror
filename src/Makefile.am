@@ -108,6 +108,8 @@ libyac_a_SOURCES =                              \
         interp_method_avg.h                     \
         interp_method_fixed.c                   \
         interp_method_fixed.h                   \
+        interp_method_nnn.c                     \
+        interp_method_nnn.h                     \
         interp_weights.c                        \
         interp_weights.h                        \
         interpolation.c                         \

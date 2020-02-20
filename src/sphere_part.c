@@ -587,7 +587,7 @@ struct bnd_sphere_part_search * yac_bnd_sphere_part_search_new(
 }
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
-  size_t num_points, double (*coordinates_xyz)[3]) {
+  size_t num_points, coordinate_pointer coordinates_xyz) {
 
   if (num_points == 0) return NULL;
 
@@ -609,6 +609,46 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
     partition_point_data(
       points, num_points, I_list_tree_min_size, (double[3]){0.0,0.0,1.0},
       1, &max_tree_depth);
+
+  search->base_node = *tmp_node;
+  search->max_tree_depth = max_tree_depth;
+  free(tmp_node);
+
+  return search;
+}
+
+struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
+  size_t num_points, coordinate_pointer coordinates_xyz, int * mask) {
+
+  if (num_points == 0) return NULL;
+
+  size_t num_unmasked_points = 0;
+  struct point_id_xyz * points = xmalloc(num_points * sizeof(*points));
+
+  for (size_t i = 0; i < num_points; ++i) {
+    if (!mask[i]) continue;
+    points[num_unmasked_points].idx = i;
+    points[num_unmasked_points].coordinates_xyz[0] = coordinates_xyz[i][0];
+    points[num_unmasked_points].coordinates_xyz[1] = coordinates_xyz[i][1];
+    points[num_unmasked_points].coordinates_xyz[2] = coordinates_xyz[i][2];
+    num_unmasked_points++;
+  }
+
+  if (num_unmasked_points == 0) {
+    free(points);
+    return NULL;
+  }
+
+  struct point_sphere_part_search * search = xmalloc(1 * sizeof(*search));
+  search->points = xrealloc(points, num_unmasked_points * sizeof(*points));
+
+  size_t max_tree_depth = 0;
+
+  // emperical measurements have given a threshold for the leaf size of 2
+  struct point_sphere_part_node * tmp_node =
+    partition_point_data(
+      search->points, num_unmasked_points, I_list_tree_min_size,
+      (double[3]){0.0,0.0,1.0}, 1, &max_tree_depth);
 
   search->base_node = *tmp_node;
   search->max_tree_depth = max_tree_depth;

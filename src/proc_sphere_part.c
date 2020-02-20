@@ -69,6 +69,12 @@ struct proc_sphere_part_node {
   double gc_norm_vector[3];
 };
 
+struct neigh_search_data {
+  int * ranks;
+  int num_ranks;
+  struct proc_sphere_part_node * node;
+};
+
 static int get_proc_sphere_part_node_data_pack_size(
   struct proc_sphere_part_node_data node_data, MPI_Comm comm);
 
@@ -713,6 +719,141 @@ void yac_proc_sphere_part_do_bnd_circle_search(
 
   *rank_count = 0;
   bnd_circle_search(node, bnd_circle, ranks, rank_count);
+}
+
+static int get_leaf_ranks(struct proc_sphere_part_node * node, int * ranks) {
+
+  int curr_size;
+
+  if (node->U.is_leaf) {
+    *ranks = node->U.data.rank;
+    curr_size = 1;
+  } else {
+    curr_size = get_leaf_ranks(node->U.data.node, ranks);
+  }
+  if (node->T.is_leaf) {
+    ranks[curr_size++] = node->T.data.rank;
+  } else {
+    curr_size += get_leaf_ranks(node->T.data.node, ranks + curr_size);
+  }
+
+  return curr_size;
+}
+
+static void get_neigh_ranks(
+  struct proc_sphere_part_node * node, uint64_t * leaf_sizes, uint64_t min_size,
+  uint64_t ** inner_node_sizes, int * send_flags, int * recv_flags,
+  int comm_rank, struct neigh_search_data * last_valid_node) {
+
+  int curr_node_is_valid = (**inner_node_sizes >= min_size);
+
+  struct neigh_search_data * curr_valid_node;
+  struct neigh_search_data temp_valid_node;
+
+  int * ranks = last_valid_node->ranks;
+
+  if (curr_node_is_valid) {
+    temp_valid_node.ranks = ranks;
+    temp_valid_node.num_ranks = 0;
+    temp_valid_node.node = node;
+    curr_valid_node = &temp_valid_node;
+    last_valid_node->num_ranks = 0;
+  } else {
+    curr_valid_node = last_valid_node;
+  }
+
+  for (int j = 0; j < 2; ++j) {
+
+    struct proc_sphere_part_node_data node_data = (j == 0)?(node->U):(node->T);
+
+    if (node_data.is_leaf) {
+
+      int rank = node_data.data.rank;
+
+      if (leaf_sizes[rank] < min_size) {
+
+        if (curr_valid_node->num_ranks == 0)
+          curr_valid_node->num_ranks =
+            get_leaf_ranks(curr_valid_node->node, ranks);
+
+        // if the current leaf is the local process
+        if (rank == comm_rank)
+          for (int i = 0; i < curr_valid_node->num_ranks; ++i)
+            recv_flags[ranks[i]] = 1;
+
+        // if the process of the current leaf required data from the
+        // local process
+        for (int i = 0; i < curr_valid_node->num_ranks; ++i) {
+          if (ranks[i] == comm_rank) {
+            send_flags[rank] = 1;
+            break;
+          }
+        }
+      }
+
+    } else {
+      ++*inner_node_sizes;
+      get_neigh_ranks(
+        node_data.data.node, leaf_sizes, min_size, inner_node_sizes,
+        send_flags, recv_flags, comm_rank, curr_valid_node);
+    }
+  }
+}
+
+static uint64_t determine_node_sizes(
+  struct proc_sphere_part_node * node, uint64_t * leaf_sizes,
+  uint64_t ** inner_node_sizes) {
+
+  uint64_t * curr_inner_node_size = *inner_node_sizes;
+  uint64_t node_size;
+  if (node->U.is_leaf) {
+    node_size = leaf_sizes[node->U.data.rank];
+  } else {
+    ++*inner_node_sizes;
+    node_size =
+      determine_node_sizes(node->U.data.node, leaf_sizes, inner_node_sizes);
+  }
+  if (node->T.is_leaf) {
+    node_size += leaf_sizes[node->T.data.rank];
+  } else {
+    ++*inner_node_sizes;
+    node_size +=
+      determine_node_sizes(node->T.data.node, leaf_sizes, inner_node_sizes);
+  }
+  return (*curr_inner_node_size = node_size);
+}
+
+void yac_proc_sphere_part_get_neigh_ranks(
+  struct proc_sphere_part_node * node, uint64_t * leaf_sizes,
+  uint64_t min_size, int * send_flags, int * recv_flags,
+  int comm_rank, int comm_size) {
+
+  uint64_t * inner_node_sizes =
+    calloc((size_t)comm_size, sizeof(*inner_node_sizes));
+
+  uint64_t * temp_inner_node_sizes = inner_node_sizes;
+  determine_node_sizes(node, leaf_sizes, &temp_inner_node_sizes);
+
+  if (*inner_node_sizes < min_size)
+    yac_internal_abort_message(
+      "ERROR(yac_proc_sphere_part_get_neigh_ranks): sum of global leaf sizes "
+      "is < min_size", __FILE__, __LINE__);
+
+  struct neigh_search_data search_data = {
+    .ranks = xmalloc((size_t)comm_size * sizeof(int)),
+    .num_ranks = 0,
+    .node = node
+  };
+
+  temp_inner_node_sizes = inner_node_sizes;
+  get_neigh_ranks(node, leaf_sizes, min_size, &temp_inner_node_sizes,
+                  send_flags, recv_flags, comm_rank, &search_data);
+
+  send_flags[comm_rank] = 0;
+  recv_flags[comm_rank] = 0;
+
+  free(search_data.ranks);
+  free(inner_node_sizes);
 }
 
 void yac_proc_sphere_part_node_delete(struct proc_sphere_part_node * node) {

@@ -117,7 +117,10 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid_data);
 struct point_sphere_part_search;
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
-  size_t num_points, double (*coordinates_xyz)[3]);
+  size_t num_points, coordinate_pointer coordinates_xyz);
+
+struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
+  size_t num_points, coordinate_pointer coordinates_xyz, int * mask);
 
 void yac_delete_point_sphere_part_search(
   struct point_sphere_part_search * search);

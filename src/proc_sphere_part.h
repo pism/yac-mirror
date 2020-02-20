@@ -71,5 +71,9 @@ void yac_proc_sphere_part_do_point_search(
 void yac_proc_sphere_part_do_bnd_circle_search(
   struct proc_sphere_part_node * node, struct bounding_circle bnd_circle,
   int * ranks, int * rank_count);
+void yac_proc_sphere_part_get_neigh_ranks(
+  struct proc_sphere_part_node * node, uint64_t * leaf_sizes,
+  uint64_t min_size, int * send_flags, int * recv_flags,
+  int comm_rank, int comm_size);
 
 #endif // PROC_SPHERE_PART_H

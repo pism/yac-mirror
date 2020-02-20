@@ -98,6 +98,10 @@ void yac_interp_grid_do_points_search(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t * src_cells);
 
+void yac_interp_grid_do_nnn_search(
+  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  size_t count, size_t n, size_t * src_cells);
+
 struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_src(
   struct interp_grid * interp_grid, size_t src_field_idx,
   size_t count, yac_int * src_global_ids);
