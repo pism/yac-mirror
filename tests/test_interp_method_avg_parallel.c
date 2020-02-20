@@ -155,8 +155,7 @@ int main(void) {
     enum interp_weights_reorder_type reorder_type[2] =
       {MAPPING_ON_SRC, MAPPING_ON_TGT};
 
-for (size_t i = 0; i < 1; ++i) {
-    // for (size_t i = 0; i < 2; ++i) {
+    for (size_t i = 0; i < 2; ++i) {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);

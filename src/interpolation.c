@@ -52,6 +52,7 @@
 
 #include "utils.h"
 #include "interpolation.h"
+#include "yac_mpi.h"
 
 struct t_rsh_wsb_rrf {
   Xt_redist redist_halo;
@@ -70,6 +71,24 @@ struct t_rsh_wsb_rrf {
   int is_target;
 };
 
+struct t_rsh_wsf {
+  Xt_redist redist_src;
+  Xt_request request_send_src;
+  double ** src_send_buffer;
+  double ** src_recv_buffer;
+  size_t * src_send_buffer_sizes;
+  size_t * src_recv_buffer_sizes;
+  size_t * tgt_pos;
+  size_t tgt_count;
+  size_t * num_src_per_tgt;
+  double * weights;
+  size_t * src_field_idx;
+  size_t * src_idx;
+  size_t num_src_fields;
+  int is_source;
+  int is_target;
+};
+
 struct t_fixed {
   double value;
   size_t * pos;
@@ -79,6 +98,8 @@ struct t_fixed {
 struct interpolation {
 
   struct t_rsh_wsb_rrf * rsh_wsb_rrf;
+
+  struct t_rsh_wsf * rsh_wsf;
 
   struct t_fixed * fixed;
   size_t fixed_count;
@@ -92,6 +113,7 @@ struct interpolation * yac_interpolation_new(size_t collection_size) {
   struct interpolation * interp = xmalloc(1 * sizeof(*interp));
 
   interp->rsh_wsb_rrf = NULL;
+  interp->rsh_wsf = NULL;
   interp->fixed = NULL;
   interp->fixed_count = 0;
 
@@ -126,6 +148,73 @@ void yac_interpolation_add_fixed(
   interp->fixed_count++;
 }
 
+size_t * get_buffer_sizes(
+  Xt_redist * redist, size_t num_src_fields,
+  size_t (*xt_redist_get_buffer_size)(Xt_redist)) {
+
+  size_t * buffer_sizes;
+  if (redist == NULL) {
+    buffer_sizes = xcalloc(num_src_fields, sizeof(*buffer_sizes));
+  } else {
+    buffer_sizes = xmalloc(num_src_fields * sizeof(*buffer_sizes));
+    for (size_t i = 0; i < num_src_fields; ++i)
+      buffer_sizes[i] = xt_redist_get_buffer_size(redist[i]);
+  }
+  return buffer_sizes;
+}
+
+double ** setup_src_buffer(
+  size_t * src_buffer_sizes, size_t num_src_fields, size_t collection_size) {
+
+  size_t src_buffer_size = 0;
+  for (int i = 0; i < num_src_fields; ++i)
+    src_buffer_size += src_buffer_sizes[i];
+  double ** src_buffer =
+    xmalloc(collection_size * num_src_fields * sizeof(*src_buffer));
+  src_buffer[0] = xmalloc(collection_size * src_buffer_size);
+  for (size_t i = 0, offset = 0; i < num_src_fields; ++i)
+    for (size_t j = 0, curr_src_size = src_buffer_sizes[i];
+         j < collection_size; ++j, offset += curr_src_size) {
+      src_buffer[i * collection_size + j] =
+        (double*)((char*)(src_buffer[0]) + offset);
+    }
+  return src_buffer;
+}
+
+size_t xt_redist_get_buffer_size(
+  Xt_redist redist, MPI_Datatype(*xt_redist_get_MPI_Datatype)(Xt_redist, int)) {
+
+  if (redist == 0) return 0;
+
+  MPI_Comm comm = xt_redist_get_MPI_Comm(redist);
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t max_size = 0;
+
+  for (int i = 0; i < comm_size; ++i) {
+
+    MPI_Datatype dt = xt_redist_get_MPI_Datatype(redist, i);
+    if (dt == MPI_DATATYPE_NULL) continue;
+    MPI_Aint lb, extent;
+    yac_mpi_call(MPI_Type_get_extent(dt, &lb, &extent), comm);
+    size_t curr_size = (size_t)extent + (size_t)lb;
+    if (curr_size > max_size) max_size = curr_size;
+    yac_mpi_call(MPI_Type_free(&dt), comm);
+  }
+  return max_size;
+}
+
+size_t xt_redist_get_send_buffer_size(Xt_redist redist) {
+
+  return xt_redist_get_buffer_size(redist, xt_redist_get_send_MPI_Datatype);
+}
+
+size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
+
+  return xt_redist_get_buffer_size(redist, xt_redist_get_recv_MPI_Datatype);
+}
+
 static struct t_rsh_wsb_rrf * generate_sum_rsh_wsb_rrf(
   Xt_redist redist_halo, size_t * halo_sizes, size_t tgt_count,
   size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
@@ -143,14 +232,9 @@ static struct t_rsh_wsb_rrf * generate_sum_rsh_wsb_rrf(
   memcpy(rsh_wsb_rrf->halo_sizes, halo_sizes,
          num_src_fields * sizeof(*halo_sizes));
   rsh_wsb_rrf->tgt_count = tgt_count;
+  size_t result_buffer_size = tgt_count * sizeof(*(rsh_wsb_rrf->result_buffer));
   rsh_wsb_rrf->result_buffer =
-    xmalloc(collection_size * sizeof(*(rsh_wsb_rrf->result_buffer)));
-  rsh_wsb_rrf->result_buffer[0] =
-    xmalloc(
-      collection_size * tgt_count * sizeof(*(rsh_wsb_rrf->result_buffer)));
-  for (size_t i = 1; i < collection_size; ++i)
-    rsh_wsb_rrf->result_buffer[i] =
-      rsh_wsb_rrf->result_buffer[0] + i * tgt_count;
+    setup_src_buffer(&result_buffer_size, 1, collection_size);
   rsh_wsb_rrf->num_src_per_tgt =
     xmalloc(tgt_count * sizeof(*num_src_per_tgt));
   memcpy(rsh_wsb_rrf->num_src_per_tgt, num_src_per_tgt,
@@ -167,20 +251,16 @@ static struct t_rsh_wsb_rrf * generate_sum_rsh_wsb_rrf(
          total_num_src * sizeof(*src_idx));
   rsh_wsb_rrf->num_src_fields = num_src_fields;
   rsh_wsb_rrf->src_fields_buffer =
-      xmalloc(2 * collection_size * num_src_fields *
-              sizeof(*(rsh_wsb_rrf->src_fields_buffer)));
+    xrealloc(
+      setup_src_buffer(
+        halo_sizes, num_src_fields, collection_size),
+        2 * collection_size * num_src_fields *
+        sizeof(*(rsh_wsb_rrf->src_fields_buffer)));
   size_t src_fields_buffer_size = 0;
   for (size_t i = 0; i < num_src_fields; ++i)
     src_fields_buffer_size += rsh_wsb_rrf->halo_sizes[i];
-  rsh_wsb_rrf->src_fields_buffer[0] =
-    xmalloc(collection_size * src_fields_buffer_size *
-            sizeof(**(rsh_wsb_rrf->src_fields_buffer)));
-  for (size_t i = 0, offset = 0; i < num_src_fields; ++i)
-    for (size_t j = 0, curr_halo_size = rsh_wsb_rrf->halo_sizes[i];
-         j < collection_size; ++j, offset += curr_halo_size)
-      rsh_wsb_rrf->src_fields_buffer[i * collection_size + j] =
-        rsh_wsb_rrf->src_fields_buffer[0] + offset;
-  rsh_wsb_rrf->redist_results = (redist_results == NULL)?NULL:xt_redist_copy(redist_results);
+  rsh_wsb_rrf->redist_results =
+    (redist_results == NULL)?NULL:xt_redist_copy(redist_results);
   rsh_wsb_rrf->is_source = is_source;
   rsh_wsb_rrf->is_target = is_target;
 
@@ -189,8 +269,8 @@ static struct t_rsh_wsb_rrf * generate_sum_rsh_wsb_rrf(
 
 void yac_interpolation_add_weight_sum_rsh_wsb_rrf(
   struct interpolation * interp, Xt_redist * redist_halo_,
-  size_t * halo_sizes, size_t tgt_count, size_t * num_src_per_tgt,
-  double * weights, size_t * src_field_idx, size_t * src_idx,
+  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
+  size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist redist_results_,
   int is_source, int is_target) {
 
@@ -200,30 +280,49 @@ void yac_interpolation_add_weight_sum_rsh_wsb_rrf(
 
   if (collection_size > 1) {
 
+    int redist_halo_is_null = *redist_halo_ == NULL;
+    for (size_t i = 1; i < num_src_fields; ++i)
+      if (redist_halo_is_null != (redist_halo_[i] == NULL))
+        yac_internal_abort_message(
+          "ERROR(yac_interpolation_add_weight_sum_rsh_wsb_rrf): "
+          "invalid argument", __FILE__, __LINE__);
+
     Xt_redist * redist_buffer =
       xmalloc(collection_size * num_src_fields * sizeof(*redist_buffer));
 
-    for (size_t i = 0; i < num_src_fields; ++i)
-      for (size_t j = 0; j < collection_size; ++j)
-        redist_buffer[i * collection_size + j] = redist_halo_[i];
-    redist_halo =
-      xt_redist_collection_new(
-        redist_buffer, (int)(num_src_fields * collection_size), -1,
-        xt_redist_get_MPI_Comm(*redist_halo_));
+    if (redist_halo_is_null) {
+      redist_halo = NULL;
+    } else {
+      for (size_t i = 0; i < num_src_fields; ++i)
+        for (size_t j = 0; j < collection_size; ++j)
+          redist_buffer[i * collection_size + j] = redist_halo_[i];
+      redist_halo =
+        xt_redist_collection_new(
+          redist_buffer, (int)(num_src_fields * collection_size), -1,
+          xt_redist_get_MPI_Comm(*redist_halo_));
+    }
 
-    for (size_t i = 0; i < collection_size; ++i)
-      redist_buffer[i] = redist_results_;
-    redist_results =
-      xt_redist_collection_new(
-        redist_buffer, (int)collection_size, -1,
-        xt_redist_get_MPI_Comm(redist_results_));
+    if (redist_results_ == NULL) {
+      redist_results = NULL;
+    } else {
+      for (size_t i = 0; i < collection_size; ++i)
+        redist_buffer[i] = redist_results_;
+      redist_results =
+        xt_redist_collection_new(
+          redist_buffer, (int)collection_size, -1,
+          xt_redist_get_MPI_Comm(redist_results_));
 
-    free(redist_buffer);
+      free(redist_buffer);
+    }
 
   } else {
     redist_halo = (redist_halo_ != NULL)?(*redist_halo_):(NULL);
     redist_results = (redist_results_ != NULL)?(redist_results_):(NULL);
   }
+
+  size_t * halo_sizes =
+    get_buffer_sizes(
+      redist_halo_, num_src_fields, xt_redist_get_recv_buffer_size);
 
   interp->rsh_wsb_rrf =
     generate_sum_rsh_wsb_rrf(
@@ -233,11 +332,128 @@ void yac_interpolation_add_weight_sum_rsh_wsb_rrf(
   interp->is_source |= is_source;
   interp->is_target |= is_target;
 
+  free(halo_sizes);
+
   if (collection_size > 1) {
 
-    xt_redist_delete(redist_halo);
-    xt_redist_delete(redist_results);
+    if (redist_halo != NULL) xt_redist_delete(redist_halo);
+    if (redist_results != NULL) xt_redist_delete(redist_results);
   }
+}
+
+static struct t_rsh_wsf * generate_sum_rsh_wsf(
+  Xt_redist redist_src, size_t * src_send_buffer_sizes,
+  size_t * src_recv_buffer_sizes, size_t * tgt_pos, size_t tgt_count,
+  size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
+  size_t * src_idx, size_t num_src_fields, size_t collection_size,
+  int is_source, int is_target) {
+
+  size_t total_num_src = 0;
+  for (size_t i = 0; i < tgt_count; ++i) total_num_src += num_src_per_tgt[i];
+
+  struct t_rsh_wsf * rsh_wsf = xmalloc(1 * sizeof(*(rsh_wsf)));
+  rsh_wsf->redist_src = (redist_src == NULL)?NULL:xt_redist_copy(redist_src);
+  rsh_wsf->request_send_src = XT_REQUEST_NULL;
+  rsh_wsf->src_send_buffer =
+    setup_src_buffer(src_send_buffer_sizes, num_src_fields, collection_size);
+  rsh_wsf->src_send_buffer_sizes =
+    xmalloc(num_src_fields * sizeof(*src_send_buffer_sizes));
+  memcpy(rsh_wsf->src_send_buffer_sizes, src_send_buffer_sizes,
+         num_src_fields * sizeof(*src_send_buffer_sizes));
+  rsh_wsf->src_recv_buffer =
+    setup_src_buffer(src_recv_buffer_sizes, num_src_fields, collection_size);
+  rsh_wsf->src_recv_buffer_sizes =
+    xmalloc(num_src_fields * sizeof(*src_recv_buffer_sizes));
+  memcpy(rsh_wsf->src_recv_buffer_sizes, src_recv_buffer_sizes,
+         num_src_fields * sizeof(*src_recv_buffer_sizes));
+  rsh_wsf->tgt_pos = xmalloc(tgt_count * sizeof(*tgt_pos));
+  memcpy(rsh_wsf->tgt_pos, tgt_pos, tgt_count * sizeof(*tgt_pos));
+  rsh_wsf->tgt_count = tgt_count;
+  rsh_wsf->num_src_per_tgt =
+    xmalloc(tgt_count * sizeof(*num_src_per_tgt));
+  memcpy(rsh_wsf->num_src_per_tgt, num_src_per_tgt,
+         tgt_count * sizeof(*num_src_per_tgt));
+  rsh_wsf->weights = xmalloc(total_num_src * sizeof(*weights));
+  memcpy(rsh_wsf->weights, weights, total_num_src * sizeof(*weights));
+  rsh_wsf->src_field_idx =
+    xmalloc(total_num_src * sizeof(*src_field_idx));
+  memcpy(rsh_wsf->src_field_idx, src_field_idx,
+         total_num_src * sizeof(*src_field_idx));
+  rsh_wsf->src_idx =
+    xmalloc(total_num_src * sizeof(*src_idx));
+  memcpy(rsh_wsf->src_idx, src_idx,
+         total_num_src * sizeof(*src_idx));
+  rsh_wsf->num_src_fields = num_src_fields;
+  rsh_wsf->is_source = is_source;
+  rsh_wsf->is_target = is_target;
+
+  return rsh_wsf;
+}
+
+void yac_interpolation_add_weight_sum_rsh_wsf(
+  struct interpolation * interp, Xt_redist * redist_src_, size_t * tgt_pos,
+  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields) {
+
+  Xt_redist redist_src;
+  size_t collection_size = (size_t)(interp->collection_size);
+
+  if (collection_size > 1) {
+
+    int redist_src_is_null = *redist_src_ == NULL;
+    for (size_t i = 1; i < num_src_fields; ++i)
+      if (redist_src_is_null != (redist_src_[i] == NULL))
+        yac_internal_abort_message(
+          "ERROR(yac_interpolation_add_weight_sum_rsh_wsb_rrf): "
+          "invalid argument", __FILE__, __LINE__);
+
+
+    if (redist_src_is_null) {
+      redist_src = NULL;
+    } else {
+      Xt_redist * redist_buffer =
+        xmalloc(collection_size * num_src_fields * sizeof(*redist_buffer));
+
+      for (size_t i = 0; i < num_src_fields; ++i)
+        for (size_t j = 0; j < collection_size; ++j)
+          redist_buffer[i * collection_size + j] = redist_src_[i];
+      redist_src =
+        xt_redist_collection_new(
+          redist_buffer, (int)(num_src_fields * collection_size), -1,
+          xt_redist_get_MPI_Comm(*redist_src_));
+
+      free(redist_buffer);
+    }
+
+  } else {
+    redist_src = (redist_src_ != NULL)?(*redist_src_):(NULL);
+  }
+
+  int is_source =
+    (redist_src != NULL) && (xt_redist_get_num_send_msg(redist_src) > 0);
+  int is_target = tgt_count > 0;
+
+  size_t * src_send_buffer_sizes =
+    get_buffer_sizes(
+      redist_src_, num_src_fields, xt_redist_get_send_buffer_size);
+  size_t * src_recv_buffer_sizes =
+    get_buffer_sizes(
+      redist_src_, num_src_fields, xt_redist_get_recv_buffer_size);
+
+  interp->rsh_wsf =
+    generate_sum_rsh_wsf(
+      redist_src, src_send_buffer_sizes, src_recv_buffer_sizes,
+      tgt_pos, tgt_count, num_src_per_tgt, weights, src_field_idx, src_idx,
+      num_src_fields, collection_size, is_source, is_target);
+  interp->is_source |= is_source;
+  interp->is_target |= is_target;
+
+  free(src_recv_buffer_sizes);
+  free(src_send_buffer_sizes);
+
+  if ((collection_size > 1) && (redist_src != NULL))
+    xt_redist_delete(redist_src);
 }
 
 struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
@@ -252,10 +468,24 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
         interp->rsh_wsb_rrf->tgt_count, interp->rsh_wsb_rrf->num_src_per_tgt,
         interp->rsh_wsb_rrf->weights, interp->rsh_wsb_rrf->src_field_idx,
         interp->rsh_wsb_rrf->src_idx, interp->rsh_wsb_rrf->num_src_fields,
-        interp->rsh_wsb_rrf->redist_results, (size_t)(interp->collection_size),
+        interp->rsh_wsb_rrf->redist_results, interp->collection_size,
         interp->rsh_wsb_rrf->is_source, interp->rsh_wsb_rrf->is_target);
     interp_copy->is_source |= interp->rsh_wsb_rrf->is_source;
     interp_copy->is_target |= interp->rsh_wsb_rrf->is_target;
+  }
+
+  if (interp->rsh_wsf != NULL) {
+    interp_copy->rsh_wsf =
+      generate_sum_rsh_wsf(
+        interp->rsh_wsf->redist_src, interp->rsh_wsf->src_send_buffer_sizes,
+        interp->rsh_wsf->src_recv_buffer_sizes, interp->rsh_wsf->tgt_pos,
+        interp->rsh_wsf->tgt_count, interp->rsh_wsf->num_src_per_tgt,
+        interp->rsh_wsf->weights, interp->rsh_wsf->src_field_idx,
+        interp->rsh_wsf->src_idx, interp->rsh_wsf->num_src_fields,
+        interp->collection_size,
+        interp->rsh_wsf->is_source, interp->rsh_wsf->is_target);
+    interp_copy->is_source |= interp->rsh_wsf->is_source;
+    interp_copy->is_target |= interp->rsh_wsf->is_target;
   }
 
   if (interp->fixed != NULL) {
@@ -285,26 +515,84 @@ void yac_interpolation_execute(
 
   if (interp->rsh_wsb_rrf != NULL) {
 
-    size_t num_src_fields = interp->rsh_wsb_rrf->num_src_fields;
-    size_t send_offset = num_src_fields * collection_size;
-    double ** temp_src_fields = interp->rsh_wsb_rrf->src_fields_buffer;
-    for (size_t i = 0; i < num_src_fields; ++i)
-      for (size_t j = 0; j < collection_size; ++j)
-        temp_src_fields[i * collection_size + j + send_offset] =
-          src_fields[i][j];
+    double ** results = interp->rsh_wsb_rrf->result_buffer;
+
+    if (interp->rsh_wsb_rrf->is_source) {
+
+      size_t num_src_fields = interp->rsh_wsb_rrf->num_src_fields;
+      size_t send_offset = num_src_fields * collection_size;
+      double ** temp_src_fields = interp->rsh_wsb_rrf->src_fields_buffer;
+      for (size_t i = 0; i < num_src_fields; ++i)
+        for (size_t j = 0; j < collection_size; ++j)
+          temp_src_fields[i * collection_size + j + send_offset] =
+            src_fields[i][j];
+
+      // do halo exchange
+      if (interp->rsh_wsb_rrf->redist_halo != NULL)
+        xt_redist_s_exchange(
+          interp->rsh_wsb_rrf->redist_halo,
+          (int)(collection_size * num_src_fields),
+          (void const**)(temp_src_fields + send_offset), (void**)temp_src_fields);
+
+      size_t tgt_count = interp->rsh_wsb_rrf->tgt_count;
+      size_t * num_src_per_tgt = interp->rsh_wsb_rrf->num_src_per_tgt;
+      double * weights = interp->rsh_wsb_rrf->weights;
+      size_t * src_field_idx = interp->rsh_wsb_rrf->src_field_idx;
+      size_t * src_idx = interp->rsh_wsb_rrf->src_idx;
+
+      // apply weights
+      for (size_t l = 0; l < collection_size; ++l) {
+        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+          double result = 0.0;
+          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
+            result +=
+              temp_src_fields[src_field_idx[k] * collection_size + l]
+                             [src_idx[k]] * weights[k];
+          results[l][i] = result;
+        }
+      }
+    }
+
+    double * dummy = NULL;
+    if (!interp->rsh_wsb_rrf->is_target) tgt_field = &dummy;
+
+    // redistribute results
+    if (interp->rsh_wsb_rrf->redist_results != NULL)
+      xt_redist_s_exchange(
+        interp->rsh_wsb_rrf->redist_results, interp->collection_size,
+        (const void **)results, (void **)tgt_field);
+  }
+
+  if (interp->rsh_wsf != NULL) {
+
+    size_t num_src_fields = interp->rsh_wsf->num_src_fields;
+    double ** src_recv_buffer = interp->rsh_wsf->src_recv_buffer;
+    double ** temp_src_fields =
+      xmalloc(num_src_fields * collection_size * sizeof(*temp_src_fields));
+    if (interp->rsh_wsf->is_source) {
+      for (size_t i = 0; i < num_src_fields; ++i)
+        for (size_t j = 0; j < collection_size; ++j)
+          temp_src_fields[i * collection_size + j] = src_fields[i][j];
+    } else {
+      for (size_t i = 0; i < num_src_fields; ++i)
+        for (size_t j = 0; j < collection_size; ++j)
+          temp_src_fields[i * collection_size + j] = NULL;
+    }
 
     // do halo exchange
-    if (interp->rsh_wsb_rrf->redist_halo != NULL)
+    if (interp->rsh_wsf->redist_src != NULL)
       xt_redist_s_exchange(
-        interp->rsh_wsb_rrf->redist_halo, (int)num_src_fields,
-        (void const**)(temp_src_fields + send_offset), (void**)temp_src_fields);
+        interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
+        (void const**)temp_src_fields, (void**)src_recv_buffer);
+    free(temp_src_fields);
 
-    size_t tgt_count = interp->rsh_wsb_rrf->tgt_count;
-    size_t * num_src_per_tgt = interp->rsh_wsb_rrf->num_src_per_tgt;
-    double * weights = interp->rsh_wsb_rrf->weights;
-    size_t * src_field_idx = interp->rsh_wsb_rrf->src_field_idx;
-    size_t * src_idx = interp->rsh_wsb_rrf->src_idx;
-    double ** results = interp->rsh_wsb_rrf->result_buffer;
+    size_t * tgt_pos = interp->rsh_wsf->tgt_pos;
+    size_t tgt_count = interp->rsh_wsf->tgt_count;
+    size_t * num_src_per_tgt = interp->rsh_wsf->num_src_per_tgt;
+    double * weights = interp->rsh_wsf->weights;
+    size_t * src_field_idx = interp->rsh_wsf->src_field_idx;
+    size_t * src_idx = interp->rsh_wsf->src_idx;
 
     // apply weights
     for (size_t l = 0; l < collection_size; ++l) {
@@ -313,17 +601,11 @@ void yac_interpolation_execute(
         double result = 0.0;
         for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
           result +=
-            temp_src_fields[src_field_idx[k] * collection_size + l]
+            src_recv_buffer[src_field_idx[k] * collection_size + l]
                            [src_idx[k]] * weights[k];
-        results[l][i] = result;
+        tgt_field[l][tgt_pos[i]] = result;
       }
     }
-
-    // redistribute results
-    if (interp->rsh_wsb_rrf->redist_results != NULL)
-      xt_redist_s_exchange(
-        interp->rsh_wsb_rrf->redist_results, interp->collection_size,
-        (const void **)results, (void **)tgt_field);
   }
 
   size_t const fixed_count = interp->fixed_count;
@@ -344,7 +626,7 @@ void yac_interpolation_execute(
 void yac_interpolation_execute_put(
   struct interpolation * interp, double *** src_fields) {
 
-  // put cannot be called processes that are source and target
+  // put cannot be called by processes that are source and target
   if (interp->is_source && interp->is_target)
     yac_internal_abort_message(
       "ERROR(yac_interpolation_execute_put): put called on process, which is "
@@ -370,7 +652,8 @@ void yac_interpolation_execute_put(
     // do halo exchange
     if (interp->rsh_wsb_rrf->redist_halo != NULL)
       xt_redist_s_exchange(
-        interp->rsh_wsb_rrf->redist_halo, (int)num_src_fields,
+        interp->rsh_wsb_rrf->redist_halo,
+        (int)(collection_size * num_src_fields),
         (void const**)(temp_src_fields + send_offset), (void**)temp_src_fields);
 
     size_t tgt_count = interp->rsh_wsb_rrf->tgt_count;
@@ -398,8 +681,32 @@ void yac_interpolation_execute_put(
     for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
     xt_redist_a_exchange(
       interp->rsh_wsb_rrf->redist_results, interp->collection_size,
-      (const void **)results, (void **)dummy, &(interp->rsh_wsb_rrf->request_results));
+      (const void **)results, (void **)dummy,
+      &(interp->rsh_wsb_rrf->request_results));
     free(dummy);
+  }
+
+  if (interp->rsh_wsf != NULL) {
+
+    // wait until previous put is completed
+    xt_request_wait(&(interp->rsh_wsf->request_send_src));
+
+    size_t num_src_fields = interp->rsh_wsf->num_src_fields;
+    size_t * src_send_buffer_sizes = interp->rsh_wsf->src_send_buffer_sizes;
+    double ** src_send_buffer = interp->rsh_wsf->src_send_buffer;
+    double ** src_recv_buffer = interp->rsh_wsf->src_recv_buffer;
+    if (interp->rsh_wsf->is_source)
+      for (size_t i = 0; i < num_src_fields; ++i)
+        for (size_t j = 0; j < collection_size; ++j)
+          memcpy(src_send_buffer[i * collection_size + j], src_fields[i][j],
+                 src_send_buffer_sizes[i]);
+
+    // send source field data to target processes
+    if (interp->rsh_wsf->redist_src != NULL)
+      xt_redist_a_exchange(
+        interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
+        (const void **)src_send_buffer, (void**)src_recv_buffer,
+        &(interp->rsh_wsf->request_send_src));
   }
 }
 
@@ -408,7 +715,7 @@ void yac_interpolation_execute_put(
 void yac_interpolation_execute_get(
   struct interpolation * interp, double ** tgt_field) {
 
-  // get cannot be called processes that are source and target
+  // get cannot be called by processes that are source and target
   if (interp->is_source && interp->is_target)
     yac_internal_abort_message(
       "ERROR(yac_interpolation_execute_get): get called on process, which is "
@@ -416,21 +723,60 @@ void yac_interpolation_execute_get(
   else
     if (!interp->is_target) return;
 
+  size_t collection_size = interp->collection_size;
 
   if (interp->rsh_wsb_rrf != NULL) {
 
     // redistribute results
-    double ** dummy = xmalloc(interp->collection_size * sizeof(*dummy));
-    for (size_t i = 0; i < interp->collection_size; ++i) dummy[i] = NULL;
+    double ** dummy = xmalloc(collection_size * sizeof(*dummy));
+    for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
     xt_redist_a_exchange(
-      interp->rsh_wsb_rrf->redist_results, interp->collection_size,
+      interp->rsh_wsb_rrf->redist_results, collection_size,
       (const void **)dummy, (void **)tgt_field,
       &(interp->rsh_wsb_rrf->request_results));
     xt_request_wait(&(interp->rsh_wsb_rrf->request_results));
     free(dummy);
   }
 
-  size_t collection_size = (size_t)(interp->collection_size);
+  if (interp->rsh_wsf != NULL) {
+
+    size_t num_src_fields = interp->rsh_wsf->num_src_fields;
+    double ** src_recv_buffer = interp->rsh_wsf->src_recv_buffer;
+
+    // receive source field data
+    Xt_request request_src_field;
+    double ** dummy =
+      xmalloc(num_src_fields * collection_size * sizeof(*dummy));
+    for (size_t i = 0; i < num_src_fields * collection_size; ++i)
+      dummy[i] = NULL;
+    xt_redist_a_exchange(
+      interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
+      (const void **)dummy, (void**)src_recv_buffer,
+      &request_src_field);
+    xt_request_wait(&request_src_field);
+    free(dummy);
+
+    size_t * tgt_pos = interp->rsh_wsf->tgt_pos;
+    size_t tgt_count = interp->rsh_wsf->tgt_count;
+    size_t * num_src_per_tgt = interp->rsh_wsf->num_src_per_tgt;
+    double * weights = interp->rsh_wsf->weights;
+    size_t * src_field_idx = interp->rsh_wsf->src_field_idx;
+    size_t * src_idx = interp->rsh_wsf->src_idx;
+
+    // apply weights
+    for (size_t l = 0; l < collection_size; ++l) {
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+        double result = 0.0;
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
+          result +=
+            src_recv_buffer[src_field_idx[k] * collection_size + l]
+                           [src_idx[k]] * weights[k];
+        tgt_field[l][tgt_pos[i]] = result;
+      }
+    }
+  }
+
   size_t const fixed_count = interp->fixed_count;
   for (size_t l = 0; l < collection_size; ++l) {
     for (size_t i = 0; i < fixed_count; ++i) {
@@ -463,6 +809,25 @@ void yac_interpolation_delete(struct interpolation * interp) {
     free(interp->rsh_wsb_rrf->src_fields_buffer[0]);
     free(interp->rsh_wsb_rrf->src_fields_buffer);
     free(interp->rsh_wsb_rrf);
+  }
+
+  if (interp->rsh_wsf != NULL) {
+
+    if (interp->rsh_wsf->redist_src != NULL)
+      xt_redist_delete(interp->rsh_wsf->redist_src);
+    xt_request_wait(&(interp->rsh_wsf->request_send_src));
+    free(interp->rsh_wsf->tgt_pos);
+    free(interp->rsh_wsf->src_send_buffer[0]);
+    free(interp->rsh_wsf->src_send_buffer);
+    free(interp->rsh_wsf->src_recv_buffer[0]);
+    free(interp->rsh_wsf->src_recv_buffer);
+    free(interp->rsh_wsf->src_send_buffer_sizes);
+    free(interp->rsh_wsf->src_recv_buffer_sizes);
+    free(interp->rsh_wsf->src_idx);
+    free(interp->rsh_wsf->src_field_idx);
+    free(interp->rsh_wsf->weights);
+    free(interp->rsh_wsf->num_src_per_tgt);
+    free(interp->rsh_wsf);
   }
 
   for (size_t i = 0; i < interp->fixed_count; ++i)
