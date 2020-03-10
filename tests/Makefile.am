@@ -75,8 +75,6 @@ test_SCRIPTS_ =                                             \
         test_field_interpolation.sh                         \
         test_field_interpolation_parallel1.sh               \
         test_field_interpolation_parallel2.sh               \
-        test_field_interpolation_parallel3.sh               \
-        test_field_interpolation_parallel4.sh               \
         test_field_interpolation_parallel5.sh               \
         test_field_interpolation_parallel6.sh               \
         test_field_interpolation_parallel7.sh               \
@@ -134,8 +132,6 @@ check_PROGRAMS +=                                         \
         test_communicator_mpi.x                           \
         test_field_interpolation_parallel1.x              \
         test_field_interpolation_parallel2.x              \
-        test_field_interpolation_parallel3.x              \
-        test_field_interpolation_parallel4.x              \
         test_global_search_parallel1.x                    \
         test_global_search_parallel2.x                    \
         test_global_search_parallel3.x                    \
@@ -279,10 +275,6 @@ test_events_x_SOURCES = test_events.c tests.c tests.h
 test_field_interpolation_parallel1_x_SOURCES = test_field_interpolation_parallel1.c tests.c test_common.c test_common.h
 
 test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c tests.c test_common.c test_common.h
-
-test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c tests.c test_common.c test_common.h
-
-test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c
 
 test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c weight_file_common.c weight_file_common.h tests.c
 

@@ -263,6 +263,12 @@ static size_t get_tgt_grid_global_id_count(struct interp_grid * interp_grid) {
       interp_grid->tgt_field.location);
 }
 
+enum yac_location yac_interp_grid_get_tgt_field_location(
+  struct interp_grid * interp_grid) {
+
+  return interp_grid->tgt_field.location;
+}
+
 void yac_interp_grid_get_tgt_global_ids(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   yac_int * tgt_global_ids) {

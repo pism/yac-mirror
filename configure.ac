@@ -624,8 +624,6 @@ AC_CONFIG_FILES([
         tests/test_field_interpolation.sh
         tests/test_field_interpolation_parallel1.sh
         tests/test_field_interpolation_parallel2.sh
-        tests/test_field_interpolation_parallel3.sh
-        tests/test_field_interpolation_parallel4.sh
         tests/test_field_interpolation_parallel5.sh
         tests/test_field_interpolation_parallel6.sh
         tests/test_field_interpolation_parallel7.sh

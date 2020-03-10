@@ -75,6 +75,9 @@ struct remote_point * yac_interp_grid_get_src_remote_points(
 struct remote_point * yac_interp_grid_get_tgt_remote_points(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count);
 
+enum yac_location yac_interp_grid_get_tgt_field_location(
+  struct interp_grid * interp_grid);
+
 void yac_interp_grid_get_tgt_global_ids(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   yac_int * tgt_global_ids);
