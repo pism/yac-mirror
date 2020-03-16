@@ -119,3 +119,19 @@
 #undef YAC_QSORT_NAME
 #undef YAC_QSORT_INDEX_TYPE
 #undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE size_t
+#define YAC_QSORT_INDEX_TYPE void*
+#define YAC_QSORT_NAME yac_quicksort_index_size_t_void_p
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE int
+#define YAC_QSORT_INDEX_TYPE yac_int
+#define YAC_QSORT_NAME yac_quicksort_index_int_yac_int
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE

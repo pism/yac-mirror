@@ -219,8 +219,27 @@ void yac_remote_point_unpack(
   void * buffer, int buffer_size, int * position, struct remote_point * point,
   MPI_Datatype point_info_dt, MPI_Comm comm);
 
+int yac_remote_points_get_pack_size(
+  struct remote_points * points, MPI_Datatype point_info_dt, MPI_Comm comm);
+
+void yac_remote_points_pack(
+  struct remote_points * points, void * buffer, int buffer_size, int * position,
+  MPI_Datatype point_info_dt, MPI_Comm comm);
+
+void yac_remote_points_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct remote_points ** points, MPI_Datatype point_info_dt, MPI_Comm comm);
+
 struct remote_point * yac_dist_grid_get_remote_points(
   struct dist_grid * dist_grid, enum yac_location location,
   size_t * points, size_t count);
+
+void yac_dist_grid_global_to_local(
+  struct dist_grid * dist_grid, enum yac_location location,
+  yac_int * global_ids, size_t count, size_t * local_ids,
+  size_t num_fields, struct interp_field * fields);
+
+void yac_remote_point_infos_single_free(
+  struct remote_point_infos * point_infos);
 
 #endif // DIST_GRID_H

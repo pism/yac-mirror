@@ -351,6 +351,15 @@ static int compare_single_remote_point_coord_coord (
   return memcmp(coord_a, coord_b, 3 * sizeof(*coord_a));
 }
 
+static int compare_single_remote_point_global_id (
+  const void * a, const void * b) {
+
+  return (((const struct single_remote_point *)a)->global_id >
+          ((const struct single_remote_point *)b)->global_id) -
+         (((const struct single_remote_point *)a)->global_id <
+          ((const struct single_remote_point *)b)->global_id);
+}
+
 static size_t determine_local_count(size_t count, int * owner) {
 
   size_t local_count = 0;
@@ -476,7 +485,7 @@ static void lookup_remote_points(
 }
 
 static int yac_remote_point_infos_get_pack_size(
-  struct remote_point_infos * infos, MPI_Datatype point_info_dt,
+  struct remote_point_infos const * infos, MPI_Datatype point_info_dt,
   MPI_Comm comm) {
 
   int pack_size_count,
@@ -550,6 +559,31 @@ static void yac_remote_point_infos_unpack(
                point_info_dt, comm), comm);
 }
 
+static void yac_remote_point_infos_unpack_info_buffer(
+  void * buffer, int buffer_size, int * position,
+  struct remote_point_info * info_buffer, size_t * info_buffer_position,
+  struct remote_point_infos * infos, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  int count;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, &count, 1, MPI_INT, comm), comm);
+
+  infos->count = count;
+
+  struct remote_point_info * point_infos;
+  if (count == 1)
+    point_infos = &(infos->data.single);
+  else {
+    point_infos =
+      (infos->data.multi = info_buffer + *info_buffer_position);
+    *info_buffer_position += count;
+  }
+
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, point_infos, count,
+               point_info_dt, comm), comm);
+}
+
 int yac_remote_point_get_pack_size(
   struct remote_point * point, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
@@ -564,12 +598,12 @@ int yac_remote_point_get_pack_size(
 }
 
 static void yac_remote_point_infos_pack_single(
-  struct remote_point_infos * infos, void * buffer, int buffer_size,
+  struct remote_point_infos const * infos, void * buffer, int buffer_size,
   int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int count = infos->count;
 
-  struct remote_point_info * info =
+  struct remote_point_info const * info =
     (count == 1)?(&(infos->data.single)):(infos->data.multi);
 
   yac_mpi_call(
@@ -601,6 +635,84 @@ void yac_remote_point_unpack(
     comm);
   yac_remote_point_infos_unpack(
     buffer, buffer_size, position, &(point->data), point_info_dt, comm);
+}
+
+void yac_remote_point_unpack_info_buffer(
+  void * buffer, int buffer_size, int * position,
+  struct remote_point_info * info_buffer, size_t * info_buffer_position,
+  struct remote_point * point, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &(point->global_id), 1, Xt_int_dt, comm),
+    comm);
+  yac_remote_point_infos_unpack_info_buffer(
+    buffer, buffer_size, position, info_buffer, info_buffer_position,
+    &(point->data), point_info_dt, comm);
+}
+
+int yac_remote_points_get_pack_size(
+  struct remote_points * points, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  size_t count = points->count;
+  struct remote_point * points_data = points->data;
+
+  int count_pack_size,
+      remote_points_pack_size;
+
+  yac_mpi_call(MPI_Pack_size(2, MPI_UINT64_T, comm, &count_pack_size), comm);
+  remote_points_pack_size = 0;
+  for (size_t i = 0; i < count; ++i)
+    remote_points_pack_size +=
+      yac_remote_point_get_pack_size(points_data + i, point_info_dt, comm);
+
+  return count_pack_size + remote_points_pack_size;
+}
+
+void yac_remote_points_pack(
+  struct remote_points * points, void * buffer, int buffer_size, int * position,
+  MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  size_t count = points->count;
+  struct remote_point * point_data = points->data;
+  uint64_t counts[2] = {(uint64_t)count, 0};
+  for (size_t i = 0; i < count; ++i)
+    if (point_data[i].data.count > 1)
+      counts[1] += (uint64_t)(point_data[i].data.count);
+
+  yac_mpi_call(
+      MPI_Pack(counts, 2, MPI_UINT64_T, buffer,
+               buffer_size, position, comm), comm);
+  for (size_t i = 0; i < count; ++i)
+    yac_remote_point_pack(
+      point_data + i, buffer, buffer_size, position, point_info_dt, comm);
+}
+
+void yac_remote_points_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct remote_points ** points, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  uint64_t counts[2];
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, counts, 2, MPI_UINT64_T, comm), comm);
+
+  *points = xmalloc(((size_t)counts[1]) * sizeof(struct remote_point_infos) +
+                    sizeof(**points));
+
+  size_t count = ((*points)->count = (size_t)(counts[0]));
+  struct remote_point * point_data =
+    ((*points)->data = xmalloc(count * sizeof(*((*points)->data))));
+  struct remote_point_info * remote_point_info_buffer =
+    &((*points)->buffer[0]);
+
+  for (size_t i = 0, offset = 0; i < count; ++i) {
+
+    yac_remote_point_unpack_info_buffer(
+      buffer, buffer_size, position, remote_point_info_buffer, &offset,
+      point_data + i, point_info_dt, comm);
+  }
 }
 
 static void generate_dist_grid_remote_point_infos(
@@ -3836,8 +3948,9 @@ static int compare_single_remote_point_reorder_owner(
 static void yac_dist_grid_single_remote_point_to_local(
   struct dist_grid * grid, struct single_remote_point * ids, size_t count,
   enum yac_location location, size_t * idx,
-  size_t num_fields, struct interp_field * fields, MPI_Comm comm) {
+  size_t num_fields, struct interp_field * fields) {
 
+  MPI_Comm comm = grid->comm;
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -4097,7 +4210,7 @@ void yac_dist_grid_pair_do_point_search(
   // if necessary
   yac_dist_grid_single_remote_point_to_local(
     src_grid, id_recv_buffer, remote_count, CELL, new_local_src_cells,
-    num_fields, fields, comm);
+    num_fields, fields);
 
   // extract results from local and remote search
   for (size_t i = 0, k = 0; i < count; ++i) {
@@ -4421,8 +4534,7 @@ void yac_dist_grid_pair_do_nnn_search(
     // convert all remote ids to local ones, extend local dist_grid data,
     // if necessary
     yac_dist_grid_single_remote_point_to_local(
-      grid, recv_ids, recv_count, field->location, dummy,
-      1, field, comm);
+      grid, recv_ids, recv_count, field->location, dummy, 1, field);
 
     free(dummy);
     free(single_remote_point_buffer);
@@ -4658,7 +4770,7 @@ void yac_dist_grid_pair_do_nnn_search(
   // if necessary
   yac_dist_grid_single_remote_point_to_local(
     grid, remote_points, remote_count, field->location,
-    local_ids + n * count - remote_count, 1, field, comm);
+    local_ids + n * count - remote_count, 1, field);
 
   free(remote_points);
 
@@ -4732,6 +4844,21 @@ void yac_remote_point_infos_free(
   free(point_infos);
 }
 
+static struct remote_point_infos const * yac_dist_grid_get_remote_point_infos(
+  struct dist_grid * dist_grid, enum yac_location location) {
+
+  switch (location) {
+    case(CELL): return dist_grid->cell_owners;
+    case (CORNER): return dist_grid->vertex_owners;
+    case (EDGE): return dist_grid->edge_owners;
+    default:
+      yac_internal_abort_message(
+        "ERROR(yac_dist_grid_get_remote_point_infos): invalid location",
+        __FILE__, __LINE__);
+      return NULL;
+  };
+}
+
 struct remote_point * yac_dist_grid_get_remote_points(
   struct dist_grid * dist_grid, enum yac_location location,
   size_t * points, size_t count) {
@@ -4766,4 +4893,295 @@ struct remote_point * yac_dist_grid_get_remote_points(
   }
 
   return remote_points;
+}
+
+static inline int
+compute_bucket(yac_int value, int comm_size) {
+  return (int)(value / 128) % comm_size;
+}
+
+static int get_global_id_pack_size(MPI_Comm comm) {
+
+  int global_id_pack_size;
+
+  yac_mpi_call(
+    MPI_Pack_size(1, Xt_int_dt, comm, &global_id_pack_size), comm);
+
+  return global_id_pack_size;
+}
+
+static void pack_global_id(
+  yac_int global_id, void * buffer, int buffer_size, int * position,
+  MPI_Comm comm) {
+
+  yac_mpi_call(
+      MPI_Pack(&global_id, 1, Xt_int_dt, buffer,
+               buffer_size, position, comm), comm);
+}
+
+static void unpack_global_id(
+  void * buffer, int buffer_size, int * position, yac_int * global_id,
+  MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, global_id, 1,
+               Xt_int_dt, comm), comm);
+}
+
+static int get_single_remote_point_pack_size(
+  MPI_Datatype single_remote_point_dt, MPI_Comm comm) {
+
+  int pack_size;
+
+  yac_mpi_call(
+    MPI_Pack_size(1, single_remote_point_dt, comm, &pack_size), comm);
+
+  return pack_size;
+}
+
+static void yac_single_remote_point_pack(
+  struct single_remote_point * point,
+  void * buffer, int buffer_size, int * position,
+  MPI_Datatype single_remote_point_dt, MPI_Comm comm) {
+
+  yac_mpi_call(
+      MPI_Pack(point, 1, single_remote_point_dt, buffer,
+               buffer_size, position, comm), comm);
+}
+
+static void yac_single_remote_point_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct single_remote_point * point, MPI_Datatype single_remote_point_dt,
+  MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, point, 1,
+               single_remote_point_dt, comm), comm);
+}
+
+void yac_dist_grid_global_to_local(
+  struct dist_grid * dist_grid, enum yac_location location,
+  yac_int * global_ids, size_t count, size_t * local_ids,
+  size_t num_fields, struct interp_field * fields) {
+
+  MPI_Comm comm = dist_grid->comm;
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int * int_buffer =
+    xmalloc((10 * (size_t)comm_size + 1) * sizeof(*int_buffer));
+  int * sendcounts           = int_buffer + 0 * comm_size;
+  int * recvcounts           = int_buffer + 2 * comm_size;
+  int * sdispls              = int_buffer + 4 * comm_size;
+  int * rdispls              = int_buffer + 5 * comm_size + 1;
+  int * total_sendcounts     = int_buffer + 6 * comm_size + 1;
+  int * total_recvcounts     = int_buffer + 7 * comm_size + 1;
+  int * pack_size_sendcounts = int_buffer + 8 * comm_size + 1;
+  int * pack_size_recvcounts = int_buffer + 9 * comm_size + 1;
+  memset(sendcounts, 0, 2 * (size_t)comm_size * sizeof(*sendcounts));
+
+  size_t * core_points, core_count;
+  yac_dist_grid_get_local_unmasked_points(
+    dist_grid, location, NULL, &core_points, &core_count);
+  yac_int const * grid_global_ids =
+    yac_dist_grid_get_global_ids(dist_grid, location);
+
+  int * rank_buffer = xmalloc((count + core_count) * sizeof(*rank_buffer));
+  int * core_point_ranks = rank_buffer;
+  int * global_id_ranks = rank_buffer + core_count;
+
+  size_t * global_id_reorder_idx =
+    xmalloc(count * sizeof(*global_id_reorder_idx));
+
+  for (size_t i = 0; i < count; ++i) {
+    int rank =
+      (global_id_ranks[i] = compute_bucket(global_ids[i], comm_size));
+    sendcounts[2 * rank + 0]++;
+    global_id_reorder_idx[i] = i;
+  }
+
+  yac_quicksort_index_int_size_t(global_id_ranks, count, global_id_reorder_idx);
+
+  for (size_t i = 0; i < core_count; ++i) {
+    size_t point_idx = core_points[i];
+    int rank =
+      (core_point_ranks[i] =
+         compute_bucket(grid_global_ids[point_idx], comm_size));
+    sendcounts[2 * rank + 1]++;
+  }
+
+  // sort core points by rank
+  yac_quicksort_index_int_size_t(core_point_ranks, core_count, core_points);
+
+  // exchange number of requsted global ids, number of core points in dist_grid
+  // and total pack size
+  yac_mpi_call(MPI_Alltoall(sendcounts, 2, MPI_INT,
+                            recvcounts, 2, MPI_INT, comm), comm);
+
+  size_t recv_core_count = 0;
+  for (int i = 0; i < comm_size; ++i)
+    recv_core_count += (size_t)(recvcounts[2*i+1]);
+
+  MPI_Datatype single_remote_point_dt =
+    yac_get_single_remote_point_mpi_datatype(comm);
+  int global_id_pack_size = get_global_id_pack_size(comm);
+  int core_point_pack_size =
+    get_single_remote_point_pack_size(single_remote_point_dt, comm);
+
+  for (int i = 0; i < comm_size; ++i) {
+    total_sendcounts[i] = sendcounts[2*i+0] * global_id_pack_size +
+                          sendcounts[2*i+1] * core_point_pack_size;
+    total_recvcounts[i] = recvcounts[2*i+0] * global_id_pack_size +
+                          recvcounts[2*i+1] * core_point_pack_size;
+  }
+
+  sdispls[0] = 0;
+  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+    sdispls[i+1] = saccu;
+    rdispls[i] = raccu;
+    saccu += total_sendcounts[i];
+    raccu += total_recvcounts[i];
+  }
+
+  size_t send_size =
+    (size_t)(sdispls[comm_size]) + (size_t)(total_sendcounts[comm_size-1]);
+  size_t recv_size =
+    (size_t)(rdispls[comm_size-1]) + (size_t)(total_recvcounts[comm_size-1]);
+  void * pack_buffer = xmalloc(send_size + recv_size);
+  void * send_buffer = pack_buffer;
+  void * recv_buffer = (void*)((unsigned char *)pack_buffer + send_size);
+
+  // pack data
+  for (size_t i = 0; i < count; ++i) {
+    yac_int curr_global_id = global_ids[global_id_reorder_idx[i]];
+    int rank = global_id_ranks[i];
+    int pos = sdispls[rank + 1];
+    int position = 0;
+    pack_global_id(
+      curr_global_id, (void*)((unsigned char*)send_buffer + (size_t)pos),
+      global_id_pack_size, &position, comm);
+    sdispls[rank + 1] += global_id_pack_size;
+  }
+  for (size_t i = 0; i < core_count; ++i) {
+    size_t point_idx = core_points[i];
+    int rank = core_point_ranks[i];
+    int pos = sdispls[rank + 1];
+    struct single_remote_point curr_core_point;
+    curr_core_point.global_id = grid_global_ids[point_idx];
+    curr_core_point.data.rank = comm_rank;
+    curr_core_point.data.orig_pos = point_idx;
+    int position = 0;
+    yac_single_remote_point_pack(
+      &curr_core_point,
+      (void*)((unsigned char*)send_buffer + (size_t)pos),
+      core_point_pack_size, &position, single_remote_point_dt, comm);
+    sdispls[rank + 1] += core_point_pack_size;
+  }
+  free(rank_buffer);
+  free(core_points);
+
+  // redistribute requested global ids and remote points of core points
+  yac_alltoallv_p2p(
+    send_buffer, total_sendcounts, sdispls,
+    recv_buffer, total_recvcounts, rdispls, 1, MPI_PACKED, comm);
+
+  size_t num_requested_ids = 0;
+  for(int i = 0; i < comm_size; ++i)
+    num_requested_ids += (size_t)(recvcounts[2*i+0]);
+
+  yac_int * request_global_ids =
+    xmalloc(num_requested_ids * sizeof(*request_global_ids));
+  size_t * reorder_idx =
+    xmalloc(num_requested_ids * sizeof(*reorder_idx));
+  struct single_remote_point * point_info_buffer =
+    xmalloc((recv_core_count + num_requested_ids + count) *
+            sizeof(*point_info_buffer));
+  struct single_remote_point * recv_core_points = point_info_buffer;
+  struct single_remote_point * send_point_info =
+    point_info_buffer + recv_core_count;
+  struct single_remote_point * recv_point_info =
+    point_info_buffer + recv_core_count + num_requested_ids;
+
+  // unpack data
+  num_requested_ids = 0;
+  recv_core_count = 0;
+  for (int i = 0; i < comm_size; ++i) {
+
+    int curr_num_requested_ids = recvcounts[2*i+0];
+    int curr_num_core_points = recvcounts[2*i+1];
+
+    for (int j = 0; j < curr_num_requested_ids; ++j, ++num_requested_ids) {
+
+      int position = 0;
+      unpack_global_id(
+        recv_buffer, global_id_pack_size, &position,
+        request_global_ids + num_requested_ids, comm);
+      reorder_idx[num_requested_ids] = num_requested_ids;
+      (unsigned char*)recv_buffer += global_id_pack_size;
+    }
+    for (int j = 0; j < curr_num_core_points; ++j, ++recv_core_count) {
+
+      int position = 0;
+      yac_single_remote_point_unpack(
+        recv_buffer, core_point_pack_size, &position,
+        recv_core_points + recv_core_count, single_remote_point_dt, comm);
+      (unsigned char*)recv_buffer += core_point_pack_size;
+    }
+  }
+  free(pack_buffer);
+
+  // sort the requested global ids
+  yac_quicksort_index_yac_int_size_t(
+    request_global_ids, num_requested_ids, reorder_idx);
+
+  // sort the received core remote_points
+  qsort(recv_core_points, recv_core_count, sizeof(*recv_core_points),
+        compare_single_remote_point_global_id);
+
+  // match request global ids with remote_points
+  for (size_t i = 0, j = 0; i < num_requested_ids; ++i) {
+
+    yac_int curr_global_id = request_global_ids[i];
+    while ((j < recv_core_count) &&
+           (recv_core_points[j].global_id < curr_global_id)) ++j;
+
+    if ((j >= recv_core_count) ||
+        (recv_core_points[j].global_id != curr_global_id))
+      yac_internal_abort_message(
+        "ERROR(yac_dist_grid_global_to_local): no matching core point found",
+        __FILE__, __LINE__);
+
+    send_point_info[reorder_idx[i]] = recv_core_points[j];
+  }
+  free(reorder_idx);
+  free(request_global_ids);
+
+  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+
+    sdispls[i] = saccu;
+    rdispls[i] = raccu;
+    int recvcount = sendcounts[2*i+0];
+    int sendcount = recvcounts[2*i+0];
+    saccu += (sendcounts[i] = sendcount);
+    raccu += (recvcounts[i] = recvcount);
+  }
+
+  // redistribute remote_point_infos
+  yac_alltoallv_p2p(
+    send_point_info, sendcounts, sdispls,
+    recv_point_info, recvcounts, rdispls,
+    sizeof(*send_point_info), single_remote_point_dt, comm);
+
+  free(int_buffer);
+  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+  yac_dist_grid_single_remote_point_to_local(
+    dist_grid, recv_point_info, count, location, local_ids,
+    num_fields, fields);
+
+  yac_quicksort_index_size_t_size_t(global_id_reorder_idx, count, local_ids);
+
+  free(global_id_reorder_idx);
+  free(point_info_buffer);
 }
