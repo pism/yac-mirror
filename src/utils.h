@@ -106,6 +106,7 @@ void yac_quicksort_index_int_size_t ( int * a, size_t n, size_t * idx);
 void yac_quicksort_index_size_t_int ( size_t * a, size_t n, int * idx);
 void yac_quicksort_index_size_t_void_p ( size_t * a, size_t n, void * * idx);
 void yac_quicksort_index_int_yac_int ( int * a, size_t n, yac_int * idx);
+void yac_quicksort_index_int_double ( int * a, size_t n, double * idx);
 
 /** \example test_mergesort.c
  *
@@ -152,15 +153,14 @@ static inline void yac_remove_duplicates_int(int * array, unsigned * n) {
 
    int prev = array[0];
 
-   for (unsigned i = 1; i < N; ++i) {
+   for (size_t i = 1; i < N; ++i) {
 
       if (array[i] == prev) continue;
 
       prev = array[i];
       ++pos;
 
-      if (pos != i)
-         array[pos] = array[i];
+      if (pos != i) array[pos] = array[i];
    }
 
    *n = pos + 1;
@@ -180,15 +180,41 @@ static inline void yac_remove_duplicates_uint(unsigned * array, size_t * n) {
 
    unsigned prev = array[0];
 
-   for (unsigned i = 1; i < N; ++i) {
+   for (size_t i = 1; i < N; ++i) {
 
       if (array[i] == prev) continue;
 
       prev = array[i];
       ++pos;
 
-      if (pos != i)
-         array[pos] = array[i];
+      if (pos != i) array[pos] = array[i];
+   }
+
+   *n = pos + 1;
+}
+
+/**
+ * remove duplicated entries from a list of integers
+ * @param[in,out] array array containing a sorted (ascending) list of integers
+ * @param[in,out] n     number of entries in array
+ */
+static inline void yac_remove_duplicates_double(double * array, size_t * n) {
+
+   size_t const N = *n;
+   size_t pos = 0;
+
+   if (N == 0) return;
+
+   double prev = array[0];
+
+   for (size_t i = 1; i < N; ++i) {
+
+      if (array[i] == prev) continue;
+
+      prev = array[i];
+      ++pos;
+
+      if (pos != i) array[pos] = array[i];
    }
 
    *n = pos + 1;

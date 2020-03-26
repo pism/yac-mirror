@@ -1576,6 +1576,25 @@ static void generate_interpolations(
         curr_transient_config->src_interp_config, interp_grid);
     }
 
+    if (curr_transient_config->src_interp_config.weight_file_name != NULL) {
+
+      int src_comp_idx = transient_configs[i].src_comp_idx;
+      const char * src_grid_name =
+        yac_xml_get_grid_alias_name_by_grid_id(
+            curr_comp_grid_pair->config[src_comp_idx].grid_id);
+      const char * tgt_grid_name =
+        yac_xml_get_grid_alias_name_by_grid_id(
+            curr_comp_grid_pair->config[src_comp_idx^1].grid_id);
+
+      yac_interp_weights_write_to_file(
+        interp_weights,
+        curr_transient_config->src_interp_config.weight_file_name,
+        src_grid_name, tgt_grid_name, -1);
+
+      yac_xml_free_xml_string(tgt_grid_name);
+      yac_xml_free_xml_string(src_grid_name);
+    }
+
     // if the current weight reorder method differs from the previous
     // configuration
     if (is_local &&

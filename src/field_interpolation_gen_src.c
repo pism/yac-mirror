@@ -2229,7 +2229,7 @@ write_links_to_file(struct temp_link_io_proc_data * temp_data) {
                              tgt_address + link_offset);
     if (status != NC_NOERR) handle_error(status, __LINE__);
     status = nc_put_vara_double(ncid, var_weight_id, start, count,
-                                weights + link_offset);
+                                weights + num_weights_per_link * link_offset);
     if (status != NC_NOERR) handle_error(status, __LINE__);
 
     link_offset += num_links_per_pointset[i];

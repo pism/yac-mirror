@@ -69,7 +69,8 @@ void yac_interp_weights_add_wsum(
   size_t * num_src_per_tgt, struct remote_point * srcs, double * w);
 
 void yac_interp_weights_write_to_file(
-  struct interp_weights * weights, char * filename);
+  struct interp_weights * weights, char const * filename,
+  char const * src_grid_name, char const * tgt_grid_name, int io_proc_step);
 
 struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,

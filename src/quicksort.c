@@ -135,3 +135,11 @@
 #undef YAC_QSORT_NAME
 #undef YAC_QSORT_INDEX_TYPE
 #undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE int
+#define YAC_QSORT_INDEX_TYPE double
+#define YAC_QSORT_NAME yac_quicksort_index_int_double
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE

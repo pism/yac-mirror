@@ -53,6 +53,9 @@
 #include "yac_mpi.h"
 #include "interp_weights.h"
 #include "ensure_array_size.h"
+#include "io_utils.h"
+#include "utils.h"
+#include "interp_method_file.h"
 
 enum yac_interp_weight_stencil_type {
   FIXED         = 0,
@@ -242,14 +245,6 @@ void yac_interp_weights_add_wsum(
   weights->stencils_size = stencils_size;
 }
 
-void yac_interp_weights_write_to_file(
-  struct interp_weights * weights, char * filename) {
-
-  yac_internal_abort_message(
-    "ERROR(yac_interp_weights_write_to_file): not yet implented",
-    __FILE__, __LINE__);
-}
-
 static int compare_stencils_fixed(const void * a, const void * b) {
 
   int ret = (((struct interp_weight_stencil_fixed *)a)->value >
@@ -387,26 +382,9 @@ static void yac_interp_weights_redist_fixed(
   free(tgt_pos);
 }
 
-static int get_remote_point_pack_size(struct remote_point point) {
-
-  yac_internal_abort_message(
-    "ERROR(get_remote_point_pack_size): not yet implemented",
-    __FILE__, __LINE__);
-
-  return -1;
-}
-
-static int get_remote_points_pack_size(struct remote_points * points) {
-
-  yac_internal_abort_message(
-    "ERROR(get_remote_points_pack_size): not yet implemented",
-    __FILE__, __LINE__);
-
-  return -1;
-}
-
 static int get_stencil_pack_size_fixed(
-  struct interp_weight_stencil * stencil, MPI_Comm comm) {
+  struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
 
   int pack_size_value;
 
@@ -416,19 +394,26 @@ static int get_stencil_pack_size_fixed(
 }
 
 static int get_stencil_pack_size_direct(
-  struct interp_weight_stencil * stencil, MPI_Comm comm) {
+  struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
 
-  return get_remote_point_pack_size(stencil->data.direct.src);
+  return
+    yac_remote_point_get_pack_size(
+      &(stencil->data.direct.src), point_info_dt, comm);
 }
 
 static int get_stencil_pack_size_sum(
-  struct interp_weight_stencil * stencil, MPI_Comm comm) {
+  struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
 
-  return get_remote_points_pack_size(stencil->data.sum.srcs);
+  return
+    yac_remote_points_get_pack_size(
+      stencil->data.sum.srcs, point_info_dt, comm);
 }
 
 static int get_stencil_pack_size_wsum(
-  struct interp_weight_stencil * stencil, MPI_Comm comm) {
+  struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
 
   int pack_size_weights;
   yac_mpi_call(
@@ -437,13 +422,14 @@ static int get_stencil_pack_size_wsum(
       MPI_DOUBLE, comm, &pack_size_weights), comm);
 
   return
-    get_remote_points_pack_size(stencil->data.weight_sum.srcs) +
+    yac_remote_points_get_pack_size(
+      stencil->data.weight_sum.srcs, point_info_dt, comm) +
     pack_size_weights;
 }
 
 static void get_stencils_pack_sizes(
   struct interp_weight_stencil * stencils, size_t count, size_t * pack_order,
-  int * pack_sizes, MPI_Comm comm) {
+  int * pack_sizes, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int pack_size_type;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_type), comm);
@@ -452,7 +438,8 @@ static void get_stencils_pack_sizes(
 
     struct interp_weight_stencil * curr_stencil = stencils + pack_order[i];
     int (*func_pack_size)(
-      struct interp_weight_stencil * stencil, MPI_Comm comm);
+      struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+      MPI_Comm comm);
 
     switch (curr_stencil->type) {
       case(FIXED):
@@ -483,31 +470,15 @@ static void get_stencils_pack_sizes(
         break;
     };
     pack_sizes[i] = pack_size_type +
-                    get_remote_point_pack_size(curr_stencil->tgt) +
-                    func_pack_size(curr_stencil, comm);
+                    yac_remote_point_get_pack_size(
+                      &(curr_stencil->tgt), point_info_dt, comm) +
+                    func_pack_size(curr_stencil, point_info_dt, comm);
   }
-}
-
-static void pack_remote_point(
-  struct remote_point point, void * buffer, int buffer_size, int * position,
-  MPI_Comm comm) {
-
-  yac_internal_abort_message(
-    "ERROR(pack_remote_point): not yet implemented",
-    __FILE__, __LINE__);
-}
-
-static void pack_remote_points(
-  struct remote_points * points, void * buffer, int buffer_size, int * position,
-  MPI_Comm comm) {
-
-  yac_internal_abort_message(
-    "ERROR(pack_remote_points): not yet implemented", __FILE__, __LINE__);
 }
 
 static void pack_stencil_fixed(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // fixed value
   yac_mpi_call(
@@ -517,29 +488,31 @@ static void pack_stencil_fixed(
 
 static void pack_stencil_direct(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // src
-  pack_remote_point(
-    stencil->data.direct.src, buffer, buffer_size, position, comm);
+  yac_remote_point_pack(
+    &(stencil->data.direct.src), buffer, buffer_size, position, point_info_dt,
+    comm);
 }
 
 static void pack_stencil_sum(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // srcs
-  pack_remote_points(
-    stencil->data.sum.srcs, buffer, buffer_size, position, comm);
+  yac_remote_points_pack(
+    stencil->data.sum.srcs, buffer, buffer_size, position, point_info_dt, comm);
 }
 
 static void pack_stencil_wsum(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // srcs
-  pack_remote_points(
-    stencil->data.weight_sum.srcs, buffer, buffer_size, position, comm);
+  yac_remote_points_pack(
+    stencil->data.weight_sum.srcs, buffer, buffer_size, position,
+    point_info_dt, comm);
   // weights
   yac_mpi_call(
     MPI_Pack(stencil->data.weight_sum.weights,
@@ -549,9 +522,11 @@ static void pack_stencil_wsum(
 
 static void pack_stencils(
   struct interp_weight_stencil * stencils, size_t count, size_t * pack_order,
-  void ** pack_data, int * pack_sizes, MPI_Comm comm) {
+  void ** pack_data, int * pack_sizes, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
 
-  get_stencils_pack_sizes(stencils, count, pack_order, pack_sizes, comm);
+  get_stencils_pack_sizes(
+    stencils, count, pack_order, pack_sizes, point_info_dt, comm);
 
   size_t temp_total_pack_size = 0;
   for (size_t i = 0; i < count; ++i)
@@ -565,7 +540,7 @@ static void pack_stencils(
     struct interp_weight_stencil * curr_stencil = stencils + pack_order[i];
     void (*func_pack)(
       struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-      int * position, MPI_Comm comm);
+      int * position, MPI_Datatype point_info_dt, MPI_Comm comm);
 
     switch (curr_stencil->type) {
       case(FIXED):
@@ -604,9 +579,10 @@ static void pack_stencils(
     yac_mpi_call(
       MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, &position, comm), comm);
     // tgt
-    pack_remote_point(curr_stencil->tgt, buffer, buffer_size, &position, comm);
+    yac_remote_point_pack(&(curr_stencil->tgt), buffer, buffer_size,
+                          &position, point_info_dt, comm);
     // stencil data
-    func_pack(curr_stencil, buffer, buffer_size, &position, comm);
+    func_pack(curr_stencil, buffer, buffer_size, &position, point_info_dt, comm);
 
     pack_sizes[i] = position;
     total_pack_size += (size_t)position;
@@ -618,29 +594,9 @@ static void pack_stencils(
   *pack_data = pack_data_;
 }
 
-static struct remote_point unpack_remote_point(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
-
-  struct remote_point point;
-
-  yac_internal_abort_message(
-    "ERROR(unpack_remote_point): not yet implemented", __FILE__, __LINE__);
-
-  return point;
-}
-
-static struct remote_points * unpack_remote_points(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
-
-  yac_internal_abort_message(
-    "ERROR(unpack_remote_points): not yet implemented", __FILE__, __LINE__);
-
-  return NULL;
-}
-
 static void unpack_stencil_fixed(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // fixed value
   yac_mpi_call(
@@ -650,29 +606,32 @@ static void unpack_stencil_fixed(
 
 static void unpack_stencil_direct(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // src
-  stencil->data.direct.src =
-    unpack_remote_point(buffer, buffer_size, position, comm);
+  yac_remote_point_unpack(
+    buffer, buffer_size, position, &stencil->data.direct.src,
+    point_info_dt, comm);
 }
 
 static void unpack_stencil_sum(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // srcs
-  stencil->data.sum.srcs =
-    unpack_remote_points(buffer, buffer_size, position, comm);
+  yac_remote_points_unpack(
+    buffer, buffer_size, position, &(stencil->data.sum.srcs), point_info_dt,
+    comm);
 }
 
 static void unpack_stencil_wsum(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-  int * position, MPI_Comm comm) {
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // srcs
-  stencil->data.weight_sum.srcs =
-    unpack_remote_points(buffer, buffer_size, position, comm);
+  yac_remote_points_unpack(
+    buffer, buffer_size, position, &(stencil->data.weight_sum.srcs),
+    point_info_dt, comm);
 
   size_t count = stencil->data.weight_sum.srcs->count;
 
@@ -687,7 +646,7 @@ static void unpack_stencil_wsum(
 
 static void unpack_stencils(
   struct interp_weight_stencil * stencils, size_t count, void * packed_data,
-  size_t packed_data_size, MPI_Comm comm) {
+  size_t packed_data_size, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   for (size_t i = 0, offset = 0; i < count; ++i) {
 
@@ -703,7 +662,7 @@ static void unpack_stencils(
 
     void (*func_unpack)(
       struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
-      int * position, MPI_Comm comm);
+      int * position, MPI_Datatype point_info_dt, MPI_Comm comm);
 
     switch (type) {
       case(FIXED):
@@ -734,19 +693,19 @@ static void unpack_stencils(
     };
 
     curr_stencil->type = type;
-    curr_stencil->tgt =
-      unpack_remote_point(curr_buffer, buffer_size, &position, comm);
-    func_unpack(curr_stencil, curr_buffer, buffer_size, &position, comm);
+    yac_remote_point_unpack(
+      curr_buffer, buffer_size, &position, &(curr_stencil->tgt),
+      point_info_dt, comm);
+    func_unpack(
+      curr_stencil, curr_buffer, buffer_size, &position, point_info_dt, comm);
     offset += (size_t)position;
   }
 }
 
 static void yac_interp_weights_redist_stencils(
-  struct interp_grid * interp_grid, size_t count,
-  struct interp_weight_stencil * stencils, int * owner_ranks,
-  size_t * new_count, struct interp_weight_stencil ** new_stencils) {
-
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+  MPI_Comm comm, size_t count, struct interp_weight_stencil * stencils,
+  int * owner_ranks, size_t * new_count,
+  struct interp_weight_stencil ** new_stencils) {
 
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -765,11 +724,14 @@ static void yac_interp_weights_redist_stencils(
     if (owner_ranks[send_count] == INT_MAX) break;
   local_count = count - send_count;
 
+  MPI_Datatype point_info_dt = yac_get_remote_point_info_mpi_datatype(comm);
+
   // pack the stencils that need to be send to other processes
   void * send_buffer;
   int * pack_sizes = xmalloc(send_count * sizeof(*pack_sizes));
   pack_stencils(
-    stencils, send_count, reorder_idx, &send_buffer, pack_sizes, comm);
+    stencils, send_count, reorder_idx, &send_buffer, pack_sizes,
+    point_info_dt, comm);
 
   int * int_buffer = xmalloc((size_t)(6 * comm_size * sizeof(*int_buffer)));
   int * sendcounts = int_buffer + 0 * (size_t)comm_size,
@@ -825,9 +787,11 @@ static void yac_interp_weights_redist_stencils(
 
   // unpack stencils
   unpack_stencils(
-    *new_stencils + local_count, recv_count, recv_buffer, recv_size, comm);
-  free(recv_buffer);
+    *new_stencils + local_count, recv_count, recv_buffer, recv_size,
+    point_info_dt, comm);
 
+  free(recv_buffer);
+  yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
 }
 
 static int compute_owner(int * ranks, size_t count) {
@@ -1878,6 +1842,736 @@ void yac_interp_weight_stencils_delete(
     free_remote_point(stencils[i].tgt);
   }
   free(stencils);
+}
+
+static int compare_double(void const * a, void const * b) {
+
+  double const * a_ = (double const *)a;
+  double const * b_ = (double const *)b;
+
+  return (a_ > b_) - (a_ < b_);
+}
+
+/**
+ * create a weight file with basic meta data
+ */
+static void create_weight_file(
+  char const * filename, char const * src_grid_name, char const * tgt_grid_name,
+  size_t num_fixed_values, double * fixed_values,
+  size_t * num_tgt_per_fixed_value, size_t num_links,
+  size_t num_weights_per_link, size_t num_src_fields,
+  size_t * num_links_per_src_field,
+  enum yac_location * src_locations, enum yac_location tgt_location) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(filename);
+  UNUSED(src_grid_name);
+  UNUSED(tgt_grid_name);
+  UNUSED(num_fixed_values);
+  UNUSED(fixed_values);
+  UNUSED(num_links);
+  UNUSED(num_weights_per_link);
+  UNUSED(num_tgt_per_fixed_value);
+  UNUSED(num_src_fields);
+  UNUSED(num_links_per_src_field);
+  UNUSED(src_locations);
+  UNUSED(tgt_location);
+  yac_internal_abort_message(
+    "ERROR(create_weight_file): NETCDF not available", __FILE__, __LINE__);
+
+#else
+
+  int ncid;
+
+  // create file
+  handle_error(nc_create(filename, NC_CLOBBER, &ncid));
+
+  int dim_weight_id[6];
+
+  // define dimensions
+  if (num_links > 0) {
+    handle_error(nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]));
+    handle_error(
+      nc_def_dim(ncid, "num_wgts", num_weights_per_link, &dim_weight_id[1]));
+  }
+  handle_error(
+    nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]));
+  handle_error(
+    nc_def_dim(
+      ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]));
+
+  if (num_fixed_values > 0) {
+    handle_error(
+      nc_def_dim(
+        ncid, "num_fixed_values", num_fixed_values, &dim_weight_id[4]));
+    size_t num_fixed_dst = 0;
+    for (size_t i = 0; i < num_fixed_values; ++i)
+      num_fixed_dst += num_tgt_per_fixed_value[i];
+    handle_error(
+      nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]));
+  }
+
+  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
+      src_var_locs_id, tgt_var_loc_id, var_fixed_values_id,
+      var_num_dst_per_fixed_value_id, var_dst_add_fixed_id;
+
+  // define variables
+  if (num_links > 0) {
+    handle_error(
+      nc_def_var(
+        ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id));
+    handle_error(
+      nc_def_var(
+        ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id));
+    handle_error(
+      nc_def_var(
+        ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id));
+    handle_error(
+      nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1,
+                 &dim_weight_id[2], &var_num_links_id));
+  }
+  handle_error(
+    nc_def_var(
+      ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2], &src_var_locs_id));
+  handle_error(
+    nc_def_var(
+      ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3], &tgt_var_loc_id));
+  if (num_fixed_values > 0) {
+    handle_error(
+      nc_def_var(ncid, "fixed_values", NC_DOUBLE, 1, &dim_weight_id[4],
+                 &var_fixed_values_id));
+    handle_error(
+      nc_def_var(ncid, "num_dst_per_fixed_value", NC_INT, 1, &dim_weight_id[4],
+                 &var_num_dst_per_fixed_value_id));
+    handle_error(
+      nc_def_var(ncid, "dst_address_fixed", NC_INT, 1, &dim_weight_id[5],
+                 &var_dst_add_fixed_id));
+  }
+
+  // put attributes
+  handle_error(
+    nc_put_att_text(ncid, NC_GLOBAL, "version",
+                    strlen(YAC_WEIGHT_FILE_VERSION_STRING),
+                    YAC_WEIGHT_FILE_VERSION_STRING));
+  handle_error(
+    nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
+                    strlen(src_grid_name), src_grid_name));
+  handle_error(
+    nc_put_att_text(ncid, NC_GLOBAL, "dst_grid_name",
+                    strlen(tgt_grid_name), tgt_grid_name));
+  {
+    char const * str_logical[2] = {"FALSE", "TRUE"};
+    handle_error(nc_put_att_text(ncid, NC_GLOBAL, "contains_links",
+                                 strlen(str_logical[num_links > 0]),
+                                 str_logical[num_links > 0]));
+    handle_error(nc_put_att_text(ncid, NC_GLOBAL, "contains_fixed_dst",
+                                 strlen(str_logical[num_fixed_values > 0]),
+                                 str_logical[num_fixed_values > 0]));
+  }
+
+  // end definition
+  handle_error(nc_enddef(ncid));
+
+  // write some basic data
+
+  if (num_links > 0) {
+    int * num_links_per_src_field_int =
+      xmalloc(num_src_fields * sizeof(*num_links_per_src_field_int));
+    for (size_t i = 0; i < num_src_fields; ++i) {
+      if (num_links_per_src_field[i] > INT_MAX)
+        yac_internal_abort_message(
+          "ERROR(create_weight_file): number of links per source field too big"
+          " (not yet supported)", __FILE__, __LINE__);
+      num_links_per_src_field_int[i] = (int)num_links_per_src_field[i];
+    }
+    handle_error(
+      nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field_int));
+    free(num_links_per_src_field_int);
+  }
+
+  for (size_t i = 0; i < num_src_fields; ++i) {
+    char const * loc_str = yac_loc2str(src_locations[i]);
+    size_t str_start[2] = {i, 0};
+    size_t str_count[2] = {1, strlen(loc_str)};
+    handle_error(
+      nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count, loc_str));
+  }
+
+  {
+    char const * loc_str = yac_loc2str(tgt_location);
+    size_t str_start[1] = {0};
+    size_t str_count[1] = {strlen(loc_str)};
+    handle_error(
+      nc_put_vara_text(ncid, tgt_var_loc_id, str_start, str_count, loc_str));
+  }
+  if (num_fixed_values > 0) {
+
+    int * num_tgt_per_fixed_value_int =
+      xmalloc(num_fixed_values * sizeof(*num_tgt_per_fixed_value_int));
+    for (unsigned i = 0; i < num_fixed_values; ++i) {
+      if (num_tgt_per_fixed_value[i] > INT_MAX)
+        yac_internal_abort_message(
+          "ERROR(create_weight_file): number of targets per fixed value is too "
+          "big (not yet supported)", __FILE__, __LINE__);
+      num_tgt_per_fixed_value_int[i] = (int)num_tgt_per_fixed_value[i];
+    }
+    handle_error(nc_put_var_double(ncid, var_fixed_values_id, fixed_values));
+    handle_error(nc_put_var_int(ncid, var_num_dst_per_fixed_value_id,
+                                num_tgt_per_fixed_value_int));
+    free(num_tgt_per_fixed_value_int);
+  }
+
+  // close file
+  handle_error(nc_close(ncid));
+#endif // YAC_NETCDF_ENABLED
+}
+
+static int compare_interp_weight_stencil(const void * a, const void * b) {
+
+  int a_is_fixed = (((struct interp_weight_stencil *)a)->type == FIXED);
+  int b_is_fixed = (((struct interp_weight_stencil *)b)->type == FIXED);
+
+  int ret = (((struct interp_weight_stencil *)b)->type == FIXED) -
+            (((struct interp_weight_stencil *)a)->type == FIXED);
+
+  if (ret) return ret;
+
+  return (((struct interp_weight_stencil *)a)->tgt.global_id >
+          ((struct interp_weight_stencil *)b)->tgt.global_id) -
+         (((struct interp_weight_stencil *)a)->tgt.global_id <
+          ((struct interp_weight_stencil *)b)->tgt.global_id);
+}
+
+static void stencil_determine_tgt_global_id_range(
+  struct interp_weight_stencil * stencils, size_t stencils_size,
+  yac_int * min_tgt_global_id, yac_int * max_tgt_global_id, MPI_Comm comm) {
+
+  yac_int min_max[2] = {XT_INT_MAX, XT_INT_MIN};
+
+  for (size_t i = 0; i < stencils_size; ++i) {
+
+    yac_int curr_id = stencils[i].tgt.global_id;
+    if (curr_id < min_max[0]) min_max[0] = curr_id;
+    if (curr_id > min_max[1]) min_max[1] = curr_id;
+  }
+
+  min_max[0] = XT_INT_MAX - min_max[0];
+
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, min_max, 2, Xt_int_dt, MPI_MAX, comm), comm);
+
+  *min_tgt_global_id = XT_INT_MAX - min_max[0];
+  *max_tgt_global_id = min_max[1];
+}
+
+static void determine_stencils_io_owner(
+  struct interp_weight_stencil * stencils, size_t stencils_size,
+  yac_int min_tgt_global_id, yac_int max_tgt_global_id,
+  int io_proc_step, int num_io_procs_int, int * io_owner) {
+
+  long long num_io_procs = (long long)num_io_procs_int;
+  long long id_range = (long long)(max_tgt_global_id - min_tgt_global_id);
+
+  for (size_t i = 0; i < stencils_size; ++i)
+    io_owner[i] =
+      ((int)(MIN(((long long)(stencils[i].tgt.global_id - min_tgt_global_id) *
+                 num_io_procs) / id_range, num_io_procs - 1))) * io_proc_step;
+}
+
+static void stencil_get_fixed_values(
+  struct interp_weight_stencil * stencils, size_t stencil_count,
+  double ** fixed_values, size_t * num_fixed_values, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  double * local_fixed_values =
+    xmalloc(stencil_count * sizeof(*local_fixed_values));
+
+  int * int_buffer = xmalloc((size_t)(6 * comm_size * sizeof(*int_buffer)));
+  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
+      * recvcounts = int_buffer + 1 * (size_t)comm_size,
+      * sdispls =    int_buffer + 2 * (size_t)comm_size,
+      * rdispls =    int_buffer + 3 * (size_t)comm_size + 1;
+  memset(sendcounts, 0, 1 * (size_t)comm_size * sizeof(*sendcounts));
+
+  size_t local_num_fixed = 0;
+
+  // get all local fixed values
+  for (size_t i = 0; i < stencil_count;
+       ++i, ++local_num_fixed) {
+    if (stencils[i].type != FIXED) break;
+    local_fixed_values[i] = stencils[i].data.fixed.value;
+  }
+  qsort(local_fixed_values, local_num_fixed, sizeof(*local_fixed_values),
+        compare_double);
+  yac_remove_duplicates_double(local_fixed_values, &local_num_fixed);
+
+  // get number of fixed values per rank
+  int local_num_fixed_int = (int)(local_num_fixed);
+  yac_mpi_call(
+    MPI_Allgather(
+      &local_num_fixed_int, 1, MPI_INT, recvcounts, 1,MPI_INT, comm), comm);
+  for (int i = 0, accu = 0; i < comm_size; ++i) {
+    rdispls[i] = accu;
+    accu += recvcounts[i];
+  }
+
+  size_t num_all_fixed_values = 0;
+  for (int i = 0; i < comm_size; ++i)
+    num_all_fixed_values += (size_t)(recvcounts[i]);
+
+  double * all_fixed_values =
+    xmalloc(num_all_fixed_values * sizeof(*all_fixed_values));
+
+  // gather all fixed values
+  yac_mpi_call(
+    MPI_Allgatherv(
+      local_fixed_values, local_num_fixed_int, MPI_DOUBLE,
+      all_fixed_values, recvcounts, rdispls, MPI_DOUBLE, comm), comm);
+  free(int_buffer);
+  free(local_fixed_values);
+
+  qsort(all_fixed_values, num_all_fixed_values, sizeof(*all_fixed_values),
+        compare_double);
+  yac_remove_duplicates_double(all_fixed_values, &num_all_fixed_values);
+  *fixed_values = xrealloc(all_fixed_values,
+                           num_all_fixed_values * sizeof(*all_fixed_values));
+  *num_fixed_values = num_all_fixed_values;
+}
+
+size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
+
+  switch (stencil->type) {
+    case(FIXED): return 0;
+    case(DIRECT):
+    case(SUM):
+    case(WEIGHT_SUM):
+      return 1;
+    case(DIRECT_MF):
+    case(SUM_MF):
+    case(WEIGHT_SUM_MF):
+      yac_internal_abort_message(
+        "ERROR(get_stencils_pack_sizes): pack size routine for current "
+        "stencil type is not yet implented", __FILE__, __LINE__);
+      break;
+    default:
+      yac_internal_abort_message(
+        "ERROR(get_stencils_pack_sizes): invalid stencil type",
+        __FILE__, __LINE__);
+      break;
+  };
+  return 0;
+}
+
+static size_t stencil_get_num_weights_per_tgt(
+  struct interp_weight_stencil * stencils, size_t stencil_count) {
+
+  size_t num_weights_per_link = 0;
+  for (size_t i = 0; i < stencil_count; ++i)
+    num_weights_per_link =
+      MAX(num_weights_per_link, get_num_weights_per_link(stencils + i));
+
+  return num_weights_per_link;
+}
+
+static size_t get_num_links_per_src_field(
+  struct interp_weight_stencil * stencil, size_t src_field_idx) {;
+
+  switch (stencil->type) {
+    case(FIXED): return 0;
+    case(DIRECT): return (src_field_idx == 0)?1:0;
+    case(SUM): return (src_field_idx == 0)?stencil->data.sum.srcs->count:0;
+    case(WEIGHT_SUM):
+      return (src_field_idx == 0)?stencil->data.weight_sum.srcs->count:0;
+    case(DIRECT_MF):
+    case(SUM_MF):
+    case(WEIGHT_SUM_MF):
+      yac_internal_abort_message(
+        "ERROR(get_stencils_pack_sizes): pack size routine for current "
+        "stencil type is not yet implented", __FILE__, __LINE__);
+      break;
+    default:
+      yac_internal_abort_message(
+        "ERROR(get_stencils_pack_sizes): invalid stencil type",
+        __FILE__, __LINE__);
+      break;
+  };
+  return 0;
+}
+
+static void stencil_get_counts(
+  struct interp_weight_stencil * stencils, size_t stencil_count,
+  size_t num_fixed_values, double * fixed_values,
+  size_t * num_tgt_per_fixed_value,
+  size_t * num_fixed_tgt, size_t num_src_fields,
+  size_t * num_links_per_src_field, size_t * num_links) {
+
+  *num_fixed_tgt = 0;
+  *num_links = 0;
+  for (size_t i = 0; i < num_fixed_values; ++i) num_tgt_per_fixed_value[i] = 0;
+  for (size_t i = 0; i < num_src_fields; ++i) num_links_per_src_field[i] = 0;
+
+  for (size_t i = 0; i < stencil_count; ++i) {
+    if (stencils[i].type == FIXED) {
+      double curr_fixed_value = stencils[i].data.fixed.value;
+      for (size_t j = 0; j < num_fixed_values; ++i) {
+        if (curr_fixed_value == fixed_values[j]) {
+          num_tgt_per_fixed_value[j]++;
+          break;
+        }
+      }
+      ++*num_fixed_tgt;
+    } else {
+      for (size_t j = 0; j < num_src_fields; ++j) {
+        num_links_per_src_field[j] +=
+          get_num_links_per_src_field(stencils + i, j);
+      }
+    }
+  }
+  for (size_t i = 0; i < num_src_fields; ++i)
+    *num_links += num_links_per_src_field[i];
+}
+
+static void stencil_xscan_offsets(
+  size_t num_fixed_values, size_t * num_tgt_per_fixed_value,
+  size_t num_src_fields, size_t * num_links_per_src_field,
+  size_t * fixed_offsets, size_t * link_offsets, MPI_Comm comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  size_t count = num_fixed_values + num_src_fields;
+  uint64_t * uint64_t_buffer = xmalloc(3 * count * sizeof(*uint64_t_buffer));
+  uint64_t * global_counts = uint64_t_buffer + 0 * count;
+  uint64_t * local_counts = uint64_t_buffer + 1 * count;
+  uint64_t * offsets = uint64_t_buffer + 2 * count;
+
+  for (size_t i = 0; i < num_fixed_values; ++i)
+    local_counts[i] = (uint64_t)(num_tgt_per_fixed_value[i]);
+  for (size_t i = 0; i < num_src_fields; ++i)
+    local_counts[num_fixed_values + i] = (uint64_t)(num_links_per_src_field[i]);
+
+  yac_mpi_call(
+    MPI_Allreduce(local_counts, global_counts, (int)count, MPI_UINT64_T,
+                  MPI_SUM, comm), comm);
+  yac_mpi_call(
+    MPI_Exscan(local_counts, offsets, (int)count, MPI_UINT64_T, MPI_SUM, comm),
+    comm);
+  if (comm_rank == 0) memset(offsets, 0, count * sizeof(*offsets));
+
+  for (size_t i = 0, accu = 0; i < num_fixed_values; ++i) {
+    fixed_offsets[i] = (size_t)(offsets[i]) + accu;
+    accu += (size_t)(global_counts[i]);
+  }
+  for (size_t i = 0, accu = 0; i < num_src_fields; ++i) {
+    link_offsets[i] = (size_t)(offsets[i+num_fixed_values]) + accu;
+    accu += (size_t)(global_counts[i+num_fixed_values]);
+  }
+  free(uint64_t_buffer);
+}
+
+static int global_id_to_address(yac_int global_id) {
+
+  if ((global_id >= INT_MAX) || (global_id == XT_INT_MAX))
+    yac_internal_abort_message(
+      "ERROR(global_id_to_address): a global id cannot be converted into "
+      "a address; too big", __FILE__, __LINE__);
+  return (int)global_id + 1;
+}
+
+static void stencil_get_tgt_address(
+  struct interp_weight_stencil * stencils, size_t stencil_count,
+  int * tgt_address) {
+
+  for (size_t i = 0; i < stencil_count; ++i)
+    tgt_address[i] = global_id_to_address(stencils[i].tgt.global_id);
+}
+
+
+static void stencil_get_link_data(
+  struct interp_weight_stencil * stencils, size_t stencil_count,
+  int * src_address, int * tgt_address, double * weight) {
+
+  struct interp_weight_stencil * curr_stencil = stencils;
+  for (size_t i = 0, j = 0; i < stencil_count; ++i, ++curr_stencil) {
+
+    size_t temp_j = j;
+
+    int curr_tgt_address =  global_id_to_address(curr_stencil->tgt.global_id);
+    switch (curr_stencil->type) {
+      case(DIRECT):
+        src_address[j] =
+          global_id_to_address(curr_stencil->data.direct.src.global_id);
+        tgt_address[j] = curr_tgt_address;
+        weight[j] = 1.0;
+        break;
+      case(SUM): {
+        size_t curr_count = curr_stencil->data.sum.srcs->count;
+        struct remote_point * srcs = curr_stencil->data.sum.srcs->data;
+        for (size_t k = 0; k < curr_count; ++k, ++j) {
+          src_address[j] =
+            global_id_to_address(srcs[k].global_id);
+          tgt_address[j] = curr_tgt_address;
+          weight[j] = 1.0;
+        }
+        break;
+      }
+      case(WEIGHT_SUM): {
+        size_t curr_count = curr_stencil->data.weight_sum.srcs->count;
+        struct remote_point * srcs = curr_stencil->data.weight_sum.srcs->data;
+        double * weights = curr_stencil->data.weight_sum.weights;
+        for (size_t k = 0; k < curr_count; ++k, ++j) {
+          src_address[j] =
+            global_id_to_address(srcs[k].global_id);
+          tgt_address[j] = curr_tgt_address;
+          weight[j] = weights[k];
+        }
+        break;
+      }
+      case(FIXED):
+        yac_internal_abort_message(
+          "ERROR(stencil_get_link_data): this stencil should not be FIXED",
+          __FILE__, __LINE__);
+      case(DIRECT_MF):
+      case(SUM_MF):
+      case(WEIGHT_SUM_MF):
+        yac_internal_abort_message(
+          "ERROR(get_stencils_pack_sizes): pack size routine for current "
+          "stencil type is not yet implented", __FILE__, __LINE__);
+        break;
+      default:
+        yac_internal_abort_message(
+          "ERROR(get_stencils_pack_sizes): invalid stencil type",
+          __FILE__, __LINE__);
+        break;
+    };
+
+    yac_quicksort_index_int_double(
+      src_address + temp_j, j - temp_j, weight + temp_j);
+  }
+}
+
+void yac_interp_weights_write_to_file(
+  struct interp_weights * weights, char const * filename,
+  char const * src_grid_name, char const * tgt_grid_name, int io_proc_step) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(weights);
+  UNUSED(filename);
+  UNUSED(io_proc_step);
+
+  yac_internal_abort_message(
+    "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined",
+    __FILE__, __LINE__);
+
+#else
+
+  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // determine io parameters
+  int num_io_procs, io_idx;
+  int io_flag = yac_is_io_proc(&io_proc_step, comm, &num_io_procs, &io_idx);
+
+  yac_int min_tgt_global_id, max_tgt_global_id;
+  // determine rank of global ids
+  stencil_determine_tgt_global_id_range(
+    weights->stencils, weights->stencils_size,
+    &min_tgt_global_id, &max_tgt_global_id, comm);
+
+  int * io_owner =
+    xmalloc(weights->stencils_size * sizeof(*io_owner));
+  determine_stencils_io_owner(
+    weights->stencils, weights->stencils_size,
+    min_tgt_global_id, max_tgt_global_id,
+    io_proc_step, num_io_procs, io_owner);
+
+  size_t io_stencil_count = 0;
+  struct interp_weight_stencil * io_stencils = NULL;
+
+  // redistribute stencils into io decomposition
+  yac_interp_weights_redist_stencils(
+    comm, weights->stencils_size, weights->stencils, io_owner,
+    &io_stencil_count, &io_stencils);
+  free(io_owner);
+
+  MPI_Comm io_comm;
+  yac_mpi_call(MPI_Comm_split(comm, io_flag, comm_rank, &io_comm), comm);
+
+  // all non-io processes exit here, the remaining ones work using their own
+  // communicator
+  if (!io_flag) {
+    yac_mpi_call(MPI_Comm_free(&io_comm), comm);
+    free(io_stencils);
+    // ensure that the writing of the weight file is complete
+    yac_mpi_call(MPI_Barrier(comm), comm);
+    return;
+  }
+
+  // sort the stencils first by type (fixed first) and second by tgt id
+  qsort(io_stencils, io_stencil_count, sizeof(*io_stencils),
+        compare_interp_weight_stencil);
+
+  yac_mpi_call(MPI_Comm_rank(io_comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(io_comm, &comm_size), comm);
+
+  double * fixed_values = NULL;
+  size_t num_fixed_values = 0;
+  stencil_get_fixed_values(
+    io_stencils, io_stencil_count, &fixed_values, &num_fixed_values, io_comm);
+  size_t num_src_fields =
+    yac_interp_grid_get_num_src_fields(weights->interp_grid);
+  size_t num_weights_per_link =
+    stencil_get_num_weights_per_tgt(io_stencils, io_stencil_count);
+
+  size_t * size_t_buffer =
+    xmalloc(2 * (num_fixed_values + num_src_fields) * sizeof(*size_t_buffer));
+  size_t * num_tgt_per_fixed_value = size_t_buffer;
+  size_t * num_links_per_src_field = size_t_buffer + num_fixed_values;
+  size_t * fixed_offsets = size_t_buffer + num_fixed_values + num_src_fields;
+  size_t * link_offsets = size_t_buffer + 2 * num_fixed_values + num_src_fields;
+
+  size_t num_fixed_tgt = 0;
+  size_t num_links = 0;
+  stencil_get_counts(
+    io_stencils, io_stencil_count, num_fixed_values, fixed_values,
+    num_tgt_per_fixed_value, &num_fixed_tgt, num_src_fields,
+    num_links_per_src_field, &num_links);
+
+  stencil_xscan_offsets(
+    num_fixed_values, num_tgt_per_fixed_value,
+    num_src_fields, num_links_per_src_field,
+    fixed_offsets, link_offsets, io_comm);
+
+  if (comm_rank == comm_size - 1) {
+
+    size_t * total_num_tgt_per_fixed_value =
+      xmalloc(num_fixed_values * sizeof(*total_num_tgt_per_fixed_value));
+    for (size_t i = 0, accu = 0; i < num_fixed_values; ++i) {
+      total_num_tgt_per_fixed_value[i] =
+        fixed_offsets[i] + num_tgt_per_fixed_value[i] - accu;
+      accu += total_num_tgt_per_fixed_value[i];
+    }
+    size_t total_num_links = link_offsets[num_src_fields-1] +
+                             num_links_per_src_field[num_src_fields-1];
+
+    size_t * total_num_links_per_src_field =
+      xmalloc(num_src_fields * sizeof(*total_num_links_per_src_field));
+    for (size_t i = 0, accu = 0; i < num_src_fields; ++i) {
+      total_num_links_per_src_field[i] =
+        link_offsets[i] + num_links_per_src_field[i] - accu;
+      accu += total_num_links_per_src_field[i];
+    }
+
+    enum yac_location * src_locations =
+      xmalloc(num_src_fields * sizeof(*src_locations));
+    for (size_t i = 0; i < num_src_fields; ++i)
+      src_locations[i] =
+        yac_interp_grid_get_src_field_location(weights->interp_grid, i);
+    enum yac_location tgt_location =
+      yac_interp_grid_get_tgt_field_location(weights->interp_grid);
+
+    create_weight_file(
+      filename, src_grid_name, tgt_grid_name,
+      num_fixed_values, fixed_values, total_num_tgt_per_fixed_value,
+      total_num_links, num_weights_per_link,
+      num_src_fields, total_num_links_per_src_field,
+      src_locations, tgt_location);
+
+    free(src_locations);
+    free(total_num_links_per_src_field);
+    free(total_num_tgt_per_fixed_value);
+  }
+
+  // ensure that the basic weight file has been written
+  yac_mpi_call(MPI_Barrier(io_comm), comm);
+  yac_mpi_call(MPI_Comm_free(&io_comm), comm);
+
+  int ncid;
+
+  // open weight file
+  handle_error(nc_open(filename, NC_WRITE | NC_SHARE, &ncid));
+
+  if (num_fixed_tgt > 0) {
+
+    int * tgt_address_fixed =
+      xmalloc(num_fixed_tgt * sizeof(*tgt_address_fixed));
+    stencil_get_tgt_address(io_stencils, num_fixed_tgt, tgt_address_fixed);
+
+    // inquire variable ids
+    int var_dst_add_fixed_id;
+    handle_error(nc_inq_varid(ncid, "dst_address_fixed", &var_dst_add_fixed_id));
+
+    // target ids that receive a fixed value to file
+    for (size_t i = 0, offset = 0; i < num_fixed_values; ++i) {
+
+      if (num_tgt_per_fixed_value[i] == 0) continue;
+
+      size_t start[1] = {fixed_offsets[i]};
+      size_t count[1] = {num_tgt_per_fixed_value[i]};
+      handle_error(
+        nc_put_vara_int(
+          ncid, var_dst_add_fixed_id, start, count, tgt_address_fixed + offset));
+      offset += num_tgt_per_fixed_value[i];
+    }
+
+    free(tgt_address_fixed);
+  }
+
+  if (num_links > 0) {
+
+    int * src_address_link = xmalloc(num_links * sizeof(*src_address_link));
+    int * tgt_address_link = xmalloc(num_links * sizeof(*tgt_address_link));
+    double * w = xmalloc(num_links * num_weights_per_link * sizeof(*w));
+    stencil_get_link_data(
+      io_stencils + num_fixed_tgt, io_stencil_count - num_fixed_tgt,
+      src_address_link, tgt_address_link, w);
+
+    int var_src_add_id, var_dst_add_id, var_weight_id;
+    handle_error(nc_inq_varid(ncid, "src_address", &var_src_add_id));
+    handle_error(nc_inq_varid(ncid, "dst_address", &var_dst_add_id));
+    handle_error(nc_inq_varid(ncid, "remap_matrix", &var_weight_id));
+
+    for (size_t i = 0, offset = 0; i < num_src_fields; ++i) {
+
+      if (num_links_per_src_field[i] == 0) continue;
+
+      size_t start[2] = {link_offsets[i], 0};
+      size_t count[2] = {num_links_per_src_field[i], num_weights_per_link};
+
+      handle_error(
+        nc_put_vara_int(
+          ncid, var_src_add_id, start, count, src_address_link + offset));
+      handle_error(
+        nc_put_vara_int(
+          ncid, var_dst_add_id, start, count, tgt_address_link + offset));
+      handle_error(
+        nc_put_vara_double(
+          ncid, var_weight_id, start, count,
+          w + num_weights_per_link * offset));
+
+      offset += num_links_per_src_field[i];
+    }
+
+    free(w);
+    free(tgt_address_link);
+    free(src_address_link);
+  }
+
+  // close weight file
+  handle_error(nc_close(ncid));
+
+  // ensure that the writing of the weight file is complete
+  yac_mpi_call(MPI_Barrier(comm), comm);
+
+  free(size_t_buffer);
+  yac_interp_weight_stencils_delete(io_stencils, io_stencil_count);
+#endif
 }
 
 void yac_interp_weights_delete(struct interp_weights * weights) {

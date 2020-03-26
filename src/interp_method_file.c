@@ -43,20 +43,12 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifdef HAVE_CONFIG_H
-// Get the definition of the 'restrict' keyword.
-#include "config.h"
-#endif
-
-#ifdef YAC_NETCDF_ENABLED
-#include <netcdf.h>
-#endif
-
 #include <string.h>
 
 #include "interp_method_file.h"
 #include "dist_grid.h"
 #include "yac_mpi.h"
+#include "io_utils.h"
 
 static size_t do_search_file(struct interp_method * method,
                               struct interp_grid * interp_grid,
@@ -124,69 +116,6 @@ struct temp_result {
   size_t reorder_idx;
 };
 
-#ifdef YAC_NETCDF_ENABLED
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
-#endif
-
-static int determine_io_proc_step(int comm_size) {
-
-  int num_procs_per_node;
-
-  // estimate the number of processes per node
-  if (comm_size % 36 == 0) {
-    num_procs_per_node = 36;
-  } else if (comm_size % 24 == 0) {
-    num_procs_per_node = 24;
-  } else if (comm_size % 16 == 0) {
-    num_procs_per_node = 16;
-  } else if (comm_size % 12 == 0) {
-    num_procs_per_node = 12;
-  } else if (comm_size % 8 == 0) {
-    num_procs_per_node = 8;
-  } else if (comm_size % 6 == 0) {
-    num_procs_per_node = 6;
-  } else if (comm_size % 4 == 0) {
-    num_procs_per_node = 4;
-  } else if (comm_size % 2 == 0) {
-    num_procs_per_node = 2;
-  } else {
-    num_procs_per_node = 1;
-  }
-
-  int num_nodes = comm_size / num_procs_per_node;
-  int num_io_procs = MIN((unsigned)sqrt((float)num_nodes), 64);
-  return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
-}
-
-static int is_io_proc(
-  int io_proc_step_, MPI_Comm comm, int * num_io_procs, int * io_idx) {
-
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  int io_proc_step;
-
-  // determine io_proc_step
-  if (io_proc_step_ <= 0) {
-    io_proc_step = determine_io_proc_step(comm_size);
-  } else {
-    io_proc_step = io_proc_step_;
-  }
-
-  // compute which procs does io
-  *num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
-  *io_idx = comm_rank / io_proc_step;
-  return !(comm_rank % io_proc_step);
-}
-
 static void read_weight_file(
   char const * weight_file_name, int io_proc_step, MPI_Comm comm,
   char const * src_grid_name, char const * tgt_grid_name,
@@ -219,7 +148,7 @@ static void read_weight_file(
   int num_io_procs, io_idx;
 
   // if the local process does not have to read anything from the file
-  if (!is_io_proc(io_proc_step, comm, &num_io_procs, &io_idx)) return;
+  if (!yac_is_io_proc(&io_proc_step, comm, &num_io_procs, &io_idx)) return;
 
   // open weight file on io processes
   int ncid;
@@ -1484,6 +1413,10 @@ static size_t do_search_file(struct interp_method * method,
     free(num_weights_per_tgt);
     free(src_local_ids);
     free(src_global_ids);
+  } else {
+    // get local ids for all source points
+    yac_intep_grid_src_global_to_local(
+      interp_grid, 0, NULL, 0, NULL);
   }
   free(links);
 
