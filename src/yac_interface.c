@@ -64,7 +64,7 @@
 #include "ensure_array_size.h"
 #include "event.h"
 #include "fields.h"
-#include "field_interpolation_gen.h"
+#include "field_interpolation.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"

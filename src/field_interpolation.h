@@ -44,11 +44,47 @@
 #ifndef FIELD_INTERPOLATION_H
 #define FIELD_INTERPOLATION_H
 
-#include "field_interpolation_gen.h"
 #include "interpolation.h"
+
+// is this really being used?
+enum yac_field_interpolation_tgt_mask_handling {
+
+   TGT_IGNORE_MASK, //!< ignores the mask (this is the default)
+   TGT_NO_INTERP,   //!< masked target points will no be
+                    //!< interpolated
+};
 
 struct field_interpolation * yac_field_interpolation_new(
   struct interpolation * interpolation, int is_source, int is_target);
+
+// data dimensions [collection_idx]
+//                 [subdomain_idx]
+//                 [pointset_idx]
+//                 [local_idx]
+void yac_put_field(
+  struct field_interpolation * interpolation,
+  double **** data, int collection_size);
+
+// data dimensions [collection_idx]
+//                 [subdomain_idx]
+//                 [local_idx]
+void yac_get_field(
+  struct field_interpolation * interpolation,
+  double *** data, int collection_size);
+
+// source data dimensions [collection_idx]
+//                        [subdomain_idx]
+//                        [pointset_idx]
+//                        [local_idx]
+// target data dimensions [collection_idx]
+//                        [subdomain_idx]
+//                        [local_idx]
+void yac_exchange_field(
+  struct field_interpolation * interpolation,
+  double **** source_data, double *** target_data, int collection_size);
+
+void yac_delete_field_interpolation(struct field_interpolation * interpolation);
+
 
 #endif // FIELD_INTERPOLATION_H
 

@@ -73,7 +73,6 @@ test_SCRIPTS_ =                                             \
         test_interp_weights_parallel.sh                     \
         test_dummy_coupling.sh                              \
         test_dummy_coupling_c.sh                            \
-        test_field_interpolation.sh                         \
         test_field_interpolation_parallel1.sh               \
         test_field_interpolation_parallel2.sh               \
         test_field_interpolation_parallel3.sh               \
@@ -120,7 +119,6 @@ endif
 
 if TEST_NETCDF
 check_PROGRAMS +=                        \
-        test_field_interpolation.x       \
         test_interpolation_method_file.x \
         test_read_fesom.x                \
         test_read_icon.x                 \
@@ -283,8 +281,6 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c weight_file_common.c weight_file_common.h tests.c
 
 test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c test_common.c test_common.h
-
-test_field_interpolation_x_SOURCES = test_field_interpolation.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
 
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c test_common.c test_common.h
 

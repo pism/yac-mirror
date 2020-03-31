@@ -50,7 +50,7 @@
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
-#include "field_interpolation_gen.h"
+#include "field_interpolation.h"
 
 struct coupling_field {
 

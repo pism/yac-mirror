@@ -42,29 +42,10 @@
  */
 
 #include "field_interpolation.h"
+#include "utils.h"
 
-static void field_interpolation_put(
-  struct field_interpolation * interpolation, double **** data,
-  int collection_size);
-static void field_interpolation_get(
-  struct field_interpolation * interpolation, double *** data,
-  int collection_size);
-static void field_interpolation_exchange(
-  struct field_interpolation * interpolation, double **** source_data,
-  double *** target_data, int collection_size);
-static void field_interpolation_delete(
-  struct field_interpolation * interpolation);
+struct field_interpolation {
 
-static struct field_interpolation_vtable
-  field_interpolation_vtable_ =
-    {.put = field_interpolation_put,
-     .get = field_interpolation_get,
-     .exchange = field_interpolation_exchange,
-     .delete = field_interpolation_delete};
-
-struct field_interpolation_ {
-
-   struct field_interpolation_vtable * vtable;
    struct interpolation * interpolation;
    int is_source, is_target;
    unsigned ref_count;
@@ -73,28 +54,23 @@ struct field_interpolation_ {
 struct field_interpolation * yac_field_interpolation_new(
   struct interpolation * interpolation, int is_source, int is_target) {
 
-  struct field_interpolation_ * field_interpolation =
+  struct field_interpolation * field_interpolation =
     xmalloc(1 * sizeof(*field_interpolation));
 
-  field_interpolation->vtable = &field_interpolation_vtable_;
   field_interpolation->interpolation = yac_interpolation_copy(interpolation);
   field_interpolation->is_source = is_source;
   field_interpolation->is_target = is_target;
   field_interpolation->ref_count = (is_source != 0) + (is_target != 0);
 
-  return (struct field_interpolation *)field_interpolation;
+  return field_interpolation;
 }
 
 // data dimensions [collection_idx]
 //                 [subdomain_idx]
 //                 [pointset_idx]
 //                 [local_idx]
-static void field_interpolation_put(
-  struct field_interpolation * interpolation_, double **** data,
-  int collection_size) {
-
-  struct field_interpolation_ * interpolation =
-    (struct field_interpolation_ *)interpolation_;
+void yac_put_field(struct field_interpolation * interpolation,
+                   double **** data, int collection_size) {
 
   double ** src_fields = xmalloc((size_t)collection_size * sizeof(*src_fields));
 
@@ -112,12 +88,8 @@ static void field_interpolation_put(
 // data dimensions [collection_idx]
 //                 [subdomain_idx]
 //                 [local_idx]
-static void field_interpolation_get(
-  struct field_interpolation * interpolation_, double *** data,
-  int collection_size) {
-
-  struct field_interpolation_ * interpolation =
-    (struct field_interpolation_ *)interpolation_;
+void yac_get_field(struct field_interpolation * interpolation,
+                   double *** data, int collection_size) {
 
   double ** tgt_fields = xmalloc((size_t)collection_size * sizeof(*tgt_fields));
 
@@ -136,12 +108,9 @@ static void field_interpolation_get(
 // target data dimensions [collection_idx]
 //                        [subdomain_idx]
 //                        [local_idx]
-static void field_interpolation_exchange(
-  struct field_interpolation * interpolation_, double **** source_data,
+void yac_exchange_field(
+  struct field_interpolation * interpolation, double **** source_data,
   double *** target_data, int collection_size) {
-
-  struct field_interpolation_ * interpolation =
-    (struct field_interpolation_ *)interpolation_;
 
   double ** src_fields = xmalloc((size_t)collection_size * sizeof(*src_fields));
   double ** tgt_fields = xmalloc((size_t)collection_size * sizeof(*tgt_fields));
@@ -160,14 +129,11 @@ static void field_interpolation_exchange(
   free(src_fields);
 }
 
-static void field_interpolation_delete(
+void yac_delete_field_interpolation(
   struct field_interpolation * interpolation) {
 
-  struct field_interpolation_ * interpolation_ =
-    (struct field_interpolation_*)interpolation;
+  if (--(interpolation->ref_count)) return;
 
-  if (--(interpolation_->ref_count)) return;
-
-  yac_interpolation_delete(interpolation_->interpolation);
-  free(interpolation_);
+  yac_interpolation_delete(interpolation->interpolation);
+  free(interpolation);
 }

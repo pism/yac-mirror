@@ -126,14 +126,6 @@ libyac_a_SOURCES =                              \
         event.h                                 \
         field_interpolation.c                   \
         field_interpolation.h                   \
-        field_interpolation_gen.c               \
-        field_interpolation_gen.h               \
-        field_interpolation_gen_src.c           \
-        field_interpolation_gen_src.h           \
-        field_interpolation_gen_src_tgt.c       \
-        field_interpolation_gen_src_tgt.h       \
-        field_interpolation_gen_tgt.c           \
-        field_interpolation_gen_tgt.h           \
         fields.c                                \
         fields.h                                \
         find_overlapping_cells.c                \
