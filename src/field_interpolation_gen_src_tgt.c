@@ -78,6 +78,7 @@ field_interpolation_src_tgt_delete(struct field_interpolation * interpolation);
 static struct field_interpolation_vtable field_interpolation_src_tgt_vtable = {
                                        field_interpolation_src_tgt_put,
                                        field_interpolation_src_tgt_get,
+                                       NULL,
                                        field_interpolation_src_tgt_delete};
 
 struct field_interpolation_gen_src_tgt {

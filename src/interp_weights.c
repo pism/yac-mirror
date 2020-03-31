@@ -427,6 +427,50 @@ static int get_stencil_pack_size_wsum(
     pack_size_weights;
 }
 
+static struct interp_weight_stencil copy_interp_weight_stencil(
+  struct interp_weight_stencil * stencil) {
+
+  struct interp_weight_stencil stencil_copy = *stencil;
+  stencil_copy.tgt = copy_remote_point(stencil->tgt);
+
+  switch (stencil->type) {
+    case(FIXED):
+    case(DIRECT):
+      // nothing to be done
+      break;
+    case(SUM):
+      stencil_copy.data.sum.srcs =
+        copy_remote_points(
+          stencil->data.sum.srcs->data, stencil->data.sum.srcs->count);
+      break;
+    case(WEIGHT_SUM):
+      stencil_copy.data.weight_sum.srcs =
+        copy_remote_points(
+          stencil->data.weight_sum.srcs->data,
+          stencil->data.weight_sum.srcs->count);
+      size_t weight_size =
+        stencil->data.weight_sum.srcs->count *
+        sizeof(*(stencil_copy.data.weight_sum.weights));
+      stencil_copy.data.weight_sum.weights = xmalloc(weight_size);
+      memcpy(stencil_copy.data.weight_sum.weights,
+             stencil->data.weight_sum.weights, weight_size);
+      break;
+    case(DIRECT_MF):
+    case(SUM_MF):
+    case(WEIGHT_SUM_MF):
+      yac_internal_abort_message(
+        "ERROR(copy_interp_weight_stencil): pack size routine for current "
+        "stencil type is not yet implented", __FILE__, __LINE__);
+      break;
+    default:
+      yac_internal_abort_message(
+        "ERROR(copy_interp_weight_stencil): invalid stencil type",
+        __FILE__, __LINE__);
+      break;
+  };
+  return stencil_copy;
+}
+
 static void get_stencils_pack_sizes(
   struct interp_weight_stencil * stencils, size_t count, size_t * pack_order,
   int * pack_sizes, MPI_Datatype point_info_dt, MPI_Comm comm) {
@@ -777,12 +821,8 @@ static void yac_interp_weights_redist_stencils(
 
   // put the stencil that stay locally to the front of the new stencil array
   yac_quicksort_index_size_t_size_t(reorder_idx + send_count, local_count, NULL);
-  for (size_t i = 0, j = send_count; i < local_count; ++i, ++j) {
-    struct interp_weight_stencil * curr_stencil = stencils + reorder_idx[j];
-    (*new_stencils)[i] = *curr_stencil;
-    curr_stencil->type = FIXED; // to ensure that memory within a stencil is
-                                // only freed for the new stencil
-  }
+  for (size_t i = 0, j = send_count; i < local_count; ++i, ++j)
+    (*new_stencils)[i] = copy_interp_weight_stencil(stencils + reorder_idx[j]);
   free(reorder_idx);
 
   // unpack stencils
@@ -2487,6 +2527,7 @@ void yac_interp_weights_write_to_file(
     free(total_num_links_per_src_field);
     free(total_num_tgt_per_fixed_value);
   }
+  free(fixed_values);
 
   // ensure that the basic weight file has been written
   yac_mpi_call(MPI_Barrier(io_comm), comm);

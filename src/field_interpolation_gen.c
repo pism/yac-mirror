@@ -296,6 +296,14 @@ void yac_get_field(struct field_interpolation * interpolation, double *** data, 
    interpolation->vtable->get(interpolation, data, collection_size);
 }
 
+void yac_exchange_field(
+  struct field_interpolation * interpolation,
+  double **** source_data, double *** target_data, int collection_size) {
+
+  interpolation->vtable->exchange(
+    interpolation, source_data, target_data, collection_size);
+}
+
 void yac_delete_field_interpolation(struct field_interpolation * interpolation) {
 
    interpolation->vtable->delete(interpolation);

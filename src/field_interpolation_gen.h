@@ -122,6 +122,9 @@ struct field_interpolation_gen_vtable {
 struct field_interpolation_vtable {
    void (*put)(field_interpolation interpolation, double **** data, int collection_size);
    void (*get)(field_interpolation interpolation, double *** data, int collection_size);
+   void (*exchange)(field_interpolation interpolation,
+                    double **** source_data, double *** target_data,
+                    int collection_size);
    void (*delete)(field_interpolation interpolation);
 };
 
@@ -247,6 +250,9 @@ void yac_delete_field_interpolation_gen(struct field_interpolation_gen * interpo
 // dimensions of data: [subdomain idx][points set idx]
 void yac_put_field(struct field_interpolation * interpolation, double **** data, int collection_size);
 void yac_get_field(struct field_interpolation * interpolation, double *** data, int collection_size);
+void yac_exchange_field(
+  struct field_interpolation * interpolation,
+  double **** source_data, double *** target_data, int collection_size);
 
 void yac_delete_field_interpolation(struct field_interpolation * interpolation);
 

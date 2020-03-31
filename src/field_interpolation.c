@@ -49,6 +49,9 @@ static void field_interpolation_put(
 static void field_interpolation_get(
   struct field_interpolation * interpolation, double *** data,
   int collection_size);
+static void field_interpolation_exchange(
+  struct field_interpolation * interpolation, double **** source_data,
+  double *** target_data, int collection_size);
 static void field_interpolation_delete(
   struct field_interpolation * interpolation);
 
@@ -56,6 +59,7 @@ static struct field_interpolation_vtable
   field_interpolation_vtable_ =
     {.put = field_interpolation_put,
      .get = field_interpolation_get,
+     .exchange = field_interpolation_exchange,
      .delete = field_interpolation_delete};
 
 struct field_interpolation_ {
@@ -123,6 +127,37 @@ static void field_interpolation_get(
   yac_interpolation_execute_get(interpolation->interpolation, tgt_fields);
 
   free(tgt_fields);
+}
+
+// source data dimensions [collection_idx]
+//                        [subdomain_idx]
+//                        [pointset_idx]
+//                        [local_idx]
+// target data dimensions [collection_idx]
+//                        [subdomain_idx]
+//                        [local_idx]
+static void field_interpolation_exchange(
+  struct field_interpolation * interpolation_, double **** source_data,
+  double *** target_data, int collection_size) {
+
+  struct field_interpolation_ * interpolation =
+    (struct field_interpolation_ *)interpolation_;
+
+  double ** src_fields = xmalloc((size_t)collection_size * sizeof(*src_fields));
+  double ** tgt_fields = xmalloc((size_t)collection_size * sizeof(*tgt_fields));
+
+  for (int i = 0; i < collection_size; ++i) {
+    // we currently only allow one subdomain and one pointset
+    src_fields[i] = source_data[i][0][0];
+    // we currently only allow one subdomain
+    tgt_fields[i] = target_data[i][0];
+  }
+
+  yac_interpolation_execute(
+    interpolation->interpolation, &src_fields, tgt_fields);
+
+  free(tgt_fields);
+  free(src_fields);
 }
 
 static void field_interpolation_delete(

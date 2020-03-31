@@ -95,10 +95,12 @@ static struct field_interpolation_vtable
   field_interpolation_tgt_mapping_on_src_vtable =
     {field_interpolation_tgt_put,
      field_interpolation_tgt_get_mapping_on_src,
+     NULL,
      field_interpolation_tgt_delete},
   field_interpolation_tgt_mapping_on_tgt_vtable =
     {field_interpolation_tgt_put,
      field_interpolation_tgt_get_mapping_on_tgt,
+     NULL,
      field_interpolation_tgt_delete};
 
 struct field_interpolation_gen_tags {

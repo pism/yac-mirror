@@ -119,12 +119,14 @@ static struct field_interpolation_vtable
   field_interpolation_src_mapping_on_src_vtable =
     {field_interpolation_src_put_mapping_on_src,
      field_interpolation_src_get,
+     NULL,
      field_interpolation_src_delete};
 
 static struct field_interpolation_vtable
   field_interpolation_src_mapping_on_tgt_vtable =
     {field_interpolation_src_put_mapping_on_tgt,
      field_interpolation_src_get,
+     NULL,
      field_interpolation_src_delete};
 
 //! \todo check which tags are actually needed

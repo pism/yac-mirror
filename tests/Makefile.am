@@ -78,7 +78,7 @@ test_SCRIPTS_ =                                             \
         test_field_interpolation_parallel2.sh               \
         test_field_interpolation_parallel3.sh               \
         test_field_interpolation_parallel4.sh               \
-        test_field_interpolation_parallel7.sh               \
+        test_field_interpolation_parallel5.sh               \
         test_global_search_parallel1.sh                     \
         test_global_search_parallel2.sh                     \
         test_global_search_parallel3.sh                     \
@@ -158,7 +158,7 @@ if TEST_NETCDF
 check_PROGRAMS +=                            \
         test_field_interpolation_parallel3.x \
         test_field_interpolation_parallel4.x \
-        test_field_interpolation_parallel7.x \
+        test_field_interpolation_parallel5.x \
         test_read_icon_parallel.x            \
         test_dist_grid_pair_parallel.x       \
         test_interp_grid_parallel.x          \
@@ -282,7 +282,7 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c weight_file_common.c weight_file_common.h tests.c
 
-test_field_interpolation_parallel7_x_SOURCES = test_field_interpolation_parallel7.c tests.c test_common.c test_common.h
+test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c test_common.c test_common.h
 
 test_field_interpolation_x_SOURCES = test_field_interpolation.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
 
