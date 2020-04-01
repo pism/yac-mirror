@@ -395,9 +395,12 @@ static inline int compute_norm_vector(double a[], double b[], double norm[]) {
   return 0;
 }
 
+static double inline XYZtoLon(double a[3]) {
+  return atan2(a[1] , a[0]);
+}
+
 static double
-lat_edge_correction(double base_vec[3], double a[3], double b[3],
-                    double lon_a, double lon_b) {
+lat_edge_correction(double base_vec[3], double a[3], double b[3]) {
 
   double const tol = 1e-8;
 
@@ -411,7 +414,7 @@ lat_edge_correction(double base_vec[3], double a[3], double b[3],
   if (h < tol || fabs(1.0 - h) < tol)
     return 0.0;
 
-  double lat_area = fabs((1.0 - h) * get_angle(lon_a, lon_b));
+  double lat_area = fabs((1.0 - h) * get_angle(XYZtoLon(a), XYZtoLon(b)));
 
   double pole[3] = {0, 0, (a[2] >= 0.0)?1.0:-1.0};
   double gc_area = tri_area(a, b, pole);
@@ -614,9 +617,7 @@ double yac_huiliers_area (struct grid_cell cell) {
 
         area += lat_edge_correction(cell.coordinates_xyz[0],
                                     cell.coordinates_xyz[i],
-                                    cell.coordinates_xyz[i_],
-                                    cell.coordinates_x[i],
-                                    cell.coordinates_x[i_]);
+                                    cell.coordinates_xyz[i_]);
       }
     }
   }
