@@ -1815,6 +1815,50 @@ void yac_bnd_sphere_part_search_do_point_search(
    *cells = xrealloc(cells_, num_cells * sizeof(*cells_));
 }
 
+void yac_bnd_sphere_part_search_do_bnd_circle_search(
+  struct bnd_sphere_part_search * search, struct bounding_circle * bnd_circles,
+  size_t count, size_t ** cells, size_t * num_cells_per_bnd_circle) {
+
+  struct sphere_part_node * base_node = &(search->base_node);
+
+  size_t * temp_search_results = NULL;
+  size_t temp_search_results_array_size = 0;
+  size_t num_temp_search_results = 0;
+
+  struct overlaps search_interval_tree_buffer = {0, 0, NULL};
+
+  memset(
+    num_cells_per_bnd_circle, 0, count * sizeof(*num_cells_per_bnd_circle));
+  size_t * cells_ = NULL;
+  size_t cells_array_size = 0;
+  size_t num_cells = 0;
+  ENSURE_ARRAY_SIZE(cells_, cells_array_size, count);
+
+  for (size_t i = 0; i < count; ++i) {
+
+    num_temp_search_results = 0;
+
+    double gc_norm_vector[3] = {0.0,0.0,1.0};
+
+    search_bnd_circle(base_node, bnd_circles[i], &temp_search_results,
+                      &temp_search_results_array_size, &num_temp_search_results,
+                      &search_interval_tree_buffer, gc_norm_vector);
+
+    ENSURE_ARRAY_SIZE(
+      cells_, cells_array_size, num_cells + num_temp_search_results);
+
+    memcpy(cells_ + num_cells, temp_search_results,
+           num_temp_search_results * sizeof(*temp_search_results));
+    num_cells_per_bnd_circle[i] = num_temp_search_results;
+    num_cells += num_temp_search_results;
+  }
+
+  free(temp_search_results);
+  free(search_interval_tree_buffer.overlap_iv);
+
+   *cells = xrealloc(cells_, num_cells * sizeof(*cells_));
+}
+
 static struct dep_list * sphere_part_do_cell_search(struct grid_search * search,
                                                     struct grid * grid_data) {
 

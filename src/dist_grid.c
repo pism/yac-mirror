@@ -150,6 +150,9 @@ struct dist_grid {
   struct remote_point_infos * cell_owners;   // original cell owner(s)
   struct remote_point_infos * vertex_owners; // original vertex owner(s)
   struct remote_point_infos * edge_owners;   // original edge owner(s)
+  size_t num_total_cells;
+  size_t num_total_vertices;
+  size_t num_total_edges;
   size_t num_cells;
   size_t num_vertices;
   size_t num_edges;
@@ -162,9 +165,6 @@ struct dist_grid {
   size_t * sorted_cell_reorder_idx;
   size_t * sorted_vertex_reorder_idx;
   size_t * sorted_edge_reorder_idx;
-  size_t num_total_cells;
-  size_t num_total_vertices;
-  size_t num_total_edges;
   Xt_redist redist_cell_int, redist_vertex_int, redist_edge_int;
   Xt_redist redist_cell_coords, redist_vertex_coords, redist_edge_coords;
   MPI_Comm comm;
@@ -190,6 +190,14 @@ struct temp_interp_field {
 struct nnn_search_result {
   struct single_remote_point point_info;
   double cos_angle;
+};
+
+struct missing_edge_neighbour {
+  struct {
+    size_t local_id;
+    yac_int global_id;
+  } cell, edge;
+  size_t neigh_idx;
 };
 
 static void id2idx(
@@ -1130,8 +1138,6 @@ static void generate_dist_remote_points(
   struct remote_points ** dist_vertex_owner,
   struct remote_points ** dist_edge_owner, MPI_Comm comm) {
 
-double tic = MPI_Wtime();
-
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
@@ -1507,7 +1513,8 @@ double tic = MPI_Wtime();
 
       yac_int * ids =
         (*(orig_grid_data[i].global_ids) =
-           xmalloc(orig_grid_data[i].count * sizeof(*ids)));
+           (orig_grid_data[i].count > 0)?
+             xmalloc(orig_grid_data[i].count * sizeof(*ids)):NULL);
 
       // exchange original positions of the points for which we will send the
       // global ids
@@ -1740,6 +1747,15 @@ static int compare_single_remote_point_reorder_global_id(
           ((const struct single_remote_point_reorder *)b)->data.global_id) -
          (((const struct single_remote_point_reorder *)a)->data.global_id <
           ((const struct single_remote_point_reorder *)b)->data.global_id);
+}
+
+static int compare_single_remote_point_reorder_reorder_idx(
+  const void * a, const void * b) {
+
+  return (((const struct single_remote_point_reorder *)a)->reorder_idx >
+          ((const struct single_remote_point_reorder *)b)->reorder_idx) -
+         (((const struct single_remote_point_reorder *)a)->reorder_idx <
+          ((const struct single_remote_point_reorder *)b)->reorder_idx);
 }
 
 static void compute_basic_ve_data(
@@ -3087,7 +3103,7 @@ static void pack_grid_data_edge(
   // edge to vertex
   yac_int edge_to_vertex[2] = {
     grid->vertex_ids[grid->edge_to_vertex[idx][0]],
-    grid->vertex_ids[grid->edge_to_vertex[idx][0]]};
+    grid->vertex_ids[grid->edge_to_vertex[idx][1]]};
   yac_mpi_call(
     MPI_Pack(
       edge_to_vertex, 2, Xt_int_dt, buffer, buffer_size, position, comm), comm);
@@ -3605,8 +3621,9 @@ static void yac_dist_grid_add_cells(
 
   size_t new_num_total_cells = num_total_cells + cell_add_count;
   size_t num_total_relations =
-    grid->cell_to_vertex_offsets[num_total_cells-1] +
-    (size_t)(grid->num_vertices_per_cell[num_total_cells-1]);
+    (num_total_cells > 0)?
+      (grid->cell_to_vertex_offsets[num_total_cells-1] +
+       (size_t)(grid->num_vertices_per_cell[num_total_cells-1])):0;
   size_t new_num_total_relations = num_total_relations + relations_add_count;
   yac_int * new_cell_ids =
     xrealloc(grid->cell_ids, new_num_total_cells * sizeof(*new_cell_ids));
@@ -4784,6 +4801,251 @@ void yac_dist_grid_pair_do_nnn_search(
   free(results);
 }
 
+void yac_dist_grid_pair_do_bnd_circle_search(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** src_cells,
+  size_t * num_src_per_tgt, struct interp_field * field) {
+
+  MPI_Comm comm = grid_pair->comm;
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  struct dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+
+  int * num_ranks = xcalloc(count, sizeof(*num_ranks));
+  int * rank_buffer = NULL;
+  size_t rank_buffer_size = 0;
+  size_t rank_buffer_array_size = 0;
+
+  for (size_t i = 0; i < count; ++i) {
+
+    ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
+                      rank_buffer_size + (size_t)comm_size);
+
+    yac_proc_sphere_part_do_bnd_circle_search(
+      grid_pair->proc_sphere_part, bnd_circles[i],
+      rank_buffer + rank_buffer_size, num_ranks + i);
+    rank_buffer_size += (size_t)(num_ranks[i]);
+  }
+
+  int * int_buffer =
+    xmalloc((8 * (size_t)comm_size + 1) * sizeof(*int_buffer));
+  int * sendcounts = int_buffer + 0 * comm_size;
+  int * recvcounts = int_buffer + 1 * comm_size;
+  int * sdispls =    int_buffer + 2 * comm_size;
+  int * rdispls =    int_buffer + 3 * comm_size + 1;
+  int * result_sendcounts = int_buffer + 4 * comm_size + 1;
+  int * result_recvcounts = int_buffer + 5 * comm_size + 1;
+  int * result_sdispls =    int_buffer + 6 * comm_size + 1;
+  int * result_rdispls =    int_buffer + 7 * comm_size + 1;
+  memset(sendcounts, 0, 1 * (size_t)comm_size * sizeof(*sendcounts));
+
+  for (size_t i = 0, offset = 0; i < count; ++i) {
+    int curr_num_ranks = num_ranks[i];
+    int * ranks = rank_buffer + offset;
+    offset += (size_t)curr_num_ranks;
+    for (int j = 0; j < curr_num_ranks; ++j) sendcounts[ranks[j]]++;
+  }
+
+  // exchange the number of cells
+  yac_mpi_call(MPI_Alltoall(sendcounts, 1, MPI_INT,
+                            recvcounts, 1, MPI_INT, comm), comm);
+
+  sdispls[0] = 0;
+  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+    sdispls[i+1] = saccu;
+    rdispls[i] = raccu;
+    saccu += sendcounts[i];
+    raccu += recvcounts[i];
+  }
+
+  size_t send_count =
+    (size_t)(sdispls[comm_size]) + (size_t)(sendcounts[comm_size-1]);
+  size_t recv_count =
+    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+
+  struct bounding_circle * bnd_circle_buffer =
+    xmalloc((send_count + recv_count) * sizeof(*bnd_circle_buffer));
+  struct bounding_circle * send_buffer = bnd_circle_buffer;
+  struct bounding_circle * recv_buffer = bnd_circle_buffer + send_count;
+
+  // pack bounding circles
+  for (size_t i = 0, offset = 0; i < count; ++i) {
+    int curr_num_ranks = num_ranks[i];
+    int * ranks = rank_buffer + offset;
+    offset += (size_t)curr_num_ranks;
+    for (int j = 0; j < curr_num_ranks; ++j)
+      send_buffer[sdispls[ranks[j] + 1]++] = bnd_circles[i];
+  }
+
+  MPI_Datatype bnd_circle_dt = yac_get_bounding_circle_mpi_datatype(comm);
+  yac_mpi_call(MPI_Type_commit(&bnd_circle_dt), comm);
+
+  // exchange bounding circles
+  yac_alltoallv_p2p(
+    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls,
+    sizeof(*send_buffer), bnd_circle_dt, comm);
+
+  yac_mpi_call(MPI_Type_free(&bnd_circle_dt), comm);
+
+  struct bnd_sphere_part_search * cell_sphere_part =
+    dist_grid_pair_get_cell_sphere_part(grid_pair, grid_id);
+
+  size_t * local_cells = NULL;
+  size_t * num_local_cells_per_bnd_circle =
+    xmalloc(recv_count * sizeof(*num_local_cells_per_bnd_circle));
+  
+
+  size_t * uint64_t_buffer =
+    xmalloc((send_count + recv_count) * sizeof(*uint64_t_buffer));
+  size_t * num_local_cells_per_bnd_circle_uint64_t = uint64_t_buffer;
+  size_t * num_remote_cells_per_bnd_circle = uint64_t_buffer + recv_count;
+
+  // search for received bounding circles in local data
+  yac_bnd_sphere_part_search_do_bnd_circle_search(
+    cell_sphere_part, recv_buffer, recv_count, &local_cells,
+    num_local_cells_per_bnd_circle);
+
+  int const * core_cell_mask = yac_dist_grid_get_core_mask(dist_grid, CELL);
+  int const * field_mask = field->mask;
+
+  struct bounding_circle * cell_bnd_circles = dist_grid->cell_bnd_circles;
+  for (size_t i = 0, offset = 0, new_offset = 0; i < recv_count; ++i) {
+
+    struct bounding_circle * curr_bnd_circle = recv_buffer + i;
+    size_t curr_num_results = num_local_cells_per_bnd_circle[i];
+
+    // remove non-core cells and cell whose bounding circle do not overlap
+    // with the current one
+    uint64_t new_num_results = 0;
+    for (size_t j = 0; j < curr_num_results; ++j, ++offset) {
+      size_t local_cell_id = local_cells[offset];
+      if (!yac_extents_overlap(curr_bnd_circle,
+                               cell_bnd_circles + local_cell_id)) continue;
+      if ((core_cell_mask[local_cell_id]) &&
+          ((field_mask == NULL) || (field_mask[local_cell_id]))) {
+        if (offset != new_offset) local_cells[new_offset] = local_cell_id;
+        new_num_results++;
+        new_offset++;
+      }
+    }
+    num_local_cells_per_bnd_circle_uint64_t[i] = new_num_results;
+  }
+  free(bnd_circle_buffer);
+
+  // exchange number of results per bounding circle
+  yac_alltoallv_p2p(
+    num_local_cells_per_bnd_circle_uint64_t, recvcounts, rdispls,
+    num_remote_cells_per_bnd_circle, sendcounts, sdispls,
+    sizeof(*num_local_cells_per_bnd_circle_uint64_t), MPI_UINT64_T, comm);
+
+  for (int i = 0, saccu = 0, raccu = 0, soffset = 0, roffset = 0;
+       i < comm_size; ++i) {
+
+    result_sdispls[i] = saccu;
+    result_rdispls[i] = raccu;
+
+    int sendcount = recvcounts[i];
+    int recvcount = sendcounts[i];
+
+    result_sendcounts[i] = 0;
+    result_recvcounts[i] = 0;
+    for (int j = 0; j < sendcount; ++j, ++soffset)
+      result_sendcounts[i] +=
+        (int)(num_local_cells_per_bnd_circle_uint64_t[soffset]);
+    for (int j = 0; j < recvcount; ++j, ++roffset)
+      result_recvcounts[i] += (int)(num_remote_cells_per_bnd_circle[roffset]);
+
+    saccu += result_sendcounts[i];
+    raccu += result_recvcounts[i];
+  }
+
+  size_t result_send_count = (size_t)(result_sdispls[comm_size-1]) +
+                             (size_t)(result_sendcounts[comm_size-1]);
+  size_t result_recv_count = (size_t)(result_rdispls[comm_size-1]) +
+                             (size_t)(result_recvcounts[comm_size-1]);
+
+  struct single_remote_point * single_remote_point_buffer =
+    xmalloc((result_recv_count + result_send_count) *
+            sizeof(*single_remote_point_buffer));
+  struct single_remote_point * id_send_buffer = single_remote_point_buffer;
+  struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
+                                                result_send_count;
+
+  yac_int * cell_ids = dist_grid->cell_ids;
+
+  for (size_t i = 0; i < result_send_count; ++i) {
+    size_t local_cell_id = local_cells[i];
+    id_send_buffer[i].global_id = cell_ids[local_cell_id];
+    id_send_buffer[i].data.rank = comm_rank;
+    id_send_buffer[i].data.orig_pos = local_cell_id;
+  }
+
+  MPI_Datatype single_remote_point_dt =
+    yac_get_single_remote_point_mpi_datatype(comm);
+
+  // redistribute results (global ids of found source cells)
+  yac_alltoallv_p2p(
+    id_send_buffer, result_sendcounts, result_sdispls,
+    id_recv_buffer, result_recvcounts, result_rdispls,
+    sizeof(*id_send_buffer), single_remote_point_dt, comm);
+
+  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+  size_t * new_local_src_cells =
+    xmalloc(result_recv_count * sizeof(*new_local_src_cells));
+
+  // convert all remote ids to local ones, extend local dist_grid data,
+  // if necessary
+  yac_dist_grid_single_remote_point_to_local(
+    dist_grid, id_recv_buffer, result_recv_count, CELL, new_local_src_cells,
+    1, field);
+
+  free(single_remote_point_buffer);
+  free(local_cells);
+  free(num_local_cells_per_bnd_circle);
+
+  size_t * reorder_idx = xmalloc(result_recv_count * sizeof(*reorder_idx));
+
+  memset(num_src_per_tgt, 0, count * sizeof(*num_src_per_tgt));
+
+  for (size_t i = 0, offset = 0, reorder = 0; i < count; ++i) {
+    int curr_num_ranks = num_ranks[i];
+    int * ranks = rank_buffer + offset;
+    offset += (size_t)curr_num_ranks;
+    for (int j = 0; j < curr_num_ranks; ++j) {
+      int rank = ranks[j];
+      int rank_pos = sdispls[rank]++;
+      uint64_t curr_num_results = num_remote_cells_per_bnd_circle[rank_pos];
+      num_src_per_tgt[i] += (size_t)curr_num_results;
+      for (uint64_t k = 0; k < curr_num_results; ++k, ++reorder)
+        reorder_idx[result_rdispls[rank]++] = reorder;
+    }
+  }
+  free(uint64_t_buffer);
+  free(num_ranks);
+  free(rank_buffer);
+  free(int_buffer);
+
+  yac_quicksort_index_size_t_size_t(
+    reorder_idx, result_recv_count, new_local_src_cells);
+  free(reorder_idx);
+
+  *src_cells = new_local_src_cells;
+}
+
+void yac_dist_grid_pair_get_cell_neighbours(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * cells, size_t count, size_t * neighbours,
+  size_t num_fields, struct interp_field * fields) {
+
+  yac_dist_grid_get_cell_neighbours(
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id),
+    grid_pair->proc_sphere_part, cells, count, neighbours, num_fields, fields);
+}
+
 void yac_dist_grid_determine_local_pos(
   struct dist_grid * grid, enum yac_location location,
   yac_int * global_ids, size_t count, size_t * idx) {
@@ -5184,4 +5446,396 @@ void yac_dist_grid_global_to_local(
 
   free(global_id_reorder_idx);
   free(point_info_buffer);
+}
+
+static size_t_2_pointer generate_edge_to_cell(
+  const_size_t_pointer cell_to_edge, const_int_pointer num_edges_per_cell,
+  size_t num_cells, size_t num_edges) {
+
+  if (num_cells == 0) return NULL;
+
+  size_t_2_pointer edge_to_cell = xmalloc(num_edges * sizeof(*edge_to_cell));
+
+  for (size_t i = 0; i < num_edges; ++i) {
+    edge_to_cell[i][0] = SIZE_MAX;
+    edge_to_cell[i][1] = SIZE_MAX;
+  }
+
+  for (size_t i = 0, offset = 0; i < num_cells; ++i) {
+
+    size_t curr_num_edges = num_edges_per_cell[i];
+    const_size_t_pointer curr_cell_to_edge = cell_to_edge + offset;
+    offset += curr_num_edges;
+
+    for (size_t j = 0; j < curr_num_edges; ++j) {
+
+      size_t curr_edge = curr_cell_to_edge[j];
+      size_t * curr_edge_to_cell = edge_to_cell[curr_edge];
+      curr_edge_to_cell += *curr_edge_to_cell != SIZE_MAX;
+      if (*curr_edge_to_cell != SIZE_MAX)
+        yac_internal_abort_message(
+          "ERROR(generate_edge_to_cell): more than two cells point to a "
+          "single edge", __FILE__, __LINE__);
+      *curr_edge_to_cell = i;
+    }
+  }
+
+  return edge_to_cell;
+}
+
+static struct bounding_circle compute_edge_bnd_circle(
+  struct dist_grid * grid, size_t edge_id) {
+
+  struct bounding_circle bnd_circle;
+
+  size_t * edge_to_vertex = &(grid->edge_to_vertex[edge_id][0]);
+  double * vertices[2] = {&(grid->vertex_coordinates[edge_to_vertex[0]][0]),
+                          &(grid->vertex_coordinates[edge_to_vertex[1]][0])};
+
+  bnd_circle.base_vector[0] = vertices[0][0] + vertices[1][0];
+  bnd_circle.base_vector[1] = vertices[0][1] + vertices[1][1];
+  bnd_circle.base_vector[2] = vertices[0][2] + vertices[1][2];
+  normalise_vector(bnd_circle.base_vector);
+  bnd_circle.inc_angle =
+    half_angle(get_vector_angle_2(vertices[0], vertices[1]));
+
+  return bnd_circle;
+}
+
+void yac_dist_grid_get_cell_neighbours(
+  struct dist_grid * grid, struct proc_sphere_part_node * proc_sphere_part,
+  size_t * cells, size_t count, size_t * neighbours,
+  size_t num_fields, struct interp_field * fields) {
+
+  // generate edge to cell
+  size_t_2_pointer edge_to_cell =
+    generate_edge_to_cell(
+      grid->cell_to_edge, grid->num_vertices_per_cell,
+      grid->num_total_cells, grid->num_total_edges);
+
+  // get maximum number of edges per cell
+  size_t max_num_edges_per_cell = 0;
+  for (size_t i = 0; i < grid->num_total_cells; ++i)
+    if (max_num_edges_per_cell < grid->num_vertices_per_cell[i])
+      max_num_edges_per_cell = grid->num_vertices_per_cell[i];
+
+  size_t_2_pointer edge_vertices =
+    xmalloc(max_num_edges_per_cell * sizeof(*edge_vertices));
+
+  size_t neigh_idx = 0;
+
+  struct missing_edge_neighbour * missing_edge_neighbour = NULL;
+  size_t missing_edge_neighbour_array_size = 0;
+  size_t num_missing_neighbours = 0;
+
+  // for each cell
+  for (size_t i = 0; i < count; ++i) {
+
+    size_t curr_cell = cells[i];
+
+    // get all edges
+    size_t curr_num_edges = grid->num_vertices_per_cell[curr_cell];
+    size_t const * cell_edges =
+      grid->cell_to_edge + grid->cell_to_edge_offsets[curr_cell];
+    for (size_t j = 0; j < curr_num_edges; ++j) {
+      size_t const * curr_edge_to_vertex =
+        grid->edge_to_vertex[cell_edges[j]];
+      edge_vertices[j][0] = curr_edge_to_vertex[0];
+      edge_vertices[j][1] = curr_edge_to_vertex[1];
+    }
+
+    ENSURE_ARRAY_SIZE(
+      missing_edge_neighbour, missing_edge_neighbour_array_size,
+      num_missing_neighbours + curr_num_edges);
+
+    // get the neighbour cells by following the edges and vertices around
+    // the cell
+    size_t prev_vertex = edge_vertices[0][0];
+    for (size_t j = 0, edge_idx = 0; j < curr_num_edges; ++j, ++neigh_idx) {
+
+      // get the neighbour cell associated with the current edge
+      size_t curr_edge = cell_edges[edge_idx];
+      size_t * curr_edge_cells = edge_to_cell[curr_edge];
+      size_t other_cell = curr_edge_cells[curr_edge_cells[0] == curr_cell];
+      neighbours[neigh_idx] = other_cell;
+
+      if (other_cell == SIZE_MAX) {
+        struct missing_edge_neighbour * curr_miss_neigh =
+          missing_edge_neighbour + num_missing_neighbours++;
+        curr_miss_neigh->edge.local_id = curr_edge;
+        curr_miss_neigh->edge.global_id = grid->edge_ids[curr_edge];
+        curr_miss_neigh->cell.local_id = curr_cell;
+        curr_miss_neigh->cell.global_id = grid->cell_ids[curr_cell];
+        curr_miss_neigh->neigh_idx = neigh_idx;
+      }
+
+      // get an edge that shares a vertex with the current edge
+      size_t new_edge_idx = SIZE_MAX;
+      for (size_t k = 0; k < curr_num_edges; ++k) {
+        if (k == edge_idx) continue;
+        else if (edge_vertices[k][0] == prev_vertex) {
+          new_edge_idx = k;
+          prev_vertex = edge_vertices[k][1];
+          break;
+        } else if (edge_vertices[k][1] == prev_vertex) {
+          new_edge_idx = k;
+          prev_vertex = edge_vertices[k][0];
+          break;
+        }
+      }
+      if (new_edge_idx == SIZE_MAX)
+        yac_internal_abort_message(
+          "ERROR(yac_basic_grid_data_get_cell_neighbours): "
+          "inconsistent cell_to_edge/edge_to_vertex data", __FILE__, __LINE__);
+      edge_idx = new_edge_idx;
+    }
+
+    // check whether we went once completely around the cell
+    if (prev_vertex != edge_vertices[0][0])
+      yac_internal_abort_message(
+        "ERROR(yac_basic_grid_data_get_cell_neighbours): "
+        "inconsistent cell_to_edge/edge_to_vertex data", __FILE__, __LINE__);
+  }
+
+  { // get the missing neighbours
+    MPI_Comm comm = grid->comm;
+    int comm_rank, comm_size;
+    yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+    yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+    int * int_buffer =
+      xmalloc((5 * (size_t)comm_size + 1 + num_missing_neighbours) *
+              sizeof(*int_buffer));
+    int * sendcounts = int_buffer + 0 * comm_size;
+    int * recvcounts = int_buffer + 1 * comm_size;
+    int * sdispls =    int_buffer + 2 * comm_size;
+    int * rdispls =    int_buffer + 3 * comm_size + 1;
+    int * temp_ranks = int_buffer + 4 * comm_size + 1;
+    int * num_ranks =  int_buffer + 5 * comm_size + 1;
+    memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
+    memset(num_ranks, 0, num_missing_neighbours * sizeof(*num_ranks));
+
+    int * rank_buffer = NULL;
+    size_t rank_buffer_array_size = 0;
+    size_t rank_buffer_size = 0;
+
+    for (size_t i = 0; i < num_missing_neighbours; ++i) {
+
+      int curr_num_ranks;
+      yac_proc_sphere_part_do_bnd_circle_search(
+        proc_sphere_part,
+        compute_edge_bnd_circle(grid, missing_edge_neighbour[i].edge.local_id),
+        temp_ranks, &curr_num_ranks);
+
+      ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
+                        rank_buffer_size + (size_t)curr_num_ranks);
+      int * curr_rank_buffer = rank_buffer + rank_buffer_size;
+
+      for (int j = 0; j < curr_num_ranks; ++j) {
+        int curr_rank = temp_ranks[j];
+        if (curr_rank != comm_rank) {
+          sendcounts[curr_rank] += 2;
+          num_ranks[i]++;
+          rank_buffer[rank_buffer_size++] = curr_rank;
+        }
+      }
+    }
+
+    yac_mpi_call(MPI_Alltoall(sendcounts, 1, MPI_INT,
+                              recvcounts, 1, MPI_INT, comm), comm);
+
+    sdispls[0] = 0;
+    for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+      sdispls[i+1] = saccu;
+      rdispls[i] = raccu;
+      saccu += sendcounts[i];
+      raccu += recvcounts[i];
+    }
+
+    size_t send_count =
+      ((size_t)(sdispls[comm_size]) + (size_t)(sendcounts[comm_size-1]))/2;
+    size_t recv_count =
+      ((size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]))/2;
+
+    yac_int * yac_int_buffer =
+      xmalloc(2 * (send_count + recv_count) * sizeof(*yac_int_buffer));
+    yac_int * send_buffer = yac_int_buffer;
+    yac_int * recv_buffer = yac_int_buffer + 2 * send_count;
+    size_t * result_reorder_idx =
+      xmalloc(send_count * sizeof(*result_reorder_idx));
+
+    // pack send buffer
+    for (size_t i = 0, k = 0, rank_offset = 0; i < num_missing_neighbours; ++i) {
+
+      int * curr_rank_buffer = rank_buffer + rank_offset;
+      int curr_num_ranks = num_ranks[i];
+      rank_offset += (size_t)curr_num_ranks;
+
+      for (int j = 0; j < curr_num_ranks; ++j, ++k) {
+
+        int rank = curr_rank_buffer[j];
+
+        if (rank == comm_rank) continue;
+
+        int pos = sdispls[rank + 1];
+        sdispls[rank + 1] += 2;
+
+        send_buffer[pos + 0] = missing_edge_neighbour[i].edge.global_id;
+        send_buffer[pos + 1] = missing_edge_neighbour[i].cell.global_id;
+        result_reorder_idx[pos / 2] = missing_edge_neighbour[i].neigh_idx;
+      }
+    }
+    free(rank_buffer);
+    free(missing_edge_neighbour);
+
+    // redistribute requested global ids and remote points of core points
+    yac_alltoallv_p2p(
+      send_buffer, sendcounts, sdispls,
+      recv_buffer, recvcounts, rdispls,
+      sizeof(*send_buffer), Xt_int_dt, comm);
+
+    yac_int * request_edge_ids =
+      xmalloc(recv_count * sizeof(*request_edge_ids));
+    size_t * reorder_idx = xmalloc(recv_count * sizeof(*reorder_idx));
+    struct single_remote_point * point_info_buffer =
+      xmalloc(
+        (send_count + recv_count) * sizeof(*point_info_buffer));
+    struct single_remote_point * point_send_buffer = point_info_buffer;
+    struct single_remote_point * point_recv_buffer =
+      point_info_buffer + recv_count;
+    for (size_t i = 0; i < recv_count; ++i) {
+      request_edge_ids[i] = recv_buffer[2 * i + 0];
+      reorder_idx[i] = i;
+    }
+
+    yac_quicksort_index_yac_int_size_t(
+      request_edge_ids, recv_count, reorder_idx);
+    yac_int * sorted_edge_ids = grid->sorted_edge_ids;
+    size_t * sorted_edge_reorder_idx = grid->sorted_edge_reorder_idx;
+    size_t num_edges = grid->num_total_edges;
+    yac_int * cell_ids = grid->cell_ids;
+
+    // lookup the requested edge locally
+    for (size_t i = 0, j = 0; i < recv_count; ++i) {
+
+      yac_int curr_edge_id = request_edge_ids[i];
+      size_t curr_reorder_idx = reorder_idx[i];
+
+      while ((j < num_edges) && (sorted_edge_ids[j] < curr_edge_id)) ++j;
+
+      // if the edge is not available locally
+      if ((j >= num_edges) || (sorted_edge_ids[j] != curr_edge_id)) {
+        point_send_buffer[curr_reorder_idx].global_id = XT_INT_MAX;
+        point_send_buffer[curr_reorder_idx].data.rank = comm_rank;
+        point_send_buffer[curr_reorder_idx].data.orig_pos = UINT64_MAX;
+        continue;
+      }
+
+      // id of the cell that is available on the other process
+      yac_int available_edge_cell_id = recv_buffer[2 * curr_reorder_idx + 1];
+
+      size_t * local_edge_cell_ids = edge_to_cell[sorted_edge_reorder_idx[j]];
+      yac_int global_edge_cell_ids[2];
+      for (int k = 0; k < 2; ++k)
+        global_edge_cell_ids[k] =
+          (local_edge_cell_ids[k] == SIZE_MAX)?
+            XT_INT_MAX:cell_ids[local_edge_cell_ids[k]];
+
+      int missing_idx = global_edge_cell_ids[0] == available_edge_cell_id;
+
+      // consistency check
+      if ((global_edge_cell_ids[missing_idx^1] != available_edge_cell_id) &&
+          (global_edge_cell_ids[missing_idx^1] != XT_INT_MAX))
+        yac_internal_abort_message(
+          "ERROR(yac_dist_grid_get_cell_neighbours): "
+          "inconsistent cell edge grid data", __FILE__, __LINE__);
+
+      point_send_buffer[curr_reorder_idx].global_id =
+        global_edge_cell_ids[missing_idx];
+      point_send_buffer[curr_reorder_idx].data.rank = comm_rank;
+      point_send_buffer[curr_reorder_idx].data.orig_pos =
+        (local_edge_cell_ids[missing_idx] == SIZE_MAX)?
+          (uint64_t)UINT64_MAX:local_edge_cell_ids[missing_idx];
+    }
+    free(reorder_idx);
+    free(request_edge_ids);
+    free(yac_int_buffer);
+
+    for (int i = 0; i < comm_size; ++i) {
+      sdispls[i] /= 2;
+      rdispls[i] /= 2;
+      sendcounts[i] /= 2;
+      recvcounts[i] /= 2;
+    }
+
+    MPI_Datatype single_remote_point_dt =
+      yac_get_single_remote_point_mpi_datatype(comm);
+
+    yac_alltoallv_p2p(
+      point_send_buffer, recvcounts, rdispls,
+      point_recv_buffer, sendcounts, sdispls,
+      sizeof(*point_send_buffer), single_remote_point_dt, comm);
+
+    yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+    struct single_remote_point_reorder * results =
+      xmalloc(send_count * sizeof(*results));
+
+    for (size_t i = 0; i < send_count; ++i) {
+      results[i].data = point_recv_buffer[i];
+      results[i].reorder_idx = result_reorder_idx[i];
+    }
+
+    qsort(results, send_count, sizeof(*results),
+          compare_single_remote_point_reorder_reorder_idx);
+
+    // remove duplicated results
+    size_t result_count = 0;
+    for (size_t i = 1,
+         prev_reorder_idx = (send_count > 0)?results->reorder_idx:0;
+         i < send_count; ++i) {
+
+      size_t curr_reorder_idx = results[i].reorder_idx;
+
+      if (curr_reorder_idx == prev_reorder_idx) {
+
+        if (results[i].data.global_id !=
+            results[result_count].data.global_id) {
+
+          if (results[result_count].data.global_id == XT_INT_MAX)
+            results[result_count] = results[i];
+          else if (results[i].data.global_id != XT_INT_MAX)
+            yac_internal_abort_message(
+              "ERROR(yac_dist_grid_get_cell_neighbours): "
+              "inconsistent cell edge data", __FILE__, __LINE__);
+        }
+      } else {
+        results[++result_count] = results[i];
+        prev_reorder_idx = curr_reorder_idx;
+      }
+    }
+    if (send_count > 0) result_count++;
+    for (size_t i = 0; i < result_count; ++i) {
+      point_send_buffer[i] = results[i].data;
+      result_reorder_idx[i] = results[i].reorder_idx;
+    }
+    free(results);
+
+    size_t * local_ids = xmalloc(result_count * sizeof(*local_ids));
+
+    yac_dist_grid_single_remote_point_to_local(
+      grid, point_send_buffer, result_count, CELL, local_ids,
+      num_fields, fields);
+
+    for (size_t i = 0; i < result_count; ++i)
+      neighbours[result_reorder_idx[i]] = local_ids[i];
+
+    free(local_ids);
+    free(result_reorder_idx);
+    free(point_send_buffer);
+    free(int_buffer);
+  }
+
+  free(edge_vertices);
+  free(edge_to_cell);
 }

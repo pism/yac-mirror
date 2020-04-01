@@ -1202,8 +1202,8 @@ void yac_cell_clipping (size_t N,
     if (source_ordering == -1) continue;
 
     struct point_list * overlap;
-    double fabs_tgt_coordinate_y = fabs(target_cell.coordinates_y[0]);
-    double fabs_src_coordinate_y = fabs(source_cell[n].coordinates_y[0]);
+    double fabs_tgt_coordinate_z = fabs(target_cell.coordinates_xyz[0][2]);
+    double fabs_src_coordinate_z = fabs(source_cell[n].coordinates_xyz[0][2]);
 
     // in this case the source an target cell are both LAT_CELL's than the
     // bigger one has to be the target cell
@@ -1212,7 +1212,7 @@ void yac_cell_clipping (size_t N,
     // include in the target cell
     if (((tgt_cell_type == LAT_CELL) && (src_cell_type == GREAT_CIRCLE_CELL)) ||
         ((tgt_cell_type == LAT_CELL) && (src_cell_type == LAT_CELL) &&
-         (fabs_tgt_coordinate_y > fabs_src_coordinate_y))) {
+         (fabs_tgt_coordinate_z > fabs_src_coordinate_z))) {
 
       copy_point_list(target_list, &temp_list);
 

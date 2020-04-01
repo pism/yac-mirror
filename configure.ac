@@ -616,6 +616,7 @@ AC_CONFIG_FILES([
         tests/test_interp_grid_parallel.sh
         tests/test_interp_method_parallel.sh
         tests/test_interp_method_avg_parallel.sh
+        tests/test_interp_method_conserv_parallel.sh
         tests/test_interp_method_nnn_parallel.sh
         tests/test_interp_method_nnn_parallel2.sh
         tests/test_interp_method_file_parallel.sh
@@ -632,7 +633,6 @@ AC_CONFIG_FILES([
         tests/test_global_search_parallel2.sh
         tests/test_global_search_parallel3.sh
         tests/test_init_final.sh
-        tests/test_interpolation_method_conserv_parallel.sh
         tests/test_interpolation_method_file.sh
         tests/test_interpolation_method_nnn_parallel.sh
         tests/test_interpolation_method_parallel.sh

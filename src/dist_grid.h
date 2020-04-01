@@ -51,6 +51,7 @@
 #include "mask.h"
 #include "proc_sphere_part.h"
 
+struct proc_sphere_part_node;
 struct dist_grid_pair;
 struct dist_grid;
 struct interp_field;
@@ -166,6 +167,16 @@ void yac_dist_grid_pair_do_nnn_search(
   coordinate_pointer search_coords, size_t count, size_t * local_ids,
   size_t n, struct interp_field * field);
 
+void yac_dist_grid_pair_do_bnd_circle_search(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** src_cells,
+  size_t * num_src_per_tgt, struct interp_field * field);
+
+void yac_dist_grid_pair_get_cell_neighbours(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * cells, size_t count, size_t * neighbours,
+  size_t num_fields, struct interp_field * fields);
+
 struct remote_point_infos * yac_dist_grid_determine_remote_point_infos(
   struct dist_grid * grid, enum yac_location location, size_t count,
   yac_int * global_ids);
@@ -237,6 +248,11 @@ struct remote_point * yac_dist_grid_get_remote_points(
 void yac_dist_grid_global_to_local(
   struct dist_grid * dist_grid, enum yac_location location,
   yac_int * global_ids, size_t count, size_t * local_ids,
+  size_t num_fields, struct interp_field * fields);
+
+void yac_dist_grid_get_cell_neighbours(
+  struct dist_grid * grid, struct proc_sphere_part_node * proc_sphere_part,
+  size_t * cells, size_t count, size_t * neighbours,
   size_t num_fields, struct interp_field * fields);
 
 void yac_remote_point_infos_single_free(

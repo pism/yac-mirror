@@ -168,6 +168,9 @@ void yac_bnd_sphere_part_search_delete(struct bnd_sphere_part_search * search);
 void yac_bnd_sphere_part_search_do_point_search(
   struct bnd_sphere_part_search * search, coordinate_pointer coordinates_xyz,
   size_t count, size_t ** cells, size_t * num_cells_per_coordinate);
+void yac_bnd_sphere_part_search_do_bnd_circle_search(
+  struct bnd_sphere_part_search * search, struct bounding_circle * bnd_circles,
+  size_t count, size_t ** cells, size_t * num_cells_per_bnd_circle);
 
 #endif // SPHERE_PART_H
 

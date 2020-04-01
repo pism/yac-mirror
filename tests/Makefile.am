@@ -24,7 +24,6 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method.x                 \
         test_interpolation_method_avg.x             \
         test_interpolation_method_check.x           \
-        test_interpolation_method_conserv.x         \
         test_interpolation_method_hcsbb.x           \
         test_interpolation_method_nnn.x             \
         test_interpolation_method_patch.x           \
@@ -67,6 +66,7 @@ test_SCRIPTS_ =                                             \
         test_interp_grid_parallel.sh                        \
         test_interp_method_parallel.sh                      \
         test_interp_method_avg_parallel.sh                  \
+        test_interp_method_conserv_parallel.sh              \
         test_interp_method_nnn_parallel.sh                  \
         test_interp_method_nnn_parallel2.sh                 \
         test_interp_method_file_parallel.sh                 \
@@ -82,7 +82,6 @@ test_SCRIPTS_ =                                             \
         test_global_search_parallel2.sh                     \
         test_global_search_parallel3.sh                     \
         test_init_final.sh                                  \
-        test_interpolation_method_conserv_parallel.sh       \
         test_interpolation_method_file.sh                   \
         test_interpolation_method_nnn_parallel.sh           \
         test_interpolation_method_parallel.sh               \
@@ -134,7 +133,7 @@ check_PROGRAMS +=                                         \
         test_global_search_parallel1.x                    \
         test_global_search_parallel2.x                    \
         test_global_search_parallel3.x                    \
-        test_interpolation_method_conserv_parallel.x      \
+        test_interp_method_conserv_parallel.x             \
         test_interpolation_method_nnn_parallel.x          \
         test_interpolation_method_parallel.x              \
         test_interpolation_method_patch_parallel.x        \
@@ -153,18 +152,18 @@ check_PROGRAMS +=                      \
 endif
 
 if TEST_NETCDF
-check_PROGRAMS +=                            \
-        test_field_interpolation_parallel3.x \
-        test_field_interpolation_parallel4.x \
-        test_field_interpolation_parallel5.x \
-        test_read_icon_parallel.x            \
-        test_dist_grid_pair_parallel.x       \
-        test_interp_grid_parallel.x          \
-        test_interp_method_parallel.x        \
-        test_interp_method_avg_parallel.x    \
-        test_interp_method_nnn_parallel.x    \
-        test_interp_method_nnn_parallel2.x   \
-        test_interp_method_file_parallel.x   \
+check_PROGRAMS +=                             \
+        test_field_interpolation_parallel3.x  \
+        test_field_interpolation_parallel4.x  \
+        test_field_interpolation_parallel5.x  \
+        test_read_icon_parallel.x             \
+        test_dist_grid_pair_parallel.x        \
+        test_interp_grid_parallel.x           \
+        test_interp_method_parallel.x         \
+        test_interp_method_avg_parallel.x     \
+        test_interp_method_nnn_parallel.x     \
+        test_interp_method_nnn_parallel2.x    \
+        test_interp_method_file_parallel.x    \
         test_interp_weights_parallel.x
 endif
 endif
@@ -312,8 +311,6 @@ test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.
 
 test_interpolation_method_check_x_SOURCES = test_interpolation_method_check.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
 
-test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
 test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
 
 test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c weight_file_common.c weight_file_common.h tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
@@ -405,6 +402,8 @@ test_interp_method_parallel_x_SOURCES = test_interp_method_parallel.c tests.c te
 
 test_interp_method_avg_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_avg_parallel_x_SOURCES = test_interp_method_avg_parallel.c tests.c test_common.c test_common.h
+
+test_interp_method_conserv_parallel_x_SOURCES = test_interp_method_conserv_parallel.c tests.c test_common.c test_common.h
 
 test_interp_method_nnn_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_nnn_parallel_x_SOURCES = test_interp_method_nnn_parallel.c tests.c test_common.c test_common.h

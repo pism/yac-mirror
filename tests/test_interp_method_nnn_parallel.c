@@ -173,9 +173,6 @@ static void source_main(MPI_Comm global_comm,
   // +---#---+---+---+---+---+---+
   // |   |   |   |   |   |   |   |
   // #---+---+---+---+---+---+---+
-  //--------------------
-  // set up global search
-  //--------------------
 
   int my_source_rank;
   yac_mpi_call(MPI_Comm_rank(source_comm, &my_source_rank), source_comm);

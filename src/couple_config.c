@@ -71,6 +71,7 @@
 #include "interp_weights.h"
 #include "interp_method.h"
 #include "interp_method_avg.h"
+#include "interp_method_conserv.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 
@@ -116,13 +117,12 @@ struct src_transient_config {
       struct yac_nnn_config config;
     } n_nearest_neighbor,
       radial_basis_function;
-    // struct {
-      // enum yac_interpolation_list type;
-      // int order;
-      // int enforced_conserv;
-      // int partial_cov;
-      // enum yac_interpolation_method_conserv_normalisation normalisation;
-    // } conservative;
+    struct {
+      int order;
+      int enforced_conserv;
+      int partial_coverage;
+      enum yac_interp_method_conserv_normalisation normalisation;
+    } conservative;
     // struct {
       // enum yac_interpolation_list type;
       // unsigned p_order;
@@ -427,119 +427,117 @@ static struct src_transient_config read_src_interp_config_from_xml(
           n_nearest_neighbor.config.type = reduction_type;
         break;
       }
-      // case (CONSERVATIVE): {
-        // int order = 1;
-        // int enforced_conserv = 0;
-        // int partial_cov = 0;
-        // enum yac_interpolation_method_conserv_normalisation
-          // normalisation = CONSERV_DESTAREA;
+      case (CONSERVATIVE): {
+        int order = 1;
+        int enforced_conserv = 0;
+        int partial_coverage = 0;
+        enum yac_interp_method_conserv_normalisation
+          normalisation = CONSERV_DESTAREA;
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx, i,
-                                                // "order" ) == 1)
-           // order =
-             // yac_xml_get_interpolation_parameter_value_int(
-               // couple_idx, transient_idx, i,
-               // "order" );
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx, i,
+                                                "order" ) == 1)
+           order =
+             yac_xml_get_interpolation_parameter_value_int(
+               couple_idx, transient_idx, i,
+               "order" );
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "enforced_conservation")) {
-          // const char * enforced_conserv_str =
-            // yac_xml_get_interpolation_parameter_value_string(
-              // couple_idx, transient_idx, i,
-              // "enforced_conservation");
-          // if (!strcmp(enforced_conserv_str, "true") ||
-              // !strcmp(enforced_conserv_str, "True") ||
-              // !strcmp(enforced_conserv_str, "TRUE")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "enforced_conservation")) {
+          const char * enforced_conserv_str =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i,
+              "enforced_conservation");
+          if (!strcmp(enforced_conserv_str, "true") ||
+              !strcmp(enforced_conserv_str, "True") ||
+              !strcmp(enforced_conserv_str, "TRUE")) {
 
-            // enforced_conserv = 1;
-          // } else if (!(!strcmp(enforced_conserv_str, "false") ||
-                       // !strcmp(enforced_conserv_str, "False") ||
-                       // !strcmp(enforced_conserv_str, "FALSE"))) {
+            enforced_conserv = 1;
+          } else if (!(!strcmp(enforced_conserv_str, "false") ||
+                       !strcmp(enforced_conserv_str, "False") ||
+                       !strcmp(enforced_conserv_str, "FALSE"))) {
 
-            // yac_internal_abort_message(
-              // "ERROR: invalid value for conservative remapping XML parameter "
-              // "enforced_conservation", __FILE__, __LINE__);
-          // }
+            yac_internal_abort_message(
+              "ERROR: invalid value for conservative remapping XML parameter "
+              "enforced_conservation", __FILE__, __LINE__);
+          }
 
-          // yac_xml_free_xml_string(enforced_conserv_str);
-        // }
+          yac_xml_free_xml_string(enforced_conserv_str);
+        }
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "partial_coverage")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "partial_coverage")) {
 
-          // const char * partial_cov_str =
-            // yac_xml_get_interpolation_parameter_value_string(
-              // couple_idx, transient_idx, i,
-              // "partial_coverage");
+          const char * partial_cov_str =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i,
+              "partial_coverage");
 
-          // if (!strcmp(partial_cov_str, "true") ||
-              // !strcmp(partial_cov_str, "True") ||
-              // !strcmp(partial_cov_str, "TRUE")) {
+          if (!strcmp(partial_cov_str, "true") ||
+              !strcmp(partial_cov_str, "True") ||
+              !strcmp(partial_cov_str, "TRUE")) {
 
-            // partial_cov = 1;
-          // } else if (!(!strcmp(partial_cov_str, "false") ||
-                       // !strcmp(partial_cov_str, "False") ||
-                       // !strcmp(partial_cov_str, "FALSE"))) {
+            partial_coverage = 1;
+          } else if (!(!strcmp(partial_cov_str, "false") ||
+                       !strcmp(partial_cov_str, "False") ||
+                       !strcmp(partial_cov_str, "FALSE"))) {
 
-            // yac_internal_abort_message(
-              // "ERROR: invalid value for conservative remapping XML parameter "
-              // "partial_coverage", __FILE__, __LINE__);
-          // }
+            yac_internal_abort_message(
+              "ERROR: invalid value for conservative remapping XML parameter "
+              "partial_coverage", __FILE__, __LINE__);
+          }
 
-          // yac_xml_free_xml_string(partial_cov_str);
-        // }
+          yac_xml_free_xml_string(partial_cov_str);
+        }
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx, i,
-                                                // "normalisation")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx, i,
+                                                "normalisation")) {
 
-          // const char * normalisation_str =
-            // yac_xml_get_interpolation_parameter_value_string(
-              // couple_idx, transient_idx, i,
-              // "normalisation");
+          const char * normalisation_str =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i,
+              "normalisation");
 
-          // if (!strcmp(normalisation_str, "fracarea") ||
-              // !strcmp(normalisation_str, "FRACAREA")) {
+          if (!strcmp(normalisation_str, "fracarea") ||
+              !strcmp(normalisation_str, "FRACAREA")) {
 
-            // normalisation = CONSERV_FRACAREA;
+            normalisation = CONSERV_FRACAREA;
 
-          // } else if (!(!strcmp(normalisation_str, "destarea") ||
-                       // !strcmp(normalisation_str, "DESTAREA"))) {
+          } else if (!(!strcmp(normalisation_str, "destarea") ||
+                       !strcmp(normalisation_str, "DESTAREA"))) {
 
-            // normalisation = CONSERV_DESTAREA;
+            normalisation = CONSERV_DESTAREA;
 
-          // }
+          }
 
-          // if ( ( order == 2 ) && (normalisation != CONSERV_DESTAREA) )
-            // yac_internal_abort_message(
-              // "ERROR: 2nd order conservative remapping can only be used "
-              // "in combination with normalisation CONSERV_DESTAREA.\n"
-              // "Check your coupling configuration xml file!", __FILE__, __LINE__);
+          if ( ( order == 2 ) && (normalisation != CONSERV_DESTAREA) )
+            yac_internal_abort_message(
+              "ERROR: 2nd order conservative remapping can only be used "
+              "in combination with normalisation CONSERV_DESTAREA.\n"
+              "Check your coupling configuration xml file!", __FILE__, __LINE__);
 
-          // if ( ( order == 2 ) && (partial_cov == 1) )
-            // yac_internal_abort_message(
-              // "ERROR: 2nd order conservative remapping is in conflict "
-              // "with partial_coverage.\n"
-              // "Check your coupling configuration xml file!", __FILE__, __LINE__);
+          if ( ( order == 2 ) && (partial_coverage == 1) )
+            yac_internal_abort_message(
+              "ERROR: 2nd order conservative remapping is in conflict "
+              "with partial_coverage.\n"
+              "Check your coupling configuration xml file!", __FILE__, __LINE__);
 
-          // yac_xml_free_xml_string(normalisation_str);
-        // }
+          yac_xml_free_xml_string(normalisation_str);
+        }
 
-        // src_config.interp_stack_config[i]
-          // .conservative.order = order;
-        // src_config.interp_stack_config[i]
-          // .conservative.enforced_conserv = enforced_conserv;
-        // src_config.interp_stack_config[i]
-          // .conservative.partial_cov = partial_cov;
-        // src_config.interp_stack_config[i]
-          // .conservative.normalisation = normalisation;
-        // src_config.interp_stack_config[i].
-          // conservative.points_idx = 0; //! \todo read points_idx from XML
-        // break;
-      // }
+        src_config.interp_stack_config[i]
+          .conservative.order = order;
+        src_config.interp_stack_config[i]
+          .conservative.enforced_conserv = enforced_conserv;
+        src_config.interp_stack_config[i]
+          .conservative.partial_coverage = partial_coverage;
+        src_config.interp_stack_config[i]
+          .conservative.normalisation = normalisation;
+        break;
+      }
       // case (PATCH_RECOVERY):
       // {
         // unsigned p_order;
@@ -1351,10 +1349,39 @@ static struct interp_weights * generate_interp_weights(
           yac_interp_method_avg_new(weight_type,partial_coverage);
         break;
       }
+      case(CONSERVATIVE): {
+        int order =
+          src_interp_config.interp_stack_config[i].conservative.order;
+        int enforced_conserv =
+          src_interp_config.interp_stack_config[i].conservative.enforced_conserv;
+        int partial_coverage =
+          src_interp_config.interp_stack_config[i].conservative.partial_coverage;
+        enum yac_interp_method_conserv_normalisation normalisation =
+          src_interp_config.interp_stack_config[i].conservative.normalisation;
+
+        method_stack[i] =
+          yac_interp_method_conserv_new(
+            order, enforced_conserv, partial_coverage, normalisation);
+        break;
+      }
       case(FIXED_VALUE): {
         double fixed_value =
-          src_interp_config.interp_stack_config[i].fixed.value;;
+          src_interp_config.interp_stack_config[i].fixed.value;
         method_stack[i] = yac_interp_method_fixed_new(fixed_value);
+        break;
+      }
+      case (N_NEAREST_NEIGHBOR): {
+        method_stack[i] =
+          yac_interp_method_nnn_new(
+            src_interp_config.interp_stack_config[i].
+              n_nearest_neighbor.config);
+        break;
+      }
+      case (RADIAL_BASIS_FUNCTION): {
+        method_stack[i] =
+          yac_interp_method_nnn_new(
+            src_interp_config.interp_stack_config[i].
+              radial_basis_function.config);
         break;
       }
       default:
@@ -1447,7 +1474,7 @@ static void generate_interpolations(
   struct interpolation * interp = NULL;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
   MPI_Comm comp_pair_comm = MPI_COMM_NULL;
-  int is_local = 0;
+  int is_active = 0;
 
   // loop over all transients to build interpolations
   for (size_t i = 0; i < transient_count; ++i) {
@@ -1470,19 +1497,27 @@ static void generate_interpolations(
       if (comp_pair_comm != MPI_COMM_NULL)
         yac_mpi_call(MPI_Comm_free(&comp_pair_comm), yac_mpi_comm_world);
 
-      is_local =
+      int comp_is_available[2] = {
         (get_local_component(curr_comp_grid_pair->config[0].comp_id,
-                             num_components, components) != NULL) ||
+                             num_components, components) != NULL),
         (get_local_component(curr_comp_grid_pair->config[1].comp_id,
-                             num_components, components) != NULL);
+                             num_components, components) != NULL)};
 
-      yac_mpi_call(MPI_Comm_split(yac_mpi_comm_world, is_local, 0,
+      is_active = comp_is_available[0] || comp_is_available[1];
+
+      yac_mpi_call(MPI_Comm_split(yac_mpi_comm_world, is_active, 0,
                                   &comp_pair_comm), yac_mpi_comm_world);
+
+      // determine whether both components are available in the setup
+      yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, comp_is_available, 2,
+                                 MPI_INT, MPI_LOR, comp_pair_comm),
+                   yac_mpi_comm_world);
+      is_active = comp_is_available[0] && comp_is_available[1];
     }
 
     // if the current configuration differs from the previous one and the local
     // process is involved in this configuration
-    if (is_local &&
+    if (is_active &&
         (build_flag ||
          (prev_comp_grid_pair->config[0].grid_id !=
           curr_comp_grid_pair->config[0].grid_id) ||
@@ -1526,7 +1561,7 @@ static void generate_interpolations(
 
     // if the current source or target field data differes from the previous
     // one
-    if (is_local &&
+    if (is_active &&
         (build_flag ||
          compare_transient_config_field_ids(
            curr_transient_config - 1, curr_transient_config))) {
@@ -1562,7 +1597,7 @@ static void generate_interpolations(
 
     // if the current interpolation method stack differes from the previous
     // configuration
-    if (is_local &&
+    if (is_active &&
         (build_flag ||
          compare_transient_config_interp_method(
            curr_transient_config - 1, curr_transient_config))) {
@@ -1576,7 +1611,8 @@ static void generate_interpolations(
         curr_transient_config->src_interp_config, interp_grid);
     }
 
-    if (curr_transient_config->src_interp_config.weight_file_name != NULL) {
+    if (is_active &&
+        (curr_transient_config->src_interp_config.weight_file_name != NULL)) {
 
       int src_comp_idx = transient_configs[i].src_comp_idx;
       const char * src_grid_name =
@@ -1597,7 +1633,7 @@ static void generate_interpolations(
 
     // if the current weight reorder method differs from the previous
     // configuration
-    if (is_local &&
+    if (is_active &&
         (build_flag ||
          (curr_transient_config[-1].reorder_type !=
           curr_transient_config->reorder_type))) {
@@ -1611,7 +1647,7 @@ static void generate_interpolations(
           curr_transient_config->collection_size);
     }
 
-    if (is_local) {
+    if (is_active) {
 
       int is_source = curr_transient_config->src_interp_config.field != NULL;
       int is_target = curr_transient_config->tgt_interp_config.field != NULL;
@@ -1646,8 +1682,10 @@ static void generate_interpolations(
   yac_dist_grid_pair_delete(dist_grid_pair);
   if (comp_pair_comm != MPI_COMM_NULL)
     yac_mpi_call(MPI_Comm_free(&comp_pair_comm), yac_mpi_comm_world);
-  for (size_t i = 0; i < transient_count; ++i)
+  for (size_t i = 0; i < transient_count; ++i) {
     free(transient_configs[i].src_interp_config.interp_stack_config);
+    free((void*)(transient_configs[i].src_interp_config.weight_file_name));
+  }
   free(transient_configs);
 }
 

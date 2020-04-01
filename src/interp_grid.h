@@ -98,6 +98,9 @@ enum yac_location yac_interp_grid_get_src_field_location(
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
+const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
+  struct interp_grid * interp_grid);
+
 const_int_pointer yac_interp_grid_get_src_field_mask(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
@@ -108,6 +111,14 @@ void yac_interp_grid_do_points_search(
 void yac_interp_grid_do_nnn_search(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_cells);
+
+void yac_interp_grid_do_bnd_circle_search_src(
+  struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t ** src_cells, size_t * num_src_per_tgt);
+
+void yac_interp_grid_do_bnd_circle_search_tgt(
+  struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t ** tgt_cells, size_t * num_tgt_per_src);
 
 struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_src(
   struct interp_grid * interp_grid, size_t src_field_idx,
@@ -132,6 +143,17 @@ MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid);
 
 struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
   struct interp_grid * interp_grid);
+
+struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
+  struct interp_grid * interp_grid);
+
+/**
+ * the neighbours returned by this routine are sorted per cell in clockwise or
+ * counter-clockwise order
+ */
+void yac_interp_grid_get_src_cell_neighbours(
+  struct interp_grid * interp_grid, size_t * src_cells, size_t count,
+  size_t * neighbours);
 
 void yac_interp_grid_delete(struct interp_grid * interp_grid);
 

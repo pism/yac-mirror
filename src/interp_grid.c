@@ -54,6 +54,7 @@
 #include <yaxt.h>
 
 #include "dist_grid.h"
+#include "dist_grid_utils.h"
 #include "interp_grid.h"
 #include "geometry.h"
 #include "yac_mpi.h"
@@ -335,22 +336,38 @@ const_coordinate_pointer yac_interp_grid_get_src_field_coords(
     return
       (const_coordinate_pointer)
         (interp_grid->src_fields[src_field_idx].coordinates);
-  // if the source field is not defined on the corners (for the corners we can
+  // if the source field is defined on the corners (for the corners we can
   // use the corners of the target grid)
-  else if (interp_grid->src_fields[src_field_idx].location != CORNER) {
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_src_field_coords): no source field coordinates"
-      " defined and source field is not defined on the corners of the source "
-      "grid", __FILE__, __LINE__);
+  else if (interp_grid->src_fields[src_field_idx].location == CORNER) {
+    struct const_basic_grid_data * basic_grid_data =
+      yac_dist_grid_get_basic_grid_data(
+        yac_dist_grid_pair_get_dist_grid(
+          interp_grid->grid_pair, interp_grid->src_grid_id));
+
+    return basic_grid_data->vertex_coordinates;
+  } else {
     return NULL;
   }
+}
 
-  struct const_basic_grid_data * basic_grid_data =
-    yac_dist_grid_get_basic_grid_data(
-      yac_dist_grid_pair_get_dist_grid(
-        interp_grid->grid_pair, interp_grid->src_grid_id));
+const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
+  struct interp_grid * interp_grid) {
 
-  return basic_grid_data->vertex_coordinates;
+  // if the target field has coordinates
+  if (interp_grid->tgt_field.coordinates != NULL)
+    return (const_coordinate_pointer)(interp_grid->tgt_field.coordinates);
+  // if the target field is defined on the corners (
+  // use the corners of the target grid)
+  else if (interp_grid->tgt_field.location == CORNER) {
+    struct const_basic_grid_data * basic_grid_data =
+      yac_dist_grid_get_basic_grid_data(
+        yac_dist_grid_pair_get_dist_grid(
+          interp_grid->grid_pair, interp_grid->tgt_grid_id));
+
+    return basic_grid_data->vertex_coordinates;
+  } else {
+    return NULL;
+  }
 }
 
 const_int_pointer yac_interp_grid_get_src_field_mask(
@@ -385,6 +402,39 @@ void yac_interp_grid_do_nnn_search(
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, search_coords, count,
     src_cells, n, interp_grid->src_fields);
+}
+
+void yac_interp_grid_do_bnd_circle_search_src(
+  struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t ** src_cells, size_t * num_src_per_tgt) {
+
+  if (interp_grid->num_src_fields != 1)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
+      "invalid number of source fields", __FILE__, __LINE__);
+
+  if (interp_grid->src_fields[0].location != CELL)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
+      "invalid source field location; has to be CELL", __FILE__, __LINE__);
+
+  yac_dist_grid_pair_do_bnd_circle_search(
+    interp_grid->grid_pair, interp_grid->src_grid_id, bnd_circles, count,
+    src_cells, num_src_per_tgt, interp_grid->src_fields);
+}
+
+void yac_interp_grid_do_bnd_circle_search_tgt(
+  struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t ** tgt_cells, size_t * num_tgt_per_src) {
+
+  if (interp_grid->tgt_field.location != CELL)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_bnd_circle_search_tgt): "
+      "invalid target field location; has to be CELL", __FILE__, __LINE__);
+
+  yac_dist_grid_pair_do_bnd_circle_search(
+    interp_grid->grid_pair, interp_grid->tgt_grid_id, bnd_circles, count,
+    tgt_cells, num_tgt_per_src, &(interp_grid->tgt_field));
 }
 
 struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_src(
@@ -476,6 +526,24 @@ struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(
         interp_grid->grid_pair, interp_grid->src_grid_id));
+}
+
+struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
+  struct interp_grid * interp_grid) {
+
+  return
+    yac_dist_grid_get_basic_grid_data(
+      yac_dist_grid_pair_get_dist_grid(
+        interp_grid->grid_pair, interp_grid->tgt_grid_id));
+}
+
+void yac_interp_grid_get_src_cell_neighbours(
+  struct interp_grid * interp_grid, size_t * src_cells, size_t count,
+  size_t * neighbours) {
+
+  yac_dist_grid_pair_get_cell_neighbours(
+    interp_grid->grid_pair, interp_grid->src_grid_id, src_cells, count,
+    neighbours, interp_grid->num_src_fields, interp_grid->src_fields);
 }
 
 void yac_interp_field_free(struct interp_field interp_field) {
