@@ -60,25 +60,33 @@
 #include "domain.h"
 #include "couple_config.h"
 #include "utils.h"
-#include "interpolation_method.h"
-#include "interpolation_method_check.h"
+#include "interp_method_check.h"
 #include "yac_interface.h"
+#include "yac_mpi.h"
 
 static void check_constructor(void * user_data);
 
 static void check_do_search(
-  int const * global_ids, double const (*coordinates_xyz)[3],
-  unsigned num_points, void * user_data);
+  yac_int const * global_ids, double const (*coordinates_xyz)[3],
+  size_t count, void * user_data);
 
 static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
                                          unsigned src_config[3][4][2]);
 
 int main (void) {
 
+  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  yac_mpi_call(
+    MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
+  xt_initialize(yac_mpi_comm_world);
   yac_world_comm = yac_mpi_comm_new();
-  int rank = yac_get_comm_rank(yac_world_comm);
+  int rank, size;
+  yac_mpi_call(
+    MPI_Comm_rank(yac_mpi_comm_world, &rank), yac_mpi_comm_world);
+  yac_mpi_call(
+    MPI_Comm_size(yac_mpi_comm_world, &size), yac_mpi_comm_world);
 
-  if (yac_get_comm_size(yac_world_comm) != 9) {
+  if (size != 9) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -172,10 +180,10 @@ int main (void) {
   int num_interpolation_method_stacks[2][2];
 
   for (unsigned i = 0; i < 2; ++i) {
-    yac_interpolation_method_check_add_constructor_callback(
+    yac_interp_method_check_add_constructor_callback(
       check_constructor, &(num_interpolation_method_stacks[0][i]),
       check_constructor_key[i]);
-    yac_interpolation_method_check_add_do_search_callback(
+    yac_interp_method_check_add_do_search_callback(
       check_do_search, &(num_interpolation_method_stacks[1][i]),
       check_do_search_key[i]);
   }
@@ -375,14 +383,13 @@ int main (void) {
       yac_free_couple_config();
       yac_xml_destroy_config_xml();
 
-      yac_reset_interpolation_method();
       yac_components_new_first_call_reset();
     }
   }
 
-  yac_free_communicator(yac_world_comm);
+  yac_finalize();
 
-  yac_comm_finalize();
+  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   if (rank == 0) unlink(xml_config_filename);
 
@@ -397,8 +404,8 @@ static void check_constructor(void * user_data) {
 }
 
 static void check_do_search(
-  int const * global_ids, double const (*coordinates_xyz)[3],
-  unsigned num_points, void * user_data) {
+  yac_int const * global_ids, double const (*coordinates_xyz)[3],
+  size_t num_points, void * user_data) {
 
   UNUSED(global_ids);
   UNUSED(coordinates_xyz);

@@ -49,6 +49,7 @@
 #include <unistd.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 
@@ -63,18 +64,24 @@
 #include "interpolation_method.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
-#include <yaxt.h>
+#include "yac_mpi.h"
 
 char * str_logical[2] = {"true", "false"};
 
 int main (void) {
 
-  yac_world_comm = yac_mpi_comm_new();
-  yac_mpi_comm_world = MPI_COMM_WORLD;
+  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  yac_mpi_call(
+    MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
   xt_initialize(yac_mpi_comm_world);
-  int rank = yac_get_comm_rank(yac_world_comm);
+  yac_world_comm = yac_mpi_comm_new();
+  int rank, size;
+  yac_mpi_call(
+    MPI_Comm_rank(yac_mpi_comm_world, &rank), yac_mpi_comm_world);
+  yac_mpi_call(
+    MPI_Comm_size(yac_mpi_comm_world, &size), yac_mpi_comm_world);
 
-  if (yac_get_comm_size(yac_world_comm) != 9) {
+  if (size != 9) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -232,10 +239,9 @@ int main (void) {
     yac_components_new_first_call_reset();
   }
 
-  yac_free_communicator(yac_world_comm);
+  yac_finalize();
 
-  xt_finalize();
-  yac_comm_finalize();
+  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   if (rank == 0) unlink(xml_config_filename);
 

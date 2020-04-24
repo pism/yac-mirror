@@ -71,6 +71,7 @@
 #include "interp_weights.h"
 #include "interp_method.h"
 #include "interp_method_avg.h"
+#include "interp_method_check.h"
 #include "interp_method_conserv.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
@@ -91,7 +92,8 @@ enum transient_type {
 };
 
 struct comp_grid_config {
-  int comp_id, grid_id;
+  const char * grid_name;
+  const char * comp_name;
 };
 
 struct comp_grid_pair_config {
@@ -114,10 +116,12 @@ struct src_transient_config {
       unsigned partial_coverage;
     } average;
     struct {
+      enum yac_interpolation_list type;
       struct yac_nnn_config config;
     } n_nearest_neighbor,
       radial_basis_function;
     struct {
+      enum yac_interpolation_list type;
       int order;
       int enforced_conserv;
       int partial_coverage;
@@ -153,11 +157,11 @@ struct src_transient_config {
       enum yac_interpolation_list type;
       double value;
     } fixed;
-    // struct {
-      // enum yac_interpolation_list type;
-      // char constructor_key[MAX_ROUTINE_NAME_LENGTH];
-      // char do_search_key[MAX_ROUTINE_NAME_LENGTH];
-    // } check;
+    struct {
+      enum yac_interpolation_list type;
+      char constructor_key[MAX_ROUTINE_NAME_LENGTH];
+      char do_search_key[MAX_ROUTINE_NAME_LENGTH];
+    } check;
   } * interp_stack_config;
   size_t interp_stack_size;
   int use_source_mask;
@@ -181,7 +185,6 @@ struct transient_config {
 
   struct src_transient_config src_interp_config;
   struct tgt_transient_config tgt_interp_config;
-  char const * transient_name;
 
   enum interp_weights_reorder_type reorder_type;
 
@@ -266,9 +269,9 @@ int compare_comp_grid_config(const void * a, const void * b) {
   struct comp_grid_config * a_ = (struct comp_grid_config *)a,
                           * b_ = (struct comp_grid_config *)b;
 
-  int ret = a_->comp_id - b_->comp_id;
-  if (ret) return ret;
-  else return a_->grid_id - b_->grid_id;
+  int ret;
+  if ((ret = strcmp(a_->comp_name, b_->comp_name))) return ret;
+  else return strcmp(a_->grid_name, b_->grid_name);
 }
 
 static struct coupling_field * get_coupling_field(
@@ -738,46 +741,46 @@ static struct src_transient_config read_src_interp_config_from_xml(
 
         // break;
       // }
-      // case (CHECK):
-      // {
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "constructor_key") != 0) {
+      case (CHECK):
+      {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "constructor_key") != 0) {
 
-          // char const * constructor_key =
-            // yac_xml_get_interpolation_parameter_value_string(
-              // couple_idx, transient_idx, i,
-              // "constructor_key");
+          char const * constructor_key =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i,
+              "constructor_key");
 
-          // if (strlen(constructor_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
-            // yac_internal_abort_message(
-              // "ERROR: CHECK constructor_key is too long!", __FILE__, __LINE__);
-          // strcpy(src_config.interp_stack_config[i].
-                   // check.constructor_key, constructor_key);
+          if (strlen(constructor_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
+            yac_internal_abort_message(
+              "ERROR: CHECK constructor_key is too long!", __FILE__, __LINE__);
+          strcpy(src_config.interp_stack_config[i].
+                   check.constructor_key, constructor_key);
 
-          // yac_xml_free_xml_string(constructor_key);
-        // }
+          yac_xml_free_xml_string(constructor_key);
+        }
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                // transient_idx,
-                                                // i, "do_search_key") != 0) {
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "do_search_key") != 0) {
 
-          // char const * do_search_key =
-            // yac_xml_get_interpolation_parameter_value_string(
-              // couple_idx, transient_idx, i,
-              // "do_search_key");
+          char const * do_search_key =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i,
+              "do_search_key");
 
-          // if (strlen(do_search_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
-            // yac_internal_abort_message(
-              // "ERROR: CHECK do_search_key is too long!", __FILE__, __LINE__);
-          // strcpy(src_config.interp_stack_config[i].
-                   // check.do_search_key, do_search_key);
+          if (strlen(do_search_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
+            yac_internal_abort_message(
+              "ERROR: CHECK do_search_key is too long!", __FILE__, __LINE__);
+          strcpy(src_config.interp_stack_config[i].
+                   check.do_search_key, do_search_key);
 
-          // yac_xml_free_xml_string(do_search_key);
-        // }
+          yac_xml_free_xml_string(do_search_key);
+        }
 
-        // break;
-      // }
+        break;
+      }
       // case (BERNSTEIN_BEZIER):
       // {
         // src_config.interp_stack_config[i].
@@ -877,7 +880,7 @@ static int compare_transient_config_fields(const void * a, const void * b) {
   struct coupling_field * a_ = (struct coupling_field *)a,
                         * b_ = (struct coupling_field *)b;
 
-  if ((a_ == NULL) || (b_ == NULL)) return 0;
+  if ((a_ == NULL) || (b_ == NULL)) return (a_ == NULL) - (b_ == NULL);
 
   struct points *** points[2] = {yac_get_coupling_field_pointsets(a_),
                                  yac_get_coupling_field_pointsets(b_)};
@@ -973,12 +976,95 @@ compare_transient_config_interp_method(const void * a, const void * b) {
                           average.partial_coverage))
           return ret;
         break;
+      case (N_NEAREST_NEIGHBOR):
+        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                          n_nearest_neighbor.config.type) -
+                  (int)(b_->src_interp_config.interp_stack_config[i].
+                          n_nearest_neighbor.config.type))
+          return ret;
+        if (ret =
+              (a_->src_interp_config.interp_stack_config[i].
+                 n_nearest_neighbor.config.n >
+               b_->src_interp_config.interp_stack_config[i].
+                 n_nearest_neighbor.config.n) -
+              (a_->src_interp_config.interp_stack_config[i].
+                 n_nearest_neighbor.config.n <
+               b_->src_interp_config.interp_stack_config[i].
+                 n_nearest_neighbor.config.n))
+          return ret;
+        if (a_->src_interp_config.interp_stack_config[i].
+                 n_nearest_neighbor.config.type == NNN_GAUSS) {
+          if (ret =
+                (a_->src_interp_config.interp_stack_config[i].
+                   n_nearest_neighbor.config.data.gauss_scale >
+                 b_->src_interp_config.interp_stack_config[i].
+                   n_nearest_neighbor.config.data.gauss_scale) -
+                (a_->src_interp_config.interp_stack_config[i].
+                   n_nearest_neighbor.config.data.gauss_scale <
+                 b_->src_interp_config.interp_stack_config[i].
+                   n_nearest_neighbor.config.data.gauss_scale))
+            return ret;
+        }
+      case (RADIAL_BASIS_FUNCTION):
+        if (ret =
+              (a_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.n >
+               b_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.n) -
+              (a_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.n <
+               b_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.n))
+          return ret;
+        if (ret =
+              (a_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.data.rbf_scale >
+               b_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.data.rbf_scale) -
+              (a_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.data.rbf_scale <
+               b_->src_interp_config.interp_stack_config[i].
+                 radial_basis_function.config.data.rbf_scale))
+          return ret;
+      case(CONSERVATIVE):
+        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                          conservative.order) -
+                  (int)(b_->src_interp_config.interp_stack_config[i].
+                          conservative.order))
+          return ret;
+        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                          conservative.enforced_conserv) -
+                  (int)(b_->src_interp_config.interp_stack_config[i].
+                          conservative.enforced_conserv))
+          return ret;
+        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                          conservative.partial_coverage) -
+                  (int)(b_->src_interp_config.interp_stack_config[i].
+                          conservative.partial_coverage))
+          return ret;
+        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                          conservative.normalisation) -
+                  (int)(b_->src_interp_config.interp_stack_config[i].
+                          conservative.normalisation))
+          return ret;
       case(FIXED_VALUE):
         if (ret =
               (a_->src_interp_config.interp_stack_config[i].fixed.value >
                b_->src_interp_config.interp_stack_config[i].fixed.value) -
               (a_->src_interp_config.interp_stack_config[i].fixed.value <
                b_->src_interp_config.interp_stack_config[i].fixed.value))
+          return ret;
+        break;
+      case(CHECK):
+        if (ret = strcmp(a_->src_interp_config.interp_stack_config[i].
+                           check.constructor_key,
+                         b_->src_interp_config.interp_stack_config[i].
+                           check.constructor_key))
+          return ret;
+        if (ret = strcmp(a_->src_interp_config.interp_stack_config[i].
+                           check.do_search_key,
+                         b_->src_interp_config.interp_stack_config[i].
+                           check.do_search_key))
           return ret;
         break;
       default:
@@ -997,14 +1083,14 @@ int compare_transient_config(const void * a, const void * b) {
                           * b_ = (struct transient_config *)b;
 
   int ret;
-  if (ret = a_->comp_grid_pair.config[0].comp_id -
-            b_->comp_grid_pair.config[0].comp_id) return ret;
-  if (ret = a_->comp_grid_pair.config[1].comp_id -
-            b_->comp_grid_pair.config[1].comp_id) return ret;
-  if (ret = a_->comp_grid_pair.config[0].grid_id -
-            b_->comp_grid_pair.config[0].grid_id) return ret;
-  if (ret = a_->comp_grid_pair.config[1].grid_id -
-            b_->comp_grid_pair.config[1].grid_id) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
+                    b_->comp_grid_pair.config[0].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
+                    b_->comp_grid_pair.config[1].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
+                    b_->comp_grid_pair.config[0].grid_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
+                    b_->comp_grid_pair.config[1].grid_name))) return ret;
   if (ret = a_->src_interp_config.id - b_->src_interp_config.id) return ret;
   if (ret = a_->tgt_interp_config.id - b_->tgt_interp_config.id) return ret;
   if (ret = compare_transient_config_interp_method(a_, b_)) return ret;
@@ -1104,7 +1190,7 @@ int read_event_info_from_xml(
       int timestep;
       int timelag;
 
-      if ( transient_type ) {
+      if ( transient_type == SRC ) {
           timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
           timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
       } else {
@@ -1151,20 +1237,29 @@ static void read_transient_config_from_xml(
 
       struct comp_grid_config src_config, tgt_config;
 
-      src_config.comp_id = yac_xml_get_source_component_id(couple_idx, transient_idx);
-      tgt_config.comp_id = yac_xml_get_target_component_id(couple_idx, transient_idx);
+      int src_comp_id =
+        yac_xml_get_source_component_id(couple_idx, transient_idx);
+      int tgt_comp_id =
+        yac_xml_get_target_component_id(couple_idx, transient_idx);
+
+      src_config.comp_name =
+        yac_xml_get_component_name_by_component_id(src_comp_id);
+      tgt_config.comp_name =
+        yac_xml_get_component_name_by_component_id(tgt_comp_id);;
 
       int src_transient_grid_ref_id =
         yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
       int tgt_transient_grid_ref_id =
         yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
 
-      src_config.grid_id =
-        yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
-          src_config.comp_id, src_transient_grid_ref_id);
-      tgt_config.grid_id =
-        yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
-          tgt_config.comp_id, tgt_transient_grid_ref_id);
+      src_config.grid_name =
+        yac_xml_get_grid_alias_name_by_grid_id(
+          yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+            src_comp_id, src_transient_grid_ref_id));
+      tgt_config.grid_name =
+        yac_xml_get_grid_alias_name_by_grid_id(
+          yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+            tgt_comp_id, tgt_transient_grid_ref_id));
 
       int src_comp_idx =
         compare_comp_grid_config(&src_config, &tgt_config) > 0;
@@ -1174,17 +1269,17 @@ static void read_transient_config_from_xml(
           yac_xml_get_transient_couple_transient_id(couple_idx, transient_idx));
       struct coupling_field * src_field =
         get_coupling_field(
-          src_config.comp_id, transient_name, num_fields, coupling_fields);
+          src_comp_id, transient_name, num_fields, coupling_fields);
       struct coupling_field * tgt_field =
         get_coupling_field(
-          tgt_config.comp_id, transient_name, num_fields, coupling_fields);
+          tgt_comp_id, transient_name, num_fields, coupling_fields);
       yac_xml_free_xml_string(transient_name);
 
       size_t collection_size =
         (size_t)yac_xml_get_transient_collection_size(
-          src_config.comp_id, src_transient_grid_ref_id);
+          src_comp_id, src_transient_grid_ref_id);
       if ((size_t)yac_xml_get_transient_collection_size(
-            tgt_config.comp_id, tgt_transient_grid_ref_id) != collection_size)
+            tgt_comp_id, tgt_transient_grid_ref_id) != collection_size)
         yac_internal_abort_message(
           "ERROR(read_transient_config_from_xml): collection_size missmatch",
           __FILE__, __LINE__);
@@ -1250,6 +1345,7 @@ static void read_transient_config_from_xml(
         k += total_num_transients - i - 1;
         continue;
       } else {
+        transient_src_field_config_ids[i] = (int)id;
         for (unsigned j = i + 1; j < total_num_transients; ++j, ++k)
           if (!transient_src_field_config_compare_matrix[k])
             transient_src_field_config_ids[j] = (int)id;
@@ -1261,6 +1357,7 @@ static void read_transient_config_from_xml(
         k += total_num_transients - i - 1;
         continue;
       } else {
+        transient_tgt_field_config_ids[i] = (int)id;
         for (unsigned j = i + 1; j < total_num_transients; ++j, ++k)
           if (!transient_tgt_field_config_compare_matrix[k])
             transient_tgt_field_config_ids[j] = (int)id;
@@ -1301,6 +1398,7 @@ static void read_transient_config_from_xml(
         k += total_num_transients - i - 1;
         continue;
       } else {
+        transient_config_ids[i] = (int)id;
         for (unsigned j = i + 1; j < total_num_transients; ++j, ++k)
           if (!transient_config_compare_matrix[k])
             transient_config_ids[j] = (int)id;
@@ -1368,6 +1466,25 @@ static struct interp_weights * generate_interp_weights(
         double fixed_value =
           src_interp_config.interp_stack_config[i].fixed.value;
         method_stack[i] = yac_interp_method_fixed_new(fixed_value);
+        break;
+      }
+      case(CHECK): {
+        func_constructor constructor_callback;
+        void * constructor_user_data;
+        func_do_search do_search_callback;
+        void * do_search_user_data;
+
+        yac_interp_method_check_get_constructor_callback(
+          src_interp_config.interp_stack_config[i].check.constructor_key,
+          &constructor_callback, &constructor_user_data);
+        yac_interp_method_check_get_do_search_callback(
+          src_interp_config.interp_stack_config[i].check.do_search_key,
+          &do_search_callback, &do_search_user_data);
+
+        method_stack[i] =
+          yac_interp_method_check_new(
+            constructor_callback, constructor_user_data,
+            do_search_callback, do_search_user_data);
         break;
       }
       case (N_NEAREST_NEIGHBOR): {
@@ -1487,10 +1604,10 @@ static void generate_interpolations(
     // if the current comp pair is different from the previous one
     // => generate a component pair communicator
     if ((prev_comp_grid_pair == NULL) ||
-        ((prev_comp_grid_pair->config[0].comp_id !=
-          curr_comp_grid_pair->config[0].comp_id) ||
-         (prev_comp_grid_pair->config[1].comp_id !=
-          curr_comp_grid_pair->config[1].comp_id))) {
+        (strcmp(prev_comp_grid_pair->config[0].comp_name,
+                curr_comp_grid_pair->config[0].comp_name) ||
+         strcmp(prev_comp_grid_pair->config[1].comp_name,
+                curr_comp_grid_pair->config[1].comp_name))) {
 
       build_flag = 1;
 
@@ -1498,10 +1615,14 @@ static void generate_interpolations(
         yac_mpi_call(MPI_Comm_free(&comp_pair_comm), yac_mpi_comm_world);
 
       int comp_is_available[2] = {
-        (get_local_component(curr_comp_grid_pair->config[0].comp_id,
-                             num_components, components) != NULL),
-        (get_local_component(curr_comp_grid_pair->config[1].comp_id,
-                             num_components, components) != NULL)};
+        (get_local_component(
+           yac_xml_get_component_id_by_component_name(
+             curr_comp_grid_pair->config[0].comp_name),
+           num_components, components) != NULL),
+        (get_local_component(
+           yac_xml_get_component_id_by_component_name(
+             curr_comp_grid_pair->config[1].comp_name),
+           num_components, components) != NULL)};
 
       is_active = comp_is_available[0] || comp_is_available[1];
 
@@ -1519,29 +1640,24 @@ static void generate_interpolations(
     // process is involved in this configuration
     if (is_active &&
         (build_flag ||
-         (prev_comp_grid_pair->config[0].grid_id !=
-          curr_comp_grid_pair->config[0].grid_id) ||
-         (prev_comp_grid_pair->config[1].grid_id !=
-          curr_comp_grid_pair->config[1].grid_id))) {
+         strcmp(prev_comp_grid_pair->config[0].grid_name,
+                curr_comp_grid_pair->config[0].grid_name) ||
+         strcmp(prev_comp_grid_pair->config[1].grid_name,
+                curr_comp_grid_pair->config[1].grid_name))) {
 
       build_flag = 1;
 
-      const char * grid_names[2] = {
-          yac_xml_get_grid_alias_name_by_grid_id(
-            curr_comp_grid_pair->config[0].grid_id),
-          yac_xml_get_grid_alias_name_by_grid_id(
-            curr_comp_grid_pair->config[1].grid_id)};
-
       struct domain * domains[2] =
         {get_local_domain(
-           grid_names[0], curr_comp_grid_pair->config[0].comp_id,
+           curr_comp_grid_pair->config[0].grid_name,
+           yac_xml_get_component_id_by_component_name(
+             curr_comp_grid_pair->config[0].comp_name),
            num_fields, coupling_fields),
          get_local_domain(
-           grid_names[1], curr_comp_grid_pair->config[1].comp_id,
+           curr_comp_grid_pair->config[1].grid_name,
+           yac_xml_get_component_id_by_component_name(
+             curr_comp_grid_pair->config[1].comp_name),
            num_fields, coupling_fields)};
-
-      yac_xml_free_xml_string(grid_names[0]);
-      yac_xml_free_xml_string(grid_names[1]);
 
       if (dist_grid_pair != NULL) yac_dist_grid_pair_delete(dist_grid_pair);
 
@@ -1551,8 +1667,12 @@ static void generate_interpolations(
 
       dist_grid_pair =
         yac_dist_grid_pair_new(
-          basic_grid_data[0], curr_comp_grid_pair->config[0].grid_id,
-          basic_grid_data[1], curr_comp_grid_pair->config[1].grid_id,
+          basic_grid_data[0],
+          yac_xml_get_grid_id_by_grid_name(
+            curr_comp_grid_pair->config[0].grid_name),
+          basic_grid_data[1],
+          yac_xml_get_grid_id_by_grid_name(
+            curr_comp_grid_pair->config[1].grid_name),
           comp_pair_comm);
 
       yac_basic_grid_data_delete(basic_grid_data[0]);
@@ -1577,8 +1697,12 @@ static void generate_interpolations(
         get_interp_field_from_coupling_field(
           curr_transient_config->tgt_interp_config.field, comp_pair_comm);
       int src_comp_idx = transient_configs[i].src_comp_idx;
-      int src_grid_id = curr_comp_grid_pair->config[src_comp_idx].grid_id;
-      int tgt_grid_id = curr_comp_grid_pair->config[src_comp_idx^1].grid_id;
+      int src_grid_id =
+        yac_xml_get_grid_id_by_grid_name(
+          curr_comp_grid_pair->config[src_comp_idx].grid_name);
+      int tgt_grid_id =
+        yac_xml_get_grid_id_by_grid_name(
+          curr_comp_grid_pair->config[src_comp_idx^1].grid_name);
 
       if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
 
@@ -1587,12 +1711,9 @@ static void generate_interpolations(
         dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
         src_fields, tgt_field);
 
-      free(tgt_field.mask);
       free(tgt_field.coordinates);
-      for (size_t i = 0; i < num_src_fields; ++i) {
-        free(src_fields[i].mask);
+      for (size_t i = 0; i < num_src_fields; ++i)
         free(src_fields[i].coordinates);
-      }
     }
 
     // if the current interpolation method stack differes from the previous
@@ -1615,20 +1736,12 @@ static void generate_interpolations(
         (curr_transient_config->src_interp_config.weight_file_name != NULL)) {
 
       int src_comp_idx = transient_configs[i].src_comp_idx;
-      const char * src_grid_name =
-        yac_xml_get_grid_alias_name_by_grid_id(
-            curr_comp_grid_pair->config[src_comp_idx].grid_id);
-      const char * tgt_grid_name =
-        yac_xml_get_grid_alias_name_by_grid_id(
-            curr_comp_grid_pair->config[src_comp_idx^1].grid_id);
 
       yac_interp_weights_write_to_file(
         interp_weights,
         curr_transient_config->src_interp_config.weight_file_name,
-        src_grid_name, tgt_grid_name, -1);
-
-      yac_xml_free_xml_string(tgt_grid_name);
-      yac_xml_free_xml_string(src_grid_name);
+        curr_comp_grid_pair->config[src_comp_idx].grid_name,
+        curr_comp_grid_pair->config[src_comp_idx^1].grid_name, -1);
     }
 
     // if the current weight reorder method differs from the previous
@@ -1636,7 +1749,9 @@ static void generate_interpolations(
     if (is_active &&
         (build_flag ||
          (curr_transient_config[-1].reorder_type !=
-          curr_transient_config->reorder_type))) {
+          curr_transient_config->reorder_type) ||
+         (curr_transient_config[-1].collection_size !=
+          curr_transient_config->collection_size))) {
 
       if (interp != NULL) yac_interpolation_delete(interp);
 
@@ -1683,6 +1798,8 @@ static void generate_interpolations(
   if (comp_pair_comm != MPI_COMM_NULL)
     yac_mpi_call(MPI_Comm_free(&comp_pair_comm), yac_mpi_comm_world);
   for (size_t i = 0; i < transient_count; ++i) {
+    free((void*)(transient_configs[i].comp_grid_pair.config[0].grid_name));
+    free((void*)(transient_configs[i].comp_grid_pair.config[1].grid_name));
     free(transient_configs[i].src_interp_config.interp_stack_config);
     free((void*)(transient_configs[i].src_interp_config.weight_file_name));
   }
