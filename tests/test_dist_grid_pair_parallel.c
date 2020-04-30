@@ -90,57 +90,124 @@ int main(void) {
         read_icon_grid_information_parallel2(
           filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
 
-    struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
-
+    struct {
+      yac_int * global_ids;
+      int * core_mask;
+    } global_ids[2][3];
     for (int i = 0; i < 2; ++i) {
+      global_ids[i][0].global_ids = grids[i]->cell_ids;
+      global_ids[i][0].core_mask  = grids[i]->core_cell_mask;
+      global_ids[i][1].global_ids = grids[i]->vertex_ids;
+      global_ids[i][1].core_mask  = grids[i]->core_vertex_mask;
+      global_ids[i][2].global_ids = grids[i]->edge_ids;
+      global_ids[i][2].core_mask  = grids[i]->core_edge_mask;
+    }
 
-      // test yac_dist_grid_pair_get_dist_grid
-      struct dist_grid * dist_grid =
-        yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]);
+    for (int k = 0; k < 8; ++k) {
 
-      enum yac_location locations[] = {CELL, CORNER, EDGE};
-      size_t counts[3];
+      for (int i = 0; i < 2; ++i) {
+        if (k & (1 << 0)) {
+          grids[i]->cell_ids = NULL;
+          grids[i]->core_cell_mask = NULL;
+        } else {
+          grids[i]->cell_ids = global_ids[i][0].global_ids;
+          grids[i]->core_cell_mask = global_ids[i][0].core_mask;
+        }
+        if (k & (1 << 1)) {
+          grids[i]->vertex_ids = NULL;
+          grids[i]->core_vertex_mask = NULL;
+        } else {
+          grids[i]->vertex_ids = global_ids[i][1].global_ids;
+          grids[i]->core_vertex_mask = global_ids[i][1].core_mask;
+        }
+        if (k & (1 << 2)) {
+          grids[i]->edge_ids = NULL;
+          grids[i]->core_edge_mask = NULL;
+        } else {
+          grids[i]->edge_ids = global_ids[i][2].global_ids;
+          grids[i]->core_edge_mask = global_ids[i][2].core_mask;
+        }
+      }
 
-      get_basic_grid_data(filenames[i], &counts[0], &counts[1], &counts[2]);
+      struct dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(
+          grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
 
-      const struct const_basic_grid_data * grid_data =
-        yac_dist_grid_get_basic_grid_data(dist_grid);
+      for (int i = 0; i < 2; ++i) {
 
-      const_yac_int_pointer ids[] =
-        {grid_data->cell_ids, grid_data->vertex_ids, grid_data->edge_ids};
+        // test yac_dist_grid_pair_get_dist_grid
+        struct dist_grid * dist_grid =
+          yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]);
 
-      for (size_t j = 0; j < 3; ++j) {
+        enum yac_location locations[] = {CELL, CORNER, EDGE};
+        size_t counts[3];
 
-        // test yac_dist_grid_get_local_count
-        uint64_t local_count =
-          (uint64_t)yac_dist_grid_get_local_count(dist_grid, locations[j]);
+        get_basic_grid_data(filenames[i], &counts[0], &counts[1], &counts[2]);
 
-        uint64_t global_count;
-        yac_mpi_call(
-          MPI_Allreduce(&local_count, &global_count, 1, MPI_UINT64_T, MPI_SUM,
-                        MPI_COMM_WORLD), MPI_COMM_WORLD);
-        if ((uint64_t)(counts[j]) != global_count)
-          PUT_ERR("error in yac_dist_grid_get_local_count\n");
+        const struct const_basic_grid_data * grid_data =
+          yac_dist_grid_get_basic_grid_data(dist_grid);
 
-        // test yac_dist_grid_get_local_unmasked_points
-        size_t * indices, count;
-        yac_dist_grid_get_local_unmasked_points(
-          dist_grid, locations[j], NULL, &indices, &count);
+        const_yac_int_pointer ids[] =
+          {grid_data->cell_ids, grid_data->vertex_ids, grid_data->edge_ids};
 
-        if (count != local_count)
-          PUT_ERR("error in yac_dist_grid_get_local_unmasked_points\n");
+        for (size_t j = 0; j < 3; ++j) {
 
-        check_indices(ids[j], indices, count, counts[j]);
+          // test yac_dist_grid_get_local_count
+          uint64_t local_count =
+            (uint64_t)yac_dist_grid_get_local_count(dist_grid, locations[j]);
 
-        free(indices);
+          uint64_t global_count;
+          yac_mpi_call(
+            MPI_Allreduce(&local_count, &global_count, 1, MPI_UINT64_T, MPI_SUM,
+                          MPI_COMM_WORLD), MPI_COMM_WORLD);
+          if ((uint64_t)(counts[j]) != global_count)
+            PUT_ERR("error in yac_dist_grid_get_local_count\n");
+
+          // test yac_dist_grid_get_local_unmasked_points
+          size_t * indices, count;
+          yac_dist_grid_get_local_unmasked_points(
+            dist_grid, locations[j], NULL, &indices, &count);
+
+          if (count != local_count)
+            PUT_ERR("error in yac_dist_grid_get_local_unmasked_points\n");
+
+          check_indices(ids[j], indices, count, counts[j]);
+
+          free(indices);
+        }
+      }
+
+      yac_dist_grid_pair_delete(grid_pair);
+
+      for (int i = 0; i < 2; ++i) {
+        if (k & (1 << 0)) {
+          free(grids[i]->cell_ids);
+          free(grids[i]->core_cell_mask);
+          grids[i]->cell_ids = NULL;
+          grids[i]->core_cell_mask = NULL;
+        }
+        if (k & (1 << 1)) {
+          free(grids[i]->vertex_ids);
+          free(grids[i]->core_vertex_mask);
+          grids[i]->vertex_ids = NULL;
+          grids[i]->core_vertex_mask = NULL;
+        }
+        if (k & (1 << 2)) {
+          free(grids[i]->edge_ids);
+          free(grids[i]->core_edge_mask);
+          grids[i]->edge_ids = NULL;
+          grids[i]->core_edge_mask = NULL;
+        }
       }
     }
 
-    yac_dist_grid_pair_delete(grid_pair);
-
-    for (int i = 0; i < 2; ++i) yac_basic_grid_data_delete(grids[i]);
+    for (int i = 0; i < 2; ++i) {
+      yac_basic_grid_data_delete(grids[i]);
+      for (int j = 0; j < 3; ++j) {
+        free(global_ids[i][j].global_ids);
+        free(global_ids[i][j].core_mask);
+      }
+    }
   }
 
   if (comm_size >= 4) { // test with artificial grids
