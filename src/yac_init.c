@@ -75,6 +75,8 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
   yac_world_comm = yac_local_comm_new();
 #endif
 
+  xt_initialize(yac_mpi_comm_world);
+
   return;
 }
 

@@ -63,6 +63,7 @@ void yac_finalize ( ) {
 #ifdef YAC_MPI_ENABLED
   yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
 #endif
+  xt_finalize();
   yac_comm_finalize();
   yac_reset_interpolation_method();
   yac_free_pointer_unique_lookup();
