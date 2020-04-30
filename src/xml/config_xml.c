@@ -771,8 +771,8 @@ int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
    return id;
 }
 
-int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
-      const int transient_grid_ref_id) {
+int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+      const int component_id, const int transient_grid_ref_id) {
    check_init(__LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -951,6 +951,36 @@ const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id) {
    xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
          grid_id);
    return (const char *) xmlGetProp(grid_node, (const xmlChar *) ALIAS_NAME);
+}
+
+int yac_xml_get_grid_id_by_grid_name(const char * grid_name) {
+   check_string(grid_name, __LINE__);
+
+   xmlNodePtr grids_node = get_node_by_name(coupling, GRIDS);
+   xmlNodePtr children = grids_node->children;
+   char * id_value = NULL;
+   while (children) {
+      if (!xmlStrcmp(children->name, (const xmlChar *) GRID)) {
+         char * child_grid_name =
+           (char *) xmlGetProp(children, (const xmlChar *) ALIAS_NAME);
+         if (!xmlStrcmp((const xmlChar *)child_grid_name,
+                        (const xmlChar *) grid_name)) {
+            id_value = (char *) xmlGetProp(children, (const xmlChar *) ID);
+            xmlFree(child_grid_name);
+            break;
+         }
+         xmlFree(child_grid_name);
+      }
+      children = children->next;
+   }
+   if (id_value == NULL) {
+      return -1;
+   }
+
+   check_numeric_value(id_value, __LINE__);
+   int ret = atoi(id_value);
+   xmlFree(id_value);
+   return ret;
 }
 
 void yac_xml_get_grid(const int grid_index, yac_xml_grid * grid) {

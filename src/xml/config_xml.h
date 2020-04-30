@@ -602,6 +602,16 @@ int yac_xml_grid_id_exists_in_xml(const int grid_id);
 const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id);
 
 /**
+ * Gets ID of grid with given name.
+ *
+ * @throws error if grid_name is NULL or ""
+ * @param grid_name   name of grid as specified in element \<grid\>\<grid\>
+ * @returns value of id attribute of \<grid\>
+ * @returns -1 if there is no such \<grid\> with given name
+ */
+int yac_xml_get_grid_id_by_grid_name(const char * grid_name);
+
+/**
  * Gets ID and alias name of given grid.
  * Sets attributes of given yac_xml_grid type.
  *
