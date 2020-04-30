@@ -108,6 +108,8 @@ libyac_a_SOURCES =                              \
         interp_method.h                         \
         interp_method_avg.c                     \
         interp_method_avg.h                     \
+        interp_method_check.c                   \
+        interp_method_check.h                   \
         interp_method_conserv.c                 \
         interp_method_conserv.h                 \
         interp_method_file.c                    \
