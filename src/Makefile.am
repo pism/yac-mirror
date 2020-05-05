@@ -134,8 +134,6 @@ libyac_a_SOURCES =                              \
         fields.h                                \
         find_overlapping_cells.c                \
         geometry.h                              \
-        global_search.c                         \
-        global_search.h                         \
         grid.c                                  \
         grid.h                                  \
         grid_cell.c                             \
@@ -153,30 +151,6 @@ libyac_a_SOURCES =                              \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \
-        interpolation_method.c                  \
-        interpolation_method.h                  \
-        interpolation_method_avg.c              \
-        interpolation_method_avg.h              \
-        interpolation_method_check.c            \
-        interpolation_method_check.h            \
-        interpolation_method_conserv.c          \
-        interpolation_method_conserv.h          \
-        interpolation_method_file.c             \
-        interpolation_method_file.h             \
-        interpolation_method_fixed.c            \
-        interpolation_method_fixed.h            \
-        interpolation_method_hcsbb.c            \
-        interpolation_method_hcsbb.h            \
-        interpolation_method_nnn.c              \
-        interpolation_method_nnn.h              \
-        interpolation_method_patch.c            \
-        interpolation_method_patch.h            \
-        interpolation_method_patch_smooth.c     \
-        interpolation_method_patch_smooth.h     \
-        interpolation_method_spmap.c            \
-        interpolation_method_spmap.h            \
-        interpolation_plan.c                    \
-        interpolation_plan.h                    \
         intersection.c                          \
         interval_tree.c                         \
         interval_tree.h                         \
@@ -184,10 +158,6 @@ libyac_a_SOURCES =                              \
         mask.h                                  \
         mergesort.c                             \
         mo_yac_finterface.f90                   \
-        nnn_search.c                            \
-        nnn_search.h                            \
-        patch_recovery.c                        \
-        patch_recovery.h                        \
         points.c                                \
         points.h                                \
         proc_sphere_part.c                      \

@@ -17,19 +17,9 @@ test_PROGRAMS_ =                                    \
         test_gcxlatc.x                              \
         test_generate_cubed_sphere.x                \
         test_geometry.x                             \
-        test_global_search.x                        \
         test_grid.x                                 \
         test_grid_bnd_circle.x                      \
         test_interpolation.x                        \
-        test_interpolation_method.x                 \
-        test_interpolation_method_avg.x             \
-        test_interpolation_method_check.x           \
-        test_interpolation_method_hcsbb.x           \
-        test_interpolation_method_nnn.x             \
-        test_interpolation_method_patch.x           \
-        test_interpolation_method_patch_smooth.x    \
-        test_interpolation_method_spmap.x           \
-        test_interpolation_plan.x                   \
         test_interval_tree.x                        \
         test_latcxlatc.x                            \
         test_loncxlatc.x                            \
@@ -37,7 +27,6 @@ test_PROGRAMS_ =                                    \
         test_mask.x                                 \
         test_mergesort.x                            \
         test_partial_areas.x                        \
-        test_patch_recovery.x                       \
         test_point_in_cell.x                        \
         test_point_search.x                         \
         test_point_sphere_part.x                    \
@@ -78,18 +67,7 @@ test_SCRIPTS_ =                                             \
         test_field_interpolation_parallel3.sh               \
         test_field_interpolation_parallel4.sh               \
         test_field_interpolation_parallel5.sh               \
-        test_global_search_parallel1.sh                     \
-        test_global_search_parallel2.sh                     \
-        test_global_search_parallel3.sh                     \
         test_init_final.sh                                  \
-        test_interpolation_method_file.sh                   \
-        test_interpolation_method_nnn_parallel.sh           \
-        test_interpolation_method_parallel.sh               \
-        test_interpolation_method_patch_parallel.sh         \
-        test_interpolation_method_patch_smooth_parallel.sh  \
-        test_interpolation_method_spmap_parallel.sh         \
-        test_nnn_search_parallel1.sh                        \
-        test_nnn_search_parallel2.sh                        \
         test_read_fesom.sh                                  \
         test_read_icon.sh                                   \
         test_read_icon_parallel.sh                          \
@@ -118,7 +96,6 @@ endif
 
 if TEST_NETCDF
 check_PROGRAMS +=                        \
-        test_interpolation_method_file.x \
         test_read_fesom.x                \
         test_read_icon.x                 \
         test_read_mpiom.x                \
@@ -130,17 +107,7 @@ check_PROGRAMS +=                                         \
         test_communicator_mpi.x                           \
         test_field_interpolation_parallel1.x              \
         test_field_interpolation_parallel2.x              \
-        test_global_search_parallel1.x                    \
-        test_global_search_parallel2.x                    \
-        test_global_search_parallel3.x                    \
-        test_interp_method_conserv_parallel.x             \
-        test_interpolation_method_nnn_parallel.x          \
-        test_interpolation_method_parallel.x              \
-        test_interpolation_method_patch_parallel.x        \
-        test_interpolation_method_patch_smooth_parallel.x \
-        test_interpolation_method_spmap_parallel.x        \
-        test_nnn_search_parallel1.x                       \
-        test_nnn_search_parallel2.x
+        test_interp_method_conserv_parallel.x
 
 if TEST_XML
 check_PROGRAMS +=                      \
@@ -292,52 +259,12 @@ test_generate_cubed_sphere_x_SOURCES = test_generate_cubed_sphere.c tests.c
 
 test_geometry_x_SOURCES = test_geometry.c tests.c
 
-test_global_search_parallel1_x_SOURCES = test_global_search_parallel1.c tests.c
-
-test_global_search_parallel2_x_SOURCES = test_global_search_parallel2.c tests.c
-
-test_global_search_parallel3_x_SOURCES = test_global_search_parallel3.c tests.c
-
-test_global_search_x_SOURCES = test_global_search.c tests.c
-
 test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c test_common.c test_common.h
 
 test_grid_x_SOURCES = test_grid.c tests.c test_common.c test_common.h
 
 test_init_final_x_LDADD = $(FCLDADD)
 test_init_final_x_SOURCES = test_init_final.f90 utest.f90 test_macros.inc
-
-test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_check_x_SOURCES = test_interpolation_method_check.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c weight_file_common.c weight_file_common.h tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_hcsbb_x_SOURCES = test_interpolation_method_hcsbb.c tests.c test_common.c test_interpolation_method_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_parallel_x_SOURCES = test_interpolation_method_parallel.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_patch_parallel_x_SOURCES = test_interpolation_method_patch_parallel.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_patch_smooth_parallel_x_SOURCES = test_interpolation_method_patch_smooth_parallel.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_patch_smooth_x_SOURCES = test_interpolation_method_patch_smooth.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_spmap_parallel_x_SOURCES = test_interpolation_method_spmap_parallel.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_method_spmap_x_SOURCES = test_interpolation_method_spmap.c tests.c test_interpolation_method_common.c test_interpolation_method_common.h
-
-test_interpolation_method_x_SOURCES = test_interpolation_method.c tests.c test_interpolation_method_common.c test_common.c test_common.h test_interpolation_method_common.h
-
-test_interpolation_plan_x_SOURCES = test_interpolation_plan.c tests.c test_common.c test_common.h
 
 test_interval_tree_x_SOURCES = test_interval_tree.c tests.c
 
@@ -351,13 +278,7 @@ test_mask_x_SOURCES = test_mask.c tests.c
 
 test_mergesort_x_SOURCES = test_mergesort.c tests.c
 
-test_nnn_search_parallel1_x_SOURCES = test_nnn_search_parallel1.c tests.c test_common.c test_common.h
-
-test_nnn_search_parallel2_x_SOURCES = test_nnn_search_parallel2.c tests.c test_common.c test_common.h
-
 test_partial_areas_x_SOURCES = test_partial_areas.c tests.c test_common.c test_common.h
-
-test_patch_recovery_x_SOURCES = test_patch_recovery.c tests.c
 
 test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c test_common.c test_common.h
 

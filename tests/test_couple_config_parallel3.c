@@ -61,7 +61,6 @@
 #include "domain.h"
 #include "couple_config.h"
 #include "utils.h"
-#include "interpolation_method.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
 #include "yac_mpi.h"
@@ -235,7 +234,6 @@ int main (void) {
     yac_free_couple_config();
     yac_xml_destroy_config_xml();
 
-    yac_reset_interpolation_method();
     yac_components_new_first_call_reset();
   }
 

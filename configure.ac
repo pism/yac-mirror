@@ -629,18 +629,7 @@ AC_CONFIG_FILES([
         tests/test_field_interpolation_parallel3.sh
         tests/test_field_interpolation_parallel4.sh
         tests/test_field_interpolation_parallel5.sh
-        tests/test_global_search_parallel1.sh
-        tests/test_global_search_parallel2.sh
-        tests/test_global_search_parallel3.sh
         tests/test_init_final.sh
-        tests/test_interpolation_method_file.sh
-        tests/test_interpolation_method_nnn_parallel.sh
-        tests/test_interpolation_method_parallel.sh
-        tests/test_interpolation_method_patch_parallel.sh
-        tests/test_interpolation_method_patch_smooth_parallel.sh
-        tests/test_interpolation_method_spmap_parallel.sh
-        tests/test_nnn_search_parallel1.sh
-        tests/test_nnn_search_parallel2.sh
         tests/test_read_fesom.sh
         tests/test_read_icon.sh
         tests/test_read_icon_parallel.sh

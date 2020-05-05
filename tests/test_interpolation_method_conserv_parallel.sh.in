@@ -1,5 +1,0 @@
-#!@SHELL@
-
-@TEST_MPI_FALSE@exit 77
-
-@MPI_LAUNCH@ -n 8 ./test_interpolation_method_conserv_parallel.x
