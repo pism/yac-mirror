@@ -83,6 +83,10 @@ static int nbr_defined_components = 0;
 static int current_components_size = 0;
 static struct component ** list_of_components = NULL;
 
+static size_t nbr_defined_grids = 0;
+static size_t list_of_grids_array_size = 0;
+static struct basic_grid ** list_of_grids = NULL;
+
 static int nbr_defined_subdomains = 0;
 static int current_subdomains_size = 0;
 static struct {
@@ -1431,6 +1435,8 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror ) {
 
+double tic = MPI_Wtime();
+
   struct component ** components = xmalloc(nbr_comps * sizeof(*components));
   for (int i = 0; i < nbr_comps; ++i)
     components[i] = yac_unique_id_to_pointer(comp_ids[i]);
@@ -1442,6 +1448,13 @@ void yac_csearch ( int nbr_comps,
 // fputs("MoHa before yac_enddef_couple_config\n", stderr);
   yac_enddef_couple_config();
 // fputs("MoHa after yac_enddef_couple_config\n", stderr);
+
+{
+  int rank;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  if (rank == 0)
+    fprintf(stderr, "MoHa yac_csearch %f\n", MPI_Wtime() - tic);
+}
 
   free(components);
   free(fields);
@@ -1615,3 +1628,139 @@ void yac_cget_model_timestep_id ( int field_id,
   return;
 }
 
+void yac_cdef_grid_reg2d(
+  const char * grid_name, int nbr_vertices[2], int cyclic[2],
+  double *x_vertices, double *y_vertices, int *grid_id) {
+
+  for (size_t i = 0; i < nbr_defined_grids; ++i)
+    if (!strcmp(list_of_grids[i]->name, grid_name))
+      yac_internal_abort_message(
+        "ERROR(yac_cdef_grid_reg2d): multiple definitions of grid with "
+        "identical name", __FILE__, __LINE__);
+
+  size_t nbr_vertices_size_t[2] =
+    {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
+
+  struct basic_grid * grid = xmalloc(1 * sizeof(*grid));
+
+  size_t grid_name_len = strlen(grid_name) + 1;
+  grid->name = xmalloc(grid_name_len);
+  strncpy(grid->name, grid_name, grid_name_len);
+  grid->data =
+    yac_generate_basic_grid_data_reg_2d(
+      nbr_vertices_size_t, cyclic, x_vertices, y_vertices);
+  *grid_id = yac_pointer_to_unique_id(grid);
+
+  nbr_defined_grids++;
+  ENSURE_ARRAY_SIZE(list_of_grids, list_of_grids_array_size, nbr_defined_grids);
+  list_of_grids[nbr_defined_grids-1] = grid;
+}
+
+void yac_cdef_grid_unstruct(
+  const char * grid_name, int nbr_vertices,
+  int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
+  double *y_vertices, int *cell_to_vertex, int *grid_id) {
+
+  for (size_t i = 0; i < nbr_defined_grids; ++i)
+    if (!strcmp(list_of_grids[i]->name, grid_name))
+      yac_internal_abort_message(
+        "ERROR(yac_cdef_grid_unstruct): multiple definitions of grid with "
+        "identical name", __FILE__, __LINE__);
+
+  struct basic_grid * grid = xmalloc(1 * sizeof(*grid));
+
+  size_t grid_name_len = strlen(grid_name) + 1;
+  grid->name = xmalloc(grid_name_len);
+  strncpy(grid->name, grid_name, grid_name_len);
+  grid->data =
+    yac_generate_basic_grid_data_unstruct(
+      (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
+      x_vertices, y_vertices, cell_to_vertex);
+  *grid_id = yac_pointer_to_unique_id(grid);
+
+  nbr_defined_grids++;
+  ENSURE_ARRAY_SIZE(list_of_grids, list_of_grids_array_size, nbr_defined_grids);
+  list_of_grids[nbr_defined_grids-1] = grid;
+}
+
+void yac_cset_global_index(
+  yac_int const * global_index, int const location, int grid_id) {
+
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+
+  yac_int ** grid_global_ids;
+  size_t count;
+
+  switch (location) {
+    case (CELL): {
+      grid_global_ids = &(grid->data.cell_ids);
+      count = grid->data.num_cells;
+      break;
+    }
+    case (CORNER): {
+      grid_global_ids = &(grid->data.vertex_ids);
+      count = grid->data.num_vertices;
+      break;
+    }
+    case (EDGE): {
+      grid_global_ids = &(grid->data.edge_ids);
+      count = grid->data.num_edges;
+      break;
+    }
+    default: {
+      grid_global_ids = NULL;
+      yac_internal_abort_message(
+        "ERROR(yac_cset_global_index): invalid location", __FILE__, __LINE__);
+    }
+  }
+
+  if (*grid_global_ids != NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cset_global_index): global indices have already been set",
+      __FILE__, __LINE__);
+
+  size_t global_ids_size = count * sizeof(**grid_global_ids);
+  *grid_global_ids = xmalloc(global_ids_size);
+  memcpy(*grid_global_ids, global_index, global_ids_size);
+}
+
+void yac_cset_core_mask(
+  int const * core_mask, int const location, int grid_id) {
+
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+
+  int ** grid_core_mask;
+  size_t count;
+
+  switch (location) {
+    case (CELL): {
+      grid_core_mask = &(grid->data.core_cell_mask);
+      count = grid->data.num_cells;
+      break;
+    }
+    case (CORNER): {
+      grid_core_mask = &(grid->data.core_vertex_mask);
+      count = grid->data.num_vertices;
+      break;
+    }
+    case (EDGE): {
+      grid_core_mask = &(grid->data.core_edge_mask);
+      count = grid->data.num_edges;
+      break;
+    }
+    default: {
+      grid_core_mask = NULL;
+      yac_internal_abort_message(
+        "ERROR(yac_cset_core_mask): invalid location", __FILE__, __LINE__);
+    }
+  }
+
+  if (*grid_core_mask != NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cset_core_mask): global indices have already been set",
+      __FILE__, __LINE__);
+
+  size_t core_mask_size = count * sizeof(**grid_core_mask);
+  *grid_core_mask = xmalloc(core_mask_size);
+  memcpy(*grid_core_mask, core_mask, core_mask_size);
+}

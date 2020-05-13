@@ -305,6 +305,105 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of a 2d regular grid.
+
+     @param[in]  grid_name           name of the grid
+     @param[in]  nbr_vertices        2d array containing the number of vertices in each dimension
+     @param[in]  cyclic              2d array containing information about cyclic behaviour in each dimension
+     @param[in]  x_vertices          array of vertex longitudes
+     @param[in]  y_vertices          array of vertex latitudes
+     @param[in]  global_cell_index   array of global cell indices
+     @param[in]  global_vertex_index array of global vertex indices
+     @param[in]  global_edge_index   array of global edge indices
+     @param[in]  cell_core_mask      array with cell core mask values
+     @param[in]  vertex_core_mask    array with vertex core mask values
+     @param[in]  edge_core_mask      array with edge core mask values
+     @param[out] grid_id             id of generated grid
+     @remark global_index arrays are optional; if necessary they will be
+             automatically generated, which can be costly
+             (see \ref yac_cset_global_index)
+     @remark core masks are optional, if not available they are assumed to
+             be 1 (see \ref yac_cset_core_mask)
+     @remark on the local order of edges:
+             generate for each edge a tuple containing the local indices of the
+             adjacent vertices (lowest index first) and sort this list by the
+             vertex indices; this gives the the local order of edges
+*/
+     void yac_cdef_grid_reg2d ( const char * grid_name,
+                                int nbr_vertices[2],
+                                int cyclic[2],
+                                double *x_vertices,
+                                double *y_vertices,
+                                int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of an unstructured grid.
+
+     @param[in]  grid_name                name of the grid
+     @param[in]  nbr_vertices             number of vertices
+     @param[in]  nbr_cells                number of cells
+     @param[in]  num_vertices_per_cell_in array containing the number of vertices for each cell
+     @param[in]  x_vertices               array of vertex longitudes
+     @param[in]  y_vertices               array of vertex latitudes
+     @param[in]  cell_to_vertex_in        connectivity of vertices belonging to cells\n
+                                          (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+     @param[in]  global_cell_index   array of global cell indices
+     @param[in]  global_vertex_index array of global vertex indices
+     @param[in]  global_edge_index   array of global edge indices
+     @param[in]  cell_core_mask      array with cell core mask values
+     @param[in]  vertex_core_mask    array with vertex core mask values
+     @param[in]  edge_core_mask      array with edge core mask values
+     @param[out] grid_id             id of generated grid
+     @remark global_index arrays are optional; if necessary they will be
+             automatically generated, which can be costly
+             (see \ref yac_cset_global_index)
+     @remark core_mask arrays are optional, if not available they are assumed to
+             be 1
+*/
+     void yac_cdef_grid_unstruct ( const char * grid_name,
+                                   int nbr_vertices,
+                                   int nbr_cells,
+                                   int *num_vertices_per_cell,
+                                   double *x_vertices,
+                                   double *y_vertices,
+                                   int *cell_to_vertex,
+                                   int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Set global ids for a grid
+
+     @param[in] global_index array of global indices
+     @param[in] location     cell/vertex/edge
+     @param[in] grid_id      grid id
+     @remark global indices are to be provided in the local order of their
+             respective cells/vertices/edges
+*/
+
+     void yac_cset_global_index ( int const * global_index,
+                                  int const location,
+                                  int grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Set core mask for a grid
+
+     @param[in] core_mask array of core mask values
+     @param[in] location  cell/vertex/edge
+     @param[in] grid_id   grid id
+     @remark cells/vertices/edges whose core_mask value is 0 are not used or set
+             in a put or get operation
+     @remark core mask values are to be provided in the local order of their
+             respective cells/vertices/edges
+*/
+
+     void yac_cset_core_mask ( int const * core_mask,
+                               int const location,
+                               int grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of the mask
 
      @param[in] mask         - mask: 0 for invalid, 1 for valid cells
