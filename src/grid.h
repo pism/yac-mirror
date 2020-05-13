@@ -62,6 +62,8 @@
 #include "math.h"
 #include "grid_cell.h"
 #include "communicator.h"
+#include "core/core.h"
+#include "utils.h"
 
 #ifndef  M_PI
 #define  M_PI        3.14159265358979323846264338327950288  /* pi */
@@ -74,6 +76,56 @@
 #define YAC_EARTH_RADIUS (6371.2290)
 #define YAC_EARTH_RADIUS2 ((6371.2290 * 6371.2290) * 0.5)
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
+typedef size_t (* size_t_2_pointer)[2];
+
+struct basic_grid_data {
+  coordinate_pointer vertex_coordinates;
+  yac_int * cell_ids;
+  yac_int * vertex_ids;
+  yac_int * edge_ids;
+  size_t num_cells; // number of local cells (owned by local process)
+  size_t num_vertices; // number of local vertices (owned by local process)
+  size_t num_edges; // number of local edges (owned by local process)
+  int * core_cell_mask;
+  int * core_vertex_mask;
+  int * core_edge_mask;
+  int * num_vertices_per_cell;
+  int * num_cells_per_vertex;
+  size_t * cell_to_vertex;
+  size_t * cell_to_vertex_offsets;
+  size_t * cell_to_edge;
+  size_t * cell_to_edge_offsets;
+  size_t * vertex_to_cell;
+  size_t * vertex_to_cell_offsets;
+  size_t_2_pointer edge_to_vertex;
+  enum yac_edge_type * edge_type;
+  size_t num_total_cells; // number of locally stored cells
+  size_t num_total_vertices; // number of locally stored vertices
+  size_t num_total_edges; // number of locally stored edges
+};
+
+struct basic_grid {
+  char * name;
+  struct basic_grid_data data;
+};
+
+struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct basic_grid_data yac_generate_basic_grid_data_curve_2d(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+void yac_basic_grid_data_get_cell(
+  struct basic_grid_data * grid, size_t cell_idx, struct grid_cell * cell);
+
+void yac_basic_grid_data_free(struct basic_grid_data grid);
 
 // forward declaration required by grid_vtable
 struct grid;

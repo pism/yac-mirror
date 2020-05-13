@@ -50,12 +50,12 @@
 #include "domain.h"
 #include "mask.h"
 #include "proc_sphere_part.h"
+#include "grid.h"
 
 struct proc_sphere_part_node;
 struct dist_grid_pair;
 struct dist_grid;
 struct interp_field;
-typedef size_t (* size_t_2_pointer)[2];
 typedef size_t const (* const const_size_t_2_pointer)[2];
 typedef int const * const const_int_pointer;
 typedef size_t const * const const_size_t_pointer;
@@ -83,32 +83,6 @@ struct const_basic_grid_data {
   const size_t num_cells;
   const size_t num_vertices;
   const size_t num_edges;
-};
-
-struct basic_grid_data {
-  coordinate_pointer vertex_coordinates;
-  yac_int * cell_ids;
-  yac_int * vertex_ids;
-  yac_int * edge_ids;
-  size_t num_cells; // number of local cells (owned by local process)
-  size_t num_vertices; // number of local vertices (owned by local process)
-  size_t num_edges; // number of local edges (owned by local process)
-  int * core_cell_mask;
-  int * core_vertex_mask;
-  int * core_edge_mask;
-  int * num_vertices_per_cell;
-  int * num_cells_per_vertex;
-  size_t * cell_to_vertex;
-  size_t * cell_to_vertex_offsets;
-  size_t * cell_to_edge;
-  size_t * cell_to_edge_offsets;
-  size_t * vertex_to_cell;
-  size_t * vertex_to_cell_offsets;
-  size_t_2_pointer edge_to_vertex;
-  enum yac_edge_type * edge_type;
-  size_t num_total_cells; // number of locally stored cells
-  size_t num_total_vertices; // number of locally stored vertices
-  size_t num_total_edges; // number of locally stored edges
 };
 
 // information about a point on a remote process

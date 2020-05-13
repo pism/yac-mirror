@@ -92,5 +92,7 @@ struct grid * yac_generate_edge_grid_reg2d_common(
 unsigned const * yac_get_edge_corner_indices_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned edge_index);
 
-#endif // GRID_REG2D_COMMON_H
+struct basic_grid_data yac_generate_basic_grid_data_reg2d_common(
+  size_t nbr_vertices[2], int cyclic[2]);
 
+#endif // GRID_REG2D_COMMON_H

@@ -1063,3 +1063,36 @@ static unsigned const * get_edge_corner_indices_curve2d(struct grid * grid,
   return yac_get_edge_corner_indices_reg2d_common(
            curve2d_grid->num_cells, curve2d_grid->cyclic[0], edge_index);
 }
+
+struct basic_grid_data yac_generate_basic_grid_data_curve_2d(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  if (cyclic[1])
+    yac_internal_abort_message(
+      "ERROR(yac_generate_basic_grid_data_curve_2d): "
+      "cyclic[1] != 0 not yet supported", __FILE__, __LINE__);
+
+  size_t num_cells_2d[2] =
+    {nbr_vertices[0] - (cyclic[0]?0:1), nbr_vertices[1] - (cyclic[1]?0:1)};
+  size_t num_vertices_2d[2] = {num_cells_2d[0] + 1, num_cells_2d[1] + 1};
+  size_t num_vertices = num_vertices_2d[0] * num_vertices_2d[1];
+  size_t num_edges =
+    (num_cells_2d[0] + 1) * num_cells_2d[1] +
+    num_cells_2d[0] * (num_cells_2d[1] + 1);
+
+  coordinate_pointer vertex_coordinates =
+    xmalloc(num_vertices * sizeof(*vertex_coordinates));
+  for (size_t i = 0; i < num_vertices; ++i)
+    LLtoXYZ_deg(lon_vertices[i], lat_vertices[i],
+                &(vertex_coordinates[i][0]));
+
+  enum yac_edge_type * edge_type = xmalloc(num_edges * sizeof(*edge_type));
+  for (size_t i = 0; i < num_edges; ++i) edge_type[i] = GREAT_CIRCLE;
+
+  struct basic_grid_data grid =
+    yac_generate_basic_grid_data_reg2d_common(nbr_vertices, cyclic);
+  grid.vertex_coordinates = vertex_coordinates;
+  grid.edge_type = edge_type;
+  return grid;
+}
