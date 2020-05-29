@@ -172,12 +172,12 @@ double ** setup_src_buffer(
   double ** src_buffer =
     xmalloc(collection_size * num_src_fields * sizeof(*src_buffer));
   src_buffer[0] = xmalloc(collection_size * src_buffer_size);
-  for (size_t i = 0, offset = 0; i < num_src_fields; ++i)
-    for (size_t j = 0, curr_src_size = src_buffer_sizes[i];
-         j < collection_size; ++j, offset += curr_src_size) {
-      src_buffer[i * collection_size + j] =
+  for (size_t i = 0, offset = 0; i < collection_size; ++i) {
+    for (size_t j = 0; j < num_src_fields; offset += src_buffer_sizes[j++]) {
+      src_buffer[i * num_src_fields + j] =
         (double*)((char*)(src_buffer[0]) + offset);
     }
+  }
   return src_buffer;
 }
 
@@ -256,9 +256,6 @@ static struct t_rsh_wsb_rrf * generate_sum_rsh_wsb_rrf(
         halo_sizes, num_src_fields, collection_size),
         2 * collection_size * num_src_fields *
         sizeof(*(rsh_wsb_rrf->src_fields_buffer)));
-  size_t src_fields_buffer_size = 0;
-  for (size_t i = 0; i < num_src_fields; ++i)
-    src_fields_buffer_size += rsh_wsb_rrf->halo_sizes[i];
   rsh_wsb_rrf->redist_results =
     (redist_results == NULL)?NULL:xt_redist_copy(redist_results);
   rsh_wsb_rrf->is_source = is_source;
@@ -293,9 +290,9 @@ void yac_interpolation_add_weight_sum_rsh_wsb_rrf(
     if (redist_halo_is_null) {
       redist_halo = NULL;
     } else {
-      for (size_t i = 0; i < num_src_fields; ++i)
-        for (size_t j = 0; j < collection_size; ++j)
-          redist_buffer[i * collection_size + j] = redist_halo_[i];
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          redist_buffer[i * num_src_fields + j] = redist_halo_[j];
       redist_halo =
         xt_redist_collection_new(
           redist_buffer, (int)(num_src_fields * collection_size), -1,
@@ -419,9 +416,9 @@ void yac_interpolation_add_weight_sum_rsh_wsf(
       Xt_redist * redist_buffer =
         xmalloc(collection_size * num_src_fields * sizeof(*redist_buffer));
 
-      for (size_t i = 0; i < num_src_fields; ++i)
-        for (size_t j = 0; j < collection_size; ++j)
-          redist_buffer[i * collection_size + j] = redist_src_[i];
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          redist_buffer[i * num_src_fields + j] = redist_src_[j];
       redist_src =
         xt_redist_collection_new(
           redist_buffer, (int)(num_src_fields * collection_size), -1,
@@ -507,8 +504,8 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
   return interp_copy;
 }
 
-// src_fields dimensions [field index]
-//                       [collection_idx]
+// src_fields dimensions [collection_idx]
+//                       [field index]
 //                       [local_idx]
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
@@ -526,9 +523,9 @@ void yac_interpolation_execute(
       size_t num_src_fields = interp->rsh_wsb_rrf->num_src_fields;
       size_t send_offset = num_src_fields * collection_size;
       double ** temp_src_fields = interp->rsh_wsb_rrf->src_fields_buffer;
-      for (size_t i = 0; i < num_src_fields; ++i)
-        for (size_t j = 0; j < collection_size; ++j)
-          temp_src_fields[i * collection_size + j + send_offset] =
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i * num_src_fields + j + send_offset] =
             src_fields[i][j];
 
       // do halo exchange
@@ -543,6 +540,7 @@ void yac_interpolation_execute(
       double * weights = interp->rsh_wsb_rrf->weights;
       size_t * src_field_idx = interp->rsh_wsb_rrf->src_field_idx;
       size_t * src_idx = interp->rsh_wsb_rrf->src_idx;
+      size_t local_data_offset = send_offset - num_src_fields;
 
       // apply weights
       for (size_t l = 0; l < collection_size; ++l) {
@@ -551,8 +549,10 @@ void yac_interpolation_execute(
           double result = 0.0;
           for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
             result +=
-              temp_src_fields[src_field_idx[k] * collection_size + l]
-                             [src_idx[k]] * weights[k];
+              temp_src_fields
+                [l * num_src_fields + src_field_idx[k] +
+                 ((src_field_idx[k] >= num_src_fields)?(local_data_offset):(0))]
+                [src_idx[k]] * weights[k];
           results[l][i] = result;
         }
       }
@@ -574,14 +574,14 @@ void yac_interpolation_execute(
       size_t send_offset = num_src_fields * collection_size;
     double ** temp_src_fields = interp->rsh_wsf->src_fields_buffer;
     if (interp->rsh_wsf->is_source) {
-      for (size_t i = 0; i < num_src_fields; ++i)
-        for (size_t j = 0; j < collection_size; ++j)
-          temp_src_fields[i * collection_size + j + send_offset] =
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i * num_src_fields + j + send_offset] =
             src_fields[i][j];
     } else {
-      for (size_t i = 0; i < num_src_fields; ++i)
-        for (size_t j = 0; j < collection_size; ++j)
-          temp_src_fields[i * collection_size + j + send_offset] = NULL;
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i * num_src_fields + j + send_offset] = NULL;
     }
 
     // do halo exchange
@@ -604,7 +604,7 @@ void yac_interpolation_execute(
         double result = 0.0;
         for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
           result +=
-            temp_src_fields[src_field_idx[k] * collection_size + l]
+            temp_src_fields[l * num_src_fields + src_field_idx[k]]
                            [src_idx[k]] * weights[k];
         tgt_field[l][tgt_pos[i]] = result;
       }
@@ -623,8 +623,8 @@ void yac_interpolation_execute(
   }
 }
 
-// src_fields dimensions [field index]
-//                       [collection_idx]
+// src_fields dimensions [collection_idx]
+//                       [field index]
 //                       [local_idx]
 void yac_interpolation_execute_put(
   struct interpolation * interp, double *** src_fields) {
@@ -647,9 +647,9 @@ void yac_interpolation_execute_put(
     size_t num_src_fields = interp->rsh_wsb_rrf->num_src_fields;
     size_t send_offset = num_src_fields * collection_size;
     double ** temp_src_fields = interp->rsh_wsb_rrf->src_fields_buffer;
-    for (size_t i = 0; i < num_src_fields; ++i)
-      for (size_t j = 0; j < collection_size; ++j)
-        temp_src_fields[i * collection_size + j + send_offset] =
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j)
+        temp_src_fields[i * num_src_fields + j + send_offset] =
           src_fields[i][j];
 
     // do halo exchange
@@ -665,6 +665,7 @@ void yac_interpolation_execute_put(
     size_t * src_field_idx = interp->rsh_wsb_rrf->src_field_idx;
     size_t * src_idx = interp->rsh_wsb_rrf->src_idx;
     double ** results = interp->rsh_wsb_rrf->result_buffer;
+    size_t local_data_offset = send_offset - num_src_fields;
 
     // apply weights
     for (size_t l = 0; l < collection_size; ++l) {
@@ -673,8 +674,10 @@ void yac_interpolation_execute_put(
         double result = 0.0;
         for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
           result +=
-            temp_src_fields[src_field_idx[k] * collection_size + l]
-                           [src_idx[k]] * weights[k];
+            temp_src_fields
+              [l * num_src_fields + src_field_idx[k] +
+               ((src_field_idx[k] >= num_src_fields)?(local_data_offset):(0))]
+              [src_idx[k]] * weights[k];
         results[l][i] = result;
       }
     }
@@ -699,10 +702,10 @@ void yac_interpolation_execute_put(
     double ** src_send_buffer = interp->rsh_wsf->src_send_buffer;
     double ** src_fields_buffer = interp->rsh_wsf->src_fields_buffer;
     if (interp->rsh_wsf->is_source)
-      for (size_t i = 0; i < num_src_fields; ++i)
-        for (size_t j = 0; j < collection_size; ++j)
-          memcpy(src_send_buffer[i * collection_size + j], src_fields[i][j],
-                 src_send_buffer_sizes[i]);
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
+                 src_send_buffer_sizes[j]);
 
     // send source field data to target processes
     if (interp->rsh_wsf->redist_src != NULL)

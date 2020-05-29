@@ -134,8 +134,7 @@ int main (int argc, char *argv[]) {
   int point_id;
   
   int field_ids[4];
-  int domain_id;
-  int subdomain_id;
+  int grid_id;
 
   struct component * component;
 
@@ -257,11 +256,7 @@ int main (int argc, char *argv[]) {
     y_points -= 1;
   }
 
-  yac_cdef_subdomain ( comp_id, "grid1", &subdomain_id );
-
-  yac_cdef_elements_reg2d ( subdomain_id, nbr_points, cyclic, x_vertices, y_vertices);
-
-  yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_points, y_points, &point_id );
+  yac_cdef_grid_reg2d ( "grid1", nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
 
   int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
   int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
@@ -357,12 +352,20 @@ int main (int argc, char *argv[]) {
   local_global_corner_id_rank[(nbr_points[1]-2) * nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[(nbr_cells[1]-2) * nbr_cells[0] + nbr_cells[0]-1];
   local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + nbr_points[0]-2] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0]-2];
 
-  yac_cdef_index_location ( subdomain_id, nbr_cells[1]*nbr_cells[0], CELL,
-                            local_global_cell_id, local_global_cell_id_rank );
-  yac_cdef_index_location ( subdomain_id, nbr_points[1]*nbr_points[0], CORNER,
-                            local_global_corner_id, local_global_corner_id_rank );
+  int * cell_core_mask = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_corner_id_rank));
+  int * corner_core_mask = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
-  yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
+  for (int i = 0; i < nbr_cells[1]*nbr_cells[0]; ++i)
+    cell_core_mask[i] = local_global_cell_id_rank[i] == -1;
+  for (int i = 0; i < nbr_points[1]*nbr_points[0]; ++i)
+    corner_core_mask[i] = local_global_corner_id_rank[i] == -1;
+
+  yac_cset_global_index(local_global_cell_id, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(local_global_corner_id, CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
+
+  yac_cdef_points_reg2d ( grid_id, nbr_cells, CELL, x_points, y_points, &point_id );
 
   /* Field definition for toy-reg2d-atmosphere */
 
@@ -376,7 +379,7 @@ int main (int argc, char *argv[]) {
 #endif
 
   for ( int i = 0; i < num_fields; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id, NULL, 1, &field_ids[i] );
+    yac_cdef_field ( fieldName[i], comp_id, grid_id, &point_id, 1, &field_ids[i] );
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -504,8 +507,7 @@ int main (int argc, char *argv[]) {
 
     {
       double *point_set_data[1];
-      double **domain_data[1] = {point_set_data};
-      double ***collection_data[1] = {domain_data};
+      double **collection_data[1] = {point_set_data};
 
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[0], 1, collection_data, &info, &err);
@@ -517,14 +519,13 @@ int main (int argc, char *argv[]) {
     }
 
     {
-      double *domain_data[1];
-      double **collection_data[1] = {domain_data};
+      double *collection_data[1];
 
-      domain_data[0] = cell_in_conserv_data;
+      collection_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[2], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
 
-      domain_data[0] = cell_in_patch_data;
+      collection_data[0] = cell_in_patch_data;
       yac_cget(field_ids[3], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
@@ -614,12 +615,12 @@ int main (int argc, char *argv[]) {
 
     vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
 
-    vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
-                                nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
+    vtk_write_point_scalars_int(vtk_file, corner_core_mask,
+                                nbr_points[0]*nbr_points[1], "corner_core_mask");
     vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
                                 nbr_points[0]*nbr_points[1], "global_corner_id");
-    vtk_write_cell_scalars_int(vtk_file, local_global_cell_id_rank, num_cells,
-                               "cell_is_on_rank");
+    vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells,
+                               "cell_core_mask");
     vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
                                "global_cell_id");
 
@@ -666,8 +667,10 @@ int main (int argc, char *argv[]) {
   free(num_points_per_cell);
   free(cell_corners);
   free(point_data);
+  free(corner_core_mask);
   free(local_global_corner_id_rank);
   free(local_global_corner_id);
+  free(cell_core_mask);
   free(local_global_cell_id_rank);
   free(local_global_cell_id);
   free(global_x_vertices);

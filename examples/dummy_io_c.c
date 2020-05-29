@@ -49,7 +49,6 @@
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
-#define NBR_SUBDOMAIN_IDS 1
 
 int main () {
 
@@ -72,8 +71,6 @@ int main () {
   char * grid_name[] = { "ocean_grid",
                          "atmos_grid"};
 
-  const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
-
   const int nbr_cells = NBR_CELLS;
   const int nbr_vertices = NBR_VERTICES;
   int nbr_vertices_per_cell[NBR_CELLS];
@@ -82,14 +79,11 @@ int main () {
   int comp_id;
 
   int cell_point_ids[2];
-  int cell_mask_ids[2];
 
-  int domain_id[2];
-  int subdomain_id;
-  int subdomain_ids[NBR_SUBDOMAIN_IDS];
+  int grid_ids[2];
 
   int global_index[NBR_CELLS];
-  int owner_local[NBR_CELLS];
+  int cell_core_mask[NBR_CELLS];
 
   double * buffer_lon;
   double * buffer_lat;
@@ -135,12 +129,6 @@ int main () {
 
   for ( int igrid = 0; igrid < 2; igrid++ ) {
 
-    // Announce one subdomain (patch) to the coupler
-
-    yac_cdef_subdomain ( comp_id, grid_name[igrid], &subdomain_id );
-
-    subdomain_ids[0] = subdomain_id;
-
     buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
     buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
     cell_to_vertex = xmalloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
@@ -171,22 +159,33 @@ int main () {
 
     for ( i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
 
-    // Description of elements, here as unstructured grid
+    // Define unstructured grid
 
-    yac_cdef_elements_unstruct ( subdomain_id,
-                                 nbr_vertices,
-                                 nbr_cells,
-                                 nbr_vertices_per_cell,
-                                 buffer_lon,
-                                 buffer_lat,
-                                 cell_to_vertex );
+    yac_cdef_grid_unstruct ( grid_name[igrid],
+                             nbr_vertices,
+                             nbr_cells,
+                             nbr_vertices_per_cell,
+                             buffer_lon,
+                             buffer_lat,
+                             cell_to_vertex,
+                             &grid_ids[igrid] );
+
+  // Decomposition information
+
+  for (int i = 0; i < nbr_cells; ++i ) {
+    global_index[i] = i;
+    cell_core_mask[i] = 1;
+  }
+
+  yac_cset_global_index(global_index, CELL, grid_ids[igrid]);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_ids[igrid]);
 
     // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
     buffer_lon[0] = 0.0; buffer_lat[0] =  0.5;
     buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
 
-    yac_cdef_points_unstruct ( subdomain_id,
+    yac_cdef_points_unstruct ( grid_ids[igrid],
                                nbr_cells,
                                CELL,
                                buffer_lon,
@@ -196,25 +195,6 @@ int main () {
     free ( buffer_lon );
     free ( buffer_lat );
 
-    // Decomposition information
-
-    for ( i = 0; i < nbr_cells; ++i ) {
-      global_index[i] = i;
-      owner_local[i] = -1;
-    }
-
-    yac_cdef_index_location ( subdomain_id,
-                              nbr_cells,
-                              CELL,
-                              global_index,
-                              owner_local );
-
-    // Connect subdomains
-    yac_cconnect_subdomains ( comp_id,
-                              nbr_subdomain_ids,
-                              subdomain_ids,
-                              &domain_id[igrid] );
-
     // Mask generation
 
     cell_mask = xmalloc (nbr_cells * sizeof(*cell_mask));
@@ -222,9 +202,8 @@ int main () {
     for ( i = 0; i < nbr_cells; ++i )
       cell_mask[i] = 1;
 
-    yac_cdef_mask ( cell_mask,
-                    cell_point_ids[igrid],
-                    &cell_mask_ids[igrid] );
+    yac_cset_mask ( cell_mask,
+                    cell_point_ids[igrid] );
 
     free (cell_mask);
   }
@@ -236,9 +215,8 @@ int main () {
   for ( i = 0; i < no_of_fields-4; i++ )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     domain_id[1],
+                     grid_ids[1],
                      &cell_point_ids[1],
-                     cell_mask_ids,
                      1,
                      &field_id[i] );
 
@@ -247,9 +225,8 @@ int main () {
   for ( i = no_of_fields-4; i < no_of_fields; i++ )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     domain_id[0],
+                     grid_ids[0],
                      &cell_point_ids[0],
-                     cell_mask_ids,
                      1,
                      &field_id[i] );
 

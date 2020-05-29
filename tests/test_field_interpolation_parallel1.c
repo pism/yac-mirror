@@ -192,18 +192,16 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
   // -------------------
 
   // src_data dimensions [collection_idx]
-  //                     [subdomain_idx]
   //                     [pointset_idx]
   //                     [local_idx]
-  double **** src_data = xmalloc(MAX_COLLECTION_SIZE * sizeof(*src_data));
+  double *** src_data = xmalloc(MAX_COLLECTION_SIZE * sizeof(*src_data));
   for (size_t collection_idx = 0; collection_idx < MAX_COLLECTION_SIZE;
        ++collection_idx) {
     src_data[collection_idx] = xmalloc(1 * sizeof(**src_data));
-    src_data[collection_idx][0] = xmalloc(1 * sizeof(***src_data));
-    src_data[collection_idx][0][0] =
-      xmalloc(grid_data->num_vertices * sizeof(****src_data));
+    src_data[collection_idx][0] =
+      xmalloc(grid_data->num_vertices * sizeof(***src_data));
     for (size_t i = 0; i < grid_data->num_vertices; ++i)
-      src_data[collection_idx][0][0][i] =
+      src_data[collection_idx][0][i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i]) + (double)(collection_idx * 30)):
           (-1.0);
@@ -239,7 +237,6 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
 
   for (size_t collection_idx = 0; collection_idx < MAX_COLLECTION_SIZE;
        ++collection_idx) {
-    free(src_data[collection_idx][0][0]);
     free(src_data[collection_idx][0]);
     free(src_data[collection_idx]);
   }
@@ -319,12 +316,9 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
    //---------------------
 
    double target_field[MAX_COLLECTION_SIZE][16];
-   double * target_field_[MAX_COLLECTION_SIZE][1];
+   double * target_data[MAX_COLLECTION_SIZE];
    for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
-     target_field_[i][0] = target_field[i];
-   double ** target_data[MAX_COLLECTION_SIZE];
-      for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
-         target_data[i] = target_field_[i];
+      target_data[i] = target_field[i];
 
   for (unsigned collection_size = 1; collection_size <= MAX_COLLECTION_SIZE;
        ++collection_size) {
@@ -363,12 +357,12 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
       for (unsigned j = 0; j < 16; ++j) {
         if ((double_are_equal(ref_target_data[my_target_rank][j], -1.0)) ||
             (double_are_equal(ref_target_data[my_target_rank][j], 1337.0))) {
-          if (double_are_unequal(target_data[i][0][j],
+          if (double_are_unequal(target_data[i][j],
                                  ref_target_data[my_target_rank][j]))
              PUT_ERR("error in interpolated data on target side\n");
         } else {
           if (double_are_unequal(
-                target_data[i][0][j],
+                target_data[i][j],
                 ref_target_data[my_target_rank][j] + (double)(i * 30)))
              PUT_ERR("error in interpolated data on target side\n");
         }

@@ -58,30 +58,26 @@ struct field_interpolation * yac_field_interpolation_new(
   struct interpolation * interpolation, int is_source, int is_target);
 
 // data dimensions [collection_idx]
-//                 [subdomain_idx]
-//                 [pointset_idx]
+//                 [field_idx]
 //                 [local_idx]
 void yac_put_field(
   struct field_interpolation * interpolation,
-  double **** data, int collection_size);
+  double *** src_data, int collection_size);
 
 // data dimensions [collection_idx]
-//                 [subdomain_idx]
 //                 [local_idx]
 void yac_get_field(
   struct field_interpolation * interpolation,
-  double *** data, int collection_size);
+  double ** data, int collection_size);
 
 // source data dimensions [collection_idx]
-//                        [subdomain_idx]
-//                        [pointset_idx]
+//                        [field_idx]
 //                        [local_idx]
 // target data dimensions [collection_idx]
-//                        [subdomain_idx]
 //                        [local_idx]
 void yac_exchange_field(
   struct field_interpolation * interpolation,
-  double **** source_data, double *** target_data, int collection_size);
+  double *** source_data, double ** target_data, int collection_size);
 
 void yac_delete_field_interpolation(struct field_interpolation * interpolation);
 

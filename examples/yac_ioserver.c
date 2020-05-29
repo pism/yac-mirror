@@ -68,14 +68,14 @@ void get_dimensions ( int block_size[2], int block_pos[2], int cyclic[2],
                       int nbr_points[2], int nbr_cells[2], int nbr_procs[2],
                       int rank, int NUM_CELLS_X, int NUM_CELLS_Y );
 
-int set_connectivity ( int comp_id, int * subdomain_id, int block_size[2],
-                       int block_pos[2], int nbr_procs[2], int rank, int cyclic[2], int nbr_points[2],
-                       int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y );
+void set_connectivity ( int comp_id, int grid_id, int block_size[2],
+                        int block_pos[2], int nbr_procs[2], int rank, int cyclic[2], int nbr_points[2],
+                        int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y );
 
 int set_points_and_elements ( int comp_id, int block_size[2], int block_pos[2], int cyclic[2],
-                              int nbr_points[2], int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * subdomain_id );
+                              int nbr_points[2], int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * grid_id );
 
-int set_fields ( int comp_id, int domain_id, int point_id );
+int set_fields ( int comp_id, int grid_id, int point_id );
 
 /* ===================================================== */
 
@@ -128,8 +128,7 @@ int main () {
 
   int point_id;
   
-  int domain_id;
-  int subdomain_id;
+  int grid_id;
   int nbr_fields;
 
   MPI_Comm_rank(local_comm,&rank);
@@ -159,14 +158,14 @@ int main () {
   get_dimensions ( block_size, block_pos, cyclic, nbr_points, nbr_cells, nbr_procs, rank, NUM_CELLS_X, NUM_CELLS_Y );
 
   point_id = set_points_and_elements ( comp_id, block_size, block_pos, cyclic,
-                                       nbr_points, nbr_cells, NUM_CELLS_X, NUM_CELLS_Y, &subdomain_id );
+                                       nbr_points, nbr_cells, NUM_CELLS_X, NUM_CELLS_Y, &grid_id );
 
-  domain_id = set_connectivity ( comp_id, &subdomain_id, block_size, block_pos, nbr_procs,
-                                 rank, cyclic, nbr_points, nbr_cells, NUM_CELLS_X, NUM_CELLS_Y );
+  set_connectivity ( comp_id, grid_id, block_size, block_pos, nbr_procs,
+                     rank, cyclic, nbr_points, nbr_cells, NUM_CELLS_X, NUM_CELLS_Y );
 
   /* -------------- Field definition -------------- */
 
-  nbr_fields = set_fields ( comp_id, domain_id, point_id );
+  nbr_fields = set_fields ( comp_id, grid_id, point_id );
 
   int * field_ids  = xmalloc ( nbr_fields * sizeof(field_ids) );
 
@@ -219,12 +218,11 @@ int main () {
       for (int i = 0; i < nbr_hor_cells; ++i)
         recv_data[i] = -10;
 
-      double *domain_data[1];
-      double **collection_data[1] = {domain_data};
+      double *collection_data[1];
 
       for ( int i = 0; i < nbr_fields; ++i ) {
 
-        domain_data[0] = recv_data;
+        collection_data[0] = recv_data;
         yac_cget(field_ids[i], 1, collection_data, &info, &err);
 
         if (info > 0 && info < 7 ) {
@@ -257,19 +255,17 @@ int main () {
 
 /* ----------------------------------------------------------------------- */
 
-int set_connectivity ( int comp_id,
-                       int * subdomain_id,
-                       int block_size[2],
-                       int block_pos[2],
-                       int nbr_procs[2],
-                       int rank,
-                       int cyclic[2],
-                       int nbr_points[2],
-                       int nbr_cells[2],
-                       int NUM_CELLS_X,
-                       int NUM_CELLS_Y ) {
-
-  int domain_id;
+void set_connectivity ( int comp_id,
+                        int grid_id,
+                        int block_size[2],
+                        int block_pos[2],
+                        int nbr_procs[2],
+                        int rank,
+                        int cyclic[2],
+                        int nbr_points[2],
+                        int nbr_cells[2],
+                        int NUM_CELLS_X,
+                        int NUM_CELLS_Y ) {
 
   int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
   int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
@@ -379,20 +375,27 @@ int set_connectivity ( int comp_id,
   local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + nbr_points[0]-2] =
             local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0] - 2];
 
-  yac_cdef_index_location ( *subdomain_id, nbr_cells[1]*nbr_cells[0], CELL,
-                            local_global_cell_id, local_global_cell_id_rank );
+  int * cell_core_mask =
+    xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*cell_core_mask));
+  int * corner_core_mask =
+    xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*corner_core_mask));
 
-  yac_cdef_index_location ( *subdomain_id, nbr_points[1]*nbr_points[0], CORNER,
-                            local_global_corner_id, local_global_corner_id_rank );
+  for (int i = 0; i < nbr_cells[1]*nbr_cells[0]; ++i)
+    cell_core_mask[i] = local_global_cell_id_rank[i] == -1;
+  for (int i = 0; i < nbr_points[1]*nbr_points[0]; ++i)
+    corner_core_mask[i] = local_global_corner_id_rank[i] == -1;
 
-  yac_cconnect_subdomains ( comp_id, 1, subdomain_id, &domain_id );
+  yac_cset_global_index(local_global_cell_id, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(local_global_corner_id, CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
 
+  free(corner_core_mask);
+  free(cell_core_mask);
   free(local_global_corner_id_rank);
   free(local_global_corner_id);
   free(local_global_cell_id_rank);
   free(local_global_cell_id);
-
-  return domain_id;
 }
 
 /* ----------------------------------------------------------------------- */
@@ -405,7 +408,7 @@ int set_points_and_elements ( int comp_id,
                               int nbr_cells[2],
                               int NUM_CELLS_X,
                               int NUM_CELLS_Y,
-                              int * subdomain_id ) {
+                              int * grid_id ) {
 
   double * global_x_vertices = xmalloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
   double * global_y_vertices = xmalloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
@@ -434,11 +437,9 @@ int set_points_and_elements ( int comp_id,
     y_points -= 1;
   }
 
-  yac_cdef_subdomain ( comp_id, "grid1", subdomain_id );
+  yac_cdef_grid_reg2d ( "grid1", nbr_points, cyclic, x_vertices, y_vertices, grid_id);
 
-  yac_cdef_elements_reg2d ( *subdomain_id, nbr_points, cyclic, x_vertices, y_vertices);
-
-  yac_cdef_points_reg2d ( *subdomain_id, nbr_cells, CELL, x_points, y_points, &point_id );
+  yac_cdef_points_reg2d ( *grid_id, nbr_cells, CELL, x_points, y_points, &point_id );
 
   free(global_x_vertices);
   free(global_y_vertices);
@@ -450,7 +451,7 @@ int set_points_and_elements ( int comp_id,
 /* ----------------------------------------------------------------------- */
 
 int set_fields ( int comp_id,
-                 int domain_id,
+                 int grid_id,
                  int point_id ) {
 
   int xml_comp_id        = yac_xml_get_component_id_by_component_name ( "IOSERVER" );
@@ -477,7 +478,7 @@ int set_fields ( int comp_id,
         field_index++;
         const char * xml_transient_standard_name =
             yac_xml_get_transient_standard_name_by_transient_id ( xml_transient_id );
-        yac_cdef_field ( xml_transient_standard_name, comp_id, domain_id, &point_id, NULL, 1, &field_id );
+        yac_cdef_field ( xml_transient_standard_name, comp_id, grid_id, &point_id, 1, &field_id );
         printf("defined field with standard name %s \n", xml_transient_standard_name);
       }
     }

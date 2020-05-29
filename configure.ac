@@ -609,7 +609,6 @@ AC_CONFIG_FILES([
         tests/test_couple_config_parallel3.sh
         tests/test_def_comps.sh
         tests/test_def_datetime.sh
-        tests/test_def_elements.sh
         tests/test_def_grid.sh
         tests/test_def_points.sh
         tests/test_dist_grid_pair_parallel.sh

@@ -49,7 +49,6 @@
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
-#define NBR_SUBDOMAIN_IDS 1
 
 int main () {
 
@@ -76,8 +75,6 @@ int main () {
   char * comp_name = "dummy_atmosphere";
   char * grid_name = "dummy_atmosphere_grid";
 
-  const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
-
   const int nbr_cells = NBR_CELLS;
   const int nbr_vertices = NBR_VERTICES;
   int nbr_vertices_per_cell[NBR_CELLS];
@@ -86,15 +83,12 @@ int main () {
   int comp_id;
 
   int cell_point_ids[1];
-  int cell_mask_ids[1];
 
-  int domain_id;
-  int subdomain_id;
-  int subdomain_ids[NBR_SUBDOMAIN_IDS];
+  int grid_id;
 
   int nbr_fields;
   int global_index[NBR_CELLS];
-  int owner_local[NBR_CELLS];
+  int cell_core_mask[NBR_CELLS];
 
   double * buffer;
   double * buffer_lon;
@@ -136,12 +130,6 @@ int main () {
 
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
-  // Announce one subdomain (patch) to the coupler
-
-  yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
-
-  subdomain_ids[0] = subdomain_id;
-
   buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
   buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
   cell_to_vertex = xmalloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
@@ -174,20 +162,31 @@ int main () {
 
   // Description of elements, here as unstructured grid
 
-  yac_cdef_elements_unstruct ( subdomain_id,
-                               nbr_vertices,
-                               nbr_cells,
-                               nbr_vertices_per_cell,
-                               buffer_lon,
-                               buffer_lat,
-                               cell_to_vertex );
+  yac_cdef_grid_unstruct ( grid_name,
+                           nbr_vertices,
+                           nbr_cells,
+                           nbr_vertices_per_cell,
+                           buffer_lon,
+                           buffer_lat,
+                           cell_to_vertex,
+                           &grid_id );
+
+  // Decomposition information
+
+  for ( i = 0; i < nbr_cells; ++i ) {
+    global_index[i] = i;
+    cell_core_mask[i] = 1;
+  }
+
+  yac_cset_global_index(global_index, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
 
   // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
   buffer_lon[0] = 0.0; buffer_lat[0] =  0.5;
   buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
 
-  yac_cdef_points_unstruct ( subdomain_id,
+  yac_cdef_points_unstruct ( grid_id,
                              nbr_cells,
                              CELL,
                              buffer_lon,
@@ -197,26 +196,6 @@ int main () {
   free ( buffer_lon );
   free ( buffer_lat );
 
-  // Decomposition information
-
-  for ( i = 0; i < nbr_cells; ++i ) {
-    global_index[i] = i;
-    owner_local[i] = -1;
-  }
-
-  yac_cdef_index_location ( subdomain_id,
-                            nbr_cells,
-                            CELL,
-                            global_index,
-                            owner_local );
-
-  // Connect subdomains
-
-  yac_cconnect_subdomains ( comp_id,
-                            nbr_subdomain_ids,
-                            subdomain_ids,
-                            &domain_id );
-
   // Mask generation
 
   cell_mask = xmalloc (nbr_cells * sizeof(*cell_mask));
@@ -224,9 +203,7 @@ int main () {
   for ( i = 0; i < nbr_cells; ++i )
     cell_mask[i] = 1;
 
-  yac_cdef_mask ( cell_mask,
-                  cell_point_ids[0],
-                  &cell_mask_ids[0] );
+  yac_cset_mask ( cell_mask, cell_point_ids[0] );
 
   free (cell_mask);
 
@@ -235,9 +212,8 @@ int main () {
   for ( i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     domain_id,
+                     grid_id,
                      cell_point_ids,
-                     cell_mask_ids,
                      1,
                      &field_id[i] );
 
@@ -294,13 +270,11 @@ int main () {
 
   {
     double *point_set_data[5];
-    double **domain_data[5];
-    double ***collection_data[5];
+    double **collection_data[5];
 
     for (int j = 0; j < 5; ++j) {
       point_set_data[j] = buffer + j * nbr_cells;
-      domain_data[j] = &(point_set_data[j]);
-      collection_data[j] = &(domain_data[j]);
+      collection_data[j] = &(point_set_data[j]);
     }
 
     // meridional wind stress
@@ -355,12 +329,10 @@ int main () {
   // -------------------------
 
   {
-    double *domain_data[5];
-    double **collection_data[5];
+    double *collection_data[5];
 
     for (int j = 0; j < 5; ++j) {
-      domain_data[j] = buffer + j * nbr_cells;
-      collection_data[j] = &(domain_data[j]);
+      collection_data[j] = buffer + j * nbr_cells;
     }
 
     // SST

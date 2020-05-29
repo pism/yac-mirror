@@ -125,6 +125,8 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct(
 void yac_basic_grid_data_get_cell(
   struct basic_grid_data * grid, size_t cell_idx, struct grid_cell * cell);
 
+void yac_basic_grid_free(struct basic_grid grid);
+
 void yac_basic_grid_data_free(struct basic_grid_data grid);
 
 // forward declaration required by grid_vtable

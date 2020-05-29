@@ -51,63 +51,163 @@ program test_def_subdomain
 
   use utest
   use mo_yac_finterface, only : yac_fdef_comp, &
-                                yac_fdef_subdomain, YAC_MAX_CHARLEN
+                                yac_fdef_grid
+
   implicit none
 
   integer :: comp_id
-  integer :: subdomain_id(2)
+  integer :: grid_id
+  
+  integer, parameter :: nbr_vertices          = 6
+  integer, parameter :: nbr_vertices_2d(2)    = (/3,2/)
+  integer, parameter :: cyclic(2)             = (/0,0/)
+  integer, parameter :: nbr_cells             = 2
+  integer, parameter :: nbr_vertices_per_cell = 4
+  integer, parameter :: nbr_connections       = 7
 
-  integer, parameter :: ndim = 3
+  integer            :: nbr_vertices_per_cell_nu(nbr_cells)
+  integer            :: cell_to_vertex_nu(nbr_connections)
 
-  character(len=YAC_MAX_CHARLEN) :: comp_name
-  character(len=YAC_MAX_CHARLEN) :: grid_name
-  character(len=YAC_MAX_CHARLEN) :: xml_name
-  character(len=YAC_MAX_CHARLEN) :: schema_name
+#ifdef __use_REAL
+  real :: x_vertices(nbr_vertices)
+  real :: y_vertices(nbr_vertices)
+#else
+  double precision :: x_vertices(nbr_vertices)
+  double precision :: y_vertices(nbr_vertices)
+#endif
+
+  integer :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
+  integer :: i
 
   logical  :: result
 
-  call start_test("def_subdomain")
+  call start_test("def_grid")
 
-  subdomain_id = -99
+  call yac_finit ( 'coupling.xml' , 'coupling.xsd' )
 
-  xml_name    = 'coupling.xml'
-  schema_name = 'coupling.xsd'
-  call yac_finit ( xml_name , schema_name )
-
-  comp_name   = 'ICON-ocean'
-  call yac_fdef_comp ( comp_name, comp_id )
+  comp_id = -99
+  call yac_fdef_comp ( 'ICON-ocean', comp_id )
 
 #ifdef VERBOSE
   print *, ' def_comp returned comp_id ', comp_id
 #endif
+  call test ( comp_id /= -99 )
 
-  grid_name = 'name1'
+  ! uniform unstructured grid
 
-  call yac_fdef_subdomain ( comp_id,    &
-                            grid_name,  &
-                            subdomain_id(1) )
+  !  1-------2
+  !  |       |
+  !  |   1   |
+  !  |       |
+  !  3-------4
+  !  |       |
+  !  |   2   |
+  !  |       |
+  !  5-------6
 
-  result = ( subdomain_id(1) /= -99 )
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
 
-  call test ( result )
+  cell_to_vertex(1,1) = 1
+  cell_to_vertex(2,1) = 3
+  cell_to_vertex(3,1) = 4
+  cell_to_vertex(4,1) = 2
+  cell_to_vertex(1,2) = 3
+  cell_to_vertex(2,2) = 5
+  cell_to_vertex(3,2) = 6
+  cell_to_vertex(4,2) = 4
+
+  grid_id = -99
+
+  call yac_fdef_grid ( 'grid1',               &
+                       nbr_vertices,          &
+                       nbr_cells,             &
+                       nbr_vertices_per_cell, &
+                       x_vertices,            &
+                       y_vertices,            &
+                       cell_to_vertex,        &
+                       grid_id )
 
 #ifdef VERBOSE
-  print *, ' def_subdomain returned subdomain_id ', subdomain_id(1)
+  print *, ' def_grid returned grid_id ', grid_id
 #endif
+  call test ( grid_id /= -99 )
 
-  call yac_fdef_subdomain ( comp_id,    &
-                            grid_name,  &
-                            subdomain_id(2) )
+  ! non-uniform unstructured grid
 
-  result = ( subdomain_id(2) /= -99 )
+  !      1
+  !     / \
+  !    / 1 \
+  !   /     \
+  !  2-------3
+  !  |       |
+  !  |   2   |
+  !  |       |
+  !  4-------5
 
-  call test ( result )
+  x_vertices(1) =  0.0; y_vertices(1) =  1.0
+  x_vertices(2) = -0.5; y_vertices(2) =  0.0
+  x_vertices(3) =  0.5; y_vertices(3) =  0.0
+  x_vertices(4) = -0.5; y_vertices(4) = -1.0
+  x_vertices(5) =  0.5; y_vertices(5) = -1.0
+
+  cell_to_vertex_nu(1) = 1
+  cell_to_vertex_nu(2) = 2
+  cell_to_vertex_nu(3) = 3
+  cell_to_vertex_nu(4) = 2
+  cell_to_vertex_nu(5) = 4
+  cell_to_vertex_nu(6) = 5
+  cell_to_vertex_nu(7) = 3
+
+  nbr_vertices_per_cell_nu(1) = 3
+  nbr_vertices_per_cell_nu(2) = 4
+
+  call yac_fdef_grid ( 'grid2',                  &
+                       nbr_vertices,             &
+                       nbr_cells,                &
+                       nbr_connections,          &
+                       nbr_vertices_per_cell_nu, &
+                       x_vertices,               &
+                       y_vertices,               &
+                       cell_to_vertex_nu,        &
+                       grid_id )
 
 #ifdef VERBOSE
-  print *, ' def_subdomain returned subdomain_id ', subdomain_id(2)
+  print *, ' def_grid returned grid_id ', grid_id
 #endif
+  call test ( grid_id /= -99 )
 
-  call yac_ffinalize ( );
+  ! regular 2d grid
+
+  !  3-------4-------5
+  !  |       |       |
+  !  |   0   |   1   |
+  !  |       |       |
+  !  0-------1-------2
+
+  x_vertices(1) = 0.0
+  x_vertices(2) = 1.0
+  x_vertices(3) = 2.0
+  y_vertices(1) = 0.0
+  y_vertices(2) = 1.0
+
+  call yac_fdef_grid ( 'grid3',         &
+                       nbr_vertices_2d, &
+                       cyclic,          &
+                       x_vertices,      &
+                       y_vertices,      &
+                       grid_id )
+
+#ifdef VERBOSE
+  print *, ' def_grid returned grid_id ', grid_id
+#endif
+  call test ( grid_id /= -99 )
+
+  call yac_ffinalize
 
   call stop_test
 

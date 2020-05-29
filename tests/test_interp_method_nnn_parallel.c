@@ -247,25 +247,28 @@ static void source_main(MPI_Comm global_comm,
 
         // check generated interpolation
         {
-          double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-          double *** src_data = &src_fields;
+          double *** src_data = xmalloc(collection_size * sizeof(*src_data));
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
                ++collection_idx) {
-            double * src_field =
-              xmalloc(grid_data->num_vertices * sizeof(*src_field));
+            // only one field
+            src_data[collection_idx] = xmalloc(1 * sizeof(**src_data));
+            src_data[collection_idx][0] =
+              xmalloc(grid_data->num_vertices * sizeof(***src_data));
             for (size_t i = 0; i < grid_data->num_vertices; ++i)
-              src_field[i] = (double)(grid_data->vertex_ids[i]) +
-                             (double)(collection_idx * 49);
-            src_fields[collection_idx] = src_field;
+              src_data[collection_idx][0][i] =
+                (double)(grid_data->vertex_ids[i]) +
+                (double)(collection_idx * 49);
           }
 
           yac_interpolation_execute(interpolation, src_data, NULL);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
-               ++collection_idx)
-            free(src_fields[collection_idx]);
-          free(src_fields);
+               ++collection_idx) {
+            free(src_data[collection_idx][0]);
+            free(src_data[collection_idx]);
+          }
+          free(src_data);
         }
 
         yac_interpolation_delete(interpolation);

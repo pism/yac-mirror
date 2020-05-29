@@ -118,11 +118,9 @@ int main () {
   int num_fields = 2;
   int global_comp_id;
   int cell_point_id;
-  int mask_id;
 
   int field_ids[2];
-  int domain_id;
-  int subdomain_id;
+  int grid_id;
 
   struct component * component;
 
@@ -173,33 +171,40 @@ int main () {
     y_center[i] /= YAC_RAD;
   }
 
-  yac_cdef_subdomain ( comp_id, "icon_grid", &subdomain_id );
+  yac_cdef_grid_unstruct(
+    "icon_grid", num_vertices, num_cells, num_vertices_per_cell,
+    x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
-  yac_cdef_elements_unstruct(subdomain_id, num_vertices, num_cells,
-                             num_vertices_per_cell, x_vertices, y_vertices,
-                             cell_to_vertex);
-  yac_cdef_points_unstruct(subdomain_id, num_cells, CELL, x_center, y_center,
-                           &cell_point_id );
-  yac_cdef_index_location(subdomain_id, num_cells, CELL, global_cell_id,
-                          global_cell_id_rank);
-  yac_cconnect_subdomains(comp_id, 1, &subdomain_id, &domain_id);
-  yac_cdef_mask(cell_mask, cell_point_id, &mask_id);
+  int * cell_core_mask = xmalloc(num_cells * sizeof(*cell_core_mask));
+  int * corner_core_mask = xmalloc(num_vertices * sizeof(*corner_core_mask));
+  for (int i = 0; i < num_cells; ++i)
+    cell_core_mask[i] = global_cell_id_rank[i] == -1;
+  for (int i = 0; i < num_vertices; ++i)
+    corner_core_mask[i] = global_corner_id_rank[i] == -1;
+
+  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+
+  yac_cdef_points_unstruct(
+    grid_id, num_cells, CELL, x_center, y_center, &cell_point_id );
 
   /* Field definition for the first component (ICON-atmosphere) */
 
   component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
  
-  num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+  num_fields =
+    yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
   
 #ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
+  printf (". main: number of fields in component %i is %i\n",
+          global_comp_id, num_fields);
 #endif
 
-  yac_cdef_field(fieldName[0], comp_id, domain_id, &cell_point_id, &mask_id, 1,
-                 &field_ids[0]);
-  yac_cdef_field(fieldName[1], comp_id, domain_id, &cell_point_id, &mask_id, 1,
-                 &field_ids[1]);
+  yac_cdef_field(
+    fieldName[0], comp_id, grid_id, &cell_point_id, 1, &field_ids[0]);
+  yac_cdef_field(
+    fieldName[1], comp_id, grid_id, &cell_point_id, 1, &field_ids[1]);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -272,18 +277,15 @@ int main () {
 
   {
     double *point_set_data[1];
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double **collection_data[1] = {point_set_data};
 
     point_set_data[0] = cell_out;
     yac_cput(field_ids[0], 1, collection_data, &info, &err);
   }
 
   {
-    double *domain_data[1];
-    double **collection_data[1] = {domain_data};
+    double *collection_data[1] = {conserv_in};
 
-    domain_data[0] = conserv_in;
     yac_cget(field_ids[1], 1, collection_data, &info, &err);
   }
 
@@ -309,14 +311,14 @@ int main () {
   vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
   vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, num_cells);
-  vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,
-                              "vertex_is_on_rank");
-  vtk_write_point_scalars_int(vtk_file, global_corner_id, num_vertices,
-                              "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, num_cells,
-                             "cell_is_on_rank");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
-                             "global_cell_id");
+  vtk_write_point_scalars_int(
+    vtk_file, corner_core_mask, num_vertices, "corner_core_mask");
+  vtk_write_point_scalars_int(
+    vtk_file, global_corner_id, num_vertices, "global_corner_id");
+  vtk_write_cell_scalars_int(
+    vtk_file, cell_core_mask, num_cells, "cell_core_mask");
+  vtk_write_cell_scalars_int(
+    vtk_file, global_cell_id, num_cells, "global_cell_id");
 
   vtk_write_cell_scalars_double(vtk_file, conserv_in, num_cells, "conserv_in");
 
@@ -338,8 +340,10 @@ int main () {
   free(y_vertices);
   free(cell_mask);
   free(global_cell_id);
+  free(cell_core_mask);
   free(global_cell_id_rank);
   free(global_corner_id);
+  free(corner_core_mask);
   free(global_corner_id_rank);
   free(conserv_in);
   free(cell_out);

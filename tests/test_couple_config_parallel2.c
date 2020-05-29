@@ -51,6 +51,7 @@
 #include <mpi.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "yacpar.h"
 #include "xml/config_xml.h"
@@ -244,76 +245,47 @@ int main (void) {
       component_comm = yac_component_get_communicator(component);
       comp_rank = yac_get_comm_rank(component_comm);
 
-      struct grid * grid[4];
-      unsigned num_cells[2] = {1,1};
-      unsigned cyclic[2] = {0,0};
+      size_t num_vertices[2] = {2,2};
+      int cyclic[2] = {0,0};
       double coordinates_x[2];
       double coordinates_y[4][2] = {{0,1},{1,2},{2,3},{3,4}};
 
       coordinates_x[0] = comp_rank;
       coordinates_x[1] = comp_rank + 1;
 
-      for (unsigned i = 0; i < 4; ++i)
-        grid[i] = yac_reg2d_grid_new(coordinates_x, coordinates_y[i], num_cells,
-                                     cyclic);
+      yac_int global_cell_ids[1] = {comp_rank};
+      yac_int global_corner_ids[4] =
+        {4 * comp_rank + 0, 4 * comp_rank + 1,
+         4 * comp_rank + 2, 4 * comp_rank + 3};
+      int cell_core_mask[1] = {1};
+      int corner_core_mask[4] = {1,1,1,1};
 
-      struct subdomain subdomain[2][4];
-      int global_cell_ids = comp_rank;
-      unsigned cell_is_on_rank = -1;
-      int global_corner_ids[4] = {4 * comp_rank + 0, 4 * comp_rank + 1,
-                                  4 * comp_rank + 2, 4 * comp_rank + 3};
-      unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
-
-      for (unsigned i = 0; i < 4; ++i) {
-        yac_init_subdomain_unstruct(&subdomain[0][i],
-                                    grid[field_configuration[tgt_config][comp_rank][i][0]],
-                                    component_comm, global_corner_ids,
-                                    corner_is_on_rank, &global_cell_ids,
-                                    &cell_is_on_rank, NULL, NULL);
-        yac_init_subdomain_unstruct(&subdomain[1][i],
-                                    grid[field_configuration[src_config][comp_rank][i][0]],
-                                    component_comm, global_corner_ids,
-                                    corner_is_on_rank, &global_cell_ids,
-                                    &cell_is_on_rank, NULL, NULL);
-      }
-
-      struct domain domain[2][4];
-      struct subdomain * subdomains[2][4][1] = {{{subdomain[0]+0},
-                                                 {subdomain[0]+1},
-                                                 {subdomain[0]+2},
-                                                 {subdomain[0]+3}},
-                                                {{subdomain[1]+0},
-                                                 {subdomain[1]+1},
-                                                 {subdomain[1]+2},
-                                                 {subdomain[1]+3}}};
-      char domain_names[2][4][1024];
+      struct basic_grid grid[2][4];
+      char grid_names[2][4][1024];
 
       for (unsigned i = 0; i < 4; ++i) {
-
-        sprintf(domain_names[0][i], "grid_%u_in", i+1);
-        yac_init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
-                        domain_names[0][i]);
-
-        sprintf(domain_names[1][i], "grid_%u_out", i+1);
-        yac_init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
-                        domain_names[1][i]);
+        for (unsigned j = 0; j < 2; ++j) {
+          sprintf(grid_names[j][i], "grid_%u_%s", i+1, (j == 0)?"in":"out");
+          grid[j][i].name = grid_names[j][i];
+          grid[j][i].data =
+            yac_generate_basic_grid_data_reg_2d(
+              num_vertices, cyclic, coordinates_x,
+              coordinates_y[
+                field_configuration[
+                  (j == 0)?tgt_config:src_config][comp_rank][i][0]]);
+          grid[j][i].data.cell_ids = TO_POINTER(global_cell_ids);
+          grid[j][i].data.vertex_ids = TO_POINTER(global_corner_ids);
+          grid[j][i].data.core_cell_mask = TO_POINTER(cell_core_mask);
+          grid[j][i].data.core_vertex_mask = TO_POINTER(corner_core_mask);
+        }
       }
 
+      struct interp_field interp_fields[4];
       for (unsigned i = 0; i < 4; ++i) {
-        yac_enddef_domain(&domain[0][i]);
-        yac_enddef_domain(&domain[1][i]);
+        interp_fields[i].location = CORNER;
+        interp_fields[i].coordinates = grid[0][i].data.vertex_coordinates;
+        interp_fields[i].mask = NULL;
       }
-
-      struct points points[4];
-      struct points * points_per_subdomain[4][1] = {{&points[0]}, {&points[1]},
-                                                    {&points[2]}, {&points[3]}};
-      struct points ** point_sets[4][1] = {{points_per_subdomain[0]},
-                                           {points_per_subdomain[1]},
-                                           {points_per_subdomain[2]},
-                                           {points_per_subdomain[3]}};
-
-      for (unsigned i = 0; i < 4; ++i)
-        yac_init_points(&points[i], grid[i], CORNER, coordinates_x, coordinates_y[i]);
 
       char field_name_in[8][1024], field_name_out[8][1024];
 
@@ -338,17 +310,17 @@ int main (void) {
 
       for (unsigned i = 0; i < 8; ++i) {
         coupling_fields[0][i] =
-          yac_coupling_field_new(field_name_in[i], component_id,
-                                 // &domain[0][i&3],
-                                 &domain[0][field_configuration[tgt_config][comp_rank][i&3][0]],
-                                 point_sets[field_configuration[tgt_config][comp_rank][i&3][1]],
-                                 NULL, 1);
+          yac_coupling_field_new(
+            field_name_in[i], component_id,
+            &grid[0][field_configuration[tgt_config][comp_rank][i&3][0]],
+            &interp_fields[field_configuration[tgt_config][comp_rank][i&3][1]],
+            1);
         coupling_fields[1][i] =
-          yac_coupling_field_new(field_name_out[i], component_id,
-                                 // &domain[1][i&3],
-                                 &domain[1][field_configuration[src_config][comp_rank][i&3][0]],
-                                 point_sets[field_configuration[src_config][comp_rank][i&3][1]],
-                                 NULL, 1);
+          yac_coupling_field_new(
+            field_name_out[i], component_id,
+            &grid[1][field_configuration[src_config][comp_rank][i&3][0]],
+            &interp_fields[field_configuration[src_config][comp_rank][i&3][1]],
+            1);
       }
 
       yac_setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
@@ -366,18 +338,9 @@ int main (void) {
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 8; ++j)
           yac_coupling_field_delete(coupling_fields[i][j]);
-
       for (unsigned i = 0; i < 4; ++i)
-        yac_free_points(&points[i]);
-
-      for (unsigned i = 0; i < 4; ++i) {
-        yac_free_domain(&domain[0][i]);
-        yac_free_domain(&domain[1][i]);
-      }
-
-      for (unsigned i = 0; i < 4; ++i)
-        yac_delete_grid(grid[i]);
-
+        for (unsigned j = 0; j < 2; ++j)
+          yac_basic_grid_data_free(grid[j][i].data);
       yac_component_delete(component);
 
       yac_free_couple_config();

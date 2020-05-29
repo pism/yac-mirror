@@ -248,8 +248,9 @@ static void test1() {
 
       // check generated interpolation
       if (is_source) {
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
@@ -261,15 +262,15 @@ static void test1() {
                 (double)(src_grid_data->cell_ids[i] + 1) +
                 (double)(collection_idx * 4):
                 -1.0;
-          src_fields[collection_idx] = src_field;
+          src_data[collection_idx][0] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+          free(src_data[collection_idx]);
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[1] = {2.5};
@@ -455,28 +456,30 @@ static void test2() {
 
       // check generated interpolation
       if (is_source) {
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
-          double * src_field =
-            xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+          src_data[collection_idx][0] =
+            xmalloc(src_grid_data->num_cells * sizeof(***src_data));
           for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-            src_field[i] =
+            src_data[collection_idx][0][i] =
               (src_grid_data->core_cell_mask[i])?
                 (double)(src_grid_data->cell_ids[i] + 1) +
                 (double)(collection_idx * 4):
                 -1.0;
-          src_fields[collection_idx] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
+          free(src_data[collection_idx]);
+        }
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[1] = {2.5};
@@ -677,28 +680,30 @@ static void test3() {
 
       // check generated interpolation
       if (is_source) {
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
-          double * src_field =
-            xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+          src_data[collection_idx][0] =
+            xmalloc(src_grid_data->num_cells * sizeof(***src_data));
           for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-            src_field[i] =
+            src_data[collection_idx][0][i] =
               (src_grid_data->core_cell_mask[i])?
                 (double)(src_grid_data->cell_ids[i] + 1) +
                 (double)(collection_idx * 9):
                 -1.0;
-          src_fields[collection_idx] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
+          free(src_data[collection_idx]);
+        }
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[4] = {3,4,6,7};
@@ -939,28 +944,30 @@ static void test4() {
 
         // check generated interpolation
         if (is_source) {
-          double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-          double *** src_data = &src_fields;
+          double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+          for (size_t i = 0; i < collection_size; ++i)
+            src_data[i] = xmalloc(1 * sizeof(**src_data));
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
                ++collection_idx) {
-            double * src_field =
-              xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+            src_data[collection_idx][0] =
+              xmalloc(src_grid_data->num_cells * sizeof(***src_data));
             for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-              src_field[i] =
+              src_data[collection_idx][0][i] =
                 (src_grid_data->core_cell_mask[i])?
                   (double)(src_grid_data->cell_ids[i]) +
                   (double)(collection_idx * 16):
                   -1.0;
-            src_fields[collection_idx] = src_field;
           }
 
           yac_interpolation_execute_put(interpolation, src_data);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
-               ++collection_idx)
-            free(src_fields[collection_idx]);
-          free(src_fields);
+               ++collection_idx) {
+            free(src_data[collection_idx][0]);
+            free(src_data[collection_idx]);
+          }
+          free(src_data);
         }
         if (is_target) {
           // [norm_idx][partial_coverage][tgt_idx]
@@ -1238,28 +1245,30 @@ static void test5() {
 
         // check generated interpolation
         if (is_source) {
-          double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-          double *** src_data = &src_fields;
+          double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+          for (size_t i = 0; i < collection_size; ++i)
+            src_data[i] = xmalloc(1 * sizeof(**src_data));
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
                ++collection_idx) {
-            double * src_field =
-              xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+            src_data[collection_idx][0] =
+              xmalloc(src_grid_data->num_cells * sizeof(***src_data));
             for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-              src_field[i] =
+              src_data[collection_idx][0][i] =
                 (src_grid_data->core_cell_mask[i])?
                   (double)(src_grid_data->cell_ids[i]) +
                   (double)(collection_idx * 16):
                   -1.0;
-            src_fields[collection_idx] = src_field;
           }
 
           yac_interpolation_execute_put(interpolation, src_data);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
-               ++collection_idx)
-            free(src_fields[collection_idx]);
-          free(src_fields);
+               ++collection_idx) {
+            free(src_data[collection_idx][0]);
+            free(src_data[collection_idx]);
+          }
+          free(src_data);
         }
         if (is_target) {
           // [norm_idx][partial_coverage][tgt_idx]
@@ -1482,8 +1491,10 @@ static void test6() {
           {0,0,0, 1,1,1, 2,2,2},
           {0,1,2, 0,1,2, 0,1,2},
           {0,1,2, 1,2,3, 2,3,4}};
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
@@ -1493,15 +1504,15 @@ static void test6() {
             src_field[i] =
               (src_grid_data->core_cell_mask[i])?
                 global_field_data[t][src_grid_data->cell_ids[i]]:-1.0;
-          src_fields[collection_idx] = src_field;
+          src_data[collection_idx][0] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+          free(src_data[collection_idx]);
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[NUM_TESTS][4] = {
@@ -1719,26 +1730,28 @@ static void test7() {
           {0,0,0, 1,1,1, 2,2,2},
           {0,1,2, 0,1,2, 0,1,2},
           {0,1,2, 1,2,3, 2,3,4}};
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
-          double * src_field =
-            xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+          src_data[collection_idx][0] =
+            xmalloc(src_grid_data->num_cells * sizeof(***src_data));
           for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-            src_field[i] =
+            src_data[collection_idx][0][i] =
               (src_grid_data->core_cell_mask[i])?
                 global_field_data[t][src_grid_data->cell_ids[i]]:-1.0;
-          src_fields[collection_idx] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
+          free(src_data[collection_idx]);
+        }
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[NUM_TESTS][4] = {
@@ -1971,26 +1984,28 @@ static void test8() {
             0.50,0.75,1.00,1.25,1.50,
             0.75,1.00,1.25,1.50,1.75,
             1.00,1.25,1.50,1.75,2.00}};
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
-          double * src_field =
-            xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+          src_data[collection_idx][0] =
+            xmalloc(src_grid_data->num_cells * sizeof(***src_data));
           for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-            src_field[i] =
+            src_data[collection_idx][0][i] =
               (src_grid_data->core_cell_mask[i])?
                 global_field_data[t][src_grid_data->cell_ids[i]]:-1.0;
-          src_fields[collection_idx] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
+          free(src_data[collection_idx]);
+        }
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[NUM_TESTS][25] =
@@ -2267,28 +2282,30 @@ static void test9() {
 
       // check generated interpolation
       if (is_source) {
-        double ** src_fields = xmalloc(collection_size * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+        for (size_t i = 0; i < collection_size; ++i)
+          src_data[i] = xmalloc(1 * sizeof(**src_data));
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
-          double * src_field =
-            xmalloc(src_grid_data->num_cells * sizeof(*src_field));
+          src_data[collection_idx][0] =
+            xmalloc(src_grid_data->num_cells * sizeof(***src_data));
           for (size_t i = 0; i < src_grid_data->num_cells; ++i)
-            src_field[i] =
+            src_data[collection_idx][0][i] =
               (src_grid_data->core_cell_mask[i])?
                 (double)(src_grid_data->cell_ids[i]) +
                 (double)(collection_idx * 30):
                 -1.0;
-          src_fields[collection_idx] = src_field;
         }
 
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
-          free(src_fields[collection_idx]);
-        free(src_fields);
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
+          free(src_data[collection_idx]);
+        }
+        free(src_data);
       }
       if (is_target) {
         double ref_tgt_field[30] = {

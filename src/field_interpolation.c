@@ -70,35 +70,17 @@ struct field_interpolation * yac_field_interpolation_new(
 //                 [pointset_idx]
 //                 [local_idx]
 void yac_put_field(struct field_interpolation * interpolation,
-                   double **** data, int collection_size) {
+                   double *** src_data, int collection_size) {
 
-  double ** src_fields = xmalloc((size_t)collection_size * sizeof(*src_fields));
-
-  // we currently only allow one subdomain and one pointset
-  for (int i = 0; i < collection_size; ++i) src_fields[i] = data[i][0][0];
-
-  // src_fields dimensions [field index]
-  //                       [collection_idx]
-  //                       [local_idx]
-  yac_interpolation_execute_put(interpolation->interpolation, &src_fields);
-
-  free(src_fields);
+  yac_interpolation_execute_put(interpolation->interpolation, src_data);
 }
 
 // data dimensions [collection_idx]
-//                 [subdomain_idx]
 //                 [local_idx]
 void yac_get_field(struct field_interpolation * interpolation,
-                   double *** data, int collection_size) {
+                   double ** tgt_data, int collection_size) {
 
-  double ** tgt_fields = xmalloc((size_t)collection_size * sizeof(*tgt_fields));
-
-  // we currently only allow one subdomain
-  for (int i = 0; i < collection_size; ++i) tgt_fields[i] = data[i][0];
-
-  yac_interpolation_execute_get(interpolation->interpolation, tgt_fields);
-
-  free(tgt_fields);
+  yac_interpolation_execute_get(interpolation->interpolation, tgt_data);
 }
 
 // source data dimensions [collection_idx]
@@ -109,24 +91,11 @@ void yac_get_field(struct field_interpolation * interpolation,
 //                        [subdomain_idx]
 //                        [local_idx]
 void yac_exchange_field(
-  struct field_interpolation * interpolation, double **** source_data,
-  double *** target_data, int collection_size) {
-
-  double ** src_fields = xmalloc((size_t)collection_size * sizeof(*src_fields));
-  double ** tgt_fields = xmalloc((size_t)collection_size * sizeof(*tgt_fields));
-
-  for (int i = 0; i < collection_size; ++i) {
-    // we currently only allow one subdomain and one pointset
-    src_fields[i] = source_data[i][0][0];
-    // we currently only allow one subdomain
-    tgt_fields[i] = target_data[i][0];
-  }
+  struct field_interpolation * interpolation, double *** src_data,
+  double ** tgt_data, int collection_size) {
 
   yac_interpolation_execute(
-    interpolation->interpolation, &src_fields, tgt_fields);
-
-  free(tgt_fields);
-  free(src_fields);
+    interpolation->interpolation, src_data, tgt_data);
 }
 
 void yac_delete_field_interpolation(

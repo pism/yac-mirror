@@ -87,7 +87,8 @@ size_t get_redist_field_size(
 }
 
 static struct interp_field redistribute_interp_field(
-  struct interp_field interp_field, struct dist_grid * grid, MPI_Comm comm) {
+  struct interp_field const interp_field, struct dist_grid * grid,
+  MPI_Comm comm) {
 
   size_t redist_field_size =
     get_redist_field_size(grid, interp_field.location);
@@ -139,8 +140,8 @@ static struct interp_field redistribute_interp_field(
 
 struct interp_grid * yac_interp_grid_new(
   struct dist_grid_pair * grid_pair, int src_grid_id, int tgt_grid_id,
-  size_t num_src_fields, struct interp_field * src_fields,
-  struct interp_field tgt_field) {
+  size_t num_src_fields, struct interp_field const * src_fields,
+  struct interp_field const tgt_field) {
 
   struct interp_grid * interp_grid =
     xmalloc(1 * sizeof(*interp_grid) + num_src_fields * sizeof(*src_fields));

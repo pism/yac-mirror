@@ -199,37 +199,9 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Elementary definition of the grid.
-
-     @param[in] comp_id        - local component ID (from yac_cdef_comp), handle to the component struct
-     @param[in] subdomain_name - name of the complete grid
-     @param[in] subdomain_id   - returned handle to the subdomain struct
-*/
-
-     void yac_cdef_subdomain ( int const comp_id,
-                               const char * subdomain_name,
-                               int * subdomain_id );
-
-/* -------------------------------------------------------------------------------- */
-
-/** Connect grid elements
-
-     @param[in] comp_id           - local component ID (from yac_cdef_comp), handle to the component struct
-     @param[in] nbr_subdomain_ids - number of subdomains that have to be glued together
-     @param[in] subdomain_ids     - array of grid id from def_subdomain that have to be glued together
-     @param[in] domain_id         -
-*/
-
-     void yac_cconnect_subdomains ( int const comp_id,
-                                    int const nbr_subdomain_ids,
-                                    int const *subdomain_ids,
-                                    int * domain_id );
-
-/* -------------------------------------------------------------------------------- */
-
 /** Definition of a set of points for 2D regular grids.
 
-     @param[in] subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] grid_id      - handle to the grid struct (returned from yac_cdef_grid)
      @param[in] nbr_points   - number of points
      @param[in] location     - location of points [edge|vertex|center]
      @param[in] x_points     - array of point longitudes
@@ -237,7 +209,7 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] point_id     - returned handle to the points struct
 */
 
-     void yac_cdef_points_reg2d ( int const subdomain_id,
+     void yac_cdef_points_reg2d ( int const grid_id,
                                   int const *nbr_points,
                                   int const location,
                                   double const *x_points,
@@ -248,7 +220,7 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of a set of points for 2D unstructured grids.
 
-     @param[in] subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] grid_id      - handle to the grid struct (returned from yac_cdef_grid)
      @param[in] nbr_points   - number of points
      @param[in] location     - location of points [edge|vertex|center]
      @param[in] x_points     - array of point longitudes
@@ -256,52 +228,12 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] point_id     - returned handle to the points struct
 */
 
-     void yac_cdef_points_unstruct ( int const subdomain_id,
+     void yac_cdef_points_unstruct ( int const grid_id,
                                      int const nbr_points,
                                      int const location,
                                      double const *x_points,
                                      double const *y_points,
                                      int *point_id );
-
-/* -------------------------------------------------------------------------------- */
-
-/** Definition of a set of elements for an unstructured grid.
-
-     @param[in] subdomain_id             - handle to the grid struct (returned from yac_cdef_subdomain)
-     @param[in] nbr_vertices             - number of vertices
-     @param[in] nbr_cells                - number of cells
-     @param[in] num_vertices_per_cell_in - array containing the number of vertices for each cell
-     @param[in] x_vertices               - array of vertex longitudes
-     @param[in] y_vertices               - array of vertex latitudes
-     @param[in] cell_to_vertex_in        - connectivity of vertices belonging to cells\n
-                                         (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-
-*/
-
-     void yac_cdef_elements_unstruct ( int const subdomain_id,
-                                       int const nbr_vertices,
-                                       int const nbr_cells,
-                                       int *num_vertices_per_cell_in,
-                                       double *x_vertices,
-                                       double *y_vertices,
-                                       int *cell_to_vertex_in );
-
-/* -------------------------------------------------------------------------------- */
-
-/** Definition of a set of elements for a 2d regular grid.
-
-     @param[in] subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
-     @param[in] nbr_vertices          - 2d array containing the number of vertices in each dimension
-     @param[in] cyclic                - 2d array containing information about cyclic behaviour in each dimension
-     @param[in] x_vertices            - array of vertex longitudes
-     @param[in] y_vertices            - array of vertex latitudes
-
-*/
-     void yac_cdef_elements_reg2d ( int const subdomain_id,
-                                    int const nbr_vertices[2],
-                                    int const cyclic[2],
-                                    double *x_vertices,
-                                    double *y_vertices );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -382,7 +314,7 @@ extern int const YAC_LOCATION_EDGE;
 */
 
      void yac_cset_global_index ( int const * global_index,
-                                  int const location,
+                                  int location,
                                   int grid_id);
 
 /* -------------------------------------------------------------------------------- */
@@ -399,40 +331,19 @@ extern int const YAC_LOCATION_EDGE;
 */
 
      void yac_cset_core_mask ( int const * core_mask,
-                               int const location,
+                               int location,
                                int grid_id);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of the mask
+/** Set the mask for a pointset
 
      @param[in] mask         - mask: 0 for invalid, 1 for valid cells
      @param[in] points_id    - id of points/cells, which the mask is associated to
-     @param[in] mask_id      - returned handle to mask struct
 */
 
-     void yac_cdef_mask ( int const * mask,
-                          int points_id,
-                          int * mask_id );
-
-/* -------------------------------------------------------------------------------- */
-
-/** Definition of the logical process number where the inner point or cell is located
-
-     Local points are marked with their local rank, halo point are marked with the rank
-     of the original location.
-
-     @param[in] subdomain_id      - handle to the grid struct (returned from yac_cdef_subdomain)
-     @param[in] nbr_entries       - number of values in index_location
-     @param[in] location          -
-     @param[in] global_index      -
-     @param[in] global_index_rank -
-*/
-     void yac_cdef_index_location ( int const subdomain_id,
-                                    int const nbr_entries,
-                                    int const location,
-                                    int const * global_index,
-                                    int const * global_index_rank);
+     void yac_cset_mask ( int const * mask,
+                          int points_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -440,41 +351,19 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_name               - character string providing the name of the coupling field
      @param[in] component_id             - component ID
-     @param[in] domain_id                - domain ID
+     @param[in] grid_id                  - grid ID
      @param[in] point_ids                - point IDs
-     @param[in] mask_ids                 - mask IDs
-     @param[in] num_pointsets            - number of pointsets per subdomain
+     @param[in] num_pointsets            - number of pointsets per grid
      @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
                                        in yac_cput and yac_cget.
 */
 
        void yac_cdef_field ( char const * field_name,
                              int const component_id,
-                             int const domain_id,
+                             int const grid_id,
                              int const * point_ids,
-                             int const * mask_ids,
                              int const num_pointsets,
                              int * field_id );
-
-/* -------------------------------------------------------------------------------- */
-
-/** Definition of the coupling field
-
-     @param[in] field_name               - character string providing the name of the coupling field
-     @param[in] component_id             - component ID
-     @param[in] domain_id                - domain ID
-     @param[in] point_ids                - point IDs
-     @param[in] num_pointsets            - number of pointsets per subdomain
-     @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
-                                       in yac_cput and yac_cget.
-*/
-
-       void yac_cdef_field_nomask ( char const * field_name,
-                                    int const component_id,
-                                    int const domain_id,
-                                    int const * point_ids,
-                                    int const num_pointsets,
-                                    int * field_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -482,7 +371,8 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_id           -
      @param[in] collection_size    -
-     @param[in] recv_field_        - receive buffer
+     @param[in] recv_field_        - receive buffer (all data is stored in one
+                                                     contiguous part of the memory)
      @param[in] info               - returned info argument indicating the action performed
      @param[in] ierror             - returned error
 */
@@ -492,28 +382,19 @@ extern int const YAC_LOCATION_EDGE;
                       int    *info,
                       int    *ierror );
 
-     void yac_cget ( int const field_id,
-                     int const collection_size,
-                     double ***recv_field,
-                     int    *info,
-                     int    *ierror );
-
-/* -------------------------------------------------------------------------------- */
-
 /** Receiving of the coupling fields
 
      @param[in] field_id           -
      @param[in] collection_size    -
-     @param[in] recv_field_        - receive buffer
+     @param[in] recv_field         - receive buffer
      @param[in] info               - returned info argument indicating the action performed
      @param[in] ierror             - returned error
 */
-
-     void yac_cget_ptr_ ( int const field_id,
-                          int const collection_size,
-                          double **recv_field_,
-                          int    *info,
-                          int    *ierror );
+     void yac_cget ( int const field_id,
+                     int const collection_size,
+                     double **recv_field,
+                     int    *info,
+                     int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -521,7 +402,8 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_id           -
      @param[in] collection_size    -
-     @param[in] send_field_        - send buffer
+     @param[in] send_field_        - send buffer (all data is stored in one
+                                                  contiguous part of the memory)
      @param[in] info               - returned info
      @param[in] ierror             - returned error
 */
@@ -532,9 +414,18 @@ extern int const YAC_LOCATION_EDGE;
                       int    *info,
                       int    *ierror );
 
+/** Sending of the coupling fields
+
+     @param[in] field_id           -
+     @param[in] collection_size    -
+     @param[in] send_field         - send buffer
+     @param[in] info               - returned info
+     @param[in] ierror             - returned error
+*/
+
      void yac_cput ( int const field_id,
                      int const collection_size,
-                     double **** const send_field,
+                     double *** const send_field,
                      int *info,
                      int *ierror );
 
@@ -726,6 +617,29 @@ void yac_cget_model_timestep_id ( int field_id,
 void yac_redirstdout ( const char *filestem, int lenstr,
                        int parallel, int my_pe,
                        int npes, int *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get the number of points in a grid
+
+     @param[in] location
+     @param[in] grid_id
+
+*/
+
+size_t yac_get_grid_size ( int location,
+                           int grid_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get the number of points in a pointset
+
+     @param[in] points_id
+
+*/
+
+size_t yac_get_points_size ( int points_id  );
+
 
 #endif // YAC_INTERFACE_H
 

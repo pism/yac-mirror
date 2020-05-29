@@ -144,8 +144,7 @@ int main () {
   int cell_point_id, corner_point_id;
   
   int field_ids[24];
-  int domain_id;
-  int subdomain_id;
+  int grid_id;
 
   struct component * component;
 
@@ -224,63 +223,46 @@ int main () {
   for (int i = 0; i < nbr_cells[1]; ++i)
     y_cell_points[i] = (y_corner_points[i] + y_corner_points[i + 1]) * 0.5;
 
-  yac_cdef_subdomain ( comp_id, "echam_grid", &subdomain_id );
-  yac_cdef_elements_reg2d ( subdomain_id, nbr_points, cyclic, x_vertices, y_vertices);
-
-  yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id );
-  yac_cdef_points_reg2d ( subdomain_id, nbr_points, CORNER, x_corner_points, y_corner_points, &corner_point_id );
+  yac_cdef_grid_reg2d ( "echam_grid", nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
 
   int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
   int * global_global_corner_id = xmalloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
-  for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
-
-    for (int i = 1; i <= NUM_CELLS_X; ++i) {
-
-      global_global_cell_id[j * (NUM_CELLS_X + 2) + i] = id;
-      global_global_cell_id_rank[j * (NUM_CELLS_X + 2) + i] =
-         (id%NUM_CELLS_X) / block_size[0] + ((id/NUM_CELLS_X) / block_size[1]) * num_procs[0];
-      id++;
-    }
-  }
+  for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j)
+    for (int i = 1; i <= NUM_CELLS_X; ++i)
+      global_global_cell_id[j * (NUM_CELLS_X + 2) + i] = id++;
   for (int i = 0; i < NUM_CELLS_Y; ++i) {
     global_global_cell_id[i * (NUM_CELLS_X + 2) + 0] = global_global_cell_id[i * (NUM_CELLS_X + 2) + NUM_CELLS_X];
-    global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + 0] = global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + NUM_CELLS_X];
     global_global_cell_id[i * (NUM_CELLS_X + 2) + NUM_CELLS_X+1] = global_global_cell_id[i * (NUM_CELLS_X + 2) + 1];
-    global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + NUM_CELLS_X+1] = global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + 1];
   }
 
   if (num_procs[0] == 1) {
 
-    for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j) {
-
+    for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j)
       for (int i = 1; i <= NUM_CELLS_X; ++i)
         global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
-    }
 
   } else {
 
-    for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j) {
-
-      for (int i = 1; i <= NUM_CELLS_X + 1; ++i)
-        global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
-    }
+    for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j)
+      for (int i = 0; i < NUM_CELLS_X; ++i)
+        global_global_corner_id[j * (NUM_CELLS_X + 3) + (i + 1)] = id++;
 
     for (int i = 0; i < NUM_CELLS_Y + 1; ++i) {
 
-      global_global_corner_id[i * (NUM_CELLS_X + 3) + 0] = global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 1];
-      global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 2] = global_global_corner_id[i * (NUM_CELLS_X + 3) + 1];
+      global_global_corner_id[i * (NUM_CELLS_X + 3) + 0] =
+        global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X];
+      global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 1] =
+        global_global_corner_id[i * (NUM_CELLS_X + 3) + 1];
+      global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 2] =
+        global_global_corner_id[i * (NUM_CELLS_X + 3) + 2];
     }
   }
 
-  for (int i = 0; i < (NUM_CELLS_Y)*(NUM_CELLS_X + 2); ++i)
-    if(global_global_cell_id_rank[i] == rank) global_global_cell_id_rank[i] = -1;
-
   int * local_global_cell_id = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
-  int * local_global_cell_id_rank = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
+  int * cell_core_mask = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*cell_core_mask));
   int * local_global_corner_id = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
-  int * local_global_corner_id_rank = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
+  int * corner_core_mask = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*corner_core_mask));
 
   int offset_x, offset_y;
 
@@ -290,46 +272,63 @@ int main () {
     offset_x = block_size[0] * block_pos[0];
   offset_y = block_size[1] * block_pos[1] - (block_pos[1] != 0);
 
-  for (int j = 0; j < nbr_cells[1]; ++j) {
-    for (int i = 0; i < nbr_cells[0]; ++i) {
-      local_global_cell_id[j * nbr_cells[0] + i] = global_global_cell_id[(j+offset_y) * (NUM_CELLS_X + 2) + i+offset_x];
-      local_global_cell_id_rank[j * nbr_cells[0] + i] = global_global_cell_id_rank[(j+offset_y) * (NUM_CELLS_X + 2) +i+offset_x];
-    }
-  }
+  for (int j = 0; j < nbr_cells[1]; ++j)
+    for (int i = 0; i < nbr_cells[0]; ++i)
+      local_global_cell_id[j * nbr_cells[0] + i] =
+        global_global_cell_id[(j+offset_y) * (NUM_CELLS_X + 2) + i+offset_x];
 
-  free(global_global_cell_id_rank);
   free(global_global_cell_id);
 
   for (int j = 0; j < nbr_points[1]; ++j)
     for (int i = 0; i < nbr_points[0]; ++i)
-      local_global_corner_id[j * nbr_points[0] + i] = global_global_corner_id[(j+offset_y) * (NUM_CELLS_X + 3) +i+offset_x];
+      local_global_corner_id[j * nbr_points[0] + i] =
+        global_global_corner_id[(j+offset_y) * (NUM_CELLS_X + 3) +i+offset_x];
 
-   free(global_global_corner_id);
+  free(global_global_corner_id);
+
+  for (int j = 0; j < nbr_cells[1]; ++j)
+    for (int i = 0; i < nbr_cells[0]; ++i)
+      cell_core_mask[j * nbr_cells[0] + i] = 1;
+  if (num_procs[1] > 1) {
+    if (block_pos[1] > 0)
+      for (int i = 0; i < nbr_cells[0]; ++i)
+        cell_core_mask[i] = 0;
+    if (block_pos[1] < num_procs[1] - 1)
+      for (int i = 0; i < nbr_cells[0]; ++i)
+        cell_core_mask[(nbr_cells[1] - 1) * nbr_cells[0] + i] = 0;
+  }
+  if (num_procs[0] > 1) {
+    for (int j = 0; j < nbr_cells[1]; ++j) {
+      cell_core_mask[j * nbr_cells[0]] = 0;
+      cell_core_mask[j * nbr_cells[0] + nbr_cells[0] - 1] = 0;
+    }
+  }
 
   for (int j = 0; j < nbr_points[1]; ++j)
     for (int i = 0; i < nbr_points[0]; ++i)
-      local_global_corner_id_rank[j * nbr_points[0] + i] = -1;
-
-  for (int i = 0; i < nbr_points[0]-2; ++i) {
-    local_global_corner_id_rank[0 * nbr_points[0] + i] = local_global_cell_id_rank[0 * nbr_cells[0] + i];
-    local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + i] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + i];
+      corner_core_mask[j * nbr_points[0] + i] = 1;
+  if (num_procs[1] > 1) {
+    if (block_pos[1] > 0)
+      for (int i = 0; i < nbr_points[0]; ++i)
+        corner_core_mask[i] = 0;
+    if (block_pos[1] < num_procs[1] - 1)
+      for (int i = 0; i < nbr_points[0]; ++i)
+        corner_core_mask[(nbr_points[1] - 1) * nbr_points[0] + i] = 0;
   }
-  for (int j = 0; j < nbr_points[1]-2; ++j) {
-    local_global_corner_id_rank[j * nbr_points[0] + 0] = local_global_cell_id_rank[j * nbr_cells[0] + 0];
-    local_global_corner_id_rank[j * nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[j * nbr_cells[0] + nbr_cells[0]-1];
+  if (num_procs[0] > 1) {
+    for (int j = 0; j < nbr_points[1]; ++j) {
+      corner_core_mask[j * nbr_points[0]] = 0;
+      corner_core_mask[j * nbr_points[0] + nbr_points[0] - 1] = 0;
+    }
   }
-  local_global_corner_id_rank[(nbr_points[1]-1)* nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0]-1];
-  local_global_corner_id_rank[(nbr_points[1]-2)* nbr_points[0] + 0] = local_global_cell_id_rank[(nbr_cells[1]-2) * nbr_cells[0] + 0];
-  local_global_corner_id_rank[0 * nbr_points[0] + nbr_points[0]-2] = local_global_cell_id_rank[0 * nbr_cells[0] + nbr_cells[0]-2];
-  local_global_corner_id_rank[(nbr_points[1]-2) * nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[(nbr_cells[1]-2) * nbr_cells[0] + nbr_cells[0]-1];
-  local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + nbr_points[0]-2] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0]-2];
 
-  yac_cdef_index_location ( subdomain_id, nbr_cells[1]*nbr_cells[0], CELL,
-                            local_global_cell_id, local_global_cell_id_rank );
-  yac_cdef_index_location ( subdomain_id, nbr_points[1]*nbr_points[0], CORNER,
-                            local_global_corner_id, local_global_corner_id_rank );
+  yac_cset_global_index(local_global_cell_id, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(local_global_corner_id, CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
 
-  yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
+  yac_cdef_points_reg2d ( grid_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id );
+  yac_cdef_points_reg2d ( grid_id, nbr_points, CORNER, x_corner_points, y_corner_points, &corner_point_id );
 
   /* Field definition for the second component (ECHAM) */
 
@@ -342,17 +341,17 @@ int main () {
 #endif
 
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+0], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+0]);
+    yac_cdef_field(fieldName[i+0], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+0]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+4], comp_id, domain_id, &corner_point_id, NULL, 1, &field_ids[i+4]);
+    yac_cdef_field(fieldName[i+4], comp_id, grid_id, &corner_point_id, 1, &field_ids[i+4]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+8], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+8]);
+    yac_cdef_field(fieldName[i+8], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+8]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+12], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+12]);
+    yac_cdef_field(fieldName[i+12], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+12]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+16], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+16]);
+    yac_cdef_field(fieldName[i+16], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+16]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+20], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+20]);
+    yac_cdef_field(fieldName[i+20], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+20]);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -490,8 +489,7 @@ int main () {
 
   {
     double *point_set_data[1];
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double **collection_data[1] = {point_set_data};
 
     point_set_data[0] = cell_out_point_data;
     yac_cput(field_ids[0], 1, collection_data, &info, &err);
@@ -508,49 +506,48 @@ int main () {
   }
 
   {
-    double *domain_data[1];
-    double **collection_data[1] = {domain_data};
+    double *collection_data[1];
 
-    domain_data[0] = conserv_in_unstruct_point_data;
+    collection_data[0] = conserv_in_unstruct_point_data;
     yac_cget(field_ids[1], 1, collection_data, &info, &err);
-    domain_data[0] = conserv_in_unstruct_2_point_data;
+    collection_data[0] = conserv_in_unstruct_2_point_data;
     yac_cget(field_ids[2], 1, collection_data, &info, &err);
-    domain_data[0] = conserv_in_cube_point_data;
+    collection_data[0] = conserv_in_cube_point_data;
     yac_cget(field_ids[3], 1, collection_data, &info, &err);
 
-    domain_data[0] = avg_in_unstruct_point_data;
+    collection_data[0] = avg_in_unstruct_point_data;
     yac_cget(field_ids[5], 1, collection_data, &info, &err);
-    domain_data[0] = avg_in_unstruct_2_point_data;
+    collection_data[0] = avg_in_unstruct_2_point_data;
     yac_cget(field_ids[6], 1, collection_data, &info, &err);
-    domain_data[0] = avg_in_cube_point_data;
+    collection_data[0] = avg_in_cube_point_data;
     yac_cget(field_ids[7], 1, collection_data, &info, &err);
 
-    domain_data[0] = patch_in_unstruct_point_data;
+    collection_data[0] = patch_in_unstruct_point_data;
     yac_cget(field_ids[9], 1, collection_data, &info, &err);
-    domain_data[0] = patch_in_unstruct_2_point_data;
+    collection_data[0] = patch_in_unstruct_2_point_data;
     yac_cget(field_ids[10], 1, collection_data, &info, &err);
-    domain_data[0] = patch_in_cube_point_data;
+    collection_data[0] = patch_in_cube_point_data;
     yac_cget(field_ids[11], 1, collection_data, &info, &err);
 
-    domain_data[0] = hcsbb_in_unstruct_point_data;
+    collection_data[0] = hcsbb_in_unstruct_point_data;
     yac_cget(field_ids[13], 1, collection_data, &info, &err);
-    domain_data[0] = hcsbb_in_unstruct_2_point_data;
+    collection_data[0] = hcsbb_in_unstruct_2_point_data;
     yac_cget(field_ids[14], 1, collection_data, &info, &err);
-    domain_data[0] = hcsbb_in_cube_point_data;
+    collection_data[0] = hcsbb_in_cube_point_data;
     yac_cget(field_ids[15], 1, collection_data, &info, &err);
 
-    domain_data[0] = conserv_2nd_in_unstruct_point_data;
+    collection_data[0] = conserv_2nd_in_unstruct_point_data;
     yac_cget(field_ids[17], 1, collection_data, &info, &err);
-    domain_data[0] = conserv_2nd_in_unstruct_2_point_data;
+    collection_data[0] = conserv_2nd_in_unstruct_2_point_data;
     yac_cget(field_ids[18], 1, collection_data, &info, &err);
-    domain_data[0] = conserv_2nd_in_cube_point_data;
+    collection_data[0] = conserv_2nd_in_cube_point_data;
     yac_cget(field_ids[19], 1, collection_data, &info, &err);
 
-    domain_data[0] = rbf_in_unstruct_point_data;
+    collection_data[0] = rbf_in_unstruct_point_data;
     yac_cget(field_ids[21], 1, collection_data, &info, &err);
-    domain_data[0] = rbf_in_unstruct_2_point_data;
+    collection_data[0] = rbf_in_unstruct_2_point_data;
     yac_cget(field_ids[22], 1, collection_data, &info, &err);
-    domain_data[0] = rbf_in_cube_point_data;
+    collection_data[0] = rbf_in_cube_point_data;
     yac_cget(field_ids[23], 1, collection_data, &info, &err);
   }
 
@@ -563,12 +560,10 @@ int main () {
   //----------------------------------------------------------
 
   double * point_data = xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
-  for (int i = 0; i < nbr_points[1]; ++i) {
-    for (int j = 0; j < nbr_points[0]; ++j) {
-
-      LLtoXYZ_deg(x_vertices[j], y_vertices[i], &point_data[3*(i * nbr_points[0] + j)]);
-    }
-  }
+  for (int i = 0; i < nbr_points[1]; ++i)
+    for (int j = 0; j < nbr_points[0]; ++j)
+      LLtoXYZ_deg(
+        x_vertices[j], y_vertices[i], &point_data[3*(i * nbr_points[0] + j)]);
 
   char vtk_filename[32];
 
@@ -577,12 +572,12 @@ int main () {
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "reg2d_out");
   vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
   vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
-  vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
-                              nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
+  vtk_write_point_scalars_int(vtk_file, corner_core_mask,
+                              nbr_points[0]*nbr_points[1], "corner_core_mask");
   vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
                               nbr_points[0]*nbr_points[1], "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, local_global_cell_id_rank, num_cells,
-                             "cell_is_on_rank");
+  vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells,
+                             "cell_core_mask");
   vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
                              "global_cell_id");
 
@@ -660,9 +655,9 @@ int main () {
   free(rbf_in_unstruct_point_data);
   free(rbf_in_unstruct_2_point_data);
   free(rbf_in_cube_point_data);
-  free(local_global_corner_id_rank);
+  free(corner_core_mask);
   free(local_global_corner_id);
-  free(local_global_cell_id_rank);
+  free(cell_core_mask);
   free(local_global_cell_id);
   free(x_cell_points);
   free(y_cell_points);

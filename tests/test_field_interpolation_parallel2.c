@@ -281,25 +281,21 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -319,11 +315,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data->core_vertex_mask[i]) {
         if (double_are_unequal(
-              target_data[0][0][i],
+              target_data[0][i],
               ref_global_target_data[grid_data->vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -390,25 +386,21 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -428,11 +420,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data->core_vertex_mask[i]) {
         if (double_are_unequal(
-              target_data[0][0][i],
+              target_data[0][i],
               ref_global_target_data[grid_data->vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -499,25 +491,21 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -536,11 +524,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data->core_vertex_mask[i]) {
-        if (fabs(target_data[0][0][i] -
+        if (fabs(target_data[0][i] -
                  ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -608,25 +596,21 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -645,11 +629,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if ((grid_data->core_vertex_mask[i]) && corner_mask[i]) {
-        if (fabs(target_data[0][0][i] -
+        if (fabs(target_data[0][i] -
                  ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -706,25 +690,21 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_edges * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_edges; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -744,11 +724,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_edges; ++i) {
       if ((grid_data->core_edge_mask[i]) && edge_mask[i]) {
-        if (fabs(target_data[0][0][i] -
+        if (fabs(target_data[0][i] -
                  ref_global_target_data[grid_data->edge_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -935,25 +915,21 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -973,11 +949,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data->core_vertex_mask[i]) {
         if (double_are_unequal(
-              target_data[0][0][i],
+              target_data[0][i],
               ref_global_target_data[grid_data->vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -1044,25 +1020,21 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -1082,11 +1054,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data->core_vertex_mask[i]) {
         if (double_are_unequal(
-              target_data[0][0][i],
+              target_data[0][i],
               ref_global_target_data[grid_data->vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -1153,25 +1125,21 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -1190,11 +1158,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data->core_vertex_mask[i]) {
-        if (fabs(target_data[0][0][i] -
+        if (fabs(target_data[0][i] -
                  ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -1262,25 +1230,21 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_vertices * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -1299,11 +1263,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if ((grid_data->core_vertex_mask[i]) && corner_mask[i]) {
-        if (fabs(target_data[0][0][i] -
+        if (fabs(target_data[0][i] -
                  ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
@@ -1373,25 +1337,21 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?
           ((double)(grid_data->vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
     double * target_data_field =
       xmalloc(num_cells * sizeof(*target_data_field));
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_cells; ++i) target_data_field[i] = -1.0;
 
     yac_put_field(field_interpolation_out, source_data, 1);
@@ -1409,11 +1369,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_cells; ++i) {
       if ((grid_data->core_cell_mask[i]) && cell_mask[i]) {
-        if (fabs(target_data[0][0][i] -
+        if (fabs(target_data[0][i] -
                  ref_global_target_data[grid_data->cell_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
-        if (target_data[0][0][i] != -1.0)
+        if (target_data[0][i] != -1.0)
           PUT_ERR("error in interpolated data on target side\n");
       }
     }

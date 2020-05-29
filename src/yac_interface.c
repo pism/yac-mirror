@@ -60,20 +60,18 @@
 #include "xml/config_xml.h"
 #include "component.h"
 #include "dep_list.h"
-#include "domain.h"
 #include "ensure_array_size.h"
 #include "event.h"
 #include "fields.h"
 #include "field_interpolation.h"
 #include "grid.h"
-#include "grid_reg2d.h"
-#include "grid_unstruct.h"
 #include "yac_interface.h"
 #include "mask.h"
 #include "points.h"
 #include "search.h"
 #include "utils.h"
 #include "version.h"
+#include "interp_grid.h"
 
 int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
@@ -87,43 +85,16 @@ static size_t nbr_defined_grids = 0;
 static size_t list_of_grids_array_size = 0;
 static struct basic_grid ** list_of_grids = NULL;
 
-static int nbr_defined_subdomains = 0;
-static int current_subdomains_size = 0;
+static size_t nbr_interp_fields = 0;
+static size_t list_of_interp_fields_array_size = 0;
 static struct {
-  struct subdomain * subdomain;
-  unsigned initialised;
-  char * name;
-  struct {
-    double * x_vertices;
-    double * y_vertices;
-    struct dep_list * cell_to_vertex;
-    struct grid * grid;
-  } grid_data;
-  struct {
-    int * global_ids;
-    unsigned * global_ranks;
-  } corner, cell, edge;
-} * list_of_subdomains = NULL;
-
-static int nbr_defined_domains = 0;
-static int current_domains_size = 0;
-static struct domain ** list_of_domains = NULL;
+  struct interp_field * field;
+  struct basic_grid * grid;
+} * list_of_interp_fields = NULL;
 
 static int nbr_defined_fields = 0;
 static int current_field_id_size = 0;
 static int *list_of_field_ids = NULL;
-
-static int nbr_defined_points = 0;
-static int current_defined_points_size = 0;
-static struct {
-  double * x_points;
-  double * y_points;
-  struct points * points;
-} * list_of_points = NULL;
-
-static int nbr_defined_masks = 0;
-static int current_masks_size = 0;
-static struct mask ** list_of_masks = NULL;
 
 static char job_start_datetime[MAX_CALENDAR_STR_LEN];
 static char job_end_datetime[MAX_CALENDAR_STR_LEN];
@@ -163,56 +134,18 @@ void yac_cfinalize () {
 
   yac_free_couple_config();
 
-  for (int i = 0; i < nbr_defined_domains; ++ i) {
-    yac_free_domain(list_of_domains[i]);
-    free(list_of_domains[i]);
+  for (int i = 0; i < nbr_defined_grids; ++ i) {
+    yac_basic_grid_free(*(list_of_grids[i]));
+    free(list_of_grids[i]);
   }
-  free(list_of_domains);
-  nbr_defined_domains = 0;
-  current_domains_size = 0;
-  list_of_domains = NULL;
+  free(list_of_grids);
+  nbr_defined_grids = 0;
+  list_of_grids_array_size = 0;
+  list_of_grids = NULL;
 
   for (int i = 0; i < nbr_defined_components; ++i)
     yac_component_delete(list_of_components[i]);
   free(list_of_components);
-
-  for (int i = 0; i < nbr_defined_subdomains; ++i) {
-    free(list_of_subdomains[i].corner.global_ids);
-    free(list_of_subdomains[i].corner.global_ranks);
-    free(list_of_subdomains[i].cell.global_ids);
-    free(list_of_subdomains[i].cell.global_ranks);
-    free(list_of_subdomains[i].edge.global_ids);
-    free(list_of_subdomains[i].edge.global_ranks);
-    if (list_of_subdomains[i].grid_data.grid != NULL) {
-      free(list_of_subdomains[i].grid_data.x_vertices);
-      free(list_of_subdomains[i].grid_data.y_vertices);
-      yac_dep_list_delete(list_of_subdomains[i].grid_data.cell_to_vertex);
-      yac_delete_grid(list_of_subdomains[i].grid_data.grid);
-    }
-    free(list_of_subdomains[i].subdomain);
-    free(list_of_subdomains[i].name);
-  }
-  free(list_of_subdomains);
-
-  for (int i = 0; i < nbr_defined_points; ++i) {
-    free(list_of_points[i].x_points);
-    free(list_of_points[i].y_points);
-    yac_free_points(list_of_points[i].points);
-    free(list_of_points[i].points);
-  }
-  free(list_of_points);
-  nbr_defined_points = 0;
-  current_defined_points_size = 0;
-  list_of_points = NULL;
-
-  for (int i = 0; i < nbr_defined_masks; ++i) {
-    yac_free_mask(list_of_masks[i]);
-    free(list_of_masks[i]);
-  }
-  free(list_of_masks);
-  list_of_masks = NULL;
-  nbr_defined_masks = 0;
-  current_masks_size = 0;
 
   /* close MPI */
 
@@ -454,501 +387,161 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_subdomain ( int const comp_id,
-                          char const * subdomain_name,
-                          int * subdomain_id ) {
+static size_t get_data_size(
+  struct basic_grid * grid, enum yac_location location) {
 
-  UNUSED(comp_id);
-
-  unsigned subdomain_idx = nbr_defined_subdomains;
-  nbr_defined_subdomains++;
-  ENSURE_ARRAY_SIZE(list_of_subdomains, current_subdomains_size,
-                    nbr_defined_subdomains);
-  list_of_subdomains[subdomain_idx].subdomain =
-    xmalloc(sizeof(*(list_of_subdomains[subdomain_idx].subdomain)));
-  list_of_subdomains[subdomain_idx].initialised = 1 == 0;
-  list_of_subdomains[subdomain_idx].name = xmalloc(strlen(subdomain_name)+1);
-
-  strcpy(list_of_subdomains[subdomain_idx].name, subdomain_name);
-
-  list_of_subdomains[subdomain_idx].grid_data.grid = NULL;
-
-  list_of_subdomains[subdomain_idx].corner.global_ids   = NULL;
-  list_of_subdomains[subdomain_idx].corner.global_ranks = NULL;
-  list_of_subdomains[subdomain_idx].cell.global_ids     = NULL;
-  list_of_subdomains[subdomain_idx].cell.global_ranks   = NULL;
-  list_of_subdomains[subdomain_idx].edge.global_ids     = NULL;
-  list_of_subdomains[subdomain_idx].edge.global_ranks   = NULL;
-
-  *subdomain_id = subdomain_idx;
+  switch (location) {
+    case (CELL): return grid->data.num_cells;
+    case (CORNER): return grid->data.num_vertices;
+    case (EDGE): return grid->data.num_edges;
+    default:
+      yac_internal_abort_message(
+        "ERROR(get_data_size): invalid location", __FILE__, __LINE__);
+      return SIZE_MAX;
+  };
 }
 
-/* ---------------------------------------------------------------------- */
-
-void yac_cconnect_subdomains ( int const comp_id,
-                               int const nbr_subdomain_ids,
-                               int const * subdomain_ids,
-                               int * domain_id ) {
-
-  if (nbr_subdomain_ids <= 0)
-    yac_internal_abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
-
-  struct subdomain ** subdomains =
-    xmalloc(nbr_subdomain_ids * sizeof(*subdomains));
-
-  char * domain_name = list_of_subdomains[subdomain_ids[0]].name;
-
-  struct communicator * component_comm =
-    yac_component_get_communicator(yac_unique_id_to_pointer(comp_id));
-
-  for (int i = 0; i < nbr_subdomain_ids; i++ ) {
-
-    unsigned subdomain_idx = subdomain_ids[i];
-
-    subdomains[i] = list_of_subdomains[subdomain_idx].subdomain;
-
-    if (strcmp(domain_name, list_of_subdomains[subdomain_idx].name))
-      yac_internal_abort_message("ERROR: domain names do not match.",
-                                 __FILE__, __LINE__);
-
-    if (list_of_subdomains[subdomain_idx].initialised)
-      yac_internal_abort_message("Subdomain used for more than one domain.",
-                                 __FILE__, __LINE__ );
-
-    list_of_subdomains[subdomain_idx].initialised = 1 == 1;
-
-    yac_init_subdomain_unstruct(
-      list_of_subdomains[subdomain_idx].subdomain,
-      list_of_subdomains[subdomain_idx].grid_data.grid, component_comm,
-      list_of_subdomains[subdomain_idx].corner.global_ids,
-      list_of_subdomains[subdomain_idx].corner.global_ranks,
-      list_of_subdomains[subdomain_idx].cell.global_ids,
-      list_of_subdomains[subdomain_idx].cell.global_ranks,
-      list_of_subdomains[subdomain_idx].edge.global_ids,
-      list_of_subdomains[subdomain_idx].edge.global_ranks);
-  }
-
-  // routines to connect the grids
-
-  struct domain * domain = xmalloc(1 * sizeof(*domain));
-
-  yac_init_domain(domain, component_comm, subdomains, nbr_subdomain_ids,
-                  domain_name);
-
-  free(subdomains);
-
-  /**
-   *  \todo
-   *  - The enddef_domain call should be moved to a dedicated enddef routine
-   *    for the initialisation process.
-   **/
-
-  yac_enddef_domain(domain);
-
-  *domain_id = yac_pointer_to_unique_id(domain);
-
-  nbr_defined_domains++;
-  ENSURE_ARRAY_SIZE(list_of_domains, current_domains_size, nbr_defined_domains);
-  list_of_domains[nbr_defined_domains-1] = domain;
-
-  return;
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cdef_points_reg2d ( int const subdomain_id,
+void yac_cdef_points_reg2d ( int const grid_id,
                              int const *nbr_points,
                              int const located,
                              double const *x_points,
                              double const *y_points,
                              int *point_id ) {
 
-  UNUSED(nbr_points);
-
-  enum yac_location location;
-  unsigned subdomain_idx = subdomain_id;
-
-  unsigned point_array_size[2];
-
-  location = yac_get_location(located);
-
-  double * user_x_points = NULL;
-  double * user_y_points = NULL;
-
-  if (list_of_subdomains[subdomain_idx].grid_data.grid == NULL)
+  if (nbr_interp_fields > INT_MAX)
     yac_internal_abort_message(
-      "ERROR: yac_cdef_points_reg2d: grid not yet defined\n",
+      "ERROR(yac_cdef_points_reg2d): too many fields", __FILE__, __LINE__);
+
+  ENSURE_ARRAY_SIZE(
+    list_of_interp_fields, list_of_interp_fields_array_size,
+    nbr_interp_fields + 1);
+
+  *point_id = nbr_interp_fields;
+
+  struct interp_field * field =
+    (list_of_interp_fields[nbr_interp_fields].field =
+       xmalloc(1 * sizeof(*(list_of_interp_fields[nbr_interp_fields].field))));
+  struct basic_grid * grid =
+    (list_of_interp_fields[nbr_interp_fields].grid =
+       yac_unique_id_to_pointer(grid_id));
+  ++nbr_interp_fields;
+
+  enum yac_location location = yac_get_location(located);
+  size_t num_points = get_data_size(grid, location);
+
+  if (((size_t)nbr_points[0] * (size_t)nbr_points[1]) != num_points)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid",
       __FILE__, __LINE__);
 
-  yac_get_coordinate_array_sizes(
-    list_of_subdomains[subdomain_idx].grid_data.grid, location,
-    point_array_size);
+  field->location = location;
+  field->coordinates = xmalloc(num_points * sizeof(*(field->coordinates)));
+  field->mask = NULL;
 
-  if (x_points != NULL) {
-    user_x_points = xmalloc(point_array_size[0] * sizeof(*user_x_points));
-    memcpy(user_x_points, x_points, point_array_size[0] * sizeof(*user_x_points));
-    for ( unsigned i = 0; i < point_array_size[0]; ++i ) user_x_points[i] *= YAC_RAD;
-  }
-
-  if (y_points != NULL) {
-    user_y_points = xmalloc(point_array_size[1] * sizeof(*user_y_points));
-    memcpy(user_y_points, y_points, point_array_size[1] * sizeof(*user_y_points));
-    for ( unsigned i = 0; i < point_array_size[1]; ++i ) user_y_points[i] *= YAC_RAD;
-  }
-
-  struct points * points = xmalloc(1 * sizeof(points[0]));
-
-  yac_init_points(points, list_of_subdomains[subdomain_idx].grid_data.grid,
-                  location, user_x_points, user_y_points);
-
-  *point_id = yac_pointer_to_unique_id(points);
-
-  nbr_defined_points++;
-  ENSURE_ARRAY_SIZE(list_of_points, current_defined_points_size, nbr_defined_points);
-  list_of_points[nbr_defined_points-1].x_points = user_x_points;
-  list_of_points[nbr_defined_points-1].y_points = user_y_points;
-  list_of_points[nbr_defined_points-1].points = points;
+  num_points = 0;
+  for (int i = 0; i < nbr_points[1]; ++i)
+    for (int j = 0; j < nbr_points[0]; ++j)
+      LLtoXYZ_deg(x_points[j], y_points[i], field->coordinates[num_points++]);
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_points_unstruct ( int const subdomain_id,
+void yac_cdef_points_unstruct ( int const grid_id,
                                 int const nbr_points,
                                 int const located,
                                 double const *x_points,
                                 double const *y_points,
                                 int *point_id ) {
 
-  unsigned subdomain_idx = subdomain_id;
+  if (nbr_interp_fields > INT_MAX)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_points_unstruct): too many fields", __FILE__, __LINE__);
 
-  unsigned point_array_size[2];
+  ENSURE_ARRAY_SIZE(
+    list_of_interp_fields, list_of_interp_fields_array_size,
+    nbr_interp_fields + 1);
+
+  *point_id = nbr_interp_fields;
+
+  struct interp_field * field =
+    (list_of_interp_fields[nbr_interp_fields].field =
+       xmalloc(1 * sizeof(*(list_of_interp_fields[nbr_interp_fields].field))));
+  struct basic_grid * grid =
+    (list_of_interp_fields[nbr_interp_fields].grid =
+       yac_unique_id_to_pointer(grid_id));
+  ++nbr_interp_fields;
 
   enum yac_location location = yac_get_location(located);
+  size_t num_points = get_data_size(grid, location);
 
-  double * user_x_points = NULL;
-  double * user_y_points = NULL;
-
-  if (list_of_subdomains[subdomain_idx].grid_data.grid == NULL)
+  if ((size_t)nbr_points != num_points)
     yac_internal_abort_message(
-      "ERROR: yac_cdef_points_unstruct: grid not yet defined\n",
-      __FILE__, __LINE__);
-  yac_get_coordinate_array_sizes(
-    list_of_subdomains[subdomain_idx].grid_data.grid, location,
-    point_array_size);
-
-  if (x_points != NULL) {
-    user_x_points = xmalloc( nbr_points * sizeof (user_x_points[0]));
-    memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
-    for ( int i = 0; i < nbr_points; ++i ) user_x_points[i] *= YAC_RAD;
-  }
-
-  if (y_points != NULL) {
-    user_y_points = xmalloc( nbr_points * sizeof (user_y_points[0]));
-    memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
-    for ( int i = 0; i < nbr_points; ++i ) user_y_points[i] *= YAC_RAD;
-  }
-
-  struct points * points = xmalloc(1 * sizeof(points[0]));
-
-  yac_init_points(points, list_of_subdomains[subdomain_idx].grid_data.grid,
-                  location, user_x_points, user_y_points);
-
-  *point_id = yac_pointer_to_unique_id(points);
-
-  nbr_defined_points++;
-  ENSURE_ARRAY_SIZE(list_of_points, current_defined_points_size, nbr_defined_points);
-  list_of_points[nbr_defined_points-1].x_points = user_x_points;
-  list_of_points[nbr_defined_points-1].y_points = user_y_points;
-  list_of_points[nbr_defined_points-1].points = points;
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cdef_elements_unstruct ( int const subdomain_id,
-                                  int const nbr_vertices,
-                                  int const nbr_cells,
-                                  int *num_vertices_per_cell_in,
-                                  double *x_vertices,
-                                  double *y_vertices,
-                                  int *cell_to_vertex_in ) {
-
-  unsigned subdomain_idx = subdomain_id;
-
-  if (list_of_subdomains[subdomain_idx].initialised)
-    yac_internal_abort_message(
-      "Domain was built before grid definition was finished.",
-      __FILE__, __LINE__ );
-
-  /* store connectivity data data */
-
-  int len = 0;
-
-  for ( int i = 0; i < nbr_cells; i++ )
-    len = len + num_vertices_per_cell_in[i];
-
-  size_t * num_vertices_per_cell =
-    xmalloc ( nbr_cells * sizeof (num_vertices_per_cell[0]) );
-  unsigned int * cell_to_vertex_dep =
-    xmalloc ( len * sizeof (cell_to_vertex_dep[0]) );
-
-  memcpy(cell_to_vertex_dep, cell_to_vertex_in,
-         len * sizeof (cell_to_vertex_dep[0]));
-  for (int i = 0; i < nbr_cells; ++i)
-    num_vertices_per_cell[i] = (size_t)num_vertices_per_cell_in[i];
-
-  struct dep_list * cell_to_vertex =
-     yac_dep_list_new(
-        (size_t)nbr_cells, num_vertices_per_cell, cell_to_vertex_dep);
-
-  /* store vertex coordinates */
-
-  double * user_x_vertices = xmalloc( nbr_vertices * sizeof (*user_x_vertices) );
-  double * user_y_vertices = xmalloc( nbr_vertices * sizeof (*user_y_vertices) );
-
-  memcpy(user_x_vertices, x_vertices,
-         nbr_vertices * sizeof (user_x_vertices[0]));
-  memcpy(user_y_vertices, y_vertices,
-         nbr_vertices * sizeof (user_y_vertices[0]));
-
-  for ( int i = 0; i < nbr_vertices; ++i ) {
-     user_x_vertices[i] *= YAC_RAD;
-     user_y_vertices[i] *= YAC_RAD;
-  }
-
-  list_of_subdomains[subdomain_idx].grid_data.grid =
-    yac_unstruct_grid_new(user_x_vertices, user_y_vertices, nbr_vertices,
-                          cell_to_vertex);
-  list_of_subdomains[subdomain_idx].grid_data.x_vertices = user_x_vertices;
-  list_of_subdomains[subdomain_idx].grid_data.y_vertices = user_y_vertices;
-  list_of_subdomains[subdomain_idx].grid_data.cell_to_vertex = cell_to_vertex;
-
-  return;
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cdef_elements_reg2d ( int const subdomain_id,
-                               int const nbr_vertices[2],
-                               int const cyclic[2],
-                               double *x_vertices,
-                               double *y_vertices ) {
-
-  unsigned subdomain_idx = subdomain_id;
-
-  if (list_of_subdomains[subdomain_idx].initialised)
-    yac_internal_abort_message(
-      "Domain was built before grid definition was finished.",
+      "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid",
       __FILE__, __LINE__);
 
-  double *user_x_vertices;
-  double *user_y_vertices;
-  unsigned user_nbr_cells[2];
-  unsigned user_cyclic[2];
+  field->location = location;
+  field->coordinates = xmalloc(num_points * sizeof(*(field->coordinates)));
+  field->mask = 0;
 
-  user_nbr_cells[0] = (unsigned)nbr_vertices[0] - (cyclic[0]?0:1);
-  user_nbr_cells[1] = (unsigned)nbr_vertices[1] - (cyclic[1]?0:1);
-  user_cyclic[0] = (unsigned)cyclic[0];
-  user_cyclic[1] = (unsigned)cyclic[1];
-
-  /* store vertex coordinates */
-
-  unsigned x_vertices_size, y_vertices_size;
-
-  x_vertices_size = nbr_vertices[0] * sizeof(*user_x_vertices);
-  y_vertices_size = nbr_vertices[1] * sizeof(*user_y_vertices);
-
-  user_x_vertices = xmalloc(x_vertices_size);
-  user_y_vertices = xmalloc(y_vertices_size);
-
-  memcpy(user_x_vertices, x_vertices, x_vertices_size);
-  memcpy(user_y_vertices, y_vertices, y_vertices_size);
-
-  for ( int i = 0; i < nbr_vertices[0]; ++i ) user_x_vertices[i] *= YAC_RAD;
-  for ( int i = 0; i < nbr_vertices[1]; ++i ) user_y_vertices[i] *= YAC_RAD;
-
-  list_of_subdomains[subdomain_idx].grid_data.grid =
-    yac_reg2d_grid_new(user_x_vertices, user_y_vertices, user_nbr_cells,
-                       user_cyclic);
-  list_of_subdomains[subdomain_idx].grid_data.x_vertices = user_x_vertices;
-  list_of_subdomains[subdomain_idx].grid_data.y_vertices = user_y_vertices;
-  list_of_subdomains[subdomain_idx].grid_data.cell_to_vertex = NULL;
+  num_points = 0;
+  for (int i = 0; i < nbr_points; ++i)
+    LLtoXYZ_deg(x_points[i], y_points[i], field->coordinates[num_points++]);
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_mask ( int const * mask_data,
-                     int points_id,
-                     int * mask_id ) {
+void yac_cset_mask ( int const * mask_data,
+                     int points_id ) {
 
-  struct mask * mask;
-  struct points * points;
-
-  points = (struct points*)yac_unique_id_to_pointer(points_id);
-
-  mask = xmalloc(1 * sizeof (*mask) );
-  yac_init_mask (mask, (unsigned const *)mask_data, points);
-
-  *mask_id = yac_pointer_to_unique_id(mask);
-
-  nbr_defined_masks++;
-  ENSURE_ARRAY_SIZE(list_of_masks, current_masks_size, nbr_defined_masks);
-  list_of_masks[nbr_defined_masks-1] = mask;
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cdef_index_location ( int const subdomain_id,
-                               int const nbr_entries,
-                               int const location,
-                               int const * global_index,
-                               int const * global_index_rank ) {
-
-  unsigned subdomain_idx = subdomain_id;
-
-  if (list_of_subdomains[subdomain_idx].initialised)
+  if ((points_id < 0) || (points_id >= nbr_interp_fields))
     yac_internal_abort_message(
-      "Domain was built before global id definition was finished.",
-      __FILE__, __LINE__);
+      "ERROR(yac_cdef_mask): invalid points_id", __FILE__, __LINE__);
 
-  switch (location) {
+  struct basic_grid * grid = list_of_interp_fields[points_id].grid;
+  int ** mask = &(list_of_interp_fields[points_id].field->mask);
 
-  case (CORNER):
+  if (*mask != NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_mask): mask already defined", __FILE__, __LINE__);
 
-    if (list_of_subdomains[subdomain_idx].corner.global_ids != NULL)
-      free(list_of_subdomains[subdomain_idx].corner.global_ids);
-    if (list_of_subdomains[subdomain_idx].corner.global_ranks != NULL)
-      free(list_of_subdomains[subdomain_idx].corner.global_ranks);
-    list_of_subdomains[subdomain_idx].corner.global_ids   =
-      xmalloc(nbr_entries *
-              sizeof(list_of_subdomains[subdomain_idx].corner.global_ids[0]));
-    list_of_subdomains[subdomain_idx].corner.global_ranks =
-      xmalloc(nbr_entries *
-              sizeof(list_of_subdomains[subdomain_idx].corner.global_ranks[0]));
+  size_t num_points =
+    get_data_size(grid, list_of_interp_fields[points_id].field->location);
 
-    memcpy(list_of_subdomains[subdomain_idx].corner.global_ids,
-           global_index, nbr_entries *
-           sizeof(list_of_subdomains[subdomain_idx].corner.global_ids[0]));
-
-    memcpy(list_of_subdomains[subdomain_idx].corner.global_ranks,
-           global_index_rank, nbr_entries *
-           sizeof(list_of_subdomains[subdomain_idx].corner.global_ranks[0]));
-    break;
-
-  case (CELL):
-
-    if (list_of_subdomains[subdomain_idx].cell.global_ids != NULL)
-      free(list_of_subdomains[subdomain_idx].cell.global_ids);
-    if (list_of_subdomains[subdomain_idx].cell.global_ranks != NULL)
-      free(list_of_subdomains[subdomain_idx].cell.global_ranks);
-    list_of_subdomains[subdomain_idx].cell.global_ids   =
-      xmalloc(nbr_entries *
-              sizeof(list_of_subdomains[subdomain_idx].cell.global_ids[0]));
-    list_of_subdomains[subdomain_idx].cell.global_ranks =
-      xmalloc(nbr_entries *
-              sizeof(list_of_subdomains[subdomain_idx].cell.global_ranks[0]));
-
-    memcpy(list_of_subdomains[subdomain_idx].cell.global_ids,
-           global_index, nbr_entries *
-           sizeof(list_of_subdomains[subdomain_idx].cell.global_ids[0]));
-          
-    memcpy(list_of_subdomains[subdomain_idx].cell.global_ranks,
-           global_index_rank, nbr_entries *
-           sizeof(list_of_subdomains[subdomain_idx].cell.global_ranks[0]));
-    break;
-
-  case (EDGE):
-
-    if (list_of_subdomains[subdomain_idx].edge.global_ids != NULL)
-      free(list_of_subdomains[subdomain_idx].edge.global_ids);
-    if (list_of_subdomains[subdomain_idx].edge.global_ranks != NULL)
-      free(list_of_subdomains[subdomain_idx].edge.global_ranks);
-    list_of_subdomains[subdomain_idx].edge.global_ids   =
-      xmalloc(nbr_entries *
-              sizeof(list_of_subdomains[subdomain_idx].edge.global_ids[0]));
-    list_of_subdomains[subdomain_idx].edge.global_ranks =
-      xmalloc(nbr_entries *
-              sizeof(list_of_subdomains[subdomain_idx].edge.global_ranks[0]));
-
-    memcpy(list_of_subdomains[subdomain_idx].edge.global_ids,
-           global_index, nbr_entries *
-           sizeof(list_of_subdomains[subdomain_idx].edge.global_ids[0]));
-          
-    memcpy(list_of_subdomains[subdomain_idx].edge.global_ranks,
-           global_index_rank, nbr_entries *
-           sizeof(list_of_subdomains[subdomain_idx].edge.global_ranks[0]));
-    break;
-  }
-
-  return;
+  *mask = xmalloc(num_points * sizeof(**mask));
+  memcpy(*mask, mask_data, num_points * sizeof(**mask));
 }
 
 /* ---------------------------------------------------------------------- */
-
-void yac_cdef_field_nomask ( char const * name,
-                             int const component_id,
-                             int const domain_id,
-                             int const * point_ids,
-                             int const num_pointsets,
-                             int * field_id ) {
-
-  yac_cdef_field(name, component_id, domain_id, point_ids, NULL, num_pointsets,
-                 field_id);
-}
 
 void yac_cdef_field ( char const * name,
                       int const component_id,
-                      int const domain_id,
+                      int const grid_id,
                       int const * point_ids,
-                      int const * mask_ids,
                       int const num_pointsets,
                       int * field_id ) {
 
-  struct domain * domain = yac_unique_id_to_pointer(domain_id);
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
   char * field_name = xmalloc((strlen(name) + 1) * sizeof(*field_name));
   strcpy(field_name,name);
 
-  unsigned nbr_subdomains = yac_get_num_subdomains(domain);
-
-  struct points *** points;
+  struct interp_field * interp_fields = NULL;
 
   if (point_ids != NULL) {
-    points = xmalloc(nbr_subdomains * sizeof(*points));
-    for (unsigned i = 0; i < nbr_subdomains; ++i) {
-      points[i] = xmalloc(num_pointsets * sizeof(**points));
-      for (int j = 0; j < num_pointsets; ++j)
-        points[i][j] =
-          yac_unique_id_to_pointer(point_ids[i * num_pointsets + j]);
+    interp_fields = xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
+    for (int i = 0; i < num_pointsets; ++i) {
+      if (grid != list_of_interp_fields[point_ids[i]].grid)
+        yac_internal_abort_message(
+          "ERROR(yac_cdef_field): grid of point_ids do not match",
+          __FILE__, __LINE__);
+      interp_fields[i] = *(list_of_interp_fields[point_ids[i]].field);
     }
-  } else {
-    points = NULL;
-  }
-
-  struct mask *** masks;
-
-  if (mask_ids != NULL) {
-    masks = xmalloc(nbr_subdomains * sizeof(*masks));
-    for (unsigned i = 0; i < nbr_subdomains; ++i) {
-      masks[i] = xmalloc(num_pointsets * sizeof(**points));
-      for (int j = 0; j < num_pointsets; ++j)
-        masks[i][j] =
-          yac_unique_id_to_pointer(mask_ids[i * num_pointsets + j]);
-    }
-  } else {
-    masks = NULL;
   }
 
   struct coupling_field * cpl_field =
-    yac_coupling_field_new(field_name, component_id, domain, points, masks,
-                           num_pointsets);
+    yac_coupling_field_new(
+      field_name, component_id, grid, interp_fields, num_pointsets);
 
-  if (points != NULL)
-    for (unsigned i = 0; i < nbr_subdomains; ++i) free(points[i]);
-  if (masks != NULL)
-    for (unsigned i = 0; i < nbr_subdomains; ++i) free(masks[i]);
-  free(points);
-  free(masks);
-  free(field_name);
 
   *field_id = yac_pointer_to_unique_id(cpl_field);
 
@@ -961,79 +554,34 @@ void yac_cdef_field ( char const * name,
 
 void yac_cget_ ( int const field_id,
                  int const collection_size,
-                 double *recv_field,   // recv_field[collection_size*nSubdomains]
-                                       //           [Points]
+                 double *recv_field,   // recv_field[collection_size][Points]
                  int    *info,
                  int    *ierr ) {
 
-  /* Needed to transfer from Fortran data structure to C */
-
-  struct coupling_field *cpl_field;
-
-  double ***recv_field_;
-
-  int num_subdomains, num_points;
-
-  cpl_field = yac_unique_id_to_pointer(field_id);
-
-  num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
-
-  /* we assume that the data coming from Fortran have the same size for each subdomain */
-
-  num_points = yac_get_data_size(***yac_get_coupling_field_pointsets(cpl_field));
-
-  recv_field_ = xmalloc(collection_size * sizeof(*recv_field_));
-  for (int i = 0; i < collection_size; ++i)
-    recv_field_[i] = xmalloc(num_subdomains * sizeof(**recv_field_));
-
-  for (int i = 0; i < collection_size; ++i) {
-    for (int j = 0; j < num_subdomains; j++) {
-      recv_field_[i][j] = recv_field;
-      recv_field += num_points;
-    }
-  }
-
-  yac_cget ( field_id, collection_size, recv_field_, info, ierr );
-
-  for (int i = 0; i < collection_size; ++i)
-    free(recv_field_[i]);
-  free(recv_field_);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_ptr_ ( int const field_id,
-                     int const collection_size,
-                     double ** recv_field,  // recv_field[collection_size *
-                                            //            nSubdomains][Points]
-                     int    *info,
-                     int    *ierr ) {
 
   /* Needed to transfer from Fortran data structure to C */
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  unsigned num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
+  if (yac_coupling_field_get_num_interp_fields(cpl_field) != 1)
+    yac_internal_abort_message(
+      "ERROR(yac_cget_): invalid number of interpolation fields "
+      "(should be one)", __FILE__, __LINE__);
 
-  /* we assume that the data coming from Fortran have the same size for each subdomain */
+  enum yac_location location =
+    yac_coupling_field_get_interp_fields(cpl_field)->location;
+  size_t num_points =
+    yac_coupling_field_get_data_size(cpl_field, location);
 
-  double *** recv_field_ = xmalloc(collection_size * sizeof(*recv_field));
+  double ** recv_field_ = xmalloc(collection_size * sizeof(*recv_field_));
 
   for (int i = 0; i < collection_size; ++i) {
-
-   recv_field_[i] = xmalloc(num_subdomains * sizeof(**recv_field_));
-
-    for (unsigned j = 0; j < num_subdomains; ++j) {
-
-      recv_field_[i][j] = *recv_field;
-      ++recv_field;
-    }
+    recv_field_[i] = recv_field;
+    recv_field += num_points;
   }
 
   yac_cget ( field_id, collection_size, recv_field_, info, ierr );
 
-  for (int i = 0; i < collection_size; ++i)
-    free(recv_field_[i]);
   free(recv_field_);
 }
 
@@ -1041,12 +589,9 @@ void yac_cget_ptr_ ( int const field_id,
 
 void yac_cget ( int const field_id,
                 int collection_size,
-                double *** recv_field, // recv_field[collection_size *
-                                       //            nSubdomains][Points]
+                double ** recv_field, // recv_field[collection_size][Points]
                 int    *info,
                 int    *ierr ) {
-
-  struct coupling_field *cpl_field;
 
   *ierr = -1;
   *info = NONE;
@@ -1056,10 +601,9 @@ void yac_cget ( int const field_id,
                              "Coupling is not possible.", __FILE__, __LINE__);
 #endif
 
-  cpl_field = yac_unique_id_to_pointer(field_id);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
-    return;
+  if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET) return;
 
   /* --------------------------------------------------------------------
      Check for restart and coupling events
@@ -1110,7 +654,6 @@ void yac_cget ( int const field_id,
   struct field_interpolation * interpolation =
     yac_get_coupling_field_get_op_interpolation(cpl_field);
 
-  //for (int i = 0; i < collection_size; ++i)
   yac_get_field(interpolation, recv_field, collection_size);
 
   *info = action;
@@ -1124,7 +667,7 @@ void yac_cget ( int const field_id,
 
 void yac_cput_ ( int const field_id,
                  int const collection_size,
-                 double *send_field,   // send_field[nSubdomains][nPointSets][Points]
+                 double *send_field,   // send_field[nPointSets][Points]
                  int    *info,
                  int    *ierr ) {
 
@@ -1132,56 +675,35 @@ void yac_cput_ ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  unsigned num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
-  unsigned num_pointsets  = yac_get_coupling_field_num_pointsets(cpl_field);
+  size_t num_interp_fields =
+    yac_coupling_field_get_num_interp_fields(cpl_field);
 
-  unsigned * num_points = xmalloc(num_pointsets * sizeof(*num_points));
+  size_t * num_points = xmalloc(num_interp_fields * sizeof(*num_points));
 
-  /* we assume that the data coming from Fortran have the same size for each subdomain */
+  for (size_t i = 0; i < num_interp_fields; i++) {
 
-  struct points *** points = yac_get_coupling_field_pointsets(cpl_field);
-
-  for (unsigned j = 0; j < num_pointsets; j++ ) {
-    num_points[j] = yac_get_data_size(*(points[0][j]));
-
-    for (unsigned i = 0; i < num_subdomains; ++i)
-      if (yac_get_data_size(*(points[i][j])) != num_points[j])
-        yac_internal_abort_message("ERROR: yac_cput: point sets of different subdomains "
-                      "differ in size", __FILE__, __LINE__);
+    enum yac_location location =
+      yac_coupling_field_get_interp_fields(cpl_field)[i].location;
+    num_points[i] = yac_coupling_field_get_data_size(cpl_field, location);
   }
 
-  double **** send_field_ = xmalloc(collection_size * sizeof(*send_field_));
+  double *** send_field_ = xmalloc(collection_size * sizeof(*send_field_));
 
   for (int i = 0; i < collection_size; ++i) {
 
-    send_field_[i] = xmalloc(num_subdomains * sizeof(**send_field_));
+    send_field_[i] = xmalloc(num_interp_fields * sizeof(**send_field_));
 
-    for (unsigned j = 0; j < num_subdomains; ++j) {
+    for (size_t j = 0; j < num_interp_fields; ++j) {
 
-      send_field_[i][j] = xmalloc(num_pointsets * sizeof(***send_field_));
-
-      for (unsigned k = 0; k < num_pointsets; ++k) {
-
-        send_field_[i][j][k] = send_field;
-        send_field += num_points[k];
-      }
+      send_field_[i][j] = send_field;
+      send_field += num_points[j];
     }
   }
-
-  /* We do not have to allocate a third dimension here. It should be sufficient
-     to pass the pointer. Upon return the real data should have been saved by
-     the comm_bsend of the MPI if not already communicated to the remote process */
 
   yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
-  for (int i = 0; i < collection_size; ++i) {
-    for (unsigned j = 0; j < num_subdomains; ++j) {
-      free(send_field_[i][j]);
-    }
-    free(send_field_[i]);
-  }
+  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
   free(send_field_);
-
   free(num_points);
 }
 
@@ -1191,7 +713,6 @@ void yac_cput_ ( int const field_id,
 void yac_cput_ptr_ ( int const field_id,
                      int const collection_size,
                      double ** send_field,   // send_field[collection_size *
-                                             //            nSubdomains *
                                              //            nPointSets][Points]
                      int    *info,
                      int    *ierr ) {
@@ -1200,39 +721,31 @@ void yac_cput_ptr_ ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  unsigned num_subdomains =
-    yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
-  unsigned num_pointsets = yac_get_coupling_field_num_pointsets(cpl_field);
+  size_t num_interp_fields = yac_coupling_field_get_num_interp_fields(cpl_field);
 
-  double **** send_field_ = xmalloc(collection_size * sizeof(*send_field_));
+  size_t * num_points = xmalloc(num_interp_fields * sizeof(*num_points));
 
-  for (int h = 0; h < collection_size; ++h) {
+  for (size_t i = 0; i < num_interp_fields; i++) {
 
-    send_field_[h] = xmalloc(num_subdomains * sizeof(**send_field_));
-
-    for (unsigned i = 0; i < num_subdomains; i++) {
-
-      send_field_[h][i] = xmalloc(num_pointsets * sizeof(***send_field_));
-
-      for (unsigned j = 0; j < num_pointsets; j++) {
-        send_field_[h][i][j] = *send_field;
-        send_field++;
-      }
-    }
+    enum yac_location location =
+      yac_coupling_field_get_interp_fields(cpl_field)[i].location;
+    num_points[i] = yac_coupling_field_get_data_size(cpl_field, location);
   }
 
-  /* We do not have to allocate a third dimension here. It should be sufficient
-     to pass the pointer. Upon return the real data should have been saved by
-     the comm_bsend of the MPI if not already communicated to the remote process */
+  double *** send_field_ = xmalloc(collection_size * sizeof(*send_field_));
+
+  for (int i = 0, k = 0; i < collection_size; ++i) {
+
+    send_field_[i] = xmalloc(num_interp_fields * sizeof(**send_field_));
+    for (size_t j = 0; j < num_interp_fields; ++j, ++k)
+      send_field_[i][j] = send_field[k];
+  }
 
   yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
-  for (int h = 0; h < collection_size; ++h) {
-    for (unsigned i = 0; i < num_subdomains; ++i)
-      free(send_field_[h][i]);
-    free(send_field_[h]);
-  }
+  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
   free(send_field_);
+  free(num_points);
 
 }
 
@@ -1240,9 +753,8 @@ void yac_cput_ptr_ ( int const field_id,
 
 void yac_cput ( int const field_id,
                 int const collection_size,
-                double ****send_field,   // send_field[collection_size]
-                                         //           [nSubdomains]
-                                         //           [nPointSets][Points]
+                double *** const send_field,   // send_field[collection_size]
+                                        //           [nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
 
@@ -1258,15 +770,11 @@ void yac_cput ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  unsigned num_subdomains =
-    yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
-  unsigned num_pointsets = yac_get_coupling_field_num_pointsets(cpl_field);
+  size_t num_interp_fields = yac_coupling_field_get_num_interp_fields(cpl_field);
   unsigned * num_points = NULL;
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
-
-  struct points *** points = yac_get_coupling_field_pointsets(cpl_field);
 
   for (unsigned put_idx = 0; put_idx < yac_get_coupling_field_num_puts(cpl_field);
        ++put_idx) {
@@ -1346,18 +854,18 @@ void yac_cput ( int const field_id,
 
     if (num_points == NULL) {
 
-      num_points = xmalloc(num_subdomains * num_pointsets * sizeof(*num_points));
+      num_points = xmalloc(num_interp_fields * sizeof(*num_points));
 
-      for (unsigned i = 0; i < num_subdomains; i++) {
-        for (unsigned j = 0; j < num_pointsets; j++) {
-          num_points[i*num_pointsets+j] = yac_get_data_size(*(points[i][j]));
-        }
-      }
+      for (size_t i = 0; i < num_interp_fields; i++)
+        num_points[i] =
+          yac_coupling_field_get_data_size(
+            cpl_field,
+            yac_coupling_field_get_interp_fields(cpl_field)[i].location);
     }
 
     /* accumulate data */
 
-    double **** send_field_acc =
+    double *** send_field_acc =
       yac_get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
 
     int time_accumulation_count =
@@ -1365,15 +873,10 @@ void yac_cput ( int const field_id,
 
     time_accumulation_count++;
 
-    for (int h = 0; h < collection_size; h++) {
-      for (unsigned i = 0; i < num_subdomains; i++) {
-        for (unsigned j = 0; j < num_pointsets; j++ ) {
-          for (unsigned m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-            send_field_acc[h][i][j][m] += send_field[h][i][j][m];
-          }
-        }
-      }
-    }
+    for (int h = 0; h < collection_size; h++)
+      for (size_t i = 0; i < num_interp_fields; i++)
+        for (size_t j = 0; j < num_points[i]; j++ )
+          send_field_acc[h][i][j] += send_field[h][i][j];
 
   /* --------------------------------------------------------------------
      Check whether we have to perform the coupling in this call
@@ -1392,15 +895,10 @@ void yac_cput ( int const field_id,
     if ( time_operation == TIME_AVERAGE ) {
       double weight = 1.0 / time_accumulation_count;
 
-      for (int h = 0; h < collection_size; ++h) {
-        for (unsigned i = 0; i < num_subdomains; i++) {
-          for (unsigned j = 0; j < num_pointsets; j++ ) {
-            for (unsigned m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-              send_field_acc[h][i][j][m] *= weight;
-            }
-          }
-        }
-      }
+      for (int h = 0; h < collection_size; ++h)
+        for (size_t i = 0; i < num_interp_fields; i++)
+          for (size_t j = 0; j < num_points[i]; j++)
+            send_field_acc[h][i][j] *= weight;
     }
 
   /* --------------------------------------------------------------------
@@ -1684,7 +1182,7 @@ void yac_cdef_grid_unstruct(
 }
 
 void yac_cset_global_index(
-  yac_int const * global_index, int const location, int grid_id) {
+  yac_int const * global_index, int location, int grid_id) {
 
   struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
@@ -1725,7 +1223,7 @@ void yac_cset_global_index(
 }
 
 void yac_cset_core_mask(
-  int const * core_mask, int const location, int grid_id) {
+  int const * core_mask, int location, int grid_id) {
 
   struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
@@ -1763,4 +1261,21 @@ void yac_cset_core_mask(
   size_t core_mask_size = count * sizeof(**grid_core_mask);
   *grid_core_mask = xmalloc(core_mask_size);
   memcpy(*grid_core_mask, core_mask, core_mask_size);
+}
+
+size_t yac_get_grid_size ( int located,
+                           int grid_id ) {
+
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  enum yac_location location = yac_get_location(located);
+
+  return get_data_size(grid, location);
+}
+
+size_t yac_get_points_size ( int points_id  ) {
+
+  struct interp_field * field = list_of_interp_fields[points_id].field;
+  struct basic_grid * grid = list_of_interp_fields[points_id].grid;
+
+  return get_data_size(grid, field->location);
 }

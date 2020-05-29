@@ -30,12 +30,12 @@
 !! - \ref yac_fdef_datetime
 !! - \ref yac_fdef_comp
 !! - \ref yac_fdef_comps
-!! - \ref yac_fdef_subdomain
-!! - \ref yac_fconnect_subdomains
+!! - \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
 !! - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
-!! - \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"
-!! - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
-!! - \ref yac_fdef_index_location
+!! - \ref yac_fset_global_index
+!! - \ref yac_fset_core_mask
+!! - \ref yac_fset_mask
+!! - \ref yac_fdef_field
 !!
 !! End of definition and search
 !!
@@ -247,47 +247,10 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
 end subroutine yac_fdef_comps
 
-! ------------------------ def_subdomain ------------------------------------
-
-subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
-
-  use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_subdomain
-
-  integer, intent(in)          :: comp_id      !< [IN]  component identifier
-  character(len=*), intent(in) :: grid_name    !< [IN]  grid name
-  integer, intent(out)         :: subdomain_id !< [OUT] returned handle to the subdomain
-
-  call yac_check_strlength ( grid_name )
-
-  call yac_cdef_subdomain ( comp_id,                        &
-                            TRIM(grid_name) // c_null_char, &
-                            subdomain_id )
-
-end subroutine yac_fdef_subdomain
-
-! ------------------------ connect_subdomain ------------------------------------
-
-subroutine yac_fconnect_subdomains ( comp_id, nbr_subdomain_ids, subdomain_ids, &
-   &                                 domain_id )
-
-  use mo_yac_finterface, dummy => yac_fconnect_subdomains
-
-  integer, intent(in)  :: comp_id                          !< [IN] component identifier
-  integer, intent(in)  :: nbr_subdomain_ids                !< [IN] number of subdomains
-  integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids) !< [IN] list of subdomain identifier
-  integer, intent(out) :: domain_id                        !< [OUT] returned handle to the domain
-
-  call yac_cconnect_subdomains ( comp_id,            &
-                                 nbr_subdomain_ids,  &
-                                 subdomain_ids,      &
-                                 domain_id )
-
-end subroutine yac_fconnect_subdomains
 
 ! ------------------------- def_points ----------------------------------
 
-subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
+subroutine yac_fdef_points_reg2d_r4 ( grid_id,       &
                                       nbr_points,    &
                                       location,      &
                                       x_points_real, &
@@ -296,13 +259,11 @@ subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
 
   use mo_yac_finterface, dummy => yac_fdef_points_reg2d_r4
 
-  integer, intent(in)  :: subdomain_id                 !< [IN]  subdomain identifier
+  integer, intent(in)  :: grid_id                      !< [IN]  subdomain identifier
   integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points in x and y
   integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
-
   real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
   real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
-
   integer, intent(out) :: point_id                     !< [OUT] point identifier
 
   double precision    ::  x_points(nbr_points(1))
@@ -311,25 +272,25 @@ subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call yac_cdef_points_reg2d ( subdomain_id, &
-                               nbr_points,   &
-                               location,     &
-                               x_points,     &
-                               y_points,     &
+  call yac_cdef_points_reg2d ( grid_id,    &
+                               nbr_points, &
+                               location,   &
+                               x_points,   &
+                               y_points,   &
                                point_id )
 
 end subroutine yac_fdef_points_reg2d_r4
 
-subroutine yac_fdef_points_reg2d_r8 ( subdomain_id, &
-                                      nbr_points,   &
-                                      location,     &
-                                      x_points,     &
-                                      y_points,     &
+subroutine yac_fdef_points_reg2d_r8 ( grid_id,    &
+                                      nbr_points, &
+                                      location,   &
+                                      x_points,   &
+                                      y_points,   &
                                       point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_reg2d_r8
 
-  integer, intent(in)  :: subdomain_id                    !< [IN]  subdomain identifier
+  integer, intent(in)  :: grid_id                         !< [IN]  subdomain identifier
   integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points in x and y
   integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
 
@@ -338,17 +299,17 @@ subroutine yac_fdef_points_reg2d_r8 ( subdomain_id, &
 
   integer, intent(out) :: point_id                        !< [OUT] point identifier
 
-  call yac_cdef_points_reg2d ( subdomain_id, &
-                                nbr_points,  &
-                                location,    &
-                                x_points,    &
-                                y_points,    &
-                                point_id )
+  call yac_cdef_points_reg2d ( grid_id, &
+                               nbr_points,  &
+                               location,    &
+                               x_points,    &
+                               y_points,    &
+                               point_id )
 
 end subroutine yac_fdef_points_reg2d_r8
 
 
-subroutine yac_fdef_points_unstruct_r4 ( subdomain_id,  &
+subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
                                          nbr_points,    &
                                          location,      &
                                          x_points_real, &
@@ -357,7 +318,7 @@ subroutine yac_fdef_points_unstruct_r4 ( subdomain_id,  &
 
   use mo_yac_finterface, dummy => yac_fdef_points_unstruct_r4
 
-  integer, intent(in)  :: subdomain_id              !< [IN]  subdomain identifier
+  integer, intent(in)  :: grid_id                   !< [IN]  subdomain identifier
   integer, intent(in)  :: nbr_points                !< [IN]  number of points
   integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
 
@@ -372,104 +333,111 @@ subroutine yac_fdef_points_unstruct_r4 ( subdomain_id,  &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call yac_cdef_points_unstruct ( subdomain_id, &
-                                  nbr_points,   &
-                                  location,     &
-                                  x_points,     &
-                                  y_points,     &
+  call yac_cdef_points_unstruct ( grid_id,    &
+                                  nbr_points, &
+                                  location,   &
+                                  x_points,   &
+                                  y_points,   &
                                   point_id )
 
 end subroutine yac_fdef_points_unstruct_r4
 
-subroutine yac_fdef_points_unstruct_r8 ( subdomain_id, &
-                                         nbr_points,   &
-                                         location,     &
-                                         x_points,     &
-                                         y_points,     &
+subroutine yac_fdef_points_unstruct_r8 ( grid_id,    &
+                                         nbr_points, &
+                                         location,   &
+                                         x_points,   &
+                                         y_points,   &
                                          point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_unstruct_r8
 
-  integer, intent(in)  :: subdomain_id                 !< [IN]  subdomain identifier
+  integer, intent(in)  :: grid_id                      !< [IN]  subdomain identifier
   integer, intent(in)  :: nbr_points                   !< [IN]  number of points
   integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
 
   double precision, intent(in) :: x_points(nbr_points) !< [IN]  longitudes of points
   double precision, intent(in) :: y_points(nbr_points) !< [IN]  latitudes of points
 
-  integer, intent(out) :: point_id                     !< [OUT] point identifier
+  integer, intent(out) :: point_id                     !< [OUT] grid identifier
 
-  call yac_cdef_points_unstruct  ( subdomain_id, &
-                                   nbr_points,   &
-                                   location,     &
-                                   x_points,     &
-                                   y_points,     &
+  call yac_cdef_points_unstruct  ( grid_id,    &
+                                   nbr_points, &
+                                   location,   &
+                                   x_points,   &
+                                   y_points,   &
                                    point_id )
 
 end subroutine yac_fdef_points_unstruct_r8
 
-! ------------------------- def_elements -------------------------------
+! ------------------------- def_grid -------------------------------
 
-subroutine yac_fdef_elements_nonuniform_r4 ( subdomain_id,          &
-                                             nbr_vertices,          &
-                                             nbr_cells,             &
-                                             nbr_connections,       &
-                                             nbr_vertices_per_cell, &
-                                             x_vertices_real,       &
-                                             y_vertices_real,       &
-                                             cell_to_vertex_in )
+subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
+                                         nbr_vertices,          &
+                                         nbr_cells,             &
+                                         nbr_connections,       &
+                                         nbr_vertices_per_cell, &
+                                         x_vertices_real,       &
+                                         y_vertices_real,       &
+                                         cell_to_vertex_in,     &
+                                         grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_elements_nonuniform_r4
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_r4
 
-  integer, intent(in)  :: subdomain_id                     !< [IN]  subdomain identifier
-  integer, intent(in)  :: nbr_vertices                     !< [IN]  number of vertices
-  integer, intent(in)  :: nbr_cells                        !< [IN]  number of cells
-  integer, intent(in)  :: nbr_connections                  !< [IN]  total size of cell_to_vertex
-  integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
+  character(len=*), intent(in) :: grid_name                  !< [IN]  grid name
+  integer, intent(in)  :: nbr_vertices                       !< [IN]  number of vertices
+  integer, intent(in)  :: nbr_cells                          !< [IN]  number of cells
+  integer, intent(in)  :: nbr_connections                    !< [IN]  total size of cell_to_vertex
+  integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells)   !< [IN]  number of vertices for each cell
 
-  real, intent(in)     :: x_vertices_real(nbr_vertices)    !< [IN]  longitudes of vertices
-  real, intent(in)     :: y_vertices_real(nbr_vertices)    !< [IN]  latitudes of vertices
+  real, intent(in)     :: x_vertices_real(nbr_vertices)      !< [IN]  longitudes of vertices
+  real, intent(in)     :: y_vertices_real(nbr_vertices)      !< [IN]  latitudes of vertices
 
   integer, intent(in)  :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
                                                              !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
-  double precision       :: x_vertices(nbr_vertices)
-  double precision       :: y_vertices(nbr_vertices)
+  integer, intent(out) :: grid_id                            !< [OUT] grid identifier
 
-  integer                :: cell_to_vertex(nbr_connections)
+  double precision     :: x_vertices(nbr_vertices)
+  double precision     :: y_vertices(nbr_vertices)
+
+  integer              :: cell_to_vertex(nbr_connections)
 
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
   IF (ANY(cell_to_vertex_in < 1)) &
-    CALL yac_abort_message("ERROR(yac_fdef_elements_nonuniform_r4): " // &
+    CALL yac_abort_message("ERROR(yac_fdef_grid_nonuniform_r4): " // &
       &                    "all entries of cell_to_vertex have to be > 0", &
       &                    __FILE__, __LINE__ )
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
-  call yac_cdef_elements_unstruct  ( subdomain_id,          &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices,            &
-                                     y_vertices,            &
-                                     cell_to_vertex )
+  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
+                                 nbr_vertices,                   &
+                                 nbr_cells,                      &
+                                 nbr_vertices_per_cell,          &
+                                 x_vertices,                     &
+                                 y_vertices,                     &
+                                 cell_to_vertex,                 &
+                                 grid_id )
 
-end subroutine yac_fdef_elements_nonuniform_r4
+end subroutine yac_fdef_grid_nonuniform_r4
 
-subroutine yac_fdef_elements_nonuniform_r8 ( subdomain_id,          &
-                                             nbr_vertices,          &
-                                             nbr_cells,             &
-                                             nbr_connections,       &
-                                             nbr_vertices_per_cell, &
-                                             x_vertices,            &
-                                             y_vertices,            &
-                                             cell_to_vertex_in )
+subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
+                                         nbr_vertices,          &
+                                         nbr_cells,             &
+                                         nbr_connections,       &
+                                         nbr_vertices_per_cell, &
+                                         x_vertices,            &
+                                         y_vertices,            &
+                                         cell_to_vertex_in,     &
+                                         grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_elements_nonuniform_r8
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_r8
 
-  integer, intent(in)          :: subdomain_id                       !< [IN]  subdomain identifier
+  character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
   integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
   integer, intent(in)          :: nbr_cells                          !< [IN]  number of cells
   integer, intent(in)          :: nbr_connections                    !< [IN]  total size of cell_to_vertex
@@ -481,36 +449,41 @@ subroutine yac_fdef_elements_nonuniform_r8 ( subdomain_id,          &
   integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
                                                                      !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
+  integer, intent(out)         :: grid_id                            !< [OUT] grid identifier
+
   integer                      :: cell_to_vertex(nbr_connections)
 
   IF (ANY(cell_to_vertex_in < 1)) &
-    CALL yac_abort_message("ERROR(yac_fdef_elements_nonuniform_r8): " // &
+    CALL yac_abort_message("ERROR(yac_fdef_grid_nonuniform_r8): " // &
       &                    "all entries of cell_to_vertex have to be > 0", &
       &                    __FILE__, __LINE__ )
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
-  call yac_cdef_elements_unstruct  ( subdomain_id,          &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices,            &
-                                     y_vertices,            &
-                                     cell_to_vertex )
+  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
+                                 nbr_vertices,                   &
+                                 nbr_cells,                      &
+                                 nbr_vertices_per_cell,          &
+                                 x_vertices,                     &
+                                 y_vertices,                     &
+                                 cell_to_vertex,                 &
+                                 grid_id )
 
-end subroutine yac_fdef_elements_nonuniform_r8
+end subroutine yac_fdef_grid_nonuniform_r8
 
-subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
-                                           nbr_vertices,             &
-                                           nbr_cells,                &
-                                           nbr_vertices_per_cell_in, &
-                                           x_vertices_real,          &
-                                           y_vertices_real,          &
-                                           cell_to_vertex_in )
+subroutine yac_fdef_grid_unstruct_r4 ( grid_name,                &
+                                       nbr_vertices,             &
+                                       nbr_cells,                &
+                                       nbr_vertices_per_cell_in, &
+                                       x_vertices_real,          &
+                                       y_vertices_real,          &
+                                       cell_to_vertex_in,        &
+                                       grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_elements_unstruct_r4
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_r4
 
-  integer, intent(in)  :: subdomain_id                      !< [IN]  subdomain identifier
+  character(len=*), intent(in) :: grid_name                 !< [IN]  grid name
   integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
   integer, intent(in)  :: nbr_cells                         !< [IN]  number of cells
   integer, intent(in)  :: nbr_vertices_per_cell_in          !< [IN]  number of vertices for each cell
@@ -520,6 +493,8 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
 
   integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells\n
                                                                                 !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+
+  integer, intent(out)   :: grid_id                         !< [OUT] grid identifier
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
@@ -533,42 +508,47 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
   y_vertices(:) = dble(y_vertices_real(:))
 
   IF (ANY(cell_to_vertex_in < 1)) &
-    CALL yac_abort_message("ERROR(yac_fdef_elements_unstruct_r4): " // &
+    CALL yac_abort_message("ERROR(yac_fdef_grid_unstruct_r4): " // &
       &                    "all entries of cell_to_vertex have to be > 0", &
       &                    __FILE__, __LINE__ )
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
-  call yac_cdef_elements_unstruct  ( subdomain_id,          &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices,            &
-                                     y_vertices,            &
-                                     cell_to_vertex )
+  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
+                                 nbr_vertices,                   &
+                                 nbr_cells,                      &
+                                 nbr_vertices_per_cell,          &
+                                 x_vertices,                     &
+                                 y_vertices,                     &
+                                 cell_to_vertex,                 &
+                                 grid_id )
 
-end subroutine yac_fdef_elements_unstruct_r4
+end subroutine yac_fdef_grid_unstruct_r4
 
-subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,             &
-                                           nbr_vertices,             &
-                                           nbr_cells,                &
-                                           nbr_vertices_per_cell_in, &
-                                           x_vertices,               &
-                                           y_vertices,               &
-                                           cell_to_vertex_in )
+subroutine yac_fdef_grid_unstruct_r8 ( grid_name,                &
+                                       nbr_vertices,             &
+                                       nbr_cells,                &
+                                       nbr_vertices_per_cell_in, &
+                                       x_vertices,               &
+                                       y_vertices,               &
+                                       cell_to_vertex_in,        &
+                                       grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_elements_unstruct_r8
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_r8
 
-  integer, intent(in)          :: subdomain_id                 !< [IN]  subdomain identifier
-  integer, intent(in)          :: nbr_vertices                 !< [IN]  number of vertices
-  integer, intent(in)          :: nbr_cells                    !< [IN]  number of cells
-  integer, intent(in)          :: nbr_vertices_per_cell_in     !< [IN]  number of vertices for each cell
+  character(len=*), intent(in) :: grid_name                !< [IN]  grid name
+  integer, intent(in)          :: nbr_vertices             !< [IN]  number of vertices
+  integer, intent(in)          :: nbr_cells                !< [IN]  number of cells
+  integer, intent(in)          :: nbr_vertices_per_cell_in !< [IN]  number of vertices for each cell
 
-  double precision, intent(in) :: x_vertices(nbr_vertices)     !< [IN]  longitudes of vertices
-  double precision, intent(in) :: y_vertices(nbr_vertices)     !< [IN]  latitudes of vertices
+  double precision, intent(in) :: x_vertices(nbr_vertices) !< [IN]  longitudes of vertices
+  double precision, intent(in) :: y_vertices(nbr_vertices) !< [IN]  latitudes of vertices
 
   integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells\n
                                                                                 !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+
+  integer, intent(out)         :: grid_id                  !< [OUT] grid identifier
 
   integer                      :: nbr_vertices_per_cell(nbr_cells)
   integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
@@ -576,36 +556,41 @@ subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,             &
   nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
 
   IF (ANY(cell_to_vertex_in < 1)) &
-    CALL yac_abort_message("ERROR(yac_fdef_elements_unstruct_r8): " // &
+    CALL yac_abort_message("ERROR(yac_fdef_grid_unstruct_r8): " // &
       &                    "all entries of cell_to_vertex have to be > 0", &
       &                    __FILE__, __LINE__ )
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
-  call yac_cdef_elements_unstruct  ( subdomain_id,          &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices,            &
-                                     y_vertices,            &
-                                     cell_to_vertex )
+  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
+                                 nbr_vertices,                   &
+                                 nbr_cells,                      &
+                                 nbr_vertices_per_cell,          &
+                                 x_vertices,                     &
+                                 y_vertices,                     &
+                                 cell_to_vertex,                 &
+                                 grid_id )
 
-end subroutine yac_fdef_elements_unstruct_r8
+end subroutine yac_fdef_grid_unstruct_r8
 
-subroutine yac_fdef_elements_reg2d_r4 ( subdomain_id,       &
-                                        nbr_vertices,       &
-                                        cyclic,             &
-                                        x_vertices_real,    &
-                                        y_vertices_real )
+subroutine yac_fdef_grid_reg2d_r4 ( grid_name,       &
+                                    nbr_vertices,    &
+                                    cyclic,          &
+                                    x_vertices_real, &
+                                    y_vertices_real, &
+                                    grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_elements_reg2d_r4
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_r4
 
-  integer, intent(in)  :: subdomain_id                     !< [IN]  subdomain identifier
+  character(len=*), intent(in) :: grid_name                !< [IN]  grid name
   integer, intent(in)  :: nbr_vertices(2)                  !< [IN]  number of cells in each dimension
   integer, intent(in)  :: cyclic(2)                        !< [IN]  cyclic behavior of cells in each dimension
 
   real, intent(in)     :: x_vertices_real(nbr_vertices(1)) !< [IN]  longitudes of vertices
   real, intent(in)     :: y_vertices_real(nbr_vertices(2)) !< [IN]  latitudes of vertices
+
+  integer, intent(out) :: grid_id                          !< [OUT] grid identifier
 
   double precision     ::  x_vertices(nbr_vertices(1))
   double precision     ::  y_vertices(nbr_vertices(2))
@@ -613,55 +598,98 @@ subroutine yac_fdef_elements_reg2d_r4 ( subdomain_id,       &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call yac_cdef_elements_reg2d ( subdomain_id, &
-                                 nbr_vertices, &
-                                 cyclic,       &
-                                 x_vertices,   &
-                                 y_vertices )
+  call yac_cdef_grid_reg2d ( TRIM(grid_name) // c_null_char, &
+                             nbr_vertices,                   &
+                             cyclic,                         &
+                             x_vertices,                     &
+                             y_vertices,                     &
+                             grid_id )
 
-end subroutine yac_fdef_elements_reg2d_r4
+end subroutine yac_fdef_grid_reg2d_r4
 
-subroutine yac_fdef_elements_reg2d_r8 ( subdomain_id, &
-                                        nbr_vertices, &
-                                        cyclic,       &
-                                        x_vertices,   &
-                                        y_vertices )
+subroutine yac_fdef_grid_reg2d_r8 ( grid_name,    &
+                                    nbr_vertices, &
+                                    cyclic,       &
+                                    x_vertices,   &
+                                    y_vertices,   &
+                                    grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_elements_reg2d_r8
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_r8
 
-  integer, intent(in)          :: subdomain_id                !< [IN]  subdomain identifier
+  character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
   integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
   integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
 
   double precision, intent(in) :: x_vertices(nbr_vertices(1)) !< [IN]  longitudes of vertices
   double precision, intent(in) :: y_vertices(nbr_vertices(2)) !< [IN]  latitudes of vertices
 
-  call yac_cdef_elements_reg2d ( subdomain_id, &
-                                 nbr_vertices, &
-                                 cyclic,       &
-                                 x_vertices,   &
-                                 y_vertices )
+  integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
 
-end subroutine yac_fdef_elements_reg2d_r8
+  call yac_cdef_grid_reg2d ( TRIM(grid_name) // c_null_char, &
+                             nbr_vertices,                   &
+                             cyclic,                         &
+                             x_vertices,                     &
+                             y_vertices,                     &
+                             grid_id )
 
-! ------------------------- def_mask ------------------------------
+end subroutine yac_fdef_grid_reg2d_r8
 
-subroutine yac_fdef_lmask ( mask_size, &
-                            lmask,     &
-                            points_id, &
-                            mask_id )
+! ------------------------- set global_index ------------------------------
 
-  use mo_yac_finterface, dummy => yac_fdef_lmask
+subroutine yac_fset_global_index ( global_index, &
+                                   location,     &
+                                   grid_id )
 
-  integer, intent(in)  :: mask_size        !< [IN] size of mask
-  logical, intent(in)  :: lmask(mask_size) !< [IN] logical mask
-                                           !< false, mask is not set
-                                           !< true, mask is set
-  integer, intent(in)  :: points_id        !< [IN] point set indentifier
-  integer, intent(out) :: mask_id          !< [OUT] handle to mask
+  use mo_yac_finterface, dummy => yac_fset_global_index
 
-  integer :: i
-  integer :: imask(mask_size)
+  integer, intent(in)  :: global_index(*) !< [IN] global index
+  integer, intent(in)  :: location        !< [IN] location
+  integer, intent(in)  :: grid_id         !< [IN] point set indentifier
+
+  call yac_cset_global_index ( global_index, &
+                               location, &
+                               grid_id )
+
+end subroutine yac_fset_global_index
+
+! ------------------------- set core_mask ------------------------------
+
+subroutine yac_fset_core_lmask ( lmask,    &
+                                 location, &
+                                 grid_id )
+
+  use mo_yac_finterface, dummy => yac_fset_core_lmask
+  use, intrinsic :: iso_c_binding, only : c_size_t
+
+  logical, intent(in)  :: lmask(*) !< [IN] logical mask
+                                   !< false, mask is not set
+                                   !< true, mask is set
+  integer, intent(in)  :: location !< [IN] location
+  integer, intent(in)  :: grid_id  !< [IN] point set indentifier
+
+  integer (kind=c_size_t) :: i, mask_size
+  integer, allocatable :: imask(:)
+
+  interface
+
+     function yac_get_grid_size ( location, &
+                                  grid_id ) &
+    &      result ( grid_size )             &
+    &      bind ( c, name='yac_get_grid_size' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_size_t
+
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_size_t) :: grid_size
+
+     end function yac_get_grid_size
+
+  end interface
+
+  mask_size = yac_get_grid_size(location, grid_id)
+  allocate(imask(mask_size))
 
   do i = 1, mask_size
      if ( lmask(i) ) then
@@ -671,64 +699,99 @@ subroutine yac_fdef_lmask ( mask_size, &
      endif
   enddo
 
-  call yac_cdef_mask ( imask,        &
-                       points_id,    &
-                       mask_id )
+  call yac_cset_core_mask ( imask,    &
+                            location, &
+                            grid_id )
 
-end subroutine yac_fdef_lmask
+end subroutine yac_fset_core_lmask
 
-subroutine yac_fdef_imask ( mask_size, &
-                            imask,     &
-                            points_id, &
-                            mask_id )
+subroutine yac_fset_core_imask ( imask,    &
+                                 location, &
+                                 grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_imask
+  use mo_yac_finterface, dummy => yac_fset_core_imask
 
-  integer, intent(in)  :: mask_size        !< [IN] size of mask
-  integer, intent(in)  :: imask(mask_size) !< [IN] integer mask
-                                           !< 0 false, mask is not set
-                                           !< 1 true, mask is set
-  integer, intent(in)  :: points_id        !< [IN] point set indentifier
-  integer, intent(out) :: mask_id          !< [OUT] handle to mask
+  integer, intent(in)  :: imask(*) !< [IN] integer mask
+                                   !< 0 false, mask is not set
+                                   !< 1 true, mask is set
+  integer, intent(in)  :: location !< [IN] location
+  integer, intent(in)  :: grid_id  !< [IN] point set indentifier
 
-  call yac_cdef_mask ( imask,     &
-                       points_id, &
-                       mask_id )
+  call yac_cset_core_mask ( imask, &
+                            location, &
+                            grid_id )
 
-end subroutine yac_fdef_imask
+end subroutine yac_fset_core_imask
 
-! -------------------------- def_index_location -------------------------
+! ------------------------- set_mask ------------------------------
 
-subroutine yac_fdef_index_location ( subdomain_id,        &
-                                     nbr_entries,         &
-                                     location,            &
-                                     global_index,        &
-                                     global_index_rank )
+subroutine yac_fset_lmask ( lmask,     &
+                            points_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_index_location
+  use mo_yac_finterface, dummy => yac_fset_lmask
+  use, intrinsic :: iso_c_binding, only : c_size_t
 
-  integer, intent (in) :: subdomain_id                   !< [IN] subdomain identifier
-  integer, intent (in) :: nbr_entries                    !< [IN] number of indices
-  integer, intent (in) :: location                       !< [IN] one of CELL/EDGE/POINT
-  integer, intent (in) :: global_index(nbr_entries)      !< [IN] global unique number of data point
-  integer, intent (in) :: global_index_rank(nbr_entries) !< [IN] rank of data point
+  logical, intent(in)  :: lmask(*)  !< [IN] logical mask
+                                    !< false, mask is not set
+                                    !< true, mask is set
+  integer, intent(in)  :: points_id !< [IN] point set indentifier
 
-  call yac_cdef_index_location ( subdomain_id,        &
-                                 nbr_entries,         &
-                                 location,            &
-                                 global_index,        &
-                                 global_index_rank )
+  integer ( kind=c_size_t) :: i, mask_size
+  integer, allocatable :: imask(:)
 
-end subroutine yac_fdef_index_location
+  interface
+
+     function yac_get_points_size ( points_id ) &
+    &      result ( points_size )             &
+    &      bind ( c, name='yac_get_grid_size' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_size_t
+
+       integer ( kind=c_int ), value :: points_id
+       integer ( kind=c_size_t) :: points_size
+
+     end function yac_get_points_size
+
+  end interface
+
+  mask_size = yac_get_points_size(points_id)
+  allocate(imask(mask_size))
+
+  do i = 1, mask_size
+     if ( lmask(i) ) then
+        imask(i) = 1
+     else
+        imask(i) = 0
+     endif
+  enddo
+
+  call yac_cset_mask ( imask,        &
+                       points_id )
+
+end subroutine yac_fset_lmask
+
+subroutine yac_fset_imask ( imask,     &
+                            points_id )
+
+  use mo_yac_finterface, dummy => yac_fset_imask
+
+  integer, intent(in)  :: imask(*)  !< [IN] integer mask
+                                    !< 0 false, mask is not set
+                                    !< 1 true, mask is set
+  integer, intent(in)  :: points_id !< [IN] point set indentifier
+
+  call yac_cset_mask ( imask,     &
+                       points_id )
+
+end subroutine yac_fset_imask
 
 ! ----------------------------- def_field -------------------------------
 
-subroutine yac_fdef_field ( field_name,               &
-                            component_id,             &
-                            domain_id,                &
-                            point_ids,                &
-                            mask_ids,                 &
-                            num_points_per_subdomain, &
+subroutine yac_fdef_field ( field_name,    &
+                            component_id,  &
+                            grid_id,       &
+                            point_ids,     &
+                            num_pointsets, &
                             field_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -737,56 +800,23 @@ subroutine yac_fdef_field ( field_name,               &
   !
   ! Definition of coupling fields
   !
-  character(len=*), intent (in) :: field_name       !< [IN] short name of the field
-  integer, intent (in)          :: component_id             !< [IN] component identifier
-  integer, intent (in)          :: domain_id                !< [IN] domain identifier
-  integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
-  integer, intent (in)          :: mask_ids(*)              !< [IN] mask identifier
-  integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
-  integer, intent (out)         :: field_id                 !< [OUT] returned field handle
+  character(len=*), intent (in) :: field_name    !< [IN] short name of the field
+  integer, intent (in)          :: component_id  !< [IN] component identifier
+  integer, intent (in)          :: grid_id       !< [IN] domain identifier
+  integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
+  integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per subdomain
+  integer, intent (out)         :: field_id      !< [OUT] returned field handle
 
   call yac_check_strlength ( field_name )
 
   call yac_cdef_field ( TRIM(field_name) // c_null_char, &
                         component_id,                    &
-                        domain_id,                       &
+                        grid_id,                         &
                         point_ids,                       &
-                        mask_ids,                        &
-                        num_points_per_subdomain,        &
+                        num_pointsets,                   &
                         field_id )
 
 end subroutine yac_fdef_field
-
-subroutine yac_fdef_field_nomask ( field_name,               &
-                                   component_id,             &
-                                   domain_id,                &
-                                   point_ids,                &
-                                   num_points_per_subdomain, &
-                                   field_id )
-
-  use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_field_nomask
-
-  !
-  ! Definition of coupling fields
-  !
-  character(len=*), intent (in) :: field_name       !< [IN] short name of the field
-  integer, intent (in)          :: component_id             !< [IN] component identifier
-  integer, intent (in)          :: domain_id                !< [IN] domain identifier
-  integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
-  integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
-  integer, intent (out)         :: field_id                 !< [OUT] returned field handle
-
-  call yac_check_strlength ( field_name )
-
-  call yac_cdef_field_nomask ( TRIM(field_name) // c_null_char, &
-                               component_id,                    &
-                               domain_id,                       &
-                               point_ids,                       &
-                               num_points_per_subdomain,        &
-                               field_id )
-
-end subroutine yac_fdef_field_nomask
 
 ! ---------------------------------- put --------------------------------
 
@@ -1233,11 +1263,11 @@ subroutine yac_fget_r8_ptr ( field_id,         &
     end do
   end do
 
-  call yac_cget_ptr_ ( field_id,         &
-     &                 collection_size,  &
-     &                 recv_field_,      &
-     &                 info,             &
-     &                 ierror )
+  call yac_cget ( field_id,         &
+     &            collection_size,  &
+     &            recv_field_,      &
+     &            info,             &
+     &            ierror )
 
 end subroutine yac_fget_r8_ptr
 

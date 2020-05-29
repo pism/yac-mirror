@@ -231,10 +231,10 @@ static void check_status_or(enum couple_status desired_status_a,
   }
 }
 
-static struct domain *
-get_local_domain(const char * domain_name, int global_component_id,
-                 unsigned num_fields,
-                 struct coupling_field * coupling_fields[num_fields]) {
+static struct basic_grid_data *
+  get_basic_grid_data(const char * grid_name, int global_component_id,
+                      unsigned num_fields,
+                      struct coupling_field * coupling_fields[num_fields]) {
 
   for (unsigned i = 0; i < num_fields; ++i) {
 
@@ -243,13 +243,12 @@ get_local_domain(const char * domain_name, int global_component_id,
     if (global_component_id != yac_get_coupling_field_global_comp_id(field))
       continue;
 
-    struct domain * domain = yac_get_coupling_field_domain(field);
+    struct basic_grid * grid = yac_coupling_field_get_basic_grid(field);
 
-    if (strcmp(domain_name, yac_get_domain_name(domain)) == 0)
-      return domain;
+    if (strcmp(grid_name, grid->name) == 0) return &(grid->data);
   }
 
-  return NULL;
+  return &basic_grid_data_empty;
 }
 
 static struct component *
@@ -875,6 +874,18 @@ static struct tgt_transient_config read_tgt_interp_config_from_xml(
   return tgt_config;
 }
 
+static int compare_interp_field(const void * a, const void * b) {
+
+  struct interp_field * a_ = (struct interp_field *)a,
+                      * b_ = (struct interp_field *)b;
+
+  int ret;
+  if ((ret = (int)(a_->location) - (int)(b_->location))) return ret;
+  if ((ret = (a_->coordinates > b_->coordinates) -
+             (a_->coordinates < b_->coordinates))) return ret;
+  return (a_->mask > b_->mask) < (a_->mask < b_->mask);
+}
+
 static int compare_transient_config_fields(const void * a, const void * b) {
 
   struct coupling_field * a_ = (struct coupling_field *)a,
@@ -882,49 +893,28 @@ static int compare_transient_config_fields(const void * a, const void * b) {
 
   if ((a_ == NULL) || (b_ == NULL)) return (a_ == NULL) - (b_ == NULL);
 
-  struct points *** points[2] = {yac_get_coupling_field_pointsets(a_),
-                                 yac_get_coupling_field_pointsets(b_)};
-  struct mask *** masks[2] = {yac_get_coupling_field_masks(a_),
-                              yac_get_coupling_field_masks(b_)};
-  unsigned num_pointsets[2] = {yac_get_coupling_field_num_pointsets(a_),
-                               yac_get_coupling_field_num_pointsets(b_)};
+  struct interp_field const * interp_fields[2] =
+    {yac_coupling_field_get_interp_fields(a_),
+     yac_coupling_field_get_interp_fields(b_)};
+  size_t num_interp_fields[2] =
+    {yac_coupling_field_get_num_interp_fields(a_),
+     yac_coupling_field_get_num_interp_fields(b_)};
 
-  // if both transients have different numbers of pointsets
-  if (num_pointsets[0] != num_pointsets[1])
-    return (int)num_pointsets[0] - (int)num_pointsets[1];
+  // if both transients have different numbers of interpolation fields
+  if (num_interp_fields[0] != num_interp_fields[1])
+    return (int)num_interp_fields[0] - (int)num_interp_fields[1];
 
-  // if points are defined for only one transient
-  if ((points[0] == NULL) ^ (points[1] == NULL))
-    return (points[0] == NULL) - (points[1] == NULL);
+  // if interpolation fields are defined for only one transient
+  if ((interp_fields[0] == NULL) ^ (interp_fields[1] == NULL))
+    return (interp_fields[0] == NULL) - (interp_fields[1] == NULL);
 
-  if ((points[0] != NULL) && (points[0][0] != NULL) &&
-      (points[1] != NULL) && (points[1][0] != NULL))
-    for (unsigned i = 0; i < num_pointsets[0]; ++i)
-      if (points[0][0][i]->unique_id != points[1][0][i]->unique_id)
-        return points[0][0][i]->unique_id - points[1][0][i]->unique_id;
-
-  if ((masks[0] != NULL) && (masks[0][0] != NULL) &&
-      (masks[1] != NULL) && (masks[1][0] != NULL))
-    for (unsigned i = 0; i < num_pointsets[0]; ++i)
-      if (masks[0][0][i]->unique_id != masks[1][0][i]->unique_id)
-        return masks[0][0][i]->unique_id - masks[1][0][i]->unique_id;
+  for (size_t i = 0; i < num_interp_fields[0]; ++i) {
+    int ret =
+      compare_interp_field(&(interp_fields[0][i]), &(interp_fields[1][i]));
+    if (ret) return ret;
+  }
 
   return 0;
-}
-
-coordinate_pointer get_points_coords(struct points * points) {
-
-  if ((points->coordinates_x == NULL) || (points->coordinates_y == NULL))
-    return NULL;
-
-  size_t num_points = (size_t)yac_get_data_size(*points);
-  coordinate_pointer coordinates = xmalloc(num_points * sizeof(*coordinates));
-
-  for (size_t i = 0; i < num_points; ++i)
-    LLtoXYZ(
-      points->coordinates_x[i], points->coordinates_y[i], &(coordinates[i][0]));
-
-  return coordinates;
 }
 
 static int compare_transient_config_field_ids(const void * a, const void * b) {
@@ -1520,29 +1510,15 @@ static struct interp_weights * generate_interp_weights(
 static struct interp_field get_interp_field_from_coupling_field(
   struct coupling_field * field, MPI_Comm comm) {
 
-  struct interp_field interp_field;
-
   if (field != NULL) {
 
-    if (yac_get_coupling_field_num_pointsets(field) != 1)
+    if (yac_coupling_field_get_num_interp_fields(field) != 1)
       yac_internal_abort_message(
         "ERROR(get_interp_field_from_coupling_field): unsupported number of "
-        "pointsets", __FILE__, __LINE__);
+        "interpolation fields", __FILE__, __LINE__);
 
-    if (yac_get_num_subdomains(yac_get_coupling_field_domain(field)) != 1)
-      yac_internal_abort_message(
-        "ERROR(get_interp_field_from_coupling_field): unsupported number of "
-        "subdomains", __FILE__, __LINE__);
-
-    struct points * points = yac_get_coupling_field_pointsets(field)[0][0];
-    struct mask *** mask = yac_get_coupling_field_masks(field);
-
-    interp_field.location = points->location;
-    interp_field.coordinates = get_points_coords(points);
-    interp_field.mask =
-      ((mask == NULL) || (mask[0] == NULL) || (mask[0][0] == NULL))?
-        (NULL):((int*)(mask[0][0]->mask));
-
+    struct interp_field interp_field =
+      *(yac_coupling_field_get_interp_fields(field));
     int location = (int)(interp_field.location);
 
     yac_mpi_call(
@@ -1554,6 +1530,8 @@ static struct interp_field get_interp_field_from_coupling_field(
         "ERROR(get_interp_field_from_coupling_field): location mismatch",
         __FILE__, __LINE__);
 
+    return interp_field;
+
   } else {
 
     int location = (int)LOC_UNDEFINED;
@@ -1562,13 +1540,12 @@ static struct interp_field get_interp_field_from_coupling_field(
       MPI_Allreduce(
         MPI_IN_PLACE, &location, 1, MPI_INT, MPI_MIN, comm), comm);
 
+    struct interp_field interp_field;
     interp_field.location = (enum yac_location)location;
     interp_field.coordinates = NULL;
     interp_field.mask = NULL;
-
+    return interp_field;
   }
-
-  return interp_field;
 }
 
 static void generate_interpolations(
@@ -1647,23 +1624,19 @@ static void generate_interpolations(
 
       build_flag = 1;
 
-      struct domain * domains[2] =
-        {get_local_domain(
+      if (dist_grid_pair != NULL) yac_dist_grid_pair_delete(dist_grid_pair);
+
+      struct basic_grid_data * basic_grid_data[2] =
+        {get_basic_grid_data(
            curr_comp_grid_pair->config[0].grid_name,
            yac_xml_get_component_id_by_component_name(
              curr_comp_grid_pair->config[0].comp_name),
            num_fields, coupling_fields),
-         get_local_domain(
+         get_basic_grid_data(
            curr_comp_grid_pair->config[1].grid_name,
            yac_xml_get_component_id_by_component_name(
              curr_comp_grid_pair->config[1].comp_name),
            num_fields, coupling_fields)};
-
-      if (dist_grid_pair != NULL) yac_dist_grid_pair_delete(dist_grid_pair);
-
-      struct basic_grid_data * basic_grid_data[2] =
-        {yac_get_basic_grid_data(domains[0]),
-         yac_get_basic_grid_data(domains[1])};
 
       dist_grid_pair =
         yac_dist_grid_pair_new(
@@ -1674,9 +1647,6 @@ static void generate_interpolations(
           yac_xml_get_grid_id_by_grid_name(
             curr_comp_grid_pair->config[1].grid_name),
           comp_pair_comm);
-
-      yac_basic_grid_data_delete(basic_grid_data[0]);
-      yac_basic_grid_data_delete(basic_grid_data[1]);
     }
 
     // if the current source or target field data differes from the previous
@@ -1689,11 +1659,10 @@ static void generate_interpolations(
       build_flag = 1;
 
       size_t num_src_fields = 1;
-      struct interp_field src_fields[1], tgt_field;
-      src_fields[0] =
-        get_interp_field_from_coupling_field(
-          curr_transient_config->src_interp_config.field, comp_pair_comm);
-      tgt_field =
+      struct interp_field const src_fields[1] =
+        {get_interp_field_from_coupling_field(
+           curr_transient_config->src_interp_config.field, comp_pair_comm)};
+      struct interp_field const tgt_field =
         get_interp_field_from_coupling_field(
           curr_transient_config->tgt_interp_config.field, comp_pair_comm);
       int src_comp_idx = transient_configs[i].src_comp_idx;
@@ -1710,10 +1679,6 @@ static void generate_interpolations(
       interp_grid = yac_interp_grid_new(
         dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
         src_fields, tgt_field);
-
-      free(tgt_field.coordinates);
-      for (size_t i = 0; i < num_src_fields; ++i)
-        free(src_fields[i].coordinates);
     }
 
     // if the current interpolation method stack differes from the previous

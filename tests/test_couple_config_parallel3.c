@@ -52,6 +52,7 @@
 #include <yaxt.h>
 
 #include "tests.h"
+#include "test_common.h"
 
 #include "yacpar.h"
 #include "xml/config_xml.h"
@@ -127,26 +128,26 @@ int main (void) {
       comp_ranks[i] = yac_get_comm_rank(component_comms[i]);
     }
 
-    unsigned num_cells[2] = {1,1};
-    unsigned cyclic[2] = {0,0};
+    struct basic_grid grid[2];
+    char grid_names[2][1024];
+    size_t num_vertices[2] = {2,2};
+    int cyclic[2] = {0,0};
     double coordinates_x[2][2];
     double coordinates_y[2] = {0,1};
-    struct grid * grid[2];
-    struct subdomain subdomain[2];
-    int global_cell_ids[2];
-    unsigned cell_is_on_rank = -1;
-    int global_corner_ids[2][4];
-    unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
-    int global_edge_ids[2][4];
+    yac_int global_cell_ids[2][1];
+    yac_int global_corner_ids[2][4];
+    yac_int global_edge_ids[2][4];
+    int cell_core_mask = {1};
+    int corner_core_mask[4] = {1,1,1,1};
+    int edge_core_mask[4] = {1,1,1,1};
     int ref_global_edge_ids[6][4] = {{0,3,13,1},{2,5,14,3},{4,7,15,5},
                                      {6,9,16,7},{8,11,17,9},{10,12,18,11}};
-    unsigned edge_is_on_rank[4] = {-1,-1,-1,-1};
 
     for (unsigned i = 0; i < 2; ++i) {
+      sprintf(grid_names[i], "grid_%d", comp_idx[rank/3][i] + 1);
       coordinates_x[i][0] = comp_ranks[i];
       coordinates_x[i][1] = comp_ranks[i] + 1;
-      grid[i] =
-        yac_reg2d_grid_new(coordinates_x[i], coordinates_y, num_cells, cyclic);
+      global_cell_ids[i][0] = comp_ranks[i];
       global_corner_ids[i][0] = comp_ranks[i] + 0;
       global_corner_ids[i][1] = comp_ranks[i] + 1;
       global_corner_ids[i][2] = comp_ranks[i] + 7;
@@ -155,35 +156,25 @@ int main (void) {
       global_edge_ids[i][1] = ref_global_edge_ids[comp_ranks[i]][1];
       global_edge_ids[i][2] = ref_global_edge_ids[comp_ranks[i]][2];
       global_edge_ids[i][3] = ref_global_edge_ids[comp_ranks[i]][3];
-      global_cell_ids[i] = comp_ranks[i];
-      yac_init_subdomain_unstruct(&subdomain[i], grid[i],
-                                  component_comms[i], global_corner_ids[i],
-                                  corner_is_on_rank, &global_cell_ids[i],
-                                  &cell_is_on_rank, global_edge_ids[i],
-                                  edge_is_on_rank);
+      grid[i].name = grid_names[i];
+      grid[i].data =
+        yac_generate_basic_grid_data_reg_2d(
+          num_vertices, cyclic, coordinates_x[i], coordinates_y);
+      grid[i].data.cell_ids = TO_POINTER(global_cell_ids[i]);
+      grid[i].data.vertex_ids = TO_POINTER(global_corner_ids[i]);
+      grid[i].data.edge_ids = TO_POINTER(global_edge_ids[i]);
+      grid[i].data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid[i].data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      grid[i].data.core_edge_mask = TO_POINTER(edge_core_mask);
     }
 
-    struct domain domain[2];
-    struct subdomain * subdomains[2] = {&subdomain[0], &subdomain[1]};
-    char domain_names[2][1024];
+    struct interp_field interp_fields[2];
 
     for (unsigned i = 0; i < 2; ++i) {
-      sprintf(domain_names[i], "grid_%d", comp_idx[rank/3][i] + 1);
-      yac_init_domain(&domain[i], component_comms[i], &subdomains[i], 1,
-                      domain_names[i]);
+      interp_fields[i].location = CORNER;
+      interp_fields[i].coordinates = grid[i].data.vertex_coordinates;
+      interp_fields[i].mask = NULL;
     }
-
-    for (unsigned i = 0; i < 2; ++i) {
-      yac_enddef_domain(&domain[i]);
-    }
-
-    struct points points[2];
-    struct points * points_per_subdomain[2][1] = {{&points[0]}, {&points[1]}};
-    struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
-                                         {points_per_subdomain[1]}};
-
-    for (unsigned i = 0; i < 2; ++i)
-      yac_init_points(&points[i], grid[i], CORNER, coordinates_x[i], coordinates_y);
 
     char field_name[2][2][2][1024];
 
@@ -205,7 +196,7 @@ int main (void) {
         for (unsigned k = 0; k < 2; ++k)
           coupling_fields[i][j][k] =
             yac_coupling_field_new(field_name[i][j][k], component_ids[i],
-                                   &domain[i], point_sets[i], NULL, 1);
+                                   &grid[i], &interp_fields[i], 1);
 
     yac_setup_couple_config(2, components, 8, &(coupling_fields[0][0][0]));
     yac_enddef_couple_config();
@@ -225,9 +216,7 @@ int main (void) {
           yac_coupling_field_delete(coupling_fields[i][j][k]);
 
     for (unsigned i = 0; i < 2; ++i) {
-      yac_free_points(&points[i]);
-      yac_free_domain(&domain[i]);
-      yac_delete_grid(grid[i]);
+      yac_basic_grid_data_free(grid[i].data);
       yac_component_delete(components[i]);
     }
 

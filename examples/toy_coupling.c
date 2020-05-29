@@ -77,10 +77,7 @@ int comp_ids[1];
 
 int cell_point_id;
 
-const int nbr_subdomain_ids = 1;
-int subdomain_ids[1];
-int domain_id;
-int subdomain_id;
+int grid_id;
 
 int nbr_fields;
 
@@ -90,7 +87,7 @@ double * send_buffer;
 double * buffer = NULL;
 
 int * global_index;
-int * owner_local;
+int * cell_core_mask;
 
 int * field_id;
 
@@ -389,11 +386,6 @@ static void dummy_compA () {
   int lenstr = (int) strlen(comp_name);
   yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
 
-  // Announce one subdomain (patch) to the coupler
-  yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
-
-  subdomain_ids[0] = subdomain_id;
-
   int nbr_vertices, nbr_cells, * num_vertices_per_cell, * cell_to_vertex;
   double * buffer_lonv, * buffer_latv, * buffer_lon, * buffer_lat;
 
@@ -402,48 +394,33 @@ static void dummy_compA () {
                        &cell_to_vertex, &buffer_lonv, &buffer_latv,
                        &buffer_lon, &buffer_lat);
 
-  // Description of elements
+  // Define of unstructured grid
 
-  yac_cdef_elements_unstruct ( subdomain_id,
-                               nbr_vertices,
-                               nbr_cells,
-                               num_vertices_per_cell,
-                               buffer_lonv,
-                               buffer_latv,
-                               cell_to_vertex );
+  yac_cdef_grid_unstruct(
+    grid_name, nbr_vertices, nbr_cells, num_vertices_per_cell,
+    buffer_lonv, buffer_latv, cell_to_vertex, &grid_id);
+
+  // Decomposition information
+
+  global_index = xmalloc ( nbr_cells * sizeof(*global_index) ) ;
+  cell_core_mask  = xmalloc ( nbr_cells * sizeof(*cell_core_mask) );
+
+  for ( i = 0; i < nbr_cells; ++i ) {
+    global_index[i] = i;
+    cell_core_mask[i] = 1;
+  }
+
+  yac_cset_global_index(global_index, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
 
   // Center points in cells
 
-  yac_cdef_points_unstruct ( subdomain_id,
+  yac_cdef_points_unstruct ( grid_id,
                              nbr_cells,
                              CELL,
                              buffer_lon,
                              buffer_lat,
                              &cell_point_id );
-
-
-  // Decomposition information
-
-  global_index = xmalloc ( nbr_cells * sizeof(*global_index) ) ;
-  owner_local  = xmalloc ( nbr_cells * sizeof(*owner_local) );
-
-  for ( i = 0; i < nbr_cells; ++i ) {
-    global_index[i] = i;
-    owner_local[i] = -1;
-  }
-
-  yac_cdef_index_location ( subdomain_id,
-                            nbr_cells,
-                            CELL,
-                            global_index,
-                            owner_local );
-
-  // Connect subdomains
-
-  yac_cconnect_subdomains ( comp_id,
-                            nbr_subdomain_ids,
-                            subdomain_ids,
-                            &domain_id );
 
   // Define fields
 
@@ -452,9 +429,8 @@ static void dummy_compA () {
   for ( i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     domain_id,
+                     grid_id,
                      &cell_point_id,
-                     NULL,
                      1,
                      &field_id[i] );
 
@@ -475,12 +451,10 @@ static void dummy_compA () {
 
   {
     double *point_set_data[1];
-    double **domain_data[1];
-    double ***collection_data[1];
+    double **collection_data[1];
 
     point_set_data[0] = send_buffer;
-    domain_data[0] = &(point_set_data[0]);
-    collection_data[0] = &(domain_data[0]);
+    collection_data[0] = &(point_set_data[0]);
 
     // AtoB
 
@@ -494,11 +468,9 @@ static void dummy_compA () {
   // -------------------------
 
   {
-    double *domain_data[1];
-    double **collection_data[1];
+    double *collection_data[1];
 
-    domain_data[0] = recv_buffer;
-    collection_data[0] = &(domain_data[0]);
+    collection_data[0] = recv_buffer;
 
     // BtoA
 
@@ -548,7 +520,7 @@ static void dummy_compA () {
   free ( buffer_latv );
 
   free( global_index );
-  free( owner_local );
+  free( cell_core_mask );
 
   free (recv_buffer);
   free (send_buffer);
@@ -585,11 +557,6 @@ static void dummy_compB () {
   int lenstr = (int) strlen(comp_name);
   yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
 
-  // Announce one subdomain (patch) to the coupler
-  yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
-
-  subdomain_ids[0] = subdomain_id;
-
   /* Define compB grid */
 
   int nbr_vertices[2];
@@ -615,11 +582,29 @@ static void dummy_compB () {
   for ( i = 1; i < nbr_vertices[1]; ++i )
     buffer_latv[i] = buffer_latv[i-1] + dx;
 
-  yac_cdef_elements_reg2d ( subdomain_id,
-                            nbr_vertices,
-                            cyclic,
-                            buffer_lonv,
-                            buffer_latv );
+  yac_cdef_grid_reg2d ( grid_name,
+                        nbr_vertices,
+                        cyclic,
+                        buffer_lonv,
+                        buffer_latv,
+                        &grid_id );
+
+  // Decomposition information
+
+  int total_nbr_cells =  nbr_cells[0] * nbr_cells[1];
+
+  global_index = xmalloc ( total_nbr_cells * sizeof(*global_index) ) ;
+  cell_core_mask  = xmalloc ( total_nbr_cells * sizeof(*cell_core_mask) );
+
+  for ( j = 0; j < nbr_cells[1]; ++j ) {
+     for ( i = 0; i < nbr_cells[0]; ++i ) {
+       global_index[j*nbr_cells[0]+i] = j*nbr_cells[0]+i;
+       cell_core_mask[j*nbr_cells[0]+i] = 1;
+     }
+  }
+
+  yac_cset_global_index(global_index, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
 
   // Center points in cells
 
@@ -635,39 +620,12 @@ static void dummy_compB () {
   for ( i = 1; i < nbr_cells[1]; ++i )
     buffer_lat[i] = buffer_latv[i-1] + dx;
 
-  yac_cdef_points_reg2d ( subdomain_id,
+  yac_cdef_points_reg2d ( grid_id,
                           nbr_cells,
                           CELL,
                           buffer_lon,
                           buffer_lat,
                           &cell_point_id );
-
-  // Decomposition information
-
-  int total_nbr_cells =  nbr_cells[0] * nbr_cells[1];
-
-  global_index = xmalloc ( total_nbr_cells * sizeof(*global_index) ) ;
-  owner_local  = xmalloc ( total_nbr_cells * sizeof(*owner_local) );
-
-  for ( j = 0; j < nbr_cells[1]; ++j ) {
-     for ( i = 0; i < nbr_cells[0]; ++i ) {
-       global_index[j*nbr_cells[0]+i] = j*nbr_cells[0]+i;
-       owner_local[j*nbr_cells[0]+i] = -1;
-     }
-  }
-
-  yac_cdef_index_location ( subdomain_id,
-                            total_nbr_cells,
-                            CELL,
-                            global_index,
-                            owner_local );
-
-  // Connect subdomains
-
-  yac_cconnect_subdomains ( comp_id,
-                            nbr_subdomain_ids,
-                            subdomain_ids,
-                            &domain_id );
 
   // Define fields
 
@@ -676,9 +634,8 @@ static void dummy_compB () {
   for ( i = 0; i < 2; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     domain_id,
+                     grid_id,
                      &cell_point_id,
-                     NULL,
                      1,
                      &field_id[i] );
 
@@ -705,12 +662,10 @@ static void dummy_compB () {
 
   {
     double *point_set_data[1];
-    double **domain_data[1];
-    double ***collection_data[1];
+    double **collection_data[1];
 
     point_set_data[0] = send_buffer;
-    domain_data[0] = &(point_set_data[0]);
-    collection_data[0] = &(domain_data[0]);
+    collection_data[0] = &(point_set_data[0]);
 
     // BtoA
 
@@ -723,11 +678,9 @@ static void dummy_compB () {
   // ------------------------------
 
   {
-    double *domain_data[1];
-    double **collection_data[1];
+    double *collection_data[1];
 
-    domain_data[0] = recv_buffer;
-    collection_data[0] = &(domain_data[0]);
+    collection_data[0] = recv_buffer;
 
     // AtoB
 
@@ -784,7 +737,7 @@ static void dummy_compB () {
   /* Free memory */
 
   free( global_index );
-  free( owner_local );
+  free( cell_core_mask );
 
   free(num_points_per_cell);
   free(cell_corners);

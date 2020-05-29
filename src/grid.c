@@ -649,3 +649,9 @@ void yac_basic_grid_data_free(struct basic_grid_data grid) {
   free(grid.edge_to_vertex);
   free(grid.edge_type);
 }
+
+void yac_basic_grid_free(struct basic_grid grid) {
+
+  yac_basic_grid_data_free(grid.data);
+  free(grid.name);
+}

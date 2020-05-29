@@ -58,8 +58,8 @@ void yac_interp_field_free(struct interp_field interp_field);
 
 struct interp_grid * yac_interp_grid_new(
   struct dist_grid_pair * grid_pair, int src_grid_id, int tgt_grid_id,
-  size_t num_src_fields, struct interp_field * src_fields,
-  struct interp_field tgt_field);
+  size_t num_src_fields, struct interp_field const * src_fields,
+  struct interp_field const tgt_field);
 
 void yac_interp_grid_get_src_cell(
   struct interp_grid * interp_grid, size_t src_cell_idx,

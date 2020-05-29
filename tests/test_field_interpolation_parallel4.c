@@ -233,7 +233,6 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // target_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [local_idx]
 
     double target_field[NUM_CELLS_X][NUM_CELLS_Y];
@@ -244,7 +243,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
       for (unsigned j = 0; j < NUM_CELLS_X; ++j)
         target_field[i][j] = -1;
 
-    yac_get_field(field_interpolation, &target_data, 1);
+    yac_get_field(field_interpolation, target_data, 1);
 
     //----------------------------
     // check interpolation results
@@ -359,15 +358,13 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
     //---------------------
 
     // source_data dimensions [collection_idx]
-    //                        [subdomain_idx]
     //                        [pointset_idx]
     //                        [local_idx]
     double * source_data_field =
       xmalloc(num_vertices * sizeof(*source_data_field));
 
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
         (grid_data->core_vertex_mask[i])?

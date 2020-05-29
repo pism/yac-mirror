@@ -55,7 +55,8 @@
 
 #include "mask.h"
 #include "points.h"
-#include "domain.h"
+#include "grid.h"
+#include "interp_grid.h"
 
 // general coupling field struct
 
@@ -74,17 +75,9 @@ struct field_interpolation;
 
 struct coupling_field *
 yac_coupling_field_new(char * field_name, const int local_comp_id,
-                       struct domain * domain, struct points *** points,
-                       struct mask *** masks, unsigned num_pointsets);
-
-/**
- * gets the number of points sets per subdomain (it is assumes that all subdomains
- * have the same number of points sets, in the same order(in respect to their
- * location type))
- * @param[in] field
- * @return number of points sets per subdomain
- */
-unsigned yac_get_coupling_field_num_pointsets(struct coupling_field * field);
+                       struct basic_grid * grid,
+                       struct interp_field * interp_fields,
+                       unsigned num_interp_fields);
 
 /**
  * Sets the number of vertical levels or bundles for a field. This info
@@ -94,7 +87,8 @@ unsigned yac_get_coupling_field_num_pointsets(struct coupling_field * field);
  * @param[in] field
  * @param[in] collection_size of the field as specified in coupling.xml
  */
-void yac_set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size);
+void yac_set_coupling_field_collection_size(
+  struct coupling_field * field, unsigned collection_size);
 
 /**
  * gets the number of vertical levels or bundles for a field. This info
@@ -104,7 +98,8 @@ void yac_set_coupling_field_collection_size(struct coupling_field * field, unsig
  * @param[in] field
  * @return collection size of the field as specified in coupling.xml
  */
-unsigned yac_get_coupling_field_collection_size(struct coupling_field * field);
+unsigned yac_get_coupling_field_collection_size(
+  struct coupling_field * field);
 
 /**
  * gets the name of the coupling field
@@ -118,7 +113,8 @@ const char * yac_get_coupling_field_name(struct coupling_field * field);
  * @param[in] field
  * @return component
  */
-struct component * yac_get_coupling_field_component(struct coupling_field * field);
+struct component * yac_get_coupling_field_component(
+  struct coupling_field * field);
 
 /**
  * gets the global component id of the coupling field
@@ -128,11 +124,12 @@ struct component * yac_get_coupling_field_component(struct coupling_field * fiel
 int yac_get_coupling_field_global_comp_id(struct coupling_field * field);
 
 /**
- * gets the domain of the coupling field
+ * gets the grid_data of the coupling field
  * @param[in] field
  * @return domain of the coupling field
  */
-struct domain * yac_get_coupling_field_domain(struct coupling_field * field);
+struct basic_grid * yac_coupling_field_get_basic_grid(
+  struct coupling_field * field);
 
 /**
  * get point set data location
@@ -145,20 +142,29 @@ yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx);
 
 /**
- * gets the point sets of the coupling field
+ * gets the interpolation fields of the coupling field
  * @param[in] field
- * @return point sets of the field
- * @remarks dimensions: [subdomain idx][point set idx]
+ * @return interpolation fields
+ * @remarks dimensions: [point set idx]
  */
-struct points *** yac_get_coupling_field_pointsets(struct coupling_field * field);
+struct interp_field const * yac_coupling_field_get_interp_fields(
+  struct coupling_field * field);
 
 /**
- * gets the masks of the coupling field
+ * gets the number of interpolation fields of the coupling field
  * @param[in] field
- * @return masks of the field
- * @remarks dimensions: [subdomain idx][point set idx]
+ * @return number of interpolation fields
  */
-struct mask *** yac_get_coupling_field_masks(struct coupling_field * field);
+size_t yac_coupling_field_get_num_interp_fields(struct coupling_field * field);
+
+/**
+ * gets the number of points in the grids associated with the coupling field
+ * @param[in] field
+ * @param[in] location
+ * @return number of grid points
+ */
+size_t yac_coupling_field_get_data_size(
+  struct coupling_field * field, enum yac_location location);
 
 /**
  * gets the exchange type of the coupling field
@@ -217,7 +223,7 @@ yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
  *          it will be allocated and initialised with zeros
  * @see get_coupling_field_num_puts
  */
-double ****
+double ***
 yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                              unsigned put_idx);
 
@@ -227,13 +233,12 @@ yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
  * @param[in] put_idx    index of the put operation
  * @param[in] init_value value that is to be used for the initialisation of the
  *                       send field accumulator
- * @return initialised send field accumulator of specified put operation
  * @remarks calling this routine for a coupling field that
  *          has a different exchange type than SOURCE yields
  *          undefined results
  * @see get_coupling_field_num_puts
  */
-double ****
+void
 yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                               unsigned put_idx,
                                               double init_value);
@@ -311,7 +316,6 @@ void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
                                    struct field_interpolation * interpolation);
 
 // destruction of fields
-
 void yac_coupling_field_delete(struct coupling_field * cpl_field);
 
 #endif // FIELDS_H

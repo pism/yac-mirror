@@ -229,19 +229,16 @@ int main(int argc, char *argv[]) {
       is_source?
         xmalloc(src_grid_data->num_vertices * sizeof(*source_data_field)):NULL;
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data_subdomains[1] = {source_data_pointset}; // num_subdomains == 1
-    double *** source_data[1] = {source_data_subdomains}; // collection_size == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
 
     double * target_data_field =
       is_target?
         xmalloc(tgt_grid_data->num_vertices * sizeof(*target_data_field)):NULL;
-    double * target_data_subdomains[1] = {target_data_field}; // num_subdomains == 1
-    double ** target_data[1] = {target_data_subdomains}; // collection_size == 1
+    double * target_data[1] = {target_data_field}; // collection_size == 1
 
     if (is_source) {
 
       // source_data dimensions [collection_idx]
-      //                        [subdomain_idx]
       //                        [pointset_idx]
       //                        [local_idx]
       for (size_t i = 0; i < src_grid_data->num_vertices; ++i)
@@ -253,7 +250,6 @@ int main(int argc, char *argv[]) {
     if (is_target) {
 
       // target_data dimensions [collection_idx]
-      //                        [subdomain_idx]
       //                        [local_idx]
       for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i)
         target_data_field[i] = -1.0;
@@ -278,11 +274,11 @@ int main(int argc, char *argv[]) {
       for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
         if (tgt_grid_data->core_vertex_mask[i]) {
           if (double_are_unequal(
-                target_data[0][0][i],
+                target_data[0][i],
                 ref_target_data[tgt_grid_data->vertex_ids[i]]))
             PUT_ERR("error in interpolated data on target side\n");
         } else {
-          if (target_data[0][0][i] != -1.0)
+          if (target_data[0][i] != -1.0)
             PUT_ERR("error in interpolated data on target side\n");
         }
       }

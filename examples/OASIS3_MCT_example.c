@@ -195,36 +195,36 @@ int main (void) {
       y_cells[j] /= YAC_RAD;
     }
 
-    int subdomain_id;
-    yac_cdef_subdomain(
-      component_ids[i],
+    int grid_id;
+    yac_cdef_grid_unstruct(
       grid_names[config_per_global_rank[global_rank].grid_idx[i]],
-      &subdomain_id);
+      nbr_vertices, nbr_cells, num_vertices_per_cell,
+      x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
-    yac_cdef_elements_unstruct(
-      subdomain_id, nbr_vertices, nbr_cells, num_vertices_per_cell, x_vertices,
-      y_vertices, cell_to_vertex);
+    int * corner_core_mask = xmalloc(nbr_vertices * sizeof(*corner_core_mask));
+    int * cell_core_mask = xmalloc(nbr_cells * sizeof(*cell_core_mask));
+    for (int i = 0; i < nbr_vertices; ++i)
+      corner_core_mask[i] = global_corner_id_rank[i] == -1;
+    for (int i = 0; i < nbr_cells; ++i)
+      cell_core_mask[i] = global_cell_id_rank[i] == -1;
+
+    yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
+    yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
+    yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
+    yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+
+    free(cell_core_mask);
+    free(corner_core_mask);
 
     int corner_point_id, cell_point_id;
     yac_cdef_points_unstruct(
-      subdomain_id, nbr_vertices, YAC_LOCATION_CORNER, x_vertices, y_vertices,
+      grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_vertices, y_vertices,
       &corner_point_id);
     yac_cdef_points_unstruct(
-      subdomain_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells,
+      grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells,
       &cell_point_id);
 
-    yac_cdef_index_location(
-      subdomain_id, nbr_vertices, YAC_LOCATION_CORNER, global_corner_id,
-      global_corner_id_rank);
-    yac_cdef_index_location(
-      subdomain_id, nbr_cells, YAC_LOCATION_CELL, global_cell_id,
-      global_cell_id_rank);
-
-    int domain_id;
-    yac_cconnect_subdomains(component_ids[i], 1, &subdomain_id, &domain_id);
-
-    int mask_id;
-    yac_cdef_mask(cell_mask, cell_point_id, &mask_id);
+    yac_cset_mask(cell_mask, cell_point_id);
 
     num_fields_per_grid[i] =
       grid_config[config_per_global_rank[global_rank].grid_idx[i]].num_fields;
@@ -234,8 +234,7 @@ int main (void) {
       yac_cdef_field(
         grid_config[
           config_per_global_rank[global_rank].grid_idx[i]].field_names[j],
-        component_ids[i], domain_id, &cell_point_id, &mask_id, 1,
-        &field_ids[num_fields]);
+        component_ids[i], grid_id, &cell_point_id, 1, &field_ids[num_fields]);
 
       field_data[i][j] = xmalloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (int k = 0; k < nbr_cells; ++k)
@@ -267,8 +266,7 @@ int main (void) {
     // call put for all local fields
     {
       double *point_set_data[1];
-      double **domain_data[1] = {point_set_data};
-      double ***collection_data[1] = {domain_data};
+      double **collection_data[1] = {point_set_data};
 
       for (unsigned i = 0, k = 0; i < num_components; ++i) {
         for (unsigned j = 0; j < num_fields_per_grid[i]; ++j, ++k) {
@@ -282,15 +280,11 @@ int main (void) {
 
     // call get for all local fields
     {
-      double *domain_data[1];
-      double **collection_data[1] = {domain_data};
-
       for (unsigned i = 0, k = 0; i < num_components; ++i) {
         for (unsigned j = 0; j < num_fields_per_grid[i]; ++j, ++k) {
 
           int err, info;
-          domain_data[0] = field_data[i][j];
-          yac_cget(field_ids[k], 1, collection_data, &info, &err);
+          yac_cget(field_ids[k], 1, &(field_data[i][j]), &info, &err);
         }
       }
     }

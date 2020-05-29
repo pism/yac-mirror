@@ -123,11 +123,9 @@ int main () {
 
   int global_comp_id;
   int point_id;
-  int mask_id;
 
   int field_ids[8];
-  int domain_id;
-  int subdomain_id;
+  int grid_id;
 
   struct component * component;
 
@@ -146,6 +144,7 @@ int main () {
 
   int * cell_mask;
   int * cell_mask_own;
+  int * cell_core_mask;
   int * global_cell_id;
   int * global_cell_id_rank;
   int * global_corner_id;
@@ -179,16 +178,17 @@ int main () {
     y_center[i] /= YAC_RAD;
   }
 
-  yac_cdef_subdomain ( comp_id, "grid1", &subdomain_id );
+  cell_core_mask = xmalloc(num_cells * sizeof(*cell_core_mask));
+  for (int i = 0; i < num_cells; ++i)
+    cell_core_mask[i] = global_cell_id_rank[i] == -1;
 
-  yac_cdef_elements_unstruct ( subdomain_id, num_vertices, num_cells, num_vertices_per_cell,
-                               x_vertices, y_vertices, cell_to_vertex );
+  yac_cdef_grid_unstruct ( "grid1", num_vertices, num_cells, num_vertices_per_cell,
+                           x_vertices, y_vertices, cell_to_vertex, &grid_id );
 
-  yac_cdef_points_unstruct ( subdomain_id, num_cells, CELL, x_center, y_center, &point_id );
+  yac_cset_global_index(global_cell_id, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
 
-  yac_cdef_index_location ( subdomain_id, num_cells, CELL, global_cell_id, global_cell_id_rank );
-
-  yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
+  yac_cdef_points_unstruct ( grid_id, num_cells, CELL, x_center, y_center, &point_id );
 
   cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
 
@@ -223,7 +223,7 @@ int main () {
   printf (". main: number of valid cells is %i\n", num_valid_cells );
 #endif
 
-  yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
+  yac_cset_mask ( cell_mask_own, point_id );
 
   /* Field definition for the first component (toy-icon-ocean) */
 
@@ -236,8 +236,8 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
 #endif
 
-  yac_cdef_field ( fieldName[0], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[0] );
-  yac_cdef_field ( fieldName[1], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[1] );
+  yac_cdef_field ( fieldName[0], comp_id, grid_id, &point_id, 1, &field_ids[0] );
+  yac_cdef_field ( fieldName[1], comp_id, grid_id, &point_id, 1, &field_ids[1] );
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -343,8 +343,7 @@ int main () {
 
     {
       double *point_set_data[1];
-      double **domain_data[1] = {point_set_data};
-      double ***collection_data[1] = {domain_data};
+      double **collection_data[1] = {point_set_data};
 
       point_set_data[0] = cell_out_runoff_data;
       yac_cput(field_ids[1], 1, collection_data, &info, &err);
@@ -352,10 +351,9 @@ int main () {
     }
 
     {
-      double *domain_data[1];
-      double **collection_data[1] = {domain_data};
+      double *collection_data[1];
 
-      domain_data[0] = cell_in_runoff_data;
+      collection_data[0] = cell_in_runoff_data;
       yac_cget(field_ids[0], 1, collection_data, &info, &err);
       if ( info == 0 ) printf("WARNING: field is not coupled\n");
     }
@@ -424,6 +422,7 @@ int main () {
   }
 
   free (cell_mask_own);
+  free (cell_core_mask);
 
   delete_icon_grid_data ( &cell_mask,
                           &global_cell_id,

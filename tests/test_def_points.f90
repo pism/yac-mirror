@@ -50,17 +50,15 @@
 program test_def_points
 
   use utest
-  use mo_yac_finterface, only : yac_fdef_comp,      &
-                                yac_fdef_subdomain, &
-                                yac_fdef_elements,  &
-                                yac_fdef_points,    &
-                                YAC_LOCATION_CELL,  &
-                                YAC_MAX_CHARLEN
+  use mo_yac_finterface, only : yac_fdef_comp,     &
+                                yac_fdef_grid,     &
+                                yac_fdef_points,   &
+                                YAC_LOCATION_CELL
 
   implicit none
 
   integer :: comp_id
-  integer :: subdomain_id
+  integer :: grid_id
   integer :: point_id
   integer :: location
 
@@ -87,36 +85,27 @@ program test_def_points
   double precision :: y_points(nbr_points)
 #endif
 
-  character(len=YAC_MAX_CHARLEN) :: comp_name
-  character(len=YAC_MAX_CHARLEN) :: grid_name
-  character(len=YAC_MAX_CHARLEN) :: xml_name
-  character(len=YAC_MAX_CHARLEN) :: schema_name
-
   logical  :: result
 
-  xml_name    = 'coupling.xml'
-  schema_name = 'coupling.xsd'
-  call yac_finit ( xml_name , schema_name )
+  call yac_finit ( 'coupling.xml' , 'coupling.xsd' )
 
-  comp_name = "ICON-ocean"
   ! set up dummy component
-  call yac_fdef_comp ( comp_name, comp_id )
+  call yac_fdef_comp ( "ICON-ocean", comp_id )
 
-  grid_name = "name1"
-  ! set up dummy subdomain
-  call yac_fdef_subdomain ( comp_id,    &
-                            grid_name,  &
-                            subdomain_id )
+#ifdef VERBOSE
+  print *, ' def_comp returned comp_id ', comp_id
+#endif
+  call test ( comp_id /= -99 )
 
-  ! same element for each subdomain, but who cares
+  ! uniform unstructured grid
 
   !  1-------2
   !  |       |
-  !  |   o   |
+  !  |   1   |
   !  |       |
-  !  3-------4   Equator
+  !  3-------4
   !  |       |
-  !  |   o   |
+  !  |   2   |
   !  |       |
   !  5-------6
 
@@ -136,13 +125,21 @@ program test_def_points
   cell_to_vertex(3,2) = 6
   cell_to_vertex(4,2) = 4
 
-  call yac_fdef_elements ( subdomain_id,          &
-                           nbr_vertices,          &
-                           nbr_cells,             &
-                           nbr_vertices_per_cell, &
-                           x_vertices,            &
-                           y_vertices,            &
-                           cell_to_vertex )
+  grid_id = -99
+
+  call yac_fdef_grid ( 'grid1',               &
+                       nbr_vertices,          &
+                       nbr_cells,             &
+                       nbr_vertices_per_cell, &
+                       x_vertices,            &
+                       y_vertices,            &
+                       cell_to_vertex,        &
+                       grid_id )
+
+#ifdef VERBOSE
+  print *, ' def_grid returned grid_id ', grid_id
+#endif
+  call test ( grid_id /= -99 )
 
   call start_test("def_points")
 
@@ -155,25 +152,22 @@ program test_def_points
 
   point_id = 99
 
-  call yac_fdef_points ( subdomain_id, &
+  call yac_fdef_points ( grid_id, &
                          nbr_points,   &
                          location,     &
                          x_points,     &
                          y_points,     &
                          point_id )
      
-  result = point_id /= 99
+#ifdef VERBOSE
+  print *, ' def_points returned point_id ', grid_id
+#endif
+  call test ( point_id /= -99 )
 
-  call test ( result )
+  call yac_ffinalize ( )
 
   call stop_test
 
-#ifdef VERBOSE
-  print *, ' def_points returned point_id ', point_id
-#endif
-
   call exit_tests
-
-  call yac_ffinalize ( )
 
 end program test_def_points

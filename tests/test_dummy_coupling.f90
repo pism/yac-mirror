@@ -57,7 +57,6 @@ MODULE mo_dummy_coupling
   INTEGER, PARAMETER :: wp = dp                        !< selected working precision
 
   INTEGER, PARAMETER :: no_of_fields = 10
-  INTEGER, PARAMETER :: nbr_subdomain_ids = 1
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
@@ -74,15 +73,13 @@ MODULE mo_dummy_coupling
   INTEGER :: info
   INTEGER :: comp_id
   INTEGER :: comp_ids(1)
+  INTEGER :: grid_id
   INTEGER :: cell_point_ids(1)
   INTEGER :: cell_mask_ids(1)
-  INTEGER :: domain_id
-  INTEGER :: subdomain_id
-  INTEGER :: subdomain_ids(nbr_subdomain_ids)
 
   INTEGER :: nbr_fields
   INTEGER :: glb_index(nbr_cells)
-  INTEGER :: owner_local(nbr_cells)
+  INTEGER :: core_mask(nbr_cells)
   INTEGER :: nbr_vertices_per_cell
 
   REAL(wp), ALLOCATABLE :: buffer(:,:)
@@ -152,9 +149,9 @@ SUBROUTINE dummy_atmosphere ( )
   USE mpi
   USE mo_dummy_coupling
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
-       &                       yac_fdef_elements, yac_fdef_points,          &
-       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
+       &                       yac_fdef_grid, yac_fdef_points,              &
+       &                       yac_fset_global_index, yac_fset_core_mask,   &
+       &                       yac_fset_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
        &                       yac_fget_model_timestep,                     &
@@ -191,12 +188,6 @@ SUBROUTINE dummy_atmosphere ( )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  ! Announce one subdomain (patch) to the coupler
-  grid_name = "dummy_atmosphere_grid"
-  CALL yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
-
-  subdomain_ids(1) = subdomain_id
-
   ALLOCATE(buffer_lon(nbr_vertices))
   ALLOCATE(buffer_lat(nbr_vertices))
   ALLOCATE(cell_to_vertex(3,nbr_cells))
@@ -215,6 +206,8 @@ SUBROUTINE dummy_atmosphere ( )
   !     \ /
   !      4
 
+  grid_name = "dummy_atmosphere_grid"
+
   buffer_lon(1) =  0.0; buffer_lat(1) =  1.0
   buffer_lon(2) = -1.0; buffer_lat(2) =  0.0
   buffer_lon(3) =  1.0; buffer_lat(3) =  0.0
@@ -224,51 +217,48 @@ SUBROUTINE dummy_atmosphere ( )
   cell_to_vertex(1,1) = 1; cell_to_vertex(2,1) = 2; cell_to_vertex(3,1) = 3 ! cell 1
   cell_to_vertex(1,2) = 2; cell_to_vertex(2,2) = 4; cell_to_vertex(3,2) = 3 ! cell 2
 
-  ! Description of elements, here as unstructured grid
-  CALL yac_fdef_elements (         &
-       & subdomain_id,             &
-       & nbr_vertices,             &
-       & nbr_cells,                &
-       & nbr_vertices_per_cell,    &
-       & buffer_lon,               &
-       & buffer_lat,               &
-       & cell_to_vertex )
+  ! Define unstructured grid
+  CALL yac_fdef_grid (          &
+       & grid_name,             &
+       & nbr_vertices,          &
+       & nbr_cells,             &
+       & nbr_vertices_per_cell, &
+       & buffer_lon,            &
+       & buffer_lat,            &
+       & cell_to_vertex,        &
+       & grid_id )
+
+  ! Decomposition information
+
+  DO i = 1, nbr_cells
+     glb_index(i) = i
+     core_mask(i) = -1
+  ENDDO
+
+  CALL yac_fset_global_index ( &
+       & glb_index,            &
+       & YAC_LOCATION_CELL,    &
+       & grid_id )
+
+  CALL yac_fset_core_mask ( &
+       & glb_index,          &
+       & YAC_LOCATION_CELL,  &
+       & grid_id )
 
   ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
   buffer_lon(1) = 0.0; buffer_lat(1) =  0.5
   buffer_lon(2) = 0.0; buffer_lat(2) = -0.5
 
-  CALL yac_fdef_points (           &
-       & subdomain_id,             &
-       & nbr_cells,                &
-       & YAC_LOCATION_CELL,        &
-       & buffer_lon,               &
-       & buffer_lat,               &
+  CALL yac_fdef_points (    &
+       & grid_id,           &
+       & nbr_cells,         &
+       & YAC_LOCATION_CELL, &
+       & buffer_lon,        &
+       & buffer_lat,        &
        & cell_point_ids(1) )
 
   DEALLOCATE (buffer_lon, buffer_lat, cell_to_vertex)
-
-  ! Decomposition information
-
-  DO i = 1, nbr_cells
-     glb_index(i) = i
-     owner_local(i) = -1
-  ENDDO
-
-  CALL yac_fdef_index_location (   &
-       & subdomain_id,             &
-       & nbr_cells,                &
-       & YAC_LOCATION_CELL,        &
-       & glb_index,                &
-       & owner_local )
-
-  ! Connect subdomains
-  CALL yac_fconnect_subdomains (   &
-       & comp_id,                  &
-       & nbr_subdomain_ids,        &
-       & subdomain_ids,            &
-       & domain_id )
 
   ! Mask generation
   ALLOCATE(cell_mask(nbr_cells))
@@ -276,11 +266,9 @@ SUBROUTINE dummy_atmosphere ( )
      cell_mask(i) = 1
   ENDDO
 
-  CALL yac_fdef_mask (      &
-       & nbr_cells,         &
-       & cell_mask,         &
-       & cell_point_ids(1), &
-       & cell_mask_ids(1) )
+  CALL yac_fset_mask ( &
+       & cell_mask,    &
+       & cell_point_ids(1) )
 
   DEALLOCATE (cell_mask)
 
@@ -301,9 +289,8 @@ SUBROUTINE dummy_atmosphere ( )
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
-          & domain_id,      &
+          & grid_id,        &
           & cell_point_ids, &
-          & cell_mask_ids,  &
           & 1,              &
           & field_id(i) )
   ENDDO
@@ -505,9 +492,9 @@ SUBROUTINE dummy_ocean ( )
   USE mo_dummy_coupling
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
-       &                       yac_fdef_elements, yac_fdef_points,          &
-       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
+       &                       yac_fdef_grid, yac_fdef_points,              &
+       &                       yac_fset_global_index, yac_fset_core_mask,   &
+       &                       yac_fset_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
        &                       yac_redirstdout, YAC_LOCATION_CELL
@@ -537,12 +524,6 @@ SUBROUTINE dummy_ocean ( )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  ! Announce one subdomain (patch) to the coupler
-  grid_name = "dummy_ocean_grid"
-  CALL yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
-
-  subdomain_ids(1) = subdomain_id
-
   ALLOCATE(buffer_lon(nbr_vertices))
   ALLOCATE(buffer_lat(nbr_vertices))
   ALLOCATE(cell_to_vertex(3,nbr_cells))
@@ -561,6 +542,8 @@ SUBROUTINE dummy_ocean ( )
   !     \ /
   !      4
 
+  grid_name = "dummy_ocean_grid"
+
   buffer_lon(1) =  0.0; buffer_lat(1) =  1.0
   buffer_lon(2) = -1.0; buffer_lat(2) =  0.0
   buffer_lon(3) =  1.0; buffer_lat(3) =  0.0
@@ -570,51 +553,48 @@ SUBROUTINE dummy_ocean ( )
   cell_to_vertex(1,1) = 1; cell_to_vertex(2,1) = 2; cell_to_vertex(3,1) = 3 ! cell 1
   cell_to_vertex(1,2) = 2; cell_to_vertex(2,2) = 4; cell_to_vertex(3,2) = 3 ! cell 2
 
-  ! Description of elements, here as unstructured grid
-  CALL yac_fdef_elements (         &
-       & subdomain_id,             &
-       & nbr_vertices,             &
-       & nbr_cells,                &
-       & nbr_vertices_per_cell,    &
-       & buffer_lon,               &
-       & buffer_lat,               &
-       & cell_to_vertex )
+  ! Define unstructured grid
+  CALL yac_fdef_grid (          &
+       & grid_name,             &
+       & nbr_vertices,          &
+       & nbr_cells,             &
+       & nbr_vertices_per_cell, &
+       & buffer_lon,            &
+       & buffer_lat,            &
+       & cell_to_vertex,        &
+       & grid_id )
+
+  ! Decomposition information
+
+  DO i = 1, nbr_cells
+     glb_index(i) = i
+     core_mask(i) = 1
+  ENDDO
+
+  CALL yac_fset_global_index ( &
+       & glb_index,            &
+       & YAC_LOCATION_CELL,    &
+       & grid_id )
+
+  CALL yac_fset_core_mask ( &
+       & glb_index,          &
+       & YAC_LOCATION_CELL,  &
+       & grid_id )
 
   ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
   buffer_lon(1) = 0.0; buffer_lat(1) =  0.5
   buffer_lon(2) = 0.0; buffer_lat(2) = -0.5
 
-  CALL yac_fdef_points (           &
-       & subdomain_id,             &
-       & nbr_cells,                &
-       & YAC_LOCATION_CELL,        &
-       & buffer_lon,               &
-       & buffer_lat,               &
+  CALL yac_fdef_points (    &
+       & grid_id,           &
+       & nbr_cells,         &
+       & YAC_LOCATION_CELL, &
+       & buffer_lon,        &
+       & buffer_lat,        &
        & cell_point_ids(1) )
 
   DEALLOCATE (buffer_lon, buffer_lat, cell_to_vertex)
-
-  ! Decomposition information
-
-  DO i = 1, nbr_cells
-     glb_index(i) = i
-     owner_local(i) = -1
-  ENDDO
-
-  CALL yac_fdef_index_location (   &
-       & subdomain_id,             &
-       & nbr_cells,                &
-       & YAC_LOCATION_CELL,        &
-       & glb_index,                &
-       & owner_local )
-
-  ! Connect subdomains
-  CALL yac_fconnect_subdomains (   &
-       & comp_id,                  &
-       & nbr_subdomain_ids,        &
-       & subdomain_ids,            &
-       & domain_id )
 
   ! Mask generation
   ALLOCATE(cell_mask(nbr_cells))
@@ -622,11 +602,9 @@ SUBROUTINE dummy_ocean ( )
      cell_mask(i) = 1
   ENDDO
 
-  CALL yac_fdef_mask (      &
-       & nbr_cells,         &
-       & cell_mask,         &
-       & cell_point_ids(1), &
-       & cell_mask_ids(1) )
+  CALL yac_fset_mask ( &
+       & cell_mask,    &
+       & cell_point_ids(1) )
 
   DEALLOCATE (cell_mask)
 
@@ -647,9 +625,8 @@ SUBROUTINE dummy_ocean ( )
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
-          & domain_id,      &
+          & grid_id,        &
           & cell_point_ids, &
-          & cell_mask_ids,  &
           & 1,              &
           & field_id(i) )
   ENDDO

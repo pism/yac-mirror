@@ -48,7 +48,6 @@ test_SCRIPTS_ =                                             \
         test_couple_config_parallel3.sh                     \
         test_def_comps.sh                                   \
         test_def_datetime.sh                                \
-        test_def_elements.sh                                \
         test_def_grid.sh                                    \
         test_def_points.sh                                  \
         test_dist_grid_pair_parallel.sh                     \
@@ -83,7 +82,6 @@ check_PROGRAMS +=                      \
         test_communicator_local_fail.x \
         test_def_comps.x               \
         test_def_datetime.x            \
-        test_def_elements.x            \
         test_def_grid.x                \
         test_def_points.x              \
         test_init_final.x              \
@@ -164,7 +162,6 @@ LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
 FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 
 if FCMODUC
-
 utest_mod = UTEST.$(FCMODEXT)
 else
 utest_mod = utest.$(FCMODEXT)
@@ -175,7 +172,6 @@ $(utest_mod): utest.$(OBJEXT)
 
 test_def_comps.$(OBJEXT)      \
 test_def_datetime.$(OBJEXT)   \
-test_def_elements.$(OBJEXT)   \
 test_def_grid.$(OBJEXT)       \
 test_def_points.$(OBJEXT)     \
 test_dummy_coupling.$(OBJEXT) \
@@ -206,20 +202,19 @@ test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_c
 
 test_config_xml_x_SOURCES = test_config_xml.c tests.c
 
-test_couple_config_parallel1_x_SOURCES = test_couple_config_parallel1.c tests.c
+test_couple_config_parallel1_x_SOURCES = test_couple_config_parallel1.c tests.c test_common.c test_common.h
 
-test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c test_couple_config_xml_string.h
+test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c test_couple_config_xml_string.h \
+                                         test_common.c test_common.h
 
-test_couple_config_parallel3_x_SOURCES = test_couple_config_parallel3.c tests.c test_couple_config_3_xml_string.h
+test_couple_config_parallel3_x_SOURCES = test_couple_config_parallel3.c tests.c test_couple_config_3_xml_string.h \
+                                         test_common.c test_common.h
 
 test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.f90 utest.f90 test_macros.inc
 
 test_def_datetime_x_LDADD = $(FCLDADD)
 test_def_datetime_x_SOURCES = test_def_datetime.f90 utest.f90 test_macros.inc
-
-test_def_elements_x_LDADD = $(FCLDADD)
-test_def_elements_x_SOURCES = test_def_elements.f90 utest.f90 test_macros.inc
 
 test_def_grid_x_LDADD = $(FCLDADD)
 test_def_grid_x_SOURCES = test_def_grid.f90 utest.f90 test_macros.inc
