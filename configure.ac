@@ -618,6 +618,7 @@ AC_CONFIG_FILES([
         tests/test_interp_method_conserv_parallel.sh
         tests/test_interp_method_nnn_parallel.sh
         tests/test_interp_method_nnn_parallel2.sh
+        tests/test_interp_method_rbf_parallel.sh
         tests/test_interp_method_file_parallel.sh
         tests/test_interp_weights_parallel.sh
         tests/test_dummy_coupling.sh

@@ -49,6 +49,7 @@
 
 #include "string.h"
 
+#include "yac_lapack_interface.h"
 #include "interp_method_nnn.h"
 
 static size_t do_search_nnn(struct interp_method * method,
@@ -66,24 +67,122 @@ static struct interp_method_vtable
 struct interp_method_nnn {
 
   struct interp_method_vtable * vtable;
-  void (*compute_weights)(double[3], coordinate_pointer, size_t, double *);
+  void (*compute_weights)(
+    double[3], coordinate_pointer, size_t const, double *, double const);
   size_t n;
-  union {
-    struct {
-      double scale;
-    } gauss;
-    struct {
-      double scale;
-    } rbf;
-  } param;
+  double scale;
 };
 
 static void compute_weights_avg(
-  double tgt_coord[3], coordinate_pointer src_coords, size_t n,
-  double * weights) {
+  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double * weights, double const dummy) {
+
+  UNUSED(dummy);
 
   double weight = 1.0 / (double)n;
   for (size_t i = 0; i < n; ++i) weights[i] = weight;
+}
+
+static void inverse(double * A, int n) {
+
+// LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available (see yac_lapack_interface.h).
+#ifdef YAC_LAPACK_NO_DSYTR
+  lapack_int ipiv[n+1];
+  double work[n*n];
+
+  for (size_t i = 0; i < n+1; ++i) ipiv[i] = 0;
+  for (size_t i = 0; i < n*n; ++i) work[i] = 0;
+
+  if (LAPACKE_dgetrf(
+        LAPACK_COL_MAJOR, (lapack_int) n, (lapack_int) n,
+        A, (lapack_int) n, ipiv) != 0 )
+    yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+
+  if (LAPACKE_dgetri_work(
+        LAPACK_COL_MAJOR, (lapack_int) n, A, (lapack_int) n,
+        ipiv, work, (lapack_int) (n * n)) != 0 )
+    yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
+#else
+  lapack_int ipiv[n];
+  double work[n];
+
+  if (LAPACKE_dsytrf_work(
+        LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+        (lapack_int) n, ipiv, work, (lapack_int) n) != 0)
+    yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
+
+  if (LAPACKE_dsytri_work(
+        LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+        (lapack_int) n, ipiv, work) != 0)
+    yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
+
+  for (size_t i = 0; i < n; ++i)
+    for (size_t j = i + 1; j < n; ++j)
+      A[j*n+i] = A[i*n+j];
+#endif
+}
+
+static void compute_weights_rbf(
+  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double * weights, double const rbf_scale) {
+
+  double A[n][n];
+  double a[n];
+
+  double sum_d = 0.0, scale_d = 1.0;
+
+  // compute distance matrix for all found source points
+  for (size_t i = 0; i < n; ++i) A[i][i] = 0.0;
+  for (size_t i = 0; i < n - 1; ++i) {
+    for (size_t j = i + 1; j < n; ++j) {
+      double d = get_vector_angle(src_coords[i], src_coords[j]);
+      A[i][j] = d;
+      A[j][i] = d;
+      sum_d += d;
+    }
+  }
+
+  // compute and apply scale factor for distance matrix
+  if (sum_d > 0.0)
+    scale_d = ((double)((n - 1) * n)) / (2.0 * sum_d);
+  scale_d /= rbf_scale;
+
+  double sq_scale_d = scale_d * scale_d;
+
+  // compute matrix A[n][n]
+  // with A = rbf(A)
+  //      rbf(a) => Radial basis function
+  for (size_t i = 0; i < n; ++i) {
+    for (size_t j = 0; j < n; ++j) {
+      double d = A[i][j];
+      // gauß rbf kernel
+      A[i][j] = exp(-1.0 * d * d * sq_scale_d);
+    }
+  }
+
+  // compute inverse of A
+  inverse(&A[0][0], n);
+
+  // compute a[NUM_NEIGH]
+  // with a_i = rbf(d(x_i, y))
+  //      x => vector containing the coordinates of the
+  //           n nearest neighbours of the current
+  //           target point
+  //      y => coordinates of target point
+  //      d(a, b) => great circle distance between point a and b
+  //      rbf(a) => Radial basis function
+  for (int i = 0; i < n; ++i) {
+    double d = get_vector_angle(tgt_coord, src_coords[i]);
+    // gauß rbf kernel
+    a[i] = exp(-1.0 * d * d * sq_scale_d);
+  }
+
+  // compute weights
+  // with w_i = SUM(A_inv[i][j]*a[j]) // j = 0..n-1
+  for (size_t i = 0; i < n; ++i) {
+    weights[i] = 0.0;
+    for (size_t j = 0; j < n; ++j) weights[i] += A[i][j] * a[j];
+  }
 }
 
 static size_t do_search_nnn (struct interp_method * method,
@@ -131,8 +230,10 @@ static size_t do_search_nnn (struct interp_method * method,
   yac_quicksort_index_int_size_t(successful_flag, count, reorder_idx);
   free(successful_flag);
 
-  void (*compute_weights)(double[3], coordinate_pointer, size_t, double *) =
-    method_nnn->compute_weights;
+  void (*compute_weights)(
+    double[3], coordinate_pointer, size_t, double *, double const) =
+      method_nnn->compute_weights;
+  double scale = method_nnn->scale;
   double * w = xmalloc(n * result_count * sizeof(*w));
   size_t * num_weights_per_tgt =
     xmalloc(result_count * sizeof(*num_weights_per_tgt));
@@ -151,7 +252,7 @@ static size_t do_search_nnn (struct interp_method * method,
     }
 
     compute_weights(
-      tgt_coords[curr_reorder_idx], src_coord_buffer, n, w + i * n);
+      tgt_coords[curr_reorder_idx], src_coord_buffer, n, w + i * n, scale);
     num_weights_per_tgt[i] = n;
   }
 
@@ -195,17 +296,20 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
 
   switch (config.type) {
     case(NNN_AVG):
+      method->scale = 0.0;
       method->compute_weights = compute_weights_avg;
       break;
     case(NNN_DIST):
     case(NNN_GAUSS):
-      method->param.gauss.scale = config.data.gauss_scale;
-    case(NNN_RBF):
-      method->param.rbf.scale = config.data.rbf_scale;
+      method->scale = config.data.gauss_scale;
 
       yac_internal_abort_message(
         "ERROR(yac_interp_method_nnn_new): unsupported NNN type",
         __FILE__, __LINE__);
+      break;
+    case(NNN_RBF):
+      method->scale = config.data.rbf_scale;
+      method->compute_weights = compute_weights_rbf;
       break;
     default:
       yac_internal_abort_message(
