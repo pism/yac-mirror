@@ -69,73 +69,118 @@ struct interp_grid {
   struct interp_field src_fields[];
 };
 
-size_t get_redist_field_size(
-  struct dist_grid * grid, enum yac_location location) {
+static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
 
-  struct const_basic_grid_data * grid_data =
-    yac_dist_grid_get_basic_grid_data(grid);
-
-  switch ((int)location) {
-    case(CELL): return grid_data->num_cells;
-    case(CORNER): return grid_data->num_vertices;
-    case(EDGE): return grid_data->num_edges;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_redist_field_size): invalid location", __FILE__, __LINE__);
-  };
-  return 0;
+  MPI_Datatype coord_dt;
+  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
+  yac_mpi_call(MPI_Type_commit(&coord_dt), comm);
+  return coord_dt;
 }
 
-static struct interp_field redistribute_interp_field(
-  struct interp_field const interp_field, struct dist_grid * grid,
-  MPI_Comm comm) {
+static void redistribute_interp_fields(
+  struct interp_field const * interp_field, size_t num_fields,
+  struct dist_grid * grid, MPI_Comm comm,
+  struct interp_field * redist_interp_field) {
 
-  size_t redist_field_size =
-    get_redist_field_size(grid, interp_field.location);
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   struct {
     int has_field;
     int has_mask;
     int location;
-  } global_info, local_info;
-  local_info.has_field = interp_field.coordinates != NULL;
-  local_info.has_mask = interp_field.mask != NULL;
-  local_info.location = (int)(interp_field.location);
+  } global_info[num_fields], local_info[num_fields];
+
+  for (size_t i = 0; i < num_fields; ++i) {
+    local_info[i].has_field = interp_field[i].coordinates != NULL;
+    local_info[i].has_mask = interp_field[i].mask != NULL;
+    local_info[i].location = (int)(interp_field[i].location);
+  }
 
   yac_mpi_call(
-    MPI_Allreduce(&local_info, &global_info, 3, MPI_INT, MPI_MAX, comm), comm);
+    MPI_Allreduce(&local_info, &global_info, 3 * (int)num_fields,
+                  MPI_INT, MPI_MAX, comm), comm);
 
-  if (local_info.location != global_info.location)
-    yac_internal_abort_message(
-      "ERROR(redistribute_interp_field): location missmatch",
-      __FILE__, __LINE__);
+  int location_flag[3] = {0, 0, 0};
 
-  struct interp_field redist_interp_field;
-  redist_interp_field.location = interp_field.location;
+  for (size_t i = 0; i < num_fields; ++i) {
+    if (local_info[i].location != global_info[i].location)
+      yac_internal_abort_message(
+        "ERROR(redistribute_interp_field): location missmatch",
+        __FILE__, __LINE__);
+    redist_interp_field[i].location = interp_field[i].location;
+    int has_field = global_info[i].has_field;
+    int has_mask = global_info[i].has_mask;
+    int idx;
+    if (interp_field[i].location == CELL) idx = 0;
+    else if (interp_field[i].location == CORNER) idx = 1;
+    else if (interp_field[i].location == EDGE) idx = 2;
+    else
+      yac_internal_abort_message(
+        "ERROR(redistribute_interp_fields): invalid location",
+        __FILE__, __LINE__);
+    location_flag[idx] = has_field || has_mask;
+    if (!has_field) redist_interp_field[i].coordinates = NULL;
+    if (!has_mask) redist_interp_field[i].mask = NULL;
+  }
 
-  if (global_info.has_field) {
-    // make sure that coordinates are not NULL
-    redist_interp_field.coordinates =
-      xmalloc(
-        MAX(redist_field_size, 1) * sizeof(*(redist_interp_field.coordinates)));
-    Xt_redist redist_coordinate =
-      yac_dist_grid_get_redist_coord(grid, interp_field.location);
-    xt_redist_s_exchange1(
-      redist_coordinate, interp_field.coordinates,
-      redist_interp_field.coordinates);
-  } else redist_interp_field.coordinates = NULL;
+  if (!(location_flag[0] || location_flag[1] || location_flag[2])) return;
 
-  if (global_info.has_mask) {
-    // make sure that mask is not NULL
-    redist_interp_field.mask =
-      xmalloc(MAX(redist_field_size, 1) * sizeof(*(redist_interp_field.mask)));
-    Xt_redist redist_mask =
-      yac_dist_grid_get_redist_int(grid, interp_field.location);
-    xt_redist_s_exchange1(
-      redist_mask, interp_field.mask, redist_interp_field.mask);
-  } else redist_interp_field.mask = NULL;
+  Xt_xmap cell_xmap, vertex_xmap, edge_xmap;
 
-  return redist_interp_field;
+  yac_dist_grid_get_exchange_map(
+    grid, (location_flag[0])?&cell_xmap:NULL,
+    (location_flag[1])?&vertex_xmap:NULL, (location_flag[2])?&edge_xmap:NULL);
+
+  Xt_redist redists[2*num_fields];
+  void * src_data[2*num_fields];
+  void * tgt_data[2*num_fields];
+  
+  size_t num_redists = 0;
+
+  MPI_Datatype coord_dt = yac_get_coordinate_mpi_datatype(comm);
+
+  for (size_t i = 0; i < num_fields; ++i) {
+    Xt_xmap xmap;
+    if (interp_field[i].location == CELL) xmap = cell_xmap;
+    else if (interp_field[i].location == CORNER) xmap = vertex_xmap;
+    else if (interp_field[i].location == EDGE) xmap = edge_xmap;
+
+    size_t field_size =
+      yac_dist_grid_get_total_num_points(grid, interp_field[i].location);
+
+    if (global_info[i].has_field) {
+      redist_interp_field[i].coordinates =
+        xmalloc(MAX(field_size, 1) *
+        sizeof(*(redist_interp_field[i].coordinates)));
+      redists[num_redists] = xt_redist_p2p_new(xmap, coord_dt);
+      src_data[num_redists] = interp_field[i].coordinates;
+      tgt_data[num_redists] = redist_interp_field[i].coordinates;
+      num_redists++;
+    }
+    if (global_info[i].has_mask) {
+      redist_interp_field[i].mask =
+        xmalloc(MAX(field_size, 1) * sizeof(*(redist_interp_field[i].mask)));
+      redists[num_redists] = xt_redist_p2p_new(xmap, MPI_INT);
+      src_data[num_redists] = interp_field[i].mask;
+      tgt_data[num_redists] = redist_interp_field[i].mask;
+      num_redists++;
+    }
+  }
+
+  if (location_flag[0]) xt_xmap_delete(cell_xmap);
+  if (location_flag[1]) xt_xmap_delete(vertex_xmap);
+  if (location_flag[2]) xt_xmap_delete(edge_xmap);
+  yac_mpi_call(MPI_Type_free(&coord_dt), comm);
+
+  Xt_redist redist =
+    xt_redist_collection_new(redists, num_redists, 1, comm);
+
+  xt_redist_s_exchange(redist, (int)num_redists,
+                       (const void **)src_data, (void **)tgt_data);
+
+  xt_redist_delete(redist);
+  for (size_t i = 0; i < num_redists; ++i) xt_redist_delete(redists[i]);
 }
 
 struct interp_grid * yac_interp_grid_new(
@@ -149,17 +194,14 @@ struct interp_grid * yac_interp_grid_new(
   interp_grid->src_grid_id = src_grid_id;
   interp_grid->tgt_grid_id = tgt_grid_id;
   interp_grid->grid_pair = grid_pair;
-  interp_grid->tgt_field =
-    redistribute_interp_field(
-      tgt_field, yac_dist_grid_pair_get_dist_grid(grid_pair, tgt_grid_id),
-      yac_dist_grid_pair_get_MPI_Comm(grid_pair));
+  redistribute_interp_fields(
+    &tgt_field, 1, yac_dist_grid_pair_get_dist_grid(grid_pair, tgt_grid_id),
+    yac_dist_grid_pair_get_MPI_Comm(grid_pair), &interp_grid->tgt_field);
   interp_grid->num_src_fields = num_src_fields;
-  for (size_t i = 0; i < num_src_fields; ++i)
-    interp_grid->src_fields[i] =
-      redistribute_interp_field(
-        src_fields[i],
-        yac_dist_grid_pair_get_dist_grid(grid_pair, src_grid_id),
-        yac_dist_grid_pair_get_MPI_Comm(grid_pair));
+  redistribute_interp_fields(
+    src_fields, num_src_fields,
+    yac_dist_grid_pair_get_dist_grid(grid_pair, src_grid_id),
+    yac_dist_grid_pair_get_MPI_Comm(grid_pair), interp_grid->src_fields);
 
   return interp_grid;
 }

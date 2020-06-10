@@ -46,6 +46,8 @@
 #ifndef DIST_GRID_H
 #define DIST_GRID_H
 
+#include <yaxt.h>
+
 #include "geometry.h"
 #include "domain.h"
 #include "mask.h"
@@ -231,5 +233,12 @@ void yac_dist_grid_get_cell_neighbours(
 
 void yac_remote_point_infos_single_free(
   struct remote_point_infos * point_infos);
+
+void yac_dist_grid_get_exchange_map(
+  struct dist_grid * dist_grid,
+    Xt_xmap * cell_xmap, Xt_xmap * vertex_xmap, Xt_xmap * edge_xmap);
+
+size_t yac_dist_grid_get_total_num_points(
+  struct dist_grid * grid, enum yac_location location);
 
 #endif // DIST_GRID_H

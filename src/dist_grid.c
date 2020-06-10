@@ -1654,7 +1654,6 @@ static Xt_xmap generate_xmap_from_remote_points(
 static Xt_xmap generate_xmap_from_remote_point_info(
   struct remote_point_info * point_infos, size_t count, MPI_Comm comm) {
 
-
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
@@ -1739,6 +1738,98 @@ static Xt_xmap generate_xmap_from_remote_point_info(
 
   return xmap;
 }
+
+#define GET_RANK(X) ((X.count==1)?(X.data.single.rank):(X.data.multi[0].rank))
+#define GET_ORIG_POS(X) ((X.count==1)?(X.data.single.orig_pos):(X.data.multi[0].orig_pos))
+
+static Xt_xmap generate_xmap_from_remote_point_infos(
+  struct remote_point_infos * point_infos, size_t count, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int * int_buffer = xmalloc((4 * (size_t)comm_size + 1) * sizeof(*int_buffer));
+  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
+      * recvcounts = int_buffer + 1 * (size_t)comm_size,
+      * sdispls =    int_buffer + 2 * (size_t)comm_size,
+      * rdispls =    int_buffer + 3 * (size_t)comm_size + 1;
+  memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
+
+  for (size_t i = 0; i < count; ++i) sendcounts[GET_RANK(point_infos[i])]++;
+
+  yac_mpi_call(
+    MPI_Alltoall(sendcounts, 1, MPI_INT, recvcounts, 1, MPI_INT, comm), comm);
+
+  int num_src_msg = 0, num_dst_msg = 0;
+
+  sdispls[0] = 0;
+  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+    sdispls[i+1] = saccu;
+    rdispls[i] = raccu;
+    saccu += sendcounts[i];
+    raccu += recvcounts[i];
+    if (recvcounts[i] > 0) ++num_src_msg;
+    if (sendcounts[i] > 0) ++num_dst_msg;
+  }
+
+  size_t recv_count =
+    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+
+  int * pos_buffer =
+    xmalloc((recv_count + 2 * count) * sizeof(*pos_buffer));
+  int * src_pos_buffer = pos_buffer;
+  int * dst_pos_buffer = pos_buffer + recv_count;
+  int * send_pos_buffer = pos_buffer + recv_count + count;
+
+  // pack send buffer
+  for (size_t i = 0; i < count; ++i) {
+    int pos = sdispls[GET_RANK(point_infos[i])+1]++;
+    dst_pos_buffer[pos] = (int)i;
+    send_pos_buffer[pos] = (int)(GET_ORIG_POS(point_infos[i]));
+  }
+
+  // redistribute positions of requested data
+  yac_alltoallv_int_p2p(
+    send_pos_buffer, sendcounts, sdispls,
+    src_pos_buffer, recvcounts, rdispls, comm);
+
+  struct Xt_com_pos * com_pos =
+    xmalloc(((size_t)num_src_msg + (size_t)num_dst_msg) * sizeof(*com_pos));
+  struct Xt_com_pos * src_com = com_pos;
+  struct Xt_com_pos * dst_com = com_pos + num_src_msg;
+
+  // set transfer_pos pointers and transfer_pos counts in com_pos's
+  num_src_msg = 0;
+  num_dst_msg = 0;
+  for (int i = 0; i < comm_size; ++i) {
+    if (recvcounts[i] > 0) {
+      src_com[num_src_msg].transfer_pos = src_pos_buffer;
+      src_com[num_src_msg].num_transfer_pos = recvcounts[i];
+      src_com[num_src_msg].rank = i;
+      src_pos_buffer += recvcounts[i];
+      ++num_src_msg;
+    }
+    if (sendcounts[i] > 0) {
+      dst_com[num_dst_msg].transfer_pos = dst_pos_buffer;
+      dst_com[num_dst_msg].num_transfer_pos = sendcounts[i];
+      dst_com[num_dst_msg].rank = i;
+      dst_pos_buffer += sendcounts[i];
+      ++num_dst_msg;
+    }
+  }
+  free(int_buffer);
+
+  Xt_xmap xmap =
+    xt_xmap_intersection_pos_new(
+      num_src_msg, src_com, num_dst_msg, dst_com, comm);
+
+  free(com_pos);
+  free(pos_buffer);
+
+
+  return xmap;
+}
+#undef GET_RANK
 
 static int compare_single_remote_point_reorder_global_id(
   const void * a, const void * b) {
@@ -3794,7 +3885,7 @@ static void unpack_grid_data_cells(
       MPI_Unpack(curr_buffer, buffer_size, &position, cell_ids + i, 1,
                  Xt_int_dt, comm), comm);
     // unpack field data
-    unpack_field_data(buffer, buffer_size, &position, i,
+    unpack_field_data(curr_buffer, buffer_size, &position, i,
                       num_temp_cell_fields, temp_cell_fields, comm);
     // num vertices
     yac_mpi_call(
@@ -4436,7 +4527,7 @@ static void insert_nnn_result_points(
       else --j;
     }
 
-    while (j > 0) {
+    while ((j > 0) && (i > 0)) {
       if (array[i-1].cos_angle < insert[j-1].cos_angle) {
         array[i+j-1] = array[i-1];
         --i;
@@ -4452,6 +4543,7 @@ static void insert_nnn_result_points(
         --j;
       }
     }
+    if (j > 0) memcpy(array, insert, j * sizeof(*array));
   }
 }
 
@@ -4732,7 +4824,6 @@ void yac_dist_grid_pair_do_nnn_search(
 
     for (size_t j = n; j < num_results[i]; ++j, ++k) {
       size_t curr_local_id = result_points[k];
-      struct nnn_search_result temp_result;
       temp_results[j-n].point_info.global_id = global_ids[curr_local_id];
       temp_results[j-n].point_info.data.rank = comm_rank;
       temp_results[j-n].point_info.data.orig_pos = (uint64_t)curr_local_id;
@@ -5838,4 +5929,39 @@ void yac_dist_grid_get_cell_neighbours(
 
   free(edge_vertices);
   free(edge_to_cell);
+}
+
+void yac_dist_grid_get_exchange_map(
+  struct dist_grid * dist_grid,
+    Xt_xmap * cell_xmap, Xt_xmap * vertex_xmap, Xt_xmap * edge_xmap) {
+
+  if (cell_xmap != NULL)
+    *cell_xmap =
+      generate_xmap_from_remote_point_infos(
+        dist_grid->cell_owners, dist_grid->num_total_cells, dist_grid->comm);
+
+  if (vertex_xmap != NULL)
+    *vertex_xmap =
+      generate_xmap_from_remote_point_infos(
+        dist_grid->vertex_owners, dist_grid->num_total_vertices, dist_grid->comm);
+
+  if (edge_xmap != NULL)
+    *edge_xmap =
+      generate_xmap_from_remote_point_infos(
+        dist_grid->edge_owners, dist_grid->num_total_edges, dist_grid->comm);
+}
+
+size_t yac_dist_grid_get_total_num_points(
+  struct dist_grid * grid, enum yac_location location) {
+
+  switch(location) {
+    case (CELL): return grid->num_total_cells;
+    case (CORNER): return grid->num_total_vertices;
+    case (EDGE): return grid->num_total_edges;
+    default:
+      yac_internal_abort_message(
+        "ERROR(yac_dist_grid_get_total_num_points): invalid location",
+        __FILE__, __LINE__);
+      return 0;
+  };
 }
