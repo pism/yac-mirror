@@ -213,8 +213,8 @@ void yac_compute_concave_overlap_info (size_t N,
                                __FILE__ , __LINE__);
 
   struct grid_cell target_partial_cell =
-    {.coordinates_x   = (double[3]){-1},
-     .coordinates_y   = (double[3]){-1},
+    {.coordinates_x   = NULL,
+     .coordinates_y   = NULL,
      .coordinates_xyz = (double[3][3]){{-1}},
      .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
      .num_corners     = 3};
@@ -232,8 +232,6 @@ void yac_compute_concave_overlap_info (size_t N,
   target_partial_cell.coordinates_xyz[0][0] = target_node_xyz[0];
   target_partial_cell.coordinates_xyz[0][1] = target_node_xyz[1];
   target_partial_cell.coordinates_xyz[0][2] = target_node_xyz[2];
-  XYZtoLL(target_node_xyz, target_partial_cell.coordinates_x,
-          target_partial_cell.coordinates_y);
 
   for ( size_t num_corners = 0;
         num_corners < target_cell.num_corners; ++num_corners ) {
@@ -276,11 +274,6 @@ void yac_compute_concave_overlap_info (size_t N,
            ( fabs(target_cell.coordinates_xyz[corner_b][2] -
                   target_partial_cell.coordinates_xyz[0][2]) < tol    ) ) )
        continue;
-
-    target_partial_cell.coordinates_x[1] = target_cell.coordinates_x[corner_a];
-    target_partial_cell.coordinates_y[1] = target_cell.coordinates_y[corner_a];
-    target_partial_cell.coordinates_x[2] = target_cell.coordinates_x[corner_b];
-    target_partial_cell.coordinates_y[2] = target_cell.coordinates_y[corner_b];
 
     target_partial_cell.coordinates_xyz[1][0] = target_cell.coordinates_xyz[corner_a][0];
     target_partial_cell.coordinates_xyz[1][1] = target_cell.coordinates_xyz[corner_a][1];
@@ -384,8 +377,8 @@ void yac_compute_concave_overlap_areas (size_t N,
                                __FILE__ , __LINE__);
 
   struct grid_cell target_partial_cell =
-    {.coordinates_x   = (double[3]){-1},
-     .coordinates_y   = (double[3]){-1},
+    {.coordinates_x   = NULL,
+     .coordinates_y   = NULL,
      .coordinates_xyz = (double[3][3]){{-1}},
      .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
      .num_corners     = 3};
@@ -400,8 +393,6 @@ void yac_compute_concave_overlap_areas (size_t N,
   target_partial_cell.coordinates_xyz[0][0] = target_node_xyz[0];
   target_partial_cell.coordinates_xyz[0][1] = target_node_xyz[1];
   target_partial_cell.coordinates_xyz[0][2] = target_node_xyz[2];
-  XYZtoLL(target_node_xyz, target_partial_cell.coordinates_x,
-          target_partial_cell.coordinates_y);
 
   for ( size_t num_corners = 0;
         num_corners < target_cell.num_corners; ++num_corners ) {
@@ -444,11 +435,6 @@ void yac_compute_concave_overlap_areas (size_t N,
            ( fabs(target_cell.coordinates_xyz[corner_b][2] -
                   target_partial_cell.coordinates_xyz[0][2]) < tol    ) ) )
        continue;
-
-    target_partial_cell.coordinates_x[1] = target_cell.coordinates_x[corner_a];
-    target_partial_cell.coordinates_y[1] = target_cell.coordinates_y[corner_a];
-    target_partial_cell.coordinates_x[2] = target_cell.coordinates_x[corner_b];
-    target_partial_cell.coordinates_y[2] = target_cell.coordinates_y[corner_b];
 
     target_partial_cell.coordinates_xyz[1][0] = target_cell.coordinates_xyz[corner_a][0];
     target_partial_cell.coordinates_xyz[1][1] = target_cell.coordinates_xyz[corner_a][1];
@@ -1584,8 +1570,8 @@ static void generate_overlap_cell(struct point_list * list,
     free(cell->coordinates_y);
     free(cell->coordinates_xyz);
     free(cell->edge_type);
-    cell->coordinates_x = (double *)xmalloc(num_edges * sizeof(*cell->coordinates_x));
-    cell->coordinates_y = (double *)xmalloc(num_edges * sizeof(*cell->coordinates_y));
+    cell->coordinates_x = NULL;
+    cell->coordinates_y = NULL;
     cell->coordinates_xyz = (double(*)[3])xmalloc(num_edges * sizeof(*cell->coordinates_xyz));
     cell->edge_type = (enum yac_edge_type *)xmalloc(num_edges * sizeof(*cell->edge_type));
     cell->array_size = num_edges;
@@ -1596,8 +1582,6 @@ static void generate_overlap_cell(struct point_list * list,
 
   for (size_t i = 0; i < num_edges; ++i) {
 
-
-    XYZtoLL(curr->vec_coords, cell->coordinates_x+i, cell->coordinates_y+i);
     cell->coordinates_xyz[i][0] = curr->vec_coords[0];
     cell->coordinates_xyz[i][1] = curr->vec_coords[1];
     cell->coordinates_xyz[i][2] = curr->vec_coords[2];

@@ -5857,11 +5857,6 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
         if (get_vector_angle(a.coordinates_xyz[i], b.coordinates_xyz[j]) > tol)
           ++differences;
 
-        if (fabs(a.coordinates_y[i] - b.coordinates_y[j]) > tol)
-          ++differences;
-        else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*YAC_RAD) > tol) &&
-                 (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
-          ++differences;
         else if ((a.edge_type[i] == LAT_CIRCLE) !=
                  (b.edge_type[
                     (((int)(a.num_corners))+j-(order<0))%
