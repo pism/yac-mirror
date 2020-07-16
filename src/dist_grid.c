@@ -354,9 +354,7 @@ static int compare_single_remote_point_coord_coord (
   double const * coord_a = ((const struct single_remote_point_coord *)a)->coord;
   double const * coord_b = ((const struct single_remote_point_coord *)b)->coord;
 
-  if (!points_are_identically(coord_a, coord_b)) return 0;
-
-  return memcmp(coord_a, coord_b, 3 * sizeof(*coord_a));
+  return compare_coords(coord_a, coord_b);
 }
 
 static int compare_single_remote_point_global_id (
@@ -4915,6 +4913,10 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
                       rank_buffer_size + (size_t)comm_size);
 
+    // finds all processes whose core area overlaps with the bounding circle
+    // of the current cell
+    // beware: even if the core are of a process does not overlap with the
+    // bounding circle, it may have core cells that overlap nevertheless
     yac_proc_sphere_part_do_bnd_circle_search(
       grid_pair->proc_sphere_part, bnd_circles[i],
       rank_buffer + rank_buffer_size, num_ranks + i);
@@ -5008,15 +5010,13 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     struct bounding_circle * curr_bnd_circle = recv_buffer + i;
     size_t curr_num_results = num_local_cells_per_bnd_circle[i];
 
-    // remove non-core cells and cell whose bounding circle do not overlap
-    // with the current one
+    // remove cells whose bounding circle do not overlap with the current one
     uint64_t new_num_results = 0;
     for (size_t j = 0; j < curr_num_results; ++j, ++offset) {
       size_t local_cell_id = local_cells[offset];
       if (!yac_extents_overlap(curr_bnd_circle,
                                cell_bnd_circles + local_cell_id)) continue;
-      if ((core_cell_mask[local_cell_id]) &&
-          ((field_mask == NULL) || (field_mask[local_cell_id]))) {
+      if ((field_mask == NULL) || (field_mask[local_cell_id])) {
         if (offset != new_offset) local_cells[new_offset] = local_cell_id;
         new_num_results++;
         new_offset++;
@@ -5123,6 +5123,28 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   yac_quicksort_index_size_t_size_t(
     reorder_idx, result_recv_count, new_local_src_cells);
   free(reorder_idx);
+
+  // remove duplicated results
+  for (size_t i = 0, offset = 0, new_offset = 0; i < count; ++i) {
+
+    size_t * curr_local_src_cells = new_local_src_cells + offset;
+    size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+    size_t new_num_src_per_tgt = 0;
+    size_t prev_src = SIZE_MAX;
+    offset += curr_num_src_per_tgt;
+
+    yac_quicksort_index_size_t_size_t(
+      curr_local_src_cells, curr_num_src_per_tgt, NULL);
+
+    for (size_t j = 0; j < curr_num_src_per_tgt; ++j) {
+      size_t curr_src = curr_local_src_cells[j];
+      if (curr_src != prev_src) {
+        new_local_src_cells[new_offset++] = (prev_src = curr_src);
+        ++new_num_src_per_tgt;
+      }
+    }
+    num_src_per_tgt[i] = new_num_src_per_tgt;
+  }
 
   *src_cells = new_local_src_cells;
 }
