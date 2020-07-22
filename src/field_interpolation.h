@@ -46,14 +46,6 @@
 
 #include "interpolation.h"
 
-// is this really being used?
-enum yac_field_interpolation_tgt_mask_handling {
-
-   TGT_IGNORE_MASK, //!< ignores the mask (this is the default)
-   TGT_NO_INTERP,   //!< masked target points will no be
-                    //!< interpolated
-};
-
 struct field_interpolation * yac_field_interpolation_new(
   struct interpolation * interpolation, int is_source, int is_target);
 

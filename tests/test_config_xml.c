@@ -772,16 +772,6 @@ int main(void) {
      if (use_source_mask) PUT_ERR ("ERROR: unexpected source mask.\n");
    }
 
-   if (yac_xml_use_target_mask_is_set(FIRST, FIRST)) {
-     int use_target_mask = yac_xml_get_use_target_mask(FIRST, FIRST);
-     if (use_target_mask) PUT_ERR ("ERROR: unexpected target mask.\n");
-   }
-
-   if (yac_xml_use_target_mask_is_set(FIRST, SECOND)) {
-     int use_target_mask = yac_xml_get_use_target_mask(FIRST, SECOND);
-     if (!use_target_mask) PUT_ERR ("ERROR: unexpected target mask.\n");
-   }
-
    int at_source_before = yac_xml_debug_mode_at_source_before_interpolation(FIRST,
          SECOND);
 #ifdef VERBOSE

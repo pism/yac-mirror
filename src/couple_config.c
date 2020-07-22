@@ -172,7 +172,6 @@ struct src_transient_config {
 struct tgt_transient_config {
   struct coupling_field * field;
   int id;
-  enum yac_field_interpolation_tgt_mask_handling mask_handling;
   int event_id;
 };
 
@@ -861,19 +860,6 @@ static struct src_transient_config read_src_interp_config_from_xml(
   return src_config;
 }
 
-static struct tgt_transient_config read_tgt_interp_config_from_xml(
-  int couple_idx, int transient_idx) {
-
-  struct tgt_transient_config tgt_config;
-
-  tgt_config.mask_handling =
-    (yac_xml_use_target_mask_is_set(couple_idx, transient_idx) &&
-     yac_xml_get_use_target_mask(couple_idx, transient_idx))?
-    TGT_NO_INTERP:TGT_IGNORE_MASK;
-
-  return tgt_config;
-}
-
 static int compare_interp_field(const void * a, const void * b) {
 
   struct interp_field * a_ = (struct interp_field *)a,
@@ -934,8 +920,6 @@ compare_transient_config_interp_method(const void * a, const void * b) {
                           * b_ = (struct transient_config *)b;
 
   int ret;
-  if (ret = (int)(a_->tgt_interp_config.mask_handling) -
-            (int)(b_->tgt_interp_config.mask_handling)) return ret;
   if (ret = (int)(a_->src_interp_config.use_source_mask) -
             (int)(b_->src_interp_config.use_source_mask)) return ret;
   if (ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
@@ -1283,8 +1267,6 @@ static void read_transient_config_from_xml(
       transient_configs[i].src_comp_idx = src_comp_idx;
       transient_configs[i].src_interp_config =
         read_src_interp_config_from_xml(couple_idx, transient_idx);
-      transient_configs[i].tgt_interp_config =
-        read_tgt_interp_config_from_xml(couple_idx, transient_idx);
       transient_configs[i].src_interp_config.field = src_field;
       transient_configs[i].tgt_interp_config.field = tgt_field;
       transient_configs[i].reorder_type =
