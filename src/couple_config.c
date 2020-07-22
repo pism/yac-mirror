@@ -367,12 +367,6 @@ struct transient_config {
   size_t collection_size;
 };
 
-struct dist_grid_pair_config {
-
-  int comp_ids[2];
-  struct dist_grid_pair * grid_pair;
-};
-
 /**
  * global coupling information
  */
