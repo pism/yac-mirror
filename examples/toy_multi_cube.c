@@ -95,8 +95,8 @@ static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
-  double ** y_cells, int ** global_cell_id, int ** global_cell_id_rank,
-  int ** global_corner_id, int ** global_corner_id_rank, int rank, int size);
+  double ** y_cells, int ** global_cell_id, int ** cell_core_mask,
+  int ** global_corner_id, int ** corner_core_mask, int rank, int size);
 
 int main () {
 
@@ -164,16 +164,14 @@ int main () {
   int * cell_core_mask;
   int * corner_core_mask;
   int * global_cell_id;
-  int * global_cell_id_rank;
   int * global_corner_id;
-  int * global_corner_id_rank;
 
   generate_part_cube_grid_information(n, &nbr_vertices, &nbr_cells,
                                       &num_vertices_per_cell, &cell_to_vertex,
                                       &x_vertices, &y_vertices, &x_cells,
                                       &y_cells, &global_cell_id,
-                                      &global_cell_id_rank, &global_corner_id,
-                                      &global_corner_id_rank, rank, size);
+                                      &cell_core_mask, &global_corner_id,
+                                      &corner_core_mask, rank, size);
 
   double * x_points, * y_points;
 
@@ -194,14 +192,6 @@ int main () {
     x_center[i] /= YAC_RAD;
     y_center[i] /= YAC_RAD;
   }
-
-  cell_core_mask = xmalloc(nbr_cells * sizeof(*cell_core_mask));
-  for (int i = 0; i < nbr_cells; ++i)
-    cell_core_mask[i] = global_cell_id_rank[i] == -1;
-
-  corner_core_mask = xmalloc(nbr_vertices * sizeof(*corner_core_mask));
-  for (int i = 0; i < nbr_vertices; ++i)
-    corner_core_mask[i] = global_corner_id_rank[i] == -1;
 
   yac_cdef_grid_unstruct ( "cube_grid", nbr_vertices, nbr_cells, (int*)num_vertices_per_cell,
                            x_vertices, y_vertices, (int*)cell_to_vertex, &grid_id );
@@ -439,7 +429,7 @@ int main () {
       double rbf_unstruct_err = 0.0;
       double rbf_unstruct_2_err = 0.0;
 
-      if (global_cell_id_rank[i] == -1) {
+      if (cell_core_mask[i]) {
 
         if ((fabs(conserv_in_reg2d_point_data[i] + 6.0) > 0.0) &&
             (fabs(conserv_in_reg2d_point_data[i] + 10.0) > 0.0))
@@ -542,7 +532,7 @@ int main () {
       double avg_unstruct_err = 0.0;
       double avg_unstruct_2_err = 0.0;
 
-      if (global_corner_id_rank[i] == -1) {
+      if (corner_core_mask[i]) {
         avg_reg2d_err =
           avg_in_reg2d_point_data[i] - corner_out_point_data[i];
         avg_unstruct_err =
@@ -621,12 +611,12 @@ int main () {
   vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
   vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, nbr_cells);
-  vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, nbr_vertices,
-                              "vertex_is_on_rank");
+  vtk_write_point_scalars_int(vtk_file, corner_core_mask, nbr_vertices,
+                              "corner_core_mask");
   vtk_write_point_scalars_int(vtk_file, global_corner_id, nbr_vertices,
                               "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, nbr_cells,
-                             "cell_is_on_rank");
+  vtk_write_cell_scalars_int(vtk_file, cell_core_mask, nbr_cells,
+                             "cell_core_mask");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id, nbr_cells,
                              "global_cell_id");
 
@@ -763,6 +753,14 @@ int main () {
   free(cell_out_point_data);
   free(cell_core_mask);
   free(corner_core_mask);
+  free(global_cell_id);
+  free(global_corner_id);
+  free(x_vertices);
+  free(y_vertices);
+  free(x_cells);
+  free(y_cells);
+  free(num_vertices_per_cell);
+  free(cell_to_vertex);
 
   return EXIT_SUCCESS;
 
@@ -779,8 +777,8 @@ static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
-  double ** y_cells, int ** global_cell_id, int ** global_cell_id_rank,
-  int ** global_corner_id, int ** global_corner_id_rank, int rank, int size) {
+  double ** y_cells, int ** global_cell_id, int ** cell_core_mask,
+  int ** global_corner_id, int ** corner_core_mask, int rank, int size) {
 
   double * x_vertices_3d, * y_vertices_3d, * z_vertices_3d;
   unsigned * dummy;
@@ -904,9 +902,9 @@ static void generate_part_cube_grid_information(
       part_num_cells++;
 
   *global_cell_id = xmalloc(part_num_cells * sizeof(**global_cell_id));
-  *global_cell_id_rank = xmalloc(part_num_cells * sizeof(**global_cell_id_rank));
+  *cell_core_mask = xmalloc(part_num_cells * sizeof(**cell_core_mask));
   *global_corner_id = xmalloc(part_num_vertices * sizeof(**global_corner_id));
-  *global_corner_id_rank = xmalloc(part_num_vertices * sizeof(**global_corner_id_rank));
+  *corner_core_mask = xmalloc(part_num_vertices * sizeof(**corner_core_mask));
 
   *x_cells = xmalloc(part_num_cells * sizeof(**x_cells));
   *y_cells = xmalloc(part_num_cells * sizeof(**y_cells));
@@ -921,7 +919,7 @@ static void generate_part_cube_grid_information(
     if (required_vertices[i]) {
 
       (*global_corner_id)[part_num_vertices] = i;
-      (*global_corner_id_rank)[part_num_vertices] = vertex_is_on_rank[i];
+      (*corner_core_mask)[part_num_vertices] = vertex_is_on_rank[i] == -1;
       double p[3] = {x_vertices_3d[i], y_vertices_3d[i], z_vertices_3d[i]};
       XYZtoLL(p, (*x_vertices) + part_num_vertices, (*y_vertices) + part_num_vertices);
       global_to_local_vertex[i] = part_num_vertices;
@@ -942,7 +940,7 @@ static void generate_part_cube_grid_information(
     if (required_cells[i]) {
 
       (*global_cell_id)[part_num_cells] = i;
-      (*global_cell_id_rank)[part_num_cells] = cell_is_on_rank[i];
+      (*cell_core_mask)[part_num_cells] = (cell_is_on_rank[i] == -1);
       double middle_point[3] = {x_cell_3d[i],y_cell_3d[i],z_cell_3d[i]};
 
       
