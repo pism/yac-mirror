@@ -138,10 +138,9 @@ int main (int argc, char *argv[]) {
   yac_cget_localcomm(&local_comm, comp_id);
 
   int rank, size;
-
   MPI_Comm_rank(local_comm,&rank);
-
   MPI_Comm_size(local_comm,&size);
+  MPI_Comm_free(&local_comm);
 
   int ierror = 0;
 

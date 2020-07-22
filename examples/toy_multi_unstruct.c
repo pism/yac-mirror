@@ -141,6 +141,7 @@ int main (int argc, char *argv[]) {
 
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
+  MPI_Comm_free(&local_comm);
 
   int ierror = 0;
 

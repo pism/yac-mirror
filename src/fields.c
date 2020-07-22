@@ -89,7 +89,7 @@ struct coupling_field {
 };
 
 struct coupling_field *
-yac_coupling_field_new(char * field_name, const int local_comp_id,
+yac_coupling_field_new(char const * field_name, const int local_comp_id,
                        struct basic_grid * grid,
                        struct interp_field * interp_fields,
                        unsigned num_interp_fields) {
@@ -106,15 +106,23 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
   strcpy(cpl_field->name, field_name);
   cpl_field->local_comp_id     = local_comp_id;
   cpl_field->grid              = grid;
-  cpl_field->interp_fields     = interp_fields;
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
   cpl_field->collection_size   = 0;
   cpl_field->exchange_type     = NOTHING;
 
-  if ((num_interp_fields != 0) && (interp_fields == NULL))
-    yac_internal_abort_message(
-      "ERROR: num_interp_fields > 0 but not interpolation field provided",
-      __FILE__, __LINE__);
+  if (num_interp_fields != 0) {
+
+    if (interp_fields == NULL)
+      yac_internal_abort_message(
+        "ERROR: num_interp_fields > 0 but not interpolation field provided",
+        __FILE__, __LINE__);
+
+    cpl_field->interp_fields =
+      xmalloc((size_t)num_interp_fields * sizeof(*(cpl_field->interp_fields)));
+    memcpy(cpl_field->interp_fields, interp_fields,
+           (size_t)num_interp_fields * sizeof(*(cpl_field->interp_fields)));
+
+  } else  cpl_field->interp_fields = NULL;
 
   return cpl_field;
 }
@@ -425,5 +433,6 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
   }
 
   free(cpl_field->name);
+  free(cpl_field->interp_fields);
   free(cpl_field);
 }

@@ -74,7 +74,7 @@ struct field_interpolation;
 // generation of a field
 
 struct coupling_field *
-yac_coupling_field_new(char * field_name, const int local_comp_id,
+yac_coupling_field_new(char const * field_name, const int local_comp_id,
                        struct basic_grid * grid,
                        struct interp_field * interp_fields,
                        unsigned num_interp_fields);

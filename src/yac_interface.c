@@ -522,9 +522,6 @@ void yac_cdef_field ( char const * name,
 
   struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
-  char * field_name = xmalloc((strlen(name) + 1) * sizeof(*field_name));
-  strcpy(field_name,name);
-
   struct interp_field * interp_fields = NULL;
 
   if (point_ids != NULL) {
@@ -540,8 +537,8 @@ void yac_cdef_field ( char const * name,
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
-      field_name, component_id, grid, interp_fields, num_pointsets);
-
+      name, component_id, grid, interp_fields, num_pointsets);
+  free(interp_fields);
 
   *field_id = yac_pointer_to_unique_id(cpl_field);
 

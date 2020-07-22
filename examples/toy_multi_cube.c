@@ -138,7 +138,6 @@ int main () {
   yac_cget_localcomm(&local_comm, comp_id);
 
   int rank, size;
-
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
@@ -719,6 +718,7 @@ int main () {
   vtk_write_point_scalars_double(vtk_file, corner_out_point_data, nbr_vertices, "corner_out");
   vtk_close(vtk_file);
 
+  MPI_Comm_free(&local_comm);
   yac_cfinalize();
 
   MPI_Finalize();
