@@ -623,12 +623,11 @@ AC_CONFIG_FILES([
         tests/test_interp_weights_parallel.sh
         tests/test_dummy_coupling.sh
         tests/test_dummy_coupling_c.sh
-        tests/test_field_interpolation.sh
-        tests/test_field_interpolation_parallel1.sh
-        tests/test_field_interpolation_parallel2.sh
-        tests/test_field_interpolation_parallel3.sh
-        tests/test_field_interpolation_parallel4.sh
-        tests/test_field_interpolation_parallel5.sh
+        tests/test_interpolation_parallel1.sh
+        tests/test_interpolation_parallel2.sh
+        tests/test_interpolation_parallel3.sh
+        tests/test_interpolation_parallel4.sh
+        tests/test_interpolation_parallel5.sh
         tests/test_init_final.sh
         tests/test_read_fesom.sh
         tests/test_read_icon.sh

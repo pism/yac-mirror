@@ -63,7 +63,7 @@
 #include "ensure_array_size.h"
 #include "event.h"
 #include "fields.h"
-#include "field_interpolation.h"
+#include "interpolation.h"
 #include "grid.h"
 #include "yac_interface.h"
 #include "mask.h"
@@ -648,10 +648,10 @@ void yac_cget ( int const field_id,
 
   if ( action == RESTART ) action = GET_FOR_RESTART;
 
-  struct field_interpolation * interpolation =
+  struct interpolation * interpolation =
     yac_get_coupling_field_get_op_interpolation(cpl_field);
 
-  yac_get_field(interpolation, recv_field, collection_size);
+  yac_interpolation_execute_get(interpolation, recv_field);
 
   *info = action;
   *ierr = 0;
@@ -822,7 +822,7 @@ void yac_cput ( int const field_id,
       *ierr = 0;
     }
 
-    struct field_interpolation * interpolation =
+    struct interpolation * interpolation =
       yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
     if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
@@ -835,7 +835,7 @@ void yac_cput ( int const field_id,
 
     if ( time_operation == INSTANT ) {
 
-      yac_put_field ( interpolation, send_field, collection_size );
+      yac_interpolation_execute_put ( interpolation, send_field );
 
       *info = MAX (*info, COUPLING);
       *ierr = 0;
@@ -902,7 +902,7 @@ void yac_cput ( int const field_id,
      Apply interpolation and send away
      -------------------------------------------------------------------- */
 
-      yac_put_field ( interpolation, send_field_acc, collection_size );
+      yac_interpolation_execute_put ( interpolation, send_field_acc );
 
       *info = MAX (*info, COUPLING);
 

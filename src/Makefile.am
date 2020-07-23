@@ -128,8 +128,6 @@ libyac_a_SOURCES =                              \
         ensure_array_size.h                     \
         event.c                                 \
         event.h                                 \
-        field_interpolation.c                   \
-        field_interpolation.h                   \
         fields.c                                \
         fields.h                                \
         find_overlapping_cells.c                \

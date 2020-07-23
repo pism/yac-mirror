@@ -208,7 +208,7 @@ int main (void) {
     // for (unsigned i = 0; i < 2; ++i)
       // for (unsigned j = 0; j < 2; ++j)
         // if (num_interpolation_method_stacks[i][j] != ref_num_unique_configs)
-          // PUT_ERR("ERROR: field_interpolation_gen was not correctly reused\n");
+          // PUT_ERR("ERROR: interpolation was not correctly reused\n");
 
     for (unsigned i = 0; i < 2; ++i)
       for (unsigned j = 0; j < 2; ++j)

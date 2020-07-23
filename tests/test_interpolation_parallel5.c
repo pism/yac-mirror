@@ -1,5 +1,5 @@
 /**
- * @file test_field_interpolation_parallel5.c
+ * @file test_interpolation_parallel5.c
  *
  * @copyright Copyright  (C)  2020 DKRZ, MPI-M
  *
@@ -59,7 +59,7 @@
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
-#include "field_interpolation.h"
+#include "interpolation.h"
 #include "test_common.h"
 #include "weight_file_common.h"
 
@@ -211,9 +211,6 @@ int main(int argc, char *argv[]) {
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(weights, reorder_type, 1);
-    struct field_interpolation * field_interpolation =
-      yac_field_interpolation_new(interpolation, is_source, is_target);
-    yac_interpolation_delete(interpolation);
 
     char const weight_file_out[] = "weight_file_out.nc";
     char const src_grid_name[] = "src_grid";
@@ -255,8 +252,7 @@ int main(int argc, char *argv[]) {
         target_data_field[i] = -1.0;
     }
 
-    yac_exchange_field(
-      field_interpolation, source_data, target_data, 1);
+    yac_interpolation_execute(interpolation, source_data, target_data);
 
     if (is_source) free(source_data_field);
 
@@ -289,8 +285,7 @@ int main(int argc, char *argv[]) {
     // cleanup
     //--------
 
-    if (is_source) yac_delete_field_interpolation(field_interpolation);
-    if (is_target) yac_delete_field_interpolation(field_interpolation);
+    if (is_source || is_target) yac_interpolation_delete(interpolation);
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
 

@@ -62,7 +62,7 @@
 #include "yac_mpi.h"
 #include "fields.h"
 #include "component.h"
-#include "field_interpolation.h"
+#include "interpolation.h"
 #include "xml/interpolation_enum.h"
 #include "ensure_array_size.h"
 #include "geometry.h"
@@ -1714,20 +1714,18 @@ static void generate_interpolations(
       int is_source = curr_transient_config->src_interp_config.field != NULL;
       int is_target = curr_transient_config->tgt_interp_config.field != NULL;
 
-      struct field_interpolation * field_interpolation =
-        yac_field_interpolation_new(interp, is_source, is_target);
       if (is_source)
         yac_set_coupling_field_put_op(
           curr_transient_config->src_interp_config.field,
           curr_transient_config->src_interp_config.event_id,
-          field_interpolation);
+          yac_interpolation_copy(interp));
       else yac_event_free(curr_transient_config->src_interp_config.event_id);
 
       if (is_target)
         yac_set_coupling_field_get_op(
           curr_transient_config->tgt_interp_config.field,
           curr_transient_config->tgt_interp_config.event_id,
-          field_interpolation);
+          yac_interpolation_copy(interp));
       else yac_event_free(curr_transient_config->tgt_interp_config.event_id);
 
     } else {

@@ -1,5 +1,5 @@
 /**
- * @file test_field_interpolation_parallel2.c
+ * @file test_interpolation_parallel2.c
  *
  * @copyright Copyright  (C)  2020 DKRZ, MPI-M
  *
@@ -57,7 +57,7 @@
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
-#include "field_interpolation.h"
+#include "interpolation.h"
 #include "test_common.h"
 
 
@@ -269,12 +269,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
     struct interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    yac_interpolation_delete(interpolation_out);
-    yac_interpolation_delete(interpolation_in);
 
     //---------------------
     // do the interpolation
@@ -298,8 +292,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -330,8 +324,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -374,12 +368,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
     struct interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    yac_interpolation_delete(interpolation_out);
-    yac_interpolation_delete(interpolation_in);
 
     //---------------------
     // do the interpolation
@@ -403,8 +391,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -435,8 +423,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -479,12 +467,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
     struct interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    yac_interpolation_delete(interpolation_out);
-    yac_interpolation_delete(interpolation_in);
 
     //---------------------
     // do the interpolation
@@ -508,8 +490,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -539,8 +521,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -584,12 +566,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
     struct interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    yac_interpolation_delete(interpolation_out);
-    yac_interpolation_delete(interpolation_in);
 
     //---------------------
     // do the interpolation
@@ -613,8 +589,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -637,6 +613,19 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
           PUT_ERR("error in interpolated data on target side\n");
       }
     }
+
+    //--------
+    // cleanup
+    //--------
+
+    free(target_data_field);
+    free(source_data_field);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
+    yac_interp_weights_delete(weights_out);
+    yac_interp_weights_delete(weights_in);
+    yac_interp_grid_delete(interp_grid_out);
+    yac_interp_grid_delete(interp_grid_in);
   }
 
   { // test interpolation using a source mask and allowing partial coverage and
@@ -678,12 +667,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
     struct interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    yac_interpolation_delete(interpolation_out);
-    yac_interpolation_delete(interpolation_in);
 
     //---------------------
     // do the interpolation
@@ -707,8 +690,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_edges; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -739,8 +722,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -903,12 +886,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
     struct interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    yac_interpolation_delete(interpolation_in);
-    yac_interpolation_delete(interpolation_out);
 
     //---------------------
     // do the interpolation
@@ -932,8 +909,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -964,8 +941,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -1008,12 +985,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
     struct interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    yac_interpolation_delete(interpolation_in);
-    yac_interpolation_delete(interpolation_out);
 
     //---------------------
     // do the interpolation
@@ -1037,8 +1008,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -1069,8 +1040,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -1113,12 +1084,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
     struct interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    yac_interpolation_delete(interpolation_in);
-    yac_interpolation_delete(interpolation_out);
 
     //---------------------
     // do the interpolation
@@ -1142,8 +1107,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -1173,8 +1138,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -1218,12 +1183,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
     struct interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    yac_interpolation_delete(interpolation_in);
-    yac_interpolation_delete(interpolation_out);
 
     //---------------------
     // do the interpolation
@@ -1247,8 +1206,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -1278,8 +1237,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
@@ -1325,12 +1284,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
       yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
     struct interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
-    struct field_interpolation * field_interpolation_in =
-      yac_field_interpolation_new(interpolation_in, 0, 1);
-    struct field_interpolation * field_interpolation_out =
-      yac_field_interpolation_new(interpolation_out, 1, 0);
-    yac_interpolation_delete(interpolation_in);
-    yac_interpolation_delete(interpolation_out);
 
     //---------------------
     // do the interpolation
@@ -1354,8 +1307,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double * target_data[1] = {target_data_field}; // collection_size == 1
     for (size_t i = 0; i < num_cells; ++i) target_data_field[i] = -1.0;
 
-    yac_put_field(field_interpolation_out, source_data, 1);
-    yac_get_field(field_interpolation_in, target_data, 1);
+    yac_interpolation_execute_put(interpolation_out, source_data);
+    yac_interpolation_execute_get(interpolation_in, target_data);
 
     //----------------------------
     // check interpolation results
@@ -1384,8 +1337,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     free(target_data_field);
     free(source_data_field);
-    yac_delete_field_interpolation(field_interpolation_out);
-    yac_delete_field_interpolation(field_interpolation_in);
+    yac_interpolation_delete(interpolation_out);
+    yac_interpolation_delete(interpolation_in);
     yac_interp_weights_delete(weights_out);
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);

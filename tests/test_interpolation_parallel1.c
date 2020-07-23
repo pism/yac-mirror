@@ -1,5 +1,5 @@
 /**
- * @file test_field_interpolation_parallel.c
+ * @file test_interpolation_parallel.c
  *
  * @copyright Copyright  (C)  2020 DKRZ, MPI-M
  *
@@ -56,7 +56,7 @@
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
-#include "field_interpolation.h"
+#include "interpolation.h"
 #include "test_common.h"
 
 #define MAX_COLLECTION_SIZE (10)
@@ -217,17 +217,14 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size);
-    struct field_interpolation * field_interpolation =
-      yac_field_interpolation_new(interpolation, 1, 0);
-    yac_interpolation_delete(interpolation);
 
     //---------------------
     // do the interpolation
     //---------------------
 
-    yac_put_field(field_interpolation, src_data, collection_size);
+    yac_interpolation_execute_put(interpolation, src_data);
 
-    yac_delete_field_interpolation(field_interpolation);
+    yac_interpolation_delete(interpolation);
   }
 
   //--------
@@ -330,15 +327,12 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size);
-    struct field_interpolation * field_interpolation =
-      yac_field_interpolation_new(interpolation, 0, 1);
-    yac_interpolation_delete(interpolation);
 
     for (unsigned i = 0; i < collection_size; ++i)
       for (unsigned j = 0; j < 16; ++j)
         target_field[i][j] = -1;
 
-    yac_get_field(field_interpolation, target_data, collection_size);
+    yac_interpolation_execute_get(interpolation, target_data);
 
     //----------------------------
     // check interpolation results
@@ -369,7 +363,7 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
       }
     }
 
-    yac_delete_field_interpolation(field_interpolation);
+    yac_interpolation_delete(interpolation);
   }
 
   //---------

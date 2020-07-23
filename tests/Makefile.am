@@ -62,11 +62,11 @@ test_SCRIPTS_ =                                             \
         test_interp_weights_parallel.sh                     \
         test_dummy_coupling.sh                              \
         test_dummy_coupling_c.sh                            \
-        test_field_interpolation_parallel1.sh               \
-        test_field_interpolation_parallel2.sh               \
-        test_field_interpolation_parallel3.sh               \
-        test_field_interpolation_parallel4.sh               \
-        test_field_interpolation_parallel5.sh               \
+        test_interpolation_parallel1.sh                     \
+        test_interpolation_parallel2.sh                     \
+        test_interpolation_parallel3.sh                     \
+        test_interpolation_parallel4.sh                     \
+        test_interpolation_parallel5.sh                     \
         test_init_final.sh                                  \
         test_read_fesom.sh                                  \
         test_read_icon.sh                                   \
@@ -104,8 +104,8 @@ endif
 if TEST_MPI
 check_PROGRAMS +=                                         \
         test_communicator_mpi.x                           \
-        test_field_interpolation_parallel1.x              \
-        test_field_interpolation_parallel2.x              \
+        test_interpolation_parallel1.x                    \
+        test_interpolation_parallel2.x                    \
         test_interp_method_conserv_parallel.x
 
 if TEST_XML
@@ -119,9 +119,9 @@ endif
 
 if TEST_NETCDF
 check_PROGRAMS +=                             \
-        test_field_interpolation_parallel3.x  \
-        test_field_interpolation_parallel4.x  \
-        test_field_interpolation_parallel5.x  \
+        test_interpolation_parallel3.x        \
+        test_interpolation_parallel4.x        \
+        test_interpolation_parallel5.x        \
         test_read_icon_parallel.x             \
         test_dist_grid_pair_parallel.x        \
         test_interp_grid_parallel.x           \
@@ -235,15 +235,15 @@ test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.in
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
 
-test_field_interpolation_parallel1_x_SOURCES = test_field_interpolation_parallel1.c tests.c test_common.c test_common.h
+test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.c tests.c test_common.c test_common.h
 
-test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c tests.c test_common.c test_common.h
+test_interpolation_parallel2_x_SOURCES = test_interpolation_parallel2.c tests.c test_common.c test_common.h
 
-test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
+test_interpolation_parallel3_x_SOURCES = test_interpolation_parallel3.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
 
-test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c weight_file_common.c weight_file_common.h tests.c
+test_interpolation_parallel4_x_SOURCES = test_interpolation_parallel4.c weight_file_common.c weight_file_common.h tests.c
 
-test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c test_common.c test_common.h
+test_interpolation_parallel5_x_SOURCES = test_interpolation_parallel5.c tests.c test_common.c test_common.h
 
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c test_common.c test_common.h
 

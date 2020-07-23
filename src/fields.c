@@ -50,7 +50,7 @@
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
-#include "field_interpolation.h"
+#include "interpolation.h"
 
 struct coupling_field {
 
@@ -75,7 +75,7 @@ struct coupling_field {
     struct {
       struct {
         int event_id;
-        struct field_interpolation * interpolation;
+        struct interpolation * interpolation;
         int time_accumulation_count;
         double *** send_field_acc;
       } * puts;
@@ -83,7 +83,7 @@ struct coupling_field {
     } put;
     struct {
       int event_id;
-      struct field_interpolation * interpolation;
+      struct interpolation * interpolation;
     } get;
   } exchange_data;
 };
@@ -281,7 +281,7 @@ int yac_get_coupling_field_put_op_event_id(struct coupling_field * field,
   return field->exchange_data.put.puts[put_idx].event_id;
 }
 
-struct field_interpolation *
+struct interpolation *
 yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
                                             unsigned put_idx) {
 
@@ -336,7 +336,7 @@ int yac_get_coupling_field_get_op_event_id(struct coupling_field * field) {
   return field->exchange_data.get.event_id;
 }
 
-struct field_interpolation *
+struct interpolation *
 yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
   if (field->exchange_type != TARGET)
@@ -346,7 +346,7 @@ yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 }
 
 void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
-                                   struct field_interpolation * interpolation) {
+                                   struct interpolation * interpolation) {
 
    if (field->exchange_type == TARGET)
       yac_internal_abort_message("ERROR: a get operation has already been set\n",
@@ -372,7 +372,7 @@ void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
 }
 
 void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
-                                   struct field_interpolation * interpolation) {
+                                   struct interpolation * interpolation) {
 
    if (field->exchange_type != NOTHING)
       yac_internal_abort_message("ERROR: a put or get operation has already "
@@ -406,7 +406,7 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
          ++put_idx) {
 
       int event_id = cpl_field->exchange_data.put.puts[put_idx].event_id;
-      struct field_interpolation * interpolation =
+      struct interpolation * interpolation =
         cpl_field->exchange_data.put.puts[put_idx].interpolation;
       double ***send_field_acc =
         cpl_field->exchange_data.put.puts[put_idx].send_field_acc;
@@ -421,7 +421,7 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
       }
 
       yac_event_free(event_id);
-      yac_delete_field_interpolation(interpolation);
+      yac_interpolation_delete(interpolation);
     }
 
     free(cpl_field->exchange_data.put.puts);
@@ -429,7 +429,7 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
   } else if (cpl_field->exchange_type == TARGET) {
 
     yac_event_free(cpl_field->exchange_data.get.event_id);
-    yac_delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
+    yac_interpolation_delete(cpl_field->exchange_data.get.interpolation);
   }
 
   free(cpl_field->name);
