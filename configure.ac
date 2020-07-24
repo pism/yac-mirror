@@ -640,14 +640,15 @@ AC_CONFIG_FILES([
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
         check_smooth_patch_recovery.xml
-        couple_config_test_1.xml
-        couple_config_test_2.xml
-        couple_config_test_3.xml
+        couple_config_test_1_1.xml
+        couple_config_test_1_2.xml
+        couple_config_test_1_3.xml
+        couple_config_test_1_4.xml
+        couple_config_test_1_5.xml
+        couple_config_test_1_6.xml
+        couple_config_test_1_7.xml
+        couple_config_test_1_8.xml
         couple_config_test_4.xml
-        couple_config_test_5.xml
-        couple_config_test_6.xml
-        couple_config_test_7.xml
-        couple_config_test_8.xml
         coupling.xml
         coupling.xsd
         coupling_OASIS3_MCT.xml

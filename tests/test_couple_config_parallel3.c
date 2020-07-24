@@ -1,5 +1,5 @@
 /**
- * @file test_couple_config_3.c
+ * @file test_couple_config_parallel3.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *

@@ -1,5 +1,5 @@
 /**
- * @file test_couple_config.c
+ * @file test_couple_config_parallel1.c
  *
  * @copyright Copyright  (C)  2015 DKRZ, MPI-M
  *
@@ -85,8 +85,8 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  { // tests with couple_config_test_1.xml
-    yac_xml_init_config_xml("couple_config_test_1.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_1.xml
+    yac_xml_init_config_xml("couple_config_test_1_1.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // no process defines a components
@@ -155,8 +155,8 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  { // tests with couple_config_test_2.xml
-    yac_xml_init_config_xml("couple_config_test_2.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_2.xml
+    yac_xml_init_config_xml("couple_config_test_1_2.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component and data exchange occurs in a
@@ -223,8 +223,8 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  { // tests with couple_config_test_3.xml
-    yac_xml_init_config_xml("couple_config_test_3.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_3.xml
+    yac_xml_init_config_xml("couple_config_test_1_3.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component and data exchange occurs in a
@@ -300,8 +300,8 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  { // tests with couple_config_test_4.xml
-    yac_xml_init_config_xml("couple_config_test_4.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_4.xml
+    yac_xml_init_config_xml("couple_config_test_1_4.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component
@@ -365,8 +365,8 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  // { // tests with couple_config_test_5.xml
-    // yac_xml_init_config_xml("couple_config_test_5.xml", "coupling.xsd");
+  // { // tests with couple_config_test_1_5.xml
+    // yac_xml_init_config_xml("couple_config_test_1_5.xml", "coupling.xsd");
     // yac_cdef_datetime ( NULL, NULL) ;
 
     // { // each process has its own component
@@ -431,8 +431,8 @@ int main (void) {
   // }
 
 #ifdef YAC_NETCDF_ENABLED
-  { // tests with couple_config_test_6.xml
-    yac_xml_init_config_xml("couple_config_test_6.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_6.xml
+    yac_xml_init_config_xml("couple_config_test_1_6.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // first two process define component comp_1 and last defines comp_2
@@ -512,8 +512,8 @@ int main (void) {
 #endif
 
 #ifdef YAC_NETCDF_ENABLED
-  { // tests with couple_config_test_7.xml
-    yac_xml_init_config_xml("couple_config_test_7.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_7.xml
+    yac_xml_init_config_xml("couple_config_test_1_7.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // first two process define component comp_1 and last defines comp_2
@@ -602,8 +602,8 @@ int main (void) {
 #endif
 
 
-  { // tests with couple_config_test_8.xml
-    yac_xml_init_config_xml("couple_config_test_8.xml", "coupling.xsd");
+  { // tests with couple_config_test_1_8.xml
+    yac_xml_init_config_xml("couple_config_test_1_8.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // all processes define comp_1, but the xml lists comp_1 and comp_2
