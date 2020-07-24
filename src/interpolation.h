@@ -77,12 +77,22 @@ void yac_interpolation_add_weight_sum_rsh_wsf(
 
 struct interpolation * yac_interpolation_copy(struct interpolation * interp);
 
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+// tgt_field dimensions [collection_idx]
+//                      [local_idx]
 void yac_interpolation_execute(
   struct interpolation * interp, double *** src_fields, double ** tgt_field);
 
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
 void yac_interpolation_execute_put(
   struct interpolation * interp, double *** src_fields);
 
+// tgt_field dimensions [collection_idx]
+//                      [local_idx]
 void yac_interpolation_execute_get(
   struct interpolation * interp, double ** tgt_field);
 
