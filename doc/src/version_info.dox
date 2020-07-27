@@ -1,5 +1,11 @@
 /**
  * \page version_info Condensed release information
+\section version_155 Version 1.5.5 (Aug 2020)
+
+- YAC is now shipped with BSD license
+- minor bug fixes
+- update to latest version of mtime
+
 \section version_154 Version 1.5.4 (Dec 2019)
 
 - Arguments '--with-regard-for-quality' and '--with-mpi-pack-external' are renamed to '--enable-mpi-checks' and '--enable-mpi-pack-external' respectively. Configure-time checks related to MPI_Pack_external are run only when the usage of MPI_Pack_external is enabled.
