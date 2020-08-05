@@ -91,8 +91,6 @@ int main (void) {
 
     { // no process defines a components
       yac_setup_couple_config(0, NULL, 0, NULL);
-      yac_enddef_couple_config();
-      yac_free_couple_config();
     }
 
     { // first two process define component comp_1 and last defines comp_2
@@ -141,14 +139,10 @@ int main (void) {
           field_name, component_id, &grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
-      yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(components[0]);
-
-      yac_free_couple_config();
-
     }
 
     yac_components_new_first_call_reset();
@@ -209,14 +203,11 @@ int main (void) {
           field_name[(rank + 2) % 3], component_id, &grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 2, coupling_fields);
-      yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(components[0]);
-
-      yac_free_couple_config();
     }
 
     yac_components_new_first_call_reset();
@@ -284,7 +275,6 @@ int main (void) {
           field_name[((rank + 2) % 3) + 3], component_id, &grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 4, coupling_fields);
-      yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
@@ -292,8 +282,6 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[3]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(components[0]);
-
-      yac_free_couple_config();
     }
 
     yac_components_new_first_call_reset();
@@ -352,13 +340,10 @@ int main (void) {
           field_name, component_id, &grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
-      yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(components[0]);
-
-      yac_free_couple_config();
     }
 
     yac_components_new_first_call_reset();
@@ -417,13 +402,10 @@ int main (void) {
           // field_name, component_id, &grid, interp_fields, 1);
 
       // yac_setup_couple_config(1, components, 1, coupling_fields);
-      // yac_enddef_couple_config();
 
       // yac_coupling_field_delete(coupling_fields[0]);
       // yac_basic_grid_data_free(grid.data);
       // yac_component_delete(components[0]);
-
-      // yac_free_couple_config();
     // }
 
     // yac_components_new_first_call_reset();
@@ -486,7 +468,6 @@ int main (void) {
           field_name, component_id, &grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
-      yac_enddef_couple_config();
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -502,8 +483,6 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(components[0]);
-
-      yac_free_couple_config();
     }
 
     yac_components_new_first_call_reset();
@@ -572,7 +551,6 @@ int main (void) {
       }
 
       yac_setup_couple_config(1, components, 3, coupling_fields);
-      yac_enddef_couple_config();
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -592,8 +570,6 @@ int main (void) {
         yac_coupling_field_delete(coupling_fields[i]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(components[0]);
-
-      yac_free_couple_config();
     }
 
     yac_components_new_first_call_reset();
@@ -652,15 +628,12 @@ int main (void) {
       }
 
       yac_setup_couple_config(1, &component, 3, coupling_fields);
-      yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
       yac_coupling_field_delete(coupling_fields[2]);
       yac_basic_grid_data_free(grid.data);
       yac_component_delete(component);
-
-      yac_free_couple_config();
     }
 
     yac_components_new_first_call_reset();

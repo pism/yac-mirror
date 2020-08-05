@@ -324,7 +324,6 @@ int main (void) {
       }
 
       yac_setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
-      yac_enddef_couple_config();
 
       unsigned ref_num_unique_configs =
         get_num_unique_configurations(field_configuration[tgt_config],
@@ -343,7 +342,6 @@ int main (void) {
           yac_basic_grid_data_free(grid[j][i].data);
       yac_component_delete(component);
 
-      yac_free_couple_config();
       yac_xml_destroy_config_xml();
 
       yac_components_new_first_call_reset();

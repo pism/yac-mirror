@@ -132,8 +132,6 @@ void yac_cfinalize () {
   current_field_id_size = 0;
   list_of_field_ids = NULL;
 
-  yac_free_couple_config();
-
   for (int i = 0; i < nbr_defined_grids; ++ i) {
     yac_basic_grid_free(*(list_of_grids[i]));
     free(list_of_grids[i]);
@@ -938,11 +936,7 @@ double tic = MPI_Wtime();
   struct coupling_field ** fields = xmalloc(nbr_fields * sizeof(*fields));
   for (int i = 0; i < nbr_fields; ++i)
     fields[i] = yac_unique_id_to_pointer(field_ids[i]);
-// fputs("MoHa before yac_setup_couple_config\n", stderr);
   yac_setup_couple_config(nbr_comps, components, nbr_fields, fields);
-// fputs("MoHa before yac_enddef_couple_config\n", stderr);
-  yac_enddef_couple_config();
-// fputs("MoHa after yac_enddef_couple_config\n", stderr);
 
 {
   int rank;

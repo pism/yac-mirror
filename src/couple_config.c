@@ -190,46 +190,6 @@ struct transient_config {
   size_t collection_size;
 };
 
-/**
- * global coupling information
- */
-static struct {
-
-  enum couple_status status;
-
-} couple_config = {.status = FREED};
-
-static void check_status(enum couple_status desired_status) {
-
-  if (couple_config.status != desired_status) {
-
-    static char const msg_template[] = "ERROR: couple_config status is %d, "
-                                       "but should be %d\n";
-    char msg[sizeof(msg_template) + 3 * sizeof(couple_config.status) +
-             3 * sizeof(desired_status)];
-    sprintf(msg, msg_template, couple_config.status, desired_status);
-    yac_internal_abort_message(msg, __FILE__, __LINE__);
-    exit(EXIT_FAILURE);
-  }
-}
-
-static void check_status_or(enum couple_status desired_status_a,
-                            enum couple_status desired_status_b) {
-
-  if (couple_config.status != desired_status_a &&
-      couple_config.status != desired_status_b) {
-
-    static char const msg_template[] = "ERROR: couple_config status is %d, "
-                                       "but should be %d or %d\n";
-    char msg[sizeof(msg_template) + 3 * sizeof(couple_config.status) +
-             3 * sizeof(desired_status_a) + 3 * sizeof(desired_status_b)];
-    sprintf(msg, msg_template, couple_config.status, desired_status_a,
-            desired_status_b);
-    yac_internal_abort_message(msg, __FILE__, __LINE__);
-    exit(EXIT_FAILURE);
-  }
-}
-
 static struct basic_grid_data *
   get_basic_grid_data(const char * grid_name, int global_component_id,
                       unsigned num_fields,
@@ -1756,10 +1716,6 @@ void yac_setup_couple_config(unsigned num_components,
                              unsigned num_fields,
                              struct coupling_field * coupling_fields[num_fields]) {
 
-  check_status(FREED);
-
-  couple_config.status = INITIALISED;
-
   generate_interpolations(
     num_components, components, num_fields, coupling_fields);
 }
@@ -1772,22 +1728,6 @@ struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
   return NULL;
 }
 
-void yac_enddef_couple_config() {
-
-  check_status(INITIALISED);
-
-  couple_config.status = FINALIZED;
-}
-
-void yac_free_couple_config() {
-
-  check_status_or(FINALIZED, FREED);
-
-  freeCalendar();
-
-  couple_config.status = FREED;
-}
-
 #else // YAC_XML_ENABLED
 
 void yac_setup_couple_config(unsigned num_components,
@@ -1797,8 +1737,6 @@ void yac_setup_couple_config(unsigned num_components,
   fprintf (stderr, "WARNING: yac was compiled without xml support!\n");
   fprintf (stdout, "WARNING: yac was compiled without xml support!\n");
 }
-void yac_enddef_couple_config() {return;}
-void yac_free_couple_config() {return;}
 
 #endif // YAC_XML_ENABLED
 
