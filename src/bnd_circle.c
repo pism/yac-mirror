@@ -56,7 +56,6 @@
 #include "geometry.h"
 #include "utils.h"
 #include "grid.h"
-#include "grid_search.h"
 #include "ensure_array_size.h"
 
 /** \file bnd_circle.c
@@ -385,40 +384,5 @@ int yac_point_in_bounding_circle_vec(
     compare_angles(
       get_vector_angle_2(bnd_circle->base_vector, point_vector),
       bnd_circle->inc_angle) <= 0;
-}
-
-void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
-                                 struct grid_cell ** matching_cells,
-                                 size_t * curr_matching_cells_array_size,
-                                 unsigned ** local_ids,
-                                 size_t * curr_local_ids_array_size,
-                                 size_t * num_matching_cells, size_t offset) {
-
-   struct grid_search * search = yac_get_grid_search(grid);
-   struct dep_list * bnd_to_cell = yac_do_bnd_circle_search(search, &extent, 1);
-
-   *num_matching_cells = yac_get_total_num_dependencies (bnd_to_cell);
-
-   unsigned const * cells = yac_get_dependencies_of_element (bnd_to_cell, 0);
-
-   if (matching_cells != NULL) {
-
-      ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
-                        *num_matching_cells + offset);
-
-      for (size_t i = offset; i < *num_matching_cells; ++i) {
-        yac_init_grid_cell(*matching_cells + offset + i);
-        yac_get_grid_cell(grid, cells[i], *matching_cells + offset + i);
-      }
-   }
-
-   if (local_ids != NULL) {
-      ENSURE_ARRAY_SIZE(*local_ids, *curr_local_ids_array_size,
-                        *num_matching_cells + offset);
-      memcpy(*local_ids + offset, cells,
-             *num_matching_cells * sizeof(**local_ids));
-   }
-
-   yac_dep_list_delete(bnd_to_cell);
 }
 

@@ -560,27 +560,6 @@ void yac_get_grid_bounding_circle(struct grid * grid,
                                   struct bounding_circle * bnd_circle);
 
 /**
- * gets all cells of a grid that have an overlap with the area defined by the given bounding circle
- * @param[in] grid
- * @param[in] extent bounding circle defining an area against which all cells of the grid are going to checked
- * @param[in,out] matching_cells array containing the matching cells (if required the array will be reallocated)
- * @param[in,out] curr_matching_cells_array_size size of matching_cells array (if the matching_cells array is reallocated the size will be updated as well)
- * @param[in,out] local_ids local ids of the matching cells (if required the array will be reallocated)
- * @param[in,out] curr_local_ids_array_size size of matching_cells array (if the local_ids array is reallocated the size will be updated as well)
- * @param[out] num_matching_cells number of matching cells
- * @param[in] offset number of cells/local ids already in the matching_cells and local_ids array (these will not be overwritten)
- *
- * \remark *matching_cells == NULL and *curr_matching_cells_array_size == 0 are valid input values
- * \remark *local_ids == NULL and *curr_local_ids_array_size == 0 are valid input values
- * \remark if matching_cells == NULL or local_ids == NULL the respective data is not returned by this routine
- */
-void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
-                                 struct grid_cell ** matching_cells,
-                                 size_t * curr_matching_cells_array_size,
-                                 unsigned ** local_ids, size_t * curr_local_ids_array_size,
-                                 size_t * num_matching_cells, size_t offset);
-
-/**
  * checks whether two extents overlap
  * @param[in] extent_a bounding circle
  * @param[in] extent_b bounding circle
