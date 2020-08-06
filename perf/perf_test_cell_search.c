@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "grid_search.h"
-#include "bucket_search.h"
 #include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -44,10 +43,7 @@ int main (void) {
    grid_data_a = yac_reg2d_grid_new(coords_x_a, coords_y_a, num_cells, cylcic);
    grid_data_b = yac_reg2d_grid_new(coords_x_b, coords_y_b, num_cells, cylcic);
 
-   struct grid_search * search;
-
-   search = yac_bucket_search_new(grid_data_a);
-   //search = sphere_part_search_new(grid_data_a);
+   struct grid_search * search = sphere_part_search_new(grid_data_a);
 
    struct dep_list * deps = yac_do_cell_search(search, grid_data_b);
 

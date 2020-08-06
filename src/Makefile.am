@@ -73,8 +73,7 @@ libyac_a_SOURCES =                              \
         bisection_search.c                      \
         bnd_circle.c                            \
         bnd_triangle.c                          \
-        bucket_search.c                         \
-        bucket_search.h                         \
+        cfortran.h                              \
         check_overlap.c                         \
         clipping.c                              \
         clipping.h                              \

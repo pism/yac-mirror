@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "grid_search.h"
-#include "bucket_search.h"
+#include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "utils.h"
@@ -55,7 +55,7 @@ int main (void) {
    // small_grid_b = generate_grid(offset_small_b, range, num_cells_small, cyclic);
 
    {
-      struct grid_search * search = yac_bucket_search_new(big_grid_a);
+      struct grid_search * search = sphere_part_search_new(grid_data_a);
       struct dep_list * deps = yac_do_point_search_p(search, big_grid_b);
 
       yac_dep_list_delete(deps);

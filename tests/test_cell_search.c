@@ -49,7 +49,6 @@
 
 #include "tests.h"
 #include "grid_search.h"
-#include "bucket_search.h"
 #include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -64,7 +63,7 @@ static void check_dep_lists(struct dep_list * lists[2]);
 int main (void) {
 
    grid_search_constructor grid_search_construct[] =
-      {yac_bucket_search_new, yac_sphere_part_search_new};
+      {yac_sphere_part_search_new};
    unsigned num_grid_search_construct = sizeof(grid_search_construct) /
                                         sizeof(grid_search_construct[0]);
 
@@ -297,7 +296,7 @@ int main (void) {
       // testing
       //---------------
 
-      struct dep_list * deps[2];
+      struct dep_list * deps[num_grid_search_construct];
 
       for (unsigned i = 0; i < num_grid_search_construct; ++i) {
 
@@ -310,12 +309,9 @@ int main (void) {
             PUT_ERR("error in get_num_elements(deps)\n");
 
          yac_delete_grid_search(search);
+
+        yac_dep_list_delete(deps[i]);
       }
-
-      check_dep_lists(deps);
-
-      yac_dep_list_delete(deps[0]);
-      yac_dep_list_delete(deps[1]);
 
       //---------------
       // cleanup
@@ -331,42 +327,5 @@ static int compare_uint(const void * a, const void * b) {
 
   return ((*(unsigned*)a) > (*(unsigned*)b)) -
          ((*(unsigned*)a) < (*(unsigned*)b));
-}
-
-static void check_dep_lists(struct dep_list * lists[2]) {
-
-   unsigned *results[2] = {NULL, NULL};
-   unsigned results_size[2] = {0,0};
-
-   size_t num_elements[2];
-   num_elements[0] = yac_get_num_elements(lists[0]);
-   num_elements[1] = yac_get_num_elements(lists[1]);
-
-   if (num_elements[0] != num_elements[1])
-      PUT_ERR("num_elements does not match\n");
-
-   for (size_t i = 0; i < num_elements[0]; ++i) {
-
-      size_t curr_num_deps[2];
-      curr_num_deps[0] = yac_get_num_dependencies_of_element(lists[0], i);
-      curr_num_deps[1] = yac_get_num_dependencies_of_element(lists[1], i);
-
-      if (curr_num_deps[0] != curr_num_deps[1])
-         PUT_ERR("num_deps_per_element does not match\n");
-
-      for (size_t j = 0; j < 2; ++j) {
-
-         ENSURE_ARRAY_SIZE(results[j], results_size[j], curr_num_deps[j]);
-         memcpy(results[j], yac_get_dependencies_of_element(lists[j],i),
-                curr_num_deps[j] * sizeof(**results));
-         qsort(results[j], curr_num_deps[j], sizeof(**results), compare_uint);
-      }
-
-      for (size_t j = 0; j < curr_num_deps[0]; ++j)
-         if (results[0][j] != results[1][j])
-            PUT_ERR("dependencies do not match\n");
-   }
-
-   free(results[0]), free(results[1]);
 }
 

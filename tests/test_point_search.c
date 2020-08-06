@@ -49,7 +49,6 @@
 
 #include "tests.h"
 #include "grid_search.h"
-#include "bucket_search.h"
 #include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
@@ -61,7 +60,7 @@ typedef struct grid_search * (*grid_search_constructor)(struct grid *);
 int main (void) {
 
    grid_search_constructor grid_search_construct[] =
-      {yac_bucket_search_new, yac_sphere_part_search_new};
+      {yac_sphere_part_search_new};
    size_t num_grid_search_construct = sizeof(grid_search_construct) /
                                       sizeof(grid_search_construct[0]);
 
