@@ -122,8 +122,6 @@ libyac_a_SOURCES =                              \
         interp_weights.h                        \
         interpolation.c                         \
         interpolation.h                         \
-        domain.c                                \
-        domain.h                                \
         ensure_array_size.c                     \
         ensure_array_size.h                     \
         event.c                                 \

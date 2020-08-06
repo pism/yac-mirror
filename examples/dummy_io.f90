@@ -118,7 +118,6 @@ PROGRAM dummy_io
 
   DO igrid = 1, 2
 
-     ! Announce one subdomain (patch) to the coupler
      IF ( igrid == 1 ) THEN
         grid_name = "ocean_grid"
      ELSE

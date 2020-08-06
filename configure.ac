@@ -648,7 +648,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         couple_config_test_1_6.xml
         couple_config_test_1_7.xml
         couple_config_test_1_8.xml
-        couple_config_test_4.xml
         coupling.xml
         coupling.xsd
         coupling_OASIS3_MCT.xml

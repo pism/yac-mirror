@@ -47,7 +47,7 @@
 
 #include "test_macros.inc"
 
-program test_def_subdomain
+program test_def_grid
 
   use utest
   use mo_yac_finterface, only : yac_fdef_comp, &
@@ -213,4 +213,4 @@ program test_def_subdomain
 
   call exit_tests
 
-end program test_def_subdomain
+end program test_def_grid

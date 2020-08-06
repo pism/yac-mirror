@@ -32,8 +32,6 @@ PROGRAM dummy_ocean
   INTEGER, PARAMETER :: no_of_fields = 14
   INTEGER, PARAMETER :: max_char_length = 132
 
-  INTEGER, PARAMETER :: nbr_subdomain_ids = 1
-
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
@@ -283,19 +281,19 @@ PROGRAM dummy_ocean
   !
   ! SST
   buffer(:,1) = 110.0_wp
-  CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(7), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! zonal velocity
   buffer(:,1) = 120.0_wp
-  CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(8), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! meridional velocity
   buffer(:,1) = 130.0_wp
-  CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(9), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
@@ -306,7 +304,7 @@ PROGRAM dummy_ocean
   buffer(:,4) = 140.4_wp
   buffer(:,5) = 140.5_wp
 
-  CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
+  CALL yac_fput ( field_id(10), nbr_cells, 5, buffer(1:nbr_cells,1:5), info, ierror )
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "ocean CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
      WRITE ( 6 , * ) "ocean CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
@@ -321,26 +319,26 @@ PROGRAM dummy_ocean
 
   ! zonal wind stress
 
-  CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(1), nbr_cells, 2, buffer, info, ierror )
 
   ! meridional wind stress
 
-  CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(2), nbr_cells, 2, buffer, info, ierror )
 
   ! freshwater flux
 
-  CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(3), nbr_cells, 3, buffer, info, ierror )
 
   ! surface air temperature
-  CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(4), nbr_cells, 1, buffer, info, ierror )
 
   ! total heat flux - 4 parts - record 5
 
-  CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(5), nbr_cells, 4, buffer, info, ierror )
 
   ! ice parameter
 
-  CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(6), nbr_cells, 4, buffer, info, ierror )
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)

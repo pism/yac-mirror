@@ -139,7 +139,7 @@ static void source_main(MPI_Comm global_comm,
   //  |      |      |      |      |      |      |      |
   // 00-----01-----02-----03-----04-----05-----06-----07
   //
-  // the domain is distributed among the processes as follows:
+  // the grid is distributed among the processes as follows:
   // (index == process)
   //
   // 3---3---3---3---3---3---3---3

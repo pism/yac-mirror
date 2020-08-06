@@ -380,7 +380,7 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,1) = 10.1_wp
   buffer(:,2) = 10.2_wp
 
-  CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
+  CALL yac_fput ( field_id(1), nbr_cells, 2, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "atmosphere CPL TAUX 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) WRITE ( 6 , * ) &
@@ -391,7 +391,7 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,1) = 20.1_wp
   buffer(:,2) = 20.2_wp
 
-  CALL yac_fput ( field_id(2), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
+  CALL yac_fput ( field_id(2), nbr_cells, 2, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "atmosphere CPL TAUY 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) &
@@ -402,11 +402,11 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,2) = 30.2_wp
   buffer(:,3) = 30.3_wp
 
-  CALL yac_fput ( field_id(3), nbr_cells, 3, 1, 1, buffer(1:nbr_cells,1:3), info, ierror )
+  CALL yac_fput ( field_id(3), nbr_cells, 3, buffer(1:nbr_cells,1:3), info, ierror )
 
   ! surface temperature
   buffer(:,1) = 40.1_wp
-  CALL yac_fput ( field_id(4), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(4), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! total heat flux
   buffer(:,1) = 50.1_wp
@@ -414,7 +414,7 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,3) = 50.3_wp
   buffer(:,4) = 50.4_wp
 
-  CALL yac_fput ( field_id(5), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
+  CALL yac_fput ( field_id(5), nbr_cells, 4, buffer(1:nbr_cells,1:4), info, ierror )
 
   ! ice temperatures and melt potential
   buffer(:,1) = 60.1_wp
@@ -422,28 +422,28 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,3) = 60.3_wp
   buffer(:,4) = 60.4_wp
 
-  CALL yac_fput ( field_id(6), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
+  CALL yac_fput ( field_id(6), nbr_cells, 4, buffer(1:nbr_cells,1:4), info, ierror )
 
   !
   ! Receive fields from ocean
   ! -------------------------
 
   ! SST
-  CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fget ( field_id(7), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 .AND. buffer(1,1) /= 110.0_wp ) THEN
      WRITE ( 6 , * ) "atmosphere CPL SST", buffer(1,1)
      CALL test (.FALSE. )
   ENDIF
 
   ! zonal velocity
-  CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fget ( field_id(8), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 .AND. buffer(1,1) /= 120.0_wp ) THEN
      WRITE ( 6 , * ) "atmosphere CPL OCEANU ", buffer(1,1)
      CALL test (.FALSE. )
   ENDIF
 
   ! meridional velocity
-  CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fget ( field_id(9), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 .AND. buffer(1,1) /= 130.0_wp ) THEN
      WRITE ( 6 , * ) "atmosphere CPL OCEANV ", buffer(1,1)
      CALL test (.FALSE. )
@@ -451,7 +451,7 @@ SUBROUTINE dummy_atmosphere ( )
 
   ! Ice thickness, concentration, T1 and T2
 
-  CALL yac_fget ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
+  CALL yac_fget ( field_id(10), nbr_cells, 5, buffer(1:nbr_cells,1:5), info, ierror )
 
   IF ( info > 0 ) THEN
      IF ( buffer(1,1) /= 140.1_wp ) THEN
@@ -661,15 +661,15 @@ SUBROUTINE dummy_ocean ( )
   !
   ! SST
   buffer(:,1) = 110.0_wp
-  CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(7), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! zonal velocity
   buffer(:,1) = 120.0_wp
-  CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(8), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! meridional velocity
   buffer(:,1) = 130.0_wp
-  CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(9), nbr_cells, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! Ice thickness, concentration, T1 and T2
   buffer(:,1) = 140.1_wp
@@ -678,7 +678,7 @@ SUBROUTINE dummy_ocean ( )
   buffer(:,4) = 140.4_wp
   buffer(:,5) = 140.5_wp
 
-  CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
+  CALL yac_fput ( field_id(10), nbr_cells, 5, buffer(1:nbr_cells,1:5), info, ierror )
 
   !
   ! Receive fields from atmosphere
@@ -686,26 +686,26 @@ SUBROUTINE dummy_ocean ( )
 
   ! zonal wind stress
 
-  CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(1), nbr_cells, 2, buffer, info, ierror )
 
   ! meridional wind stress
 
-  CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(2), nbr_cells, 2, buffer, info, ierror )
 
   ! freshwater flux
 
-  CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(3), nbr_cells, 3, buffer, info, ierror )
 
   ! surface air temperature
-  CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(4), nbr_cells, 1, buffer, info, ierror )
 
   ! total heat flux - 4 parts - record 5
 
-  CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(5), nbr_cells, 4, buffer, info, ierror )
 
   ! ice parameter
 
-  CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(6), nbr_cells, 4, buffer, info, ierror )
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)

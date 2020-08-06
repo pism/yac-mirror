@@ -160,7 +160,7 @@ static void test1() {
 
   if (is_source) {
 
-    // the global source domain is a 2x2 grid:
+    // the global source grid is a 2x2 grid:
     //       06--10--07--11--08
     //       |       |       |
     //       06  02  08  03  09
@@ -367,7 +367,7 @@ static void test2() {
 
   if (is_source) {
 
-    // the global source domain is a 2x2 grid:
+    // the global source grid is a 2x2 grid:
     //
     //       06--10--07--11--08
     //       |       |       |
@@ -576,7 +576,7 @@ static void test3() {
 
   if (is_source) {
 
-    // the global source domain is a 3x3 grid:
+    // the global source grid is a 3x3 grid:
     //
     //       12--21--13--22--14--23--15
     //       |       |       |       |
@@ -610,7 +610,7 @@ static void test3() {
   }
 
   if (is_target) {
-    // the global target domain is a 2x2 grid:
+    // the global target grid is a 2x2 grid:
     //
     //       06--10--07--11--08
     //       |       |       |
@@ -800,7 +800,7 @@ static void test4() {
 
   if (is_source) {
 
-    // the global source domain is a 4x4 grid:
+    // the global source grid is a 4x4 grid:
     //
     //       20--36--21--37--22--38--23--39--24
     //       |       |       |       |       |
@@ -850,7 +850,7 @@ static void test4() {
   }
 
   if (is_target) {
-    // the global target domain is a 3x3 grid:
+    // the global target grid is a 3x3 grid:
     //
     //       12--21--13--22--14--23--15
     //       |       |       |       |
@@ -1076,7 +1076,7 @@ static void test5() {
 
   if (is_source) {
 
-    // the global source domain is a 4x4 grid:
+    // the global source grid is a 4x4 grid:
     //
     //       20--36--21--37--22--38--23--39--24
     //       |       |       |       |       |
@@ -1126,7 +1126,7 @@ static void test5() {
   }
 
   if (is_target) {
-    // the global target domain is a 3x3 grid:
+    // the global target grid is a 3x3 grid:
     //
     //       12--21--13--22--14--23--15
     //       |       |       |       |
@@ -1378,7 +1378,7 @@ static void test6() {
 
   if (is_source) {
 
-    // the global source domain is a 3x3 grid:
+    // the global source grid is a 3x3 grid:
     //
     //       12--21--13--22--14--23--15
     //       |       |       |       |
@@ -1413,7 +1413,7 @@ static void test6() {
 
   if (is_target) {
 
-    // the global target domain is a 2x2 grid:
+    // the global target grid is a 2x2 grid:
     //
     //       06--10--07--11--08
     //       |       |       |
@@ -1617,7 +1617,7 @@ static void test7() {
 
   if (is_source) {
 
-    // the global source domain is a 3x3 grid:
+    // the global source grid is a 3x3 grid:
     //
     //       12--21--13--22--14--23--15
     //       |       |       |       |
@@ -1652,7 +1652,7 @@ static void test7() {
 
   if (is_target) {
 
-    // the global target domain is a 2x2 grid:
+    // the global target grid is a 2x2 grid:
     //
     //       06--10--07--11--08
     //       |       |       |
@@ -1856,7 +1856,7 @@ static void test8() {
 
   if (is_source) {
 
-    // the global source domain is a 5x5 grid:
+    // the global source grid is a 5x5 grid:
     //
     //       30--55--31--56--32--57--33-58--34-59--35
     //       |       |       |       |      |      |
@@ -1899,8 +1899,8 @@ static void test8() {
 
   if (is_target) {
 
-    // the global target domain is a 5x5 grid and is slightly shifted to the
-    // source domain
+    // the global target grid is a 5x5 grid and is slightly shifted to the
+    // source grid
 
     double coordinates_x[] = {-2,-1,0,1,2,3};
     double coordinates_y[] = {-3,-2,-1,0,1,2};
@@ -2146,7 +2146,7 @@ static void test9() {
     //  |      |      |      |      |      |      |
     // 00-----01-----02-----03-----04-----05-----06
     //
-    // the domain is distributed among the processes as follows:
+    // the grid is distributed among the processes as follows:
     // (index == process)
     //
     // +---+---+---+---+---+---+
@@ -2207,7 +2207,7 @@ static void test9() {
     //  |      |      |      |      |      |
     // 00-----01-----02-----03-----04-----05
     //
-    // the domain is distributed among the processes as follows:
+    // the grid is distributed among the processes as follows:
     // (index == process)
     //
     // +---+---+---+---+---+

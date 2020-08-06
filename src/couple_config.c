@@ -55,7 +55,6 @@
 #include "couple_config.h"
 #include "utils.h"
 #include "communicator.h"
-#include "domain.h"
 #include "xml/config_xml.h"
 #include "yac_interface.h"
 #include "event.h"
@@ -1159,7 +1158,7 @@ static void read_transient_config_from_xml(
 
   size_t i = 0;
 
-  // extract component, domain configurations from all transients in
+  // extract component, grid configurations from all transients in
   // the xml file
   for (int couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
 

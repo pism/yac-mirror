@@ -112,11 +112,12 @@ struct edge {
 };
 
 /**
- * defines a spherical cap, which is used as a convex hull to describe the extents of subdomain
+ * defines a spherical cap
  */
 struct bounding_circle {
 
-   //! the middle point of the spherical cap in cartesian coordinates (is a unit vector)
+   //! the middle point of the spherical cap in cartesian coordinates
+   //! (is a unit vector)
    double base_vector[3];
    //! angle between the middle point and the boundary of the spherical cap
    struct sin_cos_angle inc_angle;

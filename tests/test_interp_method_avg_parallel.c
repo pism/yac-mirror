@@ -92,10 +92,10 @@ int main(void) {
 
   {// Test 1a
    // linear point interpolation (fixed is backup) with two source processes and a
-   // single target process the source fields have two struct points per subdomain
+   // single target process the source fields have two struct points per grid
    // (the test check how the interpolation methods handle NULL target coordinates )
   
-    // the global domain is a 4x2 grid:
+    // the global grid is a 4x2 grid:
     //       08--14--09--15--10--16--11
     //       |       |       |       | 
     //       08  03  10  04  12  05  13

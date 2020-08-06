@@ -118,9 +118,9 @@ int main(int argc, char *argv[]) {
 }
 
 /*
- * The domain is distributed among 2 processes.
+ * The grid is distributed among 2 processes.
  *
- * The global domain is a 4x4 grid:
+ * The global grid has 4x4 cells:
  *
  *    20--36--21--37--22--38--23--39--24
  *    |       |       |       |       |
@@ -299,7 +299,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {1338,1338,1338,1338,1338,
                                        1338,   3,   4,   5,   6,
                                        1338,   8,   9,  10,  11,
@@ -398,7 +397,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {1338,1338,1338,1338,1338,
                                        1338,   3,1338,1338,1338,
                                        1338,   8,1338,1338,1338,
@@ -497,7 +495,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {1338,1338,    1338,1338,1338,
                                        1338,   3,       3, 2.5, 3.5,
                                        1338,   8,     8.5,1338,1338,
@@ -596,7 +593,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {1338,1338,1338,1338,1338,
                                        1338,   3,   3, 2.5, 3.5,
                                          -1,  -1,  -1,1338,1338,
@@ -697,7 +693,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {
         1338,1338,1338,1338,    1338,    1338,1338,1338,1338,
         1338,1338,   3,   3,       3,       3, 2.5, 2.5, 3.5,
@@ -742,9 +737,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 }
 
 /*
- * The domain is distributed among 2 processes.
+ * The grid is distributed among 2 processes.
  *
- * The global domain is a 4x4 grid:
+ * The global grid has 4x4 cells:
  *
  *    20--36--21--37--22--38--23--39--24
  *    |       |       |       |       |
@@ -916,7 +911,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {   3,   4,   5,   6,1337,
                                           8,   9,  10,  11,1337,
                                          13,  14,  15,  16,1337,
@@ -1015,7 +1009,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {   3,   4,   5,   6,1337,
                                        1337,1337,1337,  11,1337,
                                        1337,1337,1337,  16,1337,
@@ -1114,7 +1107,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {   3,   4,       5,   6,1337,
                                         5.5, 6.5,28.0/3.0,  11,1337,
                                        1337,1337,    15.5,  16,1337,
@@ -1213,7 +1205,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {   3,   4,   5,   6,1337,
                                         5.5, 6.5,  -1,  -1,  -1,
                                        1337,1337,  -1,  -1,  -1,
@@ -1314,7 +1305,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     // check interpolation results
     //----------------------------
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[] = {   3,   4,   5,   6,
                                         5.5, 6.5,  -1,  -1,
                                        1337,1337,15.5,  16,

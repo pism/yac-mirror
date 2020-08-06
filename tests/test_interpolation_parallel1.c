@@ -121,9 +121,9 @@ int main(int argc, char *argv[]) {
 }
 
 /*
- * The source domain is distributed among 2 processes
+ * The source grid is distributed among 2 processes
  *
- * The global source domain is a 5x4 grid:
+ * The global source grid has 5x4 cells:
  *
  *    24--44--25--45--26--46--27--47--28--48--29
  *    |       |       |       |       |       |
@@ -246,9 +246,9 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
 }
 
 /*
- * The target domain is distributed among 2 processes
+ * The target grid is distributed among 2 processes
  *
- * The global target domain is a 6x3 grid:
+ * The global target grid has 6x3 cells:
  *
  *    21--39--22--40--23--41--24--42--25--43--26--44--27
  *    |       |       |       |       |       |       |

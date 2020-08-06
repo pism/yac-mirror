@@ -98,10 +98,9 @@ int main(int argc, char *argv[]) {
   unsigned is_target = comm_rank < 2;
 
   /*
-   * The source domain is distributed among 2 processes, of which one process has
-   * one and the other two subdomains.
+   * The source grid is distributed among 2 processes.
    *
-   * The global source domain is a 5x4 grid:
+   * The global source grid has 5x4 cells:
    *
    *    24--44--25--45--26--46--27--47--28--48--29
    *    |       |       |       |       |       |
@@ -122,9 +121,9 @@ int main(int argc, char *argv[]) {
    *    00--01--01--02--02--04--03--06--04--08--05
    */
   /*
-   * The target domain is distributed among 2 processes
+   * The target grid is distributed among 2 processes
    *
-   * The global target domain is a 6x3 grid:
+   * The global target grid has 6x3 cells:
    *
    *    21--39--22--40--23--41--24--42--25--43--26--44--27
    *    |       |       |       |       |       |       |

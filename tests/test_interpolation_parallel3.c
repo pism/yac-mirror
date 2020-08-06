@@ -101,9 +101,9 @@ int const * ref_num_tgt_per_fixed_value = NULL;
 unsigned ref_num_fixed_values = 0;
 
 /*
- * The domain is distributed among 4 processes
+ * The grid is distributed among 4 processes
  *
- * The global domain is a 6x6 grid:
+ * The global grid has 6x6 cells:
  *
  *    42--79--43--81--44--83--45--85--46--87--47--89--48
  *    |       |       |       |       |       |       |
@@ -274,7 +274,6 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_weights_write_to_file(
       weights, weight_file_out, src_grid_name, tgt_grid_name, 3);
 
-    // dimension: rank, subdomain idx, point idx
     double ref_global_target_data[6*6];
 
     for (size_t i = 0; i < 6*6; ++i) {

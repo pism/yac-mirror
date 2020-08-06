@@ -126,7 +126,7 @@ int yac_get_coupling_field_global_comp_id(struct coupling_field * field);
 /**
  * gets the grid_data of the coupling field
  * @param[in] field
- * @return domain of the coupling field
+ * @return basic grid data of the coupling field
  */
 struct basic_grid * yac_coupling_field_get_basic_grid(
   struct coupling_field * field);

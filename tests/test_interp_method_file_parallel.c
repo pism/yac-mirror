@@ -118,10 +118,10 @@ static void source_main(MPI_Comm global_comm,
 
  { // simple weight file interpolation (one link per target point) with two
    // source processes and a single target process the source fields have two
-   // struct points per subdomain (the test check how the interpolation
+   // struct points per grid (the test check how the interpolation
    // methods handle NULL target coordinates )
 
-    // the global source domain is a 3x2 grid:
+    // the global source grid has 3x2 cells:
     //       08--14--09--15--10--16--11
     //       |       |       |       |
     //       08  03  10  04  12  05  13
@@ -281,7 +281,7 @@ static void source_main(MPI_Comm global_comm,
     // with two source processes and a single target process
     // there are two source fields
 
-    // the global domain is a 4x2 grid:
+    // the global grid has 4x2 cells:
     //       08--14--09--15--10--16--11
     //       |       |       |       |
     //       08  03  10  04  12  05  13
@@ -437,9 +437,9 @@ static void source_main(MPI_Comm global_comm,
   { // simple weight file interpolation (weight file contains no weights and
     // not fixed target points) with two source processes and
     // a single target process the source fields have two struct points per
-    // subdomain
+    // grid
 
-    // the global domain is a 4x2 grid:
+    // the global grid has 4x2 cells:
     //       08--14--09--15--10--16--11
     //       |       |       |       |
     //       08  03  10  04  12  05  13
@@ -580,7 +580,7 @@ static void source_main(MPI_Comm global_comm,
   { // simple weight file interpolation (weight file contains only fixed target
     // points) with two source processes and a single target process
 
-    // the global domain is a 4x2 grid:
+    // the global grid has 4x2 cells:
     //       08--14--09--15--10--16--11
     //       |       |       |       |
     //       08  03  10  04  12  05  13
@@ -727,10 +727,10 @@ static void target_main(MPI_Comm global_comm,
 
   { // simple weight file interpolation (one link per target point) with two
     // source processes and a single target process the source fields have two
-    // struct points per subdomain (the test check how the interpolation
+    // struct points per grid (the test check how the interpolation
     // methods handle NULL target coordinates )
 
-    // the global target domain is a 2x2 grid:
+    // the global target grid has 2x2 cells:
     //       06--10--07--11--08
     //       |       |       |
     //       06  02  08  03  09
@@ -862,7 +862,7 @@ static void target_main(MPI_Comm global_comm,
     // with two source processes and a single target process
     // there are two source fields
 
-    // the global target domain is a 2x2 grid:
+    // the global target grid has 2x2 cells:
     //       06--10--07--11--08
     //       |       |       |
     //       06  02  08  03  09
@@ -988,7 +988,7 @@ static void target_main(MPI_Comm global_comm,
   { // simple weight file interpolation (weight file contains only fixed target
     // points) with two source processes and a single target process
 
-    // the global target domain is a 2x2 grid:
+    // the global target grid has 2x2 cells:
     //       06--10--07--11--08
     //       |       |       |
     //       06  02  08  03  09
@@ -1104,7 +1104,7 @@ static void target_main(MPI_Comm global_comm,
   { // simple weight file interpolation (weight file contains only fixed target
     // points) with two source processes and a single target process
 
-    // the global target domain is a 2x2 grid:
+    // the global target grid has 2x2 cells:
     //       06--10--07--11--08
     //       |       |       |
     //       06  02  08  03  09
