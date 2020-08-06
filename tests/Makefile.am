@@ -22,7 +22,6 @@ test_PROGRAMS_ =                                    \
         test_latcxlatc.x                            \
         test_loncxlatc.x                            \
         test_loncxlonc.x                            \
-        test_mask.x                                 \
         test_mergesort.x                            \
         test_partial_areas.x                        \
         test_point_in_cell.x                        \
@@ -261,8 +260,6 @@ test_latcxlatc_x_SOURCES = test_latcxlatc.c test_cxc.c tests.c test_cxc.h
 test_loncxlatc_x_SOURCES = test_loncxlatc.c test_cxc.c tests.c test_cxc.h
 
 test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c tests.c test_cxc.h
-
-test_mask_x_SOURCES = test_mask.c tests.c
 
 test_mergesort_x_SOURCES = test_mergesort.c tests.c
 

@@ -145,8 +145,6 @@ libyac_a_SOURCES =                              \
         intersection.c                          \
         interval_tree.c                         \
         interval_tree.h                         \
-        mask.c                                  \
-        mask.h                                  \
         mergesort.c                             \
         mo_yac_finterface.f90                   \
         points.c                                \

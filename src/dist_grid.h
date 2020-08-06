@@ -49,9 +49,9 @@
 #include <yaxt.h>
 
 #include "geometry.h"
-#include "mask.h"
 #include "proc_sphere_part.h"
 #include "grid.h"
+#include "points.h"
 
 struct proc_sphere_part_node;
 struct dist_grid_pair;

@@ -52,8 +52,6 @@
 #ifndef FIELDS_H
 #define FIELDS_H
 
-
-#include "mask.h"
 #include "points.h"
 #include "grid.h"
 #include "interp_grid.h"
