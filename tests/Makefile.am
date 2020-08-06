@@ -26,7 +26,6 @@ test_PROGRAMS_ =                                    \
         test_partial_areas.x                        \
         test_point_in_cell.x                        \
         test_point_sphere_part.x                    \
-        test_points.x                               \
         test_polecover.x                            \
         test_quicksort.x                            \
         test_read_cube_csv.x
@@ -268,8 +267,6 @@ test_partial_areas_x_SOURCES = test_partial_areas.c tests.c test_common.c test_c
 test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c test_common.c test_common.h
 
 test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c test_common.c test_common.h
-
-test_points_x_SOURCES = test_points.c tests.c test_common.c test_common.h
 
 test_polecover_x_SOURCES = test_polecover.c tests.c
 

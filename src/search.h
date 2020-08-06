@@ -48,7 +48,6 @@
 #include "grid.h"
 #include "component.h"
 #include "geometry.h"
-#include "points.h"
 
 /** \example test_bisection.c
  * These are some examples on how to use \ref yac_bisection_search.

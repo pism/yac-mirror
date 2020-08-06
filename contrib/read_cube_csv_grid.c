@@ -38,7 +38,6 @@
 
 #include "grid.h"
 #include "geometry.h"
-#include "points.h"
 #include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_cube_csv_grid.h"

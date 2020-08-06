@@ -59,6 +59,65 @@
 #include "ensure_array_size.h"
 #include "grid_cell.h"
 
+// the order must match the entries in enum  yac_location
+static char const * yac_location_str[] = {"CELL",
+                                          "CORNER",
+                                          "EDGE",
+                                          "UNDEFINED"};
+
+enum yac_location yac_str2loc(char const * location) {
+
+  if (!strncmp("CELL", location, YAC_MAX_LOC_STR_LEN))
+    return CELL;
+  else if (!strncmp("CORNER", location, YAC_MAX_LOC_STR_LEN))
+    return CORNER;
+  else if (!strncmp("EDGE", location, YAC_MAX_LOC_STR_LEN))
+    return EDGE;
+  else if (!strncmp("UNDEFINED", location, YAC_MAX_LOC_STR_LEN))
+    return LOC_UNDEFINED;
+  else
+      yac_internal_abort_message("ERROR(yac_str2loc): invalid location\n",
+                                 __FILE__, __LINE__);
+
+  // routine will never reach this point
+  return LOC_UNDEFINED;
+}
+
+char const * yac_loc2str(enum yac_location location) {
+
+  switch (location) {
+    case (CELL):
+    case (CORNER):
+    case (EDGE):
+    case (LOC_UNDEFINED):
+      break;
+    default:
+      yac_internal_abort_message("ERROR(yac_loc2str): location must be one of "
+                                 "CORNER/EDGE/CELL/LOC_UNDEFINED.", __FILE__,
+                                 __LINE__ );
+  };
+
+  return yac_location_str[location];
+}
+
+enum yac_location yac_get_location(int const location) {
+
+  switch (location) {
+    case (CELL):
+    case (CORNER):
+    case (EDGE):
+    case (LOC_UNDEFINED):
+      return (enum yac_location) location;
+    default:
+      yac_internal_abort_message("ERROR: get_location: location must be one "
+                                 "of CORNER/EDGE/CELL/LOC_UNDEFINED.", __FILE__,
+                                 __LINE__ );
+  };
+
+  // routine will never reach this point
+  return CORNER;
+}
+
 struct grid * yac_copy_grid(struct grid * grid) {
 
    if (grid->vtable->copy != NULL)

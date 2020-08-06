@@ -47,7 +47,7 @@
 #ifndef WEIGHT_FILE_COMMON_H
 #define WEIGHT_FILE_COMMON_H
 
-#include "points.h"
+#include "grid.h"
 
 /**
  * creates a weight file

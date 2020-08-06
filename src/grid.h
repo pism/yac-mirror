@@ -54,6 +54,17 @@
 #ifndef GRID_H
 #define GRID_H
 
+#define YAC_MAX_LOC_STR_LEN 10
+
+enum yac_location {
+
+   CELL =   0,
+   CORNER = 1,
+   EDGE =   2,
+   LOC_UNDEFINED = 3,
+   LOC_INVALID = 4,
+};
+
 /** \example test_grid.c
  * This shows how to work with struct grid.
  */
@@ -595,6 +606,10 @@ int yac_grid_cell_contains_non_gc_edge(
  * @param[in] grid
  */
 void yac_delete_grid(struct grid * grid);
+
+enum yac_location yac_str2loc(char const * location);
+char const * yac_loc2str(enum yac_location location);
+enum yac_location yac_get_location(int const location);
 
 #endif // GRID_H
 

@@ -44,7 +44,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "yac_interface.h"
-#include "points.h"
 #include "utils.h"
 
 #define NBR_CELLS 2

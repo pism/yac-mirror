@@ -147,8 +147,6 @@ libyac_a_SOURCES =                              \
         interval_tree.h                         \
         mergesort.c                             \
         mo_yac_finterface.f90                   \
-        points.c                                \
-        points.h                                \
         proc_sphere_part.c                      \
         proc_sphere_part.h                      \
         quicksort.c                             \

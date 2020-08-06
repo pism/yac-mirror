@@ -48,7 +48,7 @@
 #ifndef CLIPPING_H
 #define CLIPPING_H
 
-#include "points.h"
+#include "grid_cell.h"
 
 /** \example test_clipping.c
  * This contains some examples on how to use the cell_clipping routine.

@@ -49,7 +49,6 @@
 #include "tests.h"
 #include "weight_file_common.h"
 #include "interp_method_file.h"
-#include "points.h"
 #include "utils.h"
 
 #include <netcdf.h>
