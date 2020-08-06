@@ -184,7 +184,6 @@ struct grid_vtable {
                                      unsigned **, unsigned **, unsigned **);
    void (*pack_grid)(struct grid *, void *, int, int *, struct communicator *);
    int (*grid_pack_size)(struct grid *, struct communicator *);
-   struct grid_search * (*get_grid_search)(struct grid * grid);
    int (*cell_contains_non_gc_edge)(struct grid *, unsigned);
    void (*grid_delete)(struct grid *);
 };
@@ -578,15 +577,6 @@ struct grid * yac_unpack_grid(void * buffer, int buffer_size, int * position,
  * @see \ref yac_pack_grid
  */
 int yac_grid_pack_size(struct grid * grid, struct communicator * comm);
-
-/**
- * generates a grid search object for the given grid
- * @param[in] grid
- * @return grid_search object for the provided grid
- * @remark the grid_search object returned by this routine is deleted by
- *         \ref yac_delete_grid
- */
-struct grid_search * yac_get_grid_search(struct grid * grid);
 
 /**
  * checks whether a given cell of a grid contains at least one edge that is not

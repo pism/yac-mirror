@@ -3,7 +3,6 @@ test_PROGRAMS_ =                                    \
         test_area.x                                 \
         test_bisection.x                            \
         test_cell_bnd_circle.x                      \
-        test_cell_search.x                          \
         test_check_overlap.x                        \
         test_clipping.x                             \
         test_communicator_local.x                   \
@@ -27,7 +26,6 @@ test_PROGRAMS_ =                                    \
         test_mergesort.x                            \
         test_partial_areas.x                        \
         test_point_in_cell.x                        \
-        test_point_search.x                         \
         test_point_sphere_part.x                    \
         test_points.x                               \
         test_polecover.x                            \
@@ -71,7 +69,6 @@ test_SCRIPTS_ =                                             \
         test_read_icon.sh                                   \
         test_read_icon_parallel.sh                          \
         test_read_mpiom.sh                                  \
-        test_sphere_part.sh                                 \
         test_version.sh
 
 xfail_test_SCRIPTS_ =                   \
@@ -96,8 +93,7 @@ if TEST_NETCDF
 check_PROGRAMS +=                        \
         test_read_fesom.x                \
         test_read_icon.x                 \
-        test_read_mpiom.x                \
-        test_sphere_part.x
+        test_read_mpiom.x
 endif
 
 if TEST_MPI
@@ -187,8 +183,6 @@ test_bisection_x_SOURCES = test_bisection.c tests.c
 
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c test_common.c test_common.h
 
-test_cell_search_x_SOURCES = test_cell_search.c tests.c test_common.c test_common.h
-
 test_check_overlap_x_SOURCES = test_check_overlap.c tests.c test_common.c test_common.h
 
 test_clipping_x_SOURCES = test_clipping.c tests.c test_common.c test_common.h
@@ -276,8 +270,6 @@ test_partial_areas_x_SOURCES = test_partial_areas.c tests.c test_common.c test_c
 
 test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c test_common.c test_common.h
 
-test_point_search_x_SOURCES = test_point_search.c tests.c test_common.c test_common.h
-
 test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c test_common.c test_common.h
 
 test_points_x_SOURCES = test_points.c tests.c test_common.c test_common.h
@@ -300,9 +292,6 @@ test_read_icon_x_SOURCES = test_read_icon.c tests.c test_common.c test_common.h
 
 test_read_mpiom_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c test_common.c test_common.h
-
-test_sphere_part_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-test_sphere_part_x_SOURCES = test_sphere_part.c tests.c test_common.c test_common.h
 
 test_dist_grid_utils_x_SOURCES = test_dist_grid_utils.c tests.c
 

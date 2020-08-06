@@ -139,10 +139,6 @@ libyac_a_SOURCES =                              \
         grid_reg2d.h                            \
         grid_reg2d_common.c                     \
         grid_reg2d_common.h                     \
-        grid_search.c                           \
-        grid_search.h                           \
-        grid_search_utils.c                     \
-        grid_search_utils.h                     \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \

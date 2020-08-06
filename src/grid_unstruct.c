@@ -119,7 +119,6 @@ static void pack_grid_unstruct(struct grid * grid, void * buffer,
                                int buffer_size, int * position,
                                struct communicator * comm);
 static int grid_pack_size_unstruct(struct grid * grid, struct communicator * comm);
-static struct grid_search * get_grid_search_unstruct(struct grid * grid);
 static int cell_contains_non_gc_edge_unstruct(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_unstruct(struct grid * grid);
 
@@ -165,7 +164,6 @@ static struct grid_vtable unstruct_grid_vtable = {
    .generate_subgrid            = generate_subgrid_unstruct,
    .pack_grid                   = pack_grid_unstruct,
    .grid_pack_size              = grid_pack_size_unstruct,
-   .get_grid_search             = get_grid_search_unstruct,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_unstruct,
    .grid_delete                 = delete_grid_unstruct
 };
@@ -204,8 +202,6 @@ struct unstruct_grid {
    struct dep_list * inv_corner_to_corner; //!< inverted version of corner_to_corner
 
    unsigned (*edge_corners)[2]; //!< local corner indices for each edge
-
-   struct grid_search * grid_search;
 };
 
 struct temp_edge {
@@ -1560,9 +1556,6 @@ static void delete_grid_unstruct(struct grid * grid) {
       free(unstruct_grid->cell_corners_y);
    free(unstruct_grid->cell_corners_xyz);
 
-   if (unstruct_grid->grid_search != NULL)
-      yac_delete_grid_search(unstruct_grid->grid_search);
-
    free(unstruct_grid->edge_corners);
 
    free(corners);
@@ -1827,21 +1820,9 @@ struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates
    unstruct_grid->cell_corners_x_by_user = 1 == 1;
    unstruct_grid->cell_corners_y_by_user = 1 == 1;
 
-   unstruct_grid->grid_search = NULL;
-
    unstruct_grid->edge_corners = NULL;
 
    return (struct grid *)unstruct_grid;
-}
-
-static struct grid_search * get_grid_search_unstruct(struct grid * grid) {
-
-   struct unstruct_grid * unstruct_grid = (struct unstruct_grid *)grid;
-
-   if (unstruct_grid->grid_search == NULL)
-      unstruct_grid->grid_search = yac_sphere_part_search_new(grid);
-
-   return unstruct_grid->grid_search;
 }
 
 static int cell_contains_non_gc_edge_unstruct(

@@ -51,10 +51,6 @@
 #ifndef SPHERE_PART_H
 #define SPHERE_PART_H
 
-#include "grid.h"
-#include "interval_tree.h"
-#include "grid_search.h"
-
 /**
  * \file sphere_part.h
  * \brief algorithm for searching cells and points on a grid
@@ -112,7 +108,7 @@
  * - returns list of matching polygons
  */
 
-struct grid_search * yac_sphere_part_search_new (struct grid * grid_data);
+#include "grid.h"
 
 struct point_sphere_part_search;
 

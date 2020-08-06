@@ -49,9 +49,9 @@
 
 #include "tests.h"
 #include "test_common.h"
-#include "grid_search.h"
 #include "grid.h"
 #include "sphere_part.h"
+#include "geometry.h"
 
 static void random_test(size_t const num_points);
 static void zero_point_test();

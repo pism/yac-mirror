@@ -121,7 +121,6 @@ static struct grid * generate_subgrid_curve2d(struct grid * grid,
 static void pack_grid_curve2d(struct grid *, void *, int, int *,
                               struct communicator *);
 static int grid_pack_size_curve2d(struct grid *, struct communicator *);
-static struct grid_search * get_grid_search_curve2d(struct grid * grid);
 static int cell_contains_non_gc_edge_curve2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_curve2d(struct grid * grid);
 
@@ -167,7 +166,6 @@ static struct grid_vtable curve2d_grid_vtable = {
    .generate_subgrid            = generate_subgrid_curve2d,
    .pack_grid                   = pack_grid_curve2d,
    .grid_pack_size              = grid_pack_size_curve2d,
-   .get_grid_search             = get_grid_search_curve2d,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_curve2d,
    .grid_delete                 = delete_grid_curve2d
 };
@@ -193,8 +191,6 @@ struct curve2d_grid {
 
    unsigned num_cells[2];
    unsigned cyclic[2];
-
-   struct grid_search * grid_search;
 };
 
 static unsigned const * get_cell_x_coord_indices_curve2d(struct grid * grid,
@@ -783,8 +779,6 @@ static struct grid * copy_grid_curve2d(struct grid * grid) {
    copy->cyclic[0] = curve2d_grid->cyclic[0];
    copy->cyclic[1] = curve2d_grid->cyclic[1];
 
-   copy->grid_search = NULL;
-
    return (struct grid *)copy;
 }
 
@@ -861,9 +855,6 @@ static void delete_grid_curve2d(struct grid * grid) {
    if (!curve2d_grid->cell_corners_y_by_user)
       free(curve2d_grid->cell_corners_y);
    free(curve2d_grid->cell_corners_xyz);
-
-   if (curve2d_grid->grid_search != NULL)
-      yac_delete_grid_search(curve2d_grid->grid_search);
 
    free(curve2d_grid);
 }
@@ -1026,19 +1017,7 @@ struct grid * yac_curve2d_grid_new(double * coordinates_x, double * coordinates_
    curve2d_grid->cell_corners_x_by_user = 1 == 1;
    curve2d_grid->cell_corners_y_by_user = 1 == 1;
 
-   curve2d_grid->grid_search = NULL;
-
    return (struct grid *)curve2d_grid;
-}
-
-static struct grid_search * get_grid_search_curve2d(struct grid * grid) {
-
-   struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
-
-   if (curve2d_grid->grid_search == NULL)
-      curve2d_grid->grid_search = yac_sphere_part_search_new(grid);
-
-   return curve2d_grid->grid_search;
 }
 
 static int cell_contains_non_gc_edge_curve2d(

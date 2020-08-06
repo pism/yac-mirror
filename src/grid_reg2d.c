@@ -121,7 +121,6 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
 static void pack_grid_reg2d(struct grid *, void *, int, int *,
                             struct communicator *);
 static int grid_pack_size_reg2d(struct grid *, struct communicator *);
-static struct grid_search * get_grid_search_reg2d(struct grid * grid);
 static int cell_contains_non_gc_edge_reg2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_reg2d(struct grid * grid);
 
@@ -167,7 +166,6 @@ static struct grid_vtable reg2d_grid_vtable = {
    .generate_subgrid            = generate_subgrid_reg2d,
    .pack_grid                   = pack_grid_reg2d,
    .grid_pack_size              = grid_pack_size_reg2d,
-   .get_grid_search             = get_grid_search_reg2d,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_reg2d,
    .grid_delete                 = delete_grid_reg2d
 };
@@ -197,8 +195,6 @@ struct reg2d_grid {
 
    unsigned num_cells[2];
    unsigned cyclic[2];
-
-   struct grid_search * grid_search;
 };
 
 static unsigned get_num_cell_edges_reg2d(struct grid * grid, unsigned cell_index) {
@@ -869,8 +865,6 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
    copy->cyclic[0] = reg2d_grid->cyclic[0];
    copy->cyclic[1] = reg2d_grid->cyclic[1];
 
-   copy->grid_search = NULL;
-
    return (struct grid *)copy;
 }
 
@@ -949,9 +943,6 @@ static void delete_grid_reg2d(struct grid * grid) {
    free(reg2d_grid->cos_cell_corners_x);
    free(reg2d_grid->sin_cell_corners_y);
    free(reg2d_grid->cos_cell_corners_y);
-
-   if (reg2d_grid->grid_search != NULL)
-      yac_delete_grid_search(reg2d_grid->grid_search);
 
    free(reg2d_grid);
 }
@@ -1096,7 +1087,6 @@ struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    reg2d_grid->cyclic[1] = cyclic[1];
    reg2d_grid->cell_corners_x_by_user = 1 == 1;
    reg2d_grid->cell_corners_y_by_user = 1 == 1;
-   reg2d_grid->grid_search = NULL;
 
    if (coordinates_x != NULL) {
       unsigned num_x_coords = get_size_x_coords_reg2d((struct grid *) reg2d_grid);
@@ -1142,16 +1132,6 @@ static int cell_contains_non_gc_edge_reg2d(
   UNUSED(local_cell_id);
 
   return 1;
-}
-
-static struct grid_search * get_grid_search_reg2d(struct grid * grid) {
-
-   struct reg2d_grid * reg2d_grid = (struct reg2d_grid *)grid;
-
-   if (reg2d_grid->grid_search == NULL)
-      reg2d_grid->grid_search = yac_sphere_part_search_new(grid);
-
-   return reg2d_grid->grid_search;
 }
 
 static unsigned const * get_edge_corner_indices_reg2d(

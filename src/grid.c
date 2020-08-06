@@ -560,17 +560,6 @@ struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local
    return NULL;
 }
 
-struct grid_search * yac_get_grid_search(struct grid * grid) {
-
-   if (grid->vtable->get_grid_search != NULL)
-      return grid->vtable->get_grid_search(grid);
-   else
-      yac_internal_abort_message ( "ERROR: missing implementation for get_grid_search",
-                                   __FILE__, __LINE__ );
-
-   return NULL;
-}
-
 int yac_grid_cell_contains_non_gc_edge(
   struct grid * grid, unsigned local_cell_id) {
 
