@@ -189,63 +189,6 @@ static inline double get_angle (double a_lon, double b_lon) {
 #endif
 }
 
-/** \example test_find_overlap.c
- * This contains an example on how to use find_overlapping_cells.
- */
-
-/**
- * searches for overlapping cells between grids \n
- * the user needs to provide a dependency list containing an initial search
- * result that is used as a starting point, which is then refined
- * @param[in] src_grid source %grid
- * @param[in] tgt_grid target %grid
- * @param[in] initial_src_to_tgt_dep dependency list containing for each source
- *                                   cell a list of target cell that might
- *                                   overlap
- * @return dependency list containing the result of the search
- */
-struct dep_list * yac_find_overlapping_cells(
-  struct grid * src_grid, struct grid * tgt_grid,
-  struct dep_list * initial_src_to_tgt_dep);
-
-/**
- * searches for all overlapping cells of a given grid that overlap with a
- * given cell\n
- * the user needs to provide initial search results that are used as a starting
- * point, which is then refined
- * @param[in]     src_cell             cell for which the search is to conducted
- * @param[in]     src_bnd_circle       bounding circle of source cell
- * @param[in]     tgt_grid             grid on which overlapping cells are to
- *                                     be searched
- * @param[in]     initial_dep          initial search results
- * @param[in]     num_initial_deps     number of dependencies in initial_dep
- * @param[in,out] deps                 NULL or pointer to pointer returned by a
- *                                     standard allocation routine
- * @param[in,out] deps_size            number of elements that fit into deps or
- *                                     0 if deps equals NULL
- * @param[out]    num_deps             number of overlapping cells
- * @param[in]     src_index            any number (no entry in
- *                                     tgts_already_touched is allowed to be
- *                                     bigger than src_index)
- * @param[in,out] tgts_already_touched array with the size of the target grid
- *                                     and no entry bigger than src_index
- * @param[in,out] stack                NULL or pointer to pointer returned by a
- *                                     standard allocation routine
- * @param[in,out] stack_size           number of elements that fit into stack
- *                                     or 0 if stack equals NULL
- * @remarks the user is responsible to free the memory associated with deps
- *          and stack
- */
-void yac_find_overlapping_cells_s (struct grid_cell src_cell,
-                                   struct bounding_circle src_bnd_circle,
-                                   struct grid * tgt_grid,
-                                   unsigned const * initial_dep,
-                                   unsigned num_initial_deps, size_t ** deps,
-                                   size_t * deps_size, size_t * num_deps,
-                                   unsigned src_index,
-                                   unsigned * tgts_already_touched,
-                                   unsigned ** stack, unsigned * stack_size);
-
 /** \example test_gcxgc.c
  * This contains examples on how to use gcxgc and gcxgc_vec
  */

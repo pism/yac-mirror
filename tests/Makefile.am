@@ -10,7 +10,6 @@ test_PROGRAMS_ =                                    \
         test_dep_list.x                             \
         test_dist_grid_utils.x                      \
         test_events.x                               \
-        test_find_overlap.x                         \
         test_gcxgc.x                                \
         test_gcxlatc.x                              \
         test_generate_cubed_sphere.x                \
@@ -233,8 +232,6 @@ test_interpolation_parallel3_x_SOURCES = test_interpolation_parallel3.c weight_f
 test_interpolation_parallel4_x_SOURCES = test_interpolation_parallel4.c weight_file_common.c weight_file_common.h tests.c
 
 test_interpolation_parallel5_x_SOURCES = test_interpolation_parallel5.c tests.c test_common.c test_common.h
-
-test_find_overlap_x_SOURCES = test_find_overlap.c tests.c test_common.c test_common.h
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c tests.c test_cxc.h
 

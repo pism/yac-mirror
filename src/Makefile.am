@@ -127,7 +127,6 @@ libyac_a_SOURCES =                              \
         event.h                                 \
         fields.c                                \
         fields.h                                \
-        find_overlapping_cells.c                \
         geometry.h                              \
         grid.c                                  \
         grid.h                                  \
