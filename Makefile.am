@@ -11,7 +11,7 @@ endif
 SUBDIRS += contrib
 
 if !ENABLE_LIB_ONLY
-SUBDIRS += examples perf
+SUBDIRS += examples
 endif
 
 SUBDIRS += tests

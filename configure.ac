@@ -672,7 +672,6 @@ AC_CONFIG_FILES([
         contrib/Makefile
         examples/Makefile
         mtime/Makefile
-        perf/Makefile
         src/Makefile
         src/pkgconfig/yac.pc
         tests/Makefile
