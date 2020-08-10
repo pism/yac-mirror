@@ -49,7 +49,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "read_mpiom_grid.h"
-#include "grid.h"
 #include "grid2vtk.h"
 
 int main(void) {
@@ -57,17 +56,18 @@ int main(void) {
    if (!file_exists("GR30_lsm.nc"))
       return EXIT_SKIP_TEST;
 
-   struct grid * mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
+   struct basic_grid_data * mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
 
-   if (yac_get_num_grid_cells(mpiom_grid) != 12120)
+   if (mpiom_grid->num_cells != 12120)
       PUT_ERR("wrong number of grid cells");
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_grid_to_file(mpiom_grid, "mpiom");
+   yac_write_basic_grid_to_file(mpiom_grid, "mpiom");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_delete_grid(mpiom_grid);
+   yac_basic_grid_data_free(*mpiom_grid);
+   free(mpiom_grid);
 
    return TEST_EXIT_CODE;
 }

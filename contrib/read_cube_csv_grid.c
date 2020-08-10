@@ -38,7 +38,6 @@
 
 #include "grid.h"
 #include "geometry.h"
-#include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_cube_csv_grid.h"
 #include "utils.h"
@@ -74,9 +73,12 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   *x_vertices = xmalloc (*nbr_vertices * sizeof(**x_vertices));
   *y_vertices = xmalloc (*nbr_vertices * sizeof(**y_vertices));
 
-  for (int i = 0, dummy; i < *nbr_vertices; ++i)
+  for (int i = 0, dummy; i < *nbr_vertices; ++i) {
     check_status(fscanf(file, "%d,%lf,%lf\n", &dummy, *x_vertices+i,
                         *y_vertices+i), filename, 3, __LINE__);
+    (*x_vertices)[i] *= YAC_RAD;
+    (*y_vertices)[i] *= YAC_RAD;
+  }
 
   // read indices of cell vertices
 
@@ -94,38 +96,35 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   close_cube_csv_file ( file );
 }
 
-struct grid * read_cube_csv_grid(char * filename) {
+struct basic_grid_data * read_cube_csv_grid(char * filename) {
 
-   int nbr_vertices;
-   int nbr_cells;
-   int * cell_to_vertex;
+  int nbr_vertices;
+  int nbr_cells;
+  int * cell_to_vertex;
 
-   double * x_vertices;
-   double * y_vertices;
+  double * x_vertices;
+  double * y_vertices;
 
-   read_cube_csv_grid_information(filename, &nbr_vertices, &nbr_cells,
-                                  &cell_to_vertex, &x_vertices, &y_vertices);
+  read_cube_csv_grid_information(filename, &nbr_vertices, &nbr_cells,
+                                 &cell_to_vertex, &x_vertices, &y_vertices);
 
-   size_t * num_vertices_per_cell =
+  int * num_vertices_per_cell =
     xmalloc(nbr_cells * sizeof(*num_vertices_per_cell));
 
-   for (int i = 0; i < nbr_cells; ++i)
-     num_vertices_per_cell[i] = 4;
+  for (int i = 0; i < nbr_cells; ++i)
+    num_vertices_per_cell[i] = 4;
 
-   struct dep_list * cell_to_vertex_dep_list =
-      yac_dep_list_new((size_t)nbr_cells, num_vertices_per_cell,
-                       (unsigned*)cell_to_vertex);
+  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
+  *grid =
+    yac_generate_basic_grid_data_unstruct(
+      (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
+      x_vertices, y_vertices, cell_to_vertex);
+  free(num_vertices_per_cell);
+  free(x_vertices);
+  free(y_vertices);
+  free(cell_to_vertex);
 
-   struct grid * tmp_grid =
-      yac_unstruct_grid_new(
-         x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
-   struct grid * grid_copy = yac_copy_grid(tmp_grid);
-   yac_delete_grid(tmp_grid);
-   yac_dep_list_delete(cell_to_vertex_dep_list);
-   free(x_vertices);
-   free(y_vertices);
-
-   return grid_copy;
+  return grid;
 }
 
 static FILE * open_cube_csv_file (const char *filename) {

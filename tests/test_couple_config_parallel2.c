@@ -57,7 +57,6 @@
 #include "xml/config_xml.h"
 #include "communicator.h"
 #include "communicator_mpi.h"
-#include "grid_reg2d.h"
 #include "couple_config.h"
 #include "utils.h"
 #include "interp_method_check.h"

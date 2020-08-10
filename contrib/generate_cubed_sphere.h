@@ -54,7 +54,7 @@ void generate_cubed_sphere_grid_information(
   double ** x_vertices, double ** y_vertices, double ** z_vertices,
   unsigned ** vertices_of_cell, unsigned ** face_id);
 
-struct grid * generate_cubed_sphere_grid(unsigned n);
+struct basic_grid_data * generate_cubed_sphere_grid(unsigned n);
 
 #endif // GENERATE_CUBED_SPHERE_H
 

@@ -70,7 +70,6 @@ nodist_pkgconfig_DATA = pkgconfig/yac.pc
 libyac_a_SOURCES =                              \
         area.c                                  \
         area.h                                  \
-        bisection_search.c                      \
         bnd_circle.c                            \
         bnd_triangle.c                          \
         cfortran.h                              \
@@ -133,14 +132,10 @@ libyac_a_SOURCES =                              \
         grid_cell.c                             \
         grid_cell.h                             \
         grid_curve2d.c                          \
-        grid_curve2d.h                          \
         grid_reg2d.c                            \
-        grid_reg2d.h                            \
         grid_reg2d_common.c                     \
         grid_reg2d_common.h                     \
-        grid_unpack.c                           \
         grid_unstruct.c                         \
-        grid_unstruct.h                         \
         intersection.c                          \
         interval_tree.c                         \
         interval_tree.h                         \
@@ -150,7 +145,6 @@ libyac_a_SOURCES =                              \
         proc_sphere_part.h                      \
         quicksort.c                             \
         quicksort_template.h                    \
-        search.h                                \
         sphere_part.c                           \
         sphere_part.h                           \
         utils.c                                 \

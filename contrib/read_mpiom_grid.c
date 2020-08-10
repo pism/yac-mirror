@@ -41,7 +41,6 @@
 
 #include "grid.h"
 #include "geometry.h"
-#include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_mpiom_grid.h"
 #include "utils.h"
@@ -119,8 +118,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
          for (size_t i = 0; i < temp_nbr_vertices; ++i) {
 
-            (*x_vertices)[i] = ((float*)temp_vertex_lon)[i];
-            (*y_vertices)[i] = ((float*)temp_vertex_lat)[i];
+            (*x_vertices)[i] = ((float*)temp_vertex_lon)[i] * YAC_RAD;
+            (*y_vertices)[i] = ((float*)temp_vertex_lat)[i] * YAC_RAD;
          }
          free(temp_vertex_lon);
          free(temp_vertex_lat);
@@ -186,8 +185,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
          for (size_t i = 0; i < temp_nbr_cells; ++i) {
 
-            (*x_cells)[i] = ((float*)temp_cell_lon)[i];
-            (*y_cells)[i] = ((float*)temp_cell_lat)[i];
+            (*x_cells)[i] = ((float*)temp_cell_lon)[i] * YAC_RAD;
+            (*y_cells)[i] = ((float*)temp_cell_lat)[i] * YAC_RAD;
          }
          free(temp_cell_lon);
          free(temp_cell_lat);
@@ -375,49 +374,39 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
 }
 
 
-struct grid * read_mpiom_grid(char * filename) {
+struct basic_grid_data * read_mpiom_grid(char * filename) {
 
-   int nbr_vertices;
-   int nbr_cells;
-   int * num_vertices_per_cell = NULL;
-   int * cell_to_vertex = NULL;
+  int nbr_vertices;
+  int nbr_cells;
+  int * num_vertices_per_cell = NULL;
+  int * cell_to_vertex = NULL;
 
-   int * cell_mask = NULL;
+  int * cell_mask = NULL;
 
-   double * x_vertices = NULL;
-   double * y_vertices = NULL;
-   double * x_cells = NULL;
-   double * y_cells = NULL;
+  double * x_vertices = NULL;
+  double * y_vertices = NULL;
+  double * x_cells = NULL;
+  double * y_cells = NULL;
 
-   read_mpiom_grid_information(filename, &nbr_vertices, &nbr_cells,
-                              &num_vertices_per_cell, &cell_to_vertex, 
-                              &x_vertices, &y_vertices,
-                              &x_cells, &y_cells, &cell_mask);
+  read_mpiom_grid_information(filename, &nbr_vertices, &nbr_cells,
+                             &num_vertices_per_cell, &cell_to_vertex, 
+                             &x_vertices, &y_vertices,
+                             &x_cells, &y_cells, &cell_mask);
 
-   free(x_cells);
-   free(y_cells);
-   free(cell_mask);
+  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
+  *grid =
+    yac_generate_basic_grid_data_unstruct(
+      (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
+      x_vertices, y_vertices, cell_to_vertex);
+  free(num_vertices_per_cell);
+  free(x_vertices);
+  free(y_vertices);
+  free(cell_to_vertex);
+  free(x_cells);
+  free(y_cells);
+  free(cell_mask);
 
-   size_t * num_vertices_per_cell_ =
-      xmalloc(nbr_cells * sizeof(*num_vertices_per_cell_));
-   for (int i = 0; i < nbr_cells; ++i)
-      num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
-   free(num_vertices_per_cell);
-
-   struct dep_list * cell_to_vertex_dep_list =
-      yac_dep_list_new((size_t)nbr_cells, num_vertices_per_cell_,
-                       (unsigned*)cell_to_vertex);
-
-   struct grid * tmp_grid =
-      yac_unstruct_grid_new(
-         x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
-   struct grid * grid_copy = yac_copy_grid(tmp_grid);
-   yac_delete_grid(tmp_grid);
-   yac_dep_list_delete(cell_to_vertex_dep_list);
-   free(x_vertices);
-   free(y_vertices);
-
-   return grid_copy;
+  return grid;
 }
 
 static void open_mpiom_file (int *ncid, const char *filename) {

@@ -172,8 +172,8 @@ int main () {
     cell_core_mask[i] = 1;
   }
 
-  yac_cset_global_index(global_index, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_index, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
   // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
@@ -181,7 +181,8 @@ int main () {
   buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
 
   yac_cdef_points_unstruct(
-    grid_id, nbr_cells, CELL, buffer_lon, buffer_lat, &cell_point_ids[0]);
+    grid_id, nbr_cells, YAC_LOCATION_CELL, buffer_lon, buffer_lat,
+    &cell_point_ids[0]);
 
   free ( buffer_lon );
   free ( buffer_lat );

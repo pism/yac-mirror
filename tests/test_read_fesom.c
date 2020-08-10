@@ -53,19 +53,16 @@
 
 #include "tests.h"
 #include "read_fesom_grid.h"
-#include "grid.h"
 #include "grid2vtk.h"
 
 static void write_dummy_grid_file(char * name);
-static void check_grid(struct grid * grid);
+static void check_grid(struct basic_grid_data * grid);
 
 int main(void) {
 
    write_dummy_grid_file("fesom_grid.nc");
 
-   struct grid * fesom_grid;
-
-   fesom_grid = read_fesom_grid("fesom_grid.nc");
+   struct basic_grid_data * fesom_grid = read_fesom_grid("fesom_grid.nc");
 
    unlink("fesom_grid.nc");
 
@@ -73,10 +70,11 @@ int main(void) {
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_grid_to_file(fesom_grid, "fesom");
+   yac_write_basic_grid_to_file(fesom_grid, "fesom");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_delete_grid(fesom_grid);
+   yac_basic_grid_data_free(*fesom_grid);
+   free(fesom_grid);
 
    return TEST_EXIT_CODE;
 }
@@ -160,17 +158,17 @@ static void write_dummy_grid_file(char * file_name) {
   if (status != NC_NOERR) handle_error(status);
 }
 
-static void check_grid(struct grid * grid) {
+static void check_grid(struct basic_grid_data * grid) {
 
-  unsigned ref_num_cells = 8;
+  size_t ref_num_cells = 8;
 
-  if (yac_get_num_grid_cells(grid) != ref_num_cells)
+  if (grid->num_cells != ref_num_cells)
     PUT_ERR("wrong number of grid cells");
 
-  unsigned ref_num_corners_per_cell[8] = {6,3,3,3,4,6,6,3};
+  int ref_num_corners_per_cell[8] = {6,3,3,3,4,6,6,3};
 
-  for (unsigned i = 0; i < ref_num_cells; ++i)
-    if (yac_get_num_cell_corners(grid, i) != ref_num_corners_per_cell[i])
+  for (size_t i = 0; i < ref_num_cells; ++i)
+    if (grid->num_vertices_per_cell[i] != ref_num_corners_per_cell[i])
       PUT_ERR("wrong number of corners per CELL");
 }
 

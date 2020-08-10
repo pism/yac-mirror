@@ -58,6 +58,8 @@
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
+#include <math.h>
+
 #ifdef HAVE_CONFIG_H
 // We include 'config.h' in this header file (which is a bad practice)
 // because we need the definition of the 'restrict' keyword for the
@@ -489,18 +491,6 @@ void yac_get_cell_circumscribe_circle_reg_quad(
 void yac_get_cell_bounding_circle_reg_quad(
    double a[3], double b[3], double c[3],
    struct bounding_circle * bnd_circle);
-
-/** \example test_grid_bnd_circle.c
- * These are some examples on how to use \ref yac_get_grid_bounding_circle.
- */
-
-/**
- * gets a bounding circle for a grid
- * @param[in] grid
- * @param[out] bnd_circle bounding circle of the grid
- */
-void yac_get_grid_bounding_circle(struct grid * grid,
-                                  struct bounding_circle * bnd_circle);
 
 /**
  * checks whether two extents overlap

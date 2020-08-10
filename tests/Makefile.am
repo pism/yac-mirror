@@ -1,7 +1,6 @@
 test_PROGRAMS_ =                                    \
         test_angle.x                                \
         test_area.x                                 \
-        test_bisection.x                            \
         test_cell_bnd_circle.x                      \
         test_check_overlap.x                        \
         test_clipping.x                             \
@@ -15,7 +14,6 @@ test_PROGRAMS_ =                                    \
         test_generate_cubed_sphere.x                \
         test_geometry.x                             \
         test_grid.x                                 \
-        test_grid_bnd_circle.x                      \
         test_interpolation.x                        \
         test_interval_tree.x                        \
         test_latcxlatc.x                            \
@@ -25,7 +23,6 @@ test_PROGRAMS_ =                                    \
         test_partial_areas.x                        \
         test_point_in_cell.x                        \
         test_point_sphere_part.x                    \
-        test_polecover.x                            \
         test_quicksort.x                            \
         test_read_cube_csv.x
 
@@ -176,8 +173,6 @@ test_angle_x_SOURCES = test_angle.c tests.c
 
 test_area_x_SOURCES = test_area.c tests.c test_common.c test_common.h
 
-test_bisection_x_SOURCES = test_bisection.c tests.c
-
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c test_common.c test_common.h
 
 test_check_overlap_x_SOURCES = test_check_overlap.c tests.c test_common.c test_common.h
@@ -242,8 +237,6 @@ test_generate_cubed_sphere_x_SOURCES = test_generate_cubed_sphere.c tests.c
 
 test_geometry_x_SOURCES = test_geometry.c tests.c
 
-test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c test_common.c test_common.h
-
 test_grid_x_SOURCES = test_grid.c tests.c test_common.c test_common.h
 
 test_init_final_x_LDADD = $(FCLDADD)
@@ -264,8 +257,6 @@ test_partial_areas_x_SOURCES = test_partial_areas.c tests.c test_common.c test_c
 test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c test_common.c test_common.h
 
 test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c test_common.c test_common.h
-
-test_polecover_x_SOURCES = test_polecover.c tests.c
 
 test_quicksort_x_SOURCES = test_quicksort.c tests.c
 

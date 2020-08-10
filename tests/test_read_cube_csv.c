@@ -50,25 +50,25 @@
 
 #include "tests.h"
 #include "read_cube_csv_grid.h"
-#include "grid.h"
 #include "grid2vtk.h"
 
 int main(void) {
 
-   struct grid * cube_grid = read_cube_csv_grid("cube_10x10.csv");
+   struct basic_grid_data * cube_grid = read_cube_csv_grid("cube_10x10.csv");
 
-   if (yac_get_num_grid_cells(cube_grid) != 600)
+   if (cube_grid->num_cells != 600)
      PUT_ERR("ERROR: wrong number of cells\n");
 
-   if (yac_get_num_grid_corners(cube_grid) != 602)
+   if (cube_grid->num_vertices != 602)
      PUT_ERR("ERROR: wrong number of grid vertices\n")
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_grid_to_file(cube_grid, "cube");
+   yac_write_basic_grid_to_file(cube_grid, "cube");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_delete_grid(cube_grid);
+   yac_basic_grid_data_free(*cube_grid);
+   free(cube_grid);
 
    return TEST_EXIT_CODE;
 }

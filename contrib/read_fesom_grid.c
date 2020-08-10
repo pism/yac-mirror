@@ -40,7 +40,6 @@
 
 #include "grid.h"
 #include "geometry.h"
-#include "grid_unstruct.h"
 #include "dep_list.h"
 #include "read_fesom_grid.h"
 #include "utils.h"
@@ -150,46 +149,38 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
    close_fesom_file ( ncid );
 }
 
-struct grid * read_fesom_grid(char * filename) {
+struct basic_grid_data * read_fesom_grid(char * filename) {
 
-   int nbr_vertices;
-   int nbr_cells;
-   int * num_vertices_per_cell = NULL;
-   int * cell_to_vertex = NULL;
+  int nbr_vertices;
+  int nbr_cells;
+  int * num_vertices_per_cell = NULL;
+  int * cell_to_vertex = NULL;
 
-   double * x_vertices = NULL;
-   double * y_vertices = NULL;
-   double * x_cells = NULL;
-   double * y_cells = NULL;
+  double * x_vertices = NULL;
+  double * y_vertices = NULL;
+  double * x_cells = NULL;
+  double * y_cells = NULL;
 
-   read_fesom_grid_information(filename, &nbr_vertices, &nbr_cells,
-                              &num_vertices_per_cell, &cell_to_vertex, 
-                              &x_vertices, &y_vertices,
-                              &x_cells, &y_cells);
+  read_fesom_grid_information(filename, &nbr_vertices, &nbr_cells,
+                             &num_vertices_per_cell, &cell_to_vertex, 
+                             &x_vertices, &y_vertices,
+                             &x_cells, &y_cells);
 
-   free(x_cells);
-   free(y_cells);
+  free(x_cells);
+  free(y_cells);
 
-   size_t * num_vertices_per_cell_ =
-      xmalloc(nbr_cells * sizeof(*num_vertices_per_cell_));
-   for (int i = 0; i < nbr_cells; ++i)
-      num_vertices_per_cell_[i] = (size_t)num_vertices_per_cell[i];
-   free(num_vertices_per_cell);
+  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
 
-   struct dep_list * cell_to_vertex_dep_list =
-      yac_dep_list_new((size_t)nbr_cells, num_vertices_per_cell_,
-                       (unsigned*)cell_to_vertex);
+  *grid =
+    yac_generate_basic_grid_data_unstruct(
+      (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
+      x_vertices, y_vertices, cell_to_vertex);
+  free(num_vertices_per_cell);
+  free(x_vertices);
+  free(y_vertices);
+  free(cell_to_vertex);
 
-   struct grid * tmp_grid =
-      yac_unstruct_grid_new(
-         x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
-   struct grid * grid_copy = yac_copy_grid(tmp_grid);
-   yac_delete_grid(tmp_grid);
-   yac_dep_list_delete(cell_to_vertex_dep_list);
-   free(x_vertices);
-   free(y_vertices);
-
-   return grid_copy;
+  return grid;
 }
 
 static void open_fesom_file (int *ncid, const char *filename) {
@@ -294,6 +285,11 @@ static void get_fesom_vertices ( int ncid,
 
   status = nc_get_var_double (ncid, glat_id, (*vertex_lat));
   if (status != NC_NOERR) handle_error(status);
+
+  for (size_t i = 0; i < nbr_vertices; ++i) {
+    (*vertex_lon)[i] *= YAC_RAD;
+    (*vertex_lat)[i] *= YAC_RAD;
+  }
 }
 
 /* ---------------------------------------------------------------- */
@@ -364,6 +360,11 @@ static void get_fesom_cell_center ( int ncid,
 
   status = nc_get_var_double (ncid, glat_id, *cell_lat);
   if (status != NC_NOERR) handle_error(status);
+
+  for (size_t i = 0; i < *nbr_cells; ++i) {
+    (*cell_lon)[i] *= YAC_RAD;
+    (*cell_lat)[i] *= YAC_RAD;
+  }
 }
 
 /* ---------------------------------------------------------------- */

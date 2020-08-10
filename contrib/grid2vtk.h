@@ -50,7 +50,7 @@
 
 #include "grid.h"
 
-void yac_write_grid_to_file(struct grid * grid, char * name);
+void yac_write_basic_grid_to_file(struct basic_grid_data * grid, char * name);
 void yac_write_grid_cells_to_file(
   struct grid_cell * cells, size_t num_cells, char * name,
   size_t num_points_per_edge);

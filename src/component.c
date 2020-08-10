@@ -51,6 +51,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 #include "utils.h"
 #include "component.h"
 #include "yacpar.h"

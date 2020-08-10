@@ -251,7 +251,8 @@ int main(void) {
 
     struct basic_grid_data * grid_data =
       read_icon_grid_information_parallel2(filename, MPI_COMM_WORLD, n);
-    yac_basic_grid_data_delete(grid_data);
+    yac_basic_grid_data_free(*grid_data);
+    free(grid_data);
   }
 
   // ensure that all processes finished reading the file

@@ -56,37 +56,8 @@
 #include "utils.h"
 
 static void
-get_grid_xyz_coordinates(struct grid * grid, double * points) {
-
-  size_t num_corners = (size_t)yac_get_num_grid_corners(grid);
-
-  for (size_t i = 0; i < num_corners; ++i) {
-    double lon = yac_get_corner_x_coord(grid, (unsigned)i);
-    double lat = yac_get_corner_y_coord(grid, (unsigned)i);
-    LLtoXYZ(lon, lat, points + 3 * i);
-  }
-}
-
-static void
-get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
-
-  size_t num_grid_cells = (size_t)yac_get_num_grid_cells(grid);
-
-  for (size_t i = 0, k = 0; i < num_grid_cells; ++i) {
-
-    unsigned const * curr_cell_corners =
-      yac_get_cell_corner_indices(grid, (unsigned)i);
-    size_t num_cell_corners =
-      (size_t)yac_get_num_cell_corners(grid, (unsigned)i);
-
-    for (size_t j = 0; j < num_cell_corners; ++j)
-      cell_data[k++] = curr_cell_corners[j];
-  }
-}
-
-static void
 get_bounding_circle_point_data(struct bounding_circle bnd_circle,
-                               unsigned num_points, double * points) {
+                               size_t num_points, double * points) {
 
   double n_x[3] = {1, 0, 0};
   double n_y[3] = {0, 1, 0};
@@ -103,13 +74,13 @@ get_bounding_circle_point_data(struct bounding_circle bnd_circle,
 
   double angle = 2.0 * M_PI / (num_points + 1);
 
-  for (unsigned i = 0; i < num_points; ++i)
+  for (size_t i = 0; i < num_points; ++i)
     rotate_vector(
       bnd_circle.base_vector, angle * (double)i, start_vector, points + 3 * i);
 }
 
 static void
-get_equator_point_data(unsigned num_points, double * points) {
+get_equator_point_data(size_t num_points, double * points) {
 
   // the equator is approximated by a polygon with num_points corners
 
@@ -122,26 +93,26 @@ get_equator_point_data(unsigned num_points, double * points) {
   get_bounding_circle_point_data(equator, num_points, points);
 }
 
-void yac_write_grid_to_file(struct grid * grid, char * name) {
+void yac_write_basic_grid_to_file(
+  struct basic_grid_data * grid, char * name) {
 
-  unsigned num_grid_corners = yac_get_num_grid_corners(grid);
-  unsigned num_grid_cells = yac_get_num_grid_cells(grid);
+  size_t num_grid_corners = grid->num_vertices;
+  size_t num_grid_cells = grid->num_cells;
 
-  unsigned const num_points_per_great_circle = 71;
+  size_t const num_points_per_great_circle = 71;
 
   //-------------------------------------
   // generate point data for the vtk file
   // it will contain data for all corners of the grid and the points for the equator
   //-------------------------------------
-  double * points =
-    xmalloc(
-      3 * (num_grid_corners + num_points_per_great_circle) *sizeof(*points));
+  coordinate_pointer points =
+    xmalloc((num_grid_corners + num_points_per_great_circle) *sizeof(*points));
 
   // get the point data of the grid
-  get_grid_xyz_coordinates(grid, points);
+  memcpy(points, grid->vertex_coordinates, num_grid_corners * sizeof(*points));
   // get the point data of the equator
   get_equator_point_data(
-    num_points_per_great_circle, points + 3 * num_grid_corners);
+    num_points_per_great_circle, &(points[num_grid_corners][0]));
 
   //------------------------------------
   // generate cell data for the vtk file
@@ -149,29 +120,31 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
 
   // has entries for all cells of the grid and one for the equator
   unsigned * num_points_per_cell =
-    xmalloc((num_grid_cells + 1) * sizeof(*num_points_per_cell));
+    xmalloc((grid->num_cells + 1) * sizeof(*num_points_per_cell));
 
   // get the number of points per grid cell
-  for (unsigned i = 0; i < num_grid_cells; ++i)
-    num_points_per_cell[i] = yac_get_num_cell_corners(grid, i);
+  for (size_t i = 0; i < grid->num_cells; ++i)
+    num_points_per_cell[i] = (unsigned)(grid->num_vertices_per_cell[i]);
 
   // get the number of corners for the equator
-  num_points_per_cell[num_grid_cells] = num_points_per_great_circle;
+  num_points_per_cell[grid->num_cells] = (unsigned)num_points_per_great_circle;
 
   // count the total number of cell points
-  unsigned total_num_cell_points = 0;
-  for (unsigned i = 0; i <= num_grid_cells; ++i)
+  size_t total_num_cell_points = 0;
+  for (size_t i = 0; i < grid->num_cells; ++i)
      total_num_cell_points += num_points_per_cell[i];
 
-  unsigned * cell_data = xmalloc(total_num_cell_points * sizeof(*cell_data));
+  unsigned * cell_data =
+    xmalloc((total_num_cell_points + num_points_per_great_circle) *
+            sizeof(*cell_data));
 
   // get the cell data of the grid
-  get_grid_cell_data(grid, cell_data);
+  for (size_t i = 0; i < total_num_cell_points; ++i)
+    cell_data[i] = (unsigned)(grid->cell_to_vertex[i]);
 
   // write the cell data for the great circle
-  for (unsigned i = 0; i < num_points_per_great_circle; ++i)
-    cell_data[i + total_num_cell_points - num_points_per_great_circle] =
-      num_grid_corners + i;
+  for (size_t i = 0; i < num_points_per_great_circle; ++i)
+    cell_data[i + total_num_cell_points] = (unsigned)(num_grid_corners + i);
 
   //------------------------------------
   // generate scalar data
@@ -179,7 +152,7 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
   //------------------------------------
   unsigned * cell_type = xmalloc((num_grid_cells + 1) * sizeof(*cell_type));
 
-  for (unsigned i = 0; i < num_grid_cells; ++i) cell_type[i] = 0;
+  for (size_t i = 0; i < num_grid_cells; ++i) cell_type[i] = 0;
   cell_type[num_grid_cells] = 1;
 
   //------------------------------------
@@ -196,7 +169,8 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
   VTK_FILE * file;
 
   file = vtk_open(filename, "grid data");
-  vtk_write_point_data(file, points, num_grid_corners + num_points_per_great_circle);
+  vtk_write_point_data(file, &(points[0][0]),
+                       num_grid_corners + num_points_per_great_circle);
   vtk_write_cell_data(file, cell_data, num_points_per_cell, num_grid_cells + 1);
   vtk_write_cell_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
 

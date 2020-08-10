@@ -57,17 +57,18 @@ int main(void) {
    if (!file_exists("icon_grid_R02B00.nc"))
       return EXIT_SKIP_TEST;
 
-   struct grid * icon_grid = read_icon_grid("icon_grid_R02B00.nc");
+   struct basic_grid_data * icon_grid = read_icon_grid("icon_grid_R02B00.nc");
 
-   if (yac_get_num_grid_cells(icon_grid) != 80)
+   if (icon_grid->num_cells != 80)
       PUT_ERR("wrong number of grid cells");
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_grid_to_file(icon_grid, "icon");
+   yac_write_basic_grid_to_file(icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_delete_grid(icon_grid);
+   yac_basic_grid_data_free(*icon_grid);
+   free(icon_grid);
 
    return TEST_EXIT_CODE;
 }

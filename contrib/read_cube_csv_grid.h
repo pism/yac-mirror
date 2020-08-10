@@ -44,7 +44,7 @@
  * @param[in] filename name of the cube sphere grid csv file
  * @returns %grid structure that contains the cube sphere grid
  */
-struct grid * read_cube_csv_grid(char * filename);
+struct basic_grid_data * read_cube_csv_grid(char * filename);
 
 /**
  * reads in an cube sphere grid csv file and return the grid information in

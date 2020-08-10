@@ -109,6 +109,7 @@
  */
 
 #include "grid.h"
+#include "geometry.h"
 
 struct point_sphere_part_search;
 

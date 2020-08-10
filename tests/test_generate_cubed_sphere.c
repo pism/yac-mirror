@@ -47,27 +47,27 @@
 
 #include "tests.h"
 #include "generate_cubed_sphere.h"
-#include "grid.h"
 #include "grid2vtk.h"
 
 int main(void) {
 
   unsigned n = 20;
 
-   struct grid * cube_grid = generate_cubed_sphere_grid(n);
+   struct basic_grid_data * cube_grid = generate_cubed_sphere_grid(n);
 
-   if (yac_get_num_grid_cells(cube_grid) != n * n * 6)
+   if (cube_grid->num_cells != n * n * 6)
      PUT_ERR("ERROR: wrong number of cells\n");
 
-   if (yac_get_num_grid_corners(cube_grid) != n * n * 6 + 2)
+   if (cube_grid->num_vertices != n * n * 6 + 2)
      PUT_ERR("ERROR: wrong number of grid vertices\n")
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_grid_to_file(cube_grid, "cubed_sphere");
+   yac_write_basic_grid_to_file(cube_grid, "cubed_sphere");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_delete_grid(cube_grid);
+   yac_basic_grid_data_free(*cube_grid);
+   free(cube_grid);
 
    return TEST_EXIT_CODE;
 }

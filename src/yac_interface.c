@@ -1201,13 +1201,8 @@ void yac_cset_global_index(
     }
   }
 
-  if (*grid_global_ids != NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_cset_global_index): global indices have already been set",
-      __FILE__, __LINE__);
-
   size_t global_ids_size = count * sizeof(**grid_global_ids);
-  *grid_global_ids = xmalloc(global_ids_size);
+  if (*grid_global_ids == NULL) *grid_global_ids = xmalloc(global_ids_size);
   memcpy(*grid_global_ids, global_index, global_ids_size);
 }
 
@@ -1242,13 +1237,8 @@ void yac_cset_core_mask(
     }
   }
 
-  if (*grid_core_mask != NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_cset_core_mask): global indices have already been set",
-      __FILE__, __LINE__);
-
   size_t core_mask_size = count * sizeof(**grid_core_mask);
-  *grid_core_mask = xmalloc(core_mask_size);
+  if (*grid_core_mask == NULL) *grid_core_mask = xmalloc(core_mask_size);
   memcpy(*grid_core_mask, core_mask, core_mask_size);
 }
 

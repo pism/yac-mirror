@@ -47,6 +47,8 @@
 
 #include "tests.h"
 #include "search.h"
+#include "grid.h"
+#include "geometry.h"
 #include "test_common.h"
 
 int main (void) {

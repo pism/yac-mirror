@@ -44,7 +44,7 @@
  * @param[in] filename name of the fesom grid netcdf file
  * @returns %grid structure that contains the fesom grid
  */
-struct grid * read_fesom_grid(char * filename);
+struct basic_grid_data * read_fesom_grid(char * filename);
 
 /**
  * reads in an fesom grid netcdf file and return the grid information in

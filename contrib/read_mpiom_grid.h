@@ -44,7 +44,7 @@
  * @param[in] filename name of the mpiom grid netcdf file
  * @returns %grid structure that contains the mpiom grid
  */
-struct grid * read_mpiom_grid(char * filename);
+struct basic_grid_data * read_mpiom_grid(char * filename);
 
 /**
  * reads in an mpiom grid netcdf file and return the grid information in
