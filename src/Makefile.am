@@ -92,8 +92,6 @@ libyac_a_SOURCES =                              \
         core/xstdio.c                           \
         couple_config.c                         \
         couple_config.h                         \
-        dep_list.c                              \
-        dep_list.h                              \
         dist_grid.c                             \
         dist_grid.h                             \
         dist_grid_utils.c                       \

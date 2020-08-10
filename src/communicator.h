@@ -54,8 +54,6 @@
 #ifndef COMMUNICATOR_H
 #define COMMUNICATOR_H
 
-#include "dep_list.h"
-
 #define COMM_ANYSOURCE (-1)
 
 enum yac_comm_data_type {

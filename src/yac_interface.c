@@ -59,7 +59,6 @@
 #include "couple_config.h"
 #include "xml/config_xml.h"
 #include "component.h"
-#include "dep_list.h"
 #include "ensure_array_size.h"
 #include "event.h"
 #include "fields.h"
