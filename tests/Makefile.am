@@ -34,6 +34,7 @@ test_SCRIPTS_ =                                             \
         test_couple_config_parallel1.sh                     \
         test_couple_config_parallel2.sh                     \
         test_couple_config_parallel3.sh                     \
+        test_couple_config_parallel4.sh                     \
         test_def_comps.sh                                   \
         test_def_datetime.sh                                \
         test_def_grid.sh                                    \
@@ -94,6 +95,7 @@ check_PROGRAMS +=                      \
         test_couple_config_parallel1.x \
         test_couple_config_parallel2.x \
         test_couple_config_parallel3.x \
+        test_couple_config_parallel4.x \
         test_dummy_coupling.x          \
         test_dummy_coupling_c.x
 endif
@@ -181,6 +183,9 @@ test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c 
                                          test_common.c test_common.h
 
 test_couple_config_parallel3_x_SOURCES = test_couple_config_parallel3.c tests.c test_couple_config_3_xml_string.h \
+                                         test_common.c test_common.h
+
+test_couple_config_parallel4_x_SOURCES = test_couple_config_parallel4.c tests.c \
                                          test_common.c test_common.h
 
 test_def_comps_x_LDADD = $(FCLDADD)

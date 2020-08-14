@@ -139,6 +139,22 @@ void yac_components_new(char const ** names, unsigned num_names,
   total_num_components = (size_t)num_names;
 #endif
 
+  void *attr;
+  int flag;
+  xt_mpi_call(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr, &flag),
+              MPI_COMM_WORLD);
+  if (!flag)
+    yac_internal_abort_message(
+      "ERROR(yac_components_new): unable to retrieve MPI_TAG_UB value",
+      __FILE__, __LINE__);
+  int mpi_tag_ub_val = *(int *)attr;
+
+
+  if (((1 << total_num_components) - 1) > mpi_tag_ub_val)
+    yac_internal_abort_message(
+      "ERROR(yac_components_new): too many components, please contact the "
+      "author", __FILE__, __LINE__);
+
   unsigned * global_comp_ids = xmalloc(num_names * sizeof(*global_comp_ids));
   int * idx = xmalloc(num_names * sizeof(*idx));
 
@@ -360,13 +376,14 @@ MPI_Comm yac_component_get_pair_rootcomm(
 
   mpi_err_handler(
     MPI_Group_union(
-      all_components[comp_idx1].group, all_components[comp_idx1].group,
+      all_components[comp_idx1].group, all_components[comp_idx2].group,
       &root_group), yac_mpi_comm_world);
 
   MPI_Comm root_comm;
+  int tag = (1 << comp_idx1) | (1 << comp_idx2);
   mpi_err_handler(
-    MPI_Comm_create(
-      yac_mpi_comm_world, root_group, &root_comm), yac_mpi_comm_world);
+    MPI_Comm_create_group(
+      yac_mpi_comm_world, root_group, tag, &root_comm), yac_mpi_comm_world);
 
   mpi_err_handler(MPI_Group_free(&root_group), yac_mpi_comm_world);
 
