@@ -49,10 +49,70 @@
 #include "geometry.h"
 #include "test_common.h"
 
-void generate_XYZ(struct grid_cell cell) {
-  for (size_t i = 0; i < cell.num_corners; ++i)
-    LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-            cell.coordinates_xyz[i]);
+static struct grid_cell generate_cell_func(
+  double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners, void (*fun_LLtoXYZ)(double,double,double[])) {
+
+  struct grid_cell cell;
+
+  cell.coordinates_x = NULL;
+  cell.coordinates_y = NULL;
+  cell.coordinates_xyz = xmalloc(num_corners * sizeof(*(cell.coordinates_xyz)));
+  cell.edge_type = xmalloc(num_corners * sizeof(*(cell.edge_type)));
+  cell.num_corners = num_corners;
+  cell.array_size = num_corners;
+  for (size_t i = 0; i < num_corners; ++i)
+    (*fun_LLtoXYZ)(lon[i], lat[i], cell.coordinates_xyz[i]);
+  memcpy(cell.edge_type, edge_type, num_corners * sizeof(*edge_type));
+
+  return cell;
+}
+
+struct grid_cell generate_cell_deg(
+  double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners) {
+  return generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ_deg);
+}
+
+struct grid_cell generate_cell_rad(
+  double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners) {
+  return generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ);
+}
+
+int intersect(enum yac_edge_type edge_type_a,
+              double lon_a, double lat_a, double lon_b, double lat_b,
+              enum yac_edge_type edge_type_b,
+              double lon_c, double lat_c, double lon_d, double lat_d,
+              double * intersection) {
+
+  double a[3], b[3], c[3], d[3], p[3], q[3];
+
+  LLtoXYZ_deg(lon_a, lat_a, a);
+  LLtoXYZ_deg(lon_b, lat_b, b);
+  LLtoXYZ_deg(lon_c, lat_c, c);
+  LLtoXYZ_deg(lon_d, lat_d, d);
+
+  int ret = yac_intersect_vec(edge_type_a, a, b, edge_type_b, c, d, p, q);
+
+  switch (ret) {
+    case ((1 << 0)            | (1 << 2)):
+    case ((1 << 0) | (1 << 1) | (1 << 2)):
+    case ((1 << 0)            | (1 << 2) | (1 << 3)):
+      intersection[0] = p[0];
+      intersection[1] = p[1];
+      intersection[2] = p[2];
+      return 1;
+    case (           (1 << 1)            | (1 << 3)):
+    case ((1 << 0) | (1 << 1)            | (1 << 3)):
+    case (           (1 << 1) | (1 << 2) | (1 << 3)):
+      intersection[0] = q[0];
+      intersection[1] = q[1];
+      intersection[2] = q[2];
+      return 1;
+    default:
+      return 0;
+  }
 }
 
 void * to_pointer(void * data, size_t size_data) {

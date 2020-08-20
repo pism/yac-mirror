@@ -173,11 +173,6 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
    enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
-   for (unsigned i = 0; i < 3; ++i) {
-     coordinates_x[i] *= YAC_RAD;
-     coordinates_y[i] *= YAC_RAD;
-   }
-
    for (int order = -1; order <= 1; order += 2) {
 
       for (int start = 0; start < 3; ++start) {
@@ -189,16 +184,12 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
          for (int i = 0; i < 3; ++i) {
             temp_coordinates_x[i] = coordinates_x[(3+i*order+start)%3];
             temp_coordinates_y[i] = coordinates_y[(3+i*order+start)%3];
-            LLtoXYZ(temp_coordinates_x[i], temp_coordinates_y[i], coords[i]);
+            LLtoXYZ(temp_coordinates_x[i]*YAC_RAD,
+                    temp_coordinates_y[i]*YAC_RAD, coords[i]);
          }
 
-         struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
-                                  .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[3][3]){{-1}},
-                                  .edge_type = edges,
-                                  .num_corners = 3};
-
-         generate_XYZ(cell);
+         struct grid_cell cell =
+           generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 3);
 
          struct bounding_circle bnd_circle[3];
 
@@ -218,6 +209,8 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
          test_circle(cell, bnd_circle[1]);
          test_circle(cell, bnd_circle[2]);
          test_cirumscribe_circle(cell, bnd_circle[2]);
+
+         yac_free_grid_cell(&cell);
       }
    }
 }
@@ -244,29 +237,21 @@ static void check_gc_quad(double * coordinates_x, double * coordinates_y) {
             temp_coordinates_y[i] = coordinates_y[(4+i*order+start)%4];
          }
 
-         struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
-                                  .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[4][3]){{-1}},
-                                  .edge_type = edges,
-                                  .num_corners = 4};
-
-         generate_XYZ(cell);
+         struct grid_cell cell =
+           generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
 
          struct bounding_circle bnd_circle;
 
          yac_get_cell_bounding_circle(cell, &bnd_circle);
 
          test_circle(cell, bnd_circle);
+
+         yac_free_grid_cell(&cell);
       }
    }
 }
 
 static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
-
-   for (unsigned i = 0; i < 4; ++i) {
-     coordinates_x[i] *= YAC_RAD;
-     coordinates_y[i] *= YAC_RAD;
-   }
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -280,7 +265,8 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
          for (int i = 0; i < 4; ++i) {
             temp_coordinates_x[i] = coordinates_x[(4+i*order+start)%4];
             temp_coordinates_y[i] = coordinates_y[(4+i*order+start)%4];
-            LLtoXYZ(temp_coordinates_x[i], temp_coordinates_y[i], coords[i]);
+            LLtoXYZ(temp_coordinates_x[i]*YAC_RAD,
+                    temp_coordinates_y[i]*YAC_RAD, coords[i]);
          }
 
 
@@ -294,13 +280,8 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
             edges[i] = (temp[0])?(LON_CIRCLE):(LAT_CIRCLE);
          }
 
-         struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
-                                  .coordinates_y = temp_coordinates_y,
-                                  .coordinates_xyz = (double[4][3]){{-1}},
-                                  .edge_type = edges,
-                                  .num_corners = 4};
-
-         generate_XYZ(cell);
+         struct grid_cell cell =
+           generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
 
          struct bounding_circle bnd_circle[3];
 
@@ -321,6 +302,8 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
          test_circle(cell, bnd_circle[1]);
          test_circle(cell, bnd_circle[2]);
          test_cirumscribe_circle(cell, bnd_circle[2]);
+
+         yac_free_grid_cell(&cell);
       }
    }
 }

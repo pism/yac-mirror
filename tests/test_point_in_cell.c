@@ -53,453 +53,244 @@
 
 int main (void) {
 
+   enum yac_edge_type gc_edges[4] =
+     {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+   enum yac_edge_type latlon_edges[4] =
+     {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+
    double point_3d[3];
    struct grid_cell cell;
 
    { // simple inside test
-
-      double x_coords[] = {-1,1,1,-1};
-      double y_coords[] = {-1,-1,1,1};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
       LLtoXYZ(0, 0, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      cell = generate_cell_deg((double[]){-1,1,1,-1},
+                               (double[]){-1,-1,1,1}, gc_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (simple inside test)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // simple outside test
-
-      double x_coords[] = {-1,1,1,-1};
-      double y_coords[] = {-1,-1,1,1};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      LLtoXYZ(0, 1.5*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(0, 1.5, point_3d);
+      cell = generate_cell_deg((double[]){-1,1,1,-1},
+                               (double[]){-1,-1,1,1}, gc_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (simple outside test)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test point on edge
-
-      double x_coords[] = {-1,1,1,-1};
-      double y_coords[] = {-1,-1,1,1};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      LLtoXYZ(0, 1*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
-
+      LLtoXYZ_deg(0, 1, point_3d);
+      cell = generate_cell_deg((double[]){-1,1,1,-1},
+                               (double[]){-1,-1,1,1}, gc_edges, 4);
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test near the pole
-
-      double x_coords[] = {0,45,45,0};
-      double y_coords[] = {85,85,88,88};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
-
-      LLtoXYZ(22.5*YAC_RAD, 85.1*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(22.5, 85.1, point_3d);
+      cell = generate_cell_deg((double[]){0,45,45,0},
+                               (double[]){85,85,88,88}, latlon_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell near the pole)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test near the pole
-
-      double x_coords[] = {0,45,45,0};
-      double y_coords[] = {85,85,88,88};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      LLtoXYZ(22.5*YAC_RAD, 85.1*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(22.5, 85.1, point_3d);
+      cell = generate_cell_deg((double[]){0,45,45,0},
+                               (double[]){85,85,88,88}, gc_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell near the pole)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // simple test at the pole
-
-      double x_coords[] = {0,90,180,270};
-      double y_coords[] = {88,88,88,88};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
-
-      LLtoXYZ(45*YAC_RAD, 88.3*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(45, 88.3, point_3d);
+      cell = generate_cell_deg((double[]){0,90,180,270},
+                               (double[]){88,88,88,88},
+                               (enum yac_edge_type[]){
+                                  LAT_CIRCLE, LAT_CIRCLE,
+                                  LAT_CIRCLE, LAT_CIRCLE}, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // simple test at the pole
-
-      double x_coords[] = {0,90,180,270};
-      double y_coords[] = {88,88,88,88};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      LLtoXYZ(45*YAC_RAD, 88.3*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(45, 88.3, point_3d);
+      cell = generate_cell_deg((double[]){0,90,180,270},
+                               (double[]){88,88,88,88}, gc_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test point on cell corner and edge
-
-      double x_coords[] = {0,1,1,0};
-      double y_coords[] = {0,0,1,1};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
-
-      LLtoXYZ(1*YAC_RAD, 1*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(1, 1, point_3d);
+      cell = generate_cell_deg((double[]){0,1,1,0},
+                               (double[]){0,0,1,1}, latlon_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of lon-lat cell)\n")
 
-      LLtoXYZ(0.5*YAC_RAD, 0, point_3d);
+      LLtoXYZ_deg(0.5, 0, point_3d);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point on edge of lon-lat cell)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test point on cell corner
-
-      double x_coords[] = {0,1,0,-1};
-      double y_coords[] = {0,1,2,1};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      LLtoXYZ(1*YAC_RAD, 1*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ_deg(1, 1, point_3d);
+      cell = generate_cell_deg((double[]){0,1,0,-1},
+                               (double[]){0,1,2,1}, gc_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
 
-      LLtoXYZ(0, 2*YAC_RAD, point_3d);
+      LLtoXYZ_deg(0, 2, point_3d);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
 
-      LLtoXYZ(0, 1*YAC_RAD, point_3d);
+      LLtoXYZ_deg(0, 1, point_3d);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point in cell)\n")
 
-      LLtoXYZ(0, 3*YAC_RAD, point_3d);
+      LLtoXYZ_deg(0, 3, point_3d);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (point in cell)\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test point outside of cell
-
-      double x_coords[] = {0,1,1,0};
-      double y_coords[] = {0,0,1,1};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
-
-      LLtoXYZ(1.5*YAC_RAD, 0.5*YAC_RAD, point_3d);
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      LLtoXYZ(1.5, 0.5, point_3d);
+      cell = generate_cell_deg((double[]){0,1,1,0},
+                               (double[]){0,0,1,1}, latlon_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell\n")
+      yac_free_grid_cell(&cell);
    }
 
    { // test point on longitude edge of cell
 
-      double x_coords[] = {0,0,5};
-      double y_coords[] = {40,50,45};
-
-      for ( unsigned i = 0; i < 3; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
 
       for (unsigned i = 0; i < 2; ++i) {
          for (int j = 0; j < 3; ++j) {
+
             enum yac_edge_type edge_type[2][3] =
                {{GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
                 {LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
             double point_lat[3] = {40, 45, 50};
 
-            LLtoXYZ(0.0*YAC_RAD, point_lat[j]*YAC_RAD, point_3d);
-            cell.coordinates_x = x_coords;
-            cell.coordinates_y = y_coords;
-            cell.coordinates_xyz = (double[3][3]){{-1}};
-            cell.edge_type = edge_type[i];
-            cell.num_corners = 3;
-
-            generate_XYZ(cell);
+            LLtoXYZ_deg(0.0, point_lat[j], point_3d);
+            cell = generate_cell_deg((double[]){0,0,5},
+                                     (double[]){40,50,45}, edge_type[i], 3);
 
             if (!yac_point_in_cell(point_3d, cell))
                PUT_ERR("error in point_in_cell\n")
+            yac_free_grid_cell(&cell);
          }
       }
    }
 
    { // test point on latitude edge of cell
 
-      double x_coords[] = {0,10,0};
-      double y_coords[2][3] = {{10,10,15}, {10,10,5}};
-
-      for ( unsigned i = 0; i < 3; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[0][i] *= YAC_RAD;
-         y_coords[1][i] *= YAC_RAD;
-      }
-
       for (unsigned i = 0; i < 2; ++i) {
-         enum yac_edge_type edge_type[3] = {LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
-         LLtoXYZ(5.0*YAC_RAD, 10*YAC_RAD, point_3d);
-         cell.coordinates_x = x_coords;
-         cell.coordinates_y = y_coords[i];
-         cell.coordinates_xyz = (double[3][3]){{-1}};
-         cell.edge_type = edge_type;
-         cell.num_corners = 3;
-
-         generate_XYZ(cell);
+         LLtoXYZ_deg(5.0, 10, point_3d);
+         double y_coords[2][3] = {{10,10,15}, {10,10,5}};
+         cell = generate_cell_deg((double[]){0,10,0}, y_coords[i],
+                                  (enum yac_edge_type[])
+                                    {LAT_CIRCLE, GREAT_CIRCLE,
+                                     GREAT_CIRCLE}, 3);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
+         yac_free_grid_cell(&cell);
       }
    }
 
    { // test point equator edge of cell
 
-      double x_coords[] = {0,10,0};
-      double y_coords[2][3] = {{0,0,5}, {0,0,-5}};
-
-      for ( unsigned i = 0; i < 3; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[0][i] *= YAC_RAD;
-         y_coords[1][i] *= YAC_RAD;
-      }
-
       for (unsigned i = 0; i < 2; ++i) {
-         enum yac_edge_type edge_type[3] =
-            {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
-         LLtoXYZ(5.0*YAC_RAD, 0*YAC_RAD, point_3d);
-         cell.coordinates_x = x_coords;
-         cell.coordinates_y = y_coords[i];
-         cell.coordinates_xyz = (double[3][3]){{-1}};
-         cell.edge_type = edge_type;
-         cell.num_corners = 3;
-
-         generate_XYZ(cell);
+         LLtoXYZ_deg(5.0, 0, point_3d);
+         double y_coords[2][3] = {{0,0,5}, {0,0,-5}};
+         cell = generate_cell_deg((double[]){0,10,0},
+                                  y_coords[i], gc_edges, 3);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
+         yac_free_grid_cell(&cell);
       }
    }
 
    { // test point outside of cell
 
-      double x_coords[] = {0,0,5};
-      double y_coords[3] = {5,10,20};
-
-      for ( unsigned i = 0; i < 3; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
 
       for (unsigned i = 0; i < 2; ++i) {
+
+         LLtoXYZ_deg(0.0, 11, point_3d);
          enum yac_edge_type edge_type[2][3] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
-
-         LLtoXYZ(0.0*YAC_RAD, 11*YAC_RAD, point_3d);
-         cell.coordinates_x = x_coords;
-         cell.coordinates_y = y_coords;
-         cell.coordinates_xyz = (double[3][3]){{-1}};
-         cell.edge_type = edge_type[i];
-         cell.num_corners = 3;
-
-         generate_XYZ(cell);
+         cell = generate_cell_deg((double[]){0,0,5},
+                                  (double[]){5,10,20},
+                                  edge_type[i], 3);
 
          if (yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
+         yac_free_grid_cell(&cell);
       }
    }
 
    { // test point inside of concave cell
 
-      double x_coords[] = {0, 0, -5, 5};
-      double y_coords[] = {0, 5, 10, 10};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
       for (unsigned i = 0; i < 2; ++i) {
+
+         LLtoXYZ_deg(0.0, 7.0, point_3d);
          enum yac_edge_type edge_type[2][4] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
-
-         LLtoXYZ(0.0*YAC_RAD, 7.0*YAC_RAD, point_3d);
-         cell.coordinates_x = x_coords;
-         cell.coordinates_y = y_coords;
-         cell.coordinates_xyz = (double[4][3]){{-1}};
-         cell.edge_type = edge_type[i];
-         cell.num_corners = 4;
-
-         generate_XYZ(cell);
+         cell = generate_cell_deg((double[]){0, 0, -5, 5},
+                                  (double[]){0, 5, 10, 10},
+                                  edge_type[i], 4);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
+         yac_free_grid_cell(&cell);
       }
    }
 
    { // test point outside of concave cell
 
-      double x_coords[] = {0, 0, -5, 5};
-      double y_coords[] = {0, 5, 10, 10};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
 
       for (unsigned i = 0; i < 2; ++i) {
+
+         LLtoXYZ_deg(-2.5, 6.0, point_3d);
          enum yac_edge_type edge_type[2][4] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
-
-         LLtoXYZ(-2.5*YAC_RAD, 6.0*YAC_RAD, point_3d);
-         cell.coordinates_x = x_coords;
-         cell.coordinates_y = y_coords;
-         cell.coordinates_xyz = (double[4][3]){{-1}};
-         cell.edge_type = edge_type[i];
-         cell.num_corners = 4;
-
-         generate_XYZ(cell);
+         cell = generate_cell_deg((double[]){0, 0, -5, 5},
+                                  (double[]){0, 5, 10, 10},
+                                  edge_type[i], 4);
 
          if (yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
+         yac_free_grid_cell(&cell);
       }
    }
 
@@ -507,51 +298,30 @@ int main (void) {
 
       double x_coords[] = { 0.0, 0.5, 0.0,-0.5};
       double y_coords[] = {-0.5, 0.0, 0.5, 0.0};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= YAC_RAD;
-         y_coords[i] *= YAC_RAD;
-      }
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 4;
-
-      generate_XYZ(cell);
+      cell = generate_cell_deg(x_coords, y_coords, gc_edges, 4);
 
       for (unsigned i = 0; i < 4; ++i) {
-         LLtoXYZ(x_coords[i], y_coords[i], point_3d);
+         LLtoXYZ_deg(x_coords[i], y_coords[i], point_3d);
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
+      yac_free_grid_cell(&cell);
    }
 
    { // example from toy
 
-      double x_coords[] = {-2.4523357834544868,
-                           -2.5132741228718340,
-                           -2.5742124622891822};
-      double y_coords[] = {-0.8955349680874743,
-                           -0.8292526951666540,
-                           -0.8955349680874748};
-
-      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-
-      cell.coordinates_x = x_coords;
-      cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[3][3]){{-1}};
-      cell.edge_type = edge_type;
-      cell.num_corners = 3;
-
-      generate_XYZ(cell);
+      cell = generate_cell_rad((double[]){-2.4523357834544868,
+                                          -2.5132741228718340,
+                                          -2.5742124622891822},
+                               (double[]){-0.8955349680874743,
+                                          -0.8292526951666540,
+                                          -0.8955349680874748},
+                               gc_edges, 3);
 
       LLtoXYZ(-2.5132741229357842, -0.8511807007280388, point_3d);
       if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n");
+      yac_free_grid_cell(&cell);
    }
 
    return TEST_EXIT_CODE;

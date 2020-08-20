@@ -87,10 +87,14 @@ void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
 
    ensure_grid_cell_size(out_cell, in_cell.num_corners);
 
-   memcpy(out_cell->coordinates_x, in_cell.coordinates_x,
-          in_cell.num_corners * sizeof(*(out_cell->coordinates_x)));
-   memcpy(out_cell->coordinates_y, in_cell.coordinates_y,
-          in_cell.num_corners * sizeof(*(out_cell->coordinates_y)));
+   if ((out_cell->coordinates_x != NULL) &&
+       (in_cell.coordinates_x != NULL))
+     memcpy(out_cell->coordinates_x, in_cell.coordinates_x,
+            in_cell.num_corners * sizeof(*(out_cell->coordinates_x)));
+   if ((out_cell->coordinates_y != NULL) &&
+       (in_cell.coordinates_y != NULL))
+     memcpy(out_cell->coordinates_y, in_cell.coordinates_y,
+            in_cell.num_corners * sizeof(*(out_cell->coordinates_y)));
    memcpy(out_cell->coordinates_xyz, in_cell.coordinates_xyz,
           in_cell.num_corners * sizeof(*(out_cell->coordinates_xyz)));
    memcpy(out_cell->edge_type, in_cell.edge_type,
@@ -114,8 +118,10 @@ static void set_triangle(
   ensure_grid_cell_size(triangle, 3);
   for (size_t i = 0; i < 3; ++i) {
     size_t curr_idx = idx[i];
-    triangle->coordinates_x[i] = cell.coordinates_x[curr_idx];
-    triangle->coordinates_y[i] = cell.coordinates_y[curr_idx];
+    if ((triangle->coordinates_x != NULL) && (cell.coordinates_x != NULL))
+      triangle->coordinates_x[i] = cell.coordinates_x[curr_idx];
+    if ((triangle->coordinates_y != NULL) && (cell.coordinates_y != NULL))
+      triangle->coordinates_y[i] = cell.coordinates_y[curr_idx];
     triangle->coordinates_xyz[i][0] = cell.coordinates_xyz[curr_idx][0];
     triangle->coordinates_xyz[i][1] = cell.coordinates_xyz[curr_idx][1];
     triangle->coordinates_xyz[i][2] = cell.coordinates_xyz[curr_idx][2];

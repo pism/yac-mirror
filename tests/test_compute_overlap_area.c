@@ -52,6 +52,9 @@
 
 int main (void) {
 
+  enum yac_edge_type gc_edges[5] =
+    {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+
   double ref_area, area;
 
   static double const area_tolerance = 1.0e-10;
@@ -88,32 +91,21 @@ int main (void) {
 
     */
 
-    struct grid_cell Pentagon = {.coordinates_x = (double[]) {10.0*YAC_RAD, 11.0*YAC_RAD, 11.5*YAC_RAD, 10.5*YAC_RAD,  9.5*YAC_RAD},
-                                 .coordinates_y = (double[]) {32.0*YAC_RAD, 32.0*YAC_RAD, 30.0*YAC_RAD, 31.0*YAC_RAD, 30.0*YAC_RAD},
-                                 .coordinates_xyz = (double[5][3]){{-1}},
-                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE},
-                                 .num_corners = 5};
+    struct grid_cell Pentagon =
+      generate_cell_deg((double[]) {10.0, 11.0, 11.5, 10.5,  9.5},
+                        (double[]) {32.0, 32.0, 30.0, 31.0, 30.0},
+                        gc_edges, 5);
 
-    struct grid_cell Triangle = {.coordinates_x = (double[]) {10.5*YAC_RAD, 11.0*YAC_RAD, 10.0*YAC_RAD},
-                                 .coordinates_y = (double[]) {31.5*YAC_RAD, 29.5*YAC_RAD, 29.5*YAC_RAD},
-                                 .coordinates_xyz = (double[3][3]){{-1}},
-                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE},
-                                 .num_corners = 3};
+    struct grid_cell Triangle =
+      generate_cell_deg((double[]) {10.5, 11.0, 10.0},
+                        (double[]) {31.5, 29.5, 29.5},
+                        gc_edges, 3);
 
     double Pentagon_node_xyz[3];
     double Triangle_node_xyz[3];
 
-    generate_XYZ(Pentagon);
-    LLtoXYZ(10.5*YAC_RAD, 31.5*YAC_RAD, Pentagon_node_xyz);
-
-    generate_XYZ(Triangle);
-    LLtoXYZ(10.5*YAC_RAD, 30.0*YAC_RAD, Triangle_node_xyz);
+    LLtoXYZ_deg(10.5, 31.5, Pentagon_node_xyz);
+    LLtoXYZ_deg(10.5, 30.0, Triangle_node_xyz);
 
     size_t N = 1;
 
@@ -130,6 +122,8 @@ int main (void) {
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 
+    yac_free_grid_cell(&Triangle);
+    yac_free_grid_cell(&Pentagon);
   }
 
   {
@@ -155,37 +149,21 @@ int main (void) {
 
     */
 
-    struct grid_cell Square = {.coordinates_x = (double[]) {-5.0*YAC_RAD,
-                                                             5.0*YAC_RAD,
-                                                             5.0*YAC_RAD,
-                                                            -5.0*YAC_RAD},
-                               .coordinates_y = (double[]) {-5.0*YAC_RAD,
-                                                            -5.0*YAC_RAD,
-                                                             5.0*YAC_RAD,
-                                                             5.0*YAC_RAD},
-                               .coordinates_xyz = (double[4][3]){{-1}},
-                               .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                   GREAT_CIRCLE,
-                                                                   GREAT_CIRCLE,
-                                                                   GREAT_CIRCLE},
-                               .num_corners = 4};
+    struct grid_cell Square =
+      generate_cell_deg((double[]){-5.0, 5.0, 5.0, -5.0},
+                        (double[]){-5.0, -5.0, 5.0, 5.0},
+                        gc_edges, 4);
 
-    struct grid_cell Triangle = {.coordinates_x = (double[]) {-4.0*YAC_RAD, 0.0*YAC_RAD,  4.0*YAC_RAD},
-                                 .coordinates_y = (double[]) {-4.0*YAC_RAD, 6.0*YAC_RAD, -4.0*YAC_RAD},
-                                 .coordinates_xyz = (double[3][3]){{-1}},
-                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE,
-                                                                     GREAT_CIRCLE},
-                                 .num_corners = 3};
+    struct grid_cell Triangle =
+      generate_cell_deg((double[]){-4.0, 0.0,  4.0},
+                        (double[]) {-4.0, 6.0, -4.0},
+                        gc_edges, 3);
 
     double Square_node_xyz[3];
     double Triangle_node_xyz[3];
 
-    generate_XYZ(Square);
-    LLtoXYZ(0.0*YAC_RAD, 0.0*YAC_RAD, Square_node_xyz);
-
-    generate_XYZ(Triangle);
-    LLtoXYZ(0.0*YAC_RAD, 0.0*YAC_RAD, Triangle_node_xyz);
+    LLtoXYZ_deg(0.0, 0.0, Square_node_xyz);
+    LLtoXYZ_deg(0.0, 0.0, Triangle_node_xyz);
 
     size_t N = 1;
 
@@ -202,6 +180,8 @@ int main (void) {
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 
+    yac_free_grid_cell(&Triangle);
+    yac_free_grid_cell(&Square);
   }
   return TEST_EXIT_CODE;
 }

@@ -50,7 +50,20 @@
 
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
 
-void generate_XYZ(struct grid_cell cell);
+struct grid_cell generate_cell_deg(
+  double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners);
+struct grid_cell generate_cell_rad(
+  double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners);
+struct grid_cell generate_cell(
+  double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners);
+int intersect(enum yac_edge_type edge_type_a,
+              double lon_a, double lat_a, double lon_b, double lat_b,
+              enum yac_edge_type edge_type_b,
+              double lon_c, double lat_c, double lon_d, double lat_d,
+              double * intersection);
 void * to_pointer(void * data, size_t size_data);
 int file_exists(const char * filename);
 int double_are_equal(double a, double b);

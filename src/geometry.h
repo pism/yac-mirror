@@ -97,22 +97,6 @@ static const struct sin_cos_angle SIN_COS_M_PI_2 = {1.0, 0.0}; /* PI/2 */
 static const struct sin_cos_angle SIN_COS_M_PI = {0.0, -1.0}; /* PI */
 static const struct sin_cos_angle SIN_COS_7_M_PI_4 = {-0.707106781186547524401, +0.707106781186547524401}; /* (7 * PI)/4 */
 
-struct line {
-   struct {
-      double x;
-      double y;
-   } p1, p2;
-};
-
-struct point {
-   double lon, lat;
-};
-
-struct edge {
-   struct point points[2];
-   enum yac_edge_type edge_type;
-};
-
 /**
  * defines a spherical cap
  */
@@ -124,34 +108,6 @@ struct bounding_circle {
    //! angle between the middle point and the boundary of the spherical cap
    struct sin_cos_angle inc_angle;
 };
-
-/** \example test_check_overlap.c
- * This contains examples on how to use check_overlap_cells.
- */
-
-/**
- * checks whether two cells overlap \n
- * @param[in] cell_a
- * @param[in] cell_b
- * @return 0 if both cells do not overlap
- * @see check_overlap_cells
- */
-int yac_check_overlap_cells (struct grid_cell const cell_a, 
-                             struct grid_cell const cell_b);
-
-/**
- * checks whether two cells overlap \n
- * @param[in] cell_a
- * @param[in] circle_a bounding circle of cell a
- * @param[in] cell_b
- * @param[in] circle_b bounding circle of cell b
- * @return 0 if both cells do not overlap
- * @see check_overlap_cells
- */
-int yac_check_overlap_cells2 (struct grid_cell const cell_a,
-                              struct bounding_circle circle_a,
-                              struct grid_cell const cell_b,
-                              struct bounding_circle circle_b);
 
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
@@ -198,24 +154,6 @@ static inline double get_angle (double a_lon, double b_lon) {
 /**
  * computes the intersection points of two great circles \n
  * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
- * @param[in] edge_a edge defining a great circle
- * @param[in] edge_b edge defining a great circle
- * @param[out] p intersection point
- * @param[out] q intersection point
- * @return  0 if the intersection points are neither on edge a or b \n
- *          -1 if an error occurred \n
- *          1st bit will be set if p is on edge a \n
- *          2nd bit will be set if q is on edge a \n
- *          3rd bit will be set if p is on edge b \n
- *          4th bit will be set if q is on edge b
-  *         5th bit will be set if both great circles are identically
- */
-int yac_gcxgc (struct edge edge_a, struct edge edge_b,
-               struct point * p, struct point * q);
-
-/**
- * computes the intersection points of two great circles \n
- * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
  * @param[in] a first point of edge a the is on a great circle
  * @param[in] b second point of edge a the is on a great circle
  * @param[in] c first point of edge b the is on a great circle
@@ -253,22 +191,6 @@ int yac_gcxgc (struct edge edge_a, struct edge edge_b,
 int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                        double p[3], double q[3]);
 
-/** \brief compute the intersection point of a meridian and a parallel
- *
- * compute the intersection points of a circle of longitude (defined by a and b)
- * and a circle of latitude (defined by c and d)
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occurred
- *      - 1st bit will be set if p is between a and b
- *      - 2nd bit will be set if q is between a and b
- *      - 3rd bit will be set if p is between c and d
- *      - 4th bit will be set if q is between c and d
- **/
-int yac_loncxlatc (struct edge edge_a, struct edge edge_b,
-                   struct point * p, struct point * q);
-
 /** \example test_latcxlatc.c
  * This contains examples on latcxlatc and latcxlatc_vec
  */
@@ -288,22 +210,6 @@ int yac_loncxlatc (struct edge edge_a, struct edge edge_b,
  **/
 int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                        double p[3], double q[3]);
-
-/** \brief compute the intersection point two circles of latitude
- *
- * compute the intersection points of two circle of latitude
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occurred
- *      - 1st bit will be set if p is between a and b
- *      - 2nd bit will be set if q is between a and b
- *      - 3rd bit will be set if p is between c and d
- *      - 4th bit will be set if q is between c and d
- *      - 5th bit will be set if both edges are on the same circle of latitude
- **/
-int yac_latcxlatc (struct edge edge_a, struct edge edge_b,
-                   struct point * p, struct point * q);
 
 /** \example test_loncxlonc.c
  * This contains examples on loncxlonc loncxlonc_vec
@@ -325,47 +231,9 @@ int yac_latcxlatc (struct edge edge_a, struct edge edge_b,
 int yac_loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
                        double p[3], double q[3]);
 
-/** \brief compute the intersection point two circles of longitude
- *
- * compute the intersection points of two circle of longitude
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occurred
- *      - 1st bit will be set if p is between a and b
- *      - 2nd bit will be set if q is between a and b
- *      - 3rd bit will be set if p is between c and d
- *      - 4th bit will be set if q is between c and d
- *      - 5th bit will be set if both edges are on the same circle of longitude
- **/
-int yac_loncxlonc (struct edge edge_a, struct edge edge_b,
-                   struct point * p, struct point * q);
-
 /** \example test_gcxlatc.c
- * This contains examples on gcxlatc and gcxlatc_vec.
+ * This contains examples on gcxlatc_vec.
  */
-
-/**
- * compute the intersection points of a great circles
- * and a circle of latitude \n
- * based on http://geospatialmethods.org/spheres/GCIntersect.html
- * @param[in] edge_a edge defining a great circle
- * @param[in] edge_b edge defining a circle of latitude
- * @param[out] p intersection point
- * @param[out] q intersection point
- * @return  0 if the intersection points are neither on edge a or b \n
- *         -1 if the two circles do not intersect \n
- *          1st bit will be set if p is on edge a \n
- *          2nd bit will be set if q is on edge a \n
- *          3rd bit will be set if p is on edge b \n
- *          4th bit will be set if q is on edge b
- *
- * \remarks if -1 is returned neither p or q is set
- * \remarks if the two circles only have one intersection point,
- *          p and q will be identically, but only the p bits will be set
- */
-int yac_gcxlatc (struct edge edge_a, struct edge edge_b,
-                 struct point * p, struct point * q);
 
 /**
  * compute the intersection points of a great circles
@@ -390,21 +258,6 @@ int yac_gcxlatc (struct edge edge_a, struct edge edge_b,
  */
 int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
                     double p[3], double q[3]);
-
-/**
- * computes the intersection points of two edges
- * @param[in]  edge_a       edge a
- * @param[in]  edge_b       edge b
- * @param[out] intersection intersection point
- * @return  0 if the edges do not intersect \n
- *          1 if the edges intersect
- *
- * \remarks if intersection is not NULL and the edges intersect
- *          the intersection point is returned
- * \remarks only one intersection is returned even if the edges intersect twice
- */
-int yac_intersect (struct edge const edge_a, struct edge const edge_b,
-                   struct point * intersection);
 
 /**
  * computes the intersection points of two edges
@@ -500,15 +353,6 @@ void yac_get_cell_bounding_circle_reg_quad(
  */
 int yac_extents_overlap(struct bounding_circle * extent_a,
                         struct bounding_circle * extent_b);
-
-/**
- * checks whether a point is within a bounding circle
- * @param[in] point point to be checked (coordinates in radian)
- * @param[in] bnd_circle bounding circle
- * @return 0 if point is not within the bounding circle
- */
-int yac_point_in_bounding_circle(struct point point,
-                                 struct bounding_circle * bnd_circle);
 
 /**
  * checks whether a point is within a bounding circle
@@ -996,28 +840,6 @@ static inline void rotate_vector(
   rotate_vector2(
     axis, sin_cos_angle_new(sin_angle, cos_angle), v_in, v_out);
 }
-
-/**
- * computes the great circle distance in rad for two points given in lon-lat coordinates
- * @param[in] a point coordinates of point a (in rad)
- * @param[in] b point coordinates of point b (in rad)
- * @return great circle distance in rad between both points
- */
-double yac_get_point_angle(struct point * a, struct point * b);
-
-/**
- * determines whether two edges intersect
- * @param[in] edge_a first edge
- * @param[in] a      3d coordinate of first point of first edge
- * @param[in] b      3d coordinate of second point of first edge
- * @param[in] edge_b second edge
- * @param[in] c      3d coordinate of first point of second edge
- * @param[in] d      3d coordinate of second point of second edge
- * @return 0 if edges do not intersect\n
- *         1 if edges intersect
- */
-int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
-                      struct edge edge_b, double c[3], double d[3]);
 
 /**
  * splits given cell into triangles

@@ -62,10 +62,5 @@ static inline double test_func_deg(double lon, double lat) {
   return test_func(lon * YAC_RAD, lat * YAC_RAD);
 }
 
-static inline double test_func_point(struct point p) {
-
-  return test_func(p.lon, p.lat);
-}
-
 #endif // TEST_FUNCTION
 

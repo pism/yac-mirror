@@ -67,26 +67,6 @@ static double yac_partial_area ( double a_lon, double a_lat,
 
 /* ----------------------------------- */
 
-double yac_cell_approx_area ( struct grid_cell cell ) {
-
-  /* adopted from Robert.G. Chamberlain and William.H. Duquette */
-
-  // double SUM = 0.0;
-  double area = 0.0;
-
-  size_t M = cell.num_corners;
-
-  for ( size_t m = 0; m < M; m++ )
-    area += ( cell.coordinates_x[m] - cell.coordinates_x[(m+2)%M] ) *
-              sin(cell.coordinates_y[(m+1)%M]);
-
-  // area = YAC_EARTH_RADIUS2 * SUM;
-
-  return area;
-}
-
-/* ----------------------------------- */
-
 double yac_triangle_area ( struct grid_cell cell ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
@@ -242,53 +222,6 @@ double yac_cell_area ( struct grid_cell cell ) {
 
   // return MAX(area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS, 0.0);
   return MAX(area,0.0);
-}
-
-/* ----------------------------------- */
-
-double yac_girards_area ( struct grid_cell cell  ) {
-
-  /* Bevis and Cambareri, 1987
-
-     this algorithm provides wrong results if one
-     of the inner angles becomes less than 1e-18 rad
-
-     (R. Redler, M. Hanke 2013)
-  */
-
-  const double tol = 1e-18;
-  double area = 0.0;
-
-  size_t const M = cell.num_corners;
-  if (M < 3) return area;  // a degenerate cell
-
-  double * theta = (double *)xmalloc ( M * sizeof(theta[0]) );
-
-  for (size_t m = 0; m < M; m++ ) {
-     theta[m] = yac_partial_area(cell.coordinates_x[(m+1)%M], cell.coordinates_y[(m+1)%M],
-                             cell.coordinates_x[(m+2)%M], cell.coordinates_y[(m+2)%M],
-                             cell.coordinates_x[m%M], cell.coordinates_y[m%M]);
-     if ( theta[m] < tol ) {
-       area = yac_planar_3dcell_area ( cell );
-       return area;
-     }
-  }
-
-  /*  Sum up partial areas */
-
-  area = - (double) (M-2) * M_PI;
-
-  for (size_t m = 0; m < M; m++ ) area += theta[m];
-
-  /* Area on Sphere with radius YAC_EARTH_RADIUS */
-
-  // area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
-
-  free ( theta );
-
-  if ( area <= 0.0 ) area = yac_planar_3dcell_area ( cell );
-
-  return area;
 }
 
 /* ----------------------------------- */
@@ -463,15 +396,23 @@ lat_edge_correction(double base_vec[3], double a[3], double b[3]) {
   }
 }
 
-double yac_pole_area ( struct grid_cell cell ) {
 
-  double area = 0.0;
+
+double yac_pole_area(struct grid_cell cell) {
 
   size_t const M = cell.num_corners;
 
+  double coordinates_x[M];
+  double coordinates_y[M];
+
+  for (size_t i = 0; i < M; ++i)
+    XYZtoLL(cell.coordinates_xyz[i], &(coordinates_x[i]), &(coordinates_y[i]));
+
+  double area = 0.0;
+
   if (M < 2) return 0.0;
 
-  int closer_to_south_pole = cell.coordinates_y[0] < 0;
+  int closer_to_south_pole = coordinates_y[0] < 0;
 
   double pole_vec[3] = {0, 0, (closer_to_south_pole)?-1.0:1.0};
 
@@ -484,8 +425,8 @@ double yac_pole_area ( struct grid_cell cell ) {
   for (size_t i = 0; i < M; ++i) {
 
     // if one of the points it at the pole
-    if (fabs(fabs(cell.coordinates_y[i]) - M_PI_2) < 1e-12) continue;
-    if (fabs(fabs(cell.coordinates_y[(i+1)%M]) - M_PI_2) < 1e-12) {
+    if (fabs(fabs(coordinates_y[i]) - M_PI_2) < 1e-12) continue;
+    if (fabs(fabs(coordinates_y[(i+1)%M]) - M_PI_2) < 1e-12) {
       ++i; // we can skip the next edge
       continue;
     }
@@ -517,13 +458,13 @@ double yac_pole_area ( struct grid_cell cell ) {
       // A' = (d_lon / (2 * PI)) * A
       // => A' = d_lon * (1 - cos(d_lat))
 
-      double d_lon = get_angle(cell.coordinates_x[i], cell.coordinates_x[(i+1)%M]);
+      double d_lon = get_angle(coordinates_x[i], coordinates_x[(i+1)%M]);
       double d_lat = M_PI_2;
 
       if (closer_to_south_pole)
-        d_lat += cell.coordinates_y[i];
+        d_lat += coordinates_y[i];
       else
-        d_lat -= cell.coordinates_y[i];
+        d_lat -= coordinates_y[i];
 
       double h = 1 - cos(d_lat);
 

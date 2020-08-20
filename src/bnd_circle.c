@@ -63,19 +63,6 @@
  *
  **/
 
-double yac_get_point_angle(struct point * a, struct point * b) {
-
-  /* method 1*/
-  // return acos(sin(a->lat)*sin(b->lat)+cos(a->lat)*cos(b->lat)*cos(a->lon-b->lon));
-
-  /* method 2 - haversine formula (supposed to be more accurate)*/
-  double t_1 = sin((a->lat - b->lat)*0.5);
-  double t_2 = sin((a->lon - b->lon)*0.5);
-  double cos_a_lat = cos(a->lat);
-  double cos_b_lat = cos(b->lat);
-  return 2.0 * asin(sqrt(t_1*t_1 + cos_a_lat*cos_b_lat*t_2*t_2));
-}
-
 // computes the circumscribe circle of a quad on the sphere
 // it is assumed that the edges are circles of longitude and latitude
 void yac_get_cell_circumscribe_circle_reg_quad(
@@ -267,16 +254,6 @@ int yac_extents_overlap(struct bounding_circle * extent_a,
     return 1;
 
   return compare_angles(base_vector_angle, inc_angle_sum) <= 0;
-}
-
-int yac_point_in_bounding_circle(
-  struct point point, struct bounding_circle * bnd_circle) {
-
-  double point_vector[3];
-
-  LLtoXYZ(point.lon, point.lat, point_vector);
-
-  return yac_point_in_bounding_circle_vec(point_vector, bnd_circle);
 }
 
 int yac_point_in_bounding_circle_vec(

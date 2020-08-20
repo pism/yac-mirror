@@ -140,7 +140,9 @@ int main (void) {
 
 struct point_with_index {
 
-  struct point p;
+  struct {
+    double lon, lat;
+  } p;
   int i;
 };
 

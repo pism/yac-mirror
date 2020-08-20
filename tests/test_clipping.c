@@ -66,8 +66,9 @@ static int compare_cells(struct grid_cell a, struct grid_cell b);
 
 int main (void) {
 
-  enum yac_edge_type gc_edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                                   GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type gc_edges[] = {
+      GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+      GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
   enum yac_edge_type latlon_edges[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
   struct grid_cell overlap_cell[2];
@@ -91,7 +92,7 @@ int main (void) {
              \   /
               \ /
               0.0  [0]
-             -0.5         
+             -0.5
   */
 
   /* target cell test data
@@ -105,65 +106,30 @@ int main (void) {
             \   /
              \ /
              0.0  [2]
-            -0.6  
+            -0.6
   */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                  .lat = 0.6*YAC_RAD},
-                                     .points[1] = {.lon = 0.6*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                         &intersection))
+    if (!intersect(GREAT_CIRCLE, 0.0, 0.6, 0.6, 0.0,
+                   GREAT_CIRCLE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.7*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                          0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
+                          (double[]){-0.5, 0.0, 0.7, 0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0, 0.6, 0.0, -0.6},
+                          (double[]){0.6, 0.0, -0.6, 0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                        intersection.lon,
-                                                         0.5*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                        -intersection.lon},
-                            .coordinates_y = (double[]){ 0.6*YAC_RAD,
-                                                        intersection.lat,
-                                                         0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0, intersection_lon, 0.5, 0.0, -0.5, -intersection_lon},
+                          (double[]){0.6, intersection_lat, 0.0, -0.5, 0.0, intersection_lat}, gc_edges, 6)},
       // number of reference cells
       1);
   }
@@ -184,7 +150,7 @@ int main (void) {
              \   /
               \ /
               0.0  [0]
-             -0.5         
+             -0.5
   */
 
   /* target cell test data
@@ -199,57 +165,25 @@ int main (void) {
   */
 
   {
-    struct point intersection;
-
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.6*YAC_RAD},
-                                     .points[1] = {.lon = 0.6*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                         &intersection))
+    double intersection[3], intersection_lon, intersection_lat;
+    if (!intersect(GREAT_CIRCLE, 0.0, 0.6, 0.6, 0.0,
+                   GREAT_CIRCLE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.7*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                          0.6*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 0.0,-0.5,0.0,0.5},
+                          (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){0.6,0.0,-0.6},
+                          (double[]){0.0,0.6,0.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                        intersection.lon,
-                                                         0.5*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                        -intersection.lon},
-                            .coordinates_y = (double[]){ 0.6*YAC_RAD,
-                                                        intersection.lat,
-                                                         0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
+                          (double[]){0.6,intersection_lat,0.0,0.0,intersection_lat}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -270,7 +204,7 @@ int main (void) {
              \   /
               \ /
               0.0  [0]
-             -0.5         
+             -0.5
   */
 
   /* target cell test data
@@ -285,65 +219,31 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.1*YAC_RAD},
-                                     .points[1] = {.lon = 1.0*YAC_RAD,
-                                                   .lat = 0.1*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                         intersections+0))
+    if (!intersect(GREAT_CIRCLE, 0.0, 0.1, 1.0, 0.1,
+                   GREAT_CIRCLE, 0.0, 0.7, 0.5, 0.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.1*YAC_RAD},
-                                     .points[1] = {.lon = 0.6*YAC_RAD,
-                                                   .lat = 0.6*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                         intersections+1))
+    if (!intersect(GREAT_CIRCLE, 0.0, 0.1, 0.6, 0.6,
+                   GREAT_CIRCLE, 0.0, 0.7, 0.5, 0.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.7*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){1.0*YAC_RAD,
-                                                         0.6*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                             .coordinates_y = (double[]){0.1*YAC_RAD,
-                                                         0.6*YAC_RAD,
-                                                         0.1*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+                          (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){1.0,0.6,0.0},
+                          (double[]){0.1,0.6,0.1}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){0.1*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1]},
+                          (double[]){0.1,intersection_lat[0],intersection_lat[1]}, gc_edges, 3)},
       // number of reference cells
       1);
   }
@@ -364,7 +264,7 @@ int main (void) {
              \   /
               \ /
               0.0  [0]
-             -0.5         
+             -0.5
   */
 
   /* target cell test data
@@ -379,69 +279,31 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.6*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.1*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!intersect(GREAT_CIRCLE, 0.0,0.6,0.5,0.1,
+                   GREAT_CIRCLE, 0.0,0.7,0.5,0.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -0.5*YAC_RAD,
-                                                   .lat =  0.1*YAC_RAD},
-                                     .points[1] = {.lon =  0.5*YAC_RAD,
-                                                   .lat =  0.1*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                         intersections+1))
+    if (!intersect(GREAT_CIRCLE, -0.5,0.1,0.5,0.1,
+                   GREAT_CIRCLE,  0.0,0.7,0.5,0.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.7*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.1*YAC_RAD,
-                                                          0.6*YAC_RAD,
-                                                          0.1*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+                          (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){0.5,0.0,-0.5},
+                          (double[]){0.1,0.6,0.1}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon,
-                                                        -intersections[1].lon,
-                                                        -intersections[0].lon},
-                            .coordinates_y = (double[]){0.6*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[1].lat,
-                                                        intersections[0].lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1],-intersection_lon[1],-intersection_lon[0]},
+                          (double[]){0.6,intersection_lat[0],intersection_lat[1],intersection_lat[1],intersection_lat[0]}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -457,13 +319,13 @@ int main (void) {
             0.0 (lon)
             0.7 (lat)
              / \
-            1   0 
+            1   0
   -0.5     /     \  0.5
    0.0     \     /  0.0
             2   3
              \ /
              0.0
-            -0.7  
+            -0.7
 
   */
 
@@ -486,51 +348,21 @@ int main (void) {
 
   // generate reference intersection cells
   {
-    struct point intersection;
-
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.5*YAC_RAD},
-                                     .points[1] = {.lon = 0.6*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 0.0*YAC_RAD,
-                                                   .lat = 0.7*YAC_RAD},
-                                     .points[1] = {.lon = 0.5*YAC_RAD,
-                                                   .lat = 0.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    double intersection[3], intersection_lon, intersection_lat;
+    if (!intersect(GREAT_CIRCLE, 0.0, 0.5, 0.6, 0.0,
+                   GREAT_CIRCLE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
-    struct grid_cell ref_cells[] = {{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                                  intersection.lon,
-                                                                  0.5*YAC_RAD,
-                                                                 -0.5*YAC_RAD,
-                                                                 -intersection.lon},
-                                     .coordinates_y = (double[]){0.5*YAC_RAD,
-                                                                 intersection.lat,
-                                                                 0.0*YAC_RAD,
-                                                                 0.0*YAC_RAD,
-                                                                 intersection.lat},
-                                     .coordinates_xyz = (double[5][3]){{-1}},
-                                     .edge_type = gc_edges,
-                                     .num_corners = 5},
-                                    {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                                 -intersection.lon,
-                                                                 -0.5*YAC_RAD,
-                                                                  0.5*YAC_RAD,
-                                                                  intersection.lon},
-                                     .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                                 -intersection.lat,
-                                                                  0.0*YAC_RAD,
-                                                                  0.0*YAC_RAD,
-                                                                 -intersection.lat},
-                                     .coordinates_xyz = (double[5][3]){{-1}},
-                                     .edge_type = gc_edges,
-                                     .num_corners = 5}};
-
-    for (size_t i = 0;
-         i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
-      generate_XYZ(ref_cells[i]);
+    struct grid_cell ref_cells[] = {
+      generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
+                        (double[]){0.5,intersection_lat,0.0,0.0,intersection_lat},
+                        gc_edges, 5),
+      generate_cell_deg((double[]){0.0,-intersection_lon,-0.5,0.5,intersection_lon},
+                        (double[]){-0.5,-intersection_lat,0.0,0.0,-intersection_lat},
+                        gc_edges, 5)};
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
       for (int src_order_b = -1; src_order_b <= 1; src_order_b += 2) {
@@ -539,54 +371,30 @@ int main (void) {
             for (int src_start_b = 0; src_start_b < 3; ++src_start_b) {
               for (int tgt_start = 0; tgt_start < 4; ++tgt_start) {
 
-                struct grid_cell SourceCells[] =
-                  {{.coordinates_x = (double[]){ 0.6*YAC_RAD,
-                                                 0.0*YAC_RAD,
-                                                -0.6*YAC_RAD},
-                    .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                0.5*YAC_RAD,
-                                                0.0*YAC_RAD},
-                    .coordinates_xyz = (double[3][3]){{-1}},
-                    .edge_type = gc_edges,
-                    .num_corners = 3},
-                   {.coordinates_x = (double[]){ 0.6*YAC_RAD,
-                                                -0.6*YAC_RAD,
-                                                 0.0*YAC_RAD},
-                    .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                 0.0*YAC_RAD,
-                                                -0.5*YAC_RAD},
-                    .coordinates_xyz = (double[3][3]){{-1}},
-                    .edge_type = gc_edges,
-                    .num_corners = 3}};
+                struct grid_cell SourceCells[] = {
+                  generate_cell_deg((double[]){0.6,0.0,-0.6},
+                                  (double[]){0.0,0.5,0.0}, gc_edges, 3),
+                  generate_cell_deg((double[]){0.6,-0.6,0.0},
+                                  (double[]){0.0,0.0,-0.5}, gc_edges, 3)};
                 struct grid_cell TargetCell =
-                  {.coordinates_x = (double[]){ 0.5*YAC_RAD,
-                                                0.0*YAC_RAD,
-                                               -0.5*YAC_RAD,
-                                                0.0*YAC_RAD},
-                   .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                0.7*YAC_RAD,
-                                                0.0*YAC_RAD,
-                                               -0.7*YAC_RAD},
-                   .coordinates_xyz = (double[4][3]){{-1}},
-                   .edge_type = gc_edges,
-                   .num_corners = 4};
-
-                for (size_t i = 0;
-                     i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
-                  generate_XYZ(SourceCells[i]);
-
-                generate_XYZ(TargetCell);
+                  generate_cell_deg((double[]){0.5,0.0,-0.5,0.0},
+                                  (double[]){0.0,0.7,0.0,-0.7}, gc_edges, 4);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
+                yac_free_grid_cell(&SourceCells[0]);
+                yac_free_grid_cell(&SourceCells[1]);
+                yac_free_grid_cell(&TargetCell);
               }
             }
           }
         }
       }
     }
+    yac_free_grid_cell(&ref_cells[0]);
+    yac_free_grid_cell(&ref_cells[1]);
   }
 
 #ifdef VERBOSE
@@ -600,7 +408,7 @@ int main (void) {
             0.0 (lon)
             0.5 (lat)
              / \
-            1   0 
+            1   0
   -0.6     /     \  0.6
    0.0     \     /  0.0
             2   3
@@ -629,27 +437,11 @@ int main (void) {
 
   // generate reference intersection cells
   {
-    struct grid_cell ref_cells[] = {{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                                  0.6*YAC_RAD,
-                                                                 -0.6*YAC_RAD},
-                                     .coordinates_y = (double[]){0.5*YAC_RAD,
-                                                                 0.0*YAC_RAD,
-                                                                 0.0*YAC_RAD},
-                                     .coordinates_xyz = (double[3][3]){{-1}},
-                                     .edge_type = gc_edges,
-                                     .num_corners = 3},
-                                    {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                                  0.6*YAC_RAD,
-                                                                 -0.6*YAC_RAD},
-                                     .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                                  0.0*YAC_RAD,
-                                                                  0.0*YAC_RAD},
-                                     .coordinates_xyz = (double[3][3]){{-1}},
-                                     .edge_type = gc_edges,
-                                     .num_corners = 3}};
-
-    for (size_t i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
-      generate_XYZ(ref_cells[i]);
+    struct grid_cell ref_cells[] = {
+      generate_cell_deg((double[]){0.0,0.6,-0.6},
+                        (double[]){0.5,0.0,0.0}, gc_edges, 3),
+      generate_cell_deg((double[]){0.0,0.6,-0.6},
+                        (double[]){-0.5,0.0,0.0}, gc_edges, 3)};
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
       for (int src_order_b = -1; src_order_b <= 1; src_order_b += 2) {
@@ -658,43 +450,14 @@ int main (void) {
             for (int src_start_b = 0; src_start_b < 3; ++src_start_b) {
               for (int tgt_start = 0; tgt_start < 4; ++tgt_start) {
 
-                struct grid_cell SourceCells[] =
-                  {{.coordinates_x = (double[]){ 0.6*YAC_RAD,
-                                                 0.0*YAC_RAD,
-                                                -0.6*YAC_RAD},
-                    .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                0.5*YAC_RAD,
-                                                0.0*YAC_RAD},
-                    .coordinates_xyz = (double[3][3]){{-1}},
-                    .edge_type = gc_edges,
-                    .num_corners = 3},
-                   {.coordinates_x = (double[]){ 0.6*YAC_RAD,
-                                                -0.6*YAC_RAD,
-                                                 0.0*YAC_RAD},
-                    .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                 0.0*YAC_RAD,
-                                                -0.5*YAC_RAD},
-                    .coordinates_xyz = (double[3][3]){{-1}},
-                    .edge_type = gc_edges,
-                    .num_corners = 3}};
+                struct grid_cell SourceCells[] = {
+                  generate_cell_deg((double[]){0.6,0.0,-0.6},
+                                  (double[]){0.0,0.5,0.0}, gc_edges, 3),
+                  generate_cell_deg((double[]){0.6,-0.6,0.0},
+                                  (double[]){0.0,0.0,-0.5}, gc_edges, 3)};
                 struct grid_cell TargetCell =
-                  {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                               -0.6*YAC_RAD,
-                                                0.0*YAC_RAD,
-                                                0.6*YAC_RAD},
-                   .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                0.0*YAC_RAD,
-                                               -0.5*YAC_RAD,
-                                                0.0*YAC_RAD},
-                   .coordinates_xyz = (double[4][3]){{-1}},
-                   .edge_type = gc_edges,
-                   .num_corners = 4};
-
-                for (size_t i = 0;
-                     i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
-                  generate_XYZ(SourceCells[i]);
-
-                generate_XYZ(TargetCell);
+                  generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                                  (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
@@ -702,12 +465,17 @@ int main (void) {
                   PUT_ERR("ERROR: wrong clipping cell\n");
                 yac_free_grid_cell(overlap_cell);
                 yac_free_grid_cell(overlap_cell+1);
+                yac_free_grid_cell(&SourceCells[0]);
+                yac_free_grid_cell(&SourceCells[1]);
+                yac_free_grid_cell(&TargetCell);
               }
             }
           }
         }
       }
     }
+    yac_free_grid_cell(&ref_cells[0]);
+    yac_free_grid_cell(&ref_cells[1]);
   }
 
 #ifdef VERBOSE
@@ -721,7 +489,7 @@ int main (void) {
             0.0 (lon)
             0.5 (lat)
              / \
-            1   0 
+            1   0
   -0.6     /     \  0.6
    0.0     \     /  0.0
             2   3
@@ -736,7 +504,7 @@ int main (void) {
             0.0 (lon)
             0.5 (lat)
              / \
-            1   0 
+            1   0
   -0.6     /     \  0.6
    0.0     \     /  0.0
             2   3
@@ -748,40 +516,15 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                        -0.6*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         0.6*YAC_RAD},
-                            .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // number of reference cells
       1);
   }
@@ -797,7 +540,7 @@ int main (void) {
             0.0 (lon)
             0.5 (lat)
              / \
-            1   0 
+            1   0
   -0.6     /     \  0.6
    0.0     \     /  0.0
             2   3
@@ -812,7 +555,7 @@ int main (void) {
             0.0 (lon)
             0.4 (lat)
              / \
-            1   0 
+            1   0
   -0.5     /     \  0.5
    0.0     \     /  0.0
             2   3
@@ -824,40 +567,15 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.4*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.4*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+                          (double[]){0.4,0.0,-0.4,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         0.5*YAC_RAD},
-                            .coordinates_y = (double[]){ 0.4*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        -0.4*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+                          (double[]){0.4,0.0,-0.4,0.0}, gc_edges, 4)},
       // number of reference cells
       1);
   }
@@ -873,7 +591,7 @@ int main (void) {
             0.0 (lon)
             0.5 (lat)
              / \
-            1   0 
+            1   0
   -0.6     /     \  0.6
    0.0     \     /  0.0
             2   3
@@ -888,7 +606,7 @@ int main (void) {
             0.0 (lon)
             0.6 (lat)
              / \
-            1   0 
+            1   0
   -0.7     /     \  0.7
    0.0     \     /  0.0
             2   3
@@ -900,40 +618,15 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          -0.7*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                           0.7*YAC_RAD},
-                             .coordinates_y = (double[]){  0.6*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          -0.6*YAC_RAD,
-                                                           0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.7,0.0,0.7},
+                          (double[]){0.6,0.0,-0.6,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                        -0.6*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         0.6*YAC_RAD},
-                            .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // number of reference cells
       1);
   }
@@ -942,14 +635,14 @@ int main (void) {
   printf ("\n 4.d) Simple cases: degenerated cell \n\n");
 #endif
 
-  /* 4.d) Simple cases: degenerated cell 
+  /* 4.d) Simple cases: degenerated cell
 
      target cell test data
 
             0.0 (lon)
             0.5 (lat)
              / \
-            1   0 
+            1   0
   -0.6     /     \  0.6
    0.0     \     /  0.0
             2   3
@@ -975,34 +668,14 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                         0.6*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         0.5*YAC_RAD},
-                             .coordinates_y = (double[]){0.5*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         0.5*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -0.6*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.6*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,0.6,1.0,0.5},
+                          (double[]){0.5,0.0,0.0,0.5}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                          (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -1032,93 +705,45 @@ int main (void) {
   */
 
   {
-    struct point intersections[4];
+    double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 108.0000*YAC_RAD,
-                                                   .lat =  -7.2167*YAC_RAD},
-                                     .points[1] = {.lon =  88.4979*YAC_RAD,
-                                                   .lat = -19.2921*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  90.0*YAC_RAD,
-                                                   .lat =   0.0*YAC_RAD},
-                                     .points[1] = {.lon =  90.0*YAC_RAD,
-                                                   .lat = -22.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 108.0000, -7.2167, 88.4979, -19.2921,
+                   GREAT_CIRCLE, 90.0, 0.0, 90.0, -22.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  88.4979*YAC_RAD,
-                                                   .lat = -19.2921*YAC_RAD},
-                                     .points[1] = {.lon = 108.0000*YAC_RAD,
-                                                   .lat = -26.5650*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  90.0*YAC_RAD,
-                                                   .lat =   0.0*YAC_RAD},
-                                     .points[1] = {.lon =  90.0*YAC_RAD,
-                                                   .lat = -22.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 88.4979, -19.2921, 108.0000, -26.5650,
+                   GREAT_CIRCLE, 90.0, 0.0, 90.0, -22.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  88.4979*YAC_RAD,
-                                                   .lat = -19.2921*YAC_RAD},
-                                     .points[1] = {.lon = 108.0000*YAC_RAD,
-                                                   .lat = -26.5650*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  90.0*YAC_RAD,
-                                                   .lat = -22.5*YAC_RAD},
-                                     .points[1] = {.lon = 112.5*YAC_RAD,
-                                                   .lat = -22.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+2))
+    if (!intersect(GREAT_CIRCLE, 88.4979, -19.2921, 108.0000, -26.5650,
+                   GREAT_CIRCLE, 90.0, -22.5, 112.5, -22.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 108.0000*YAC_RAD,
-                                                   .lat = -26.5650*YAC_RAD},
-                                     .points[1] = {.lon = 108.0000*YAC_RAD,
-                                                   .lat =  -7.2167*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  90.0*YAC_RAD,
-                                                   .lat = -22.5*YAC_RAD},
-                                     .points[1] = {.lon = 112.5*YAC_RAD,
-                                                   .lat = -22.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+3))
+    if (!intersect(GREAT_CIRCLE, 108.0000, -26.5650, 108.0000, -7.2167,
+                   GREAT_CIRCLE, 90.0, -22.5, 112.5, -22.5, intersection[3]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 4; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 90.0*YAC_RAD,
-                                                         112.5*YAC_RAD,
-                                                         112.5*YAC_RAD,
-                                                          90.0*YAC_RAD},
-                             .coordinates_y = (double[]){-22.5*YAC_RAD,
-                                                         -22.5*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                           0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){108.0000*YAC_RAD,
-                                                          88.4979*YAC_RAD,
-                                                         108.0000*YAC_RAD},
-                             .coordinates_y = (double[]){ -7.2167*YAC_RAD,
-                                                         -19.2921*YAC_RAD,
-                                                         -26.5650*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){90.0,112.5,112.5,90.0},
+                          (double[]){-22.5,-22.5,0.0,0.0}, gc_edges, 4),
+        generate_cell_deg((double[]){108.0000,88.4979,108.0000},
+                          (double[]){-7.2167,-19.2921,-26.5650}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){108.0000*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon,
-                                                        intersections[2].lon,
-                                                        intersections[3].lon},
-                            .coordinates_y = (double[]){-7.2167*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[2].lat,
-                                                        intersections[3].lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){108.0000,
+                                   intersection_lon[0],
+                                   intersection_lon[1],
+                                   intersection_lon[2],
+                                   intersection_lon[3]},
+                          (double[]){-7.2167,
+                                   intersection_lat[0],
+                                   intersection_lat[1],
+                                   intersection_lat[2],
+                                   intersection_lat[3]}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -1148,93 +773,45 @@ int main (void) {
   */
 
   {
-    struct point intersections[4];
+    double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0 *YAC_RAD,
-                                                   .lat =  0.0 *YAC_RAD},
-                                     .points[1] = {.lon = -0.75*YAC_RAD,
-                                                   .lat =  0.0 *YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -0.5*YAC_RAD,
-                                                   .lat =  0.5*YAC_RAD},
-                                     .points[1] = {.lon = -0.5*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 0.0,0.0,-0.75,0.0,
+                   GREAT_CIRCLE, -0.5,0.5,-0.5,-0.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -0.75*YAC_RAD,
-                                                   .lat =  0.0 *YAC_RAD},
-                                     .points[1] = {.lon =  0.0 *YAC_RAD,
-                                                   .lat = -0.75*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -0.5*YAC_RAD,
-                                                   .lat =  0.5*YAC_RAD},
-                                     .points[1] = {.lon = -0.5*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -0.75,0.0,0.0,-0.75,
+                   GREAT_CIRCLE, -0.5,0.5,-0.5,-0.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -0.75*YAC_RAD,
-                                                   .lat =  0.0 *YAC_RAD},
-                                     .points[1] = {.lon =  0.0 *YAC_RAD,
-                                                   .lat = -0.75*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -0.5*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .points[1] = {.lon =  0.5*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+2))
+    if (!intersect(GREAT_CIRCLE, -0.75,0.0,0.0,-0.75,
+                   GREAT_CIRCLE, -0.5,-0.5,0.5,-0.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0 *YAC_RAD,
-                                                   .lat = -0.75*YAC_RAD},
-                                     .points[1] = {.lon =  0.0 *YAC_RAD,
-                                                   .lat =  0.0 *YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -0.5*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .points[1] = {.lon =  0.5*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+3))
+    if (!intersect(GREAT_CIRCLE, 0.0,-0.75,0.0,0.0,
+                   GREAT_CIRCLE, -0.5,-0.5,0.5,-0.5, intersection[3]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 4; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0 *YAC_RAD,
-                                                         -0.75*YAC_RAD,
-                                                          0.0 *YAC_RAD},
-                             .coordinates_y = (double[]){ 0.0 *YAC_RAD,
-                                                          0.0 *YAC_RAD,
-                                                         -0.75*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
+                          (double[]){-0.5,-0.5,0.5,0.5}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0,-0.75,0.0},
+                          (double[]){0.0,0.0,-0.75}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon,
-                                                        intersections[2].lon,
-                                                        intersections[3].lon},
-                            .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[2].lat,
-                                                        intersections[3].lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,
+                                     intersection_lon[0],
+                                     intersection_lon[1],
+                                     intersection_lon[2],
+                                     intersection_lon[3]},
+                          (double[]){0.0,
+                                     intersection_lat[0],
+                                     intersection_lat[1],
+                                     intersection_lat[2],
+                                     intersection_lat[3]}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -1266,64 +843,37 @@ int main (void) {
   */
 
   {
-    struct edge edges[2];
-    struct point intersection;
-    double coord_mem[2][8];
-    enum yac_edge_type edge_mem[8];
-    double src_data[2][4] = {{-0.5*YAC_RAD,-0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD},
-                             { 0.5*YAC_RAD,-0.5*YAC_RAD,-0.5*YAC_RAD, 0.5*YAC_RAD}};
-    double tgt_data[2][4] = {{ 0.0*YAC_RAD,-0.7*YAC_RAD, 0.0*YAC_RAD, 0.7*YAC_RAD},
-                             { 0.7*YAC_RAD, 0.0*YAC_RAD,-0.7*YAC_RAD, 0.0*YAC_RAD}};
-
-    edges[0].edge_type = GREAT_CIRCLE;
-    edges[1].edge_type = GREAT_CIRCLE;
+    double intersection[3], intersection_lon[8], intersection_lat[8];
+    double src_data[2][4] = {{-0.5,-0.5, 0.5, 0.5},
+                           { 0.5,-0.5,-0.5, 0.5}};
+    double tgt_data[2][4] = {{ 0.0,-0.7, 0.0, 0.7},
+                           { 0.7, 0.0,-0.7, 0.0}};
 
     for (int i = 0; i < 8; ++i) {
-      edges[0].points[0].lon = src_data[0][i/2];
-      edges[0].points[0].lat = src_data[1][i/2];
-      edges[0].points[1].lon = src_data[0][(i/2+1)%4];
-      edges[0].points[1].lat = src_data[1][(i/2+1)%4];
-      edges[1].points[0].lon = tgt_data[0][((i+1)/2)%4];
-      edges[1].points[0].lat = tgt_data[1][((i+1)/2)%4];
-      edges[1].points[1].lon = tgt_data[0][((i+1)/2+1)%4];
-      edges[1].points[1].lat = tgt_data[1][((i+1)/2+1)%4];
-      if (!yac_intersect(edges[0], edges[1], &intersection))
+      if (!intersect(GREAT_CIRCLE, src_data[0][i/2],
+                                 src_data[1][i/2],
+                                 src_data[0][(i/2+1)%4],
+                                 src_data[1][(i/2+1)%4],
+                     GREAT_CIRCLE, tgt_data[0][((i+1)/2)%4],
+                                 tgt_data[1][((i+1)/2)%4],
+                                 tgt_data[0][((i+1)/2+1)%4],
+                                 tgt_data[1][((i+1)/2+1)%4], intersection))
         return EXIT_FAILURE;
-      coord_mem[0][i] = intersection.lon;
-      coord_mem[1][i] = intersection.lat;
-      edge_mem[i] = GREAT_CIRCLE;
+      XYZtoLL(intersection, &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
     }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                          0.7*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.7*YAC_RAD},
-                             .coordinates_y = (double[]){-0.7*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.7*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
+                          (double[]){-0.5,-0.5,0.5,0.5}, gc_edges, 4),
+        generate_cell_deg((double[]){0.0,0.7,0.0,-0.7},
+                          (double[]){-0.7,0.0,0.7,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = coord_mem[0],
-                            .coordinates_y = coord_mem[1],
-                            .coordinates_xyz = (double[8][3]){{-1}},
-                            .edge_type = edge_mem,
-                            .num_corners = 8}},
+      (struct grid_cell[]){
+        generate_cell_deg(intersection_lon, intersection_lat, gc_edges, 8)},
       // number of reference cells
       1);
   }
@@ -1354,34 +904,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                             .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         1.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){2.0*YAC_RAD,
-                                                         3.0*YAC_RAD,
-                                                         3.0*YAC_RAD,
-                                                         2.0*YAC_RAD},
-                             .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         1.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
+                          (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
+        generate_cell_deg((double[]){2.0,3.0,3.0,2.0},
+                          (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -1410,69 +939,39 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.0*YAC_RAD,
-                                                   .lat = -1.0*YAC_RAD},
-                                     .points[1] = {.lon =  1.0*YAC_RAD,
-                                                   .lat =  1.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = -0.5*YAC_RAD},
-                                     .points[1] = {.lon =  1.5*YAC_RAD,
-                                                   .lat =  0.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 1.0,-1.0,1.0,1.0,
+                   GREAT_CIRCLE, 0.0,-0.5,1.5,0.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.0*YAC_RAD,
-                                                   .lat = -1.0*YAC_RAD},
-                                     .points[1] = {.lon =  1.0*YAC_RAD,
-                                                   .lat =  1.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  1.5*YAC_RAD,
-                                                   .lat =  0.5*YAC_RAD},
-                                     .points[1] = {.lon = -1.5*YAC_RAD,
-                                                   .lat =  0.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 1.0,-1.0,1.0,1.0,
+                   GREAT_CIRCLE, 1.5,0.5,-1.5,0.5, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 1.5*YAC_RAD,
-                                                         -1.5*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){-1.0*YAC_RAD,
-                                                          1.0*YAC_RAD,
-                                                          1.0*YAC_RAD,
-                                                         -1.0*YAC_RAD},
-                             .coordinates_y = (double[]){-1.0*YAC_RAD,
-                                                         -1.0*YAC_RAD,
-                                                          1.0*YAC_RAD,
-                                                          1.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){1.5,-1.5,0.0},
+                          (double[]){0.5,0.5,-0.5}, gc_edges, 3),
+        generate_cell_deg((double[]){-1.0,1.0,1.0,-1.0},
+                          (double[]){-1.0,-1.0,1.0,1.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon,
-                                                        -intersections[1].lon,
-                                                        -intersections[0].lon},
-                            .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[1].lat,
-                                                        intersections[0].lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,
+                                   intersection_lon[0],
+                                   intersection_lon[1],
+                                   -intersection_lon[1],
+                                   -intersection_lon[0]},
+                          (double[]){-0.5,
+                                   intersection_lat[0],
+                                   intersection_lat[1],
+                                   intersection_lat[1],
+                                   intersection_lat[0]}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -1502,30 +1001,14 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                         2.0*YAC_RAD,
-                                                         1.0*YAC_RAD},
-                             .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         1.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                          1.0*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,2.0,1.0},
+                          (double[]){0.0,0.0,1.0}, gc_edges, 3),
+        generate_cell_deg((double[]){0.0,1.0, 0.5},
+                          (double[]){0.0,0.0,-0.5}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -1537,30 +1020,14 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){160.0*YAC_RAD,
-                                                         180.0*YAC_RAD,
-                                                         180.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 65.0*YAC_RAD,
-                                                          65.0*YAC_RAD,
-                                                          90.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){180.0*YAC_RAD,
-                                                         200.0*YAC_RAD,
-                                                           0.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 70.0*YAC_RAD,
-                                                          70.0*YAC_RAD,
-                                                          90.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){160.0,180.0,180.0},
+                          (double[]){ 65.0, 65.0, 90.0}, gc_edges, 3),
+        generate_cell_deg((double[]){180.0,200.0,  0.0},
+                          (double[]){ 70.0, 70.0, 90.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -1590,40 +1057,15 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         1.0*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                             .coordinates_y = (double[]){-1.0*YAC_RAD,
-                                                         -1.0*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 0.0, 1.0,1.0,0.0},
+                          (double[]){-1.0,-1.0,0.0,0.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
+                          (double[]){-0.5,-0.5,0.5, 0.5}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                        0.5*YAC_RAD,
-                                                        0.5*YAC_RAD,
-                                                        0.0*YAC_RAD},
-                            .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                        -0.5*YAC_RAD,},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = latlon_edges,
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,0.5, 0.5, 0.0},
+                          (double[]){0.0,0.0,-0.5,-0.5}, latlon_edges, 4)},
       // number of reference cells
       1);
   }
@@ -1653,40 +1095,15 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                         -1.0*YAC_RAD,
-                                                         -1.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_y = (double[]){-1.0*YAC_RAD,
-                                                         -1.0*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD},
-                             .coordinates_y = (double[]){-0.5*YAC_RAD,
-                                                         -0.5*YAC_RAD,
-                                                          0.5*YAC_RAD,
-                                                          0.5*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 0.0,-1.0,-1.0,0.0},
+                          (double[]){-1.0,-1.0, 0.0,0.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
+                          (double[]){-0.5,-0.5,0.5, 0.5}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                            .coordinates_y = (double[]){ 0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                        -0.5*YAC_RAD,
-                                                        -0.5*YAC_RAD,},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = latlon_edges,
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,-0.5,-0.5, 0.0},
+                          (double[]){0.0, 0.0,-0.5,-0.5}, latlon_edges, 4)},
       // number of reference cells
       1);
   }
@@ -1715,60 +1132,32 @@ int main (void) {
     */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       &intersection))
+    if (!intersect(LAT_CIRCLE,   -20.0,40.0, 0.0,40.0,
+                   GREAT_CIRCLE, -20.0,39.0,20.0,39.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 39.0*YAC_RAD,
-                                                          22.0*YAC_RAD,
-                                                          39.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){ 39.0,22.0,39.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ intersection.lon,
-                                                        -intersection.lon},
-                            .coordinates_y = (double[]){intersection.lat,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 2},
-                           {.coordinates_x = (double[]){ intersection.lon,
-                                                        -intersection.lon},
-                            .coordinates_y = (double[]){intersection.lat,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 2}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+                          (double[]){intersection_lat,intersection_lat},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE}, 2),
+        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+                          (double[]){intersection_lat,intersection_lat},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE}, 2)},
       // number of reference cells
       2);
   }
@@ -1797,60 +1186,32 @@ int main (void) {
   */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon = -19.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .points[1] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       &intersection))
+    if (!intersect(LAT_CIRCLE,   20.0,40.0,-19.0,40.0,
+                   GREAT_CIRCLE, 20.0,39.0,-20.0,40.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          22.0*YAC_RAD,
-                                                          39.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){ 40.0,22.0,39.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                        intersection.lon},
-                            .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 2},
-                           {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                        intersection.lon},
-                            .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 2}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,intersection_lon},
+                          (double[]){ 40.0,intersection_lat},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE}, 2),
+        generate_cell_deg((double[]){-20.0,intersection_lon},
+                          (double[]){ 40.0,intersection_lat},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE}, 2)},
       // number of reference cells
       2);
   }
@@ -1879,96 +1240,42 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 19.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .points[1] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 80.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE,  19.0,59.0, 0.0,80.0,
+                   LAT_CIRCLE, -20.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  19.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon = -19.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 19.0, 59.0,-19.0, 59.0,
+                   LAT_CIRCLE, -20.0, 60.0, 0.0, 60.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-19.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          19.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         80.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-19.0, 0.0,19.0},
+                          (double[]){ 59.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){19.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        fabs(intersections[1].lon),
-                                                        -fabs(intersections[1].lon),
-                                                        -intersections[0].lon,
-                                                        -19.0*YAC_RAD},
-                            .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        59.0*YAC_RAD},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6},
-                           {.coordinates_x = (double[]){19.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        -intersections[0].lon,
-                                                        -19.0*YAC_RAD,
-                                                        -fabs(intersections[1].lon),
-                                                        fabs(intersections[1].lon)},
-                            .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){19.0,intersection_lon[0],
+                                   fabs(intersection_lon[1]),
+                                   -fabs(intersection_lon[1]),
+                                   -intersection_lon[0],-19.0},
+                          (double[]){59.0,60.0,60.0,60.0,60.0,59.0},
+                          (enum yac_edge_type[]){
+                          GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                          LAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE}, 6),
+        generate_cell_deg((double[]){19.0,intersection_lon[0],-intersection_lon[0],-19.0,-fabs(intersection_lon[1]),fabs(intersection_lon[1])},
+                          (double[]){59.0,60.0,60.0,59.0,60.0,60.0},
+                          (enum yac_edge_type[]){
+                          GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                          GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE}, 6)},
       // number of reference cells
       2);
   }
@@ -1998,81 +1305,37 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -19.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -20.0,60.0,21.0,59.0,
+                   LAT_CIRCLE,   -19.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -20.0,60.0,21.0,59.0,
+                   LON_CIRCLE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          21.0*YAC_RAD,
-                                                          21.0*YAC_RAD},
-                             .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                         80.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0,21.0,21.0},
+                          (double[]){ 60.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){20.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 3},
-                           {.coordinates_x = (double[]){20.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        -20.0*YAC_RAD,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        60.0*YAC_RAD,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){20.0,intersection_lon[0],intersection_lon[1]},
+                          (double[]){60.0,intersection_lat[0],intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                          LAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 3),
+        generate_cell_deg((double[]){20.0,intersection_lon[0],-20.0,intersection_lon[1]},
+                          (double[]){60.0,intersection_lat[0], 60.0,intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                          LAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 4)},
       // number of reference cells
       2);
   }
@@ -2103,82 +1366,36 @@ int main (void) {
   */
 
   {
-    struct point intersections[3];
+    double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -19.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -20.0,60.0,21.0,59.0,
+                   LAT_CIRCLE,   -19.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -20.0,60.0,21.0,59.0,
+                   LON_CIRCLE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+2))
+    if (!intersect(GREAT_CIRCLE, -20.0,60.0,21.0,40.0,
+                   LON_CIRCLE,    20.0,40.0,20.0,60.0, intersection[2]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 3; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          21.0*YAC_RAD,
-                                                          21.0*YAC_RAD},
-                             .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                         40.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0,21.0,21.0},
+                          (double[]){ 60.0,40.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){intersections[0].lon,
-                                                        intersections[1].lon,
-                                                        intersections[2].lon,
-                                                        -20.0*YAC_RAD},
-                            .coordinates_y = (double[]){intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[2].lat,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[0],intersection_lon[1],intersection_lon[2],-20.0},
+                          (double[]){intersection_lat[0],intersection_lat[1],intersection_lat[2], 60.0},
+                          (enum yac_edge_type[]){
+                          GREAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE}, 4)},
       // number of reference cells
       1);
   }
@@ -2207,60 +1424,33 @@ int main (void) {
     */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       &intersection))
+    if (!intersect(GREAT_CIRCLE, -20.0,39.0,20.0,39.0,
+                   LAT_CIRCLE,   -20.0,40.0, 0.0,40.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){intersection.lon,
-                                                         intersection.lon+40.0*YAC_RAD,
-                                                         intersection.lon+40.0*YAC_RAD,
-                                                         intersection.lon},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                           0.0*YAC_RAD},
-                             .coordinates_y = (double[]){39.0*YAC_RAD,
-                                                         39.0*YAC_RAD,
-                                                         20.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon,intersection_lon+40.0,
+                                     intersection_lon+40.0,intersection_lon},
+                          (double[]){40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0,20.0, 0.0},
+                          (double[]){ 39.0,39.0,20.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){intersection.lon,
-                                                        -intersection.lon},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        40.0*YAC_RAD},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 2},
-                           {.coordinates_x = (double[]){intersection.lon,
-                                                        -intersection.lon},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        40.0*YAC_RAD},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 2}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+                          (double[]){40.0,40.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE}, 2),
+        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+                          (double[]){40.0,40.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE}, 2)},
       // number of reference cells
       2);
   }
@@ -2289,82 +1479,45 @@ int main (void) {
     */
 
   {
-    struct point intersections[3];
+    double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -20.0,39.0,20.0,39.0,
+                   LAT_CIRCLE,   -20.0,40.0, 0.0,40.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .points[1] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  50.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE,  20.0,39.0,-20.0,50.0,
+                   LAT_CIRCLE,   -20.0,40.0, 20.0,40.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  39.0*YAC_RAD},
-                                     .points[1] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  50.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = intersections[0].lon,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = intersections[0].lon,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+2))
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
+    if (!intersect(GREAT_CIRCLE, 20.0,39.0,-20.0,50.0,
+                   LON_CIRCLE,   intersection_lon[0],40.0,
+                                 intersection_lon[0],60.0, intersection[2]))
       return EXIT_FAILURE;
+    XYZtoLL(intersection[2], &intersection_lon[2], &intersection_lat[2]);
+    intersection_lon[2] /= YAC_RAD;
+    intersection_lat[2] /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){intersections[0].lon,
-                                                         intersections[0].lon+40.0*YAC_RAD,
-                                                         intersections[0].lon+40.0*YAC_RAD,
-                                                         intersections[0].lon},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){39.0*YAC_RAD,
-                                                         39.0*YAC_RAD,
-                                                         50.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[0],
+                                     intersection_lon[0]+40.0,
+                                     intersection_lon[0]+40.0,
+                                     intersection_lon[0]},
+                          (double[]){40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0,20.0,-20.0},
+                          (double[]){ 39.0,39.0, 50.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ intersections[0].lon,
-                                                        -intersections[0].lon,
-                                                         intersections[1].lon,
-                                                         intersections[2].lon},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        40.0*YAC_RAD,
-                                                        40.0*YAC_RAD,
-                                                        intersections[2].lat},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[0],-intersection_lon[0],
+                                   intersection_lon[1],intersection_lon[2]},
+                          (double[]){40.0,40.0,40.0,intersection_lat[2]},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,LON_CIRCLE}, 4)},
       // number of reference cells
       1);
   }
@@ -2395,43 +1548,21 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          40.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){ 40.0,20.0,40.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        40.0*YAC_RAD},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 2},
-                           {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        40.0*YAC_RAD},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 2}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0},
+                          (double[]){ 40.0,40.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE}, 2),
+        generate_cell_deg((double[]){-20.0,20.0},
+                          (double[]){ 40.0,40.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE}, 2)},
       // number of reference cells
       2);
   }
@@ -2462,38 +1593,17 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          50.0*YAC_RAD,
-                                                          40.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){ 40.0,50.0,40.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        40.0*YAC_RAD,
-                                                        50.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,0.0},
+                          (double[]){40.0,40.0,50.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -2524,38 +1634,17 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 60.0*YAC_RAD,
-                                                          50.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){ 60.0,50.0,60.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        50.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,0.0},
+                          (double[]){60.0,60.0,50.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -2586,43 +1675,21 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 60.0*YAC_RAD,
-                                                          70.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){ 60.0,70.0,60.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 2},
-                           {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[2][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 2}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0},
+                          (double[]){60.0,60.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE}, 2),
+        generate_cell_deg((double[]){-20.0,20.0},
+                          (double[]){60.0,60.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE}, 2)},
       // number of reference cells
       2);
   }
@@ -2653,36 +1720,15 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){-40.0*YAC_RAD,
-                                                         -40.0*YAC_RAD,
-                                                         -60.0*YAC_RAD,
-                                                         -60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){-40.0*YAC_RAD,
-                                                         -50.0*YAC_RAD,
-                                                         -40.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){-40.0,-40.0,-60.0,-60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){-40.0,-50.0,-40.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                            .coordinates_y = (double[]){-40.0*YAC_RAD,
-                                                        -40.0*YAC_RAD,
-                                                        -50.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,0.0},
+                          (double[]){-40.0,-40.0,-50.0}, gc_edges, 3)},
       // number of reference cells
       1);
   }
@@ -2711,58 +1757,29 @@ int main (void) {
     */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                               .lat =  60.0*YAC_RAD},
-                                 .points[1] = {.lon =  14.9*YAC_RAD,
-                                               .lat =  60.0*YAC_RAD},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -15.0*YAC_RAD,
-                                               .lat =  59.0*YAC_RAD},
-                                 .points[1] = {.lon =  15.0*YAC_RAD,
-                                               .lat =  60.0*YAC_RAD},
-                                 .edge_type = GREAT_CIRCLE},
-                   &intersection))
+    if (!intersect(LAT_CIRCLE,   -20.0,60.0,14.9,60.0,
+                   GREAT_CIRCLE, -15.0,59.0,15.0,60.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                         60.0*YAC_RAD,
-                                                         40.0*YAC_RAD,
-                                                         40.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-15.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          15.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         45.0*YAC_RAD,
-                                                         60.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){60.0,60.0,40.0,40.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-15.0, 0.0,15.0},
+                          (double[]){59.0,45.0,60.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){intersection.lon,
-                                                         15.0*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                        -15.0*YAC_RAD},
-                            .coordinates_y = (double[]){intersection.lat,
-                                                        60.0*YAC_RAD,
-                                                        45.0*YAC_RAD,
-                                                        59.0*YAC_RAD},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon,15.0,0.0,-15.0},
+                          (double[]){intersection_lat,60.0,45.0,59.0},
+                          (enum yac_edge_type[]){
+                              LAT_CIRCLE,GREAT_CIRCLE,
+                              GREAT_CIRCLE,GREAT_CIRCLE}, 4)},
       // number of reference cells
       1);
   }
@@ -2788,70 +1805,37 @@ int main (void) {
     */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  58.5*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  58.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(LAT_CIRCLE,   -20.0, 59.0, 0.0, 59.0,
+                   GREAT_CIRCLE, -20.0, 58.5,20.0, 58.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  58.5*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  58.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(LAT_CIRCLE,   -20.0, 60.0, 0.0, 60.0,
+                   GREAT_CIRCLE, -20.0, 58.5,20.0, 58.5, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                         60.0*YAC_RAD,
-                                                         59.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){58.5*YAC_RAD,
-                                                         40.0*YAC_RAD,
-                                                         58.5*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){60.0,60.0,59.0,59.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){58.5,40.0,58.5}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ intersections[0].lon,
-                                                         intersections[1].lon,
-                                                        -intersections[1].lon,
-                                                        -intersections[0].lon},
-                            .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        59.0*YAC_RAD},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ intersection_lon[0],
+                                      intersection_lon[1],
+                                     -intersection_lon[1],
+                                     -intersection_lon[0]},
+                          (double[]){59.0,60.0,60.0,59.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,LAT_CIRCLE}, 4)},
       // number of reference cells
       1);
   }
@@ -2880,96 +1864,45 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .points[1] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 80.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 20.0,59.0,0.0,80.0,
+                   LAT_CIRCLE,  -20.0, 60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                 .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 20.0, 59.0,-20.0, 59.0,
+                   LAT_CIRCLE,  -20.0, 60.0, 0.0, 60.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         80.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){59.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){20.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        fabs(intersections[1].lon),
-                                                        -fabs(intersections[1].lon),
-                                                        -intersections[0].lon,
-                                                        -20.0*YAC_RAD},
-                            .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        59.0*YAC_RAD},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6},
-                           {.coordinates_x = (double[]){20.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        -intersections[0].lon,
-                                                        -20.0*YAC_RAD,
-                                                        -fabs(intersections[1].lon),
-                                                        fabs(intersections[1].lon)},
-                            .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        59.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){20.0,intersection_lon[0],
+                                     fabs(intersection_lon[1]),
+                                     -fabs(intersection_lon[1]),
+                                     -intersection_lon[0],-20.0},
+                          (double[]){59.0,60.0,60.0,60.0,60.0,59.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                            LAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE}, 6),
+        generate_cell_deg((double[]){20.0,intersection_lon[0],
+                                     -intersection_lon[0],-20.0,
+                                     -fabs(intersection_lon[1]),
+                                     fabs(intersection_lon[1])},
+                          (double[]){59.0,60.0,60.0,59.0,60.0,60.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE}, 6)},
       // number of reference cells
       2);
   }
@@ -2998,61 +1931,30 @@ int main (void) {
   */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .points[1] = {.lon =-20.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       &intersection))
+    if (!intersect(GREAT_CIRCLE, 20.0,59.0,-20.0,59.0,
+                   LAT_CIRCLE,  -20.0,60.0,0.0,60.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          20.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         50.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+                          (double[]){59.0,50.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ intersection.lon,
-                                                        -intersection.lon,
-                                                         20.0*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                        -20.0*YAC_RAD},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        59.0*YAC_RAD,
-                                                        50.0*YAC_RAD,
-                                                        59.0*YAC_RAD},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon,-intersection_lon,
+                                     20.0,0.0,-20.0},
+                          (double[]){60.0,60.0,59.0,50.0,59.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE,
+                            GREAT_CIRCLE,GREAT_CIRCLE}, 5)},
       // number of reference cells
       1);
   }
@@ -3081,72 +1983,33 @@ int main (void) {
   */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =-19.0*YAC_RAD,
-                                                   .lat = 19.0*YAC_RAD},
-                                     .points[1] = {.lon = 19.0*YAC_RAD,
-                                                   .lat = 19.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  20.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  20.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       &intersection))
+    if (!intersect(GREAT_CIRCLE, -19.0,19.0,19.0,19.0,
+                   LAT_CIRCLE,   -20.0,20.0, 0.0,20.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-19.0*YAC_RAD,
-                                                         -19.0*YAC_RAD,
-                                                          19.0*YAC_RAD,
-                                                          19.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 19.0*YAC_RAD,
-                                                         -19.0*YAC_RAD,
-                                                         -19.0*YAC_RAD,
-                                                          19.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 20.0,20.0,-20.0,-20.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-19.0,-19.0,19.0,19.0},
+                          (double[]){ 19.0,-19.0,-19.0,19.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-19.0*YAC_RAD,
-                                                         intersection.lon,
-                                                        -intersection.lon,
-                                                         19.0*YAC_RAD,
-                                                         19.0*YAC_RAD,
-                                                        -intersection.lon,
-                                                         intersection.lon,
-                                                        -19.0*YAC_RAD},
-                            .coordinates_y = (double[]){ 19.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                         19.0*YAC_RAD,
-                                                        -19.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                        -19.0*YAC_RAD},
-                            .coordinates_xyz = (double[8][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 8}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-19.0,intersection_lon,
+                                     -intersection_lon,19.0,19.0,
+                                     -intersection_lon,intersection_lon,-19.0},
+                          (double[]){19.0,20.0,20.0,19.0,
+                                     -19.0,-20.0,-20.0,-19.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                            GREAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,GREAT_CIRCLE}, 8)},
       // number of reference cells
       1);
   }
@@ -3175,55 +2038,28 @@ int main (void) {
     */
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -40.0*YAC_RAD,
-                                                   .lat =  45.0*YAC_RAD},
-                                     .points[1] = {.lon =   0.0*YAC_RAD,
-                                                   .lat =  45.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       &intersection))
+    if (!intersect(GREAT_CIRCLE, -40.0, 45.0, 0.0, 45.0,
+                   LON_CIRCLE,   -20.0, 40.0,-20.0, 60.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-40.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 45.0*YAC_RAD,
-                                                          45.0*YAC_RAD,
-                                                          55.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-40.0, 0.0,-20.0},
+                          (double[]){ 45.0,45.0,55.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                          0.0*YAC_RAD},
-                            .coordinates_y = (double[]){intersection.lat,
-                                                        55.0*YAC_RAD,
-                                                        45.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,-20.0,0.0},
+                          (double[]){intersection_lat,55.0,45.0},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -3255,38 +2091,17 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-10.0*YAC_RAD,
-                                                          10.0*YAC_RAD,
-                                                          10.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          30.0*YAC_RAD,
-                                                          50.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-10.0,10.0,10.0},
+                          (double[]){ 40.0,30.0,50.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-10.0*YAC_RAD,
-                                                         10.0*YAC_RAD,
-                                                         10.0*YAC_RAD},
-                            .coordinates_y = (double[]){40.0*YAC_RAD,
-                                                        50.0*YAC_RAD,
-                                                        40.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-10.0,10.0,10.0},
+                          (double[]){40.0,50.0,40.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -3316,67 +2131,35 @@ int main (void) {
   */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  61.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -20.0, 61.0,21.0, 59.0,
+                   LAT_CIRCLE,   -20.0, 60.0,20.0, 60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  61.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -20.0, 61.0,21.0, 59.0,
+                   LON_CIRCLE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          21.0*YAC_RAD,
-                                                          21.0*YAC_RAD},
-                             .coordinates_y = (double[]){61.0*YAC_RAD,
-                                                         80.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0,21.0,21.0},
+                          (double[]){61.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){20.0*YAC_RAD,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){20.0,intersection_lon[0],
+                                     intersection_lon[1]},
+                          (double[]){60.0,intersection_lat[0],
+                                     intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -3405,67 +2188,36 @@ int main (void) {
     */
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .points[1] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 30.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(LON_CIRCLE,     0.0,60.0,0.0,30.0,
+                   GREAT_CIRCLE, -20.0, 40.0,20.0, 40.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = intersections[0].lat},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 30.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  40.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    XYZtoLL(intersection[0], &intersection_lon[0], &intersection_lat[0]);
+    intersection_lon[0] /= YAC_RAD;
+    intersection_lat[0] /= YAC_RAD;
+    if (!intersect(GREAT_CIRCLE, 0.0,intersection_lat[0],20.0,30.0,
+                   LAT_CIRCLE, -20.0, 40.0,20.0, 40.0, intersection[1]))
       return EXIT_FAILURE;
+    XYZtoLL(intersection[1], &intersection_lon[1], &intersection_lat[1]);
+    intersection_lon[1] /= YAC_RAD;
+    intersection_lat[1] /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                           0.0*YAC_RAD},
-                             .coordinates_y = (double[]){30.0*YAC_RAD,
-                                                         30.0*YAC_RAD,
-                                                         intersections[0].lat},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-20.0,20.0, 0.0},
+                          (double[]){30.0,30.0,intersection_lat[0]},
+                          gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                         intersections[1].lon,
-                                                        -intersections[1].lon},
-                             .coordinates_y = (double[]){intersections[0].lat,
-                                                         40.0*YAC_RAD,
-                                                         40.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,intersection_lon[1],
+                                     -intersection_lon[1]},
+                          (double[]){intersection_lat[0],40.0,40.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -3494,164 +2246,67 @@ int main (void) {
     */
 
   {
-    struct point intersections[4];
+    double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -21.0, 59.0,21.0, 59.0,
+                   LON_CIRCLE,    20.0,40.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 70.0*YAC_RAD},
-                                     .points[1] = {.lon = 21.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 0.0,70.0,21.0,59.0,
+                   LON_CIRCLE,  20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 70.0*YAC_RAD},
-                                     .points[1] = {.lon = 21.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = -20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .points[1] = {.lon =  20.0*YAC_RAD,
-                                                   .lat =  60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+2))
+    if (!intersect(GREAT_CIRCLE, 0.0,70.0,21.0,59.0,
+                   LAT_CIRCLE, -20.0, 60.0,20.0, 60.0, intersection[2]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+3))
+    if (!intersect(GREAT_CIRCLE,-21.0, 59.0,21.0, 59.0,
+                   LAT_CIRCLE,    0.0,60.0,20.0,60.0, intersection[3]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 4; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-21.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          21.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         70.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-21.0, 0.0,21.0},
+                          (double[]){59.0,70.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                         intersections[2].lon,
-                                                         intersections[3].lon,
-                                                        -intersections[3].lon,
-                                                        -intersections[2].lon,
-                                                        -20.0*YAC_RAD,
-                                                        -20.0*YAC_RAD},
-                            .coordinates_y = (double[]){intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        intersections[1].lat,
-                                                        intersections[0].lat},
-                            .coordinates_xyz = (double[8][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 8},
-                           {.coordinates_x = (double[]){ 20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                         intersections[2].lon,
-                                                         intersections[3].lon,
-                                                        -intersections[3].lon,
-                                                        -intersections[2].lon,
-                                                        -20.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                        -intersections[3].lon,
-                                                         intersections[3].lon,},
-                            .coordinates_y = (double[]){intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        intersections[1].lat,
-                                                        intersections[0].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[10][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 10},
-                           {.coordinates_x = (double[]){ 20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                         intersections[2].lon,
-                                                        -intersections[2].lon,
-                                                        -20.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                        -intersections[3].lon,
-                                                         intersections[3].lon,},
-                            .coordinates_y = (double[]){intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        intersections[1].lat,
-                                                        intersections[0].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[8][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 8}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
+                                     intersection_lon[3],-intersection_lon[3],
+                                     -intersection_lon[2],-20.0,-20.0},
+                          (double[]){intersection_lat[0],intersection_lat[1],
+                                     60.0,60.0,60.0,60.0,intersection_lat[1],
+                                     intersection_lat[0]},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                            LON_CIRCLE,GREAT_CIRCLE}, 8),
+        generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
+                                     intersection_lon[3],-intersection_lon[3],
+                                     -intersection_lon[2],-20.0,-20.0,
+                                     -intersection_lon[3],intersection_lon[3]},
+                          (double[]){intersection_lat[0],intersection_lat[1],
+                                     60.0,60.0,60.0,60.0,intersection_lat[1],
+                                     intersection_lat[0],60.0,60.0},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            LAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,
+                            LON_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE}, 10),
+        generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
+                                     -intersection_lon[2],-20.0,-20.0,
+                                     -intersection_lon[3],intersection_lon[3]},
+                          (double[]){intersection_lat[0],intersection_lat[1],
+                                     60.0,60.0,intersection_lat[1],
+                                     intersection_lat[0],60.0,60.0},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE,
+                            LAT_CIRCLE,GREAT_CIRCLE}, 8)},
       // number of reference cells
       3);
   }
@@ -3681,134 +2336,63 @@ int main (void) {
     */
 
   {
-    struct point intersections[3];
+    double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 70.0*YAC_RAD},
-                                     .points[1] = {.lon = 21.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .points[1] = {.lon = 25.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 0.0,70.0,21.0,59.0,
+                   LAT_CIRCLE,   0.0,60.0,25.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .points[1] = {.lon = 25.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE,-21.0,59.0,21.0,59.0,
+                   LAT_CIRCLE,    0.0,60.0,25.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = intersections[0].lon,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .points[1] = {.lon = intersections[0].lon,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+2))
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
+    if (!intersect(GREAT_CIRCLE, -21.0, 59.0,21.0, 59.0,
+                   LON_CIRCLE,   intersection_lon[0],60.0,intersection_lon[0],
+                                 40.0, intersection[2]))
       return EXIT_FAILURE;
+    XYZtoLL(intersection[2], &intersection_lon[2], &intersection_lat[2]);
+    intersection_lon[2] /= YAC_RAD;
+    intersection_lat[2] /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-intersections[0].lon,
-                                                          intersections[0].lon,
-                                                          intersections[0].lon,
-                                                         -intersections[0].lon},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-21.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          21.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         70.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-intersection_lon[0],intersection_lon[0],
+                                     intersection_lon[0],-intersection_lon[0]},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-21.0, 0.0,21.0},
+                          (double[]){59.0,70.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ intersections[2].lon,
-                                                         intersections[0].lon,
-                                                         intersections[1].lon,
-                                                        -intersections[1].lon,
-                                                        -intersections[0].lon,
-                                                        -intersections[2].lon},
-                            .coordinates_y = (double[]){intersections[2].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        intersections[2].lat},
-                            .coordinates_xyz = (double[9][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6},
-                           {.coordinates_x = (double[]){ intersections[2].lon,
-                                                         intersections[0].lon,
-                                                         intersections[1].lon,
-                                                        -intersections[1].lon,
-                                                        -intersections[0].lon,
-                                                        -intersections[2].lon,
-                                                        -intersections[1].lon,
-                                                         intersections[1].lon},
-                            .coordinates_y = (double[]){intersections[2].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        intersections[2].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[8][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 8},
-                           {.coordinates_x = (double[]){ intersections[2].lon,
-                                                         intersections[0].lon,
-                                                        -intersections[0].lon,
-                                                        -intersections[2].lon,
-                                                        -intersections[1].lon,
-                                                         intersections[1].lon},
-                            .coordinates_y = (double[]){intersections[2].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD,
-                                                        intersections[2].lat,
-                                                        60.0*YAC_RAD,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
+                                     intersection_lon[1],-intersection_lon[1],
+                                     -intersection_lon[0],-intersection_lon[2]},
+                          (double[]){intersection_lat[2],60.0,60.0,60.0,60.0,
+                                     intersection_lat[2]},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            LON_CIRCLE,GREAT_CIRCLE}, 6),
+        generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
+                                     intersection_lon[1],-intersection_lon[1],
+                                     -intersection_lon[0],-intersection_lon[2],
+                                     -intersection_lon[1],intersection_lon[1]},
+                          (double[]){intersection_lat[2],60.0,60.0,60.0,60.0,
+                                     intersection_lat[2],60.0,60.0},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,LAT_CIRCLE,LAT_CIRCLE,
+                            LAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE,
+                            LAT_CIRCLE,GREAT_CIRCLE}, 8),
+        generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
+                                     -intersection_lon[0],-intersection_lon[2],
+                                     -intersection_lon[1],intersection_lon[1]},
+                          (double[]){intersection_lat[2],60.0,60.0,
+                                     intersection_lat[2],60.0,60.0},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE}, 6)},
       // number of reference cells
       3);
   }
@@ -3837,92 +2421,43 @@ int main (void) {
   */
 
   {
-    struct point intersections[3];
+    double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 21.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .points[1] = {.lon =-21.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 21.0,59.0,-21.0,59.0,
+                   LAT_CIRCLE,   0.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .points[1] = {.lon = -21.0*YAC_RAD,
-                                                   .lat =  59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 21.0, 59.0,-21.0, 59.0,
+                   LON_CIRCLE,   20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 50.0*YAC_RAD},
-                                     .points[1] = {.lon = 21.0*YAC_RAD,
-                                                   .lat = 59.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 40.0*YAC_RAD},
-                                     .points[1] = {.lon = 20.0*YAC_RAD,
-                                                   .lat = 60.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+2))
+    if (!intersect(GREAT_CIRCLE, 0.0,50.0,21.0,59.0,
+                   LON_CIRCLE,  20.0,40.0,20.0,60.0, intersection[2]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 3; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                          20.0*YAC_RAD,
-                                                         -20.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 40.0*YAC_RAD,
-                                                          40.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                          60.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-21.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                          21.0*YAC_RAD},
-                             .coordinates_y = (double[]){59.0*YAC_RAD,
-                                                         50.0*YAC_RAD,
-                                                         59.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+                          (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-21.0, 0.0,21.0},
+                          (double[]){59.0,50.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ intersections[0].lon,
-                                                         20.0*YAC_RAD,
-                                                         20.0*YAC_RAD,
-                                                          0.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                        -20.0*YAC_RAD,
-                                                        -intersections[0].lon},
-                            .coordinates_y = (double[]){60.0*YAC_RAD,
-                                                        intersections[1].lat,
-                                                        intersections[2].lat,
-                                                        50.0*YAC_RAD,
-                                                        intersections[2].lat,
-                                                        intersections[1].lat,
-                                                        60.0*YAC_RAD},
-                            .coordinates_xyz = (double[7][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 7}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[0],20.0,20.0,0.0,-20.0,
+                                     -20.0,-intersection_lon[0]},
+                          (double[]){60.0,intersection_lat[1],
+                                     intersection_lat[2],50.0,
+                                     intersection_lat[2],intersection_lat[1],
+                                     60.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE,
+                            GREAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE,
+                            LAT_CIRCLE}, 7)},
       // number of reference cells
       1);
   }
@@ -3941,7 +2476,7 @@ int main (void) {
   /* cell b (circle around a pole; bigger than cell a)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -3951,58 +2486,24 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5},
-                            {.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 80.0*YAC_RAD,
-                                                          80.0*YAC_RAD,
-                                                          80.0*YAC_RAD,
-                                                          80.0*YAC_RAD,
-                                                          80.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5),
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 80.0,80.0,80.0,80.0,80.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5)},
       // number of reference cells
       1);
   }
@@ -4013,7 +2514,7 @@ int main (void) {
   /* cell a (circle around a pole)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -4022,7 +2523,7 @@ int main (void) {
   /* cell b (circle around a pole; same size as cell a)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -4032,58 +2533,24 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5},
-                            {.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5),
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5)},
       // number of reference cells
       1);
   }
@@ -4094,7 +2561,7 @@ int main (void) {
   /* cell a (circle around a pole)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -4103,7 +2570,7 @@ int main (void) {
   /* cell b (circle around different pole than cell a)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -4113,46 +2580,20 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5},
-                            {.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){-85.0*YAC_RAD,
-                                                         -85.0*YAC_RAD,
-                                                         -85.0*YAC_RAD,
-                                                         -85.0*YAC_RAD,
-                                                         -85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5),
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){-85.0,-85.0,-85.0,-85.0,-85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                             .coordinates_y = NULL,
-                             .coordinates_xyz = NULL,
-                             .edge_type = NULL,
-                             .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4163,7 +2604,7 @@ int main (void) {
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -4174,7 +2615,7 @@ int main (void) {
 
         ____
        /    \
-      /      \  
+      /      \
      *        *
       \      /
        \____/
@@ -4184,64 +2625,24 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5},
-                            {.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                         120.0*YAC_RAD,
-                                                         180.0*YAC_RAD,
-                                                         240.0*YAC_RAD,
-                                                         300.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[6][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE},
-                             .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5),
+        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                            GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}, 6)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                         60.0*YAC_RAD,
-                                                        120.0*YAC_RAD,
-                                                        180.0*YAC_RAD,
-                                                        240.0*YAC_RAD,
-                                                        300.0*YAC_RAD},
-                            .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                         85.0*YAC_RAD,
-                                                         85.0*YAC_RAD,
-                                                         85.0*YAC_RAD,
-                                                         85.0*YAC_RAD,
-                                                         85.0*YAC_RAD},
-                            .coordinates_xyz = (double[6][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE,
+                            GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE}, 6)},
       // number of reference cells
       1);
   }
@@ -4252,7 +2653,7 @@ int main (void) {
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
-      /      \  
+      /      \
      ;        ;
       \      /
        '-..-'
@@ -4263,7 +2664,7 @@ int main (void) {
 
         ____
        /    \
-      /      \  
+      /      \
      *        *
       \      /
        \____/
@@ -4271,112 +2672,54 @@ int main (void) {
 
   {
 
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 85.5*YAC_RAD},
-                                     .points[1] = {.lon = 30.0*YAC_RAD,
-                                                   .lat = 85.5*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 85.0*YAC_RAD},
-                                     .points[1] = {.lon = 60.0*YAC_RAD,
-                                                   .lat = 85.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(LAT_CIRCLE,   0.0,85.5,30.0,85.5,
+                   GREAT_CIRCLE, 0.0,85.0,60.0,85.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 30.0*YAC_RAD,
-                                                   .lat = 85.5*YAC_RAD},
-                                     .points[1] = {.lon = 60.0*YAC_RAD,
-                                                   .lat = 85.5*YAC_RAD},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 85.0*YAC_RAD},
-                                     .points[1] = {.lon = 60.0*YAC_RAD,
-                                                   .lat = 85.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(LAT_CIRCLE,  30.0,85.5,60.0,85.5,
+                   GREAT_CIRCLE, 0.0,85.0,60.0,85.0, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          72.0*YAC_RAD,
-                                                         144.0*YAC_RAD,
-                                                         216.0*YAC_RAD,
-                                                         288.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.5*YAC_RAD,
-                                                          85.5*YAC_RAD,
-                                                          85.5*YAC_RAD,
-                                                          85.5*YAC_RAD,
-                                                          85.5*YAC_RAD},
-                             .coordinates_xyz = (double[5][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE,
-                                                                 LAT_CIRCLE},
-                             .num_corners = 5},
-                            {.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                          60.0*YAC_RAD,
-                                                         120.0*YAC_RAD,
-                                                         180.0*YAC_RAD,
-                                                         240.0*YAC_RAD,
-                                                         300.0*YAC_RAD},
-                             .coordinates_y = (double[]){ 85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD,
-                                                          85.0*YAC_RAD},
-                             .coordinates_xyz = (double[6][3]){{-1}},
-                             .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE,
-                                                                 GREAT_CIRCLE},
-                             .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+                          (double[]){ 85.5,85.5,85.5,85.5,85.5},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE,
+                            LAT_CIRCLE, LAT_CIRCLE}, 5),
+        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+                          (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                            GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}, 6)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x =
-                             (double[]){intersections[0].lon+60.0*0.0*YAC_RAD,
-                                        intersections[1].lon+60.0*0.0*YAC_RAD,
-                                        intersections[0].lon+60.0*1.0*YAC_RAD,
-                                        intersections[1].lon+60.0*1.0*YAC_RAD,
-                                        intersections[0].lon+60.0*2.0*YAC_RAD,
-                                        intersections[1].lon+60.0*2.0*YAC_RAD,
-                                        intersections[0].lon+60.0*3.0*YAC_RAD,
-                                        intersections[1].lon+60.0*3.0*YAC_RAD,
-                                        intersections[0].lon+60.0*4.0*YAC_RAD,
-                                        intersections[1].lon+60.0*4.0*YAC_RAD,
-                                        intersections[0].lon+60.0*5.0*YAC_RAD,
-                                        intersections[1].lon+60.0*5.0*YAC_RAD},
-                            .coordinates_y = (double[]){ 85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD,
-                                                         85.5*YAC_RAD},
-                            .coordinates_xyz = (double[12][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 12}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[0]+60.0*0.0,
+                                     intersection_lon[1]+60.0*0.0,
+                                     intersection_lon[0]+60.0*1.0,
+                                     intersection_lon[1]+60.0*1.0,
+                                     intersection_lon[0]+60.0*2.0,
+                                     intersection_lon[1]+60.0*2.0,
+                                     intersection_lon[0]+60.0*3.0,
+                                     intersection_lon[1]+60.0*3.0,
+                                     intersection_lon[0]+60.0*4.0,
+                                     intersection_lon[1]+60.0*4.0,
+                                     intersection_lon[0]+60.0*5.0,
+                                     intersection_lon[1]+60.0*5.0},
+                          (double[]){85.5,85.5,85.5,85.5,85.5,85.5,85.5,85.5,
+                                     85.5,85.5,85.5,85.5},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE},
+                          12)},
       // number of reference cells
       1);
   }
@@ -4408,34 +2751,14 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){355.0*YAC_RAD,
-                                                         360.0*YAC_RAD,
-                                                         360.0*YAC_RAD,
-                                                         355.0*YAC_RAD},
-                             .coordinates_y = (double[]){  0.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                           5.0*YAC_RAD,
-                                                           5.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){240.0*YAC_RAD,
-                                                         250.0*YAC_RAD,
-                                                         250.0*YAC_RAD,
-                                                         240.0*YAC_RAD},
-                             .coordinates_y = (double[]){-10.0*YAC_RAD,
-                                                         -10.0*YAC_RAD,
-                                                           0.0*YAC_RAD,
-                                                           0.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){355.0,360.0,360.0,355.0},
+                          (double[]){  0.0, 0.0, 5.0, 5.0}, gc_edges, 4),
+        generate_cell_deg((double[]){240.0,250.0,250.0,240.0},
+                          (double[]){-10.0,-10.0, 0.0, 0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4467,32 +2790,14 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 2.0*YAC_RAD,
-                                                          2.0*YAC_RAD,
-                                                          4.0*YAC_RAD},
-                             .coordinates_y = (double[]){-1.0*YAC_RAD,
-                                                          1.0*YAC_RAD,
-                                                          1.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){0.0*YAC_RAD,
-                                                         2.0*YAC_RAD,
-                                                         2.0*YAC_RAD,
-                                                         0.0*YAC_RAD},
-                             .coordinates_y = (double[]){0.0*YAC_RAD,
-                                                         0.0*YAC_RAD,
-                                                         2.0*YAC_RAD,
-                                                         2.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 2.0,2.0,4.0},
+                          (double[]){-1.0,1.0,1.0}, gc_edges, 3),
+        generate_cell_deg((double[]){0.0,2.0,2.0,0.0},
+                          (double[]){0.0,0.0,2.0,2.0}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4502,55 +2807,28 @@ int main (void) {
 #endif
 
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.0*YAC_RAD,
-                                                   .lat = 90.0*YAC_RAD},
-                                     .points[1] = {.lon =  1.0*YAC_RAD,
-                                                   .lat = 80.0*YAC_RAD},
-                                     .edge_type = LON_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0*YAC_RAD,
-                                                   .lat = 85.0*YAC_RAD},
-                                     .points[1] = {.lon =  5.0*YAC_RAD,
-                                                   .lat = 85.0*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       &intersection))
+    if (!intersect(LON_CIRCLE,   1.0,90.0,1.0,80.0,
+                   GREAT_CIRCLE, 0.0,85.0,5.0,85.0, intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*YAC_RAD,
-                                                         180.0*YAC_RAD,
-                                                           5.0*YAC_RAD},
-                             .coordinates_y = (double[]){85.0*YAC_RAD,
-                                                         90.0*YAC_RAD,
-                                                         85.0*YAC_RAD},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){ 1.0*YAC_RAD,
-                                                         -5.0*YAC_RAD,
-                                                         -5.0*YAC_RAD,
-                                                          1.0*YAC_RAD},
-                             .coordinates_y = (double[]){80.0*YAC_RAD,
-                                                         80.0*YAC_RAD,
-                                                         90.0*YAC_RAD,
-                                                         90.0*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){  0.0,180.0, 5.0},
+                          (double[]){85.0,90.0,85.0}, gc_edges, 3),
+        generate_cell_deg((double[]){ 1.0,-5.0,-5.0,1.0},
+                          (double[]){80.0,80.0,90.0,90.0}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){1.0*YAC_RAD,
-                                                        0.0*YAC_RAD,
-                                                        0.0*YAC_RAD},
-                            .coordinates_y = (double[]){intersection.lat,
-                                                        85.0*YAC_RAD,
-                                                        90.0*YAC_RAD},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){1.0,0.0,0.0},
+                          (double[]){intersection_lat,85.0,90.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -4561,97 +2839,70 @@ int main (void) {
 
   {
 
-    struct point intersections[4];
+    double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
-                                                   .lat = -0.88357293382212931387},
-                                     .points[1] = {.lon =  0.49087385212340517437,
-                                                   .lat = -0.88357293382212931387},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.47953965147452792817,
-                                                   .lat = -0.90109638077934106626},
-                                     .points[1] = {.lon =  0.46519399935013672209,
-                                                   .lat = -0.88122392525212978054},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(LAT_CIRCLE,   0.46633015951723494341,-0.88357293382212931387,
+                                 0.49087385212340517437,-0.88357293382212931387,
+                   GREAT_CIRCLE, 0.47953965147452792817,-0.90109638077934106626,
+                                 0.46519399935013672209,-0.88122392525212978054,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
-                                                   .lat = -0.88357293382212931387},
-                                     .points[1] = {.lon =  0.46633015951723494341,
-                                                   .lat = -0.85902924121595902740},
-                                     .edge_type = LON_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.47953965147452792817,
-                                                   .lat = -0.90109638077934106626},
-                                     .points[1] = {.lon =  0.46519399935013672209,
-                                                   .lat = -0.88122392525212978054},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(LON_CIRCLE,   0.46633015951723494341,-0.88357293382212931387,
+                                 0.46633015951723494341,-0.85902924121595902740,
+                   GREAT_CIRCLE, 0.47953965147452792817,-0.90109638077934106626,
+                                 0.46519399935013672209,-0.88122392525212978054,
+                   intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
-                                                   .lat = -0.88357293382212931387},
-                                     .points[1] = {.lon =  0.46633015951723494341,
-                                                   .lat = -0.85902924121595902740},
-                                     .edge_type = LON_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.50100250912415544846,
-                                                   .lat = -0.88440597750634275531},
-                                     .points[1] = {.lon =  0.46519399935013672209,
-                                                   .lat = -0.88122392525212978054},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+2))
+    if (!intersect(LON_CIRCLE,   0.46633015951723494341,-0.88357293382212931387,
+                                 0.46633015951723494341,-0.85902924121595902740,
+                   GREAT_CIRCLE, 0.50100250912415544846,-0.88440597750634275531,
+                                 0.46519399935013672209,-0.88122392525212978054,
+                   intersection[2]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.49087385212340517437,
-                                                   .lat = -0.88357293382212931387},
-                                     .points[1] = {.lon =  0.49087385212340517437,
-                                                   .lat = -0.85902924121595902740},
-                                     .edge_type = LON_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.50100250912415544846,
-                                                   .lat = -0.88440597750634275531},
-                                     .points[1] = {.lon =  0.46519399935013672209,
-                                                   .lat = -0.88122392525212978054},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+3))
+    if (!intersect(LON_CIRCLE,   0.49087385212340517437,-0.88357293382212931387,
+                                 0.49087385212340517437,-0.85902924121595902740,
+                   GREAT_CIRCLE, 0.50100250912415544846,-0.88440597750634275531,
+                                 0.46519399935013672209,-0.88122392525212978054,
+                   intersection[3]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 4; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 0.46633015951723494341,
-                                                          0.49087385212340517437,
-                                                          0.49087385212340517437,
-                                                          0.46633015951723494341},
-                             .coordinates_y = (double[]){-0.88357293382212931387,
-                                                         -0.88357293382212931387,
-                                                         -0.85902924121595902740,
-                                                         -0.85902924121595902740},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){ 0.47953965147452792817,
-                                                          0.50100250912415544846,
-                                                          0.46519399935013672209},
-                             .coordinates_y = (double[]){-0.90109638077934106626,
-                                                         -0.88440597750634275531,
-                                                         -0.88122392525212978054},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 0.46633015951723494341,
+                                      0.49087385212340517437,
+                                      0.49087385212340517437,
+                                      0.46633015951723494341},
+                          (double[]){-0.88357293382212931387,
+                                     -0.88357293382212931387,
+                                     -0.85902924121595902740,
+                                     -0.85902924121595902740}, latlon_edges, 4),
+        generate_cell_deg((double[]){ 0.47953965147452792817,
+                                      0.50100250912415544846,
+                                      0.46519399935013672209},
+                          (double[]){-0.90109638077934106626,
+                                     -0.88440597750634275531,
+                                     -0.88122392525212978054}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.49087385212340517437,
-                                                        intersections[0].lon,
-                                                        0.46633015951723494341,
-                                                        0.46633015951723494341,
-                                                        0.49087385212340517437},
-                            .coordinates_y = (double[]){-0.88357293382212931387,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[2].lat,
-                                                        intersections[3].lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.49087385212340517437,
+                                     intersection_lon[0],
+                                     0.46633015951723494341,
+                                     0.46633015951723494341,
+                                     0.49087385212340517437},
+                          (double[]){-0.88357293382212931387,
+                                     intersection_lat[0],
+                                     intersection_lat[1],
+                                     intersection_lat[2],
+                                     intersection_lat[3]},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE,
+                            GREAT_CIRCLE,LON_CIRCLE}, 5)},
       // number of reference cells
       1);
   }
@@ -4662,95 +2913,40 @@ int main (void) {
 
   {
 
-    struct point intersections[4];
+    double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*YAC_RAD,
-                                                   .lat = -89.75*YAC_RAD},
-                                     .points[1] = {.lon = 180.25*YAC_RAD,
-                                                   .lat = -89.50*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 180.2*YAC_RAD,
-                                                   .lat = -89.6*YAC_RAD},
-                                     .points[1] = {.lon = 180.3*YAC_RAD,
-                                                   .lat = -89.6*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 180.25,-89.75,180.25,-89.50,
+                   GREAT_CIRCLE, 180.2,-89.6,180.3,-89.6, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*YAC_RAD,
-                                                   .lat = -89.75*YAC_RAD},
-                                     .points[1] = {.lon = 180.25*YAC_RAD,
-                                                   .lat = -89.50*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 180.3*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .points[1] = {.lon = 180.2*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!intersect(GREAT_CIRCLE, 180.25,-89.75,180.25,-89.50,
+                   GREAT_CIRCLE, 180.3,-89.5,180.2,-89.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .points[1] = {.lon = 180.00*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 180.3*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .points[1] = {.lon = 180.2*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                         intersections+2))
+    if (!intersect(GREAT_CIRCLE, 180.25,-89.5,180.00,-89.5,
+                   GREAT_CIRCLE, 180.3,-89.5,180.2,-89.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .points[1] = {.lon = 180.00*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon = 180.2*YAC_RAD,
-                                                   .lat = -89.5*YAC_RAD},
-                                     .points[1] = {.lon = 180.2*YAC_RAD,
-                                                   .lat = -89.6*YAC_RAD},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+3))
+    if (!intersect(GREAT_CIRCLE, 180.25,-89.5,180.00,-89.5,
+                   GREAT_CIRCLE, 180.2,-89.5,180.2,-89.6, intersection[3]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 4; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){180.2*YAC_RAD,
-                                                         180.3*YAC_RAD,
-                                                         180.3*YAC_RAD,
-                                                         180.2*YAC_RAD},
-                             .coordinates_y = (double[]){-89.6*YAC_RAD,
-                                                         -89.6*YAC_RAD,
-                                                         -89.5*YAC_RAD,
-                                                         -89.5*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){180.00*YAC_RAD,
-                                                         180.25*YAC_RAD,
-                                                         180.25*YAC_RAD,
-                                                         180.00*YAC_RAD},
-                             .coordinates_y = (double[]){-89.75*YAC_RAD,
-                                                         -89.75*YAC_RAD,
-                                                         -89.50*YAC_RAD,
-                                                         -89.50*YAC_RAD},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){180.2,180.3,180.3,180.2},
+                          (double[]){-89.6,-89.6,-89.5,-89.5}, gc_edges, 4),
+        generate_cell_deg((double[]){180.00,180.25,180.25,180.00},
+                          (double[]){-89.75,-89.75,-89.50,-89.50}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){180.2*YAC_RAD,
-                                                        180.25*YAC_RAD,
-                                                        180.25*YAC_RAD,
-                                                        intersections[2].lon,
-                                                        180.20*YAC_RAD},
-                            .coordinates_y = (double[]){-89.6*YAC_RAD,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat,
-                                                        intersections[2].lat,
-                                                        intersections[3].lat},
-                            .coordinates_xyz = (double[5][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 5}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){180.2,180.25,180.25,
+                                     intersection_lon[2],180.20},
+                          (double[]){-89.6,intersection_lat[0],
+                                     intersection_lat[1],intersection_lat[2],
+                                     intersection_lat[3]}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -4760,82 +2956,70 @@ int main (void) {
 #endif
 
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.20264093770234,
-                                                   .lat = -0.76085447079128},
-                                     .points[1] = {.lon =  1.22718463030851,
-                                                   .lat = -0.76085447079128},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  1.20552692320133,
-                                                   .lat = -0.76075226373764},
-                                     .points[1] = {.lon =  1.30774719967050,
-                                                   .lat = -0.76075226373764},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(LAT_CIRCLE,   1.20264093770234/YAC_RAD,
+                                -0.76085447079128/YAC_RAD,
+                                 1.22718463030851/YAC_RAD,
+                                -0.76085447079128/YAC_RAD,
+                   GREAT_CIRCLE, 1.20552692320133/YAC_RAD,
+                                -0.76075226373764/YAC_RAD,
+                                 1.30774719967050/YAC_RAD,
+                                -0.76075226373764/YAC_RAD, intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.20264093770234,
-                                                   .lat = -0.76085447079128},
-                                     .points[1] = {.lon =  1.22718463030851,
-                                                   .lat = -0.76085447079128},
-                                     .edge_type = LAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  1.20552692320133,
-                                                   .lat = -0.76075226373764},
-                                     .points[1] = {.lon =  1.25663706143592,
-                                                   .lat = -0.82925269516665},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(LAT_CIRCLE,   1.20264093770234/YAC_RAD,
+                                -0.76085447079128/YAC_RAD,
+                                 1.22718463030851/YAC_RAD,
+                                -0.76085447079128/YAC_RAD,
+                   GREAT_CIRCLE, 1.20552692320133/YAC_RAD,
+                                -0.76075226373764/YAC_RAD,
+                                 1.25663706143592/YAC_RAD,
+                                -0.82925269516665/YAC_RAD, intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){{.coordinates_x = (double[]){1.20264093770234,
-                                                         1.22718463030851,
-                                                         1.22718463030851,
-                                                         1.20264093770234},
-                             .coordinates_y = (double[]){-0.76085447079128,
-                                                         -0.76085447079128,
-                                                         -0.73631077818511,
-                                                         -0.73631077818511},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){1.20552692320133,
-                                                         1.25663706143592,
-                                                         1.30774719967050},
-                             .coordinates_y = (double[]){-0.76075226373764,
-                                                         -0.82925269516665,
-                                                         -0.76075226373763},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){ 1.20264093770234/YAC_RAD,
+                                      1.22718463030851/YAC_RAD,
+                                      1.22718463030851/YAC_RAD,
+                                      1.20264093770234/YAC_RAD},
+                          (double[]){-0.76085447079128/YAC_RAD,
+                                     -0.76085447079128/YAC_RAD,
+                                     -0.73631077818511/YAC_RAD,
+                                     -0.73631077818511/YAC_RAD},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){ 1.20552692320133/YAC_RAD,
+                                      1.25663706143592/YAC_RAD,
+                                      1.30774719967050/YAC_RAD},
+                          (double[]){-0.76075226373764/YAC_RAD,
+                                     -0.82925269516665/YAC_RAD,
+                                     -0.76075226373763/YAC_RAD}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){1.20552692320133,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){-0.76075226373764,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3},
-                           {.coordinates_x = (double[]){1.20552692320133,
-                                                        intersections[0].lon,
-                                                        1.22718463030851,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){-0.76075226373764,
-                                                        intersections[0].lat,
-                                                        -0.76085447079128,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
+                                     intersection_lon[0], intersection_lon[1]},
+                          (double[]){-0.76075226373764/YAC_RAD,
+                                     intersection_lat[0], intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE}, 3),
+        generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
+                                     intersection_lon[0],
+                                     1.22718463030851/YAC_RAD,
+                                     intersection_lon[1]},
+                          (double[]){-0.76075226373764/YAC_RAD,
+                                     intersection_lat[0],
+                                     -0.76085447079128/YAC_RAD,
+                                     intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,
+                            LAT_CIRCLE,GREAT_CIRCLE}, 4)},
       // number of reference cells
       2);
   }
@@ -4849,22 +3033,14 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0, 0, 0, 0},
-                             .coordinates_y = (double[]){0, 0, 0, 0},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){0, 0, 0},
-                             .coordinates_y = (double[]){0, 0, 0},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){0, 0, 0, 0},
+                          (double[]){0, 0, 0, 0}, latlon_edges, 4),
+        generate_cell_deg((double[]){0, 0, 0},
+                          (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4876,32 +3052,26 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.1415926372157803,
-                                                          0.9682712007396151,
-                                                         -1.8849555862661402},
-                             .coordinates_y = (double[]){-1.5418135425481947,
-                                                         -1.5707963262077691,
-                                                         -1.5418135428532602},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){1.2517283229146832,
-                                                         1.2762720155208536,
-                                                         1.2762720155208536,
-                                                         1.2517283229146832},
-                             .coordinates_y = (double[]){-1.5707963267948966,
-                                                         -1.5707963267948966,
-                                                         -1.5462526341887264,
-                                                         -1.5462526341887264},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){3.1415926372157803/YAC_RAD,
+                                     0.9682712007396151/YAC_RAD,
+                                     -1.8849555862661402/YAC_RAD},
+                          (double[]){-1.5418135425481947/YAC_RAD,
+                                     -1.5707963262077691/YAC_RAD,
+                                     -1.5418135428532602/YAC_RAD},
+                          gc_edges, 3),
+        generate_cell_deg((double[]){1.2517283229146832/YAC_RAD,
+                                     1.2762720155208536/YAC_RAD,
+                                     1.2762720155208536/YAC_RAD,
+                                     1.2517283229146832/YAC_RAD},
+                          (double[]){-1.5707963267948966/YAC_RAD,
+                                     -1.5707963267948966/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4910,76 +3080,67 @@ int main (void) {
   printf ("\n 14.8) example take from ICON_toy \n\n");
 #endif
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.9682712007396151,
-                                                   .lat = -1.5707963262077691},
-                                     .points[1] = {.lon =  3.1415926372157803,
-                                                   .lat = -1.5418135425481947},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  3.1170489609836229,
-                                                   .lat = -1.5462526341887264},
-                                     .points[1] = {.lon =  3.1415926535897931,
-                                                   .lat = -1.5462526341887264},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 0.9682712007396151/YAC_RAD,
+                                -1.5707963262077691/YAC_RAD,
+                                 3.1415926372157803/YAC_RAD,
+                                -1.5418135425481947/YAC_RAD,
+                   LAT_CIRCLE,   3.1170489609836229/YAC_RAD,
+                                -1.5462526341887264/YAC_RAD,
+                                 3.1415926535897931/YAC_RAD,
+                                -1.5462526341887264/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -1.8849555862661402,
-                                                   .lat = -1.5418135428532602},
-                                     .points[1] = {.lon =  3.1415926372157803,
-                                                   .lat = -1.5418135425481947},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  3.1415926535897931,
-                                                   .lat = -1.5462526341887264},
-                                     .points[1] = {.lon =  3.1415926535897931,
-                                                   .lat = -1.5217089415825560},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -1.8849555862661402/YAC_RAD,
+                                 -1.5418135428532602/YAC_RAD,
+                                  3.1415926372157803/YAC_RAD,
+                                 -1.5418135425481947/YAC_RAD,
+                   LON_CIRCLE,    3.1415926535897931/YAC_RAD,
+                                 -1.5462526341887264/YAC_RAD,
+                                  3.1415926535897931/YAC_RAD,
+                                  -1.5217089415825560/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.1415926372157803,
-                                                          0.9682712007396151,
-                                                         -1.8849555862661402},
-                             .coordinates_y = (double[]){-1.5418135425481947,
-                                                         -1.5707963262077691,
-                                                         -1.5418135428532602},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){ 3.1170489609836229,
-                                                          3.1415926535897931,
-                                                          3.1415926535897931,
-                                                          3.1170489609836229},
-                             .coordinates_y = (double[]){-1.5462526341887264,
-                                                         -1.5462526341887264,
-                                                         -1.5217089415825560,
-                                                         -1.5217089415825560},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
+                                      0.9682712007396151/YAC_RAD,
+                                     -1.8849555862661402/YAC_RAD},
+                          (double[]){-1.5418135425481947/YAC_RAD,
+                                     -1.5707963262077691/YAC_RAD,
+                                     -1.5418135428532602/YAC_RAD}, gc_edges, 3),
+        generate_cell_deg((double[]){ 3.1170489609836229/YAC_RAD,
+                                      3.1415926535897931/YAC_RAD,
+                                      3.1415926535897931/YAC_RAD,
+                                      3.1170489609836229/YAC_RAD},
+                          (double[]){-1.5462526341887264/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD,
+                                     -1.5217089415825560/YAC_RAD,
+                                     -1.5217089415825560/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 3.1415926535897931,
-                                                        intersections[0].lon,
-                                                         3.1415926372157803,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){-1.5462526341887264,
-                                                        intersections[0].lat,
-                                                        -1.5418135425481947,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 4},
-                           {.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
+                                      intersection_lon[0],
+                                      3.1415926372157803/YAC_RAD,
+                                      intersection_lon[1]},
+                          (double[]){-1.5462526341887264/YAC_RAD,
+                                      intersection_lat[0],
+                                     -1.5418135425481947/YAC_RAD,
+                                      intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,
+                            GREAT_CIRCLE,LON_CIRCLE}, 4),
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
   }
@@ -4988,68 +3149,59 @@ int main (void) {
   printf ("\n 14.9) example example take from ICON_toy \n\n");
 #endif
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -1.2564300972590368,
-                                                   .lat =  1.5418206553283160},
-                                     .points[1] = {.lon =  1.2277260313871721,
-                                                   .lat =  1.5707871564758291},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0000000000000000,
-                                                   .lat =  1.5462526341887264},
-                                     .points[1] = {.lon =  0.0000000000000000,
-                                                   .lat =  1.5707963267948966},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -1.2564300972590368/YAC_RAD,
+                                  1.5418206553283160/YAC_RAD,
+                                  1.2277260313871721/YAC_RAD,
+                                  1.5707871564758291/YAC_RAD,
+                   LON_CIRCLE,    0.0000000000000000/YAC_RAD,
+                                  1.5462526341887264/YAC_RAD,
+                                  0.0000000000000000/YAC_RAD,
+                                  1.5707963267948966/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -1.2564300972590368,
-                                                   .lat =  1.5418206553283160},
-                                     .points[1] = {.lon =  1.2277260313871721,
-                                                   .lat =  1.5707871564758291},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.0245436926061703,
-                                                   .lat =  1.5462526341887264},
-                                     .points[1] = {.lon =  0.0245436926061703,
-                                                   .lat =  1.5707963267948966},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -1.2564300972590368/YAC_RAD,
+                                  1.5418206553283160/YAC_RAD,
+                                  1.2277260313871721/YAC_RAD,
+                                  1.5707871564758291/YAC_RAD,
+                   LON_CIRCLE,    0.0245436926061703/YAC_RAD,
+                                  1.5462526341887264/YAC_RAD,
+                                  0.0245436926061703/YAC_RAD,
+                                  1.5707963267948966/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
-
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-1.2564300972590368,
-                                                          1.2277260313871721,
-                                                         -2.5134348157836111},
-                             .coordinates_y = (double[]){1.5418206553283160,
-                                                         1.5707871564758291,
-                                                         1.5418209335124486},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){0.0000000000000000,
-                                                         0.0245436926061703,
-                                                         0.0245436926061703,
-                                                         0.0000000000000000},
-                             .coordinates_y = (double[]){1.5462526341887264,
-                                                         1.5462526341887264,
-                                                         1.5707963267948966,
-                                                         1.5707963267948966},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-1.2564300972590368/YAC_RAD,
+                                      1.2277260313871721/YAC_RAD,
+                                     -2.5134348157836111/YAC_RAD},
+                          (double[]){ 1.5418206553283160/YAC_RAD,
+                                      1.5707871564758291/YAC_RAD,
+                                      1.5418209335124486/YAC_RAD}, gc_edges, 3),
+        generate_cell_deg((double[]){ 0.0000000000000000/YAC_RAD,
+                                      0.0245436926061703/YAC_RAD,
+                                      0.0245436926061703/YAC_RAD,
+                                      0.0000000000000000/YAC_RAD},
+                          (double[]){ 1.5462526341887264/YAC_RAD,
+                                      1.5462526341887264/YAC_RAD,
+                                      1.5707963267948966/YAC_RAD,
+                                      1.5707963267948966/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){M_PI_2,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0,intersection_lon[0],intersection_lon[1]},
+                          (double[]){90.0,intersection_lat[0],
+                                     intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -5058,68 +3210,64 @@ int main (void) {
   printf ("\n 14.10) example example take from ICON_toy \n\n");
 #endif
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -2.1798479726998332,
-                                                   .lat = -0.0311624518327736},
-                                     .points[1] = {.lon = -2.1991148570983681,
-                                                   .lat =  0.0000000043633749},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  4.0742529726242633,
-                                                   .lat =  0.0000000000000000},
-                                     .points[1] = {.lon =  4.0987966652304335,
-                                                   .lat =  0.0000000000000000},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -2.1798479726998332/YAC_RAD,
+                                 -0.0311624518327736/YAC_RAD,
+                                 -2.1991148570983681/YAC_RAD,
+                                  0.0000000043633749/YAC_RAD,
+                   LAT_CIRCLE,    4.0742529726242633/YAC_RAD,
+                                  0.0000000000000000/YAC_RAD,
+                                  4.0987966652304335/YAC_RAD,
+                                  0.0000000000000000/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon = -2.2190472361409284,
-                                                   .lat = -0.0338654325037920},
-                                     .points[1] = {.lon = -2.1991148570983681,
-                                                   .lat =  0.0000000043633749},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  4.0742529726242633,
-                                                   .lat =  0.0000000000000000},
-                                     .points[1] = {.lon =  4.0987966652304335,
-                                                   .lat =  0.0000000000000000},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -2.2190472361409284/YAC_RAD,
+                                 -0.0338654325037920/YAC_RAD,
+                                 -2.1991148570983681/YAC_RAD,
+                                  0.0000000043633749/YAC_RAD,
+                   LAT_CIRCLE,    4.0742529726242633/YAC_RAD,
+                                  0.0000000000000000/YAC_RAD,
+                                  4.0987966652304335/YAC_RAD,
+                                  0.0000000000000000/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-2.1798479726998332,
-                                                         -2.1991148570983681,
-                                                         -2.2190472361409284},
-                             .coordinates_y = (double[]){-0.0311624518327736,
-                                                          0.0000000043633749,
-                                                         -0.0338654325037920},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){4.0742529726242633,
-                                                         4.0987966652304335,
-                                                         4.0987966652304335,
-                                                         4.0742529726242633},
-                             .coordinates_y = (double[]){0.0000000000000000,
-                                                         0.0000000000000000,
-                                                         0.0245436926061703,
-                                                         0.0245436926061703},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-2.1798479726998332/YAC_RAD,
+                                     -2.1991148570983681/YAC_RAD,
+                                     -2.2190472361409284/YAC_RAD},
+                          (double[]){-0.0311624518327736/YAC_RAD,
+                                      0.0000000043633749/YAC_RAD,
+                                     -0.0338654325037920/YAC_RAD},
+                          gc_edges, 3),
+        generate_cell_deg((double[]){ 4.0742529726242633/YAC_RAD,
+                                      4.0987966652304335/YAC_RAD,
+                                      4.0987966652304335/YAC_RAD,
+                                      4.0742529726242633/YAC_RAD},
+                          (double[]){ 0.0000000000000000/YAC_RAD,
+                                      0.0000000000000000/YAC_RAD,
+                                      0.0245436926061703/YAC_RAD,
+                                      0.0245436926061703/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-2.1991148570983681,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){0.0000000043633749,
-                                                        0.0000000000000000,
-                                                        0.0000000000000000},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-2.1991148570983681/YAC_RAD,
+                                     intersection_lon[0],
+                                     intersection_lon[1]},
+                          (double[]){0.0000000043633749/YAC_RAD,
+                                     0.0000000000000000/YAC_RAD,
+                                     0.0000000000000000/YAC_RAD},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -5128,76 +3276,65 @@ int main (void) {
   printf ("\n 14.11) example example take from ICON_toy \n\n");
 #endif
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  3.1415926521557882,
-                                                   .lat = -0.9805860393425995},
-                                     .points[1] = {.lon =  3.1415926520689506,
-                                                   .lat = -1.0172219678978514},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  3.1415926535897931,
-                                                   .lat = -1.0062913968529805},
-                                     .points[1] = {.lon =  3.1170489609836229,
-                                                   .lat = -1.0062913968529805},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 3.1415926521557882/YAC_RAD,
+                                -0.9805860393425995/YAC_RAD,
+                                 3.1415926520689506/YAC_RAD,
+                                -1.0172219678978514/YAC_RAD,
+                   LAT_CIRCLE,   3.1415926535897931/YAC_RAD,
+                                -1.0062913968529805/YAC_RAD,
+                                 3.1170489609836229/YAC_RAD,
+                                -1.0062913968529805/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  3.1415926521557882,
-                                                   .lat = -0.9805860393425995},
-                                     .points[1] = {.lon =  3.1415926520689506,
-                                                   .lat = -1.0172219678978514},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  3.1415926535897931,
-                                                   .lat = -0.9817477042468103},
-                                     .points[1] = {.lon =  3.1170489609836229,
-                                                   .lat = -0.9817477042468103},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 3.1415926521557882/YAC_RAD,
+                                -0.9805860393425995/YAC_RAD,
+                                 3.1415926520689506/YAC_RAD,
+                                -1.0172219678978514/YAC_RAD,
+                   LAT_CIRCLE,   3.1415926535897931/YAC_RAD,
+                                -0.9817477042468103/YAC_RAD,
+                                 3.1170489609836229/YAC_RAD,
+                                -0.9817477042468103/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.1415926521557882,
-                                                          3.1415926520689506,
-                                                         -3.0774466652769172},
-                             .coordinates_y = (double[]){-0.9805860393425995,
-                                                         -1.0172219678978514,
-                                                         -0.9979427097227050},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){ 3.1170489609836229,
-                                                          3.1415926535897931,
-                                                          3.1415926535897931,
-                                                          3.1170489609836229},
-                             .coordinates_y = (double[]){-1.0062913968529805,
-                                                         -1.0062913968529805,
-                                                         -0.9817477042468103,
-                                                         -0.9817477042468103},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 3.1415926521557882/YAC_RAD,
+                                      3.1415926520689506/YAC_RAD,
+                                     -3.0774466652769172/YAC_RAD},
+                          (double[]){-0.9805860393425995/YAC_RAD,
+                                     -1.0172219678978514/YAC_RAD,
+                                     -0.9979427097227050/YAC_RAD}, gc_edges, 3),
+        generate_cell_deg((double[]){ 3.1170489609836229/YAC_RAD,
+                                      3.1415926535897931/YAC_RAD,
+                                      3.1415926535897931/YAC_RAD,
+                                      3.1170489609836229/YAC_RAD},
+                          (double[]){-1.0062913968529805/YAC_RAD,
+                                     -1.0062913968529805/YAC_RAD,
+                                     -0.9817477042468103/YAC_RAD,
+                                     -0.9817477042468103/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){3.1415926535897931,
-                                                        3.1415926535897931,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){-0.9817477042468103,
-                                                        -1.0062913968529805,
-                                                        -1.0062913968529805,
-                                                        -0.9817477042468103},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LAT_CIRCLE},
-                            .num_corners = 4},
-                           {.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
+                                      3.1415926535897931/YAC_RAD,
+                                     intersection_lon[0],intersection_lon[1]},
+                          (double[]){-0.9817477042468103/YAC_RAD,
+                                     -1.0062913968529805/YAC_RAD,
+                                     -1.0062913968529805/YAC_RAD,
+                                     -0.9817477042468103/YAC_RAD},
+                          (enum yac_edge_type[]){
+                            LON_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE}, 4),
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
   }
@@ -5210,32 +3347,25 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 1.8849555814614660,
-                                                          0.9682712007396151,
-                                                          3.1415926372157803},
-                             .coordinates_y = (double[]){-1.5418135420482968,
-                                                         -1.5707963262077691,
-                                                         -1.5418135425481947},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){ 1.0799224746714915,
-                                                          1.1044661672776617,
-                                                          1.1044661672776617,
-                                                          1.0799224746714915},
-                             .coordinates_y = (double[]){-1.5707963267948966,
-                                                         -1.5707963267948966,
-                                                         -1.5462526341887264,
-                                                         -1.5462526341887264},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 1.8849555814614660/YAC_RAD,
+                                      0.9682712007396151/YAC_RAD,
+                                      3.1415926372157803/YAC_RAD},
+                          (double[]){-1.5418135420482968/YAC_RAD,
+                                     -1.5707963262077691/YAC_RAD,
+                                     -1.5418135425481947/YAC_RAD}, gc_edges, 3),
+        generate_cell_deg((double[]){ 1.0799224746714915/YAC_RAD,
+                                      1.1044661672776617/YAC_RAD,
+                                      1.1044661672776617/YAC_RAD,
+                                      1.0799224746714915/YAC_RAD},
+                          (double[]){-1.5707963267948966/YAC_RAD,
+                                     -1.5707963267948966/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -5248,32 +3378,25 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.1415926372157803,
-                                                          0.9682712007396151,
-                                                         -1.8849555862661402},
-                             .coordinates_y = (double[]){-1.5418135425481947,
-                                                         -1.5707963262077691,
-                                                         -1.5418135428532602},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){1.5707963267948966,
-                                                         1.5953400194010670,
-                                                         1.5953400194010670,
-                                                         1.5707963267948966},
-                             .coordinates_y = (double[]){-1.5707963267948966,
-                                                         -1.5707963267948966,
-                                                         -1.5462526341887264,
-                                                         -1.5462526341887264},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
+                                      0.9682712007396151/YAC_RAD,
+                                     -1.8849555862661402/YAC_RAD},
+                          (double[]){-1.5418135425481947/YAC_RAD,
+                                     -1.5707963262077691/YAC_RAD,
+                                     -1.5418135428532602/YAC_RAD}, gc_edges, 3),
+        generate_cell_deg((double[]){ 1.5707963267948966/YAC_RAD,
+                                      1.5953400194010670/YAC_RAD,
+                                      1.5953400194010670/YAC_RAD,
+                                      1.5707963267948966/YAC_RAD},
+                          (double[]){-1.5707963267948966/YAC_RAD,
+                                     -1.5707963267948966/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -5282,82 +3405,73 @@ int main (void) {
   printf ("\n 14.14) example example take from ICON_toy \n\n");
 #endif
   {
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
-                                                   .lat =  1.54180416508220},
-                                     .points[1] = {.lon =  0.00031736492867,
-                                                   .lat =  1.54181036404629},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.90811662642830,
-                                                   .lat =  1.54625263418873},
-                                     .points[1] = {.lon =  0.93266031903447,
-                                                   .lat =  1.54625263418873},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 1.25664579522418/YAC_RAD,
+                                 1.54180416508220/YAC_RAD,
+                                 0.00031736492867/YAC_RAD,
+                                 1.54181036404629/YAC_RAD,
+                   LAT_CIRCLE,   0.90811662642830/YAC_RAD,
+                                 1.54625263418873/YAC_RAD,
+                                 0.93266031903447/YAC_RAD,
+                                 1.54625263418873/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
-                                                   .lat =  1.54180416508220},
-                                     .points[1] = {.lon =  0.00031736492867,
-                                                   .lat =  1.54181036404629},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  0.93266031903447,
-                                                   .lat =  1.52170894158256},
-                                     .points[1] = {.lon =  0.93266031903447,
-                                                   .lat =  1.54625263418873},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 1.25664579522418/YAC_RAD,
+                                 1.54180416508220/YAC_RAD,
+                                 0.00031736492867/YAC_RAD,
+                                 1.54181036404629/YAC_RAD,
+                   LON_CIRCLE,   0.93266031903447/YAC_RAD,
+                                 1.52170894158256/YAC_RAD,
+                                 0.93266031903447/YAC_RAD,
+                                 1.54625263418873/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){1.25664579522418,
-                                                         1.22772603138717,
-                                                         0.00031736492867},
-                             .coordinates_y = (double[]){1.54180416508220,
-                                                         1.57078715647583,
-                                                         1.54181036404629},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){0.90811662642830,
-                                                         0.93266031903447,
-                                                         0.93266031903447,
-                                                         0.90811662642830},
-                             .coordinates_y = (double[]){1.52170894158256,
-                                                         1.52170894158256,
-                                                         1.54625263418873,
-                                                         1.54625263418873},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){1.25664579522418/YAC_RAD,
+                                     1.22772603138717/YAC_RAD,
+                                     0.00031736492867/YAC_RAD},
+                          (double[]){1.54180416508220/YAC_RAD,
+                                     1.57078715647583/YAC_RAD,
+                                     1.54181036404629/YAC_RAD}, gc_edges, 3),
+        generate_cell_deg((double[]){0.90811662642830/YAC_RAD,
+                                     0.93266031903447/YAC_RAD,
+                                     0.93266031903447/YAC_RAD,
+                                     0.90811662642830/YAC_RAD},
+                          (double[]){1.52170894158256/YAC_RAD,
+                                     1.52170894158256/YAC_RAD,
+                                     1.54625263418873/YAC_RAD,
+                                     1.54625263418873/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0.93266031903447,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){1.54625263418873,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 3},
-                           {.coordinates_x = (double[]){0.93266031903447,
-                                                        0.90811662642830,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){1.54625263418873,
-                                                        1.54625263418873,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                LAT_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
+                                     intersection_lon[0],
+                                     intersection_lon[1]},
+                          (double[]){1.54625263418873/YAC_RAD,
+                                     intersection_lat[0],
+                                     intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 3),
+        generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
+                                     0.90811662642830/YAC_RAD,
+                                     intersection_lon[0],
+                                     intersection_lon[1]},
+                          (double[]){1.54625263418873/YAC_RAD,
+                                     1.54625263418873/YAC_RAD,
+                                     intersection_lat[0],
+                                     intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,LAT_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 4)},
       // number of reference cells
       2);
   }
@@ -5369,43 +3483,37 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){4.9999997254688875,
-                                                         4.9999997254688875,
-                                                         5.0078539201557488,
-                                                         5.0078539201557488},
-                             .coordinates_y = (double[]){-1.2878426515089207,
-                                                         -1.2946756570757916,
-                                                         -1.2946797849754812,
-                                                         -1.2878469125666649},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){5.0069132916587327,
-                                                         5.0130492148102759,
-                                                         5.0130492148102759,
-                                                         5.0069132916587327},
-                             .coordinates_y = (double[]){-1.2946797849754812,
-                                                         -1.2946797849754812,
-                                                         -1.2885438618239387,
-                                                         -1.2885438618239387},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 4.9999997254688875/YAC_RAD,
+                                      4.9999997254688875/YAC_RAD,
+                                      5.0078539201557488/YAC_RAD,
+                                      5.0078539201557488/YAC_RAD},
+                          (double[]){-1.2878426515089207/YAC_RAD,
+                                     -1.2946756570757916/YAC_RAD,
+                                     -1.2946797849754812/YAC_RAD,
+                                     -1.2878469125666649/YAC_RAD},
+                          gc_edges, 4),
+        generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
+                                      5.0130492148102759/YAC_RAD,
+                                      5.0130492148102759/YAC_RAD,
+                                      5.0069132916587327/YAC_RAD},
+                          (double[]){-1.2946797849754812/YAC_RAD,
+                                     -1.2946797849754812/YAC_RAD,
+                                     -1.2885438618239387/YAC_RAD,
+                                     -1.2885438618239387/YAC_RAD},
+                          latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){5.0069132916587327,
-                                                        5.0078539201557488,
-                                                        5.0078539201557488,
-                                                        5.0069132916587327},
-                            .coordinates_y = (double[]){-1.2946797849754812,
-                                                        -1.2946797849754812,
-                                                        -1.2885438618239387,
-                                                        -1.2885438618239387},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LON_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
+                                      5.0078539201557488/YAC_RAD,
+                                      5.0078539201557488/YAC_RAD,
+                                      5.0069132916587327/YAC_RAD},
+                          (double[]){-1.2946797849754812/YAC_RAD,
+                                     -1.2946797849754812/YAC_RAD,
+                                     -1.2885438618239387/YAC_RAD,
+                                     -1.2885438618239387/YAC_RAD},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,GREAT_CIRCLE,LAT_CIRCLE,LON_CIRCLE}, 4)},
       // number of reference cells
       1);
   }
@@ -5415,74 +3523,70 @@ int main (void) {
 #endif
   {
 
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
-                                                   .lat =  1.5494144670074232},
-                                     .points[1] = {.lon =  3.7699111843077517,
-                                                   .lat =  1.5494144670074232},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  3.2637657012293961,
-                                                   .lat =  1.5533430342749532},
-                                     .points[1] = {.lon =  3.2812189937493392,
-                                                   .lat =  1.5533430342749532},
-                                     .edge_type = LAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, 2.5132741228718345/YAC_RAD,
+                                 1.5494144670074232/YAC_RAD,
+                                 3.7699111843077517/YAC_RAD,
+                                 1.5494144670074232/YAC_RAD,
+                   LAT_CIRCLE,   3.2637657012293961/YAC_RAD,
+                                 1.5533430342749532/YAC_RAD,
+                                 3.2812189937493392/YAC_RAD,
+                                 1.5533430342749532/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
-                                                   .lat =  1.5494144670074232},
-                                     .points[1] = {.lon =  3.7699111843077517,
-                                                   .lat =  1.5494144670074232},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  3.2812189937493392,
-                                                   .lat =  1.5533430342749532},
-                                     .points[1] = {.lon =  3.2812189937493392,
-                                                   .lat =  1.5358897417550099},
-                                     .edge_type = LON_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, 2.5132741228718345/YAC_RAD,
+                                 1.5494144670074232/YAC_RAD,
+                                 3.7699111843077517/YAC_RAD,
+                                 1.5494144670074232/YAC_RAD,
+                   LON_CIRCLE,   3.2812189937493392/YAC_RAD,
+                                 1.5533430342749532/YAC_RAD,
+                                 3.2812189937493392/YAC_RAD,
+                                 1.5358897417550099/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){3.2637657012293961,
-                                                         3.2812189937493392,
-                                                         3.2812189937493392,
-                                                         3.2637657012293961},
-                             .coordinates_y = (double[]){1.5358897417550099,
-                                                         1.5358897417550099,
-                                                         1.5533430342749532,
-                                                         1.5533430342749532},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){1.2566370614359175,
-                                                         2.5132741228718345,
-                                                         3.7699111843077517,
-                                                         5.0265482457436690,
-                                                         0.0000000000000000,
-                                                         0.0000000000000000},
-                             .coordinates_y = (double[]){1.5494144670074232,
-                                                         1.5494144670074232,
-                                                         1.5494144670074232,
-                                                         1.5494144670074232,
-                                                         1.5494144670074232,
-                                                         1.5494144670074232},
-                             .coordinates_xyz = (double[6][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 6}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){3.2637657012293961/YAC_RAD,
+                                     3.2812189937493392/YAC_RAD,
+                                     3.2812189937493392/YAC_RAD,
+                                     3.2637657012293961/YAC_RAD},
+                          (double[]){1.5358897417550099/YAC_RAD,
+                                     1.5358897417550099/YAC_RAD,
+                                     1.5533430342749532/YAC_RAD,
+                                     1.5533430342749532/YAC_RAD},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){1.2566370614359175/YAC_RAD,
+                                     2.5132741228718345/YAC_RAD,
+                                     3.7699111843077517/YAC_RAD,
+                                     5.0265482457436690/YAC_RAD,
+                                     0.0000000000000000/YAC_RAD,
+                                     0.0000000000000000/YAC_RAD},
+                          (double[]){1.5494144670074232/YAC_RAD,
+                                     1.5494144670074232/YAC_RAD,
+                                     1.5494144670074232/YAC_RAD,
+                                     1.5494144670074232/YAC_RAD,
+                                     1.5494144670074232/YAC_RAD,
+                                     1.5494144670074232/YAC_RAD},
+                          gc_edges, 6)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){intersections[0].lon,
-                                                        3.2812189937493392,
-                                                        3.2812189937493392},
-                            .coordinates_y = (double[]){1.5533430342749532,
-                                                        1.5533430342749532,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE},
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){intersection_lon[0],
+                                     3.2812189937493392/YAC_RAD,
+                                     3.2812189937493392/YAC_RAD},
+                          (double[]){1.5533430342749532/YAC_RAD,
+                                     1.5533430342749532/YAC_RAD,
+                                     intersection_lat[1]},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE}, 3)},
       // number of reference cells
       1);
   }
@@ -5495,34 +3599,29 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){1.8849563731522099,
-                                                         1.8465416851483734,
-                                                         1.8661276404324745},
-                             .coordinates_y = (double[]){-0.4124872765902973,
-                                                         -0.4149531265147232,
-                                                         -0.4401304121445256},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){1.8443992887189797,
-                                                         1.8849555921538759,
-                                                         1.9255118955887724},
-                             .coordinates_y = (double[]){-0.4121554426487201,
-                                                         -0.4636476090008059,
-                                                         -0.4121554426487201},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
+                                      1.8465416851483734/YAC_RAD,
+                                      1.8661276404324745/YAC_RAD},
+                          (double[]){-0.4124872765902973/YAC_RAD,
+                                     -0.4149531265147232/YAC_RAD,
+                                     -0.4401304121445256/YAC_RAD},
+                          gc_edges, 3),
+        generate_cell_deg((double[]){ 1.8443992887189797/YAC_RAD,
+                                      1.8849555921538759/YAC_RAD,
+                                      1.9255118955887724/YAC_RAD},
+                          (double[]){-0.4121554426487201/YAC_RAD,
+                                     -0.4636476090008059/YAC_RAD,
+                                     -0.4121554426487201/YAC_RAD},
+                          gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){1.8849563731522099,
-                                                        1.8465416851483734,
-                                                        1.8661276404324745},
-                            .coordinates_y = (double[]){-0.4124872765902973,
-                                                        -0.4149531265147232,
-                                                        -0.4401304121445256},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
+                                      1.8465416851483734/YAC_RAD,
+                                      1.8661276404324745/YAC_RAD},
+                          (double[]){-0.4124872765902973/YAC_RAD,
+                                     -0.4149531265147232/YAC_RAD,
+                                     -0.4401304121445256/YAC_RAD}, gc_edges, 3)},
       // number of reference cells
       1);
   }
@@ -5531,58 +3630,49 @@ int main (void) {
   printf ("\n 16.2) example provided by Rene \n\n");
 #endif
   {
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  -1.9037843097448526,
-                                                   .lat =  -0.4401294427665800},
-                                     .points[1] = {.lon =  -1.8849555925510342,
-                                                   .lat =  -0.4636476094897370},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  -1.8849555921538759,
-                                                   .lat =  -0.4636476090008059},
-                                     .points[1] = {.lon =  -1.9528559331227824,
-                                                   .lat =  -0.4822665528104840},
-                                     .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    if (!intersect(GREAT_CIRCLE, -1.9037843097448526/YAC_RAD,
+                                 -0.4401294427665800/YAC_RAD,
+                                 -1.8849555925510342/YAC_RAD,
+                                 -0.4636476094897370/YAC_RAD,
+                   GREAT_CIRCLE, -1.8849555921538759/YAC_RAD,
+                                 -0.4636476090008059/YAC_RAD,
+                                 -1.9528559331227824/YAC_RAD,
+                                 -0.4822665528104840/YAC_RAD,
+                   intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-1.9037843097448526,
-                                                         -1.8849555925510342,
-                                                         -1.8661268754099334},
-                             .coordinates_y = (double[]){-0.4401294427665800,
-                                                         -0.4636476094897370,
-                                                         -0.4401294427950335},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){-1.8849555921538759,
-                                                         -1.8849555921538759,
-                                                         -1.9528559331227824},
-                             .coordinates_y = (double[]){-0.5268929705698896,
-                                                         -0.4636476090008059,
-                                                         -0.4822665528104840},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-1.9037843097448526/YAC_RAD,
+                                     -1.8849555925510342/YAC_RAD,
+                                     -1.8661268754099334/YAC_RAD},
+                          (double[]){-0.4401294427665800/YAC_RAD,
+                                     -0.4636476094897370/YAC_RAD,
+                                     -0.4401294427950335/YAC_RAD},
+                          gc_edges, 3),
+        generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
+                                     -1.8849555921538759/YAC_RAD,
+                                     -1.9528559331227824/YAC_RAD},
+                          (double[]){-0.5268929705698896/YAC_RAD,
+                                     -0.4636476090008059/YAC_RAD,
+                                     -0.4822665528104840/YAC_RAD},
+                          gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-1.8849555921538759,
-                                                        -1.8849555921538759,
-                                                        intersection.lon},
-                            .coordinates_y = (double[]){-0.4636476094897370,
-                                                        -0.4636476090008059,
-                                                        intersection.lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3},
-                           {.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0},
-                            },
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
+                                     -1.8849555921538759/YAC_RAD,
+                                     intersection_lon},
+                          (double[]){-0.4636476094897370/YAC_RAD,
+                                     -0.4636476090008059/YAC_RAD,
+                                     intersection_lat}, gc_edges, 3),
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
   }
@@ -5592,69 +3682,61 @@ int main (void) {
 #endif
   {
 
-    struct point intersections[2];
+    double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
-                                                   .lat =  -0.5535743588970451},
-                                     .points[1] = {.lon =  -1.1715639552378114,
-                                                   .lat =  -0.5519553785110131},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  -1.2566370573287293,
-                                                   .lat =  -0.5535743562505872},
-                                     .points[1] = {.lon =  -1.2346024154180213,
-                                                   .lat =  -0.5882204740702072},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+0))
+    if (!intersect(GREAT_CIRCLE, -1.2566370614359172/YAC_RAD,
+                                 -0.5535743588970451/YAC_RAD,
+                                 -1.1715639552378114/YAC_RAD,
+                                 -0.5519553785110131/YAC_RAD,
+                   GREAT_CIRCLE, -1.2566370573287293/YAC_RAD,
+                                 -0.5535743562505872/YAC_RAD,
+                                 -1.2346024154180213/YAC_RAD,
+                                 -0.5882204740702072/YAC_RAD,
+                   intersection[0]))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
-                                                   .lat =  -0.5535743588970451},
-                                     .points[1] = {.lon =  -1.1715639552378114,
-                                                   .lat =  -0.5519553785110131},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =  -1.2566370573287293,
-                                                   .lat =  -0.5535743562505872},
-                                     .points[1] = {.lon =  -1.2786717012447690,
-                                                   .lat =  -0.5882204751704803},
-                                     .edge_type = GREAT_CIRCLE},
-                       intersections+1))
+    if (!intersect(GREAT_CIRCLE, -1.2566370614359172/YAC_RAD,
+                                 -0.5535743588970451/YAC_RAD,
+                                 -1.1715639552378114/YAC_RAD,
+                                 -0.5519553785110131/YAC_RAD,
+                   GREAT_CIRCLE, -1.2566370573287293/YAC_RAD,
+                                 -0.5535743562505872/YAC_RAD,
+                                 -1.2786717012447690/YAC_RAD,
+                                 -0.5882204751704803/YAC_RAD,
+                   intersection[1]))
       return EXIT_FAILURE;
+    for (int i = 0; i < 2; ++i) {
+      XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+      intersection_lon[i] /= YAC_RAD;
+      intersection_lat[i] /= YAC_RAD;
+    }
 
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){-1.2346024154180213,
-                                                         -1.2566370573287293,
-                                                         -1.2786717012447690},
-                             .coordinates_y = (double[]){-0.5882204740702072,
-                                                         -0.5535743562505872,
-                                                         -0.5882204751704803},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){-1.2156135107669752,
-                                                         -1.2566370614359172,
-                                                         -1.1715639552378114},
-                             .coordinates_y = (double[]){-0.4835340719879115,
-                                                         -0.5535743588970451,
-                                                         -0.5519553785110131},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-1.2346024154180213/YAC_RAD,
+                                     -1.2566370573287293/YAC_RAD,
+                                     -1.2786717012447690/YAC_RAD},
+                          (double[]){-0.5882204740702072/YAC_RAD,
+                                     -0.5535743562505872/YAC_RAD,
+                                     -0.5882204751704803/YAC_RAD},
+                          gc_edges, 3),
+        generate_cell_deg((double[]){-1.2156135107669752/YAC_RAD,
+                                     -1.2566370614359172/YAC_RAD,
+                                     -1.1715639552378114/YAC_RAD},
+                          (double[]){-0.4835340719879115/YAC_RAD,
+                                     -0.5535743588970451/YAC_RAD,
+                                     -0.5519553785110131/YAC_RAD},
+                          gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0},
-                           {.coordinates_x = (double[]){-1.2566370573287293,
-                                                        intersections[0].lon,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){-0.5535743562505872,
-                                                        intersections[0].lat,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0),
+        generate_cell_deg((double[]){-1.2566370573287293/YAC_RAD,
+                                     intersection_lon[0],
+                                     intersection_lon[1]},
+                          (double[]){-0.5535743562505872/YAC_RAD,
+                                     intersection_lat[0],
+                                     intersection_lat[1]}, gc_edges, 3)},
       // number of reference cells
       2);
   }
@@ -5666,27 +3748,16 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0, 1, 2},
-                             .coordinates_y = (double[]){0, 0, 0},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){0, 1, 2},
-                             .coordinates_y = (double[]){0, 0, 0},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0, 1, 2},
+                          (double[]){0, 0, 0}, gc_edges, 3),
+        generate_cell_deg((double[]){0, 1, 2},
+                          (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0},
-                           {.coordinates_x = (double[]){0, 1, 2},
-                            .coordinates_y = (double[]){0, 0, 0},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0),
+        generate_cell_deg((double[]){0, 1, 2},
+                          (double[]){0, 0, 0}, gc_edges, 3)},
       // number of reference cells
       2);
   }
@@ -5698,27 +3769,16 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0, 1, 1},
-                             .coordinates_y = (double[]){0, 0, 1},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){0, 1, 2},
-                             .coordinates_y = (double[]){0, 0, 0},
-                             .coordinates_xyz = (double[3][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0, 1, 1},
+                          (double[]){0, 0, 1}, gc_edges, 3),
+        generate_cell_deg((double[]){0, 1, 2},
+                          (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0},
-                           {.coordinates_x = (double[]){0, 1, 2},
-                            .coordinates_y = (double[]){0, 0, 0},
-                            .coordinates_xyz = (double[3][3]){{-1}},
-                            .edge_type = gc_edges,
-                            .num_corners = 3}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0),
+        generate_cell_deg((double[]){0, 1, 2},
+                          (double[]){0, 0, 0}, gc_edges, 3)},
       // number of reference cells
       2);
   }
@@ -5731,34 +3791,28 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){1.5462526341887264,
-                                                         1.5707963267948966,
-                                                         1.5707963267948966,
-                                                         1.5462526341887264},
-                             .coordinates_y = (double[]){-1.5707963267948966,
-                                                         -1.5707963267948966,
-                                                         -1.5462526341887264,
-                                                         -1.5462526341887264},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){1.5707963267948966,
-                                                         1.5707963267948966,
-                                                         1.2491662739534428,
-                                                         1.1072089649419674},
-                             .coordinates_y = (double[]){-1.5462526341887277,
-                                                         -1.5339807878856395,
-                                                         -1.5319928455462422,
-                                                         -1.5433578475477794},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 1.5462526341887264/YAC_RAD,
+                                      1.5707963267948966/YAC_RAD,
+                                      1.5707963267948966/YAC_RAD,
+                                      1.5462526341887264/YAC_RAD},
+                          (double[]){-1.5707963267948966/YAC_RAD,
+                                     -1.5707963267948966/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){ 1.5707963267948966/YAC_RAD,
+                                      1.5707963267948966/YAC_RAD,
+                                      1.2491662739534428/YAC_RAD,
+                                      1.1072089649419674/YAC_RAD},
+                          (double[]){-1.5462526341887277/YAC_RAD,
+                                     -1.5339807878856395/YAC_RAD,
+                                     -1.5319928455462422/YAC_RAD,
+                                     -1.5433578475477794/YAC_RAD},
+                          gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .coordinates_xyz = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
+      (struct grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -5768,61 +3822,55 @@ int main (void) {
 #endif
   {
 
-    struct point intersection;
+    double intersection[3], intersection_lon, intersection_lat;
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon =   0,
-                                                   .lat =  -1.5339807878856395},
-                                     .points[1] = {.lon =   0.32163005284145374,
-                                                   .lat =  -1.5319928455462422},
-                                     .edge_type = GREAT_CIRCLE},
-                       (struct edge){.points[0] = {.lon =   0.024543692606170259,
-                                                   .lat =  -1.5462526341887264},
-                                     .points[1] = {.lon =   0.024543692606170259,
-                                                   .lat =  -1.5217089415825564},
-                                     .edge_type = LON_CIRCLE},
-                       &intersection))
+    if (!intersect(GREAT_CIRCLE, 0/YAC_RAD,
+                                -1.5339807878856395/YAC_RAD,
+                                 0.32163005284145374/YAC_RAD,
+                                -1.5319928455462422/YAC_RAD,
+                   LON_CIRCLE,   0.024543692606170259/YAC_RAD,
+                                -1.5462526341887264/YAC_RAD,
+                                 0.024543692606170259/YAC_RAD,
+                                -1.5217089415825564/YAC_RAD,
+                   intersection))
       return EXIT_FAILURE;
+    XYZtoLL(intersection, &intersection_lon, &intersection_lat);
+    intersection_lon /= YAC_RAD;
+    intersection_lat /= YAC_RAD;
 
     test_clipping(
-
       // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){0,
-                                                         0.024543692606170259,
-                                                         0.024543692606170259,
-                                                         0},
-                             .coordinates_y = (double[]){-1.5462526341887264,
-                                                         -1.5462526341887264,
-                                                         -1.5217089415825564,
-                                                         -1.5217089415825564},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){0,
-                                                         0.32163005284145374,
-                                                         0.24480144176769322,
-                                                         0},
-                             .coordinates_y = (double[]){-1.5339807878856395,
-                                                         -1.5319928455462422,
-                                                         -1.5202029837469972,
-                                                         -1.5217089415825564},
-                             .coordinates_xyz = (double[4][3]){{-1}},
-                             .edge_type = gc_edges,
-                             .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 0/YAC_RAD,
+                                      0.024543692606170259/YAC_RAD,
+                                      0.024543692606170259/YAC_RAD,
+                                      0/YAC_RAD},
+                          (double[]){-1.5462526341887264/YAC_RAD,
+                                     -1.5462526341887264/YAC_RAD,
+                                     -1.5217089415825564/YAC_RAD,
+                                     -1.5217089415825564/YAC_RAD},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){ 0/YAC_RAD,
+                                      0.32163005284145374/YAC_RAD,
+                                      0.24480144176769322/YAC_RAD,
+                                      0/YAC_RAD},
+                          (double[]){-1.5339807878856395/YAC_RAD,
+                                     -1.5319928455462422/YAC_RAD,
+                                     -1.5202029837469972/YAC_RAD,
+                                     -1.5217089415825564/YAC_RAD},
+                          gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){0,
-                                                        0.024543692606170259,
-                                                        0.024543692606170259,
-                                                        0},
-                            .coordinates_y = (double[]){-1.5217089415825564,
-                                                        -1.5217089415825564,
-                                                        intersection.lat,
-                                                        -1.5339807878856395},
-                            .coordinates_xyz = (double[4][3]){{-1}},
-                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
-                                                                LON_CIRCLE,
-                                                                GREAT_CIRCLE,
-                                                                LON_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){ 0/YAC_RAD,
+                                      0.024543692606170259/YAC_RAD,
+                                      0.024543692606170259/YAC_RAD,
+                                      0/YAC_RAD},
+                          (double[]){-1.5217089415825564/YAC_RAD,
+                                     -1.5217089415825564/YAC_RAD,
+                                     intersection_lat,
+                                     -1.5339807878856395/YAC_RAD},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE,LON_CIRCLE,GREAT_CIRCLE,LON_CIRCLE}, 4)},
       // number of reference cells
       1);
   }
@@ -5876,23 +3924,16 @@ static void test_clipping(struct grid_cell cells[2],
                           unsigned num_ref_cells) {
 
   int order[2], start[2];
-  double mem_dummy[2][2][128];
   double mem_dummy_[2][128][3];
   enum yac_edge_type edge_dummy[2][128];
-  struct grid_cell test_cells[2] ={{.coordinates_x = mem_dummy[0][0],
-                                    .coordinates_y = mem_dummy[0][1],
-                                    .coordinates_xyz = mem_dummy_[0],
-                                    .edge_type = edge_dummy[0],
-                                    .num_corners = cells[0].num_corners},
-                                   {.coordinates_x = mem_dummy[1][0],
-                                    .coordinates_y = mem_dummy[1][1],
-                                    .coordinates_xyz = mem_dummy_[1],
-                                    .edge_type = edge_dummy[1],
-                                    .num_corners = cells[1].num_corners}},
-                   overlap_cell;
-
-  for (int i = 0; i < (int)num_ref_cells; ++i)
-    generate_XYZ(ref_cells[i]);
+  struct grid_cell overlap_cell,
+                   test_cells[2] = {
+        (struct grid_cell){.coordinates_xyz = mem_dummy_[0],
+                           .edge_type = edge_dummy[0],
+                           .num_corners = cells[0].num_corners},
+        (struct grid_cell){.coordinates_xyz = mem_dummy_[1],
+                           .edge_type = edge_dummy[1],
+                           .num_corners = cells[1].num_corners}};
 
   yac_init_grid_cell(&overlap_cell);
 
@@ -5906,14 +3947,14 @@ static void test_clipping(struct grid_cell cells[2],
               int j =
                 (((int)(cells[k].num_corners))+start[k]+i*order[k])%
                 ((int)(cells[k].num_corners));
-              test_cells[k].coordinates_x[i] = cells[k].coordinates_x[j];
-              test_cells[k].coordinates_y[i] = cells[k].coordinates_y[j];
+              test_cells[k].coordinates_xyz[i][0] = cells[k].coordinates_xyz[j][0];
+              test_cells[k].coordinates_xyz[i][1] = cells[k].coordinates_xyz[j][1];
+              test_cells[k].coordinates_xyz[i][2] = cells[k].coordinates_xyz[j][2];
               j =
                 (((int)(cells[k].num_corners)) + j - (order[k] < 0))%
                 ((int)(cells[k].num_corners));
               test_cells[k].edge_type[i] = cells[k].edge_type[j];
             }
-            generate_XYZ(test_cells[k]);
           }
 
           for (int k = 0; k <= 1; ++k) {
@@ -5928,6 +3969,9 @@ static void test_clipping(struct grid_cell cells[2],
       }
     }
   }
+  yac_free_grid_cell(&cells[0]);
+  yac_free_grid_cell(&cells[1]);
+  for (unsigned i = 0; i < num_ref_cells; ++i)
+    yac_free_grid_cell(&ref_cells[i]);
   yac_free_grid_cell(&overlap_cell);
 }
-

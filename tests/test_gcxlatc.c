@@ -143,44 +143,42 @@ int main (void) {
    // the great circle edge has a length of zero and has no intersection with
    // the circle of latitude
    {
-      struct point ref_p, ref_q;
-
-      yac_loncxlatc((struct edge){.points = {{.lon = 30*YAC_RAD, .lat = 50*YAC_RAD},
-                                             {.lon = 30*YAC_RAD, .lat = 70*YAC_RAD}},
-                                  .edge_type = LON_CIRCLE},
-                    (struct edge){.points = {{.lon = 10*YAC_RAD, .lat = 60*YAC_RAD},
-                                             {.lon = 40*YAC_RAD, .lat = 60*YAC_RAD}},
-                                  .edge_type = LAT_CIRCLE},
-                    &ref_p, &ref_q);
+      double a[3], b[3], c[3], d[3], p[3], q[3], p_lon, p_lat, q_lon, q_lat;
+      LLtoXYZ_deg(30, 50, a);
+      LLtoXYZ_deg(30, 70, b);
+      LLtoXYZ_deg(10, 60, c);
+      LLtoXYZ_deg(40, 60, d);
+      yac_loncxlatc_vec(a, b, c, d, p, q);
+      XYZtoLL(p, &p_lon, &p_lat);
+      XYZtoLL(q, &q_lon, &q_lat);
 
       test_gcxlatc(30, 70,                       // point a
                    30, 70,                       // point b
                    10, 60,                       // point c
                    20, 60,                       // point d
-                   ref_p.lon/YAC_RAD, ref_p.lat/YAC_RAD, // reference point p
-                   ref_q.lon/YAC_RAD, ref_q.lat/YAC_RAD, // reference point q
+                   p_lon/YAC_RAD, p_lat/YAC_RAD, // reference point p
+                   q_lon/YAC_RAD, q_lat/YAC_RAD, // reference point q
                    0);                           // reference return value
    }
 
    // the great circle edge has a length of zero and an intersection with
    // the circle of latitude
    {
-      struct point ref_p, ref_q;
-
-      yac_loncxlatc((struct edge){.points = {{.lon = 15*YAC_RAD, .lat = -30*YAC_RAD},
-                                             {.lon = 15*YAC_RAD, .lat =  30*YAC_RAD}},
-                                  .edge_type = LON_CIRCLE},
-                    (struct edge){.points = {{.lon = 10*YAC_RAD, .lat = 10*YAC_RAD},
-                                             {.lon = 20*YAC_RAD, .lat = 10*YAC_RAD}},
-                                  .edge_type = LAT_CIRCLE},
-                    &ref_p, &ref_q);
+      double a[3], b[3], c[3], d[3], p[3], q[3], p_lon, p_lat, q_lon, q_lat;
+      LLtoXYZ_deg(15, -30, a);
+      LLtoXYZ_deg(15,  30, b);
+      LLtoXYZ_deg(10,  10, c);
+      LLtoXYZ_deg(20,  10, d);
+      yac_loncxlatc_vec(a, b, c, d, p, q);
+      XYZtoLL(p, &p_lon, &p_lat);
+      XYZtoLL(q, &q_lon, &q_lat);
 
       test_gcxlatc(15, 10,                       // point a
                    15, 10,                       // point b
                    10, 10,                       // point c
                    20, 10,                       // point d
-                   ref_p.lon/YAC_RAD, ref_p.lat/YAC_RAD, // reference point p
-                   ref_q.lon/YAC_RAD, ref_q.lat/YAC_RAD, // reference point q
+                   p_lon/YAC_RAD, p_lat/YAC_RAD, // reference point p
+                   q_lon/YAC_RAD, q_lat/YAC_RAD, // reference point q
                    1 + 4);                       // reference return value
    }
 
@@ -251,6 +249,6 @@ static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             GREAT_CIRCLE, LAT_CIRCLE,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            yac_gcxlatc, yac_gcxlatc_vec);
+            yac_gcxlatc_vec);
 }
 

@@ -2,7 +2,6 @@ test_PROGRAMS_ =                                    \
         test_angle.x                                \
         test_area.x                                 \
         test_cell_bnd_circle.x                      \
-        test_check_overlap.x                        \
         test_clipping.x                             \
         test_compute_overlap_area.x                 \
         test_dist_grid_utils.x                      \
@@ -168,8 +167,6 @@ test_angle_x_SOURCES = test_angle.c tests.c
 test_area_x_SOURCES = test_area.c tests.c test_common.c test_common.h
 
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c test_common.c test_common.h
-
-test_check_overlap_x_SOURCES = test_check_overlap.c tests.c test_common.c test_common.h
 
 test_clipping_x_SOURCES = test_clipping.c tests.c test_common.c test_common.h
 

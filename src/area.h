@@ -61,60 +61,6 @@
  **/
 #define YAC_AREA_TOL ((0.02 * 0.02) / (6371.2290 * 6371.2290))
 
-/** \brief Calculate the area of a cell on a unit sphere
-  *
-  * Taken from:
-  *
-  * http://www.psjournal.com/gis/Area-of-Polygon-on-a-Sphere-Algorithm-2534-.htm
-  *
-  * Bob (Robert G.) Chamberlain <rgc@jpl.nasa.gov>
-  *
-  * See also:
-  * Robert.G. Chamberlain, William.H. Duquette
-  * Jet Propulsion Laboratory
-  * Some Algorithms for Polygons on a Sphere.
-  * Association of American Geographers Annual Meeting San Francisco, California
-  * 17 - 21 April 2007
-  *
-  * Given a cell with N edges, each of which is a segment of a great
-  * circle. The cell must be simply connected (a single piece), without
-  * holes, and no edge may cross another. Neither pole may be inside the
-  * cell.
-  *
-  * The cell is described in a counterclockwise direction by a succession
-  * of vertices, numbered from 0 to N-1. A vertex N, if given, is identical
-  * to vertex 0. Note that "inside" and "outside" are defined by the
-  * requirement that the cell be counterclockwise. (If the cell is
-  * described in a clockwise direction, the area computed will be negative.)
-  *
-  * The location of each vertex is given by latitude and longitude. In this
-  * algorithm, latitude and longitude are expressed in radian.
-  *
-  * Latitude is zero at the equator; north is positive, south is negative.
-  * The latitude of point i is denoted by lat.i or lat.(i)
-  *
-  * Longitude is zero at Greenwich: east is positive, west is negative. The
-  * longitude of point i is denoted by lon.i or lon.(i)
-  *
-  * With the radius of the Earth denoted by R, the area of the cell,
-  * expressed in the square of the units used for R, is given by:
-  *
-  * Area = - ( R^2 / 2 ) * ( SUM )
-  *
-  * SUM = ( lon.1     - lon.(N-1) ) * sin( lat.0 )
-  *     + ( lon.2     - lon.0     ) * sin( lat.1 )
-  *     + ( lon.3     - lon.1     ) * sin( lat.2 )
-  *     + ( lon.4     - lon.2     ) * sin( lat.3 )
-  *     + ...
-  *     + ( lon.(N-1) - lon.(N-3) ) * sin( lat.(N-2) )
-  *     + ( lon.0     - lon.(N-2) ) * sin( lat.(N-1) ) 
-  *
-  * \remark This does not work for cells that include the pole.
-  *
- **/
-
-double yac_cell_approx_area ( struct grid_cell cell );
-
 /** \brief Calculate the area of a triangle on a unit sphere
   *
   * Adopted from the ICON code, mo_base_geometry.f90
@@ -177,45 +123,6 @@ double yac_triangle_area ( struct grid_cell cell );
   **/
 
 double yac_cell_area ( struct grid_cell cell );
-
-/** \brief Calculate the area of a cell on a unit sphere
-  *
-  * Following M. Bevis and G. Cambareri, 1987: Computing the Area
-  *   of a Spherical Polygon of Arbitray Shape. Math. Geology,
-  *   Vol. 19, No 4, 335 - 346.
-  *
-  * The algorithm is based on Girards' theorem and formula.
-  *
-  * Converted to c and expanded for cells by Rene Redler, MPI-M.
-  *
-  * In contrast to the above simple algorithm by Chamberlain and Duquette
-  * this approach seems to work over the pole as well.
-  *
-  *  R:  Earth radius
-  *  n:  number of vertices
-  *  pi: guess what
-  *  Theta: Sum of inner angle of the element (in rad)
-  *
-  *  The Formula reads as
-  *
-  *  S = [ Theta - (n-2) * pi ] * R*R
-  *
-  *  This algorithm does not work for very small elements. In this case negative
-  *  areas are delivered which are set to zero currently. An alternative would be
-  *  to transform the coordinates into the s space, ignore the curvature
-  *  of the edges (as they can be neglected for small elements) and calculate the
-  *  area of a plane triangle.
-  *
-  *  http://www.mathopenref.com/coordpolygonarea2.html \n
-  *  http://geomalgorithms.com/a01-_area.html \n
-  *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
-  *  
-  *  @param[in] cell cell for which the area shall be calculated
-  *
-  *  @return area of the cell
-  *
-  **/
-double yac_girards_area ( struct grid_cell cell );
 
 /** \brief Calculate the area of a cell in a 3d plane on a unit sphere
   *

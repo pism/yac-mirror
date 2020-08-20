@@ -599,37 +599,24 @@ static void test_grid_data_3x3_cyclic(
 static void check_cell_triangulation(
   double * coordinates_x, double * coordinates_y, size_t num_corners) {
 
-  double tmp_coordinates_x[2][num_corners];
-  double tmp_coordinates_y[2][num_corners];
-  double tmp_coordinates_xyz[2][num_corners][3];
   enum yac_edge_type tmp_edge_type[num_corners];
-  for (size_t i = 0; i < num_corners; ++i) {
-    tmp_coordinates_x[0][i] = YAC_RAD * coordinates_x[i];
-    tmp_coordinates_y[0][i] = YAC_RAD * coordinates_y[i];
-    tmp_edge_type[i] = GREAT_CIRCLE;
-  }
+  double tmp_coordinates_xyz[num_corners][3];
+  for (size_t i = 0; i < num_corners; ++i) tmp_edge_type[i] = GREAT_CIRCLE;
 
-  double cell_area;
-  {
-    struct grid_cell cell = {.coordinates_x = tmp_coordinates_x[0],
-                             .coordinates_y = tmp_coordinates_y[0],
-                             .coordinates_xyz = tmp_coordinates_xyz[0],
-                             .edge_type = tmp_edge_type,
-                             .num_corners = num_corners,
-                             .array_size = num_corners};
-    generate_XYZ(cell);
+  struct grid_cell cell =
+    generate_cell_deg(
+      coordinates_x, coordinates_y, tmp_edge_type, num_corners);
 
-    cell_area = yac_huiliers_area(cell);
-  }
+  double cell_area = yac_huiliers_area(cell);
 
   struct grid_cell triangles[num_corners-2];
   for (size_t j = 0; j < num_corners-2; ++j)
     yac_init_grid_cell(&(triangles[j]));
 
   struct grid_cell tmp_cell =
-    {.coordinates_x = tmp_coordinates_x[1],
-     .coordinates_y = tmp_coordinates_y[1],
-     .coordinates_xyz = tmp_coordinates_xyz[1],
+    {.coordinates_x = NULL,
+     .coordinates_y = NULL,
+     .coordinates_xyz = tmp_coordinates_xyz,
      .edge_type = tmp_edge_type,
      .num_corners = num_corners,
      .array_size = num_corners};
@@ -642,11 +629,9 @@ static void check_cell_triangulation(
 
       for (int k = 0; k < (int)num_corners; ++k) {
         int idx = (order*k+j+((int)num_corners))%((int)num_corners);
-        tmp_cell.coordinates_x[k] = tmp_coordinates_x[0][idx];
-        tmp_cell.coordinates_y[k] = tmp_coordinates_y[0][idx];
-        tmp_cell.coordinates_xyz[k][0] = tmp_coordinates_xyz[0][idx][0];
-        tmp_cell.coordinates_xyz[k][1] = tmp_coordinates_xyz[0][idx][1];
-        tmp_cell.coordinates_xyz[k][2] = tmp_coordinates_xyz[0][idx][2];
+        tmp_cell.coordinates_xyz[k][0] = cell.coordinates_xyz[idx][0];
+        tmp_cell.coordinates_xyz[k][1] = cell.coordinates_xyz[idx][1];
+        tmp_cell.coordinates_xyz[k][2] = cell.coordinates_xyz[idx][2];
       }
 
       // for all start corners of the triangulation
@@ -672,6 +657,7 @@ static void check_cell_triangulation(
     }
   }
 
+  yac_free_grid_cell(&cell);
   for (size_t j = 0; j < num_corners-2; ++j)
     yac_free_grid_cell(&(triangles[j]));
 }

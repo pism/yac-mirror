@@ -308,15 +308,15 @@ int main () {
     middle_point[1] *= scale;
     middle_point[2] *= scale;
 
-    struct point point;
+    double lon, lat;
 
-    XYZtoLL(middle_point, &point.lon, &point.lat);
+    XYZtoLL(middle_point, &lon, &lat);
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
     cell_in_runoff_data[i] = -10;
 
-    cell_out_runoff_data[i] = test_func_point(point);
+    cell_out_runoff_data[i] = test_func(lon, lat);
   }
 
   for ( int i = 0; i < num_cells; ++i ) {

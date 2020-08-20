@@ -370,7 +370,9 @@ static void get_fesom_cell_center ( int ncid,
 
 struct point_with_index {
 
-  struct point p;
+  struct {
+    double lon, lat;
+  } p;
   int i;
 };
 
