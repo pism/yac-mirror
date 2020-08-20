@@ -58,8 +58,6 @@
 
 void yac_init_grid_cell(struct grid_cell * cell) {
 
-   cell->coordinates_x = NULL;
-   cell->coordinates_y = NULL;
    cell->coordinates_xyz = NULL;
    cell->edge_type = NULL;
    cell->num_corners = 0;
@@ -70,11 +68,6 @@ static void ensure_grid_cell_size(
   struct grid_cell * cell, size_t num_corners) {
 
   if (num_corners > cell->array_size) {
-
-    cell->coordinates_x = xrealloc(cell->coordinates_x, num_corners *
-                                   sizeof(*(cell->coordinates_x)));
-    cell->coordinates_y = xrealloc(cell->coordinates_y, num_corners *
-                                   sizeof(*(cell->coordinates_y)));
     cell->coordinates_xyz = xrealloc(cell->coordinates_xyz, num_corners *
                                      sizeof(*(cell->coordinates_xyz)));
     cell->edge_type = xrealloc(cell->edge_type, num_corners *
@@ -86,15 +79,6 @@ static void ensure_grid_cell_size(
 void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
 
    ensure_grid_cell_size(out_cell, in_cell.num_corners);
-
-   if ((out_cell->coordinates_x != NULL) &&
-       (in_cell.coordinates_x != NULL))
-     memcpy(out_cell->coordinates_x, in_cell.coordinates_x,
-            in_cell.num_corners * sizeof(*(out_cell->coordinates_x)));
-   if ((out_cell->coordinates_y != NULL) &&
-       (in_cell.coordinates_y != NULL))
-     memcpy(out_cell->coordinates_y, in_cell.coordinates_y,
-            in_cell.num_corners * sizeof(*(out_cell->coordinates_y)));
    memcpy(out_cell->coordinates_xyz, in_cell.coordinates_xyz,
           in_cell.num_corners * sizeof(*(out_cell->coordinates_xyz)));
    memcpy(out_cell->edge_type, in_cell.edge_type,
@@ -104,8 +88,6 @@ void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
 
 void yac_free_grid_cell(struct grid_cell * cell) {
 
-   if (cell->coordinates_x != NULL) free(cell->coordinates_x);
-   if (cell->coordinates_y != NULL) free(cell->coordinates_y);
    if (cell->coordinates_xyz != NULL) free(cell->coordinates_xyz);
    if (cell->edge_type != NULL) free(cell->edge_type);
 
@@ -118,10 +100,6 @@ static void set_triangle(
   ensure_grid_cell_size(triangle, 3);
   for (size_t i = 0; i < 3; ++i) {
     size_t curr_idx = idx[i];
-    if ((triangle->coordinates_x != NULL) && (cell.coordinates_x != NULL))
-      triangle->coordinates_x[i] = cell.coordinates_x[curr_idx];
-    if ((triangle->coordinates_y != NULL) && (cell.coordinates_y != NULL))
-      triangle->coordinates_y[i] = cell.coordinates_y[curr_idx];
     triangle->coordinates_xyz[i][0] = cell.coordinates_xyz[curr_idx][0];
     triangle->coordinates_xyz[i][1] = cell.coordinates_xyz[curr_idx][1];
     triangle->coordinates_xyz[i][2] = cell.coordinates_xyz[curr_idx][2];
@@ -258,8 +236,10 @@ void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
 
       char buffer[1024];
 
-      sprintf(buffer, "%d x %.16f y %.16f %s\n", i, cell.coordinates_x[i],
-              cell.coordinates_y[i],
+      double coordinates_x, coordinates_y;
+      XYZtoLL(cell.coordinates_xyz[i], &coordinates_x, &coordinates_y);
+      sprintf(buffer, "%d x %.16f y %.16f %s\n", i,
+              coordinates_x, coordinates_y,
              (cell.edge_type[i] == LAT_CIRCLE)?("LAT_CIRCLE"):
             ((cell.edge_type[i] == LON_CIRCLE)?("LON_CIRCLE"):
              ("GREAT_CIRCLE")));

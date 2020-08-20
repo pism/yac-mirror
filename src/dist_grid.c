@@ -2610,8 +2610,6 @@ static void generate_dist_grid(
     xmalloc(num_cells * sizeof(*cell_bnd_circles));
   {
     struct grid_cell cell;
-    cell.coordinates_x = NULL;
-    cell.coordinates_y = NULL;
     cell.coordinates_xyz = xmalloc((size_t)max_num_vertices_per_cell *
                                    sizeof(*(cell.coordinates_xyz)));
     cell.edge_type = xmalloc((size_t)max_num_vertices_per_cell *

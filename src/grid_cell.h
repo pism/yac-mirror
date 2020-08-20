@@ -57,7 +57,6 @@ enum yac_edge_type {
 };
 
 struct grid_cell {
-   double * coordinates_x, * coordinates_y;
    double (*coordinates_xyz)[3];
    enum yac_edge_type * edge_type;
    size_t num_corners;

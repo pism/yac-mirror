@@ -213,9 +213,7 @@ void yac_compute_concave_overlap_info (size_t N,
                                __FILE__ , __LINE__);
 
   struct grid_cell target_partial_cell =
-    {.coordinates_x   = NULL,
-     .coordinates_y   = NULL,
-     .coordinates_xyz = (double[3][3]){{-1}},
+    {.coordinates_xyz = (double[3][3]){{-1}},
      .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
      .num_corners     = 3};
 
@@ -377,9 +375,7 @@ void yac_compute_concave_overlap_areas (size_t N,
                                __FILE__ , __LINE__);
 
   struct grid_cell target_partial_cell =
-    {.coordinates_x   = NULL,
-     .coordinates_y   = NULL,
-     .coordinates_xyz = (double[3][3]){{-1}},
+    {.coordinates_xyz = (double[3][3]){{-1}},
      .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
      .num_corners     = 3};
 
@@ -1566,12 +1562,8 @@ static void generate_overlap_cell(struct point_list * list,
   }
 
   if (num_edges > cell->array_size) {
-    free(cell->coordinates_x);
-    free(cell->coordinates_y);
     free(cell->coordinates_xyz);
     free(cell->edge_type);
-    cell->coordinates_x = NULL;
-    cell->coordinates_y = NULL;
     cell->coordinates_xyz = (double(*)[3])xmalloc(num_edges * sizeof(*cell->coordinates_xyz));
     cell->edge_type = (enum yac_edge_type *)xmalloc(num_edges * sizeof(*cell->edge_type));
     cell->array_size = num_edges;

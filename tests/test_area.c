@@ -697,9 +697,7 @@ static void test_area(struct grid_cell cell, double ref_area,
 
   double mem_dummy_[128][3];
   enum yac_edge_type edge_dummy[128];
-  struct grid_cell test_cell = {.coordinates_x = NULL,
-                                .coordinates_y = NULL,
-                                .coordinates_xyz = mem_dummy_,
+  struct grid_cell test_cell = {.coordinates_xyz = mem_dummy_,
                                 .edge_type = edge_dummy,
                                 .num_corners = cell.num_corners};
 

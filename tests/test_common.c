@@ -55,8 +55,6 @@ static struct grid_cell generate_cell_func(
 
   struct grid_cell cell;
 
-  cell.coordinates_x = NULL;
-  cell.coordinates_y = NULL;
   cell.coordinates_xyz = xmalloc(num_corners * sizeof(*(cell.coordinates_xyz)));
   cell.edge_type = xmalloc(num_corners * sizeof(*(cell.edge_type)));
   cell.num_corners = num_corners;

@@ -123,10 +123,6 @@ void yac_basic_grid_data_get_cell(
     (cell->num_corners = grid->num_vertices_per_cell[cell_idx]);
   if (num_vertices > cell->array_size) {
 
-    free(cell->coordinates_x);
-    free(cell->coordinates_y);
-    cell->coordinates_x = NULL;
-    cell->coordinates_y = NULL;
     cell->coordinates_xyz =
       xrealloc(cell->coordinates_xyz,
                num_vertices * sizeof(*(cell->coordinates_xyz)));

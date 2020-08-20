@@ -166,14 +166,10 @@ static void get_cell_buffers(
       xmalloc((max_num_src_per_tgt + 1) * (size_t)max_num_vertices_per_cell *
               sizeof(*coordinates_xyz_buffer));
 
-    tgt_grid_cell->coordinates_x = NULL;
-    tgt_grid_cell->coordinates_y = NULL;
     tgt_grid_cell->coordinates_xyz = coordinates_xyz_buffer;
     tgt_grid_cell->edge_type = edge_type_buffer;
     tgt_grid_cell->array_size = max_num_vertices_per_cell;
     for (size_t i = 0; i < max_num_src_per_tgt; ++i) {
-      (*src_grid_cells)[i].coordinates_x = NULL;
-      (*src_grid_cells)[i].coordinates_y = NULL;
       (*src_grid_cells)[i].coordinates_xyz =
         coordinates_xyz_buffer + (i + 1) * max_num_vertices_per_cell;
       (*src_grid_cells)[i].edge_type =
@@ -211,14 +207,10 @@ static void get_cell_buffers_(
     xmalloc(2 * (size_t)max_num_vertices_per_cell *
             sizeof(*coordinates_xyz_buffer));
 
-  tgt_grid_cell->coordinates_x = NULL;
-  tgt_grid_cell->coordinates_y = NULL;
   tgt_grid_cell->coordinates_xyz = coordinates_xyz_buffer;
   tgt_grid_cell->edge_type = edge_type_buffer;
   tgt_grid_cell->array_size = max_num_vertices_per_cell;
 
-  src_grid_cell->coordinates_x = NULL;
-  src_grid_cell->coordinates_y = NULL;
   src_grid_cell->coordinates_xyz =
     coordinates_xyz_buffer + max_num_vertices_per_cell;
   src_grid_cell->edge_type =
@@ -936,7 +928,6 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     double A_C_k = 0.0;
 
     struct grid_cell centroid_triangle = {
-      .coordinates_x = NULL, .coordinates_y = NULL,
       .coordinates_xyz = (double[3][3]){{0}},
       .edge_type =
         (enum yac_edge_type[]) {GREAT_CIRCLE,GREAT_CIRCLE,GREAT_CIRCLE},

@@ -614,9 +614,7 @@ static void check_cell_triangulation(
     yac_init_grid_cell(&(triangles[j]));
 
   struct grid_cell tmp_cell =
-    {.coordinates_x = NULL,
-     .coordinates_y = NULL,
-     .coordinates_xyz = tmp_coordinates_xyz,
+    {.coordinates_xyz = tmp_coordinates_xyz,
      .edge_type = tmp_edge_type,
      .num_corners = num_corners,
      .array_size = num_corners};
