@@ -60,8 +60,14 @@
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
+#include "yac_mpi.h"
 #include "read_icon_grid.h"
 #include "test_function.h"
+
+// #define VTK_OUTPUT
+#ifdef VTK_OUTPUT
+#include "vtk_output.h"
+#endif
 
 /* ------------------------------------------------- */
 
@@ -75,7 +81,9 @@ int main () {
 
   // Initialisation of MPI
 
-  MPI_Init (0, NULL);
+  MPI_Init (NULL, NULL);
+
+  xt_initialize(MPI_COMM_WORLD);
 
   /* The initialisation phase includes the reading of the XML file */
 #ifdef VERBOSE
@@ -113,11 +121,14 @@ int main () {
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
+  yac_mpi_call(MPI_Comm_free(&local_comm), MPI_COMM_WORLD);
+
   int ierror = 0;
 
   int num_fields = 2;
   int global_comp_id;
   int cell_point_id;
+  int corner_point_id;
 
   int field_ids[2];
   int grid_id;
@@ -126,7 +137,10 @@ int main () {
 
   /* Grid definition for the first component (ICON) */
 
-  char * filename = "icon_grid_R02B06.nc";
+  // char * filename = "iconR2B04-grid.nc";
+  // char * filename = "iconR2B06-grid.nc";
+  // char * filename = "icon_grid_R02B02.nc";
+  char * filename = "iconR2B06-grid.nc";
   //char * filename = "icon_grid_R02B07.nc";
   int num_vertices;
   int num_cells;
@@ -184,9 +198,13 @@ int main () {
 
   yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
   yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
 
   yac_cdef_points_unstruct(
-    grid_id, num_cells, CELL, x_center, y_center, &cell_point_id );
+    grid_id, num_cells, YAC_LOCATION_CELL, x_center, y_center, &cell_point_id );
+  yac_cdef_points_unstruct(
+    grid_id, num_vertices, YAC_LOCATION_CORNER, x_points, y_points, &corner_point_id );
 
   /* Field definition for the first component (ICON-atmosphere) */
 
@@ -329,6 +347,8 @@ int main () {
 #endif // VTK_OUTPUT
 
   yac_cfinalize();
+
+  xt_finalize();
 
   MPI_Finalize();
 
