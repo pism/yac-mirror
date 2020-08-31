@@ -262,17 +262,22 @@ int main () {
   printf("CUBE: Time for search %f\n", time ); 
 
   double * conserv_in = xmalloc(nbr_cells * sizeof(*conserv_in));
+  double * avg_in = xmalloc(nbr_vertices * sizeof(*avg_in));
 
   for (unsigned i = 0; i < nbr_cells; ++i)
     conserv_in[i] = -10;
+  for (unsigned i = 0; i < nbr_vertices; ++i) avg_in[i] = -10;
 
   double * cell_out = xmalloc(nbr_cells * sizeof(*cell_out));
+  double * vertex_out = xmalloc(nbr_vertices * sizeof(*vertex_out));
 
   int err;
   int info;
 
   for (unsigned i = 0; i < nbr_cells; ++i)
     cell_out[i] = test_func_deg(x_center[i], y_center[i]);
+  for (unsigned i = 0; i < nbr_vertices; ++i)
+    vertex_out[i] = test_func_deg(x_vertices[i], y_vertices[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -325,6 +330,8 @@ int main () {
 
   vtk_write_cell_scalars_double(vtk_file, conserv_in, nbr_cells, "conserv_in");
   vtk_write_cell_scalars_double(vtk_file, cell_out, nbr_cells, "cell_out");
+  vtk_write_point_scalars_double(vtk_file, avg_in, nbr_vertices, "avg_in");
+  vtk_write_point_scalars_double(vtk_file, vertex_out, nbr_vertices, "vertex_out");
 
   vtk_close(vtk_file);
 #endif // VTK_OUTPUT
@@ -350,6 +357,8 @@ int main () {
 
   free(conserv_in);
   free(cell_out);
+  free(avg_in);
+  free(vertex_out);
 
   return EXIT_SUCCESS;
 

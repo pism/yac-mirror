@@ -269,11 +269,14 @@ int main () {
   printf ("ICON: Time for search %f\n", time ); 
 
   double * conserv_in = xmalloc(num_cells * sizeof(*conserv_in));
+  double * avg_in = xmalloc(num_vertices * sizeof(*avg_in));
 
   for (int i = 0; i < num_cells; ++i)
     conserv_in[i] = -10;
+  for (int i = 0; i < num_vertices; ++i) avg_in[i] = -10;
 
   double * cell_out = xmalloc(num_cells * sizeof(*cell_out));
+  double * corner_out = xmalloc(num_vertices * sizeof(*corner_out));
 
   int err, info;
 
@@ -312,6 +315,8 @@ int main () {
 
     cell_out[i] = test_func_deg(lon, lat);
   }
+  for (int i = 0; i < num_vertices; ++i)
+    corner_out[i] = test_func_deg(x_vertices[i], y_vertices[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -363,8 +368,9 @@ int main () {
     vtk_file, global_cell_id, num_cells, "global_cell_id");
 
   vtk_write_cell_scalars_double(vtk_file, conserv_in, num_cells, "conserv_in");
-
   vtk_write_cell_scalars_double(vtk_file, cell_out, num_cells, "cell_out");
+  vtk_write_point_scalars_double(vtk_file, avg_in, num_vertices, "avg_in");
+  vtk_write_point_scalars_double(vtk_file, corner_out, num_vertices, "corner_out");
 
   vtk_close(vtk_file);
 
@@ -391,6 +397,8 @@ int main () {
   free(global_corner_id_rank);
   free(conserv_in);
   free(cell_out);
+  free(avg_in);
+  free(corner_out);
 
   return EXIT_SUCCESS;
 
