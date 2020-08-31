@@ -2788,7 +2788,6 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
 
   struct dist_grid_pair * grid_pair = xmalloc(1 * sizeof(*grid_pair));
 
-
   size_t num_cells = grid_a->num_cells + grid_b->num_cells;
   struct dist_cell * cells = xmalloc(num_cells * sizeof(*cells));
   get_grid_cells(grid_a, cells, comm);

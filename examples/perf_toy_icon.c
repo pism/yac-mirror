@@ -96,6 +96,30 @@ int main () {
 
   tic=MPI_Wtime();
 
+  // move xml and xsd file to node cache
+  {
+    FILE *f = fopen("perf_toy.xml", "rb");
+    fseek(f, 0, SEEK_END);
+    long fsize = ftell(f);
+    fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
+
+    char *string = malloc(fsize + 1);
+    fread(string, 1, fsize, f);
+    fclose(f);
+    free(string);
+  }
+
+  {
+    FILE *f = fopen("coupling.xsd", "rb");
+    fseek(f, 0, SEEK_END);
+    long fsize = ftell(f);
+    fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
+
+    char *string = malloc(fsize + 1);
+    fread(string, 1, fsize, f);
+    fclose(f);
+    free(string);
+  }
   yac_cinit ("perf_toy.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
