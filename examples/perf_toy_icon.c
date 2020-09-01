@@ -194,20 +194,10 @@ int main () {
   x_points = x_vertices;
   y_points = y_vertices;
 
-  for (int i = 0; i < num_vertices; ++i) {
-    x_points[i] /= YAC_RAD;
-    y_points[i] /= YAC_RAD;
-  }
-
   double * x_center, * y_center;
 
   x_center = x_cells;
   y_center = y_cells;
-
-  for (int i = 0; i < num_cells; ++i) {
-    x_center[i] /= YAC_RAD;
-    y_center[i] /= YAC_RAD;
-  }
 
   yac_cdef_grid_unstruct(
     "icon_grid", num_vertices, num_cells, num_vertices_per_cell,
@@ -290,9 +280,9 @@ int main () {
 
       double curr_point[3];
 
-      LLtoXYZ_deg(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  curr_point);
+      LLtoXYZ(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              curr_point);
 
       middle_point[0] += curr_point[0];
       middle_point[1] += curr_point[1];
@@ -313,10 +303,10 @@ int main () {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_out[i] = test_func_deg(lon, lat);
+    cell_out[i] = test_func(lon, lat);
   }
   for (int i = 0; i < num_vertices; ++i)
-    corner_out[i] = test_func_deg(x_vertices[i], y_vertices[i]);
+    corner_out[i] = test_func(x_vertices[i], y_vertices[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -351,7 +341,7 @@ int main () {
 
   double point_data[num_vertices][3];
   for (int i = 0; i < num_vertices; ++i) {
-   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "unstruct_out");

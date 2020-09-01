@@ -434,7 +434,7 @@ void yac_cdef_points_reg2d ( int const grid_id,
   num_points = 0;
   for (int i = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j)
-      LLtoXYZ_deg(x_points[j], y_points[i], field->coordinates[num_points++]);
+      LLtoXYZ(x_points[j], y_points[i], field->coordinates[num_points++]);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -478,7 +478,7 @@ void yac_cdef_points_unstruct ( int const grid_id,
 
   num_points = 0;
   for (int i = 0; i < nbr_points; ++i)
-    LLtoXYZ_deg(x_points[i], y_points[i], field->coordinates[num_points++]);
+    LLtoXYZ(x_points[i], y_points[i], field->coordinates[num_points++]);
 }
 
 /* ---------------------------------------------------------------------- */
