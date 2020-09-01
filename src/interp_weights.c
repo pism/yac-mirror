@@ -272,9 +272,11 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
   yac_mpi_call(
     MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
                            array_of_types, &fixed_stencil_dt_), comm);
+  MPI_Aint lb, extent;
+  MPI_Type_get_extent(fixed_stencil_dt_, &lb, &extent);
   yac_mpi_call(
     MPI_Type_create_resized(
-      fixed_stencil_dt_, 0, (MPI_Aint)sizeof(dummy), &fixed_stencil_dt), comm);
+      fixed_stencil_dt_, lb, (MPI_Aint)sizeof(dummy), &fixed_stencil_dt), comm);
   yac_mpi_call(MPI_Type_free(&fixed_stencil_dt_), comm);
   yac_mpi_call(MPI_Type_commit(&fixed_stencil_dt), comm);
   return fixed_stencil_dt;
@@ -927,8 +929,10 @@ static MPI_Datatype get_wsum_weight_mpi_datatype(MPI_Comm comm) {
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
                            array_of_types, &dt_), comm);
+  MPI_Aint lb, extent;
+  MPI_Type_get_extent(dt_, &lb, &extent);
   yac_mpi_call(
-    MPI_Type_create_resized(dt_, 0, (MPI_Aint)sizeof(dummy), &dt), comm);
+    MPI_Type_create_resized(dt_, lb, (MPI_Aint)sizeof(dummy), &dt), comm);
   yac_mpi_call(MPI_Type_free(&dt_), comm);
   yac_mpi_call(MPI_Type_commit(&dt), comm);
   return dt;

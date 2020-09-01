@@ -475,9 +475,11 @@ MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
                            array_of_types, &bnd_circle_dt_), comm);
+  MPI_Aint lb, extent;
+  MPI_Type_get_extent(bnd_circle_dt_, &lb, &extent);
   yac_mpi_call(
     MPI_Type_create_resized(
-      bnd_circle_dt_, 0, (MPI_Aint)sizeof(dummy), &bnd_circle_dt), comm);
+      bnd_circle_dt_, lb, (MPI_Aint)sizeof(dummy), &bnd_circle_dt), comm);
   yac_mpi_call(MPI_Type_free(&bnd_circle_dt_), comm);
   return bnd_circle_dt;
 }
