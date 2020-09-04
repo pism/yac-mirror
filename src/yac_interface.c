@@ -923,8 +923,6 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror ) {
 
-double tic = MPI_Wtime();
-
   struct component ** components = xmalloc(nbr_comps * sizeof(*components));
   for (int i = 0; i < nbr_comps; ++i)
     components[i] = yac_unique_id_to_pointer(comp_ids[i]);
@@ -932,13 +930,6 @@ double tic = MPI_Wtime();
   for (int i = 0; i < nbr_fields; ++i)
     fields[i] = yac_unique_id_to_pointer(field_ids[i]);
   yac_setup_couple_config(nbr_comps, components, nbr_fields, fields);
-
-{
-  int rank;
-  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-  if (rank == 0)
-    fprintf(stderr, "MoHa yac_csearch %f\n", MPI_Wtime() - tic);
-}
 
   free(components);
   free(fields);
