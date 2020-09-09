@@ -5639,7 +5639,6 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     cell_sphere_part, recv_buffer, recv_count, &local_cells,
     num_local_cells_per_bnd_circle);
 
-  int const * core_cell_mask = yac_dist_grid_get_core_mask(dist_grid, CELL);
   int const * field_mask = field->mask;
 
   struct bounding_circle * cell_bnd_circles = dist_grid->cell_bnd_circles;
