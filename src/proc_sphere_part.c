@@ -514,8 +514,11 @@ SCOREP_USER_REGION_BEGIN(
 #endif
   // determine processor groups
   int split_rank =
-    MIN(MAX((int)(((double)global_bucket_sizes[0] / (double)global_num_cells) *
-                  (double)group_size), 1), group_size - 1);
+    MIN(
+      (int)MAX(
+        ((global_bucket_sizes[0] * (uint64_t)group_size + global_num_cells/2) /
+         global_num_cells), 1),
+      group_size - 1);
 
   // generate processor groups
   struct yac_group_comm local_group_comm, remote_group_comm;
