@@ -75,7 +75,7 @@
 \ofoot{\pagemark}
 
 \title{A Graphical User Interface for configuring YAC}
-\subtitle{Version 1.5.5}
+\subtitle{Version 2.0.0}
 
 \author[1]{Rene Redler}
 \author[2]{Moritz Hanke}
@@ -294,9 +294,7 @@ caveat that possibly more messages are sent to the target. The put
 will be faster but the get will perform the implicit synchronisation
 instead on the target side. 
 
-Interpolation parameters that can be specified for the coupling are
-the mask handling, i.e. whether the source and/or target masks shall
-be considered, and the sequence of interpolation methods which will be
+Interpolation parameters are used to specify the sequence of interpolation methods which will be
 used for the interpolation. The specification of interpolation methods
 is organised in a list. The default number of interpolation methods
 which can be specified is three, but additional method options will
@@ -369,9 +367,9 @@ stored and applied.
 \subsubsection{More coupling parameters}
 
 On the last tab (Fig. \ref{fig5}) the user can specify the
-following parameters: \texttt{Debug mode} and its stage, \texttt{Enforce write restart}
-and \texttt{Mask value} (optional). Note that these are not yet interpreted by
-the YAC library.
+following parameters: \texttt{Debug mode} and its stage,
+\texttt{Enforce write restart}.
+Note that these are not yet interpreted by the YAC library.
 
 \begin{figure}[ht]
 \begin{center}
@@ -384,6 +382,11 @@ the YAC library.
 
 \subsection{Interpolation specific parameters}
 \label{InterpolationSpecificParameters}
+
+Masking is not handled and cannot be triggered via the coupling xml
+configuration file. Masks can only be set via the Fortran and c
+interface. If masks are set they are considered by all interpolation
+methods!
 
 \subsubsection{Average interpolation}
 

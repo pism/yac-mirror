@@ -376,10 +376,6 @@ public class XmlDomHandler {
 			// <interpolation_requirements>
 			Element interpolationRequirementsElement = (Element) transientCoupleElement
 					.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS).item(0);
-			boolean useSourceMask = Boolean.parseBoolean(interpolationRequirementsElement
-					.getAttribute(Dom.Attribute.USE_SOURCE_MASK));
-			boolean useTargetMask = Boolean.parseBoolean(interpolationRequirementsElement
-					.getAttribute(Dom.Attribute.USE_TARGET_MASK));
 
 			// <interpolation>
 			List<Interpolation> interpolations = new ArrayList<Interpolation>();
@@ -413,14 +409,6 @@ public class XmlDomHandler {
 				interpolations.add(interpolation);
 			}
 
-			// <mask_value>
-			Element maskValueElement = (Element) transientCoupleElement.getElementsByTagName(Dom.MASK_VALUE).item(0);
-			Double maskValue = null;
-			// mask_value is optional, so it can stay null
-			if (maskValueElement != null) {
-				maskValue = Double.parseDouble(maskValueElement.getTextContent());
-			}
-
 			// <debug_mode>
 			Element debugModeElement = (Element) transientCoupleElement.getElementsByTagName(Dom.DEBUG_MODE).item(0);
 			boolean atSourceBeforeInterpolation = Boolean.parseBoolean(debugModeElement
@@ -449,8 +437,8 @@ public class XmlDomHandler {
 			String weightFilename = enforceWriteWeightFileElement.getAttribute(Dom.Attribute.FILENAME);
 
 			TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef, sourceTransientGridRef, 
-					targetTransientGridRef, timestep, mappingOnSource, useSourceMask, useTargetMask, interpolations,
-					maskValue, debugMode, enforceWriteRestart, enforceWriteWeightFile, weightFilename);
+					targetTransientGridRef, timestep, mappingOnSource, interpolations,
+					debugMode, enforceWriteRestart, enforceWriteWeightFile, weightFilename);
 			transientCouples.add(transientCouple);
 		}
 
@@ -684,11 +672,6 @@ public class XmlDomHandler {
 					Element interpolationRequirementsElement = doc.createElement(Dom.INTERPOLATION_REQUIREMENTS);
 					transientCoupleElement.appendChild(interpolationRequirementsElement);
 					
-					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_SOURCE_MASK,
-							String.valueOf(transientCouple.getUseSourceMask()));
-					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_TARGET_MASK,
-							String.valueOf(transientCouple.getUseTargetMask()));
-					
 					List<Interpolation> interpolations = transientCouple.getInterpolations();
 					
 					if (interpolations != null) {
@@ -705,13 +688,6 @@ public class XmlDomHandler {
 								interpolationElement.setAttribute(name, value);
 							}
 						}
-					}
-					
-					// <mask_value> (optional)
-					if (transientCouple.getMaskValue() != null) {
-						Element maskValueElement = doc.createElement(Dom.MASK_VALUE);
-						maskValueElement.setTextContent(String.valueOf(transientCouple.getMaskValue()));
-						transientCoupleElement.appendChild(maskValueElement);
 					}
 					
 					// <debug_mode>

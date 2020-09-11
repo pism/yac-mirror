@@ -45,8 +45,6 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 public class TransientCouple {
 	
 	//default values for new couple
-	private static boolean defaultUseSourceMask = true;
-	private static boolean defaultUseTargetMask = true;
 	private static boolean defaultMappingOnSource = true;
 	private static boolean defaultEnforceWriteRestart = false;
 	private static boolean defaultEnforceWriteWeightFile = false;
@@ -71,20 +69,11 @@ public class TransientCouple {
 	/** time step */
 	private Timestep timestep;
 	
-	/** use source mask: {true, false} */
-	private boolean useSourceMask;
-	
-	/** use target mask: {true, false} */
-	private boolean useTargetMask;
-	
 	/** use mapping on source: {true, false} */
 	private boolean mappingOnSource;
 	
 	/** Interpolation sequence */
 	private List<Interpolation> interpolations;
-	
-	/** mask value (optional, can be null) */
-	private Double maskValue;
 	
 	/** debug mode */
 	private DebugMode debugMode;
@@ -107,10 +96,7 @@ public class TransientCouple {
 	 * @param targetTransienGridtRefId
 	 * @param timestep
 	 * @param mappingOnSource
-	 * @param useSourceMask
-	 * @param useTargetMask
 	 * @param interpolations
-	 * @param maskValue
 	 * @param debugMode
 	 * @param enforceWriteRestart
 	 * @param enforceWriteWeightFile
@@ -118,8 +104,8 @@ public class TransientCouple {
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
 			int targetTransienGridtRefId, Timestep timestep, boolean mappingOnSource,
-			boolean useSourceMask, boolean useTargetMask, List<Interpolation> interpolations,
-			Double maskValue, DebugMode debugMode, boolean enforceWriteRestart,
+			List<Interpolation> interpolations,
+			DebugMode debugMode, boolean enforceWriteRestart,
 			boolean enforceWriteWeightFile, String weightFilename) {
 		this.transientId = transientId;
 		this.sourceComponentRef = sourceComponentRef;
@@ -127,10 +113,7 @@ public class TransientCouple {
 		this.targetTransientGridRefId = targetTransienGridtRefId;
 		this.timestep = timestep;
 		this.mappingOnSource = mappingOnSource;
-		this.useSourceMask = useSourceMask;
-		this.useTargetMask = useTargetMask;
 		this.interpolations = interpolations;
-		this.maskValue = maskValue;
 		this.debugMode = debugMode;
 		this.enforceWriteRestart = enforceWriteRestart;
 		this.enforceWriteWeightFile = enforceWriteWeightFile;
@@ -154,7 +137,7 @@ public class TransientCouple {
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, int targetTransienGridtRefId) {
 		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
-				Timestep.getDefault(), defaultMappingOnSource, defaultUseSourceMask, defaultUseTargetMask, null, null, 
+				Timestep.getDefault(), defaultMappingOnSource, null, 
 				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile, null);
 	}
 
@@ -179,13 +162,8 @@ public class TransientCouple {
 		}
 
 		this.mappingOnSource = couple.mappingOnSource;
-
-		this.useSourceMask = couple.useSourceMask;
-		this.useTargetMask = couple.useTargetMask;
 		
 		this.interpolations = couple.interpolations == null ? null : new ArrayList<Interpolation>(couple.interpolations);
-		
-		this.maskValue = couple.maskValue == null ? null : Double.valueOf(couple.maskValue.doubleValue());
 
 		if (couple.debugMode != null) {
 			this.debugMode = new DebugMode(couple.debugMode.isAtSourceBeforeInterpolation(),
@@ -224,25 +202,9 @@ public class TransientCouple {
 	public void setTimestep(Timestep timestep) {
 		this.timestep = timestep;
 	}
-
-	public boolean getUseSourceMask() {
-		return useSourceMask;
-	}
-	
-	public boolean getUseTargetMask() {
-		return useTargetMask;
-	}
 	
 	public boolean getMappingOnSource() {
 		return mappingOnSource;
-	}
-	
-	public void setUseSourceMask(boolean useSourceMask) {
-		this.useSourceMask = useSourceMask;
-	}
-	
-	public void setUseTargetMask(boolean useTargetMask) {
-		this.useTargetMask = useTargetMask;
 	}
 
 	public List<Interpolation> getInterpolations() {
@@ -251,14 +213,6 @@ public class TransientCouple {
 	
 	public void setInterpolations(List<Interpolation> interpolations) {
 		this.interpolations = interpolations;
-	}
-
-	public Double getMaskValue() {
-		return maskValue;
-	}
-	
-	public void setMaskValue(Double maskValue) {
-		this.maskValue = maskValue;
 	}
 
 	public DebugMode getDebugMode() {
@@ -314,16 +268,12 @@ public class TransientCouple {
 		result = prime * result + (enforceWriteWeightFile ? 1231 : 1237);
 		result = prime * result
 				+ ((interpolations == null) ? 0 : interpolations.hashCode());
-		result = prime * result
-				+ ((maskValue == null) ? 0 : maskValue.hashCode());
 		result = prime * result + sourceComponentRef;
 		result = prime * result + sourceTransientGridRefId;
 		result = prime * result + targetTransientGridRefId;
 		result = prime * result
 				+ ((timestep == null) ? 0 : timestep.hashCode());
 		result = prime * result + transientId;
-		result = prime * result + (useSourceMask ? 1231 : 1237);
-		result = prime * result + (useTargetMask ? 1231 : 1237);
 		result = prime * result + (mappingOnSource ? 1231 : 1237);
 		result = prime * result
 				+ ((weightFilename == null) ? 0 : weightFilename.hashCode());
@@ -358,11 +308,6 @@ public class TransientCouple {
 				return false;
 		} else if (!interpolations.equals(other.interpolations))
 			return false;
-		if (maskValue == null) {
-			if (other.maskValue != null)
-				return false;
-		} else if (!maskValue.equals(other.maskValue))
-			return false;
 		if (sourceComponentRef != other.sourceComponentRef)
 			return false;
 		if (sourceTransientGridRefId != other.sourceTransientGridRefId)
@@ -375,10 +320,6 @@ public class TransientCouple {
 		} else if (!timestep.equals(other.timestep))
 			return false;
 		if (transientId != other.transientId)
-			return false;
-		if (useSourceMask != other.useSourceMask)
-			return false;
-		if (useTargetMask != other.useTargetMask)
 			return false;
 		if (weightFilename == null) {
 			if (other.weightFilename != null)

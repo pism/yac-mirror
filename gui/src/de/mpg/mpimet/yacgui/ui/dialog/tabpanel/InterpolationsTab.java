@@ -64,8 +64,6 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	private static final long serialVersionUID = -7108123285574614990L;
 
 	private static final String LABEL_ENFORCE_WRITE_WEIGHT_FILE = "Enforce write weight file";
-	private static final String LABEL_USE_SOURCE_MASK = "Use source mask";
-	private static final String LABEL_USE_TARGET_MASK = "Use target mask";
 	private static final String LABEL_MAPPING_ON_SOURCE = "Mapping on source";
 
 	public static final int DEFAULT_INTERPOLATIONS_NUMBER = 3;
@@ -84,8 +82,6 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	private FilenamePanel filenamePanel;
 
 	private JCheckBox mappingOnSourceCheckBox;
-	private JCheckBox useSourceMaskCheckBox;
-	private JCheckBox useTargetMaskCheckBox;
 
 	private JButton addInterpolationButton;
 
@@ -101,8 +97,6 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		transientCouple.setEnforceWriteWeightFile(enforceWriteWeightFileCheckBox.isSelected());
 		transientCouple.setWeightFilename(enforceWriteWeightFileCheckBox.isSelected() ? filenamePanel.getFilename() : null);
 		transientCouple.setMappingOnSource(mappingOnSourceCheckBox.isSelected());
-		transientCouple.setUseSourceMask(useSourceMaskCheckBox.isSelected());
-		transientCouple.setUseTargetMask(useTargetMaskCheckBox.isSelected());
 		transientCouple.setInterpolations(getInterpolations());
 	}
 
@@ -141,14 +135,6 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		mappingOnSourceCheckBox = new JCheckBox(LABEL_MAPPING_ON_SOURCE);
 		mappingOnSourcePanel.add(mappingOnSourceCheckBox);
 		panel.add(mappingOnSourcePanel);
-
-		// use source mask parameter
-		this.useSourceMaskCheckBox = new JCheckBox(LABEL_USE_SOURCE_MASK);
-		panel.add(useSourceMaskCheckBox);
-		
-		// use target mask parameter
-		this.useTargetMaskCheckBox = new JCheckBox(LABEL_USE_TARGET_MASK);
-		panel.add(useTargetMaskCheckBox);
 
 		// label
 		JLabel chooseLabel = new JLabel("Choose preferred interpolation method:");
@@ -204,9 +190,6 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		}
 		
 		mappingOnSourceCheckBox.setSelected(transientCouple.getMappingOnSource());
-
-		useSourceMaskCheckBox.setSelected(transientCouple.getUseSourceMask());
-		useTargetMaskCheckBox.setSelected(transientCouple.getUseTargetMask());
 
 		interpltnsContainerPanel.removeAll();
 		interpolationPanelsList.clear();

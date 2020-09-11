@@ -62,7 +62,6 @@ public class MoreTab extends AbstractTab {
 	
 	private static final int DEFAULT_COLUMN_NUM = 7;
 
-	private Double maskValue;
 	private DebugMode debugMode;
 	private boolean enforceWriteRestart;
 	
@@ -71,9 +70,6 @@ public class MoreTab extends AbstractTab {
 	private JCheckBox atTargetCheckBox;
 
 	private JCheckBox enforceWriteRestartCheckBox;
-
-	private JCheckBox maskValueCheckBox;
-	private JFormattedTextField maskValueTextField;
 
 	public MoreTab(String dialogDescription, TransientCouple transientCouple) {
 		super(dialogDescription, transientCouple);
@@ -86,13 +82,6 @@ public class MoreTab extends AbstractTab {
 		debugMode.setAtTarget(atTargetCheckBox.isSelected());
 		
 		transientCouple.setEnforceWriteRestart(enforceWriteRestartCheckBox.isSelected());
-		
-		if (maskValueCheckBox.isSelected()) {
-			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
-			transientCouple.setMaskValue(maskValue);
-		} else {
-			transientCouple.setMaskValue(null);
-		}
 	}
 
 	@Override
@@ -130,33 +119,10 @@ public class MoreTab extends AbstractTab {
 		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
 		
-		// mask value checkbox
-		JPanel maskPanel = new JPanel();
-		maskValueCheckBox = new JCheckBox(LABEL_MASK_VALUE);
-		maskPanel.add(maskValueCheckBox);
-		
-		// mask value input
-		NumberFormat format = NumberFormat.getNumberInstance();
-		format.setMinimumFractionDigits(1);
-		maskValueTextField = new JFormattedTextField(format);
-		maskValueTextField.setColumns(DEFAULT_COLUMN_NUM);
-		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
-		
-		maskPanel.add(maskValueTextField);
-		
-		// mask value checkbox action listener
-		maskValueCheckBox.addActionListener(new ActionListener() {			
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				maskValueTextField.setEnabled(maskValueCheckBox.isSelected());
-			}
-		});
-		
 		moreOptionsPanel.add(debugModePanel);
 		moreOptionsPanel.add(Box.createVerticalGlue());
 		moreOptionsPanel.add(enforceWriteRestartPanel);
 		moreOptionsPanel.add(Box.createVerticalGlue());
-		moreOptionsPanel.add(maskPanel);
 		
 		loadParameters();
 		
@@ -166,7 +132,6 @@ public class MoreTab extends AbstractTab {
 	@Override
 	public void loadParameters() {
 		
-		this.maskValue = transientCouple.getMaskValue();
 		this.debugMode = transientCouple.getDebugMode();
 		this.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
 		
@@ -174,15 +139,5 @@ public class MoreTab extends AbstractTab {
 		atSourceAfterInterpolationCheckBox.setSelected(debugMode.isAtSourceAfterInterpolation());
 		atTargetCheckBox.setSelected(debugMode.isAtTarget());
 		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
-		
-		maskValueCheckBox.setSelected(maskValue != null);
-		
-		if (maskValue != null) {
-			maskValueTextField.setValue(Double.valueOf(maskValue));
-			maskValueTextField.setEnabled(true);
-		} else {
-			maskValueTextField.setValue(Double.valueOf(0.0));
-			maskValueTextField.setEnabled(false);
-		}		
 	}
 }
