@@ -162,7 +162,6 @@ struct src_transient_config {
     } check;
   } * interp_stack_config;
   size_t interp_stack_size;
-  int use_source_mask;
   const char * weight_file_name;
   int event_id;
 };
@@ -808,9 +807,6 @@ static struct src_transient_config read_src_interp_config_from_xml(
   }
 
   // default is 1
-  src_config.use_source_mask =
-    !(yac_xml_use_source_mask_is_set(couple_idx, transient_idx) &&
-      !yac_xml_get_use_source_mask(couple_idx, transient_idx));
   src_config.weight_file_name =
     (yac_xml_enforce_write_weight_file(couple_idx, transient_idx))?
     yac_xml_get_weight_file_name(couple_idx, transient_idx):NULL;
@@ -878,8 +874,6 @@ compare_transient_config_interp_method(const void * a, const void * b) {
                           * b_ = (struct transient_config *)b;
 
   int ret;
-  if ((ret = (int)(a_->src_interp_config.use_source_mask) -
-             (int)(b_->src_interp_config.use_source_mask))) return ret;
   if ((ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
              (int)(b_->src_interp_config.weight_file_name == NULL))) return ret;
   if ((a_->src_interp_config.weight_file_name != NULL) &&

@@ -762,16 +762,6 @@ int main(void) {
        (parameter_value_double < 2.0))
      PUT_ERR ("ERROR: wrong double value for parameter.\n");
 
-   if (yac_xml_use_source_mask_is_set(FIRST, FIRST)) {
-     int use_source_mask = yac_xml_get_use_source_mask(FIRST, FIRST);
-     if (!use_source_mask) PUT_ERR ("ERROR: unexpected source mask.\n");
-   }
-
-   if (yac_xml_use_source_mask_is_set(FIRST, SECOND)) {
-     int use_source_mask = yac_xml_get_use_source_mask(FIRST, SECOND);
-     if (use_source_mask) PUT_ERR ("ERROR: unexpected source mask.\n");
-   }
-
    int at_source_before = yac_xml_debug_mode_at_source_before_interpolation(FIRST,
          SECOND);
 #ifdef VERBOSE

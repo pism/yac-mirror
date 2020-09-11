@@ -109,7 +109,6 @@ static const char TARGET_TIMELAG[] = "target_timelag";
 static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
-static const char USE_SOURCE_MASK[] = "use_source_mask";
 static const char MAPPING_ON_SOURCE[] = "mapping_on_source";
 static const char DEBUG_MODE[] = "debug_mode";
 static const char AT_SOURCE_BEFORE_INTERPOLATION[] =
@@ -1552,46 +1551,6 @@ double yac_xml_get_interpolation_parameter_value_double(
    double result = atof(value);
    xmlFree((void*)value);
    return result;
-}
-
-int yac_xml_use_source_mask_is_set(const int couple_index,
-                                   const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-
-   xmlNodePtr interpolation_requirements_node = get_node_by_name(
-         transient_couple_node, INTERPOLATION_REQUIREMENTS);
-
-   char * value = (char *) xmlGetProp(interpolation_requirements_node,
-            (const xmlChar *) USE_SOURCE_MASK);
-
-   int use_source_mask_is_set =
-       ( !xmlStrcmp((const xmlChar *)value, (const xmlChar *) TRUE_STR) ) ||
-       ( !xmlStrcmp((const xmlChar *)value, (const xmlChar *) FALSE_STR) );
-
-   xmlFree(value);
-   return use_source_mask_is_set;
-}
-
-int yac_xml_get_use_source_mask(const int couple_index,
-                                const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-
-   xmlNodePtr interpolation_requirements_node = get_node_by_name(
-         transient_couple_node, INTERPOLATION_REQUIREMENTS);
-
-   char * value = (char *) xmlGetProp(interpolation_requirements_node,
-            (const xmlChar *) USE_SOURCE_MASK);
-
-   int retval = !xmlStrcmp((const xmlChar *)value, (const xmlChar *) TRUE_STR);
-
-   xmlFree(value);
-   return retval;
 }
 
 int yac_xml_mapping_on_source(const int couple_index,
