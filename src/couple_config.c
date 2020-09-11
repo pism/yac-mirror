@@ -336,7 +336,7 @@ static struct src_transient_config read_src_interp_config_from_xml(
           yac_xml_get_interpolation_parameter_value_int(
             couple_idx, transient_idx, i, "n" );
 
-        enum yac_nnn_reduction_type reduction_type = NNN_AVG;
+        int reduction_type = NNN_AVG;
 
         if (yac_xml_interpolation_has_parameter(couple_idx,
                                                 transient_idx,
