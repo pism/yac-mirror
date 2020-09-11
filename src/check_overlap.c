@@ -250,122 +250,122 @@ static int point_in_cell_unstruct_triangle(
   }
 }
 
-static int any_point_in_cell_unstruct_triangle(
-  double * point_coords, size_t num_points, struct grid_cell cell) {
+// static int any_point_in_cell_unstruct_triangle(
+  // double * point_coords, size_t num_points, struct grid_cell cell) {
 
-  double * a = cell.coordinates_xyz[0];
-  double * b = cell.coordinates_xyz[1];
-  double * c = cell.coordinates_xyz[2];
+  // double * a = cell.coordinates_xyz[0];
+  // double * b = cell.coordinates_xyz[1];
+  // double * c = cell.coordinates_xyz[2];
 
-  double cross_edges[3][3];
+  // double cross_edges[3][3];
 
-  crossproduct_ld(a, b, &(cross_edges[0][0]));
-  crossproduct_ld(b, c, &(cross_edges[1][0]));
-  crossproduct_ld(c, a, &(cross_edges[2][0]));
+  // crossproduct_ld(a, b, &(cross_edges[0][0]));
+  // crossproduct_ld(b, c, &(cross_edges[1][0]));
+  // crossproduct_ld(c, a, &(cross_edges[2][0]));
 
-  double sq_sin_edge[3] = {
-    cross_edges[0][0] * cross_edges[0][0] +
-    cross_edges[0][1] * cross_edges[0][1] +
-    cross_edges[0][2] * cross_edges[0][2],
-    cross_edges[1][0] * cross_edges[1][0] +
-    cross_edges[1][1] * cross_edges[1][1] +
-    cross_edges[1][2] * cross_edges[1][2],
-    cross_edges[2][0] * cross_edges[2][0] +
-    cross_edges[2][1] * cross_edges[2][1] +
-    cross_edges[2][2] * cross_edges[2][2]};
+  // double sq_sin_edge[3] = {
+    // cross_edges[0][0] * cross_edges[0][0] +
+    // cross_edges[0][1] * cross_edges[0][1] +
+    // cross_edges[0][2] * cross_edges[0][2],
+    // cross_edges[1][0] * cross_edges[1][0] +
+    // cross_edges[1][1] * cross_edges[1][1] +
+    // cross_edges[1][2] * cross_edges[1][2],
+    // cross_edges[2][0] * cross_edges[2][0] +
+    // cross_edges[2][1] * cross_edges[2][1] +
+    // cross_edges[2][2] * cross_edges[2][2]};
 
-  normalise_vector(&(cross_edges[0][0]));
-  normalise_vector(&(cross_edges[1][0]));
-  normalise_vector(&(cross_edges[2][0]));
+  // normalise_vector(&(cross_edges[0][0]));
+  // normalise_vector(&(cross_edges[1][0]));
+  // normalise_vector(&(cross_edges[2][0]));
 
-  // if all edges of the triangle have a length of at least yac_angle_tol
-  if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol))) {
+  // // if all edges of the triangle have a length of at least yac_angle_tol
+  // if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
+      // (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
+      // (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol))) {
 
-    int cell_corner_order =
-      cross_edges[0][0] * c[0] + cross_edges[0][1] * c[1] + cross_edges[0][2] * c[2] >= 0;
+    // int cell_corner_order =
+      // cross_edges[0][0] * c[0] + cross_edges[0][1] * c[1] + cross_edges[0][2] * c[2] >= 0;
 
-    if (cell_corner_order) {
-      for (size_t i = 0; i < num_points; ++i) {
-        double sin_point_edge[3] = {
-          cross_edges[0][0] * point_coords[0+3*i] +
-          cross_edges[0][1] * point_coords[1+3*i] +
-          cross_edges[0][2] * point_coords[2+3*i],
-          cross_edges[1][0] * point_coords[0+3*i] +
-          cross_edges[1][1] * point_coords[1+3*i] +
-          cross_edges[1][2] * point_coords[2+3*i],
-          cross_edges[2][0] * point_coords[0+3*i] +
-          cross_edges[2][1] * point_coords[1+3*i] +
-          cross_edges[2][2] * point_coords[2+3*i]};
-        if ((sin_point_edge[0] > - yac_angle_tol) &&
-            (sin_point_edge[1] > - yac_angle_tol) &&
-            (sin_point_edge[2] > - yac_angle_tol)) return 1;
-      }
-    } else {
-      for (size_t i = 0; i < num_points; ++i) {
-        double sin_point_edge[3] = {
-          cross_edges[0][0] * point_coords[0+3*i] +
-          cross_edges[0][1] * point_coords[1+3*i] +
-          cross_edges[0][2] * point_coords[2+3*i],
-          cross_edges[1][0] * point_coords[0+3*i] +
-          cross_edges[1][1] * point_coords[1+3*i] +
-          cross_edges[1][2] * point_coords[2+3*i],
-          cross_edges[2][0] * point_coords[0+3*i] +
-          cross_edges[2][1] * point_coords[1+3*i] +
-          cross_edges[2][2] * point_coords[2+3*i]};
-        if ((sin_point_edge[0] < yac_angle_tol) &&
-            (sin_point_edge[1] < yac_angle_tol) &&
-            (sin_point_edge[2] < yac_angle_tol)) return 1;
-      }
-    }
+    // if (cell_corner_order) {
+      // for (size_t i = 0; i < num_points; ++i) {
+        // double sin_point_edge[3] = {
+          // cross_edges[0][0] * point_coords[0+3*i] +
+          // cross_edges[0][1] * point_coords[1+3*i] +
+          // cross_edges[0][2] * point_coords[2+3*i],
+          // cross_edges[1][0] * point_coords[0+3*i] +
+          // cross_edges[1][1] * point_coords[1+3*i] +
+          // cross_edges[1][2] * point_coords[2+3*i],
+          // cross_edges[2][0] * point_coords[0+3*i] +
+          // cross_edges[2][1] * point_coords[1+3*i] +
+          // cross_edges[2][2] * point_coords[2+3*i]};
+        // if ((sin_point_edge[0] > - yac_angle_tol) &&
+            // (sin_point_edge[1] > - yac_angle_tol) &&
+            // (sin_point_edge[2] > - yac_angle_tol)) return 1;
+      // }
+    // } else {
+      // for (size_t i = 0; i < num_points; ++i) {
+        // double sin_point_edge[3] = {
+          // cross_edges[0][0] * point_coords[0+3*i] +
+          // cross_edges[0][1] * point_coords[1+3*i] +
+          // cross_edges[0][2] * point_coords[2+3*i],
+          // cross_edges[1][0] * point_coords[0+3*i] +
+          // cross_edges[1][1] * point_coords[1+3*i] +
+          // cross_edges[1][2] * point_coords[2+3*i],
+          // cross_edges[2][0] * point_coords[0+3*i] +
+          // cross_edges[2][1] * point_coords[1+3*i] +
+          // cross_edges[2][2] * point_coords[2+3*i]};
+        // if ((sin_point_edge[0] < yac_angle_tol) &&
+            // (sin_point_edge[1] < yac_angle_tol) &&
+            // (sin_point_edge[2] < yac_angle_tol)) return 1;
+      // }
+    // }
 
-  // if the length of the first edge is shorter than yac_angle_tol
-  } else if (sq_sin_edge[0] <= (yac_angle_tol * yac_angle_tol)) {
+  // // if the length of the first edge is shorter than yac_angle_tol
+  // } else if (sq_sin_edge[0] <= (yac_angle_tol * yac_angle_tol)) {
 
-    // if the length of the second edge is also shorter than yac_angle_tol
-    // -> triangle is a point
-    if (sq_sin_edge[1] <= (yac_angle_tol * yac_angle_tol))
-      return
-        compare_angles(get_vector_angle_2(a, point_coords), SIN_COS_TOL) <= 0;
-    // -> triangle is an edge
-    else {
-      struct sin_cos_angle edge_angle =
-        sum_angles_no_check(get_vector_angle_2(a, c), SIN_COS_TOL);
+    // // if the length of the second edge is also shorter than yac_angle_tol
+    // // -> triangle is a point
+    // if (sq_sin_edge[1] <= (yac_angle_tol * yac_angle_tol))
+      // return
+        // compare_angles(get_vector_angle_2(a, point_coords), SIN_COS_TOL) <= 0;
+    // // -> triangle is an edge
+    // else {
+      // struct sin_cos_angle edge_angle =
+        // sum_angles_no_check(get_vector_angle_2(a, c), SIN_COS_TOL);
 
-      for (size_t i = 0; i < num_points; ++i) {
-        struct sin_cos_angle ap_angle = get_vector_angle_2(a, point_coords+3*i);
-        struct sin_cos_angle cp_angle = get_vector_angle_2(c, point_coords+3*i);
-        double sin_point_edge = cross_edges[1][0] * point_coords[0+3*i] +
-                                cross_edges[1][1] * point_coords[1+3*i] +
-                                cross_edges[1][2] * point_coords[2+3*i];
-        // point is on the plane of the edge and between b and c
-        if ((fabs(sin_point_edge) <= yac_angle_tol) &&
-            (compare_angles(ap_angle, edge_angle) <= 0) &&
-            (compare_angles(cp_angle, edge_angle) <= 0)) return 1;
-      }
-    }
+      // for (size_t i = 0; i < num_points; ++i) {
+        // struct sin_cos_angle ap_angle = get_vector_angle_2(a, point_coords+3*i);
+        // struct sin_cos_angle cp_angle = get_vector_angle_2(c, point_coords+3*i);
+        // double sin_point_edge = cross_edges[1][0] * point_coords[0+3*i] +
+                                // cross_edges[1][1] * point_coords[1+3*i] +
+                                // cross_edges[1][2] * point_coords[2+3*i];
+        // // point is on the plane of the edge and between b and c
+        // if ((fabs(sin_point_edge) <= yac_angle_tol) &&
+            // (compare_angles(ap_angle, edge_angle) <= 0) &&
+            // (compare_angles(cp_angle, edge_angle) <= 0)) return 1;
+      // }
+    // }
 
-  // -> triangle is an edge
-  } else {
-    struct sin_cos_angle edge_angle =
-      sum_angles_no_check(get_vector_angle_2(a, b), SIN_COS_TOL);
+  // // -> triangle is an edge
+  // } else {
+    // struct sin_cos_angle edge_angle =
+      // sum_angles_no_check(get_vector_angle_2(a, b), SIN_COS_TOL);
 
-    for (size_t i = 0; i < num_points; ++i) {
-      struct sin_cos_angle ap_angle = get_vector_angle_2(a, point_coords+3*i);
-      struct sin_cos_angle bp_angle = get_vector_angle_2(b, point_coords+3*i);
-      double sin_point_edge = cross_edges[0][0] * point_coords[0+3*i] +
-                              cross_edges[0][1] * point_coords[1+3*i] +
-                              cross_edges[0][2] * point_coords[2+3*i];
-      // point is on the plane of the edge and between b and c
-      if  ((fabs(sin_point_edge) <= yac_angle_tol) &&
-           (compare_angles(ap_angle, edge_angle) <= 0) &&
-           (compare_angles(bp_angle, edge_angle) <= 0)) return 1;
-    }
-  }
+    // for (size_t i = 0; i < num_points; ++i) {
+      // struct sin_cos_angle ap_angle = get_vector_angle_2(a, point_coords+3*i);
+      // struct sin_cos_angle bp_angle = get_vector_angle_2(b, point_coords+3*i);
+      // double sin_point_edge = cross_edges[0][0] * point_coords[0+3*i] +
+                              // cross_edges[0][1] * point_coords[1+3*i] +
+                              // cross_edges[0][2] * point_coords[2+3*i];
+      // // point is on the plane of the edge and between b and c
+      // if  ((fabs(sin_point_edge) <= yac_angle_tol) &&
+           // (compare_angles(ap_angle, edge_angle) <= 0) &&
+           // (compare_angles(bp_angle, edge_angle) <= 0)) return 1;
+    // }
+  // }
 
-  return 0;
-}
+  // return 0;
+// }
 
 static inline double dotproduct(double a[], double b[]) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -431,72 +431,72 @@ static int point_in_cell_unstruct_quad(
   return point_in_cell_generic(point_coords, cell);
 }
 
-static int any_point_in_cell_unstruct_quad(
-  double * point_coords, size_t num_points, struct grid_cell cell) {
+// static int any_point_in_cell_unstruct_quad(
+  // double * point_coords, size_t num_points, struct grid_cell cell) {
 
-  double * a = cell.coordinates_xyz[0];
-  double * b = cell.coordinates_xyz[1];
-  double * c = cell.coordinates_xyz[2];
-  double * d = cell.coordinates_xyz[3];
+  // double * a = cell.coordinates_xyz[0];
+  // double * b = cell.coordinates_xyz[1];
+  // double * c = cell.coordinates_xyz[2];
+  // double * d = cell.coordinates_xyz[3];
 
-  double cross[4][3];
+  // double cross[4][3];
 
-  crossproduct_ld(a, b, &(cross[0][0]));
-  crossproduct_ld(b, c, &(cross[1][0]));
-  crossproduct_ld(c, d, &(cross[2][0]));
-  crossproduct_ld(d, a, &(cross[3][0]));
+  // crossproduct_ld(a, b, &(cross[0][0]));
+  // crossproduct_ld(b, c, &(cross[1][0]));
+  // crossproduct_ld(c, d, &(cross[2][0]));
+  // crossproduct_ld(d, a, &(cross[3][0]));
 
-  double sq_sin_edge[4] = {
-    cross[0][0]*cross[0][0]+cross[0][1]*cross[0][1]+cross[0][2]*cross[0][2],
-    cross[1][0]*cross[1][0]+cross[1][1]*cross[1][1]+cross[1][2]*cross[1][2],
-    cross[2][0]*cross[2][0]+cross[2][1]*cross[2][1]+cross[2][2]*cross[2][2],
-    cross[3][0]*cross[3][0]+cross[3][1]*cross[3][1]+cross[3][2]*cross[3][2]};
+  // double sq_sin_edge[4] = {
+    // cross[0][0]*cross[0][0]+cross[0][1]*cross[0][1]+cross[0][2]*cross[0][2],
+    // cross[1][0]*cross[1][0]+cross[1][1]*cross[1][1]+cross[1][2]*cross[1][2],
+    // cross[2][0]*cross[2][0]+cross[2][1]*cross[2][1]+cross[2][2]*cross[2][2],
+    // cross[3][0]*cross[3][0]+cross[3][1]*cross[3][1]+cross[3][2]*cross[3][2]};
 
-  normalise_vector(&(cross[0][0]));
-  normalise_vector(&(cross[1][0]));
-  normalise_vector(&(cross[2][0]));
-  normalise_vector(&(cross[3][0]));
+  // normalise_vector(&(cross[0][0]));
+  // normalise_vector(&(cross[1][0]));
+  // normalise_vector(&(cross[2][0]));
+  // normalise_vector(&(cross[3][0]));
 
-  // if all edges of the quad have a length of at least yac_angle_tol
-  if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[3] > (yac_angle_tol * yac_angle_tol))) {
+  // // if all edges of the quad have a length of at least yac_angle_tol
+  // if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
+      // (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
+      // (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol)) &&
+      // (sq_sin_edge[3] > (yac_angle_tol * yac_angle_tol))) {
 
-    int tmp = dotproduct(c, cross[0]) >= 0.0;
-    tmp += dotproduct(d, cross[0]) >= 0.0;
-    tmp += dotproduct(a, cross[1]) >= 0.0;
-    tmp += dotproduct(d, cross[1]) >= 0.0;
-    tmp += dotproduct(a, cross[2]) >= 0.0;
-    tmp += dotproduct(b, cross[2]) >= 0.0;
-    tmp += dotproduct(b, cross[3]) >= 0.0;
-    tmp += dotproduct(c, cross[3]) >= 0.0;
-    // check whether the quad is convex
-    if (!(tmp & 7)) {
-      if (tmp) {
-        for (size_t i = 0; i < num_points; ++i) {
-          if ((dotproduct(point_coords+3*i, cross[0]) + yac_angle_tol >=  0.0) &&
-              (dotproduct(point_coords+3*i, cross[1]) + yac_angle_tol >=  0.0) &&
-              (dotproduct(point_coords+3*i, cross[2]) + yac_angle_tol >=  0.0) &&
-              (dotproduct(point_coords+3*i, cross[3]) + yac_angle_tol >=  0.0))
-            return 1;
-        }
-      } else {
-        for (size_t i = 0; i < num_points; ++i) {
-          if ((dotproduct(point_coords+3*i, cross[0]) - yac_angle_tol <= -0.0) &&
-              (dotproduct(point_coords+3*i, cross[1]) - yac_angle_tol <= -0.0) &&
-              (dotproduct(point_coords+3*i, cross[2]) - yac_angle_tol <= -0.0) &&
-              (dotproduct(point_coords+3*i, cross[3]) - yac_angle_tol <= -0.0))
-            return 1;
-        }
-      }
-    }
-  } else {
-    for (size_t i = 0; i < num_points; ++i)
-      return point_in_cell_generic(point_coords+3*i, cell);
-  }
-  return 0;
-}
+    // int tmp = dotproduct(c, cross[0]) >= 0.0;
+    // tmp += dotproduct(d, cross[0]) >= 0.0;
+    // tmp += dotproduct(a, cross[1]) >= 0.0;
+    // tmp += dotproduct(d, cross[1]) >= 0.0;
+    // tmp += dotproduct(a, cross[2]) >= 0.0;
+    // tmp += dotproduct(b, cross[2]) >= 0.0;
+    // tmp += dotproduct(b, cross[3]) >= 0.0;
+    // tmp += dotproduct(c, cross[3]) >= 0.0;
+    // // check whether the quad is convex
+    // if (!(tmp & 7)) {
+      // if (tmp) {
+        // for (size_t i = 0; i < num_points; ++i) {
+          // if ((dotproduct(point_coords+3*i, cross[0]) + yac_angle_tol >=  0.0) &&
+              // (dotproduct(point_coords+3*i, cross[1]) + yac_angle_tol >=  0.0) &&
+              // (dotproduct(point_coords+3*i, cross[2]) + yac_angle_tol >=  0.0) &&
+              // (dotproduct(point_coords+3*i, cross[3]) + yac_angle_tol >=  0.0))
+            // return 1;
+        // }
+      // } else {
+        // for (size_t i = 0; i < num_points; ++i) {
+          // if ((dotproduct(point_coords+3*i, cross[0]) - yac_angle_tol <= -0.0) &&
+              // (dotproduct(point_coords+3*i, cross[1]) - yac_angle_tol <= -0.0) &&
+              // (dotproduct(point_coords+3*i, cross[2]) - yac_angle_tol <= -0.0) &&
+              // (dotproduct(point_coords+3*i, cross[3]) - yac_angle_tol <= -0.0))
+            // return 1;
+        // }
+      // }
+    // }
+  // } else {
+    // for (size_t i = 0; i < num_points; ++i)
+      // return point_in_cell_generic(point_coords+3*i, cell);
+  // }
+  // return 0;
+// }
 
 // checks whether a point is within a cell
 int yac_point_in_cell (double point_coords[3], struct grid_cell cell) {
