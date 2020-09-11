@@ -2814,8 +2814,6 @@ static void get_grid_cells(
 
     size_t * curr_cell_to_vertex =
       grid->cell_to_vertex + grid->cell_to_vertex_offsets[i];
-    size_t * curr_cell_to_edge =
-      grid->cell_to_edge + grid->cell_to_edge_offsets[i];
     // compute the middle point of the cell
     for (int j = 0; j < grid->num_vertices_per_cell[i]; ++j) {
       coordinate_pointer curr_vertex_coords =
@@ -2914,8 +2912,6 @@ struct const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
 size_t yac_dist_grid_get_local_count(
   struct dist_grid * dist_grid, enum yac_location location) {
 
-  size_t count = 0;
-
   switch (location) {
     case(CELL):
       return
@@ -2941,8 +2937,6 @@ size_t yac_dist_grid_get_local_count(
 Xt_redist yac_dist_grid_get_redist_int(
   struct dist_grid * dist_grid, enum yac_location location) {
 
-  size_t count = 0;
-
   switch (location) {
     case(CELL): return dist_grid->redist_cell_int;
     case (CORNER): return dist_grid->redist_vertex_int;
@@ -2958,8 +2952,6 @@ Xt_redist yac_dist_grid_get_redist_int(
 
 Xt_redist yac_dist_grid_get_redist_coord(
   struct dist_grid * dist_grid, enum yac_location location) {
-
-  size_t count = 0;
 
   switch (location) {
     case(CELL): return dist_grid->redist_cell_coords;
@@ -4310,7 +4302,7 @@ static void yac_dist_grid_add_cells(
       sizeof(*sorted_cell_reorder_idx));
 
   // add the selected cells to the local grid data
-  for (size_t i = 0, j = num_total_cells, offset; i < cell_add_count;
+  for (size_t i = 0, j = num_total_cells; i < cell_add_count;
        ++i, ++j) {
 
     size_t curr_reorder_idx = reorder_idx[i];
@@ -5935,15 +5927,13 @@ void yac_dist_grid_global_to_local(
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   int * int_buffer =
-    xmalloc((10 * (size_t)comm_size + 1) * sizeof(*int_buffer));
+    xmalloc((8 * (size_t)comm_size + 1) * sizeof(*int_buffer));
   int * sendcounts           = int_buffer + 0 * comm_size;
   int * recvcounts           = int_buffer + 2 * comm_size;
   int * sdispls              = int_buffer + 4 * comm_size;
   int * rdispls              = int_buffer + 5 * comm_size + 1;
   int * total_sendcounts     = int_buffer + 6 * comm_size + 1;
   int * total_recvcounts     = int_buffer + 7 * comm_size + 1;
-  int * pack_size_sendcounts = int_buffer + 8 * comm_size + 1;
-  int * pack_size_recvcounts = int_buffer + 9 * comm_size + 1;
   memset(sendcounts, 0, 2 * (size_t)comm_size * sizeof(*sendcounts));
 
   size_t * core_points, core_count;
@@ -6298,7 +6288,6 @@ void yac_dist_grid_get_cell_neighbours(
 
       ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
                         rank_buffer_size + (size_t)curr_num_ranks);
-      int * curr_rank_buffer = rank_buffer + rank_buffer_size;
 
       for (int j = 0; j < curr_num_ranks; ++j) {
         int curr_rank = temp_ranks[j];
