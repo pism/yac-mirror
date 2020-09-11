@@ -486,7 +486,7 @@ static void yac_remote_point_infos_pack(
     yac_mpi_call(
         MPI_Pack(curr_point_infos, curr_count, point_info_dt, buffer,
                  buffer_size, &position, comm), comm);
-    (unsigned char*)buffer += buffer_size;
+    buffer = (void*)(((unsigned char*)buffer) + buffer_size);
   }
 }
 
@@ -2807,7 +2807,7 @@ static void get_grid_cells(
   struct basic_grid_data * grid, struct dist_cell * cells, MPI_Comm comm) {
 
   size_t num_cells = grid->num_cells;
-  for (size_t i = 0; i < grid->num_cells; ++i) {
+  for (size_t i = 0; i < num_cells; ++i) {
 
     double * cell_coord = cells[i].coord;
     for (int j = 0; j < 3; ++j) cell_coord[j] = 0.0;
@@ -6083,7 +6083,7 @@ void yac_dist_grid_global_to_local(
         recv_buffer, global_id_pack_size, &position,
         request_global_ids + num_requested_ids, comm);
       reorder_idx[num_requested_ids] = num_requested_ids;
-      (unsigned char*)recv_buffer += global_id_pack_size;
+      recv_buffer = (void*)((unsigned char*)recv_buffer + global_id_pack_size);
     }
     for (int j = 0; j < curr_num_core_points; ++j, ++recv_core_count) {
 
@@ -6091,7 +6091,7 @@ void yac_dist_grid_global_to_local(
       yac_single_remote_point_unpack(
         recv_buffer, core_point_pack_size, &position,
         recv_core_points + recv_core_count, single_remote_point_dt, comm);
-      (unsigned char*)recv_buffer += core_point_pack_size;
+      recv_buffer = (void*)((unsigned char*)recv_buffer + core_point_pack_size);
     }
   }
   free(pack_buffer);
