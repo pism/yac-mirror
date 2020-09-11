@@ -878,125 +878,126 @@ compare_transient_config_interp_method(const void * a, const void * b) {
                           * b_ = (struct transient_config *)b;
 
   int ret;
-  if (ret = (int)(a_->src_interp_config.use_source_mask) -
-            (int)(b_->src_interp_config.use_source_mask)) return ret;
-  if (ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
-            (int)(b_->src_interp_config.weight_file_name == NULL)) return ret;
+  if ((ret = (int)(a_->src_interp_config.use_source_mask) -
+             (int)(b_->src_interp_config.use_source_mask))) return ret;
+  if ((ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
+             (int)(b_->src_interp_config.weight_file_name == NULL))) return ret;
   if ((a_->src_interp_config.weight_file_name != NULL) &&
       (ret = strcmp(a_->src_interp_config.weight_file_name,
                     b_->src_interp_config.weight_file_name))) return ret;
-  if (ret = (int)(a_->src_interp_config.interp_stack_size) -
-            (int)(b_->src_interp_config.interp_stack_size)) return ret;
+  if ((ret = (int)(a_->src_interp_config.interp_stack_size) -
+             (int)(b_->src_interp_config.interp_stack_size))) return ret;
 
   size_t stack_size = a_->src_interp_config.interp_stack_size;
   for (size_t i = 0; i < stack_size; ++i) {
 
-    if (ret = (int)(a_->src_interp_config.interp_stack_config[i].general.type) -
-              (int)(b_->src_interp_config.interp_stack_config[i].general.type))
+    if ((ret =
+           (int)(a_->src_interp_config.interp_stack_config[i].general.type) -
+           (int)(b_->src_interp_config.interp_stack_config[i].general.type)))
       return ret;
 
     switch ((int)(a_->src_interp_config.interp_stack_config[i].general.type)) {
       case(AVERAGE):
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          average.distance_weighted) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          average.distance_weighted))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           average.distance_weighted) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           average.distance_weighted)))
           return ret;
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          average.partial_coverage) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          average.partial_coverage))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           average.partial_coverage) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           average.partial_coverage)))
           return ret;
         break;
       case (N_NEAREST_NEIGHBOR):
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          n_nearest_neighbor.config.type) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          n_nearest_neighbor.config.type))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           n_nearest_neighbor.config.type) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           n_nearest_neighbor.config.type)))
           return ret;
-        if (ret =
-              (a_->src_interp_config.interp_stack_config[i].
-                 n_nearest_neighbor.config.n >
-               b_->src_interp_config.interp_stack_config[i].
-                 n_nearest_neighbor.config.n) -
-              (a_->src_interp_config.interp_stack_config[i].
-                 n_nearest_neighbor.config.n <
-               b_->src_interp_config.interp_stack_config[i].
-                 n_nearest_neighbor.config.n))
+        if ((ret =
+               (a_->src_interp_config.interp_stack_config[i].
+                  n_nearest_neighbor.config.n >
+                b_->src_interp_config.interp_stack_config[i].
+                  n_nearest_neighbor.config.n) -
+               (a_->src_interp_config.interp_stack_config[i].
+                  n_nearest_neighbor.config.n <
+                b_->src_interp_config.interp_stack_config[i].
+                  n_nearest_neighbor.config.n)))
           return ret;
         if (a_->src_interp_config.interp_stack_config[i].
                  n_nearest_neighbor.config.type == NNN_GAUSS) {
-          if (ret =
-                (a_->src_interp_config.interp_stack_config[i].
-                   n_nearest_neighbor.config.data.gauss_scale >
-                 b_->src_interp_config.interp_stack_config[i].
-                   n_nearest_neighbor.config.data.gauss_scale) -
-                (a_->src_interp_config.interp_stack_config[i].
-                   n_nearest_neighbor.config.data.gauss_scale <
-                 b_->src_interp_config.interp_stack_config[i].
-                   n_nearest_neighbor.config.data.gauss_scale))
+          if ((ret =
+                 (a_->src_interp_config.interp_stack_config[i].
+                    n_nearest_neighbor.config.data.gauss_scale >
+                  b_->src_interp_config.interp_stack_config[i].
+                    n_nearest_neighbor.config.data.gauss_scale) -
+                 (a_->src_interp_config.interp_stack_config[i].
+                    n_nearest_neighbor.config.data.gauss_scale <
+                  b_->src_interp_config.interp_stack_config[i].
+                    n_nearest_neighbor.config.data.gauss_scale)))
             return ret;
         }
       case (RADIAL_BASIS_FUNCTION):
-        if (ret =
-              (a_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.n >
-               b_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.n) -
-              (a_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.n <
-               b_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.n))
+        if ((ret =
+               (a_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.n >
+                b_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.n) -
+               (a_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.n <
+                b_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.n)))
           return ret;
-        if (ret =
-              (a_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.data.rbf_scale >
-               b_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.data.rbf_scale) -
-              (a_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.data.rbf_scale <
-               b_->src_interp_config.interp_stack_config[i].
-                 radial_basis_function.config.data.rbf_scale))
+        if ((ret =
+               (a_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.data.rbf_scale >
+                b_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.data.rbf_scale) -
+               (a_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.data.rbf_scale <
+                b_->src_interp_config.interp_stack_config[i].
+                  radial_basis_function.config.data.rbf_scale)))
           return ret;
       case(CONSERVATIVE):
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          conservative.order) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          conservative.order))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           conservative.order) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           conservative.order)))
           return ret;
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          conservative.enforced_conserv) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          conservative.enforced_conserv))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           conservative.enforced_conserv) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           conservative.enforced_conserv)))
           return ret;
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          conservative.partial_coverage) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          conservative.partial_coverage))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           conservative.partial_coverage) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           conservative.partial_coverage)))
           return ret;
-        if (ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                          conservative.normalisation) -
-                  (int)(b_->src_interp_config.interp_stack_config[i].
-                          conservative.normalisation))
+        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
+                           conservative.normalisation) -
+                   (int)(b_->src_interp_config.interp_stack_config[i].
+                           conservative.normalisation)))
           return ret;
       case(FIXED_VALUE):
-        if (ret =
-              (a_->src_interp_config.interp_stack_config[i].fixed.value >
-               b_->src_interp_config.interp_stack_config[i].fixed.value) -
-              (a_->src_interp_config.interp_stack_config[i].fixed.value <
-               b_->src_interp_config.interp_stack_config[i].fixed.value))
+        if ((ret =
+               (a_->src_interp_config.interp_stack_config[i].fixed.value >
+                b_->src_interp_config.interp_stack_config[i].fixed.value) -
+               (a_->src_interp_config.interp_stack_config[i].fixed.value <
+                b_->src_interp_config.interp_stack_config[i].fixed.value)))
           return ret;
         break;
       case(CHECK):
-        if (ret = strcmp(a_->src_interp_config.interp_stack_config[i].
-                           check.constructor_key,
-                         b_->src_interp_config.interp_stack_config[i].
-                           check.constructor_key))
+        if ((ret = strcmp(a_->src_interp_config.interp_stack_config[i].
+                            check.constructor_key,
+                          b_->src_interp_config.interp_stack_config[i].
+                            check.constructor_key)))
           return ret;
-        if (ret = strcmp(a_->src_interp_config.interp_stack_config[i].
-                           check.do_search_key,
-                         b_->src_interp_config.interp_stack_config[i].
-                           check.do_search_key))
+        if ((ret = strcmp(a_->src_interp_config.interp_stack_config[i].
+                            check.do_search_key,
+                          b_->src_interp_config.interp_stack_config[i].
+                            check.do_search_key)))
           return ret;
         break;
       default:
@@ -1023,9 +1024,9 @@ int compare_transient_config(const void * a, const void * b) {
                     b_->comp_grid_pair.config[0].grid_name))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
                     b_->comp_grid_pair.config[1].grid_name))) return ret;
-  if (ret = a_->src_interp_config.id - b_->src_interp_config.id) return ret;
-  if (ret = a_->tgt_interp_config.id - b_->tgt_interp_config.id) return ret;
-  if (ret = compare_transient_config_interp_method(a_, b_)) return ret;
+  if ((ret = a_->src_interp_config.id - b_->src_interp_config.id)) return ret;
+  if ((ret = a_->tgt_interp_config.id - b_->tgt_interp_config.id)) return ret;
+  if ((ret = compare_transient_config_interp_method(a_, b_))) return ret;
   return (int)(a_->reorder_type) - (int)(b_->reorder_type);
 }
 
