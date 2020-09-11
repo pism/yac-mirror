@@ -298,25 +298,6 @@ static int * determine_edge_core_mask(
   return core_edge_mask;
 }
 
-static void generate_alltoallv_args(
-  int * sendcounts, int * recvcounts, int * sdispls, int * rdispls,
-  size_t * recv_count, int comm_size, MPI_Comm comm) {
-
-  yac_mpi_call(MPI_Alltoall(sendcounts, 1, MPI_INT,
-                            recvcounts, 1, MPI_INT, comm), comm);
-
-  sdispls[0] = 0;
-  size_t recv_count_ = 0;
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
-    sdispls[i+1] = saccu;
-    rdispls[i] = raccu;
-    saccu += sendcounts[i];
-    raccu += recvcounts[i];
-    recv_count_ += (size_t)(recvcounts[i]);
-  }
-  *recv_count = recv_count_;
-}
-
 static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
 
   struct single_remote_point dummy;
@@ -362,53 +343,6 @@ static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
   struct id_pos dummy;
   MPI_Datatype id_pos_dt_, id_pos_dt;
   int array_of_blocklengths[] = {1,1};
-  const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
-  const MPI_Datatype array_of_types[] = {Xt_int_dt, MPI_UINT64_T};
-  yac_mpi_call(
-    MPI_Type_create_struct(
-      2, array_of_blocklengths, array_of_displacements,
-      array_of_types, &id_pos_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(id_pos_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      id_pos_dt_, lb, (MPI_Aint)sizeof(dummy), &id_pos_dt), comm);
-  yac_mpi_call(MPI_Type_free(&id_pos_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&id_pos_dt), comm);
-  return id_pos_dt;
-}
-
-static MPI_Datatype yac_get_id_pos_coord_mpi_datatype(MPI_Comm comm) {
-
-  struct id_pos_coord dummy;
-  MPI_Datatype id_pos_coord_dt_, id_pos_coord_dt;
-  int array_of_blocklengths[] = {1,1,3};
-  const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.coord[0]) - (void*)&dummy)};
-  const MPI_Datatype array_of_types[] = {Xt_int_dt, MPI_UINT64_T, MPI_DOUBLE};
-  yac_mpi_call(
-    MPI_Type_create_struct(
-      3, array_of_blocklengths, array_of_displacements,
-      array_of_types, &id_pos_coord_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(id_pos_coord_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      id_pos_coord_dt_, lb, (MPI_Aint)sizeof(dummy), &id_pos_coord_dt), comm);
-  yac_mpi_call(MPI_Type_free(&id_pos_coord_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&id_pos_coord_dt), comm);
-  return id_pos_coord_dt;
-}
-
-static MPI_Datatype yac_get_id_pos_coord_global_id_mpi_datatype(MPI_Comm comm) {
-
-  struct id_pos_coord dummy;
-  MPI_Datatype id_pos_dt_, id_pos_dt;
-  int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
      (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
@@ -3363,11 +3297,6 @@ size_t yac_dist_grid_get_unmasked_local_count(
   return unmasked_local_count;
 }
 
-static void remote_points_free(struct remote_points * points) {
-  free(points->data);
-  free(points);
-}
-
 static void yac_dist_grid_free(struct dist_grid grid) {
 
   xt_redist_delete(grid.redist_cell_coords);
@@ -5893,21 +5822,6 @@ void yac_remote_point_infos_free(
   for (size_t i = 0; i < count; ++i)
     if (point_infos[i].count > 1) free(point_infos[i].data.multi);
   free(point_infos);
-}
-
-static struct remote_point_infos const * yac_dist_grid_get_remote_point_infos(
-  struct dist_grid * dist_grid, enum yac_location location) {
-
-  switch (location) {
-    case(CELL): return dist_grid->cell_owners;
-    case (CORNER): return dist_grid->vertex_owners;
-    case (EDGE): return dist_grid->edge_owners;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_remote_point_infos): invalid location",
-        __FILE__, __LINE__);
-      return NULL;
-  };
 }
 
 struct remote_point * yac_dist_grid_get_remote_points(

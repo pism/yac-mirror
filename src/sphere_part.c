@@ -1762,7 +1762,7 @@ void yac_bnd_sphere_part_search_do_bnd_circle_search(
   free(temp_search_results);
   free(search_interval_tree_buffer.overlap_iv);
 
-   *cells = xrealloc(cells_, num_cells * sizeof(*cells_));
+  *cells = xrealloc(cells_, num_cells * sizeof(*cells_));
 }
 
 static void free_sphere_part_tree (struct sphere_part_node tree) {
