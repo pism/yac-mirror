@@ -5600,6 +5600,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     }
     num_local_cells_per_bnd_circle_uint64_t[i] = new_num_results;
   }
+  free(num_local_cells_per_bnd_circle);
   free(bnd_circle_buffer);
 
   // exchange number of results per bounding circle
@@ -5674,6 +5675,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   memcpy(new_local_src_cells + result_recv_count,
          local_cells + result_send_count,
          result_local_count * sizeof(*new_local_src_cells));
+  free(local_cells);
 
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
@@ -5682,8 +5684,6 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     1, field);
 
   free(single_remote_point_buffer);
-  free(local_cells);
-  free(num_local_cells_per_bnd_circle);
 
   size_t * reorder_idx =
     xmalloc((result_recv_count + result_local_count) * sizeof(*reorder_idx));
