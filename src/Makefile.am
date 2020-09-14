@@ -76,12 +76,6 @@ libyac_a_SOURCES =                              \
         check_overlap.c                         \
         clipping.c                              \
         clipping.h                              \
-        communicator.c                          \
-        communicator.h                          \
-        communicator_local.c                    \
-        communicator_local.h                    \
-        communicator_mpi.c                      \
-        communicator_mpi.h                      \
         component.c                             \
         component.h                             \
         core/core.c                             \

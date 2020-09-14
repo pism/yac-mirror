@@ -54,8 +54,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "communicator.h"
-#include "communicator_mpi.h"
 #include "couple_config.h"
 #include "xml/config_xml.h"
 #include "component.h"
@@ -202,7 +200,7 @@ void yac_get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
   /* replace with communicator generated within init_comp */
 
-  MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), &tmp_comm);
+  MPI_Comm_dup(yac_component_get_communicator(comp), &tmp_comm);
   *comm = MPI_Comm_c2f(tmp_comm);
 }
 
@@ -212,7 +210,7 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
   struct component * comp = yac_unique_id_to_pointer(comp_id);
 
-  MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), comm);
+  MPI_Comm_dup(yac_component_get_communicator(comp), comm);
 }
 
 
@@ -266,8 +264,7 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
 void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char * comp_name2 ) {
 #ifdef YAC_XML_ENABLED
-  struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
-  *comm = MPI_Comm_c2f(yac_get_comm_mpi(tmp_comm));
+  *comm = MPI_Comm_c2f(yac_get_pair_rootcomm_ ( comp_name1, comp_name2 ));
 #else
   *comm = MPI_Comm_c2f(MPI_COMM_NULL);
 #endif
@@ -278,8 +275,7 @@ void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char
 void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const char * comp_name2 ) {
 
 #ifdef YAC_XML_ENABLED
-  struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
-  *comm = yac_get_comm_mpi(tmp_comm);
+  *comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
 #else
   *comm = MPI_Comm_c2f(MPI_COMM_NULL);
 #endif
@@ -325,10 +321,11 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
       int ierr;
       int lenstr = (int) strlen(comp_name);
 #ifdef YAC_MPI_ENABLED
-      struct communicator * comm =
+      MPI_Comm comm =
         yac_component_get_communicator(yac_unique_id_to_pointer(*comp_id));
-      int rank = yac_get_comm_rank (comm);
-      int size = yac_get_comm_size (comm);
+      int rank, size;
+      yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+      yac_mpi_call(MPI_Comm_size(comm, &size), comm);
       if ( redirect == 1 )
         yac_redirstdout ( comp_name, lenstr, 0, rank, size, &ierr ); // all redirect
       else
@@ -361,10 +358,11 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
       int ierr;
       int lenstr = (int) strlen(comp_names[0]);
 #ifdef YAC_MPI_ENABLED
-      struct communicator * comm =
+      MPI_Comm comm =
         yac_component_get_communicator(yac_unique_id_to_pointer(comp_ids[0]));
-      int rank = yac_get_comm_rank (comm);
-      int size = yac_get_comm_size (comm);
+      int rank, size;
+      yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+      yac_mpi_call(MPI_Comm_size(comm, &size), comm);
       if ( redirect == 1 )
         yac_redirstdout ( comp_names[0], lenstr, 0, rank, size, &ierr ); // all redirect
       else

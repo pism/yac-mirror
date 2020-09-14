@@ -4,7 +4,6 @@ test_PROGRAMS_ =                                    \
         test_cell_bnd_circle.x                      \
         test_check_overlap.x                        \
         test_clipping.x                             \
-        test_communicator_local.x                   \
         test_compute_overlap_area.x                 \
         test_dist_grid_utils.x                      \
         test_events.x                               \
@@ -31,7 +30,6 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                             \
-        test_communicator_mpi.sh                            \
         test_config_xml.sh                                  \
         test_couple_config_parallel1.sh                     \
         test_couple_config_parallel2.sh                     \
@@ -64,12 +62,8 @@ test_SCRIPTS_ =                                             \
         test_read_mpiom.sh                                  \
         test_version.sh
 
-xfail_test_SCRIPTS_ =                   \
-        test_communicator_local_fail.sh
-
 # Build programs associated with test scripts:
 check_PROGRAMS +=                      \
-        test_communicator_local_fail.x \
         test_def_comps.x               \
         test_def_datetime.x            \
         test_def_grid.x                \
@@ -91,7 +85,6 @@ endif
 
 if TEST_MPI
 check_PROGRAMS +=                                         \
-        test_communicator_mpi.x                           \
         test_interpolation_parallel1.x                    \
         test_interpolation_parallel2.x                    \
         test_interp_method_conserv_parallel.x
@@ -177,12 +170,6 @@ test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c test_common.c te
 test_check_overlap_x_SOURCES = test_check_overlap.c tests.c test_common.c test_common.h
 
 test_clipping_x_SOURCES = test_clipping.c tests.c test_common.c test_common.h
-
-test_communicator_local_fail_x_SOURCES = test_communicator_local_fail.c tests.c
-
-test_communicator_local_x_SOURCES = test_communicator_local.c tests.c
-
-test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c
 
 test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_common.c test_common.h
 

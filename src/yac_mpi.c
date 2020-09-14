@@ -58,6 +58,8 @@
 #include "geometry.h"
 
 MPI_Comm yac_mpi_comm_world;
+static int mpi_initialised_by_yac = 0;
+static int yaxt_initialised_by_yac = 0;
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 void yac_mpi_error(int error_code, MPI_Comm comm) {
@@ -478,6 +480,35 @@ MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
       bnd_circle_dt_, 0, (MPI_Aint)sizeof(dummy), &bnd_circle_dt), comm);
   yac_mpi_call(MPI_Type_free(&bnd_circle_dt_), comm);
   return bnd_circle_dt;
+}
+
+void yac_mpi_init() {
+
+  int initialized;
+  MPI_Initialized(&initialized);
+
+  if ((mpi_initialised_by_yac = !initialized)) MPI_Init(NULL, NULL);
+
+#ifdef YAC_MPI_ENABLED 
+  yac_mpi_call(
+    MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
+#else
+  yac_internal_abort_message(
+    "ERROR(handle_error): YAC was compiled without support for NETCDF",
+    __FILE__, __LINE__);
+#endif
+
+  if ((yaxt_initialised_by_yac = !xt_initialized()))
+    xt_initialize(yac_mpi_comm_world);
+}
+
+void yac_mpi_finalize() {
+
+#ifdef YAC_MPI_ENABLED
+  yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
+#endif
+  if (yaxt_initialised_by_yac) xt_finalize();
+  if (mpi_initialised_by_yac) yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 }
 
 /*

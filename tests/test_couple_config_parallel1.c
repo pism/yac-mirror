@@ -54,11 +54,7 @@
 
 #include "tests.h"
 #include "test_common.h"
-
-#include "yacpar.h"
 #include "xml/config_xml.h"
-#include "communicator.h"
-#include "communicator_mpi.h"
 #include "couple_config.h"
 #include "utils.h"
 #include "yac_interface.h"
@@ -70,7 +66,6 @@ int main (void) {
   yac_mpi_call(
     MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
   xt_initialize(yac_mpi_comm_world);
-  yac_world_comm = yac_mpi_comm_new();
   int rank, size;
   yac_mpi_call(
     MPI_Comm_rank(yac_mpi_comm_world, &rank), yac_mpi_comm_world);
@@ -96,7 +91,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = yac_pointer_to_unique_id(components[0]);
@@ -143,7 +138,7 @@ int main (void) {
       yac_component_delete(components[0]);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -157,7 +152,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
       component_id = yac_pointer_to_unique_id(components[0]);
@@ -208,7 +203,7 @@ int main (void) {
       yac_component_delete(components[0]);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -222,7 +217,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
       component_id = yac_pointer_to_unique_id(components[0]);
@@ -282,7 +277,7 @@ int main (void) {
       yac_component_delete(components[0]);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -297,7 +292,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
       component_id = yac_pointer_to_unique_id(components[0]);
@@ -344,7 +339,7 @@ int main (void) {
       yac_component_delete(components[0]);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -359,7 +354,7 @@ int main (void) {
       // struct component * components[1];
       // char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       // unsigned component_id;
-      // struct communicator * component_comm;
+      // MPI_Comm component_comm;
 
       // components[0] = yac_component_new(component_names[rank]);
       // component_id = yac_pointer_to_unique_id(components[0]);
@@ -406,7 +401,7 @@ int main (void) {
       // yac_component_delete(components[0]);
     // }
 
-    // yac_components_new_first_call_reset();
+    // yac_components_reset();
     // yac_xml_destroy_config_xml();
   // }
 
@@ -420,7 +415,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = yac_pointer_to_unique_id(components[0]);
@@ -483,7 +478,7 @@ int main (void) {
       yac_component_delete(components[0]);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 #endif
@@ -498,7 +493,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = yac_pointer_to_unique_id(components[0]);
@@ -570,7 +565,7 @@ int main (void) {
       yac_component_delete(components[0]);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 #endif
@@ -584,7 +579,7 @@ int main (void) {
 
       struct component * component = yac_component_new("comp_1");
       unsigned component_id = yac_pointer_to_unique_id(component);
-      struct communicator * component_comm =
+      MPI_Comm component_comm =
         yac_component_get_communicator(component);
 
       size_t num_vertices[2] = {2,2};
@@ -634,7 +629,7 @@ int main (void) {
       yac_component_delete(component);
     }
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
     yac_xml_destroy_config_xml();
   }
 

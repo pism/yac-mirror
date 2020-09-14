@@ -106,10 +106,9 @@ static void dummy_io ();
 
 int main (void) {
 
+  yac_cinit(xml_filename, xsd_filename);
+
   int size, rank;
-
-  MPI_Init (0, NULL);
-
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
   MPI_Comm_size ( MPI_COMM_WORLD, &size );
 
@@ -132,7 +131,7 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  MPI_Finalize ();
+  yac_cfinalize ();
 
   return TEST_EXIT_CODE;
 }
@@ -147,9 +146,6 @@ static void dummy_atmosphere () {
 
   char * comp_name = "dummy_atmosphere";
   char * grid_name = "dummy_atmosphere_grid";
-
-  // Initialise the coupler
-  yac_cinit ( xml_filename, xsd_filename );
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -392,8 +388,6 @@ static void dummy_atmosphere () {
   free (buffer);
   free (field_id);
 
-  yac_cfinalize ();
-
 }
 
 /* -------------------------------------------------------------------- */
@@ -403,12 +397,9 @@ static void dummy_ocean () {
   int size, rank;
 
   MPI_Comm local_comm;
-
+ 
   char * comp_name = "dummy_ocean";
   char * grid_name = "dummy_ocean_grid";
-
-  // Initialise the coupler
-  yac_cinit ( xml_filename, xsd_filename );
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -603,8 +594,6 @@ static void dummy_ocean () {
   free (buffer);
   free (field_id);
 
-  yac_cfinalize ();
-
 }
 
 /* -------------------------------------------------------------------- */
@@ -619,9 +608,6 @@ static void dummy_io () {
   field_id = NULL;
 
   char * comp_name = "dummy_io";
-
-  // Initialise the coupler
-  yac_cinit ( xml_filename, xsd_filename );
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -639,8 +625,6 @@ static void dummy_io () {
   // An empty search call to mark the end of the definition phase
 
   yac_csearch ( 1, &comp_id, no_fields, field_id, &ierror );
-
-  yac_cfinalize ();
 
 }
 

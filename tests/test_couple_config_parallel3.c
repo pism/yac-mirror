@@ -53,11 +53,7 @@
 
 #include "tests.h"
 #include "test_common.h"
-
-#include "yacpar.h"
 #include "xml/config_xml.h"
-#include "communicator.h"
-#include "communicator_mpi.h"
 #include "couple_config.h"
 #include "utils.h"
 #include "yac_interface.h"
@@ -72,7 +68,6 @@ int main (void) {
   yac_mpi_call(
     MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
   xt_initialize(yac_mpi_comm_world);
-  yac_world_comm = yac_mpi_comm_new();
   int rank, size;
   yac_mpi_call(
     MPI_Comm_rank(yac_mpi_comm_world, &rank), yac_mpi_comm_world);
@@ -111,7 +106,7 @@ int main (void) {
     char const * local_component_names[2];
     struct component * components[2];
     unsigned component_ids[2];
-    struct communicator * component_comms[2];
+    MPI_Comm component_comms[2];
     int comp_ranks[2];
     int comp_idx[3][2] = {{0,1},{0,2},{1,2}};
 
@@ -123,7 +118,7 @@ int main (void) {
     for (unsigned i = 0; i < 2; ++i) {
       component_ids[i] = yac_pointer_to_unique_id(components[i]);
       component_comms[i] = yac_component_get_communicator(components[i]);
-      comp_ranks[i] = yac_get_comm_rank(component_comms[i]);
+      MPI_Comm_rank(component_comms[i], comp_ranks + i);
     }
 
     struct basic_grid grid[2];
@@ -219,7 +214,7 @@ int main (void) {
 
     yac_xml_destroy_config_xml();
 
-    yac_components_new_first_call_reset();
+    yac_components_reset();
   }
 
   yac_finalize();

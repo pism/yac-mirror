@@ -54,7 +54,6 @@
 
 #include "couple_config.h"
 #include "utils.h"
-#include "communicator.h"
 #include "xml/config_xml.h"
 #include "yac_interface.h"
 #include "event.h"
@@ -1719,12 +1718,10 @@ void yac_setup_couple_config(unsigned num_components,
     num_components, components, num_fields, coupling_fields);
 }
 
-struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
-                                               char const * comp_name2 ) {
+MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
+                                  char const * comp_name2 ) {
 
-  yac_internal_abort_message(
-    "ERROR(yac_get_pair_rootcomm_): not yet implented", __FILE__, __LINE__);
-  return NULL;
+  return yac_component_get_pair_rootcomm(comp_name1, comp_name2);
 }
 
 #else // YAC_XML_ENABLED

@@ -601,8 +601,6 @@ AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh
         examples/toy_coupling.sh
         examples/toy_multi.sh
-        tests/test_communicator_local_fail.sh
-        tests/test_communicator_mpi.sh
         tests/test_config_xml.sh
         tests/test_couple_config_parallel1.sh
         tests/test_couple_config_parallel2.sh

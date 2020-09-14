@@ -53,6 +53,7 @@
 
 #include "fields.h"
 #include "component.h"
+#include "yac_mpi.h"
 
 /** \example test_couple_config.c
  * This example show how to set up a couple configuration. It uses three
@@ -84,8 +85,8 @@ void yac_setup_couple_config(unsigned num_components,
  * @param[in]  comp_name1     name of first component
  * @param[in]  comp_name2     name of second component
  */
-struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
-                                               char const * comp_name2 );
+MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
+                                  char const * comp_name2 );
 
 #endif // COUPLE_CONFIG_H
 

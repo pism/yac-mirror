@@ -104,13 +104,20 @@ PROGRAM dummy_coupling
 
   USE mpi
 
+  USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
+
+  USE mo_dummy_coupling
+
   IMPLICIT NONE
 
   INTEGER :: ierror, npes, rank
 
   CALL start_test("dummy_coupling")
 
-  CALL mpi_init (ierror)
+  ! Initialise the coupler
+  xml_filename = "coupling_test.xml"
+  xsd_filename = "coupling.xsd"
+  CALL yac_finit ( xml_filename, xsd_filename )
 
   CALL mpi_comm_rank ( MPI_COMM_WORLD, rank, ierror )
   CALL mpi_comm_size ( MPI_COMM_WORLD, npes, ierror )
@@ -135,7 +142,7 @@ PROGRAM dummy_coupling
 
   END SELECT
 
-  CALL mpi_finalize (ierror)
+  CALL yac_ffinalize
 
   CALL stop_test
   CALL exit_tests
@@ -148,13 +155,12 @@ SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
   USE mo_dummy_coupling
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                       yac_fdef_grid, yac_fdef_points,              &
-       &                       yac_fset_global_index, yac_fset_core_mask,   &
-       &                       yac_fset_mask, yac_fdef_field, yac_fsearch,  &
-       &                       yac_ffinalize, yac_fput, yac_fget,           &
-       &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_fget_model_timestep,                     &
+  USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
+       &                       yac_fdef_points, yac_fset_global_index,      &
+       &                       yac_fset_core_mask, yac_fset_mask,           &
+       &                       yac_fdef_field, yac_fsearch,                 &
+       &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
+       &                       yac_fget_field_ids, yac_fget_model_timestep, &
        &                       yac_fget_coupling_timestep,                  &
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
@@ -167,11 +173,6 @@ SUBROUTINE dummy_atmosphere ( )
   INTEGER :: id, role
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
-
-  ! Initialise the coupler
-  xml_filename = "coupling_test.xml"
-  xsd_filename = "coupling.xsd"
-  CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
   comp_name = "dummy_atmosphere"
@@ -480,8 +481,6 @@ SUBROUTINE dummy_atmosphere ( )
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
 
-  CALL yac_ffinalize
-
 END SUBROUTINE dummy_atmosphere
 
 ! ------------------------------------------------------------------------
@@ -491,23 +490,18 @@ SUBROUTINE dummy_ocean ( )
   USE mpi
   USE mo_dummy_coupling
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                       yac_fdef_grid, yac_fdef_points,              &
-       &                       yac_fset_global_index, yac_fset_core_mask,   &
-       &                       yac_fset_mask, yac_fdef_field, yac_fsearch,  &
-       &                       yac_ffinalize, yac_fput, yac_fget,           &
-       &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_redirstdout, YAC_LOCATION_CELL
+  USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
+       &                       yac_fdef_points, yac_fset_global_index,      &
+       &                       yac_fset_core_mask, yac_fset_mask,           &
+       &                       yac_fdef_field, yac_fsearch,                 &
+       &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
+       &                       yac_fget_field_ids, yac_redirstdout,         &
+       &                       YAC_LOCATION_CELL
 
   IMPLICIT NONE
 
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
-
-  ! Initialise the coupler
-  xml_filename = "coupling_test.xml"
-  xsd_filename = "coupling.xsd"
-  CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
   comp_name = "dummy_ocean"
@@ -710,8 +704,6 @@ SUBROUTINE dummy_ocean ( )
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
 
-  CALL yac_ffinalize
-
 END SUBROUTINE dummy_ocean
 
 ! ------------------------------------------------------------------------
@@ -720,8 +712,7 @@ SUBROUTINE dummy_io ( )
 
   USE mpi
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fget_localcomm, &
-       &                       yac_ffinalize, yac_redirstdout
+  USE mo_yac_finterface, ONLY: yac_fget_localcomm, yac_redirstdout
 
   USE mo_dummy_coupling, ONLY: xml_filename, xsd_filename, &
        &                       comp_name, comp_id
@@ -730,11 +721,6 @@ SUBROUTINE dummy_io ( )
 
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
-
-  ! Initialise the coupler
-  xml_filename = "coupling_test.xml"
-  xsd_filename = "coupling.xsd"
-  CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
   comp_name = "dummy_io"
@@ -751,7 +737,5 @@ SUBROUTINE dummy_io ( )
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   CALL yac_fsearch ( 1, (/comp_id/), 0, (/0/), ierror )
-
-  CALL yac_ffinalize
 
 END SUBROUTINE dummy_io

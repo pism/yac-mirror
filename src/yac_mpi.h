@@ -128,7 +128,8 @@ void yac_group_comm_split(
 
 MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm);
 
-extern MPI_Comm yac_mpi_world_comm;
+void yac_mpi_init();
+void yac_mpi_finalize();
 
 #endif // YAC_MPI_H
 

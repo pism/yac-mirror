@@ -54,9 +54,7 @@
 #include <math.h>
 #include "utils.h"
 #include "component.h"
-#include "yacpar.h"
 #include "xml/config_xml.h"
-#include "communicator_local.h"
 
 static int yac_components_new_first_call = 1;
 
@@ -67,9 +65,15 @@ struct component {
 
   char * name;
   unsigned int global_comp_id;
-  struct communicator * communicator;
+  MPI_Comm comm;
   unsigned io_proc_step;
 };
+
+static struct {
+  char const * name;
+  MPI_Group group;
+} * all_components;
+static size_t total_num_components;
 
 static unsigned compute_io_proc_step(unsigned comm_size) {
 
@@ -101,6 +105,27 @@ static unsigned compute_io_proc_step(unsigned comm_size) {
   return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
 }
 
+//taken from http://beige.ucs.indiana.edu/I590/node85.html
+static void mpi_err_handler(int error_code, MPI_Comm comm) {
+
+   if (error_code != MPI_SUCCESS) {
+
+      int rank;
+
+      MPI_Comm_rank(comm, &rank);
+
+      char error_string[1024];
+      int length_of_error_string, error_class;
+
+      MPI_Error_class(error_code, &error_class);
+      MPI_Error_string(error_class, error_string, &length_of_error_string);
+      fprintf(stderr, "%3d: %s\n", rank, error_string);
+      MPI_Error_string(error_code, error_string, &length_of_error_string);
+      fprintf(stderr, "%3d: %s\n", rank, error_string);
+      MPI_Abort(comm, error_code);
+   }
+}
+
 void yac_components_new(char const ** names, unsigned num_names,
                         struct component ** comps) {
 
@@ -109,9 +134,9 @@ void yac_components_new(char const ** names, unsigned num_names,
      "ERROR: yac_component_new can only be called once", __FILE__, __LINE__ );
 
 #ifdef YAC_XML_ENABLED
-  int total_num_components = yac_xml_get_number_of_components();
+  total_num_components = (size_t)yac_xml_get_number_of_components();
 #else
-  int total_num_components = num_names;
+  total_num_components = (size_t)num_names;
 #endif
 
   unsigned * global_comp_ids = xmalloc(num_names * sizeof(*global_comp_ids));
@@ -143,13 +168,22 @@ void yac_components_new(char const ** names, unsigned num_names,
         __FILE__, __LINE__);
   }
 
-  // for all components in xml
-  for (int i = 0; i < total_num_components; ++i) {
+  all_components = xmalloc(total_num_components * sizeof(*all_components));
 
+  MPI_Group yac_mpi_world_group;
+  mpi_err_handler(
+    MPI_Comm_group(yac_mpi_comm_world, &yac_mpi_world_group),
+    yac_mpi_comm_world);
+
+  // for all components in xml
+  for (size_t i = 0, comp_idx = 0; i < total_num_components; ++i) {
 #ifdef YAC_XML_ENABLED
     int curr_comp_id = yac_xml_get_component_id(i);
+    char const * curr_comp_name =
+      (all_components[i].name = yac_xml_get_component_name(i));
 #else
     int curr_comp_id = global_comp_ids[i];
+    char * curr_comp_name = (all_components[i].name = NULL);
 #endif
 
     unsigned curr_comp_idx;
@@ -161,31 +195,74 @@ void yac_components_new(char const ** names, unsigned num_names,
 
       struct component * comp = xmalloc(1 * sizeof(*comp));
 
+      comps[comp_idx++] = comp;
+
       char const * curr_comp_name = names[idx[curr_comp_idx]];
       comp->name = xmalloc(strlen(curr_comp_name) + 1);
       strcpy(comp->name, curr_comp_name);
       
       comp->global_comp_id = curr_comp_id;
+      mpi_err_handler(
+        MPI_Comm_split(yac_mpi_comm_world, 0, 0, &(comp->comm)),
+        yac_mpi_comm_world);
 
-      if (yac_is_local_comm(yac_world_comm))
-        comp->communicator =
-          yac_named_local_comm_new(yac_world_comm, curr_comp_name);
-       else
-        comp->communicator = yac_comm_split(yac_world_comm, 0, 0);
-      comps[idx[curr_comp_idx]] = comp;
+      // create group for all processes in the component communicator
+      MPI_Group comp_group;
+      mpi_err_handler(
+        MPI_Comm_group(comp->comm, &comp_group), comp->comm);
+      int comp_group_size;
+      mpi_err_handler(
+        MPI_Group_size(comp_group, &comp_group_size), comp->comm);
+      int * rank_buffer =
+        xmalloc(2 * (size_t)comp_group_size * sizeof(*rank_buffer));
+      int * comp_ranks = rank_buffer,
+          * world_ranks = rank_buffer + (size_t)comp_group_size;
+      for (int j = 0; j < comp_group_size; ++j) comp_ranks[j] = j;
+      mpi_err_handler(
+        MPI_Group_translate_ranks(
+          comp_group, comp_group_size, comp_ranks,
+          yac_mpi_world_group, world_ranks), comp->comm);
+      mpi_err_handler(
+        MPI_Group_incl(yac_mpi_world_group, comp_group_size, world_ranks,
+                       &(all_components[i].group)), comp->comm);
+      mpi_err_handler(MPI_Group_free(&comp_group), yac_mpi_comm_world);
+      free(rank_buffer);
+
+      comp->io_proc_step = compute_io_proc_step(comp_group_size);
 
     } else {
 
-      if (!yac_is_local_comm(yac_world_comm)) {
-        struct communicator * dummy_comm = yac_comm_split(yac_world_comm, 1, 0);
-        yac_free_communicator(dummy_comm);
-      }
-    }
+      MPI_Comm dummy_comm;
+      mpi_err_handler(
+        MPI_Comm_split(yac_mpi_comm_world, 1, 0, &dummy_comm),
+        yac_mpi_comm_world);
+
+      // create group for all processes in the component communicator
+      MPI_Group non_comp_group;
+      mpi_err_handler(
+        MPI_Comm_group(dummy_comm, &non_comp_group), dummy_comm);
+      int non_comp_group_size;
+      mpi_err_handler(
+        MPI_Group_size(non_comp_group, &non_comp_group_size), dummy_comm);
+      int * rank_buffer =
+        xmalloc(2 * (size_t)non_comp_group_size * sizeof(*rank_buffer));
+      int * non_comp_ranks = rank_buffer,
+          * world_ranks = rank_buffer + (size_t)non_comp_group_size;
+      for (int j = 0; j < non_comp_group_size; ++j) non_comp_ranks[j] = j;
+      mpi_err_handler(
+        MPI_Group_translate_ranks(
+          non_comp_group, non_comp_group_size, non_comp_ranks,
+          yac_mpi_world_group, world_ranks), dummy_comm);
+      mpi_err_handler(
+        MPI_Group_excl(yac_mpi_world_group, non_comp_group_size, world_ranks,
+                       &(all_components[i].group)), yac_mpi_comm_world);
+      mpi_err_handler(MPI_Group_free(&non_comp_group), yac_mpi_comm_world);
+      free(rank_buffer);
+      mpi_err_handler(MPI_Comm_free(&dummy_comm), yac_mpi_comm_world);
+    }  
   }
 
-  for (unsigned i = 0; i < num_names; ++i)
-    comps[i]->io_proc_step =
-      compute_io_proc_step(yac_get_comm_size(comps[i]->communicator));
+  mpi_err_handler(MPI_Group_free(&yac_mpi_world_group), yac_mpi_comm_world);
 
   free(idx);
   free(global_comp_ids);
@@ -218,13 +295,13 @@ unsigned int yac_component_get_global_id(struct component * comp) {
    return comp->global_comp_id;
 }
 
-struct communicator * yac_component_get_communicator(struct component * comp) {
+MPI_Comm yac_component_get_communicator(struct component * comp) {
 
    if (comp == NULL)
       yac_internal_abort_message("ERROR: invalid component pointer",
                                  __FILE__, __LINE__ );
 
-   return comp->communicator;
+   return comp->comm;
 }
 
 void yac_component_set_io_proc_step(struct component * comp,
@@ -250,6 +327,52 @@ unsigned yac_component_get_io_proc_step(struct component * comp) {
    return comp->io_proc_step;
 }
 
+MPI_Comm yac_component_get_pair_rootcomm(
+  const char * comp_name1, const char * comp_name2) {
+
+
+  if (!strcmp(comp_name1, comp_name2))
+    yac_internal_abort_message(
+      "ERROR(yac_component_get_pair_rootcomm): both component names are "
+      "identical", __FILE__, __LINE__);
+
+  size_t comp_idx1 = SIZE_MAX, comp_idx2 = SIZE_MAX;
+
+  for (size_t i = 0; i < total_num_components; ++i) {
+
+    if (!strcmp(all_components[i].name, comp_name1)) comp_idx1 = i;
+    if (!strcmp(all_components[i].name, comp_name2)) comp_idx2 = i;
+  }
+
+  char format_string[] =
+    "ERROR(yac_component_get_pair_rootcomm): invalid component name: \"%d\"";
+  char err_string[2048];
+  if (comp_idx1 == SIZE_MAX) {
+    snprintf(err_string, 2048, format_string, comp_name1);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+  if (comp_idx2 == SIZE_MAX) {
+    snprintf(err_string, 2048, format_string, comp_name2);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
+  MPI_Group root_group;
+
+  mpi_err_handler(
+    MPI_Group_union(
+      all_components[comp_idx1].group, all_components[comp_idx1].group,
+      &root_group), yac_mpi_comm_world);
+
+  MPI_Comm root_comm;
+  mpi_err_handler(
+    MPI_Comm_create(
+      yac_mpi_comm_world, root_group, &root_comm), yac_mpi_comm_world);
+
+  mpi_err_handler(MPI_Group_free(&root_group), yac_mpi_comm_world);
+
+return root_comm;
+}
+
 void yac_component_delete(struct component * comp) {
 
    if (comp == NULL)
@@ -257,11 +380,17 @@ void yac_component_delete(struct component * comp) {
                                  __FILE__, __LINE__ );
 
   free(comp->name);
-  yac_free_communicator(comp->communicator);
+  mpi_err_handler(MPI_Comm_free(&(comp->comm)), yac_mpi_comm_world);
   free(comp);
 }
 
-void yac_components_new_first_call_reset() {
+void yac_components_reset() {
   yac_components_new_first_call = 1;
+  for (size_t i = 0; i < total_num_components; ++i)
+    mpi_err_handler(
+      MPI_Group_free(&(all_components[i].group)), yac_mpi_comm_world);
+  free(all_components);
+  all_components = NULL;
+  total_num_components = 0;
 }
 

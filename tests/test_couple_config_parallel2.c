@@ -52,11 +52,7 @@
 
 #include "tests.h"
 #include "test_common.h"
-
-#include "yacpar.h"
 #include "xml/config_xml.h"
-#include "communicator.h"
-#include "communicator_mpi.h"
 #include "couple_config.h"
 #include "utils.h"
 #include "interp_method_check.h"
@@ -78,7 +74,6 @@ int main (void) {
   yac_mpi_call(
     MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
   xt_initialize(yac_mpi_comm_world);
-  yac_world_comm = yac_mpi_comm_new();
   int rank, size;
   yac_mpi_call(
     MPI_Comm_rank(yac_mpi_comm_world, &rank), yac_mpi_comm_world);
@@ -235,13 +230,13 @@ int main (void) {
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component;
       unsigned component_id;
-      struct communicator * component_comm;
+      MPI_Comm component_comm;
       int comp_rank;
 
       component = yac_component_new(component_names[rank % num_components]);
       component_id = yac_pointer_to_unique_id(component);
       component_comm = yac_component_get_communicator(component);
-      comp_rank = yac_get_comm_rank(component_comm);
+      MPI_Comm_rank(component_comm, &comp_rank);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -342,7 +337,7 @@ int main (void) {
 
       yac_xml_destroy_config_xml();
 
-      yac_components_new_first_call_reset();
+      yac_components_reset();
     }
   }
 

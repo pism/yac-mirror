@@ -52,30 +52,16 @@
 #include <string.h>
 #include "yac_interface.h"
 #include "xml/config_xml.h"
-#include "yacpar.h"
 #include "yac_mpi.h"
-#include "communicator_mpi.h"
-#include "communicator_local.h"
-
-struct communicator * yac_world_comm = NULL;
 
 void yac_init ( const char * xml_filename, const char * schema_filename ) {
+
+  yac_mpi_init();
 
   /* Get the XML configuration tree */
 #ifdef YAC_XML_ENABLED
   yac_xml_init_config_xml ( xml_filename , schema_filename );
 #endif
-
-#ifdef YAC_MPI_ENABLED
-  /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
-  yac_world_comm = yac_mpi_comm_new();
-  yac_mpi_call(
-    MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
-#else
-  yac_world_comm = yac_local_comm_new();
-#endif
-
-  xt_initialize(yac_mpi_comm_world);
 
   return;
 }

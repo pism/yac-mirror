@@ -50,23 +50,18 @@
 
 #include <stdio.h>
 #include "yac_interface.h"
-#include "yacpar.h"
+#include "component.h"
 #include "yac_mpi.h"
 #include "utils.h"
-#include "communicator.h"
 #include "xml/config_xml.h"
 
 void yac_finalize ( ) {
 
-  yac_free_communicator(yac_world_comm);
-#ifdef YAC_MPI_ENABLED
-  yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
-#endif
-  xt_finalize();
-  yac_comm_finalize();
+  yac_components_reset();
   yac_free_pointer_unique_lookup();
 #ifdef YAC_XML_ENABLED
   yac_xml_destroy_config_xml();
 #endif
+  yac_mpi_finalize();
 }
 
