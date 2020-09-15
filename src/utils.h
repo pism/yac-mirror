@@ -101,7 +101,7 @@ void yac_quicksort_index_size_t_yac_int ( size_t * a, size_t n, yac_int * idx);
 void yac_quicksort_index_yac_int_uint64_t ( yac_int * a, size_t n, uint64_t * idx);
 void yac_quicksort_index_yac_int_int ( yac_int * a, size_t n, int * idx);
 void yac_quicksort_index_size_t_size_t ( size_t * a, size_t n, size_t * idx);
-void yac_quicksort_index_uint64_t_size_t ( size_t * a, size_t n, size_t * idx);
+void yac_quicksort_index_uint64_t_size_t ( uint64_t * a, size_t n, size_t * idx);
 void yac_quicksort_index_int_size_t ( int * a, size_t n, size_t * idx);
 void yac_quicksort_index_size_t_int ( size_t * a, size_t n, int * idx);
 void yac_quicksort_index_size_t_void_p ( size_t * a, size_t n, void * * idx);
