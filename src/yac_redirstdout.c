@@ -11,7 +11,7 @@
  * Keywords:
  * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
  *
- * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
+ * URL: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
  *
  * This file is part of YAC.
  *

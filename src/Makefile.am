@@ -18,7 +18,7 @@
 #             Rene Redler <rene.redler@mpimet.mpg.de>
 #             Sergey Kosukhin <sergey.kosukhin@mpimet.mpg.de>
 #             Thomas Jahns <jahns@dkrz.de>
-# URL: https://doc.redmine.dkrz.de/YAC/html/index.html
+# URL: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 #
 # This file is part of YAC.
 #

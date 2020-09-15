@@ -12,7 +12,7 @@
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
  *             Thomas Jahns <jahns@dkrz.de>
- * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
+ * URL: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
  *
  * This file is part of YAC.
  *

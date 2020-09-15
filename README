@@ -4,7 +4,7 @@ I.) Building YAC
 
 Examples on how to configure and build yac are provided on
 
-https://doc.redmine.dkrz.de/YAC/html/index.html
+https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 
 See "Related Pages",
     - "Configuration examples for different systems"
@@ -35,7 +35,7 @@ stack.
 IV.) Access to the GUI
 ----------------------
 
-https://doc.redmine.dkrz.de/YAC/html/index.html
+https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 
 See "Related Pages",
 "Description of how to build and run the Java GUI"

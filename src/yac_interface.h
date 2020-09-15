@@ -19,7 +19,7 @@
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
  *             Rene Redler <rene.redler@mpimet.mpg.de>
  *             Teresa Holfeld <teresa.holfeld@zmaw.de>
- * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
+ * URL: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
  *
  * This file is part of YAC.
  *
