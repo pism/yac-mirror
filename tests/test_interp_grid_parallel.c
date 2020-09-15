@@ -58,12 +58,6 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
-static int compare_yac_int(const void * a, const void * b) {
-
-  return (int)(((*(yac_int*)a) > (*(yac_int*)b)) -
-               ((*(yac_int*)a) < (*(yac_int*)b)));
-}
-
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -197,8 +191,6 @@ int main(void) {
                                  0, comm), comm);
 
         if (comm_rank == 0) {
-          int flag[12];
-          for (int i = 0; i < 12; ++i) flag[i] = 0;
           double ref_tgt_coords[12][3];
           for (size_t i = 0, k = 0; i < num_cells[1][1]+1; ++i)
             for (size_t j = 0; j < num_cells[1][0]+1; ++j, ++k)
@@ -208,7 +200,6 @@ int main(void) {
           for (yac_int i = 0; i < 12; ++i) {
             if ((all_tgt_global_ids[i] >= 12) || (all_tgt_global_ids[i] < 0))
               PUT_ERR("error in yac_interp_grid_get_tgt_points");
-            flag[all_tgt_global_ids[i]] = 1;
             if (get_vector_angle(ref_tgt_coords[all_tgt_global_ids[i]],
                                  all_tgt_coordinates[i]) > yac_angle_tol)
               PUT_ERR("error in yac_interp_grid_get_tgt_points");

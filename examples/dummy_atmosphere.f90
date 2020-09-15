@@ -83,7 +83,6 @@ PROGRAM dummy_atmosphere
   INTEGER :: comp_id
   INTEGER :: comp_ids(1)
   INTEGER :: cell_point_ids(1)
-  INTEGER :: cell_mask_ids(1)
   INTEGER :: grid_id
 
   INTEGER :: nbr_fields

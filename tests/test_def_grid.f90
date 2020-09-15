@@ -77,9 +77,6 @@ program test_def_grid
 #endif
 
   integer :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
-  integer :: i
-
-  logical  :: result
 
   call start_test("def_grid")
 

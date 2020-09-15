@@ -58,10 +58,6 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
-static void get_basic_grid_data(
-  char * filename, size_t * num_cells, size_t * num_vertices,
-  size_t * num_edges);
-
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -123,31 +119,6 @@ int main(void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-}
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  exit(EXIT_FAILURE);
-}
-
-static void get_basic_grid_data(
-  char * filename, size_t * num_cells, size_t * num_vertices,
-  size_t * num_edges) {
-
-  int ncid;
-
-  handle_error(nc_open(filename, NC_NOWRITE, &ncid));
-
-  int dimid;
-  handle_error(nc_inq_dimid(ncid, "cell", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_cells));
-  handle_error(nc_inq_dimid(ncid, "vertex", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_vertices));
-  handle_error(nc_inq_dimid(ncid, "edge", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_edges));
 }
 
 #else

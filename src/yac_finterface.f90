@@ -868,7 +868,7 @@ subroutine yac_fput_r4_ptr ( field_id,         &
   integer, intent (out)    :: info            !< [OUT] returned info
   integer, intent (out)    :: ierror          !< [OUT] returned error
 
-  integer :: i, j, k
+  integer :: i, j
   type(yac_r8_ptr) :: send_field_r8(nbr_pointsets, collection_size)
 
   do i = 1, collection_size
@@ -1000,8 +1000,6 @@ subroutine yac_fput_single_pointset_r8 ( field_id,         &
                                                    !< [IN] returned field
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
-
-  character (len=YAC_MAX_CHARLEN) :: message
 
   call yac_cput_ ( field_id,         &
      &             collection_size,  &

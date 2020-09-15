@@ -201,7 +201,6 @@ void yac_interp_weights_add_fixed(
 
   for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
 
-    int curr_count = tgts->data[i].data.count;
     stencils[stencils_size].type = FIXED;
     stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
     stencils[stencils_size].data.fixed.value = fixed_value;
@@ -227,7 +226,6 @@ void yac_interp_weights_add_wsum(
     size_t curr_num_src = num_src_per_tgt[i];
     double * curr_weights =
       xmalloc(curr_num_src * sizeof(*curr_weights));
-    int curr_count = tgts->data[i].data.count;
 
     stencils[stencils_size].type = WEIGHT_SUM;
     stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
@@ -1647,7 +1645,7 @@ static void yac_interp_weights_redist_wsum(
     // generate result redist
     struct remote_point_infos * tgt_infos =
       xmalloc(wsum_count * sizeof(*tgt_infos));
-    for (size_t i = 0, k = 0; i < wsum_count; ++i)
+    for (size_t i = 0; i < wsum_count; ++i)
       tgt_infos[i] = wsum_stencils[i].tgt.data;
     Xt_redist result_redist =
       yac_interp_grid_generate_redist_tgt_put(
@@ -2073,9 +2071,6 @@ static void create_weight_file(
 
 static int compare_interp_weight_stencil(const void * a, const void * b) {
 
-  int a_is_fixed = (((struct interp_weight_stencil *)a)->type == FIXED);
-  int b_is_fixed = (((struct interp_weight_stencil *)b)->type == FIXED);
-
   int ret = (((struct interp_weight_stencil *)b)->type == FIXED) -
             (((struct interp_weight_stencil *)a)->type == FIXED);
 
@@ -2133,11 +2128,10 @@ static void stencil_get_fixed_values(
   double * local_fixed_values =
     xmalloc(stencil_count * sizeof(*local_fixed_values));
 
-  int * int_buffer = xmalloc((size_t)(6 * comm_size * sizeof(*int_buffer)));
+  int * int_buffer = xmalloc((size_t)(3 * comm_size * sizeof(*int_buffer)));
   int * sendcounts = int_buffer + 0 * (size_t)comm_size,
       * recvcounts = int_buffer + 1 * (size_t)comm_size,
-      * sdispls =    int_buffer + 2 * (size_t)comm_size,
-      * rdispls =    int_buffer + 3 * (size_t)comm_size + 1;
+      * rdispls =    int_buffer + 2 * (size_t)comm_size;
   memset(sendcounts, 0, 1 * (size_t)comm_size * sizeof(*sendcounts));
 
   size_t local_num_fixed = 0;

@@ -537,65 +537,6 @@ static void test_grid_data_4x1(
   check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void test_grid_data_3x3_cyclic(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
-
-  double ref_coords_x[12] = {0,120,240,0,120,240,0,120,240,0,120,240};
-  double ref_coords_y[12] = {-90,-90,-90,-30,-30,-30,30,30,30,90,90,90};
-  double vertex_coordinates[12][3];
-  for (size_t i = 0; i < 12; ++i)
-    LLtoXYZ_deg(ref_coords_x[i], ref_coords_y[i], vertex_coordinates[i]);
-
-  enum yac_edge_type reg2d_edge_type[] =
-    {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE,
-     LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE,
-     LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE,
-     LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-     GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-     GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-     GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-  enum yac_edge_type * ref_edge_type =
-    (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
-
-  struct basic_grid_data ref_grid_data = {
-    .vertex_coordinates = vertex_coordinates,
-    .cell_ids = NULL,
-    .vertex_ids = NULL,
-    .edge_ids = NULL,
-    .num_cells = 9,
-    .num_vertices = 12,
-    .num_edges = 21,
-    .core_cell_mask = NULL,
-    .core_vertex_mask = NULL,
-    .core_edge_mask = NULL,
-    .num_vertices_per_cell = (int[]){4,4,4, 4,4,4, 4,4,4},
-    .num_cells_per_vertex = (int[]){2,2,2, 4,4,4, 4,4,4, 2,2,2},
-    .cell_to_vertex = (size_t[]){0,1,4,3, 1,2,5,4, 2,0,3,5,
-                                 3,4,7,6, 4,5,8,7, 5,3,6,8,
-                                 6,7,10,9, 7,8,11,10, 8,6,9,11},
-    .cell_to_vertex_offsets = (size_t[]){0,4,8,12,16,20,24,28,32},
-    .cell_to_edge = (size_t[]){0,4,6,7, 3,5,9,4, 1,2,7,5,
-                               6,10,12,8, 9,11,15,10, 7,8,13,11,
-                               12,16,18,14, 15,17,20,16, 13,14,19,12},
-    .vertex_to_cell = (size_t[]){0,2, 0,1, 1,2,
-                                 2,0,3,5, 0,1,4,3, 1,2,5,4,
-                                 5,3,6,8, 3,4,7,6, 4,5,8,7,
-                                 8,6, 6,7, 7,8},
-    .vertex_to_cell_offsets = (size_t[]){0,2,4, 6,10,14, 18,22,26, 30,32,34},
-    .edge_to_vertex = (size_t[][2]){{0,1},{0,2},{0,3},{1,2},{1,4},{2,5},
-                                    {3,4},{3,5},{3,6},{4,5},{4,7},{5,8},
-                                    {6,7},{6,8},{6,9},{7,8},{7,10},{8,11},
-                                    {9,10},{9,11},{10,11}},
-    .edge_type = ref_edge_type,
-    .num_total_cells = 9,
-    .num_total_vertices = 12,
-    .num_total_edges = 21};
-
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
-}
-
 static void check_cell_triangulation(
   double * coordinates_x, double * coordinates_y, size_t num_corners) {
 

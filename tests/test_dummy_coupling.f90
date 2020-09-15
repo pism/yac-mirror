@@ -714,8 +714,7 @@ SUBROUTINE dummy_io ( )
 
   USE mo_yac_finterface, ONLY: yac_fget_localcomm, yac_redirstdout
 
-  USE mo_dummy_coupling, ONLY: xml_filename, xsd_filename, &
-       &                       comp_name, comp_id
+  USE mo_dummy_coupling, ONLY: comp_name, comp_id
 
   IMPLICIT NONE
 

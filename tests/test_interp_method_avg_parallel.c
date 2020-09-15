@@ -59,10 +59,6 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
-static void get_basic_grid_data(
-  char * filename, size_t * num_cells, size_t * num_vertices,
-  size_t * num_edges);
-
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -160,11 +156,6 @@ int main(void) {
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
 
-      yac_int ref_src_global_ids[12][4] =
-        {{0,1,6,5},{1,2,7,6},{2,3,8,7},{3,4,9,8},
-         {5,6,11,10},{6,7,12,11},{7,8,13,12},{8,9,14,13},
-         {10,11,16,15},{11,12,17,16},{12,13,18,17},{13,14,19,18}};
-
       // check generated interpolation
       {
         double * src_field = NULL;
@@ -214,31 +205,6 @@ int main(void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-}
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  exit(EXIT_FAILURE);
-}
-
-static void get_basic_grid_data(
-  char * filename, size_t * num_cells, size_t * num_vertices,
-  size_t * num_edges) {
-
-  int ncid;
-
-  handle_error(nc_open(filename, NC_NOWRITE, &ncid));
-
-  int dimid;
-  handle_error(nc_inq_dimid(ncid, "cell", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_cells));
-  handle_error(nc_inq_dimid(ncid, "vertex", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_vertices));
-  handle_error(nc_inq_dimid(ncid, "edge", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_edges));
 }
 
 #else

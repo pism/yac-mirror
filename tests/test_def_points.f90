@@ -85,8 +85,6 @@ program test_def_points
   double precision :: y_points(nbr_points)
 #endif
 
-  logical  :: result
-
   call yac_finit ( 'coupling.xml' , 'coupling.xsd' )
 
   ! set up dummy component

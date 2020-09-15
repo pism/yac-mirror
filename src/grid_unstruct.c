@@ -129,7 +129,6 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct(
 
   size_t * cell_to_edge =
     xmalloc(total_num_cell_corners * sizeof(*cell_to_edge));
-  size_t * cell_to_edge_offsets = cell_to_vertex_offsets;
   size_t nbr_edges = 0;
   size_t_2_pointer edge_to_vertex = (size_t_2_pointer)temp_edges;
   for (size_t i = 0, prev_indices[2] = {SIZE_MAX, SIZE_MAX};

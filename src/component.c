@@ -195,11 +195,10 @@ void yac_components_new(char const ** names, unsigned num_names,
   for (size_t i = 0, comp_idx = 0; i < total_num_components; ++i) {
 #ifdef YAC_XML_ENABLED
     int curr_comp_id = yac_xml_get_component_id(i);
-    char const * curr_comp_name =
-      (all_components[i].name = yac_xml_get_component_name(i));
+    all_components[i].name = yac_xml_get_component_name(i);
 #else
     int curr_comp_id = global_comp_ids[i];
-    char * curr_comp_name = (all_components[i].name = NULL);
+    all_components[i].name = NULL;
 #endif
 
     unsigned curr_comp_idx;

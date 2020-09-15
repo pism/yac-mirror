@@ -341,8 +341,6 @@ static void source_main(MPI_Comm global_comm,
     size_t local_start[2][2] = {{0,0},{2,0}};
     size_t local_count[2][2] = {{2,2},{1,2}};
     int with_halo = 1;
-    int global_corner_mask[3][4] = {
-      {1,1,1,1}, {1,1,0,0}, {0,0,0,0}};
     for (size_t i = 0; i <= num_global_cells[0]; ++i)
       coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
@@ -484,8 +482,6 @@ static void source_main(MPI_Comm global_comm,
     size_t local_start[2][2] = {{0,0},{2,0}};
     size_t local_count[2][2] = {{2,2},{1,2}};
     int with_halo = 1;
-    int global_corner_mask[3][4] = {
-      {1,1,1,1}, {1,1,0,0}, {0,0,0,0}};
     for (size_t i = 0; i <= num_global_cells[0]; ++i)
       coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
@@ -625,8 +621,6 @@ static void source_main(MPI_Comm global_comm,
     size_t local_start[2][2] = {{0,0},{2,0}};
     size_t local_count[2][2] = {{2,2},{1,2}};
     int with_halo = 1;
-    int global_corner_mask[3][4] = {
-      {1,1,1,1}, {1,1,0,0}, {0,0,0,0}};
     for (size_t i = 0; i <= num_global_cells[0]; ++i)
       coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
@@ -818,9 +812,6 @@ static void target_main(MPI_Comm global_comm,
           for (size_t i = 0; i < grid_data->num_vertices; ++i)
             tgt_data[collection_idx][i] = -1;
         }
-
-        double ref_tgt_field[9] =
-          {0*0,1*1,2*2, 3*3,4*4,5*5, -1,-1,-1};
 
         yac_interpolation_execute_get(interpolation, tgt_data);
 
@@ -1071,9 +1062,6 @@ static void target_main(MPI_Comm global_comm,
         xmalloc(grid_data->num_vertices * sizeof(**tgt_data));
       for (size_t i = 0; i < grid_data->num_vertices; ++i)
         tgt_data[0][i] = -1;
-
-      double ref_tgt_field[9] =
-        {-1,-1,-1, -1,-1,-1, -1,-1,-1};
 
       yac_interpolation_execute_get(interpolation, tgt_data);
 

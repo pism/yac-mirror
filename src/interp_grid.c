@@ -313,15 +313,6 @@ static const_coordinate_pointer get_tgt_grid_coordinates(
   return basic_grid_data->vertex_coordinates;
 }
 
-static size_t get_tgt_grid_global_id_count(struct interp_grid * interp_grid) {
-
-  return
-    yac_dist_grid_get_local_count(
-      yac_dist_grid_pair_get_dist_grid(
-        interp_grid->grid_pair, interp_grid->tgt_grid_id),
-      interp_grid->tgt_field.location);
-}
-
 enum yac_location yac_interp_grid_get_tgt_field_location(
   struct interp_grid * interp_grid) {
 

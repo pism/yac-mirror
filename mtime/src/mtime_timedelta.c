@@ -2086,7 +2086,6 @@ moduloTimedelta(struct _timedelta *a, struct _timedelta *p, int64_t *quot)
 
   ldiv_t d = ldiv(d1, d2);
 
-  int64_t remainder = d.rem;
   *quot = d.quot;
 
   return d.rem;

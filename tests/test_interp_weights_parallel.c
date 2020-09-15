@@ -63,10 +63,6 @@ static void get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
 
-static void check_indices(
-  const_yac_int_pointer ids, size_t * indices,
-  size_t count, size_t global_count);
-
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -207,49 +203,6 @@ static void get_basic_grid_data(
   handle_error(nc_inq_dimlen(ncid, dimid, num_vertices));
   handle_error(nc_inq_dimid(ncid, "edge", &dimid));
   handle_error(nc_inq_dimlen(ncid, dimid, num_edges));
-}
-
-static void check_indices(
-  const_yac_int_pointer ids, size_t * indices,
-  size_t count, size_t global_count) {
-
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
-
-  size_t local_start =
-    (global_count * (size_t)comm_rank + (size_t)comm_size - 1) /
-    (size_t)comm_size;
-  size_t next_local_start =
-    (global_count * (size_t)(comm_rank + 1) + (size_t)comm_size - 1) /
-    (size_t)comm_size;
-  size_t local_size = next_local_start - local_start;
-
-  Xt_int * src_global_ids = xmalloc(count * sizeof(*indices));
-  for (size_t i = 0; i < count; ++i)
-    src_global_ids[i] = (Xt_int)(ids[indices[i]]);
-
-  struct Xt_stripe dst_stripe =
-    {.start = (Xt_int)local_start, .stride = 1, .nstrides = (int)local_size};
-
-  Xt_idxlist src_idxlist = xt_idxvec_new(src_global_ids, (int)count);
-  Xt_idxlist dst_idxlist = xt_idxstripes_new(&dst_stripe, 1);
-  Xt_xmap xmap = xt_xmap_dist_dir_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
-  Xt_redist redist = xt_redist_p2p_new(xmap, Xt_int_dt);
-
-  Xt_int * collected_ids = xmalloc(local_size * sizeof(*collected_ids));
-
-  xt_redist_s_exchange1(redist, src_global_ids, collected_ids);
-
-  for (size_t i = 0; i < local_size; ++i)
-    if (collected_ids[i] != (Xt_int)(i + local_start)) PUT_ERR("missing id");
-
-  free(collected_ids);
-  xt_redist_delete(redist);
-  xt_xmap_delete(xmap);
-  xt_idxlist_delete(dst_idxlist);
-  xt_idxlist_delete(src_idxlist);
-  free(src_global_ids);
 }
 
 #else

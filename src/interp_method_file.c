@@ -744,7 +744,6 @@ int get_temp_result_pack_size(struct temp_result * result, MPI_Comm comm) {
 
   int type_pack_size;
   int data_pack_size;
-  int tgt_pack_size;
   int owner_pack_size;
 
   yac_mpi_call(

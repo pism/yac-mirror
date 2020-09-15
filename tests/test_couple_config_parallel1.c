@@ -91,11 +91,9 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = yac_pointer_to_unique_id(components[0]);
-      component_comm = yac_component_get_communicator(components[0]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -152,11 +150,9 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
       component_id = yac_pointer_to_unique_id(components[0]);
-      component_comm = yac_component_get_communicator(components[0]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -217,11 +213,9 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
       component_id = yac_pointer_to_unique_id(components[0]);
-      component_comm = yac_component_get_communicator(components[0]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -292,11 +286,9 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
       component_id = yac_pointer_to_unique_id(components[0]);
-      component_comm = yac_component_get_communicator(components[0]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -415,11 +407,9 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = yac_pointer_to_unique_id(components[0]);
-      component_comm = yac_component_get_communicator(components[0]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -493,11 +483,9 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      MPI_Comm component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = yac_pointer_to_unique_id(components[0]);
-      component_comm = yac_component_get_communicator(components[0]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -579,8 +567,6 @@ int main (void) {
 
       struct component * component = yac_component_new("comp_1");
       unsigned component_id = yac_pointer_to_unique_id(component);
-      MPI_Comm component_comm =
-        yac_component_get_communicator(component);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};

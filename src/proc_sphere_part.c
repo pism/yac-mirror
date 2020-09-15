@@ -337,12 +337,6 @@ static void compute_redist_sendcounts_sdispls(
   }
 }
 
-static int compare_dist_cells_node_type(const void * a, const void * b) {
-
-  return ((const struct dist_cell *)a)->node_type -
-         ((const struct dist_cell *)b)->node_type;
-}
-
 static int compare_dist_cells_coord(const void * a, const void * b) {
 
   return memcmp(&(((const struct dist_cell *)a)->coord[0]),
