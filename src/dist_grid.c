@@ -212,6 +212,7 @@ struct missing_edge_neighbour {
   size_t neigh_idx;
 };
 
+// looks up positions of ids in an array of sorted ids
 static void id2idx(
   yac_int * ids, size_t * idx, size_t num_ids,
   yac_int * ref_sorted_ids, size_t num_sorted_ids) {
@@ -249,11 +250,15 @@ static int * determine_core_vertex_mask(
   return core_mask;
 }
 
+// determines the core mask for the cells in the distributed grid
+// the core mask value is equal to that of the core mask value of the
+// cell vertex with the lowest global id
 static int * determine_cell_core_mask(
   int const * vertex_core_mask, struct dist_grid * dist_grid) {
 
   size_t num_cells = dist_grid->num_cells;
   int * core_cell_mask = xmalloc(num_cells * sizeof(core_cell_mask));
+  yac_int * vertex_ids = dist_grid->vertex_ids;
 
   //-------------------------
   // determine cell core mask
@@ -264,10 +269,10 @@ static int * determine_cell_core_mask(
       dist_grid->cell_to_vertex + dist_grid->cell_to_vertex_offsets[i];
     // get the cell corner with the smallest global id
     size_t min_idx = vertices[0];
-    yac_int min_global_id = dist_grid->vertex_ids[min_idx];
+    yac_int min_global_id = vertex_ids[min_idx];
     for (int j = 1; j < num_vertices; ++j) {
       size_t curr_vertex = vertices[j];
-      yac_int curr_global_id = dist_grid->vertex_ids[curr_vertex];
+      yac_int curr_global_id = vertex_ids[curr_vertex];
       if (min_global_id > curr_global_id) {
         min_global_id = curr_global_id;
         min_idx = curr_vertex;
@@ -278,11 +283,15 @@ static int * determine_cell_core_mask(
   return core_cell_mask;
 }
 
+// determines the core mask for the edges in the distributed grid
+// the core mask value is equal to that of the core mask value of the
+// edge vertex with the lowest global id
 static int * determine_edge_core_mask(
   int const * vertex_core_mask, struct dist_grid * dist_grid) {
 
   size_t num_edges = dist_grid->num_edges;
   int * core_edge_mask = xmalloc(num_edges * sizeof(core_edge_mask));
+  yac_int * vertex_ids = dist_grid->vertex_ids;
 
   //-------------------------
   // determine edge core mask
@@ -292,8 +301,8 @@ static int * determine_edge_core_mask(
     // get the edge corner with the smallest global id
     core_edge_mask[i] =
       vertex_core_mask[
-        edge_vertices[dist_grid->vertex_ids[edge_vertices[0]] >
-                      dist_grid->vertex_ids[edge_vertices[1]]]];
+        edge_vertices[
+          vertex_ids[edge_vertices[0]] > vertex_ids[edge_vertices[1]]]];
   }
   return core_edge_mask;
 }
@@ -305,10 +314,10 @@ static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
   int array_of_blocklengths[] = {1, 1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.data.orig_pos) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.data.rank) - (void*)&dummy)};
+     (MPI_Aint)((void*)&(dummy.data.rank) - (void*)&dummy),
+     (MPI_Aint)((void*)&(dummy.data.orig_pos) - (void*)&dummy)};
   const MPI_Datatype array_of_types[] =
-    {Xt_int_dt, MPI_UINT64_T, MPI_INT};
+    {Xt_int_dt, MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
                            array_of_types, &single_id_owner_dt_), comm);
@@ -316,7 +325,8 @@ static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
   MPI_Type_get_extent(single_id_owner_dt_, &lb, &extent);
   yac_mpi_call(
     MPI_Type_create_resized(
-      single_id_owner_dt_, lb, (MPI_Aint)sizeof(dummy), &single_id_owner_dt), comm);
+      single_id_owner_dt_, lb, (MPI_Aint)sizeof(dummy), &single_id_owner_dt),
+    comm);
   yac_mpi_call(MPI_Type_free(&single_id_owner_dt_), comm);
   yac_mpi_call(MPI_Type_commit(&single_id_owner_dt), comm);
   return single_id_owner_dt;
