@@ -49,9 +49,7 @@
 
 #define EXACT
 
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -90,16 +88,12 @@ int * cell_core_mask;
 
 int * field_id;
 
-#ifdef YAC_MPI_ENABLED
 static void dummy_compA ();
 static void dummy_compB ();
-#endif
 
 /* -------------------------------------------------------------------- */
 
 int main (void) {
-#ifdef YAC_MPI_ENABLED
-
   int size, rank;
 
   MPI_Init (0, NULL);
@@ -125,18 +119,9 @@ int main (void) {
   MPI_Finalize ();
 
   return EXIT_SUCCESS;
-
-#else
-
-  printf ("Examples requires compiling with MPI.\n");
-  return EXIT_FAILURE;
-
-#endif
 }
 
 /* -------------------------------------------------------------------- */
-
-#ifdef YAC_MPI_ENABLED
 
 struct point_with_index {
 
@@ -761,8 +746,4 @@ static void dummy_compB () {
 }
 
 /* -------------------------------------------------------------------- */
-
-#endif
-
-
 

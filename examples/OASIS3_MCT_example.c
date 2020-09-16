@@ -52,9 +52,7 @@
 
 #define EXACT
 
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -116,7 +114,7 @@ static void setup_process_config();
 /* -------------------------------------------------------------------- */
 
 int main (void) {
-#if defined (YAC_MPI_ENABLED) && defined (YAC_XML_ENABLED) && defined(YAC_NETCDF_ENABLED)
+#if defined (YAC_XML_ENABLED) && defined(YAC_NETCDF_ENABLED)
 
   setup_process_config();
 
@@ -300,7 +298,7 @@ int main (void) {
 
 #else
 
-  fprintf(stderr, "YAC configured without MPI or XML or NetCDF\n");
+  fprintf(stderr, "YAC configured without XML or NetCDF\n");
   exit(EXIT_FAILURE);
 
 #endif

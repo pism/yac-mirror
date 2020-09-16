@@ -49,7 +49,7 @@
 
 #include "yac_config.h"
 
-#if defined YAC_MPI_ENABLED && defined YAC_XML_ENABLED
+#if defined YAC_XML_ENABLED
 
 #include <mpi.h>
 #include <stdlib.h>
@@ -626,7 +626,7 @@ void get_dimensions ( int block_size[2],
 #include <stdlib.h>
 #include <stdio.h>
 int main () {
-  printf ("Examples requires compiling for use with MPI and XML.\n");
+  printf ("Examples requires compiling for use with XML.\n");
   return EXIT_FAILURE;
 }
 #endif

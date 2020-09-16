@@ -56,7 +56,6 @@
  *     T21, T31, T42, T63, T85, T106, T127, T159, T255
  */
 
-#if defined YAC_MPI_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -686,13 +685,4 @@ int main (int argc, char *argv[]) {
 
 #endif // YAC_XML_ENABLED
 }
-
-#else
-#include <stdlib.h>
-#include <stdio.h>
-int main () {
-  printf ("Examples requires compiling with MPI.\n");
-  return EXIT_FAILURE;
-}
-#endif
 

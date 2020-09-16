@@ -33,8 +33,6 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-#include "yac_config.h"
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -362,8 +360,6 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
    free(vertex_of_cell);
 }
-
-#ifdef YAC_MPI_ENABLED
 
 // taken from scales-ppm library
 // https://www.dkrz.de/redmine/projects/scales-ppm
@@ -1540,7 +1536,6 @@ struct basic_grid_data * read_icon_grid_information_parallel2(
 
   return grid_data;
 }
-#endif // YAC_MPI_ENABLED
 
 struct basic_grid_data * read_icon_grid (char * filename) {
 

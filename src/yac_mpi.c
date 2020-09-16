@@ -491,14 +491,8 @@ void yac_mpi_init() {
 
   if ((mpi_initialised_by_yac = !initialized)) MPI_Init(NULL, NULL);
 
-#ifdef YAC_MPI_ENABLED 
   yac_mpi_call(
     MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
-#else
-  yac_internal_abort_message(
-    "ERROR(handle_error): YAC was compiled without support for NETCDF",
-    __FILE__, __LINE__);
-#endif
 
   if ((yaxt_initialised_by_yac = !xt_initialized()))
     xt_initialize(yac_mpi_comm_world);
@@ -506,9 +500,7 @@ void yac_mpi_init() {
 
 void yac_mpi_finalize() {
 
-#ifdef YAC_MPI_ENABLED
   yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
-#endif
   if (yaxt_initialised_by_yac) xt_finalize();
   if (mpi_initialised_by_yac) yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 }

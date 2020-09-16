@@ -53,25 +53,8 @@
 #ifndef PPM_CORE_H
 #define PPM_CORE_H
 
-#include "yac_config.h"
-
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #include <yaxt.h>
-#else
-
-/**
- * fall back to int in case no MPI implementation was found
- */
-typedef int MPI_Comm;
-/**
- * provide value to use in case no actual communicators exist
- */
-enum {
-  MPI_COMM_WORLD = 4711,
-  MPI_COMM_NULL = 0,
-};
-#endif
 
 #include "core/symprefix.h"
 

@@ -44,7 +44,6 @@
 !
 
 
-#include "yac_config.h"
 #include "test_macros.inc"
 
 program test_init_finalize
@@ -53,9 +52,7 @@ program test_init_finalize
   use mo_yac_finterface, only : yac_finit, &
                                 yac_ffinalize, YAC_MAX_CHARLEN
 #ifdef VERBOSE
-#ifdef YAC_MPI_ENABLED
   use mpi
-#endif
 #endif
   implicit none
 
@@ -68,10 +65,8 @@ program test_init_finalize
   integer  :: npes, mype
 #endif
 #ifdef VERBOSE
-#ifdef YAC_MPI_ENABLED
   integer  :: ierror
   integer  :: local_communicator
-#endif
 #endif
 
   call start_test("yac_init and yac_finalize")
@@ -84,15 +79,10 @@ program test_init_finalize
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
-#ifdef YAC_MPI_ENABLED
   call yac_fget_localcomm ( local_communicator, comp_id )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )
-#else
-  mype = 0
-  npes = 1
-#endif
   print *, mype, ':', ' we are running on ', npes, ' processors.'
 #endif
 

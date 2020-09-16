@@ -49,7 +49,6 @@
 
 #include "yac_config.h"
 
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -674,13 +673,4 @@ int main () {
 
 #endif // YAC_XML_ENABLED
 }
-
-#else
-#include <stdlib.h>
-#include <stdio.h>
-int main () {
-  printf ("Examples requires compiling with MPI.\n");
-  return EXIT_FAILURE;
-}
-#endif
 

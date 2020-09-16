@@ -75,13 +75,11 @@ SymPrefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
 {
   int flag = 0;
   fprintf(stderr, "Fatal error in %s, line %d: %s\n", source, line, msg);
-#ifdef YAC_MPI_ENABLED
 #if defined (__xlC__) && defined (_AIX)
 #pragma omp critical
 #endif
   if (MPI_Initialized(&flag) == MPI_SUCCESS && flag)
     MPI_Abort(comm, 1);
-#endif
   abort();
 }
 

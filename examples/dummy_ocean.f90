@@ -1,10 +1,6 @@
-#include "yac_config.h"
-
 PROGRAM dummy_ocean
 
-#ifdef YAC_MPI_ENABLED
   USE mpi
-#endif
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_localcomm, &
        &                       yac_fdef_grid, yac_fdef_points,               &
@@ -65,9 +61,7 @@ PROGRAM dummy_ocean
 
   INTEGER :: local_comm, npes, rank
 
-#ifdef YAC_MPI_ENABLED
   CALL mpi_init (ierror)
-#endif
 
   ! Initialise the coupler
   xml_filename = "dummy_coupling.xml"
@@ -85,13 +79,8 @@ PROGRAM dummy_ocean
   CALL yac_fget_localcomm ( local_comm, comp_id )
   print *, 'Local Comm', local_comm
 
-#ifdef YAC_MPI_ENABLED
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
-#else
-  npes = 1
-  rank = 0
-#endif
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
@@ -345,8 +334,6 @@ PROGRAM dummy_ocean
 
   CALL yac_ffinalize
 
-#ifdef YAC_MPI_ENABLED
   CALL mpi_finalize (ierror)
-#endif
 
 END PROGRAM dummy_ocean

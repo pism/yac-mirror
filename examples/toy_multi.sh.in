@@ -1,13 +1,5 @@
 #!@SHELL@
 
-# Do not run MPI applications without an MPI launcher:
-@TEST_MPI_FALSE@@HAVE_MPI_TRUE@exit 77
-
-# Run non-MPI applications without an MPI launcher:
-@TEST_MPI_FALSE@@HAVE_MPI_FALSE@./toy_multi_reg2d.x
-@TEST_MPI_FALSE@@HAVE_MPI_FALSE@./toy_multi_unstruct.x
-@TEST_MPI_FALSE@@HAVE_MPI_FALSE@./toy_multi_unstruct_2.x
-@TEST_MPI_FALSE@@HAVE_MPI_FALSE@./toy_multi_cube.x
-
-# Run MPI applications with an MPI launcher:
+@TEST_MPI_FALSE@exit 77
 @TEST_MPI_TRUE@@MPI_LAUNCH@ -n 2 ./toy_multi_reg2d.x : -n 3 ./toy_multi_unstruct.x : -n 3 ./toy_multi_unstruct_2.x : -n 6 ./toy_multi_cube.x
+

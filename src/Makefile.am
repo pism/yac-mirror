@@ -72,7 +72,6 @@ libyac_a_SOURCES =                              \
         area.h                                  \
         bnd_circle.c                            \
         bnd_triangle.c                          \
-        cfortran.h                              \
         check_overlap.c                         \
         clipping.c                              \
         clipping.h                              \

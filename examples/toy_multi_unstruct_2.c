@@ -49,7 +49,7 @@
 
 #include "yac_config.h"
 
-#if defined YAC_MPI_ENABLED && defined YAC_NETCDF_ENABLED
+#if defined YAC_NETCDF_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -544,7 +544,7 @@ int main (int argc, char *argv[]) {
 #include <stdlib.h>
 #include <stdio.h>
 int main () {
-  printf ("Examples requires compiling with MPI and NetCDF.\n");
+  printf ("Examples requires compiling with NetCDF.\n");
   return EXIT_FAILURE;
 }
 #endif

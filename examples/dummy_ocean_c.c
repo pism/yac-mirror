@@ -34,11 +34,7 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -97,17 +93,11 @@ int main () {
   int * cell_mask;
   int * field_id;
 
-#ifdef YAC_MPI_ENABLED
   MPI_Comm local_comm;
-#else
-  int local_comm;
-#endif
 
   int size, rank;
 
-#ifdef YAC_MPI_ENABLED
   MPI_Init (0, NULL);
-#endif
 
   // Initialise the coupler
   yac_cinit ( xml_filename, xsd_filename );
@@ -119,13 +109,8 @@ int main () {
 
   yac_cget_localcomm ( &local_comm, comp_id );
 
-#ifdef YAC_MPI_ENABLED
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
-#else
-  rank = 0;
-  size = 1;
-#endif
 
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
@@ -210,9 +195,7 @@ int main () {
   yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
 
   yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_atmosphere" );
-#ifdef YAC_MPI_ENABLED
   MPI_Comm_size ( local_comm, &size );
-#endif
   printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
 
   // these queries can only be fulfilled once the search has been completed.
@@ -345,9 +328,7 @@ int main () {
 
   yac_cfinalize ();
 
-#ifdef YAC_MPI_ENABLED
   MPI_Finalize ();
-#endif
 
   return 0;
 }

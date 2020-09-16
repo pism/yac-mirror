@@ -53,7 +53,7 @@
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 
-#if defined(YAC_MPI_ENABLED) && defined(YAC_NETCDF_ENABLED)
+#if defined(YAC_NETCDF_ENABLED)
 
 #include <mpi.h>
 #include <yaxt.h>
@@ -207,4 +207,4 @@ static void get_basic_grid_data(
 
 #else
 int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_MPI_ENABLED
+#endif // YAC_NETCDF_ENABLED

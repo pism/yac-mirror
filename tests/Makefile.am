@@ -86,8 +86,7 @@ endif
 if TEST_MPI
 check_PROGRAMS +=                                         \
         test_interpolation_parallel1.x                    \
-        test_interpolation_parallel2.x                    \
-        test_interp_method_conserv_parallel.x
+        test_interpolation_parallel2.x
 
 if TEST_XML
 check_PROGRAMS +=                      \
@@ -113,7 +112,8 @@ check_PROGRAMS +=                             \
         test_interp_method_nnn_parallel2.x    \
         test_interp_method_rbf_parallel.x     \
         test_interp_method_file_parallel.x    \
-        test_interp_weights_parallel.x
+        test_interp_weights_parallel.x        \
+        test_interp_method_conserv_parallel.x
 endif
 endif
 

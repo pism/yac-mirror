@@ -75,9 +75,8 @@ AC_ARG_ENABLE([lib-only],
 AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
 
 dnl Variables for pkg-config file generation:
-AC_SUBST([YAC_PKGCONF_CLIBS], ["-lyac"])
-AS_IF([test -n "$LDFLAGS"],
-  [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LDFLAGS"])])
+AC_SUBST([YAC_PKGCONF_CLIBS], [''])
+AM_SUBST_NOTMAKE([YAC_PKGCONF_CLIBS])
 
 dnl Declare --with-external-* arguments so they would be on the top of the
 dnl "Optional Packages" sections of the help message of the configure script:
@@ -127,6 +126,204 @@ dnl      is for PGI compiler.
 
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
+
+dnl Checks for MPI libraries.
+
+AC_ARG_ENABLE([mpi-pack-external],
+  [AC_HELP_STRING([--enable-mpi-pack-external],
+     [enable usage of MPI_Pack_external instead of less portable MPI_Pack ]dnl
+[@<:@default=yes@:>@])], [],
+  [enable_mpi_pack_external=yes])
+
+AC_ARG_ENABLE([mpi-checks],
+  [AC_HELP_STRING([--enable-mpi-checks],
+     [enable configure-time checks of MPI library for known defects ]dnl
+[@<:@default=yes@:>@])], [],
+  [enable_mpi_checks=yes])
+
+dnl Checks for C MPI headers and libraries.
+ACX_LANG_PACKAGE_INIT([MPI], [-I], [-L])
+
+yac_save_CFLAGS=$CFLAGS; yac_save_LIBS=$LIBS
+
+MPI_CFLAGS=${MPI_CFLAGS-$acx_c_MPI_inc_search_args}
+CFLAGS="$MPI_CFLAGS $CFLAGS"
+AC_CHECK_HEADER([mpi.h],
+  [ACX_LANG_LIB_SEARCH([MPI_CLIBS], [MPI_Init], [],
+     [MPI_CLIBS=$acx_cv_c_lib_func_MPI_Init
+      AS_IF([test -n "$MPI_CLIBS"],
+        [YAC_PKGCONF_CLIBS="$MPI_CLIBS $YAC_PKGCONF_CLIBS"])
+      LIBS="$MPI_CLIBS $LIBS"],
+     [AC_MSG_FAILURE([cannot link to MPI C library])])],
+     [AC_MSG_FAILURE([mpi.h not found])], [//])
+
+dnl Check for MPI_LAUNCH command.
+ACX_PROG_MPIRUN([MPI_LAUNCH],
+  [MPI_LAUNCH=$acx_cv_prog_mpirun],
+  [AS_VAR_IF([enable_mpi_checks], [yes],
+     [AC_MSG_FAILURE([unable to find a valid MPI launch program, which dnl
+is required for the MPI checks (see --enable-mpi-checks)])])])
+AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
+
+dnl Checks for MPI defects.
+AS_VAR_IF([enable_mpi_checks], [yes],
+  [AS_VAR_IF([enable_mpi_pack_external], [yes],
+     [ACX_LANG_MPI_CHECK([$MPI_LAUNCH],
+        [config/checksrc/mpi_pack_external], [],
+        [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
+           [$acx_prog_mpi_test_file], [config/checkdoc/mpi_pack_external])
+         AC_MSG_FAILURE([$yac_mpi_error])])])],
+  [AC_MSG_NOTICE([skipping MPI checks])])
+
+AS_VAR_IF([enable_mpi_pack_external], [yes],
+  [AC_DEFINE([YAC_MPI_PACK_EXTERNAL], [], [Use MPI_Pack_external])])
+
+CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
+
+dnl Checks for Fortran MPI headers, modules and libraries.
+AC_LANG_PUSH([Fortran])
+ACX_LANG_PACKAGE_INIT([MPI], ["$FCMODINC" "$FCINC"], [-L])
+
+yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
+
+MPI_FCFLAGS=${MPI_FCFLAGS-$acx_fc_MPI_inc_search_args}
+FCFLAGS="$MPI_FCFLAGS $FCFLAGS"
+ACX_FC_MODULE_CHECK([MPI],
+  [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_init], [],
+     [MPI_FCLIBS=$acx_cv_fc_lib_func_MPI_INIT
+      LIBS="$MPI_FCLIBS $LIBS"],
+     [AC_MSG_FAILURE([cannot link to MPI Fortran library])],
+     [AC_LANG_PROGRAM([],[[      use MPI, only : MPI_INIT
+      implicit none
+      integer :: ierror
+      call MPI_INIT(ierror)]])])],
+     [AC_MSG_FAILURE([MPI Fortran module is not available])])
+
+dnl Check for compatibility of Fortran and C MPI libraries
+yac_save_CFLAGS=$CFLAGS; yac_save_MPI_LAUNCH=$MPI_LAUNCH
+CFLAGS="$MPI_CFLAGS $CFLAGS"
+AS_VAR_SET_IF([acx_cv_prog_mpirun], [], [MPI_LAUNCH=true])
+ACX_FC_C_COMPATIBLE_MPI([$MPI_LAUNCH], [],
+  [AC_MSG_FAILURE([FC and C MPI libraries are not compatible])])
+CFLAGS=$yac_save_CFLAGS; MPI_LAUNCH=$yac_save_MPI_LAUNCH
+
+FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
+AC_LANG_POP([Fortran])
+
+dnl Checks for YAXT library.
+
+ACX_LANG_PACKAGE_INIT([YAXT], [-I], [-L])
+
+yac_save_CFLAGS=$CFLAGS
+YAXT_CFLAGS=${YAXT_CFLAGS-$acx_c_YAXT_inc_search_args}
+CFLAGS="$MPI_CFLAGS $YAXT_CFLAGS $CFLAGS"
+AC_CHECK_HEADER([yaxt.h],
+  [ACX_LANG_LIB_SEARCH([YAXT_CLIBS], [xt_initialized],
+     [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt_c])],
+     [YAXT_CLIBS=$acx_cv_c_lib_func_xt_initialized
+      AS_IF([test -n "$YAXT_CLIBS"],
+        [YAC_PKGCONF_CLIBS="$YAXT_CLIBS $YAC_PKGCONF_CLIBS"])],
+     [AC_MSG_FAILURE([cannot link to YAXT library])])],
+     [AC_MSG_FAILURE([yaxt.h not found])], [//])
+CFLAGS=$yac_save_CFLAGS
+
+dnl Checks for NetCDF library.
+
+AC_ARG_ENABLE([netcdf],
+  [AC_HELP_STRING([--enable-netcdf],
+     [enable NetCDF support @<:@default=auto@:>@])], [],
+  [enable_netcdf=auto])
+
+ACX_LANG_PACKAGE_INIT([NetCDF], [-I], [-L])
+
+AS_IF([test x"$enable_netcdf" != xno],
+  [yac_save_CFLAGS=$CFLAGS
+   NETCDF_CFLAGS=${NETCDF_CFLAGS-$acx_c_NetCDF_inc_search_args}
+   CFLAGS="$NETCDF_CFLAGS $CFLAGS"
+   AC_CHECK_HEADER([netcdf.h],
+     [ACX_LANG_LIB_SEARCH([NETCDF_CLIBS], [nc_open],
+        [ASX_PREPEND_LDFLAGS([$acx_c_NetCDF_lib_search_args], [-lnetcdf])],
+        [NETCDF_CLIBS=$acx_cv_c_lib_func_nc_open
+         AS_IF([test -n "$NETCDF_CLIBS"],
+           [YAC_PKGCONF_CLIBS="$NETCDF_CLIBS $YAC_PKGCONF_CLIBS"])
+         AC_DEFINE([YAC_NETCDF_ENABLED], [], [Enable NetCDF support])
+         AC_MSG_NOTICE([NetCDF support is enabled])
+         enable_netcdf=yes],
+        [AS_VAR_IF([enable_netcdf], [auto],
+           [AC_MSG_WARN([cannot link to NetCDF library, dnl
+NetCDF support is disabled])
+            enable_netcdf=no],
+           [AC_MSG_FAILURE([cannot link to NetCDF library])])])],
+     [AS_VAR_IF([enable_netcdf], [auto],
+        [AC_MSG_WARN([netcdf.h not found, NetCDF support is disabled])
+         enable_netcdf=no],
+        [AC_MSG_FAILURE([netcdf.h not found])])], [//])
+   CFLAGS=$yac_save_CFLAGS])
+
+AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
+AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
+AM_CONDITIONAL([TEST_NETCDF], [test x"$enable_netcdf" = xyes])
+
+dnl Checks for XML library.
+
+AC_ARG_ENABLE([xml],
+  [AC_HELP_STRING([--enable-xml],
+     [enable XML parsing @<:@default=auto@:>@])], [],
+  [enable_xml=auto])
+
+ACX_LANG_PACKAGE_INIT([xml2], [-I], [-L], [/include/libxml2])
+
+AS_IF([test x"$enable_xml" != xno],
+  [yac_save_CFLAGS=$CFLAGS
+   XML2_CFLAGS=${XML2_CFLAGS-$acx_c_xml2_inc_search_args}
+   CFLAGS="$XML2_CFLAGS $CFLAGS"
+   AC_CHECK_HEADER([libxml/xmlversion.h],
+     [ACX_LANG_LIB_SEARCH([XML2_CLIBS], [xmlReadFile],
+        [ASX_PREPEND_LDFLAGS([$acx_c_xml2_lib_search_args], [-lxml2])],
+        [XML2_CLIBS=$acx_cv_c_lib_func_xmlReadFile
+         AS_IF([test -n "$XML2_CLIBS"],
+           [YAC_PKGCONF_CLIBS="$XML2_CLIBS $YAC_PKGCONF_CLIBS"])
+         AC_DEFINE([YAC_XML_ENABLED], [], [Enable XML parsing])
+         AC_MSG_NOTICE([XML parsing is enabled])
+         enable_xml=yes],
+        [AS_VAR_IF([enable_xml], [auto],
+           [AC_MSG_WARN([cannot link to libxml2 library, dnl
+XML parsing is disabled])
+            enable_xml=no],
+           [AC_MSG_FAILURE([cannot link to libxml2 library])])])],
+     [AS_VAR_IF([enable_xml], [auto],
+        [AC_MSG_WARN([libxml/xmlversion.h not found, XML parsing is disabled])
+         enable_xml=no],
+        [AC_MSG_FAILURE([libxml/xmlversion.h not found])])], [//])
+   CFLAGS=$yac_save_CFLAGS])
+
+AS_VAR_IF([enable_xml], [no], [XML2_CLIBS=;XML2_CFLAGS=])
+AM_CONDITIONAL([HAVE_XML], [test x"$enable_xml" = xyes])
+AM_CONDITIONAL([TEST_XML], [test x"$enable_xml" = xyes])
+
+dnl Checks for mtime library.
+
+ACX_LANG_PACKAGE_INIT([mtime], [-I], [-L])
+
+AS_VAR_IF([with_external_mtime], [yes],
+  [yac_save_CFLAGS=$CFLAGS
+   MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
+   CFLAGS="$MTIME_CFLAGS $CFLAGS"
+   AC_CHECK_HEADER([mtime_datetime.h],
+     [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
+        [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
+        [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
+         AS_IF([test -n "$MTIME_CLIBS"],
+           [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
+        [AC_MSG_FAILURE([cannot link to mtime library])])],
+     [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
+bundled mtime library by re-configuring with the argument dnl
+--without-external-mtime])], [//])
+   CFLAGS=$yac_save_CFLAGS],
+  [MTIME_CFLAGS="-I\$(top_srcdir)/mtime/include"
+   MTIME_CLIBS="\$(top_builddir)/mtime/libyac_mtime.a"
+   YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])
+AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
 dnl There are several options for enabling LAPACK functions:
@@ -290,7 +487,7 @@ done
 
 AS_VAR_IF([lapack_interface_found], [yes],
   [AS_IF([test -n "$LAPACK_CLIBS"],
-     [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LAPACK_CLIBS"])])],
+     [YAC_PKGCONF_CLIBS="$LAPACK_CLIBS $YAC_PKGCONF_CLIBS"])],
   [AS_CASE([$with_external_lapack],
 
      [yes],
@@ -299,7 +496,7 @@ AS_VAR_IF([lapack_interface_found], [yes],
      [no|auto],
      [LAPACK_CFLAGS="-I\$(top_srcdir)/clapack/INCLUDE"
       LAPACK_CLIBS="\$(top_builddir)/clapack/libyac_clapack.a"
-      AS_VAR_APPEND([YAC_PKGCONF_CLIBS],[" -lyac_clapack"])
+      YAC_PKGCONF_CLIBS="-lyac_clapack $YAC_PKGCONF_CLIBS"
       AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [4])
       AC_MSG_NOTICE([using bundled Netlib CLAPACK])
       with_external_lapack=no],
@@ -307,264 +504,6 @@ AS_VAR_IF([lapack_interface_found], [yes],
      [AC_MSG_FAILURE(
         [none of the requested LAPACK interfaces is available])])])
 AM_CONDITIONAL([EXTERNAL_LAPACK], [test x"$with_external_lapack" != xno])
-
-dnl Checks for mtime library.
-
-ACX_LANG_PACKAGE_INIT([mtime], [-I], [-L])
-
-AS_VAR_IF([with_external_mtime], [yes],
-  [yac_save_CFLAGS=$CFLAGS
-   MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
-   CFLAGS="$MTIME_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([mtime_datetime.h],
-     [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
-        [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
-        [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
-         AS_IF([test -n "$MTIME_CLIBS"],
-           [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $MTIME_CLIBS"])])],
-        [AC_MSG_FAILURE([cannot link to mtime library])])],
-     [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
-bundled mtime library by re-configuring with the argument dnl
---without-external-mtime])], [//])
-   CFLAGS=$yac_save_CFLAGS],
-  [MTIME_CFLAGS="-I\$(top_srcdir)/mtime/include"
-   MTIME_CLIBS="\$(top_builddir)/mtime/libyac_mtime.a"
-   AS_VAR_APPEND([YAC_PKGCONF_CLIBS],[" -lyac_mtime"])])
-AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
-
-dnl Checks for XML library.
-
-AC_ARG_ENABLE([xml],
-  [AC_HELP_STRING([--enable-xml],
-     [enable XML parsing @<:@default=auto@:>@])], [],
-  [enable_xml=auto])
-
-ACX_LANG_PACKAGE_INIT([xml2], [-I], [-L], [/include/libxml2])
-
-AS_IF([test x"$enable_xml" != xno],
-  [yac_save_CFLAGS=$CFLAGS
-   XML2_CFLAGS=${XML2_CFLAGS-$acx_c_xml2_inc_search_args}
-   CFLAGS="$XML2_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([libxml/xmlversion.h],
-     [ACX_LANG_LIB_SEARCH([XML2_CLIBS], [xmlReadFile],
-        [ASX_PREPEND_LDFLAGS([$acx_c_xml2_lib_search_args], [-lxml2])],
-        [XML2_CLIBS=$acx_cv_c_lib_func_xmlReadFile
-         AS_IF([test -n "$XML2_CLIBS"],
-           [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $XML2_CLIBS"])])
-         AC_DEFINE([YAC_XML_ENABLED], [], [Enable XML parsing])
-         AC_MSG_NOTICE([XML parsing is enabled])
-         enable_xml=yes],
-        [AS_VAR_IF([enable_xml], [auto],
-           [AC_MSG_WARN([cannot link to libxml2 library, dnl
-XML parsing is disabled])
-            enable_xml=no],
-           [AC_MSG_FAILURE([cannot link to libxml2 library])])])],
-     [AS_VAR_IF([enable_xml], [auto],
-        [AC_MSG_WARN([libxml/xmlversion.h not found, XML parsing is disabled])
-         enable_xml=no],
-        [AC_MSG_FAILURE([libxml/xmlversion.h not found])])], [//])
-   CFLAGS=$yac_save_CFLAGS])
-
-AS_VAR_IF([enable_xml], [no], [XML2_CLIBS=;XML2_CFLAGS=])
-AM_CONDITIONAL([HAVE_XML], [test x"$enable_xml" = xyes])
-AM_CONDITIONAL([TEST_XML], [test x"$enable_xml" = xyes])
-
-dnl Checks for NetCDF library.
-
-AC_ARG_ENABLE([netcdf],
-  [AC_HELP_STRING([--enable-netcdf],
-     [enable NetCDF support @<:@default=auto@:>@])], [],
-  [enable_netcdf=auto])
-
-ACX_LANG_PACKAGE_INIT([NetCDF], [-I], [-L])
-
-AS_IF([test x"$enable_netcdf" != xno],
-  [yac_save_CFLAGS=$CFLAGS
-   NETCDF_CFLAGS=${NETCDF_CFLAGS-$acx_c_NetCDF_inc_search_args}
-   CFLAGS="$NETCDF_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([netcdf.h],
-     [ACX_LANG_LIB_SEARCH([NETCDF_CLIBS], [nc_open],
-        [ASX_PREPEND_LDFLAGS([$acx_c_NetCDF_lib_search_args], [-lnetcdf])],
-        [NETCDF_CLIBS=$acx_cv_c_lib_func_nc_open
-         AS_IF([test -n "$NETCDF_CLIBS"],
-           [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $NETCDF_CLIBS"])])
-         AC_DEFINE([YAC_NETCDF_ENABLED], [], [Enable NetCDF support])
-         AC_MSG_NOTICE([NetCDF support is enabled])
-         enable_netcdf=yes],
-        [AS_VAR_IF([enable_netcdf], [auto],
-           [AC_MSG_WARN([cannot link to NetCDF library, dnl
-NetCDF support is disabled])
-            enable_netcdf=no],
-           [AC_MSG_FAILURE([cannot link to NetCDF library])])])],
-     [AS_VAR_IF([enable_netcdf], [auto],
-        [AC_MSG_WARN([netcdf.h not found, NetCDF support is disabled])
-         enable_netcdf=no],
-        [AC_MSG_FAILURE([netcdf.h not found])])], [//])
-   CFLAGS=$yac_save_CFLAGS])
-
-AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
-AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
-AM_CONDITIONAL([TEST_NETCDF], [test x"$enable_netcdf" = xyes])
-
-dnl Checks for YAXT library.
-
-AC_ARG_ENABLE([yaxt],
-  [AC_HELP_STRING([--enable-yaxt],
-     [enable YAXT support @<:@default=auto@:>@])], [],
-  [enable_yaxt=auto])
-
-ACX_LANG_PACKAGE_INIT([YAXT], [-I], [-L])
-
-AS_IF([test x"$enable_yaxt" != xno],
-  [yac_save_CFLAGS=$CFLAGS
-   YAXT_CFLAGS=${YAXT_CFLAGS-$acx_c_YAXT_inc_search_args}
-   CFLAGS="$YAXT_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([yaxt.h],
-     [ACX_LANG_LIB_SEARCH([YAXT_CLIBS], [xt_initialized],
-        [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt -lyaxt_c])],
-        [YAXT_CLIBS=$acx_cv_c_lib_func_xt_initialized
-         AS_IF([test -n "$YAXT_CLIBS"],
-           [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $YAXT_CLIBS"])])
-         AC_DEFINE([YAC_YAXT_ENABLED], [], [Enable YAXT support])
-         AC_MSG_NOTICE([YAXT support is enabled])
-         enable_yaxt=yes],
-        [AS_VAR_IF([enable_yaxt], [auto],
-           [AC_MSG_WARN([cannot link to YAXT library, dnl
-YAXT support is disabled])
-            enable_yaxt=no],
-           [AC_MSG_FAILURE([cannot link to YAXT library])])])],
-     [AS_VAR_IF([enable_yaxt], [auto],
-        [AC_MSG_WARN([yaxt.h not found, YAXT support is disabled])
-         enable_yaxt=no],
-        [AC_MSG_FAILURE([yaxt.h not found])])], [//])
-   CFLAGS=$yac_save_CFLAGS])
-
-AS_VAR_IF([enable_yaxt], [no], [YAXT_CLIBS=;YAXT_CFLAGS=])
-AM_CONDITIONAL([HAVE_YAXT], [test x"$enable_yaxt" = xyes])
-AM_CONDITIONAL([TEST_YAXT], [test x"$enable_yaxt" = xyes])
-
-dnl Checks for MPI libraries.
-
-AC_ARG_ENABLE([mpi],
-  [AC_HELP_STRING([--enable-mpi],
-     [enable MPI (parallelization) support @<:@default=auto@:>@])], [],
-  [enable_mpi=auto])
-
-AC_ARG_ENABLE([mpi-pack-external],
-  [AC_HELP_STRING([--enable-mpi-pack-external],
-     [enable usage of MPI_Pack_external instead of less portable MPI_Pack ]dnl
-[@<:@default=yes@:>@])], [],
-  [enable_mpi_pack_external=yes])
-
-AC_ARG_ENABLE([mpi-checks],
-  [AC_HELP_STRING([--enable-mpi-checks],
-     [enable configure-time checks of MPI library for known defects ]dnl
-[@<:@default=yes@:>@])], [],
-  [enable_mpi_checks=yes])
-
-dnl Checks for C MPI headers and libraries.
-ACX_LANG_PACKAGE_INIT([MPI], [-I], [-L])
-
-yac_save_CFLAGS=$CFLAGS; yac_save_LIBS=$LIBS
-
-AS_IF([test x"$enable_mpi" != xno],
-  [MPI_CFLAGS=${MPI_CFLAGS-$acx_c_MPI_inc_search_args}
-   CFLAGS="$MPI_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([mpi.h],
-     [ACX_LANG_LIB_SEARCH([MPI_CLIBS], [MPI_Init], [],
-        [MPI_CLIBS=$acx_cv_c_lib_func_MPI_Init
-         LIBS="$MPI_CLIBS $LIBS"],
-        [AS_VAR_IF([enable_mpi], [auto],
-           [AC_MSG_WARN([cannot link to MPI C library, MPI support is dnl
-disabled])
-            enable_mpi=no],
-           [AC_MSG_FAILURE([cannot link to MPI C library])])])],
-     [AS_VAR_IF([enable_mpi], [auto],
-        [AC_MSG_WARN([mpi.h not found, MPI support is disabled])
-         enable_mpi=no],
-        [AC_MSG_FAILURE([mpi.h not found])])], [//])])
-
-dnl Check for MPI_LAUNCH command.
-AS_IF([test x"$enable_mpi" != xno],
-  [ACX_PROG_MPIRUN([MPI_LAUNCH],
-     [MPI_LAUNCH=$acx_cv_prog_mpirun],
-     [AS_VAR_IF([enable_mpi_checks], [yes],
-        [AC_MSG_FAILURE([unable to find a valid MPI launch program, which dnl
-is required for the MPI checks (see --enable-mpi-checks)])])])])
-
-dnl Checks for MPI defects.
-AS_IF([test x"$enable_mpi" != xno],
-  [AS_VAR_IF([enable_mpi_checks], [yes],
-     [AS_VAR_IF([enable_mpi_pack_external], [yes],
-        [ACX_LANG_MPI_CHECK([$MPI_LAUNCH],
-           [config/checksrc/mpi_pack_external], [],
-           [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
-              [$acx_prog_mpi_test_file], [config/checkdoc/mpi_pack_external])
-            AS_VAR_IF([enable_mpi], [auto],
-              [AC_MSG_WARN([$yac_mpi_error])
-               AC_MSG_WARN([MPI support is disabled])
-               enable_mpi=no
-               break],
-              [AC_MSG_FAILURE([$yac_mpi_error])])])])],
-     [AC_MSG_NOTICE([skipping MPI checks])])])
-
-CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
-
-dnl Checks for Fortran MPI headers, modules and libraries.
-AC_LANG([Fortran])
-ACX_LANG_PACKAGE_INIT([MPI], ["$FCMODINC" "$FCINC"], [-L])
-
-yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
-
-AS_IF([test x"$enable_mpi" != xno],
-  [MPI_FCFLAGS=${MPI_FCFLAGS-$acx_fc_MPI_inc_search_args}
-   FCFLAGS="$MPI_FCFLAGS $FCFLAGS"
-   ACX_FC_MODULE_CHECK([MPI],
-     [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_init], [],
-        [MPI_FCLIBS=$acx_cv_fc_lib_func_MPI_INIT
-         LIBS="$MPI_FCLIBS $LIBS"],
-        [AS_VAR_IF([enable_mpi], [auto],
-           [AC_MSG_WARN([cannot link to MPI Fortran library, MPI support is dnl
-disabled])
-            enable_mpi=no],
-           [AC_MSG_FAILURE([cannot link to MPI Fortran library])])],
-        [AC_LANG_PROGRAM([],[[      use MPI, only : MPI_INIT
-      implicit none
-      integer :: ierror
-      call MPI_INIT(ierror)]])])],
-     [AS_VAR_IF([enable_mpi], [auto],
-        [AC_MSG_WARN([MPI Fortran module is not available, MPI support is dnl
-disabled])
-         enable_mpi=no],
-        [AC_MSG_FAILURE([MPI Fortran module is not available])])])])
-
-dnl Check for compatibility of Fortran and C MPI libraries
-AS_IF([test x"$enable_mpi" != xno],
-  [yac_save_CFLAGS=$CFLAGS; yac_save_MPI_LAUNCH=$MPI_LAUNCH
-   CFLAGS="$MPI_CFLAGS $CFLAGS"
-   AS_VAR_SET_IF([acx_cv_prog_mpirun], [], [MPI_LAUNCH=true])
-   ACX_FC_C_COMPATIBLE_MPI([$MPI_LAUNCH], [],
-     [AS_VAR_IF([enable_mpi], [auto],
-        [AC_MSG_WARN([FC and C MPI libraries are not compatible, MPI dnl
-support is disabled])
-         enable_mpi=no],
-        [AC_MSG_FAILURE([FC and C MPI libraries are not compatible])])])
-   CFLAGS=$yac_save_CFLAGS; MPI_LAUNCH=$yac_save_MPI_LAUNCH])
-
-FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
-
-AS_IF([test x"$enable_mpi" != xno],
-  [AS_IF([test -n "$MPI_CLIBS"],
-     [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $MPI_CLIBS"])])
-   AC_DEFINE([YAC_MPI_ENABLED], [], [Enable MPI (parallelization) support])
-   AS_VAR_IF([enable_mpi_pack_external], [yes],
-     [AC_DEFINE([YAC_MPI_PACK_EXTERNAL], [], [Use MPI_Pack_external])])
-   AC_MSG_NOTICE([MPI support is enabled])
-   enable_mpi=yes],
-  [MPI_CFLAGS=;MPI_CLIBS=;MPI_FCFLAGS=;MPI_FCLIBS=])
-AM_CONDITIONAL([HAVE_MPI], [test x"$enable_mpi" = xyes])
-AM_CONDITIONAL([TEST_MPI],
-  [test x"$enable_mpi" = xyes && AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
 
 dnl Extract all paths provided with -L flag and prepend them to the
 dnl LD_LIBRARY_PATH (or its analogue) environment variable when running tests
@@ -583,7 +522,7 @@ dnl      see https://trac.macports.org/ticket/57821).
   ],
   [yac_libdirs=
    ASX_EXTRACT_ARGS([yac_L_args],
-     ["$YAC_PKGCONF_CLIBS $MPI_FCLIBS $LIBS"], ['-L@<:@ @:>@*'])
+     ["$LDFLAGS $YAC_PKGCONF_CLIBS $MPI_FCLIBS $LIBS"], ['-L@<:@ @:>@*'])
    for yac_L_arg in $yac_L_args; do
      if test -d "$yac_L_arg"; then
        ASX_VAR_APPEND_UNIQ([yac_libdirs], ["$yac_L_arg"], ["$PATH_SEPARATOR"])
@@ -595,7 +534,12 @@ dnl      see https://trac.macports.org/ticket/57821).
         ["$acx_cv_shlib_path_var=dnl
 \"$yac_libdirs:\$\$$acx_cv_shlib_path_var\""])])])
 
+AS_IF([test -n "$LDFLAGS"], [YAC_PKGCONF_CLIBS="$LDFLAGS $YAC_PKGCONF_CLIBS"])
 AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])
+
+AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
+  [YAC_PKGCONF_CLIBS="-lyac $YAC_PKGCONF_CLIBS"],
+  [YAC_PKGCONF_CLIBS='-lyac'])
 
 AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh

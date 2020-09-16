@@ -189,8 +189,6 @@ char * yac_cget_version () {
 
 /* ---------------------------------------------------------------------- */
 
-#ifdef YAC_MPI_ENABLED
-
 /* internal routine to serve the Fortran interface */
 
 void yac_get_localcomm ( MPI_Fint *comm, int comp_id ) {
@@ -213,31 +211,6 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
   MPI_Comm_dup(yac_component_get_communicator(comp), comm);
 }
 
-
-#else
-
-/* internal routine to serve the Fortran interface */
-
-void yac_get_localcomm ( int *comm, int comp_id ) {
-
-  UNUSED(comp_id);
-  *comm = 0;
-
-  return;
-}
-
-/* c interface routine */
-
-void yac_cget_localcomm ( int * comm, int comp_id ) {
-
-  UNUSED(comp_id);
-  *comm = 0;
-
-  return;
-}
-
-#endif
-
 /* ---------------------------------------------------------------------- */
 
 void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
@@ -257,8 +230,6 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 }
 
 /* ---------------------------------------------------------------------- */
-
-#ifdef YAC_MPI_ENABLED
 
 /* internal routine to serve the Fortran interface */
 
@@ -281,32 +252,6 @@ void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const cha
 #endif
 }
 
-#else
-
-/* internal routine to serve the Fortran interface */
-
-void yac_get_pair_rootcomm ( int *comm, const char * comp_name1, const char * comp_name2 ) {
-
-  UNUSED(comp_name1);
-  UNUSED(comp_name2);
-  *comm = 0;
-
-  return;
-}
-
-/* c interface routine */
-
-void yac_cget_pair_rootcomm ( int * comm, const char * comp_name1, const char * comp_name2 ) {
-
-  UNUSED(comp_name1);
-  UNUSED(comp_name2);
-  *comm = 0;
-
-  return;
-}
-
-#endif
-
 /* ---------------------------------------------------------------------- */
 
 void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
@@ -320,7 +265,6 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   if ( redirect ) {
       int ierr;
       int lenstr = (int) strlen(comp_name);
-#ifdef YAC_MPI_ENABLED
       MPI_Comm comm =
         yac_component_get_communicator(yac_unique_id_to_pointer(*comp_id));
       int rank, size;
@@ -330,9 +274,6 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
         yac_redirstdout ( comp_name, lenstr, 0, rank, size, &ierr ); // all redirect
       else
         yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierr ); // only root redirect
-#else
-      yac_redirstdout ( comp_name, lenstr, 1, 0, 1, &ierr );
-#endif
   }
 
   nbr_defined_components++;
@@ -357,7 +298,6 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
   if ( redirect ) {
       int ierr;
       int lenstr = (int) strlen(comp_names[0]);
-#ifdef YAC_MPI_ENABLED
       MPI_Comm comm =
         yac_component_get_communicator(yac_unique_id_to_pointer(comp_ids[0]));
       int rank, size;
@@ -367,9 +307,6 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
         yac_redirstdout ( comp_names[0], lenstr, 0, rank, size, &ierr ); // all redirect
       else
         yac_redirstdout ( comp_names[0], lenstr, 1, rank, size, &ierr ); // only root redirect
-#else
-      yac_redirstdout ( comp_names[0], lenstr, 1, 0, 1, &ierr );
-#endif
   }
 
   ENSURE_ARRAY_SIZE(list_of_components, current_components_size,

@@ -54,11 +54,7 @@
 #ifndef YAC_INTERFACE_H
 #define YAC_INTERFACE_H
 
-#include "yac_config.h"
-
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
-#endif
 
 extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
@@ -164,17 +160,9 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] local_communicator - returned local communicator
 
 */
-#ifdef YAC_MPI_ENABLED
      void yac_get_localcomm ( MPI_Fint *local_communicator, int comp_id );
-#else
-     void yac_get_localcomm ( int *local_communicator, int comp_id );
-#endif
 
-#ifdef YAC_MPI_ENABLED
      void yac_cget_localcomm ( MPI_Comm *local_communicator, int comp_id );
-#else
-     void yac_cget_localcomm ( int *local_communicator, int comp_id );
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -185,17 +173,9 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] local_communicator - returned local communicator
 
 */
-#ifdef YAC_MPI_ENABLED
      void yac_get_pair_rootcomm ( MPI_Fint *local_communicator, const char * comp_name1, const char * comp_name2 );
-#else
-     void yac_get_pair_rootcomm ( int *local_communicator, const char * comp_name1, const char * comp_name2 );
-#endif
 
-#ifdef YAC_MPI_ENABLED
      void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator, const char * comp_name1, const char * comp_name2 );
-#else
-     void yac_cget_pair_rootcomm ( int *local_communicator, const char * comp_name1, const char * comp_name2 );
-#endif
 
 /* -------------------------------------------------------------------------------- */
 

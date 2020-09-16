@@ -33,13 +33,9 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-#include "yac_config.h"
-
 #include "grid.h"
 
-#ifdef YAC_MPI_ENABLED
 #include <mpi.h>
-#endif
 
 /** \example test_read_icon.c
  * This contains examples for read_icon_grid.
@@ -105,8 +101,6 @@ void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size);
 
-#ifdef YAC_MPI_ENABLED
-
 /**
  * reads in an icon grid netcdf file and return the grid information in
  * a format that is supported by the YAC user interface. The reading is done
@@ -148,7 +142,6 @@ void read_icon_grid_information_parallel(
 
 struct basic_grid_data * read_icon_grid_information_parallel2(
   const char * filename, MPI_Comm comm, unsigned io_proc_step);
-#endif // YAC_MPI_ENABLED
 
 /**
  * destroys remaining icon grid data
