@@ -1077,48 +1077,29 @@ static int compare_remote_point(const void * a, const void * b) {
 // if the element already exists in the array nothing is done
 static void insert_global_id(yac_int * ids, size_t n, yac_int id) {
 
-  if (n > 0) {
-
-    size_t i, j;
-    for (i = 0; i < n; ++i) if (ids[i] >= id) break;
-
-    // copy new id into array and move bigger elements one position up
-    for (j = n; j > i; --j) ids[j] = ids[j-1];
-    ids[i] = id;
-
-  } else {
-
-    ids[0] = id;
-  }
+  size_t i;
+  for (i = 0; i < n; ++i) if (ids[i] >= id) break;
+  // copy new id into array and move bigger elements one position up
+  if (n != i) memmove(ids + i + 1, ids + i, (n - i) * sizeof(*ids));
+  ids[i] = id;
 }
 
 // inserts an element into an array and increases the corresponding size
 // if the element already exists in the array nothing is done
 static void insert_rank(int * ranks, int * count, int rank) {
 
-   int i, j;
+  int i;
+  int n = *count;
 
-   if (*count > 0) {
+  for (i = 0; i < n; ++i) if (ranks[i] >= rank) break;
 
-      for (i = 0; i < *count; ++i)
-         if (ranks[i] >= rank) break;
-
-      // if the rank is already in the array
-      if ((i != *count) && (ranks[i] == rank)) return;
-
-      // copy new rank into array and move bigger ranks one position up
-      for (j = *count; j > i; --j) ranks[j] = ranks[j-1];
-
-      ranks[i] = rank;
-
-      // increase array length indicator
-      ++(*count);
-
-   } else {
-
-      ranks[0] = rank;
-      *count = 1;
-   }
+  // if the rank is already in the array
+  if (i != n) {
+    if (ranks[i] == rank) return;
+    else memmove(ranks + i + 1, ranks + i, ((size_t)(n - i)) * sizeof(*ranks));
+  }
+  ranks[i] = rank;
+  *count = n + 1;
 }
 
 static int compare_n_ids_reorder_ids (
