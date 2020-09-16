@@ -261,7 +261,7 @@ static int compare_stencils_fixed(const void * a, const void * b) {
 static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
 
   struct interp_weight_stencil_fixed dummy;
-  MPI_Datatype fixed_stencil_dt_, fixed_stencil_dt;
+  MPI_Datatype fixed_stencil_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.value) - (void*)&dummy),
@@ -269,15 +269,8 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
   const MPI_Datatype array_of_types[] = {MPI_DOUBLE, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &fixed_stencil_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(fixed_stencil_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      fixed_stencil_dt_, lb, (MPI_Aint)sizeof(dummy), &fixed_stencil_dt), comm);
-  yac_mpi_call(MPI_Type_free(&fixed_stencil_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&fixed_stencil_dt), comm);
-  return fixed_stencil_dt;
+                           array_of_types, &fixed_stencil_dt), comm);
+  return yac_create_resized(fixed_stencil_dt, sizeof(dummy), comm);
 }
 
 static void yac_interp_weights_redist_fixed(
@@ -917,7 +910,7 @@ struct interp_weight_stencils_wsum * generate_wsum_stencils(
 static MPI_Datatype get_wsum_weight_mpi_datatype(MPI_Comm comm) {
 
   struct interp_weight_stencil_wsum_weight dummy;
-  MPI_Datatype dt_, dt;
+  MPI_Datatype dt;
   int array_of_blocklengths[] = {1, 1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.src.rank) - (void*)&dummy),
@@ -926,14 +919,8 @@ static MPI_Datatype get_wsum_weight_mpi_datatype(MPI_Comm comm) {
   const MPI_Datatype array_of_types[] = {MPI_INT, MPI_UINT64_T, MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(dt_, lb, (MPI_Aint)sizeof(dummy), &dt), comm);
-  yac_mpi_call(MPI_Type_free(&dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&dt), comm);
-  return dt;
+                           array_of_types, &dt), comm);
+  return yac_create_resized(dt, sizeof(dummy), comm);
 }
 
 static int get_stencil_wsum_pack_size(

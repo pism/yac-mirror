@@ -127,6 +127,8 @@ void yac_group_comm_split(
   struct yac_group_comm * remote_group_comm);
 
 MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm);
+MPI_Datatype yac_create_resized(
+  MPI_Datatype dt, size_t new_size, MPI_Comm comm);
 
 void yac_mpi_init();
 void yac_mpi_finalize();

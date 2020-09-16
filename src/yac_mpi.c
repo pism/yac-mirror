@@ -464,7 +464,7 @@ void yac_group_comm_split(
 MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
 
   struct bounding_circle dummy;
-  MPI_Datatype bnd_circle_dt_, bnd_circle_dt;
+  MPI_Datatype bnd_circle_dt;
   int array_of_blocklengths[] = {3, 1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.base_vector[0]) - (void*)&dummy),
@@ -474,14 +474,29 @@ MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
     {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &bnd_circle_dt_), comm);
+                           array_of_types, &bnd_circle_dt), comm);
+  return yac_create_resized(bnd_circle_dt, sizeof(dummy), comm);
+}
+
+MPI_Datatype yac_create_resized(
+  MPI_Datatype dt, size_t new_size, MPI_Comm comm) {
+
+  MPI_Datatype resized_dt;
+
+#define OPENMPI_WORKAROUND
+#ifdef OPENMPI_WORKAROUND
   MPI_Aint lb, extent;
-  MPI_Type_get_extent(bnd_circle_dt_, &lb, &extent);
+  MPI_Type_get_extent(dt, &lb, &extent);
   yac_mpi_call(
-    MPI_Type_create_resized(
-      bnd_circle_dt_, lb, (MPI_Aint)sizeof(dummy), &bnd_circle_dt), comm);
-  yac_mpi_call(MPI_Type_free(&bnd_circle_dt_), comm);
-  return bnd_circle_dt;
+    MPI_Type_create_resized(dt, lb, (MPI_Aint)new_size, &resized_dt), comm);
+#else
+  yac_mpi_call(
+    MPI_Type_create_resized(dt, 0, (MPI_Aint)new_size, &resized_dt), comm);
+#endif
+#undef OPENMPI_WORKAROUND
+  yac_mpi_call(MPI_Type_free(&dt), comm);
+  yac_mpi_call(MPI_Type_commit(&resized_dt), comm);
+  return resized_dt;
 }
 
 void yac_mpi_init() {

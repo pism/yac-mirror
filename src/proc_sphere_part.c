@@ -600,15 +600,9 @@ SCOREP_USER_REGION_END( redist_data_region )
 
 static MPI_Datatype yac_get_dist_cell_mpi_datatype(MPI_Comm comm) {
 
-  MPI_Datatype dist_cell_dt, coord_dt;
+  MPI_Datatype coord_dt;
   yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(coord_dt, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      coord_dt, lb, (MPI_Aint)(sizeof(struct dist_cell)), &dist_cell_dt), comm);
-  yac_mpi_call(MPI_Type_free(&coord_dt), comm);
-  return dist_cell_dt;
+  return yac_create_resized(coord_dt, sizeof(struct dist_cell), comm);
 }
 
 struct proc_sphere_part_node * yac_redistribute_cells(
@@ -620,7 +614,6 @@ struct proc_sphere_part_node * yac_redistribute_cells(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   MPI_Datatype dist_cell_dt = yac_get_dist_cell_mpi_datatype(comm);
-  yac_mpi_call(MPI_Type_commit(&dist_cell_dt), comm);
 
   struct yac_group_comm group_comm = yac_group_comm_new(comm);
   struct proc_sphere_part_node * proc_sphere_part =

@@ -310,7 +310,7 @@ static int * determine_edge_core_mask(
 static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
 
   struct single_remote_point dummy;
-  MPI_Datatype single_id_owner_dt_, single_id_owner_dt;
+  MPI_Datatype single_id_owner_dt;
   int array_of_blocklengths[] = {1, 1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
@@ -320,16 +320,25 @@ static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
     {Xt_int_dt, MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &single_id_owner_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(single_id_owner_dt_, &lb, &extent);
+                           array_of_types, &single_id_owner_dt), comm);
+  return yac_create_resized(single_id_owner_dt, sizeof(dummy), comm);
+}
+
+static MPI_Datatype yac_get_n_single_remote_point_reorder_mpi_datatype(
+  int n, MPI_Comm comm) {
+
+  MPI_Datatype dt_single_remote_point_ =
+    yac_get_single_remote_point_mpi_datatype(comm);
+  MPI_Datatype dt_single_remote_point__ =
+    yac_create_resized(
+      dt_single_remote_point_, sizeof(struct single_remote_point_reorder), comm);
+  MPI_Datatype dt_single_remote_point;
   yac_mpi_call(
-    MPI_Type_create_resized(
-      single_id_owner_dt_, lb, (MPI_Aint)sizeof(dummy), &single_id_owner_dt),
-    comm);
-  yac_mpi_call(MPI_Type_free(&single_id_owner_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&single_id_owner_dt), comm);
-  return single_id_owner_dt;
+    MPI_Type_contiguous(
+      n, dt_single_remote_point__, &dt_single_remote_point), comm);
+  yac_mpi_call(MPI_Type_free(&dt_single_remote_point__), comm);
+  yac_mpi_call(MPI_Type_commit(&dt_single_remote_point), comm);
+  return dt_single_remote_point;
 }
 
 static int compare_single_remote_point_global_id (
@@ -351,7 +360,7 @@ static size_t determine_local_count(size_t count, int * owner) {
 static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
 
   struct id_pos dummy;
-  MPI_Datatype id_pos_dt_, id_pos_dt;
+  MPI_Datatype id_pos_dt;
   int array_of_blocklengths[] = {1,1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
@@ -360,21 +369,14 @@ static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
   yac_mpi_call(
     MPI_Type_create_struct(
       2, array_of_blocklengths, array_of_displacements,
-      array_of_types, &id_pos_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(id_pos_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      id_pos_dt_, lb, (MPI_Aint)sizeof(dummy), &id_pos_dt), comm);
-  yac_mpi_call(MPI_Type_free(&id_pos_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&id_pos_dt), comm);
-  return id_pos_dt;
+      array_of_types, &id_pos_dt), comm);
+  return yac_create_resized(id_pos_dt, sizeof(dummy), comm);
 }
 
 MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm) {
 
   struct remote_point_info dummy;
-  MPI_Datatype remote_point_info_dt_, remote_point_info_dt;
+  MPI_Datatype remote_point_info_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.rank) - (void*)&dummy),
@@ -383,16 +385,8 @@ MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm) {
     {MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &remote_point_info_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(remote_point_info_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      remote_point_info_dt_, lb, (MPI_Aint)sizeof(dummy),
-      &remote_point_info_dt), comm);
-  yac_mpi_call(MPI_Type_free(&remote_point_info_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&remote_point_info_dt), comm);
-  return remote_point_info_dt;
+                           array_of_types, &remote_point_info_dt), comm);
+  return yac_create_resized(remote_point_info_dt, sizeof(dummy), comm);
 }
 
 static struct remote_point_infos copy_remote_point_infos(
@@ -1211,43 +1205,29 @@ static void determine_dist_cell_ranks(
 static MPI_Datatype yac_get_id_reorder_coord_coord_mpi_datatype(MPI_Comm comm) {
 
   struct id_reorder_coord dummy;
-  MPI_Datatype coord_dt, coord_dt_;
+  MPI_Datatype coord_dt;
   int array_of_blocklengths[] = {3};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.coord) - (void*)&dummy)};
   const MPI_Datatype array_of_types[] = {MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(1, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &coord_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(coord_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      coord_dt_, lb, (MPI_Aint)sizeof(dummy), &coord_dt), comm);
-  yac_mpi_call(MPI_Type_free(&coord_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&coord_dt), comm);
-  return coord_dt;
+                           array_of_types, &coord_dt), comm);
+  return yac_create_resized(coord_dt, sizeof(dummy), comm);
 }
 
 static MPI_Datatype yac_get_id_reorder_coord_id_mpi_datatype(MPI_Comm comm) {
 
   struct id_reorder_coord dummy;
-  MPI_Datatype global_id_dt, global_id_dt_;
+  MPI_Datatype global_id_dt;
   int array_of_blocklengths[] = {1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy)};
   const MPI_Datatype array_of_types[] = {Xt_int_dt};
   yac_mpi_call(
     MPI_Type_create_struct(1, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &global_id_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(global_id_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      global_id_dt_, lb, (MPI_Aint)sizeof(dummy), &global_id_dt), comm);
-  yac_mpi_call(MPI_Type_free(&global_id_dt_), comm);
-  yac_mpi_call(MPI_Type_commit(&global_id_dt), comm);
-  return global_id_dt;
+                           array_of_types, &global_id_dt), comm);
+  return yac_create_resized(global_id_dt, sizeof(dummy), comm);
 }
 
 static int compare_id_reorder_coord_coord (
@@ -2463,6 +2443,14 @@ static void compute_basic_ve_data(
   free(ve_point_info);
 }
 
+static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
+
+  MPI_Datatype coord_dt;
+  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
+  yac_mpi_call(MPI_Type_commit(&coord_dt), comm);
+  return coord_dt;
+}
+
 static void generate_dist_grid(
   struct dist_grid * dist_grid, struct proc_sphere_part_node * proc_sphere_part,
   struct basic_grid_data * grid, MPI_Comm comm) {
@@ -2490,25 +2478,10 @@ static void generate_dist_grid(
   Xt_xmap xmap_cell_orig_to_dist =
     generate_xmap_from_remote_points(dist_cell_owner, comm);
 
-  MPI_Datatype dt_coord, dt_single_remote_point;
-  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &dt_coord), comm);
-  yac_mpi_call(MPI_Type_commit(&dt_coord), comm);
-  MPI_Datatype dt_single_remote_point_, dt_single_remote_point__;
-  dt_single_remote_point_ = yac_get_single_remote_point_mpi_datatype(comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(dt_single_remote_point_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      dt_single_remote_point_, lb,
-      (MPI_Aint)sizeof(struct single_remote_point_reorder),
-      &dt_single_remote_point__), comm);
-  yac_mpi_call(
-    MPI_Type_contiguous(
-      max_num_vertices_per_cell, dt_single_remote_point__,
-      &dt_single_remote_point), comm);
-  yac_mpi_call(MPI_Type_free(&dt_single_remote_point_), comm);
-  yac_mpi_call(MPI_Type_free(&dt_single_remote_point__), comm);
-  yac_mpi_call(MPI_Type_commit(&dt_single_remote_point), comm);
+  MPI_Datatype dt_single_remote_point =
+    yac_get_n_single_remote_point_reorder_mpi_datatype(
+      max_num_vertices_per_cell, comm);
+  MPI_Datatype dt_coord = yac_get_coordinate_mpi_datatype(comm);
 
   Xt_redist redist_cell_yac_int,
             redist_cell_int,
@@ -4958,14 +4931,6 @@ static void yac_dist_grid_get_n_unmasked_local_points(
   }
 }
 
-static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
-
-  MPI_Datatype coord_dt;
-  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
-  yac_mpi_call(MPI_Type_commit(&coord_dt), comm);
-  return coord_dt;
-}
-
 static MPI_Datatype yac_get_nnn_search_result_mpi_datatype(
   size_t n, MPI_Comm comm) {
 
@@ -4973,7 +4938,6 @@ static MPI_Datatype yac_get_nnn_search_result_mpi_datatype(
   MPI_Datatype single_remote_point_dt =
                  yac_get_single_remote_point_mpi_datatype(comm),
                single_nnn_search_result_dt_,
-               single_nnn_search_result_dt,
                nnn_search_result_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
@@ -4984,18 +4948,13 @@ static MPI_Datatype yac_get_nnn_search_result_mpi_datatype(
     MPI_Type_create_struct(
       2, array_of_blocklengths, array_of_displacements,
       array_of_types, &single_nnn_search_result_dt_), comm);
-  MPI_Aint lb, extent;
-  MPI_Type_get_extent(single_nnn_search_result_dt_, &lb, &extent);
-  yac_mpi_call(
-    MPI_Type_create_resized(
-      single_nnn_search_result_dt_, lb, (MPI_Aint)sizeof(dummy),
-      &single_nnn_search_result_dt), comm);
+  MPI_Datatype single_nnn_search_result_dt =
+    yac_create_resized(single_nnn_search_result_dt_, sizeof(dummy), comm);
   yac_mpi_call(
     MPI_Type_contiguous(
       (int)n, single_nnn_search_result_dt, &nnn_search_result_dt), comm);
   yac_mpi_call(MPI_Type_commit(&nnn_search_result_dt), comm);
   yac_mpi_call(MPI_Type_free(&single_nnn_search_result_dt), comm);
-  yac_mpi_call(MPI_Type_free(&single_nnn_search_result_dt_), comm);
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
   return nnn_search_result_dt;
 }
