@@ -433,8 +433,17 @@ static struct remote_point_infos * generate_remote_point_infos(
 
 static void lookup_remote_points(
   yac_int * requested_ids, struct remote_point_infos ** results,
-  size_t * reorder, size_t request_count,
-  struct remote_point * local_remote_points, size_t local_count) {
+  size_t * reorder_buffer, size_t request_count,
+  struct remote_points * local_remote_data) {
+
+  struct remote_point * local_remote_points = local_remote_data->data;
+  size_t local_count = local_remote_data->count;
+
+  for (size_t j = 0; j < request_count; ++j) reorder_buffer[j] = j;
+
+  // sort ids for easier owner lookup
+  yac_quicksort_index_yac_int_size_t(
+    requested_ids, request_count, reorder_buffer);
 
   for (size_t i = 0, j = 0; i < request_count; ++i) {
     yac_int curr_id = requested_ids[i];
@@ -443,7 +452,7 @@ static void lookup_remote_points(
     if ((j >= local_count) || (curr_id != local_remote_points[j].global_id))
       yac_internal_abort_message(
         "ERROR(lookup_remote_points): id not found", __FILE__, __LINE__);
-    results[reorder[i]] = &(local_remote_points[j].data);
+    results[reorder_buffer[i]] = &(local_remote_points[j].data);
   }
 }
 
@@ -903,12 +912,6 @@ static void generate_dist_grid_remote_point_infos(
   yac_int * requested_ids[3] =
     {exchange_id_buffer, exchange_id_buffer + num_requested_ids[0],
      exchange_id_buffer + num_requested_ids[0] + num_requested_ids[1]};
-  size_t * reorder_buffer = xmalloc(request_count * sizeof(*reorder_buffer));
-  size_t * reorder_ids[3] =
-    {reorder_buffer, reorder_buffer + num_requested_ids[0],
-     reorder_buffer + num_requested_ids[0] + num_requested_ids[1]};
-  for (int i = 0; i < 3; ++i)
-    for (size_t j = 0; j < num_requested_ids[i]; ++j) reorder_ids[i][j] = j;
 
   // unpack data
   {
@@ -932,16 +935,14 @@ static void generate_dist_grid_remote_point_infos(
   struct remote_points * local_remote_points[3] =
     {dist_cell_owner, dist_vertex_owner, dist_edge_owner};
 
-  for (int i = 0; i < 3; ++i) {
-    // sort ids for easier owner lookup
-    yac_quicksort_index_yac_int_size_t(
-      requested_ids[i], num_requested_ids[i], reorder_ids[i]);
-    // lookup owners for requested ids
+  size_t max_num_requested_ids =
+    MAX(num_requested_ids[0], MAX(num_requested_ids[1], num_requested_ids[2]));
+  size_t * reorder_buffer = xmalloc(max_num_requested_ids * sizeof(*reorder_buffer));
+  // lookup owners for requested ids
+  for (int i = 0; i < 3; ++i)
     lookup_remote_points(
-      requested_ids[i], found_points[i], reorder_ids[i], num_requested_ids[i],
-      local_remote_points[i]->data, local_remote_points[i]->count);
-  }
-
+      requested_ids[i], found_points[i], reorder_buffer, num_requested_ids[i],
+      local_remote_points[i]);
   free(reorder_buffer);
   free(exchange_id_buffer);
 
