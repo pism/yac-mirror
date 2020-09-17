@@ -56,10 +56,14 @@
 #include <mpi.h>
 #include "yac_mpi.h"
 #include "geometry.h"
+#include "ensure_array_size.h"
 
 MPI_Comm yac_mpi_comm_world;
 static int mpi_initialised_by_yac = 0;
 static int yaxt_initialised_by_yac = 0;
+static int * comm_buffer = NULL;
+static size_t comm_buffer_array_size = 0;
+static int comm_buffer_in_use = 0;
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 void yac_mpi_error(int error_code, MPI_Comm comm) {
@@ -521,6 +525,44 @@ void yac_generate_alltoallv_args(
   }
 }
 
+void yac_get_comm_buffers(
+  int count, int ** sendcounts, int ** recvcounts,
+  int ** sdispls, int ** rdispls, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int * comm_buffer_;
+  if (!comm_buffer_in_use) {
+    ENSURE_ARRAY_SIZE(
+      comm_buffer, comm_buffer_array_size,
+      4 * (size_t)count * (size_t)comm_size + 1);
+    comm_buffer_ = comm_buffer;
+    comm_buffer_in_use = 1;
+  } else {
+    comm_buffer_ =
+      xmalloc(
+        (4 * (size_t)count * (size_t)comm_size + 1) * sizeof(*comm_buffer_));
+  }
+
+  size_t offset = (size_t)count * (size_t)comm_size;
+  *sendcounts = comm_buffer_ + 0 * offset;
+  *recvcounts = comm_buffer_ + 1 * offset;
+  *rdispls =    comm_buffer_ + 2 * offset;
+  *sdispls =    comm_buffer_ + 3 * offset; // sdispls is bigger by one element,
+                                       // which is usefull when packing data
+                                       // for alltoallv operation
+  memset(
+    comm_buffer_, 0, (size_t)count * (size_t)comm_size * sizeof(*comm_buffer_));
+}
+
+void yac_free_comm_buffers(
+  int * sendcounts, int * recvcounts, int * sdispls, int * rdispls) {
+
+  if (sendcounts != comm_buffer) free(sendcounts);
+  else comm_buffer_in_use = 0;
+}
+
 void yac_mpi_init() {
 
   int initialized;
@@ -537,6 +579,13 @@ void yac_mpi_init() {
 
 void yac_mpi_finalize() {
 
+  if (comm_buffer_in_use)
+    yac_internal_abort_message(
+      "ERROR(yac_mpi_finalize): comm_buffer still in use\n",
+      __FILE__, __LINE__);
+  free(comm_buffer);
+  comm_buffer = NULL;
+  comm_buffer_array_size = 0;
   yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
   if (yaxt_initialised_by_yac) xt_finalize();
   if (mpi_initialised_by_yac) yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);

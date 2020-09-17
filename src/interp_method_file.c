@@ -931,16 +931,14 @@ static void redist_weight_file_data(
       fixed_pack_size = get_fixed_pack_size(comm);
 
   int * int_buffer =
-    xmalloc(16 * (size_t)comm_size * sizeof(*int_buffer));
-  int * sendcounts = int_buffer + 0 * comm_size;
-  int * recvcounts = int_buffer + 3 * comm_size;
-  int * sdispls =    int_buffer + 6 * comm_size;
-  int * rdispls =    int_buffer + 9 * comm_size;
-  int * total_sendcounts = int_buffer + 12 * comm_size;
-  int * total_recvcounts = int_buffer + 13 * comm_size;
-  int * total_sdispls = int_buffer + 14 * comm_size;
-  int * total_rdispls = int_buffer + 15 * comm_size;
-  memset(sendcounts, 0, 3 * (size_t)comm_size * sizeof(*sendcounts));
+    xmalloc(4 * (size_t)comm_size * sizeof(*int_buffer));
+  int * total_sendcounts = int_buffer + 0 * comm_size;
+  int * total_recvcounts = int_buffer + 1 * comm_size;
+  int * total_sdispls =    int_buffer + 2 * comm_size;
+  int * total_rdispls =    int_buffer + 3 * comm_size;
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    3, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   for (size_t i = 0; i < tgt_count; ++i)
     sendcounts[3 * compute_bucket(tgt_global_ids[i], comm_size) + 0]++;
@@ -1274,6 +1272,7 @@ static void redist_weight_file_data(
     free(recv_results[i].data.link.links);
   free(result_buffer);
   free(pack_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(int_buffer);
   free(tgt_global_ids);
 }

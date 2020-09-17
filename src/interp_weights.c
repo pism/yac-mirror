@@ -283,13 +283,9 @@ static void yac_interp_weights_redist_fixed(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * int_buffer = xmalloc((4 * comm_size + 1) * sizeof(*int_buffer));
-  int * sendcounts = int_buffer + 0 * comm_size;
-  int * recvcounts = sendcounts + 1 * comm_size;
-  int * sdispls =    sendcounts + 2 * comm_size;
-  int * rdispls =    sendcounts + 3 * comm_size + 1;
-
-  memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   for (size_t i = 0; i < count; ++i) {
     int curr_count = fixed_stencils[i].tgt.data.count;
@@ -337,7 +333,7 @@ static void yac_interp_weights_redist_fixed(
     send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls,
     sizeof(*send_buffer), stencil_fixed_dt, comm);
 
-  free(int_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   yac_mpi_call(MPI_Type_free(&stencil_fixed_dt), comm);
 
@@ -763,12 +759,9 @@ static void yac_interp_weights_redist_stencils(
     stencils, send_count, reorder_idx, &send_buffer, pack_sizes,
     point_info_dt, comm);
 
-  int * int_buffer = xmalloc((size_t)(6 * comm_size * sizeof(*int_buffer)));
-  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
-      * recvcounts = int_buffer + 2 * (size_t)comm_size,
-      * sdispls =    int_buffer + 4 * (size_t)comm_size,
-      * rdispls =    int_buffer + 5 * (size_t)comm_size;
-  memset(sendcounts, 0, 2 * (size_t)comm_size * sizeof(*sendcounts));
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    2, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   for (size_t i = 0; i < send_count; ++i) {
     int curr_rank = owner_ranks[i];
@@ -799,7 +792,7 @@ static void yac_interp_weights_redist_stencils(
   // exchange stencils
   yac_alltoallv_packed_p2p(
     send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
-  free(int_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(send_buffer);
 
   *new_stencils = xmalloc((local_count + recv_count) * sizeof(**new_stencils));
@@ -1064,12 +1057,9 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils(
   pack_stencils_wsum(wsum_stencils, send_count, reorder_idx, &send_buffer,
                      pack_sizes, weight_counts, comm);
 
-  int * int_buffer = xmalloc((size_t)(8 * comm_size * sizeof(*int_buffer)));
-  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
-      * recvcounts = int_buffer + 3 * (size_t)comm_size,
-      * sdispls =    int_buffer + 6 * (size_t)comm_size,
-      * rdispls =    int_buffer + 7 * (size_t)comm_size;
-  memset(sendcounts, 0, 3 * (size_t)comm_size * sizeof(*sendcounts));
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    3, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   for (size_t i = 0; i < send_count; ++i) {
     int curr_rank = stencil_owner[i];
@@ -1103,7 +1093,7 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils(
   // exchange stencils
   yac_alltoallv_packed_p2p(
     send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
-  free(int_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(send_buffer);
 
   struct interp_weight_stencils_wsum * new_wsum_stencils_data =
@@ -1308,12 +1298,9 @@ static Xt_redist generate_halo_redist(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * int_buffer = xmalloc((size_t)(4 * comm_size + 1) * sizeof(*int_buffer));
-  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
-      * recvcounts = int_buffer + 1 * (size_t)comm_size,
-      * sdispls =    int_buffer + 2 * (size_t)comm_size,
-      * rdispls =    int_buffer + 3 * (size_t)comm_size + 1;
-  memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   for (size_t i = 0; i < count; ++i) sendcounts[halo_points[i].data.rank]++;
 
@@ -1418,7 +1405,7 @@ static Xt_redist generate_halo_redist(
 
   yac_mpi_call(MPI_Comm_free(&halo_comm), comm);
   free(exchange_buffer);
-  free(int_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   xt_redist_msg_free(msgs_buffer, total_num_msg, comm);
 
@@ -2100,11 +2087,9 @@ static void stencil_get_fixed_values(
   double * local_fixed_values =
     xmalloc(stencil_count * sizeof(*local_fixed_values));
 
-  int * int_buffer = xmalloc((size_t)(3 * comm_size * sizeof(*int_buffer)));
-  int * sendcounts = int_buffer + 0 * (size_t)comm_size,
-      * recvcounts = int_buffer + 1 * (size_t)comm_size,
-      * rdispls =    int_buffer + 2 * (size_t)comm_size;
-  memset(sendcounts, 0, 1 * (size_t)comm_size * sizeof(*sendcounts));
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   size_t local_num_fixed = 0;
 
@@ -2140,7 +2125,7 @@ static void stencil_get_fixed_values(
     MPI_Allgatherv(
       local_fixed_values, local_num_fixed_int, MPI_DOUBLE,
       all_fixed_values, recvcounts, rdispls, MPI_DOUBLE, comm), comm);
-  free(int_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(local_fixed_values);
 
   qsort(all_fixed_values, num_all_fixed_values, sizeof(*all_fixed_values),
