@@ -177,8 +177,6 @@ struct dist_grid {
   size_t * sorted_cell_reorder_idx;
   size_t * sorted_vertex_reorder_idx;
   size_t * sorted_edge_reorder_idx;
-  Xt_redist redist_cell_int, redist_vertex_int, redist_edge_int;
-  Xt_redist redist_cell_coords, redist_vertex_coords, redist_edge_coords;
   MPI_Comm comm;
 };
 
@@ -2485,14 +2483,12 @@ static void generate_dist_grid(
 
   Xt_redist redist_cell_yac_int,
             redist_cell_int,
-            redist_cell_corner_point_data,
-            redist_cell_coords;
+            redist_cell_corner_point_data;
   redist_cell_yac_int = xt_redist_p2p_new(xmap_cell_orig_to_dist, Xt_int_dt);
   redist_cell_int = xt_redist_p2p_new(xmap_cell_orig_to_dist, MPI_INT);
   redist_cell_corner_point_data =
     xt_redist_p2p_new(xmap_cell_orig_to_dist, dt_single_remote_point);
   yac_mpi_call(MPI_Type_free(&dt_single_remote_point), comm);
-  redist_cell_coords = xt_redist_p2p_new(xmap_cell_orig_to_dist, dt_coord);
 
   xt_xmap_delete(xmap_cell_orig_to_dist);
 
@@ -2545,6 +2541,7 @@ static void generate_dist_grid(
 
   xt_redist_delete(redist_cell_corner_point_data);
   xt_redist_delete(redist_cell_yac_int);
+  xt_redist_delete(redist_cell_int);
 
   yac_int * vertex_ids;
   size_t num_vertices;
@@ -2574,8 +2571,6 @@ static void generate_dist_grid(
   free(cell_corner_point_data);
 
   // generate redists for redistribution of vertex data
-  Xt_redist redist_vertex_int =
-    xt_redist_p2p_new(xmap_vertex_orig_to_dist, MPI_INT);
   Xt_redist redist_vertex_coords =
     xt_redist_p2p_new(xmap_vertex_orig_to_dist, dt_coord);
   xt_xmap_delete(xmap_vertex_orig_to_dist);
@@ -2585,10 +2580,10 @@ static void generate_dist_grid(
     xmalloc(num_vertices * sizeof(*vertex_coordinates));
   xt_redist_s_exchange1(
     redist_vertex_coords, grid->vertex_coordinates, vertex_coordinates);
+  xt_redist_delete(redist_vertex_coords);
 
   Xt_redist redist_edge_int,
-            redist_edge_2yac_int,
-            redist_edge_coords;
+            redist_edge_2yac_int;
   { // generate redists for redistribution of edge data
 
     MPI_Datatype dt_2yac_int;
@@ -2597,7 +2592,6 @@ static void generate_dist_grid(
 
     redist_edge_int = xt_redist_p2p_new(xmap_edge_orig_to_dist, MPI_INT);
     redist_edge_2yac_int = xt_redist_p2p_new(xmap_edge_orig_to_dist, dt_2yac_int);
-    redist_edge_coords = xt_redist_p2p_new(xmap_edge_orig_to_dist, dt_coord);
 
     yac_mpi_call(MPI_Type_free(&dt_2yac_int), comm);
 
@@ -2633,6 +2627,7 @@ static void generate_dist_grid(
       free(temp_edge_type_dst);
     }
   }
+  xt_redist_delete(redist_edge_int);
 
   struct bounding_circle * cell_bnd_circles =
     xmalloc(num_cells * sizeof(*cell_bnd_circles));
@@ -2731,12 +2726,6 @@ static void generate_dist_grid(
   dist_grid->num_total_cells = num_total_cells;
   dist_grid->num_total_vertices = num_total_vertices;
   dist_grid->num_total_edges = num_total_edges;
-  dist_grid->redist_cell_int = redist_cell_int;
-  dist_grid->redist_vertex_int = redist_vertex_int;
-  dist_grid->redist_edge_int = redist_edge_int;
-  dist_grid->redist_cell_coords = redist_cell_coords;
-  dist_grid->redist_vertex_coords = redist_vertex_coords;
-  dist_grid->redist_edge_coords = redist_edge_coords;
 
   generate_dist_grid_remote_point_infos(
     dist_grid, proc_sphere_part,
@@ -2897,38 +2886,6 @@ size_t yac_dist_grid_get_local_count(
   };
 
   return 0;
-}
-
-Xt_redist yac_dist_grid_get_redist_int(
-  struct dist_grid * dist_grid, enum yac_location location) {
-
-  switch (location) {
-    case(CELL): return dist_grid->redist_cell_int;
-    case (CORNER): return dist_grid->redist_vertex_int;
-    case (EDGE): return dist_grid->redist_edge_int;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_redist_int): invalid location",
-        __FILE__, __LINE__);
-  };
-
-  return NULL;
-}
-
-Xt_redist yac_dist_grid_get_redist_coord(
-  struct dist_grid * dist_grid, enum yac_location location) {
-
-  switch (location) {
-    case(CELL): return dist_grid->redist_cell_coords;
-    case (CORNER): return dist_grid->redist_vertex_coords;
-    case (EDGE): return dist_grid->redist_edge_coords;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_redist_coord): invalid location",
-        __FILE__, __LINE__);
-  };
-
-  return NULL;
 }
 
 static void xt_redist_msg_free(
@@ -3256,12 +3213,6 @@ size_t yac_dist_grid_get_unmasked_local_count(
 
 static void yac_dist_grid_free(struct dist_grid grid) {
 
-  xt_redist_delete(grid.redist_cell_coords);
-  xt_redist_delete(grid.redist_vertex_coords);
-  xt_redist_delete(grid.redist_edge_coords);
-  xt_redist_delete(grid.redist_cell_int);
-  xt_redist_delete(grid.redist_vertex_int);
-  xt_redist_delete(grid.redist_edge_int);
   free(grid.vertex_coordinates);
   free(grid.cell_ids);
   free(grid.vertex_ids);
