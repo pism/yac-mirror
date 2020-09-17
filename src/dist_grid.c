@@ -2062,8 +2062,10 @@ static void generate_sorted_ids(
   *reorder_idx = reorder_idx_;
 }
 
-static Xt_xmap generate_xmap_from_remote_points(
-  struct remote_points * remote_points, MPI_Comm comm) {
+static Xt_xmap generate_xmap_data(
+  void * data, size_t count, MPI_Comm comm,
+  void(*set_sendcounts)(void*,size_t,int*),
+  void(*pack)(void*,size_t,int*,int*,int*)) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -2072,16 +2074,7 @@ static Xt_xmap generate_xmap_from_remote_points(
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-  size_t count = remote_points->count;
-  struct remote_point * remote_point_data = remote_points->data;
-
-  for (size_t i = 0; i < count; ++i) {
-    struct remote_point_info * curr_info =
-      (remote_point_data[i].data.count > 1)?
-        (remote_point_data[i].data.data.multi):
-        (&(remote_point_data[i].data.data.single));
-    sendcounts[curr_info->rank]++;
-  }
+  set_sendcounts(data, count, sendcounts);
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
@@ -2101,6 +2094,69 @@ static Xt_xmap generate_xmap_from_remote_points(
   int * send_pos_buffer = pos_buffer + recv_count + count;
 
   // pack send buffer
+  pack(data, count, sdispls, dst_pos_buffer, send_pos_buffer);
+
+  // redistribute positions of requested data
+  yac_alltoallv_int_p2p(
+    send_pos_buffer, sendcounts, sdispls,
+    src_pos_buffer, recvcounts, rdispls, comm);
+
+  struct Xt_com_pos * com_pos =
+    xmalloc(((size_t)num_src_msg + (size_t)num_dst_msg) * sizeof(*com_pos));
+  struct Xt_com_pos * src_com = com_pos;
+  struct Xt_com_pos * dst_com = com_pos + num_src_msg;
+
+  // set transfer_pos pointers and transfer_pos counts in com_pos's
+  num_src_msg = 0;
+  num_dst_msg = 0;
+  for (int i = 0; i < comm_size; ++i) {
+    if (recvcounts[i] > 0) {
+      src_com[num_src_msg].transfer_pos = src_pos_buffer;
+      src_com[num_src_msg].num_transfer_pos = recvcounts[i];
+      src_com[num_src_msg].rank = i;
+      src_pos_buffer += recvcounts[i];
+      ++num_src_msg;
+    }
+    if (sendcounts[i] > 0) {
+      dst_com[num_dst_msg].transfer_pos = dst_pos_buffer;
+      dst_com[num_dst_msg].num_transfer_pos = sendcounts[i];
+      dst_com[num_dst_msg].rank = i;
+      dst_pos_buffer += sendcounts[i];
+      ++num_dst_msg;
+    }
+  }
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  Xt_xmap xmap =
+    xt_xmap_intersection_pos_new(
+      num_src_msg, src_com, num_dst_msg, dst_com, comm);
+
+  free(com_pos);
+  free(pos_buffer);
+
+  return xmap;
+}
+
+static void generate_xmap_set_sendcounts_remote_points(
+  void * data, size_t count, int * sendcounts) {
+
+  struct remote_point * remote_point_data = (struct remote_point *)data;
+
+  for (size_t i = 0; i < count; ++i) {
+    struct remote_point_info * curr_info =
+      (remote_point_data[i].data.count > 1)?
+        (remote_point_data[i].data.data.multi):
+        (&(remote_point_data[i].data.data.single));
+    sendcounts[curr_info->rank]++;
+  }
+}
+
+static void generate_xmap_pack_remote_points(
+  void * data, size_t count, int * sdispls,
+  int * dst_pos_buffer, int * send_pos_buffer) {
+
+  struct remote_point * remote_point_data = (struct remote_point *)data;
+
   for (size_t i = 0; i < count; ++i) {
     struct remote_point_info * curr_info =
       (remote_point_data[i].data.count > 1)?
@@ -2110,206 +2166,82 @@ static Xt_xmap generate_xmap_from_remote_points(
     dst_pos_buffer[pos] = (int)i;
     send_pos_buffer[pos] = (int)(curr_info->orig_pos);
   }
-
-  // redistribute positions of requested data
-  yac_alltoallv_int_p2p(
-    send_pos_buffer, sendcounts, sdispls,
-    src_pos_buffer, recvcounts, rdispls, comm);
-
-  struct Xt_com_pos * com_pos =
-    xmalloc(((size_t)num_src_msg + (size_t)num_dst_msg) * sizeof(*com_pos));
-  struct Xt_com_pos * src_com = com_pos;
-  struct Xt_com_pos * dst_com = com_pos + num_src_msg;
-
-  // set transfer_pos pointers and transfer_pos counts in com_pos's
-  num_src_msg = 0;
-  num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    if (recvcounts[i] > 0) {
-      src_com[num_src_msg].transfer_pos = src_pos_buffer;
-      src_com[num_src_msg].num_transfer_pos = recvcounts[i];
-      src_com[num_src_msg].rank = i;
-      src_pos_buffer += recvcounts[i];
-      ++num_src_msg;
-    }
-    if (sendcounts[i] > 0) {
-      dst_com[num_dst_msg].transfer_pos = dst_pos_buffer;
-      dst_com[num_dst_msg].num_transfer_pos = sendcounts[i];
-      dst_com[num_dst_msg].rank = i;
-      dst_pos_buffer += sendcounts[i];
-      ++num_dst_msg;
-    }
-  }
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  Xt_xmap xmap =
-    xt_xmap_intersection_pos_new(
-      num_src_msg, src_com, num_dst_msg, dst_com, comm);
-
-  free(com_pos);
-  free(pos_buffer);
-
-  return xmap;
 }
 
-static Xt_xmap generate_xmap_from_remote_point_info(
-  struct remote_point_info * point_infos, size_t count, MPI_Comm comm) {
+static Xt_xmap generate_xmap_from_remote_points(
+  struct remote_point * remote_point_data, size_t count, MPI_Comm comm) {
 
-  int comm_size;
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+  return
+    generate_xmap_data(remote_point_data, count, comm,
+                       generate_xmap_set_sendcounts_remote_points,
+                       generate_xmap_pack_remote_points);
+}
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
-  yac_get_comm_buffers(
-    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+static void generate_xmap_set_sendcounts_remote_point_info(
+  void * data, size_t count, int * sendcounts) {
+
+  struct remote_point_info * point_infos = (struct remote_point_info *)data;
 
   for (size_t i = 0; i < count; ++i) sendcounts[point_infos[i].rank]++;
+}
 
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  int num_src_msg = 0, num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    num_src_msg += (recvcounts[i] > 0);
-    num_dst_msg += (sendcounts[i] > 0);
-  }
+static void generate_xmap_pack_remote_point_info(
+  void * data, size_t count, int * sdispls,
+  int * dst_pos_buffer, int * send_pos_buffer) {
 
-  size_t recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+  struct remote_point_info * point_infos = (struct remote_point_info *)data;
 
-  int * pos_buffer =
-    xmalloc((recv_count + 2 * count) * sizeof(*pos_buffer));
-  int * src_pos_buffer = pos_buffer;
-  int * dst_pos_buffer = pos_buffer + recv_count;
-  int * send_pos_buffer = pos_buffer + recv_count + count;
-
-  // pack send buffer
   for (size_t i = 0; i < count; ++i) {
     int pos = sdispls[point_infos[i].rank+1]++;
     dst_pos_buffer[pos] = (int)i;
     send_pos_buffer[pos] = (int)(point_infos[i].orig_pos);
   }
+}
 
-  // redistribute positions of requested data
-  yac_alltoallv_int_p2p(
-    send_pos_buffer, sendcounts, sdispls,
-    src_pos_buffer, recvcounts, rdispls, comm);
+static Xt_xmap generate_xmap_from_remote_point_info(
+  struct remote_point_info * point_infos, size_t count, MPI_Comm comm) {
 
-  struct Xt_com_pos * com_pos =
-    xmalloc(((size_t)num_src_msg + (size_t)num_dst_msg) * sizeof(*com_pos));
-  struct Xt_com_pos * src_com = com_pos;
-  struct Xt_com_pos * dst_com = com_pos + num_src_msg;
-
-  // set transfer_pos pointers and transfer_pos counts in com_pos's
-  num_src_msg = 0;
-  num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    if (recvcounts[i] > 0) {
-      src_com[num_src_msg].transfer_pos = src_pos_buffer;
-      src_com[num_src_msg].num_transfer_pos = recvcounts[i];
-      src_com[num_src_msg].rank = i;
-      src_pos_buffer += recvcounts[i];
-      ++num_src_msg;
-    }
-    if (sendcounts[i] > 0) {
-      dst_com[num_dst_msg].transfer_pos = dst_pos_buffer;
-      dst_com[num_dst_msg].num_transfer_pos = sendcounts[i];
-      dst_com[num_dst_msg].rank = i;
-      dst_pos_buffer += sendcounts[i];
-      ++num_dst_msg;
-    }
-  }
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  Xt_xmap xmap =
-    xt_xmap_intersection_pos_new(
-      num_src_msg, src_com, num_dst_msg, dst_com, comm);
-
-  free(com_pos);
-  free(pos_buffer);
-
-
-  return xmap;
+  return
+    generate_xmap_data(point_infos, count, comm,
+                       generate_xmap_set_sendcounts_remote_point_info,
+                       generate_xmap_pack_remote_point_info);
 }
 
 #define GET_RANK(X) ((X.count==1)?(X.data.single.rank):(X.data.multi[0].rank))
 #define GET_ORIG_POS(X) ((X.count==1)?(X.data.single.orig_pos):(X.data.multi[0].orig_pos))
 
-static Xt_xmap generate_xmap_from_remote_point_infos(
-  struct remote_point_infos * point_infos, size_t count, MPI_Comm comm) {
+static void generate_xmap_set_sendcounts_remote_point_infos(
+  void * data, size_t count, int * sendcounts) {
 
-  int comm_size;
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
-  yac_get_comm_buffers(
-    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+  struct remote_point_infos * point_infos = (struct remote_point_infos *)data;
 
   for (size_t i = 0; i < count; ++i) sendcounts[GET_RANK(point_infos[i])]++;
+}
 
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  int num_src_msg = 0, num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    num_src_msg += (recvcounts[i] > 0);
-    num_dst_msg += (sendcounts[i] > 0);
-  }
+static void generate_xmap_pack_remote_point_infos(
+  void * data, size_t count, int * sdispls,
+  int * dst_pos_buffer, int * send_pos_buffer) {
 
-  size_t recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+  struct remote_point_infos * point_infos = (struct remote_point_infos *)data;
 
-  int * pos_buffer =
-    xmalloc((recv_count + 2 * count) * sizeof(*pos_buffer));
-  int * src_pos_buffer = pos_buffer;
-  int * dst_pos_buffer = pos_buffer + recv_count;
-  int * send_pos_buffer = pos_buffer + recv_count + count;
-
-  // pack send buffer
   for (size_t i = 0; i < count; ++i) {
     int pos = sdispls[GET_RANK(point_infos[i])+1]++;
     dst_pos_buffer[pos] = (int)i;
     send_pos_buffer[pos] = (int)(GET_ORIG_POS(point_infos[i]));
   }
-
-  // redistribute positions of requested data
-  yac_alltoallv_int_p2p(
-    send_pos_buffer, sendcounts, sdispls,
-    src_pos_buffer, recvcounts, rdispls, comm);
-
-  struct Xt_com_pos * com_pos =
-    xmalloc(((size_t)num_src_msg + (size_t)num_dst_msg) * sizeof(*com_pos));
-  struct Xt_com_pos * src_com = com_pos;
-  struct Xt_com_pos * dst_com = com_pos + num_src_msg;
-
-  // set transfer_pos pointers and transfer_pos counts in com_pos's
-  num_src_msg = 0;
-  num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    if (recvcounts[i] > 0) {
-      src_com[num_src_msg].transfer_pos = src_pos_buffer;
-      src_com[num_src_msg].num_transfer_pos = recvcounts[i];
-      src_com[num_src_msg].rank = i;
-      src_pos_buffer += recvcounts[i];
-      ++num_src_msg;
-    }
-    if (sendcounts[i] > 0) {
-      dst_com[num_dst_msg].transfer_pos = dst_pos_buffer;
-      dst_com[num_dst_msg].num_transfer_pos = sendcounts[i];
-      dst_com[num_dst_msg].rank = i;
-      dst_pos_buffer += sendcounts[i];
-      ++num_dst_msg;
-    }
-  }
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  Xt_xmap xmap =
-    xt_xmap_intersection_pos_new(
-      num_src_msg, src_com, num_dst_msg, dst_com, comm);
-
-  free(com_pos);
-  free(pos_buffer);
-
-  return xmap;
 }
+
+#undef GET_ORIG_POS
 #undef GET_RANK
+
+static Xt_xmap generate_xmap_from_remote_point_infos(
+  struct remote_point_infos * point_infos, size_t count, MPI_Comm comm) {
+
+  return
+    generate_xmap_data(point_infos, count, comm,
+                       generate_xmap_set_sendcounts_remote_point_infos,
+                       generate_xmap_pack_remote_point_infos);
+}
 
 static int compare_single_remote_point_reorder_global_id(
   const void * a, const void * b) {
@@ -2413,7 +2345,8 @@ static void generate_dist_grid(
     &dist_cell_owner, &dist_vertex_owner, &dist_edge_owner, comm);
 
   Xt_xmap xmap_cell_orig_to_dist =
-    generate_xmap_from_remote_points(dist_cell_owner, comm);
+    generate_xmap_from_remote_points(
+      dist_cell_owner->data, dist_cell_owner->count, comm);
 
   MPI_Datatype dt_single_remote_point =
     yac_get_n_single_remote_point_reorder_mpi_datatype(
