@@ -301,20 +301,13 @@ static void yac_interp_weights_redist_fixed(
       sendcounts[curr_point_info[j].rank]++;
   }
 
-  yac_mpi_call(MPI_Alltoall(sendcounts, 1, MPI_INT,
-                            recvcounts, 1, MPI_INT, comm), comm);
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  size_t send_buffer_size = 0;
-  size_t recv_buffer_size = 0;
-  sdispls[0] = 0;
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
-    send_buffer_size += (size_t)sendcounts[i];
-    recv_buffer_size += (size_t)recvcounts[i];
-    sdispls[i+1] = saccu;
-    rdispls[i] = raccu;
-    saccu += sendcounts[i];
-    raccu += recvcounts[i];
-  }
+  size_t send_buffer_size =
+    (size_t)sdispls[comm_size] + (size_t)sendcounts[comm_size - 1];
+  size_t recv_buffer_size =
+    (size_t)rdispls[comm_size - 1] + (size_t)recvcounts[comm_size - 1];
 
   struct interp_weight_stencil_fixed * buffer =
     xmalloc((send_buffer_size + recv_buffer_size) * sizeof(*buffer));
@@ -1324,17 +1317,9 @@ static Xt_redist generate_halo_redist(
 
   for (size_t i = 0; i < count; ++i) sendcounts[halo_points[i].data.rank]++;
 
-  // exchange the number of requested points
-  yac_mpi_call(MPI_Alltoall(sendcounts, 1, MPI_INT,
-                            recvcounts, 1, MPI_INT, comm), comm);
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  sdispls[0] = 0;
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
-    sdispls[i+1] = saccu;
-    rdispls[i] = raccu;
-    saccu += sendcounts[i];
-    raccu += recvcounts[i];
-  }
   size_t recv_count =
     (size_t)rdispls[comm_size - 1] + (size_t)recvcounts[comm_size - 1];
 

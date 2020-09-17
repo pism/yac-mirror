@@ -499,6 +499,28 @@ MPI_Datatype yac_create_resized(
   return resized_dt;
 }
 
+void yac_generate_alltoallv_args(
+  int count, int const * sendcounts, int * recvcounts,
+  int * sdispls, int * rdispls, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // exchange the number of requested points
+  yac_mpi_call(MPI_Alltoall(sendcounts, count, MPI_INT,
+                            recvcounts, count, MPI_INT, comm), comm);
+
+  // sdispls are offset by one position, this is intentional because this is
+  // usefull for packing of data
+  sdispls[0] = 0;
+  for (int i = 0, saccu = 0, raccu = 0; i < count * comm_size; ++i) {
+    sdispls[i+1] = saccu;
+    rdispls[i] = raccu;
+    saccu += sendcounts[i];
+    raccu += recvcounts[i];
+  }
+}
+
 void yac_mpi_init() {
 
   int initialized;
