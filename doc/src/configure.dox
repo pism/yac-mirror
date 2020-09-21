@@ -10,34 +10,31 @@
 \section Mistral Mistral bullx B700 DLC Intel Xeon E5-2680 v3 12-core (Haswell) Cluster
 
 \code
-module load autoconf/2.69
-module load automake/1.14.1
 
-autoreconf -i
+  w.i.p
 
-module load intel/17.0.6
-module load openmpi/2.0.2p1_hpcx-intel14
-
-configure CC=mpicc FC=mpif90 \
-FCFLAGS="-fpp -mkl" \
-CFLAGS="-mkl -g" \
-LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib64/ \
---with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 \
---disable-lib-only \
---enable-silent-rules
 \endcode
 
 
 
-\section Stretch Linux PC Debian 9 (Stretch)
+\section Stretch Linux PC Debian 9 (Stretch) (gcc 7.2.0, MPICH 3.2.1, netcdf 4.6.1)
 
+A YAXT installation is mandatory for YAC2. In case YAXT is not available on your system,
+after downloading and unpacking <A HREF="https://www.dkrz.de/redmine/projects/yaxt/wiki/Downloads">YAXT</A> run 
+
+\code
+module load gcc/7.2.0
+module load mpich3/3.2.1-gcc72
+
+/configure --prefix=<path_to_yaxt> --without-regard-for-quality --disable-shared
+make -j 4
+make install
+\endcode
 \code
 
 module purge
-module load gcc/6.3.0
-module load openmpi/2.1.5-gcc63
+module load gcc/7.2.0
+module load mpich3/3.2.1-gcc72
 
 autoreconf -i
 
@@ -45,11 +42,12 @@ autoreconf -i
 --with-netcdf-root=/sw/stretch-x64/netcdf/netcdf_c-4.6.1 \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib \
+--with-yaxt-root=<path_to_yaxt> \
 --disable-lib-only \
 --enable-silent-rules \
-CC=/sw/stretch-x64/mpi/openmpi-2.1.5-gcc63/bin/mpicc \
-FC=/sw/stretch-x64/mpi/openmpi-2.1.5-gcc63/bin/mpif90 \
-CFLAGS="-g -O0 -pg" \
+CC=/sw/stretch-x64/mpi/mpich3-3.2.1-gcc72/bin/mpicc \
+FC=/sw/stretch-x64/mpi/mpich3-3.2.1-gcc72/bin/mpif90 \
+CFLAGS="-g -Wall -pg" \
 FCFLAGS="-g -pg" \
 LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.1/lib"
 
@@ -57,23 +55,34 @@ LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.1/lib"
 
 
 
-\section macOS macOS 10.15 (Catalina) (gcc 9.2.0, Open MPI 4.0.1, netcdf 4.7.0)
+
+\section macOS macOS 10.15 (Catalina) (gcc 10.2.0, Open MPI 4.0.1, netcdf 4.7.4)
+
+YAXT installation with
+
+\code
+./configure MPI_LAUNCH=/opt/local/bin/mpirun --prefix=<path_to_yaxt> --without-regard-for-quality --disable-shared
+make -j 4
+make install
+\endcode
+
 
 \code
 
 autoreconf -i
 
 configure \
+--with-netcdf-root=/opt/local \
+--with-xml2-include=/opt/local/include/libxml2 \
+--with-xml2-lib=/opt/local/lib \
+--with-yaxt-root=<path_to_yaxt> \
+--disable-lib-only \
+--without-external-mtime \
+--enable-silent-rules \
 CC=/opt/local/bin/mpicc \
 FC=/opt/local/bin/mpif90 \
 CFLAGS="-g -Wall" \
 FCFLAGS="-g -Wall" \
---with-netcdf-root=/opt/local \
---with-xml2-include=/opt/local/include/libxml2 \
---with-xml2-lib=/opt/local/lib \
---disable-lib-only \
---without-external-mtime \
---enable-silent-rules \
 MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
 
 \endcode
