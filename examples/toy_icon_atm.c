@@ -165,20 +165,10 @@ int main (int argc, char *argv[]) {
   x_points = x_vertices;
   y_points = y_vertices;
 
-  for (int i = 0; i < num_vertices; ++i) {
-    x_points[i] /= YAC_RAD;
-    y_points[i] /= YAC_RAD;
-  }
-
   double * x_center, * y_center;
 
   x_center = x_cells;
   y_center = y_cells;
-
-  for (int i = 0; i < num_cells; ++i) {
-    x_center[i] /= YAC_RAD;
-    y_center[i] /= YAC_RAD;
-  }
 
   cell_core_mask = xmalloc(num_cells * sizeof(*cell_core_mask));
   for (int i = 0; i < num_cells; ++i)
@@ -209,13 +199,12 @@ int main (int argc, char *argv[]) {
 
   if ( checksum_mask > 0 ) {
      for ( int i = 0; i < num_cells; ++i ) {
-        if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
-        else cell_mask_own[i] = 1;
+        cell_mask_own[i] = (global_cell_id_rank[i] == -1) && (cell_mask[i] < 0);
      }
   }
   else {
      for ( int i = 0; i < num_cells; ++i )
-        cell_mask_own[i] = 0;
+        cell_mask_own[i] = (global_cell_id_rank[i] == -1);
   }
 
   yac_cset_mask ( cell_mask_own, point_id );
@@ -236,8 +225,6 @@ int main (int argc, char *argv[]) {
 
   yac_cdef_field ( fieldName[1], comp_id, grid_id, &point_id, 1, &field_ids[1] );
   yac_cdef_field ( fieldName[3], comp_id, grid_id, &point_id, 1, &field_ids[3] );
-
-  free (cell_mask_own);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -298,9 +285,9 @@ int main (int argc, char *argv[]) {
 
       double curr_point[3];
 
-      LLtoXYZ_deg(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  curr_point);
+      LLtoXYZ(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              curr_point);
 
       middle_point[0] += curr_point[0];
       middle_point[1] += curr_point[1];
@@ -328,7 +315,7 @@ int main (int argc, char *argv[]) {
   }
   
   for ( int i = 0; i < num_cells; ++i ) {
-    if ( cell_mask[i] > 0 ) {
+    if ( !cell_mask_own[i] ) {
       cell_out_conserv_data[i] = -99999;
       cell_out_patch_data[i]   = -99999;
       cell_in_conserv_data[i]  = -999;
@@ -341,7 +328,7 @@ int main (int argc, char *argv[]) {
 
   double point_data[num_vertices][3];
   for (int i = 0; i < num_vertices; ++i) {
-    LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+    LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   time_min_acc = 0.0;
@@ -475,7 +462,7 @@ int main (int argc, char *argv[]) {
     vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                                "global_cell_id");
 
-    vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
+    vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
@@ -521,6 +508,7 @@ int main (int argc, char *argv[]) {
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
   free(cell_data_field);
+  free (cell_mask_own);
 
   free(cell_core_mask);
   delete_icon_grid_data ( &cell_mask,
