@@ -3,8 +3,6 @@
 !!
 !! @copyright Copyright  (C)  2013 DKRZ, MPI-M
 !!
-!! @version 1.0
-!!
 !! @author Rene Redler <rene.redler@mpimet.mpg.de>
 !!
 !

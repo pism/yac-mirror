@@ -5,7 +5,6 @@
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *                                 Teresa Holfeld <teresa.holfeld@zmaw.de>
  *
- * @version 1.0
  * @author Moritz Hanke <hanke@dkrz.de>
  *         Rene Redler <rene.redler@mpimet.mpg.de>
  *         Teresa Holfeld <teresa.holfeld@zmaw.de>

@@ -3,8 +3,6 @@
  *
  * @copyright Copyright  (C)  2014 DKRZ, MPI-M
  *
- * @version 1.0
- *
  * @author Teresa Holfeld <teresa.holfeld@mpimet.mpg.de>
  *
  */

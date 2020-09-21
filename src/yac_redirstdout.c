@@ -3,7 +3,6 @@
  *
  * @copyright Copyright  (C)  2014 Rene Redler <rene.redler@mpimet.mpg.de>
  *
- * @version 1.0
  * @author Rene Redler <rene.redler@mpimet.mpg.de>
  */
 

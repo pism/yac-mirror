@@ -4,7 +4,6 @@
  * @copyright Copyright  (C)  2013 Rene Redler <rene.redler@mpimet.mpg.de>
  *                                 Thomas Jahns <jahns@dkrz.de>
  *
- * @version 1.0
  * @author Rene Redler <rene.redler@mpimet.mpg.de>
  *         Thomas Jahns <jahns@dkrz.de>
  */
