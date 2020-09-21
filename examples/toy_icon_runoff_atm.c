@@ -4,8 +4,6 @@
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
- * @version 1.0
- *
  * @author Moritz Hanke <hanke@dkrz.de>
  *         Rene Redler  <rene.redler@mpimet.mpg.de>
  *
