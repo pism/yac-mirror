@@ -112,24 +112,21 @@ the ISO-C standard.</p>
 <dl>
    <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
    <dd>
-        \ref yac_cinit                   <br />
-        \ref yac_cdef_comp               <br />
-        \ref yac_cdef_comps              <br />
-        \ref yac_cdef_datetime           <br />
-        \ref yac_cget_localcomm          <br />
-        \ref yac_cdef_subdomain          <br />
-        \ref yac_cconnect_subdomains     <br />
-        \ref yac_cdef_points_reg2d       <br />
-        \ref yac_cdef_points_unstruct    <br />
-        \ref yac_cdef_elements_reg2d     <br />
-        \ref yac_cdef_elements_unstruct  <br />
-        \ref yac_cdef_mask               <br />
-        \ref yac_cdef_index_location     <br />
-        \ref yac_cdef_field              <br />
-        \ref yac_csearch                 <br />
-        \ref yac_cput                    <br />
-        \ref yac_cget                    <br />
-        \ref yac_cfinalize               <br />
+        \ref yac_cinit                       <br />
+        \ref yac_cdef_comp                   <br />
+        \ref yac_cdef_comps                  <br />
+        \ref yac_cdef_datetime               <br />
+        \ref yac_cget_localcomm              <br />
+        \ref yac_cdef_grid_reg2d             <br />
+        \ref yac_cdef_grid_unstruct          <br />
+        \ref yac_cdef_points_reg2d           <br />
+        \ref yac_cdef_points_unstruct        <br />
+        \ref yac_cset_mask                   <br />
+        \ref yac_cdef_field                  <br />
+        \ref yac_csearch                     <br />
+        \ref yac_cput                        <br />
+        \ref yac_cget                        <br />
+        \ref yac_cfinalize                   <br />
         \ref yac_cget_nbr_fields             <br />
         \ref yac_cget_field_ids              <br />
         \ref yac_cget_field_id_from_name     <br />
@@ -154,12 +151,9 @@ the ISO-C standard.</p>
         \ref yac_fdef_comps                                                    <br />
         \ref yac_fdef_datetime                                                 <br />
         \ref yac_fget_localcomm                                                <br />
-        \ref yac_fdef_subdomain                                                <br />
-        \ref yac_fconnect_subdomains                                           <br />
+        \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"              <br />
         \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"          <br />
-        \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"      <br />
-        \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"              <br />
-        \ref yac_fdef_index_location                                           <br />
+        \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"              <br />
         \ref yac_fget_field_ids                                                <br />
         \ref yac_fsearch                                                       <br />
         \ref mo_yac_finterface::yac_fput "yac_fput (*)"                        <br />
@@ -172,7 +166,7 @@ the ISO-C standard.</p>
         \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"         <br />
         \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"       <br />
         \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)" <br />
-        \ref yac_cget_pair_rootcomm                                            <br />
+        \ref yac_fget_pair_rootcomm                                            <br />
         \ref yac_redirstdout                                                   <br />
         \ref yac_abort_message                                                 <br />
    </dd>
@@ -193,18 +187,7 @@ repository under gui/doc/index.html.
 
 <dl>
         <dt>grid</dt>
-        <dd>an abstract entity under which all relevant information of one subdomain is collected.</dd>
-</dl>
-
-<dl>
-        <dt>domain</dt>
-        <dd>the complete compute domain on a process</dd>
-</dl>
-
-<dl>
-        <dt>subdomain</dt>
-        <dd>a domain may consist of a number of subdomains. Each subdomain is described
-            with a call to def_subdomain, follwowed by def_elements and def_points.</dd>
+        <dd>entity under which all relevant information of the grid is collected.</dd>
 </dl>
 
 <dt><dl>
