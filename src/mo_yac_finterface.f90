@@ -701,7 +701,7 @@ module mo_yac_finterface
 
        integer, intent(in)  :: imask(*)
        integer, intent(in)  :: location
-       integer, intent(out) :: grid_id
+       integer, intent(in)  :: grid_id
 
      end subroutine yac_fset_core_imask
 
@@ -711,7 +711,7 @@ module mo_yac_finterface
 
        logical, intent(in)  :: lmask(*) !< [IN] mask array
        integer, intent(in)  :: location !< [IN] location
-       integer, intent(out) :: grid_id  !< [IN] grid identifier
+       integer, intent(in)  :: grid_id  !< [IN] grid identifier
 
      end subroutine yac_fset_core_lmask
 
