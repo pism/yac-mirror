@@ -11,7 +11,7 @@
 	<components>
                 <component id="1"> 
                         <name>ATMOS</name>
-                        <model>some_model...</model>
+                        <model>toy</model>
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
@@ -22,13 +22,13 @@
                 </component>
                 <component id="2">
                         <name>OCEAN</name>
-                        <model>...</model>
+                        <model>toy</model>
                         <simulated>atmosphere</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
         </components>
@@ -42,6 +42,7 @@
         
         <grids>
                 <grid id="1" alias_name="grid1" />
+                <grid id="2" alias_name="grid2" />
         </grids>
         
         <dates>
@@ -95,12 +96,8 @@
                                 <interpolation_requirements
                                         use_source_mask="true"
                                         use_target_mask="true">
-                                        <interpolation method="patch_recovery"
-                                                polynomial_order="3"
-                                                gauss_order="7"
-                                                extend_source_patch="1"
-                                                allow_extrapolation="0" />
-                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                        <interpolation method="n-nearest_neighbor"
+                                            n="4"  weighted="ARITHMETIC_AVERAGE"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
@@ -148,11 +145,8 @@
                                 <interpolation_requirements
                                         use_source_mask="true"
                                         use_target_mask="true">
-                                        <interpolation method="patch_recovery"
-                                                polynomial_order="3"
-                                                gauss_order="7"
-                                                extend_source_patch="1"
-                                                allow_extrapolation="0" />
+                                        <interpolation method="n-nearest_neighbor"
+                                            n="4"  weighted="ARITHMETIC_AVERAGE"/>
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
