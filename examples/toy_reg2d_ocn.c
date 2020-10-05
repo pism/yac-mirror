@@ -237,11 +237,11 @@ int main (int argc, char *argv[]) {
 
   for (int i = 0; i < NUM_CELLS_X+3; ++i)
     global_x_vertices[i] =
-      0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1);
+      0.0 + (2.0 * M_PI / ((double)NUM_CELLS_X)) * (double)(i-1);
   for (int i = 0; i < NUM_CELLS_Y; ++i)
     global_y_vertices[i] =
-      -90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i;
-  global_y_vertices[NUM_CELLS_Y] = 90.0;
+      -M_PI_2 + (M_PI / ((double)NUM_CELLS_Y)) * (double)i;
+  global_y_vertices[NUM_CELLS_Y] = M_PI_2;
 
   if (cyclic[0])
     x_vertices = x_points = global_x_vertices + 1;
@@ -490,7 +490,7 @@ int main (int argc, char *argv[]) {
   for (int i = 0; i < nbr_points[1]; ++i) {
     for (int j = 0; j < nbr_points[0]; ++j) {
 
-      LLtoXYZ_deg(x_vertices[j], y_vertices[i], &point_data[3*(i * nbr_points[0] + j)]);
+      LLtoXYZ(x_vertices[j], y_vertices[i], &point_data[3*(i * nbr_points[0] + j)]);
     }
   }
 

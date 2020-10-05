@@ -149,7 +149,7 @@ int main (void) {
       global_edge_ids[i][3] = ref_global_edge_ids[comp_ranks[i]][3];
       grid[i].name = grid_names[i];
       grid[i].data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[i], coordinates_y);
       grid[i].data.cell_ids = TO_POINTER(global_cell_ids[i]);
       grid[i].data.vertex_ids = TO_POINTER(global_corner_ids[i]);

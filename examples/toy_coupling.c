@@ -313,6 +313,16 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
     printf ("%i vertex buffer_lonv : %lf   buffer_latv : %lf \n", i,
             (*buffer_lonv)[i], (*buffer_latv)[i]);
 
+  for ( i = 0; i < *nbr_cells; ++i ) {
+    (*buffer_lon)[i] *= YAC_RAD;
+    (*buffer_lat)[i] *= YAC_RAD;
+  }
+
+  for ( i = 0; i < *nbr_vertices; ++i ) {
+    (*buffer_lonv)[i] *= YAC_RAD;
+    (*buffer_latv)[i] *= YAC_RAD;
+  }
+
   // Connectivity
 
   (*cell_to_vertex) = xmalloc ( (*nbr_cells) * nbr_vertices_per_cell *
@@ -472,9 +482,8 @@ static void dummy_compA () {
   sprintf(vtk_filename, "compA_out_%d.vtk", rank);
 
   double point_data[nbr_vertices][3];
-  for (i = 0; i < nbr_vertices; ++i) {
-   LLtoXYZ_deg(buffer_lonv[i], buffer_latv[i], point_data[i]);
-  }
+  for (i = 0; i < nbr_vertices; ++i)
+   LLtoXYZ(buffer_lonv[i], buffer_latv[i], point_data[i]);
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "compA_out");
 
@@ -547,7 +556,7 @@ static void dummy_compB () {
   int nbr_cells[2] = {200, 320};
   int cyclic[2] = {0,0};
 
-  double dx = 0.01;
+  double dx = 0.01 * YAC_RAD;
 
   nbr_vertices[0] = nbr_cells[0] + 1;
   nbr_vertices[1] = nbr_cells[1] + 1;
@@ -557,8 +566,8 @@ static void dummy_compB () {
 
   // Description of reg2d elements
 
-  buffer_lonv[0] = 265.6 - 0.5 * dx;
-  buffer_latv[0] =  58.5 - 0.5 * dx;
+  buffer_lonv[0] = 265.6 * YAC_RAD - 0.5 * dx;
+  buffer_latv[0] =  58.5 * YAC_RAD - 0.5 * dx;
 
   for ( i = 1; i < nbr_vertices[0]; ++i )
     buffer_lonv[i] = buffer_lonv[i-1] + dx;
@@ -595,8 +604,8 @@ static void dummy_compB () {
   double * buffer_lon = xmalloc ( nbr_cells[0] * sizeof(*buffer_lon) );
   double * buffer_lat = xmalloc ( nbr_cells[1] * sizeof(*buffer_lat) );
 
-  buffer_lon[0] = 265.6;
-  buffer_lat[0] =  58.5;
+  buffer_lon[0] = 265.6 * YAC_RAD;
+  buffer_lat[0] =  58.5 * YAC_RAD;
 
   for ( i = 1; i < nbr_cells[0]; ++i )
     buffer_lon[i] = buffer_lonv[i-1] + dx;
@@ -677,11 +686,10 @@ static void dummy_compB () {
   //----------------------------------------------------------
 
   double * point_data = xmalloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
-  for (i = 0; i < nbr_vertices[1]; ++i) {
-    for (j = 0; j < nbr_vertices[0]; ++j) {
-      LLtoXYZ_deg(buffer_lonv[j], buffer_latv[i], &point_data[3*(i * nbr_vertices[0] + j)]);
-    }
-  }
+  for (i = 0; i < nbr_vertices[1]; ++i)
+    for (j = 0; j < nbr_vertices[0]; ++j)
+      LLtoXYZ(buffer_lonv[j], buffer_latv[i],
+              &point_data[3*(i * nbr_vertices[0] + j)]);
 
   unsigned * cell_corners = xmalloc(total_nbr_cells * 4 * sizeof(*cell_corners));
   unsigned * num_points_per_cell = xmalloc(total_nbr_cells * sizeof(*num_points_per_cell));

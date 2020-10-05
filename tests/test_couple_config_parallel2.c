@@ -259,7 +259,7 @@ int main (void) {
           sprintf(grid_names[j][i], "grid_%u_%s", i+1, (j == 0)?"in":"out");
           grid[j][i].name = grid_names[j][i];
           grid[j][i].data =
-            yac_generate_basic_grid_data_reg_2d(
+            yac_generate_basic_grid_data_reg_2d_deg(
               num_vertices, cyclic, coordinates_x,
               coordinates_y[
                 field_configuration[

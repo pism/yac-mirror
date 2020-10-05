@@ -113,11 +113,23 @@ struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices);
 
+struct basic_grid_data yac_generate_basic_grid_data_reg_2d_deg(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
 struct basic_grid_data yac_generate_basic_grid_data_curve_2d(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices);
 
+struct basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
 struct basic_grid_data yac_generate_basic_grid_data_unstruct(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 

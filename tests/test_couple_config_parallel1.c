@@ -102,7 +102,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank>>1];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
 
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
@@ -161,7 +161,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
 
       yac_int global_cell_ids [1] = {0};
@@ -224,7 +224,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
 
       yac_int global_cell_ids [1] = {0};
@@ -297,7 +297,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
 
       yac_int global_cell_ids [1] = {0};
@@ -359,7 +359,7 @@ int main (void) {
       // struct basic_grid grid;
       // grid.name = grid_name[rank];
       // grid.data =
-        // yac_generate_basic_grid_data_reg_2d(
+        // yac_generate_basic_grid_data_reg_2d_deg(
           // num_vertices, cyclic, coordinates_x, coordinates_y);
 
       // yac_int global_cell_ids [1] = {0};
@@ -418,7 +418,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank>>1];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
 
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
@@ -494,7 +494,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank>>1];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
 
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
@@ -575,7 +575,7 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[1];
       grid.data =
-        yac_generate_basic_grid_data_reg_2d(
+        yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
 
       yac_int global_cell_ids [3][1] = {{0},{1},{2}};

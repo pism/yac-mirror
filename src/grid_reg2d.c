@@ -47,9 +47,10 @@
 #include "grid_reg2d_common.h"
 #include "geometry.h"
 
-struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
+static struct basic_grid_data yac_generate_basic_grid_data_reg_2d_(
   size_t nbr_vertices[2], int cyclic[2],
-  double *lon_vertices, double *lat_vertices) {
+  double *lon_vertices, double *lat_vertices,
+  void (*LLtoXYZ_ptr)(double, double, double[])) {
 
   if (cyclic[1])
     yac_internal_abort_message(
@@ -69,17 +70,17 @@ struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
   if (cyclic[0]) {
     for (size_t i = 0, k = 0; i < num_vertices_2d[1]; ++i) {
       for (size_t j = 0; j < num_vertices_2d[0] - 1; ++j, ++k) {
-        LLtoXYZ_deg(lon_vertices[j], lat_vertices[i],
+        LLtoXYZ_ptr(lon_vertices[j], lat_vertices[i],
                     &(vertex_coordinates[k][0]));
       }
-      LLtoXYZ_deg(lon_vertices[0], lat_vertices[i],
+      LLtoXYZ_ptr(lon_vertices[0], lat_vertices[i],
                   &(vertex_coordinates[k][0]));
       ++k;
     }
   } else {
     for (size_t i = 0, k = 0; i < num_vertices_2d[1]; ++i) {
       for (size_t j = 0; j < num_vertices_2d[0]; ++j, ++k) {
-        LLtoXYZ_deg(lon_vertices[j], lat_vertices[i],
+        LLtoXYZ_ptr(lon_vertices[j], lat_vertices[i],
                     &(vertex_coordinates[k][0]));
       }
     }
@@ -105,4 +106,22 @@ struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
   grid.vertex_coordinates = vertex_coordinates;
   grid.edge_type = edge_type;
   return grid;
+}
+
+struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  return
+    yac_generate_basic_grid_data_reg_2d_(
+      nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ);
+}
+
+struct basic_grid_data yac_generate_basic_grid_data_reg_2d_deg(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  return
+    yac_generate_basic_grid_data_reg_2d_(
+      nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ_deg);
 }

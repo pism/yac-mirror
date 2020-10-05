@@ -62,14 +62,15 @@ static int compare_temp_edges(void const * a, void const * b) {
          (edge_a->vertex[1] < edge_b->vertex[1]);
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct(
+static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
-  double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_,
+  void (*LLtoXYZ_ptr)(double, double, double[])) {
 
   coordinate_pointer vertex_coordinates =
     xmalloc(nbr_vertices * sizeof(*vertex_coordinates));
   for (size_t i = 0; i < nbr_vertices; ++i)
-    LLtoXYZ(
+    LLtoXYZ_ptr(
       x_vertices[i], y_vertices[i], &(vertex_coordinates[i][0]));
 
   int * num_vertices_per_cell =
@@ -178,4 +179,24 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct(
   grid.num_total_vertices = nbr_vertices;
   grid.num_total_edges = nbr_edges;
   return grid;
+}
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
+
+  return
+    yac_generate_basic_grid_data_unstruct_(
+      nbr_vertices, nbr_cells, num_vertices_per_cell_,
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ);
+}
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
+
+  return
+    yac_generate_basic_grid_data_unstruct_(
+      nbr_vertices, nbr_cells, num_vertices_per_cell_,
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg);
 }
