@@ -1382,7 +1382,7 @@ struct basic_grid_data * read_icon_grid_information_parallel2(
                   local_vertex_lat, send_count, send_displ, MPI_DOUBLE, comm);
 
     for (unsigned i = 0; i < num_core_vertices; ++i)
-      LLtoXYZ_deg(
+      LLtoXYZ(
         local_vertex_lon[i], local_vertex_lat[i], &(vertex_coordinates[i][0]));
 
     free(send_vertex_lat);
