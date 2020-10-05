@@ -236,9 +236,11 @@ int main (int argc, char *argv[]) {
   double * y_points;
 
   for (int i = 0; i < NUM_CELLS_X+3; ++i)
-    global_x_vertices[i] = 0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1);
+    global_x_vertices[i] =
+      0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1);
   for (int i = 0; i < NUM_CELLS_Y; ++i)
-    global_y_vertices[i] = -90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i;
+    global_y_vertices[i] =
+      -90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i;
   global_y_vertices[NUM_CELLS_Y] = 90.0;
 
   if (cyclic[0])
@@ -253,7 +255,7 @@ int main (int argc, char *argv[]) {
     y_points -= 1;
   }
 
-  yac_cdef_grid_reg2d ( "grid1", nbr_points, cyclic, x_vertices, y_vertices, &grid_id );
+  yac_cdef_grid_reg2d ( "grid2", nbr_points, cyclic, x_vertices, y_vertices, &grid_id );
 
   int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
   int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));

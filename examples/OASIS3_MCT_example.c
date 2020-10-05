@@ -1,5 +1,5 @@
 /**
- * @file test_grid_coupling.c
+ * @file OASIS3_MCT_example.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -87,23 +87,23 @@ struct {
 } grid_config[] = {{.field_names = {"A_1", "D_1", "E_1", "J_1",
                                     "A_2", "D_2", "E_2", "J_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_R02B05.nc"},
+                    .file_name = "iconR2B05-grid.nc"},
                    {.field_names = {"A_1", "B_1", "F_1", "I_1",
                                     "A_2", "B_2", "F_2", "I_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_R02B05.nc"},
+                    .file_name = "iconR2B05-grid.nc"},
                    {.field_names = {"B_1", "C_1", "D_1", "G_1",
                                     "B_2", "C_2", "D_2", "G_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_R02B06.nc"},
+                    .file_name = "iconR2B06-grid.nc"},
                    {.field_names = {"C_1", "E_1", "F_1", "H_1",
                                     "C_2", "E_2", "F_2", "H_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_R02B05.nc"},
+                    .file_name = "iconR2B05-grid.nc"},
                    {.field_names = {"G_1", "H_1", "I_1", "J_1",
                                     "G_2", "H_2", "I_2", "J_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_R02B07.nc"}};
+                    .file_name = "iconR2B07-grid.nc"}};
 
 /* -------------------------------------------------------------------- */
 
@@ -170,26 +170,16 @@ int main (void) {
 
     int * cell_mask;
     int * global_cell_id;
-    int * global_cell_id_rank;
+    int * cell_core_mask;
     int * global_corner_id;
-    int * global_corner_id_rank;
+    int * corner_core_mask;
 
     read_part_icon_grid_information(
       grid_config[config_per_global_rank[global_rank].grid_idx[i]].file_name,
       &nbr_vertices, &nbr_cells, &num_vertices_per_cell, &cell_to_vertex,
       &x_vertices, &y_vertices, &x_cells, &y_cells, &global_cell_id, &cell_mask,
-      &global_cell_id_rank, &global_corner_id, &global_corner_id_rank,
+      &cell_core_mask, &global_corner_id, &corner_core_mask,
       component_ranks[i], component_sizes[i]);
-
-    for (int j = 0; j < nbr_vertices; ++j) {
-      x_vertices[j] /= YAC_RAD;
-      y_vertices[j] /= YAC_RAD;
-    }
-
-    for (int j = 0; j < nbr_cells; ++j) {
-      x_cells[j] /= YAC_RAD;
-      y_cells[j] /= YAC_RAD;
-    }
 
     int grid_id;
     yac_cdef_grid_unstruct(
@@ -197,20 +187,10 @@ int main (void) {
       nbr_vertices, nbr_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
-    int * corner_core_mask = xmalloc(nbr_vertices * sizeof(*corner_core_mask));
-    int * cell_core_mask = xmalloc(nbr_cells * sizeof(*cell_core_mask));
-    for (int i = 0; i < nbr_vertices; ++i)
-      corner_core_mask[i] = global_corner_id_rank[i] == -1;
-    for (int i = 0; i < nbr_cells; ++i)
-      cell_core_mask[i] = global_cell_id_rank[i] == -1;
-
     yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
     yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
     yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
     yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
-
-    free(cell_core_mask);
-    free(corner_core_mask);
 
     int corner_point_id, cell_point_id;
     yac_cdef_points_unstruct(
@@ -241,10 +221,10 @@ int main (void) {
 
     delete_icon_grid_data ( &cell_mask,
                             &global_cell_id,
-                            &global_cell_id_rank,
+                            &cell_core_mask,
                             &num_vertices_per_cell,
                             &global_corner_id,
-                            &global_corner_id_rank,
+                            &corner_core_mask,
                             &cell_to_vertex,
                             &x_cells,
                             &y_cells,
@@ -354,4 +334,3 @@ static void setup_process_config() {
     config_per_global_rank[rank].grid_idx[0] = -1;
   }
 }
-

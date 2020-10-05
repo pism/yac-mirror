@@ -176,20 +176,10 @@ int main () {
   x_points = x_vertices;
   y_points = y_vertices;
 
-  for (unsigned i = 0; i < nbr_vertices; ++i) {
-    x_points[i] /= YAC_RAD;
-    y_points[i] /= YAC_RAD;
-  }
-
   double * x_center, * y_center;
 
   x_center = x_cells;
   y_center = y_cells;
-
-  for (unsigned i = 0; i < nbr_cells; ++i) {
-    x_center[i] /= YAC_RAD;
-    y_center[i] /= YAC_RAD;
-  }
 
   yac_cdef_grid_unstruct ( "cube_grid", nbr_vertices, nbr_cells, (int*)num_vertices_per_cell,
                            x_vertices, y_vertices, (int*)cell_to_vertex, &grid_id );
@@ -602,7 +592,7 @@ int main () {
 
   double point_data[nbr_vertices][3];
   for (unsigned i = 0; i < nbr_vertices; ++i) {
-   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "cube_out");

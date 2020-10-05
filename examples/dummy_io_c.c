@@ -44,6 +44,7 @@
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main () {
 
@@ -131,10 +132,10 @@ int main () {
 
     */
 
-    buffer_lon[0] =  0.0; buffer_lat[0] =  1.1;
-    buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
-    buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
-    buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
+    buffer_lon[0] =  0.0 * YAC_RAD; buffer_lat[0] =  1.1 * YAC_RAD;
+    buffer_lon[1] = -1.0 * YAC_RAD; buffer_lat[1] =  0.0 * YAC_RAD;
+    buffer_lon[2] =  1.0 * YAC_RAD; buffer_lat[2] =  0.0 * YAC_RAD;
+    buffer_lon[3] =  0.0 * YAC_RAD; buffer_lat[3] = -1.0 * YAC_RAD;
 
     // Connectivity
 
@@ -166,8 +167,8 @@ int main () {
 
     // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
-    buffer_lon[0] = 0.0; buffer_lat[0] =  0.5;
-    buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
+    buffer_lon[0] = 0.0 * YAC_RAD; buffer_lat[0] =  0.5 * YAC_RAD;
+    buffer_lon[1] = 0.0 * YAC_RAD; buffer_lat[1] = -0.5 * YAC_RAD;
 
     yac_cdef_points_unstruct ( grid_ids[igrid],
                                nbr_cells,

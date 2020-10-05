@@ -73,19 +73,18 @@ static void get_icon_connect  ( int ncid,
 
 static void handle_error(int status);
 
-void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
-                                     int * nbr_cells, int ** num_vertices_per_cell,
-                                     int ** cell_to_vertex, double ** x_vertices,
-                                     double ** y_vertices, double ** x_cells,
-                                     double ** y_cells, int ** global_cell_id,
-                                     int ** cell_mask,
-                                     int ** global_cell_id_rank, int ** global_corner_id,
-                                     int ** global_corner_id_rank, int rank, int size) {
+void read_part_icon_grid_information(
+  const char * filename, int * nbr_vertices, int * nbr_cells,
+  int ** num_vertices_per_cell, int ** cell_to_vertex,
+  double ** x_vertices, double ** y_vertices,
+  double ** x_cells, double ** y_cells, int ** global_cell_id,
+  int ** cell_mask, int ** cell_core_mask,
+  int ** global_corner_id, int ** corner_core_mask, int rank, int size) {
 
  // read the global grid
-  read_icon_grid_information(filename, nbr_vertices, nbr_cells,
-                             num_vertices_per_cell, cell_to_vertex,
-                             x_vertices, y_vertices, x_cells, y_cells, cell_mask);
+  read_icon_grid_information(
+    filename, nbr_vertices, nbr_cells, num_vertices_per_cell, cell_to_vertex,
+    x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local range
   int local_start = ((unsigned long)(*nbr_cells) * (unsigned long)rank) /
@@ -104,17 +103,14 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
   // mark all local cells and their vertices as required
   for (int i = local_start; i < local_start + num_local_cells; ++i) {
 
-    required_cells[i] = 1;
+    required_cells[i] = 2;
     for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
-      required_vertices[(*cell_to_vertex)[offset+j]] = 1;
+      required_vertices[(*cell_to_vertex)[offset+j]] = 2;
 
     offset += (*num_vertices_per_cell)[i];
   }
 
-  // mask for halo cells
-  int * cell_is_on_rank = xmalloc(*nbr_cells * sizeof(*cell_is_on_rank));
-
-  // mark all halo cells as required and generate cell_is_on_rank
+  // mark all halo cells as required
   offset = 0;
   for (int i = 0; i < *nbr_cells; ++i) {
 
@@ -125,38 +121,26 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
         if (required_vertices[(*cell_to_vertex)[offset+j]]) {
 
           required_cells[i] = 1;
-          cell_is_on_rank[i] = ((unsigned long)i * (unsigned long)size +
-                                (unsigned long)size - 1) /
-                               (unsigned long)(*nbr_cells);
           break;
         }
       }
 
-    } else {
-      cell_is_on_rank[i] = -1;
     }
 
     offset += (*num_vertices_per_cell)[i];
   }
 
-  // mask for halo vertices
-  int * vertex_is_on_rank = xmalloc(*nbr_vertices * sizeof(*vertex_is_on_rank));
-
-  // mark all halo vertices as required and generate vertex_is_on_rank
+  // mark all halo vertices as required
   offset = 0;
-  for (int i = 0; i < *nbr_vertices; ++i)
-    if (required_vertices[i])
-      vertex_is_on_rank[i] = -1;
   for (int i = 0; i < *nbr_cells; ++i) {
 
-    if (required_cells[i] && cell_is_on_rank[i] != -1) {
+    if (required_cells[i] == 1) {
 
       for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
 
         if (!required_vertices[(*cell_to_vertex)[offset+j]]) {
 
           required_vertices[(*cell_to_vertex)[offset+j]] = 1;
-          vertex_is_on_rank[(*cell_to_vertex)[offset+j]] = cell_is_on_rank[i];
         }
       }
     }
@@ -175,19 +159,20 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
       part_num_cells++;
 
   *global_cell_id = xmalloc(part_num_cells * sizeof(**global_cell_id));
-  *global_cell_id_rank = xmalloc(part_num_cells * sizeof(**global_cell_id_rank));
+  *cell_core_mask = xmalloc(part_num_cells * sizeof(**cell_core_mask));
   *global_corner_id = xmalloc(part_num_vertices * sizeof(**global_corner_id));
-  *global_corner_id_rank = xmalloc(part_num_vertices * sizeof(**global_corner_id_rank));
+  *corner_core_mask = xmalloc(part_num_vertices * sizeof(**corner_core_mask));
 
   // generate final vertex data
   part_num_vertices = 0;
-  int * global_to_local_vertex = xmalloc(*nbr_vertices * sizeof(*global_to_local_vertex));
+  int * global_to_local_vertex =
+    xmalloc(*nbr_vertices * sizeof(*global_to_local_vertex));
   for (int i = 0; i < *nbr_vertices; ++i) {
 
     if (required_vertices[i]) {
 
       (*global_corner_id)[part_num_vertices] = i;
-      (*global_corner_id_rank)[part_num_vertices] = vertex_is_on_rank[i];
+      (*corner_core_mask)[part_num_vertices] = required_vertices[i] == 2;
       (*x_vertices)[part_num_vertices] = (*x_vertices)[i];
       (*y_vertices)[part_num_vertices] = (*y_vertices)[i];
       global_to_local_vertex[i] = part_num_vertices;
@@ -197,7 +182,6 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
 
   *x_vertices = realloc(*x_vertices, part_num_vertices * sizeof(**x_vertices));
   *y_vertices = realloc(*y_vertices, part_num_vertices * sizeof(**y_vertices));
-  free(vertex_is_on_rank);
   *nbr_vertices = part_num_vertices;
   free(required_vertices);
 
@@ -210,7 +194,7 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
     if (required_cells[i]) {
 
       (*global_cell_id)[part_num_cells] = i;
-      (*global_cell_id_rank)[part_num_cells] = cell_is_on_rank[i];
+      (*cell_core_mask)[part_num_cells] = required_cells[i] == 2;
       (*x_cells)[part_num_cells] = (*x_cells)[i];
       (*y_cells)[part_num_cells] = (*y_cells)[i];
       (*cell_mask)[part_num_cells] = (*cell_mask)[i];
@@ -235,7 +219,6 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                    sizeof(**num_vertices_per_cell));
   *cell_to_vertex = realloc(*cell_to_vertex, num_cell_vertex_dependencies *
                             sizeof(**cell_to_vertex));
-  free(cell_is_on_rank);
   *nbr_cells = part_num_cells;
   free(required_cells);
   free(global_to_local_vertex);

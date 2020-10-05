@@ -167,7 +167,7 @@ int main (int argc, char *argv[]) {
   for (int i = 0; i < num_cells; ++i)
     cell_core_mask[i] = global_cell_id_rank[i] == -1;
 
-  yac_cdef_grid_unstruct ( "grid1", num_vertices, num_cells, num_vertices_per_cell,
+  yac_cdef_grid_unstruct ( "grid2", num_vertices, num_cells, num_vertices_per_cell,
                            x_vertices, y_vertices, cell_to_vertex, &grid_id );
 
   yac_cset_global_index(global_cell_id, CELL, grid_id);
@@ -179,14 +179,10 @@ int main (int argc, char *argv[]) {
 
   // water : 0 ; land  : 1
 
-  for ( int i = 0; i < num_cells; ++i ) {
-     if ( cell_mask[i] > 0 ) cell_mask_own[i] = 1;
-     else cell_mask_own[i] = 0;
-  }
+  for ( int i = 0; i < num_cells; ++i )
+     cell_mask_own[i] = !cell_mask[i];
 
   yac_cset_mask ( cell_mask_own, point_id );
-
-  free(cell_mask_own);
 
   /* Field definition for the ocean component (toy-mpiom-ocean) */
 
@@ -256,9 +252,9 @@ int main (int argc, char *argv[]) {
 
       double curr_point[3];
 
-      LLtoXYZ_deg(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  curr_point);
+      LLtoXYZ(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              curr_point);
 
       middle_point[0] += curr_point[0];
       middle_point[1] += curr_point[1];
@@ -285,7 +281,7 @@ int main (int argc, char *argv[]) {
   }
 
   for ( int i = 0; i < num_cells; ++i ) {
-    if ( cell_mask[i] != 0 ) {
+    if ( !cell_mask_own[i] ) {
       cell_out_conserv_data[i] = -99999;
       cell_out_patch_data[i]   = -99999;
       cell_in_conserv_data[i]  = -999;
@@ -295,7 +291,7 @@ int main (int argc, char *argv[]) {
 
   double point_data[num_vertices][3];
   for (int i = 0; i < num_vertices; ++i) {
-   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   for (int step = 0; step < num_steps; ++step) {
@@ -362,7 +358,8 @@ int main (int argc, char *argv[]) {
                                "cell_is_on_rank");
     vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                                "global_cell_id");
-    vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
+    vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "cell_mask_own");
+    vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells, "cell_core_mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
@@ -370,7 +367,7 @@ int main (int argc, char *argv[]) {
     vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
-      if ( cell_mask[i] > 0 ) {
+      if ( !cell_mask_own[i] ) {
         cell_out_conserv_data[i] = -99999;
         cell_out_patch_data[i]   = -99999;
         cell_in_conserv_data[i]  = -999;
@@ -395,6 +392,7 @@ int main (int argc, char *argv[]) {
 
   MPI_Finalize();
 
+  free(cell_mask_own);
   free(cell_core_mask);
   free(cell_in_conserv_data);
   free(cell_in_patch_data);

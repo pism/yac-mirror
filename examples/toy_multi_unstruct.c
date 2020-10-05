@@ -169,48 +169,28 @@ int main (int argc, char *argv[]) {
   double * y_cells;
 
   int * cell_mask;
-  int * cell_core_mask;
-  int * corner_core_mask;
   int * global_cell_id;
-  int * global_cell_id_rank;
+  int * cell_core_mask;
   int * global_corner_id;
-  int * global_corner_id_rank;
+  int * corner_core_mask;
 
   read_part_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
                                   &x_vertices, &y_vertices, &x_cells,
                                   &y_cells, &global_cell_id,
                                   &cell_mask,
-                                  &global_cell_id_rank, &global_corner_id,
-                                  &global_corner_id_rank, rank, size);
+                                  &cell_core_mask, &global_corner_id,
+                                  &corner_core_mask, rank, size);
 
   double * x_points, * y_points;
 
   x_points = x_vertices;
   y_points = y_vertices;
 
-  for (int i = 0; i < nbr_vertices; ++i) {
-    x_points[i] /= YAC_RAD;
-    y_points[i] /= YAC_RAD;
-  }
-
   double * x_center, * y_center;
 
   x_center = x_cells;
   y_center = y_cells;
-
-  for (int i = 0; i < nbr_cells; ++i) {
-    x_center[i] /= YAC_RAD;
-    y_center[i] /= YAC_RAD;
-  }
-
-  cell_core_mask = xmalloc(nbr_cells * sizeof(*cell_core_mask));
-  for (int i = 0; i < nbr_cells; ++i)
-    cell_core_mask[i] = global_cell_id_rank[i] == -1;
-
-  corner_core_mask = xmalloc(nbr_vertices * sizeof(*corner_core_mask));
-  for (int i = 0; i < nbr_vertices; ++i)
-    corner_core_mask[i] = global_corner_id_rank[i] == -1;
 
   yac_cdef_grid_unstruct ( "icon_grid", nbr_vertices, nbr_cells, num_vertices_per_cell,
                             x_vertices, y_vertices, cell_to_vertex, &grid_id );
@@ -337,9 +317,9 @@ int main (int argc, char *argv[]) {
 
       double curr_point[3];
 
-      LLtoXYZ_deg(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  curr_point);
+      LLtoXYZ(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              curr_point);
 
       middle_point[0] += curr_point[0];
       middle_point[1] += curr_point[1];
@@ -448,7 +428,7 @@ int main (int argc, char *argv[]) {
 
   double point_data[nbr_vertices][3];
   for (int i = 0; i < nbr_vertices; ++i) {
-   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "unstruct_out");
@@ -510,14 +490,12 @@ int main (int argc, char *argv[]) {
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_close(vtk_file);
 
-  free(corner_core_mask);
-  free(cell_core_mask);
   delete_icon_grid_data ( &cell_mask,
                           &global_cell_id,
-                          &global_cell_id_rank,
+                          &cell_core_mask,
                           &num_vertices_per_cell,
                           &global_corner_id,
-                          &global_corner_id_rank,
+                          &corner_core_mask,
                           &cell_to_vertex,
                           &x_cells,
                           &y_cells,

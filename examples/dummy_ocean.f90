@@ -31,6 +31,8 @@ PROGRAM dummy_ocean
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
+  INTEGER, PARAMETER :: YAC_RAD = 0.017453292519943295769_wp ! M_PI / 180
+
   CHARACTER(LEN=max_char_length) :: dummy_name
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
   CHARACTER(LEN=max_char_length) :: xml_filename
@@ -102,14 +104,22 @@ PROGRAM dummy_ocean
   !     \ /
   !      4
 
-  buffer_lon(1) =  0.0; buffer_lat(1) =  1.0
-  buffer_lon(2) = -1.0; buffer_lat(2) =  0.0
-  buffer_lon(3) =  1.0; buffer_lat(3) =  0.0
-  buffer_lon(4) =  0.0; buffer_lat(4) = -1.0
+  buffer_lon(1) =  0.0 * YAC_RAD
+  buffer_lon(2) = -1.0 * YAC_RAD
+  buffer_lon(3) =  1.0 * YAC_RAD
+  buffer_lon(4) =  0.0 * YAC_RAD
+  buffer_lat(1) =  1.0 * YAC_RAD
+  buffer_lat(2) =  0.0 * YAC_RAD
+  buffer_lat(3) =  0.0 * YAC_RAD
+  buffer_lat(4) = -1.0 * YAC_RAD
 
   ! Connectivity
-  cell_to_vertex(1,1) = 1; cell_to_vertex(2,1) = 2; cell_to_vertex(3,1) = 3 ! cell 1
-  cell_to_vertex(1,2) = 2; cell_to_vertex(2,2) = 4; cell_to_vertex(3,2) = 3 ! cell 2
+  cell_to_vertex(1,1) = 1
+  cell_to_vertex(2,1) = 2
+  cell_to_vertex(3,1) = 3 ! cell 1
+  cell_to_vertex(1,2) = 2
+  cell_to_vertex(2,2) = 4
+  cell_to_vertex(3,2) = 3 ! cell 2
 
   ! Definition of an unstructured grid
   CALL yac_fdef_grid (          &
@@ -140,8 +150,10 @@ PROGRAM dummy_ocean
 
   ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
-  buffer_lon(1) = 0.0; buffer_lat(1) =  0.5
-  buffer_lon(2) = 0.0; buffer_lat(2) = -0.5
+  buffer_lon(1) =  0.0 * YAC_RAD
+  buffer_lon(2) =  0.0 * YAC_RAD
+  buffer_lat(1) =  0.5 * YAC_RAD
+  buffer_lat(2) = -0.5 * YAC_RAD
 
   CALL yac_fdef_points (    &
        & grid_id,           &

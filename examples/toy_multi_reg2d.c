@@ -195,9 +195,11 @@ int main () {
   double * y_corner_points;
 
   for (int i = 0; i < NUM_CELLS_X+3; ++i)
-    global_x_vertices[i] = 0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1);
+    global_x_vertices[i] =
+      0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1);
   for (int i = 0; i < NUM_CELLS_Y; ++i)
-    global_y_vertices[i] = -90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i;
+    global_y_vertices[i] =
+      -90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i;
   global_y_vertices[NUM_CELLS_Y] = 90.0;
 
   if (cyclic[0])

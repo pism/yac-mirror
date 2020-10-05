@@ -328,9 +328,9 @@ int main (int argc, char *argv[]) {
 
       double curr_point[3];
 
-      LLtoXYZ_deg(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
-                  curr_point);
+      LLtoXYZ(x_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              y_vertices[cell_to_vertex[cell_to_vertex_offset + j]],
+              curr_point);
 
       middle_point[0] += curr_point[0];
       middle_point[1] += curr_point[1];
@@ -439,7 +439,7 @@ int main (int argc, char *argv[]) {
 
   double point_data[nbr_vertices][3];
   for (int i = 0; i < nbr_vertices; ++i) {
-   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "unstruct_2_out");

@@ -175,17 +175,17 @@ int main () {
 
   int * cell_mask;
   int * global_cell_id;
-  int * global_cell_id_rank;
+  int * cell_core_mask;
   int * global_corner_id;
-  int * global_corner_id_rank;
+  int * corner_core_mask;
 
   read_part_icon_grid_information(filename, &num_vertices, &num_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
                                   &x_vertices, &y_vertices, &x_cells,
                                   &y_cells, &global_cell_id,
                                   &cell_mask,
-                                  &global_cell_id_rank, &global_corner_id,
-                                  &global_corner_id_rank, rank, size);
+                                  &cell_core_mask, &global_corner_id,
+                                  &corner_core_mask, rank, size);
 
   double * x_points, * y_points;
 
@@ -200,13 +200,6 @@ int main () {
   yac_cdef_grid_unstruct(
     "icon_grid", num_vertices, num_cells, num_vertices_per_cell,
     x_vertices, y_vertices, cell_to_vertex, &grid_id);
-
-  int * cell_core_mask = xmalloc(num_cells * sizeof(*cell_core_mask));
-  int * corner_core_mask = xmalloc(num_vertices * sizeof(*corner_core_mask));
-  for (int i = 0; i < num_cells; ++i)
-    cell_core_mask[i] = global_cell_id_rank[i] == -1;
-  for (int i = 0; i < num_vertices; ++i)
-    corner_core_mask[i] = global_corner_id_rank[i] == -1;
 
   yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
   yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
@@ -379,10 +372,8 @@ int main () {
   free(cell_mask);
   free(global_cell_id);
   free(cell_core_mask);
-  free(global_cell_id_rank);
   free(global_corner_id);
   free(corner_core_mask);
-  free(global_corner_id_rank);
   free(conserv_in);
   free(cell_out);
   free(avg_in);
