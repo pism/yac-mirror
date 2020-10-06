@@ -1095,7 +1095,7 @@ int read_event_info_from_xml(
       char *timestep;
       int timelag;
 
-      if ( transient_type ) {
+      if ( transient_type == SRC ) {
           timestep = yac_xml_get_source_isotimestep(couple_idx, transient_idx);
           timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
       } else {
