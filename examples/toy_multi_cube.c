@@ -316,10 +316,10 @@ int main () {
   int info;
 
   for (unsigned i = 0; i < nbr_cells; ++i)
-    cell_out_point_data[i] = test_func_deg(x_center[i], y_center[i]);
+    cell_out_point_data[i] = test_func(x_center[i], y_center[i]);
 
   for (unsigned i = 0; i < nbr_vertices; ++i)
-    corner_out_point_data[i] = test_func_deg(x_points[i], y_points[i]);
+    corner_out_point_data[i] = test_func(x_points[i], y_points[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 

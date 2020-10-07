@@ -474,7 +474,7 @@ int main (int argc, char *argv[]) {
     curr_y = (y_vertices[cell_corners[i*4+1]/nbr_points[0]] +
               y_vertices[cell_corners[i*4+2]/nbr_points[0]]) * 0.5;
 
-    cell_data_field[i] = test_func_deg(curr_x, curr_y);
+    cell_data_field[i] = test_func(curr_x, curr_y);
   }
 
   for (unsigned i = 0; i < num_cells; ++i) {

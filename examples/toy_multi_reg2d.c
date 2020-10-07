@@ -475,12 +475,12 @@ int main () {
     curr_y = (y_vertices[cell_corners[i*4+1]/nbr_points[0]] +
               y_vertices[cell_corners[i*4+2]/nbr_points[0]]) * 0.5;
 
-    cell_out_point_data[i] = test_func_deg(curr_x, curr_y);
+    cell_out_point_data[i] = test_func(curr_x, curr_y);
   }
 
   for (unsigned i = 0; i < num_corners; ++i)
-    corner_out_point_data[i] = test_func_deg(x_corner_points[i%nbr_points[0]],
-                                             y_corner_points[i/nbr_points[0]]);
+    corner_out_point_data[i] = test_func(x_corner_points[i%nbr_points[0]],
+                                         y_corner_points[i/nbr_points[0]]);
 
   MPI_Barrier(MPI_COMM_WORLD);
   
