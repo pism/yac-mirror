@@ -48,6 +48,7 @@
 #include "tests.h"
 #include "interp_method.h"
 #include "interp_method_nnn.h"
+#include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
@@ -218,11 +219,13 @@ static void source_main(MPI_Comm global_comm,
     yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
                         num_src_fields, src_fields, tgt_field);
 
-  struct interp_method * method_stack[2][2] = {
+  struct interp_method * method_stack[2][3] = {
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_AVG, .n = 1}), NULL},
+       (struct yac_nnn_config){.type = NNN_AVG, .n = 1}),
+     yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_AVG, .n = 5}), NULL}};
+       (struct yac_nnn_config){.type = NNN_AVG, .n = 5}),
+     yac_interp_method_fixed_new(-1), NULL}};
 
   struct interp_weights * weights[2] =
     {yac_interp_method_do_search(method_stack[0], interp_grid),

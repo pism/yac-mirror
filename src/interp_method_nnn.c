@@ -283,7 +283,7 @@ static size_t do_search_nnn (struct interp_method * method,
   free(w);
   free(num_weights_per_tgt);
 
-  return 0;
+  return result_count;
 }
 
 struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
