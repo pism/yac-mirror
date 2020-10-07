@@ -821,8 +821,8 @@ end subroutine yac_fdef_field
 
 subroutine yac_fput_r4 ( field_id,         &
      &                   nbr_hor_points,   &
-     &                   nbr_pointsets,    &
      &                   collection_size,  &
+     &                   nbr_pointsets,    &
      &                   send_field,       &
      &                   info,             &
      &                   ierror )
