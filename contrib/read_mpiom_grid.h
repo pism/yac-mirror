@@ -81,19 +81,18 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
  * @param[out] y_cells               latitudes of cell center
  * @param[out] global_cell_id        global cell IDs
  * @param[out] cell_mask             mask value for cells
- * @param[out] global_cell_id_rank   ranks of global cell IDs
+ * @param[out] cell_core_mask        cell core mask
  * @param[out] global_corner_id      global corner IDs
- * @param[out] global_corner_id_rank ranks of global corner IDs
+ * @param[out] corner_core_mask      corner core mask
  * @param[out] rank                  local MPI rank
  * @param[out] size                  number of MPI ranks
  *
  */
-void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
-                                      int * nbr_cells, int ** num_vertices_per_cell,
-                                      int ** cell_to_vertex, double ** x_vertices,
-                                      double ** y_vertices, double ** x_cells,
-                                      double ** y_cells, int ** global_cell_id,
-                                      int ** cell_mask,
-                                      int ** global_cell_id_rank, int ** global_corner_id,
-                                      int ** global_corner_id_rank, int rank, int size);
+void read_part_mpiom_grid_information(
+  const char * filename, int * num_vertices, int * num_cells,
+  int ** num_vertices_per_cell, int ** cell_to_vertex, double ** x_vertices,
+  double ** y_vertices, double ** x_cells,
+  double ** y_cells, int ** global_cell_id,
+  int ** cell_mask, int ** cell_core_mask,
+  int ** global_corner_id, int ** corner_core_mask, int rank, int size);
 
