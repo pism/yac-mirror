@@ -419,7 +419,7 @@ void yac_cdef_points_unstruct ( int const grid_id,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cset_mask ( int const * mask_data,
+void yac_cset_mask ( int const * is_valid,
                      int points_id ) {
 
   if ((points_id < 0) || (points_id >= nbr_interp_fields))
@@ -437,7 +437,7 @@ void yac_cset_mask ( int const * mask_data,
     get_data_size(grid, list_of_interp_fields[points_id].field->location);
 
   *mask = xmalloc(num_points * sizeof(**mask));
-  memcpy(*mask, mask_data, num_points * sizeof(**mask));
+  memcpy(*mask, is_valid, num_points * sizeof(**mask));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1131,7 +1131,7 @@ void yac_cset_global_index(
 }
 
 void yac_cset_core_mask(
-  int const * core_mask, int location, int grid_id) {
+  int const * is_core, int location, int grid_id) {
 
   struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
@@ -1163,7 +1163,7 @@ void yac_cset_core_mask(
 
   size_t core_mask_size = count * sizeof(**grid_core_mask);
   if (*grid_core_mask == NULL) *grid_core_mask = xmalloc(core_mask_size);
-  memcpy(*grid_core_mask, core_mask, core_mask_size);
+  memcpy(*grid_core_mask, is_core, core_mask_size);
 }
 
 size_t yac_get_grid_size ( int located,

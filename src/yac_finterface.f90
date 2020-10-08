@@ -654,21 +654,21 @@ end subroutine yac_fset_global_index
 
 ! ------------------------- set core_mask ------------------------------
 
-subroutine yac_fset_core_lmask ( lmask,    &
+subroutine yac_fset_core_lmask ( is_core,    &
                                  location, &
                                  grid_id )
 
   use mo_yac_finterface, dummy => yac_fset_core_lmask
   use, intrinsic :: iso_c_binding, only : c_size_t
 
-  logical, intent(in)  :: lmask(*) !< [IN] logical mask
-                                   !< false, mask is not set
-                                   !< true, mask is set
-  integer, intent(in)  :: location !< [IN] location
-  integer, intent(in)  :: grid_id  !< [IN] point set indentifier
+  logical, intent(in)  :: is_core(*) !< [IN] core flag
+                                     !< false, cell/vertex/edge is halo
+                                     !< true, cell/vertex/edge is core
+  integer, intent(in)  :: location   !< [IN] location
+  integer, intent(in)  :: grid_id    !< [IN] point set indentifier
 
-  integer (kind=c_size_t) :: i, mask_size
-  integer, allocatable :: imask(:)
+  integer (kind=c_size_t) :: i, count
+  integer, allocatable :: int_is_core(:)
 
   interface
 
@@ -687,36 +687,36 @@ subroutine yac_fset_core_lmask ( lmask,    &
 
   end interface
 
-  mask_size = yac_get_grid_size(location, grid_id)
-  allocate(imask(mask_size))
+  count = yac_get_grid_size(location, grid_id)
+  allocate(int_is_core(count))
 
-  do i = 1, mask_size
-     if ( lmask(i) ) then
-        imask(i) = 1
+  do i = 1, count
+     if ( is_core(i) ) then
+        int_is_core(i) = 1
      else
-        imask(i) = 0
+        int_is_core(i) = 0
      endif
   enddo
 
-  call yac_cset_core_mask ( imask,    &
+  call yac_cset_core_mask ( int_is_core,    &
                             location, &
                             grid_id )
 
 end subroutine yac_fset_core_lmask
 
-subroutine yac_fset_core_imask ( imask,    &
+subroutine yac_fset_core_imask ( is_core,    &
                                  location, &
                                  grid_id )
 
   use mo_yac_finterface, dummy => yac_fset_core_imask
 
-  integer, intent(in)  :: imask(*) !< [IN] integer mask
-                                   !< 0 false, mask is not set
-                                   !< 1 true, mask is set
-  integer, intent(in)  :: location !< [IN] location
-  integer, intent(in)  :: grid_id  !< [IN] point set indentifier
+  integer, intent(in)  :: is_core(*) !< [IN] core flag
+                                     !< 0, cell/vertex/edge is halo
+                                     !< 1, cell/vertex/edge is core
+  integer, intent(in)  :: location   !< [IN] location
+  integer, intent(in)  :: grid_id    !< [IN] point set indentifier
 
-  call yac_cset_core_mask ( imask, &
+  call yac_cset_core_mask ( is_core, &
                             location, &
                             grid_id )
 
@@ -724,19 +724,19 @@ end subroutine yac_fset_core_imask
 
 ! ------------------------- set_mask ------------------------------
 
-subroutine yac_fset_lmask ( lmask,     &
+subroutine yac_fset_lmask ( is_valid,     &
                             points_id )
 
   use mo_yac_finterface, dummy => yac_fset_lmask
   use, intrinsic :: iso_c_binding, only : c_size_t
 
-  logical, intent(in)  :: lmask(*)  !< [IN] logical mask
-                                    !< false, mask is not set
-                                    !< true, mask is set
-  integer, intent(in)  :: points_id !< [IN] point set indentifier
+  logical, intent(in)  :: is_valid(*)  !< [IN] logical mask
+                                       !< false, point is masked out
+                                       !< true, point is valid
+  integer, intent(in)  :: points_id    !< [IN] point set indentifier
 
-  integer ( kind=c_size_t) :: i, mask_size
-  integer, allocatable :: imask(:)
+  integer ( kind=c_size_t) :: i, count
+  integer, allocatable :: int_is_valid(:)
 
   interface
 
@@ -753,33 +753,33 @@ subroutine yac_fset_lmask ( lmask,     &
 
   end interface
 
-  mask_size = yac_get_points_size(points_id)
-  allocate(imask(mask_size))
+  count = yac_get_points_size(points_id)
+  allocate(int_is_valid(count))
 
-  do i = 1, mask_size
-     if ( lmask(i) ) then
-        imask(i) = 1
+  do i = 1, count
+     if ( is_valid(i) ) then
+        int_is_valid(i) = 1
      else
-        imask(i) = 0
+        int_is_valid(i) = 0
      endif
   enddo
 
-  call yac_cset_mask ( imask,        &
+  call yac_cset_mask ( int_is_valid, &
                        points_id )
 
 end subroutine yac_fset_lmask
 
-subroutine yac_fset_imask ( imask,     &
+subroutine yac_fset_imask ( is_valid, &
                             points_id )
 
   use mo_yac_finterface, dummy => yac_fset_imask
 
-  integer, intent(in)  :: imask(*)  !< [IN] integer mask
-                                    !< 0 false, mask is not set
-                                    !< 1 true, mask is set
-  integer, intent(in)  :: points_id !< [IN] point set indentifier
+  integer, intent(in)  :: is_valid(*)  !< [IN] integer mask
+                                       !< 0, point is masked out
+                                       !< 1, point is valid
+  integer, intent(in)  :: points_id    !< [IN] point set indentifier
 
-  call yac_cset_mask ( imask,     &
+  call yac_cset_mask ( is_valid, &
                        points_id )
 
 end subroutine yac_fset_imask

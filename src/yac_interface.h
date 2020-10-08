@@ -75,7 +75,8 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] xml_filename    - coupling xml configuration
      @param[in] schema_filename - corresponding ml schema file
 */
-    void yac_cinit ( const char * xml_filename, const char * schema_filename );
+    void yac_cinit ( const char * xml_filename,
+                     const char * schema_filename );
 
     /** YAC internal elementary definition of the whole system
 
@@ -84,7 +85,8 @@ extern int const YAC_LOCATION_EDGE;
          @return 1 if redirect of stdout is request in coupling xml
     */
 
-    void yac_init ( const char * xml_filename, const char * schema_filename ) ;
+    void yac_init ( const char * xml_filename,
+                    const char * schema_filename ) ;
 
 /* -------------------------------------------------------------------------------- */
 
@@ -138,7 +140,8 @@ extern int const YAC_LOCATION_EDGE;
                                (e.g. writing weight files)
 */
 
-     void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step );
+     void yac_cset_comp_io_proc_step ( int comp_id,
+                                       int io_proc_step );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -149,7 +152,8 @@ extern int const YAC_LOCATION_EDGE;
                                 (e.g. writing weight files)
 */
 
-     void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step );
+     void yac_cget_comp_io_proc_step ( int comp_id,
+                                       int * io_proc_step );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -159,22 +163,28 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] local_communicator - returned local communicator
 
 */
-     void yac_get_localcomm ( MPI_Fint *local_communicator, int comp_id );
+     void yac_get_localcomm ( MPI_Fint *local_communicator,
+                              int comp_id );
 
-     void yac_cget_localcomm ( MPI_Comm *local_communicator, int comp_id );
+     void yac_cget_localcomm ( MPI_Comm *local_communicator,
+                               int comp_id );
 
 /* -------------------------------------------------------------------------------- */
 
 /** Providing a MPI communicator for communication between the component root processes
 
+     @param[in] local_communicator - returned local communicator
      @param[in] comp_name1  - name of the first component
      @param[in] comp_name2  - name of the second component
-     @param[in] local_communicator - returned local communicator
 
 */
-     void yac_get_pair_rootcomm ( MPI_Fint *local_communicator, const char * comp_name1, const char * comp_name2 );
+     void yac_get_pair_rootcomm ( MPI_Fint *local_communicator,
+                                  const char * comp_name1,
+                                  const char * comp_name2 );
 
-     void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator, const char * comp_name1, const char * comp_name2 );
+     void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
+                                   const char * comp_name1,
+                                   const char * comp_name2 );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -223,18 +233,7 @@ extern int const YAC_LOCATION_EDGE;
      @param[in]  cyclic              2d array containing information about cyclic behaviour in each dimension
      @param[in]  x_vertices          array of vertex longitudes
      @param[in]  y_vertices          array of vertex latitudes
-     @param[in]  global_cell_index   array of global cell indices
-     @param[in]  global_vertex_index array of global vertex indices
-     @param[in]  global_edge_index   array of global edge indices
-     @param[in]  cell_core_mask      array with cell core mask values
-     @param[in]  vertex_core_mask    array with vertex core mask values
-     @param[in]  edge_core_mask      array with edge core mask values
      @param[out] grid_id             id of generated grid
-     @remark global_index arrays are optional; if necessary they will be
-             automatically generated, which can be costly
-             (see \ref yac_cset_global_index)
-     @remark core masks are optional, if not available they are assumed to
-             be 1 (see \ref yac_cset_core_mask)
      @remark on the local order of edges:
              generate for each edge a tuple containing the local indices of the
              adjacent vertices (lowest index first) and sort this list by the
@@ -251,26 +250,15 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of an unstructured grid.
 
-     @param[in]  grid_name                name of the grid
-     @param[in]  nbr_vertices             number of vertices
-     @param[in]  nbr_cells                number of cells
-     @param[in]  num_vertices_per_cell_in array containing the number of vertices for each cell
-     @param[in]  x_vertices               array of vertex longitudes
-     @param[in]  y_vertices               array of vertex latitudes
-     @param[in]  cell_to_vertex_in        connectivity of vertices belonging to cells\n
-                                          (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-     @param[in]  global_cell_index   array of global cell indices
-     @param[in]  global_vertex_index array of global vertex indices
-     @param[in]  global_edge_index   array of global edge indices
-     @param[in]  cell_core_mask      array with cell core mask values
-     @param[in]  vertex_core_mask    array with vertex core mask values
-     @param[in]  edge_core_mask      array with edge core mask values
+     @param[in]  grid_name             name of the grid
+     @param[in]  nbr_vertices          number of vertices
+     @param[in]  nbr_cells             number of cells
+     @param[in]  num_vertices_per_cell array containing the number of vertices for each cell
+     @param[in]  x_vertices            array of vertex longitudes
+     @param[in]  y_vertices            array of vertex latitudes
+     @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
+                                       (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id             id of generated grid
-     @remark global_index arrays are optional; if necessary they will be
-             automatically generated, which can be costly
-             (see \ref yac_cset_global_index)
-     @remark core_mask arrays are optional, if not available they are assumed to
-             be 1
 */
      void yac_cdef_grid_unstruct ( const char * grid_name,
                                    int nbr_vertices,
@@ -300,28 +288,29 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Set core mask for a grid
 
-     @param[in] core_mask array of core mask values
+     @param[in] is_core   0 for cells/vertices/edges that are halos,
+                          1 for cells/vertices/edges that are core
      @param[in] location  cell/vertex/edge
      @param[in] grid_id   grid id
-     @remark cells/vertices/edges whose core_mask value is 0 are not used or set
+     @remark cells/vertices/edges who are halos are not used or set
              in a put or get operation
      @remark core mask values are to be provided in the local order of their
              respective cells/vertices/edges
 */
 
-     void yac_cset_core_mask ( int const * core_mask,
+     void yac_cset_core_mask ( int const * is_core,
                                int location,
                                int grid_id);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Set the mask for a pointset
+/** Set the mask for points
 
-     @param[in] mask         - mask: 0 for invalid, 1 for valid cells
-     @param[in] points_id    - id of points/cells, which the mask is associated to
+     @param[in] is_valid   0 for points that are masked out, 1 for valid points
+     @param[in] points_id  id of points/cells
 */
 
-     void yac_cset_mask ( int const * mask,
+     void yac_cset_mask ( int const * is_valid,
                           int points_id );
 
 /* -------------------------------------------------------------------------------- */
