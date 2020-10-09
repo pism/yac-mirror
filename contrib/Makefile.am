@@ -25,6 +25,8 @@ libgridio_a_SOURCES =           \
 
 if HAVE_NETCDF
 libgridio_a_SOURCES +=          \
+        read_grid.c             \
+        read_grid.h             \
         read_fesom_grid.c       \
         read_fesom_grid.h       \
         read_icon_data.c        \
