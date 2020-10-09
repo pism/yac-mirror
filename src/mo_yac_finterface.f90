@@ -840,16 +840,16 @@ module mo_yac_finterface
 
      subroutine yac_fput_r4 ( field_id,         &
                               nbr_hor_points,   &
-                              collection_size,  &
                               nbr_pointsets,    &
+                              collection_size,  &
                               send_field,       &
                               info,             &
                               ierror )
 
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        real, intent (in)             :: send_field(nbr_hor_points, &
          &                                         nbr_pointsets, &
          &                                         collection_size) !< [IN] returned field
@@ -859,8 +859,8 @@ module mo_yac_finterface
      end subroutine yac_fput_r4
 
      subroutine yac_fput_r4_ptr ( field_id,         &
-          &                       collection_size,  &
           &                       nbr_pointsets,    &
+          &                       collection_size,  &
           &                       send_field,       &
           &                       info,             &
           &                       ierror )
@@ -868,8 +868,8 @@ module mo_yac_finterface
        import :: yac_r4_ptr
 
        integer, intent (in)     :: field_id        !< [IN] field identifier
-       integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
        integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
        type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
                                                    !< [IN] returned field
        integer, intent (out)    :: info            !< [OUT] returned info
@@ -903,8 +903,8 @@ module mo_yac_finterface
 
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (in) :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
                                                         !< [IN] returned field
        integer, intent (out)         :: info            !< [OUT] returned info argument
@@ -913,8 +913,8 @@ module mo_yac_finterface
      end subroutine yac_fput_r8
 
      subroutine yac_fput_r8_ptr ( field_id,         &
-          &                       collection_size,  &
           &                       nbr_pointsets,    &
+          &                       collection_size,  &
           &                       send_field,       &
           &                       info,             &
           &                       ierror )
@@ -922,8 +922,8 @@ module mo_yac_finterface
          import :: yac_r8_ptr
 
          integer, intent (in)     :: field_id        !< [IN] field identifier
-         integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
          integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+         integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
          type(yac_r8_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
                                                      !< [IN] returned field
          integer, intent (out)    :: info            !< [OUT] returned info

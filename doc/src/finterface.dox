@@ -167,7 +167,7 @@ The grid_id is returned.
 \subsection FDefPoints Point Definition
 
 If data do not represent values of the complete cell it is possible to
-define sets of points for each subdomain. Here we specify points at
+define sets of points. Here we specify points at
 some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
 \ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE). The example provided
 here is for unstructured grids. For further option see the interface
@@ -302,12 +302,12 @@ reuse the send_field buffer for a next message.
   INTEGER :: field_id
   INTEGER :: ierror
 
-  DOUBLE PRECISION send_field(nbr_hor_points,collection_size, nbr_pointssets, nbr_subdomains)
+  DOUBLE PRECISION send_field(nbr_hor_points,nbr_pointssets, collection_size)
 
   CALL_yac_fput ( field_id,         &    ! [IN]
                   nbr_hor_points,   &    ! [IN]
-                  collection_size,  &    ! [IN]
                   nbr_pointsets,    &    ! [IN]
+                  collection_size,  &    ! [IN]
                   send_field,       &    ! [IN]
                   info,             &    ! [OUT]
                   ierror )               ! [OUT]
@@ -327,7 +327,7 @@ See also \ref mo_yac_finterface::yac_fget "yac_fget (*)".
   INTEGER :: info
   INTEGER :: ierror
 
-  DOUBLE PRECISION recv_field(nbr_hor_points, collection_size, nbr_subdomains)
+  DOUBLE PRECISION recv_field(nbr_hor_points, collection_size)
 
   CALL yac_fget ( field_id,         &    ! [IN]
                   nbr_hor_points,   &    ! [IN]

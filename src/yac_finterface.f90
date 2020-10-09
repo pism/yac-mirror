@@ -821,8 +821,8 @@ end subroutine yac_fdef_field
 
 subroutine yac_fput_r4 ( field_id,         &
      &                   nbr_hor_points,   &
-     &                   collection_size,  &
      &                   nbr_pointsets,    &
+     &                   collection_size,  &
      &                   send_field,       &
      &                   info,             &
      &                   ierror )
@@ -831,8 +831,8 @@ subroutine yac_fput_r4 ( field_id,         &
 
   integer, intent (in)  :: field_id        !< [IN] field identifier
   integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
   integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
   real, intent (in)     :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
                                            !< [IN] returned field
   integer, intent (out) :: info            !< [OUT] returned info
@@ -851,8 +851,8 @@ subroutine yac_fput_r4 ( field_id,         &
 end subroutine yac_fput_r4
 
 subroutine yac_fput_r4_ptr ( field_id,         &
-     &                       collection_size,  &
      &                       nbr_pointsets,    &
+     &                       collection_size,  &
      &                       send_field,       &
      &                       info,             &
      &                       ierror )
@@ -860,8 +860,8 @@ subroutine yac_fput_r4_ptr ( field_id,         &
   use mo_yac_finterface, dummy => yac_fput_r4_ptr
 
   integer, intent (in)     :: field_id        !< [IN] field identifier
-  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
   integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
   type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
                                               !< [IN] returned field
   integer, intent (out)    :: info            !< [OUT] returned info
@@ -933,8 +933,8 @@ subroutine yac_fput_r8 ( field_id,         &
 
   integer, intent (in)          :: field_id        !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
   double precision, intent (in) :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
                                                    !< [IN] returned field
   integer, intent (out)         :: info            !< [OUT] returned info
@@ -949,8 +949,8 @@ subroutine yac_fput_r8 ( field_id,         &
 end subroutine yac_fput_r8
 
 subroutine yac_fput_r8_ptr ( field_id,         &
-     &                       collection_size,  &
      &                       nbr_pointsets,    &
+     &                       collection_size,  &
      &                       send_field,       &
      &                       info,             &
      &                       ierror )
@@ -959,8 +959,8 @@ subroutine yac_fput_r8_ptr ( field_id,         &
   use iso_c_binding, only: c_ptr, c_loc
 
   integer, intent (in)     :: field_id        !< [IN] field identifier
-  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
   integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
   type(yac_r8_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
                                               !< [IN] returned field
   integer, intent (out)    :: info            !< [OUT] returned info
@@ -1087,8 +1087,7 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (in)          :: field_id        !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
   integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-  double precision, intent (inout):: recv_field(nbr_hor_points,  &
-    &                                           collection_size)
+  double precision, intent (inout):: recv_field(nbr_hor_points, collection_size)
                                                   !< [INOUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
