@@ -695,23 +695,23 @@ module mo_yac_finterface
 
   interface yac_fset_core_mask
 
-     subroutine yac_fset_core_imask ( imask,    &
+     subroutine yac_fset_core_imask ( is_core,  &
                                       location, &
                                       grid_id )
 
-       integer, intent(in)  :: imask(*)
+       integer, intent(in)  :: is_core(*)
        integer, intent(in)  :: location
        integer, intent(in)  :: grid_id
 
      end subroutine yac_fset_core_imask
 
-     subroutine yac_fset_core_lmask ( lmask,    &
+     subroutine yac_fset_core_lmask ( is_core,  &
                                       location, &
                                       grid_id )
 
-       logical, intent(in)  :: lmask(*) !< [IN] mask array
-       integer, intent(in)  :: location !< [IN] location
-       integer, intent(in)  :: grid_id  !< [IN] grid identifier
+       logical, intent(in)  :: is_core(*) !< [IN] mask array
+       integer, intent(in)  :: location   !< [IN] location
+       integer, intent(in)  :: grid_id    !< [IN] grid identifier
 
      end subroutine yac_fset_core_lmask
 
@@ -744,19 +744,19 @@ module mo_yac_finterface
 
   interface yac_fset_mask
 
-     subroutine yac_fset_imask ( imask,      &
+     subroutine yac_fset_imask ( is_valid,   &
                                  points_id )
 
-       integer, intent(in)  :: imask(*)
+       integer, intent(in)  :: is_valid(*)
        integer, intent(in)  :: points_id
 
      end subroutine yac_fset_imask
 
-     subroutine yac_fset_lmask ( lmask,      &
+     subroutine yac_fset_lmask ( is_valid,   &
                                  points_id )
 
-       logical, intent(in)  :: lmask(*)  !< [IN]  mask array
-       integer, intent(in)  :: points_id !< [IN]  associated points id
+       logical, intent(in)  :: is_valid(*)  !< [IN]  mask array
+       integer, intent(in)  :: points_id    !< [IN]  associated points id
 
      end subroutine yac_fset_lmask
 
@@ -766,13 +766,13 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cset_mask ( mask,         &
+     subroutine yac_cset_mask ( is_valid,     &
                                 points_id )   &
     &      bind ( c, name='yac_cset_mask' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
-       integer ( kind=c_int )        :: mask(*)
+       integer ( kind=c_int )        :: is_valid(*)
        integer ( kind=c_int ), value :: points_id
 
      end subroutine yac_cset_mask
