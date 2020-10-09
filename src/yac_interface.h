@@ -339,14 +339,15 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_id           -
      @param[in] collection_size    -
-     @param[in] recv_field_        - receive buffer (all data is stored in one
+     @param[in] recv_field         - receive buffer (all data is stored in one
                                                      contiguous part of the memory)
+                                     dimensions: recv_field[collection_size][nbr_points]
      @param[in] info               - returned info argument indicating the action performed
      @param[in] ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
                       int const collection_size,
-                      double *recv_field_,
+                      double *recv_field,
                       int    *info,
                       int    *ierror );
 
@@ -355,6 +356,7 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] field_id           -
      @param[in] collection_size    -
      @param[in] recv_field         - receive buffer
+                                     dimensions: recv_field[collection_size][nbr_points]
      @param[in] info               - returned info argument indicating the action performed
      @param[in] ierror             - returned error
 */
@@ -370,15 +372,18 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_id           -
      @param[in] collection_size    -
-     @param[in] send_field_        - send buffer (all data is stored in one
+     @param[in] send_field         - send buffer (all data is stored in one
                                                   contiguous part of the memory)
+                                     dimensions send_field[collection_size]
+                                                          [nbr_fields]
+                                                          [nbr_points]
      @param[in] info               - returned info
      @param[in] ierror             - returned error
 */
 
      void yac_cput_ ( int const field_id,
                       int const collection_size,
-                      double *send_field_,
+                      double *send_field ,
                       int    *info,
                       int    *ierror );
 
@@ -387,6 +392,9 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] field_id           -
      @param[in] collection_size    -
      @param[in] send_field         - send buffer
+                                     dimensions send_field[collection_size]
+                                                          [nbr_fields]
+                                                          [nbr_points]
      @param[in] info               - returned info
      @param[in] ierror             - returned error
 */
@@ -403,14 +411,16 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_id           -
      @param[in] collection_size    -
-     @param[in] send_field_        - send buffer
+     @param[in] send_field         - send buffer
+                                     dimensions send_field[collection_size * nbr_fields]
+                                                          [nbr_points]
      @param[in] info               - returned info
      @param[in] ierror             - returned error
 */
 
 void yac_cput_ptr_ ( int const field_id,
                      int const collection_size,
-                     double ** send_field_,
+                     double ** send_field,
                      int    *info,
                      int    *ierror );
 

@@ -593,7 +593,9 @@ void yac_cget ( int const field_id,
 
 void yac_cput_ ( int const field_id,
                  int const collection_size,
-                 double *send_field,   // send_field[nPointSets][Points]
+                 double *send_field,   // send_field[collection_size]
+                                       //           [nPointSets]
+                                       //           [Points]
                  int    *info,
                  int    *ierr ) {
 
