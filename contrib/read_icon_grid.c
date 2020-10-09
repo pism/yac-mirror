@@ -43,35 +43,13 @@
 
 #include "grid.h"
 #include "utils.h"
+#include "read_grid.h"
 #include "read_icon_grid.h"
 #include "geometry.h"
 
-static void open_icon_file    ( int *ncid, const char *filename);
-
-static void close_icon_file   ( int ncid );
-
-static void get_icon_vertices ( int ncid,
-                                int *vertex_type,  // data type for vertex coordinates
-                                void **vertex_lon, // longitude of vertex coordinates
-                                void **vertex_lat, // latitude of vertex coordinates
-                                size_t *nbr_vertices );
-
-static void get_icon_cell_center ( int ncid,
-                                   int *cell_type,  // data type for cell coordinates
-                                   void **cell_lon, // longitude of cell coordinates
-                                   void **cell_lat, // latitude of cell coordinates
-                                   size_t *nbr_cells );
-
-static void get_icon_cell_mask ( int ncid,
-                                 int *cell_type,  // data type for cell mask
-                                 int **cell_mask, // integer cell mask
-                                 size_t *nbr_cells );
-
-static void get_icon_connect  ( int ncid,
-                                int **vertex_of_cell,
-                                size_t **dimlen );
-
 static void handle_error(int status);
+static int * get_icon_cell_mask( int ncid, size_t nbr_cells );
+static int * get_icon_connect(int ncid, size_t nbr_cells);
 
 void read_part_icon_grid_information(
   const char * filename, int * nbr_vertices, int * nbr_cells,
@@ -230,101 +208,30 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
                                 double ** y_vertices, double ** x_cells,
                                 double ** y_cells, int ** cell_mask) {
 
-   int ncid;
 
-   int * vertex_of_cell;
 
    /* Open file */
-
-   open_icon_file ( &ncid, filename );
+   int ncid;
+   handle_error(nc_open(filename, NC_NOWRITE, &ncid));
 
    /* Get vertex longitudes and latitudes of cells */
-
-   {
-      void * temp_vertex_lon;
-      void * temp_vertex_lat;
-      size_t temp_nbr_vertices;
-      int vertex_type;
-
-      get_icon_vertices ( ncid, &vertex_type, &temp_vertex_lon, &temp_vertex_lat, &temp_nbr_vertices );
-
-      *nbr_vertices = temp_nbr_vertices;
-
-      if (vertex_type == NC_FLOAT) {
-
-         *x_vertices = xmalloc(temp_nbr_vertices * sizeof(**x_vertices));
-         *y_vertices = xmalloc(temp_nbr_vertices * sizeof(**y_vertices));
-
-         for (size_t i = 0; i < temp_nbr_vertices; ++i) {
-
-            (*x_vertices)[i] = ((float*)temp_vertex_lon)[i];
-            (*y_vertices)[i] = ((float*)temp_vertex_lat)[i];
-         }
-         free(temp_vertex_lon);
-         free(temp_vertex_lat);
-      } else {
-         *x_vertices = temp_vertex_lon;
-         *y_vertices = temp_vertex_lat;
-      }
-   }
+   size_t nbr_vertices_;
+   read_coords(ncid, "vlon", "vlat", x_vertices, y_vertices, &nbr_vertices_);
+   *nbr_vertices = (int)nbr_vertices_;
 
    /* Get cell center longitudes and latitudes of cells */
-
-   {
-      void * temp_cell_lon;
-      void * temp_cell_lat;
-      size_t temp_nbr_cells;
-      int cell_type;
-
-      get_icon_cell_center ( ncid, &cell_type, &temp_cell_lon, &temp_cell_lat, &temp_nbr_cells );
-
-      *nbr_cells = temp_nbr_cells;
-
-      if (cell_type == NC_FLOAT) {
-
-         *x_cells = xmalloc(temp_nbr_cells * sizeof(**x_cells));
-         *y_cells = xmalloc(temp_nbr_cells * sizeof(**y_cells));
-
-         for (size_t i = 0; i < temp_nbr_cells; ++i) {
-
-            (*x_cells)[i] = ((float*)temp_cell_lon)[i];
-            (*y_cells)[i] = ((float*)temp_cell_lat)[i];
-         }
-         free(temp_cell_lon);
-         free(temp_cell_lat);
-      } else {
-         *x_cells = temp_cell_lon;
-         *y_cells = temp_cell_lat;
-      }
-   }
+   size_t nbr_cells_;
+   read_coords(ncid, "clon", "clat", x_cells, y_cells, &nbr_cells_);
+   *nbr_cells = (int)nbr_cells_;
 
    /* Get mask of cells */
-
-   {
-      int * temp_cell_mask;
-      size_t temp_nbr_cells;
-      int cell_type;
-
-      get_icon_cell_mask ( ncid, &cell_type, &temp_cell_mask, &temp_nbr_cells );
-
-      *nbr_cells = temp_nbr_cells;
-
-      *cell_mask = temp_cell_mask;
-   }
+   *cell_mask = get_icon_cell_mask ( ncid, *nbr_cells );
 
    /* Get relations between vertices and cells */
-  
-   {
-      size_t * dimlen;
+   int * vertex_of_cell = get_icon_connect(ncid, *nbr_cells);
 
-      get_icon_connect ( ncid, &vertex_of_cell, &dimlen);
-
-      *nbr_cells = dimlen[1];
-
-      free(dimlen);
-   }
-
-   close_icon_file ( ncid );
+   /* Close file */
+   handle_error(nc_close(ncid));
 
    //-------------------------------------------------------------------------//
 
@@ -353,6 +260,12 @@ partition_idx_from_element_idx(unsigned element_idx, unsigned num_elements,
   return (int)((((unsigned long)element_idx) * ((unsigned long)num_partitions) +
                 (unsigned long)num_partitions - 1) /
                ((unsigned long)num_elements));
+}
+
+static void convert_to_rad(int ncid, int varid, double * array, size_t count) {
+
+  if (check_coord_units(ncid, varid))
+    for (size_t i = 0; i < count; ++i) array[i] *= YAC_RAD;
 }
 
 void read_icon_grid_information_parallel(
@@ -396,7 +309,7 @@ void read_icon_grid_information_parallel(
 
     // open file
     int ncid;
-    open_icon_file ( &ncid, filename );
+    handle_error(nc_open(filename, NC_NOWRITE, &ncid));
 
     // get number of cells and vertices
     int dim_id;
@@ -431,18 +344,22 @@ void read_icon_grid_information_parallel(
     handle_error(nc_inq_varid(ncid, "clon", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
                                     &read_num_local_cells, read_cell_lon));
+    convert_to_rad(ncid, varid, read_cell_lon, read_num_local_cells);
     handle_error(nc_inq_varid(ncid, "clat", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
                                     &read_num_local_cells, read_cell_lat));
+    convert_to_rad(ncid, varid, read_cell_lat, read_num_local_cells);
     handle_error(nc_inq_varid(ncid, "cell_sea_land_mask", &varid));
     handle_error(nc_get_vara_int(ncid, varid, &read_local_start_cell,
                                  &read_num_local_cells, read_cell_mask));
     handle_error(nc_inq_varid(ncid, "vlon", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lon));
+    convert_to_rad(ncid, varid, read_vertex_lon, read_num_local_vertices);
     handle_error(nc_inq_varid(ncid, "vlat", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lat));
+    convert_to_rad(ncid, varid, read_vertex_lat, read_num_local_vertices);
     {
       int * buffer = xmalloc(MAX(3*read_num_local_cells,
                                  6*read_num_local_vertices) * sizeof(*buffer));
@@ -472,7 +389,7 @@ void read_icon_grid_information_parallel(
         read_dist_cells_of_vertex[i]--;
     }
 
-    close_icon_file(ncid);
+    handle_error(nc_close(ncid));
   } else {
     read_cell_lon = xmalloc(1 * sizeof(*read_cell_lon));
     read_cell_lat = xmalloc(1 * sizeof(*read_cell_lat));
@@ -1014,7 +931,7 @@ struct basic_grid_data * read_icon_grid_information_parallel2(
 
     // open file
     int ncid;
-    open_icon_file ( &ncid, filename );
+    handle_error(nc_open(filename, NC_NOWRITE, &ncid));
 
     // get number of cells and vertices
     int dim_id;
@@ -1055,9 +972,11 @@ struct basic_grid_data * read_icon_grid_information_parallel2(
     handle_error(nc_inq_varid(ncid, "vlon", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lon));
+    convert_to_rad(ncid, varid, read_vertex_lon, read_num_local_vertices);
     handle_error(nc_inq_varid(ncid, "vlat", &varid));
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lat));
+    convert_to_rad(ncid, varid, read_vertex_lat, read_num_local_vertices);
     {
       int * buffer =
         xmalloc(
@@ -1097,7 +1016,7 @@ struct basic_grid_data * read_icon_grid_information_parallel2(
         if (read_dist_edge_vertices[i] > 0) read_dist_edge_vertices[i]--;
     }
 
-    close_icon_file(ncid);
+    handle_error(nc_close(ncid));
   } else {
     read_vertex_lon = xmalloc(1 * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(1 * sizeof(*read_vertex_lat));
@@ -1556,353 +1475,85 @@ struct basic_grid_data * read_icon_grid (char * filename) {
   return grid;
 }
 
-static void open_icon_file (int *ncid, const char *filename) {
+/* ---------------------------------------------------------------- */
 
-  int id, status;
+static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
 
-  /* open netCDF dataset */
+  // get variable id
+  int mask_id;
+  handle_error(nc_inq_varid (ncid, "cell_sea_land_mask", &mask_id));
 
-  status = nc_open(filename, NC_NOWRITE, &id);
-  if (status != NC_NOERR) handle_error(status);
+  // check number of dimension (has to be 1)
+  int ndims;
+    handle_error(nc_inq_varndims(ncid, mask_id, &ndims));
+  if (ndims != 1)
+    yac_internal_abort_message(
+      "ERROR(get_icon_cell_mask): mask array has more than one dimension",
+      __FILE__, __LINE__);
 
-  *ncid = id;
+  // get id of dimension
+  int dimid;
+  handle_error(nc_inq_vardimid(ncid, mask_id, &dimid));
 
+  // check size of mask (has to be equal to nbr_cells)
+  size_t dimlen;
+  handle_error(nc_inq_dimlen(ncid, dimid, &dimlen));
+  if (dimlen != nbr_cells)
+    yac_internal_abort_message(
+      "ERROR(get_icon_cell_mask): invalid size of mask array",
+      __FILE__, __LINE__);
+
+  // check mask type (has to be NC_INT)
+  nc_type mask_type;
+  handle_error(nc_inq_vartype(ncid, mask_id, &mask_type));
+  if (mask_type != NC_INT)
+    yac_internal_abort_message(
+      "ERROR(get_icon_cell_mask): invalid mask type",
+      __FILE__, __LINE__);
+
+  // get and return mask
+  int * cell_mask = xmalloc(nbr_cells * sizeof(*cell_mask));
+  handle_error(nc_get_var_int (ncid, mask_id, cell_mask));
+  return cell_mask;
 }
 
 /* ---------------------------------------------------------------- */
 
-static void close_icon_file (int ncid) {
+static int * get_icon_connect(int ncid, size_t nbr_cells) {
 
-   int status;
-
-  /* close netCDF dataset */
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
-/* ---------------------------------------------------------------- */
-
-static void get_icon_vertices ( int ncid,
-                                int  *vertex_type,
-                                void **vertex_lon,
-                                void **vertex_lat,
-                                size_t *nbr_vertices ) {
-
-  int status;
-
-  int glat_id;                        // Various NetCDF IDs
-  int glon_id;
-
-  int glon_ndims;                     // number of dimensions in file
-  int glat_ndims;
-
-  int glon_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-  int glat_dimids[NC_MAX_VAR_DIMS];
-
-  nc_type glon_type;                  // variable type
-  nc_type glat_type;
-
-  int nbr_atts;                     // number of attributes
-
-  status = nc_inq_varid (ncid, "vlon", &glon_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid (ncid, "vlat", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  /* Allocate memory to read in coordinates */
-
-  if ( glon_type != glat_type ) {
-    exit(EXIT_FAILURE);
-  }
-
-  if (glon_ndims != 1 || glat_ndims != 1) {
-    exit(EXIT_FAILURE);
-  }
-
-  /* get size of arrays */
-
-  size_t dimlen_lat; // dimension size for latitude
-  size_t dimlen_lon; // dimension size for longitude
-
-  status = nc_inq_dimlen(ncid, *glon_dimids, &dimlen_lon);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_dimlen(ncid, *glat_dimids, &dimlen_lat);
-  if (status != NC_NOERR) handle_error(status);
-
-  if (dimlen_lon != dimlen_lat)
-    exit(EXIT_FAILURE);
-
-  *nbr_vertices = dimlen_lon;
-
-  /* read center coordinates and convert radians into degrees */
-
-  size_t start = 0;
-
-  switch(glon_type) {
-
-  case NC_FLOAT:
-
-    *vertex_lon = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
-    *vertex_lat = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
-
-    status = nc_get_vara (ncid, glon_id, &start, nbr_vertices, (*vertex_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara (ncid, glat_id, &start, nbr_vertices, (*vertex_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  case NC_DOUBLE:
-
-    *vertex_lon = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
-    *vertex_lat = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
-
-    status = nc_get_vara_double (ncid, glon_id, &start, nbr_vertices, (*vertex_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara_double (ncid, glat_id, &start, nbr_vertices, (*vertex_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  default:
-
-    exit(EXIT_FAILURE);
-
-  }
-
-  *vertex_type = glon_type;
-}
-
-/* ---------------------------------------------------------------- */
-
-static void get_icon_cell_center ( int ncid,
-                                   int  *cell_type,
-                                   void **cell_lon,
-                                   void **cell_lat,
-                                   size_t *nbr_cells ) {
-
-  int status;
-
-  int glat_id;                        // Various NetCDF IDs
-  int glon_id;
-
-  int glon_ndims;                     // number of dimensions in file
-  int glat_ndims;
-
-  int glon_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-  int glat_dimids[NC_MAX_VAR_DIMS];
-
-  nc_type glon_type;                  // variable type
-  nc_type glat_type;
-
-  int nbr_atts;                       // number of attributes
-
-  status = nc_inq_varid (ncid, "clon", &glon_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid (ncid, "clat", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  /* Allocate memory to read in coordinates */
-
-  if ( glon_type != glat_type ) {
-    exit(EXIT_FAILURE);
-  }
-
-  if (glon_ndims != 1 || glat_ndims != 1) {
-    exit(EXIT_FAILURE);
-  }
-
-  /* get size of arrays */
-
-  size_t dimlen_lat; // dimension size for latitude
-  size_t dimlen_lon; // dimension size for longitude
-
-  status = nc_inq_dimlen(ncid, *glon_dimids, &dimlen_lon);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_dimlen(ncid, *glat_dimids, &dimlen_lat);
-  if (status != NC_NOERR) handle_error(status);
-
-  if (dimlen_lon != dimlen_lat)
-    exit(EXIT_FAILURE);
-
-  *nbr_cells = dimlen_lon;
-
-  /* read center coordinates and convert radians into degrees */
-
-  size_t start = 0;
-
-  switch(glon_type) {
-
-  case NC_FLOAT:
-
-    *cell_lon = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
-    *cell_lat = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
-
-    status = nc_get_vara (ncid, glon_id, &start, nbr_cells, (*cell_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara (ncid, glat_id, &start, nbr_cells, (*cell_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  case NC_DOUBLE:
-
-    *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
-    *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
-
-    status = nc_get_vara_double (ncid, glon_id, &start, nbr_cells, (*cell_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara_double (ncid, glat_id, &start, nbr_cells, (*cell_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  default:
-
-    exit(EXIT_FAILURE);
-
-  }
-
-  *cell_type = glon_type;
-}
-
-/* ---------------------------------------------------------------- */
-
-static void get_icon_cell_mask ( int ncid,
-                                 int  *cell_type,
-                                 int **cell_mask,
-                                 size_t *nbr_cells ) {
-
-  int status;
-
-  int mask_id;                        // Various NetCDF IDs
-  int mask_ndims;                     // number of dimensions in file
-  int mask_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-
-  nc_type mask_type;                  // variable type
-
-  int nbr_atts;                       // number of attributes
-
-  status = nc_inq_varid (ncid, "cell_sea_land_mask", &mask_id);
-
-if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, mask_id, 0, &mask_type, &mask_ndims, mask_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  /* Allocate memory to read in coordinates */
-
-  if (mask_ndims != 1) exit(EXIT_FAILURE);
-
-  /* get size of arrays */
-
-  size_t dimlen_mask; // dimension size for latitude
-
-  status = nc_inq_dimlen(ncid, *mask_dimids, &dimlen_mask);
-  if (status != NC_NOERR) handle_error(status);
-
-  *nbr_cells = dimlen_mask;
-
-  /* read cell mask */
-
-  size_t start = 0;
-
-  switch(mask_type) {
-
-  case NC_INT:
-
-    *cell_mask = (int * ) xmalloc ( *nbr_cells * sizeof ( int ) );
-
-    status = nc_get_vara_int (ncid, mask_id, &start, nbr_cells, (*cell_mask));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  default:
-
-    exit(EXIT_FAILURE);
-
-  }
-
-  *cell_type = mask_type;
-}
-
-/* ---------------------------------------------------------------- */
-
-static void get_icon_connect ( int ncid, int **vertex_of_cell, size_t **dimlen ) {
-
-  int status;
-  
+  // get variable id
   int conn_id;
-  int conn_ndims;
-  int conn_dimids[NC_MAX_VAR_DIMS];
-  nc_type conn_type;
+  handle_error(nc_inq_varid(ncid, "vertex_of_cell", &conn_id));
 
-  int nbr_atts;                     // number of attributes
+  // check number of dimension (has to be 1)
+  int ndims;
+    handle_error(nc_inq_varndims(ncid, conn_id, &ndims));
+  if (ndims != 2)
+    yac_internal_abort_message(
+      "ERROR(get_icon_connect): connectivity array has invalid number of "
+      "dimensions", __FILE__, __LINE__);
 
-  status = nc_inq_varid (ncid, "vertex_of_cell", &conn_id);
-  if (status != NC_NOERR) handle_error(status);
+  // get ids of dimensions
+  int dimids[2];
+  handle_error(nc_inq_vardimid(ncid, conn_id, dimids));
 
-  status = nc_inq_var (ncid, conn_id, 0, &conn_type, &conn_ndims, conn_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
+  // check size of dimensions
+  size_t dimlen;
+  handle_error(nc_inq_dimlen(ncid, dimids[0], &dimlen));
+  if (dimlen != 3)
+    yac_internal_abort_message(
+      "ERROR(get_icon_connect): invalid size of first dimension of "
+      "connectivity array (has to be 3)", __FILE__, __LINE__);
+  handle_error(nc_inq_dimlen(ncid, dimids[1], &dimlen));
+  if (dimlen != nbr_cells)
+    yac_internal_abort_message(
+      "ERROR(get_icon_connect): invalid size of second dimension of "
+      "connectivity array (has to be nbr_cells)", __FILE__, __LINE__);
 
-  /* get size of arrays */
-
-  size_t *start;
-  size_t *count;
-
-  start = ( size_t * ) xmalloc ( conn_ndims * sizeof (size_t) );
-  count = ( size_t * ) xmalloc ( conn_ndims * sizeof (size_t) );
-
-  *dimlen = ( size_t * ) xmalloc ( conn_ndims * sizeof (size_t) );
-
-  int length = 1;
-
-  int i;
-
-  for ( i = 0; i < conn_ndims; i++ ) {
-
-    start[i] = 0;
-
-    status = nc_inq_dimlen(ncid, conn_dimids[i], &count[i]);
-    if (status != NC_NOERR) handle_error(status);
-
-    length = length * count[i];
-    (*dimlen)[i] = count[i];
-
-  }
-
-  /* read connectivity */
-
-  *vertex_of_cell = ( int *) xmalloc ( length * sizeof ( int ) );
-
-  status = nc_get_vara_int(ncid, conn_id, start, count, (*vertex_of_cell));
-  if (status != NC_NOERR) handle_error(status);
-
-  free (start);
-  free (count);
-
+  // get and return connectivity array
+  int * vertex_of_cell = xmalloc(3 * nbr_cells * sizeof(*vertex_of_cell));
+  handle_error(nc_get_var_int (ncid, conn_id, vertex_of_cell));
+  return vertex_of_cell;
 }
 
 void delete_icon_grid_data( int ** cell_mask,
