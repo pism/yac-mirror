@@ -742,7 +742,7 @@ subroutine yac_fset_lmask ( is_valid,     &
 
      function yac_get_points_size ( points_id ) &
     &      result ( points_size )             &
-    &      bind ( c, name='yac_get_grid_size' )
+    &      bind ( c, name='yac_get_points_size' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_size_t
 
