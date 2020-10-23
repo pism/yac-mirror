@@ -1,0 +1,20 @@
+/*! @page glossary Glossary
+
+<dl>
+        <dt>grid</dt>
+        <dd>entity under which all relevant information of the grid is collected.</dd>
+</dl>
+
+<dt><dl>
+        <dt>points</dt>
+        <dd>geographical positions where physical quantities are located</dd>
+</dl>
+</dt>
+
+<dt><dl>
+        <dt>elements</dt>
+        <dd>or cells, can be considered as the control volume around a point.</dd>
+</dl>
+</dt>
+
+*/

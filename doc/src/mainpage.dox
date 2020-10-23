@@ -17,10 +17,11 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
 - @ref license
 - @ref availability
 - @ref rationale
-- @ref design
+- @ref version_info
+- <b>User Interfaces</b>
+- @ref overview
 - @ref cinterface 
 - @ref finterface 
-- @ref version_info
 - <b>Configuration</b>
   - @ref configuration
   - @ref gui_doc

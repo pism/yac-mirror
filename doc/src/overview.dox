@@ -1,0 +1,105 @@
+/*! @page overview Overview
+
+<p>The coupling and associated tasks can be grouped into four different phases, the
+initialisation and definition phase; the neighbourhood search and calculation of
+interpolation weights; the data exchange; and the finalisation of the coupling.</p>
+
+<p>In the initialisation phase the grids and coupling fields are defined by the user
+via the user interfaces. The initialisation and definition phase is terminated with
+a single command which at the same time invokes the neighbourhood search and
+calculation of weights. The data exchange consists of pairs of calls to send and
+receive routines while the end of the coupling is announced with a single finalising
+call.</p>
+
+<p>The coupling configuration, e.g. the definition of exchange timesteps or the interpolation
+method that shall be applied for a data exchange is specified in an xml configuration file.</p>
+
+<p>We use the git version control system, inline Doxygen documentation, and autoconf
+for the configuration management.</p>
+
+<p>YAC is programmed in C, user interfaces to Fortran (prefix <em>yac_f</em>) and
+C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
+the ISO-C standard.</p>
+
+<dl>
+   <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
+   <dd>
+        \ref yac_cinit                       <br />
+        \ref yac_cdef_comp                   <br />
+        \ref yac_cdef_comps                  <br />
+        \ref yac_cdef_datetime               <br />
+        \ref yac_cget_localcomm              <br />
+        \ref yac_cdef_grid_reg2d             <br />
+        \ref yac_cdef_grid_unstruct          <br />
+        \ref yac_cdef_points_reg2d           <br />
+        \ref yac_cdef_points_unstruct        <br />
+        \ref yac_cset_core_mask              <br />
+        \ref yac_cset_mask                   <br />
+        \ref yac_cset_global_index           <br />
+        \ref yac_cdef_field                  <br />
+        \ref yac_csearch                     <br />
+        \ref yac_cput                        <br />
+        \ref yac_cget                        <br />
+        \ref yac_cfinalize                   <br />
+        \ref yac_get_grid_size               <br />
+        \ref yac_get_points_size             <br />
+        \ref yac_cget_nbr_fields             <br />
+        \ref yac_cget_field_ids              <br />
+        \ref yac_cget_field_id_from_name     <br />
+        \ref yac_cget_field_name_from_id     <br />
+        \ref yac_cget_role_of_field_by_id    <br />
+        \ref yac_cget_role_of_field_by_name  <br />
+        \ref yac_cget_coupling_timestep_id   <br />
+        \ref yac_cget_coupling_timestep_name <br />
+        \ref yac_cget_model_timestep_id      <br />
+        \ref yac_cget_model_timestep_name    <br />
+        \ref yac_cget_pair_rootcomm          <br />
+        \ref yac_redirstdout                 <br />
+        \ref yac_abort_message               <br />
+   </dd>
+</dl>
+
+<dl>
+   <dt style="text-decoration: underline;">Fortran User Interface in yac_finterface.f90 and mo_yac_finterface.f90</dt>
+   <dd>
+        \ref yac_finit                                                         <br />
+        \ref yac_fdef_comp                                                     <br />
+        \ref yac_fdef_comps                                                    <br />
+        \ref yac_fdef_datetime                                                 <br />
+        \ref yac_fget_localcomm                                                <br />
+        \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"              <br />
+        \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"          <br />
+        \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"    <br />
+        \ref yac_fset_global_index                                             <br />
+        \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"              <br />
+        \ref yac_fget_field_ids                                                <br />
+        \ref yac_fdef_field                                                    <br />
+        \ref yac_fsearch                                                       <br />
+        \ref mo_yac_finterface::yac_fput "yac_fput (*)"                        <br />
+        \ref mo_yac_finterface::yac_fget "yac_fget (*)"                        <br />
+        \ref yac_ffinalize                                                     <br />
+        \ref yac_fget_field_ids                                                <br />
+        \ref yac_fget_nbr_fields                                               <br />
+        \ref yac_fget_field_id_from_name                                       <br />
+        \ref yac_fget_field_name_from_id                                       <br />
+        \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"         <br />
+        \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"       <br />
+        \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)" <br />
+        \ref yac_fget_pair_rootcomm                                            <br />
+        \ref yac_redirstdout                                                   <br />
+        \ref yac_abort_message                                                 <br />
+   </dd>
+</dl>
+
+Functions marked with (*) are overloaded with respect to the data type. See
+\ref mo_yac_finterface.f90 for details.
+
+The user interface is detailed in the Doxygen documentation which is not repeated here.
+Rather we provide a brief explanation of the vocabulary that we use in the code which
+may also help to understand to basic concept behind YAC and how to implement the user
+interface in the application code.
+
+The GUI come with its own documentation available in the local distribution or
+repository under gui/doc/index.html.
+
+*/
