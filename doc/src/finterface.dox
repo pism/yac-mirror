@@ -6,11 +6,11 @@
    - \ref yac_fdef_comps
    - \ref yac_fdef_datetime
    - \ref yac_fget_localcomm
-   - \ref yac_fdef_subdomain
-   - \ref yac_fconnect_subdomains
+   - \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
    - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
-   - \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"
-   - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
+   - \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"
+   - \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_coremask (*)"
+   - \ref yac_fset_global_index
    - \ref yac_fdef_field
    - \ref yac_fget_nbr_fields
    - \ref yac_fget_field_ids
@@ -45,7 +45,7 @@
   CHARACTER(LEN=YAC_MAX_CHARLEN) :: xml_filename
   CHARACTER(LEN=YAC_MAX_CHARLEN) :: xsd_filename
   ...
-  xml_filename = "coupling_aquaplanet.xml"
+  xml_filename = "coupling.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 \endcode
@@ -90,8 +90,8 @@ Both arguments are optional:
 
   comp_names(1) = 'Ocean'
   comp_names(2) = 'Atmosphere'
-  CALL yac_fdef_comp ( comp_names,  &                ! [IN]
-                       2,                            ! [IN]
+  CALL yac_fdef_comp ( 2,           &                ! [IN]
+                       comp_names,  &                ! [IN]
                        comp_ids )                    ! [OUT]
 \endcode
 
@@ -123,57 +123,44 @@ Now, we have the possibility to redirect the standard out and standard error out
   CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
 \endcode
 
-\subsection FDefDomain Domain Definition
 
-For each component an arbitray number of grid can be defined. Each
-grid is identified be a unique name and can be composed of different
-subdomains. First, the subdomains have to be defined for a particular
-grid
+
+\subsection FDefGrid Grid Definition
+
+For each grid the geographical information about the elements (or
+cells) needs to be provided. The geographical positions of the
+vertices have to be provided in a simple list, x_vertices(n) and
+y_vertices(n) contain the longitude and latitude of vertex n. For each
+cell information has to be provied about the connectivity, i.e. which
+vertices have to be taken to form a particular cell. The example here
+is given for an unstructured grid. For further option see the interface
+description in \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)".
+
+The grid_id is returned.
 
 \code
-  INTEGER, PARAMETER             :: nbr_subdomains = ...
-  INTEGER                        :: subdomain_ids(nbr_subdomains)
   CHARACTER(LEN=YAC_MAX_CHARLEN) :: grid_name
 
-  grid_name = 'CellGrid'
-
-  DO i = 1, nbr_subdomains
-     CALL yac_fdef_subdomain ( comp_id,    &         ! [IN]
-                               grid_name,  &         ! [IN]
-                               subdomain_ids(i) )    ! [OUT]
-  ENDDO
-\endcode
-
-
-
-\subsection FDefElements Element Definition
-
-For each subdomain with subdomain_id the geographical information
-about the elements (or cells) needs to be provided. The geographical
-positions of the vertices have to be provided in a simple list,
-x_vertices(n) and y_vertices(n) contain the longitude and latitude of
-vertex n. For each cell information has to be provied about the
-connectivity, i.e. which vertices have to be taken to form a
-particular cell.
-
-\code
   INTEGER, PARAMETER :: nbr_vertices = 20
   INTEGER, PARAMETER :: nbr_cells    = 5
 
-  INTEGER            :: subdomain_id
+  INTEGER            :: grid_id
   INTEGER            :: nbr_vertices_per_cell(nbr_cells)
   INTEGER            :: cell_to_vertex(nbr_cells,nbr_vertices)
 
   DOUBLE PRECISION   :: x_vertices(nbr_vertices)
   DOUBLE PRECISION   :: y_vertices(nbr_vertices)
 
-  CALL yac_fdef_elements ( subdomain_id,          &
-                           nbr_vertices,          &
-                           nbr_cells,             &
-                           nbr_vertices_per_cell, &
-                           x_vertices,            &
-                           y_vertices,            &
-                           cell_to_vertex )
+  grid_names = 'ocean_grid'
+
+  CALL yac_fdef_grid ( grid_name,             &
+                       nbr_vertices,          &
+                       nbr_cells,             &
+                       nbr_vertices_per_cell, &
+                       x_vertices,            &
+                       y_vertices,            &
+                       cell_to_vertex,        &
+		       grid_id )
 \endcode
 
 
@@ -182,7 +169,9 @@ particular cell.
 If data do not represent values of the complete cell it is possible to
 define sets of points for each subdomain. Here we specify points at
 some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
-\ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE)
+\ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE). The example provided
+here is for unstructured grids. For further option see the interface
+description in \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)".
 
 \code
   INTEGER, PARAMETER :: nbr_points = 5
@@ -192,7 +181,7 @@ some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
   DOUBLE PRECISION   :: x_points(nbr_points)
   DOUBLE PRECISION   :: y_points(nbr_points)
 
-  CALL yac_fdef_points ( subdomain_id,      &  ! [IN]
+  CALL yac_fdef_points ( grid_id,           &  ! [IN]
                          nbr_points,        &  ! [IN]
                          YAC_LOCATION_CELL, &  ! [IN]
                          x_points,          &  ! [IN]
@@ -202,10 +191,9 @@ some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
 
 
 
-The decomposition information is set. In this example, glb_index contains
-the global cell index. If the ith cell is halo cell owner_local will store
-the MPI rank of the owner of this particular cell. All cell which belong
-to the calling process are flag with -1.  
+\subsection FSetDecomp Decomposition information
+
+In this example, glb_index contains the global cell index.
 
 \code
   DO i = 1, nbr_cells
@@ -213,46 +201,43 @@ to the calling process are flag with -1.
      owner_local(i) = -1
   ENDDO
 
-  CALL yac_fdef_index_location (   &
-       & subdomain_id,             &
-       & nbr_cells,                &
-       & YAC_LOCATION_CELL,        &
-       & glb_index,                &
-       & owner_local )
+  CALL yac_fset_global_index (     &
+      & glb_index,                 &
+      & YAC_LOCATION_CELL,         &
+      & grid_id )
+
 \endcode
 
+With yac_fset_core_mask we flag all inner cell as valid. These are all
+cells of the compute domain excluding the halo and other dummy cells.
 
-
-Next, the subdomains have to be grouped together to form the local domain
+The core mask can be specified as LOGICAL or INTEGER.
+See also \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"
 
 \code
-  CALL yac_fconnect_subdomains ( nbr_subdomains,     ! [IN]
-                                 subdomain_ids,      ! [IN]
-                                 domain_id )         ! [OUT]
+    CALL yac_fset_core_mask ( &
+      & is_core,             &
+      & YAC_LOCATION_CELL,    &
+      & grid_id )
 \endcode
 
 
-\subsection FDefMask Definition of Masks
+
+\subsection FSetMask Definition of Masks
 
 In order to mask out a certain set of points or cells two subroutine
 calls are available. The mask should have the same size as the number
 of points of cells and thus flag each point or cell as either
-.true. or .false.
+.true. or .false. If the cell shall not be considered is_valid has to be
+.FALSE. for this cell. is_valid can also be provided as integer array,
+false cells have to be set to 0 in this case.
 
 \code
-  INTEGER            :: nbr_points
-  INTEGER            :: nbr_cells
-  logical            :: cell_lmask(nbr_cells)
-  logical            :: point_lmask(nbr_points)
-  INTEGER            :: mask_id
+  LOGICAL       :: is_valid (nbr_cells)
 
-  CALL yac_fdef_cell_mask ( nbr_cells,    &    ! [IN]
-                            cell_lmask,   &    ! [IN]
-                            mask_id )          ! [OUT]
+  CALL yac_fset_mask ( is_valid,     &    ! [IN]
+                       point_id )         ! [IN]
 
-  CALL yac_fdef_point_mask( nbr_points,   &    ! [IN]
-                            point_lmask,  &    ! [IN]
-                            mask_id )          ! [OUT]
 \endcode
 
 
@@ -262,10 +247,9 @@ of points of cells and thus flag each point or cell as either
 \code
   CALL yac_fdef_field ( field_name,               &    ! [IN]
                         comp_id,                  &    ! [IN]
-                        domain_id,                &    ! [IN]
+                        grid_id,                  &    ! [IN]
                         point_ids,                &    ! [IN]
-                        mask_ids,                 &    ! [IN]
-                        num_points_per_subdomain, &    ! [IN]
+                        num_point_sets,           &    ! [IN]
                         field_id )                     ! [OUT]
 \endcode
 
@@ -303,6 +287,8 @@ The functions for sending and receiving data are overloaded w.r.t. the
 data type of the send and receive fields. Thus, send_field and
 recv_field can be either of type REAL or DOUBLE PRECISION.
 
+See also \ref mo_yac_finterface::yac_fput "yac_fput (*)".
+
 The sending is implemented using non-blocking MPI function calls. Thus,
 the routine returns even if the data have not been transfered to the
 receiver. The data are buffered internally and the user is free to
@@ -312,7 +298,6 @@ reuse the send_field buffer for a next message.
   INTEGER, PARAMETER :: nbr_hor_points  = 512
   INTEGER, PARAMETER :: collection_size =   4
   INTEGER, PARAMETER :: nbr_pointsets   =   1
-  INTEGER, PARAMETER :: nbr_subdomains  =   2
 
   INTEGER :: field_id
   INTEGER :: ierror
@@ -323,7 +308,6 @@ reuse the send_field buffer for a next message.
                   nbr_hor_points,   &    ! [IN]
                   collection_size,  &    ! [IN]
                   nbr_pointsets,    &    ! [IN]
-                  nbr_subdomains,   &    ! [IN]
                   send_field,       &    ! [IN]
                   info,             &    ! [OUT]
                   ierror )               ! [OUT]
@@ -333,10 +317,11 @@ The receiving is implemented using so-called blocking MPI
 functions. Thus, yac_fput will only return if a message has been
 received.
 
+See also \ref mo_yac_finterface::yac_fget "yac_fget (*)".
+
 \code
   INTEGER, PARAMETER :: nbr_hor_points  = 1024
   INTEGER, PARAMETER :: collection_size =    3
-  INTEGER, PARAMETER :: nbr_subdomains  =    2
 
   INTEGER :: field_id
   INTEGER :: info
@@ -347,8 +332,6 @@ received.
   CALL yac_fget ( field_id,         &    ! [IN]
                   nbr_hor_points,   &    ! [IN]
                   collection_size,  &    ! [IN]
-                  nbr_pointsets,    &    ! [IN]
-                  nbr_subdomains,   &    ! [IN]
                   recv_field,       &    ! [OUT]
                   info,             &    ! [OUT]
                   ierror )               ! [OUT]
