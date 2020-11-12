@@ -1,5 +1,5 @@
 /**
- * @file test_interp_method_nnn_parallel.c
+ * @file test_interp_method_rbf_parallel.c
  *
  * @copyright Copyright  (C)  2020 DKRZ, MPI-M
  *
