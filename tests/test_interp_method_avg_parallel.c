@@ -87,7 +87,7 @@ int main(void) {
   {// Test 1a
    // linear point interpolation (fixed is backup) with two source processes and a
    // single target process the source fields have two struct points per grid
-   // (the test check how the interpolation methods handle NULL target coordinates )
+   // (the test checks how the interpolation methods handle NULL target coordinates )
 
     // the global grid is a 4x2 grid:
     //       08--14--09--15--10--16--11
@@ -308,6 +308,438 @@ int main(void) {
 
         if (is_tgt)
           for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-9)
+              PUT_ERR("wrong interpolation result");
+
+        free(src_field);
+        free(tgt_field);
+        free(ref_tgt_field);
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_data_delete(grid_data);
+  }
+
+  {// Test 3
+   // linear distance weighted (no partial coverage) point interpolation
+   // with two source processes and a single target process
+
+    // the global grid is a 4x4 grid:
+    //       12--21--13--22--14--23--15
+    //       |       |       |       |
+    //       15  06  17  07  19  08  20
+    //       |       |       |       |
+    //       08--14--09--16--10--18--11
+    //       |       |       |       |
+    //       08  03  10  04  12  05  13
+    //       |       |       |       |
+    //       04--07--05--09--06--11--07
+    //       |       |       |       |
+    //       01  00  03  01  05  02  06
+    //       |       |       |       |
+    //       00--00--01--02--02--04--03
+    //
+    // source mask:
+    //       0-------1-------1-------0
+    //       |       |       |       |
+    //       |       |       |       |
+    //       |       |       |       |
+    //       1-------1-------1-------1
+    //       |       |       |       |
+    //       |       |       |       |
+    //       |       |       |       |
+    //       1-------1-------1-------1
+    //       |       |       |       |
+    //       |       |       |       |
+    //       |       |       |       |
+    //       0-------1-------1-------0
+    //
+    //---------------
+    // setup
+    //---------------
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][4] = {{0.0,1.0,2.0,3.0}, {0.0,1.0,2.0,3.0}};
+    double coordinates_y[2][4] = {{0.0,1.0,2.0,3.0}, {0.0,1.0,2.0,3.0}};
+    size_t const num_cells[2][2] = {{3,3}, {3,3}};
+    size_t local_start[2][2][2] = {{{0,0},{1,0}}, {{0,0}}};
+    size_t local_count[2][2][2] = {{{2,3},{2,3}}, {{3,3}}};
+    int global_src_mask[16] = {0, 1, 1, 0,
+                               1, 1, 1, 1,
+                               1, 1, 1, 1,
+                               0, 1, 1, 0};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+
+    struct basic_grid_data * grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    int grid_id[2] = {0, 1};
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grid_data, grid_id[is_tgt],
+                             &basic_grid_data_empty, grid_id[is_tgt^1],
+                             MPI_COMM_WORLD);
+
+    int local_src_mask[16];
+    if (!is_tgt)
+      for (size_t i = 0; i < grid_data->num_vertices; ++i)
+        local_src_mask[i] = global_src_mask[grid_data->vertex_ids[i]];
+    double cell_coordinates_x[3] = {0.75,1.75,2.75};
+    double cell_coordinates_y[3] = {0.75,1.75,2.75};
+    double cell_coordinates[9][3];
+    for (int i = 0, k = 0; i < 3; ++i)
+      for (int j = 0; j < 3; ++j, ++k)
+        LLtoXYZ_deg(
+          cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
+    struct interp_field src_fields[] =
+      {{.location = CORNER, .coordinates = NULL, .mask = local_src_mask}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates = cell_coordinates, .mask = NULL};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(DIST, 0),
+       yac_interp_method_fixed_new(-1.0), NULL};
+
+    struct interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    enum interp_weights_reorder_type reorder_type[2] =
+      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+
+    for (size_t i = 0; i < 2; ++i) {
+
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+
+      // check generated interpolation
+      {
+        double * src_field = NULL;
+        double ** src_fields = &src_field;
+        double * tgt_field = NULL;
+        double * ref_tgt_field = NULL;
+        double ref_global_tgt_field[9] =
+          {-1.0,//0.14963* 0.0 + 0.20075*( 1.0+ 4.0) + 0.44888* 5.0,
+           0.14963* 1.0 + 0.20075*( 2.0+ 5.0) + 0.44888* 6.0,
+           -1.0,//0.14963* 2.0 + 0.20075*( 3.0+ 6.0) + 0.44888* 7.0,
+           0.14963* 4.0 + 0.20075*( 5.0+ 8.0) + 0.44888* 9.0,
+           0.14963* 5.0 + 0.20075*( 6.0+ 9.0) + 0.44888*10.0,
+           0.14963* 6.0 + 0.20075*( 7.0+10.0) + 0.44888*11.0,
+           -1.0,//0.14963* 8.0 + 0.20075*( 9.0+12.0) + 0.44888*13.0,
+           0.14963* 9.0 + 0.20075*(10.0+13.0) + 0.44888*14.0,
+          -1.0};//0.14963*10.0 + 0.20075*(11.0+14.0) + 0.44888*15.0};
+
+        if (is_tgt) {
+          tgt_field = xmalloc(grid_data->num_vertices * sizeof(*tgt_field));
+          ref_tgt_field = xmalloc(grid_data->num_vertices * sizeof(*ref_tgt_field));
+          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            ref_tgt_field[i] = ref_global_tgt_field[grid_data->vertex_ids[i]];
+        } else {
+          src_field = xmalloc(grid_data->num_vertices * sizeof(*src_field));
+          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            src_field[i] = (double)(grid_data->vertex_ids[i]);
+        }
+
+        yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+        if (is_tgt)
+          for (size_t i = 0; i < grid_data->num_cells; ++i)
+            if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-3)
+              PUT_ERR("wrong interpolation result");
+
+        free(src_field);
+        free(tgt_field);
+        free(ref_tgt_field);
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_data_delete(grid_data);
+  }
+
+  {// Test 4
+   // linear distance weighted (with partial coverage) point interpolation
+   // with two source processes and a single target process
+
+    // the global grid is a 4x4 grid:
+    //       12--21--13--22--14--23--15
+    //       |       |       |       |
+    //       15  06  17  07  19  08  20
+    //       |       |       |       |
+    //       08--14--09--16--10--18--11
+    //       |       |       |       |
+    //       08  03  10  04  12  05  13
+    //       |       |       |       |
+    //       04--07--05--09--06--11--07
+    //       |       |       |       |
+    //       01  00  03  01  05  02  06
+    //       |       |       |       |
+    //       00--00--01--02--02--04--03
+    //
+    // source mask:
+    //       0-------1-------1-------0
+    //       |       |       |       |
+    //       |       |       |       |
+    //       |       |       |       |
+    //       1-------0-------1-------1
+    //       |       |       |       |
+    //       |       |       |       |
+    //       |       |       |       |
+    //       1-------1-------0-------0
+    //       |       |       |       |
+    //       |       |       |       |
+    //       |       |       |       |
+    //       0-------1-------0-------0
+    //
+    //---------------
+    // setup
+    //---------------
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][4] = {{0.0,1.0,2.0,3.0}, {0.0,1.0,2.0,3.0}};
+    double coordinates_y[2][4] = {{0.0,1.0,2.0,3.0}, {0.0,1.0,2.0,3.0}};
+    size_t const num_cells[2][2] = {{3,3}, {3,3}};
+    size_t local_start[2][2][2] = {{{0,0},{1,0}}, {{0,0}}};
+    size_t local_count[2][2][2] = {{{2,3},{2,3}}, {{3,3}}};
+    int global_src_mask[16] = {0, 1, 0, 0,
+                               1, 1, 0, 0,
+                               1, 0, 1, 1,
+                               0, 1, 1, 0};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+
+    struct basic_grid_data * grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    int grid_id[2] = {0, 1};
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grid_data, grid_id[is_tgt],
+                             &basic_grid_data_empty, grid_id[is_tgt^1],
+                             MPI_COMM_WORLD);
+
+    int local_src_mask[16];
+    if (!is_tgt)
+      for (size_t i = 0; i < grid_data->num_vertices; ++i)
+        local_src_mask[i] = global_src_mask[grid_data->vertex_ids[i]];
+    double cell_coordinates_x[3] = {0.75,1.75,2.75};
+    double cell_coordinates_y[3] = {0.75,1.75,2.75};
+    double cell_coordinates[9][3];
+    for (int i = 0, k = 0; i < 3; ++i)
+      for (int j = 0; j < 3; ++j, ++k)
+        LLtoXYZ_deg(
+          cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
+    struct interp_field src_fields[] =
+      {{.location = CORNER, .coordinates = NULL, .mask = local_src_mask}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates = cell_coordinates, .mask = NULL};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(DIST, 1),
+       yac_interp_method_fixed_new(-1.0), NULL};
+
+    struct interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    enum interp_weights_reorder_type reorder_type[2] =
+      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+
+    for (size_t i = 0; i < 2; ++i) {
+
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+
+      // check generated interpolation
+      {
+        double * src_field = NULL;
+        double ** src_fields = &src_field;
+        double * tgt_field = NULL;
+        double * ref_tgt_field = NULL;
+        double inv_dist_a = sqrt(8.0);
+        double inv_dist_b = sqrt(8.0/5.0);
+        double inv_dist_c = sqrt(8.0/9.0);
+        double ref_global_tgt_field[9] =
+          {(inv_dist_b*( 1.0+ 4.0) + inv_dist_a* 5.0)/(inv_dist_a + 2.0 * inv_dist_b),
+           (inv_dist_c* 1.0 + inv_dist_b* 5.0)/(inv_dist_b + inv_dist_c),
+           -1.0,
+           (inv_dist_c* 4.0 + inv_dist_b*( 5.0+ 8.0))/(2.0 * inv_dist_b + inv_dist_c),
+           (inv_dist_c* 5.0 + inv_dist_a*10.0)/(inv_dist_a + inv_dist_c),
+           (inv_dist_b*10.0 + inv_dist_a*11.0)/(inv_dist_a + inv_dist_b),
+           (inv_dist_c* 8.0 + inv_dist_a*13.0)/(inv_dist_a + inv_dist_c),
+           (inv_dist_b*(10.0+13.0) + inv_dist_a*14.0)/(inv_dist_a + 2.0 * inv_dist_b),
+           (inv_dist_c*10.0 + inv_dist_b*(11.0+14.0))/(2.0 * inv_dist_b + inv_dist_c)};
+
+        if (is_tgt) {
+          tgt_field = xmalloc(grid_data->num_vertices * sizeof(*tgt_field));
+          ref_tgt_field = xmalloc(grid_data->num_vertices * sizeof(*ref_tgt_field));
+          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            ref_tgt_field[i] = ref_global_tgt_field[grid_data->vertex_ids[i]];
+        } else {
+          src_field = xmalloc(grid_data->num_vertices * sizeof(*src_field));
+          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            src_field[i] = (double)(grid_data->vertex_ids[i]);
+        }
+
+        yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+        if (is_tgt)
+          for (size_t i = 0; i < grid_data->num_cells; ++i)
+            if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-3)
+              PUT_ERR("wrong interpolation result");
+
+        free(src_field);
+        free(tgt_field);
+        free(ref_tgt_field);
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_data_delete(grid_data);
+  }
+
+  {// Test 5
+   // linear distance weighted (with partial coverage) point interpolation
+   // with two source processes and a single target process
+   // (target points are on vertices of the source grid
+
+    // the global grid is a 4x4 grid:
+    //       12--21--13--22--14--23--15
+    //       |       |       |       |
+    //       15  06  17  07  19  08  20
+    //       |       |       |       |
+    //       08--14--09--16--10--18--11
+    //       |       |       |       |
+    //       08  03  10  04  12  05  13
+    //       |       |       |       |
+    //       04--07--05--09--06--11--07
+    //       |       |       |       |
+    //       01  00  03  01  05  02  06
+    //       |       |       |       |
+    //       00--00--01--02--02--04--03
+    //
+    //---------------
+    // setup
+    //---------------
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][4] = {{0.0,1.0,2.0,3.0}, {0.0,1.0,2.0,3.0}};
+    double coordinates_y[2][4] = {{0.0,1.0,2.0,3.0}, {0.0,1.0,2.0,3.0}};
+    size_t const num_cells[2][2] = {{3,3}, {3,3}};
+    size_t local_start[2][2][2] = {{{0,0},{1,0}}, {{0,0}}};
+    size_t local_count[2][2][2] = {{{2,3},{2,3}}, {{3,3}}};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+
+    struct basic_grid_data * grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    int grid_id[2] = {0, 1};
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grid_data, grid_id[is_tgt],
+                             &basic_grid_data_empty, grid_id[is_tgt^1],
+                             MPI_COMM_WORLD);
+
+    double cell_coordinates_x[3] = {1.0,2.0,3.0};
+    double cell_coordinates_y[3] = {1.0,2.0,3.0};
+    double cell_coordinates[9][3];
+    for (int i = 0, k = 0; i < 3; ++i)
+      for (int j = 0; j < 3; ++j, ++k)
+        LLtoXYZ_deg(
+          cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
+    struct interp_field src_fields[] =
+      {{.location = CORNER, .coordinates = NULL, .mask = NULL}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates = cell_coordinates, .mask = NULL};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(DIST, 1),
+       yac_interp_method_fixed_new(-1.0), NULL};
+
+    struct interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    enum interp_weights_reorder_type reorder_type[2] =
+      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+
+    for (size_t i = 0; i < 2; ++i) {
+
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+
+      // check generated interpolation
+      {
+        double * src_field = NULL;
+        double ** src_fields = &src_field;
+        double * tgt_field = NULL;
+        double * ref_tgt_field = NULL;
+        double ref_global_tgt_field[9] =
+          {5.0, 6.0, 7.0, 9.0, 10.0, 11.0, 13.0, 14.0, 15.0};
+
+        if (is_tgt) {
+          tgt_field = xmalloc(grid_data->num_vertices * sizeof(*tgt_field));
+          ref_tgt_field = xmalloc(grid_data->num_vertices * sizeof(*ref_tgt_field));
+          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            ref_tgt_field[i] = ref_global_tgt_field[grid_data->vertex_ids[i]];
+        } else {
+          src_field = xmalloc(grid_data->num_vertices * sizeof(*src_field));
+          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            src_field[i] = (double)(grid_data->vertex_ids[i]);
+        }
+
+        yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+        if (is_tgt)
+          for (size_t i = 0; i < grid_data->num_cells; ++i)
             if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-9)
               PUT_ERR("wrong interpolation result");
 

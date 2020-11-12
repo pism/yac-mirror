@@ -254,18 +254,93 @@ static int compute_weights_dist_yes(
   double tgt_coords[3], size_t num_vertices,
   const_coordinate_pointer src_coords, int * src_mask, double * weights) {
 
-  yac_internal_abort_message(
-    "ERROR(compute_weights_dist_yes): not yet implemented", __FILE__, __LINE__);
-  return -1;
+  // if there is a source mask, check if there are unmasked vertices
+  if (src_mask != NULL) {
+    int has_unmasked = 0;
+    for (size_t i = 0; i < num_vertices; ++i) has_unmasked |= src_mask[i];
+    if (!has_unmasked) return 0;
+  }
+
+  if (src_mask != NULL) {
+    for (size_t i = 0; i < num_vertices; ++i) {
+
+      if (src_mask[i]) {
+
+        double distance =
+          get_vector_angle(tgt_coords, (double*)(src_coords[i]));
+
+        // if the target and source point are nearly identical
+        if (distance < yac_angle_tol) {
+          for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+          weights[i] = 1.0;
+          return 1;
+        }
+
+        weights[i] = 1.0 / distance;
+      } else {
+        weights[i] = 0.0;
+      }
+    }
+  } else {
+    for (size_t i = 0; i < num_vertices; ++i) {
+
+      double distance =
+        get_vector_angle(tgt_coords, (double*)(src_coords[i]));
+
+      // if the target and source point are nearly identical
+      if (distance < yac_angle_tol) {
+        for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+        weights[i] = 1.0;
+        return 1;
+      }
+
+      weights[i] = 1.0 / distance;
+    }
+  }
+
+  // compute scaling factor for the weights
+  double inv_distance_sum = 0.0;
+  for (size_t i = 0; i < num_vertices; ++i)
+    inv_distance_sum += weights[i];
+  double scale = 1.0 / inv_distance_sum;
+
+  for (size_t i = 0; i < num_vertices; ++i) weights[i] *= scale;
+
+  return 1;
 }
 
 static int compute_weights_dist_no(
   double tgt_coords[3], size_t num_vertices,
   const_coordinate_pointer src_coords, int * src_mask, double * weights) {
 
-  yac_internal_abort_message(
-    "ERROR(compute_weights_dist_no): not yet implemented", __FILE__, __LINE__);
-  return -1;
+  // if there is a source mask, check if there are masked vertices
+  if (src_mask != NULL)
+    for (size_t i = 0; i < num_vertices; ++i) if(!src_mask[i]) return 0;
+
+  for (size_t i = 0; i < num_vertices; ++i) {
+
+    double distance =
+      get_vector_angle(tgt_coords, (double*)(src_coords[i]));
+
+    // if the target and source point are nearly identical
+    if (distance < yac_angle_tol) {
+      for (size_t j = 0; j < num_vertices; ++i) weights[j] = 0.0;
+      weights[i] = 1.0;
+      return 1;
+    }
+
+    weights[i] = 1.0 / distance;
+  }
+
+  // compute scaling factor for the weights
+  double inv_distance_sum = 0.0;
+  for (size_t i = 0; i < num_vertices; ++i)
+    inv_distance_sum += weights[i];
+  double scale = 1.0 / inv_distance_sum;
+
+  for (size_t i = 0; i < num_vertices; ++i) weights[i] *= scale;
+
+  return 1;
 }
 
 static func_compute_weights select_compute_weight_routine(
@@ -274,10 +349,10 @@ static func_compute_weights select_compute_weight_routine(
   switch(weight_type) {
     case(AVG):
       if (partial_coverage) return compute_weights_avg_yes;
-      else return compute_weights_avg_no;
+      else                  return compute_weights_avg_no;
     case(DIST):
       if (partial_coverage) return compute_weights_dist_yes;
-      else return compute_weights_dist_no;
+      else                  return compute_weights_dist_no;
     default:
       yac_internal_abort_message(
         "ERROR(select_compute_weight_routine): invalid weight type",
