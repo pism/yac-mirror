@@ -83,6 +83,73 @@ static void compute_weights_avg(
   for (size_t i = 0; i < n; ++i) weights[i] = weight;
 }
 
+static void compute_weights_dist(
+  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double * weights, double const dummy) {
+
+  UNUSED(dummy);
+
+  for (size_t i = 0; i < n; ++i) {
+
+    double distance = get_vector_angle(tgt_coord, (double*)(src_coords[i]));
+
+    // if the target and source point are nearly identical
+    if (distance < yac_angle_tol) {
+      for (size_t j = 0; j < n; ++j) weights[j] = 0.0;
+      weights[i] = 1.0;
+      return;
+    }
+
+    weights[i] = 1.0 / distance;
+  }
+
+  // compute scaling factor for the weights
+  double inv_distance_sum = 0.0;
+  for (size_t i = 0; i < n; ++i) inv_distance_sum += weights[i];
+  double scale = 1.0 / inv_distance_sum;
+
+  for (size_t i = 0; i < n; ++i) weights[i] *= scale;
+}
+
+static void compute_weights_gauss(
+  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double * weights, double const gauss_scale) {
+
+  for (size_t i = 0; i < n; ++i) {
+
+    double distance = get_vector_angle(tgt_coord, src_coords[i]);
+
+    // if the target and source point are nearly identical
+    if (distance < yac_angle_tol) {
+      for (size_t j = 0; j < n; ++j) weights[j] = 0.0;
+      weights[i] = 1.0;
+      return;
+    }
+    weights[i] = distance * distance;
+  }
+
+  // a) compute sum of source point distances
+  double src_distances_sum = 0.0;
+  double src_distances_count = 0.5 * (double)(n * n - n);
+  for (size_t i = 0; i < n-1; ++i)
+     for (size_t j = i + 1; j < n; ++j)
+        src_distances_sum += get_vector_angle(src_coords[i], src_coords[j]);
+
+  // b) C = -1 / (c * d_mean^2)
+  double src_distances_mean = src_distances_sum / src_distances_count;
+  double scale = -1.0 / (gauss_scale * src_distances_mean * src_distances_mean);
+
+  // c) calculate weights
+  // w_i = e^(-d_i^2/(c*s^2))
+  // w_i = e^(C * d_i^2)
+  double weights_sum = 0.0;
+  for (size_t i = 0; i < n; ++i)
+    weights_sum += (weights[i] = exp(scale * weights[i]));
+
+  // d) scale weights such that SUM(w_i) == 1
+  for (size_t i = 0; i < n; ++i) weights[i] /= weights_sum;
+}
+
 static void inverse(double * A, int n) {
 
 // LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available (see yac_lapack_interface.h).
@@ -300,14 +367,26 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
       method->compute_weights = compute_weights_avg;
       break;
     case(NNN_DIST):
+      if (config.n < 2)
+        yac_internal_abort_message(
+          "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
+          "distance weighted average", __FILE__, __LINE__);
+      method->scale = 0.0;
+      method->compute_weights = compute_weights_dist;
+      break;
     case(NNN_GAUSS):
+      if (config.n < 2)
+        yac_internal_abort_message(
+          "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
+          "gauss", __FILE__, __LINE__);
       method->scale = config.data.gauss_scale;
-
-      yac_internal_abort_message(
-        "ERROR(yac_interp_method_nnn_new): unsupported NNN type",
-        __FILE__, __LINE__);
+      method->compute_weights = compute_weights_gauss;
       break;
     case(NNN_RBF):
+      if (config.n < 2)
+        yac_internal_abort_message(
+          "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
+          "RBF", __FILE__, __LINE__);
       method->scale = config.data.rbf_scale;
       method->compute_weights = compute_weights_rbf;
       break;
