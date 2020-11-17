@@ -134,7 +134,7 @@ static void compute_triangle(
 }
 
 void yac_compute_bnd_triangle(
-  double * vertices, size_t num_vertices, double * triangle,
+  double * vertices, size_t num_vertices, double triangle[][3],
   size_t num_tests) {
 
   // the middle point of the triangle that is to contain all vertices
@@ -279,7 +279,6 @@ void yac_compute_bnd_triangle(
 
   // to get the actual triangle we have to compute the intersections of the
   // edges
-  compute_triangle(
-    &best_a[0], &x_middle[0], &best_x_t[0][0], (double(*)[3])triangle);
+  compute_triangle(&best_a[0], &x_middle[0], &best_x_t[0][0], triangle);
 }
 

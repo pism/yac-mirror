@@ -3126,10 +3126,21 @@ void yac_basic_grid_data_delete(struct basic_grid_data * grid) {
   free(grid);
 }
 
-int coord_in_cell(double coord[3], struct dist_grid * grid, size_t cell_idx,
-                  struct grid_cell * buffer_cell) {
+static int coord_in_cell(double coord[3], struct dist_grid * grid,
+                         size_t cell_idx, struct grid_cell * buffer_cell) {
 
   yac_dist_grid_get_grid_cell(grid, cell_idx, buffer_cell);
+
+  return
+    yac_point_in_cell2(coord, *buffer_cell, grid->cell_bnd_circles[cell_idx]);
+}
+
+static int coord_in_cell_gc(double coord[3], struct dist_grid * grid,
+                         size_t cell_idx, struct grid_cell * buffer_cell) {
+
+  yac_dist_grid_get_grid_cell(grid, cell_idx, buffer_cell);
+  for (size_t i = 0; i < buffer_cell->num_corners; ++i)
+    buffer_cell->edge_type[i] = GREAT_CIRCLE;
 
   return
     yac_point_in_cell2(coord, *buffer_cell, grid->cell_bnd_circles[cell_idx]);
@@ -4497,10 +4508,13 @@ static void yac_dist_grid_single_remote_point_to_local(
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 }
 
-void yac_dist_grid_pair_do_point_search(
+void yac_dist_grid_pair_do_point_search_(
   struct dist_grid_pair * grid_pair, int grid_id,
   coordinate_pointer search_coords, size_t count, size_t * src_cells,
-  size_t num_fields, struct interp_field * fields) {
+  size_t num_fields, struct interp_field * fields,
+  int (*coord_in_cell)(
+    double coord[3], struct dist_grid * grid, size_t cell_idx,
+    struct grid_cell * buffer_cell)) {
 
   MPI_Comm comm = grid_pair->comm;
   int comm_rank, comm_size;
@@ -4629,6 +4643,26 @@ void yac_dist_grid_pair_do_point_search(
   free(coord_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(ranks);
+}
+
+void yac_dist_grid_pair_do_point_search(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  size_t num_fields, struct interp_field * fields) {
+
+  yac_dist_grid_pair_do_point_search_(
+    grid_pair, grid_id, search_coords, count, src_cells, num_fields, fields,
+    coord_in_cell);
+}
+
+void yac_dist_grid_pair_do_point_search_gc(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  size_t num_fields, struct interp_field * fields) {
+
+  yac_dist_grid_pair_do_point_search_(
+    grid_pair, grid_id, search_coords, count, src_cells, num_fields, fields,
+    coord_in_cell_gc);
 }
 
 static coordinate_pointer yac_dist_grid_get_field_coords(

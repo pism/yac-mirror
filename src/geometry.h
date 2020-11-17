@@ -859,18 +859,18 @@ void yac_triangulate_cell(
 
 /**
  * splits given indices of a cell into triangles
- * @param[in] cell_indices cell indices to be triangulated
- * @param[in] num_corners  number of corners of the cell
- * @param[in] start_corner start algorithm at corner with this index
- *                         (0 <= start_corner < n; with n being number of cell
- *                          corners)
+ * @param[in] corner_indices cell corner indices to be triangulated
+ * @param[in] num_corners    number of corners of the cell
+ * @param[in] start_corner   start algorithm at corner with this index
+ *                           (0 <= start_corner < n; with n being number of cell
+ *                            corners)
  * @param[out] triangle_indices triangle indices that are the result of the
  *                              triangulation
  * @remark the user needs to provide provide an array of size 3*(num_corners-2)
  *         for the argument triangle_indices
  */
 void yac_triangulate_cell_indices(
-  unsigned const * cell_indices, size_t num_corners, size_t start_corner,
+  size_t const * corner_indices, size_t num_corners, size_t start_corner,
   size_t (*triangle_indices)[3]);
 
 /**
@@ -884,7 +884,8 @@ void yac_triangulate_cell_indices(
  * @remark num_tests has to be > 0
  */
 void yac_compute_bnd_triangle(
-  double * vertices, size_t num_vertices, double * triangle, size_t num_tests);
+  double * vertices, size_t num_vertices, double triangle[][3],
+  size_t num_tests);
 
 #endif // GEOMETRY_H
 

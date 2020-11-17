@@ -247,6 +247,78 @@ static inline void yac_remove_duplicates_size_t(size_t * array, size_t * n) {
    *n = pos + 1;
 }
 
+/**
+ * remove duplicated entries from a list of integers
+ * @param[in,out] array array containing a sorted (ascending) list of integers
+ * @param[in,out] n     number of entries in array
+ */
+static inline void yac_remove_duplicates_size_t_2(
+  size_t (*array)[2], size_t * n) {
+
+   size_t const N = *n;
+   size_t pos = 0;
+
+   if (N == 0) return;
+
+   size_t prev[2] = {array[0][0],
+                     array[0][1]};
+
+   for (size_t i = 1; i < N; ++i) {
+
+      if ((array[i][0] == prev[0]) &&
+          (array[i][1] == prev[1]))continue;
+
+      prev[0] = array[i][0];
+      prev[1] = array[i][1];
+      ++pos;
+
+      if (pos != i) {
+        array[pos][0] = array[i][0];
+        array[pos][1] = array[i][1];
+      }
+   }
+
+   *n = pos + 1;
+}
+
+/**
+ * remove duplicated entries from a list of integers
+ * @param[in,out] array array containing a sorted (ascending) list of integers
+ * @param[in,out] n     number of entries in array
+ */
+static inline void yac_remove_duplicates_size_t_3(
+  size_t (*array)[3], size_t * n) {
+
+   size_t const N = *n;
+   size_t pos = 0;
+
+   if (N == 0) return;
+
+   size_t prev[3] = {array[0][0],
+                     array[0][1],
+                     array[0][2]};
+
+   for (size_t i = 1; i < N; ++i) {
+
+      if ((array[i][0] == prev[0]) &&
+          (array[i][1] == prev[1]) &&
+          (array[i][2] == prev[2]))continue;
+
+      prev[0] = array[i][0];
+      prev[1] = array[i][1];
+      prev[2] = array[i][2];
+      ++pos;
+
+      if (pos != i) {
+        array[pos][0] = array[i][0];
+        array[pos][1] = array[i][1];
+        array[pos][2] = array[i][2];
+      }
+   }
+
+   *n = pos + 1;
+}
+
 /* =======================================================================
    Macros
    ======================================================================= */

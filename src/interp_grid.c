@@ -424,6 +424,15 @@ void yac_interp_grid_do_points_search(
     src_cells, interp_grid->num_src_fields, interp_grid->src_fields);
 }
 
+void yac_interp_grid_do_points_search_gc(
+  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  size_t count, size_t * src_cells) {
+
+  yac_dist_grid_pair_do_point_search_gc(
+    interp_grid->grid_pair, interp_grid->src_grid_id, search_coords, count,
+    src_cells, interp_grid->num_src_fields, interp_grid->src_fields);
+}
+
 void yac_interp_grid_do_nnn_search(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_cells) {

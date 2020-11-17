@@ -136,6 +136,11 @@ void yac_dist_grid_pair_do_point_search(
   coordinate_pointer search_coords, size_t count, size_t * src_cells,
   size_t num_fields, struct interp_field * fields);
 
+void yac_dist_grid_pair_do_point_search_gc(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  size_t num_fields, struct interp_field * fields);
+
 void yac_dist_grid_pair_do_nnn_search(
   struct dist_grid_pair * grid_pair, int grid_id,
   coordinate_pointer search_coords, size_t count, size_t * local_ids,

@@ -47,6 +47,7 @@ test_SCRIPTS_ =                                             \
         test_interp_method_nnn_parallel2.sh                 \
         test_interp_method_rbf_parallel.sh                  \
         test_interp_method_file_parallel.sh                 \
+        test_interp_method_hcsbb_parallel.sh                \
         test_interp_weights_parallel.sh                     \
         test_dummy_coupling.sh                              \
         test_dummy_coupling_c.sh                            \
@@ -112,6 +113,7 @@ check_PROGRAMS +=                             \
         test_interp_method_nnn_parallel2.x    \
         test_interp_method_rbf_parallel.x     \
         test_interp_method_file_parallel.x    \
+        test_interp_method_hcsbb_parallel.x   \
         test_interp_weights_parallel.x        \
         test_interp_method_conserv_parallel.x
 endif
@@ -287,6 +289,9 @@ test_interp_method_rbf_parallel_x_SOURCES = test_interp_method_rbf_parallel.c te
 
 test_interp_method_file_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_file_parallel_x_SOURCES = test_interp_method_file_parallel.c weight_file_common.h weight_file_common.c tests.c test_common.c test_common.h
+
+test_interp_method_hcsbb_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_interp_method_hcsbb_parallel_x_SOURCES = test_interp_method_hcsbb_parallel.c tests.c test_common.c test_common.h
 
 test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_weights_parallel_x_SOURCES = test_interp_weights_parallel.c tests.c test_common.c test_common.h
