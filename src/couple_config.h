@@ -55,12 +55,22 @@
 #include "component.h"
 #include "yac_mpi.h"
 
-/** \example test_couple_config.c
+/** \example test_couple_config_parallel1.c
  * This example show how to set up a couple configuration. It uses three
  * processes.
  */
 
-/** \example test_couple_config_2.c
+/** \example test_couple_config_parallel2.c
+ * This example show how to set up a couple configuration. It uses nine
+ * processes.
+ */
+
+/** \example test_couple_config_parallel3.c
+ * This example show how to set up a couple configuration. It uses nine
+ * processes.
+ */
+
+/** \example test_couple_config_parallel4.c
  * This example show how to set up a couple configuration. It uses nine
  * processes.
  */

@@ -89,7 +89,7 @@ does not occure.
 
 To overcome the issue with the YAC implementation of Patch Recovery, we
 implented a new interpolation method based on cubic spherical Bernstein-Bezier
-patches (see \ref interpolation_method_hcsbb.h). This new interpolation method
+patches (see \ref interp_method_hcsbb.h). This new interpolation method
 has better properties than Patch Recovery.
 
 */

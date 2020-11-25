@@ -32,8 +32,10 @@
 !! - \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
 !! - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
 !! - \ref yac_fset_global_index
-!! - \ref yac_fset_core_mask
-!! - \ref yac_fset_mask
+!! - \ref yac_fset_core_lmask
+!! - \ref yac_fset_core_imask
+!! - \ref yac_fset_lmask
+!! - \ref yac_fset_imask
 !! - \ref yac_fdef_field
 !!
 !! End of definition and search

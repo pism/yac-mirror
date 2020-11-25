@@ -43,11 +43,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/** \example test_sphere_part.c
-* This contains a test of the sphere_part grid search algorithm.
-*/
-
-
 #ifndef SPHERE_PART_H
 #define SPHERE_PART_H
 
@@ -55,16 +50,18 @@
  * \file sphere_part.h
  * \brief algorithm for searching cells and points on a grid
  *
- * \ref yac_sphere_part_search_new generates a tree structure, which makes it
- * easy to look for cells and points. A documentation of the respective
+ * \ref yac_point_sphere_part_search_new generates a tree structure, which
+ * makes it easy to look for points. A documentation of the respective
  * algorithm can be found at \ref sphere_part_docu.
  */
  
 /**
  * \page sphere_part_docu Sphere Partitioning Algorithm
  *
- * The following describes how the Sphere Partitioning algorithm generates a tree data structure for a given set of polygons on a sphere.
- * This tree structure allows to easily search all cells in the given data set that overlaps with another given cell or point (set of cells or points).
+ * The following describes how the Sphere Partitioning algorithm generates a
+ * tree data structure for a given set of polygons on a sphere.
+ * This tree structure allows to easily search all cells in the given data
+ * set that overlaps with another given cell or point (set of cells or points).
  *
  * \section sphere_part_tree_gen Generation of tree structure
  * to partition a set of polygons on the sphere the following data structure can be constructed:

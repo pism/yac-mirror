@@ -48,6 +48,10 @@
 
 #include "dist_grid.h"
 
+/** \example test_point_sphere_part.c
+* This contains a test of the proc_sphere_part grid search algorithm.
+*/
+
 enum NODE_TYPE {
   U_NODE = 1,
   T_NODE = 2,

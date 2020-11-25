@@ -9,32 +9,32 @@
 !!
 !!  Interface descriptions for
 !!
-!!  - yac_finit
-!!  - yac_ffinalize
-!!  - yac_fsearch
+!!  - \ref yac_finit
+!!  - \ref yac_ffinalize
+!!  - \ref yac_fsearch
 !!
-!!  - yac_fdef_datetime
-!!  - yac_fdef_comp
-!!  - yac_fdef_comps
+!!  - \ref yac_fdef_datetime
+!!  - \ref yac_fdef_comp
+!!  - \ref yac_fdef_comps
 !!  - yac_fdef_grid
 !!  - yac_fdef_points
-!!  - yac_fset_global_index
+!!  - \ref yac_fset_global_index
 !!  - yac_fset_core_mask
 !!  - yac_fset_mask
-!!  - yac_fdef_field
+!!  - \ref yac_fdef_field
 !!
 !!  - yac_fput
 !!  - yac_fget
 !!
 !!  - yac_fget_local_comm
-!!  - yac_fget_pair_rootcomm
-!!  - yac_fget_nbr_fields
-!!  - yac_fget_field_ids
+!!  - \ref yac_fget_pair_rootcomm
+!!  - \ref yac_fget_nbr_fields
+!!  - \ref yac_fget_field_ids
 !!  - yac_fget_model_timestep
 !!  - yac_fget_coupling_timestep
 !!
-!!  - yac_abort_message
-!!  - yac_redirstdout
+!!  - \ref yac_abort_message
+!!  - \ref yac_redirstdout
 !!
 !! @version 1.0
 !! @author Moritz Hanke <hanke@dkrz.de>
@@ -79,7 +79,7 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
-!> \example test_dummy_coupling.F90
+!> \example test_dummy_coupling.f90
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
@@ -155,7 +155,7 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  !> \example test_init_final.F90
+  !> \example test_init_final.f90
   !! This contains an example on how to use yac_init and yac_ffinalize.
 
   !----------------------------------------------------------------------
@@ -296,7 +296,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_datetime.F90
+  !> \example test_def_datetime.f90
   !! This shows how to use yac_fdef_datetime.
 
   !----------------------------------------------------------------------
@@ -332,7 +332,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_grid.F90
+  !> \example test_def_grid.f90
   !! This shows how to use yac_fdef_grid
 
   !----------------------------------------------------------------------
@@ -519,7 +519,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_points.F90
+  !> \example test_def_points.f90
   !! This shows how to use yac_fdef_points.
 
   !----------------------------------------------------------------------

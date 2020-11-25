@@ -43,7 +43,7 @@ Last but not least, a new tests needs to be provided to check for the correctnes
 
 \subsection dev_tips_perf_io IO
 
-- Reading (see interpolation method file \ref interpolation_method_file.h) and
+- Reading (see interpolation method file \ref interp_method_file.h) and
   writing of weight files is done in parallel by a subset of processes. Which
   processes access the weight file is determined by the routine
   \ref compute_io_proc_step. In case of performance issues related to the number
