@@ -421,14 +421,17 @@ static void get_unique_interp_data(
   size_t (*triangle_edges)[3] =
     xmalloc(3 * (*num_unique_triangles) * sizeof(*triangle_edges));
   for (size_t i = 0; i < *num_unique_triangles; ++i) {
-    triangle_edges[3*i+0][0] = triangle_vertices[i][0];
-    triangle_edges[3*i+0][1] = triangle_vertices[i][1];
+    // edge across first vertex
+    triangle_edges[3*i+0][0] = triangle_vertices[i][1];
+    triangle_edges[3*i+0][1] = triangle_vertices[i][2];
     triangle_edges[3*i+0][2] = 3*i+0;
+    // edge across second vertex
     triangle_edges[3*i+1][0] = triangle_vertices[i][0];
     triangle_edges[3*i+1][1] = triangle_vertices[i][2];
     triangle_edges[3*i+1][2] = 3*i+1;
-    triangle_edges[3*i+2][0] = triangle_vertices[i][1];
-    triangle_edges[3*i+2][1] = triangle_vertices[i][2];
+    // edge across third vertex
+    triangle_edges[3*i+2][0] = triangle_vertices[i][0];
+    triangle_edges[3*i+2][1] = triangle_vertices[i][1];
     triangle_edges[3*i+2][2] = 3*i+2;
   }
 
@@ -445,7 +448,6 @@ static void get_unique_interp_data(
     (&(*unique_triangle_to_unique_edge)[0][0])[curr_edge[2]] = j;
   }
   free(triangle_edges);
-
   
   tgt_point_data -= num_edges + num_triangles;
   for (size_t i = 0, j = 0; i < num_edges; ++i, ++tgt_point_data) {
@@ -762,7 +764,7 @@ static void compute_edge_coefficients(
 
       get_derivative_weights(
         curr_vertex_d_data[j]->gauss_nnn_patch,
-        curr_vertex_d_data[j]->coordinate_xyz, &(direction[0]),
+        curr_vertex_d_data[j]->coordinate_xyz, direction,
         curr_edge_weight_vector_data, 1.0/3.0);
 
       curr_edge_weight_vector_data[n-1].weight = 1.0;
@@ -903,13 +905,15 @@ static void compute_triangle_coefficients(
     //        B_020(w2) * (b_0(g2)*c_120 + b_1(g2)*c_030 + b_2(g2)*c_021)) /
     //       (B_110(w2) * b_2(g2))
 
-    struct edge_interp_data * curr_edges[3] = {curr_triangle->edges[0],
-                                               curr_triangle->edges[1],
-                                               curr_triangle->edges[2]};
+    struct edge_interp_data ** curr_edges = curr_triangle->edges;
+    struct derivative_data_src_point * vertex_d_data[3] = {
+      curr_edges[2]->vertex_d_data[0],
+      curr_edges[2]->vertex_d_data[1],
+      curr_edges[1]->vertex_d_data[1]};
     size_t src_points[3] = {
-      curr_edges[2]->vertex_d_data[0]->src_point,
-      curr_edges[2]->vertex_d_data[1]->src_point,
-      curr_edges[0]->vertex_d_data[1]->src_point};
+      vertex_d_data[0]->src_point,
+      vertex_d_data[1]->src_point,
+      vertex_d_data[2]->src_point};
 
     // remark the corners of the triangle are sorted by global ids, the same is
     // true for the edge data
@@ -931,15 +935,15 @@ static void compute_triangle_coefficients(
     struct weight_vector * c_120 = &(curr_edges[2]->c[1]);
 
     double corner_coordinate_xyz[3][3] = {
-      {curr_edges[2]->vertex_d_data[0]->coordinate_xyz[0],
-       curr_edges[2]->vertex_d_data[0]->coordinate_xyz[1],
-       curr_edges[2]->vertex_d_data[0]->coordinate_xyz[2]},
-      {curr_edges[2]->vertex_d_data[1]->coordinate_xyz[0],
-       curr_edges[2]->vertex_d_data[1]->coordinate_xyz[1],
-       curr_edges[2]->vertex_d_data[1]->coordinate_xyz[2]},
-      {curr_edges[0]->vertex_d_data[0]->coordinate_xyz[0],
-       curr_edges[0]->vertex_d_data[0]->coordinate_xyz[1],
-       curr_edges[0]->vertex_d_data[0]->coordinate_xyz[2]}};
+      {vertex_d_data[0]->coordinate_xyz[0],
+       vertex_d_data[0]->coordinate_xyz[1],
+       vertex_d_data[0]->coordinate_xyz[2]},
+      {vertex_d_data[1]->coordinate_xyz[0],
+       vertex_d_data[1]->coordinate_xyz[1],
+       vertex_d_data[1]->coordinate_xyz[2]},
+      {vertex_d_data[2]->coordinate_xyz[0],
+       vertex_d_data[2]->coordinate_xyz[1],
+       vertex_d_data[2]->coordinate_xyz[2]}};
 
     // vector which are tangents of the sphere in the middle points of the edges
     // and are perpendicular to the edges
@@ -1175,6 +1179,15 @@ static void compute_hcsbb_weights_triangle(
   // spherical barycentric coordinates of the target point
   double * sb_coords = tgt_point_data->sb_coords;
 
+  struct edge_interp_data * curr_edges[3] = {
+    tgt_point_data->interp_data.triangle->edges[0],
+    tgt_point_data->interp_data.triangle->edges[1],
+    tgt_point_data->interp_data.triangle->edges[2]};
+    struct derivative_data_src_point * vertex_d_data[3] = {
+      curr_edges[2]->vertex_d_data[0],
+      curr_edges[2]->vertex_d_data[1],
+      curr_edges[1]->vertex_d_data[1]};
+
   // compute the spherical Bernstein base polynomials for the given vertices
   // B_ijk(p) = d!/(i!*j!*k!) * b_0(p)^i * b_1(p)^j * b_2(p)^k
   double B_vertex[3] =
@@ -1193,23 +1206,29 @@ static void compute_hcsbb_weights_triangle(
   // f(p) = SUM(c_ijk * B_ijk) // for all (i+j+k) = 3
 
   // the three vertices coefficients (300, 030, and 003)
-  size_t * src_points = tgt_point_data->src_points;
   for (size_t i = 0; i < 3; ++i) {
     weights[i].weight = B_vertex[i];
-    weights[i].point_id = src_points[i];
+    weights[i].point_id = vertex_d_data[i]->src_point;
   }
 
   size_t n_ = 3;
 
-  // the six edges coefficients (210, 120, 201, 102, 021, and 012)
+  // the six edges coefficients
+  struct weight_vector * c_ijk[3][2] = {
+    {&(curr_edges[0]->c[0]),  // c_021
+     &(curr_edges[0]->c[1])}, // c_012
+    {&(curr_edges[1]->c[0]),  // c_201
+     &(curr_edges[1]->c[1])}, // c_102
+    {&(curr_edges[2]->c[0]),  // c_210
+     &(curr_edges[2]->c[1])}  // c_120
+  };
   for (size_t edge_idx = 0; edge_idx < 3; ++edge_idx) {
-    struct weight_vector * c =
-      &(tgt_point_data->interp_data.triangle->edges[edge_idx]->c[0]);
     for (size_t i = 0; i < 2; ++i) {
       struct weight_vector_data * curr_weights = weights + n_;
-      size_t curr_n = c[i].n;
+      size_t curr_n = c_ijk[edge_idx][i]->n;
       n_ += curr_n;
-      memcpy(curr_weights, c[i].data, c[i].n * sizeof(*curr_weights));
+      memcpy(curr_weights, c_ijk[edge_idx][i]->data,
+             c_ijk[edge_idx][i]->n * sizeof(*curr_weights));
       double B = B_edge[edge_idx][i];
       for (size_t j = 0; j < curr_n; ++j) curr_weights[j].weight *= B;
     }
@@ -1222,12 +1241,12 @@ static void compute_hcsbb_weights_triangle(
   evaluate_blending_function(sb_coords, &(A[0]));
 
   struct weight_vector * c_111_a =
-    &(tgt_point_data->interp_data.triangle->c_111_a[0]);
+    tgt_point_data->interp_data.triangle->c_111_a;
   for (size_t i = 0; i < 3; ++i) {
     struct weight_vector_data * curr_weights = weights + n_;
     size_t curr_n = c_111_a[i].n;
     n_ += curr_n;
-    memcpy(curr_weights, c_111_a[i].data, c_111_a[i].n * sizeof(*curr_weights));
+    memcpy(curr_weights, c_111_a[i].data, curr_n * sizeof(*curr_weights));
     double B_111_x_A_i = B_111 * A[i];
     for (size_t j = 0; j < curr_n; ++j) curr_weights[j].weight *= B_111_x_A_i;
   }
@@ -1335,7 +1354,7 @@ static inline int compare_tgt_point_search_data(
   int ret;
   if ((ret = a_->is_masked - b_->is_masked)) return ret;
   if ((ret = (int)(a_->type_flag) - (int)(b_->type_flag))) return ret;
-  for (int i = 0; i < (int)a_->type_flag; ++i)
+  for (int i = 0; i <= (int)a_->type_flag; ++i)
     if ((ret = (a_->src_points[i] > b_->src_points[i]) -
                (a_->src_points[i] < b_->src_points[i]))) return ret;
   return (a_->tgt_point > b_->tgt_point) - (a_->tgt_point < b_->tgt_point);
@@ -1361,7 +1380,7 @@ static int compare_bnd_triangles(void const * a, void const * b) {
   for (size_t i = 0; i < 3; ++i) {
     for (size_t j = 0; j < 3; ++j) {
       double a_ = tri_a->coords[i][j], b_ = tri_b->coords[i][j];
-      if (fabs(a_ - b_) > 0.0) return (a_ > b_) - (a_ < b_);
+      if (fabs(a_ - b_) > 1e-9) return (a_ > b_) - (a_ < b_);
     }
   }
 
@@ -1831,7 +1850,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
   // for all points at which we need to estimate the derivative, do a nearest
   // neighbour search
   size_t * nnn_search_results =
-    xmalloc((HCSBB_D_NNN + 1) * (num_unique_vertices + num_unique_edges) *
+    xmalloc(HCSBB_D_NNN * (num_unique_vertices + num_unique_edges) *
             sizeof(*nnn_search_results));
   yac_interp_grid_do_nnn_search(
     interp_grid, d_data_coords, num_unique_vertices + num_unique_edges,
@@ -1901,7 +1920,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
         gauss_nnn_patches + num_gauss_nnn_patches - 1;
     else
       d_data_middle_point[temp - num_unique_vertices].gauss_nnn_patch =
-        gauss_nnn_patches + temp - num_unique_vertices;
+        gauss_nnn_patches + num_gauss_nnn_patches - 1;
   }
   free(work_buffer);
   free(gauss_sbb_polynomials_buffer);
