@@ -363,6 +363,10 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
 
   switch (config.type) {
     case(NNN_AVG):
+      if (config.n < 1)
+        yac_internal_abort_message(
+          "ERROR(yac_interp_method_nnn_new): n needs to be at least 1 for "
+          "distance weighted average", __FILE__, __LINE__);
       method->scale = 0.0;
       method->compute_weights = compute_weights_avg;
       break;
