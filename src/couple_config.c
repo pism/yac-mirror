@@ -73,6 +73,7 @@
 #include "interp_method_conserv.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
+#include "interp_method_hcsbb.h"
 
 #ifdef YAC_XML_ENABLED
 #define MAX_FILE_NAME_LENGHT (512)
@@ -143,9 +144,9 @@ struct src_transient_config {
     // struct {
       // enum yac_interpolation_list type;
     // } spmap;
-    // struct {
-      // enum yac_interpolation_list type;
-    // } hcsbb;
+    struct {
+      enum yac_interpolation_list type;
+    } hcsbb;
     // struct {
       // enum yac_interpolation_list type;
       // char filename[MAX_FILE_NAME_LENGHT];
@@ -736,12 +737,10 @@ static struct src_transient_config read_src_interp_config_from_xml(
 
         break;
       }
-      // case (BERNSTEIN_BEZIER):
-      // {
-        // src_config.interp_stack_config[i].
-          // hcsbb.points_idx = 0; //! \todo read points_idx from XML
-        // break;
-      // }
+      case (BERNSTEIN_BEZIER):
+      {
+        break;
+      }
       case (RADIAL_BASIS_FUNCTION):
       {
 
@@ -932,6 +931,8 @@ compare_transient_config_interp_method(const void * a, const void * b) {
                     n_nearest_neighbor.config.data.gauss_scale)))
             return ret;
         }
+      case (BERNSTEIN_BEZIER):
+        return 0;
       case (RADIAL_BASIS_FUNCTION):
         if ((ret =
                (a_->src_interp_config.interp_stack_config[i].
@@ -1417,6 +1418,11 @@ static struct interp_weights * generate_interp_weights(
           yac_interp_method_nnn_new(
             src_interp_config.interp_stack_config[i].
               n_nearest_neighbor.config);
+        break;
+      }
+      case (BERNSTEIN_BEZIER): {
+        method_stack[i] =
+          yac_interp_method_hcsbb_new();
         break;
       }
       case (RADIAL_BASIS_FUNCTION): {
