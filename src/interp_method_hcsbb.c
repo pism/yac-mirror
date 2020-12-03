@@ -1763,22 +1763,18 @@ static size_t do_search_hcsbb (struct interp_method * method,
     &unique_edge_to_unique_vertex, &num_unique_edges,
     &unique_triangle_to_unique_edge, &num_unique_triangles);
 
-  // coordinates at which we will need to estimate a derivative
-  coordinate_pointer d_data_coords =
-    xmalloc((num_unique_vertices + num_unique_edges) * sizeof(*d_data_coords));
-
   // we need to estimate derivatives at all unique edge vertices
+  // (this data can be used by multiple edges)
   struct derivative_data_src_point * d_data_src_point =
     xmalloc(num_unique_vertices * sizeof(*d_data_src_point));
 
   // get coordinates of all unique vertices for the computation of
   // the derivative data
   for (size_t i = 0; i < num_unique_vertices; ++i) {
-    double const * vertex_coords = src_point_coords[unique_vertices[i]];
-    memcpy(d_data_coords[i], vertex_coords, 3 * sizeof(double));
+    size_t vertex_idx = unique_vertices[i];
     memcpy(d_data_src_point[i].coordinate_xyz,
-           vertex_coords, 3 * sizeof(double));
-    d_data_src_point[i].src_point = unique_vertices[i];
+           src_point_coords[vertex_idx], sizeof(*src_point_coords));
+    d_data_src_point[i].src_point = vertex_idx;
   }
   free(unique_vertices);
 
@@ -1794,15 +1790,15 @@ static size_t do_search_hcsbb (struct interp_method * method,
     edge_data[i].vertex_d_data[1] = d_data_src_point + curr_vertex_indices[1];
 
     double * vertex_coordinates_xyz[2] = {
-      d_data_coords[curr_vertex_indices[0]],
-      d_data_coords[curr_vertex_indices[1]]};
-    double * middle_point = d_data_coords[num_unique_vertices + i];
-    middle_point[0] =
-      vertex_coordinates_xyz[0][0] + vertex_coordinates_xyz[1][0];
-    middle_point[1] =
-      vertex_coordinates_xyz[0][1] + vertex_coordinates_xyz[1][1];
-    middle_point[2] =
-      vertex_coordinates_xyz[0][2] + vertex_coordinates_xyz[1][2];
+      edge_data[i].vertex_d_data[0]->coordinate_xyz,
+      edge_data[i].vertex_d_data[1]->coordinate_xyz};
+    double * middle_point = edge_data[i].middle_d_data.coordinate_xyz;
+    middle_point[0] = vertex_coordinates_xyz[0][0] +
+                      vertex_coordinates_xyz[1][0];
+    middle_point[1] = vertex_coordinates_xyz[0][1] +
+                      vertex_coordinates_xyz[1][1];
+    middle_point[2] = vertex_coordinates_xyz[0][2] +
+                      vertex_coordinates_xyz[1][2];
     double sb_coord =
       1.0 / sqrt(middle_point[0] * middle_point[0] +
                  middle_point[1] * middle_point[1] +
@@ -1810,9 +1806,6 @@ static size_t do_search_hcsbb (struct interp_method * method,
     middle_point[0] *= sb_coord;
     middle_point[1] *= sb_coord;
     middle_point[2] *= sb_coord;
-    edge_data[i].middle_d_data.coordinate_xyz[0] = middle_point[0];
-    edge_data[i].middle_d_data.coordinate_xyz[1] = middle_point[1];
-    edge_data[i].middle_d_data.coordinate_xyz[2] = middle_point[2];
     edge_data[i].sb_coord_middle_point = sb_coord;
     crossproduct_d(vertex_coordinates_xyz[0], vertex_coordinates_xyz[1],
                    &(edge_data[i].g[0]));
@@ -1838,6 +1831,20 @@ static size_t do_search_hcsbb (struct interp_method * method,
        i < result_counts[0] + result_counts[1] + result_counts[2]; ++i)
     tgt_point_data[i].interp_data.triangle =
       triangle_data + tgt_point_data[i].interp_data.idx;
+
+  // coordinates at which we will need to estimate a derivative
+  coordinate_pointer d_data_coords =
+    xmalloc((num_unique_vertices + num_unique_edges) * sizeof(*d_data_coords));
+
+  // get coordinates of all unique vertices for the computation of
+  // the derivative data
+  for (size_t i = 0; i < num_unique_vertices; ++i)
+    memcpy(d_data_coords[i], d_data_src_point[i].coordinate_xyz,
+           sizeof(*d_data_coords));
+  for (size_t i = 0; i < num_unique_edges; ++i)
+    memcpy(d_data_coords[i + num_unique_vertices],
+           edge_data[i].middle_d_data.coordinate_xyz,
+           sizeof(*d_data_coords));
 
   // for all points at which we need to estimate the derivative, do a nearest
   // neighbour search
