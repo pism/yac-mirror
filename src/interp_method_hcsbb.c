@@ -139,17 +139,6 @@ struct gauss_nnn_patch {
   double * weights;
 };
 
-struct derivative_data_src_point {
-
-  //! source point at which a derivative is to be estimated
-  //! (if it is not a valid source point -> subdomain_id = 0, local_id = -1)
-  size_t src_point;
-  //! point at which a derivative is to be estimated
-  double coordinate_xyz[3];
-  //! gauss integration point patch used to estimate the derivative
-  struct gauss_nnn_patch * gauss_nnn_patch;
-};
-
 struct weight_vector_data {
   double weight;
   size_t point_id;
@@ -174,6 +163,17 @@ enum interp_type_flag {
                    //!< point grid
 };
 
+struct vertex_interp_data {
+
+  //! index of the associacted source point
+  size_t src_point;
+  //! coordinate of the source point
+  double coordinate_xyz[3];
+  //! gauss integration point patch used to estimate the derivative at the
+  //! source point
+  struct gauss_nnn_patch * gauss_nnn_patch;
+};
+
 struct edge_interp_data {
 
   //! c_300 = f(v1)
@@ -185,7 +185,7 @@ struct edge_interp_data {
   struct weight_vector c[2]; // c_210, c_120;
 
   //! derivative data of both vertices
-  struct derivative_data_src_point * vertex_d_data[2];
+  struct vertex_interp_data * vertex_d_data[2];
 
   //! derivative data of edge middle point
   struct {
@@ -743,7 +743,7 @@ static void compute_edge_coefficients(
   for (size_t i = 0; i < num_edges; ++i) {
 
     struct edge_interp_data * curr_edge = edge_data + i;
-    struct derivative_data_src_point * curr_vertex_d_data[2] = {
+    struct vertex_interp_data * curr_vertex_d_data[2] = {
       curr_edge->vertex_d_data[0], curr_edge->vertex_d_data[1]};
 
     double direction[3] = {
@@ -903,7 +903,7 @@ static void compute_triangle_coefficients(
     //       (B_110(w2) * b_2(g2))
 
     struct edge_interp_data ** curr_edges = curr_triangle->edges;
-    struct derivative_data_src_point * vertex_d_data[3] = {
+    struct vertex_interp_data * vertex_d_data[3] = {
       curr_edges[2]->vertex_d_data[0],
       curr_edges[2]->vertex_d_data[1],
       curr_edges[1]->vertex_d_data[1]};
@@ -1179,7 +1179,7 @@ static void compute_hcsbb_weights_triangle(
     tgt_point_data->interp_data.triangle->edges[0],
     tgt_point_data->interp_data.triangle->edges[1],
     tgt_point_data->interp_data.triangle->edges[2]};
-    struct derivative_data_src_point * vertex_d_data[3] = {
+    struct vertex_interp_data * vertex_d_data[3] = {
       curr_edges[2]->vertex_d_data[0],
       curr_edges[2]->vertex_d_data[1],
       curr_edges[1]->vertex_d_data[1]};
@@ -1671,6 +1671,84 @@ static void free_gauss_nnn_patches(
   free(gauss_nnn_patches);
 }
 
+static struct vertex_interp_data * init_vertex_interp_data(
+  size_t num_vertices, size_t * vertices,
+  const_coordinate_pointer vertex_coords) {
+
+  struct vertex_interp_data * vertex_data =
+    xmalloc(num_vertices * sizeof(*vertex_data));
+
+  for (size_t i = 0; i < num_vertices; ++i) {
+    size_t vertex_idx = vertices[i];
+    memcpy(vertex_data[i].coordinate_xyz,
+           vertex_coords[vertex_idx], sizeof(*vertex_coords));
+    vertex_data[i].src_point = vertex_idx;
+  }
+
+  return vertex_data;
+}
+
+static struct edge_interp_data * init_edge_interp_data(
+  size_t num_edges, size_t (*edge_to_vertex_d_data)[2],
+  struct vertex_interp_data * vertex_data) {
+
+  struct edge_interp_data * edge_data =
+    xmalloc(num_edges * sizeof(*edge_data));
+
+  for (size_t i = 0; i < num_edges; ++i) {
+
+    // link edge to derivative data of its two vertices
+    edge_data[i].vertex_d_data[0] = vertex_data + edge_to_vertex_d_data[i][0];
+    edge_data[i].vertex_d_data[1] = vertex_data + edge_to_vertex_d_data[i][1];
+
+    double * vertex_coordinates_xyz[2] = {
+      edge_data[i].vertex_d_data[0]->coordinate_xyz,
+      edge_data[i].vertex_d_data[1]->coordinate_xyz};
+
+    // compute middle point of edge
+    double * middle_point = edge_data[i].middle_d_data.coordinate_xyz;
+    middle_point[0] = vertex_coordinates_xyz[0][0] +
+                      vertex_coordinates_xyz[1][0];
+    middle_point[1] = vertex_coordinates_xyz[0][1] +
+                      vertex_coordinates_xyz[1][1];
+    middle_point[2] = vertex_coordinates_xyz[0][2] +
+                      vertex_coordinates_xyz[1][2];
+    double sb_coord =
+      1.0 / sqrt(middle_point[0] * middle_point[0] +
+                 middle_point[1] * middle_point[1] +
+                 middle_point[2] * middle_point[2]);
+    middle_point[0] *= sb_coord;
+    middle_point[1] *= sb_coord;
+    middle_point[2] *= sb_coord;
+    edge_data[i].sb_coord_middle_point = sb_coord;
+
+    // compute vector that is orthogonal to the edge and a tangent on the
+    // sphere in the middle point
+    crossproduct_d(vertex_coordinates_xyz[0], vertex_coordinates_xyz[1],
+                   &(edge_data[i].g[0]));
+  }
+
+  return edge_data;
+}
+
+static struct triangle_interp_data * init_triangle_interp_data(
+  size_t num_triangles, size_t (*triangle_to_edge_data)[3],
+  struct edge_interp_data * edge_data) {
+
+  struct triangle_interp_data * triangle_data =
+    xmalloc(num_triangles * sizeof(*triangle_data));
+
+  for (size_t i = 0; i < num_triangles; ++i) {
+
+    // link triangle to the data of its edges
+    triangle_data[i].edges[0] = edge_data + triangle_to_edge_data[i][0];
+    triangle_data[i].edges[1] = edge_data + triangle_to_edge_data[i][1];
+    triangle_data[i].edges[2] = edge_data + triangle_to_edge_data[i][2];
+  }
+
+  return triangle_data;
+}
+
 static size_t do_search_hcsbb (struct interp_method * method,
                                struct interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
@@ -1763,63 +1841,18 @@ static size_t do_search_hcsbb (struct interp_method * method,
     &unique_edge_to_unique_vertex, &num_unique_edges,
     &unique_triangle_to_unique_edge, &num_unique_triangles);
 
-  // we need to estimate derivatives at all unique edge vertices
-  // (this data can be used by multiple edges)
-  struct derivative_data_src_point * d_data_src_point =
-    xmalloc(num_unique_vertices * sizeof(*d_data_src_point));
-
-  // get coordinates of all unique vertices for the computation of
-  // the derivative data
-  for (size_t i = 0; i < num_unique_vertices; ++i) {
-    size_t vertex_idx = unique_vertices[i];
-    memcpy(d_data_src_point[i].coordinate_xyz,
-           src_point_coords[vertex_idx], sizeof(*src_point_coords));
-    d_data_src_point[i].src_point = vertex_idx;
-  }
-  free(unique_vertices);
-
-  // add middle points of all unique edges and generate links between
-  // edge_interp_data and derivative_data of its vertices
+  // initialise data for all unique vertices, edges and triangles
+  struct vertex_interp_data * vertex_data =
+    init_vertex_interp_data(
+      num_unique_vertices, unique_vertices, src_point_coords);
   struct edge_interp_data * edge_data =
-    xmalloc(num_unique_edges * sizeof(*edge_data));
-
-  for (size_t i = 0; i < num_unique_edges; ++i) {
-
-    size_t * curr_vertex_indices = unique_edge_to_unique_vertex[i];
-    edge_data[i].vertex_d_data[0] = d_data_src_point + curr_vertex_indices[0];
-    edge_data[i].vertex_d_data[1] = d_data_src_point + curr_vertex_indices[1];
-
-    double * vertex_coordinates_xyz[2] = {
-      edge_data[i].vertex_d_data[0]->coordinate_xyz,
-      edge_data[i].vertex_d_data[1]->coordinate_xyz};
-    double * middle_point = edge_data[i].middle_d_data.coordinate_xyz;
-    middle_point[0] = vertex_coordinates_xyz[0][0] +
-                      vertex_coordinates_xyz[1][0];
-    middle_point[1] = vertex_coordinates_xyz[0][1] +
-                      vertex_coordinates_xyz[1][1];
-    middle_point[2] = vertex_coordinates_xyz[0][2] +
-                      vertex_coordinates_xyz[1][2];
-    double sb_coord =
-      1.0 / sqrt(middle_point[0] * middle_point[0] +
-                 middle_point[1] * middle_point[1] +
-                 middle_point[2] * middle_point[2]);
-    middle_point[0] *= sb_coord;
-    middle_point[1] *= sb_coord;
-    middle_point[2] *= sb_coord;
-    edge_data[i].sb_coord_middle_point = sb_coord;
-    crossproduct_d(vertex_coordinates_xyz[0], vertex_coordinates_xyz[1],
-                   &(edge_data[i].g[0]));
-  }
-  free(unique_edge_to_unique_vertex);
-
-  // generate links between the triangles and its edges
+    init_edge_interp_data(
+      num_unique_edges, unique_edge_to_unique_vertex, vertex_data);
   struct triangle_interp_data * triangle_data =
-    xmalloc(num_unique_triangles * sizeof(*triangle_data));
-  for (size_t i = 0; i < num_unique_triangles; ++i) {
-    triangle_data[i].edges[0] = edge_data+unique_triangle_to_unique_edge[i][0];
-    triangle_data[i].edges[1] = edge_data+unique_triangle_to_unique_edge[i][1];
-    triangle_data[i].edges[2] = edge_data+unique_triangle_to_unique_edge[i][2];
-  }
+    init_triangle_interp_data(
+      num_unique_triangles, unique_triangle_to_unique_edge, edge_data);
+  free(unique_vertices);
+  free(unique_edge_to_unique_vertex);
   free(unique_triangle_to_unique_edge);
 
   // link tgt_point_data to the edge_data and triangle_data
@@ -1839,7 +1872,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
   // get coordinates of all unique vertices for the computation of
   // the derivative data
   for (size_t i = 0; i < num_unique_vertices; ++i)
-    memcpy(d_data_coords[i], d_data_src_point[i].coordinate_xyz,
+    memcpy(d_data_coords[i], vertex_data[i].coordinate_xyz,
            sizeof(*d_data_coords));
   for (size_t i = 0; i < num_unique_edges; ++i)
     memcpy(d_data_coords[i + num_unique_vertices],
@@ -1915,7 +1948,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
     }
     size_t temp = curr_bnd_triangle->reorder_idx;
     if (temp < num_unique_vertices)
-      d_data_src_point[temp].gauss_nnn_patch =
+      vertex_data[temp].gauss_nnn_patch =
         gauss_nnn_patches + num_gauss_nnn_patches - 1;
     else
       edge_data[temp - num_unique_vertices].middle_d_data.gauss_nnn_patch =
@@ -1967,7 +2000,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
                   edge_data, num_unique_edges,
                   triangle_data, num_unique_triangles,
                   &weight_vector, &num_weights_per_tgt, &total_num_weights);
-  free(d_data_src_point);
+  free(vertex_data);
   if (num_unique_edges > 0) free(edge_data->c[0].data);
   free(edge_data);
   for (size_t i = 0; i < num_unique_triangles; ++i)
