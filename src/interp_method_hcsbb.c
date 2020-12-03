@@ -1587,6 +1587,163 @@ static void free_gauss_nnn_patches(
   free(gauss_nnn_patches);
 }
 
+// This routine generates a triangle around each coordinate. The generated
+// triangle contains at around HCSBB_D_NNN source points, this ensures that the
+// size of the triangle scales with the resolution of the source grid in the
+// area around the coordinate.
+static struct bnd_triangle_reorder * generate_d_data_triangle(
+  size_t count, coordinate_pointer coords, struct interp_grid * interp_grid) {
+
+  // for all points at which we need to estimate the derivative, do a nearest
+  // neighbour search
+  size_t * nnn_search_results =
+    xmalloc(HCSBB_D_NNN * count * sizeof(*nnn_search_results));
+  yac_interp_grid_do_nnn_search(
+    interp_grid, coords, count, HCSBB_D_NNN, nnn_search_results);
+
+  // Remark: we have to call yac_interp_grid_get_src_field_coords after the call
+  // to yac_interp_grid_do_nnn_search, because the source grid might have been
+  // changed by the search
+  const_coordinate_pointer src_point_coords =
+    yac_interp_grid_get_src_field_coords(interp_grid, 0);
+
+  // generate bnd_triangles for all results
+  struct bnd_triangle_reorder * bnd_triangles =
+    xmalloc(count * sizeof(*bnd_triangles));
+  for (size_t i = 0; i < count; ++i) {
+    generate_bnd_triangle(
+      nnn_search_results + i * HCSBB_D_NNN, src_point_coords,
+      bnd_triangles[i].coords);
+    bnd_triangles[i].reorder_idx = i;
+  }
+  free(nnn_search_results);
+
+  return bnd_triangles;
+}
+
+static void generate_derivative_data(
+  size_t num_vertices, struct vertex_interp_data * vertex_data,
+  size_t num_edges, struct edge_interp_data * edge_data,
+  struct interp_grid * interp_grid, size_t * num_gauss_nnn_patches_,
+  struct gauss_nnn_patch ** gauss_nnn_patches_) {
+
+  // coordinates at which we will need to estimate a derivative
+  coordinate_pointer coords =
+    xmalloc((num_vertices + num_edges) * sizeof(*coords));
+
+  // get coordinates of all vertices and all edge middle points
+  for (size_t i = 0; i < num_vertices; ++i)
+    memcpy(coords[i], vertex_data[i].coordinate_xyz, sizeof(*coords));
+  for (size_t i = 0; i < num_edges; ++i)
+    memcpy(coords[i + num_vertices], edge_data[i].middle_d_data.coordinate_xyz,
+           sizeof(*coords));
+
+  // get coordinates of all unique vertices for the computation of
+  // the derivative data
+  for (size_t i = 0; i < num_vertices; ++i)
+    memcpy(coords[i], vertex_data[i].coordinate_xyz,
+           sizeof(*coords));
+  for (size_t i = 0; i < num_edges; ++i)
+    memcpy(coords[i + num_vertices],
+           edge_data[i].middle_d_data.coordinate_xyz,
+           sizeof(*coords));
+
+  struct bnd_triangle_reorder * bnd_triangles =
+    generate_d_data_triangle(num_vertices + num_edges, coords, interp_grid);
+  free(coords);
+
+  // sort bnd_triangles
+  qsort(bnd_triangles, num_vertices + num_edges,
+        sizeof(*bnd_triangles), compare_bnd_triangles);
+
+  // determine number of unique bnd_triangles
+  size_t num_gauss_nnn_patches = 0;
+  struct bnd_triangle_reorder dummy_bnd_triangle;
+  for (size_t i = 0; i < 3; ++i)
+    for (size_t j = 0; j < 3; ++j)
+      dummy_bnd_triangle.coords[i][j] = -1;
+  dummy_bnd_triangle.reorder_idx = SIZE_MAX;
+  struct bnd_triangle_reorder * prev_bnd_triangle = &dummy_bnd_triangle;
+  for (size_t i = 0; i < num_vertices + num_edges; ++i) {
+    struct bnd_triangle_reorder * curr_bnd_triangle = bnd_triangles + i;
+    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
+      ++num_gauss_nnn_patches;
+      prev_bnd_triangle = curr_bnd_triangle;
+    }
+  }
+
+  struct gauss_nnn_patch * gauss_nnn_patches =
+    xmalloc(num_gauss_nnn_patches * sizeof(*gauss_nnn_patches));
+  double (*gauss_points)[HCSBB_NUM_GAUSS_POINTS][3] =
+    xmalloc(num_gauss_nnn_patches * sizeof(*gauss_points));
+  double (*gauss_sbb_polynomials_buffer)[HCSBB_NUM_GAUSS_POINTS] =
+    xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(*gauss_sbb_polynomials_buffer));
+  double (*work_buffer)[HCSBB_NUM_SBB_COEFFS] =
+    xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(*work_buffer));
+
+  *num_gauss_nnn_patches_ = num_gauss_nnn_patches;
+  *gauss_nnn_patches_ = gauss_nnn_patches;
+
+  num_gauss_nnn_patches = 0;
+  prev_bnd_triangle = &dummy_bnd_triangle;
+  for (size_t i = 0; i < num_vertices + num_edges; ++i) {
+    struct bnd_triangle_reorder * curr_bnd_triangle = bnd_triangles + i;
+    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
+      init_gauss_nnn_patch(
+        gauss_nnn_patches + num_gauss_nnn_patches, curr_bnd_triangle->coords,
+        gauss_points[num_gauss_nnn_patches], gauss_sbb_polynomials_buffer,
+        work_buffer);
+      ++num_gauss_nnn_patches;
+      prev_bnd_triangle = curr_bnd_triangle;
+    }
+    size_t temp = curr_bnd_triangle->reorder_idx;
+    if (temp < num_vertices)
+      vertex_data[temp].gauss_nnn_patch =
+        gauss_nnn_patches + num_gauss_nnn_patches - 1;
+    else
+      edge_data[temp - num_vertices].middle_d_data.gauss_nnn_patch =
+        gauss_nnn_patches + num_gauss_nnn_patches - 1;
+  }
+  free(work_buffer);
+  free(gauss_sbb_polynomials_buffer);
+  free(bnd_triangles);
+
+  // do an NNN search for all gauss integration point
+  size_t * nnn_search_results =
+    xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches *
+            sizeof(*nnn_search_results));
+  yac_interp_grid_do_nnn_search(
+    interp_grid, (coordinate_pointer)&(gauss_points[0][0][0]),
+    HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches,
+    HCSBB_GAUSS_NNN, nnn_search_results);
+
+  // generate the nnn weights for the interpolation of the gauss integration
+  // points which are required for the derivative estimates
+  double (*w_nnn_buffer)[HCSBB_NUM_GAUSS_POINTS] =
+    xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*w_nnn_buffer));
+  size_t * src_point_buffer =
+    xmalloc(
+      HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*src_point_buffer));
+  yac_int * global_id_buffer =
+    xmalloc(
+      HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*global_id_buffer));
+  {
+    const_coordinate_pointer src_point_coords =
+      yac_interp_grid_get_src_field_coords(interp_grid, 0);
+    for (size_t i = 0; i < num_gauss_nnn_patches; ++i)
+      compute_gauss_nnn_patch(
+        gauss_nnn_patches + i, gauss_points[i],
+        nnn_search_results + i * HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN,
+        w_nnn_buffer, src_point_buffer, global_id_buffer, src_point_coords,
+        yac_interp_grid_get_basic_grid_data_src(interp_grid)->vertex_ids);
+  }
+  free(nnn_search_results);
+  free(global_id_buffer);
+  free(src_point_buffer);
+  free(w_nnn_buffer);
+  free(gauss_points);
+}
+
 static struct tgt_point_search_data * init_tgt_point_data (
   size_t num_tgt_points, size_t * selected_tgt, size_t * tgt_points,
   coordinate_pointer tgt_coords, size_t * src_cells,
@@ -1829,12 +1986,13 @@ static size_t do_search_hcsbb (struct interp_method * method,
   qsort(tgt_point_data, temp_result_count, sizeof(*tgt_point_data),
         compare_tgt_point_search_data);
 
-  // reorder tgt_points (first points that can be interpolated, followed by
-  // the rest)
+  // move target points which cannot be interpolated to the end of the list
   for (size_t i = temp_result_count; i < count; ++i)
     reorder_idx[i] = tgt_points[reorder_idx[i]];
   memcpy(tgt_points + temp_result_count, reorder_idx + temp_result_count,
          (count - temp_result_count) * sizeof(*tgt_points));
+  // put remaining target point to the front of the list (can also contain
+  // failed target points)
   for (size_t i = 0; i < temp_result_count; ++i)
     tgt_points[i] = tgt_point_data[i].tgt_point;
 
@@ -1883,133 +2041,13 @@ static size_t do_search_hcsbb (struct interp_method * method,
     tgt_point_data[i].interp_data.triangle =
       triangle_data + tgt_point_data[i].interp_data.idx;
 
-  // coordinates at which we will need to estimate a derivative
-  coordinate_pointer d_data_coords =
-    xmalloc((num_unique_vertices + num_unique_edges) * sizeof(*d_data_coords));
-
-  // get coordinates of all unique vertices for the computation of
-  // the derivative data
-  for (size_t i = 0; i < num_unique_vertices; ++i)
-    memcpy(d_data_coords[i], vertex_data[i].coordinate_xyz,
-           sizeof(*d_data_coords));
-  for (size_t i = 0; i < num_unique_edges; ++i)
-    memcpy(d_data_coords[i + num_unique_vertices],
-           edge_data[i].middle_d_data.coordinate_xyz,
-           sizeof(*d_data_coords));
-
-  // for all points at which we need to estimate the derivative, do a nearest
-  // neighbour search
-  size_t * nnn_search_results =
-    xmalloc(HCSBB_D_NNN * (num_unique_vertices + num_unique_edges) *
-            sizeof(*nnn_search_results));
-  yac_interp_grid_do_nnn_search(
-    interp_grid, d_data_coords, num_unique_vertices + num_unique_edges,
-    HCSBB_D_NNN, nnn_search_results);
-  free(d_data_coords);
-
-  struct bnd_triangle_reorder * bnd_triangles =
-    xmalloc((num_unique_vertices + num_unique_edges) * sizeof(*bnd_triangles));
-
-  // generate bnd_triangles for all results
-  {
-    const_coordinate_pointer src_point_coords =
-      yac_interp_grid_get_src_field_coords(interp_grid, 0);
-    for (size_t i = 0; i < num_unique_vertices + num_unique_edges; ++i) {
-      generate_bnd_triangle(
-        nnn_search_results + i * HCSBB_D_NNN, src_point_coords,
-        bnd_triangles[i].coords);
-      bnd_triangles[i].reorder_idx = i;
-    }
-    free(nnn_search_results);
-  }
-
-  // sort bnd_triangles
-  qsort(bnd_triangles, num_unique_vertices + num_unique_edges,
-        sizeof(*bnd_triangles), compare_bnd_triangles);
-
-  // determine number of unique bnd_triangles
-  size_t num_gauss_nnn_patches = 0;
-  struct bnd_triangle_reorder dummy_bnd_triangle;
-  for (size_t i = 0; i < 3; ++i)
-    for (size_t j = 0; j < 3; ++j)
-      dummy_bnd_triangle.coords[i][j] = -1;
-  dummy_bnd_triangle.reorder_idx = SIZE_MAX;
-  struct bnd_triangle_reorder * prev_bnd_triangle = &dummy_bnd_triangle;
-  for (size_t i = 0; i < num_unique_vertices + num_unique_edges; ++i) {
-    struct bnd_triangle_reorder * curr_bnd_triangle = bnd_triangles + i;
-    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
-      ++num_gauss_nnn_patches;
-      prev_bnd_triangle = curr_bnd_triangle;
-    }
-  }
-
-  struct gauss_nnn_patch * gauss_nnn_patches =
-    xmalloc(num_gauss_nnn_patches * sizeof(*gauss_nnn_patches));
-  double (*gauss_points)[HCSBB_NUM_GAUSS_POINTS][3] =
-    xmalloc(num_gauss_nnn_patches * sizeof(*gauss_points));
-  double (*gauss_sbb_polynomials_buffer)[HCSBB_NUM_GAUSS_POINTS] =
-    xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(*gauss_sbb_polynomials_buffer));
-  double (*work_buffer)[HCSBB_NUM_SBB_COEFFS] =
-    xmalloc(HCSBB_NUM_SBB_COEFFS * sizeof(*work_buffer));
-
-  num_gauss_nnn_patches = 0;
-  prev_bnd_triangle = &dummy_bnd_triangle;
-  for (size_t i = 0; i < num_unique_vertices + num_unique_edges; ++i) {
-    struct bnd_triangle_reorder * curr_bnd_triangle = bnd_triangles + i;
-    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
-      init_gauss_nnn_patch(
-        gauss_nnn_patches + num_gauss_nnn_patches, curr_bnd_triangle->coords,
-        gauss_points[num_gauss_nnn_patches], gauss_sbb_polynomials_buffer,
-        work_buffer);
-      ++num_gauss_nnn_patches;
-      prev_bnd_triangle = curr_bnd_triangle;
-    }
-    size_t temp = curr_bnd_triangle->reorder_idx;
-    if (temp < num_unique_vertices)
-      vertex_data[temp].gauss_nnn_patch =
-        gauss_nnn_patches + num_gauss_nnn_patches - 1;
-    else
-      edge_data[temp - num_unique_vertices].middle_d_data.gauss_nnn_patch =
-        gauss_nnn_patches + num_gauss_nnn_patches - 1;
-  }
-  free(work_buffer);
-  free(gauss_sbb_polynomials_buffer);
-  free(bnd_triangles);
-
-  // do an NNN search for all gauss integration point
-  nnn_search_results =
-    xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches *
-            sizeof(*nnn_search_results));
-  yac_interp_grid_do_nnn_search(
-    interp_grid, (coordinate_pointer)&(gauss_points[0][0][0]),
-    HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches,
-    HCSBB_GAUSS_NNN, nnn_search_results);
-
-  // generate the nnn weights for the interpolation of the gauss integration
-  // points which are required for the derivative estimates
-  double (*w_nnn_buffer)[HCSBB_NUM_GAUSS_POINTS] =
-    xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*w_nnn_buffer));
-  size_t * src_point_buffer =
-    xmalloc(
-      HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*src_point_buffer));
-  yac_int * global_id_buffer =
-    xmalloc(
-      HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*global_id_buffer));
-  {
-    const_coordinate_pointer src_point_coords =
-      yac_interp_grid_get_src_field_coords(interp_grid, 0);
-    for (size_t i = 0; i < num_gauss_nnn_patches; ++i)
-      compute_gauss_nnn_patch(
-        gauss_nnn_patches + i, gauss_points[i],
-        nnn_search_results + i * HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN,
-        w_nnn_buffer, src_point_buffer, global_id_buffer, src_point_coords,
-        yac_interp_grid_get_basic_grid_data_src(interp_grid)->vertex_ids);
-  }
-  free(nnn_search_results);
-  free(global_id_buffer);
-  free(src_point_buffer);
-  free(w_nnn_buffer);
-  free(gauss_points);
+  // for the interpolation we will need to estimate derivatives at all required
+  // vertices and the middle points of all edges
+  size_t num_gauss_nnn_patches;
+  struct gauss_nnn_patch * gauss_nnn_patches;
+  generate_derivative_data(
+    num_unique_vertices, vertex_data, num_unique_edges, edge_data, interp_grid,
+    &num_gauss_nnn_patches, &gauss_nnn_patches);
 
   // compute the actual weights
   struct weight_vector_data * weight_vector;
