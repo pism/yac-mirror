@@ -150,14 +150,6 @@ struct derivative_data_src_point {
   struct gauss_nnn_patch * gauss_nnn_patch;
 };
 
-struct derivative_data_middle_point {
-
-  //! point at which a derivative is to be estimated
-  double coordinate_xyz[3];
-  //! gauss integration point patch used to estimate the derivative
-  struct gauss_nnn_patch * gauss_nnn_patch;
-};
-
 struct weight_vector_data {
   double weight;
   size_t point_id;
@@ -196,7 +188,12 @@ struct edge_interp_data {
   struct derivative_data_src_point * vertex_d_data[2];
 
   //! derivative data of edge middle point
-  struct derivative_data_middle_point * middle_d_data;
+  struct {
+    //! point at which a derivative is to be estimated
+    double coordinate_xyz[3];
+    //! gauss integration point patch used to estimate the derivative
+    struct gauss_nnn_patch * gauss_nnn_patch;
+  } middle_d_data;
 
   //! spherical barycentric coordinate of the middle point
   //! (b0 and b1 are identical)
@@ -979,12 +976,11 @@ static void compute_triangle_coefficients(
 
 #define COPY_D_DATA(edge_idx) \
   { \
-    struct derivative_data_middle_point * curr_d_data = \
-      curr_edges[edge_idx]->middle_d_data; \
     get_derivative_weights( \
-      curr_d_data->gauss_nnn_patch, curr_d_data->coordinate_xyz, g[edge_idx], \
+      curr_edges[edge_idx]->middle_d_data.gauss_nnn_patch, \
+      curr_edges[edge_idx]->middle_d_data.coordinate_xyz, g[edge_idx], \
       weight_vector_data_buffer + n, 1.0 / 3.0); \
-    n += curr_d_data->gauss_nnn_patch->num_src_points; \
+    n += curr_edges[edge_idx]->middle_d_data.gauss_nnn_patch->num_src_points; \
   }
 #define COPY_COEFF(c_ijk, edge_idx, b_idx, bw_factor) \
   { \
@@ -1767,6 +1763,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
     &unique_edge_to_unique_vertex, &num_unique_edges,
     &unique_triangle_to_unique_edge, &num_unique_triangles);
 
+  // coordinates at which we will need to estimate a derivative
   coordinate_pointer d_data_coords =
     xmalloc((num_unique_vertices + num_unique_edges) * sizeof(*d_data_coords));
 
@@ -1784,10 +1781,6 @@ static size_t do_search_hcsbb (struct interp_method * method,
     d_data_src_point[i].src_point = unique_vertices[i];
   }
   free(unique_vertices);
-
-  // we need to estimate derivatives at all the middle points of each edge
-  struct derivative_data_middle_point * d_data_middle_point =
-    xmalloc(num_unique_edges * sizeof(*d_data_middle_point));
 
   // add middle points of all unique edges and generate links between
   // edge_interp_data and derivative_data of its vertices
@@ -1817,10 +1810,9 @@ static size_t do_search_hcsbb (struct interp_method * method,
     middle_point[0] *= sb_coord;
     middle_point[1] *= sb_coord;
     middle_point[2] *= sb_coord;
-    d_data_middle_point[i].coordinate_xyz[0] = middle_point[0];
-    d_data_middle_point[i].coordinate_xyz[1] = middle_point[1];
-    d_data_middle_point[i].coordinate_xyz[2] = middle_point[2];
-    edge_data[i].middle_d_data = d_data_middle_point + i;
+    edge_data[i].middle_d_data.coordinate_xyz[0] = middle_point[0];
+    edge_data[i].middle_d_data.coordinate_xyz[1] = middle_point[1];
+    edge_data[i].middle_d_data.coordinate_xyz[2] = middle_point[2];
     edge_data[i].sb_coord_middle_point = sb_coord;
     crossproduct_d(vertex_coordinates_xyz[0], vertex_coordinates_xyz[1],
                    &(edge_data[i].g[0]));
@@ -1919,7 +1911,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
       d_data_src_point[temp].gauss_nnn_patch =
         gauss_nnn_patches + num_gauss_nnn_patches - 1;
     else
-      d_data_middle_point[temp - num_unique_vertices].gauss_nnn_patch =
+      edge_data[temp - num_unique_vertices].middle_d_data.gauss_nnn_patch =
         gauss_nnn_patches + num_gauss_nnn_patches - 1;
   }
   free(work_buffer);
@@ -1968,7 +1960,6 @@ static size_t do_search_hcsbb (struct interp_method * method,
                   edge_data, num_unique_edges,
                   triangle_data, num_unique_triangles,
                   &weight_vector, &num_weights_per_tgt, &total_num_weights);
-  free(d_data_middle_point);
   free(d_data_src_point);
   if (num_unique_edges > 0) free(edge_data->c[0].data);
   free(edge_data);
