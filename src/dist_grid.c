@@ -3190,7 +3190,10 @@ static struct bnd_sphere_part_search * dist_grid_pair_get_cell_sphere_part(
 
 void dist_grid_pair_do_point_search_local(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells) {
+  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  int (*coord_in_cell)(
+    double coord[3], struct dist_grid * grid, size_t cell_idx,
+    struct grid_cell * buffer_cell)) {
 
   struct bnd_sphere_part_search * cell_sphere_part =
     dist_grid_pair_get_cell_sphere_part(grid_pair, grid_id);
@@ -4582,7 +4585,7 @@ void yac_dist_grid_pair_do_point_search_(
   // do local search
   dist_grid_pair_do_point_search_local(
     grid_pair, grid_id, coord_recv_buffer, request_count + local_count,
-    local_src_cells);
+    local_src_cells, coord_in_cell);
 
   struct single_remote_point * single_remote_point_buffer =
     xmalloc((remote_count + request_count) *
