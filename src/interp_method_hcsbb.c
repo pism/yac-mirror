@@ -1891,7 +1891,8 @@ static struct tgt_point_search_data * init_tgt_point_data (
       double sb_coords[3] = {tgt_coord[0], tgt_coord[1], tgt_coord[2]};
       compute_sb_coords(&(sb_coords[0]), 1, triangle_vertices);
 
-      double const tol = 1.0e-12;
+      double const tol = 1.0e-6; // This tolerence needs to be lower than the
+                                 // one being used to find matching cells.
 
       // if the point is in the current triangle
       if ((sb_coords[0] > -tol) && (sb_coords[1] > -tol) &&
