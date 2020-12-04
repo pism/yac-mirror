@@ -232,7 +232,7 @@ struct tgt_point_search_data {
 };
 
 struct bnd_triangle_reorder {
-  double coords[3][3];
+  double coords[3][3]; // this need to be the first element in this struct
   size_t reorder_idx;
 };
 
@@ -280,6 +280,16 @@ static inline int compare_3_size_t(const void * a, const void * b) {
   if ((ret = (a_[0] > b_[0]) - (b_[0] > a_[0]))) return ret;
   if ((ret = (a_[1] > b_[1]) - (b_[1] > a_[1]))) return ret;
   else return (a_[2] > b_[2]) - (b_[2] > a_[2]);
+}
+
+static inline int compare_HCSBB_D_NNN_size_t(const void * a, const void * b) {
+
+  size_t const * a_ = a, * b_ = b;
+  int ret;
+  for (size_t i = 0; i < HCSBB_D_NNN; ++i)
+    if ((ret = (a_[i] > b_[i]) - (b_[i] > a_[i])))
+      return ret;
+  return 0;
 }
 
 static void get_unique_interp_data(
@@ -1287,15 +1297,12 @@ static void generate_bnd_triangle(
 
 static int compare_bnd_triangles(void const * a, void const * b) {
 
-  struct bnd_triangle_reorder const * tri_a = a, * tri_b = b;
+  double const * tri_a = a,  * tri_b = b;
 
-  for (size_t i = 0; i < 3; ++i) {
-    for (size_t j = 0; j < 3; ++j) {
-      double a_ = tri_a->coords[i][j], b_ = tri_b->coords[i][j];
-      if (fabs(a_ - b_) > 1e-9) return (a_ > b_) - (a_ < b_);
-    }
+  for (size_t i = 0; i < 9; ++i) {
+    double a_ = tri_a[i], b_ = tri_b[i];
+    if (fabs(a_ - b_) > 1e-9) return (a_ > b_) - (a_ < b_);
   }
-
   return 0;
 }
 
@@ -1591,15 +1598,55 @@ static void free_gauss_nnn_patches(
 // triangle contains at around HCSBB_D_NNN source points, this ensures that the
 // size of the triangle scales with the resolution of the source grid in the
 // area around the coordinate.
-static struct bnd_triangle_reorder * generate_d_data_triangle(
-  size_t count, coordinate_pointer coords, struct interp_grid * interp_grid) {
+static void generate_d_data_triangle(
+  size_t count, coordinate_pointer coords, struct interp_grid * interp_grid,
+  size_t * num_unique_triangles_, double (**unique_bnd_triangles_)[3][3],
+  size_t ** coord_to_triangle) {
 
   // for all points at which we need to estimate the derivative, do a nearest
   // neighbour search
   size_t * nnn_search_results =
-    xmalloc(HCSBB_D_NNN * count * sizeof(*nnn_search_results));
+    xmalloc((HCSBB_D_NNN + 1) * count * sizeof(*nnn_search_results));
   yac_interp_grid_do_nnn_search(
     interp_grid, coords, count, HCSBB_D_NNN, nnn_search_results);
+
+  // sort the results for each search coordinate by result ids (we do not
+  // actually care about the distance to the search point (we also add a
+  // reorder index)
+  for (size_t i = 0, j = count - 1; i < count; ++i, --j) {
+    // sort results of current point
+    qsort(nnn_search_results + j * HCSBB_D_NNN, HCSBB_D_NNN,
+          sizeof(*nnn_search_results), compare_size_t);
+    // make space for reorder index
+    memmove(nnn_search_results + j * (HCSBB_D_NNN + 1),
+            nnn_search_results + j * HCSBB_D_NNN,
+            HCSBB_D_NNN * sizeof(*nnn_search_results));
+    // set reorder index
+    nnn_search_results[j * (HCSBB_D_NNN + 1) + HCSBB_D_NNN] = j;
+  }
+
+  // sort all results in order to be able to finde duplicated results
+  qsort(nnn_search_results, count,
+        (HCSBB_D_NNN + 1) * sizeof(*nnn_search_results),
+        compare_HCSBB_D_NNN_size_t);
+
+  size_t * coord_to_search_results =
+    xmalloc(count * sizeof(*coord_to_search_results));
+  size_t num_unique_search_results = 0;
+  size_t dummy_search_results[HCSBB_D_NNN + 1];
+  for (size_t i = 0; i < HCSBB_D_NNN + 1; ++i)
+    dummy_search_results[i] = SIZE_MAX;
+  for (size_t i = 0, * prev_search_result = dummy_search_results;
+       i < count; ++i) {
+
+    size_t * curr_search_result = nnn_search_results + i * (HCSBB_D_NNN + 1);
+    size_t coord_idx = curr_search_result[HCSBB_D_NNN];
+    if (compare_HCSBB_D_NNN_size_t(prev_search_result, curr_search_result)) {
+      prev_search_result = curr_search_result;
+      ++num_unique_search_results;
+    }
+    coord_to_search_results[coord_idx] = num_unique_search_results - 1;
+  }
 
   // Remark: we have to call yac_interp_grid_get_src_field_coords after the call
   // to yac_interp_grid_do_nnn_search, because the source grid might have been
@@ -1607,20 +1654,67 @@ static struct bnd_triangle_reorder * generate_d_data_triangle(
   const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
-  // generate bnd_triangles for all results
-  struct bnd_triangle_reorder * bnd_triangles =
-    xmalloc(count * sizeof(*bnd_triangles));
-  for (size_t i = 0; i < count; ++i) {
-    generate_bnd_triangle(
-      nnn_search_results + i * HCSBB_D_NNN, src_point_coords,
-      bnd_triangles[i].coords);
-    bnd_triangles[i].reorder_idx = i;
+  // generate bnd_triangles for all unique search results
+  struct bnd_triangle_reorder * bnd_triangles_reorder =
+    xmalloc(num_unique_search_results * sizeof(*bnd_triangles_reorder));
+  for (size_t i = 0, j = 0, * prev_search_result = dummy_search_results;
+       i < count; ++i) {
+
+    size_t * curr_search_result = nnn_search_results + i * (HCSBB_D_NNN + 1);
+    if (compare_HCSBB_D_NNN_size_t(prev_search_result, curr_search_result)) {
+      generate_bnd_triangle(
+        curr_search_result, src_point_coords, bnd_triangles_reorder[j].coords);
+      bnd_triangles_reorder[j].reorder_idx = j;
+      prev_search_result = curr_search_result;
+      ++j;
+    }
   }
   free(nnn_search_results);
 
-  return bnd_triangles;
+  // sort generated bounding triangles
+  qsort(bnd_triangles_reorder, num_unique_search_results,
+        sizeof(*bnd_triangles_reorder), compare_bnd_triangles);
+
+  // determine number of unique bnd_triangles
+  size_t * search_result_to_bnd_triangle =
+    xmalloc(num_unique_search_results * sizeof(*search_result_to_bnd_triangle));
+  double (*unique_bnd_triangles)[3][3] = (double(*)[3][3])bnd_triangles_reorder;
+  size_t num_unique_triangles = 0;
+  double dummy_bnd_triangle[3][3] = {{-1,-1,-1},{-1,-1,-1},{-1,-1,-1}};
+  double (*prev_bnd_triangle)[3] = dummy_bnd_triangle;
+  for (size_t i = 0; i < num_unique_search_results; ++i) {
+    double (*curr_bnd_triangle)[3] = bnd_triangles_reorder[i].coords;
+    size_t reorder_idx = bnd_triangles_reorder[i].reorder_idx;
+    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
+      memmove(unique_bnd_triangles[num_unique_triangles], curr_bnd_triangle,
+              sizeof(*unique_bnd_triangles));
+      ++num_unique_triangles;
+      prev_bnd_triangle = curr_bnd_triangle;
+    }
+    search_result_to_bnd_triangle[reorder_idx] = num_unique_triangles - 1;
+  }
+
+  // convert coord_to_search_results to coord_to_triangle
+  for (size_t i = 0; i < count; ++i)
+    coord_to_search_results[i] =
+      search_result_to_bnd_triangle[coord_to_search_results[i]];
+  free(search_result_to_bnd_triangle);
+
+  *num_unique_triangles_ = num_unique_triangles;
+  *unique_bnd_triangles_ =
+    xrealloc(unique_bnd_triangles,
+             num_unique_triangles * sizeof(*unique_bnd_triangles));
+  *coord_to_triangle =
+    xrealloc(coord_to_search_results, count * sizeof(*coord_to_search_results));
 }
 
+// To estimate the derivate at a given point we first build triangle around the
+// point. The size of this triangle scales with the source grid resolution.
+// For each triangle we generate a number of supporting points, which are
+// interpolated using a simple nearest neighbour approach. Using these
+// supporting points we can interpolate the source field based on
+// Bernstein basis polynomials. Based on these polynomials, we can generate the
+// weights to compute derivatives of points.
 static void generate_derivative_data(
   size_t num_vertices, struct vertex_interp_data * vertex_data,
   size_t num_edges, struct edge_interp_data * edge_data,
@@ -1648,29 +1742,13 @@ static void generate_derivative_data(
            edge_data[i].middle_d_data.coordinate_xyz,
            sizeof(*coords));
 
-  struct bnd_triangle_reorder * bnd_triangles =
-    generate_d_data_triangle(num_vertices + num_edges, coords, interp_grid);
+  size_t num_gauss_nnn_patches;
+  double (*bnd_triangles)[3][3];
+  size_t * coord_to_gauss_nnn_patch;
+  generate_d_data_triangle(
+    num_vertices + num_edges, coords, interp_grid,
+    &num_gauss_nnn_patches, &bnd_triangles, &coord_to_gauss_nnn_patch);
   free(coords);
-
-  // sort bnd_triangles
-  qsort(bnd_triangles, num_vertices + num_edges,
-        sizeof(*bnd_triangles), compare_bnd_triangles);
-
-  // determine number of unique bnd_triangles
-  size_t num_gauss_nnn_patches = 0;
-  struct bnd_triangle_reorder dummy_bnd_triangle;
-  for (size_t i = 0; i < 3; ++i)
-    for (size_t j = 0; j < 3; ++j)
-      dummy_bnd_triangle.coords[i][j] = -1;
-  dummy_bnd_triangle.reorder_idx = SIZE_MAX;
-  struct bnd_triangle_reorder * prev_bnd_triangle = &dummy_bnd_triangle;
-  for (size_t i = 0; i < num_vertices + num_edges; ++i) {
-    struct bnd_triangle_reorder * curr_bnd_triangle = bnd_triangles + i;
-    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
-      ++num_gauss_nnn_patches;
-      prev_bnd_triangle = curr_bnd_triangle;
-    }
-  }
 
   struct gauss_nnn_patch * gauss_nnn_patches =
     xmalloc(num_gauss_nnn_patches * sizeof(*gauss_nnn_patches));
@@ -1684,29 +1762,22 @@ static void generate_derivative_data(
   *num_gauss_nnn_patches_ = num_gauss_nnn_patches;
   *gauss_nnn_patches_ = gauss_nnn_patches;
 
-  num_gauss_nnn_patches = 0;
-  prev_bnd_triangle = &dummy_bnd_triangle;
-  for (size_t i = 0; i < num_vertices + num_edges; ++i) {
-    struct bnd_triangle_reorder * curr_bnd_triangle = bnd_triangles + i;
-    if (compare_bnd_triangles(prev_bnd_triangle, curr_bnd_triangle)) {
-      init_gauss_nnn_patch(
-        gauss_nnn_patches + num_gauss_nnn_patches, curr_bnd_triangle->coords,
-        gauss_points[num_gauss_nnn_patches], gauss_sbb_polynomials_buffer,
-        work_buffer);
-      ++num_gauss_nnn_patches;
-      prev_bnd_triangle = curr_bnd_triangle;
-    }
-    size_t temp = curr_bnd_triangle->reorder_idx;
-    if (temp < num_vertices)
-      vertex_data[temp].gauss_nnn_patch =
-        gauss_nnn_patches + num_gauss_nnn_patches - 1;
-    else
-      edge_data[temp - num_vertices].middle_d_data.gauss_nnn_patch =
-        gauss_nnn_patches + num_gauss_nnn_patches - 1;
-  }
+  // initialise all gauss patches
+  for (size_t i = 0; i < num_gauss_nnn_patches; ++i)
+    init_gauss_nnn_patch(
+      gauss_nnn_patches + i, bnd_triangles[i],
+      gauss_points[i], gauss_sbb_polynomials_buffer, work_buffer);
   free(work_buffer);
   free(gauss_sbb_polynomials_buffer);
   free(bnd_triangles);
+
+  for (size_t i = 0; i < num_vertices; ++i)
+    vertex_data[i].gauss_nnn_patch =
+      gauss_nnn_patches + coord_to_gauss_nnn_patch[i];
+  for (size_t i = 0; i < num_edges; ++i)
+    edge_data[i].middle_d_data.gauss_nnn_patch =
+      gauss_nnn_patches + coord_to_gauss_nnn_patch[i + num_vertices];
+  free(coord_to_gauss_nnn_patch);
 
   // do an NNN search for all gauss integration point
   size_t * nnn_search_results =
@@ -1980,6 +2051,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
     init_tgt_point_data(
       temp_result_count, reorder_idx, tgt_points, tgt_coords, src_cells,
       interp_grid);
+  free(tgt_coords);
 
   // sort target point data (first by whether they are marked or not, second
   // by interp_type, and third by vertex indices)
@@ -1995,6 +2067,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
   // failed target points)
   for (size_t i = 0; i < temp_result_count; ++i)
     tgt_points[i] = tgt_point_data[i].tgt_point;
+  free(size_t_buffer);
 
   // count the number of target points that can be interpolated
   size_t result_count = 0;
@@ -2044,7 +2117,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
   // for the interpolation we will need to estimate derivatives at all required
   // vertices and the middle points of all edges
   size_t num_gauss_nnn_patches;
-  struct gauss_nnn_patch * gauss_nnn_patches;
+  struct gauss_nnn_patch * gauss_nnn_patches; // have to free this later
   generate_derivative_data(
     num_unique_vertices, vertex_data, num_unique_edges, edge_data, interp_grid,
     &num_gauss_nnn_patches, &gauss_nnn_patches);
