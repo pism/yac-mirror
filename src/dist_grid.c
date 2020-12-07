@@ -5105,6 +5105,8 @@ void yac_dist_grid_pair_do_nnn_search(
 
   for (size_t i = 0; i < recv_count; ++i)
     if (max_num_results < num_results[i]) max_num_results = num_results[i];
+  temp_results =
+    xrealloc(temp_results, max_num_results * sizeof(*temp_results));
 
   // extract results (only the ones, that are local core points)
   struct nnn_search_result * request_results =
