@@ -44,6 +44,7 @@ Description of examples
      * salinity_monthly_1deg.nc containing s_an and
      * temperature_monthly_1deg.nc containing t_an
 
+  Invoke make in the examples directory to create executable.
 
   Any atm component can be coupled to any ocn component.
   All components can be run parallel. To start a coupled toy,
