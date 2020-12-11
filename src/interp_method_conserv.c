@@ -54,6 +54,8 @@
 #include "area.h"
 #include "float.h"
 
+#define AREA_TOL_FACTOR (1e-6)
+
 static size_t do_search_conserv_1st_order(struct interp_method * method,
                                           struct interp_grid * interp_grid,
                                           size_t * tgt_points, size_t count,
@@ -277,7 +279,7 @@ static int compute_1st_order_weights(
     return num_valid_weights > 0;
   } else {
     double tgt_cell_area_diff = tgt_cell_area;
-    double area_tol = tgt_cell_area * 1e-8;
+    double area_tol = tgt_cell_area * AREA_TOL_FACTOR;
     for (size_t i = 0; i < num_valid_weights; ++i) {
       double curr_area = area[i];
       tgt_cell_area_diff -= curr_area;
@@ -770,7 +772,7 @@ static void compute_super_cells(
   // check which target cell are completely coverd by supermesh cells
   for (size_t i = 0; i < count; ++i)
     interp_fail_flag[i] =
-      fabs(tgt_cell_area_diff[i]) > tgt_cell_areas[i] * 1e-8;
+      fabs(tgt_cell_area_diff[i]) > tgt_cell_areas[i] * AREA_TOL_FACTOR;
   free(tgt_cell_area_diff);
 }
 
@@ -828,7 +830,7 @@ static coordinate_pointer compute_src_cell_centroids(
     }
 
     if (!(skip_src_cell[i] =
-          (fabs(src_cell_area_diff) > src_cell_area * 1e-8))) {
+          (fabs(src_cell_area_diff) > src_cell_area * AREA_TOL_FACTOR))) {
     
       normalise_vector(src_cell_centroid);
       src_cell_centroids[i][0] = src_cell_centroid[0];
