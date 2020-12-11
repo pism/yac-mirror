@@ -1155,6 +1155,7 @@ static void determine_dist_cell_ranks(
   for (size_t i = 0; i < num_cells; ++i) {
 
     // get bounding circle for current cell
+    cell.num_corners = num_vertices_per_cell[i];
     size_t * curr_cell_to_vertex =
       cell_to_vertex + cell_to_vertex_offsets[i];
     size_t * curr_cell_to_edge =
@@ -1166,13 +1167,17 @@ static void determine_dist_cell_ranks(
         cell.coordinates_xyz[j][k] = (*curr_vertex_coords)[k];
       cell.edge_type[j] = edge_type[curr_cell_to_edge[j]];
     }
-    cell.num_corners = num_vertices_per_cell[i];
-    struct bounding_circle bnd_circle;
-    yac_get_cell_bounding_circle(cell, &bnd_circle);
-
     int rank_count;
-    yac_proc_sphere_part_do_bnd_circle_search(
-      proc_sphere_part, bnd_circle, ranks_buffer, &rank_count);
+    if (cell.num_corners > 0) {
+
+      struct bounding_circle bnd_circle;
+      yac_get_cell_bounding_circle(cell, &bnd_circle);
+
+      yac_proc_sphere_part_do_bnd_circle_search(
+        proc_sphere_part, bnd_circle, ranks_buffer, &rank_count);
+    } else {
+      rank_count = 0;
+    }
 
     ENSURE_ARRAY_SIZE(dist_cell_ranks_, dist_cell_ranks_array_size,
                       offset + (size_t)rank_count);
@@ -2637,6 +2642,8 @@ static void get_grid_cells(
 
     double * cell_coord = cells[i].coord;
     for (int j = 0; j < 3; ++j) cell_coord[j] = 0.0;
+
+    if (grid->num_vertices_per_cell[i] == 0) continue;
 
     size_t * curr_cell_to_vertex =
       grid->cell_to_vertex + grid->cell_to_vertex_offsets[i];
