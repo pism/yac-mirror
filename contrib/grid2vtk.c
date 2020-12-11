@@ -151,9 +151,18 @@ void yac_write_basic_grid_to_file(
   // we write a cell type that differentiates grid cells and the equator
   //------------------------------------
   unsigned * cell_type = xmalloc((num_grid_cells + 1) * sizeof(*cell_type));
+  int * core_cell_mask = xmalloc((num_grid_cells + 1) * sizeof(*core_cell_mask));
 
   for (size_t i = 0; i < num_grid_cells; ++i) cell_type[i] = 0;
   cell_type[num_grid_cells] = 1;
+
+  if (grid->core_cell_mask != NULL) {
+    memcpy(core_cell_mask, grid->core_cell_mask,
+           num_grid_cells * sizeof(*core_cell_mask));
+  } else {
+    for (size_t i = 0; i < num_grid_cells; ++i) core_cell_mask[i] = 1;
+  }
+  core_cell_mask[num_grid_cells] = 0;
 
   //------------------------------------
   // generate the file name
@@ -173,6 +182,7 @@ void yac_write_basic_grid_to_file(
                        num_grid_corners + num_points_per_great_circle);
   vtk_write_cell_data(file, cell_data, num_points_per_cell, num_grid_cells + 1);
   vtk_write_cell_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
+  vtk_write_cell_scalars_int(file, core_cell_mask, num_grid_cells + 1, "core_cell_mask");
 
   vtk_close(file);
 
@@ -181,6 +191,7 @@ void yac_write_basic_grid_to_file(
   //------------------------------------
 
   free(filename);
+  free(core_cell_mask);
   free(cell_type);
   free(cell_data);
   free(num_points_per_cell);
