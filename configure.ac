@@ -577,6 +577,7 @@ AC_CONFIG_FILES([
         tests/test_read_icon.sh
         tests/test_read_icon_parallel.sh
         tests/test_read_mpiom.sh
+        tests/test_read_scrip.sh
         tests/test_version.sh
 ],
 [chmod a+x "$ac_file"])

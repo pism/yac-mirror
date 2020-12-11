@@ -61,6 +61,7 @@ test_SCRIPTS_ =                                             \
         test_read_icon.sh                                   \
         test_read_icon_parallel.sh                          \
         test_read_mpiom.sh                                  \
+        test_read_scrip.sh                                  \
         test_version.sh
 
 # Build programs associated with test scripts:
@@ -81,6 +82,7 @@ if TEST_NETCDF
 check_PROGRAMS +=                        \
         test_read_fesom.x                \
         test_read_icon.x                 \
+        test_read_scrip.x                \
         test_read_mpiom.x
 endif
 
@@ -262,6 +264,9 @@ test_read_icon_x_SOURCES = test_read_icon.c tests.c test_common.c test_common.h
 
 test_read_mpiom_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c test_common.c test_common.h
+
+test_read_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_read_scrip_x_SOURCES = test_read_scrip.c tests.c test_common.c test_common.h
 
 test_dist_grid_utils_x_SOURCES = test_dist_grid_utils.c tests.c
 

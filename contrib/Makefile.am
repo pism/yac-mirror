@@ -35,6 +35,8 @@ libgridio_a_SOURCES +=          \
         read_icon_grid.h        \
         read_mpiom_grid.c       \
         read_mpiom_grid.h       \
+        read_scrip_grid.c       \
+        read_scrip_grid.h       \
         read_woa_data.c         \
         read_woa_data.h
 endif
