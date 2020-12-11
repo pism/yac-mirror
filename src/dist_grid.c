@@ -4807,67 +4807,30 @@ static void insert_nnn_result_points(
 
   if (insert_size == 0) return;
 
-  // sort arrays by global ids
-  qsort(array, array_size, sizeof(*array),
-        compare_nnn_search_results_global_id);
-  qsort(insert, insert_size, sizeof(*insert),
-        compare_nnn_search_results_global_id);
-
-  size_t new_insert_size = 0, j = 0;
-
-  // remove duplicated global ids
-  for (size_t i = 0; i < array_size; ++i) {
-    struct nnn_search_result curr_elem = array[i];
-    while ((j < insert_size) &&
-           (insert[j].point_info.global_id < curr_elem.point_info.global_id))
-      insert[new_insert_size++] = insert[j++];
-    while ((j < insert_size) &&
-           (insert[j].point_info.global_id == curr_elem.point_info.global_id))
-      ++j;
-  }
-  while (j < insert_size) insert[new_insert_size++] = insert[j++];
-
-  if (new_insert_size == 0) return;
-
   // sort arrays first by cos_angle and second by global id
-  qsort(
-    array, array_size, sizeof(*array),
-    compare_nnn_search_results_cos_angle);
-  qsort(
-    insert, new_insert_size, sizeof(*insert),
-    compare_nnn_search_results_cos_angle);
+  qsort(array, array_size, sizeof(*array),
+        compare_nnn_search_results_cos_angle);
+  qsort(insert, insert_size, sizeof(*insert),
+        compare_nnn_search_results_cos_angle);
 
-  // merge insert into array
-  {
-    size_t i = array_size;
-    size_t j = new_insert_size;
+  struct nnn_search_result temp_results[array_size];
+  memcpy(temp_results, array, array_size * sizeof(*array));
 
-    while ((i + j) > array_size) {
+  for (size_t i = 0, j = 0, k = 0; k < array_size; ++k) {
 
-      if (array[i-1].cos_angle < insert[j-1].cos_angle) --i;
-      else if (array[i-1].cos_angle > insert[j-1].cos_angle) --j;
-      else if (array[i-1].point_info.global_id >
-               insert[j-1].point_info.global_id) --i;
-      else --j;
+    int cmp =
+      (j < insert_size)?
+        compare_nnn_search_results_cos_angle(
+          &temp_results[i], insert + j):(-1);
+
+    if (cmp <= 0) {
+      if (k != i) array[k] = temp_results[i];
+      ++i;
+    } else {
+      array[k] = insert[j];
     }
 
-    while ((j > 0) && (i > 0)) {
-      if (array[i-1].cos_angle < insert[j-1].cos_angle) {
-        array[i+j-1] = array[i-1];
-        --i;
-      } else if (array[i-1].cos_angle > insert[j-1].cos_angle) {
-        array[i+j-1] = insert[j-1];
-        --j;
-      } else if (array[i-1].point_info.global_id >
-                 insert[j-1].point_info.global_id) {
-        array[i+j-1] = array[i-1];
-        --i;
-      } else {
-        array[i+j-1] = insert[j-1];
-        --j;
-      }
-    }
-    if (j > 0) memcpy(array, insert, j * sizeof(*array));
+    j += cmp >= 0;
   }
 }
 
