@@ -51,8 +51,9 @@
 
 int main (void) {
 
-   enum yac_edge_type gc_edges[4] =
-     {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+   enum yac_edge_type gc_edges[8] =
+     {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+      GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
    enum yac_edge_type latlon_edges[4] =
      {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
@@ -318,6 +319,35 @@ int main (void) {
 
       LLtoXYZ(-2.5132741229357842, -0.8511807007280388, point_3d);
       if (!yac_point_in_cell(point_3d, cell))
+            PUT_ERR("error in point_in_cell\n");
+      yac_free_grid_cell(&cell);
+   }
+
+   { // example from scrip toy
+
+      cell = generate_cell_3d((double[][3]){{-0.98109801397208807,
+                                             -1.4373158006630782e-09,
+                                             -0.19351146472502487},
+                                            {-0.98296571213463857,
+                                             -0.016290939681434788,
+                                             -0.18306560040580719},
+                                            {-0.98550150905720235,
+                                             -0.016447047624685553,
+                                             -0.16886761166786302},
+                                            {-0.98739170499602125,
+                                             -1.9584538881393463e-09,
+                                             -0.15829599143708675},
+                                            {-0.98550150905854683,
+                                             0.016447044383749162,
+                                             -0.16886761197567171},
+                                            {-0.98296571214686901,
+                                             0.016290936203869018,
+                                             -0.18306560064960375}},
+                               gc_edges, 6);
+
+      if (!yac_point_in_cell((double[]){-0.98437791422272558, 
+                                        -1.2055152618042087e-16,
+                                        -0.17606851504603632}, cell))
             PUT_ERR("error in point_in_cell\n");
       yac_free_grid_cell(&cell);
    }

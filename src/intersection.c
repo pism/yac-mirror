@@ -56,8 +56,7 @@
 #include "geometry.h"
 
 // angle tolerance
-                                                        // this is actually 1.0
-static double const tol = 1.0e-10;
+static double const tol = 1.0e-12;
 
 //! computes square of the lenght of the vector ab
 static inline double sq_len_diff_vec(double a[], double b[]) {
