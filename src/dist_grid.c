@@ -6230,3 +6230,153 @@ size_t yac_dist_grid_get_total_num_points(
       return 0;
   };
 }
+
+void yac_dist_grid_pair_get_aux_grid_cells(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * vertices, size_t count, size_t ** cells,
+  size_t * num_cells_per_vertex, struct interp_field * field) {
+
+  struct dist_grid * grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+
+  // generate small bounding circle for all vertices
+  struct bounding_circle * vertex_bnd_circles =
+    xmalloc(count * sizeof(*vertex_bnd_circles));
+
+  struct sin_cos_angle sin_cos_high_tol =
+    {yac_angle_tol*100.0, cos(yac_angle_tol*100.0)};
+
+  for (size_t i = 0; i < count; ++i) {
+    memcpy(vertex_bnd_circles[i].base_vector,
+           grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
+    vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
+  }
+
+  size_t * bnd_result_cells;
+
+  // do bounding circle search
+  yac_dist_grid_pair_do_bnd_circle_search(
+    grid_pair, grid_id, vertex_bnd_circles, count, &bnd_result_cells,
+    num_cells_per_vertex, field);
+  free(vertex_bnd_circles);
+
+  size_t max_num_cell_per_vertex = 0;
+  for (size_t i = 0; i < count; ++i)
+    if (num_cells_per_vertex[i] > max_num_cell_per_vertex)
+      max_num_cell_per_vertex = num_cells_per_vertex[i];
+  size_t (*neigh_vertices)[2] =
+    xmalloc(max_num_cell_per_vertex * sizeof(*neigh_vertices));
+  size_t * temp_vertex_cell =
+    xmalloc(max_num_cell_per_vertex * sizeof(*temp_vertex_cell));
+  yac_int * global_cell_ids =
+    xmalloc(max_num_cell_per_vertex * sizeof(*global_cell_ids));
+
+  // for all vertices
+  for (size_t i = 0, offset = 0, new_offset = 0; i < count; ++i) {
+
+    size_t curr_vertex = vertices[i];
+    size_t * curr_cells = bnd_result_cells + offset;
+    size_t curr_num_cells_per_vertex = num_cells_per_vertex[i];
+    size_t new_num_cell_per_vertex = 0;
+
+    // remove all cells that do not contain the current vertex
+    for (size_t j = 0; j < curr_num_cells_per_vertex; ++j) {
+
+      size_t curr_cell = curr_cells[j];
+      size_t * curr_cell_vertices =
+        grid->cell_to_vertex + grid->cell_to_vertex_offsets[curr_cell];
+      size_t curr_cell_size = grid->num_vertices_per_cell[curr_cell];
+
+      size_t vertex_idx = 0;
+      for (; vertex_idx < curr_cell_size; ++vertex_idx)
+        if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
+
+      // if the current cell is not linked to the current vertex
+      if (vertex_idx == curr_cell_size) continue;
+
+      // get the vertex adjacent to the current vertex
+      neigh_vertices[new_num_cell_per_vertex][0] =
+        curr_cell_vertices[((vertex_idx + curr_cell_size) - 1)%curr_cell_size];
+      neigh_vertices[new_num_cell_per_vertex][1] =
+        curr_cell_vertices[(vertex_idx + 1)%curr_cell_size];
+
+      if (new_offset + new_num_cell_per_vertex != offset + j)
+        bnd_result_cells[new_offset + new_num_cell_per_vertex] = curr_cell;
+      ++new_num_cell_per_vertex;
+    }
+
+    offset += curr_num_cells_per_vertex;
+    curr_cells = bnd_result_cells + new_offset;
+
+    if (new_num_cell_per_vertex == 0) {
+      num_cells_per_vertex[i] = 0;
+      continue;
+    }
+
+    // determin order of cell around the current vertex
+    temp_vertex_cell[0] = curr_cells[0];
+    size_t start_neigh_vertex = neigh_vertices[0][0];
+    size_t prev_vertex = neigh_vertices[0][1];
+    for (size_t j = 1, prev_cell_idx = 0; j < new_num_cell_per_vertex; ++j) {
+
+      size_t k;
+      for (k = 0; k < new_num_cell_per_vertex; ++k) {
+
+        if (k == prev_cell_idx) continue;
+
+        int flag = neigh_vertices[k][0] == prev_vertex;
+        if (flag || (neigh_vertices[k][1] == prev_vertex)) {
+          temp_vertex_cell[j] = curr_cells[k];
+          prev_cell_idx = k;
+          prev_vertex = neigh_vertices[k][flag];
+          break;
+        }
+      }
+
+      // if we could not find the next neighbour
+      // (vertex is at an edge of the grid)
+      if (k == new_num_cell_per_vertex) {
+        new_num_cell_per_vertex = 0;
+        break;
+      }
+    }
+    if ((prev_vertex != start_neigh_vertex) || (new_num_cell_per_vertex < 3))
+      new_num_cell_per_vertex = 0;
+
+    new_offset += new_num_cell_per_vertex;
+    num_cells_per_vertex[i] = new_num_cell_per_vertex;
+
+    if (new_num_cell_per_vertex == 0) continue;
+
+    // get global ids of all cells
+    yac_int min_global_cell_id = XT_INT_MAX;
+    size_t min_global_cell_id_idx = SIZE_MAX;
+    for (size_t j = 0; j < new_num_cell_per_vertex; ++j) {
+      yac_int curr_global_cell_id =
+        ((global_cell_ids[j] = grid->cell_ids[temp_vertex_cell[j]]));
+      if (curr_global_cell_id < min_global_cell_id) {
+        min_global_cell_id = curr_global_cell_id;
+        min_global_cell_id_idx = j;
+      }
+    }
+
+    // determine order in which to store the cells
+    int order =
+      (global_cell_ids[
+        ((min_global_cell_id_idx + new_num_cell_per_vertex) - 1)%
+          new_num_cell_per_vertex] >
+       global_cell_ids[(min_global_cell_id_idx + 1)%new_num_cell_per_vertex])?-1:1;
+
+    // store cells in a partition-independent order
+    for (size_t j = 0; j < new_num_cell_per_vertex; ++j)
+      curr_cells[j] =
+        temp_vertex_cell[
+          ((int)(min_global_cell_id_idx + new_num_cell_per_vertex) +
+           (int)j * order)%(int)new_num_cell_per_vertex];
+  }
+
+  *cells = bnd_result_cells;
+  free(global_cell_ids);
+  free(temp_vertex_cell);
+  free(neigh_vertices);
+}
