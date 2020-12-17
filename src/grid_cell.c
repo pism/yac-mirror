@@ -111,7 +111,9 @@ static void set_triangle(
 void yac_triangulate_cell(
   struct grid_cell cell, size_t start_corner, struct grid_cell * triangles) {
 
-  switch (cell.num_corners) {
+  size_t num_corners = cell.num_corners;
+
+  switch (num_corners) {
     case(0):
     case(1):
     case(2):
@@ -132,39 +134,60 @@ void yac_triangulate_cell(
                      (size_t)((start_corner + 2)%3)});
       return;
     case(4): {
-      size_t idx[5] = {(size_t)((start_corner + 0)%cell.num_corners),
-                       (size_t)((start_corner + 1)%cell.num_corners),
-                       (size_t)((start_corner + 2)%cell.num_corners),
-                       (size_t)((start_corner + 3)%cell.num_corners),
-                       (size_t)((start_corner + 0)%cell.num_corners)};
+      size_t idx[5] = {(size_t)((start_corner + 0)%num_corners),
+                       (size_t)((start_corner + 1)%num_corners),
+                       (size_t)((start_corner + 2)%num_corners),
+                       (size_t)((start_corner + 3)%num_corners),
+                       (size_t)((start_corner + 0)%num_corners)};
       set_triangle(cell, triangles + 0, &(idx[0]));
       set_triangle(cell, triangles + 1, &(idx[2]));
       return;
     }
-    case(6): {
-      size_t idx[7] = {(size_t)((start_corner + 0)%cell.num_corners),
-                       (size_t)((start_corner + 1)%cell.num_corners),
-                       (size_t)((start_corner + 2)%cell.num_corners),
-                       (size_t)((start_corner + 3)%cell.num_corners),
-                       (size_t)((start_corner + 4)%cell.num_corners),
-                       (size_t)((start_corner + 5)%cell.num_corners),
-                       (size_t)((start_corner + 0)%cell.num_corners)};
+    case(5): {
+      size_t idx[7] = {(size_t)((start_corner + 0)%num_corners),
+                       (size_t)((start_corner + 1)%num_corners),
+                       (size_t)((start_corner + 2)%num_corners),
+                       (size_t)((start_corner + 3)%num_corners),
+                       (size_t)((start_corner + 4)%num_corners),
+                       (size_t)((start_corner + 0)%num_corners),
+                       (size_t)((start_corner + 2)%num_corners)};
       set_triangle(cell, triangles + 0, &(idx[0]));
       set_triangle(cell, triangles + 1, &(idx[2]));
       set_triangle(cell, triangles + 2, &(idx[4]));
-      set_triangle(cell, triangles + 3, (size_t [3]){idx[0], idx[2], idx[4]});
       return;
     }
-    case(5):
-    default:
-
-      for (size_t i = 0; i < cell.num_corners -2; ++i)
-        set_triangle(
-          cell, triangles + i,
-          (size_t [3]){start_corner,
-                       (size_t)((start_corner + i + 1)%cell.num_corners),
-                       (size_t)((start_corner + i + 2)%cell.num_corners)});
+    case(6): {
+      size_t idx[9] = {(size_t)((start_corner + 0)%num_corners),
+                       (size_t)((start_corner + 1)%num_corners),
+                       (size_t)((start_corner + 2)%num_corners),
+                       (size_t)((start_corner + 3)%num_corners),
+                       (size_t)((start_corner + 4)%num_corners),
+                       (size_t)((start_corner + 5)%num_corners),
+                       (size_t)((start_corner + 0)%num_corners),
+                       (size_t)((start_corner + 2)%num_corners),
+                       (size_t)((start_corner + 4)%num_corners)};
+      set_triangle(cell, triangles + 0, &(idx[0]));
+      set_triangle(cell, triangles + 1, &(idx[2]));
+      set_triangle(cell, triangles + 2, &(idx[4]));
+      set_triangle(cell, triangles + 3, &(idx[6]));
       return;
+    }
+    default: {
+
+      size_t temp_corner_indices[2*num_corners];
+      size_t j = 0;
+      for (size_t i = start_corner; i < num_corners; ++i, ++j)
+        temp_corner_indices[j] = i;
+      for (size_t i = 0; i < start_corner; ++i, ++j)
+        temp_corner_indices[j] = i;
+
+      for (size_t i = 0; i < num_corners - 2; ++i, ++j) {
+        set_triangle(
+          cell, triangles + i, &(temp_corner_indices[2 * i]));
+        temp_corner_indices[j] = temp_corner_indices[2 * i];
+      }
+      return;
+    }
   }
 }
 
@@ -206,13 +229,21 @@ void yac_triangulate_cell_indices(
       triangle_indices[3][1] = corner_indices[(start_corner + 2)%6];
       triangle_indices[3][2] = corner_indices[(start_corner + 4)%6];
       return;
-    default:
-      for (size_t i = 0; i < num_corners-2; ++i) {
-        triangle_indices[i][0] = corner_indices[start_corner];
-        triangle_indices[i][1] = corner_indices[(start_corner + i + 1)%num_corners];
-        triangle_indices[i][2] = corner_indices[(start_corner + i + 2)%num_corners];
+    default: {
+      size_t temp_corner_indices[2*num_corners];
+      size_t j = 0;
+      for (size_t i = start_corner; i < num_corners; ++i, ++j)
+        temp_corner_indices[j] = corner_indices[i];
+      for (size_t i = 0; i < start_corner; ++i, ++j)
+        temp_corner_indices[j] = corner_indices[i];
+
+      for (size_t i = 0; i < num_corners - 2; ++i, ++j) {
+        memcpy(triangle_indices[i], temp_corner_indices + 2 * i,
+               3 * sizeof(*temp_corner_indices));
+        temp_corner_indices[j] = temp_corner_indices[2 * i];
       }
       return;
+    }
   }
 }
 
