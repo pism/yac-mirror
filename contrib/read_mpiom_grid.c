@@ -197,6 +197,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
       }
 
       *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
+      for (size_t i = 0; i < temp_nbr_cells; ++i)
+        (*cell_mask)[i] = !(*cell_mask)[i];
 
       free(old_to_new_id);
 
