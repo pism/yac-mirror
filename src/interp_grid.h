@@ -95,6 +95,9 @@ size_t yac_interp_grid_get_num_src_fields(struct interp_grid * interp_grid);
 enum yac_location yac_interp_grid_get_src_field_location(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
+const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
+  struct interp_grid * interp_grid, size_t src_field_idx);
+
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx);
 

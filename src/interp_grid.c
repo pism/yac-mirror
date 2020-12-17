@@ -357,6 +357,31 @@ enum yac_location yac_interp_grid_get_src_field_location(
   return interp_grid->src_fields[src_field_idx].location;
 }
 
+const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
+  struct interp_grid * interp_grid, size_t src_field_idx) {
+
+  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx",
+      __FILE__, __LINE__);
+
+  struct const_basic_grid_data * basic_grid_data =
+    yac_dist_grid_get_basic_grid_data(
+      yac_dist_grid_pair_get_dist_grid(
+        interp_grid->grid_pair, interp_grid->src_grid_id));
+
+  switch (interp_grid->src_fields[src_field_idx].location) {
+    case (CORNER): return basic_grid_data->vertex_ids;
+    case (CELL): return basic_grid_data->cell_ids;
+    case (EDGE): return basic_grid_data->edge_ids;
+    default:
+      yac_internal_abort_message(
+        "ERROR(yac_interp_grid_get_src_field_global_ids): "
+        "invalid source field location", __FILE__, __LINE__);
+      return NULL;
+  };
+}
+
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
