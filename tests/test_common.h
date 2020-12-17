@@ -45,6 +45,7 @@
 #define TEST_COMMON_H
 
 #include "grid_cell.h"
+#include "utils.h"
 
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
 
@@ -53,6 +54,9 @@ struct grid_cell generate_cell_deg(
   size_t num_corners);
 struct grid_cell generate_cell_rad(
   double * lon, double * lat, enum yac_edge_type * edge_type,
+  size_t num_corners);
+struct grid_cell generate_cell_3d(
+  coordinate_pointer coords, enum yac_edge_type * edge_type,
   size_t num_corners);
 struct grid_cell generate_cell(
   double * lon, double * lat, enum yac_edge_type * edge_type,

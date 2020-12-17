@@ -76,6 +76,22 @@ struct grid_cell generate_cell_rad(
   return generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ);
 }
 
+struct grid_cell generate_cell_3d(
+  coordinate_pointer coords, enum yac_edge_type * edge_type,
+  size_t num_corners) {
+
+  struct grid_cell cell;
+
+  cell.coordinates_xyz = xmalloc(num_corners * sizeof(*(cell.coordinates_xyz)));
+  cell.edge_type = xmalloc(num_corners * sizeof(*(cell.edge_type)));
+  cell.num_corners = num_corners;
+  cell.array_size = num_corners;
+  memcpy(cell.coordinates_xyz, coords, num_corners * sizeof(*coords));
+  memcpy(cell.edge_type, edge_type, num_corners * sizeof(*edge_type));
+
+  return cell;
+}
+
 int intersect(enum yac_edge_type edge_type_a,
               double lon_a, double lat_a, double lon_b, double lat_b,
               enum yac_edge_type edge_type_b,
