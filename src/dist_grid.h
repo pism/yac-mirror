@@ -262,6 +262,6 @@ size_t yac_dist_grid_get_total_num_points(
 void yac_dist_grid_pair_get_aux_grid_cells(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * vertices, size_t count, size_t ** cells,
-  size_t * num_cells_per_vertex, struct interp_field * field);
+  int * num_cells_per_vertex, struct interp_field * field);
 
 #endif // DIST_GRID_H

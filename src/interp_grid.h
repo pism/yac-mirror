@@ -164,7 +164,7 @@ void yac_interp_grid_get_src_cell_neighbours(
 
 void yac_interp_grid_get_aux_grid_cells_src(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
-  size_t ** cells, size_t * num_cells_per_vertex);
+  size_t ** cells, int * num_cells_per_vertex);
 
 void yac_interp_grid_delete(struct interp_grid * interp_grid);
 

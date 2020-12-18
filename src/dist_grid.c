@@ -6234,7 +6234,7 @@ size_t yac_dist_grid_get_total_num_points(
 void yac_dist_grid_pair_get_aux_grid_cells(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * vertices, size_t count, size_t ** cells,
-  size_t * num_cells_per_vertex, struct interp_field * field) {
+  int * num_cells_per_vertex, struct interp_field * field) {
 
   struct dist_grid * grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
@@ -6253,17 +6253,19 @@ void yac_dist_grid_pair_get_aux_grid_cells(
   }
 
   size_t * bnd_result_cells;
+  size_t * num_result_per_vertex =
+    xmalloc(count * sizeof(*num_result_per_vertex));
 
   // do bounding circle search
   yac_dist_grid_pair_do_bnd_circle_search(
     grid_pair, grid_id, vertex_bnd_circles, count, &bnd_result_cells,
-    num_cells_per_vertex, field);
+    num_result_per_vertex, field);
   free(vertex_bnd_circles);
 
   size_t max_num_cell_per_vertex = 0;
   for (size_t i = 0; i < count; ++i)
-    if (num_cells_per_vertex[i] > max_num_cell_per_vertex)
-      max_num_cell_per_vertex = num_cells_per_vertex[i];
+    if (num_result_per_vertex[i] > max_num_cell_per_vertex)
+      max_num_cell_per_vertex = num_result_per_vertex[i];
   size_t (*neigh_vertices)[2] =
     xmalloc(max_num_cell_per_vertex * sizeof(*neigh_vertices));
   size_t * temp_vertex_cell =
@@ -6276,7 +6278,7 @@ void yac_dist_grid_pair_get_aux_grid_cells(
 
     size_t curr_vertex = vertices[i];
     size_t * curr_cells = bnd_result_cells + offset;
-    size_t curr_num_cells_per_vertex = num_cells_per_vertex[i];
+    size_t curr_num_cells_per_vertex = num_result_per_vertex[i];
     size_t new_num_cell_per_vertex = 0;
 
     // remove all cells that do not contain the current vertex
@@ -6344,7 +6346,7 @@ void yac_dist_grid_pair_get_aux_grid_cells(
       new_num_cell_per_vertex = 0;
 
     new_offset += new_num_cell_per_vertex;
-    num_cells_per_vertex[i] = new_num_cell_per_vertex;
+    num_cells_per_vertex[i] = (int)new_num_cell_per_vertex;
 
     if (new_num_cell_per_vertex == 0) continue;
 
@@ -6376,6 +6378,7 @@ void yac_dist_grid_pair_get_aux_grid_cells(
   }
 
   *cells = bnd_result_cells;
+  free(num_result_per_vertex);
   free(global_cell_ids);
   free(temp_vertex_cell);
   free(neigh_vertices);
