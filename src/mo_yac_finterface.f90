@@ -662,7 +662,7 @@ module mo_yac_finterface
 
        integer, intent(in)  :: global_index(*)
        integer, intent(in)  :: location
-       integer, intent(out) :: grid_id
+       integer, intent(in)  :: grid_id
 
      end subroutine yac_fset_global_index
 
