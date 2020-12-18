@@ -47,6 +47,8 @@
 #include "config.h"
 #endif
 
+#include "string.h"
+#include "grid_cell.h"
 #include "interp_method_avg.h"
 
 static size_t do_search_avg(struct interp_method * method,
@@ -69,6 +71,41 @@ struct interp_method_avg {
   func_compute_weights compute_weights;
 };
 
+static int check_src_field_cell(
+  double * point, size_t field_cell, size_t cell_size,
+  size_t const * vertex_to_cell, size_t const * vertex_to_cell_offsets,
+  const_coordinate_pointer field_coordinates, struct grid_cell * cell_buffer) {
+
+  if (cell_size == 0) return 0;
+
+  cell_buffer->num_corners = cell_size;
+
+  coordinate_pointer coordinates_xyz;
+
+  if (cell_size > cell_buffer->array_size) {
+    cell_buffer->coordinates_xyz =
+      ((coordinates_xyz =
+          xrealloc(
+            cell_buffer->coordinates_xyz,
+            cell_size * sizeof(*coordinates_xyz))));
+    cell_buffer->edge_type =
+      xrealloc(
+        cell_buffer->edge_type, cell_size * sizeof(cell_buffer->edge_type));
+    for (size_t i = 0; i < cell_size; ++i)
+      cell_buffer->edge_type[i] = GREAT_CIRCLE;
+  } else {
+    coordinates_xyz = cell_buffer->coordinates_xyz;
+  }
+
+  size_t const * field_cell_vertices =
+    vertex_to_cell + vertex_to_cell_offsets[field_cell];
+  for (size_t i = 0; i < cell_size; ++i)
+    memcpy(coordinates_xyz[i], field_coordinates[field_cell_vertices[i]],
+           sizeof(*coordinates_xyz));
+
+  return yac_point_in_cell(point, *cell_buffer);
+}
+
 static size_t do_search_avg (struct interp_method * method,
                              struct interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
@@ -82,7 +119,10 @@ static size_t do_search_avg (struct interp_method * method,
       "ERROR(do_search_avg): invalid number of source fields",
       __FILE__, __LINE__);
 
-  if (yac_interp_grid_get_src_field_location(interp_grid, 0) != CORNER)
+  enum yac_location src_field_location =
+    yac_interp_grid_get_src_field_location(interp_grid, 0);
+
+  if ((src_field_location != CORNER) && (src_field_location != CELL))
     yac_internal_abort_message(
       "ERROR(do_search_avg): unsupported source field location type",
       __FILE__, __LINE__);
@@ -93,23 +133,89 @@ static size_t do_search_avg (struct interp_method * method,
     interp_grid, tgt_points, count, tgt_coords);
 
   size_t * size_t_buffer = xmalloc(2 * count * sizeof(*size_t_buffer));
-  size_t * src_cells = size_t_buffer;
+  size_t * src_field_cells = size_t_buffer;
   size_t * reorder_idx = size_t_buffer + count;
 
   // get matching source cells for all target points
-  yac_interp_grid_do_points_search(interp_grid, tgt_coords, count, src_cells);
+  yac_interp_grid_do_points_search(
+    interp_grid, tgt_coords, count, src_field_cells);
+
+  size_t const * src_field_cell_to_vertex;
+  size_t const * src_field_cell_to_vertex_offsets;
+  int const * src_field_num_vertices_per_cell;
+
+  // if the source field is location at cell points
+  if (src_field_location == CELL) {
+
+    // generate auxiliary grid for all search result cells
+    yac_interp_grid_get_aux_grid_src(
+      interp_grid, src_field_cells, count,
+      (size_t**)&src_field_cell_to_vertex,
+      (size_t**)&src_field_cell_to_vertex_offsets,
+      (int**)&src_field_num_vertices_per_cell);
+
+    struct const_basic_grid_data * src_grid_data =
+      yac_interp_grid_get_basic_grid_data_src(interp_grid);
+    const_coordinate_pointer src_field_coordinates =
+      yac_interp_grid_get_src_field_coords(interp_grid, 0);
+
+    struct grid_cell cell_buffer;
+    yac_init_grid_cell(&cell_buffer);
+
+    // for all target point
+    for (size_t i = 0; i < count; ++i) {
+
+      size_t curr_src_cell = src_field_cells[i];
+      if (curr_src_cell == SIZE_MAX) continue;
+
+      double * curr_tgt_coord = tgt_coords[i];
+      size_t const * curr_vertices =
+        src_grid_data->cell_to_vertex +
+        src_grid_data->cell_to_vertex_offsets[curr_src_cell];
+      size_t curr_num_vertices =
+        src_grid_data->num_vertices_per_cell[curr_src_cell];
+
+      size_t result_src_field_cell = SIZE_MAX;
+
+      // for all auxiliary of the current source result cell
+      for (size_t j = 0; j < curr_num_vertices; ++j) {
+
+        size_t src_field_cell = curr_vertices[j];
+        size_t src_field_cell_size =
+          (size_t)src_field_num_vertices_per_cell[src_field_cell];
+
+        // check whether the target point is in the current source field cell
+        if (check_src_field_cell(
+              curr_tgt_coord, src_field_cell, src_field_cell_size,
+              src_field_cell_to_vertex, src_field_cell_to_vertex_offsets,
+              src_field_coordinates, &cell_buffer)) {
+          result_src_field_cell = src_field_cell;
+          break;
+        }
+      }
+
+      src_field_cells[i] = result_src_field_cell;
+    }
+    yac_free_grid_cell(&cell_buffer);
+  } else {
+
+    struct const_basic_grid_data * grid_data =
+      yac_interp_grid_get_basic_grid_data_src(interp_grid);
+    src_field_cell_to_vertex = grid_data->cell_to_vertex;
+    src_field_cell_to_vertex_offsets = grid_data->cell_to_vertex_offsets;
+    src_field_num_vertices_per_cell = grid_data->num_vertices_per_cell;
+  }
+  const_coordinate_pointer src_field_coordinates =
+    yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
   // sort target points, for which we found a source cell, to the beginning of
   // the array
   for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
-  yac_quicksort_index_size_t_size_t(src_cells, count, reorder_idx);
+  yac_quicksort_index_size_t_size_t(src_field_cells, count, reorder_idx);
 
   size_t result_count = 0;
   for (result_count = 0; result_count < count; ++result_count)
-    if (src_cells[result_count] == SIZE_MAX) break;
-
-  struct const_basic_grid_data * grid_data =
-    yac_interp_grid_get_basic_grid_data_src(interp_grid);
+    if (src_field_cells[result_count] == SIZE_MAX) break;
 
   size_t total_num_weights = 0;
   size_t max_num_vertices_per_cell = 0;
@@ -120,22 +226,22 @@ static size_t do_search_avg (struct interp_method * method,
   // required for the interpolation (may contain duplicated vertices)
   for (size_t i = 0; i < result_count; ++i) {
     size_t curr_num_vertices =
-      (size_t)(grid_data->num_vertices_per_cell[src_cells[i]]);
+      (size_t)(src_field_num_vertices_per_cell[src_field_cells[i]]);
     num_weights_per_tgt[i] = curr_num_vertices;
     total_num_weights += curr_num_vertices;
     if (curr_num_vertices > max_num_vertices_per_cell)
       max_num_vertices_per_cell = curr_num_vertices;
   }
+  if (src_field_location == CELL)
+    free((void*)src_field_num_vertices_per_cell);
 
-  const_coordinate_pointer field_vertex_coordinates =
-    yac_interp_grid_get_src_field_coords(interp_grid, 0);
-  const_int_pointer field_mask =
+  const_int_pointer src_field_mask =
     yac_interp_grid_get_src_field_mask(interp_grid, 0);
 
   coordinate_pointer src_coord_buffer =
     xmalloc(max_num_vertices_per_cell * sizeof(*src_coord_buffer));
   int * mask_buffer =
-    (field_mask != NULL)?
+    (src_field_mask != NULL)?
       xmalloc(max_num_vertices_per_cell * sizeof(*mask_buffer)):NULL;
   double * w = xmalloc(total_num_weights * sizeof(*w));
   size_t * src_points = xmalloc(total_num_weights * sizeof(*src_points));
@@ -148,8 +254,8 @@ static size_t do_search_avg (struct interp_method * method,
     size_t curr_num_vertices = num_weights_per_tgt[i];
 
     const_size_t_pointer curr_cell_to_vertex =
-      grid_data->cell_to_vertex +
-      grid_data->cell_to_vertex_offsets[src_cells[i]];
+      src_field_cell_to_vertex +
+      src_field_cell_to_vertex_offsets[src_field_cells[i]];
     double * curr_weights = w + total_num_weights;
 
     // get the mask and the source coordinates of the source vertices required
@@ -159,8 +265,9 @@ static size_t do_search_avg (struct interp_method * method,
       size_t curr_vertex_idx = curr_cell_to_vertex[j];
       src_points[total_num_weights] = curr_vertex_idx;
       for (size_t k = 0; k < 3; ++k)
-        src_coord_buffer[j][k] = field_vertex_coordinates[curr_vertex_idx][k];
-      if (field_mask != NULL) mask_buffer[j] = field_mask[curr_vertex_idx];
+        src_coord_buffer[j][k] = src_field_coordinates[curr_vertex_idx][k];
+      if (src_field_mask != NULL)
+        mask_buffer[j] = src_field_mask[curr_vertex_idx];
     }
 
     // compute the weights
@@ -176,16 +283,20 @@ static size_t do_search_avg (struct interp_method * method,
       // if no weights could be computed
       total_num_weights -= curr_num_vertices;
       result_count--;
-      src_cells[i] = src_cells[result_count];
+      src_field_cells[i] = src_field_cells[result_count];
       size_t temp_reorder_idx = reorder_idx[i];
       reorder_idx[i] = reorder_idx[result_count];
       reorder_idx[result_count] = temp_reorder_idx;
     }
   }
+  if (src_field_location == CELL) {
+    free((void*)src_field_cell_to_vertex);
+    free((void*)src_field_cell_to_vertex_offsets);
+  }
 
   // move the non-interpolated target points to the end
-  for (size_t i = 0; i < count; ++i) src_cells[reorder_idx[i]] = i;
-  yac_quicksort_index_size_t_size_t(src_cells, count, tgt_points);
+  for (size_t i = 0; i < count; ++i) src_field_cells[reorder_idx[i]] = i;
+  yac_quicksort_index_size_t_size_t(src_field_cells, count, tgt_points);
 
   free(tgt_coords);
   free(mask_buffer);
