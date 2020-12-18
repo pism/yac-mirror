@@ -1827,13 +1827,13 @@ static void generate_derivative_data(
 }
 
 static int check_polygon(
-  double * check_coord, size_t num_vertices, size_t const * vertices,
+  double * check_coord, int num_vertices, size_t const * vertices,
   size_t vertex_start_idx, const_yac_int_pointer global_ids,
   const_coordinate_pointer point_coords,
   size_t * triangle, double * sb_coords) {
 
   // number of triangle the current source cell can be split into
-  size_t num_triangles = num_vertices - 2;
+  size_t num_triangles = (size_t)(num_vertices - 2);
   size_t triangle_indices[num_triangles][3];
   yac_triangulate_cell_indices(
     vertices, num_vertices, vertex_start_idx, &(triangle_indices[0]));
@@ -1879,7 +1879,7 @@ static int get_matching_vertex_triangle(
   size_t const * src_vertices =
     src_grid_data->cell_to_vertex +
     src_grid_data->cell_to_vertex_offsets[src_cell];
-  size_t num_src_vertices = src_grid_data->num_vertices_per_cell[src_cell];
+  int num_src_vertices = src_grid_data->num_vertices_per_cell[src_cell];
   yac_int const * vertex_ids = src_grid_data->vertex_ids;
 
   // Find start point for triangulation of current source cell. This ensures
@@ -1887,7 +1887,7 @@ static int get_matching_vertex_triangle(
   size_t lowest_vertex_id_idx = 0;
   {
     yac_int lowest_vertex_id = vertex_ids[src_vertices[0]];
-    for (size_t i = 0; i < num_src_vertices; ++i) {
+    for (int i = 0; i < num_src_vertices; ++i) {
       if (vertex_ids[src_vertices[i]] < lowest_vertex_id) {
         lowest_vertex_id = vertex_ids[src_vertices[i]];
         lowest_vertex_id_idx = i;
@@ -1906,8 +1906,7 @@ static int get_matching_aux_cell_triangle(
   struct const_basic_grid_data * src_grid_data,
   const_coordinate_pointer src_point_coords,
   size_t * vertex_to_cell, size_t * vertex_to_cell_offsets,
-  size_t * num_cells_per_vertex, size_t * grid_vertex_to_unique_vertex,
-  size_t * src_triangle, double * sb_coords) {
+  int * num_cells_per_vertex, size_t * src_triangle, double * sb_coords) {
 
   size_t num_vertices = src_grid_data->num_vertices_per_cell[src_cell];
   size_t const * curr_vertices =
@@ -1918,14 +1917,13 @@ static int get_matching_aux_cell_triangle(
   // for all auxiliary grid cells
   for (size_t i = 0; i < num_vertices; ++i) {
 
-    size_t aux_cell_idx = grid_vertex_to_unique_vertex[curr_vertices[i]];
-    if (aux_cell_idx == SIZE_MAX) continue;
+    size_t curr_vertex = curr_vertices[i];
 
-    size_t curr_num_src_cells = num_cells_per_vertex[aux_cell_idx];
+    int curr_num_src_cells = num_cells_per_vertex[curr_vertex];
     if (curr_num_src_cells == 0) continue;
 
     size_t * curr_src_cells =
-      vertex_to_cell + vertex_to_cell_offsets[aux_cell_idx];
+      vertex_to_cell + vertex_to_cell_offsets[curr_vertex];
 
     // the auxiliary grid cells are already constructed in a way that ensures
     // that they are decomposition independent => start index == 0
@@ -1953,71 +1951,11 @@ static struct tgt_point_search_data * init_tgt_point_data (
   // auxiliary grid (cell points are the vertices of this grid)
   size_t * vertex_to_cell = NULL;
   size_t * vertex_to_cell_offsets = NULL;
-  size_t * num_cells_per_vertex = NULL;
-  size_t * grid_vertex_to_unique_vertex = NULL;
-  if (src_location == CELL) {
-
-    struct const_basic_grid_data * src_grid_data =
-      yac_interp_grid_get_basic_grid_data_src(interp_grid);
-
-    // get all required unique vertices
-    size_t * temp_src_cells =
-      xmalloc(num_tgt_points * sizeof(*temp_src_cells));
-    int * required_vertices =
-      xcalloc(src_grid_data->num_vertices, sizeof(*required_vertices));
-    memcpy(temp_src_cells, src_cells, num_tgt_points * sizeof(*src_cells));
-    qsort(temp_src_cells, num_tgt_points,
-          sizeof(*temp_src_cells), compare_size_t);
-    for (size_t i = 0, prev_src_cell = SIZE_MAX; i < num_tgt_points; ++i) {
-      size_t curr_src_cell = temp_src_cells[i];
-      if (curr_src_cell == SIZE_MAX) break;
-      if (curr_src_cell != prev_src_cell) {
-        prev_src_cell = curr_src_cell;
-        size_t curr_num_vertices =
-          src_grid_data->num_vertices_per_cell[curr_src_cell];
-        size_t const * curr_vertices =
-          src_grid_data->cell_to_vertex +
-          src_grid_data->cell_to_vertex_offsets[curr_src_cell];
-        for (size_t j = 0; j < curr_num_vertices; ++j)
-          required_vertices[curr_vertices[j]] = 1;
-      }
-    }
-    free(temp_src_cells);
-
-    // get all unique vertices of all unique source cells
-    size_t num_unique_vertices = 0;
-    for (size_t i = 0; i < src_grid_data->num_vertices; ++i)
-      if (required_vertices[i]) ++num_unique_vertices;
-    size_t * unique_vertices =
-      xmalloc(num_unique_vertices * sizeof(*unique_vertices));
-    grid_vertex_to_unique_vertex =
-      xmalloc(src_grid_data->num_vertices *
-              sizeof(*grid_vertex_to_unique_vertex));
-    for (size_t i = 0, j = 0; i < src_grid_data->num_vertices; ++i) {
-      if (required_vertices[i]) {
-        grid_vertex_to_unique_vertex[i] = j;
-        unique_vertices[j++] = i;
-      } else {
-        grid_vertex_to_unique_vertex[i] = SIZE_MAX;
-      }
-    }
-    free(required_vertices);
-
-    // get aux cells for all unique vertices
-    num_cells_per_vertex =
-      xmalloc(num_unique_vertices * sizeof(*num_cells_per_vertex));
-    yac_interp_grid_get_aux_grid_cells_src(
-      interp_grid, unique_vertices, num_unique_vertices,
-      &vertex_to_cell, num_cells_per_vertex);
-    free(unique_vertices);
-
-    vertex_to_cell_offsets =
-      xmalloc(num_unique_vertices * sizeof(*vertex_to_cell_offsets));
-    for (size_t i = 0, offset = 0; i < num_unique_vertices; ++i) {
-      vertex_to_cell_offsets[i] = offset;
-      offset += num_cells_per_vertex[i];
-    }
-  }
+  int * num_cells_per_vertex = NULL;
+  if (src_location == CELL)
+    yac_interp_grid_get_aux_grid_src(
+      interp_grid, src_cells, num_tgt_points,
+      &vertex_to_cell, &vertex_to_cell_offsets, &num_cells_per_vertex);
 
   // Remark: you have to get the pointers after the call to
   // yac_dist_grid_get_aux_grid_cells, because the routine might change
@@ -2054,7 +1992,7 @@ static struct tgt_point_search_data * init_tgt_point_data (
         get_matching_aux_cell_triangle(
           tgt_coord, src_cells[i], src_grid_data, src_point_coords,
           vertex_to_cell, vertex_to_cell_offsets, num_cells_per_vertex,
-          grid_vertex_to_unique_vertex, src_triangle_vertices, sb_coords);
+          src_triangle_vertices, sb_coords);
     } else
       yac_internal_abort_message(
         "ERROR(init_tgt_point_search_data): invalid source location",
@@ -2079,7 +2017,6 @@ static struct tgt_point_search_data * init_tgt_point_data (
       tgt_point_data->is_masked = 1;
     }
   }
-  free(grid_vertex_to_unique_vertex);
   free(num_cells_per_vertex);
   free(vertex_to_cell_offsets);
   free(vertex_to_cell);
