@@ -6383,3 +6383,78 @@ void yac_dist_grid_pair_get_aux_grid_cells(
   free(temp_vertex_cell);
   free(neigh_vertices);
 }
+
+static inline int compare_size_t(const void * a, const void * b) {
+
+  size_t const * a_ = a, * b_ = b;
+
+  return (*a_ > *b_) - (*b_ > *a_);
+}
+
+void yac_dist_grid_pair_get_aux_grid(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * cells, size_t count,
+  size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets_,
+  int ** num_cells_per_vertex_, struct interp_field * field) {
+
+  struct dist_grid * grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+
+  // determine required vertices
+  size_t * temp_cells = xmalloc(count * sizeof(*temp_cells));
+  int * required_vertices =
+    xcalloc(grid->num_total_vertices, sizeof(*required_vertices));
+  memcpy(temp_cells, cells, count * sizeof(*cells));
+  qsort(temp_cells, count, sizeof(*temp_cells), compare_size_t);
+  for (size_t i = 0, prev_cell = SIZE_MAX; i < count; ++i) {
+    size_t curr_cell = temp_cells[i];
+    if (curr_cell == SIZE_MAX) break;
+    if (curr_cell != prev_cell) {
+      prev_cell = curr_cell;
+      size_t curr_num_vertices = grid->num_vertices_per_cell[curr_cell];
+      size_t const * curr_vertices =
+        grid->cell_to_vertex + grid->cell_to_vertex_offsets[curr_cell];
+      for (size_t j = 0; j < curr_num_vertices; ++j)
+        required_vertices[curr_vertices[j]] = 1;
+    }
+  }
+  free(temp_cells);
+
+  // generate list of all required vertices
+  size_t num_unique_vertices = 0;
+  for (size_t i = 0; i < grid->num_total_vertices; ++i)
+    if (required_vertices[i]) ++num_unique_vertices;
+  size_t * unique_vertices =
+    xmalloc(num_unique_vertices * sizeof(*unique_vertices));
+  for (size_t i = 0, j = 0; i < grid->num_total_vertices; ++i)
+    if (required_vertices[i]) unique_vertices[j++] = i;
+  free(required_vertices);
+
+  // get aux cells for all unique vertices
+  int * num_cells_per_vertex =
+    xcalloc(grid->num_total_vertices, sizeof(*num_cells_per_vertex));
+  yac_dist_grid_pair_get_aux_grid_cells(
+    grid_pair, grid_id, unique_vertices, num_unique_vertices,
+    vertex_to_cell, num_cells_per_vertex, field);
+
+  for (size_t i = 0, j = num_unique_vertices - 1;
+       i < num_unique_vertices; ++i, --j) {
+    size_t unique_vertex = unique_vertices[j];
+
+    if (unique_vertex != j) {
+      num_cells_per_vertex[unique_vertices[j]] = num_cells_per_vertex[j];
+      num_cells_per_vertex[j] = 0;
+    }
+  }
+  free(unique_vertices);
+
+  size_t * vertex_to_cell_offsets =
+    xmalloc(grid->num_total_vertices * sizeof(*vertex_to_cell_offsets));
+  for (size_t i = 0, offset = 0; i < grid->num_total_vertices; ++i) {
+    vertex_to_cell_offsets[i] = offset;
+    offset += num_cells_per_vertex[i];
+  }
+
+  *vertex_to_cell_offsets_ = vertex_to_cell_offsets;
+  *num_cells_per_vertex_ = num_cells_per_vertex;
+}

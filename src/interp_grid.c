@@ -623,6 +623,17 @@ void yac_interp_grid_get_aux_grid_cells_src(
   cells, num_cells_per_vertex, interp_grid->src_fields);
 }
 
+void yac_interp_grid_get_aux_grid_src(
+  struct interp_grid * interp_grid, size_t * cells, size_t count,
+  size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
+  int ** num_cells_per_vertex) {
+
+  yac_dist_grid_pair_get_aux_grid(
+    interp_grid->grid_pair, interp_grid->src_grid_id, cells, count,
+    vertex_to_cell, vertex_to_cell_offsets, num_cells_per_vertex,
+    interp_grid->src_fields);
+}
+
 void yac_interp_field_free(struct interp_field interp_field) {
 
   free(interp_field.coordinates);

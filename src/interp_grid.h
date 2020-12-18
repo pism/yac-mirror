@@ -162,9 +162,31 @@ void yac_interp_grid_get_src_cell_neighbours(
   struct interp_grid * interp_grid, size_t * src_cells, size_t count,
   size_t * neighbours);
 
+/**
+ * Generates for each requested vertex, the list of cell surrounding it will.\n
+ * If the vertex is not completely surrounded by cells, num_cells_per_vertex
+ * will be zero for this vertex.\n
+ * The cells are listed such that neighbouring cells are next to each other or
+ * at the end and beginning of the list.\n
+ * The lists are decomposition independant.
+ */
 void yac_interp_grid_get_aux_grid_cells_src(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
   size_t ** cells, int * num_cells_per_vertex);
+
+/**
+ * Generates lists for surrounding cell for all vertices associated to the
+ * provided list of cells.
+ * If the vertex is not completely surrounded by cells, num_cells_per_vertex
+ * will be zero for this vertex.\n
+ * The cells are listed such that neighbouring cells are next to each other or
+ * at the end and beginning of the list.\n
+ * The lists are decomposition independant.
+ */
+void yac_interp_grid_get_aux_grid_src(
+  struct interp_grid * interp_grid, size_t * cells, size_t count,
+  size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
+  int ** num_cells_per_vertex);
 
 void yac_interp_grid_delete(struct interp_grid * interp_grid);
 

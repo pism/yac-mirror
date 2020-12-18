@@ -264,4 +264,10 @@ void yac_dist_grid_pair_get_aux_grid_cells(
   size_t * vertices, size_t count, size_t ** cells,
   int * num_cells_per_vertex, struct interp_field * field);
 
+void yac_dist_grid_pair_get_aux_grid(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * cells, size_t count,
+  size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
+  int ** num_cells_per_vertex, struct interp_field * field);
+
 #endif // DIST_GRID_H
