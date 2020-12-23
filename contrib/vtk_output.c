@@ -320,10 +320,12 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
                fprintf(file, "%u\n", ((unsigned*)(data[i].data))[j]);
                break;
             case (FLOAT) :
-               fprintf(file, "%f\n", ((float*)(data[i].data))[j]);
+               fprintf(file, "%.8f\n", ((float*)(data[i].data))[j]);
+               //fprintf(file, "%f\n", ((float*)(data[i].data))[j]);
                break;
             case (DOUBLE):
-               fprintf(file, "%lf\n", ((double*)(data[i].data))[j]);
+               fprintf(file, "%.18lf\n", ((double*)(data[i].data))[j]);
+               //fprintf(file, "%lf\n", ((double*)(data[i].data))[j]);
                break;
          }
 #else
