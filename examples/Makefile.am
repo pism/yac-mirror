@@ -22,6 +22,7 @@ noinst_PROGRAMS =              \
         toy_reg2d_ocn.x        \
         toy_scrip.x            \
         toy_woa_ocn.x          \
+        generate_OASIS_mask_file.x \
         yac_ioserver.x
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
@@ -86,6 +87,8 @@ toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+
+generate_OASIS_mask_file_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 yac_ioserver_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
