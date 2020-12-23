@@ -435,7 +435,7 @@ static int compute_weights_dist_no(
 
     // if the target and source point are nearly identical
     if (distance < yac_angle_tol) {
-      for (size_t j = 0; j < num_vertices; ++i) weights[j] = 0.0;
+      for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
       weights[i] = 1.0;
       return 1;
     }
