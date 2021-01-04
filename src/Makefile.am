@@ -109,6 +109,8 @@ libyac_a_SOURCES =                              \
         interp_method_hcsbb.h                   \
         interp_method_nnn.c                     \
         interp_method_nnn.h                     \
+        interp_method_spmap.c                   \
+        interp_method_spmap.h                   \
         interp_weights.c                        \
         interp_weights.h                        \
         interpolation.c                         \
