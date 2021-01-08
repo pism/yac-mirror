@@ -2623,7 +2623,8 @@ static void setup_search_data(struct dist_grid_pair * dist_grid_pair) {
     dist_grid_pair->vertex_sphere_part[i] =
       yac_point_sphere_part_search_new(
         dist_grid_pair->dist_grid[i].num_vertices,
-          dist_grid_pair->dist_grid[i].vertex_coordinates);
+        dist_grid_pair->dist_grid[i].vertex_coordinates,
+        dist_grid_pair->dist_grid[i].vertex_ids);
 
   // build sphere part for bounding circle of cells
   for (int i = 0; i < 2; ++i) {
@@ -4697,18 +4698,28 @@ static coordinate_pointer yac_dist_grid_get_field_coords(
   return NULL;
 }
 
+static yac_int const * yac_dist_grid_get_field_global_ids(
+  struct dist_grid * grid, struct interp_field field) {
+
+  return yac_dist_grid_get_global_ids(grid, field.location);
+}
+
 static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
   struct dist_grid * grid, struct interp_field field) {
 
   coordinate_pointer field_coords = yac_dist_grid_get_field_coords(grid, field);
+  yac_int const * global_ids = yac_dist_grid_get_field_global_ids(grid, field);
   int * mask = field.mask;
   size_t total_count = yac_dist_grid_get_count(grid, field.location);
 
   if (mask == NULL)
-    return yac_point_sphere_part_search_new(total_count, field_coords);
+    return
+      yac_point_sphere_part_search_new(
+        total_count, field_coords, global_ids);
   else
     return
-      yac_point_sphere_part_search_mask_new(total_count, field_coords, mask);
+      yac_point_sphere_part_search_mask_new(
+        total_count, field_coords, global_ids, mask);
 }
 
 static void yac_dist_grid_get_n_unmasked_local_points(

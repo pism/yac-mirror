@@ -138,6 +138,7 @@ static void random_test(size_t const num_points) {
   double (*coordinates_xyz)[3];
   double (*coordinates_xyz_a)[3];
   double (*coordinates_xyz_b)[3];
+  yac_int * global_ids = xmalloc(num_points * sizeof(*global_ids));
 
   coordinates_xyz = xmalloc(2 * num_points * sizeof(*coordinates_xyz));
   coordinates_xyz_a = coordinates_xyz;
@@ -150,6 +151,7 @@ static void random_test(size_t const num_points) {
   struct distance_index * distances =
     xmalloc(num_points * num_points * sizeof(*distances));
 
+  for (size_t i = 0; i < num_points; ++i) global_ids[i] = (yac_int)i;
   for (size_t k = 0; k < 2 * num_points; ++k) {
 
     double x_coordinate =
@@ -172,7 +174,8 @@ static void random_test(size_t const num_points) {
   }
 
   struct point_sphere_part_search * search =
-    yac_point_sphere_part_search_new(num_points, coordinates_xyz_a);
+    yac_point_sphere_part_search_new(
+      num_points, coordinates_xyz_a, global_ids);
 
   for (size_t n = 1; n < 16; ++n)
     point_sphere_test_NNN(
@@ -184,6 +187,7 @@ static void random_test(size_t const num_points) {
   free(distances);
   free(local_point_ids);
   free(num_local_point_ids);
+  free(global_ids);
   free(coordinates_xyz);
 }
 
@@ -193,8 +197,9 @@ static void single_point_test() {
   {
     double x_coordinate = 0, y_coordinate = 0;
     double xyz_coordinate[1][3];
+    yac_int global_id[1] = {0};
     LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinate[0]);
-    search = yac_point_sphere_part_search_new(1, xyz_coordinate);
+    search = yac_point_sphere_part_search_new(1, xyz_coordinate, global_id);
   }
 
   double x_coordinates[] = {0.0,90.0,180.0,-90.0, 0.0,  0.0};
@@ -225,7 +230,7 @@ static void single_point_test() {
 static void zero_point_test() {
 
   struct point_sphere_part_search * search =
-    yac_point_sphere_part_search_new(0, NULL);
+    yac_point_sphere_part_search_new(0, NULL, NULL);
 
   double x_coordinates[] = {0.0,90.0,180.0,-90.0, 0.0,  0.0};
   double y_coordinates[] = {0.0, 0.0,  0.0,  0.0,90.0,-90.0};
@@ -266,11 +271,15 @@ static void empty_branch_test() {
   double y_coordinates_a[] = {1.0,2.0,3.0,4.0};
   size_t num_points_a = sizeof(x_coordinates_a) / sizeof(x_coordinates_a[0]);
   double xyz_coordinates_a[num_points_a][3];
-  for (size_t i = 0; i < num_points_a; ++i)
+  yac_int global_ids[num_points_a];
+  for (size_t i = 0; i < num_points_a; ++i) {
     LLtoXYZ_deg(x_coordinates_a[i], y_coordinates_a[i], xyz_coordinates_a[i]);
+    global_ids[i] = (yac_int)i;
+  }
 
   struct point_sphere_part_search * search =
-    yac_point_sphere_part_search_new(num_points_a, xyz_coordinates_a);
+    yac_point_sphere_part_search_new(
+      num_points_a, xyz_coordinates_a, global_ids);
 
   double x_coordinates_b[] = {-1.0,-1.0, 1.0,1.0};
   double y_coordinates_b[] = {-1.0, 1.0,-1.0,1.0};

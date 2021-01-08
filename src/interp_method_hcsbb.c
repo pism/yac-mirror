@@ -1160,7 +1160,8 @@ static void compute_hcsbb_weights_triangle(
       memcpy(curr_weights, c_ijk[edge_idx][i]->data,
              c_ijk[edge_idx][i]->n * sizeof(*curr_weights));
       double B = B_edge[edge_idx][i];
-      for (size_t j = 0; j < curr_n; ++j) curr_weights[j].weight *= B;
+      for (size_t j = 0; j < curr_n; ++j)
+        curr_weights[j].weight *= B;
     }
   }
 
@@ -1178,7 +1179,8 @@ static void compute_hcsbb_weights_triangle(
     n_ += curr_n;
     memcpy(curr_weights, c_111_a[i].data, curr_n * sizeof(*curr_weights));
     double B_111_x_A_i = B_111 * A[i];
-    for (size_t j = 0; j < curr_n; ++j) curr_weights[j].weight *= B_111_x_A_i;
+    for (size_t j = 0; j < curr_n; ++j)
+      curr_weights[j].weight *= B_111_x_A_i;
   }
 
   *n = n_;

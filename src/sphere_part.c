@@ -53,6 +53,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include <stdint.h>
 
 #include "sphere_part.h"
 #include "geometry.h"
@@ -144,6 +145,11 @@ struct point_sphere_part_search {
    struct point_sphere_part_node base_node;
    struct point_id_xyz * points;
    size_t max_tree_depth;
+};
+
+struct point_id_xyz_int32 {
+  size_t idx;
+  int32_t coordinate_xyz[3];
 };
 
 static void init_sphere_part_node(struct sphere_part_node * node) {
@@ -492,21 +498,104 @@ struct bnd_sphere_part_search * yac_bnd_sphere_part_search_new(
    return search;
 }
 
+static inline int compare_points_int32_coord(
+  const void * a,const void * b) {
+
+  struct point_id_xyz_int32 * point_a = (struct point_id_xyz_int32 *)a;
+  struct point_id_xyz_int32 * point_b = (struct point_id_xyz_int32 *)b;
+
+  int ret;
+
+  for (int i = 0; i < 3; ++i)
+    if ((ret = (point_a->coordinate_xyz[i] > point_b->coordinate_xyz[i]) -
+               (point_a->coordinate_xyz[i] < point_b->coordinate_xyz[i])))
+      return ret;
+  return 0;
+}
+
+static struct point_id_xyz *
+  get_unique_points(
+    size_t * num_points, coordinate_pointer coordinates_xyz,
+    yac_int const * ids, int * mask) {
+
+  struct point_id_xyz_int32 * points_int32 =
+    xmalloc(*num_points * sizeof(*points_int32));
+
+  double const scale = (double)(2 << 21);
+
+  size_t num_unmasked_points;
+
+  if (mask == NULL) {
+    num_unmasked_points = *num_points;
+    for (size_t i = 0; i < num_unmasked_points; ++i) {
+
+      points_int32[i].idx = i;
+      for (size_t j = 0; j < 3; ++j)
+        points_int32[i].coordinate_xyz[j] =
+          (int32_t)round(coordinates_xyz[i][j] * scale);
+    }
+  } else {
+    num_unmasked_points = 0;
+    for (size_t i = 0; i < *num_points; ++i) {
+
+      if (!mask[i]) continue;
+      points_int32[num_unmasked_points].idx = i;
+      for (size_t j = 0; j < 3; ++j)
+        points_int32[num_unmasked_points].coordinate_xyz[j] =
+          (int32_t)round(coordinates_xyz[i][j] * scale);
+      num_unmasked_points++;
+    }
+  }
+
+  // sort points
+  qsort(points_int32, num_unmasked_points,
+        sizeof(*points_int32), compare_points_int32_coord);
+
+  struct point_id_xyz_int32 dummy;
+  dummy.idx = SIZE_MAX;
+  dummy.coordinate_xyz[0] = INT32_MAX;
+  dummy.coordinate_xyz[1] = INT32_MAX;
+  dummy.coordinate_xyz[2] = INT32_MAX;
+  struct point_id_xyz_int32 * prev = &dummy, * curr = points_int32;
+  yac_int prev_id = XT_INT_MAX;
+  size_t new_num_points = 0;
+  for (size_t i = 0; i < num_unmasked_points; ++i, ++curr) {
+
+    size_t curr_idx = curr->idx;
+    if (compare_points_int32_coord(prev, curr)) {
+      prev = points_int32 + new_num_points++;
+      if (prev != curr) *prev = *curr;
+      prev_id = ids[curr_idx];
+    } else {
+      yac_int curr_id = ids[curr_idx];
+      if (curr_id > prev_id) {
+        prev_id = curr_id;
+        prev->idx = curr_idx;
+      }
+    }
+  }
+
+  struct point_id_xyz * points = xmalloc(new_num_points * sizeof(*points));
+  for (size_t i = 0; i < new_num_points; ++i) {
+    size_t curr_idx = points_int32[i].idx;
+    points[i].idx = curr_idx;
+    memcpy(
+      points[i].coordinates_xyz, coordinates_xyz[curr_idx], 3 * sizeof(double));
+  }
+  *num_points = new_num_points;
+  free(points_int32);
+  return points;
+}
+
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
-  size_t num_points, coordinate_pointer coordinates_xyz) {
+  size_t num_points, coordinate_pointer coordinates_xyz, yac_int const * ids) {
 
   if (num_points == 0) return NULL;
 
   struct point_sphere_part_search * search = xmalloc(1 * sizeof(*search));
-  struct point_id_xyz * points = xmalloc(num_points * sizeof(*points));
+  struct point_id_xyz * points =
+    get_unique_points(&num_points, coordinates_xyz, ids, NULL);
   search->points = points;
-
-  for (size_t i = 0; i < num_points; ++i) {
-    points[i].idx = i;
-    points[i].coordinates_xyz[0] = coordinates_xyz[i][0];
-    points[i].coordinates_xyz[1] = coordinates_xyz[i][1];
-    points[i].coordinates_xyz[2] = coordinates_xyz[i][2];
-  }
 
   size_t max_tree_depth = 0;
 
@@ -524,36 +613,28 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
 }
 
 struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
-  size_t num_points, coordinate_pointer coordinates_xyz, int * mask) {
+  size_t num_points, coordinate_pointer coordinates_xyz,
+  yac_int const * ids, int * mask) {
 
   if (num_points == 0) return NULL;
 
-  size_t num_unmasked_points = 0;
-  struct point_id_xyz * points = xmalloc(num_points * sizeof(*points));
+  struct point_id_xyz * points =
+    get_unique_points(&num_points, coordinates_xyz, ids, mask);
 
-  for (size_t i = 0; i < num_points; ++i) {
-    if (!mask[i]) continue;
-    points[num_unmasked_points].idx = i;
-    points[num_unmasked_points].coordinates_xyz[0] = coordinates_xyz[i][0];
-    points[num_unmasked_points].coordinates_xyz[1] = coordinates_xyz[i][1];
-    points[num_unmasked_points].coordinates_xyz[2] = coordinates_xyz[i][2];
-    num_unmasked_points++;
-  }
-
-  if (num_unmasked_points == 0) {
+  if (num_points == 0) {
     free(points);
     return NULL;
   }
 
   struct point_sphere_part_search * search = xmalloc(1 * sizeof(*search));
-  search->points = xrealloc(points, num_unmasked_points * sizeof(*points));
+  search->points = xrealloc(points, num_points * sizeof(*points));
 
   size_t max_tree_depth = 0;
 
   // emperical measurements have given a threshold for the leaf size of 2
   struct point_sphere_part_node * tmp_node =
     partition_point_data(
-      search->points, num_unmasked_points, I_list_tree_min_size,
+      search->points, num_points, I_list_tree_min_size,
       (double[3]){0.0,0.0,1.0}, 1, &max_tree_depth);
 
   search->base_node = *tmp_node;
