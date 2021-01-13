@@ -117,6 +117,10 @@ struct interp_weight_stencil_wsum {
 struct interp_weight_stencils_wsum {
   struct interp_weight_stencil_wsum * data;
   size_t count;
+};
+
+struct interp_weight_stencils_wsum_buffer {
+  struct interp_weight_stencils_wsum stencils;
   struct interp_weight_stencil_wsum_weight buffer[];
 };
 
@@ -859,9 +863,10 @@ struct interp_weight_stencils_wsum * generate_wsum_stencils(
     total_num_weights += stencils[i].data.weight_sum.srcs->count;
   }
 
+  struct interp_weight_stencils_wsum_buffer * temp =
+    xmalloc(sizeof(*temp) + total_num_weights * sizeof(temp->buffer[0]));
   struct interp_weight_stencils_wsum * wsum_stencils =
-    xmalloc(sizeof(*wsum_stencils) +
-            total_num_weights * sizeof(wsum_stencils->buffer[0]));
+    (struct interp_weight_stencils_wsum *)temp;
   wsum_stencils->data = xmalloc(count * sizeof(*(wsum_stencils->data)));
   wsum_stencils->count = count;
 
@@ -870,7 +875,7 @@ struct interp_weight_stencils_wsum * generate_wsum_stencils(
     struct interp_weight_stencil_wsum * curr_wsum_stencil =
       wsum_stencils->data + i;
     struct interp_weight_stencil_wsum_weight * curr_weights =
-      &(wsum_stencils->buffer[k]);
+      &(temp->buffer[k]);
     size_t curr_stencil_size = stencils[i].data.weight_sum.srcs->count;
     struct remote_point * curr_srcs = stencils[i].data.weight_sum.srcs->data;
     curr_wsum_stencil->tgt = copy_remote_point(stencils[i].tgt);
@@ -1096,26 +1101,26 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils(
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(send_buffer);
 
+  struct interp_weight_stencils_wsum_buffer * temp =
+    xmalloc(sizeof(*temp) +
+           (local_weight_count + recv_weight_count) * sizeof(temp->buffer[0]));
   struct interp_weight_stencils_wsum * new_wsum_stencils_data =
-    xmalloc(sizeof(*new_wsum_stencils_data) +
-           (local_weight_count + recv_weight_count) *
-           sizeof(new_wsum_stencils_data->buffer[0]));
-  new_wsum_stencils_data->data =
-    xmalloc((local_count + recv_count) *
-            sizeof(*(new_wsum_stencils_data->data)));
-  new_wsum_stencils_data->count = local_count + recv_count;
+    (struct interp_weight_stencils_wsum *)temp;
   struct interp_weight_stencil_wsum * new_wsum_stencils =
-    new_wsum_stencils_data->data;
+    ((new_wsum_stencils_data->data =
+      xmalloc((local_count + recv_count) *
+              sizeof(*(new_wsum_stencils_data->data)))));
+  new_wsum_stencils_data->count = local_count + recv_count;
 
   // unpack stencils
   size_t weight_offset =
     unpack_stencils_wsum(
-      new_wsum_stencils, &(new_wsum_stencils_data->buffer[0]), recv_count,
+      new_wsum_stencils, &(temp->buffer[0]), recv_count,
       recv_buffer, recv_size, comm);
   free(recv_buffer);
   new_wsum_stencils += recv_count;
   struct interp_weight_stencil_wsum_weight * weight_buffer =
-    &(new_wsum_stencils_data->buffer[weight_offset]);
+    &(temp->buffer[weight_offset]);
 
   // copy the stencils that stay locally into the new stencil array
   yac_quicksort_index_size_t_size_t(reorder_idx + send_count, local_count, NULL);
