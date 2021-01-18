@@ -20,6 +20,7 @@ noinst_PROGRAMS =              \
         toy_multi_unstruct_2.x \
         toy_reg2d_atm.x        \
         toy_reg2d_ocn.x        \
+        toy_scrip.x            \
         toy_woa_ocn.x          \
         yac_ioserver.x
 
@@ -81,6 +82,8 @@ toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_reg2d_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+
+toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
