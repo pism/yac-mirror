@@ -49,8 +49,8 @@
 
 #include "string.h"
 
-#include "yac_lapack_interface.h"
 #include "interp_method_nnn.h"
+#include "yac_lapack_interface.h"
 
 static size_t do_search_nnn(struct interp_method * method,
                             struct interp_grid * interp_grid,

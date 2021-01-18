@@ -4785,18 +4785,6 @@ static MPI_Datatype yac_get_nnn_search_result_mpi_datatype(
   return nnn_search_result_dt;
 }
 
-static int compare_nnn_search_results_global_id(
-  void const * a, void const * b) {
-
-  struct nnn_search_result const * result_a =
-    (struct nnn_search_result const *)a;
-  struct nnn_search_result const * result_b =
-    (struct nnn_search_result const *)b;
-
-  return (result_a->point_info.global_id > result_b->point_info.global_id) -
-         (result_a->point_info.global_id < result_b->point_info.global_id);
-}
-
 static int compare_nnn_search_results_cos_angle(
   void const * a, void const * b) {
 

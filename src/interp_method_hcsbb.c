@@ -55,8 +55,8 @@
 
 #include "string.h"
 
-#include "yac_lapack_interface.h"
 #include "interp_method_hcsbb.h"
+#include "yac_lapack_interface.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
 
@@ -1190,8 +1190,6 @@ static void compute_hcsbb_weights(
   struct tgt_point_search_data * tgt_point_data,
   struct weight_vector_data * weights, size_t * n,
   struct weight_vector_data_pos * compact_buffer) {
-
-  size_t n_;
 
   switch(tgt_point_data->type_flag) {
 
