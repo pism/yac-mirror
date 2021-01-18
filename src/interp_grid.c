@@ -726,6 +726,21 @@ void yac_interp_grid_get_aux_grid_src(
     interp_grid->src_fields);
 }
 
+void yac_interp_grid_relocate_src_tgt_pairs(
+  struct interp_grid * interp_grid, int to_tgt_owner,
+  size_t src_field_idx, size_t ** src_points,
+  size_t ** tgt_points, size_t * count) {
+
+  yac_dist_grid_pair_relocate_point_pairs(
+    interp_grid->grid_pair, !to_tgt_owner,
+    interp_grid->src_grid_id, src_points,
+    interp_grid->src_fields[src_field_idx].location,
+    interp_grid->src_fields, interp_grid->num_src_fields,
+    interp_grid->tgt_grid_id, tgt_points,
+    interp_grid->tgt_field.location,
+    &(interp_grid->tgt_field), 1, count);
+}
+
 void yac_interp_field_free(struct interp_field interp_field) {
 
   free(interp_field.coordinates);

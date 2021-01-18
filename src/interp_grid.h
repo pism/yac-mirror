@@ -204,6 +204,16 @@ void yac_interp_grid_get_aux_grid_src(
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
   int ** num_cells_per_vertex);
 
+/**
+ * Relocates source-target-point-pairs. The flag "to_tgt_owner" determines
+ * whether the pairs go to the dist owner process of the target or source
+ * points for each pair.
+ */
+void yac_interp_grid_relocate_src_tgt_pairs(
+  struct interp_grid * interp_grid, int to_tgt_owner,
+  size_t src_field_idx, size_t ** src_points, size_t ** tgt_points,
+  size_t * count);
+
 void yac_interp_grid_delete(struct interp_grid * interp_grid);
 
 #endif // INTERP_GRID_H
