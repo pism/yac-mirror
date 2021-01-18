@@ -58,6 +58,26 @@ void yac_interpolation_add_fixed(
 /*
  * add_weight_sum naming convention:
  * rsh : redistribution source halo into halo buffer
+ * sb : sum into result buffer
+ * rrf : redistribution of results into target field
+ * sf : sum directly into target field
+ */
+void yac_interpolation_add_sum_rsh_sb_rrf(
+  struct interpolation * interp, Xt_redist * redist_halo,
+  size_t tgt_count, size_t * num_src_per_tgt,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields, Xt_redist redist_results,
+  int is_source, int is_target);
+
+void yac_interpolation_add_sum_rsh_sf(
+  struct interpolation * interp, Xt_redist * redist_src,
+  size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields);
+
+/*
+ * add_weight_sum naming convention:
+ * rsh : redistribution source halo into halo buffer
  * wsb : weighted sum into result buffer
  * rrf : redistribution of results into target field
  * wsf : weighted sum directly into target field
