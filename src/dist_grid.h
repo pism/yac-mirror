@@ -270,4 +270,11 @@ void yac_dist_grid_pair_get_aux_grid(
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
   int ** num_cells_per_vertex, struct interp_field * field);
 
+void yac_dist_grid_pair_relocate_point_pairs(
+  struct dist_grid_pair * grid_pair, int a_is_ref,
+  int grid_id_a, size_t ** points_a, enum yac_location location_a,
+  struct interp_field * fields_a, size_t num_fields_a,
+  int grid_id_b, size_t ** points_b, enum yac_location location_b,
+  struct interp_field * fields_b, size_t num_fields_b, size_t * count);
+
 #endif // DIST_GRID_H
