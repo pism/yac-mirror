@@ -216,6 +216,19 @@ void yac_interp_grid_get_src_cell(
   yac_dist_grid_get_grid_cell(dist_grid, src_cell_idx, cell);
 }
 
+void yac_interp_grid_get_src_points(
+  struct interp_grid * interp_grid, size_t src_field_idx,
+  size_t ** src_indices, size_t * count) {
+
+  struct dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(
+      interp_grid->grid_pair, interp_grid->src_grid_id);
+  yac_dist_grid_get_local_unmasked_points(
+    dist_grid, interp_grid->src_fields[src_field_idx].location,
+    interp_grid->src_fields[src_field_idx].mask,
+    src_indices, count);
+}
+
 void yac_interp_grid_get_tgt_points(
   struct interp_grid * interp_grid, size_t ** tgt_indices, size_t * count) {
 
