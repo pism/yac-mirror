@@ -278,7 +278,7 @@ static size_t do_search_nnn (struct interp_method * method,
   int * successful_flag = xmalloc(count * sizeof(*successful_flag));
 
   // search for the n nearest source points
-  yac_interp_grid_do_nnn_search(
+  yac_interp_grid_do_nnn_search_src(
     interp_grid, tgt_coords, count, n, src_points);
 
   size_t result_count = 0;

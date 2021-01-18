@@ -115,9 +115,13 @@ void yac_interp_grid_do_points_search_gc(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t * src_cells);
 
-void yac_interp_grid_do_nnn_search(
+void yac_interp_grid_do_nnn_search_src(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
-  size_t count, size_t n, size_t * src_cells);
+  size_t count, size_t n, size_t * src_points);
+
+void yac_interp_grid_do_nnn_search_tgt(
+  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  size_t count, size_t n, size_t * tgt_points);
 
 void yac_interp_grid_do_bnd_circle_search_src(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,

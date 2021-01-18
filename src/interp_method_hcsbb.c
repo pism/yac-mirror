@@ -1616,7 +1616,7 @@ static void generate_d_data_triangle(
   // neighbour search
   size_t * nnn_search_results =
     xmalloc((HCSBB_D_NNN + 1) * count * sizeof(*nnn_search_results));
-  yac_interp_grid_do_nnn_search(
+  yac_interp_grid_do_nnn_search_src(
     interp_grid, coords, count, HCSBB_D_NNN, nnn_search_results);
 
   // sort the results for each search coordinate by result ids (we do not
@@ -1658,7 +1658,7 @@ static void generate_d_data_triangle(
   }
 
   // Remark: we have to call yac_interp_grid_get_src_field_coords after the call
-  // to yac_interp_grid_do_nnn_search, because the source grid might have been
+  // to yac_interp_grid_do_nnn_search_src, because the source grid might have been
   // changed by the search
   const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
@@ -1792,7 +1792,7 @@ static void generate_derivative_data(
   size_t * nnn_search_results =
     xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches *
             sizeof(*nnn_search_results));
-  yac_interp_grid_do_nnn_search(
+  yac_interp_grid_do_nnn_search_src(
     interp_grid, (coordinate_pointer)&(gauss_points[0][0][0]),
     HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches,
     HCSBB_GAUSS_NNN, nnn_search_results);
