@@ -302,6 +302,32 @@ static yac_int const * get_tgt_grid_global_ids(
   return NULL;
 }
 
+static const_coordinate_pointer get_src_grid_coordinates(
+  struct interp_grid * interp_grid, size_t src_field_idx) {
+
+  // if the source field has coordinates
+  if (interp_grid->src_fields[src_field_idx].coordinates != NULL)
+    return
+      (const_coordinate_pointer)
+        (interp_grid->src_fields[src_field_idx].coordinates);
+  // if the source field is not defined on the corners (for the corners we can
+  // use the corners of the target grid)
+  else if (interp_grid->src_fields[src_field_idx].location != CORNER) {
+    yac_internal_abort_message(
+      "ERROR(get_src_grid_coordinates): no source field coordinates defined and"
+      " source field is not defined on the corners of the source grid",
+      __FILE__, __LINE__);
+    return NULL;
+  }
+
+  struct const_basic_grid_data * basic_grid_data =
+    yac_dist_grid_get_basic_grid_data(
+      yac_dist_grid_pair_get_dist_grid(
+        interp_grid->grid_pair, interp_grid->src_grid_id));
+
+  return basic_grid_data->vertex_coordinates;
+}
+
 static const_coordinate_pointer get_tgt_grid_coordinates(
   struct interp_grid * interp_grid) {
 
@@ -340,6 +366,18 @@ void yac_interp_grid_get_tgt_global_ids(
 
   for (size_t i = 0; i < count; ++i)
     tgt_global_ids[i] = grid_global_ids[tgt_points[i]];
+}
+
+void yac_interp_grid_get_src_coordinates(
+  struct interp_grid * interp_grid, size_t * src_points, size_t count,
+  size_t src_field_idx, coordinate_pointer src_coordinates) {
+
+  const_coordinate_pointer grid_coordinates =
+    get_src_grid_coordinates(interp_grid, src_field_idx);
+
+  for (size_t i = 0; i < count; ++i)
+    for (int j = 0; j < 3; ++j)
+      src_coordinates[i][j] = grid_coordinates[src_points[i]][j];
 }
 
 void yac_interp_grid_get_tgt_coordinates(

@@ -90,6 +90,10 @@ void yac_interp_grid_get_tgt_global_ids(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   yac_int * tgt_global_ids);
 
+void yac_interp_grid_get_src_coordinates(
+  struct interp_grid * interp_grid, size_t * src_points, size_t count,
+  size_t src_field_idx, coordinate_pointer src_coordinates);
+
 void yac_interp_grid_get_tgt_coordinates(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   coordinate_pointer tgt_coordinates);
