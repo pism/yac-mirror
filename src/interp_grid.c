@@ -281,6 +281,27 @@ struct remote_point * yac_interp_grid_get_tgt_remote_points(
       dist_grid, interp_grid->tgt_field.location, tgt_points, count);
 }
 
+static yac_int const * get_src_grid_global_ids(
+  struct interp_grid * interp_grid, size_t src_field_idx) {
+
+  struct const_basic_grid_data * basic_grid_data =
+    yac_dist_grid_get_basic_grid_data(
+      yac_dist_grid_pair_get_dist_grid(
+        interp_grid->grid_pair, interp_grid->src_grid_id));
+
+  switch(interp_grid->src_fields[src_field_idx].location) {
+
+    case(CELL): return basic_grid_data->cell_ids;
+    case(CORNER): return basic_grid_data->vertex_ids;
+    case(EDGE): return basic_grid_data->edge_ids;
+    default:
+      yac_internal_abort_message(
+        "ERROR(get_src_grid_global_ids): invalide source location",
+        __FILE__, __LINE__);
+  };
+  return NULL;
+}
+
 static yac_int const * get_tgt_grid_global_ids(
   struct interp_grid * interp_grid) {
 
@@ -296,7 +317,7 @@ static yac_int const * get_tgt_grid_global_ids(
     case(EDGE): return basic_grid_data->edge_ids;
     default:
       yac_internal_abort_message(
-        "ERROR(do_search_fixed): invalide target location",
+        "ERROR(get_tgt_grid_global_ids): invalide target location",
         __FILE__, __LINE__);
   };
   return NULL;
@@ -356,6 +377,17 @@ enum yac_location yac_interp_grid_get_tgt_field_location(
   struct interp_grid * interp_grid) {
 
   return interp_grid->tgt_field.location;
+}
+
+void yac_interp_grid_get_src_global_ids(
+  struct interp_grid * interp_grid, size_t * src_points, size_t count,
+  size_t src_field_idx, yac_int * src_global_ids) {
+
+  yac_int const * grid_global_ids =
+    get_src_grid_global_ids(interp_grid, src_field_idx);
+
+  for (size_t i = 0; i < count; ++i)
+    src_global_ids[i] = grid_global_ids[src_points[i]];
 }
 
 void yac_interp_grid_get_tgt_global_ids(
