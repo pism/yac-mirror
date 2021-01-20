@@ -57,6 +57,7 @@
 #include "utils.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
+#include "dist_grid_utils.h"
 
 int main (void) {
 
@@ -617,8 +618,84 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  yac_finalize();
+  { // tests with couple_config_test_1_9.xml
+    yac_xml_init_config_xml("couple_config_test_1_9.xml", "coupling.xsd");
+    yac_cdef_datetime ( NULL, NULL) ;
 
+    { // tests various interpolation methods
+
+      struct component * components[1];
+      char * component_names[2] = {"comp_1", "comp_2"};
+      unsigned component_id;
+
+      components[0] = yac_component_new(component_names[rank >> 1]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+
+      double coordinates_x[5] = {0.0,1.0,2.0,3.0,4.0};
+      double coordinates_y[5] = {0.0,1.0,2.0,3.0,4.0};
+      size_t const num_cells[2] = {4,4};
+      size_t local_start[3][2] = {{0,0},{2,0}, {0,0}};
+      size_t local_count[3][2] = {{2,4},{2,4}, {4,4}};
+      int with_halo = 0;
+      for (size_t i = 0; i < 5; ++i) coordinates_x[i] *= YAC_RAD;
+      for (size_t i = 0; i < 5; ++i) coordinates_y[i] *= YAC_RAD;
+
+      char * grid_name[2] = {"grid1", "grid2"};
+      struct basic_grid_data * grid_data =
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[rank], local_count[rank], with_halo);
+      struct basic_grid grid;
+      grid.name = grid_name[rank>>1];
+      grid.data = *grid_data;
+
+      struct interp_field interp_fields[2];
+      interp_fields[0].location = CORNER;
+      interp_fields[0].coordinates = NULL;
+      interp_fields[0].mask = NULL;
+      interp_fields[1].location = CELL;
+      interp_fields[1].coordinates = NULL;
+      interp_fields[1].mask = NULL;
+
+      size_t const field_count = 12;
+      struct coupling_field * coupling_fields[field_count];
+      char * field_name[] = {"AVG_ARITHMETIC",
+                             "AVG_DIST",
+                             "4NN_ARITHMETIC",
+                             "4NN_DIST",
+                             "4NN_GAUSS",
+                             "HCSBB",
+                             "RBF_4_GAUSS",
+                             "SPMAP",
+                             "FIXED",
+                             "CONSERV_FRACAREA",
+                             "CONSERV_DESTAREA",
+                             "CONSERV2ND"};
+
+      for (size_t i = 0; i < 9; ++i)
+        coupling_fields[i] =
+          yac_coupling_field_new(
+            field_name[i], component_id, &grid, &(interp_fields[0]), 1);
+      for (size_t i = 9; i < field_count; ++i)
+        coupling_fields[i] =
+          yac_coupling_field_new(
+            field_name[i], component_id, &grid, &(interp_fields[1]), 1);
+
+      yac_setup_couple_config(1, components, field_count, coupling_fields);
+
+      for (size_t i = 0; i < field_count; ++i)
+        yac_coupling_field_delete(coupling_fields[i]);
+      yac_basic_grid_data_free(grid.data);
+      free(grid_data);
+      yac_component_delete(components[0]);
+    }
+
+    yac_components_reset();
+    yac_xml_destroy_config_xml();
+  }
+
+  yac_finalize();
+  xt_finalize();
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   return TEST_EXIT_CODE;
