@@ -6743,6 +6743,7 @@ void yac_dist_grid_pair_relocate_point_pairs(
 
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
 
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(single_remote_point_buffer);
   free(reorder_idx);
   free(ranks);
