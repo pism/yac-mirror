@@ -112,8 +112,8 @@ struct src_transient_config {
     } general;
     struct {
       enum yac_interpolation_list type;
-      unsigned distance_weighted;
-      unsigned partial_coverage;
+      enum yac_interp_avg_weight_type reduction_type;
+      int partial_coverage;
     } average;
     struct {
       enum yac_interpolation_list type;
@@ -277,7 +277,8 @@ static struct src_transient_config read_src_interp_config_from_xml(
 
       case (AVERAGE): {
 
-        unsigned partial_cov;
+        int partial_cov = 0;
+
         if (yac_xml_interpolation_has_parameter(
               couple_idx, transient_idx, i, "partial_coverage")) {
 
@@ -286,28 +287,41 @@ static struct src_transient_config read_src_interp_config_from_xml(
               couple_idx, transient_idx, i, "partial_coverage");
           partial_cov = bool_str_2_int(partial_cov_str);
           yac_xml_free_xml_string(partial_cov_str);
-        } else {
-          partial_cov = 0;
         }
 
-        unsigned distance_weighted;
+        enum yac_interp_avg_weight_type reduction_type = AVG;
+
         if (yac_xml_interpolation_has_parameter(
               couple_idx, transient_idx, i, "weighted")) {
+
             const char * weighted_str =
               yac_xml_get_interpolation_parameter_value_string(
                 couple_idx, transient_idx, i, "weighted");
-            distance_weighted =
-              !strcmp(weighted_str, "distance_weighted") ||
-              !strcmp(weighted_str, "DISTANCE_WEIGHTED");
+
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+
+                reduction_type = DIST;
+
+            } else if (!strcmp(weighted_str, "arithmetic_average") ||
+                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
+
+                reduction_type = AVG;
+            } else {
+
+              yac_internal_abort_message(
+                "ERROR(read_src_interp_config_from_xml): "
+                "invalid \"weighted\" value for n-nearest_neighbor",
+                __FILE__, __LINE__);
+            }
+
             yac_xml_free_xml_string(weighted_str);
-        } else {
-          distance_weighted = 0;
         }
 
         src_config.interp_stack_config[i].average.partial_coverage =
           partial_cov;
-        src_config.interp_stack_config[i].average.distance_weighted =
-          distance_weighted;
+        src_config.interp_stack_config[i].average.reduction_type =
+          reduction_type;
         break;
       }
       case (N_NEAREST_NEIGHBOR): {
@@ -322,7 +336,7 @@ static struct src_transient_config read_src_interp_config_from_xml(
           yac_xml_get_interpolation_parameter_value_int(
             couple_idx, transient_idx, i, "n" );
 
-        int reduction_type = NNN_AVG;
+        enum yac_interp_nnn_weight_type reduction_type = NNN_AVG;
 
         if (yac_xml_interpolation_has_parameter(couple_idx,
                                                 transient_idx,
@@ -343,6 +357,16 @@ static struct src_transient_config read_src_interp_config_from_xml(
 
                 reduction_type = NNN_GAUSS;
 
+            } else if (!strcmp(weighted_str, "arithmetic_average") ||
+                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
+
+                reduction_type = NNN_AVG;
+            } else {
+
+              yac_internal_abort_message(
+                "ERROR(read_src_interp_config_from_xml): "
+                "invalid \"weighted\" value for n-nearest_neighbor",
+                __FILE__, __LINE__);
             }
 
             yac_xml_free_xml_string(weighted_str);
@@ -718,14 +742,14 @@ compare_transient_config_interp_method(const void * a, const void * b) {
     switch ((int)(a_->src_interp_config.interp_stack_config[i].general.type)) {
       case(AVERAGE):
         if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                           average.distance_weighted) -
+                           average.reduction_type) -
                    (int)(b_->src_interp_config.interp_stack_config[i].
-                           average.distance_weighted)))
+                           average.reduction_type)))
           return ret;
-        if ((ret = (int)(a_->src_interp_config.interp_stack_config[i].
-                           average.partial_coverage) -
-                   (int)(b_->src_interp_config.interp_stack_config[i].
-                           average.partial_coverage)))
+        if ((ret = a_->src_interp_config.interp_stack_config[i].
+                     average.partial_coverage -
+                   b_->src_interp_config.interp_stack_config[i].
+                     average.partial_coverage))
           return ret;
         break;
       case (N_NEAREST_NEIGHBOR):
@@ -1191,8 +1215,7 @@ static struct interp_weights * generate_interp_weights(
     switch((int)(src_interp_config.interp_stack_config[i].general.type)) {
       case(AVERAGE): {
         enum yac_interp_avg_weight_type weight_type =
-          (src_interp_config.interp_stack_config[i].average.distance_weighted)?
-          DIST:AVG;
+          src_interp_config.interp_stack_config[i].average.reduction_type;
         int partial_coverage =
           (int)src_interp_config.interp_stack_config[i].average.partial_coverage;
         method_stack[i] =

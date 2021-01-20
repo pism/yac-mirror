@@ -50,13 +50,15 @@
 #define YAC_DEFAULT_RBF_SCALE (1.487973e+01)
 #define YAC_DEFAULT_GAUSS_SCALE (0.1)
 
+enum yac_interp_nnn_weight_type {
+  NNN_AVG,   //!< average of n source points
+  NNN_DIST,  //!< distance weighted average of n source points
+  NNN_GAUSS, //!< distance with Gauss weights of n source points
+  NNN_RBF,   //!< radial basis functions
+};
+
 struct yac_nnn_config {
-  enum {
-    NNN_AVG,   //!< average of n source points
-    NNN_DIST,  //!< distance weighted average of n source points
-    NNN_GAUSS, //!< distance with Gauss weights of n source points
-    NNN_RBF,   //!< radial basis functions
-  } type;
+  enum yac_interp_nnn_weight_type type;
   size_t n;
   union {
     double rbf_scale;
