@@ -202,6 +202,7 @@ int main (int argc, char *argv[]) {
   yac_cdef_points_unstruct ( grid_id, nbr_vertices, CORNER, x_points, y_points, &corner_point_id );
   yac_cdef_points_unstruct ( grid_id, nbr_cells, CELL, x_center, y_center, &cell_point_id );
 
+  for (int i = 0; i < nbr_cells; ++i) cell_mask[i] = !cell_mask[i];
   yac_cset_mask ( cell_mask, cell_point_id );
 
   /* Field definition for the third component */
