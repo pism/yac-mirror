@@ -290,8 +290,6 @@
       </xs:complexType>
     </xs:element>
   </xs:sequence>
-  <xs:attribute name="use_source_mask" type="xs:boolean" use="optional" />
-  <xs:attribute name="use_target_mask" type="xs:boolean" use="optional" />
 </xs:complexType>
 
 <xs:simpleType name="component_local_id_type">

@@ -173,9 +173,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -199,9 +197,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -225,9 +221,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -250,9 +244,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -275,9 +267,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -299,9 +289,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -323,9 +311,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -350,9 +336,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -377,9 +361,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -401,9 +383,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -432,9 +412,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -458,9 +436,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -484,9 +460,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -509,9 +483,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -534,9 +506,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -558,9 +528,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -582,9 +550,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -609,9 +575,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -636,9 +600,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -660,9 +622,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -691,9 +651,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -717,9 +675,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -743,9 +699,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -768,9 +722,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -793,9 +745,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -817,9 +767,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -841,9 +789,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -868,9 +814,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -895,9 +839,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -919,9 +861,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -950,9 +890,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -976,9 +914,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -1002,9 +938,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -1027,9 +961,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -1052,9 +984,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -1076,9 +1006,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -1100,9 +1028,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -1127,9 +1053,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -1154,9 +1078,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -1178,9 +1100,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -1209,9 +1129,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -1235,9 +1153,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -1261,9 +1177,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -1286,9 +1200,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -1311,9 +1223,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -1335,9 +1245,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -1359,9 +1267,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -1386,9 +1292,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -1413,9 +1317,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -1437,9 +1339,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -1468,9 +1368,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -1494,9 +1392,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -1520,9 +1416,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -1545,9 +1439,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -1570,9 +1462,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -1594,9 +1484,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
@@ -1618,9 +1506,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -1645,9 +1531,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="false"
                                                 partial_coverage="false"
@@ -1672,9 +1556,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
@@ -1696,9 +1578,7 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>

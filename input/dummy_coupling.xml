@@ -108,7 +108,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -126,7 +126,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -144,7 +144,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -162,7 +162,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -180,7 +180,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -198,7 +198,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -216,7 +216,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -234,7 +234,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -252,7 +252,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -270,7 +270,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -293,7 +293,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -311,7 +311,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -329,7 +329,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -347,7 +347,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -370,7 +370,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -388,7 +388,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -406,7 +406,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
@@ -424,7 +424,7 @@
                <source_timelag>1</source_timelag>
                <target_timelag>1</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>

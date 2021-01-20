@@ -67,8 +67,7 @@
 					<source_timelag>60</source_timelag>
 					<target_timelag>60</target_timelag>
 				</timestep>
-				<interpolation_requirements 
-					use_source_mask="true" use_target_mask="true">
+				<interpolation_requirements>
 				<interpolation method="n-nearest_neighbor" n="1"
 					weighted="ARITHMETIC_AVERAGE" />
 				</interpolation_requirements>
@@ -96,8 +95,7 @@
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
 				</timestep>
-				<interpolation_requirements 
-					use_source_mask="true" use_target_mask="true">
+				<interpolation_requirements>
 					<interpolation method="bernstein_bezier" />
 				</interpolation_requirements>
 				<debug_mode 

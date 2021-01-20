@@ -67,8 +67,7 @@
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
 				</timestep>
-				<interpolation_requirements 
-					use_source_mask="true" use_target_mask="true">
+				<interpolation_requirements>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<debug_mode 
@@ -95,8 +94,7 @@
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
 				</timestep>
-				<interpolation_requirements 
-					use_source_mask="true" use_target_mask="true">
+				<interpolation_requirements>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<debug_mode 

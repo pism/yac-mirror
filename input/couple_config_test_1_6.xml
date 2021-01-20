@@ -59,8 +59,7 @@
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
 				</timestep>
-				<interpolation_requirements 
-					use_source_mask="true"  use_target_mask="true">
+				<interpolation_requirements>
                                         <interpolation method="average"
 						mask_handling="partial_average" />
 				</interpolation_requirements>

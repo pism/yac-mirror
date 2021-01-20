@@ -89,8 +89,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                         use_source_mask="true" use_target_mask="false">
+                                <interpolation_requirements>
                                          <interpolation method="n-nearest_neighbor"/>
                                          <interpolation method="average"/>
                                          <interpolation method="conservative"/>
@@ -115,8 +114,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="false" use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="average"
                                                 mask_handling="partial_average"/>
                                         <interpolation method="n-nearest_neighbor" 

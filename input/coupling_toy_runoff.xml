@@ -60,9 +60,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="source_to_target_map"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="runoff_a2o.nc">true</enforce_write_weight_file>
@@ -78,9 +76,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="source_to_target_map"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="runoff_o2a.nc">true</enforce_write_weight_file>

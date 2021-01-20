@@ -137,7 +137,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-1.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -154,7 +154,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -175,7 +175,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -192,7 +192,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -213,7 +213,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -230,7 +230,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -251,7 +251,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -268,7 +268,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -289,7 +289,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -306,7 +306,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -327,7 +327,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -344,7 +344,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -365,7 +365,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -382,7 +382,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -403,7 +403,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -420,7 +420,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -441,7 +441,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -458,7 +458,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -479,7 +479,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -496,7 +496,7 @@
                <source_timelag>0</source_timelag>
                <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+            <interpolation_requirements>
                <interpolation method="fixed_value" user_value="-10.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>

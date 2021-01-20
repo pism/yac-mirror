@@ -64,9 +64,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -90,9 +88,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -116,9 +112,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -142,9 +136,7 @@
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>
-                                <interpolation_requirements
-                                        use_source_mask="true"
-                                        use_target_mask="true">
+                                <interpolation_requirements>
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
