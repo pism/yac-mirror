@@ -74,6 +74,7 @@
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 #include "interp_method_hcsbb.h"
+#include "interp_method_spmap.h"
 
 #ifdef YAC_XML_ENABLED
 #define MAX_FILE_NAME_LENGHT (512)
@@ -141,9 +142,9 @@ struct src_transient_config {
       // unsigned extension;
       // unsigned extrapolation;
     // } smooth_patch_recovery;
-    // struct {
-      // enum yac_interpolation_list type;
-    // } spmap;
+    struct {
+      enum yac_interpolation_list type;
+    } spmap;
     struct {
       enum yac_interpolation_list type;
     } hcsbb;
@@ -648,12 +649,10 @@ static struct src_transient_config read_src_interp_config_from_xml(
           // smooth_patch_recovery.points_idx = 0; //! \todo read points_idx from XML
         // break;
       // }
-      // case (SOURCE_TO_TARGET_MAP):
-      // {
-        // src_config.interp_stack_config[i].
-          // spmap.points_idx = 0; //! \todo read points_idx from XML
-        // break;
-      // }
+      case (SOURCE_TO_TARGET_MAP):
+      {
+        break;
+      }
       case (FIXED_VALUE):
       {
         if (yac_xml_interpolation_has_parameter(
@@ -1430,6 +1429,11 @@ static struct interp_weights * generate_interp_weights(
           yac_interp_method_nnn_new(
             src_interp_config.interp_stack_config[i].
               radial_basis_function.config);
+        break;
+      }
+      case (SOURCE_TO_TARGET_MAP): {
+        method_stack[i] =
+          yac_interp_method_spmap_new();
         break;
       }
       default:
