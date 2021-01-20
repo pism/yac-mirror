@@ -102,7 +102,7 @@
                                             n="1"  weighted="ARITHMETIC_AVERAGE"/>
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
                         
@@ -123,7 +123,7 @@
                                             n="1"  weighted="ARITHMETIC_AVERAGE"/>
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -146,7 +146,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -169,7 +169,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -192,7 +192,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -215,7 +215,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -240,7 +240,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -263,7 +263,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -286,7 +286,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
@@ -309,7 +309,7 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 

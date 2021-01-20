@@ -186,8 +186,6 @@
     	minOccurs="0" maxOccurs="1" />
     <xs:element name="interpolation_requirements" type="interpolation_type" 
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="enforce_write_restart" type="xs:boolean"
-    	minOccurs="0" maxOccurs="1" />
     <xs:element name="enforce_write_weight_file" type="write_weight_file_type"
     	minOccurs="1" maxOccurs="1" />
   </xs:sequence>

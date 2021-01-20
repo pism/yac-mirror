@@ -70,7 +70,6 @@
 				<interpolation_requirements>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<enforce_write_restart>false</enforce_write_restart>
         <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			
@@ -93,7 +92,6 @@
 				<interpolation_requirements>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<enforce_write_restart>false</enforce_write_restart>
         <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			

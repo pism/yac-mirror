@@ -112,7 +112,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="2">
@@ -129,7 +128,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="3">
@@ -146,7 +144,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="4">
@@ -163,7 +160,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="5">
@@ -180,7 +176,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="6">
@@ -197,7 +192,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="7">
@@ -214,7 +208,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="8">
@@ -231,7 +224,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="9">
@@ -248,7 +240,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="10">
@@ -265,7 +256,6 @@
                <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>
@@ -287,7 +277,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="13">
@@ -304,7 +293,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="12">
@@ -321,7 +309,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="11">
@@ -338,7 +325,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>
@@ -360,7 +346,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="16">
@@ -377,7 +362,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="17">
@@ -394,7 +378,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="18">
@@ -411,7 +394,6 @@
                <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
-            <enforce_write_restart>false</enforce_write_restart>
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>

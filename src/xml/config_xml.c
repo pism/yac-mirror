@@ -110,7 +110,6 @@ static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
 static const char MAPPING_ON_SOURCE[] = "mapping_on_source";
 static const char AT_TARGET[] = "at_target";
-static const char ENFORCE_WRITE_RESTART[] = "enforce_write_restart";
 static const char ENFORCE_WRITE_WEIGHT_FILE[] = "enforce_write_weight_file";
 static const char TRUE_STR[] = "true";
 static const char FALSE_STR[] = "false";
@@ -1559,22 +1558,6 @@ int yac_xml_mapping_on_source(const int couple_index,
    if ((mapping_on_source_node == NULL) ||
        !xmlStrcmp(mapping_on_source_node->children->content,
                   (const xmlChar *) TRUE_STR)) {
-      return 1; // true
-   }
-   return 0; // false
-}
-
-int yac_xml_enforce_write_restart(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr enforce_write_restart_node = get_node_by_name(
-         transient_couple_node, ENFORCE_WRITE_RESTART);
-
-   if (!xmlStrcmp(enforce_write_restart_node->children->content,
-         (const xmlChar *) TRUE_STR)) {
       return 1; // true
    }
    return 0; // false

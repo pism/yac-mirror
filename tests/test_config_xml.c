@@ -760,16 +760,6 @@ int main(void) {
        (parameter_value_double < 2.0))
      PUT_ERR ("ERROR: wrong double value for parameter.\n");
 
-
-   int write_restart = yac_xml_enforce_write_restart(FIRST, SECOND);
-#ifdef VERBOSE
-   printf("Enforce write restart? (couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, write_restart);
-
-   printf("tests successfully executed.\n");
-#endif
-   if (write_restart != 0 ) PUT_ERR ("ERROR: yac_xml_enforce_write_restart: wrong value\n");
-
    //* destroy ****************************************************************/
 
    yac_xml_destroy_config_xml();

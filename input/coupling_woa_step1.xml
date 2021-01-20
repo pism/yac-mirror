@@ -70,7 +70,7 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>
                         
@@ -90,7 +90,7 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>
                         
@@ -110,7 +110,7 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>
                         
@@ -130,7 +130,7 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <enforce_write_restart>false</enforce_write_restart>
+
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>
                  </couple>

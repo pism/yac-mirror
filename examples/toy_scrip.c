@@ -525,7 +525,6 @@ static void write_config_xml_file(
             "				<interpolation_requirements\n>\n"
             "					%s\n"
             "				</interpolation_requirements>\n"
-            "				<enforce_write_restart>false</enforce_write_restart>\n"
             "				<enforce_write_weight_file filename=\"%s\">%s"
                      "</enforce_write_weight_file>\n"
             "			</transient_couple>\n",
