@@ -109,11 +109,6 @@ static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
 static const char MAPPING_ON_SOURCE[] = "mapping_on_source";
-static const char DEBUG_MODE[] = "debug_mode";
-static const char AT_SOURCE_BEFORE_INTERPOLATION[] =
-      "at_source_before_interpolation";
-static const char AT_SOURCE_AFTER_INTERPOLATION[] =
-      "at_source_after_interpolation";
 static const char AT_TARGET[] = "at_target";
 static const char ENFORCE_WRITE_RESTART[] = "enforce_write_restart";
 static const char ENFORCE_WRITE_WEIGHT_FILE[] = "enforce_write_weight_file";
@@ -1566,59 +1561,6 @@ int yac_xml_mapping_on_source(const int couple_index,
                   (const xmlChar *) TRUE_STR)) {
       return 1; // true
    }
-   return 0; // false
-}
-
-int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr debug_mode_node = get_node_by_name(transient_couple_node,
-         DEBUG_MODE);
-   xmlChar * value = xmlGetProp(debug_mode_node,
-         (const xmlChar *) AT_SOURCE_BEFORE_INTERPOLATION);
-   if (!xmlStrcmp(value, (const xmlChar *) TRUE_STR)) {
-      xmlFree(value);
-      return 1; // true
-   }
-   xmlFree(value);
-   return 0; // false
-}
-
-int yac_xml_debug_mode_at_source_after_interpolation(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr debug_mode_node = get_node_by_name(transient_couple_node,
-         DEBUG_MODE);
-   xmlChar * value = xmlGetProp(debug_mode_node,
-         (const xmlChar *) AT_SOURCE_AFTER_INTERPOLATION);
-   if (!xmlStrcmp(value, (const xmlChar *) TRUE_STR)) {
-      xmlFree(value);
-      return 1; // true
-   }
-   xmlFree(value);
-   return 0; // false
-}
-
-int yac_xml_debug_mode_at_target(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr debug_mode_node = get_node_by_name(transient_couple_node,
-         DEBUG_MODE);
-   xmlChar * value = xmlGetProp(debug_mode_node, (const xmlChar *) AT_TARGET);
-   if (!xmlStrcmp(value, (const xmlChar *) TRUE_STR)) {
-      xmlFree(value);
-      return 1; // true
-   }
-   xmlFree(value);
    return 0; // false
 }
 

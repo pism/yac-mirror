@@ -760,31 +760,6 @@ int main(void) {
        (parameter_value_double < 2.0))
      PUT_ERR ("ERROR: wrong double value for parameter.\n");
 
-   int at_source_before = yac_xml_debug_mode_at_source_before_interpolation(FIRST,
-         SECOND);
-#ifdef VERBOSE
-   printf(
-         "Debug mode at source before interpolation? (couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, at_source_before);
-#endif
-   if (at_source_before != 1 ) PUT_ERR ("ERROR: yac_xml_debug_mode_at_source_before_interpolation: wrong value\n");
-
-   int at_source_after = yac_xml_debug_mode_at_source_after_interpolation(FIRST,
-         SECOND);
-#ifdef VERBOSE
-   printf(
-         "Debug mode at source after interpolation? (couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, at_source_after);
-#endif
-   if (at_source_after != 0 ) PUT_ERR ("ERROR: yac_xml_debug_mode_at_source_after_interpolation: wrong value\n");
-
-   int at_target = yac_xml_debug_mode_at_target(FIRST, SECOND);
-#ifdef VERBOSE
-   printf(
-         "Debug mode at target? (couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, at_target);
-#endif
-   if (at_target != 0 ) PUT_ERR ("ERROR: yac_xml_debug_mode_at_target: wrong value\n");
 
    int write_restart = yac_xml_enforce_write_restart(FIRST, SECOND);
 #ifdef VERBOSE

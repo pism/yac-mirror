@@ -97,9 +97,6 @@
                                          <interpolation method="user_file"/>
                                          <interpolation method="fixed_value"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false"/>
                                 <enforce_write_restart>true</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -124,9 +121,6 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="false"
-                                        at_target="false"/>
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>

@@ -71,9 +71,6 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -95,9 +92,6 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>
@@ -119,9 +113,6 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="bernstein_bezier" />
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>
@@ -143,9 +134,6 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="bernstein_bezier" />
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                          </transient_couple>

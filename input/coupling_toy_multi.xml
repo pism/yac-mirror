@@ -179,9 +179,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -203,9 +200,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -226,9 +220,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -249,9 +240,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -271,9 +259,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -293,9 +278,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -318,9 +300,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -343,9 +322,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -365,9 +341,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -387,9 +360,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -418,9 +388,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -442,9 +409,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -465,9 +429,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -488,9 +449,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -510,9 +468,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -532,9 +487,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -557,9 +509,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -582,9 +531,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -604,9 +550,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -626,9 +569,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -657,9 +597,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -681,9 +618,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -704,9 +638,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -727,9 +658,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -749,9 +677,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -771,9 +696,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -796,9 +718,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -821,9 +740,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -843,9 +759,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -865,9 +778,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -896,9 +806,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -920,9 +827,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -943,9 +847,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -966,9 +867,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -988,9 +886,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1010,9 +905,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1035,9 +927,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1060,9 +949,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1082,9 +968,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1104,9 +987,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1135,9 +1015,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1159,9 +1036,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1182,9 +1056,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1205,9 +1076,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1227,9 +1095,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1249,9 +1114,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1274,9 +1136,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1299,9 +1158,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1321,9 +1177,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1343,9 +1196,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1374,9 +1224,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1398,9 +1245,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1421,9 +1265,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1444,9 +1285,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1466,9 +1304,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1488,9 +1323,6 @@
                                         <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1513,9 +1345,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1538,9 +1367,6 @@
                                                 order="2" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1560,9 +1386,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
@@ -1582,9 +1405,6 @@
                                         <interpolation method="radial_basis_function" />
                                         <interpolation method="fixed_value" user_value="-6.0"/>
                                 </interpolation_requirements>
-                                <debug_mode at_source_before_interpolation="true"
-                                        at_source_after_interpolation="true"
-                                        at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>

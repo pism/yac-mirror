@@ -1349,66 +1349,6 @@ int yac_xml_mapping_on_source(const int couple_index,
       const int transient_couple_index);
 
 /**
- * Checks if debug output is done at source before interpolation.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
- * exceeds this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
- * range, an error will be thrown.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns 1 if value of attribute 'at_source_before_interpolation' of element
- * \<debug_mode\> is 'true', 0 otherwise
- */
-int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
-      const int transient_couple_index);
-
-/**
- * Checks if debug output is done at source after interpolation.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
- * exceeds this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
- * range, an error will be thrown.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns 1 if value of attribute 'at_source_after_interpolation' of element
- * \<debug_mode\> is 'true', 0 otherwise
- */
-int yac_xml_debug_mode_at_source_after_interpolation(const int couple_index,
-      const int transient_couple_index);
-
-/**
- * Checks if debug output is done at target.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
- * exceeds this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
- * range, an error will be thrown.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns 1 if value of attribute 'at_target' of element \<debug_mode\> is
- * 'true', 0 otherwise
- */
-int yac_xml_debug_mode_at_target(const int couple_index,
-      const int transient_couple_index);
-
-/**
  * Checks if transient couple enforces write restart.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of

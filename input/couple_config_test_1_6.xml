@@ -63,10 +63,6 @@
                                         <interpolation method="average"
 						mask_handling="partial_average" />
 				</interpolation_requirements>
-				<debug_mode 
-				    at_source_before_interpolation="true"
-				    at_source_after_interpolation="false"
-				    at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
 				<enforce_write_weight_file filename="weight_file.nc">true</enforce_write_weight_file>
 			</transient_couple>
