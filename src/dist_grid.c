@@ -1412,8 +1412,9 @@ static int * generate_vertex_ids(
   yac_mpi_call(MPI_Type_free(&id_reorder_coord_id_dt), comm);
 
   yac_int * vertex_ids =
-    (grid->vertex_ids =
-       xmalloc(grid->num_vertices * sizeof(*(grid->vertex_ids))));
+    ((grid->vertex_ids =
+      (grid->num_vertices > 0)?
+        xmalloc(grid->num_vertices * sizeof(*(grid->vertex_ids))):NULL));
 
   for (size_t i = 0; i < grid->num_vertices; ++i)
     vertex_ids[id_reorder_coord_send_buffer[i].reorder_idx] =
