@@ -109,7 +109,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -127,7 +127,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -145,7 +145,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -163,7 +163,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -181,7 +181,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -199,7 +199,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -217,7 +217,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -235,7 +235,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -253,7 +253,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>
@@ -271,7 +271,7 @@
                <target_timelag>1</target_timelag>
             </timestep>
             <interpolation_requirements use_source_mask="true" use_target_mask="true">
-               <interpolation allow_extrapolation="false" extend_source_patch="1" gauss_order="1" method="patch_recovery" polynomial_order="1"/>
+               <interpolation method="bernstein_bezier" />
                <interpolation method="fixed_value" user_value="-999.0"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="false" at_target="false"/>

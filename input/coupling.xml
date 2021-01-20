@@ -94,7 +94,7 @@
                                          <interpolation method="n-nearest_neighbor"/>
                                          <interpolation method="average"/>
                                          <interpolation method="conservative"/>
-                                         <interpolation method="patch_recovery"/>
+                                         <interpolation method="bernstein_bezier" />
                                          <interpolation method="user_file"/>
                                          <interpolation method="fixed_value"/>
                                 </interpolation_requirements>

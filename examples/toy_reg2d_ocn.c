@@ -420,13 +420,13 @@ int main (int argc, char *argv[]) {
 
   double * cell_data_field = xmalloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
-  double * cell_out_patch_data = xmalloc(num_cells * sizeof(*cell_out_patch_data));
+  double * cell_out_hcsbb_data = xmalloc(num_cells * sizeof(*cell_out_hcsbb_data));
   double * cell_in_conserv_data = xmalloc(num_cells * sizeof(*cell_in_conserv_data));
-  double * cell_in_patch_data = xmalloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_hcsbb_data = xmalloc(num_cells * sizeof(*cell_in_hcsbb_data));
   double * cell_in_conserv_err_abs = xmalloc(num_cells * sizeof(*cell_in_conserv_err_abs));
-  double * cell_in_patch_err_abs = xmalloc(num_cells * sizeof(*cell_in_patch_err_abs));
+  double * cell_in_hcsbb_err_abs = xmalloc(num_cells * sizeof(*cell_in_hcsbb_err_abs));
   double * cell_in_conserv_err_rel = xmalloc(num_cells * sizeof(*cell_in_conserv_err_rel));
-  double * cell_in_patch_err_rel = xmalloc(num_cells * sizeof(*cell_in_patch_err_rel));
+  double * cell_in_hcsbb_err_rel = xmalloc(num_cells * sizeof(*cell_in_hcsbb_err_rel));
 
   int err;
   int info;
@@ -480,10 +480,10 @@ int main (int argc, char *argv[]) {
   for (unsigned i = 0; i < num_cells; ++i) {
 
     cell_out_conserv_data[i] = cell_data_field[i];
-    cell_out_patch_data[i] = cell_data_field[i];
+    cell_out_hcsbb_data[i] = cell_data_field[i];
 
     cell_in_conserv_data[i] = -999;
-    cell_in_patch_data[i]   = -999;
+    cell_in_hcsbb_data[i]   = -999;
   }
 
   double * point_data = xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
@@ -512,7 +512,7 @@ int main (int argc, char *argv[]) {
       yac_cput(field_ids[2], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
 
-      point_set_data[0] = cell_out_patch_data;
+      point_set_data[0] = cell_out_hcsbb_data;
       yac_cput(field_ids[3], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
@@ -524,7 +524,7 @@ int main (int argc, char *argv[]) {
       yac_cget(field_ids[0], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
 
-      collection_data[0] = cell_in_patch_data;
+      collection_data[0] = cell_in_hcsbb_data;
       yac_cget(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
@@ -551,9 +551,9 @@ int main (int argc, char *argv[]) {
     for ( unsigned i = 0; i < num_cells; ++i ) {
 
       cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
-      cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
+      cell_in_hcsbb_err_abs[i] = fabs(cell_in_hcsbb_data[i] - cell_data_field[i]);
       cell_in_conserv_err_rel[i] = fabs(cell_in_conserv_err_abs[i] / cell_data_field[i]);
-      cell_in_patch_err_rel[i] = fabs(cell_in_patch_err_abs[i] / cell_data_field[i]);
+      cell_in_hcsbb_err_rel[i] = fabs(cell_in_hcsbb_err_abs[i] / cell_data_field[i]);
     }
 
 #if 0
@@ -578,11 +578,11 @@ int main (int argc, char *argv[]) {
     	  if1err_100++;
       }
 
-      if ( cell_in_patch_err_rel[i] < 100.0 ) {
-    	  f2err_1 += cell_in_patch_err_rel[i];
+      if ( cell_in_hcsbb_err_rel[i] < 100.0 ) {
+    	  f2err_1 += cell_in_hcsbb_err_rel[i];
     	  if2err_1++;
       } else {
-    	  f2err_100 += cell_in_patch_err_rel[i];
+    	  f2err_100 += cell_in_hcsbb_err_rel[i];
     	  if2err_100++;
       }
     }
@@ -624,21 +624,21 @@ int main (int argc, char *argv[]) {
                                "global_cell_id");
 
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_data, num_cells, "cell_in_hcsbb");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
-    vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_out_hcsbb_data, num_cells, "cell_out_hcsbb");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_abs, num_cells, "cell_in_patch_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_err_abs, num_cells, "cell_in_hcsbb_err_abs");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_rel, num_cells, "cell_in_patch_err_rel");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_err_rel, num_cells, "cell_in_hcsbb_err_rel");
 
     vtk_close(vtk_file);
 
     for ( unsigned i = 0; i < num_cells; ++i ) {
       cell_out_conserv_data[i] = cell_in_conserv_data[i];
-      cell_out_patch_data[i]   = cell_in_patch_data[i];
+      cell_out_hcsbb_data[i]   = cell_in_hcsbb_data[i];
       cell_in_conserv_data[i] = -10;
-      cell_in_patch_data[i]   = -10;
+      cell_in_hcsbb_data[i]   = -10;
     }
   }
 
@@ -653,14 +653,14 @@ int main (int argc, char *argv[]) {
 
   MPI_Finalize();
 
-  free(cell_in_patch_err_rel);
+  free(cell_in_hcsbb_err_rel);
   free(cell_in_conserv_err_rel);
-  free(cell_in_patch_err_abs);
+  free(cell_in_hcsbb_err_abs);
   free(cell_in_conserv_err_abs);
   free(cell_in_conserv_data);
-  free(cell_in_patch_data);
+  free(cell_in_hcsbb_data);
   free(cell_out_conserv_data);
-  free(cell_out_patch_data);
+  free(cell_out_hcsbb_data);
   free(cell_data_field);
 
   free(num_points_per_cell);

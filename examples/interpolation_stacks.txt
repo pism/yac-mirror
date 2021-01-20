@@ -10,12 +10,6 @@ nn fails for some reason.
 <interpolation method="n-nearest_neighbor" n="4" weighted="DISTANCE_WEIGHTED"/>
 <interpolation method="fixed_value" user_value="-999.0"/>
 
-or
-
-<interpolation method="patch_recovery" polynomial_order="3" gauss_order="7" extend_source_patch="1" allow_extrapolation="0" />
-<interpolation method="n-nearest_neighbor" n="4" weighted="DISTANCE_WEIGHTED"/>
-<interpolation method="fixed_value" user_value="-999.0"/>
-
 2.) conservative interpolation stack
 
 <interpolation method="conservative" enforced_conservation="true" normalisation="DESTAREA" order="2" partial_coverage="false"/>

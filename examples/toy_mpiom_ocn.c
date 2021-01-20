@@ -230,9 +230,9 @@ int main (int argc, char *argv[]) {
     printf ("toy-mpiom-ocn:       Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
   double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
-  double * cell_out_patch_data = xmalloc(num_cells * sizeof(*cell_out_patch_data));
+  double * cell_out_hcsbb_data = xmalloc(num_cells * sizeof(*cell_out_hcsbb_data));
   double * cell_in_conserv_data = xmalloc(num_cells * sizeof(*cell_in_conserv_data));
-  double * cell_in_patch_data = xmalloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_hcsbb_data = xmalloc(num_cells * sizeof(*cell_in_hcsbb_data));
 
   int err;
   int info;
@@ -271,16 +271,16 @@ int main (int argc, char *argv[]) {
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
     cell_in_conserv_data[i]  = -10;
-    cell_in_patch_data[i]    = -10;
-    cell_out_conserv_data[i] = (cell_out_patch_data[i] = test_func(lon, lat));
+    cell_in_hcsbb_data[i]    = -10;
+    cell_out_conserv_data[i] = (cell_out_hcsbb_data[i] = test_func(lon, lat));
   }
 
   for ( int i = 0; i < num_cells; ++i ) {
     if ( !cell_mask_own[i] ) {
       cell_out_conserv_data[i] = -99999;
-      cell_out_patch_data[i]   = -99999;
+      cell_out_hcsbb_data[i]   = -99999;
       cell_in_conserv_data[i]  = -999;
-      cell_in_patch_data[i]    = -999;
+      cell_in_hcsbb_data[i]    = -999;
     }
   }
 
@@ -302,7 +302,7 @@ int main (int argc, char *argv[]) {
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[2], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
-      point_set_data[0] = cell_out_patch_data;
+      point_set_data[0] = cell_out_hcsbb_data;
       yac_cput(field_ids[3], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
@@ -313,7 +313,7 @@ int main (int argc, char *argv[]) {
       collection_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[0], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
-      collection_data[0] = cell_in_patch_data;
+      collection_data[0] = cell_in_hcsbb_data;
       yac_cget(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
@@ -352,22 +352,22 @@ int main (int argc, char *argv[]) {
     vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "cell_mask_own");
     vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells, "cell_core_mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_data, num_cells, "cell_in_hcsbb");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
-    vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_out_hcsbb_data, num_cells, "cell_out_hcsbb");
     vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
       if ( !cell_mask_own[i] ) {
         cell_out_conserv_data[i] = -99999;
-        cell_out_patch_data[i]   = -99999;
+        cell_out_hcsbb_data[i]   = -99999;
         cell_in_conserv_data[i]  = -999;
-        cell_in_patch_data[i]    = -999;
+        cell_in_hcsbb_data[i]    = -999;
       } else {
         cell_out_conserv_data[i] = cell_in_conserv_data[i];
-        cell_out_patch_data[i]   = cell_in_patch_data[i];
+        cell_out_hcsbb_data[i]   = cell_in_hcsbb_data[i];
         cell_in_conserv_data[i]  = -10;
-        cell_in_patch_data[i]    = -10;
+        cell_in_hcsbb_data[i]    = -10;
       }
     }
   }
@@ -389,9 +389,9 @@ int main (int argc, char *argv[]) {
   free(global_cell_id);
   free(global_corner_id);
   free(cell_in_conserv_data);
-  free(cell_in_patch_data);
+  free(cell_in_hcsbb_data);
   free(cell_out_conserv_data);
-  free(cell_out_patch_data);
+  free(cell_out_hcsbb_data);
 
   return EXIT_SUCCESS;
 

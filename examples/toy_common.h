@@ -44,9 +44,9 @@
  */
 
 const char * fieldName[] = {"conserv_field_atm_oce",
-                            "patch_field_atm_oce",
+                            "hcsbb_field_atm_oce",
                             "conserv_field_oce_atm",
-                            "patch_field_oce_atm"};
+                            "hcsbb_field_oce_atm"};
 const char * xml_filename = "coupling_toy.xml";
 
 const char * xsd_filename = "coupling.xsd";

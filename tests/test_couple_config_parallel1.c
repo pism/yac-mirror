@@ -334,67 +334,57 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  // { // tests with couple_config_test_1_5.xml
-    // yac_xml_init_config_xml("couple_config_test_1_5.xml", "coupling.xsd");
-    // yac_cdef_datetime ( NULL, NULL) ;
+  { // tests with couple_config_test_1_5.xml
+    yac_xml_init_config_xml("couple_config_test_1_5.xml", "coupling.xsd");
+    yac_cdef_datetime ( NULL, NULL) ;
 
-    // { // each process has its own component
-      // // process one has one field that is to be sent to both other
-      // // processes in the same put
+    { // each process has its own component
+      // process one has one field that is to be sent to both other
+      // processes in the same put
 
-      // struct component * components[1];
-      // char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      // unsigned component_id;
-      // MPI_Comm component_comm;
+      struct component * components[1];
+      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      unsigned component_id;
+      MPI_Comm component_comm;
 
-      // components[0] = yac_component_new(component_names[rank]);
-      // component_id = yac_pointer_to_unique_id(components[0]);
-      // component_comm = yac_component_get_communicator(components[0]);
+      components[0] = yac_component_new(component_names[rank]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
-      // size_t num_vertices[2] = {2,2};
-      // int cyclic[2] = {0,0};
-      // double coordinates_x[2] = {0,1};
-      // double coordinates_y[2] = {0,1};
+      size_t num_vertices[2] = {5,5};
+      int cyclic[2] = {0,0};
+      double coordinates_x[5] = {0,1,2,3,4};
+      double coordinates_y[5] = {0,1,2,3,4};
 
-      // char * grid_name[2] = {"grid1", "grid2", "grid3"};
-      // struct basic_grid grid;
-      // grid.name = grid_name[rank];
-      // grid.data =
-        // yac_generate_basic_grid_data_reg_2d_deg(
-          // num_vertices, cyclic, coordinates_x, coordinates_y);
+      char * grid_name[3] = {"grid1", "grid2", "grid3"};
+      struct basic_grid grid;
+      grid.name = grid_name[rank];
+      grid.data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x, coordinates_y);
 
-      // yac_int global_cell_ids [1] = {0};
-      // yac_int global_corner_ids[4] = {0,1,2,3};
-      // int cell_core_mask[1] = {1};
-      // int corner_core_mask[4] = {1,1,1,1};
+      struct interp_field interp_fields[1];
+      interp_fields[0].location = CORNER;
+      interp_fields[0].coordinates = NULL;
+      interp_fields[0].mask = NULL;
 
-      // grid.data.cell_ids = TO_POINTER(global_cell_ids);
-      // grid.data.vertex_ids = TO_POINTER(global_corner_ids);
-      // grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      // grid.data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      struct coupling_field * coupling_fields[1];
+      char * field_name = "transient_1";
 
-      // struct interp_field interp_fields[1];
-      // interp_fields[0].location = CELL;
-      // interp_fields[0].coordinates = NULL;
-      // interp_fields[0].mask = NULL;
+      coupling_fields[0] =
+        yac_coupling_field_new(
+          field_name, component_id, &grid, interp_fields, 1);
 
-      // struct coupling_field * coupling_fields[1];
-      // char * field_name = "transient_1";
+      yac_setup_couple_config(1, components, 1, coupling_fields);
 
-      // coupling_fields[0] =
-        // yac_coupling_field_new(
-          // field_name, component_id, &grid, interp_fields, 1);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_basic_grid_data_free(grid.data);
+      yac_component_delete(components[0]);
+    }
 
-      // yac_setup_couple_config(1, components, 1, coupling_fields);
-
-      // yac_coupling_field_delete(coupling_fields[0]);
-      // yac_basic_grid_data_free(grid.data);
-      // yac_component_delete(components[0]);
-    // }
-
-    // yac_components_reset();
-    // yac_xml_destroy_config_xml();
-  // }
+    yac_components_reset();
+    yac_xml_destroy_config_xml();
+  }
 
 #ifdef YAC_NETCDF_ENABLED
   { // tests with couple_config_test_1_6.xml

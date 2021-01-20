@@ -47,18 +47,16 @@
 #define INTERPOLATION_ENUM_H_
 
 enum yac_interpolation_list {
-   UNDEFINED             =  0,
-   AVERAGE               =  1,
-   N_NEAREST_NEIGHBOR    =  2,
-   CONSERVATIVE          =  3,
-   PATCH_RECOVERY        =  4,
-   SMOOTH_PATCH_RECOVERY =  5,
-   SOURCE_TO_TARGET_MAP  =  6,
-   FIXED_VALUE           =  7,
-   USER_FILE             =  8,
-   CHECK                 =  9,
-   BERNSTEIN_BEZIER      = 10,
-   RADIAL_BASIS_FUNCTION = 11,
+   UNDEFINED             = 0,
+   AVERAGE               = 1,
+   N_NEAREST_NEIGHBOR    = 2,
+   CONSERVATIVE          = 3,
+   SOURCE_TO_TARGET_MAP  = 4,
+   FIXED_VALUE           = 5,
+   USER_FILE             = 6,
+   CHECK                 = 7,
+   BERNSTEIN_BEZIER      = 8,
+   RADIAL_BASIS_FUNCTION = 9,
 };
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation);

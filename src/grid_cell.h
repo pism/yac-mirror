@@ -91,8 +91,7 @@ void yac_free_grid_cell(struct grid_cell * cell);
 
 #ifdef YAC_DEBUG_GRIC_CELL
 /**
- * prints out info about a grid_cell object and reinitialised, used for debugging
- * interpolation_method_conserv and interpolation_method_patch
+ * prints out info about a grid_cell object and reinitialised
  * the cell
  * @param[in] stream
  * @param[in] cell

@@ -33,9 +33,9 @@
         
         <transients>
                 <transient id="1"  transient_standard_name="conserv_field_atm_oce" />
-                <transient id="2"  transient_standard_name="patch_field_atm_oce" />
+                <transient id="2"  transient_standard_name="hcsbb_field_atm_oce" />
                 <transient id="3"  transient_standard_name="conserv_field_oce_atm" />
-                <transient id="4"  transient_standard_name="patch_field_oce_atm" />
+                <transient id="4"  transient_standard_name="hcsbb_field_oce_atm" />
         </transients>
         
         <grids>

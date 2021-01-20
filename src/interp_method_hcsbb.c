@@ -1,7 +1,7 @@
 /**
  * @file interp_method_hcsbb.c
  * @brief implementation of the hybrid cubic spherical Bernstein-Bezier
- * patche interpolation method
+ *        patch interpolation method
  * (see: Xiaoyu Liu, Larry L. Schumaker, Hybrid Bézier patches on sphere-like
  *      surfaces, Journal of Computational and Applied Mathematics, Volume 73,
  *      Issues 12, 1996, Pages 157-172, ISSN 0377-0427,

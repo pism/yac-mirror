@@ -183,7 +183,7 @@ PROGRAM dummy_atmosphere
        & YAC_LOCATION_CELL, &
        & grid_id )
 
-  ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+  ! Center points in cells (needed e.g. for nearest neighbour)
 
   buffer_lon(1) =  0.0 * YAC_RAD
   buffer_lon(2) =  0.0 * YAC_RAD

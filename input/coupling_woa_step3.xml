@@ -33,9 +33,9 @@
         
         <transients>
                 <transient id="1"  transient_standard_name="conserv_field_atm_oce" />
-                <transient id="2"  transient_standard_name="patch_field_atm_oce" />
+                <transient id="2"  transient_standard_name="hcsbb_field_atm_oce" />
                 <transient id="3"  transient_standard_name="conserv_field_oce_atm" />
-                <transient id="4"  transient_standard_name="patch_field_oce_atm" />
+                <transient id="4"  transient_standard_name="hcsbb_field_oce_atm" />
         </transients>
         
         <grids>
@@ -123,11 +123,7 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="patch_recovery"
-                                                polynomial_order="3"
-                                                gauss_order="7"
-                                                extend_source_patch="1"
-                                                allow_extrapolation="0" />
+                                        <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="999.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -154,11 +150,7 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="patch_recovery"
-                                                polynomial_order="3"
-                                                gauss_order="7"
-                                                extend_source_patch="1"
-                                                allow_extrapolation="0" />
+                                        <interpolation method="bernstein_bezier" />
                                         <interpolation method="fixed_value" user_value="999.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"

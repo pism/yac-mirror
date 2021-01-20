@@ -584,7 +584,6 @@ AC_CONFIG_FILES([
 [chmod a+x "$ac_file"])
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
-        check_smooth_patch_recovery.xml
         couple_config_test_1_1.xml
         couple_config_test_1_2.xml
         couple_config_test_1_3.xml

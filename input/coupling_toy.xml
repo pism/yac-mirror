@@ -35,9 +35,9 @@
         
         <transients>
                 <transient id="1"  transient_standard_name="conserv_field_atm_oce" />
-                <transient id="2"  transient_standard_name="patch_field_atm_oce" />
+                <transient id="2"  transient_standard_name="hcsbb_field_atm_oce" />
                 <transient id="3"  transient_standard_name="conserv_field_oce_atm" />
-                <transient id="4"  transient_standard_name="patch_field_oce_atm" />
+                <transient id="4"  transient_standard_name="hcsbb_field_oce_atm" />
         </transients>
         
         <grids>
@@ -96,6 +96,7 @@
                                 <interpolation_requirements
                                         use_source_mask="true"
                                         use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
                                         <interpolation method="n-nearest_neighbor"
                                             n="4"  weighted="ARITHMETIC_AVERAGE"/>
                                 </interpolation_requirements>
@@ -145,6 +146,7 @@
                                 <interpolation_requirements
                                         use_source_mask="true"
                                         use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
                                         <interpolation method="n-nearest_neighbor"
                                             n="4"  weighted="ARITHMETIC_AVERAGE"/>
                                         <interpolation method="fixed_value" user_value="-5.0"/>

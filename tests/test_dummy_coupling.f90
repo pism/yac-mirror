@@ -244,7 +244,7 @@ SUBROUTINE dummy_atmosphere ( )
        & YAC_LOCATION_CELL,  &
        & grid_id )
 
-  ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+  ! Center points in cells (needed e.g. for nearest neighbour)
 
   buffer_lon(1) = 0.0; buffer_lat(1) =  0.5
   buffer_lon(2) = 0.0; buffer_lat(2) = -0.5
@@ -573,7 +573,7 @@ SUBROUTINE dummy_ocean ( )
        & YAC_LOCATION_CELL,  &
        & grid_id )
 
-  ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+  ! Center points in cells (needed e.g. for nearest neighbour)
 
   buffer_lon(1) = 0.0; buffer_lat(1) =  0.5
   buffer_lon(2) = 0.0; buffer_lat(2) = -0.5

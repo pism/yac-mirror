@@ -161,7 +161,7 @@ int main () {
   yac_cset_global_index(global_index, YAC_LOCATION_CELL, grid_id);
   yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
-  // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+  // Center points in cells (needed e.g. for nearest neighbour)
 
   buffer_lon[0] = 0.0 * YAC_RAD; buffer_lat[0] =  0.5 * YAC_RAD;
   buffer_lon[1] = 0.0 * YAC_RAD; buffer_lat[1] = -0.5 * YAC_RAD;
