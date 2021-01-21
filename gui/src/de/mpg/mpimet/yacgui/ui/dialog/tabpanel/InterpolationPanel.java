@@ -37,9 +37,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
 import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation.RBFKernel;
-import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.SmoothedPatchRecoveryInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
 
@@ -94,24 +92,16 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_GAUSSCALE = "Gauss Scale Factor: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 
-    //for rbf
-    private static final String LABEL_RBFKERNEL = "RBF Kernel: ";
-    private static final String LABEL_RBFSCALE = "RBF Scale Factor: ";
+        //for rbf
+        private static final String LABEL_RBFKERNEL = "RBF Kernel: ";
+        private static final String LABEL_RBFSCALE = "RBF Scale Factor: ";
 
-    //for conservative and average
+        //for conservative and average
 	private static final String LABEL_CONSERVATIVE_ORDER = "order: ";
 	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation";
 	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage";
 	private static final String LABEL_NORMALISATION = "normalisation: ";
 	
-	//for patch-recovery
-	private static final String LABEL_ALLOW_EXTRAPOLATION = "allow extrapolation";
-	private static final String LABEL_EXTEND_SOURCE_PATCH = "extend source patch: ";
-	private static final String LABEL_POLYNOMIAL_ORDER = "polynomial order: ";
-	private static final String LABEL_GAUSS_ORDER = "gauss order: ";
-	private static final String LABEL_ALLOW_CORNER_WEIGHT = "allow corner weight";
-	private static final String LABEL_CORNER_WEIGHT = "corner weight: ";
-
 	//for fixed value
 	private static final String LABEL_USER_VALUE = "user value: ";
 	
@@ -471,49 +461,6 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
 			break;
 
-		case PATCH_RECOVERY:
-			parametersPanel = new JPanel();
-			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
-			
-			//allow extrapolation
-			JCheckBox allowExtrapolCheckBox = new JCheckBox(LABEL_ALLOW_EXTRAPOLATION);
-			parameterComponents.put(LABEL_ALLOW_EXTRAPOLATION, allowExtrapolCheckBox);
-			parametersPanel.add(allowExtrapolCheckBox);
-			
-			//extend Source Patch
-			JPanel extendSourcePatchPanel = new JPanel();
-			extendSourcePatchPanel.add(new JLabel(LABEL_EXTEND_SOURCE_PATCH));
-			JFormattedTextField extendSourcePatchField = new JFormattedTextField();
-			extendSourcePatchField.setColumns(5);
-			extendSourcePatchField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
-			extendSourcePatchField.setHorizontalAlignment(JTextField.RIGHT);
-			extendSourcePatchPanel.add(extendSourcePatchField);
-			parameterComponents.put(LABEL_EXTEND_SOURCE_PATCH, extendSourcePatchField);
-			parametersPanel.add(extendSourcePatchPanel);
-			
-			// polynomial order
-			JPanel polynomialOrderPanel = new JPanel();
-			polynomialOrderPanel.add(new JLabel(LABEL_POLYNOMIAL_ORDER));
-			JFormattedTextField polynomialOrderField = new JFormattedTextField();
-			polynomialOrderField.setColumns(5);
-			polynomialOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
-			polynomialOrderField.setHorizontalAlignment(JTextField.RIGHT);
-			polynomialOrderPanel.add(polynomialOrderField);
-			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, polynomialOrderField);
-			parametersPanel.add(polynomialOrderPanel);
-			
-			// gauss order
-			JPanel gaussOrderPanel = new JPanel();
-			gaussOrderPanel.add(new JLabel(LABEL_GAUSS_ORDER));
-			JFormattedTextField gaussOrderField = new JFormattedTextField();
-			gaussOrderField.setColumns(5);
-			gaussOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
-			gaussOrderField.setHorizontalAlignment(JTextField.RIGHT);
-			gaussOrderPanel.add(gaussOrderField);
-			parameterComponents.put(LABEL_GAUSS_ORDER, gaussOrderField);
-			parametersPanel.add(gaussOrderPanel);
-			break;
-
 		case FIXED_VALUE:
 			parametersPanel = new JPanel();
 			// user value
@@ -562,92 +509,6 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
 			break;
 
-		case SMOOTHED_PATCH_RECOVERY:
-			parametersPanel = new JPanel();
-			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
-
-			//allow extrapolation
-			JCheckBox allowSmoothedExtrapolCheckBox = new JCheckBox(LABEL_ALLOW_EXTRAPOLATION);
-			parameterComponents.put(LABEL_ALLOW_EXTRAPOLATION, allowSmoothedExtrapolCheckBox);
-			parametersPanel.add(allowSmoothedExtrapolCheckBox);
-
-			//extend Source Patch
-			JPanel extendSmoothedSourcePatchPanel = new JPanel();
-			extendSmoothedSourcePatchPanel.add(new JLabel(LABEL_EXTEND_SOURCE_PATCH));
-			JFormattedTextField extendSmoothedSourcePatchField = new JFormattedTextField();
-			extendSmoothedSourcePatchField.setColumns(5);
-			extendSmoothedSourcePatchField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
-			extendSmoothedSourcePatchField.setHorizontalAlignment(JTextField.RIGHT);
-			extendSmoothedSourcePatchPanel.add(extendSmoothedSourcePatchField);
-			parameterComponents.put(LABEL_EXTEND_SOURCE_PATCH, extendSmoothedSourcePatchField);
-			parametersPanel.add(extendSmoothedSourcePatchPanel);
-
-			// polynomial order
-			JPanel polynomialSmoothedOrderPanel = new JPanel();
-			polynomialSmoothedOrderPanel.add(new JLabel(LABEL_POLYNOMIAL_ORDER));
-			JFormattedTextField polynomialSmoothedOrderField = new JFormattedTextField();
-			polynomialSmoothedOrderField.setColumns(5);
-			polynomialSmoothedOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
-			polynomialSmoothedOrderField.setHorizontalAlignment(JTextField.RIGHT);
-			polynomialSmoothedOrderPanel.add(polynomialSmoothedOrderField);
-			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, polynomialSmoothedOrderField);
-			parametersPanel.add(polynomialSmoothedOrderPanel);
-
-			// gauss order
-			JPanel gaussSmoothedOrderPanel = new JPanel();
-			gaussSmoothedOrderPanel.add(new JLabel(LABEL_GAUSS_ORDER));
-			JFormattedTextField gaussSmoothedOrderField = new JFormattedTextField();
-			gaussSmoothedOrderField.setColumns(5);
-			gaussSmoothedOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
-			gaussSmoothedOrderField.setHorizontalAlignment(JTextField.RIGHT);
-			gaussSmoothedOrderPanel.add(gaussSmoothedOrderField);
-			parameterComponents.put(LABEL_GAUSS_ORDER, gaussSmoothedOrderField);
-			parametersPanel.add(gaussSmoothedOrderPanel);
-
-			//allow corner weight
-			JCheckBox allowCornerWeightCheckBox = new JCheckBox(LABEL_ALLOW_CORNER_WEIGHT);
-			parameterComponents.put(LABEL_ALLOW_CORNER_WEIGHT, allowCornerWeightCheckBox);
-			parametersPanel.add(allowCornerWeightCheckBox);
-
-			//corner weight
-			JPanel cornerWeightPanel = new JPanel();
-			cornerWeightPanel.add(new JLabel(LABEL_CORNER_WEIGHT));
-			JFormattedTextField cornerWeightField = new JFormattedTextField();
-			cornerWeightField.setColumns(5);
-			cornerWeightField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_CORNER_WEIGHT));
-			cornerWeightField.setHorizontalAlignment(JTextField.RIGHT);
-
-			cornerWeightField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
-
-			@Override
-			public AbstractFormatter getFormatter(JFormattedTextField tf) {
-				// set number symbols using US symbols
-				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
-				DecimalFormat format = (DecimalFormat)nf;
-				// set maximun fraction digits 5, like 0.00001, for the reason
-				// that more digits can not completely show in the field
-				format.setMaximumFractionDigits(5);
-				// Behaves as for RoundingMode.UP if the discarded fraction is > 0.5
-				format.setRoundingMode(RoundingMode.HALF_UP);
-				InternationalFormatter formatter = new InternationalFormatter(format);
-				// allow user to enter any inputs at first time no matter valid or not,
-				// check the validation when finish the edit of this field
-				formatter.setAllowsInvalid(true);
-				formatter.setMinimum(0.0);
-				formatter.setMaximum(1.0);
-				return formatter;
-				}
-			});
-
-			cornerWeightPanel.add(cornerWeightField);
-			parameterComponents.put(LABEL_CORNER_WEIGHT, cornerWeightField);
-			parametersPanel.add(cornerWeightPanel);
-			if (allowCornerWeightCheckBox.isSelected()) {
-				cornerWeightField.setEnabled(true);
-			} else {
-				cornerWeightField.setEnabled(false);
-			}
-			break;
 		default:
 			break;
 		}
@@ -720,22 +581,6 @@ public class InterpolationPanel extends JPanel {
 			BernsteinBezierInterpolation bernsteinBezier = (BernsteinBezierInterpolation) interpolation;
 			break;
 
-		case PATCH_RECOVERY:
-			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
-			
-			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
-			allowExtrapolationCheckBox.setSelected(patchRecovery.isAllowExtrapolation());
-			
-			JFormattedTextField extendSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
-			extendSourcePatchField.setText(String.valueOf(patchRecovery.getExtendSourcePatch()));
-			
-			JFormattedTextField polynomialOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			polynomialOrderField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
-			
-			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			gaussOrderField.setText(String.valueOf(patchRecovery.getGaussOrder()));
-			break;
-
 		case FIXED_VALUE:
 			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
 			
@@ -756,39 +601,6 @@ public class InterpolationPanel extends JPanel {
 			Source2TargetMapInterpolation source2targetmap = (Source2TargetMapInterpolation) interpolation;
 			break;
 
-		case SMOOTHED_PATCH_RECOVERY:
-			SmoothedPatchRecoveryInterpolation smoothedPatchRecovery = (SmoothedPatchRecoveryInterpolation) interpolation;
-			
-			JCheckBox allowSmoothedExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
-			allowSmoothedExtrapolationCheckBox.setSelected(smoothedPatchRecovery.isAllowExtrapolation());
-			
-			JFormattedTextField extendSmoothedSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
- 			extendSmoothedSourcePatchField.setText(String.valueOf(smoothedPatchRecovery.getExtendSourcePatch()));
-			
-			JFormattedTextField polynomialSmoothedOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			polynomialSmoothedOrderField.setText(String.valueOf(smoothedPatchRecovery.getPolynomialOrder()));
-			
-			JFormattedTextField gaussSmoothedOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			gaussSmoothedOrderField.setText(String.valueOf(smoothedPatchRecovery.getGaussOrder()));
-			
-			JCheckBox allowCornerWeightCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_CORNER_WEIGHT);
-			allowCornerWeightCheckBox.setSelected(smoothedPatchRecovery.isAllowCornerWeight());
-			
-			JFormattedTextField cornerWeightField = (JFormattedTextField) parameterComponents.get(LABEL_CORNER_WEIGHT);
-			cornerWeightField.setText(String.valueOf(smoothedPatchRecovery.getCornerWeight()));
-			if (allowCornerWeightCheckBox.isSelected()) {
-				cornerWeightField.setEnabled(true);
-			} else {
-				cornerWeightField.setEnabled(false);
-			}
-			
-			allowCornerWeightCheckBox.addActionListener(new ActionListener() {			
-				@Override
-				public void actionPerformed(ActionEvent arg0) {
-					cornerWeightField.setEnabled(allowCornerWeightCheckBox.isSelected());
-				}
-			});
-			break;
 		default:
 			break;
 		}
@@ -870,23 +682,6 @@ public class InterpolationPanel extends JPanel {
 			// no parameter 
 			break;
 
-		case PATCH_RECOVERY:
-			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
-			boolean allowExtrapolation = allowExtrapolationCheckBox.isSelected();
-			
-			JFormattedTextField extendSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
-			String extendSourcePatchValue = extendSourcePatchField.getText();
-			
-			JFormattedTextField polynomialOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			String polynomialOrderValue = polynomialOrderField.getText();
-			
-			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			String gaussOrderValue = gaussOrderField.getText();
-			
-			interpolation = new PatchRecoveryInterpolation(allowExtrapolation, Integer.valueOf(extendSourcePatchValue), 
-					Integer.valueOf(polynomialOrderValue), Integer.valueOf(gaussOrderValue));
-			break;
-
 		case FIXED_VALUE:
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			String userValue = userValueInputField.getText();
@@ -904,34 +699,6 @@ public class InterpolationPanel extends JPanel {
 			// no parameter 
 			break;
 
-		case SMOOTHED_PATCH_RECOVERY:
-			JCheckBox allowSmoothedExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
-			boolean allowSmoothedExtrapolation = allowSmoothedExtrapolationCheckBox.isSelected();
-			
-			JFormattedTextField extendSmoothedSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
-			String extendSmoothedSourcePatchValue = extendSmoothedSourcePatchField.getText();
-			
-			JFormattedTextField polynomialSmoothedOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			String polynomialSmoothedOrderValue = polynomialSmoothedOrderField.getText();
-			
-			JFormattedTextField gaussSmoothedOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			String gaussSmoothedOrderValue = gaussSmoothedOrderField.getText();
-			
-			JCheckBox allowCornerWeightCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_CORNER_WEIGHT);
-			boolean allowCornerWeight = allowCornerWeightCheckBox.isSelected();
-			
-			JFormattedTextField cornerWeightField = (JFormattedTextField) parameterComponents.get(LABEL_CORNER_WEIGHT);
-
-			String cornerWeightValue;
-			if (allowCornerWeight) {
-				cornerWeightValue = cornerWeightField.getText();
-			} else {
-				cornerWeightValue = Default.INTERPOLATION_ATTR_CORNER_WEIGHT;
-			}
-			
-			interpolation = new SmoothedPatchRecoveryInterpolation(allowSmoothedExtrapolation, Integer.valueOf(extendSmoothedSourcePatchValue), 
-					Integer.valueOf(polynomialSmoothedOrderValue), Integer.valueOf(gaussSmoothedOrderValue), allowCornerWeight ,Float.valueOf(cornerWeightValue));
-			break;
 		default:
 			break;
 		}

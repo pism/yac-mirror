@@ -71,16 +71,12 @@ public class InterpolationFactory {
 			return createConservative(attributes);
 		case BERNSTEIN_BEZIER:
 			return createBernsteinBezier(attributes);
-		case PATCH_RECOVERY:
-			return createPatchRecovery(attributes);
 		case FIXED_VALUE:
 			return createFixedValue(attributes);
 		case USER_FILE:
 			return createUserFile(attributes);
 		case SOURCE2TARGET_MAP:
 			return createSource2TargetMap(attributes);
-		case SMOOTHED_PATCH_RECOVERY:
-			return createSmoothedPatchRecovery(attributes);
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
@@ -265,47 +261,6 @@ public class InterpolationFactory {
 		}
 	}
 
-	/**
-	 * Creates an implementation createInterpolation of {@link PatchRecoveryInterpolation} 
-	 * @param attributes  List of parameters of PatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
- 	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] &rarr; allow extrapolation, attributes[1] &rarr; extend source patch, attributes[2] &rarr; gauss order, attributes[3] &rarr; polynomial order 
-	 * @return a object of {@link PatchRecoveryInterpolation}.
-	 */
-	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
-		try {
-			checkAttributesSize(attributes, 4);
-			
-			String[] attribute1 = attributes.get(0);
-			checkAttributeLength(attribute1);
-			checkAttributeName(attribute1, Dom.Attribute.ALLOW_EXTRAPOLATION);
-			
-			String[] attribute2 = attributes.get(1);
-			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.EXTEND_SOURCE_PATCH);
-			checkPositiveInteger(attribute2[1]);
-			
-			String[] attribute3 = attributes.get(3);
-			checkAttributeLength(attribute3);
-			checkAttributeName(attribute3, Dom.Attribute.POLYNOMIAL_ORDER);
-			checkPositiveInteger(attribute3[1]);
-			
-			String[] attribute4 = attributes.get(2);
-			checkAttributeLength(attribute4);
-			checkAttributeName(attribute4, Dom.Attribute.GAUSS_ORDER);
-			checkPositiveInteger(attribute4[1]);
-			
-			boolean allowExtrapolation = Boolean.parseBoolean(attribute1[1]);
-			int extendSourcePatch = Integer.parseInt(attribute2[1]);
-			int polynomialOrder = Integer.parseInt(attribute3[1]);
-			int gaussOrder = Integer.parseInt(attribute4[1]);
-			
-			return new PatchRecoveryInterpolation(allowExtrapolation, extendSourcePatch, polynomialOrder, gaussOrder);
-		} catch (IllegalArgumentException e) {
-			Logger.logError(e.getMessage());
-			return null;
-		}
-	}
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link FixedValueInterpolation} 
@@ -363,61 +318,6 @@ public class InterpolationFactory {
 		}
 	}
 	
-	/**
-	 * Creates an implementation createInterpolation of {@link SmoothedPatchRecoveryInterpolation} 
-	 * @param attributes  List of parameters of SmoothedPatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order, allow corner weight, corner weight
- 	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] &rarr; allow corner weight, attributes[1] &rarr; allow extrapolation, attributes[2] &rarr; corner weight,
- 	 * attributes[3] &rarr; extend source patch, attributes[4] &rarr; gauss order, attributes[5] &rarr; polynomial order 
-	 * @return a object of {@link SmoothedPatchRecoveryInterpolation}.
-	 */
-	private static SmoothedPatchRecoveryInterpolation createSmoothedPatchRecovery(List<String[]> attributes) {
-		try {
-			checkAttributesSize(attributes, 6);
-			
-			String[] attribute1 = attributes.get(1);
-			checkAttributeLength(attribute1);
-			checkAttributeName(attribute1, Dom.Attribute.ALLOW_EXTRAPOLATION);
-			
-			String[] attribute2 = attributes.get(3);
-			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.EXTEND_SOURCE_PATCH);
-			checkPositiveInteger(attribute2[1]);
-			
-			String[] attribute3 = attributes.get(5);
-			checkAttributeLength(attribute3);
-			checkAttributeName(attribute3, Dom.Attribute.POLYNOMIAL_ORDER);
-			checkPositiveInteger(attribute3[1]);
-			
-			String[] attribute4 = attributes.get(4);
-			checkAttributeLength(attribute4);
-			checkAttributeName(attribute4, Dom.Attribute.GAUSS_ORDER);
-			checkPositiveInteger(attribute4[1]);
-			
-			String[] attribute5 = attributes.get(0);
-			checkAttributeLength(attribute5);
-			checkAttributeName(attribute5, Dom.Attribute.ALLOW_CORNER_WEIGHT);
-			
-			String[] attribute6 = attributes.get(2);
-			checkAttributeLength(attribute6);
-			checkAttributeName(attribute6, Dom.Attribute.CORNER_WEIGHT);
-			float upperBound = 1;
-			float lowerBound = 0;
-			checkFloatBound(Dom.Attribute.CORNER_WEIGHT,attribute6[1],upperBound,lowerBound);
-			
-			boolean allowSmoothedExtrapolation = Boolean.parseBoolean(attribute1[1]);
-			int extendSmoothedSourcePatch = Integer.parseInt(attribute2[1]);
-			int polynomialSmoothedOrder = Integer.parseInt(attribute3[1]);
-			int gaussSmoothedOrder = Integer.parseInt(attribute4[1]);
-			boolean allowCornerWeight = Boolean.parseBoolean(attribute5[1]);
-			float cornerWeight = Float.parseFloat(attribute6[1]);
-			
-			return new SmoothedPatchRecoveryInterpolation(allowSmoothedExtrapolation, extendSmoothedSourcePatch, polynomialSmoothedOrder, gaussSmoothedOrder,allowCornerWeight,cornerWeight);
-		} catch (IllegalArgumentException e) {
-			Logger.logError(e.getMessage());
-			return null;
-		}
-	}
 	
 	/**
 	 * dealt with the exception of attributes size overflow
