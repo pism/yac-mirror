@@ -134,13 +134,9 @@ int main (int argc, char *argv[]) {
     "<interpolation method=\"fixed_value\" user_value=\"0.0\"/>\n",
 
     "<interpolation method=\"conservative\" "
-                   "normalisation=\"DESTAREA\" "
-                   "partial_coverage=\"false\" "
-                   "order=\"2\" />\n"
-    "<interpolation method=\"conservative\" "
-                   "enforced_conservation=\"true\" "
                    "normalisation=\"FRACAREA\" "
-                   "partial_coverage=\"true\" />\n"
+                   "partial_coverage=\"true\" "
+                   "order=\"2\" />\n"
     "<interpolation method=\"fixed_value\" user_value=\"0.0\"/>\n",
 
     "<interpolation method=\"n-nearest_neighbor\" "

@@ -580,17 +580,21 @@ static size_t compute_2nd_order_tgt_cell_weights(
   struct weight_vector_3d * src_cell_gradient = super_cell->src_cell_gradient;
 
   size_t N = src_cell_gradient->n;
-  struct weight_vector_data_3d * gradient_weights = src_cell_gradient->data - 1;
-  double * overlap_barycenter = super_cell->barycenter;
+  // in case we have no gradient for the current supermesh cell,
+  // we assume a constant field across the whole associated source cell
+  if (N > 0) {
+    struct weight_vector_data_3d * gradient_weights = src_cell_gradient->data - 1;
+    double * overlap_barycenter = super_cell->barycenter;
 
-  for (size_t n = 1; n <= N; ++n) {
-    weights[n].weight       =
-      (gradient_weights[n].weight[0] * overlap_barycenter[0] +
-       gradient_weights[n].weight[1] * overlap_barycenter[1] +
-       gradient_weights[n].weight[2] * overlap_barycenter[2]) *
-      super_cell->norm_area;
-    weights[n].global_id    = gradient_weights[n].global_id;
-    weights[n].local_id     = gradient_weights[n].local_id;
+    for (size_t n = 1; n <= N; ++n) {
+      weights[n].weight       =
+        (gradient_weights[n].weight[0] * overlap_barycenter[0] +
+         gradient_weights[n].weight[1] * overlap_barycenter[1] +
+         gradient_weights[n].weight[2] * overlap_barycenter[2]) *
+        super_cell->norm_area;
+      weights[n].global_id    = gradient_weights[n].global_id;
+      weights[n].local_id     = gradient_weights[n].local_id;
+    }
   }
 
   return 1 + N;
@@ -620,8 +624,17 @@ static void compute_cell_barycenter(
 
 static void compute_super_cells(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
-  struct supermesh_cell ** super_cells, size_t * num_super_cells,
-  int * interp_fail_flag, size_t ** src_cells, size_t * num_src_cells) {
+  struct supermesh_cell ** super_cells_, size_t * num_super_cells,
+  int * interp_fail_flag, size_t ** src_cells, size_t * num_src_cells,
+  enum yac_interp_method_conserv_normalisation normalisation,
+  int partial_coverage) {
+
+  if ((normalisation != CONSERV_DESTAREA) &&
+      (normalisation != CONSERV_FRACAREA))
+    yac_internal_abort_message(
+      "ERROR(compute_super_cells): "
+      "invalid normalisation option in conservative remapping",
+      __FILE__, __LINE__);
 
   struct bounding_circle * tgt_bnd_circles =
     xmalloc(count * sizeof(*tgt_bnd_circles));
@@ -654,7 +667,8 @@ static void compute_super_cells(
   struct const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
   for (size_t i = 0; i < *num_src_cells; ++i)
-    src_bnd_circles[i] = src_basic_grid_data->cell_bnd_circles[(*src_cells)[i]];
+    src_bnd_circles[i] =
+      src_basic_grid_data->cell_bnd_circles[(*src_cells)[i]];
 
   // for some required source cells we may have not all required supermesh cells
   // in that case we have to finde the respective target cells and compute the
@@ -668,7 +682,8 @@ static void compute_super_cells(
   for (size_t i = 0; i < *num_src_cells; ++i)
     total_num_overlaps += num_tgt_per_src[i];
 
-  *super_cells = xmalloc(total_num_overlaps * sizeof(**super_cells));
+  struct supermesh_cell * super_cells =
+    xmalloc(total_num_overlaps * sizeof(*super_cells));
 
   for (size_t i = 0, j = 0; i < *num_src_cells; ++i) {
 
@@ -680,7 +695,7 @@ static void compute_super_cells(
     for (size_t k = 0; k < curr_num_overlaps; ++k, ++j) {
 
       size_t curr_tgt_cell = tgt_cells[j];
-      struct supermesh_cell * curr_super_cell = *super_cells + j;
+      struct supermesh_cell * curr_super_cell = super_cells + j;
       curr_super_cell->src.local_id = curr_src_cell;
       curr_super_cell->src.global_id = curr_src_global_id;
       curr_super_cell->tgt.local_id = curr_tgt_cell;
@@ -693,7 +708,7 @@ static void compute_super_cells(
 
   // sort supermesh_cell first by local ids of the target cells and
   // second by global cell id
-  qsort(*super_cells, total_num_overlaps, sizeof(**super_cells),
+  qsort(super_cells, total_num_overlaps, sizeof(*super_cells),
         compare_supermesh_cell_tgt_local_ids);
 
   struct grid_cell tgt_grid_cell;
@@ -702,78 +717,85 @@ static void compute_super_cells(
 
   src_basic_grid_data = yac_interp_grid_get_basic_grid_data_src(interp_grid);
   tgt_basic_grid_data = yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
-  double * tgt_cell_area_diff =
-    xmalloc(2 * count * sizeof(*tgt_cell_area_diff));
-  double * tgt_cell_areas = tgt_cell_area_diff + count;
-  for (size_t i = 0; i < count; ++i)
-    tgt_cell_area_diff[i] = (tgt_cell_areas[i] = DBL_MAX);
+
   const_coordinate_pointer tgt_field_coords =
     yac_interp_grid_get_tgt_field_coords(interp_grid);
 
-  // compute area of supermesh cells and remove empty ones
+  // For all supermesh cells compute the area and normalised area.
+  // Additionally, remove all empty supermesh cells.
   size_t new_num_super_cells = 0;
-  double curr_tgt_cell_area;
-  for (size_t i = 0, j = 0, last_requested_tgt_cell = SIZE_MAX,
-       prev_tgt_cell = SIZE_MAX; i < total_num_overlaps; ++i) {
+  for (size_t i = 0, j = 0, tgt_idx = 0; i < total_num_overlaps;) {
 
-    struct supermesh_cell * curr_super_cell = *super_cells + i;
-    size_t curr_tgt_cell = curr_super_cell->tgt.local_id;
+    // get information about the current target cell
+    size_t curr_tgt_cell = super_cells[i].tgt.local_id;
+    get_grid_cell(tgt_basic_grid_data, curr_tgt_cell, &tgt_grid_cell);
+    double curr_tgt_cell_coverage = 0.0;
 
-    if (prev_tgt_cell != curr_tgt_cell) {
+    // for all supermesh cells overlapping with the current target cell
+    for (;(i < total_num_overlaps) &&
+           (super_cells[i].tgt.local_id == curr_tgt_cell); ++i)  {
 
-      prev_tgt_cell = curr_tgt_cell;
-      get_grid_cell(tgt_basic_grid_data, curr_tgt_cell, &tgt_grid_cell);
-      curr_tgt_cell_area = yac_huiliers_area(tgt_grid_cell);
+      // get the current source cell
+      get_grid_cell(
+        src_basic_grid_data, super_cells[i].src.local_id, &src_grid_cell);
 
-      while ((j < count) && (tgt_points[j] < curr_tgt_cell)) ++j;
+      // compute area of the current supermesh cell
+      double super_cell_area;
+      double barycenter[3];
+      yac_compute_concave_overlap_info(
+        1, &src_grid_cell, tgt_grid_cell,
+        (double*)(tgt_field_coords[curr_tgt_cell]), &super_cell_area,
+        &barycenter);
 
-      if ((j < count) && (tgt_points[j] == curr_tgt_cell)) {
+      // if there is an overlap between the current source and target cell
+      if (super_cell_area > 0.0) {
 
-        tgt_cell_area_diff[j] = (tgt_cell_areas[j] = curr_tgt_cell_area);
-        last_requested_tgt_cell = curr_tgt_cell;
+        super_cells[new_num_super_cells].src = super_cells[i].src;
+        super_cells[new_num_super_cells].tgt = super_cells[i].tgt;
+        super_cells[new_num_super_cells].area = super_cell_area;
+        memcpy(super_cells[new_num_super_cells].barycenter, barycenter,
+               3 * sizeof(double));
+        super_cells[new_num_super_cells].src_cell_gradient = NULL;
+        ++new_num_super_cells;
+
+        curr_tgt_cell_coverage += super_cell_area;
       }
     }
 
-    size_t curr_src_cell = curr_super_cell->src.local_id;
-    get_grid_cell(src_basic_grid_data, curr_src_cell, &src_grid_cell);
+    double norm_factor;
+    double curr_tgt_cell_area = yac_huiliers_area(tgt_grid_cell);
+    if (normalisation == CONSERV_DESTAREA) {
+      norm_factor = 1.0 / curr_tgt_cell_area;
+    } else {
+      norm_factor = 1.0 / curr_tgt_cell_coverage;
+    }
 
-    double super_cell_area;
-    double barycenter[3];
+    // compute normalised area
+    for (; j < new_num_super_cells; ++j)
+      super_cells[j].norm_area = super_cells[j].area * norm_factor;
 
-    // compute area of overlap
-    yac_compute_concave_overlap_info(
-      1, &src_grid_cell, tgt_grid_cell,
-      (double*)(tgt_field_coords[curr_tgt_cell]), &super_cell_area,
-      &barycenter);
+    // for target cell that do not overlap with any source cell
+    while ((tgt_idx < count) && (tgt_points[tgt_idx] < curr_tgt_cell))
+      interp_fail_flag[tgt_idx++] = 1;
 
-    if (super_cell_area > 0) {
+    if ((tgt_idx < count) && (tgt_points[tgt_idx] == curr_tgt_cell)) {
 
-      if (i != new_num_super_cells)
-        (*super_cells)[new_num_super_cells] = *curr_super_cell;
+      double area_tol = curr_tgt_cell_area * AREA_TOL_FACTOR;
 
-      (*super_cells)[new_num_super_cells].area = super_cell_area;
-      (*super_cells)[new_num_super_cells].norm_area =
-        super_cell_area / curr_tgt_cell_area;
-      (*super_cells)[new_num_super_cells].barycenter[0] = barycenter[0];
-      (*super_cells)[new_num_super_cells].barycenter[1] = barycenter[1];
-      (*super_cells)[new_num_super_cells].barycenter[2] = barycenter[2];
-      ++new_num_super_cells;
-
-      if (last_requested_tgt_cell == curr_tgt_cell)
-        tgt_cell_area_diff[j] -= super_cell_area;
+      if (partial_coverage) {
+        interp_fail_flag[tgt_idx] = curr_tgt_cell_coverage < area_tol;
+      } else {
+        interp_fail_flag[tgt_idx] =
+          fabs(curr_tgt_cell_area - curr_tgt_cell_coverage) > area_tol;
+      }
+      ++tgt_idx;
     }
   }
   *num_super_cells = new_num_super_cells;
-  *super_cells =
-    xrealloc(*super_cells, new_num_super_cells * sizeof(**super_cells));
+  *super_cells_ =
+    xrealloc(super_cells, new_num_super_cells * sizeof(*super_cells));
   free(tgt_grid_cell.coordinates_xyz);
   free(tgt_grid_cell.edge_type);
-
-  // check which target cell are completely coverd by supermesh cells
-  for (size_t i = 0; i < count; ++i)
-    interp_fail_flag[i] =
-      fabs(tgt_cell_area_diff[i]) > tgt_cell_areas[i] * AREA_TOL_FACTOR;
-  free(tgt_cell_area_diff);
 }
 
 static coordinate_pointer compute_src_cell_centroids(
@@ -836,7 +858,11 @@ static coordinate_pointer compute_src_cell_centroids(
       src_cell_centroids[i][0] = src_cell_centroid[0];
       src_cell_centroids[i][1] = src_cell_centroid[1];
       src_cell_centroids[i][2] = src_cell_centroid[2];
-    }
+    } /* else {
+      MoHa: Does it make sense to compute a centroid only based on the vertices
+            of the source cell as a fallback?
+    }*/
+
   }
   free(src_grid_cell.coordinates_xyz);
   free(src_grid_cell.edge_type);
@@ -1034,8 +1060,7 @@ static size_t compute_2nd_order_weights(
   size_t max_num_weights_per_tgt = 0;
   size_t max_num_total_weights = 0;
 
-  // count maximum number of weights and check for each target cell whether
-  // all required source cell gradients are available
+  // count maximum number of weights
   for (size_t i = 0, j = 0; i < num_tgt_cells; ++i) {
 
     if (interp_fail_flag[i]) continue;
@@ -1043,25 +1068,14 @@ static size_t compute_2nd_order_weights(
     size_t curr_tgt_cell = tgt_cells[i];
     size_t curr_num_weights = 0;
 
+    // skip supermesh cells not overlapping with current target cell
     while ((j < num_super_cells) &&
            (super_cells[j].tgt.local_id < curr_tgt_cell)) ++j;
 
+    // for all supermesh cells overlapping with the current target cell
     while ((j < num_super_cells) &&
-           (super_cells[j].tgt.local_id == curr_tgt_cell)) {
-      struct weight_vector_3d * curr_src_cell_gradient =
-        super_cells[j++].src_cell_gradient;
-
-      if (curr_src_cell_gradient == NULL) {
-        interp_fail_flag[i] = 1;
-        break;
-      }
-
-      curr_num_weights += 1 + curr_src_cell_gradient->n;
-    }
-
-    if ((((j < num_super_cells) &&
-          (super_cells[j].tgt.local_id < curr_tgt_cell))) ||
-        (interp_fail_flag[i])) continue;
+           (super_cells[j].tgt.local_id == curr_tgt_cell))
+      curr_num_weights += 1 + super_cells[j++].src_cell_gradient->n;
 
     max_num_total_weights += curr_num_weights;
     if (max_num_weights_per_tgt < curr_num_weights)
@@ -1097,11 +1111,13 @@ static size_t compute_2nd_order_weights(
 
     size_t curr_tgt_cell = tgt_cells[i];
 
+    // skip supermesh cells not overlapping with current target cell
     while ((j < num_super_cells) &&
            (super_cells[j].tgt.local_id != curr_tgt_cell)) ++j;
 
     size_t weight_buffer_offset = 0;
 
+    // for all supermesh cells overlapping with the current target cell
     while ((j < num_super_cells) && 
            (super_cells[j].tgt.local_id == curr_tgt_cell)) {
 
@@ -1132,6 +1148,9 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
                                            size_t * tgt_points, size_t count,
                                            struct interp_weights * weights) {
 
+  struct interp_method_conserv * method_conserv =
+    (struct interp_method_conserv *)method;
+
   if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
     yac_internal_abort_message(
       "ERROR(do_search_conserv): invalid number of source fields",
@@ -1159,7 +1178,8 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   // compute the overlaps between the target cells and the source grid
   compute_super_cells(
     interp_grid, tgt_points, count, &super_cells, &num_super_cells,
-    interp_fail_flag, &src_cells, &num_src_cells);
+    interp_fail_flag, &src_cells, &num_src_cells,
+    method_conserv->normalisation, method_conserv->partial_coverage);
 
   size_t total_num_src_cell_neighbours = 0;
   struct const_basic_grid_data * src_basic_grid_data =
@@ -1211,13 +1231,13 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   // sort supermesh cells by local src id
   qsort(super_cells, num_super_cells, sizeof(*super_cells),
         compare_supermesh_cell_src_local_ids);
+  struct weight_vector_3d dummy_gradient = {.data = NULL, .n = 0};
   for (size_t i = 0, j = 0; i < num_src_cells; ++i) {
     size_t curr_src_cell = src_cells[i];
-    struct weight_vector_3d * curr_src_cell_gradient =
-      (skip_src_cell[i])?NULL:(src_cell_gradients + i);
+    struct weight_vector_3d * curr_src_cell_gradient = src_cell_gradients + i;
     while ((j < num_super_cells) &&
            (super_cells[j].src.local_id < curr_src_cell)) {
-      super_cells[j++].src_cell_gradient = NULL;
+      super_cells[j++].src_cell_gradient = &dummy_gradient;
     }
     while ((j < num_super_cells) &&
            (super_cells[j].src.local_id == curr_src_cell)) {

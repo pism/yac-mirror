@@ -266,8 +266,10 @@ static void test1() {
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
           free(src_data[collection_idx]);
+        }
         free(src_data);
       }
       if (is_target) {
@@ -1508,8 +1510,10 @@ static void test6() {
         yac_interpolation_execute_put(interpolation, src_data);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
-             ++collection_idx)
+             ++collection_idx) {
+          free(src_data[collection_idx][0]);
           free(src_data[collection_idx]);
+        }
         free(src_data);
       }
       if (is_target) {
@@ -1933,7 +1937,7 @@ static void test8() {
 
   int order = 2;
   int enforced_conserv = 0;
-  int partial_coverage = 0;
+  int partial_coverage = 1;
   enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
@@ -2007,26 +2011,26 @@ static void test8() {
       }
       if (is_target) {
         double ref_tgt_field[NUM_TESTS][25] =
-        {{-1,-1,-1,-1,-1,
-          -1,-1,-1,-1,-1,
-          -1, 1, 1,-1,-1,
-          -1, 1, 1,-1,-1,
-          -1,-1,-1,-1,-1},
-         {-1.000,-1.000,-1.000,-1.000,-1.000,
-          -1.000,-1.000,-1.000,-1.000,-1.000,
-          -1.000, 0.375, 0.625,-1.000,-1.000,
-          -1.000, 0.375, 0.625,-1.000,-1.000,
-          -1.000,-1.000,-1.000,-1.000,-1.000},
-         {-1.000,-1.000,-1.000,-1.000,-1.000,
-          -1.000,-1.000,-1.000,-1.000,-1.000,
-          -1.000, 0.375, 0.375,-1.000,-1.000,
-          -1.000, 0.625, 0.625,-1.000,-1.000,
-          -1.000,-1.000,-1.000,-1.000,-1.000},
-         {-1.000,-1.000,-1.000,-1.000,-1.000,
-          -1.000,-1.000,-1.000,-1.000,-1.000,
-          -1.000, 0.750, 1.000,-1.000,-1.000,
-          -1.000, 1.000, 1.250,-1.000,-1.000,
-          -1.000,-1.000,-1.000,-1.000,-1.000}};
+        {{ 0.5, 0.5, 0.5, 0.5, 0.25,
+           1.0, 1.0, 1.0, 1.0, 0.5,
+           1.0, 1.0, 1.0, 1.0, 0.5,
+           1.0, 1.0, 1.0, 1.0, 0.5,
+           1.0, 1.0, 1.0, 1.0, 0.5},
+         { 0.0625  , 0.1875, 0.3125, 0.4375  , 0.25,
+           0.109375, 0.3750, 0.6250, 0.890625, 0.5,
+           0.09375 , 0.3750, 0.6250, 0.90625 , 0.5,
+           0.09375 , 0.3750, 0.6250, 0.90625 , 0.5,
+           0.109375, 0.3750, 0.6250, 0.890625, 0.5},
+         { 0.0     , 0.0  , 0.0  , 0.0  , 0.0  ,
+           0.109375,0.09375,0.09375,0.109375,0.0625,
+           0.375   ,0.375  ,0.375  ,0.375   ,0.1875,
+           0.625   ,0.625  ,0.625  ,0.625   ,0.3125,
+           0.890625,0.90625,0.90625,0.890625,0.4375},
+         { 0.0625 ,0.1875 ,0.3125 ,0.4375 ,0.25  ,
+           0.21875,0.46875,0.71875,1.0    ,0.5625,
+           0.46875,0.75   ,1.000  ,1.28125,0.6875,
+           0.71875,1.0    ,1.250  ,1.53125,0.8125,
+           1.0    ,1.28125,1.53125,1.78125,0.9375}};
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2042,8 +2046,7 @@ static void test8() {
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           for (size_t j = 0; j < tgt_grid_data->num_cells; ++j) {
-            if (tgt_grid_data->core_cell_mask[j] &&
-                (ref_tgt_field[t][tgt_grid_data->cell_ids[j]] != -1.0)) {
+            if (tgt_grid_data->core_cell_mask[j]) {
               if (fabs((ref_tgt_field[t][tgt_grid_data->cell_ids[j]]) -
                        tgt_data[collection_idx][j]) > 1e-3)
                 PUT_ERR("wrong interpolation result");

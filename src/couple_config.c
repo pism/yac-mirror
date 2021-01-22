@@ -387,6 +387,11 @@ static struct src_transient_config read_src_interp_config_from_xml(
                couple_idx, transient_idx, i,
                "order" );
 
+        if ((order != 1) && (order != 2))
+          yac_internal_abort_message(
+            "ERROR: invalid value for conservative remapping XML parameter "
+            "order", __FILE__, __LINE__);
+
         if (yac_xml_interpolation_has_parameter(couple_idx,
                                                 transient_idx,
                                                 i, "enforced_conservation")) {
@@ -457,18 +462,6 @@ static struct src_transient_config read_src_interp_config_from_xml(
             normalisation = CONSERV_DESTAREA;
 
           }
-
-          if ( ( order == 2 ) && (normalisation != CONSERV_DESTAREA) )
-            yac_internal_abort_message(
-              "ERROR: 2nd order conservative remapping can only be used "
-              "in combination with normalisation CONSERV_DESTAREA.\n"
-              "Check your coupling configuration xml file!", __FILE__, __LINE__);
-
-          if ( ( order == 2 ) && (partial_coverage == 1) )
-            yac_internal_abort_message(
-              "ERROR: 2nd order conservative remapping is in conflict "
-              "with partial_coverage.\n"
-              "Check your coupling configuration xml file!", __FILE__, __LINE__);
 
           yac_xml_free_xml_string(normalisation_str);
         }
