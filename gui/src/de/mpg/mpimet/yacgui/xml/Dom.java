@@ -75,8 +75,6 @@ public class Dom {
 	public static final String INTERPOLATION_REQUIREMENTS = "interpolation_requirements";
 	public static final String INTERPOLATION = "interpolation";
 	public static final String MASK_VALUE = "mask_value";
-	public static final String DEBUG_MODE = "debug_mode";
-	public static final String ENFORCE_WRITE_RESTART = "enforce_write_restart";
 	public static final String ENFORCE_WRITE_WEIGHT_FILE = "enforce_write_weight_file";
 	
 	public static final String CREATED = "created";
@@ -113,13 +111,8 @@ public class Dom {
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
 		public static final String NORMALISATION = "normalisation";
 		
-		public static final String ALLOW_EXTRAPOLATION = "allow_extrapolation";
 		public static final String EXTEND_SOURCE_PATCH = "extend_source_patch";
-		public static final String POLYNOMIAL_ORDER = "polynomial_order";
-		public static final String GAUSS_ORDER = "gauss_order";
 		public static final String ALLOW_CORNER_WEIGHT = "allow_corner_weight";
-		public static final String CORNER_WEIGHT = "corner_weight";
-
 		
 		public static final String USER_VALUE = "user_value";		
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";

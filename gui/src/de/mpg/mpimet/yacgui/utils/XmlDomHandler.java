@@ -33,7 +33,6 @@ import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.Dates;
-import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
 import de.mpg.mpimet.yacgui.xml.Grid;
@@ -409,15 +408,6 @@ public class XmlDomHandler {
 				interpolations.add(interpolation);
 			}
 
-			// <debug_mode>
-			Element debugModeElement = (Element) transientCoupleElement.getElementsByTagName(Dom.DEBUG_MODE).item(0);
-			boolean atSourceBeforeInterpolation = Boolean.parseBoolean(debugModeElement
-							.getAttribute(Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION));
-			boolean atSourceAfterInterpolation = Boolean.parseBoolean(debugModeElement
-							.getAttribute(Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION));
-			boolean atTarget = Boolean.parseBoolean(debugModeElement.getAttribute(Dom.Attribute.AT_TARGET));
-			DebugMode debugMode = new DebugMode(atSourceBeforeInterpolation, atSourceAfterInterpolation, atTarget);
-
 			// <mapping_on_source>
 			boolean mappingOnSource = true;
 			Element mappingOnSourceElement = (Element) transientCoupleElement
@@ -426,10 +416,6 @@ public class XmlDomHandler {
 				mappingOnSource = Boolean.parseBoolean(mappingOnSourceElement.getTextContent());
 			}
 
-			// <enforce_write_restart>
-			Element enforceWriteRestartElement = (Element) transientCoupleElement.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART).item(0);
-			boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement.getTextContent());
-						
 			//<enforce_write_weight_file>
 			Element enforceWriteWeightFileElement = (Element) transientCoupleElement
 					.getElementsByTagName(Dom.ENFORCE_WRITE_WEIGHT_FILE).item(0);
@@ -438,7 +424,7 @@ public class XmlDomHandler {
 
 			TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef, sourceTransientGridRef, 
 					targetTransientGridRef, timestep, mappingOnSource, interpolations,
-					debugMode, enforceWriteRestart, enforceWriteWeightFile, weightFilename);
+					enforceWriteWeightFile, weightFilename);
 			transientCouples.add(transientCouple);
 		}
 
@@ -689,25 +675,6 @@ public class XmlDomHandler {
 							}
 						}
 					}
-					
-					// <debug_mode>
-					Element debugModeElement = doc.createElement(Dom.DEBUG_MODE);
-					transientCoupleElement.appendChild(debugModeElement);
-					DebugMode debugMode = transientCouple.getDebugMode();
-					boolean atSourceBeforeInterpolation = debugMode.isAtSourceBeforeInterpolation();
-					boolean atSourceAfterInterpolation = debugMode.isAtSourceAfterInterpolation();
-					boolean atTarget = debugMode.isAtTarget();
-					debugModeElement.setAttribute(Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION,
-							String.valueOf(atSourceBeforeInterpolation));
-					debugModeElement.setAttribute(Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION,
-							String.valueOf(atSourceAfterInterpolation));
-					debugModeElement.setAttribute(Dom.Attribute.AT_TARGET, String.valueOf(atTarget));
-					
-					// <enforce_write_restart>
-					Element enforceWriteRestartElement = doc.createElement(Dom.ENFORCE_WRITE_RESTART);
-					transientCoupleElement.appendChild(enforceWriteRestartElement);
-					boolean enforceWriteRestart = transientCouple.isEnforceWriteRestart();
-					enforceWriteRestartElement.setTextContent(String.valueOf(enforceWriteRestart));
 					
 					//<enforce_write_weight_file>
 					Element enforceWriteWeightFileElement = doc.createElement(Dom.ENFORCE_WRITE_WEIGHT_FILE);

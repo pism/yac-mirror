@@ -75,8 +75,6 @@ public class Default {
 	public static final boolean AT_SOURCE_AFTER_INTERPOLATION = false;
 	public static final boolean AT_TARGET = false;
 
-	public static final boolean ENFORCE_WRITE_RESTART = false;
-
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;

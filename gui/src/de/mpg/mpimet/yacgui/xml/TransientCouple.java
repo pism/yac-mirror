@@ -46,7 +46,6 @@ public class TransientCouple {
 	
 	//default values for new couple
 	private static boolean defaultMappingOnSource = true;
-	private static boolean defaultEnforceWriteRestart = false;
 	private static boolean defaultEnforceWriteWeightFile = false;
 	//end of default value set
 	
@@ -75,12 +74,6 @@ public class TransientCouple {
 	/** Interpolation sequence */
 	private List<Interpolation> interpolations;
 	
-	/** debug mode */
-	private DebugMode debugMode;
-	
-	/** enforce write restart */
-	private boolean enforceWriteRestart;
-	
 	/** enforce write weight file */
 	private boolean enforceWriteWeightFile;
 	
@@ -97,15 +90,12 @@ public class TransientCouple {
 	 * @param timestep
 	 * @param mappingOnSource
 	 * @param interpolations
-	 * @param debugMode
-	 * @param enforceWriteRestart
 	 * @param enforceWriteWeightFile
 	 * @param weightFilename
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
 			int targetTransienGridtRefId, Timestep timestep, boolean mappingOnSource,
 			List<Interpolation> interpolations,
-			DebugMode debugMode, boolean enforceWriteRestart,
 			boolean enforceWriteWeightFile, String weightFilename) {
 		this.transientId = transientId;
 		this.sourceComponentRef = sourceComponentRef;
@@ -114,8 +104,6 @@ public class TransientCouple {
 		this.timestep = timestep;
 		this.mappingOnSource = mappingOnSource;
 		this.interpolations = interpolations;
-		this.debugMode = debugMode;
-		this.enforceWriteRestart = enforceWriteRestart;
 		this.enforceWriteWeightFile = enforceWriteWeightFile;
 		this.weightFilename = weightFilename;
 	}
@@ -138,7 +126,7 @@ public class TransientCouple {
 	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, int targetTransienGridtRefId) {
 		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
 				Timestep.getDefault(), defaultMappingOnSource, null, 
-				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile, null);
+				defaultEnforceWriteWeightFile, null);
 	}
 
 	/**
@@ -162,19 +150,7 @@ public class TransientCouple {
 		}
 
 		this.mappingOnSource = couple.mappingOnSource;
-		
 		this.interpolations = couple.interpolations == null ? null : new ArrayList<Interpolation>(couple.interpolations);
-
-		if (couple.debugMode != null) {
-			this.debugMode = new DebugMode(couple.debugMode.isAtSourceBeforeInterpolation(),
-					couple.debugMode.isAtSourceAfterInterpolation(), 
-					couple.debugMode.isAtTarget());
-		} else {
-			this.debugMode = DebugMode.getDefault();
-		}
-		
-		this.enforceWriteRestart = couple.enforceWriteRestart;
-		
 		this.enforceWriteWeightFile = couple.enforceWriteWeightFile;
 		this.weightFilename = couple.weightFilename == null ? null : new String(couple.weightFilename);
 	}
@@ -215,28 +191,12 @@ public class TransientCouple {
 		this.interpolations = interpolations;
 	}
 
-	public DebugMode getDebugMode() {
-		return debugMode;
-	}
-
-	public void setDebugMode(DebugMode debugMode) {
-		this.debugMode = debugMode;
-	}
-	
 	public boolean isMappingOnSource() {
 		return mappingOnSource;
 	}
 
 	public void setMappingOnSource(boolean mappingOnSource) {
 		this.mappingOnSource = mappingOnSource;
-	}
-	
-	public boolean isEnforceWriteRestart() {
-		return enforceWriteRestart;
-	}
-	
-	public void setEnforceWriteRestart(boolean enforceWriteRestart) {
-		this.enforceWriteRestart = enforceWriteRestart;
 	}
 	
 	public boolean isEnforceWriteWeightFile() {
@@ -262,9 +222,6 @@ public class TransientCouple {
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result
-				+ ((debugMode == null) ? 0 : debugMode.hashCode());
-		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
 		result = prime * result + (enforceWriteWeightFile ? 1231 : 1237);
 		result = prime * result
 				+ ((interpolations == null) ? 0 : interpolations.hashCode());
@@ -292,13 +249,6 @@ public class TransientCouple {
 		if (getClass() != obj.getClass())
 			return false;
 		TransientCouple other = (TransientCouple) obj;
-		if (debugMode == null) {
-			if (other.debugMode != null)
-				return false;
-		} else if (!debugMode.equals(other.debugMode))
-			return false;
-		if (enforceWriteRestart != other.enforceWriteRestart)
-			return false;
 		if (mappingOnSource != other.mappingOnSource)
 			return false;
 		if (enforceWriteWeightFile != other.enforceWriteWeightFile)

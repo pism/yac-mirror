@@ -83,16 +83,16 @@ public class ConservativeInterpolation extends Interpolation {
 			Normalisation normalisation) {
 
 		if (conservativeOrder < 1) {
-			throw new IllegalArgumentException("PolynomialOrder must be bigger than 0");
+			throw new IllegalArgumentException("conservativeOrder must be bigger than 0");
 		}
 
 		if (conservativeOrder > 2) {
-			throw new IllegalArgumentException("PolynomialOrder must be less than 3");
+			throw new IllegalArgumentException("conservativeOrder must be less than 3");
 		}
 
 		attributesNumber = 4;
 		method = InterpolationMethod.CONSERVATIVE;
-        this.conservativeOrder = conservativeOrder;
+		this.conservativeOrder = conservativeOrder;
 		this.enforcedConservation = enforcedConservation;
 		this.partialCoverage = partialCoverage;
 		this.normalisation = normalisation;
@@ -100,7 +100,7 @@ public class ConservativeInterpolation extends Interpolation {
 
 	/**
 	 *
-	 * @return integer value of polynomial order
+	 * @return integer value of conservative order
 	 */
 	public int getConservativeOrder() {
 		return conservativeOrder;

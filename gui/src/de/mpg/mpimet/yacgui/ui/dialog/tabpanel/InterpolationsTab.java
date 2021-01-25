@@ -91,7 +91,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	}
 
 	/**
-	 * collect transient information on interpolationTab including enforce write weight file, use source mask, use target mask, interpolation 
+	 * collect transient information on interpolationTab including interpolation 
 	 */
 	public void collectData() {
 		transientCouple.setEnforceWriteWeightFile(enforceWriteWeightFileCheckBox.isSelected());
@@ -177,7 +177,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	
 	@Override
 	/**
-	 * load parameters enforce write weight file, use source mask, use target mask and interpolations for a transientCouple
+	 * load parameters enforce write weight file and interpolations for a transientCouple
 	 * traverse all interpolations this transientCouple has
 	 */
 	public void loadParameters() {

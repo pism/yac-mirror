@@ -27,7 +27,6 @@ import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Dates;
-import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Grid;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
@@ -343,11 +342,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc1.getTimestep().getTargetTimeLag() == "0");
 			List<Interpolation> interpolations = tc1.getInterpolations();
 			assertTrue(interpolations.size() == 2);
-			DebugMode debugMode = tc1.getDebugMode();
-			assertTrue(debugMode.isAtSourceBeforeInterpolation());
-			assertTrue(debugMode.isAtSourceAfterInterpolation());
-			assertFalse(debugMode.isAtTarget());
-			assertTrue(tc1.isEnforceWriteRestart());
 
 			// <transient_couple> 2
 			assertTrue(tc2.getTransientId() == 3);
@@ -385,11 +379,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertEquals(conservative.getAttributeValue(1), "false");
 			assertEquals(conservative.getAttributeName(3), "normalisation");
 			assertEquals(conservative.getAttributeValue(3), "FRACAREA");
-			debugMode = tc2.getDebugMode();
-			assertTrue(debugMode.isAtSourceBeforeInterpolation());
-			assertFalse(debugMode.isAtSourceAfterInterpolation());
-			assertFalse(debugMode.isAtTarget());
-			assertFalse(tc2.isEnforceWriteRestart());
 		} catch (XmlDomHandlerException e) {
 			throw new Error(e);
 		}
