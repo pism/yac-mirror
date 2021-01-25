@@ -56,13 +56,19 @@ static size_t do_search_nnn(struct interp_method * method,
                             struct interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct interp_weights * weights);
+static size_t do_search_1nn(struct interp_method * method,
+                            struct interp_grid * interp_grid,
+                            size_t * tgt_points, size_t count,
+                            struct interp_weights * weights);
 static void delete_nnn(struct interp_method * method);
 
 static struct interp_method_vtable
   interp_method_nnn_vtable = {
     .do_search = do_search_nnn,
-    .delete = delete_nnn
-};
+    .delete = delete_nnn},
+  interp_method_1nn_vtable = {
+    .do_search = do_search_1nn,
+    .delete = delete_nnn};
 
 struct interp_method_nnn {
 
@@ -71,6 +77,11 @@ struct interp_method_nnn {
     double[3], coordinate_pointer, size_t const, double *, double const);
   size_t n;
   double scale;
+};
+
+struct interp_method_1nn {
+
+  struct interp_method_vtable * vtable;
 };
 
 static void compute_weights_avg(
@@ -353,7 +364,67 @@ static size_t do_search_nnn (struct interp_method * method,
   return result_count;
 }
 
+static size_t do_search_1nn(struct interp_method * method,
+                            struct interp_grid * interp_grid,
+                            size_t * tgt_points, size_t count,
+                            struct interp_weights * weights) {
+
+  struct interp_method_1nn * method_1nn = (struct interp_method_1nn *)method;
+
+  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
+    yac_internal_abort_message(
+      "ERROR(do_search_1nn): invalid number of source fields",
+      __FILE__, __LINE__);
+
+  // get coordinates of target points
+  coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
+  yac_interp_grid_get_tgt_coordinates(
+    interp_grid, tgt_points, count, tgt_coords);
+
+  size_t * src_points = xmalloc(count * sizeof(*src_points));
+
+  // search for the nearest source points
+  yac_interp_grid_do_nnn_search_src(
+    interp_grid, tgt_coords, count, 1, src_points);
+
+  // move the non-interpolated target points to the end
+  // (source points == SIZE_MAX if no source point was found)
+  yac_quicksort_index_size_t_size_t(src_points, count, tgt_points);
+  free(tgt_coords);
+
+  // count the number of target points for which we found a source point
+  size_t result_count = 0;
+  for (; (result_count < count) && (src_points[result_count] != SIZE_MAX);
+       ++result_count);
+
+  struct remote_point * srcs =
+    yac_interp_grid_get_src_remote_points(
+      interp_grid, 0, src_points, result_count);
+
+  struct remote_points tgts = {
+    .data =
+      yac_interp_grid_get_tgt_remote_points(
+        interp_grid, tgt_points, result_count),
+    .count = result_count};
+
+  // store weights
+  yac_interp_weights_add_direct(weights, &tgts, srcs);
+
+  free(src_points);
+  free(tgts.data);
+  free(srcs);
+
+  return result_count;
+}
+
 struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
+
+  if (config.n == 1) {
+
+    struct interp_method_1nn * method = xmalloc(1 * sizeof(*method));
+    method->vtable = &interp_method_1nn_vtable;
+    return (struct interp_method*)method;
+  }
 
   struct interp_method_nnn * method = xmalloc(1 * sizeof(*method));
 

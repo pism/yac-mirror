@@ -72,6 +72,10 @@ void yac_interp_weights_add_sum(
   struct interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs);
 
+void yac_interp_weights_add_direct(
+  struct interp_weights * weights, struct remote_points * tgts,
+  struct remote_point * srcs);
+
 void yac_interp_weights_write_to_file(
   struct interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name, int io_proc_step);

@@ -55,6 +55,9 @@ struct interpolation * yac_interpolation_new(size_t collection_size);
 void yac_interpolation_add_fixed(
   struct interpolation * interp, double value, size_t count, size_t * pos);
 
+void yac_interpolation_add_direct(
+  struct interpolation * interp, Xt_redist redist);
+
 /*
  * add_weight_sum naming convention:
  * rsh : redistribution source halo into halo buffer
