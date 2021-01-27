@@ -62,8 +62,8 @@ struct basic_grid_data * read_scrip_grid(
  * @param[out] num_vertices_per_cell number of vertices per cell
  * @param[out] x_vertices            longitude coordinates of the vertices
  * @param[out] y_vertices            latitude coordinates of the vertices
- * @param[out] x_cell                longitude coordinates of cell points
- * @param[out] y_cell                latitude coordinates of cell points
+ * @param[out] x_cells               longitude coordinates of cell points
+ * @param[out] y_cells               latitude coordinates of cell points
  * @param[out] cell_to_vertex        vertices indices per cell
  * @param[out] cell_core_mask        cell core mask
  */
