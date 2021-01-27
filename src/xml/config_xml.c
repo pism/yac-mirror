@@ -109,7 +109,6 @@ static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
 static const char MAPPING_ON_SOURCE[] = "mapping_on_source";
-static const char AT_TARGET[] = "at_target";
 static const char ENFORCE_WRITE_WEIGHT_FILE[] = "enforce_write_weight_file";
 static const char TRUE_STR[] = "true";
 static const char FALSE_STR[] = "false";
