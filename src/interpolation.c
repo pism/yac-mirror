@@ -1010,7 +1010,6 @@ void yac_interpolation_execute_put(
   if ((interp->direct != NULL) && (interp->direct->is_source)){
 
     double ** temp_src_fields = interp->direct->src_field_buffer;
-    double * dummy = NULL;
     for (size_t i = 0; i < collection_size; ++i)
       temp_src_fields[i] = src_fields[i][0];
 

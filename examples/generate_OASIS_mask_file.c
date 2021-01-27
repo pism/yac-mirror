@@ -241,7 +241,7 @@ static double * read_interp_field(
   char vtk_file_name[1024];
   snprintf(vtk_file_name, 1024, "%s/%s.vtk", path, atmo_grid_name);
 
-  char field_name[1014];
+  char field_name[1024];
   snprintf(field_name, 1024, "test_one_%s_CONSERV_DESTAREA", ocean_grid_name);
 
   double * frac = xmalloc(atmo_size * sizeof(*frac));

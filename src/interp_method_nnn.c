@@ -369,8 +369,6 @@ static size_t do_search_1nn(struct interp_method * method,
                             size_t * tgt_points, size_t count,
                             struct interp_weights * weights) {
 
-  struct interp_method_1nn * method_1nn = (struct interp_method_1nn *)method;
-
   if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
     yac_internal_abort_message(
       "ERROR(do_search_1nn): invalid number of source fields",

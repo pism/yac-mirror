@@ -155,11 +155,6 @@ int main () {
                                   &cell_core_mask, &global_corner_id,
                                   &corner_core_mask, rank, size);
 
-  double * x_points, * y_points;
-
-  x_points = x_vertices;
-  y_points = y_vertices;
-
   double * x_center, * y_center;
 
   x_center = x_cells;

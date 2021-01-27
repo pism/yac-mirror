@@ -321,7 +321,6 @@ static int * determine_edge_core_mask(
 
   size_t num_edges = dist_grid->num_edges;
   int * core_edge_mask = xmalloc(num_edges * sizeof(core_edge_mask));
-  yac_int * vertex_ids = dist_grid->vertex_ids;
 
   //-------------------------
   // determine edge core mask
