@@ -66,7 +66,7 @@ PROGRAM dummy_atmosphere
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
-  INTEGER, PARAMETER :: YAC_RAD = 0.017453292519943295769_wp ! M_PI / 180
+  REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp ! M_PI / 180
 
   CHARACTER(LEN=max_char_length) :: dummy_name
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
