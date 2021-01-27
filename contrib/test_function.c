@@ -1,7 +1,7 @@
 /**
- * @file test_function.h
+ * @file test_function.c
  *
- * @copyright Copyright  (C)  2018 DKRZ, MPI-M
+ * @copyright Copyright  (C)  2021 DKRZ, MPI-M
  *
  * @author Moritz Hanke <hanke@dkrz.de>
  *         Rene Redler  <rene.redler@mpimet.mpg.de>
@@ -49,18 +49,18 @@
 #include "grid.h"
 #include "geometry.h"
 
-static inline double test_func(double lon, double lat) {
+double test_func(double lon, double lat) {
 
   double tmp = sin(lon * 2.0);
   return tmp * cos(lat * 3.0);
 }
 
-static inline double test_func_deg(double lon, double lat) {
+double test_func_deg(double lon, double lat) {
 
   return test_func(lon * YAC_RAD, lat * YAC_RAD);
 }
 
-static double test_ana_fcos(double lon, double lat) {
+double test_ana_fcos(double lon, double lat) {
 
   double dp_length = 1.2 * M_PI;
   double coef = 2.0;
@@ -68,7 +68,7 @@ static double test_ana_fcos(double lon, double lat) {
   return coefmult * (coef - cos(M_PI * acos(cos(lon)*cos(lat) )/dp_length));
 }
 
-static double test_ana_fcossin(double lon, double lat) {
+double test_ana_fcossin(double lon, double lat) {
 
   double dp_length = 1.0 * M_PI;
   double coef = 21.0;
@@ -77,11 +77,11 @@ static double test_ana_fcossin(double lon, double lat) {
                             sin(M_PI*(asin(sin(lon)*sin(lat))/dp_length)));
 }
 
-static double test_one(double lon, double lat) {
+double test_one(double lon, double lat) {
   return 1.0;
 }
 
-static double test_gulfstream(double lon, double lat) {
+double test_gulfstream(double lon, double lat) {
 
   // Analytical Gulf Stream
   double gf_coef = 1.0; // Coefficient for Gulf Stream term (0.0 = no Gulf Stream)
@@ -112,11 +112,11 @@ static double test_gulfstream(double lon, double lat) {
           0.007*cos(50.0*dth) + 0.37*M_PI),999.0) - 999.0) * dc;
 }
 
-static double test_harmonic(double lon, double lat) {
+double test_harmonic(double lon, double lat) {
   return 2.0 + pow(sin(2.0 * lat), 16.0)  * cos(16.0 * lon);
 }
 
-static double test_vortex(double lon, double lat) {
+double test_vortex(double lon, double lat) {
   double dLon0 = 5.5;
   double dLat0 = 0.2;
   double dR0   = 3.0;

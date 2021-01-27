@@ -20,6 +20,8 @@ libgridio_a_SOURCES =           \
         read_cube_csv_grid.h    \
         read_fortran_data.c     \
         read_fortran_data.h     \
+        test_function.c         \
+        test_function.h         \
         vtk_output.c            \
         vtk_output.h
 
