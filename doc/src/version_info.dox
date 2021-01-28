@@ -1,9 +1,14 @@
 /**
  * \page version_info Condensed release information
 
+\section version_201 Version 2.0.1
+
+- Support for user file interpolation
+
 \section version_200 Version 2.0.0
 
-Internal rewrite
+- Internal rewrite
+- Clean-up of coupling xml and GUI
 
 \section version_155 Version 1.5.5 (Aug 2020)
 
