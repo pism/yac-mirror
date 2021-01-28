@@ -73,6 +73,7 @@
 #include "interp_method_conserv.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
+#include "interp_method_file.h"
 #include "interp_method_hcsbb.h"
 #include "interp_method_spmap.h"
 
@@ -133,11 +134,13 @@ struct src_transient_config {
     struct {
       enum yac_interpolation_list type;
     } hcsbb;
-    // struct {
-      // enum yac_interpolation_list type;
-      // char filename[MAX_FILE_NAME_LENGHT];
-      // unsigned io_proc_step;
-    // } user_file;
+    struct {
+      enum yac_interpolation_list type;
+      char filename[MAX_FILE_NAME_LENGHT];
+      char src_grid_name[MAX_FILE_NAME_LENGHT];
+      char tgt_grid_name[MAX_FILE_NAME_LENGHT];
+      int io_proc_step;
+    } user_file;
     struct {
       enum yac_interpolation_list type;
       double value;
@@ -517,36 +520,61 @@ static struct src_transient_config read_src_interp_config_from_xml(
             couple_idx, transient_idx, i, "user_value" );
         break;
       }
-      // case (USER_FILE):
-      // {
+      case (USER_FILE):
+      {
 
-        // /* get the filename containing the weights */
+        /* get the filename containing the weights */
 
-        // if (yac_xml_interpolation_has_parameter(couple_idx,
-                                                 // transient_idx, i,
-                                                 // "filename" ) == 0)
-          // yac_internal_abort_message(
-            // "ERROR: start_search: USER_FILE requires a filename containing "
-            // "weights defined by the user!", __FILE__, __LINE__);
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                 transient_idx, i,
+                                                 "filename" ) == 0)
+          yac_internal_abort_message(
+            "ERROR(read_src_interp_config_from_xml): "
+            "USER_FILE requires a filename containing "
+            "weights defined by the user!", __FILE__, __LINE__);
 
-        // char const * filename =
-          // yac_xml_get_interpolation_parameter_value_string(
-            // couple_idx, transient_idx, i, "filename" );
+        char const * filename =
+          yac_xml_get_interpolation_parameter_value_string(
+            couple_idx, transient_idx, i, "filename" );
 
-        // if (strlen(filename) + 1 > MAX_FILE_NAME_LENGHT)
-          // yac_internal_abort_message("ERROR: USER_FILE filename is too long!",
-                                     // __FILE__, __LINE__);
-        // strcpy(src_config.interp_stack_config[i].user_file.filename,
-               // filename);
+        if (strlen(filename) + 1 > MAX_FILE_NAME_LENGHT)
+          yac_internal_abort_message("ERROR: USER_FILE filename is too long!",
+                                     __FILE__, __LINE__);
+        strcpy(src_config.interp_stack_config[i].user_file.filename,
+               filename);
 
-        // yac_xml_free_xml_string(filename);
+        yac_xml_free_xml_string(filename);
 
-        // src_config.interp_stack_config[i].user_file.io_proc_step =
-          // yac_component_get_io_proc_step(
-            // yac_get_coupling_field_component(transient->field));
+        src_config.interp_stack_config[i].user_file.io_proc_step = -1;
 
-        // break;
-      // }
+        char const * src_grid_name =
+          yac_xml_get_grid_alias_name_by_grid_id(
+            yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+              yac_xml_get_source_component_id(couple_idx, transient_idx),
+              yac_xml_get_source_transient_grid_ref_id(
+                couple_idx, transient_idx)));
+        if (strlen(src_grid_name) + 1 > MAX_FILE_NAME_LENGHT)
+          yac_internal_abort_message("ERROR: USER_FILE src_grid_name is too long!",
+                                     __FILE__, __LINE__);
+        strcpy(src_config.interp_stack_config[i].user_file.src_grid_name,
+               src_grid_name);
+        yac_xml_free_xml_string(src_grid_name);
+
+        char const * tgt_grid_name =
+          yac_xml_get_grid_alias_name_by_grid_id(
+            yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+              yac_xml_get_target_component_id(couple_idx, transient_idx),
+              yac_xml_get_target_transient_grid_ref_id(
+                couple_idx, transient_idx)));
+        if (strlen(tgt_grid_name) + 1 > MAX_FILE_NAME_LENGHT)
+          yac_internal_abort_message("ERROR: USER_FILE tgt_grid_name is too long!",
+                                     __FILE__, __LINE__);
+        strcpy(src_config.interp_stack_config[i].user_file.tgt_grid_name,
+               tgt_grid_name);
+        yac_xml_free_xml_string(tgt_grid_name);
+
+        break;
+      }
       case (CHECK):
       {
         if (yac_xml_interpolation_has_parameter(couple_idx,
@@ -1241,6 +1269,20 @@ static struct interp_weights * generate_interp_weights(
         double fixed_value =
           src_interp_config.interp_stack_config[i].fixed.value;
         method_stack[i] = yac_interp_method_fixed_new(fixed_value);
+        break;
+      }
+      case(USER_FILE): {
+        char const * weight_file_name =
+          src_interp_config.interp_stack_config[i].user_file.filename;
+        int io_proc_step =
+          src_interp_config.interp_stack_config[i].user_file.io_proc_step;
+        char const * src_grid_name =
+          src_interp_config.interp_stack_config[i].user_file.src_grid_name;
+        char const * tgt_grid_name =
+          src_interp_config.interp_stack_config[i].user_file.tgt_grid_name;
+        method_stack[i] =
+          yac_interp_method_file_new(
+            weight_file_name, io_proc_step, src_grid_name, tgt_grid_name);
         break;
       }
       case(CHECK): {

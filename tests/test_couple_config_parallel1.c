@@ -58,6 +58,7 @@
 #include "yac_interface.h"
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
+#include "weight_file_common.h"
 
 int main (void) {
 
@@ -645,7 +646,31 @@ int main (void) {
       interp_fields[1].coordinates = NULL;
       interp_fields[1].mask = NULL;
 
-      size_t const field_count = 12;
+      char const * weight_file_name = "couple_config_test_1_9.nc";
+      if (rank == 0) {
+
+        int src_indices[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
+        int tgt_indices[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
+        double weights[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
+        size_t num_links = 16;
+        enum yac_location src_locations[1] = {CELL};
+        enum yac_location tgt_location = CELL;
+        unsigned num_src_fields = 1;
+        int num_links_per_field[1] = {num_links};
+        int * tgt_id_fixed = NULL;
+        size_t num_fixed_tgt = 0;
+        double * fixed_values = NULL;
+        int * num_tgt_per_fixed_value = NULL;
+        size_t num_fixed_values = 0;
+
+        write_weight_file(
+          weight_file_name, src_indices, tgt_indices, weights, num_links,
+          src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
+          num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
+          num_fixed_values, tgt_location, grid_name[0], grid_name[1]);
+      }
+
+      size_t const field_count = 13;
       struct coupling_field * coupling_fields[field_count];
       char * field_name[] = {"AVG_ARITHMETIC",
                              "AVG_DIST",
@@ -658,7 +683,8 @@ int main (void) {
                              "FIXED",
                              "CONSERV_FRACAREA",
                              "CONSERV_DESTAREA",
-                             "CONSERV2ND"};
+                             "CONSERV2ND",
+                             "USER_FILE"};
 
       for (size_t i = 0; i < 9; ++i)
         coupling_fields[i] =
@@ -676,6 +702,7 @@ int main (void) {
       yac_basic_grid_data_free(grid.data);
       free(grid_data);
       yac_component_delete(components[0]);
+      if (rank == 0) unlink(weight_file_name);
     }
 
     yac_components_reset();

@@ -180,7 +180,7 @@ test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_c
 
 test_config_xml_x_SOURCES = test_config_xml.c tests.c
 
-test_couple_config_parallel1_x_SOURCES = test_couple_config_parallel1.c tests.c test_common.c test_common.h
+test_couple_config_parallel1_x_SOURCES = test_couple_config_parallel1.c weight_file_common.c weight_file_common.h  tests.c test_common.c test_common.h
 
 test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c test_couple_config_xml_string.h \
                                          test_common.c test_common.h
