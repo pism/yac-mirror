@@ -556,6 +556,7 @@ AC_CONFIG_FILES([
         tests/test_def_comps.sh
         tests/test_def_datetime.sh
         tests/test_def_grid.sh
+        tests/test_def_mask.sh
         tests/test_def_points.sh
         tests/test_dist_grid_pair_parallel.sh
         tests/test_interp_grid_parallel.sh

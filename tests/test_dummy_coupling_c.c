@@ -222,19 +222,30 @@ static void dummy_atmosphere () {
 
   for (unsigned i = 0; i < nbr_cells; ++i) cell_mask[i] = 1;
 
+  yac_cdef_mask ( grid_id, nbr_cells, CELL, cell_mask, cell_mask_ids );
+
   yac_cset_mask(cell_mask, cell_point_ids[0]);
 
   free (cell_mask);
 
   field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
-  for (unsigned i = 0; i < no_of_fields; ++i )
+  for (unsigned i = 0; i < no_of_fields/2; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      grid_id,
                      cell_point_ids,
                      1,
                      &field_id[i] );
+
+  for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
+    yac_cdef_field_mask ( fieldName[i],
+                          comp_id,
+                          grid_id,
+                          cell_point_ids,
+                          cell_mask_ids,
+                          1,
+                          &field_id[i] );
 
   yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
 
@@ -386,6 +397,7 @@ static void dummy_atmosphere () {
   free (buffer);
   free (field_id);
 
+  MPI_Comm_free ( &local_comm );
 }
 
 /* -------------------------------------------------------------------- */
@@ -474,19 +486,30 @@ static void dummy_ocean () {
 
   for (unsigned i = 0; i < nbr_cells; ++i) cell_mask[i] = 1;
 
+  yac_cdef_mask ( grid_id, nbr_cells, CELL, cell_mask, cell_mask_ids );
+
   yac_cset_mask(cell_mask, cell_point_ids[0]);
 
   free (cell_mask);
 
   field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
-  for (unsigned i = 0; i < no_of_fields; ++i )
+  for (unsigned i = 0; i < no_of_fields/2; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      grid_id,
                      cell_point_ids,
                      1,
                      &field_id[i] );
+
+  for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
+    yac_cdef_field_mask ( fieldName[i],
+                          comp_id,
+                          grid_id,
+                          cell_point_ids,
+                          cell_mask_ids,
+                          1,
+                          &field_id[i] );
 
   yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
 
@@ -592,6 +615,7 @@ static void dummy_ocean () {
   free (buffer);
   free (field_id);
 
+  MPI_Comm_free ( &local_comm );
 }
 
 /* -------------------------------------------------------------------- */
@@ -624,5 +648,6 @@ static void dummy_io () {
 
   yac_csearch ( 1, &comp_id, no_fields, field_id, &ierror );
 
+  MPI_Comm_free ( &local_comm );
 }
 

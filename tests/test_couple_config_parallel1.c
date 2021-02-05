@@ -106,6 +106,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
@@ -119,8 +120,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
@@ -165,6 +166,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
@@ -178,8 +180,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[2];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
@@ -228,6 +230,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
@@ -241,8 +244,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[4];
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
@@ -301,6 +304,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
@@ -314,8 +318,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
@@ -361,11 +365,12 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid.field_data_set = yac_field_data_set_init();
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
@@ -410,6 +415,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
@@ -423,8 +429,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
@@ -486,6 +492,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
@@ -499,8 +506,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[3];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
@@ -567,6 +574,7 @@ int main (void) {
       grid.data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid.field_data_set = yac_field_data_set_init();
 
       yac_int global_cell_ids [3][1] = {{0},{1},{2}};
       yac_int global_corner_ids[3][4] = {{0,1,4,5},{1,2,5,6},{2,3,6,7}};
@@ -580,8 +588,8 @@ int main (void) {
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
 
       struct coupling_field * coupling_fields[3];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
@@ -637,14 +645,15 @@ int main (void) {
       struct basic_grid grid;
       grid.name = grid_name[rank>>1];
       grid.data = *grid_data;
+      grid.field_data_set = yac_field_data_set_init();
 
       struct interp_field interp_fields[2];
       interp_fields[0].location = CORNER;
-      interp_fields[0].coordinates = NULL;
-      interp_fields[0].mask = NULL;
+      interp_fields[0].coordinates_idx = SIZE_MAX;
+      interp_fields[0].masks_idx = SIZE_MAX;
       interp_fields[1].location = CELL;
-      interp_fields[1].coordinates = NULL;
-      interp_fields[1].mask = NULL;
+      interp_fields[1].coordinates_idx = SIZE_MAX;
+      interp_fields[1].masks_idx = SIZE_MAX;
 
       char const * weight_file_name = "couple_config_test_1_9.nc";
       if (rank == 0) {

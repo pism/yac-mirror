@@ -153,6 +153,12 @@ struct basic_grid * yac_coupling_field_get_basic_grid(
   return field->grid;
 }
 
+struct yac_field_data_set yac_coupling_field_get_field_data_set(
+  struct coupling_field * field) {
+
+  return field->grid->field_data_set;
+}
+
 int yac_get_coupling_field_global_comp_id(struct coupling_field * field) {
 
   return field->global_comp_id;

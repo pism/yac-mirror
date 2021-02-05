@@ -48,12 +48,6 @@
 
 #include "dist_grid.h"
 
-struct interp_field {
-  enum yac_location location;
-  coordinate_pointer coordinates;
-  int * mask;
-};
-
 void yac_interp_field_free(struct interp_field interp_field);
 
 struct interp_grid * yac_interp_grid_new(

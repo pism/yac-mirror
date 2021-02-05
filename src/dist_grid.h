@@ -55,7 +55,6 @@
 struct proc_sphere_part_node;
 struct dist_grid_pair;
 struct dist_grid;
-struct interp_field;
 typedef size_t const (* const const_size_t_2_pointer)[2];
 typedef int const * const const_int_pointer;
 typedef size_t const * const const_size_t_pointer;
@@ -119,7 +118,9 @@ extern struct basic_grid_data basic_grid_data_empty;
 
 struct dist_grid_pair * yac_dist_grid_pair_new(
   struct basic_grid_data * grid_a, int grid_id_a,
+  struct yac_field_data_set field_data_set_a,
   struct basic_grid_data * grid_b, int grid_id_b,
+  struct yac_field_data_set field_data_set_b,
   MPI_Comm comm);
 
 void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair);
@@ -149,12 +150,11 @@ void yac_dist_grid_pair_do_nnn_search(
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct dist_grid_pair * grid_pair, int grid_id,
   const_bounding_circle_pointer bnd_circles, size_t count, size_t ** src_cells,
-  size_t * num_src_per_tgt, struct interp_field * field);
+  size_t * num_src_per_tgt, struct interp_field field);
 
 void yac_dist_grid_pair_get_cell_neighbours(
   struct dist_grid_pair * grid_pair, int grid_id,
-  size_t * cells, size_t count, size_t * neighbours,
-  size_t num_fields, struct interp_field * fields);
+  size_t * cells, size_t count, size_t * neighbours);
 
 struct remote_point_infos * yac_dist_grid_determine_remote_point_infos(
   struct dist_grid * grid, enum yac_location location, size_t count,
@@ -198,7 +198,7 @@ Xt_redist yac_dist_grid_generate_redist_put_double(
   struct remote_point_infos * point_infos, size_t count);
 
 void yac_dist_grid_get_local_unmasked_points(
-  struct dist_grid * dist_grid, enum yac_location location, int * mask,
+  struct dist_grid * dist_grid, struct interp_field field,
   size_t ** indices, size_t * count);
 
 void yac_dist_grid_get_grid_cell(
@@ -241,13 +241,11 @@ struct remote_point * yac_dist_grid_get_remote_points(
 
 void yac_dist_grid_global_to_local(
   struct dist_grid * dist_grid, enum yac_location location,
-  yac_int * global_ids, size_t count, size_t * local_ids,
-  size_t num_fields, struct interp_field * fields);
+  yac_int * global_ids, size_t count, size_t * local_ids);
 
 void yac_dist_grid_get_cell_neighbours(
   struct dist_grid * grid, struct proc_sphere_part_node * proc_sphere_part,
-  size_t * cells, size_t count, size_t * neighbours,
-  size_t num_fields, struct interp_field * fields);
+  size_t * cells, size_t count, size_t * neighbours);
 
 void yac_remote_point_infos_single_free(
   struct remote_point_infos * point_infos);
@@ -262,13 +260,13 @@ size_t yac_dist_grid_get_total_num_points(
 void yac_dist_grid_pair_get_aux_grid_cells(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * vertices, size_t count, size_t ** cells,
-  int * num_cells_per_vertex, struct interp_field * field);
+  int * num_cells_per_vertex, struct interp_field field);
 
 void yac_dist_grid_pair_get_aux_grid(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * cells, size_t count,
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
-  int ** num_cells_per_vertex, struct interp_field * field);
+  int ** num_cells_per_vertex, struct interp_field field);
 
 void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref,
@@ -276,5 +274,11 @@ void yac_dist_grid_pair_relocate_point_pairs(
   struct interp_field * fields_a, size_t num_fields_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
   struct interp_field * fields_b, size_t num_fields_b, size_t * count);
+
+int const * yac_dist_grid_get_field_mask(
+  struct dist_grid * dist_grid, struct interp_field field);
+
+coordinate_pointer yac_dist_grid_get_field_coords(
+  struct dist_grid * dist_grid, struct interp_field field);
 
 #endif // DIST_GRID_H

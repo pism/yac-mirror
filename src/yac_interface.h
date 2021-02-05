@@ -304,7 +304,7 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Set the mask for points
+/** Set the default mask for points
 
      @param[in] is_valid   0 for points that are masked out, 1 for valid points
      @param[in] points_id  id of points/cells
@@ -315,7 +315,24 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of the coupling field
+/** define a mask for a grid
+
+     @param[in] grid_id    grid ID
+     @param[in] nbr_points number of points
+     @param[in] location   cell/vertex/edge
+     @param[in] is_valid   0 for points that are masked out, 1 for valid points
+     @param[in] mask_id    returned handle to the mask struct
+*/
+
+     void yac_cdef_mask ( int const grid_id,
+                          int const nbr_points,
+                          int const location,
+                          int const * is_valid,
+                          int *mask_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of the coupling field (using default mask, if defined)
 
      @param[in] field_name               - character string providing the name of the coupling field
      @param[in] component_id             - component ID
@@ -332,6 +349,28 @@ extern int const YAC_LOCATION_EDGE;
                              int const * point_ids,
                              int const num_pointsets,
                              int * field_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of the coupling field
+
+     @param[in] field_name               - character string providing the name of the coupling field
+     @param[in] component_id             - component ID
+     @param[in] grid_id                  - grid ID
+     @param[in] point_ids                - point IDs
+     @param[in] mask_ids                 - mask IDs
+     @param[in] num_pointsets            - number of pointsets per grid
+     @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
+                                       in yac_cput and yac_cget.
+*/
+
+       void yac_cdef_field_mask ( char const * field_name,
+                                  int const component_id,
+                                  int const grid_id,
+                                  int const * point_ids,
+                                  int const * mask_ids,
+                                  int const num_pointsets,
+                                  int * field_id );
 
 /* -------------------------------------------------------------------------------- */
 

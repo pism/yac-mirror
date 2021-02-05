@@ -21,7 +21,9 @@
 !!  - \ref yac_fset_global_index
 !!  - yac_fset_core_mask
 !!  - yac_fset_mask
+!!  - yac_fdef_mask
 !!  - \ref yac_fdef_field
+!!  - \ref yac_fdef_field_mask
 !!
 !!  - yac_fput
 !!  - yac_fget
@@ -537,7 +539,7 @@ module mo_yac_finterface
                                            y_points_real, &
                                            point_id )
 
-       integer, intent(in)  :: grid_id                 !< [IN]  grid identifier
+       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
        integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
        real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
@@ -738,7 +740,7 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the setting of pointset masks
+  !!   Fortran interface for the setting of default pointset masks
   !!
   !----------------------------------------------------------------------
 
@@ -781,7 +783,73 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the definition of coupling fields
+  !!   Fortran interface for the definition of masks
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fdef_mask
+
+     subroutine yac_fdef_imask ( grid_id,    &
+                                 nbr_points, &
+                                 location,   &
+                                 is_valid,   &
+                                 mask_id )
+
+       integer, intent(in)  :: grid_id     !< [IN] grid identifier
+       integer, intent(in)  :: nbr_points  !< [IN] number of points
+       integer, intent(in)  :: location    !< [IN] location, one of center/edge/vertex
+       integer, intent(in)  :: is_valid(*) !< [IN] logical mask
+                                           !< false, point is masked out
+                                           !< true, point is valid
+       integer, intent(out) :: mask_id     !< [OUT] mask identifier
+
+     end subroutine yac_fdef_imask
+
+     subroutine yac_fdef_lmask ( grid_id,    &
+                                 nbr_points, &
+                                 location,   &
+                                 is_valid,   &
+                                 mask_id )
+
+       integer, intent(in)  :: grid_id     !< [IN] grid identifier
+       integer, intent(in)  :: nbr_points  !< [IN] number of points
+       integer, intent(in)  :: location    !< [IN] location, one of center/edge/vertex
+       logical, intent(in)  :: is_valid(*) !< [IN] logical mask
+                                           !< false, point is masked out
+                                           !< true, point is valid
+       integer, intent(out) :: mask_id     !< [OUT] mask identifier
+
+     end subroutine yac_fdef_lmask
+
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+
+     subroutine yac_cdef_mask ( grid_id, &
+                                nbr_points, &
+                                location, &
+                                is_valid,   &
+                                mask_id )   &
+    &      bind ( c, name='yac_cdef_mask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: nbr_points
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int )        :: is_valid(*)
+       integer ( kind=c_int )        :: mask_id
+
+     end subroutine yac_cdef_mask
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of coupling fields using
+  !!   default masks
   !!
   !----------------------------------------------------------------------
 
@@ -827,6 +895,62 @@ module mo_yac_finterface
        integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
 
      end subroutine yac_cdef_field
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of coupling fields using
+  !!   explicit masks
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fdef_field_mask ( field_name,    &
+                                      component_id,  &
+                                      grid_id,       &
+                                      point_ids,     &
+                                      mask_ids,      &
+                                      num_pointsets, &
+                                      field_id )
+
+       character(len=*), intent (in) :: field_name    !< [IN] short name of the field
+       integer, intent (in)          :: component_id  !< [IN] component identifier
+       integer, intent (in)          :: grid_id       !< [IN] grid identifier
+       integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
+       integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
+       integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
+       integer, intent (out)         :: field_id      !< [OUT] returned field handle
+
+     end subroutine yac_fdef_field_mask
+
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+
+     subroutine yac_cdef_field_mask ( field_name,    &
+                                      component_id,  &
+                                      grid_id,       &
+                                      point_ids,     &
+                                      mask_ids,      &
+                                      num_pointsets, &
+                                      field_id )     &
+    &      bind ( c, name='yac_cdef_field_mask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
+       integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
+       integer ( kind=c_int ), value :: grid_id              !< [IN] grid identifier
+       integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
+       integer ( kind=c_int )        :: mask_ids(*)          !< [IN] mask identifier
+       integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
+       integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
+
+     end subroutine yac_cdef_field_mask
 
   end interface
 

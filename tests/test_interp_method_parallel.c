@@ -75,15 +75,19 @@ int main(void) {
       read_icon_grid_information_parallel2(
         filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
 
+  struct yac_field_data_set field_data_set[2] =
+    {yac_field_data_set_init(), yac_field_data_set_init()};
+
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
-      grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
+      grids[0], grid_ids[0], field_data_set[0],
+      grids[1], grid_ids[1], field_data_set[1], MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
-    {{.location = CELL, .coordinates = NULL, .mask = NULL}};
+    {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
   struct interp_field tgt_field =
-    {.location = CELL, .coordinates = NULL, .mask = NULL};
+    {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, grid_ids[0], grid_ids[1],

@@ -197,6 +197,102 @@ static struct basic_grid_data *
   return &basic_grid_data_empty;
 }
 
+static struct yac_field_data_set
+  get_field_data_set(
+    const char * grid_name, int global_component_id, unsigned num_fields,
+    struct coupling_field * coupling_fields[num_fields], MPI_Comm comm) {
+
+  int found_flag = 0;
+  struct yac_field_data_set field_data_set;
+
+  for (unsigned i = 0; i < num_fields; ++i) {
+
+    struct coupling_field * field = coupling_fields[i];
+
+    if (global_component_id != yac_get_coupling_field_global_comp_id(field))
+      continue;
+
+    struct basic_grid * grid = yac_coupling_field_get_basic_grid(field);
+
+    if (strcmp(grid_name, grid->name) == 0) {
+      field_data_set = yac_coupling_field_get_field_data_set(field);
+      found_flag = 1;
+      break;
+    }
+  }
+
+  if (found_flag) {
+    uint64_t counts[6] = {
+      (uint64_t)(field_data_set.cell.masks_count),
+      (uint64_t)(field_data_set.cell.coordinates_count),
+      (uint64_t)(field_data_set.vertex.masks_count),
+      (uint64_t)(field_data_set.vertex.coordinates_count),
+      (uint64_t)(field_data_set.edge.masks_count),
+      (uint64_t)(field_data_set.edge.coordinates_count)};
+
+    uint64_t max_counts[6];
+    yac_mpi_call(
+      MPI_Allreduce(
+        counts, max_counts, 6, MPI_INT64_T, MPI_MAX, comm), comm);
+
+    for (size_t i = 0; i < 6; ++i)
+      if (counts[i] != max_counts[i])
+        yac_internal_abort_message(
+          "ERROR(get_field_data_set): "
+          "inconsistent number of masks or coordinates", __FILE__, __LINE__);
+
+  } else {
+    uint64_t counts[6] = {0,0,0,0,0,0};
+    yac_mpi_call(
+      MPI_Allreduce(
+        MPI_IN_PLACE, counts, 6, MPI_INT64_T, MPI_MAX, comm), comm);
+    field_data_set.cell.masks_count = (size_t)(counts[0]);
+    field_data_set.cell.coordinates_count = (size_t)(counts[1]);
+    field_data_set.vertex.masks_count = (size_t)(counts[2]);
+    field_data_set.vertex.coordinates_count = (size_t)(counts[3]);
+    field_data_set.edge.masks_count = (size_t)(counts[4]);
+    field_data_set.edge.coordinates_count = (size_t)(counts[5]);
+  }
+
+  for (size_t i = 0; i < 3; ++i) {
+
+    struct yac_field_data * field_data;
+
+    switch (i) {
+      case(0):
+       field_data = &field_data_set.cell;
+       break;
+      case(1):
+       field_data = &field_data_set.vertex;
+       break;
+      case(2):
+       field_data = &field_data_set.edge;
+       break;
+    }
+
+    int ** masks =
+      xmalloc(field_data->masks_count * sizeof(*masks));
+    coordinate_pointer * coordinates =
+      xmalloc(field_data->coordinates_count * sizeof(*coordinates));
+
+    if (found_flag) {
+      memcpy(masks, field_data->masks,
+             field_data->masks_count * sizeof(*masks));
+      memcpy(coordinates, field_data->coordinates,
+             field_data->coordinates_count * sizeof(*coordinates));
+    } else {
+      memset(masks, 0, field_data->masks_count * sizeof(*masks));
+      memset(
+        coordinates, 0, field_data->coordinates_count * sizeof(*coordinates));
+    }
+
+    field_data->masks = masks;
+    field_data->coordinates = coordinates;
+  }
+
+  return field_data_set;
+}
+
 static struct component *
 get_local_component(int global_comp_id, unsigned num_components,
                     struct component * components[num_components]) {
@@ -691,18 +787,6 @@ static struct src_transient_config read_src_interp_config_from_xml(
   return src_config;
 }
 
-static int compare_interp_field(const void * a, const void * b) {
-
-  struct interp_field * a_ = (struct interp_field *)a,
-                      * b_ = (struct interp_field *)b;
-
-  int ret;
-  if ((ret = (int)(a_->location) - (int)(b_->location))) return ret;
-  if ((ret = (a_->coordinates > b_->coordinates) -
-             (a_->coordinates < b_->coordinates))) return ret;
-  return (a_->mask > b_->mask) < (a_->mask < b_->mask);
-}
-
 static int compare_transient_config_fields(const void * a, const void * b) {
 
   struct coupling_field * a_ = (struct coupling_field *)a,
@@ -710,9 +794,6 @@ static int compare_transient_config_fields(const void * a, const void * b) {
 
   if ((a_ == NULL) || (b_ == NULL)) return (a_ == NULL) - (b_ == NULL);
 
-  struct interp_field const * interp_fields[2] =
-    {yac_coupling_field_get_interp_fields(a_),
-     yac_coupling_field_get_interp_fields(b_)};
   size_t num_interp_fields[2] =
     {yac_coupling_field_get_num_interp_fields(a_),
      yac_coupling_field_get_num_interp_fields(b_)};
@@ -721,14 +802,32 @@ static int compare_transient_config_fields(const void * a, const void * b) {
   if (num_interp_fields[0] != num_interp_fields[1])
     return (int)num_interp_fields[0] - (int)num_interp_fields[1];
 
-  // if interpolation fields are defined for only one transient
-  if ((interp_fields[0] == NULL) ^ (interp_fields[1] == NULL))
-    return (interp_fields[0] == NULL) - (interp_fields[1] == NULL);
+  struct basic_grid * grid[2] =
+    {yac_coupling_field_get_basic_grid(a_),
+     yac_coupling_field_get_basic_grid(b_)};
+
+  struct interp_field const * interp_fields[2] =
+    {yac_coupling_field_get_interp_fields(a_),
+     yac_coupling_field_get_interp_fields(b_)};
 
   for (size_t i = 0; i < num_interp_fields[0]; ++i) {
-    int ret =
-      compare_interp_field(&(interp_fields[0][i]), &(interp_fields[1][i]));
-    if (ret) return ret;
+
+    int ret;
+
+    coordinate_pointer coordinates_a =
+      yac_basic_grid_get_field_coordinates(grid[0], interp_fields[0][i]);
+    coordinate_pointer coordinates_b =
+      yac_basic_grid_get_field_coordinates(grid[1], interp_fields[1][i]);
+
+    if ((ret = (coordinates_a > coordinates_b) -
+               (coordinates_a < coordinates_b))) return ret;
+
+    int const * masks_a =
+      yac_basic_grid_get_field_mask(grid[0], interp_fields[0][i]);
+    int const * masks_b =
+      yac_basic_grid_get_field_mask(grid[1], interp_fields[1][i]);
+
+    if ((ret = (masks_a > masks_b) - (masks_a < masks_b))) return ret;
   }
 
   return 0;
@@ -1356,33 +1455,56 @@ static struct interp_field get_interp_field_from_coupling_field(
 
     struct interp_field interp_field =
       *(yac_coupling_field_get_interp_fields(field));
-    int location = (int)(interp_field.location);
 
+    uint64_t data[3] = {(uint64_t)interp_field.location,
+                        (uint64_t)interp_field.coordinates_idx,
+                        (uint64_t)interp_field.masks_idx};
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &location, 1, MPI_INT, MPI_MIN, comm), comm);
+        MPI_IN_PLACE, data, 3, MPI_UINT64_T, MPI_MIN, comm), comm);
 
-    if (location != (int)(interp_field.location))
+    if (data[0] != (uint64_t)(interp_field.location))
       yac_internal_abort_message(
         "ERROR(get_interp_field_from_coupling_field): location mismatch",
         __FILE__, __LINE__);
+    if (data[1] != (uint64_t)(interp_field.coordinates_idx))
+      yac_internal_abort_message(
+        "ERROR(get_interp_field_from_coupling_field): "
+        "coordinates index mismatch", __FILE__, __LINE__);
+    if (data[2] != (uint64_t)(interp_field.masks_idx))
+      yac_internal_abort_message(
+        "ERROR(get_interp_field_from_coupling_field): "
+        "masks index mismatch", __FILE__, __LINE__);
 
     return interp_field;
 
   } else {
 
-    int location = (int)LOC_UNDEFINED;
+    uint64_t data[3] = {(uint64_t)LOC_UNDEFINED, UINT64_MAX, UINT64_MAX};
 
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &location, 1, MPI_INT, MPI_MIN, comm), comm);
+        MPI_IN_PLACE, data, 3, MPI_UINT64_T, MPI_MIN, comm), comm);
 
     struct interp_field interp_field;
-    interp_field.location = (enum yac_location)location;
-    interp_field.coordinates = NULL;
-    interp_field.mask = NULL;
+    interp_field.location = (enum yac_location)data[0];
+    interp_field.coordinates_idx = (size_t)data[1];
+    interp_field.masks_idx = (size_t)data[2];
     return interp_field;
   }
+}
+
+static void field_data_free(struct yac_field_data field_data) {
+
+  // we do not delete the actual masks and coordinates here
+  free(field_data.masks);
+  free(field_data.coordinates);
+}
+
+static void field_data_set_free(struct yac_field_data_set field_data_set) {
+  field_data_free(field_data_set.cell);
+  field_data_free(field_data_set.vertex);
+  field_data_free(field_data_set.edge);
 }
 
 static void generate_interpolations(
@@ -1463,27 +1585,44 @@ static void generate_interpolations(
 
       if (dist_grid_pair != NULL) yac_dist_grid_pair_delete(dist_grid_pair);
 
+      char const * grid_names[2] =
+        {curr_comp_grid_pair->config[0].grid_name,
+         curr_comp_grid_pair->config[1].grid_name};
+
+      int global_component_ids[2] =
+      {yac_xml_get_component_id_by_component_name(
+         curr_comp_grid_pair->config[0].comp_name),
+       yac_xml_get_component_id_by_component_name(
+         curr_comp_grid_pair->config[1].comp_name)};
+
       struct basic_grid_data * basic_grid_data[2] =
         {get_basic_grid_data(
-           curr_comp_grid_pair->config[0].grid_name,
-           yac_xml_get_component_id_by_component_name(
-             curr_comp_grid_pair->config[0].comp_name),
+           grid_names[0], global_component_ids[0],
            num_fields, coupling_fields),
          get_basic_grid_data(
-           curr_comp_grid_pair->config[1].grid_name,
-           yac_xml_get_component_id_by_component_name(
-             curr_comp_grid_pair->config[1].comp_name),
+           grid_names[1], global_component_ids[1],
            num_fields, coupling_fields)};
+
+      struct yac_field_data_set field_data_set[2] =
+        {get_field_data_set(
+           grid_names[0], global_component_ids[0],
+           num_fields, coupling_fields, comp_pair_comm),
+         get_field_data_set(
+           grid_names[1], global_component_ids[1],
+           num_fields, coupling_fields, comp_pair_comm)};
 
       dist_grid_pair =
         yac_dist_grid_pair_new(
           basic_grid_data[0],
           yac_xml_get_grid_id_by_grid_name(
-            curr_comp_grid_pair->config[0].grid_name),
+            curr_comp_grid_pair->config[0].grid_name), field_data_set[0],
           basic_grid_data[1],
           yac_xml_get_grid_id_by_grid_name(
-            curr_comp_grid_pair->config[1].grid_name),
+            curr_comp_grid_pair->config[1].grid_name), field_data_set[1],
           comp_pair_comm);
+
+      field_data_set_free(field_data_set[0]);
+      field_data_set_free(field_data_set[1]);
     }
 
     // if the current source or target field data differes from the previous

@@ -36,7 +36,10 @@
 !! - \ref yac_fset_core_imask
 !! - \ref yac_fset_lmask
 !! - \ref yac_fset_imask
+!! - \ref yac_fdef_lmask
+!! - \ref yac_fdef_imask
 !! - \ref yac_fdef_field
+!! - \ref yac_fdef_field_mask
 !!
 !! End of definition and search
 !!
@@ -786,6 +789,69 @@ subroutine yac_fset_imask ( is_valid, &
 
 end subroutine yac_fset_imask
 
+! ------------------------- def_mask ------------------------------
+
+subroutine yac_fdef_lmask ( grid_id,    &
+                            nbr_points, &
+                            location,   &
+                            is_valid,   &
+                            mask_id )
+
+  use mo_yac_finterface, dummy => yac_fdef_lmask
+
+  integer, intent(in)  :: grid_id     !< [IN] grid identifier
+  integer, intent(in)  :: nbr_points  !< [IN] number of points
+  integer, intent(in)  :: location    !< [IN] location, one of center/edge/vertex
+  logical, intent(in)  :: is_valid(*) !< [IN] logical mask
+                                      !< false, point is masked out
+                                      !< true, point is valid
+  integer, intent(out) :: mask_id     !< [OUT] mask identifier
+
+  integer :: i
+  integer, allocatable :: int_is_valid(:)
+
+  allocate(int_is_valid(nbr_points))
+
+  do i = 1, nbr_points
+     if ( is_valid(i) ) then
+        int_is_valid(i) = 1
+     else
+        int_is_valid(i) = 0
+     endif
+  enddo
+
+  call yac_cdef_mask ( grid_id,      &
+                       nbr_points,   &
+                       location,     &
+                       int_is_valid, &
+                       mask_id )
+
+end subroutine yac_fdef_lmask
+
+subroutine yac_fdef_imask ( grid_id,    &
+                            nbr_points, &
+                            location,   &
+                            is_valid,   &
+                            mask_id )
+
+  use mo_yac_finterface, dummy => yac_fdef_imask
+
+  integer, intent(in)  :: grid_id     !< [IN] grid identifier
+  integer, intent(in)  :: nbr_points  !< [IN] number of points
+  integer, intent(in)  :: location    !< [IN] location, one of center/edge/vertex
+  integer, intent(in)  :: is_valid(*) !< [IN] logical mask
+                                      !< false, point is masked out
+                                      !< true, point is valid
+  integer, intent(out) :: mask_id     !< [OUT] mask identifier
+
+  call yac_cdef_mask ( grid_id,    &
+                       nbr_points, &
+                       location,   &
+                       is_valid,   &
+                       mask_id )
+
+end subroutine yac_fdef_imask
+
 ! ----------------------------- def_field -------------------------------
 
 subroutine yac_fdef_field ( field_name,    &
@@ -818,6 +884,42 @@ subroutine yac_fdef_field ( field_name,    &
                         field_id )
 
 end subroutine yac_fdef_field
+
+! ----------------------------- def_field_mask---------------------------
+
+subroutine yac_fdef_field_mask ( field_name,    &
+                                 component_id,  &
+                                 grid_id,       &
+                                 point_ids,     &
+                                 mask_ids,      &
+                                 num_pointsets, &
+                                 field_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_field_mask
+
+  !
+  ! Definition of coupling fields
+  !
+  character(len=*), intent (in) :: field_name    !< [IN] short name of the field
+  integer, intent (in)          :: component_id  !< [IN] component identifier
+  integer, intent (in)          :: grid_id       !< [IN] grid identifier
+  integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
+  integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
+  integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
+  integer, intent (out)         :: field_id      !< [OUT] returned field handle
+
+  call yac_check_strlength ( field_name )
+
+  call yac_cdef_field_mask ( TRIM(field_name) // c_null_char, &
+                             component_id,                    &
+                             grid_id,                         &
+                             point_ids,                       &
+                             mask_ids,                        &
+                             num_pointsets,                   &
+                             field_id )
+
+end subroutine yac_fdef_field_mask
 
 ! ---------------------------------- put --------------------------------
 

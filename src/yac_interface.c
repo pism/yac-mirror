@@ -79,12 +79,19 @@ static size_t nbr_defined_grids = 0;
 static size_t list_of_grids_array_size = 0;
 static struct basic_grid ** list_of_grids = NULL;
 
-static size_t nbr_interp_fields = 0;
-static size_t list_of_interp_fields_array_size = 0;
+static size_t nbr_defined_points = 0;
 static struct {
-  struct interp_field * field;
-  struct basic_grid * grid;
-} * list_of_interp_fields = NULL;
+  int default_mask_id, grid_id;
+  enum yac_location location;
+  size_t coordinates_idx;
+} * list_of_points = NULL;
+
+static struct {
+  int grid_id;
+  enum yac_location location;
+  size_t masks_idx;
+} * list_of_masks = NULL;
+static size_t nbr_defined_masks = 0;
 
 static int nbr_defined_fields = 0;
 static int current_field_id_size = 0;
@@ -118,7 +125,8 @@ void yac_cfinalize () {
   /* free memory */
 
   for (int i = 0; i < nbr_defined_fields; ++ i ) {
-    struct coupling_field * cpl_field = yac_unique_id_to_pointer(list_of_field_ids[i]);
+    struct coupling_field * cpl_field =
+      yac_unique_id_to_pointer(list_of_field_ids[i]);
     yac_coupling_field_delete ( cpl_field );
   }
   free(list_of_field_ids);
@@ -139,6 +147,9 @@ void yac_cfinalize () {
     yac_component_delete(list_of_components[i]);
   free(list_of_components);
 
+  free(list_of_points);
+  free(list_of_masks);
+
   /* close MPI */
 
   yac_finalize();
@@ -148,7 +159,8 @@ void yac_cfinalize () {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_datetime ( const char * start_datetime, const char * end_datetime ) {
+void yac_cdef_datetime ( const char * start_datetime,
+                         const char * end_datetime ) {
 
 #ifdef YAC_XML_ENABLED
 
@@ -232,7 +244,9 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
 /* internal routine to serve the Fortran interface */
 
-void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char * comp_name2 ) {
+void yac_get_pair_rootcomm ( MPI_Fint *comm,
+                             const char * comp_name1,
+                             const char * comp_name2 ) {
 #ifdef YAC_XML_ENABLED
   *comm = MPI_Comm_c2f(yac_get_pair_rootcomm_ ( comp_name1, comp_name2 ));
 #else
@@ -242,7 +256,9 @@ void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char
 
 /* c interface routine */
 
-void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const char * comp_name2 ) {
+void yac_cget_pair_rootcomm ( MPI_Comm *comm,
+                              const char * comp_name1,
+                              const char * comp_name2 ) {
 
 #ifdef YAC_XML_ENABLED
   *comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
@@ -276,7 +292,8 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   }
 
   nbr_defined_components++;
-  ENSURE_ARRAY_SIZE(list_of_components, current_components_size, nbr_defined_components);
+  ENSURE_ARRAY_SIZE(
+    list_of_components, current_components_size, nbr_defined_components);
   list_of_components[nbr_defined_components-1] = component;
 }
 
@@ -330,6 +347,20 @@ static size_t get_data_size(
   };
 }
 
+static struct yac_field_data * get_field_data(
+  struct yac_field_data_set * field_data_set, enum yac_location location) {
+
+  switch (location) {
+    case (CELL): return &field_data_set->cell;
+    case (CORNER): return &field_data_set->vertex;
+    case (EDGE): return &field_data_set->edge;
+    default:
+      yac_internal_abort_message(
+        "ERROR(get_field_data): invalid location", __FILE__, __LINE__);
+      return NULL;
+  };
+}
+
 void yac_cdef_points_reg2d ( int const grid_id,
                              int const *nbr_points,
                              int const located,
@@ -337,40 +368,32 @@ void yac_cdef_points_reg2d ( int const grid_id,
                              double const *y_points,
                              int *point_id ) {
 
-  if (nbr_interp_fields > INT_MAX)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_points_reg2d): too many fields", __FILE__, __LINE__);
-
-  ENSURE_ARRAY_SIZE(
-    list_of_interp_fields, list_of_interp_fields_array_size,
-    nbr_interp_fields + 1);
-
-  *point_id = nbr_interp_fields;
-
-  struct interp_field * field =
-    (list_of_interp_fields[nbr_interp_fields].field =
-       xmalloc(1 * sizeof(*(list_of_interp_fields[nbr_interp_fields].field))));
-  struct basic_grid * grid =
-    (list_of_interp_fields[nbr_interp_fields].grid =
-       yac_unique_id_to_pointer(grid_id));
-  ++nbr_interp_fields;
-
   enum yac_location location = yac_get_location(located);
-  size_t num_points = get_data_size(grid, location);
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
+  size_t num_points = get_data_size(grid, location);
   if (((size_t)nbr_points[0] * (size_t)nbr_points[1]) != num_points)
     yac_internal_abort_message(
       "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid",
       __FILE__, __LINE__);
 
-  field->location = location;
-  field->coordinates = xmalloc(num_points * sizeof(*(field->coordinates)));
-  field->mask = NULL;
+  coordinate_pointer coordinates =
+    xmalloc(num_points * sizeof(*coordinates));
+  for (int i = 0, k = 0; i < nbr_points[1]; ++i)
+    for (int j = 0; j < nbr_points[0]; ++j, ++k)
+      LLtoXYZ(x_points[j], y_points[i], coordinates[k]);
 
-  num_points = 0;
-  for (int i = 0; i < nbr_points[1]; ++i)
-    for (int j = 0; j < nbr_points[0]; ++j)
-      LLtoXYZ(x_points[j], y_points[i], field->coordinates[num_points++]);
+  size_t point_idx =
+    yac_field_data_set_add_coordinates_nocpy(
+      &grid->field_data_set, location, coordinates);
+
+  *point_id = (int)nbr_defined_points++;
+  list_of_points =
+    xrealloc(list_of_points, nbr_defined_points * sizeof(*list_of_points));
+  list_of_points[*point_id].default_mask_id = INT_MAX;
+  list_of_points[*point_id].grid_id = grid_id;
+  list_of_points[*point_id].location = location;
+  list_of_points[*point_id].coordinates_idx = point_idx;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -382,86 +405,123 @@ void yac_cdef_points_unstruct ( int const grid_id,
                                 double const *y_points,
                                 int *point_id ) {
 
-  if (nbr_interp_fields > INT_MAX)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_points_unstruct): too many fields", __FILE__, __LINE__);
-
-  ENSURE_ARRAY_SIZE(
-    list_of_interp_fields, list_of_interp_fields_array_size,
-    nbr_interp_fields + 1);
-
-  *point_id = nbr_interp_fields;
-
-  struct interp_field * field =
-    (list_of_interp_fields[nbr_interp_fields].field =
-       xmalloc(1 * sizeof(*(list_of_interp_fields[nbr_interp_fields].field))));
-  struct basic_grid * grid =
-    (list_of_interp_fields[nbr_interp_fields].grid =
-       yac_unique_id_to_pointer(grid_id));
-  ++nbr_interp_fields;
-
   enum yac_location location = yac_get_location(located);
-  size_t num_points = get_data_size(grid, location);
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
-  if ((size_t)nbr_points != num_points)
+  if ((size_t)nbr_points != get_data_size(grid, location))
     yac_internal_abort_message(
       "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid",
       __FILE__, __LINE__);
 
-  field->location = location;
-  field->coordinates = xmalloc(num_points * sizeof(*(field->coordinates)));
-  field->mask = 0;
-
-  num_points = 0;
+  coordinate_pointer coordinates =
+    xmalloc((size_t)nbr_points * sizeof(*coordinates));
   for (int i = 0; i < nbr_points; ++i)
-    LLtoXYZ(x_points[i], y_points[i], field->coordinates[num_points++]);
+    LLtoXYZ(x_points[i], y_points[i], coordinates[i]);
+
+  size_t point_idx =
+    yac_field_data_set_add_coordinates_nocpy(
+      &grid->field_data_set, location, coordinates);
+
+  *point_id = (int)nbr_defined_points++;
+  list_of_points =
+    xrealloc(list_of_points, nbr_defined_points * sizeof(*list_of_points));
+  list_of_points[*point_id].default_mask_id = INT_MAX;
+  list_of_points[*point_id].grid_id = grid_id;
+  list_of_points[*point_id].location = location;
+  list_of_points[*point_id].coordinates_idx = point_idx;
 }
 
 /* ---------------------------------------------------------------------- */
+
+void yac_cdef_mask ( int const grid_id,
+                     int const nbr_points,
+                     int const located,
+                     int const * is_valid,
+                     int *mask_id ) {
+
+  enum yac_location location = yac_get_location(located);
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+
+  if ((size_t)nbr_points != get_data_size(grid, location))
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_mask): nbr_points does not match with grid",
+      __FILE__, __LINE__);
+
+  size_t masks_idx =
+    yac_field_data_set_add_mask(
+      &grid->field_data_set, location, is_valid, (size_t)nbr_points);
+
+  *mask_id = (int)nbr_defined_masks++;
+  list_of_masks =
+    xrealloc(list_of_masks, nbr_defined_masks * sizeof(*list_of_masks));
+  list_of_masks[*mask_id].grid_id = grid_id;
+  list_of_masks[*mask_id].location = location;
+  list_of_masks[*mask_id].masks_idx = masks_idx;
+}
 
 void yac_cset_mask ( int const * is_valid,
                      int points_id ) {
 
-  if ((points_id < 0) || (points_id >= nbr_interp_fields))
+  if ((points_id < 0) || (points_id >= nbr_defined_points))
     yac_internal_abort_message(
-      "ERROR(yac_cdef_mask): invalid points_id", __FILE__, __LINE__);
+      "ERROR(yac_cset_mask): invalid points_id", __FILE__, __LINE__);
 
-  struct basic_grid * grid = list_of_interp_fields[points_id].grid;
-  int ** mask = &(list_of_interp_fields[points_id].field->mask);
-
-  if (*mask != NULL)
+  if (list_of_points[points_id].default_mask_id != INT_MAX)
     yac_internal_abort_message(
-      "ERROR(yac_cdef_mask): mask already defined", __FILE__, __LINE__);
+      "ERROR(yac_cset_mask): default mask has already been set before",
+      __FILE__, __LINE__);
 
-  size_t num_points =
-    get_data_size(grid, list_of_interp_fields[points_id].field->location);
-
-  *mask = xmalloc(num_points * sizeof(**mask));
-  memcpy(*mask, is_valid, num_points * sizeof(**mask));
+  int grid_id = list_of_points[points_id].grid_id;
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  enum yac_location location = list_of_points[points_id].location;
+  yac_cdef_mask(
+    grid_id, get_data_size(grid, location), (int)location, is_valid,
+    &(list_of_points[points_id].default_mask_id));
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_field ( char const * name,
-                      int const component_id,
-                      int const grid_id,
-                      int const * point_ids,
-                      int const num_pointsets,
-                      int * field_id ) {
+void yac_cdef_field_mask ( char const * name,
+                           int const component_id,
+                           int const grid_id,
+                           int const * point_ids,
+                           int const * mask_ids,
+                           int const num_pointsets,
+                           int * field_id ) {
+
+  if (point_ids == NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_field): no point_ids provided", __FILE__, __LINE__);
 
   struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct interp_field * interp_fields =
+    xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
+  for (int i = 0; i < num_pointsets; ++i) {
 
-  struct interp_field * interp_fields = NULL;
+    if (grid_id != list_of_points[point_ids[i]].grid_id)
+      yac_internal_abort_message(
+        "ERROR(yac_cdef_field): grid of point_ids do not match",
+        __FILE__, __LINE__);
 
-  if (point_ids != NULL) {
-    interp_fields = xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
-    for (int i = 0; i < num_pointsets; ++i) {
-      if (grid != list_of_interp_fields[point_ids[i]].grid)
+    if (mask_ids[i] != INT_MAX) {
+      if (list_of_masks[mask_ids[i]].grid_id !=
+          list_of_points[point_ids[i]].grid_id)
         yac_internal_abort_message(
-          "ERROR(yac_cdef_field): grid of point_ids do not match",
-          __FILE__, __LINE__);
-      interp_fields[i] = *(list_of_interp_fields[point_ids[i]].field);
+          "ERROR(yac_cdef_field_mask): "
+          "grid_id of mask and points do not match", __FILE__, __LINE__);
+      if (list_of_masks[mask_ids[i]].location !=
+          list_of_points[point_ids[i]].location)
+        yac_internal_abort_message(
+          "ERROR(yac_cdef_field_mask): "
+          "location of mask and points do not match", __FILE__, __LINE__);
     }
+
+    interp_fields[i].location =
+      list_of_points[point_ids[i]].location;
+    interp_fields[i].coordinates_idx =
+      list_of_points[point_ids[i]].coordinates_idx;
+    interp_fields[i].masks_idx =
+      (mask_ids[i] != INT_MAX)?list_of_masks[mask_ids[i]].masks_idx:SIZE_MAX;
   }
 
   struct coupling_field * cpl_field =
@@ -472,8 +532,31 @@ void yac_cdef_field ( char const * name,
   *field_id = yac_pointer_to_unique_id(cpl_field);
 
   nbr_defined_fields++;
-  ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
+  ENSURE_ARRAY_SIZE(
+    list_of_field_ids, current_field_id_size, nbr_defined_fields);
   list_of_field_ids[nbr_defined_fields-1] = *field_id;
+}
+
+void yac_cdef_field ( char const * name,
+                      int const component_id,
+                      int const grid_id,
+                      int const * point_ids,
+                      int const num_pointsets,
+                      int * field_id ) {
+
+  if (point_ids == NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_field): no point_ids provided", __FILE__, __LINE__);
+
+  int * mask_ids = xmalloc((size_t)num_pointsets * sizeof(*mask_ids));
+
+  for (int i = 0; i < num_pointsets; ++i)
+    mask_ids[i] = list_of_points[point_ids[i]].default_mask_id;
+
+  yac_cdef_field_mask (
+    name, component_id, grid_id, point_ids, mask_ids, num_pointsets, field_id );
+
+  free(mask_ids);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -649,7 +732,8 @@ void yac_cput_ptr_ ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  size_t num_interp_fields = yac_coupling_field_get_num_interp_fields(cpl_field);
+  size_t num_interp_fields =
+    yac_coupling_field_get_num_interp_fields(cpl_field);
 
   size_t * num_points = xmalloc(num_interp_fields * sizeof(*num_points));
 
@@ -698,14 +782,15 @@ void yac_cput ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  size_t num_interp_fields = yac_coupling_field_get_num_interp_fields(cpl_field);
+  size_t num_interp_fields =
+    yac_coupling_field_get_num_interp_fields(cpl_field);
   unsigned * num_points = NULL;
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
 
-  for (unsigned put_idx = 0; put_idx < yac_get_coupling_field_num_puts(cpl_field);
-       ++put_idx) {
+  for (unsigned put_idx = 0;
+       put_idx < yac_get_coupling_field_num_puts(cpl_field); ++put_idx) {
 
     /* ------------------------------------------------------------------
        Check for restart and coupling events
@@ -797,7 +882,8 @@ void yac_cput ( int const field_id,
       yac_get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
 
     int time_accumulation_count =
-      yac_get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
+      yac_get_coupling_field_put_op_time_accumulation_count(
+        cpl_field, put_idx);
 
     time_accumulation_count++;
 
@@ -842,7 +928,8 @@ void yac_cput ( int const field_id,
      -------------------------------------------------------------------- */
 
     yac_init_coupling_field_put_op_send_field_acc(cpl_field, put_idx, 0.0);
-    yac_set_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx, 0);
+    yac_set_coupling_field_put_op_time_accumulation_count(
+      cpl_field, put_idx, 0);
 
   }
 
@@ -888,7 +975,8 @@ void yac_cget_nbr_fields ( int *nbr_fields ) {
 
 void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
   if ( nbr_fields != nbr_defined_fields )
-    yac_internal_abort_message ( "ERROR: nbr of fields does not match.", __FILE__, __LINE__ );
+    yac_internal_abort_message(
+      "ERROR: nbr of fields does not match.", __FILE__, __LINE__);
   for ( int i = 0; i < nbr_defined_fields; ++i )
     field_ids[i] = list_of_field_ids[i];
   return;
@@ -902,7 +990,8 @@ void yac_cget_field_id_from_name ( const char *field_name,
   int i;
 
   for ( i = 0; i < nbr_defined_fields; ++i ) {
-    struct coupling_field * field = yac_unique_id_to_pointer(list_of_field_ids[i]);
+    struct coupling_field * field =
+      yac_unique_id_to_pointer(list_of_field_ids[i]);
     if ( !strcmp(yac_get_coupling_field_name(field),field_name) ) {
       *field_id = list_of_field_ids[i];
       break;
@@ -910,7 +999,8 @@ void yac_cget_field_id_from_name ( const char *field_name,
   }
 
   if ( i == nbr_defined_fields )
-    yac_internal_abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
+    yac_internal_abort_message(
+      "ERROR: no matching field name!", __FILE__, __LINE__);
 
 }
 
@@ -923,7 +1013,8 @@ void yac_cget_field_name_from_id ( int field_id,
   field = yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
-    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message(
+      "ERROR: field ID not defined!", __FILE__, __LINE__);
 
   strcpy(field_name,yac_get_coupling_field_name(field));
 
@@ -938,7 +1029,8 @@ void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
   field = yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
-    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message(
+      "ERROR: field ID not defined!", __FILE__, __LINE__);
 
   *role = yac_get_coupling_field_exchange_type(field);
 
@@ -980,13 +1072,14 @@ void yac_cget_coupling_timestep_id ( int field_id,
   int event_id;
 
   if ( field == NULL )
-    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message(
+      "ERROR: field ID not defined!", __FILE__, __LINE__);
 
   int role = yac_get_coupling_field_exchange_type(field);
 
   if ( role == SOURCE )
-    for (unsigned put_idx = 0; put_idx < yac_get_coupling_field_num_puts(field);
-         ++put_idx)
+    for (unsigned put_idx = 0;
+         put_idx < yac_get_coupling_field_num_puts(field); ++put_idx)
       event_id = yac_get_coupling_field_put_op_event_id(field, put_idx);
 
   else if ( role == TARGET )
@@ -995,7 +1088,8 @@ void yac_cget_coupling_timestep_id ( int field_id,
   char my_string[MAX_TIMEDELTA_STR_LEN];
 
   if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string,yac_get_event_coupling_timestep(event_id,my_string));
+    strcpy(timestep_string,
+           yac_get_event_coupling_timestep(event_id,my_string));
 
   return;
 }
@@ -1021,13 +1115,14 @@ void yac_cget_model_timestep_id ( int field_id,
   int event_id;
 
   if ( field == NULL )
-    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message(
+      "ERROR: field ID not defined!", __FILE__, __LINE__);
 
   int role = yac_get_coupling_field_exchange_type(field);
 
   if ( role == SOURCE )
-    for (unsigned put_idx = 0; put_idx < yac_get_coupling_field_num_puts(field);
-         ++put_idx)
+    for (unsigned put_idx = 0;
+         put_idx < yac_get_coupling_field_num_puts(field); ++put_idx)
       event_id = yac_get_coupling_field_put_op_event_id(field, put_idx);
 
   else if ( role == TARGET )
@@ -1062,10 +1157,12 @@ void yac_cdef_grid_reg2d(
   grid->data =
     yac_generate_basic_grid_data_reg_2d(
       nbr_vertices_size_t, cyclic, x_vertices, y_vertices);
+  grid->field_data_set = yac_field_data_set_init();
   *grid_id = yac_pointer_to_unique_id(grid);
 
   nbr_defined_grids++;
-  ENSURE_ARRAY_SIZE(list_of_grids, list_of_grids_array_size, nbr_defined_grids);
+  ENSURE_ARRAY_SIZE(
+    list_of_grids, list_of_grids_array_size, nbr_defined_grids);
   list_of_grids[nbr_defined_grids-1] = grid;
 }
 
@@ -1089,10 +1186,12 @@ void yac_cdef_grid_unstruct(
     yac_generate_basic_grid_data_unstruct(
       (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);
+  grid->field_data_set = yac_field_data_set_init();
   *grid_id = yac_pointer_to_unique_id(grid);
 
   nbr_defined_grids++;
-  ENSURE_ARRAY_SIZE(list_of_grids, list_of_grids_array_size, nbr_defined_grids);
+  ENSURE_ARRAY_SIZE(
+    list_of_grids, list_of_grids_array_size, nbr_defined_grids);
   list_of_grids[nbr_defined_grids-1] = grid;
 }
 
@@ -1179,8 +1278,9 @@ size_t yac_get_grid_size ( int located,
 
 size_t yac_get_points_size ( int points_id  ) {
 
-  struct interp_field * field = list_of_interp_fields[points_id].field;
-  struct basic_grid * grid = list_of_interp_fields[points_id].grid;
+  int grid_id = list_of_points[points_id].grid_id;
+  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  enum yac_location location = list_of_points[points_id].location;
 
-  return get_data_size(grid, field->location);
+  return get_data_size(grid, location);
 }

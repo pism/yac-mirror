@@ -179,18 +179,21 @@ int main(int argc, char *argv[]) {
         tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo):
       &basic_grid_data_empty;
 
+  struct yac_field_data_set src_field_data_set = yac_field_data_set_init();
+  struct yac_field_data_set tgt_field_data_set = yac_field_data_set_init();
+
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
-      src_grid_data, source_grid_id,
-      tgt_grid_data, target_grid_id, MPI_COMM_WORLD);
+      src_grid_data, source_grid_id, src_field_data_set,
+      tgt_grid_data, target_grid_id, tgt_field_data_set, MPI_COMM_WORLD);
 
   { // test interpolation
 
     struct interp_field src_fields[] =
-      {{.location = CORNER, .coordinates = NULL, .mask = NULL}};
+      {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct interp_field tgt_field =
-      {.location = CORNER, .coordinates = NULL, .mask = NULL};
+      {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, source_grid_id, target_grid_id,
@@ -293,6 +296,8 @@ int main(int argc, char *argv[]) {
   // cleanup
   //--------
 
+  yac_field_data_set_free(src_field_data_set);
+  yac_field_data_set_free(tgt_field_data_set);
   yac_dist_grid_pair_delete(grid_pair);
   if (is_source) yac_basic_grid_data_delete(src_grid_data);
   if (is_target) yac_basic_grid_data_delete(tgt_grid_data);

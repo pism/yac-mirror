@@ -127,9 +127,13 @@ int main(void) {
         }
       }
 
+      struct yac_field_data_set field_data_set[2] =
+        {yac_field_data_set_init(), yac_field_data_set_init()};
+
       struct dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(
-          grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
+          grids[0], grid_ids[0], field_data_set[0],
+          grids[1], grid_ids[1], field_data_set[1], MPI_COMM_WORLD);
 
       for (int i = 0; i < 2; ++i) {
 
@@ -164,7 +168,10 @@ int main(void) {
           // test yac_dist_grid_get_local_unmasked_points
           size_t * indices, count;
           yac_dist_grid_get_local_unmasked_points(
-            dist_grid, locations[j], NULL, &indices, &count);
+            dist_grid, (struct interp_field){.location = locations[j],
+                                             .coordinates_idx = SIZE_MAX,
+                                             .masks_idx = SIZE_MAX},
+            &indices, &count);
 
           if (count != local_count)
             PUT_ERR("error in yac_dist_grid_get_local_unmasked_points\n");
@@ -240,12 +247,16 @@ int main(void) {
           coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
           local_start[comm_rank], local_count[comm_rank], with_halo);
 
+      struct yac_field_data_set field_data_set[2] =
+        {yac_field_data_set_init(), yac_field_data_set_init()};
+
       int grid_ids[2] = {0, 1};
 
       struct dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(
-          grid_data, grid_ids[is_tgt],
-          &basic_grid_data_empty, grid_ids[is_tgt^1], comm);
+          grid_data, grid_ids[is_tgt], field_data_set[is_tgt],
+          &basic_grid_data_empty, grid_ids[is_tgt^1], field_data_set[is_tgt^1],
+          comm);
 
       // check basic grid data of local part of the grid
       {

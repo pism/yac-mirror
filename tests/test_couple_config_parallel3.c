@@ -157,14 +157,17 @@ int main (void) {
       grid[i].data.core_cell_mask = TO_POINTER(cell_core_mask);
       grid[i].data.core_vertex_mask = TO_POINTER(corner_core_mask);
       grid[i].data.core_edge_mask = TO_POINTER(edge_core_mask);
+      grid[i].field_data_set = yac_field_data_set_init();
+      yac_field_data_set_add_coordinates_nocpy(
+        &(grid[i].field_data_set), CORNER, NULL);
     }
 
     struct interp_field interp_fields[2];
 
     for (unsigned i = 0; i < 2; ++i) {
       interp_fields[i].location = CORNER;
-      interp_fields[i].coordinates = grid[i].data.vertex_coordinates;
-      interp_fields[i].mask = NULL;
+      interp_fields[i].coordinates_idx = 0;
+      interp_fields[i].masks_idx = SIZE_MAX;
     }
 
     char field_name[2][2][2][1024];
@@ -207,6 +210,7 @@ int main (void) {
 
     for (unsigned i = 0; i < 2; ++i) {
       yac_basic_grid_data_free(grid[i].data);
+      yac_field_data_set_free(grid[i].field_data_set);
       yac_component_delete(components[i]);
     }
 
@@ -216,7 +220,7 @@ int main (void) {
   }
 
   yac_finalize();
-
+  xt_finalize();
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   if (rank == 0) unlink(xml_config_filename);

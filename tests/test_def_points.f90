@@ -146,7 +146,7 @@ program test_def_points
   x_points(2) =   0.0
   y_points(2) =  -0.5
 
-  point_id = 99
+  point_id = -99
 
   call yac_fdef_points ( grid_id, &
                          nbr_points,   &
@@ -156,7 +156,7 @@ program test_def_points
                          point_id )
      
 #ifdef VERBOSE
-  print *, ' def_points returned point_id ', grid_id
+  print *, ' def_points returned point_id ', point_id
 #endif
   call test ( point_id /= -99 )
 

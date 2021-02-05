@@ -78,6 +78,23 @@ enum yac_location {
 
 typedef size_t (* size_t_2_pointer)[2];
 
+struct yac_field_data {
+  int ** masks;
+  size_t masks_count;
+  coordinate_pointer * coordinates;
+  size_t coordinates_count;
+};
+
+struct yac_field_data_set {
+  struct yac_field_data cell, vertex, edge;
+};
+
+struct interp_field {
+  enum yac_location location;
+  size_t coordinates_idx;
+  size_t masks_idx;
+};
+
 struct basic_grid_data {
   coordinate_pointer vertex_coordinates;
   yac_int * cell_ids;
@@ -106,6 +123,7 @@ struct basic_grid_data {
 
 struct basic_grid {
   char * name;
+  struct yac_field_data_set field_data_set;
   struct basic_grid_data data;
 };
 
@@ -136,6 +154,12 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
 void yac_basic_grid_data_get_cell(
   struct basic_grid_data * grid, size_t cell_idx, struct grid_cell * cell);
 
+coordinate_pointer yac_basic_grid_get_field_coordinates(
+  struct basic_grid * grid, struct interp_field field);
+
+int const * yac_basic_grid_get_field_mask(
+  struct basic_grid * grid, struct interp_field field);
+
 void yac_basic_grid_free(struct basic_grid grid);
 
 void yac_basic_grid_data_free(struct basic_grid_data grid);
@@ -143,6 +167,22 @@ void yac_basic_grid_data_free(struct basic_grid_data grid);
 enum yac_location yac_str2loc(char const * location);
 char const * yac_loc2str(enum yac_location location);
 enum yac_location yac_get_location(int const location);
+
+struct yac_field_data_set yac_field_data_set_init();
+size_t yac_field_data_set_add_mask(
+  struct yac_field_data_set * field_data_set,
+  enum yac_location location, int const * mask, size_t count);
+size_t yac_field_data_set_add_coordinates(
+  struct yac_field_data_set * field_data_set,
+  enum yac_location location, coordinate_pointer coordinates,
+  size_t count);
+size_t yac_field_data_set_add_mask_nocpy(
+  struct yac_field_data_set * field_data_set,
+  enum yac_location location, int const * mask);
+size_t yac_field_data_set_add_coordinates_nocpy(
+  struct yac_field_data_set * field_data_set,
+  enum yac_location location, coordinate_pointer coordinates);
+void yac_field_data_set_free(struct yac_field_data_set field_data_set);
 
 #endif // GRID_H
 

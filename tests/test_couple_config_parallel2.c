@@ -180,8 +180,10 @@ int main (void) {
       check_do_search_key[i]);
   }
 
-  for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config) {
-    for (unsigned src_config = 0; src_config < 6; ++src_config) {
+  /*for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config)*/ {
+    unsigned tgt_config = 1;
+    /*for (unsigned src_config = 0; src_config < 6; ++src_config)*/ {
+      unsigned src_config  = 1;
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 2; ++j)
@@ -268,14 +270,17 @@ int main (void) {
           grid[j][i].data.vertex_ids = TO_POINTER(global_corner_ids);
           grid[j][i].data.core_cell_mask = TO_POINTER(cell_core_mask);
           grid[j][i].data.core_vertex_mask = TO_POINTER(corner_core_mask);
+          grid[j][i].field_data_set = yac_field_data_set_init();
+          yac_field_data_set_add_coordinates_nocpy(
+            &(grid[j][i].field_data_set), CORNER, NULL);
         }
       }
 
       struct interp_field interp_fields[4];
       for (unsigned i = 0; i < 4; ++i) {
         interp_fields[i].location = CORNER;
-        interp_fields[i].coordinates = grid[0][i].data.vertex_coordinates;
-        interp_fields[i].mask = NULL;
+        interp_fields[i].coordinates_idx = 0;
+        interp_fields[i].masks_idx = SIZE_MAX;
       }
 
       char field_name_in[8][1024], field_name_out[8][1024];
@@ -331,6 +336,9 @@ int main (void) {
       for (unsigned i = 0; i < 4; ++i)
         for (unsigned j = 0; j < 2; ++j)
           yac_basic_grid_data_free(grid[j][i].data);
+      for (unsigned i = 0; i < 4; ++i)
+        for (unsigned j = 0; j < 2; ++j)
+          yac_field_data_set_free(grid[j][i].field_data_set);
       yac_component_delete(component);
 
       yac_xml_destroy_config_xml();
@@ -340,7 +348,7 @@ int main (void) {
   }
 
   yac_finalize();
-
+  xt_finalize();
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   if (rank == 0) unlink(xml_config_filename);

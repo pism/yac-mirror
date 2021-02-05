@@ -156,7 +156,8 @@ SUBROUTINE dummy_atmosphere ( )
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
        &                       yac_fset_core_mask, yac_fset_mask,           &
-       &                       yac_fdef_field, yac_fsearch,                 &
+       &                       yac_fdef_mask, yac_fdef_field,               &
+       &                       yac_fdef_field_mask, yac_fsearch,            &
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
        &                       yac_fget_field_ids, yac_fget_model_timestep, &
        &                       yac_fget_coupling_timestep,                  &
@@ -265,6 +266,13 @@ SUBROUTINE dummy_atmosphere ( )
      cell_mask(i) = 1
   ENDDO
 
+  CALL yac_fdef_mask(       &
+       & grid_id,           &
+       & nbr_cells,         &
+       & YAC_LOCATION_CELL, &
+       & cell_mask,         &
+       cell_mask_ids(1) );
+
   CALL yac_fset_mask ( &
        & cell_mask,    &
        & cell_point_ids(1) )
@@ -284,12 +292,23 @@ SUBROUTINE dummy_atmosphere ( )
 
   ALLOCATE(field_id(no_of_fields))
 
-  DO i = 1, no_of_fields
+  DO i = 1, no_of_fields/2
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
           & grid_id,        &
           & cell_point_ids, &
+          & 1,              &
+          & field_id(i) )
+  ENDDO
+
+  DO i = no_of_fields/2+1, no_of_fields
+     CALL yac_fdef_field_mask (  &
+          & field_name(i),  &
+          & comp_id,        &
+          & grid_id,        &
+          & cell_point_ids, &
+          & cell_mask_ids,  &
           & 1,              &
           & field_id(i) )
   ENDDO
@@ -491,7 +510,8 @@ SUBROUTINE dummy_ocean ( )
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
        &                       yac_fset_core_mask, yac_fset_mask,           &
-       &                       yac_fdef_field, yac_fsearch,                 &
+       &                       yac_fdef_mask, yac_fsearch,                  &
+       &                       yac_fdef_field, yac_fdef_field_mask,         &
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
        &                       yac_fget_field_ids, yac_redirstdout,         &
        &                       YAC_LOCATION_CELL
@@ -594,6 +614,13 @@ SUBROUTINE dummy_ocean ( )
      cell_mask(i) = 1
   ENDDO
 
+  CALL yac_fdef_mask(       &
+       & grid_id,           &
+       & nbr_cells,         &
+       & YAC_LOCATION_CELL, &
+       & cell_mask,         &
+       cell_mask_ids(1) );
+
   CALL yac_fset_mask ( &
        & cell_mask,    &
        & cell_point_ids(1) )
@@ -613,12 +640,23 @@ SUBROUTINE dummy_ocean ( )
 
   ALLOCATE(field_id(no_of_fields))
 
-  DO i = 1, no_of_fields
+  DO i = 1, no_of_fields/2
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
           & grid_id,        &
           & cell_point_ids, &
+          & 1,              &
+          & field_id(i) )
+  ENDDO
+
+  DO i = no_of_fields/2+1, no_of_fields
+     CALL yac_fdef_field_mask (  &
+          & field_name(i),  &
+          & comp_id,        &
+          & grid_id,        &
+          & cell_point_ids, &
+          & cell_mask_ids,  &
           & 1,              &
           & field_id(i) )
   ENDDO

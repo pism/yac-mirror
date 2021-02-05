@@ -53,6 +53,7 @@
 #define FIELDS_H
 
 #include "grid.h"
+#include "dist_grid.h"
 #include "interp_grid.h"
 
 // general coupling field struct
@@ -137,6 +138,14 @@ struct basic_grid * yac_coupling_field_get_basic_grid(
 enum yac_location
 yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx);
+
+/**
+ * gets the field_data_set of the grid associated to the coupling field
+ * @param[in] field
+ * @return field data of the grid associated with the coupling field
+ */
+struct yac_field_data_set yac_coupling_field_get_field_data_set(
+  struct coupling_field * field);
 
 /**
  * gets the interpolation fields of the coupling field

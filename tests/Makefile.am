@@ -37,6 +37,7 @@ test_SCRIPTS_ =                                             \
         test_def_comps.sh                                   \
         test_def_datetime.sh                                \
         test_def_grid.sh                                    \
+        test_def_mask.sh                                    \
         test_def_points.sh                                  \
         test_dist_grid_pair_parallel.sh                     \
         test_interp_grid_parallel.sh                        \
@@ -70,6 +71,7 @@ check_PROGRAMS +=                      \
         test_def_comps.x               \
         test_def_datetime.x            \
         test_def_grid.x                \
+        test_def_mask.x                \
         test_def_points.x              \
         test_init_final.x              \
         test_version.x
@@ -163,6 +165,7 @@ $(utest_mod): utest.$(OBJEXT)
 test_def_comps.$(OBJEXT)      \
 test_def_datetime.$(OBJEXT)   \
 test_def_grid.$(OBJEXT)       \
+test_def_mask.$(OBJEXT)     \
 test_def_points.$(OBJEXT)     \
 test_dummy_coupling.$(OBJEXT) \
 test_init_final.$(OBJEXT)     \
@@ -199,6 +202,9 @@ test_def_datetime_x_SOURCES = test_def_datetime.f90 utest.f90 test_macros.inc
 
 test_def_grid_x_LDADD = $(FCLDADD)
 test_def_grid_x_SOURCES = test_def_grid.f90 utest.f90 test_macros.inc
+
+test_def_mask_x_LDADD = $(FCLDADD)
+test_def_mask_x_SOURCES = test_def_mask.f90 utest.f90 test_macros.inc
 
 test_def_points_x_LDADD = $(FCLDADD)
 test_def_points_x_SOURCES = test_def_points.f90 utest.f90 test_macros.inc
