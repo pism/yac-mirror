@@ -208,9 +208,11 @@ void yac_compute_concave_overlap_info (size_t N,
   }
 
   if ( target_node_xyz == NULL )
-    yac_internal_abort_message("ERROR: missing target point coordinates "
-                               "(x_coordinates == NULL || y_coordinates == NULL)",
-                               __FILE__ , __LINE__);
+    yac_internal_abort_message(
+      "ERROR(yac_compute_concave_overlap_info): "
+      "missing target cell centers (required for "
+      "cells with more than 3 corners; lon-lat cells are an exception",
+      __FILE__ , __LINE__);
 
   struct grid_cell target_partial_cell =
     {.coordinates_xyz = (double[3][3]){{-1}},
