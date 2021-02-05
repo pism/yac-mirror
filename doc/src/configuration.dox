@@ -59,12 +59,12 @@ LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.1/lib"
 
 
 
-\section macOS macOS 10.15 (Catalina) (gcc 10.2.0, Open MPI 4.0.1, netcdf 4.7.4)
+\section macOS macOS 10.15 (Catalina) (gcc 10.2.0, Open MPI 4.1.0, netcdf 4.7.4)
 
 YAXT installation with
 
 \code
-./configure MPI_LAUNCH=/opt/local/bin/mpirun --prefix=<path_to_yaxt> --without-regard-for-quality --disable-shared
+./configure MPI_LAUNCH="/opt/local/bin/mpirun --map-by socket:OVERSUBSCRIBE" --prefix=<path_to_yaxt> --disable-shared
 make -j 4
 make install
 \endcode
