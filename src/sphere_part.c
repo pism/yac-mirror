@@ -516,7 +516,7 @@ static inline int compare_points_int32_coord(
 static struct point_id_xyz *
   get_unique_points(
     size_t * num_points, coordinate_pointer coordinates_xyz,
-    yac_int const * ids, int * mask) {
+    yac_int const * ids, int const * mask) {
 
   struct point_id_xyz_int32 * points_int32 =
     xmalloc(*num_points * sizeof(*points_int32));
@@ -614,7 +614,7 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
 
 struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
   size_t num_points, coordinate_pointer coordinates_xyz,
-  yac_int const * ids, int * mask) {
+  yac_int const * ids, int const * mask) {
 
   if (num_points == 0) return NULL;
 
