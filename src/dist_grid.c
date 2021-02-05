@@ -6458,31 +6458,29 @@ void yac_dist_grid_pair_get_aux_grid(
 
   // get aux cells for all unique vertices
   int * num_cells_per_vertex =
-    xcalloc(grid->num_total_vertices, sizeof(*num_cells_per_vertex));
+    xcalloc(num_unique_vertices, sizeof(*num_cells_per_vertex));
   yac_dist_grid_pair_get_aux_grid_cells(
     grid_pair, grid_id, unique_vertices, num_unique_vertices,
     vertex_to_cell, num_cells_per_vertex, field);
 
-  for (size_t i = 0, j = num_unique_vertices - 1;
-       i < num_unique_vertices; ++i, --j) {
-    size_t unique_vertex = unique_vertices[j];
+  int * grid_num_cells_per_vertex =
+    xcalloc(grid->num_total_vertices, sizeof(*grid_num_cells_per_vertex));
 
-    if (unique_vertex != j) {
-      num_cells_per_vertex[unique_vertices[j]] = num_cells_per_vertex[j];
-      num_cells_per_vertex[j] = 0;
-    }
-  }
+  for (size_t i = 0; i < num_unique_vertices; ++i)
+    grid_num_cells_per_vertex[unique_vertices[i]] =
+      num_cells_per_vertex[i];
+  free(num_cells_per_vertex);
   free(unique_vertices);
 
   size_t * vertex_to_cell_offsets =
     xmalloc(grid->num_total_vertices * sizeof(*vertex_to_cell_offsets));
   for (size_t i = 0, offset = 0; i < grid->num_total_vertices; ++i) {
     vertex_to_cell_offsets[i] = offset;
-    offset += num_cells_per_vertex[i];
+    offset += grid_num_cells_per_vertex[i];
   }
 
   *vertex_to_cell_offsets_ = vertex_to_cell_offsets;
-  *num_cells_per_vertex_ = num_cells_per_vertex;
+  *num_cells_per_vertex_ = grid_num_cells_per_vertex;
 }
 
 static void relocate_points(
