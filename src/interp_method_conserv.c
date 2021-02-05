@@ -237,7 +237,8 @@ static int compute_1st_order_weights(
   double * area = weights;
   yac_compute_concave_overlap_areas(
     src_count, src_grid_cell_buffer, tgt_grid_cell_buffer,
-    (double*)(tgt_field_coords[tgt_cell]), area);
+    (tgt_field_coords!=NULL)?(double*)(tgt_field_coords[tgt_cell]):NULL,
+    area);
 
   size_t num_valid_weights = 0;
   for (size_t i = 0; i < src_count; ++i) {
@@ -744,7 +745,8 @@ static void compute_super_cells(
       double barycenter[3];
       yac_compute_concave_overlap_info(
         1, &src_grid_cell, tgt_grid_cell,
-        (double*)(tgt_field_coords[curr_tgt_cell]), &super_cell_area,
+        (tgt_field_coords!=NULL)?
+          (double*)(tgt_field_coords[curr_tgt_cell]):NULL, &super_cell_area,
         &barycenter);
 
       // if there is an overlap between the current source and target cell
