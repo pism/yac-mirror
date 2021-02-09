@@ -10,11 +10,13 @@ AC_CONFIG_HEADERS([src/config.h])
 dnl Generate the public config header and avoid C-style block comments in
 dnl it to safely include it into a Fortran source file:
 AC_CONFIG_HEADERS([src/yac_config.h],
-[sed 's%/\*.*\*/%%g' "$ac_file" > "$tmp/yac_config.h" || dnl
+  [AS_IF([test x"$acx_cv_fc_pp_comments" != xyes],
+     [sed 's%/\*.*\*/%%g' "$ac_file" > "$tmp/yac_config.h" || dnl
 AC_MSG_ERROR([could not postprocess $ac_file])
-rm -f "$ac_file"
-mv "$tmp/yac_config.h" "$ac_file" || dnl
-AC_MSG_ERROR([could not postprocess $ac_file])])
+      rm -f "$ac_file"
+      mv "$tmp/yac_config.h" "$ac_file" || dnl
+AC_MSG_ERROR([could not postprocess $ac_file])])],
+  [acx_cv_fc_pp_comments=$acx_cv_fc_pp_comments])
 dnl Prevent yac_config from overriding macros defined in config.h when both
 dnl headers are included:
 AC_DEFINE([YAC_CONFIG_H], [], [do not include yac_config.h])
@@ -55,6 +57,7 @@ ACX_FC_MODULE_IN_FLAG([AC_SUBST([FCMODINC], ["$acx_cv_fc_module_in_flag"])])
 ACX_FC_INCLUDE_FLAG([AC_SUBST([FCINC], ["$acx_cv_fc_ftn_include_flag"])])
 ACX_FC_INCLUDE_FLAG_PP([AC_SUBST([FCPPINC], ["$acx_cv_fc_pp_include_flag"])])
 ACX_FC_MODULE_CHECK([ISO_C_BINDING])
+ACX_FC_PP_COMMENTS([], [:])
 AC_LANG_POP([Fortran])
 
 dnl Tests for static library generation tools:
