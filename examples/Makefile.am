@@ -22,8 +22,12 @@ noinst_PROGRAMS =              \
         toy_reg2d_ocn.x        \
         toy_scrip.x            \
         toy_woa_ocn.x          \
-        generate_OASIS_mask_file.x \
         yac_ioserver.x
+
+if HAVE_NETCDF
+noinst_PROGRAMS +=                 \
+        generate_OASIS_mask_file.x
+endif
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 	$(XML2_CFLAGS) \
