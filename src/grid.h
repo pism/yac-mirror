@@ -95,8 +95,6 @@ struct interp_field {
   size_t masks_idx;
 };
 
-extern struct basic_grid_data basic_grid_data_empty;
-
 struct basic_grid_data {
   coordinate_pointer vertex_coordinates;
   yac_int * cell_ids;

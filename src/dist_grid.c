@@ -3307,31 +3307,6 @@ void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair) {
   free(grid_pair);
 }
 
-void yac_basic_grid_data_delete(struct basic_grid_data * grid) {
-
-  if (grid == &basic_grid_data_empty) return;
-
-  free(grid->vertex_coordinates);
-  free(grid->cell_ids);
-  free(grid->vertex_ids);
-  free(grid->edge_ids);
-  free(grid->core_cell_mask);
-  free(grid->core_vertex_mask);
-  free(grid->core_edge_mask);
-  free(grid->num_vertices_per_cell);
-  free(grid->num_cells_per_vertex);
-  free(grid->cell_to_vertex);
-  free(grid->cell_to_vertex_offsets);
-  free(grid->cell_to_edge);
-  if (grid->cell_to_vertex_offsets != grid->cell_to_edge_offsets)
-    free(grid->cell_to_edge_offsets);
-  free(grid->vertex_to_cell);
-  free(grid->vertex_to_cell_offsets);
-  free(grid->edge_to_vertex);
-  free(grid->edge_type);
-  free(grid);
-}
-
 static int coord_in_cell(double coord[3], struct dist_grid * grid,
                          size_t cell_idx, struct grid_cell * buffer_cell) {
 
