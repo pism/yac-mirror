@@ -864,9 +864,6 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     memcpy(cell_field_coords[i], cell_coords[grid_data->cell_ids[i]],
            3 * sizeof(double));
 
-  struct yac_field_data_set local_field_data_set = yac_field_data_set_init();
-  struct yac_field_data_set remote_field_data_set = yac_field_data_set_init();
-
   yac_basic_grid_add_mask_nocpy(grid, CORNER, corner_mask);
   yac_basic_grid_add_mask_nocpy(grid, CELL, cell_mask);
   yac_basic_grid_add_coordinates_nocpy(grid, CELL, cell_field_coords);

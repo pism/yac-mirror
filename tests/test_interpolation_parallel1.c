@@ -162,9 +162,6 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
       local_start[my_source_rank], local_count[my_source_rank], with_halo);
   struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", *grid_data);
 
-  struct yac_field_data_set src_field_data_set = yac_field_data_set_init();
-  struct yac_field_data_set tgt_field_data_set = yac_field_data_set_init();
-
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
       grid, grid_id_src, NULL, grid_id_tgt, MPI_COMM_WORLD);

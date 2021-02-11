@@ -331,20 +331,6 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
-static struct yac_field_data * get_field_data(
-  struct yac_field_data_set * field_data_set, enum yac_location location) {
-
-  switch (location) {
-    case (CELL): return &field_data_set->cell;
-    case (CORNER): return &field_data_set->vertex;
-    case (EDGE): return &field_data_set->edge;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_field_data): invalid location", __FILE__, __LINE__);
-      return NULL;
-  };
-}
-
 void yac_cdef_points_reg2d ( int const grid_id,
                              int const *nbr_points,
                              int const located,

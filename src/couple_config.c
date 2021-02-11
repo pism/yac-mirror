@@ -1399,19 +1399,6 @@ static struct interp_field get_interp_field_from_coupling_field(
   }
 }
 
-static void field_data_free(struct yac_field_data field_data) {
-
-  // we do not delete the actual masks and coordinates here
-  free(field_data.masks);
-  free(field_data.coordinates);
-}
-
-static void field_data_set_free(struct yac_field_data_set field_data_set) {
-  field_data_free(field_data_set.cell);
-  field_data_free(field_data_set.vertex);
-  field_data_free(field_data_set.edge);
-}
-
 static void generate_interpolations(
   unsigned num_components, struct component * components[num_components],
   unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
