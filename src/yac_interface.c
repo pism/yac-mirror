@@ -77,7 +77,7 @@ static struct component ** list_of_components = NULL;
 
 static size_t nbr_defined_grids = 0;
 static size_t list_of_grids_array_size = 0;
-static struct basic_grid ** list_of_grids = NULL;
+static struct yac_basic_grid ** list_of_grids = NULL;
 
 static size_t nbr_defined_points = 0;
 static struct {
@@ -134,10 +134,8 @@ void yac_cfinalize () {
   current_field_id_size = 0;
   list_of_field_ids = NULL;
 
-  for (int i = 0; i < nbr_defined_grids; ++ i) {
-    yac_basic_grid_free(*(list_of_grids[i]));
-    free(list_of_grids[i]);
-  }
+  for (int i = 0; i < nbr_defined_grids; ++ i)
+    yac_basic_grid_delete(list_of_grids[i]);
   free(list_of_grids);
   nbr_defined_grids = 0;
   list_of_grids_array_size = 0;
@@ -333,20 +331,6 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
-static size_t get_data_size(
-  struct basic_grid * grid, enum yac_location location) {
-
-  switch (location) {
-    case (CELL): return grid->data.num_cells;
-    case (CORNER): return grid->data.num_vertices;
-    case (EDGE): return grid->data.num_edges;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_data_size): invalid location", __FILE__, __LINE__);
-      return SIZE_MAX;
-  };
-}
-
 static struct yac_field_data * get_field_data(
   struct yac_field_data_set * field_data_set, enum yac_location location) {
 
@@ -369,9 +353,9 @@ void yac_cdef_points_reg2d ( int const grid_id,
                              int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
-  size_t num_points = get_data_size(grid, location);
+  size_t num_points = yac_basic_grid_get_data_size(grid, location);
   if (((size_t)nbr_points[0] * (size_t)nbr_points[1]) != num_points)
     yac_internal_abort_message(
       "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid",
@@ -384,8 +368,7 @@ void yac_cdef_points_reg2d ( int const grid_id,
       LLtoXYZ(x_points[j], y_points[i], coordinates[k]);
 
   size_t point_idx =
-    yac_field_data_set_add_coordinates_nocpy(
-      &grid->field_data_set, location, coordinates);
+    yac_basic_grid_add_coordinates_nocpy(grid, location, coordinates);
 
   *point_id = (int)nbr_defined_points++;
   list_of_points =
@@ -406,9 +389,9 @@ void yac_cdef_points_unstruct ( int const grid_id,
                                 int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
-  if ((size_t)nbr_points != get_data_size(grid, location))
+  if ((size_t)nbr_points != yac_basic_grid_get_data_size(grid, location))
     yac_internal_abort_message(
       "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid",
       __FILE__, __LINE__);
@@ -419,8 +402,7 @@ void yac_cdef_points_unstruct ( int const grid_id,
     LLtoXYZ(x_points[i], y_points[i], coordinates[i]);
 
   size_t point_idx =
-    yac_field_data_set_add_coordinates_nocpy(
-      &grid->field_data_set, location, coordinates);
+    yac_basic_grid_add_coordinates_nocpy(grid, location, coordinates);
 
   *point_id = (int)nbr_defined_points++;
   list_of_points =
@@ -440,16 +422,16 @@ void yac_cdef_mask ( int const grid_id,
                      int *mask_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
-  if ((size_t)nbr_points != get_data_size(grid, location))
+  if ((size_t)nbr_points != yac_basic_grid_get_data_size(grid, location))
     yac_internal_abort_message(
       "ERROR(yac_cdef_mask): nbr_points does not match with grid",
       __FILE__, __LINE__);
 
   size_t masks_idx =
-    yac_field_data_set_add_mask(
-      &grid->field_data_set, location, is_valid, (size_t)nbr_points);
+    yac_basic_grid_add_mask(
+      grid, location, is_valid, (size_t)nbr_points);
 
   *mask_id = (int)nbr_defined_masks++;
   list_of_masks =
@@ -472,11 +454,11 @@ void yac_cset_mask ( int const * is_valid,
       __FILE__, __LINE__);
 
   int grid_id = list_of_points[points_id].grid_id;
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   enum yac_location location = list_of_points[points_id].location;
   yac_cdef_mask(
-    grid_id, get_data_size(grid, location), (int)location, is_valid,
-    &(list_of_points[points_id].default_mask_id));
+    grid_id, yac_basic_grid_get_data_size(grid, location),
+    (int)location, is_valid, &(list_of_points[points_id].default_mask_id));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -493,7 +475,7 @@ void yac_cdef_field_mask ( char const * name,
     yac_internal_abort_message(
       "ERROR(yac_cdef_field): no point_ids provided", __FILE__, __LINE__);
 
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   struct interp_field * interp_fields =
     xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
   for (int i = 0; i < num_pointsets; ++i) {
@@ -1141,7 +1123,7 @@ void yac_cdef_grid_reg2d(
   double *x_vertices, double *y_vertices, int *grid_id) {
 
   for (size_t i = 0; i < nbr_defined_grids; ++i)
-    if (!strcmp(list_of_grids[i]->name, grid_name))
+    if (!strcmp(yac_basic_grid_get_name(list_of_grids[i]), grid_name))
       yac_internal_abort_message(
         "ERROR(yac_cdef_grid_reg2d): multiple definitions of grid with "
         "identical name", __FILE__, __LINE__);
@@ -1149,15 +1131,11 @@ void yac_cdef_grid_reg2d(
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
-  struct basic_grid * grid = xmalloc(1 * sizeof(*grid));
-
-  size_t grid_name_len = strlen(grid_name) + 1;
-  grid->name = xmalloc(grid_name_len);
-  strncpy(grid->name, grid_name, grid_name_len);
-  grid->data =
-    yac_generate_basic_grid_data_reg_2d(
-      nbr_vertices_size_t, cyclic, x_vertices, y_vertices);
-  grid->field_data_set = yac_field_data_set_init();
+  struct yac_basic_grid * grid =
+    yac_basic_grid_new(
+      grid_name,
+      yac_generate_basic_grid_data_reg_2d(
+        nbr_vertices_size_t, cyclic, x_vertices, y_vertices));
   *grid_id = yac_pointer_to_unique_id(grid);
 
   nbr_defined_grids++;
@@ -1172,21 +1150,17 @@ void yac_cdef_grid_unstruct(
   double *y_vertices, int *cell_to_vertex, int *grid_id) {
 
   for (size_t i = 0; i < nbr_defined_grids; ++i)
-    if (!strcmp(list_of_grids[i]->name, grid_name))
+    if (!strcmp(yac_basic_grid_get_name(list_of_grids[i]), grid_name))
       yac_internal_abort_message(
         "ERROR(yac_cdef_grid_unstruct): multiple definitions of grid with "
         "identical name", __FILE__, __LINE__);
 
-  struct basic_grid * grid = xmalloc(1 * sizeof(*grid));
-
-  size_t grid_name_len = strlen(grid_name) + 1;
-  grid->name = xmalloc(grid_name_len);
-  strncpy(grid->name, grid_name, grid_name_len);
-  grid->data =
-    yac_generate_basic_grid_data_unstruct(
+  struct yac_basic_grid * grid =
+    yac_basic_grid_new(
+      grid_name,
+      yac_generate_basic_grid_data_unstruct(
       (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
-      x_vertices, y_vertices, cell_to_vertex);
-  grid->field_data_set = yac_field_data_set_init();
+      x_vertices, y_vertices, cell_to_vertex));
   *grid_id = yac_pointer_to_unique_id(grid);
 
   nbr_defined_grids++;
@@ -1198,25 +1172,26 @@ void yac_cdef_grid_unstruct(
 void yac_cset_global_index(
   yac_int const * global_index, int location, int grid_id) {
 
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct basic_grid_data * grid_data =
+    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id));
 
   yac_int ** grid_global_ids;
   size_t count;
 
   switch (location) {
     case (CELL): {
-      grid_global_ids = &(grid->data.cell_ids);
-      count = grid->data.num_cells;
+      grid_global_ids = &(grid_data->cell_ids);
+      count = grid_data->num_cells;
       break;
     }
     case (CORNER): {
-      grid_global_ids = &(grid->data.vertex_ids);
-      count = grid->data.num_vertices;
+      grid_global_ids = &(grid_data->vertex_ids);
+      count = grid_data->num_vertices;
       break;
     }
     case (EDGE): {
-      grid_global_ids = &(grid->data.edge_ids);
-      count = grid->data.num_edges;
+      grid_global_ids = &(grid_data->edge_ids);
+      count = grid_data->num_edges;
       break;
     }
     default: {
@@ -1234,25 +1209,26 @@ void yac_cset_global_index(
 void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct basic_grid_data * grid_data =
+    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id));
 
   int ** grid_core_mask;
   size_t count;
 
   switch (location) {
     case (CELL): {
-      grid_core_mask = &(grid->data.core_cell_mask);
-      count = grid->data.num_cells;
+      grid_core_mask = &(grid_data->core_cell_mask);
+      count = grid_data->num_cells;
       break;
     }
     case (CORNER): {
-      grid_core_mask = &(grid->data.core_vertex_mask);
-      count = grid->data.num_vertices;
+      grid_core_mask = &(grid_data->core_vertex_mask);
+      count = grid_data->num_vertices;
       break;
     }
     case (EDGE): {
-      grid_core_mask = &(grid->data.core_edge_mask);
-      count = grid->data.num_edges;
+      grid_core_mask = &(grid_data->core_edge_mask);
+      count = grid_data->num_edges;
       break;
     }
     default: {
@@ -1270,17 +1246,17 @@ void yac_cset_core_mask(
 size_t yac_get_grid_size ( int located,
                            int grid_id ) {
 
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   enum yac_location location = yac_get_location(located);
 
-  return get_data_size(grid, location);
+  return yac_basic_grid_get_data_size(grid, location);
 }
 
 size_t yac_get_points_size ( int points_id  ) {
 
   int grid_id = list_of_points[points_id].grid_id;
-  struct basic_grid * grid = yac_unique_id_to_pointer(grid_id);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   enum yac_location location = list_of_points[points_id].location;
 
-  return get_data_size(grid, location);
+  return yac_basic_grid_get_data_size(grid, location);
 }

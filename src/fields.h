@@ -73,7 +73,7 @@ struct interpolation;
 
 struct coupling_field *
 yac_coupling_field_new(char const * field_name, const int local_comp_id,
-                       struct basic_grid * grid,
+                       struct yac_basic_grid * grid,
                        struct interp_field * interp_fields,
                        unsigned num_interp_fields);
 
@@ -126,7 +126,7 @@ int yac_get_coupling_field_global_comp_id(struct coupling_field * field);
  * @param[in] field
  * @return basic grid data of the coupling field
  */
-struct basic_grid * yac_coupling_field_get_basic_grid(
+struct yac_basic_grid * yac_coupling_field_get_basic_grid(
   struct coupling_field * field);
 
 /**
@@ -138,14 +138,6 @@ struct basic_grid * yac_coupling_field_get_basic_grid(
 enum yac_location
 yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx);
-
-/**
- * gets the field_data_set of the grid associated to the coupling field
- * @param[in] field
- * @return field data of the grid associated with the coupling field
- */
-struct yac_field_data_set yac_coupling_field_get_field_data_set(
-  struct coupling_field * field);
 
 /**
  * gets the interpolation fields of the coupling field

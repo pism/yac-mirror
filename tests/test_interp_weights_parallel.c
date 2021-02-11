@@ -104,21 +104,16 @@ int main(void) {
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
-    struct basic_grid_data * grids[2];
-    int grid_ids[2] = {2, 3};
-
-    grids[0] =
+    struct basic_grid_data * grid_data =
       read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
-    grids[1] = &basic_grid_data_empty;
+    struct yac_basic_grid * grid =
+      yac_basic_grid_new(filenames[is_src], *grid_data);
 
-    struct yac_field_data_set field_data_set[2] =
-      {yac_field_data_set_init(), yac_field_data_set_init()};
-
+    int grid_ids[2] = {2, 3};
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(
-        grids[0], grid_ids[is_src], field_data_set[is_src],
-        grids[1], grid_ids[is_src^1], field_data_set[is_src^1], MPI_COMM_WORLD);
+        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
 
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -181,12 +176,12 @@ int main(void) {
         yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
       double * field_data =
-        xmalloc(grids[0]->num_cells * sizeof(*field_data));
+        xmalloc(grid_data->num_cells * sizeof(*field_data));
       if (is_src)
-        for (size_t j = 0; j < grids[0]->num_cells; ++j)
+        for (size_t j = 0; j < grid_data->num_cells; ++j)
           field_data[j] = (double)1;
       else
-        for (size_t j = 0; j < grids[0]->num_cells; ++j)
+        for (size_t j = 0; j < grid_data->num_cells; ++j)
           field_data[j] = (double)-3;
 
       double ** src_fields, * tgt_field;
@@ -201,9 +196,9 @@ int main(void) {
       yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
 
       if (!is_src) {
-        for (size_t j = 0; j < grids[0]->num_cells; ++j) {
-          if (grids[0]->core_cell_mask[j]) {
-            if (grids[0]->cell_ids[j] & 1) {
+        for (size_t j = 0; j < grid_data->num_cells; ++j) {
+          if (grid_data->core_cell_mask[j]) {
+            if (grid_data->cell_ids[j] & 1) {
               if (tgt_field[j] != -1.0)
                 PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
                         "invalid interpolation result");
@@ -226,12 +221,10 @@ int main(void) {
 
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
-    yac_field_data_set_free(field_data_set[0]);
-    yac_field_data_set_free(field_data_set[1]);
     yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
+    free(grid_data);
     yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
-
-    for (int i = 0; i < 2; ++i) yac_basic_grid_data_delete(grids[i]);
   }
 
   {
@@ -247,21 +240,17 @@ int main(void) {
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B02.nc"};
-    struct basic_grid_data * grids[2];
-    int grid_ids[2] = {2, 3};
-
-    grids[0] =
+    struct basic_grid_data * grid_data =
       read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
-    grids[1] = &basic_grid_data_empty;
-
-    struct yac_field_data_set field_data_set[2] =
-      {yac_field_data_set_init(), yac_field_data_set_init()};
+    struct yac_basic_grid * grid =
+      yac_basic_grid_new(filenames[is_src], *grid_data);
+    
+    int grid_ids[2] = {2, 3};
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(
-        grids[0], grid_ids[is_src], field_data_set[is_src],
-        grids[1], grid_ids[is_src^1], field_data_set[is_src^1], MPI_COMM_WORLD);
+        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
 
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -324,11 +313,11 @@ int main(void) {
       for (size_t collection_idx = 0; collection_idx < 4;
            ++collection_idx) {
         double * src_field =
-          xmalloc(grids[0]->num_cells * sizeof(*src_field));
-        for (size_t i = 0; i < grids[0]->num_cells; ++i)
+          xmalloc(grid_data->num_cells * sizeof(*src_field));
+        for (size_t i = 0; i < grid_data->num_cells; ++i)
           src_field[i] =
-            (grids[0]->core_cell_mask[i])?
-              (double)(grids[0]->cell_ids[i]):(-1.0);
+            (grid_data->core_cell_mask[i])?
+              (double)(grid_data->cell_ids[i]):(-1.0);
         src_data[collection_idx][0] = src_field;
       }
       tgt_data = NULL;
@@ -337,7 +326,7 @@ int main(void) {
       for (size_t collection_idx = 0; collection_idx < 4;
            ++collection_idx)
         tgt_data[collection_idx] =
-          xmalloc(grids[0]->num_cells * sizeof(**tgt_data));
+          xmalloc(grid_data->num_cells * sizeof(**tgt_data));
       src_data = NULL;
     }
 
@@ -347,7 +336,7 @@ int main(void) {
       for (size_t collection_size = 1; collection_size <= 4;
            collection_size *= 2)
           if (check_direct_results(
-                grids[0], is_src, weights, reorder_types[reorder_type],
+                grid_data, is_src, weights, reorder_types[reorder_type],
                 collection_size, src_data, tgt_data))
             PUT_ERR("ERROR(yac_interp_weights_add_direct): "
                     "invalid interpolation result");
@@ -370,7 +359,7 @@ int main(void) {
 
       // check results
       if (check_direct_results(
-            grids[0], is_src, weights, MAPPING_ON_SRC, 1, src_data, tgt_data))
+            grid_data, is_src, weights, MAPPING_ON_SRC, 1, src_data, tgt_data))
         PUT_ERR("ERROR(yac_interp_weights_add_direct): "
                 "invalid interpolation result (read from file)");
       if (comm_rank == 0) unlink(weight_file_name);
@@ -391,12 +380,10 @@ int main(void) {
 
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
-    yac_field_data_set_free(field_data_set[0]);
-    yac_field_data_set_free(field_data_set[1]);
     yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
+    free(grid_data);
     yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
-
-    for (int i = 0; i < 2; ++i) yac_basic_grid_data_delete(grids[i]);
   }
 
   xt_finalize();

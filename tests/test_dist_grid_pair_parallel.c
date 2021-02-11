@@ -80,60 +80,63 @@ int main(void) {
 
   {
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
-    struct basic_grid_data * grids[2];
+    struct basic_grid_data * grid_data[2];
     int grid_ids[2] = {2, 3};
 
     for (int i = 0; i < 2; ++i)
-      grids[i] =
+      grid_data[i] =
         read_icon_grid_information_parallel2(
           filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
+
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new("grid1", *(grid_data[0])),
+       yac_basic_grid_new("grid2", *(grid_data[1]))};
 
     struct {
       yac_int * global_ids;
       int * core_mask;
     } global_ids[2][3];
+
     for (int i = 0; i < 2; ++i) {
-      global_ids[i][0].global_ids = grids[i]->cell_ids;
-      global_ids[i][0].core_mask  = grids[i]->core_cell_mask;
-      global_ids[i][1].global_ids = grids[i]->vertex_ids;
-      global_ids[i][1].core_mask  = grids[i]->core_vertex_mask;
-      global_ids[i][2].global_ids = grids[i]->edge_ids;
-      global_ids[i][2].core_mask  = grids[i]->core_edge_mask;
+      global_ids[i][0].global_ids = grid_data[i]->cell_ids;
+      global_ids[i][0].core_mask  = grid_data[i]->core_cell_mask;
+      global_ids[i][1].global_ids = grid_data[i]->vertex_ids;
+      global_ids[i][1].core_mask  = grid_data[i]->core_vertex_mask;
+      global_ids[i][2].global_ids = grid_data[i]->edge_ids;
+      global_ids[i][2].core_mask  = grid_data[i]->core_edge_mask;
     }
 
     for (int k = 0; k < 8; ++k) {
 
       for (int i = 0; i < 2; ++i) {
+        struct basic_grid_data * curr_basic_grid_data =
+          yac_basic_grid_get_data(grids[i]);
         if (k & (1 << 0)) {
-          grids[i]->cell_ids = NULL;
-          grids[i]->core_cell_mask = NULL;
+          curr_basic_grid_data->cell_ids = NULL;
+          curr_basic_grid_data->core_cell_mask = NULL;
         } else {
-          grids[i]->cell_ids = global_ids[i][0].global_ids;
-          grids[i]->core_cell_mask = global_ids[i][0].core_mask;
+          curr_basic_grid_data->cell_ids = global_ids[i][0].global_ids;
+          curr_basic_grid_data->core_cell_mask = global_ids[i][0].core_mask;
         }
         if (k & (1 << 1)) {
-          grids[i]->vertex_ids = NULL;
-          grids[i]->core_vertex_mask = NULL;
+          curr_basic_grid_data->vertex_ids = NULL;
+          curr_basic_grid_data->core_vertex_mask = NULL;
         } else {
-          grids[i]->vertex_ids = global_ids[i][1].global_ids;
-          grids[i]->core_vertex_mask = global_ids[i][1].core_mask;
+          curr_basic_grid_data->vertex_ids = global_ids[i][1].global_ids;
+          curr_basic_grid_data->core_vertex_mask = global_ids[i][1].core_mask;
         }
         if (k & (1 << 2)) {
-          grids[i]->edge_ids = NULL;
-          grids[i]->core_edge_mask = NULL;
+          curr_basic_grid_data->edge_ids = NULL;
+          curr_basic_grid_data->core_edge_mask = NULL;
         } else {
-          grids[i]->edge_ids = global_ids[i][2].global_ids;
-          grids[i]->core_edge_mask = global_ids[i][2].core_mask;
+          curr_basic_grid_data->edge_ids = global_ids[i][2].global_ids;
+          curr_basic_grid_data->core_edge_mask = global_ids[i][2].core_mask;
         }
       }
 
-      struct yac_field_data_set field_data_set[2] =
-        {yac_field_data_set_init(), yac_field_data_set_init()};
-
       struct dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(
-          grids[0], grid_ids[0], field_data_set[0],
-          grids[1], grid_ids[1], field_data_set[1], MPI_COMM_WORLD);
+          grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
 
       for (int i = 0; i < 2; ++i) {
 
@@ -185,29 +188,32 @@ int main(void) {
       yac_dist_grid_pair_delete(grid_pair);
 
       for (int i = 0; i < 2; ++i) {
+        struct basic_grid_data * curr_basic_grid_data =
+          yac_basic_grid_get_data(grids[i]);
         if (k & (1 << 0)) {
-          free(grids[i]->cell_ids);
-          free(grids[i]->core_cell_mask);
-          grids[i]->cell_ids = NULL;
-          grids[i]->core_cell_mask = NULL;
+          free(curr_basic_grid_data->cell_ids);
+          free(curr_basic_grid_data->core_cell_mask);
+          curr_basic_grid_data->cell_ids = NULL;
+          curr_basic_grid_data->core_cell_mask = NULL;
         }
         if (k & (1 << 1)) {
-          free(grids[i]->vertex_ids);
-          free(grids[i]->core_vertex_mask);
-          grids[i]->vertex_ids = NULL;
-          grids[i]->core_vertex_mask = NULL;
+          free(curr_basic_grid_data->vertex_ids);
+          free(curr_basic_grid_data->core_vertex_mask);
+          curr_basic_grid_data->vertex_ids = NULL;
+          curr_basic_grid_data->core_vertex_mask = NULL;
         }
         if (k & (1 << 2)) {
-          free(grids[i]->edge_ids);
-          free(grids[i]->core_edge_mask);
-          grids[i]->edge_ids = NULL;
-          grids[i]->core_edge_mask = NULL;
+          free(curr_basic_grid_data->edge_ids);
+          free(curr_basic_grid_data->core_edge_mask);
+          curr_basic_grid_data->edge_ids = NULL;
+          curr_basic_grid_data->core_edge_mask = NULL;
         }
       }
     }
 
     for (int i = 0; i < 2; ++i) {
-      yac_basic_grid_data_delete(grids[i]);
+      yac_basic_grid_delete(grids[i]);
+      free(grid_data[i]);
       for (int j = 0; j < 3; ++j) {
         free(global_ids[i][j].global_ids);
         free(global_ids[i][j].core_mask);
@@ -246,17 +252,14 @@ int main(void) {
         yac_generate_basic_grid_data_reg2d(
           coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
           local_start[comm_rank], local_count[comm_rank], with_halo);
-
-      struct yac_field_data_set field_data_set[2] =
-        {yac_field_data_set_init(), yac_field_data_set_init()};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", *grid_data);
 
       int grid_ids[2] = {0, 1};
 
       struct dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(
-          grid_data, grid_ids[is_tgt], field_data_set[is_tgt],
-          &basic_grid_data_empty, grid_ids[is_tgt^1], field_data_set[is_tgt^1],
-          comm);
+          grid, grid_ids[is_tgt], NULL, grid_ids[is_tgt^1], comm);
 
       // check basic grid data of local part of the grid
       {
@@ -331,7 +334,8 @@ int main(void) {
       }
 
       yac_dist_grid_pair_delete(grid_pair);
-      yac_basic_grid_data_delete(grid_data);
+      yac_basic_grid_delete(grid);
+      free(grid_data);
     }
 
     yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);

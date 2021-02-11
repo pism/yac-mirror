@@ -61,7 +61,7 @@ struct coupling_field {
   int local_comp_id;
   int global_comp_id;
 
-  struct basic_grid * grid;
+  struct yac_basic_grid * grid;
 
   struct interp_field * interp_fields;
   size_t num_interp_fields;
@@ -90,7 +90,7 @@ struct coupling_field {
 
 struct coupling_field *
 yac_coupling_field_new(char const * field_name, const int local_comp_id,
-                       struct basic_grid * grid,
+                       struct yac_basic_grid * grid,
                        struct interp_field * interp_fields,
                        unsigned num_interp_fields) {
 
@@ -147,16 +147,10 @@ const char * yac_get_coupling_field_name(struct coupling_field * field) {
   return field->name;
 }
 
-struct basic_grid * yac_coupling_field_get_basic_grid(
+struct yac_basic_grid * yac_coupling_field_get_basic_grid(
   struct coupling_field * field) {
 
   return field->grid;
-}
-
-struct yac_field_data_set yac_coupling_field_get_field_data_set(
-  struct coupling_field * field) {
-
-  return field->grid->field_data_set;
 }
 
 int yac_get_coupling_field_global_comp_id(struct coupling_field * field) {
@@ -175,33 +169,16 @@ yac_get_coupling_field_exchange_type(struct coupling_field * field) {
   return field->exchange_type;
 }
 
-static size_t get_data_size(
-  struct basic_grid * grid, enum yac_location location) {
-
-  switch (location) {
-    case (CELL):
-      return grid->data.num_cells;
-    case (CORNER):
-      return grid->data.num_vertices;
-    case (EDGE):
-      return grid->data.num_edges;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_data_size): invalid location", __FILE__, __LINE__);
-      return 0;
-  };
-}
-
 static size_t get_interp_field_size(
-  struct interp_field field, struct basic_grid * grid) {
+  struct interp_field field, struct yac_basic_grid * grid) {
 
-  return get_data_size(grid, field.location);
+  return yac_basic_grid_get_data_size(grid, field.location);
 }
 
 size_t yac_coupling_field_get_data_size(
   struct coupling_field * field, enum yac_location location) {
 
-  return get_data_size(field->grid, location);
+  return yac_basic_grid_get_data_size(field->grid, location);
 }
 
 double ***

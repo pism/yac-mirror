@@ -67,21 +67,21 @@ int main(void) {
   yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
 
   char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
-  struct basic_grid_data * grids[2];
+  struct basic_grid_data * grid_data[2];
   int grid_ids[2] = {2, 3};
 
   for (int i = 0; i < 2; ++i)
-    grids[i] =
+    grid_data[i] =
       read_icon_grid_information_parallel2(
         filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
 
-  struct yac_field_data_set field_data_set[2] =
-    {yac_field_data_set_init(), yac_field_data_set_init()};
+  struct yac_basic_grid * grids[2] =
+    {yac_basic_grid_new(filenames[0], *grid_data[0]),
+     yac_basic_grid_new(filenames[1], *grid_data[1])};
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
-      grids[0], grid_ids[0], field_data_set[0],
-      grids[1], grid_ids[1], field_data_set[1], MPI_COMM_WORLD);
+      grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -114,7 +114,8 @@ int main(void) {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  for (int i = 0; i < 2; ++i) yac_basic_grid_data_delete(grids[i]);
+  for (int i = 0; i < 2; ++i) yac_basic_grid_delete(grids[i]);
+  for (int i = 0; i < 2; ++i) free(grid_data[i]);
 
   xt_finalize();
 

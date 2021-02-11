@@ -99,24 +99,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
       double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
-
-      char * grid_name[2] = {"grid1", "grid2"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank>>1];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids[rank]);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+
+      char * grid_name[2] = {"grid1", "grid2"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -128,12 +126,12 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component_id, &grid, interp_fields, 1);
+          field_name, component_id, grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -159,24 +157,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
-
-      char * grid_name[3] = {"grid1", "grid2", "grid3"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x, coordinates_y);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
+
+      char * grid_name[3] = {"grid1", "grid2", "grid3"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -188,16 +184,16 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name[rank], component_id, &grid, interp_fields, 1);
+          field_name[rank], component_id, grid, interp_fields, 1);
       coupling_fields[1] =
         yac_coupling_field_new(
-          field_name[(rank + 2) % 3], component_id, &grid, interp_fields, 1);
+          field_name[(rank + 2) % 3], component_id, grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 2, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -223,24 +219,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
-
-      char * grid_name[3] = {"grid1", "grid2", "grid3"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x, coordinates_y);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
+
+      char * grid_name[3] = {"grid1", "grid2", "grid3"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -253,16 +247,16 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name[rank], component_id, &grid, interp_fields, 1);
+          field_name[rank], component_id, grid, interp_fields, 1);
       coupling_fields[1] =
         yac_coupling_field_new(
-          field_name[(rank + 2) % 3], component_id, &grid, interp_fields, 1);
+          field_name[(rank + 2) % 3], component_id, grid, interp_fields, 1);
       coupling_fields[2] =
         yac_coupling_field_new(
-          field_name[rank + 3], component_id, &grid, interp_fields, 1);
+          field_name[rank + 3], component_id, grid, interp_fields, 1);
       coupling_fields[3] =
         yac_coupling_field_new(
-          field_name[((rank + 2) % 3) + 3], component_id, &grid, interp_fields, 1);
+          field_name[((rank + 2) % 3) + 3], component_id, grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 4, coupling_fields);
 
@@ -270,7 +264,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[1]);
       yac_coupling_field_delete(coupling_fields[2]);
       yac_coupling_field_delete(coupling_fields[3]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -297,24 +291,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
-
-      char * grid_name[3] = {"grid1", "grid2", "grid3"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x, coordinates_y);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
+
+      char * grid_name[3] = {"grid1", "grid2", "grid3"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -326,12 +318,12 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component_id, &grid, interp_fields, 1);
+          field_name, component_id, grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -359,13 +351,13 @@ int main (void) {
       double coordinates_x[5] = {0,1,2,3,4};
       double coordinates_y[5] = {0,1,2,3,4};
 
-      char * grid_name[3] = {"grid1", "grid2", "grid3"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank];
-      grid.data =
+      struct basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
-      grid.field_data_set = yac_field_data_set_init();
+
+      char * grid_name[3] = {"grid1", "grid2", "grid3"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -377,12 +369,12 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component_id, &grid, interp_fields, 1);
+          field_name, component_id, grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -408,24 +400,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
       double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
-
-      char * grid_name[2] = {"grid1", "grid2"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank>>1];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids[rank]);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+
+      char * grid_name[2] = {"grid1", "grid2"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -442,7 +432,7 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component_id, &grid, interp_fields, 1);
+          field_name, component_id, grid, interp_fields, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
 
@@ -458,7 +448,7 @@ int main (void) {
       }
 
       yac_coupling_field_delete(coupling_fields[0]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -485,24 +475,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
       double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
-
-      char * grid_name[2] = {"grid1", "grid2"};
-      struct basic_grid grid;
-      grid.name = grid_name[rank>>1];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids[rank]);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+
+      char * grid_name[2] = {"grid1", "grid2"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -523,7 +511,7 @@ int main (void) {
 
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component_id, &grid, interp_fields, 1);
+            field_name[i], component_id, grid, interp_fields, 1);
       }
 
       yac_setup_couple_config(1, components, 3, coupling_fields);
@@ -544,7 +532,7 @@ int main (void) {
 
       for (unsigned i = 0; i < 3; ++i)
         yac_coupling_field_delete(coupling_fields[i]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
     }
 
@@ -567,24 +555,22 @@ int main (void) {
       int cyclic[2] = {0,0};
       double coordinates_x[3][2] = {{0,1},{1,2},{2,3}};
       double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
-
-      char * grid_name[1] = {"grid1"};
-      struct basic_grid grid;
-      grid.name = grid_name[1];
-      grid.data =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
-      grid.field_data_set = yac_field_data_set_init();
-
       yac_int global_cell_ids [3][1] = {{0},{1},{2}};
       yac_int global_corner_ids[3][4] = {{0,1,4,5},{1,2,5,6},{2,3,6,7}};
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,0},{0,1,1,1}};
 
-      grid.data.cell_ids = TO_POINTER(global_cell_ids[rank]);
-      grid.data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
-      grid.data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid.data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+
+      char * grid_name[1] = {"grid1"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[0], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -599,7 +585,7 @@ int main (void) {
 
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component_id, &grid, interp_fields, 1);
+            field_name[i], component_id, grid, interp_fields, 1);
       }
 
       yac_setup_couple_config(1, &component, 3, coupling_fields);
@@ -607,7 +593,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
       yac_coupling_field_delete(coupling_fields[2]);
-      yac_basic_grid_data_free(grid.data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(component);
     }
 
@@ -637,15 +623,15 @@ int main (void) {
       for (size_t i = 0; i < 5; ++i) coordinates_x[i] *= YAC_RAD;
       for (size_t i = 0; i < 5; ++i) coordinates_y[i] *= YAC_RAD;
 
-      char * grid_name[2] = {"grid1", "grid2"};
       struct basic_grid_data * grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[rank], local_count[rank], with_halo);
-      struct basic_grid grid;
-      grid.name = grid_name[rank>>1];
-      grid.data = *grid_data;
-      grid.field_data_set = yac_field_data_set_init();
+
+      char * grid_name[2] = {"grid1", "grid2"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank>>1], *grid_data);
+      free(grid_data);
 
       struct interp_field interp_fields[2];
       interp_fields[0].location = CORNER;
@@ -698,18 +684,17 @@ int main (void) {
       for (size_t i = 0; i < 9; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component_id, &grid, &(interp_fields[0]), 1);
+            field_name[i], component_id, grid, &(interp_fields[0]), 1);
       for (size_t i = 9; i < field_count; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component_id, &grid, &(interp_fields[1]), 1);
+            field_name[i], component_id, grid, &(interp_fields[1]), 1);
 
       yac_setup_couple_config(1, components, field_count, coupling_fields);
 
       for (size_t i = 0; i < field_count; ++i)
         yac_coupling_field_delete(coupling_fields[i]);
-      yac_basic_grid_data_free(grid.data);
-      free(grid_data);
+      yac_basic_grid_delete(grid);
       yac_component_delete(components[0]);
       if (rank == 0) unlink(weight_file_name);
     }

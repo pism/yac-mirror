@@ -57,11 +57,6 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
-static struct interp_field generate_field(
-  struct basic_grid_data * grid_data, int * global_mask,
-  int valid_mask_value, struct yac_field_data_set * field_data_set,
-  int return_null_field);
-
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -170,7 +165,7 @@ int main(void) {
     size_t const num_cells[2] = {7,7};
     size_t local_start[2][5][2] = {{{0,0},{0,2},{0,3},{4,2},{0,5}}, {{0,0}}};
     size_t local_count[2][5][2] = {{{7,2},{4,1},{4,2},{3,3},{7,2}}, {{7,7}}};
-    int mask[7*7] = {
+    int global_mask[7*7] = {
       0,0,1,1,1,1,1,
       0,1,1,2,2,2,2,
       1,1,2,2,2,2,2,
@@ -190,25 +185,42 @@ int main(void) {
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
-    struct yac_field_data_set field_data_set[2] =
-      {yac_field_data_set_init(), yac_field_data_set_init()};
+    struct yac_basic_grid * grid = yac_basic_grid_new("grid", *grid_data);
 
-    struct interp_field src_fields[1];
-    size_t num_src_fields = 1;
-    struct interp_field tgt_field;
-
-    src_fields[0] =
-      generate_field(grid_data, mask, 1, &field_data_set[0], is_tgt);
-    tgt_field =
-      generate_field(grid_data, mask, 2, &field_data_set[1], is_tgt^1);
+    {
+      int valid_mask_value = (is_tgt)?2:1;
+      coordinate_pointer point_coordinates =
+        xmalloc(grid_data->num_cells * sizeof(*point_coordinates));
+      int * mask = xmalloc(grid_data->num_cells * sizeof(*mask));
+      for (size_t i = 0; i < grid_data->num_cells; ++i) {
+        double * middle_point = point_coordinates[i];
+        for (size_t k = 0; k < 3; ++k) middle_point[k] = 0.0;
+        size_t * curr_vertices =
+          grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
+        size_t curr_num_vertices = grid_data->num_vertices_per_cell[i];
+        for (size_t j = 0; j < curr_num_vertices; ++j) {
+          double * curr_vertex_coord =
+            grid_data->vertex_coordinates[curr_vertices[j]];
+          for (size_t k = 0; k < 3; ++k)
+            middle_point[k] += curr_vertex_coord[k];
+        }
+        normalise_vector(middle_point);
+        mask[i] = global_mask[grid_data->cell_ids[i]] == valid_mask_value;
+      }
+      yac_basic_grid_add_coordinates_nocpy(grid, CELL, point_coordinates);
+      yac_basic_grid_add_mask_nocpy(grid, CELL, mask);
+    }
 
     int grid_id[2] = {0, 1};
-
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(
-        grid_data, grid_id[is_tgt], field_data_set[is_tgt],
-        &basic_grid_data_empty, grid_id[is_tgt^1], field_data_set[is_tgt^1],
-        MPI_COMM_WORLD);
+        grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
+
+    struct interp_field src_fields[] =
+      {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
@@ -270,10 +282,9 @@ int main(void) {
     yac_interp_weights_delete(weights);
     yac_interp_method_delete(method_stack);
     yac_interp_grid_delete(interp_grid);
-    yac_field_data_set_free(field_data_set[0]);
-    yac_field_data_set_free(field_data_set[1]);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_data_delete(grid_data);
+    yac_basic_grid_delete(grid);
+    free(grid_data);
   }
 
   yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
@@ -283,46 +294,6 @@ int main(void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-}
-
-static struct interp_field generate_field(
-  struct basic_grid_data * grid_data, int * global_mask,
-  int valid_mask_value, struct yac_field_data_set * field_data_set,
-  int return_null_field) {
-
-  int * mask = NULL;
-  coordinate_pointer point_coordinates = NULL;
-
-  if (!return_null_field) {
-    point_coordinates =
-      xmalloc(grid_data->num_cells * sizeof(*point_coordinates));
-    mask = xmalloc(grid_data->num_cells * sizeof(*mask));
-    for (size_t i = 0; i < grid_data->num_cells; ++i) {
-      double * middle_point = point_coordinates[i];
-      for (size_t k = 0; k < 3; ++k) middle_point[k] = 0.0;
-      size_t * curr_vertices =
-        grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
-      size_t curr_num_vertices = grid_data->num_vertices_per_cell[i];
-      for (size_t j = 0; j < curr_num_vertices; ++j) {
-        double * curr_vertex_coord =
-          grid_data->vertex_coordinates[curr_vertices[j]];
-        for (size_t k = 0; k < 3; ++k)
-          middle_point[k] += curr_vertex_coord[k];
-      }
-      normalise_vector(middle_point);
-      mask[i] = global_mask[grid_data->cell_ids[i]] == valid_mask_value;
-    }
-  }
-
-  return
-    (struct interp_field)
-      {.location = CELL,
-       .coordinates_idx =
-         yac_field_data_set_add_coordinates_nocpy(
-           field_data_set, CELL, point_coordinates),
-       .masks_idx =
-         yac_field_data_set_add_mask_nocpy(
-           field_data_set, CELL, mask)};
 }
 
 #else

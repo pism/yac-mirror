@@ -227,28 +227,18 @@ static void source_main(MPI_Comm global_comm,
     src_corner_mask[i] =
       ((int*)(&(global_corner_mask[0][0])))[grid_data->vertex_ids[i]];
 
-  struct yac_field_data_set src_field_data_set = yac_field_data_set_init();
-  struct yac_field_data_set tgt_field_data_set = yac_field_data_set_init();
-  size_t src_corner_masks_idx =
-    yac_field_data_set_add_mask_nocpy(&src_field_data_set, CORNER, src_corner_mask);
-  size_t tgt_cell_masks_idx =
-    yac_field_data_set_add_mask_nocpy(&tgt_field_data_set, CELL, NULL);
-  size_t tgt_cell_coordinates_idx =
-    yac_field_data_set_add_coordinates_nocpy(&tgt_field_data_set, CELL, NULL);
+  struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", *grid_data);
+  yac_basic_grid_add_mask_nocpy(grid, CORNER, src_corner_mask);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
-      grid_data, grid_id_src, src_field_data_set,
-      &basic_grid_data_empty, grid_id_tgt, tgt_field_data_set,
-      MPI_COMM_WORLD);
+      grid, grid_id_src, NULL, grid_id_tgt, MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
-    {{.location = CORNER, .coordinates_idx = SIZE_MAX,
-      .masks_idx = src_corner_masks_idx}};
+    {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
   struct interp_field tgt_field =
-    {.location = CELL, .coordinates_idx = tgt_cell_coordinates_idx,
-     .masks_idx = tgt_cell_masks_idx};
+    {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
   struct interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
@@ -288,12 +278,11 @@ static void source_main(MPI_Comm global_comm,
     yac_interpolation_delete(interpolation);
   }
 
-  yac_basic_grid_data_delete(grid_data);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
-  yac_field_data_set_free(src_field_data_set);
-  yac_field_data_set_free(tgt_field_data_set);
   yac_dist_grid_pair_delete(grid_pair);
+  yac_basic_grid_delete(grid);
+  free(grid_data);
 }
 
 static void target_main(MPI_Comm global_comm,
@@ -334,29 +323,19 @@ static void target_main(MPI_Comm global_comm,
     tgt_cell_mask[i] =
       ((int*)(&(global_cell_mask[0][0])))[grid_data->cell_ids[i]];
 
-  struct yac_field_data_set src_field_data_set = yac_field_data_set_init();
-  struct yac_field_data_set tgt_field_data_set = yac_field_data_set_init();
-  size_t src_corner_masks_idx =
-    yac_field_data_set_add_mask_nocpy(&src_field_data_set, CORNER, NULL);
-  size_t tgt_cell_masks_idx =
-    yac_field_data_set_add_mask_nocpy(&tgt_field_data_set, CELL, tgt_cell_mask);
-  size_t tgt_cell_coordinates_idx =
-    yac_field_data_set_add_coordinates_nocpy(
-      &tgt_field_data_set, CELL, cell_coordinates);
+  struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", *grid_data);
+  yac_basic_grid_add_mask_nocpy(grid, CELL, tgt_cell_mask);
+  yac_basic_grid_add_coordinates_nocpy(grid, CELL, cell_coordinates);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
-      grid_data, grid_id_tgt, tgt_field_data_set,
-      &basic_grid_data_empty, grid_id_src, src_field_data_set,
-      MPI_COMM_WORLD);
+      grid, grid_id_tgt, NULL, grid_id_src, MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
-    {{.location = CORNER, .coordinates_idx = SIZE_MAX,
-      .masks_idx = src_corner_masks_idx}};
+    {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
   struct interp_field tgt_field =
-    {.location = CELL, .coordinates_idx = tgt_cell_coordinates_idx,
-     .masks_idx = tgt_cell_masks_idx};
+    {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
   struct interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
@@ -414,12 +393,11 @@ static void target_main(MPI_Comm global_comm,
     yac_interpolation_delete(interpolation);
   }
 
-  yac_basic_grid_data_delete(grid_data);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
-  yac_field_data_set_free(src_field_data_set);
-  yac_field_data_set_free(tgt_field_data_set);
   yac_dist_grid_pair_delete(grid_pair);
+  yac_basic_grid_delete(grid);
+  free(grid_data);
 }
 
 #else

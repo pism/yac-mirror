@@ -253,26 +253,24 @@ int main (void) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      struct basic_grid grid[2][4];
-      char grid_names[2][4][1024];
+      struct yac_basic_grid * grid[2][4];
 
       for (unsigned i = 0; i < 4; ++i) {
         for (unsigned j = 0; j < 2; ++j) {
-          sprintf(grid_names[j][i], "grid_%u_%s", i+1, (j == 0)?"in":"out");
-          grid[j][i].name = grid_names[j][i];
-          grid[j][i].data =
+          char grid_name[1024];
+          sprintf(grid_name, "grid_%u_%s", i+1, (j == 0)?"in":"out");
+          struct basic_grid_data grid_data =
             yac_generate_basic_grid_data_reg_2d_deg(
               num_vertices, cyclic, coordinates_x,
               coordinates_y[
                 field_configuration[
                   (j == 0)?tgt_config:src_config][comp_rank][i][0]]);
-          grid[j][i].data.cell_ids = TO_POINTER(global_cell_ids);
-          grid[j][i].data.vertex_ids = TO_POINTER(global_corner_ids);
-          grid[j][i].data.core_cell_mask = TO_POINTER(cell_core_mask);
-          grid[j][i].data.core_vertex_mask = TO_POINTER(corner_core_mask);
-          grid[j][i].field_data_set = yac_field_data_set_init();
-          yac_field_data_set_add_coordinates_nocpy(
-            &(grid[j][i].field_data_set), CORNER, NULL);
+          grid_data.cell_ids = TO_POINTER(global_cell_ids);
+          grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+          grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+          grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
+          grid[j][i] = yac_basic_grid_new(grid_name, grid_data);
+          yac_basic_grid_add_coordinates_nocpy(grid[j][i], CORNER, NULL);
         }
       }
 
@@ -308,13 +306,13 @@ int main (void) {
         coupling_fields[0][i] =
           yac_coupling_field_new(
             field_name_in[i], component_id,
-            &grid[0][field_configuration[tgt_config][comp_rank][i&3][0]],
+            grid[0][field_configuration[tgt_config][comp_rank][i&3][0]],
             &interp_fields[field_configuration[tgt_config][comp_rank][i&3][1]],
             1);
         coupling_fields[1][i] =
           yac_coupling_field_new(
             field_name_out[i], component_id,
-            &grid[1][field_configuration[src_config][comp_rank][i&3][0]],
+            grid[1][field_configuration[src_config][comp_rank][i&3][0]],
             &interp_fields[field_configuration[src_config][comp_rank][i&3][1]],
             1);
       }
@@ -335,10 +333,7 @@ int main (void) {
           yac_coupling_field_delete(coupling_fields[i][j]);
       for (unsigned i = 0; i < 4; ++i)
         for (unsigned j = 0; j < 2; ++j)
-          yac_basic_grid_data_free(grid[j][i].data);
-      for (unsigned i = 0; i < 4; ++i)
-        for (unsigned j = 0; j < 2; ++j)
-          yac_field_data_set_free(grid[j][i].field_data_set);
+          yac_basic_grid_delete(grid[j][i]);
       yac_component_delete(component);
 
       yac_xml_destroy_config_xml();

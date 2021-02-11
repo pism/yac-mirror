@@ -62,32 +62,6 @@
 #include "ensure_array_size.h"
 #include "interp_grid.h"
 
-struct basic_grid_data basic_grid_data_empty = {
-  .vertex_coordinates = NULL,
-  .cell_ids = NULL,
-  .vertex_ids = NULL,
-  .edge_ids = NULL,
-  .num_cells = 0,
-  .num_vertices = 0,
-  .num_edges = 0,
-  .core_cell_mask = NULL,
-  .core_vertex_mask = NULL,
-  .core_edge_mask = NULL,
-  .num_vertices_per_cell = NULL,
-  .num_cells_per_vertex = NULL,
-  .cell_to_vertex = NULL,
-  .cell_to_vertex_offsets = NULL,
-  .cell_to_edge = NULL,
-  .cell_to_edge_offsets = NULL,
-  .vertex_to_cell = NULL,
-  .vertex_to_cell_offsets = NULL,
-  .edge_to_vertex = NULL,
-  .edge_type = NULL,
-  .num_total_cells = 0,
-  .num_total_vertices = 0,
-  .num_total_edges = 0
-};
-
 struct single_remote_point {
   yac_int global_id;
   struct remote_point_info data;
@@ -2356,56 +2330,86 @@ static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
 }
 
 static struct yac_field_data field_data_init(
-  struct yac_field_data orig_field_data, size_t dist_size,
+  struct yac_field_data * orig_field_data, size_t dist_size,
   Xt_redist redist_mask, Xt_redist redist_coords, MPI_Comm comm) {
 
-  struct yac_field_data field_data;
+  struct yac_field_data dist_field_data = yac_field_data_init();
+
+  uint64_t counts[2], max_counts[2];
+  if (orig_field_data != NULL) {
+    counts[0] = orig_field_data->masks_count;
+    counts[1] = orig_field_data->coordinates_count;
+  } else {
+    counts[0] = 0;
+    counts[1] = 0;
+  }
+  yac_mpi_call(
+    MPI_Allreduce(
+      counts, max_counts, 2, MPI_UINT64_T, MPI_MAX, comm), comm);
+  if ((orig_field_data != NULL) &&
+      ((counts[0] != max_counts[0]) || (counts[1] != max_counts[1])))
+    yac_internal_abort_message(
+      "ERROR(field_data_init): "
+      "inconsistent number of masks or coordinates", __FILE__, __LINE__);
 
   int * data_available_flag =
-    xmalloc((orig_field_data.masks_count + orig_field_data.coordinates_count) *
-            sizeof(*data_available_flag));
+    xcalloc(max_counts[0] + max_counts[1], sizeof(*data_available_flag));
 
-  for (size_t i = 0; i < orig_field_data.masks_count; ++i)
-    data_available_flag[i] = orig_field_data.masks[i] != NULL;
-  for (size_t i = 0; i < orig_field_data.coordinates_count; ++i)
-    data_available_flag[i + orig_field_data.masks_count] =
-      orig_field_data.coordinates[i] != NULL;
+  if (orig_field_data != NULL) {
+    for (size_t i = 0; i < orig_field_data->masks_count; ++i)
+      data_available_flag[i] = orig_field_data->masks[i] != NULL;
+    for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
+      data_available_flag[i + orig_field_data->masks_count] =
+        orig_field_data->coordinates[i] != NULL;
+  }
 
   yac_mpi_call(
     MPI_Allreduce(
       MPI_IN_PLACE, data_available_flag,
-      (int)(orig_field_data.masks_count + orig_field_data.coordinates_count),
-      MPI_INT, MPI_MAX, comm), comm);
+      (int)(max_counts[0] + max_counts[1]), MPI_INT, MPI_MAX, comm), comm);
 
-  field_data.masks_count = orig_field_data.masks_count;
-  field_data.masks =
-    xmalloc(orig_field_data.masks_count * sizeof(*field_data.masks));
-  for (size_t i = 0; i < orig_field_data.masks_count; ++i) {
-    if (data_available_flag[i]) {
-      field_data.masks[i] =
-        xmalloc(dist_size * sizeof(**field_data.masks));
-      xt_redist_s_exchange1(
-        redist_mask, orig_field_data.masks[i], field_data.masks[i]);
-    } else field_data.masks[i] = NULL;
+  if (orig_field_data != NULL) {
+    for (size_t i = 0; i < orig_field_data->masks_count; ++i)
+      if ((data_available_flag[i] && !(orig_field_data->masks[i] != NULL)) ||
+          (!data_available_flag[i] && (orig_field_data->masks[i] != NULL)))
+        yac_internal_abort_message(
+          "ERROR(field_data_init): "
+          "inconsistent availability of masks", __FILE__, __LINE__);
+
+    for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
+      if ((data_available_flag[i + orig_field_data->masks_count] &&
+           !(orig_field_data->coordinates[i] != NULL)) ||
+          (!data_available_flag[i + orig_field_data->masks_count] &&
+           (orig_field_data->coordinates[i] != NULL)))
+        yac_internal_abort_message(
+          "ERROR(field_data_init): "
+          "inconsistent availability of coordinates", __FILE__, __LINE__);
   }
 
-  field_data.coordinates_count = orig_field_data.coordinates_count;
-  field_data.coordinates =
-    xmalloc(
-      orig_field_data.coordinates_count * sizeof(*field_data.coordinates));
-  for (size_t i = 0; i < orig_field_data.coordinates_count; ++i) {
-    if (data_available_flag[i + orig_field_data.masks_count]) {
-      field_data.coordinates[i] =
-        xmalloc(dist_size * sizeof(**field_data.coordinates));
-      xt_redist_s_exchange1(
-        redist_coords, orig_field_data.coordinates[i],
-        field_data.coordinates[i]);
-    } else field_data.coordinates[i] = NULL;
+  for (uint64_t i = 0; i < max_counts[0]; ++i) {
+    int * dist_mask = NULL;
+    if (data_available_flag[i]) {
+      dist_mask = xmalloc(dist_size * sizeof(*dist_mask));
+      int * orig_mask = (orig_field_data != NULL)?orig_field_data->masks[i]:NULL;
+      xt_redist_s_exchange1(redist_mask, orig_mask, dist_mask);
+    }
+    yac_field_data_add_mask_nocpy(&dist_field_data, dist_mask);
+  }
+
+  for (uint64_t i = 0; i < max_counts[1]; ++i) {
+    coordinate_pointer dist_coordinates = NULL;
+    if (data_available_flag[i + max_counts[0]]) {
+      dist_coordinates = xmalloc(dist_size * sizeof(*dist_coordinates));
+      coordinate_pointer orig_coordinates =
+        (orig_field_data != NULL)?orig_field_data->coordinates[i]:NULL;
+      xt_redist_s_exchange1(redist_coords, orig_coordinates, dist_coordinates);
+    }
+    yac_field_data_add_coordinates_nocpy(&dist_field_data, dist_coordinates);
   }
 
   free(data_available_flag);
 
-  return field_data;
+  return dist_field_data;
 }
 
 static void field_data_free(struct yac_field_data field_data) {
@@ -2421,17 +2425,18 @@ static void field_data_free(struct yac_field_data field_data) {
 
 static void generate_dist_grid(
   struct dist_grid * dist_grid, struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid, struct yac_field_data_set field_data_set,
-  MPI_Comm comm) {
+  struct yac_basic_grid * grid, MPI_Comm comm) {
+
+  struct basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   int max_num_vertices_per_cell = 0;
   { // compute the global maximum number of vertices per cell
-    for (size_t i = 0; i < grid->num_cells; ++i)
-      if (grid->num_vertices_per_cell[i] > max_num_vertices_per_cell)
-        max_num_vertices_per_cell = grid->num_vertices_per_cell[i];
+    for (size_t i = 0; i < grid_data->num_cells; ++i)
+      if (grid_data->num_vertices_per_cell[i] > max_num_vertices_per_cell)
+        max_num_vertices_per_cell = grid_data->num_vertices_per_cell[i];
     yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &max_num_vertices_per_cell, 1,
                                MPI_INT, MPI_MAX, comm), comm);
   }
@@ -2441,7 +2446,7 @@ static void generate_dist_grid(
                        * dist_edge_owner;
 
   generate_dist_remote_points(
-    proc_sphere_part, grid,
+    proc_sphere_part, grid_data,
     &dist_cell_owner, &dist_vertex_owner, &dist_edge_owner, comm);
 
   Xt_xmap xmap_cell_orig_to_dist =
@@ -2470,7 +2475,7 @@ static void generate_dist_grid(
   size_t max_num_cell_corners =
     (size_t)max_num_vertices_per_cell * num_cells;
   size_t max_num_local_cell_corners =
-    (size_t)max_num_vertices_per_cell * grid->num_cells;
+    (size_t)max_num_vertices_per_cell * grid_data->num_cells;
   yac_int * cell_ids = xmalloc(num_cells * sizeof(*cell_ids));
   int * num_vertices_per_cell =
     xmalloc(num_cells * sizeof(*num_vertices_per_cell));
@@ -2485,27 +2490,27 @@ static void generate_dist_grid(
   struct single_remote_point_reorder * local_cell_edge_point_data =
     cell_corner_point_data + 2 * max_num_cell_corners +
     max_num_local_cell_corners;
-  for (size_t i = 0; i < grid->num_cells; ++i){
-    int num_corners = (size_t)(grid->num_vertices_per_cell[i]);
-    size_t * corners = grid->cell_to_vertex + grid->cell_to_vertex_offsets[i];
-    size_t * edges = grid->cell_to_edge + grid->cell_to_edge_offsets[i];
+  for (size_t i = 0; i < grid_data->num_cells; ++i){
+    int num_corners = (size_t)(grid_data->num_vertices_per_cell[i]);
+    size_t * corners = grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
+    size_t * edges = grid_data->cell_to_edge + grid_data->cell_to_edge_offsets[i];
     struct single_remote_point_reorder * curr_local_cell_corner_point_data =
       local_cell_corner_point_data + i * (size_t)max_num_vertices_per_cell;
     struct single_remote_point_reorder * curr_local_cell_edge_point_data =
       local_cell_edge_point_data + i * (size_t)max_num_vertices_per_cell;
     for (size_t j = 0; j < num_corners; ++j) {
-      curr_local_cell_corner_point_data[j].data.global_id = grid->vertex_ids[corners[j]];
+      curr_local_cell_corner_point_data[j].data.global_id = grid_data->vertex_ids[corners[j]];
       curr_local_cell_corner_point_data[j].data.data.rank = comm_rank;
       curr_local_cell_corner_point_data[j].data.data.orig_pos = corners[j];
-      curr_local_cell_edge_point_data[j].data.global_id = grid->edge_ids[edges[j]];
+      curr_local_cell_edge_point_data[j].data.global_id = grid_data->edge_ids[edges[j]];
       curr_local_cell_edge_point_data[j].data.data.rank = comm_rank;
       curr_local_cell_edge_point_data[j].data.data.orig_pos = edges[j];
     }
   }
 
-  xt_redist_s_exchange1(redist_cell_yac_int, grid->cell_ids, cell_ids);
+  xt_redist_s_exchange1(redist_cell_yac_int, grid_data->cell_ids, cell_ids);
   xt_redist_s_exchange1(
-    redist_cell_int, grid->num_vertices_per_cell, num_vertices_per_cell);
+    redist_cell_int, grid_data->num_vertices_per_cell, num_vertices_per_cell);
   xt_redist_s_exchange1(
     redist_cell_corner_point_data,
     local_cell_corner_point_data, cell_corner_point_data);
@@ -2515,7 +2520,7 @@ static void generate_dist_grid(
 
   struct yac_field_data cell_field_data =
     field_data_init(
-      field_data_set.cell, num_cells,
+      yac_basic_grid_get_field_data(grid, CELL), num_cells,
       redist_cell_int, redist_cell_coords, comm);
 
   xt_redist_delete(redist_cell_coords);
@@ -2561,11 +2566,11 @@ static void generate_dist_grid(
   coordinate_pointer vertex_coordinates =
     xmalloc(num_vertices * sizeof(*vertex_coordinates));
   xt_redist_s_exchange1(
-    redist_vertex_coords, grid->vertex_coordinates, vertex_coordinates);
+    redist_vertex_coords, grid_data->vertex_coordinates, vertex_coordinates);
 
   struct yac_field_data vertex_field_data =
     field_data_init(
-      field_data_set.vertex, num_vertices,
+      yac_basic_grid_get_field_data(grid, CORNER), num_vertices,
       redist_vertex_int, redist_vertex_coords, comm);
 
   xt_redist_delete(redist_vertex_int);
@@ -2594,13 +2599,13 @@ static void generate_dist_grid(
   { // get edge types
     int * temp_edge_type_src, * temp_edge_type_dst;
     if (sizeof(*edge_type) == sizeof(int)) {
-      temp_edge_type_src = (int*)(grid->edge_type);
+      temp_edge_type_src = (int*)(grid_data->edge_type);
       temp_edge_type_dst = (int*)edge_type;
     } else {
         temp_edge_type_src =
-          xmalloc(grid->num_edges * sizeof(*temp_edge_type_src));
-        for (size_t i = 0; i < grid->num_edges; ++i)
-          temp_edge_type_src[i] = (int)(grid->edge_type[i]);
+          xmalloc(grid_data->num_edges * sizeof(*temp_edge_type_src));
+        for (size_t i = 0; i < grid_data->num_edges; ++i)
+          temp_edge_type_src[i] = (int)(grid_data->edge_type[i]);
         temp_edge_type_dst = xmalloc(num_edges * sizeof(*temp_edge_type_dst));
         for (size_t i = 0; i < num_edges; ++i)
           temp_edge_type_dst[i] = (int)(edge_type[i]);
@@ -2621,7 +2626,7 @@ static void generate_dist_grid(
 
   struct yac_field_data edge_field_data =
     field_data_init(
-      field_data_set.edge, num_edges,
+      yac_basic_grid_get_field_data(grid, EDGE), num_edges,
       redist_edge_int, redist_edge_coords, comm);
 
   xt_redist_delete(redist_edge_int);
@@ -2655,19 +2660,22 @@ static void generate_dist_grid(
     free(cell.coordinates_xyz);
   }
 
-  size_t_2_pointer edge_to_vertex = xmalloc(num_edges * sizeof(*edge_to_vertex));
+  size_t_2_pointer edge_to_vertex =
+    xmalloc(num_edges * sizeof(*edge_to_vertex));
 
   // get edge to vertex
   {
     yac_int * vertex_id_buffer =
-      xmalloc(2 * (grid->num_edges + num_edges) * sizeof(*vertex_id_buffer));
+      xmalloc(
+        2 * (grid_data->num_edges + num_edges) * sizeof(*vertex_id_buffer));
     yac_int * grid_edge_vertex_ids = vertex_id_buffer;
-    yac_int * edge_vertex_ids = vertex_id_buffer + 2 * grid->num_edges;
+    yac_int * edge_vertex_ids = vertex_id_buffer + 2 * grid_data->num_edges;
 
-    size_t * grid_edge_to_vertex = &(grid->edge_to_vertex[0][0]);
+    size_t * grid_edge_to_vertex = &(grid_data->edge_to_vertex[0][0]);
 
-    for (size_t i = 0; i < 2 * grid->num_edges; ++i)
-      grid_edge_vertex_ids[i] = grid->vertex_ids[grid_edge_to_vertex[i]];
+    for (size_t i = 0; i < 2 * grid_data->num_edges; ++i)
+      grid_edge_vertex_ids[i] =
+        grid_data->vertex_ids[grid_edge_to_vertex[i]];
 
     xt_redist_s_exchange1(
       redist_edge_2yac_int, grid_edge_vertex_ids, edge_vertex_ids);
@@ -2760,22 +2768,24 @@ static void setup_search_data(struct dist_grid_pair * dist_grid_pair) {
 }
 
 static void get_grid_cells(
-  struct basic_grid_data * grid, struct dist_cell * cells, MPI_Comm comm) {
+  struct yac_basic_grid * grid, struct dist_cell * cells, MPI_Comm comm) {
 
-  size_t num_cells = grid->num_cells;
+  struct basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
+
+  size_t num_cells = grid_data->num_cells;
   for (size_t i = 0; i < num_cells; ++i) {
 
     double * cell_coord = cells[i].coord;
     for (int j = 0; j < 3; ++j) cell_coord[j] = 0.0;
 
-    if (grid->num_vertices_per_cell[i] == 0) continue;
+    if (grid_data->num_vertices_per_cell[i] == 0) continue;
 
     size_t * curr_cell_to_vertex =
-      grid->cell_to_vertex + grid->cell_to_vertex_offsets[i];
+      grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
     // compute the middle point of the cell
-    for (int j = 0; j < grid->num_vertices_per_cell[i]; ++j) {
+    for (int j = 0; j < grid_data->num_vertices_per_cell[i]; ++j) {
       coordinate_pointer curr_vertex_coords =
-        grid->vertex_coordinates + curr_cell_to_vertex[j];
+        grid_data->vertex_coordinates + curr_cell_to_vertex[j];
       for (int k = 0; k < 3; ++k)
         cell_coord[k] += (*curr_vertex_coords)[k];
     }
@@ -2784,11 +2794,8 @@ static void get_grid_cells(
 }
 
 struct dist_grid_pair * yac_dist_grid_pair_new(
-  struct basic_grid_data * grid_a, int grid_id_a,
-  struct yac_field_data_set field_data_set_a,
-  struct basic_grid_data * grid_b, int grid_id_b,
-  struct yac_field_data_set field_data_set_b,
-  MPI_Comm comm) {
+  struct yac_basic_grid * grid_a, int grid_id_a,
+  struct yac_basic_grid * grid_b, int grid_id_b, MPI_Comm comm) {
 
   if (grid_id_a == grid_id_b)
     yac_internal_abort_message(
@@ -2802,20 +2809,20 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
     int grid_id_swap = grid_id_a;
     grid_id_a = grid_id_b;
     grid_id_b = grid_id_swap;
-    struct basic_grid_data * grid_swap = grid_a;
+    struct yac_basic_grid * grid_swap = grid_a;
     grid_a = grid_b;
     grid_b = grid_swap;
-    struct yac_field_data_set temp_field_data_set = field_data_set_a;
-    field_data_set_a = field_data_set_b;
-    field_data_set_b = temp_field_data_set;
   }
 
   struct dist_grid_pair * grid_pair = xmalloc(1 * sizeof(*grid_pair));
 
-  size_t num_cells = grid_a->num_cells + grid_b->num_cells;
+  size_t num_cells_a = yac_basic_grid_get_data(grid_a)->num_cells;
+  size_t num_cells_b = yac_basic_grid_get_data(grid_b)->num_cells;
+
+  size_t num_cells = num_cells_a + num_cells_b;
   struct dist_cell * cells = xmalloc(num_cells * sizeof(*cells));
   get_grid_cells(grid_a, cells, comm);
-  get_grid_cells(grid_b, cells + grid_a->num_cells, comm);
+  get_grid_cells(grid_b, cells + num_cells_a, comm);
 
   grid_pair->grid_ids[0] = grid_id_a;
   grid_pair->grid_ids[1] = grid_id_b;
@@ -2828,11 +2835,9 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
 
   // generate dist_grids
   generate_dist_grid(
-    &(grid_pair->dist_grid[0]), grid_pair->proc_sphere_part,
-    grid_a, field_data_set_a, comm);
+    &(grid_pair->dist_grid[0]), grid_pair->proc_sphere_part, grid_a, comm);
   generate_dist_grid(
-    &(grid_pair->dist_grid[1]), grid_pair->proc_sphere_part,
-    grid_b, field_data_set_b, comm);
+    &(grid_pair->dist_grid[1]), grid_pair->proc_sphere_part, grid_b, comm);
 
   // build search data structures for local cells and vertices in
   // distributed grid

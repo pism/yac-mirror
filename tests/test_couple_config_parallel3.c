@@ -119,8 +119,7 @@ int main (void) {
       MPI_Comm_rank(component_comms[i], comp_ranks + i);
     }
 
-    struct basic_grid grid[2];
-    char grid_names[2][1024];
+    struct yac_basic_grid * grid[2];
     size_t num_vertices[2] = {2,2};
     int cyclic[2] = {0,0};
     double coordinates_x[2][2];
@@ -135,7 +134,8 @@ int main (void) {
                                      {6,9,16,7},{8,11,17,9},{10,12,18,11}};
 
     for (unsigned i = 0; i < 2; ++i) {
-      sprintf(grid_names[i], "grid_%d", comp_idx[rank/3][i] + 1);
+      char grid_name[1024];
+      sprintf(grid_name, "grid_%d", comp_idx[rank/3][i] + 1);
       coordinates_x[i][0] = comp_ranks[i];
       coordinates_x[i][1] = comp_ranks[i] + 1;
       global_cell_ids[i][0] = comp_ranks[i];
@@ -147,19 +147,17 @@ int main (void) {
       global_edge_ids[i][1] = ref_global_edge_ids[comp_ranks[i]][1];
       global_edge_ids[i][2] = ref_global_edge_ids[comp_ranks[i]][2];
       global_edge_ids[i][3] = ref_global_edge_ids[comp_ranks[i]][3];
-      grid[i].name = grid_names[i];
-      grid[i].data =
+      struct basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[i], coordinates_y);
-      grid[i].data.cell_ids = TO_POINTER(global_cell_ids[i]);
-      grid[i].data.vertex_ids = TO_POINTER(global_corner_ids[i]);
-      grid[i].data.edge_ids = TO_POINTER(global_edge_ids[i]);
-      grid[i].data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid[i].data.core_vertex_mask = TO_POINTER(corner_core_mask);
-      grid[i].data.core_edge_mask = TO_POINTER(edge_core_mask);
-      grid[i].field_data_set = yac_field_data_set_init();
-      yac_field_data_set_add_coordinates_nocpy(
-        &(grid[i].field_data_set), CORNER, NULL);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids[i]);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids[i]);
+      grid_data.edge_ids = TO_POINTER(global_edge_ids[i]);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      grid_data.core_edge_mask = TO_POINTER(edge_core_mask);
+      grid[i] = yac_basic_grid_new(grid_name, grid_data);
+      yac_basic_grid_add_coordinates_nocpy(grid[i], CORNER, NULL);
     }
 
     struct interp_field interp_fields[2];
@@ -190,7 +188,7 @@ int main (void) {
         for (unsigned k = 0; k < 2; ++k)
           coupling_fields[i][j][k] =
             yac_coupling_field_new(field_name[i][j][k], component_ids[i],
-                                   &grid[i], &interp_fields[i], 1);
+                                   grid[i], &interp_fields[i], 1);
 
     yac_setup_couple_config(2, components, 8, &(coupling_fields[0][0][0]));
 
@@ -209,8 +207,7 @@ int main (void) {
           yac_coupling_field_delete(coupling_fields[i][j][k]);
 
     for (unsigned i = 0; i < 2; ++i) {
-      yac_basic_grid_data_free(grid[i].data);
-      yac_field_data_set_free(grid[i].field_data_set);
+      yac_basic_grid_delete(grid[i]);
       yac_component_delete(components[i]);
     }
 

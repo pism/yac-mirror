@@ -114,14 +114,9 @@ struct remote_points {
   struct remote_point_info buffer[];
 };
 
-extern struct basic_grid_data basic_grid_data_empty;
-
 struct dist_grid_pair * yac_dist_grid_pair_new(
-  struct basic_grid_data * grid_a, int grid_id_a,
-  struct yac_field_data_set field_data_set_a,
-  struct basic_grid_data * grid_b, int grid_id_b,
-  struct yac_field_data_set field_data_set_b,
-  MPI_Comm comm);
+  struct yac_basic_grid * grid_a, int grid_id_a,
+  struct yac_basic_grid * grid_b, int grid_id_b, MPI_Comm comm);
 
 void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair);
 

@@ -157,8 +157,9 @@ int main(int argc, char *argv[]) {
     (is_source)?
       yac_generate_basic_grid_data_reg2d(
         src_coordinates_x, src_coordinates_y, src_global_num_cells,
-        src_local_start[comm_rank-1], src_local_count, src_with_halo):
-      &basic_grid_data_empty;
+        src_local_start[comm_rank-1], src_local_count, src_with_halo):NULL;
+  struct yac_basic_grid * src_grid =
+    (is_source)?yac_basic_grid_new("src_grid", *src_grid_data):NULL;
 
   double tgt_coordinates_x[] = {0.5,1.5,2.5,3.5,4.5,5.5,6.5};
   double tgt_coordinates_y[] = {0.5,1.5,2.5,3.5};
@@ -176,16 +177,13 @@ int main(int argc, char *argv[]) {
     (is_target)?
       yac_generate_basic_grid_data_reg2d(
         tgt_coordinates_x, tgt_coordinates_y, tgt_global_num_cells,
-        tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo):
-      &basic_grid_data_empty;
-
-  struct yac_field_data_set src_field_data_set = yac_field_data_set_init();
-  struct yac_field_data_set tgt_field_data_set = yac_field_data_set_init();
+        tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo):NULL;
+  struct yac_basic_grid * tgt_grid =
+    (is_target)?yac_basic_grid_new("tgt_grid", *tgt_grid_data):NULL;
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
-      src_grid_data, source_grid_id, src_field_data_set,
-      tgt_grid_data, target_grid_id, tgt_field_data_set, MPI_COMM_WORLD);
+      src_grid, source_grid_id, tgt_grid, target_grid_id, MPI_COMM_WORLD);
 
   { // test interpolation
 
@@ -296,11 +294,11 @@ int main(int argc, char *argv[]) {
   // cleanup
   //--------
 
-  yac_field_data_set_free(src_field_data_set);
-  yac_field_data_set_free(tgt_field_data_set);
   yac_dist_grid_pair_delete(grid_pair);
-  if (is_source) yac_basic_grid_data_delete(src_grid_data);
-  if (is_target) yac_basic_grid_data_delete(tgt_grid_data);
+  if (is_source) yac_basic_grid_delete(src_grid);
+  free(src_grid_data);
+  if (is_target) yac_basic_grid_delete(tgt_grid);
+  free(tgt_grid_data);
 
   xt_finalize();
   MPI_Finalize();

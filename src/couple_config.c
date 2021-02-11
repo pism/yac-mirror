@@ -177,10 +177,10 @@ struct transient_config {
   size_t collection_size;
 };
 
-static struct basic_grid_data *
-  get_basic_grid_data(const char * grid_name, int global_component_id,
-                      unsigned num_fields,
-                      struct coupling_field * coupling_fields[num_fields]) {
+static struct yac_basic_grid *
+  get_basic_grid(const char * grid_name, int global_component_id,
+                 unsigned num_fields,
+                 struct coupling_field * coupling_fields[num_fields]) {
 
   for (unsigned i = 0; i < num_fields; ++i) {
 
@@ -189,108 +189,13 @@ static struct basic_grid_data *
     if (global_component_id != yac_get_coupling_field_global_comp_id(field))
       continue;
 
-    struct basic_grid * grid = yac_coupling_field_get_basic_grid(field);
+    struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
 
-    if (strcmp(grid_name, grid->name) == 0) return &(grid->data);
+    if (strcmp(grid_name, yac_basic_grid_get_name(grid)) == 0)
+      return grid;
   }
 
-  return &basic_grid_data_empty;
-}
-
-static struct yac_field_data_set
-  get_field_data_set(
-    const char * grid_name, int global_component_id, unsigned num_fields,
-    struct coupling_field * coupling_fields[num_fields], MPI_Comm comm) {
-
-  int found_flag = 0;
-  struct yac_field_data_set field_data_set;
-
-  for (unsigned i = 0; i < num_fields; ++i) {
-
-    struct coupling_field * field = coupling_fields[i];
-
-    if (global_component_id != yac_get_coupling_field_global_comp_id(field))
-      continue;
-
-    struct basic_grid * grid = yac_coupling_field_get_basic_grid(field);
-
-    if (strcmp(grid_name, grid->name) == 0) {
-      field_data_set = yac_coupling_field_get_field_data_set(field);
-      found_flag = 1;
-      break;
-    }
-  }
-
-  if (found_flag) {
-    uint64_t counts[6] = {
-      (uint64_t)(field_data_set.cell.masks_count),
-      (uint64_t)(field_data_set.cell.coordinates_count),
-      (uint64_t)(field_data_set.vertex.masks_count),
-      (uint64_t)(field_data_set.vertex.coordinates_count),
-      (uint64_t)(field_data_set.edge.masks_count),
-      (uint64_t)(field_data_set.edge.coordinates_count)};
-
-    uint64_t max_counts[6];
-    yac_mpi_call(
-      MPI_Allreduce(
-        counts, max_counts, 6, MPI_INT64_T, MPI_MAX, comm), comm);
-
-    for (size_t i = 0; i < 6; ++i)
-      if (counts[i] != max_counts[i])
-        yac_internal_abort_message(
-          "ERROR(get_field_data_set): "
-          "inconsistent number of masks or coordinates", __FILE__, __LINE__);
-
-  } else {
-    uint64_t counts[6] = {0,0,0,0,0,0};
-    yac_mpi_call(
-      MPI_Allreduce(
-        MPI_IN_PLACE, counts, 6, MPI_INT64_T, MPI_MAX, comm), comm);
-    field_data_set.cell.masks_count = (size_t)(counts[0]);
-    field_data_set.cell.coordinates_count = (size_t)(counts[1]);
-    field_data_set.vertex.masks_count = (size_t)(counts[2]);
-    field_data_set.vertex.coordinates_count = (size_t)(counts[3]);
-    field_data_set.edge.masks_count = (size_t)(counts[4]);
-    field_data_set.edge.coordinates_count = (size_t)(counts[5]);
-  }
-
-  for (size_t i = 0; i < 3; ++i) {
-
-    struct yac_field_data * field_data;
-
-    switch (i) {
-      case(0):
-       field_data = &field_data_set.cell;
-       break;
-      case(1):
-       field_data = &field_data_set.vertex;
-       break;
-      case(2):
-       field_data = &field_data_set.edge;
-       break;
-    }
-
-    int ** masks =
-      xmalloc(field_data->masks_count * sizeof(*masks));
-    coordinate_pointer * coordinates =
-      xmalloc(field_data->coordinates_count * sizeof(*coordinates));
-
-    if (found_flag) {
-      memcpy(masks, field_data->masks,
-             field_data->masks_count * sizeof(*masks));
-      memcpy(coordinates, field_data->coordinates,
-             field_data->coordinates_count * sizeof(*coordinates));
-    } else {
-      memset(masks, 0, field_data->masks_count * sizeof(*masks));
-      memset(
-        coordinates, 0, field_data->coordinates_count * sizeof(*coordinates));
-    }
-
-    field_data->masks = masks;
-    field_data->coordinates = coordinates;
-  }
-
-  return field_data_set;
+  return NULL;
 }
 
 static struct component *
@@ -802,7 +707,7 @@ static int compare_transient_config_fields(const void * a, const void * b) {
   if (num_interp_fields[0] != num_interp_fields[1])
     return (int)num_interp_fields[0] - (int)num_interp_fields[1];
 
-  struct basic_grid * grid[2] =
+  struct yac_basic_grid * grid[2] =
     {yac_coupling_field_get_basic_grid(a_),
      yac_coupling_field_get_basic_grid(b_)};
 
@@ -1595,34 +1500,22 @@ static void generate_interpolations(
        yac_xml_get_component_id_by_component_name(
          curr_comp_grid_pair->config[1].comp_name)};
 
-      struct basic_grid_data * basic_grid_data[2] =
-        {get_basic_grid_data(
+      struct yac_basic_grid * basic_grid[2] =
+        {get_basic_grid(
            grid_names[0], global_component_ids[0],
            num_fields, coupling_fields),
-         get_basic_grid_data(
+         get_basic_grid(
            grid_names[1], global_component_ids[1],
            num_fields, coupling_fields)};
 
-      struct yac_field_data_set field_data_set[2] =
-        {get_field_data_set(
-           grid_names[0], global_component_ids[0],
-           num_fields, coupling_fields, comp_pair_comm),
-         get_field_data_set(
-           grid_names[1], global_component_ids[1],
-           num_fields, coupling_fields, comp_pair_comm)};
-
       dist_grid_pair =
         yac_dist_grid_pair_new(
-          basic_grid_data[0],
+          basic_grid[0],
           yac_xml_get_grid_id_by_grid_name(
-            curr_comp_grid_pair->config[0].grid_name), field_data_set[0],
-          basic_grid_data[1],
+            curr_comp_grid_pair->config[0].grid_name),
+          basic_grid[1],
           yac_xml_get_grid_id_by_grid_name(
-            curr_comp_grid_pair->config[1].grid_name), field_data_set[1],
-          comp_pair_comm);
-
-      field_data_set_free(field_data_set[0]);
-      field_data_set_free(field_data_set[1]);
+            curr_comp_grid_pair->config[1].grid_name), comp_pair_comm);
     }
 
     // if the current source or target field data differes from the previous
