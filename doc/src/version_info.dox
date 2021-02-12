@@ -1,6 +1,11 @@
 /**
  * \page version_info Condensed release information
 
+\section version_210 Version 2.1.0
+
+- new interface for mask handling (\ref yac_cdef_mask and \ref yac_cdef_field_mask)
+- fixes in dist_grid and conservative interpolation
+
 \section version_201 Version 2.0.1
 
 - Support for user file interpolation
