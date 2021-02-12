@@ -14,6 +14,8 @@
    - \ref yac_cset_core_mask
    - \ref yac_cset_global_index
    - \ref yac_cdef_field
+   - \ref yac_cdef_mask
+   - \ref yac_cdef_field_mask
    - \ref yac_csearch
    - \ref yac_cput
    - \ref yac_cget

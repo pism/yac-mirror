@@ -12,6 +12,8 @@
    - \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_coremask (*)"
    - \ref yac_fset_global_index
    - \ref yac_fdef_field
+   - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
+   - \ref yac_fdef_field_mask
    - \ref yac_fget_nbr_fields
    - \ref yac_fget_field_ids
    - \ref yac_fsearch
@@ -242,7 +244,7 @@ false cells have to be set to 0 in this case.
 
 
 
-\subsection FDefFields Definition of Coupling Fields
+\subsection FDefFields Definition of Coupling Fields with default mask
 
 \code
   CALL yac_fdef_field ( field_name,               &    ! [IN]
@@ -251,6 +253,40 @@ false cells have to be set to 0 in this case.
                         point_ids,                &    ! [IN]
                         num_point_sets,           &    ! [IN]
                         field_id )                     ! [OUT]
+\endcode
+
+
+
+
+\subsection FDefMask Definition of Masks
+
+In order to mask out a certain set of points or cells two subroutine
+calls are available. The mask should have the same size as the number
+of points of cells and thus flag each point or cell as either
+.true. or .false. If the cell shall not be considered is_valid has to be
+.FALSE. for this cell. is_valid can also be provided as integer array,
+false cells have to be set to 0 in this case.
+
+\code
+  LOGICAL       :: is_valid (nbr_cells)
+
+  CALL yac_fdef_mask ( grid_id,      &    ! [IN]
+                       nbr_points,   &    ! [IN]
+		       location,     &    ! [IN]
+		       is_valid,     &    ! [IN]
+                       mask_id )          ! [out]
+\endcode
+
+\subsection FDefFieldMask Definition of Coupling Fields with different masks
+
+\code
+  CALL yac_fdef_field_mask ( field_name,               &    ! [IN]
+                             comp_id,                  &    ! [IN]
+                             grid_id,                  &    ! [IN]
+                             point_ids,                &    ! [IN]
+                             mask_ids,                 &    ! [IN]
+                             num_point_sets,           &    ! [IN]
+                             field_id )                     ! [OUT]
 \endcode
 
 
