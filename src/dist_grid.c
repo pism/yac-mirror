@@ -5352,58 +5352,6 @@ void yac_dist_grid_pair_get_cell_neighbours(
     grid_pair->proc_sphere_part, cells, count, neighbours);
 }
 
-void yac_dist_grid_determine_local_pos(
-  struct dist_grid * grid, enum yac_location location,
-  yac_int * global_ids, size_t count, size_t * idx) {
-
-  // sort global ids
-  size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
-  for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
-  yac_quicksort_index_yac_int_size_t(global_ids, count, reorder_idx);
-
-  yac_int * sorted_ids;
-  size_t * grid_reorder_idx;
-  size_t num_ids;
-
-  // get required grid data
-  switch (location) {
-    case (CELL):
-      sorted_ids = grid->sorted_cell_ids;
-      grid_reorder_idx = grid->sorted_cell_reorder_idx;
-      num_ids = grid->num_total_cells;
-      break;
-    case (CORNER):
-      sorted_ids = grid->sorted_vertex_ids;
-      grid_reorder_idx = grid->sorted_vertex_reorder_idx;
-      num_ids = grid->num_total_vertices;
-      break;
-    case (EDGE):
-      sorted_ids = grid->sorted_edge_ids;
-      grid_reorder_idx = grid->sorted_edge_reorder_idx;
-      num_ids = grid->num_total_edges;
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_determine_local_pos): invalid location",
-        __FILE__, __LINE__);
-  };
-
-  // lookup global ids
-  for (size_t i = 0, j = 0; i < count; ++i) {
-    yac_int curr_id = global_ids[i];
-    while ((j < num_ids) && (sorted_ids[j] < curr_id)) ++j;
-    if ((j < num_ids) && (sorted_ids[j] == curr_id)) {
-      idx[reorder_idx[i]] = grid_reorder_idx[j];
-    } else {
-      idx[reorder_idx[i]] = SIZE_MAX;
-    }
-  }
-
-  // return global_ids array into original order
-  yac_quicksort_index_size_t_yac_int(reorder_idx, count, global_ids);
-  free(reorder_idx);
-}
-
 void yac_remote_point_infos_free(
   struct remote_point_infos * point_infos, size_t count) {
 

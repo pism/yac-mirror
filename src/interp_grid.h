@@ -133,10 +133,6 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_src);
 
-void yac_interp_grid_determine_local_pos_src(
-    struct interp_grid * interp_grid, size_t src_field_idx,
-    yac_int * src_global_ids, size_t count, size_t * src_idx);
-
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid);
 
 struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(

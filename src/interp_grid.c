@@ -413,23 +413,6 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
     tgt_cells, num_tgt_per_src, interp_grid->tgt_field);
 }
 
-void yac_interp_grid_determine_local_pos_src(
-    struct interp_grid * interp_grid, size_t src_field_idx,
-    yac_int * src_global_ids, size_t count, size_t * src_idx) {
-
-  if (src_field_idx >= interp_grid->num_src_fields)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_determine_local_pos_src): invalid source field index",
-      __FILE__, __LINE__);
-
-  struct dist_grid * dist_grid =
-    yac_dist_grid_pair_get_dist_grid(
-      interp_grid->grid_pair, interp_grid->src_grid_id);
-  enum yac_location location = interp_grid->src_fields[src_field_idx].location;
-  yac_dist_grid_determine_local_pos(
-    dist_grid, location, src_global_ids, count, src_idx);
-}
-
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid) {
 
   return yac_dist_grid_pair_get_MPI_Comm(interp_grid->grid_pair);

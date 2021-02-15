@@ -170,10 +170,6 @@ void yac_dist_grid_get_local_unmasked_points(
   struct dist_grid * dist_grid, struct interp_field field,
   size_t ** indices, size_t * count);
 
-void yac_dist_grid_determine_local_pos(
-  struct dist_grid * dist_grid, enum yac_location location,
-  yac_int * global_ids, size_t count, size_t * idx);
-
 void yac_remote_point_infos_free(
   struct remote_point_infos * point_infos, size_t count);
 
