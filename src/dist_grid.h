@@ -142,10 +142,6 @@ void yac_dist_grid_pair_get_cell_neighbours(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * cells, size_t count, size_t * neighbours);
 
-struct remote_point_infos * yac_dist_grid_determine_remote_point_infos(
-  struct dist_grid * grid, enum yac_location location, size_t count,
-  yac_int * global_ids);
-
 MPI_Comm yac_dist_grid_pair_get_global_comm(struct dist_grid_pair * grid_pair);
 
 struct const_basic_grid_data *

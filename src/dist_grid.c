@@ -2862,17 +2862,6 @@ struct dist_grid * yac_dist_grid_pair_get_dist_grid(
   return NULL;
 }
 
-struct remote_point_infos * yac_dist_grid_determine_remote_point_infos(
-  struct dist_grid * grid, enum yac_location location, size_t count,
-  yac_int * global_ids) {
-
-  yac_internal_abort_message(
-    "ERROR(yac_dist_grid_determine_remote_point_infos): to be removed",
-    __FILE__, __LINE__);
-
-  return NULL;
-}
-
 struct const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
   struct dist_grid * dist_grid) {
 
@@ -2902,116 +2891,6 @@ size_t yac_dist_grid_get_local_count(
   };
 
   return 0;
-}
-
-static void xt_redist_msg_free(
-  struct Xt_redist_msg * msgs, int count, MPI_Comm comm) {
-  for (int i = 0; i < count; ++i) {
-    MPI_Datatype * dt = &(msgs[i].datatype);
-    if (*dt != MPI_DATATYPE_NULL) yac_mpi_call(MPI_Type_free(dt), comm);
-  }
-  free(msgs);
-}
-
-Xt_redist yac_dist_grid_generate_redist_get_double(
-  struct dist_grid * grid, enum yac_location location,
-  yac_int * global_ids, size_t count) {
-
-  struct remote_point_infos * point_infos =
-    yac_dist_grid_determine_remote_point_infos(
-      grid, location, count, global_ids);
-
-  MPI_Comm comm = grid->comm;
-
-  int comm_size;
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
-  yac_get_comm_buffers(
-    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-
-  for (size_t i = 0; i < count; ++i) {
-    if (point_infos[i].count < 1)
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_generate_redist_get_double): "
-        "no owner found for global id", __FILE__, __LINE__);
-    else if (point_infos[i].count == 1) {
-      sendcounts[point_infos[i].data.single.rank]++;
-    } else {
-      sendcounts[point_infos[i].data.multi[0].rank]++;
-    }
-  }
-
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-
-  size_t recv_count =
-    (size_t)rdispls[comm_size - 1] + (size_t)recvcounts[comm_size - 1];
-
-  int * exchange_buffer =
-    xmalloc((2 * count + recv_count) * sizeof(*exchange_buffer));
-  int * send_buffer = exchange_buffer;
-  int * reorder_idx = exchange_buffer + count;
-  int * recv_buffer = exchange_buffer + 2 * count;
-
-  // pack the original positions of the requested points
-  for (size_t i = 0; i < count; ++i) {
-    struct remote_point_info point_info =
-      (point_infos[i].count == 1)?
-        (point_infos[i].data.single):(point_infos[i].data.multi[0]);
-    int pos = sdispls[point_info.rank + 1]++;
-    if (point_info.orig_pos > INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_generate_redist_get_double): "
-        "offset not supported by MPI", __FILE__, __LINE__);
-    send_buffer[pos] = (int)(point_info.orig_pos);
-    reorder_idx[pos] = i;
-  }
-
-  yac_remote_point_infos_free(point_infos, count);
-
-  // exchange original positions of the requested points
-  yac_alltoallv_int_p2p(
-    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
-
-  int nsend = 0;
-  int nrecv = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    if (sendcounts[i] > 0) nrecv++;
-    if (recvcounts[i] > 0) nsend++;
-  }
-
-  struct Xt_redist_msg * send_msgs = xmalloc(nsend * sizeof(*send_msgs));
-  struct Xt_redist_msg * recv_msgs = xmalloc(nrecv * sizeof(*send_msgs));
-
-  for (int i = 0, nsend = 0, nrecv = 0; i < comm_size; ++i) {
-    if (sendcounts[i] > 0) {
-      recv_msgs[nrecv].rank = i;
-      recv_msgs[nrecv].datatype =
-        xt_mpi_generate_datatype(
-          reorder_idx + sdispls[i], sendcounts[i], MPI_DOUBLE, comm);
-      nrecv++;
-    }
-    if (recvcounts[i] > 0) {
-      send_msgs[nsend].rank = i;
-      send_msgs[nsend].datatype =
-        xt_mpi_generate_datatype(
-          recv_buffer + rdispls[i], recvcounts[i], MPI_DOUBLE, comm);
-      nsend++;
-    }
-  }
-
-  // generate redist
-  Xt_redist redist =
-    xt_redist_single_array_base_new(nsend, nrecv, send_msgs, recv_msgs, comm);
-
-  free(exchange_buffer);
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  xt_redist_msg_free(recv_msgs, nrecv, comm);
-  xt_redist_msg_free(send_msgs, nsend, comm);
-
-  return redist;
 }
 
 static size_t yac_dist_grid_get_count(

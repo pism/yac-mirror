@@ -423,33 +423,6 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
     tgt_cells, num_tgt_per_src, interp_grid->tgt_field);
 }
 
-struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_src(
-  struct interp_grid * interp_grid, size_t src_field_idx,
-  size_t count, yac_int * src_global_ids) {
-
-  if (src_field_idx >= interp_grid->num_src_fields)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_determine_remote_point_infos_src): "
-      "invalid source field index", __FILE__, __LINE__);
-
-  return
-    yac_dist_grid_determine_remote_point_infos(
-      yac_dist_grid_pair_get_dist_grid(
-        interp_grid->grid_pair, interp_grid->src_grid_id),
-      interp_grid->src_fields[src_field_idx].location, count,
-      src_global_ids);
-}
-
-struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_tgt(
-  struct interp_grid * interp_grid, size_t count, yac_int * tgt_global_ids) {
-
-  return
-    yac_dist_grid_determine_remote_point_infos(
-      yac_dist_grid_pair_get_dist_grid(
-        interp_grid->grid_pair, interp_grid->tgt_grid_id),
-      interp_grid->tgt_field.location, count, tgt_global_ids);
-}
-
 void yac_interp_grid_determine_local_pos_src(
     struct interp_grid * interp_grid, size_t src_field_idx,
     yac_int * src_global_ids, size_t count, size_t * src_idx) {
@@ -465,25 +438,6 @@ void yac_interp_grid_determine_local_pos_src(
   enum yac_location location = interp_grid->src_fields[src_field_idx].location;
   yac_dist_grid_determine_local_pos(
     dist_grid, location, src_global_ids, count, src_idx);
-}
-
-Xt_redist yac_interp_grid_generate_redist_src_get(
-  struct interp_grid * interp_grid, size_t src_field_idx,
-  yac_int * src_global_ids, size_t count) {
-
-  if (src_field_idx >= interp_grid->num_src_fields)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_determine_local_pos_src): invalid source field index",
-      __FILE__, __LINE__);
-
-  struct dist_grid * dist_grid =
-    yac_dist_grid_pair_get_dist_grid(
-      interp_grid->grid_pair, interp_grid->src_grid_id);
-  enum yac_location location = interp_grid->src_fields[src_field_idx].location;
-
-  return
-    yac_dist_grid_generate_redist_get_double(
-      dist_grid, location, src_global_ids, count);
 }
 
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid) {

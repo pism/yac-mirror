@@ -137,20 +137,9 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_src);
 
-struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_src(
-  struct interp_grid * interp_grid, size_t src_field_idx,
-  size_t count, yac_int * src_global_ids);
-
-struct remote_point_infos * yac_interp_grid_determine_remote_point_infos_tgt(
-  struct interp_grid * interp_grid, size_t count, yac_int * tgt_global_ids);
-
 void yac_interp_grid_determine_local_pos_src(
     struct interp_grid * interp_grid, size_t src_field_idx,
     yac_int * src_global_ids, size_t count, size_t * src_idx);
-
-Xt_redist yac_interp_grid_generate_redist_src_get(
-  struct interp_grid * interp_grid, size_t src_field_idx,
-  yac_int * src_global_ids, size_t count);
 
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid);
 
