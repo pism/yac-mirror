@@ -148,7 +148,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
    close_fesom_file ( ncid );
 }
 
-struct basic_grid_data * read_fesom_grid(char * filename) {
+struct basic_grid_data read_fesom_grid(char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -168,9 +168,7 @@ struct basic_grid_data * read_fesom_grid(char * filename) {
   free(x_cells);
   free(y_cells);
 
-  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
-
-  *grid =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct(
       (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);
@@ -179,7 +177,7 @@ struct basic_grid_data * read_fesom_grid(char * filename) {
   free(y_vertices);
   free(cell_to_vertex);
 
-  return grid;
+  return grid_data;
 }
 
 static void open_fesom_file (int *ncid, const char *filename) {

@@ -95,7 +95,7 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   close_cube_csv_file ( file );
 }
 
-struct basic_grid_data * read_cube_csv_grid(char * filename) {
+struct basic_grid_data read_cube_csv_grid(char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -113,8 +113,7 @@ struct basic_grid_data * read_cube_csv_grid(char * filename) {
   for (int i = 0; i < nbr_cells; ++i)
     num_vertices_per_cell[i] = 4;
 
-  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
-  *grid =
+  struct basic_grid_data grid =
     yac_generate_basic_grid_data_unstruct(
       (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);

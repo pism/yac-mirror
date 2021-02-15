@@ -895,7 +895,7 @@ static size_t * generate_offsets(size_t N, int * counts) {
   return offsets;
 }
 
-struct basic_grid_data * read_icon_grid_information_parallel2(
+struct basic_grid_data read_icon_grid_information_parallel2(
   const char * filename, MPI_Comm comm, unsigned io_proc_step) {
 
   int comm_rank, comm_size;
@@ -1411,35 +1411,35 @@ struct basic_grid_data * read_icon_grid_information_parallel2(
   enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
   for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = GREAT_CIRCLE;
 
-  struct basic_grid_data * grid_data = xmalloc(1 * sizeof(*grid_data));
-  grid_data->vertex_coordinates      = vertex_coordinates;
-  grid_data->cell_ids                = cell_ids;
-  grid_data->vertex_ids              = core_vertices;
-  grid_data->edge_ids                = core_edges;
-  grid_data->num_cells               = num_local_cells;
-  grid_data->num_vertices            = num_core_vertices;
-  grid_data->num_edges               = num_core_edges;
-  grid_data->core_cell_mask          = generate_simple_core_mask(num_local_cells);
-  grid_data->core_vertex_mask        = generate_simple_core_mask(num_core_vertices);
-  grid_data->core_edge_mask          = generate_simple_core_mask(num_core_edges);
-  grid_data->num_vertices_per_cell   = num_vertices_per_cell;
-  grid_data->num_cells_per_vertex    = num_cells_per_vertex;
-  grid_data->cell_to_vertex          = cell_to_vertex;
-  grid_data->cell_to_vertex_offsets  = generate_offsets(num_local_cells, num_vertices_per_cell);
-  grid_data->cell_to_edge            = cell_to_edge;
-  grid_data->cell_to_edge_offsets    = grid_data->cell_to_vertex_offsets;
-  grid_data->vertex_to_cell          = vertex_to_cell;
-  grid_data->vertex_to_cell_offsets  = generate_offsets(num_core_vertices, num_cells_per_vertex);
-  grid_data->edge_to_vertex          = (size_t_2_pointer)&(edge_to_vertex[0]);
-  grid_data->edge_type               = edge_type;
-  grid_data->num_total_cells         = num_local_cells;
-  grid_data->num_total_vertices      = num_core_vertices;
-  grid_data->num_total_edges         = num_core_edges;
+  struct basic_grid_data grid_data;
+  grid_data.vertex_coordinates      = vertex_coordinates;
+  grid_data.cell_ids                = cell_ids;
+  grid_data.vertex_ids              = core_vertices;
+  grid_data.edge_ids                = core_edges;
+  grid_data.num_cells               = num_local_cells;
+  grid_data.num_vertices            = num_core_vertices;
+  grid_data.num_edges               = num_core_edges;
+  grid_data.core_cell_mask          = generate_simple_core_mask(num_local_cells);
+  grid_data.core_vertex_mask        = generate_simple_core_mask(num_core_vertices);
+  grid_data.core_edge_mask          = generate_simple_core_mask(num_core_edges);
+  grid_data.num_vertices_per_cell   = num_vertices_per_cell;
+  grid_data.num_cells_per_vertex    = num_cells_per_vertex;
+  grid_data.cell_to_vertex          = cell_to_vertex;
+  grid_data.cell_to_vertex_offsets  = generate_offsets(num_local_cells, num_vertices_per_cell);
+  grid_data.cell_to_edge            = cell_to_edge;
+  grid_data.cell_to_edge_offsets    = grid_data.cell_to_vertex_offsets;
+  grid_data.vertex_to_cell          = vertex_to_cell;
+  grid_data.vertex_to_cell_offsets  = generate_offsets(num_core_vertices, num_cells_per_vertex);
+  grid_data.edge_to_vertex          = (size_t_2_pointer)&(edge_to_vertex[0]);
+  grid_data.edge_type               = edge_type;
+  grid_data.num_total_cells         = num_local_cells;
+  grid_data.num_total_vertices      = num_core_vertices;
+  grid_data.num_total_edges         = num_core_edges;
 
   return grid_data;
 }
 
-struct basic_grid_data * read_icon_grid (char * filename) {
+struct basic_grid_data read_icon_grid (char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -1462,8 +1462,7 @@ struct basic_grid_data * read_icon_grid (char * filename) {
   free(y_cells);
   free(cell_mask);
 
-  struct basic_grid_data * grid = malloc(1 * sizeof(*grid));
-  *grid =
+  struct basic_grid_data grid =
     yac_generate_basic_grid_data_unstruct(
       (size_t)nbr_vertices, (int)nbr_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);

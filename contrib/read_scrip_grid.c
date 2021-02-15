@@ -276,7 +276,7 @@ void read_scrip_grid_information(
   *cell_core_mask = cell_mask;
 }
 
-struct basic_grid_data * read_scrip_grid(
+struct basic_grid_data read_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value) {
 
@@ -303,8 +303,7 @@ struct basic_grid_data * read_scrip_grid(
     &num_vertices, &num_cells, &num_vertices_per_cell, &cell_to_vertex,
     &x_vertices, &y_vertices, &x_cells, &y_cells);
 
-  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
-  *grid =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct_deg(
       num_vertices, num_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);
@@ -315,10 +314,10 @@ struct basic_grid_data * read_scrip_grid(
   free(x_cells);
   free(y_cells);
 
-  free(grid->core_cell_mask);
-  grid->core_cell_mask = cell_mask;
+  free(grid_data.core_cell_mask);
+  grid_data.core_cell_mask = cell_mask;
 
-  return grid;
+  return grid_data;
 }
 
 /* ---------------------------------------------------------------- */

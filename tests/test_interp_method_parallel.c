@@ -67,7 +67,7 @@ int main(void) {
   yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
 
   char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
-  struct basic_grid_data * grid_data[2];
+  struct basic_grid_data grid_data[2];
   int grid_ids[2] = {2, 3};
 
   for (int i = 0; i < 2; ++i)
@@ -76,8 +76,8 @@ int main(void) {
         filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
 
   struct yac_basic_grid * grids[2] =
-    {yac_basic_grid_new(filenames[0], *grid_data[0]),
-     yac_basic_grid_new(filenames[1], *grid_data[1])};
+    {yac_basic_grid_new(filenames[0], grid_data[0]),
+     yac_basic_grid_new(filenames[1], grid_data[1])};
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
@@ -115,7 +115,6 @@ int main(void) {
   yac_dist_grid_pair_delete(grid_pair);
 
   for (int i = 0; i < 2; ++i) yac_basic_grid_delete(grids[i]);
-  for (int i = 0; i < 2; ++i) free(grid_data[i]);
 
   xt_finalize();
 

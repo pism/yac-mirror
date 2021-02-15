@@ -489,7 +489,7 @@ void generate_cubed_sphere_grid_information(
   free(F);
 }
 
-struct basic_grid_data * generate_cubed_sphere_grid(unsigned n) {
+struct basic_grid_data generate_cubed_sphere_grid(unsigned n) {
 
   unsigned num_cells, num_vertices;
   double * x_vertices, * y_vertices, * z_vertices;
@@ -506,15 +506,14 @@ struct basic_grid_data * generate_cubed_sphere_grid(unsigned n) {
     xmalloc(num_cells * sizeof(*num_vertices_per_cell));
   for (unsigned i = 0; i < num_cells; ++i) num_vertices_per_cell[i] = 4;
 
-  struct basic_grid_data * grid = xmalloc(1 * sizeof(*grid));
-  *grid =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct(
       (size_t)num_vertices, (size_t)num_cells, num_vertices_per_cell,
       x_vertices, y_vertices, (int *)cell_to_vertex);
   for (size_t i = 0; i < (size_t)num_vertices; ++i) {
-    grid->vertex_coordinates[i][0] = x_vertices[i];
-    grid->vertex_coordinates[i][1] = y_vertices[i];
-    grid->vertex_coordinates[i][2] = z_vertices[i];
+    grid_data.vertex_coordinates[i][0] = x_vertices[i];
+    grid_data.vertex_coordinates[i][1] = y_vertices[i];
+    grid_data.vertex_coordinates[i][2] = z_vertices[i];
   }
   free(num_vertices_per_cell);
   free(x_vertices);
@@ -522,6 +521,6 @@ struct basic_grid_data * generate_cubed_sphere_grid(unsigned n) {
   free(z_vertices);
   free(cell_to_vertex);
 
-  return grid;
+  return grid_data;
 }
 

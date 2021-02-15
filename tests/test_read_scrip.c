@@ -66,16 +66,15 @@ int main(void) {
   if (!file_exists(grid_filename)) return EXIT_SKIP_TEST;
   if (!file_exists(mask_filename)) return EXIT_SKIP_TEST;
 
-  struct basic_grid_data * scrip_grid =
+  struct basic_grid_data scrip_grid =
     read_scrip_grid(grid_filename, mask_filename, gridname, valid_mask_value);
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_to_file(scrip_grid, gridname);
+   yac_write_basic_grid_to_file(&scrip_grid, gridname);
 #endif // WRITE_VTK_GRID_FILE
 
-  yac_basic_grid_data_free(*scrip_grid);
-  free(scrip_grid);
+  yac_basic_grid_data_free(scrip_grid);
 
   return TEST_EXIT_CODE;
 }

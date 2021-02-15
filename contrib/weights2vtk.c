@@ -98,11 +98,11 @@ static void read_link_data(char const * weight_filename, int src_address_offset,
                            enum yac_location * tgt_location, unsigned * max_src_idx,
                            unsigned * max_tgt_idx);
 static void write_data_to_file(char const * filename,
-                               struct basic_grid_data * src_grid,
-                               struct basic_grid_data * tgt_grid,
+                               struct basic_grid_data src_grid,
+                               struct basic_grid_data tgt_grid,
                                struct link_data * links,
                                unsigned num_links);
-static struct basic_grid_data * create_grid(struct grid_config grid_config);
+static struct basic_grid_data create_grid(struct grid_config grid_config);
 
 int main(int argc, char ** argv) {
 
@@ -115,8 +115,8 @@ int main(int argc, char ** argv) {
   //-------------------------------------
   // read/generate source and target grid
   //-------------------------------------
-  struct basic_grid_data * src_grid = create_grid(src_grid_config);
-  struct basic_grid_data * tgt_grid = create_grid(tgt_grid_config);
+  struct basic_grid_data src_grid = create_grid(src_grid_config);
+  struct basic_grid_data tgt_grid = create_grid(tgt_grid_config);
 
   //-----------------
   // read weight file
@@ -133,8 +133,8 @@ int main(int argc, char ** argv) {
                  tgt_grid_config.address_offset, &links, &num_links,
                  &src_locations, &tgt_location, &max_src_idx, &max_tgt_idx);
 
-  if ((max_src_idx >= src_grid->num_cells) ||
-      (max_tgt_idx >= tgt_grid->num_cells)) {
+  if ((max_src_idx >= src_grid.num_cells) ||
+      (max_tgt_idx >= tgt_grid.num_cells)) {
     fputs("weight file does not match with source and target grid\n", stderr);
     exit(EXIT_FAILURE);
   }
@@ -150,10 +150,8 @@ int main(int argc, char ** argv) {
 
   free(src_locations);
   free(links);
-  yac_basic_grid_data_free(*tgt_grid);
-  yac_basic_grid_data_free(*src_grid);
-  free(tgt_grid);
-  free(src_grid);
+  yac_basic_grid_data_free(tgt_grid);
+  yac_basic_grid_data_free(src_grid);
 
   return EXIT_SUCCESS;
 }
@@ -417,8 +415,8 @@ static void get_link_address_data(
 }
 
 static void write_data_to_file(char const * filename,
-                               struct basic_grid_data * src_grid,
-                               struct basic_grid_data * tgt_grid,
+                               struct basic_grid_data src_grid,
+                               struct basic_grid_data tgt_grid,
                                struct link_data * links, unsigned num_links) {
 
   //------------------------------------
@@ -426,23 +424,23 @@ static void write_data_to_file(char const * filename,
   //------------------------------------
 
   size_t num_grid_corners[2] =
-    {src_grid->num_vertices, tgt_grid->num_vertices};
+    {src_grid.num_vertices, tgt_grid.num_vertices};
   size_t total_num_points =
     num_grid_corners[0] + num_grid_corners[1] + 2 * (size_t)num_links;
   size_t num_polygons[3] =
-    {src_grid->num_cells, tgt_grid->num_cells, num_links};
+    {src_grid.num_cells, tgt_grid.num_cells, num_links};
   size_t total_num_polygons =
     num_polygons[0] + num_polygons[1] + num_polygons[2];
 
   coordinate_pointer points = xmalloc(total_num_points * sizeof(*points));
 
   // get the point data of the grids
-  memcpy(points, src_grid->vertex_coordinates,
-         src_grid->num_cells * sizeof(*points));
-  memcpy(points + src_grid->num_cells, tgt_grid->vertex_coordinates,
-         tgt_grid->num_cells * sizeof(*points));
+  memcpy(points, src_grid.vertex_coordinates,
+         src_grid.num_cells * sizeof(*points));
+  memcpy(points + src_grid.num_cells, tgt_grid.vertex_coordinates,
+         tgt_grid.num_cells * sizeof(*points));
   get_link_xyz_coordinates(
-    links, num_links, src_grid, tgt_grid,
+    links, num_links, &src_grid, &tgt_grid,
     points + (num_grid_corners[0] + num_grid_corners[1]) * 3);
 
   unsigned * num_points_per_polygon =
@@ -451,12 +449,12 @@ static void write_data_to_file(char const * filename,
   for (size_t i = 0; i < num_polygons[0]; ++i) {
     num_points_per_polygon_sum[0] +=
       (num_points_per_polygon[i] =
-        (unsigned)(src_grid->num_vertices_per_cell[i]));
+        (unsigned)(src_grid.num_vertices_per_cell[i]));
   }
   for (size_t i = 0; i < num_polygons[1]; ++i) {
    num_points_per_polygon_sum[1] +=
      (num_points_per_polygon[num_polygons[0] + i] =
-       (unsigned)(tgt_grid->num_vertices_per_cell[i]));
+       (unsigned)(tgt_grid.num_vertices_per_cell[i]));
   }
   for (size_t i = 0; i < num_polygons[2]; ++i)
     num_points_per_polygon[num_polygons[0] + num_polygons[1] + i] = 2;
@@ -465,8 +463,8 @@ static void write_data_to_file(char const * filename,
   unsigned * polygon_data =
     xmalloc((num_points_per_polygon_sum[0] + num_points_per_polygon_sum[1] +
              num_points_per_polygon_sum[2]) * sizeof(*polygon_data));
-  get_grid_cell_data(src_grid, polygon_data, 0);
-  get_grid_cell_data(tgt_grid, polygon_data + num_points_per_polygon_sum[0],
+  get_grid_cell_data(&src_grid, polygon_data, 0);
+  get_grid_cell_data(&tgt_grid, polygon_data + num_points_per_polygon_sum[0],
                      num_grid_corners[0]);
   get_link_address_data(
     num_links, polygon_data + num_points_per_polygon_sum[0] +
@@ -666,7 +664,7 @@ void parse_arguments(int argc, char ** argv,
   }
 }
 
-static struct basic_grid_data * create_grid(struct grid_config grid_config) {
+static struct basic_grid_data create_grid(struct grid_config grid_config) {
 
   switch(grid_config.type) {
     case CUBE:
@@ -685,8 +683,13 @@ static struct basic_grid_data * create_grid(struct grid_config grid_config) {
         exit(EXIT_FAILURE);
       }
       return read_icon_grid((char*)(grid_config.config.unstruct.filename));
-    default:
-      return NULL;
+    default: {
+      struct basic_grid_data dummy;
+      yac_internal_abort_message(
+        "ERROR(create_grid): invalid grid configuration",
+        __FILE__, __LINE__);
+      return dummy;
+    }
   }
 }
 

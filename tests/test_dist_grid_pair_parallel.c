@@ -80,7 +80,7 @@ int main(void) {
 
   {
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
-    struct basic_grid_data * grid_data[2];
+    struct basic_grid_data grid_data[2];
     int grid_ids[2] = {2, 3};
 
     for (int i = 0; i < 2; ++i)
@@ -89,8 +89,8 @@ int main(void) {
           filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
 
     struct yac_basic_grid * grids[2] =
-      {yac_basic_grid_new("grid1", *(grid_data[0])),
-       yac_basic_grid_new("grid2", *(grid_data[1]))};
+      {yac_basic_grid_new("grid1", grid_data[0]),
+       yac_basic_grid_new("grid2", grid_data[1])};
 
     struct {
       yac_int * global_ids;
@@ -98,12 +98,12 @@ int main(void) {
     } global_ids[2][3];
 
     for (int i = 0; i < 2; ++i) {
-      global_ids[i][0].global_ids = grid_data[i]->cell_ids;
-      global_ids[i][0].core_mask  = grid_data[i]->core_cell_mask;
-      global_ids[i][1].global_ids = grid_data[i]->vertex_ids;
-      global_ids[i][1].core_mask  = grid_data[i]->core_vertex_mask;
-      global_ids[i][2].global_ids = grid_data[i]->edge_ids;
-      global_ids[i][2].core_mask  = grid_data[i]->core_edge_mask;
+      global_ids[i][0].global_ids = grid_data[i].cell_ids;
+      global_ids[i][0].core_mask  = grid_data[i].core_cell_mask;
+      global_ids[i][1].global_ids = grid_data[i].vertex_ids;
+      global_ids[i][1].core_mask  = grid_data[i].core_vertex_mask;
+      global_ids[i][2].global_ids = grid_data[i].edge_ids;
+      global_ids[i][2].core_mask  = grid_data[i].core_edge_mask;
     }
 
     for (int k = 0; k < 8; ++k) {
@@ -213,7 +213,6 @@ int main(void) {
 
     for (int i = 0; i < 2; ++i) {
       yac_basic_grid_delete(grids[i]);
-      free(grid_data[i]);
       for (int j = 0; j < 3; ++j) {
         free(global_ids[i][j].global_ids);
         free(global_ids[i][j].core_mask);

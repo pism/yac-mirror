@@ -47,7 +47,7 @@
  * @param[in] valid_mask_value value that marks cells as valid
  * @returns %basic_grid_data structure that contains the grid
  */
-struct basic_grid_data * read_scrip_grid(
+struct basic_grid_data read_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value);
 
