@@ -355,7 +355,7 @@ void yac_interp_grid_do_points_search(
 
   yac_dist_grid_pair_do_point_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, search_coords, count,
-    src_cells, interp_grid->num_src_fields, interp_grid->src_fields);
+    src_cells);
 }
 
 void yac_interp_grid_do_points_search_gc(
@@ -364,7 +364,7 @@ void yac_interp_grid_do_points_search_gc(
 
   yac_dist_grid_pair_do_point_search_gc(
     interp_grid->grid_pair, interp_grid->src_grid_id, search_coords, count,
-    src_cells, interp_grid->num_src_fields, interp_grid->src_fields);
+    src_cells);
 }
 
 void yac_interp_grid_do_nnn_search_src(

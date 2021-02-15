@@ -4664,7 +4664,6 @@ static void yac_dist_grid_single_remote_point_to_local(
 void yac_dist_grid_pair_do_point_search_(
   struct dist_grid_pair * grid_pair, int grid_id,
   coordinate_pointer search_coords, size_t count, size_t * cells,
-  size_t num_fields, struct interp_field * fields,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * grid, size_t cell_idx,
     struct grid_cell * buffer_cell)) {
@@ -4799,22 +4798,18 @@ void yac_dist_grid_pair_do_point_search_(
 
 void yac_dist_grid_pair_do_point_search(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * cells,
-  size_t num_fields, struct interp_field * fields) {
+  coordinate_pointer search_coords, size_t count, size_t * cells) {
 
   yac_dist_grid_pair_do_point_search_(
-    grid_pair, grid_id, search_coords, count, cells, num_fields, fields,
-    coord_in_cell);
+    grid_pair, grid_id, search_coords, count, cells, coord_in_cell);
 }
 
 void yac_dist_grid_pair_do_point_search_gc(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * cells,
-  size_t num_fields, struct interp_field * fields) {
+  coordinate_pointer search_coords, size_t count, size_t * cells) {
 
   yac_dist_grid_pair_do_point_search_(
-    grid_pair, grid_id, search_coords, count, cells, num_fields, fields,
-    coord_in_cell_gc);
+    grid_pair, grid_id, search_coords, count, cells, coord_in_cell_gc);
 }
 
 static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
