@@ -142,6 +142,12 @@ struct interp_weights {
   size_t stencils_array_size, stencils_size;
 };
 
+
+struct remote_point_info_reorder {
+  struct remote_point_info data;
+  size_t reorder_idx;
+};
+
 struct interp_weights *
 yac_interp_weights_new(struct interp_grid * interp_grid) {
 

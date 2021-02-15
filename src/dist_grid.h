@@ -98,11 +98,6 @@ struct remote_point_infos {
   } data;
 };
 
-struct remote_point_info_reorder {
-  struct remote_point_info data;
-  size_t reorder_idx;
-};
-
 struct remote_point {
   yac_int global_id;
   struct remote_point_infos data;
