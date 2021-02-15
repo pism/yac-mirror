@@ -138,7 +138,7 @@ void yac_dist_grid_pair_do_point_search_gc(
 void yac_dist_grid_pair_do_nnn_search(
   struct dist_grid_pair * grid_pair, int grid_id,
   coordinate_pointer search_coords, size_t count, size_t * local_ids,
-  size_t n, struct interp_field * field);
+  size_t n, struct interp_field field);
 
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct dist_grid_pair * grid_pair, int grid_id,

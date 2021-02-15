@@ -4951,7 +4951,7 @@ static void insert_nnn_result_points(
 void yac_dist_grid_pair_do_nnn_search(
   struct dist_grid_pair * grid_pair, int grid_id,
   coordinate_pointer search_coords, size_t count, size_t * local_ids,
-  size_t n, struct interp_field * field) {
+  size_t n, struct interp_field field) {
 
   MPI_Comm comm = grid_pair->comm;
   int comm_rank, comm_size;
@@ -4962,7 +4962,7 @@ void yac_dist_grid_pair_do_nnn_search(
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
 
   uint64_t unmasked_local_count =
-    yac_dist_grid_get_unmasked_local_count(grid, *field);
+    yac_dist_grid_get_unmasked_local_count(grid, field);
 
   uint64_t * unmasked_local_counts =
     xmalloc((size_t)comm_size * sizeof(*unmasked_local_counts));
@@ -5022,7 +5022,7 @@ void yac_dist_grid_pair_do_nnn_search(
 
     // get local source points that can be sent to other processes
     yac_dist_grid_get_n_unmasked_local_points(
-      grid, *field, comm_rank, local_send_count, local_send_ids);
+      grid, field, comm_rank, local_send_count, local_send_ids);
 
     MPI_Datatype single_remote_point_dt =
       yac_get_single_remote_point_mpi_datatype(comm);
@@ -5039,7 +5039,7 @@ void yac_dist_grid_pair_do_nnn_search(
     // convert all remote ids to local ones, extend local dist_grid data,
     // if necessary
     yac_dist_grid_single_remote_point_to_local(
-      grid, recv_ids, recv_count, field->location, dummy);
+      grid, recv_ids, recv_count, field.location, dummy);
 
     free(dummy);
     free(single_remote_point_buffer);
@@ -5048,7 +5048,7 @@ void yac_dist_grid_pair_do_nnn_search(
   free(unmasked_local_counts);
 
   struct point_sphere_part_search * sphere_part =
-    yac_dist_grid_get_field_sphere_part(grid, *field);
+    yac_dist_grid_get_field_sphere_part(grid, field);
 
   double * cos_angles = NULL;
   size_t cos_angles_array_size = 0;
@@ -5071,7 +5071,7 @@ void yac_dist_grid_pair_do_nnn_search(
   // extract results (only the local core points)
   struct nnn_search_result * results = xmalloc(n * count * sizeof(*results));
   yac_int const * global_ids =
-    yac_dist_grid_get_global_ids(grid, field->location);
+    yac_dist_grid_get_global_ids(grid, field.location);
 
   struct nnn_search_result * temp_results =
     xmalloc(max_num_results * sizeof(*temp_results));
@@ -5098,7 +5098,7 @@ void yac_dist_grid_pair_do_nnn_search(
   }
 
   coordinate_pointer field_coords =
-    yac_dist_grid_get_field_coords(grid, *field);
+    yac_dist_grid_get_field_coords(grid, field);
   int * request_ranks = NULL;
   size_t request_ranks_array_size = 0;
   size_t num_request_ranks = 0;
@@ -5265,7 +5265,7 @@ void yac_dist_grid_pair_do_nnn_search(
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
   yac_dist_grid_single_remote_point_to_local(
-    grid, remote_points, remote_count, field->location,
+    grid, remote_points, remote_count, field.location,
     local_ids + n * count - remote_count);
 
   free(remote_points);
