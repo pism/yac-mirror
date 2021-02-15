@@ -122,8 +122,6 @@ void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair);
 
 MPI_Comm yac_dist_grid_pair_get_MPI_Comm(struct dist_grid_pair * grid_pair);
 
-void yac_basic_grid_data_delete(struct basic_grid_data * grid);
-
 struct dist_grid * yac_dist_grid_pair_get_dist_grid(
   struct dist_grid_pair * grid_pair, int grid_id);
 

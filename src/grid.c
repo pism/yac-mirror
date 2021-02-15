@@ -84,31 +84,6 @@ struct basic_grid_data basic_grid_data_empty = {
   .num_total_edges = 0
 };
 
-void yac_basic_grid_data_delete(struct basic_grid_data * grid) {
-
-  if ((grid == NULL) || (grid == &basic_grid_data_empty)) return;
-
-  free(grid->vertex_coordinates);
-  free(grid->cell_ids);
-  free(grid->vertex_ids);
-  free(grid->edge_ids);
-  free(grid->core_cell_mask);
-  free(grid->core_vertex_mask);
-  free(grid->core_edge_mask);
-  free(grid->num_vertices_per_cell);
-  free(grid->num_cells_per_vertex);
-  free(grid->cell_to_vertex);
-  free(grid->cell_to_vertex_offsets);
-  free(grid->cell_to_edge);
-  if (grid->cell_to_vertex_offsets != grid->cell_to_edge_offsets)
-    free(grid->cell_to_edge_offsets);
-  free(grid->vertex_to_cell);
-  free(grid->vertex_to_cell_offsets);
-  free(grid->edge_to_vertex);
-  free(grid->edge_type);
-  free(grid);
-}
-
 struct yac_basic_grid * yac_basic_grid_new(
   char const * name, struct basic_grid_data grid_data) {
 
@@ -126,6 +101,7 @@ struct yac_basic_grid * yac_basic_grid_new(
 
 void yac_basic_grid_delete(struct yac_basic_grid * grid) {
 
+  if (grid == NULL) return;
   free(grid->name);
   yac_field_data_set_free(grid->field_data_set);
   yac_basic_grid_data_free(grid->data);
