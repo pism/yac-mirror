@@ -170,9 +170,6 @@ void yac_dist_grid_get_local_unmasked_points(
   struct dist_grid * dist_grid, struct interp_field field,
   size_t ** indices, size_t * count);
 
-void yac_remote_point_infos_free(
-  struct remote_point_infos * point_infos, size_t count);
-
 MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm);
 
 int yac_remote_point_get_pack_size(

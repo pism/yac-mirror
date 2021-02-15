@@ -3043,6 +3043,14 @@ size_t yac_dist_grid_get_unmasked_local_count(
   return unmasked_local_count;
 }
 
+static void yac_remote_point_infos_free(
+  struct remote_point_infos * point_infos, size_t count) {
+
+  for (size_t i = 0; i < count; ++i)
+    if (point_infos[i].count > 1) free(point_infos[i].data.multi);
+  free(point_infos);
+}
+
 static void yac_dist_grid_free(struct dist_grid grid) {
 
   free(grid.vertex_coordinates);
@@ -5350,14 +5358,6 @@ void yac_dist_grid_pair_get_cell_neighbours(
   yac_dist_grid_get_cell_neighbours(
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id),
     grid_pair->proc_sphere_part, cells, count, neighbours);
-}
-
-void yac_remote_point_infos_free(
-  struct remote_point_infos * point_infos, size_t count) {
-
-  for (size_t i = 0; i < count; ++i)
-    if (point_infos[i].count > 1) free(point_infos[i].data.multi);
-  free(point_infos);
 }
 
 struct remote_point * yac_dist_grid_get_remote_points(
