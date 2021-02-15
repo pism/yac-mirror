@@ -3087,7 +3087,8 @@ void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair) {
 static int coord_in_cell(double coord[3], struct dist_grid * grid,
                          size_t cell_idx, struct grid_cell * buffer_cell) {
 
-  yac_dist_grid_get_grid_cell(grid, cell_idx, buffer_cell);
+  yac_const_basic_grid_data_get_grid_cell(
+    (struct const_basic_grid_data *)grid, cell_idx, buffer_cell);
 
   return
     yac_point_in_cell2(coord, *buffer_cell, grid->cell_bnd_circles[cell_idx]);
@@ -3096,7 +3097,8 @@ static int coord_in_cell(double coord[3], struct dist_grid * grid,
 static int coord_in_cell_gc(double coord[3], struct dist_grid * grid,
                          size_t cell_idx, struct grid_cell * buffer_cell) {
 
-  yac_dist_grid_get_grid_cell(grid, cell_idx, buffer_cell);
+  yac_const_basic_grid_data_get_grid_cell(
+    (struct const_basic_grid_data *)grid, cell_idx, buffer_cell);
   for (size_t i = 0; i < buffer_cell->num_corners; ++i)
     buffer_cell->edge_type[i] = GREAT_CIRCLE;
 
@@ -3104,10 +3106,11 @@ static int coord_in_cell_gc(double coord[3], struct dist_grid * grid,
     yac_point_in_cell2(coord, *buffer_cell, grid->cell_bnd_circles[cell_idx]);
 }
 
-void yac_dist_grid_get_grid_cell(
-  struct dist_grid * grid, size_t cell_idx, struct grid_cell * buffer_cell) {
+void yac_const_basic_grid_data_get_grid_cell(
+  struct const_basic_grid_data * grid_data, size_t cell_idx,
+  struct grid_cell * buffer_cell) {
 
-  size_t num_vertices = (size_t)(grid->num_vertices_per_cell[cell_idx]);
+  size_t num_vertices = (size_t)(grid_data->num_vertices_per_cell[cell_idx]);
 
   struct grid_cell cell = *buffer_cell;
 
@@ -3123,13 +3126,14 @@ void yac_dist_grid_get_grid_cell(
 
   for (size_t i = 0; i < num_vertices; ++i) {
     size_t vertex_idx =
-      grid->cell_to_vertex[grid->cell_to_vertex_offsets[cell_idx] + i];
-    cell.coordinates_xyz[i][0] = grid->vertex_coordinates[vertex_idx][0];
-    cell.coordinates_xyz[i][1] = grid->vertex_coordinates[vertex_idx][1];
-    cell.coordinates_xyz[i][2] = grid->vertex_coordinates[vertex_idx][2];
+      grid_data->cell_to_vertex[
+        grid_data->cell_to_vertex_offsets[cell_idx] + i];
+    cell.coordinates_xyz[i][0] = grid_data->vertex_coordinates[vertex_idx][0];
+    cell.coordinates_xyz[i][1] = grid_data->vertex_coordinates[vertex_idx][1];
+    cell.coordinates_xyz[i][2] = grid_data->vertex_coordinates[vertex_idx][2];
     size_t edge_idx =
-      grid->cell_to_edge[grid->cell_to_edge_offsets[cell_idx] + i];
-    cell.edge_type[i] = grid->edge_type[edge_idx];
+      grid_data->cell_to_edge[grid_data->cell_to_edge_offsets[cell_idx] + i];
+    cell.edge_type[i] = grid_data->edge_type[edge_idx];
   }
   buffer_cell->num_corners = num_vertices;
 }

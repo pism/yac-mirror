@@ -228,12 +228,16 @@ int main(void) {
         struct grid_cell cell;
         yac_init_grid_cell(&cell);
 
+        struct const_basic_grid_data * src_grid_data =
+          yac_interp_grid_get_basic_grid_data_src(interp_grid);
+
         // check search results
         for (size_t i = 0; i < 15; ++i) {
 
           size_t curr_src_cell = src_cells[i];
           if (curr_src_cell != SIZE_MAX) {
-            yac_interp_grid_get_src_cell(interp_grid, curr_src_cell, &cell);
+            yac_const_basic_grid_data_get_grid_cell(
+              src_grid_data, curr_src_cell, &cell);
             if (!yac_point_in_cell(search_coords[i], cell))
               PUT_ERR("error in yac_interp_grid_do_points_search");
           }

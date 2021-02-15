@@ -170,9 +170,6 @@ void yac_dist_grid_get_local_unmasked_points(
   struct dist_grid * dist_grid, struct interp_field field,
   size_t ** indices, size_t * count);
 
-void yac_dist_grid_get_grid_cell(
-  struct dist_grid * dist_grid, size_t cell_idx, struct grid_cell * cell);
-
 void yac_dist_grid_determine_local_pos(
   struct dist_grid * dist_grid, enum yac_location location,
   yac_int * global_ids, size_t count, size_t * idx);
@@ -248,5 +245,9 @@ int const * yac_dist_grid_get_field_mask(
 
 coordinate_pointer yac_dist_grid_get_field_coords(
   struct dist_grid * dist_grid, struct interp_field field);
+
+void yac_const_basic_grid_data_get_grid_cell(
+  struct const_basic_grid_data * grid_data, size_t cell_idx,
+  struct grid_cell * cell);
 
 #endif // DIST_GRID_H

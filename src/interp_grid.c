@@ -96,16 +96,6 @@ struct interp_grid * yac_interp_grid_new(
   return interp_grid;
 }
 
-void yac_interp_grid_get_src_cell(
-  struct interp_grid * interp_grid, size_t src_cell_idx,
-  struct grid_cell * cell) {
-
-  struct dist_grid * dist_grid =
-    yac_dist_grid_pair_get_dist_grid(
-      interp_grid->grid_pair, interp_grid->src_grid_id);
-  yac_dist_grid_get_grid_cell(dist_grid, src_cell_idx, cell);
-}
-
 void yac_interp_grid_get_src_points(
   struct interp_grid * interp_grid, size_t src_field_idx,
   size_t ** src_indices, size_t * count) {

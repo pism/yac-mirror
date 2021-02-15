@@ -112,28 +112,6 @@ struct supermesh_cell {
   struct weight_vector_3d * src_cell_gradient;
 };
 
-static void get_grid_cell(
-  struct const_basic_grid_data * grid_data, size_t cell_idx,
-  struct grid_cell * grid_cell) {
-
-  size_t num_vertices =
-    (grid_cell->num_corners = grid_data->num_vertices_per_cell[cell_idx]);
-
-  const_size_t_pointer cell_to_vertex =
-    grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[cell_idx];
-  const_size_t_pointer cell_to_edge =
-    grid_data->cell_to_edge + grid_data->cell_to_edge_offsets[cell_idx];
-
-  for (size_t i = 0; i < num_vertices; ++i) {
-
-    memcpy(
-      &(grid_cell->coordinates_xyz[i][0]),
-      &(grid_data->vertex_coordinates[cell_to_vertex[i]][0]),
-      3 * sizeof(double));
-    grid_cell->edge_type[i] = grid_data->edge_type[cell_to_edge[i]];
-  }
-}
-
 static void get_cell_buffers(
   struct interp_grid * interp_grid, size_t max_num_src_per_tgt,
   struct grid_cell * tgt_grid_cell, struct grid_cell ** src_grid_cells) {
@@ -230,9 +208,11 @@ static int compute_1st_order_weights(
   enum yac_interp_method_conserv_normalisation normalisation,
   int enforced_conserv) {
 
-  get_grid_cell(tgt_basic_grid_data, tgt_cell, &tgt_grid_cell_buffer);
+  yac_const_basic_grid_data_get_grid_cell(
+    tgt_basic_grid_data, tgt_cell, &tgt_grid_cell_buffer);
   for (size_t i = 0; i < src_count; ++i)
-    get_grid_cell(src_basic_grid_data, src_cells[i], src_grid_cell_buffer + i);
+    yac_const_basic_grid_data_get_grid_cell(
+      src_basic_grid_data, src_cells[i], src_grid_cell_buffer + i);
 
   double * area = weights;
   yac_compute_concave_overlap_areas(
@@ -729,7 +709,8 @@ static void compute_super_cells(
 
     // get information about the current target cell
     size_t curr_tgt_cell = super_cells[i].tgt.local_id;
-    get_grid_cell(tgt_basic_grid_data, curr_tgt_cell, &tgt_grid_cell);
+    yac_const_basic_grid_data_get_grid_cell(
+      tgt_basic_grid_data, curr_tgt_cell, &tgt_grid_cell);
     double curr_tgt_cell_coverage = 0.0;
 
     // for all supermesh cells overlapping with the current target cell
@@ -737,7 +718,7 @@ static void compute_super_cells(
            (super_cells[i].tgt.local_id == curr_tgt_cell); ++i)  {
 
       // get the current source cell
-      get_grid_cell(
+      yac_const_basic_grid_data_get_grid_cell(
         src_basic_grid_data, super_cells[i].src.local_id, &src_grid_cell);
 
       // compute area of the current supermesh cell
@@ -831,7 +812,8 @@ static coordinate_pointer compute_src_cell_centroids(
     if (skip_src_cell[i]) continue;
 
     size_t curr_src_cell = src_cells[i];
-    get_grid_cell(src_basic_grid_data, curr_src_cell, &src_grid_cell);
+    yac_const_basic_grid_data_get_grid_cell(
+      src_basic_grid_data, curr_src_cell, &src_grid_cell);
     double src_cell_area = yac_huiliers_area(src_grid_cell);
 
     struct supermesh_cell * curr_super_cells = super_cells + offset;
