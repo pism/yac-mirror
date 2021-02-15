@@ -248,12 +248,12 @@ int main(void) {
         for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
       }
 
-      struct basic_grid_data * grid_data =
+      struct basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
           local_start[comm_rank], local_count[comm_rank], with_halo);
       struct yac_basic_grid * grid =
-        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", *grid_data);
+        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 
       int grid_ids[2] = {0, 1};
 
@@ -335,7 +335,6 @@ int main(void) {
 
       yac_dist_grid_pair_delete(grid_pair);
       yac_basic_grid_delete(grid);
-      free(grid_data);
     }
 
     yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);

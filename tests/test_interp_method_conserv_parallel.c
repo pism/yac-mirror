@@ -153,8 +153,6 @@ static void test1() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -180,11 +178,13 @@ static void test1() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -198,11 +198,12 @@ static void test1() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -250,6 +251,9 @@ static void test1() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           double * src_field =
@@ -274,6 +278,9 @@ static void test1() {
       }
       if (is_target) {
         double ref_tgt_field[1] = {2.5};
+
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -312,10 +319,8 @@ static void test1() {
     }
   }
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -364,8 +369,6 @@ static void test2() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -392,11 +395,12 @@ static void test2() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -410,11 +414,12 @@ static void test2() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -462,6 +467,9 @@ static void test2() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           src_data[collection_idx][0] =
@@ -485,6 +493,9 @@ static void test2() {
       }
       if (is_target) {
         double ref_tgt_field[1] = {2.5};
+
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -523,10 +534,8 @@ static void test2() {
     }
   }
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -575,8 +584,6 @@ static void test3() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -607,11 +614,12 @@ static void test3() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -636,11 +644,12 @@ static void test3() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -688,6 +697,9 @@ static void test3() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           src_data[collection_idx][0] =
@@ -711,6 +723,9 @@ static void test3() {
       }
       if (is_target) {
         double ref_tgt_field[4] = {3,4,6,7};
+
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -749,10 +764,8 @@ static void test3() {
     }
   }
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -801,8 +814,6 @@ static void test4() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -849,11 +860,12 @@ static void test4() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -882,11 +894,12 @@ static void test4() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   int * src_cell_mask = NULL;
@@ -895,6 +908,8 @@ static void test4() {
                               0,1,1,1,
                               0,0,1,1,
                               0,0,0,1};
+
+    struct basic_grid_data * src_grid_data = yac_basic_grid_get_data(src_grid);
 
     src_cell_mask = xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
@@ -951,6 +966,9 @@ static void test4() {
           for (size_t i = 0; i < collection_size; ++i)
             src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+          struct basic_grid_data * src_grid_data =
+            yac_basic_grid_get_data(src_grid);
+
           for (size_t collection_idx = 0; collection_idx < collection_size;
                ++collection_idx) {
             src_data[collection_idx][0] =
@@ -979,6 +997,9 @@ static void test4() {
               {1.5,3.5,4.5,1.25,5.25,8.5,-1,2.5,9.0}},
              {{-1,3.5,4.5,-1,-1,8.5,-1,-1,-1},
               {2.0,3.5,4.5,5.0,7.0,8.5,-1,10.0,12.0}}};
+
+          struct basic_grid_data * tgt_grid_data =
+            yac_basic_grid_get_data(tgt_grid);
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1024,10 +1045,8 @@ static void test4() {
     }
   }
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
@@ -1075,8 +1094,6 @@ static void test5() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -1123,11 +1140,12 @@ static void test5() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -1166,11 +1184,12 @@ static void test5() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   int * src_cell_mask = NULL, * tgt_cell_mask = NULL;
@@ -1179,6 +1198,8 @@ static void test5() {
                               0,1,1,1,
                               0,0,1,1,
                               0,0,0,1};
+
+    struct basic_grid_data * src_grid_data = yac_basic_grid_get_data(src_grid);
 
     src_cell_mask = xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
@@ -1189,6 +1210,8 @@ static void test5() {
     int global_tgt_mask [] = {1,1,1,
                               0,0,0,
                               0,0,0};
+
+    struct basic_grid_data * tgt_grid_data = yac_basic_grid_get_data(tgt_grid);
 
     tgt_cell_mask = xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_mask));
     for (size_t i = 0; i < tgt_grid_data->num_cells; ++i)
@@ -1245,6 +1268,9 @@ static void test5() {
           for (size_t i = 0; i < collection_size; ++i)
             src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+          struct basic_grid_data * src_grid_data =
+            yac_basic_grid_get_data(src_grid);
+
           for (size_t collection_idx = 0; collection_idx < collection_size;
                ++collection_idx) {
             src_data[collection_idx][0] =
@@ -1273,6 +1299,9 @@ static void test5() {
               {1.5,3.5,4.5,-1,-1,-1,-1,-1,-1}},
              {{-1,3.5,4.5,-1,-1,-1,-1,-1,-1},
               {2.0,3.5,4.5,-1,-1,-1,-1,-1,-1}}};
+
+          struct basic_grid_data * tgt_grid_data =
+            yac_basic_grid_get_data(tgt_grid);
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1318,10 +1347,8 @@ static void test5() {
     }
   }
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
@@ -1369,8 +1396,6 @@ static void test6() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -1401,11 +1426,12 @@ static void test6() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -1431,11 +1457,12 @@ static void test6() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -1492,6 +1519,9 @@ static void test6() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           double * src_field =
@@ -1522,6 +1552,9 @@ static void test6() {
            0.75,1.25},
           {1.5,2.0,
            2.0,2.5}};
+
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1560,10 +1593,8 @@ static void test6() {
   }
 #undef NUM_TESTS
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -1612,8 +1643,6 @@ static void test7() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -1644,11 +1673,12 @@ static void test7() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -1674,11 +1704,12 @@ static void test7() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -1734,6 +1765,9 @@ static void test7() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           src_data[collection_idx][0] =
@@ -1763,6 +1797,9 @@ static void test7() {
            0.75,1.25},
           {1.5,2.0,
            2.0,2.5}};
+
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1801,10 +1838,8 @@ static void test7() {
   }
 #undef NUM_TESTS
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -1853,8 +1888,6 @@ static void test8() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -1893,11 +1926,12 @@ static void test8() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -1914,11 +1948,12 @@ static void test8() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -1990,6 +2025,9 @@ static void test8() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           src_data[collection_idx][0] =
@@ -2032,6 +2070,9 @@ static void test8() {
            0.71875,1.0    ,1.250  ,1.53125,0.8125,
            1.0    ,1.28125,1.53125,1.78125,0.9375}};
 
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
+
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
@@ -2068,10 +2109,8 @@ static void test8() {
   }
 #undef NUM_TESTS
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -2120,8 +2159,6 @@ static void test9() {
   yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
 
-  struct basic_grid_data * src_grid_data = NULL;
-  struct basic_grid_data * tgt_grid_data = NULL;
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
 
@@ -2175,11 +2212,12 @@ static void test9() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    src_grid = yac_basic_grid_new("src_grid", *src_grid_data);
+    src_grid =
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   if (is_target) {
@@ -2237,11 +2275,11 @@ static void test9() {
     for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-    tgt_grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x, coordinates_y, num_cells,
-        local_start[comm_rank], local_count[comm_rank], with_halo);
-    tgt_grid = yac_basic_grid_new("tgt_grid", *tgt_grid_data);
+    tgt_grid =
+      yac_basic_grid_new(
+        "tgt_grid", yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
   }
 
   struct dist_grid_pair * grid_pair =
@@ -2289,6 +2327,9 @@ static void test9() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
+        struct basic_grid_data * src_grid_data =
+          yac_basic_grid_get_data(src_grid);
+
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           src_data[collection_idx][0] =
@@ -2322,6 +2363,9 @@ static void test9() {
             (21+22+27+28)/4.0,(22+23+28+29)/4.0,
           -1,-1,-1,-1,-1,
           -1,-1,-1,-1,-1,};
+
+        struct basic_grid_data * tgt_grid_data =
+          yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2360,10 +2404,8 @@ static void test9() {
     }
   }
 
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(src_grid_data);
-  free(tgt_grid_data);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);

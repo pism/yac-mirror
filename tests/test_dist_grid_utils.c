@@ -142,15 +142,13 @@ int main (void) {
 
     // generate basic grid data
 
-    struct basic_grid_data * grid_data =
+    struct basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
 
     // check basic grid data
-    check_basic_grid_data(*grid_data, ref_grid_data);
-
-    yac_basic_grid_data_delete(grid_data);
+    check_basic_grid_data(grid_data, ref_grid_data);
   }
 
   { // test grid with halo
@@ -277,15 +275,13 @@ int main (void) {
 
     // generate basic grid data
 
-    struct basic_grid_data * grid_data =
+    struct basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
 
     // check basic grid data
-    check_basic_grid_data(*grid_data, ref_grid_data);
-
-    yac_basic_grid_data_delete(grid_data);
+    check_basic_grid_data(grid_data, ref_grid_data);
   }
 
   { // test grid, which is at the boundary of the global grid, with halo
@@ -393,15 +389,13 @@ int main (void) {
 
     // generate basic grid data
 
-    struct basic_grid_data * grid_data =
+    struct basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
 
     // check basic grid data
-    check_basic_grid_data(*grid_data, ref_grid_data);
-
-    yac_basic_grid_data_delete(grid_data);
+    check_basic_grid_data(grid_data, ref_grid_data);
   }
 
    return TEST_EXIT_CODE;

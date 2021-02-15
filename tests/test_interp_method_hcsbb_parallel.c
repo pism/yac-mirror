@@ -158,14 +158,14 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
-    struct basic_grid_data * grid_data =
+    struct basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
     struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", *grid_data);
+      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 
     int grid_id[2] = {0, 1};
 
@@ -206,16 +206,16 @@ int main(void) {
         double * ref_tgt_field = NULL;
 
         if (is_tgt) {
-          tgt_field = xmalloc(grid_data->num_vertices * sizeof(*tgt_field));
+          tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
-            xmalloc(grid_data->num_vertices * sizeof(*ref_tgt_field));
+            xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
           compute_field_data_XYZ(
-            grid_data->vertex_coordinates, 100, ref_tgt_field);
+            grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
         } else {
-          src_field = xmalloc(grid_data->num_vertices * sizeof(*src_field));
+          src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
           compute_field_data_XYZ(
-            grid_data->vertex_coordinates, grid_data->num_vertices, src_field);
+            grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
         }
 
         yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
@@ -238,7 +238,6 @@ int main(void) {
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grid);
-    free(grid_data);
   }
 
   { // parallel interpolation process
@@ -312,14 +311,14 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
-    struct basic_grid_data * grid_data =
+    struct basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
     struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", *grid_data);
+      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 
     int grid_id[2] = {0, 1};
 
@@ -360,16 +359,16 @@ int main(void) {
         double * ref_tgt_field = NULL;
 
         if (is_tgt) {
-          tgt_field = xmalloc(grid_data->num_vertices * sizeof(*tgt_field));
+          tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
-            xmalloc(grid_data->num_vertices * sizeof(*ref_tgt_field));
+            xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
           compute_field_data_XYZ(
-            grid_data->vertex_coordinates, 100, ref_tgt_field);
+            grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
         } else {
-          src_field = xmalloc(grid_data->num_vertices * sizeof(*src_field));
+          src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
           compute_field_data_XYZ(
-            grid_data->vertex_coordinates, grid_data->num_vertices, src_field);
+            grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
         }
 
         yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
@@ -392,7 +391,6 @@ int main(void) {
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grid);
-    free(grid_data);
   }
 
   { // parallel interpolation process
@@ -467,7 +465,7 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
-    struct basic_grid_data * grid_data =
+    struct basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
@@ -476,16 +474,16 @@ int main(void) {
     coordinate_pointer src_point_coordinates = NULL;
     if (!is_tgt) {
       src_point_coordinates =
-        xmalloc(grid_data->num_cells * sizeof(*src_point_coordinates));
-      for (size_t i = 0; i < grid_data->num_cells; ++i) {
+        xmalloc(grid_data.num_cells * sizeof(*src_point_coordinates));
+      for (size_t i = 0; i < grid_data.num_cells; ++i) {
         double * middle_point = src_point_coordinates[i];
         for (size_t k = 0; k < 3; ++k) middle_point[k] = 0.0;
         size_t * curr_vertices =
-          grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
-        size_t curr_num_vertices = grid_data->num_vertices_per_cell[i];
+          grid_data.cell_to_vertex + grid_data.cell_to_vertex_offsets[i];
+        size_t curr_num_vertices = grid_data.num_vertices_per_cell[i];
         for (size_t j = 0; j < curr_num_vertices; ++j) {
           double * curr_vertex_coord =
-            grid_data->vertex_coordinates[curr_vertices[j]];
+            grid_data.vertex_coordinates[curr_vertices[j]];
           for (size_t k = 0; k < 3; ++k)
             middle_point[k] += curr_vertex_coord[k];
         }
@@ -494,7 +492,7 @@ int main(void) {
     }
 
     struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", *grid_data);
+      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
     if (!is_tgt)
       yac_basic_grid_add_coordinates_nocpy(
         grid, CELL, src_point_coordinates);
@@ -537,16 +535,16 @@ int main(void) {
         double * ref_tgt_field = NULL;
 
         if (is_tgt) {
-          tgt_field = xmalloc(grid_data->num_vertices * sizeof(*tgt_field));
+          tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
-            xmalloc(grid_data->num_vertices * sizeof(*ref_tgt_field));
+            xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
           compute_field_data_XYZ(
-            grid_data->vertex_coordinates, 100, ref_tgt_field);
+            grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
         } else {
-          src_field = xmalloc(grid_data->num_cells * sizeof(*src_field));
+          src_field = xmalloc(grid_data.num_cells * sizeof(*src_field));
           compute_field_data_XYZ(
-            src_point_coordinates, grid_data->num_cells, src_field);
+            src_point_coordinates, grid_data.num_cells, src_field);
         }
 
         yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
@@ -569,7 +567,6 @@ int main(void) {
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grid);
-    free(grid_data);
   }
 
   yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);

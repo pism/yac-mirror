@@ -623,15 +623,14 @@ int main (void) {
       for (size_t i = 0; i < 5; ++i) coordinates_x[i] *= YAC_RAD;
       for (size_t i = 0; i < 5; ++i) coordinates_y[i] *= YAC_RAD;
 
-      struct basic_grid_data * grid_data =
+      struct basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[rank], local_count[rank], with_halo);
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
-        yac_basic_grid_new(grid_name[rank>>1], *grid_data);
-      free(grid_data);
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[2];
       interp_fields[0].location = CORNER;

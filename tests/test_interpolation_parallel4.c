@@ -173,7 +173,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
   size_t local_start[2] = {0,0};
   size_t local_count[2] = {NUM_CELLS_X, NUM_CELLS_Y};
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       global_coordinates_x, global_coordinates_y, local_count,
       local_start, local_count, with_halo);
@@ -193,9 +193,9 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
         cell_coordinates_x[j], cell_coordinates_y[i], cell_field_coords[i][j]);
 
   struct yac_basic_grid * grid =
-    yac_basic_grid_new("tgt_grid", *grid_data);
+    yac_basic_grid_new("tgt_grid", grid_data);
   yac_basic_grid_add_coordinates(
-    grid, CELL, &(cell_field_coords[0][0]), grid_data->num_cells);
+    grid, CELL, &(cell_field_coords[0][0]), grid_data.num_cells);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
@@ -282,7 +282,6 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
 
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 
 static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
@@ -313,14 +312,14 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
   size_t local_count[2] = {NUM_CELLS_X_2,NUM_CELLS_Y_2};
   size_t global_num_cells[2] = {NUM_CELLS_X,NUM_CELLS_Y};
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       global_coordinates_x, global_coordinates_y, global_num_cells,
       local_start[my_rank], local_count, with_halo);
-  size_t num_vertices = grid_data->num_vertices;
+  size_t num_vertices = grid_data.num_vertices;
 
   struct yac_basic_grid * grid =
-    yac_basic_grid_new("src_grid", *grid_data);
+    yac_basic_grid_new("src_grid", grid_data);
   yac_basic_grid_add_coordinates_nocpy(grid, CELL, NULL);
 
   struct dist_grid_pair * grid_pair =
@@ -366,8 +365,8 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
 
     yac_interpolation_execute_put(interpolation, source_data);
 
@@ -405,7 +404,6 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
 
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 
   // delete weight file
   if (my_rank == 0) {

@@ -156,11 +156,11 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
   for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
   for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_source_rank], local_count[my_source_rank], with_halo);
-  struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", *grid_data);
+  struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", grid_data);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
@@ -198,11 +198,11 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
        ++collection_idx) {
     src_data[collection_idx] = xmalloc(1 * sizeof(**src_data));
     src_data[collection_idx][0] =
-      xmalloc(grid_data->num_vertices * sizeof(***src_data));
-    for (size_t i = 0; i < grid_data->num_vertices; ++i)
+      xmalloc(grid_data.num_vertices * sizeof(***src_data));
+    for (size_t i = 0; i < grid_data.num_vertices; ++i)
       src_data[collection_idx][0][i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i]) + (double)(collection_idx * 30)):
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i]) + (double)(collection_idx * 30)):
           (-1.0);
   }
 
@@ -238,7 +238,6 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
   }
   free(src_data);
 
-  free(grid_data);
   yac_basic_grid_delete(grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
@@ -279,11 +278,11 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
   for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
   for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_target_rank], local_count[my_target_rank], with_halo);
-  struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", *grid_data);
+  struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", grid_data);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
@@ -371,7 +370,6 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
   // clean up
   //---------
 
-  free(grid_data);
   yac_basic_grid_delete(grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);

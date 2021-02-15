@@ -191,15 +191,15 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
   for (size_t i = 0; i < 40; ++i)
     LLtoXYZ_deg(edge_coordinates_x[i], edge_coordinates_y[i], edge_coords[i]);
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
-  size_t num_vertices = grid_data->num_vertices;
-  size_t num_edges = grid_data->num_edges;
+  size_t num_vertices = grid_data.num_vertices;
+  size_t num_edges = grid_data.num_edges;
 
   struct yac_basic_grid * grid =
-    yac_basic_grid_new("grid2", *grid_data);
+    yac_basic_grid_new("grid2", grid_data);
 
   yac_int masked_corner_ids[] = {10,11,12,15,16,17};
   size_t num_masked_corners =
@@ -209,7 +209,7 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
   for (size_t i = 0; i < num_vertices; ++i) {
     corner_mask[i] = 1;
     for (size_t j = 0; j < num_masked_corners; ++j)
-      if (grid_data->vertex_ids[i] == masked_corner_ids[j]) corner_mask[i] = 0;
+      if (grid_data.vertex_ids[i] == masked_corner_ids[j]) corner_mask[i] = 0;
   }
 
   yac_int masked_edge_ids[] = {18,19,20,21,23,27,29};
@@ -220,13 +220,13 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
   for (size_t i = 0; i < num_edges; ++i) {
     edge_mask[i] = 1;
     for (size_t j = 0; j < num_masked_edges; ++j)
-      if (grid_data->edge_ids[i] == masked_edge_ids[j]) edge_mask[i] = 0;
+      if (grid_data.edge_ids[i] == masked_edge_ids[j]) edge_mask[i] = 0;
   }
 
   coordinate_pointer edge_field_coords =
     xmalloc(num_edges * sizeof(*edge_field_coords));
   for (size_t i = 0; i < num_edges; ++i)
-    memcpy(edge_field_coords[i], edge_coords[grid_data->edge_ids[i]],
+    memcpy(edge_field_coords[i], edge_coords[grid_data.edge_ids[i]],
            3 * sizeof(double));
 
   yac_basic_grid_add_mask_nocpy(grid, CORNER, corner_mask);
@@ -287,8 +287,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -310,10 +310,10 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1338,  18,  19,  20,  21};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if (grid_data->core_vertex_mask[i]) {
+      if (grid_data.core_vertex_mask[i]) {
         if (double_are_unequal(
               target_data[0][i],
-              ref_global_target_data[grid_data->vertex_ids[i]]))
+              ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -385,8 +385,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -408,10 +408,10 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1338,  18,  19,  20,  21};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if (grid_data->core_vertex_mask[i]) {
+      if (grid_data.core_vertex_mask[i]) {
         if (double_are_unequal(
               target_data[0][i],
-              ref_global_target_data[grid_data->vertex_ids[i]]))
+              ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -483,8 +483,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -506,9 +506,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1338,  18,      19,  20,  21};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if (grid_data->core_vertex_mask[i]) {
+      if (grid_data.core_vertex_mask[i]) {
         if (fabs(target_data[0][i] -
-                 ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
+                 ref_global_target_data[grid_data.vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -594,8 +594,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -617,9 +617,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1338,  18,  19,  20,  21};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if ((grid_data->core_vertex_mask[i]) && corner_mask[i]) {
+      if ((grid_data.core_vertex_mask[i]) && corner_mask[i]) {
         if (fabs(target_data[0][i] -
-                 ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
+                 ref_global_target_data[grid_data.vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -701,8 +701,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -725,9 +725,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
         1338,  18,  19,  20};
 
     for (size_t i = 0; i < num_edges; ++i) {
-      if ((grid_data->core_edge_mask[i]) && edge_mask[i]) {
+      if ((grid_data.core_edge_mask[i]) && edge_mask[i]) {
         if (fabs(target_data[0][i] -
-                 ref_global_target_data[grid_data->edge_ids[i]]) > 1e-9)
+                 ref_global_target_data[grid_data.edge_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -755,7 +755,6 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
 
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 
 /*
@@ -827,14 +826,14 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     for (size_t j = 0; j < num_global_cells[0]; ++j, ++k)
       LLtoXYZ_deg(cell_coordinates_x[j], cell_coordinates_y[i], cell_coords[k]);
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       vertex_coordinates_x, vertex_coordinates_y, num_global_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
-  size_t num_vertices = grid_data->num_vertices;
-  size_t num_cells = grid_data->num_cells;
+  size_t num_vertices = grid_data.num_vertices;
+  size_t num_cells = grid_data.num_cells;
 
-  struct yac_basic_grid * grid = yac_basic_grid_new("grid1", *grid_data);
+  struct yac_basic_grid * grid = yac_basic_grid_new("grid1", grid_data);
 
   yac_int masked_corner_ids[] = {7,8,9,12,13,14};
   size_t num_masked_corners =
@@ -844,7 +843,7 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
   for (size_t i = 0; i < num_vertices; ++i) {
     corner_mask[i] = 1;
     for (size_t j = 0; j < num_masked_corners; ++j)
-      if (grid_data->vertex_ids[i] == masked_corner_ids[j]) corner_mask[i] = 0;
+      if (grid_data.vertex_ids[i] == masked_corner_ids[j]) corner_mask[i] = 0;
   }
 
   yac_int masked_cell_ids[] = {6,7};
@@ -855,13 +854,13 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
   for (size_t i = 0; i < num_cells; ++i) {
     cell_mask[i] = 1;
     for (size_t j = 0; j < num_masked_cells; ++j)
-      if (grid_data->cell_ids[i] == masked_cell_ids[j]) cell_mask[i] = 0;
+      if (grid_data.cell_ids[i] == masked_cell_ids[j]) cell_mask[i] = 0;
   }
 
   coordinate_pointer cell_field_coords =
     xmalloc(num_cells * sizeof(*cell_field_coords));
   for (size_t i = 0; i < num_cells; ++i)
-    memcpy(cell_field_coords[i], cell_coords[grid_data->cell_ids[i]],
+    memcpy(cell_field_coords[i], cell_coords[grid_data.cell_ids[i]],
            3 * sizeof(double));
 
   yac_basic_grid_add_mask_nocpy(grid, CORNER, corner_mask);
@@ -922,8 +921,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -945,10 +944,10 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1337,1337,1337,1337,1337};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if (grid_data->core_vertex_mask[i]) {
+      if (grid_data.core_vertex_mask[i]) {
         if (double_are_unequal(
               target_data[0][i],
-              ref_global_target_data[grid_data->vertex_ids[i]]))
+              ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -1020,8 +1019,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -1043,10 +1042,10 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1337,1337,1337,1337,1337};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if (grid_data->core_vertex_mask[i]) {
+      if (grid_data.core_vertex_mask[i]) {
         if (double_are_unequal(
               target_data[0][i],
-              ref_global_target_data[grid_data->vertex_ids[i]]))
+              ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -1118,8 +1117,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -1141,9 +1140,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1337,1337,    1337,1337,1337};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if (grid_data->core_vertex_mask[i]) {
+      if (grid_data.core_vertex_mask[i]) {
         if (fabs(target_data[0][i] -
-                 ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
+                 ref_global_target_data[grid_data.vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -1229,8 +1228,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -1252,9 +1251,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        1337,1337,1337,1337,1337};
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      if ((grid_data->core_vertex_mask[i]) && corner_mask[i]) {
+      if ((grid_data.core_vertex_mask[i]) && corner_mask[i]) {
         if (fabs(target_data[0][i] -
-                 ref_global_target_data[grid_data->vertex_ids[i]]) > 1e-9)
+                 ref_global_target_data[grid_data.vertex_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -1336,8 +1335,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
     for (size_t i = 0; i < num_vertices; ++i)
       source_data_field[i] =
-        (grid_data->core_vertex_mask[i])?
-          ((double)(grid_data->vertex_ids[i])):(-1.0);
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])):(-1.0);
     // target_data dimensions [collection_idx]
     //                        [local_idx]
     double * target_data_field =
@@ -1358,9 +1357,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                                        20.5,21.5,  21,  21};
 
     for (size_t i = 0; i < num_cells; ++i) {
-      if ((grid_data->core_cell_mask[i]) && cell_mask[i]) {
+      if ((grid_data.core_cell_mask[i]) && cell_mask[i]) {
         if (fabs(target_data[0][i] -
-                 ref_global_target_data[grid_data->cell_ids[i]]) > 1e-9)
+                 ref_global_target_data[grid_data.cell_ids[i]]) > 1e-9)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
@@ -1388,6 +1387,5 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
 
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 

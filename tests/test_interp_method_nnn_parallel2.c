@@ -216,18 +216,18 @@ static void source_main(MPI_Comm global_comm,
   for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
   for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
   int * src_corner_mask =
-    xmalloc(grid_data->num_vertices * sizeof(*src_corner_mask));
-  for (size_t i = 0; i < grid_data->num_vertices; ++i)
+    xmalloc(grid_data.num_vertices * sizeof(*src_corner_mask));
+  for (size_t i = 0; i < grid_data.num_vertices; ++i)
     src_corner_mask[i] =
-      ((int*)(&(global_corner_mask[0][0])))[grid_data->vertex_ids[i]];
+      ((int*)(&(global_corner_mask[0][0])))[grid_data.vertex_ids[i]];
 
-  struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", *grid_data);
+  struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", grid_data);
   yac_basic_grid_add_mask_nocpy(grid, CORNER, src_corner_mask);
 
   struct dist_grid_pair * grid_pair =
@@ -266,9 +266,9 @@ static void source_main(MPI_Comm global_comm,
       double * src_field = NULL;
       double ** src_fields = &src_field;
 
-      src_field = xmalloc(grid_data->num_vertices * sizeof(*src_field));
-      for (size_t i = 0; i < grid_data->num_vertices; ++i)
-        src_field[i] = (double)(grid_data->vertex_ids[i]);
+      src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
+      for (size_t i = 0; i < grid_data.num_vertices; ++i)
+        src_field[i] = (double)(grid_data.vertex_ids[i]);
 
       yac_interpolation_execute(interpolation, &src_fields, NULL);
 
@@ -282,7 +282,6 @@ static void source_main(MPI_Comm global_comm,
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 
 static void target_main(MPI_Comm global_comm,
@@ -312,18 +311,18 @@ static void target_main(MPI_Comm global_comm,
       LLtoXYZ_deg(
         cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start, local_count, with_halo);
 
   int * tgt_cell_mask =
-    xmalloc(grid_data->num_cells * sizeof(*tgt_cell_mask));
-  for (size_t i = 0; i < grid_data->num_cells; ++i)
+    xmalloc(grid_data.num_cells * sizeof(*tgt_cell_mask));
+  for (size_t i = 0; i < grid_data.num_cells; ++i)
     tgt_cell_mask[i] =
-      ((int*)(&(global_cell_mask[0][0])))[grid_data->cell_ids[i]];
+      ((int*)(&(global_cell_mask[0][0])))[grid_data.cell_ids[i]];
 
-  struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", *grid_data);
+  struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", grid_data);
   yac_basic_grid_add_mask_nocpy(grid, CELL, tgt_cell_mask);
   yac_basic_grid_add_coordinates_nocpy(grid, CELL, cell_coordinates);
 
@@ -377,13 +376,13 @@ static void target_main(MPI_Comm global_comm,
          (48+49+56+57)/4.0,(48+49+56+57)/4.0,(48+49+56+57)/4.0,(48+49+56+57)/4.0,
            (48+49+56+57)/4.0,(48+49+56+57)/4.0,(49+57+56+15)/4.0};
 
-      tgt_field = xmalloc(grid_data->num_cells * sizeof(*tgt_field));
+      tgt_field = xmalloc(grid_data.num_cells * sizeof(*tgt_field));
 
-      for (size_t j = 0; j < grid_data->num_cells; ++j) tgt_field[j] = -1.0;
+      for (size_t j = 0; j < grid_data.num_cells; ++j) tgt_field[j] = -1.0;
 
       yac_interpolation_execute(interpolation, NULL, &tgt_field);
 
-      for (size_t j = 0; j < grid_data->num_cells; ++j)
+      for (size_t j = 0; j < grid_data.num_cells; ++j)
         if (fabs(ref_tgt_field[j] - tgt_field[j]) > 1e-9)
           PUT_ERR("wrong interpolation result");
 
@@ -397,7 +396,6 @@ static void target_main(MPI_Comm global_comm,
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 
 #else

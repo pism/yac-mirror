@@ -184,13 +184,13 @@ static void source_main(MPI_Comm global_comm,
   for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
   for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start, local_count, with_halo);
 
   struct yac_basic_grid * grid =
-    yac_basic_grid_new("src_grid", *grid_data);
+    yac_basic_grid_new("src_grid", grid_data);
   yac_basic_grid_add_coordinates_nocpy(grid, CELL, NULL);
 
   struct dist_grid_pair * grid_pair =
@@ -242,8 +242,8 @@ static void source_main(MPI_Comm global_comm,
           // only one field
           src_data[collection_idx] = xmalloc(1 * sizeof(**src_data));
           src_data[collection_idx][0] =
-            xmalloc(grid_data->num_vertices * sizeof(***src_data));
-          for (size_t i = 0; i < grid_data->num_vertices; ++i)
+            xmalloc(grid_data.num_vertices * sizeof(***src_data));
+          for (size_t i = 0; i < grid_data.num_vertices; ++i)
             src_data[collection_idx][0][i] =
               ref_src_data[i] + (double)(collection_idx * 9);
         }
@@ -266,7 +266,6 @@ static void source_main(MPI_Comm global_comm,
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 
 static void target_main(MPI_Comm global_comm,
@@ -288,13 +287,13 @@ static void target_main(MPI_Comm global_comm,
       LLtoXYZ_deg(
         cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
 
-  struct basic_grid_data * grid_data =
+  struct basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start, local_count, with_halo);
 
   struct yac_basic_grid * grid =
-    yac_basic_grid_new("tgt_grid", *grid_data);
+    yac_basic_grid_new("tgt_grid", grid_data);
   yac_basic_grid_add_coordinates_nocpy(grid, CELL, cell_coordinates);
 
   struct dist_grid_pair * grid_pair =
@@ -340,7 +339,7 @@ static void target_main(MPI_Comm global_comm,
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx) {
           tgt_data[collection_idx] =
-            xmalloc(grid_data->num_cells * sizeof(**tgt_data));
+            xmalloc(grid_data.num_cells * sizeof(**tgt_data));
           for (size_t j = 0; j < 9; ++j) tgt_data[collection_idx][j] = -1.0;
         }
 
@@ -349,7 +348,7 @@ static void target_main(MPI_Comm global_comm,
         for (size_t collection_idx = 0; collection_idx < collection_size;
              ++collection_idx)
           for (size_t j = 0, offset = collection_idx * 9;
-               j < grid_data->num_cells; ++j)
+               j < grid_data.num_cells; ++j)
             if (fabs((ref_tgt_field[j] + (double)offset) -
                      tgt_data[collection_idx][j]) > 1e-3)
               PUT_ERR("wrong interpolation result");
@@ -368,7 +367,6 @@ static void target_main(MPI_Comm global_comm,
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
-  free(grid_data);
 }
 
 #else

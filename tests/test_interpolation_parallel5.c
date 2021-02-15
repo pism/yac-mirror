@@ -153,13 +153,13 @@ int main(int argc, char *argv[]) {
   for (size_t i = 0; i <= src_global_num_cells[1]; ++i)
     src_coordinates_y[i] *= YAC_RAD;
 
-  struct basic_grid_data * src_grid_data =
-    (is_source)?
-      yac_generate_basic_grid_data_reg2d(
-        src_coordinates_x, src_coordinates_y, src_global_num_cells,
-        src_local_start[comm_rank-1], src_local_count, src_with_halo):NULL;
   struct yac_basic_grid * src_grid =
-    (is_source)?yac_basic_grid_new("src_grid", *src_grid_data):NULL;
+    (is_source)?
+      yac_basic_grid_new(
+        "src_grid",
+        yac_generate_basic_grid_data_reg2d(
+          src_coordinates_x, src_coordinates_y, src_global_num_cells,
+          src_local_start[comm_rank-1], src_local_count, src_with_halo)):NULL;
 
   double tgt_coordinates_x[] = {0.5,1.5,2.5,3.5,4.5,5.5,6.5};
   double tgt_coordinates_y[] = {0.5,1.5,2.5,3.5};
@@ -173,13 +173,13 @@ int main(int argc, char *argv[]) {
   for (size_t i = 0; i <= tgt_global_num_cells[1]; ++i)
     tgt_coordinates_y[i] *= YAC_RAD;
 
-  struct basic_grid_data * tgt_grid_data =
-    (is_target)?
-      yac_generate_basic_grid_data_reg2d(
-        tgt_coordinates_x, tgt_coordinates_y, tgt_global_num_cells,
-        tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo):NULL;
   struct yac_basic_grid * tgt_grid =
-    (is_target)?yac_basic_grid_new("tgt_grid", *tgt_grid_data):NULL;
+    (is_target)?
+      yac_basic_grid_new(
+        "tgt_grid",
+        yac_generate_basic_grid_data_reg2d(
+          tgt_coordinates_x, tgt_coordinates_y, tgt_global_num_cells,
+          tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo)):NULL;
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(
@@ -220,12 +220,16 @@ int main(int argc, char *argv[]) {
     // do the interpolation
     //---------------------
 
+    struct basic_grid_data * src_grid_data =
+      is_source?yac_basic_grid_get_data(src_grid):NULL;
     double * source_data_field =
       is_source?
         xmalloc(src_grid_data->num_vertices * sizeof(*source_data_field)):NULL;
     double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
     double ** source_data[1] = {source_data_pointset}; // collection_size == 1
 
+    struct basic_grid_data * tgt_grid_data =
+      is_target?yac_basic_grid_get_data(tgt_grid):NULL;
     double * target_data_field =
       is_target?
         xmalloc(tgt_grid_data->num_vertices * sizeof(*target_data_field)):NULL;
@@ -296,9 +300,7 @@ int main(int argc, char *argv[]) {
 
   yac_dist_grid_pair_delete(grid_pair);
   if (is_source) yac_basic_grid_delete(src_grid);
-  free(src_grid_data);
   if (is_target) yac_basic_grid_delete(tgt_grid);
-  free(tgt_grid_data);
 
   xt_finalize();
   MPI_Finalize();
