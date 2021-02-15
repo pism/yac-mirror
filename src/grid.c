@@ -191,35 +191,6 @@ enum yac_location yac_get_location(int const location) {
   return CORNER;
 }
 
-void yac_basic_grid_data_get_cell(
-  struct basic_grid_data * grid, size_t cell_idx, struct grid_cell * cell) {
-
-  if (cell_idx >= grid->num_total_cells)
-    yac_internal_abort_message(
-      "ERROR(yac_basic_grid_data_get_cell): invalid cell_idx",
-      __FILE__, __LINE__);
-
-  size_t num_vertices =
-    (cell->num_corners = grid->num_vertices_per_cell[cell_idx]);
-  if (num_vertices > cell->array_size) {
-
-    cell->coordinates_xyz =
-      xrealloc(cell->coordinates_xyz,
-               num_vertices * sizeof(*(cell->coordinates_xyz)));
-    cell->edge_type =
-      xrealloc(cell->edge_type, num_vertices * sizeof(*(cell->edge_type)));
-    cell->array_size = num_vertices;
-  }
-
-  size_t * vertices =
-    grid->cell_to_vertex + grid->cell_to_vertex_offsets[cell_idx];
-  for (int j = 0; j < num_vertices; ++j) {
-    size_t vertex_idx = vertices[j];
-    for (int k = 0; k < 3; ++k)
-      cell->coordinates_xyz[j][k] = grid->vertex_coordinates[vertex_idx][k];
-  }
-}
-
 coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct interp_field field) {
 
