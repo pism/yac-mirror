@@ -4663,7 +4663,7 @@ static void yac_dist_grid_single_remote_point_to_local(
 
 void yac_dist_grid_pair_do_point_search_(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  coordinate_pointer search_coords, size_t count, size_t * cells,
   size_t num_fields, struct interp_field * fields,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * grid, size_t cell_idx,
@@ -4781,11 +4781,11 @@ void yac_dist_grid_pair_do_point_search_(
   // extract results from local and remote search
   for (size_t i = 0, k = 0; i < count; ++i) {
     if (ranks[i] == comm_rank) {
-      src_cells[i] = local_src_cells[request_count + k];
+      cells[i] = local_src_cells[request_count + k];
       ++k;
     } else {
       int displ = sdispls[ranks[i]]++;
-      src_cells[i] = new_local_src_cells[displ];
+      cells[i] = new_local_src_cells[displ];
     }
   }
 
@@ -4799,21 +4799,21 @@ void yac_dist_grid_pair_do_point_search_(
 
 void yac_dist_grid_pair_do_point_search(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  coordinate_pointer search_coords, size_t count, size_t * cells,
   size_t num_fields, struct interp_field * fields) {
 
   yac_dist_grid_pair_do_point_search_(
-    grid_pair, grid_id, search_coords, count, src_cells, num_fields, fields,
+    grid_pair, grid_id, search_coords, count, cells, num_fields, fields,
     coord_in_cell);
 }
 
 void yac_dist_grid_pair_do_point_search_gc(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  coordinate_pointer search_coords, size_t count, size_t * cells,
   size_t num_fields, struct interp_field * fields) {
 
   yac_dist_grid_pair_do_point_search_(
-    grid_pair, grid_id, search_coords, count, src_cells, num_fields, fields,
+    grid_pair, grid_id, search_coords, count, cells, num_fields, fields,
     coord_in_cell_gc);
 }
 
@@ -5282,8 +5282,8 @@ void yac_dist_grid_pair_do_nnn_search(
 
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct dist_grid_pair * grid_pair, int grid_id,
-  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** src_cells,
-  size_t * num_src_per_tgt, struct interp_field field) {
+  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** cells,
+  size_t * num_results_per_bnd_circle, struct interp_field field) {
 
   MPI_Comm comm = grid_pair->comm;
   int comm_rank, comm_size;
@@ -5507,7 +5507,8 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   size_t * reorder_idx =
     xmalloc((result_recv_count + result_local_count) * sizeof(*reorder_idx));
 
-  memset(num_src_per_tgt, 0, count * sizeof(*num_src_per_tgt));
+  memset(
+    num_results_per_bnd_circle, 0, count * sizeof(*num_results_per_bnd_circle));
 
   for (size_t i = 0, offset = 0, reorder = 0, local_search_idx = recv_count,
               local_offset = result_recv_count; i < count; ++i) {
@@ -5519,13 +5520,13 @@ void yac_dist_grid_pair_do_bnd_circle_search(
       if (rank == comm_rank) {
         uint64_t curr_num_results =
           num_local_cells_per_bnd_circle_uint64_t[local_search_idx++];
-        num_src_per_tgt[i] += (size_t)curr_num_results;
+        num_results_per_bnd_circle[i] += (size_t)curr_num_results;
         for (uint64_t k = 0; k < curr_num_results; ++k, ++reorder)
           reorder_idx[local_offset++] = reorder;
       } else {
         int rank_pos = sdispls[rank]++;
         uint64_t curr_num_results = num_remote_cells_per_bnd_circle[rank_pos];
-        num_src_per_tgt[i] += (size_t)curr_num_results;
+        num_results_per_bnd_circle[i] += (size_t)curr_num_results;
         for (uint64_t k = 0; k < curr_num_results; ++k, ++reorder)
           reorder_idx[result_rdispls[rank]++] = reorder;
       }
@@ -5545,25 +5546,25 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   for (size_t i = 0, offset = 0, new_offset = 0; i < count; ++i) {
 
     size_t * curr_local_src_cells = new_local_src_cells + offset;
-    size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-    size_t new_num_src_per_tgt = 0;
+    size_t curr_num_results_per_bnd_circle = num_results_per_bnd_circle[i];
+    size_t new_num_results_per_bnd_circle = 0;
     size_t prev_src = SIZE_MAX;
-    offset += curr_num_src_per_tgt;
+    offset += curr_num_results_per_bnd_circle;
 
     yac_quicksort_index_size_t_size_t(
-      curr_local_src_cells, curr_num_src_per_tgt, NULL);
+      curr_local_src_cells, curr_num_results_per_bnd_circle, NULL);
 
-    for (size_t j = 0; j < curr_num_src_per_tgt; ++j) {
+    for (size_t j = 0; j < curr_num_results_per_bnd_circle; ++j) {
       size_t curr_src = curr_local_src_cells[j];
       if (curr_src != prev_src) {
         new_local_src_cells[new_offset++] = (prev_src = curr_src);
-        ++new_num_src_per_tgt;
+        ++new_num_results_per_bnd_circle;
       }
     }
-    num_src_per_tgt[i] = new_num_src_per_tgt;
+    num_results_per_bnd_circle[i] = new_num_results_per_bnd_circle;
   }
 
-  *src_cells = new_local_src_cells;
+  *cells = new_local_src_cells;
 }
 
 void yac_dist_grid_pair_get_cell_neighbours(

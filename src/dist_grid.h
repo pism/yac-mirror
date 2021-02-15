@@ -127,12 +127,12 @@ struct dist_grid * yac_dist_grid_pair_get_dist_grid(
 
 void yac_dist_grid_pair_do_point_search(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  coordinate_pointer search_coords, size_t count, size_t * cells,
   size_t num_fields, struct interp_field * fields);
 
 void yac_dist_grid_pair_do_point_search_gc(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  coordinate_pointer search_coords, size_t count, size_t * cells,
   size_t num_fields, struct interp_field * fields);
 
 void yac_dist_grid_pair_do_nnn_search(
@@ -142,8 +142,8 @@ void yac_dist_grid_pair_do_nnn_search(
 
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct dist_grid_pair * grid_pair, int grid_id,
-  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** src_cells,
-  size_t * num_src_per_tgt, struct interp_field field);
+  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** cells,
+  size_t * num_results_per_bnd_circle, struct interp_field field);
 
 void yac_dist_grid_pair_get_cell_neighbours(
   struct dist_grid_pair * grid_pair, int grid_id,
