@@ -170,19 +170,6 @@ Xt_redist yac_dist_grid_generate_redist_get_double(
   struct dist_grid * grid, enum yac_location location,
   yac_int * global_ids, size_t count);
 
-/**
- * generates a redist that sends doubles from positions 0 to count-1 to
- * ranks and positions specified by point_infos
- * @param[in] grid        distributed grid
- * @param[in] location    data location
- * @param[in] point_infos send positions
- * @param[in] count       size of point_infos
- * @returns redist
- */
-Xt_redist yac_dist_grid_generate_redist_put_double(
-  struct dist_grid * grid, enum yac_location location,
-  struct remote_point_infos * point_infos, size_t count);
-
 void yac_dist_grid_get_local_unmasked_points(
   struct dist_grid * dist_grid, struct interp_field field,
   size_t ** indices, size_t * count);

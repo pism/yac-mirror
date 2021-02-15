@@ -486,20 +486,6 @@ Xt_redist yac_interp_grid_generate_redist_src_get(
       dist_grid, location, src_global_ids, count);
 }
 
-Xt_redist yac_interp_grid_generate_redist_tgt_put(
-  struct interp_grid * interp_grid,
-  struct remote_point_infos * tgt_infos, size_t count) {
-
-  struct dist_grid * dist_grid =
-    yac_dist_grid_pair_get_dist_grid(
-      interp_grid->grid_pair, interp_grid->tgt_grid_id);
-  enum yac_location location = interp_grid->tgt_field.location;
-
-  return
-    yac_dist_grid_generate_redist_put_double(
-      dist_grid, location, tgt_infos, count);
-}
-
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid) {
 
   return yac_dist_grid_pair_get_MPI_Comm(interp_grid->grid_pair);

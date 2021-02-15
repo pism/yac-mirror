@@ -152,10 +152,6 @@ Xt_redist yac_interp_grid_generate_redist_src_get(
   struct interp_grid * interp_grid, size_t src_field_idx,
   yac_int * src_global_ids, size_t count);
 
-Xt_redist yac_interp_grid_generate_redist_tgt_put(
-  struct interp_grid * interp_grid,
-  struct remote_point_infos * tgt_infos, size_t count);
-
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid);
 
 struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(

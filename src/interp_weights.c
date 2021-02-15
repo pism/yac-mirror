@@ -1807,6 +1807,106 @@ static void free_remote_point(struct remote_point point) {
   if (point.data.count > 1) free(point.data.data.multi);
 }
 
+static Xt_redist generate_redist_put_double(
+  enum yac_location location, struct remote_point_infos * point_infos,
+  size_t count, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  for (size_t i = 0; i < count; ++i) {
+    int curr_count = point_infos[i].count;
+    struct remote_point_info * curr_point_infos =
+      (curr_count == 1)?
+        (&(point_infos[i].data.single)):(point_infos[i].data.multi);
+    if (curr_count < 1)
+      yac_internal_abort_message(
+        "ERROR(generate_redist_put_double): "
+        "no owner found for global id", __FILE__, __LINE__);
+    for (int j = 0; j < curr_count; ++j)
+      sendcounts[curr_point_infos[j].rank]++;
+  }
+
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+  size_t send_count =
+    (size_t)sdispls[comm_size] + (size_t)sendcounts[comm_size - 1];
+  size_t recv_count =
+    (size_t)rdispls[comm_size - 1] + (size_t)recvcounts[comm_size - 1];
+
+  int * exchange_buffer =
+    xmalloc((2 * send_count + recv_count) * sizeof(*exchange_buffer));
+  int * send_buffer = exchange_buffer;
+  int * reorder_idx = exchange_buffer + send_count;
+  int * recv_buffer = exchange_buffer + 2 * send_count;
+
+  // pack the original positions of the points that have to updated
+  for (size_t i = 0; i < count; ++i) {
+    int curr_count = point_infos[i].count;
+    struct remote_point_info * curr_point_infos =
+      (curr_count == 1)?
+        (&(point_infos[i].data.single)):(point_infos[i].data.multi);
+    for (int j = 0; j < curr_count; ++j) {
+      int pos = sdispls[curr_point_infos[j].rank + 1]++;
+      uint64_t orig_pos = curr_point_infos[j].orig_pos;
+      if (orig_pos > INT_MAX)
+        yac_internal_abort_message(
+          "ERROR(generate_redist_put_double): "
+          "offset not supported by MPI", __FILE__, __LINE__);
+      send_buffer[pos] = (int)orig_pos;
+      reorder_idx[pos] = i;
+    }
+  }
+
+  // exchange original positions of the points that have to updated
+  yac_alltoallv_int_p2p(
+    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
+
+  int nsend = 0;
+  int nrecv = 0;
+  for (int i = 0; i < comm_size; ++i) {
+    if (sendcounts[i] > 0) nsend++;
+    if (recvcounts[i] > 0) nrecv++;
+  }
+
+  struct Xt_redist_msg * send_msgs = xmalloc(nsend * sizeof(*send_msgs));
+  struct Xt_redist_msg * recv_msgs = xmalloc(nrecv * sizeof(*send_msgs));
+
+  for (int i = 0, nsend = 0, nrecv = 0; i < comm_size; ++i) {
+    if (sendcounts[i] > 0) {
+      send_msgs[nsend].rank = i;
+      send_msgs[nsend].datatype =
+        xt_mpi_generate_datatype(
+          reorder_idx + sdispls[i], sendcounts[i], MPI_DOUBLE, comm);
+      nsend++;
+    }
+    if (recvcounts[i] > 0) {
+      recv_msgs[nrecv].rank = i;
+      recv_msgs[nrecv].datatype =
+        xt_mpi_generate_datatype(
+          recv_buffer + rdispls[i], recvcounts[i], MPI_DOUBLE, comm);
+      nrecv++;
+    }
+  }
+
+  // generate redist
+  Xt_redist redist =
+    xt_redist_single_array_base_new(nsend, nrecv, send_msgs, recv_msgs, comm);
+
+  free(exchange_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  xt_redist_msg_free(recv_msgs, nrecv, comm);
+  xt_redist_msg_free(send_msgs, nsend, comm);
+
+  return redist;
+}
+
 static void yac_interp_weights_redist_w_sum(
   struct interp_grid * interp_grid,
   struct interp_weight_stencils_wsum * wsum_stencils_data,
@@ -1935,8 +2035,9 @@ static void yac_interp_weights_redist_w_sum(
     for (size_t i = 0; i < wsum_count; ++i)
       tgt_infos[i] = wsum_stencils[i].tgt.data;
     Xt_redist result_redist =
-      yac_interp_grid_generate_redist_tgt_put(
-        interp_grid, tgt_infos, wsum_count);
+      generate_redist_put_double(
+        yac_interp_grid_get_tgt_field_location(interp_grid),
+        tgt_infos, wsum_count, comm);
     free(tgt_infos);
 
     // determine role
