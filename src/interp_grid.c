@@ -571,10 +571,8 @@ void yac_interp_grid_relocate_src_tgt_pairs(
     interp_grid->grid_pair, !to_tgt_owner,
     interp_grid->src_grid_id, src_points,
     interp_grid->src_fields[src_field_idx].location,
-    interp_grid->src_fields, interp_grid->num_src_fields,
     interp_grid->tgt_grid_id, tgt_points,
-    interp_grid->tgt_field.location,
-    &(interp_grid->tgt_field), 1, count);
+    interp_grid->tgt_field.location, count);
 }
 
 void yac_interp_grid_delete(struct interp_grid * interp_grid) {

@@ -6572,7 +6572,7 @@ static void relocate_points(
   struct single_remote_point * id_recv_buffer,
   int * sendcounts, int * sdispls, int * recvcounts, int * rdispls,
   MPI_Datatype single_remote_point_dt, MPI_Comm comm,
-  struct dist_grid * grid, size_t num_fields, struct interp_field * fields) {
+  struct dist_grid * grid) {
 
   yac_int const * global_ids = yac_dist_grid_get_global_ids(grid, location);
 
@@ -6761,9 +6761,8 @@ void yac_dist_grid_pair_determine_dist_owner(
 void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref,
   int grid_id_a, size_t ** points_a, enum yac_location location_a,
-  struct interp_field * fields_a, size_t num_fields_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
-  struct interp_field * fields_b, size_t num_fields_b, size_t * count) {
+  size_t * count) {
 
   MPI_Comm comm = grid_pair->comm;
   int comm_rank, comm_size;
@@ -6811,15 +6810,13 @@ void yac_dist_grid_pair_relocate_point_pairs(
     local_count, recv_count, id_send_buffer, id_recv_buffer,
     sendcounts, sdispls + 1, recvcounts, rdispls,
     single_remote_point_dt, comm,
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_a),
-    num_fields_a, fields_a);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_a));
   relocate_points(
     points_b, reorder_idx, ranks, *count, location_b,
     local_count, recv_count, id_send_buffer, id_recv_buffer,
     sendcounts, sdispls + 1, recvcounts, rdispls,
     single_remote_point_dt, comm,
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_b),
-    num_fields_b, fields_b);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_b));
 
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
 

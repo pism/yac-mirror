@@ -257,9 +257,8 @@ void yac_dist_grid_pair_get_aux_grid(
 void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref,
   int grid_id_a, size_t ** points_a, enum yac_location location_a,
-  struct interp_field * fields_a, size_t num_fields_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
-  struct interp_field * fields_b, size_t num_fields_b, size_t * count);
+  size_t * count);
 
 int const * yac_dist_grid_get_field_mask(
   struct dist_grid * dist_grid, struct interp_field field);
