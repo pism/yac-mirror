@@ -6033,21 +6033,6 @@ void yac_dist_grid_global_to_local(
   free(point_info_buffer);
 }
 
-size_t yac_dist_grid_get_total_num_points(
-  struct dist_grid * grid, enum yac_location location) {
-
-  switch(location) {
-    case (CELL): return grid->num_total_cells;
-    case (CORNER): return grid->num_total_vertices;
-    case (EDGE): return grid->num_total_edges;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_total_num_points): invalid location",
-        __FILE__, __LINE__);
-      return 0;
-  };
-}
-
 void yac_dist_grid_pair_get_aux_grid_cells(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * vertices, size_t count, size_t ** cells,
