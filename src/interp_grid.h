@@ -48,8 +48,6 @@
 
 #include "dist_grid.h"
 
-void yac_interp_field_free(struct interp_field interp_field);
-
 /**
  * generate a interpolation grid
  * @param[in] grid_pair      distributed grid pair
