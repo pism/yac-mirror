@@ -150,9 +150,6 @@ yac_dist_grid_get_basic_grid_data(struct dist_grid * dist_grid);
 size_t yac_dist_grid_get_local_count(
   struct dist_grid * dist_grid, enum yac_location location);
 
-Xt_redist yac_dist_grid_get_redist_int(
-  struct dist_grid * dist_grid, enum yac_location location);
-
 /**
  * generates a redist that receives doubles to positions 0 to count-1, the
  * points to be received are specified by global ids
