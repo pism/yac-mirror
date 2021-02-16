@@ -199,10 +199,6 @@ void yac_dist_grid_global_to_local(
   struct dist_grid * dist_grid, enum yac_location location,
   yac_int * global_ids, size_t count, size_t * local_ids);
 
-void yac_dist_grid_get_cell_neighbours(
-  struct dist_grid * grid, struct proc_sphere_part_node * proc_sphere_part,
-  size_t * cells, size_t count, size_t * neighbours);
-
 void yac_remote_point_infos_single_free(
   struct remote_point_infos * point_infos);
 
