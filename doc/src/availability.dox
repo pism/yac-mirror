@@ -1,11 +1,23 @@
 /**
  * \page availability Code Availability
 
-Tagged versions of the software are available upon request. Please contact
+\section download Download
+
+[https://gitlab.dkrz.de/dkrz-sw/yac.git](https://gitlab.dkrz.de/dkrz-sw/yac.git)
+
+\section mailinglist Mailinglist
+
+[https://lists.dkrz.de/mailman/listinfo/yac-user](https://lists.dkrz.de/mailman/listinfo/yac-user)
+
+\section support Support
+
+For support contact the mailing list or any of the authors.
 
 Moritz Hanke ( hanke at dkrz.de ) or
 Ren&eacute; Redler ( rene.redler at mpimet.mpg.de )
 
-and provide your name, institution and a few lines describing your intention with yac.
+In addition, we are always interested in hearing from users. So please consider
+sending us a mail with your institution and a few lines describing your
+intention with yac.
 
 */
