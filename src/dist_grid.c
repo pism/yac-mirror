@@ -3689,7 +3689,7 @@ static void add_field_data(
   }
 }
 
-void yac_remote_point_infos_single_free(
+static void yac_remote_point_infos_single_free(
   struct remote_point_infos * point_infos) {
 
   if (point_infos->count > 1) free(point_infos->data.multi);
