@@ -231,14 +231,6 @@ void yac_dist_grid_pair_get_cell_neighbours(
   size_t * cells, size_t count, size_t * neighbours);
 
 /**
- * gets MPI communicator that contains all processes of the distributed
- * grid pair
- * @param[in] grid_pair distributed grid pair
- * @return comm communicator
- */
-MPI_Comm yac_dist_grid_pair_get_global_comm(struct dist_grid_pair * grid_pair);
-
-/**
  * gets the basic grid data of a distributed grid
  * @param[in] dist_grid distributed grid
  * @return basic grid data
