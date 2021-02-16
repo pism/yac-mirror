@@ -3158,9 +3158,9 @@ static struct bnd_sphere_part_search * dist_grid_pair_get_cell_sphere_part(
   return NULL;
 }
 
-void dist_grid_pair_do_point_search_local(
+static void dist_grid_pair_do_point_search_local(
   struct dist_grid_pair * grid_pair, int grid_id,
-  coordinate_pointer search_coords, size_t count, size_t * src_cells,
+  coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * grid, size_t cell_idx,
     struct grid_cell * buffer_cell)) {
@@ -3170,14 +3170,14 @@ void dist_grid_pair_do_point_search_local(
   struct dist_grid * grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
 
-  size_t * temp_src_cells;
-  size_t * num_src_cells_per_coord =
-    xmalloc(count * sizeof(*num_src_cells_per_coord));
+  size_t * temp_cells;
+  size_t * num_cells_per_coord =
+    xmalloc(count * sizeof(*num_cells_per_coord));
 
   // search for all matching source cells
   yac_bnd_sphere_part_search_do_point_search(
-    cell_sphere_part, search_coords, count, &temp_src_cells,
-    num_src_cells_per_coord);
+    cell_sphere_part, search_coords, count, &temp_cells,
+    num_cells_per_coord);
 
   struct grid_cell buffer_cell;
   yac_init_grid_cell(&buffer_cell);
@@ -3185,37 +3185,37 @@ void dist_grid_pair_do_point_search_local(
   // if we have multiple source cells for a single search coordinate, get the
   // source cell with the lowest global id
   for (size_t i = 0, k = 0; i < count; ++i) {
-    size_t curr_num_src_cells = num_src_cells_per_coord[i];
-    if (curr_num_src_cells == 0) {
-      src_cells[i] = SIZE_MAX;
-    } else if (curr_num_src_cells == 1) {
+    size_t curr_num_cells = num_cells_per_coord[i];
+    if (curr_num_cells == 0) {
+      cells[i] = SIZE_MAX;
+    } else if (curr_num_cells == 1) {
       if (coord_in_cell(
-            search_coords[i], grid, temp_src_cells[k], &buffer_cell))
-        src_cells[i] = temp_src_cells[k];
+            search_coords[i], grid, temp_cells[k], &buffer_cell))
+        cells[i] = temp_cells[k];
       else
-        src_cells[i] = SIZE_MAX;
+        cells[i] = SIZE_MAX;
       ++k;
     } else {
-      size_t src_cell_idx = SIZE_MAX;
-      yac_int src_cell_id = XT_INT_MAX;
-      for (size_t j = 0; j < curr_num_src_cells; ++j, ++k) {
-        size_t curr_src_cell_idx = temp_src_cells[k];
-        yac_int curr_src_cell_id = grid->cell_ids[curr_src_cell_idx];
+      size_t cell_idx = SIZE_MAX;
+      yac_int cell_id = XT_INT_MAX;
+      for (size_t j = 0; j < curr_num_cells; ++j, ++k) {
+        size_t curr_cell_idx = temp_cells[k];
+        yac_int curr_cell_id = grid->cell_ids[curr_cell_idx];
         if (!coord_in_cell(
-               search_coords[i], grid, curr_src_cell_idx, &buffer_cell))
+               search_coords[i], grid, curr_cell_idx, &buffer_cell))
           continue;
-        if (curr_src_cell_id < src_cell_id) {
-          src_cell_idx = curr_src_cell_idx;
-          src_cell_id = curr_src_cell_id;
+        if (curr_cell_id < cell_id) {
+          cell_idx = curr_cell_idx;
+          cell_id = curr_cell_id;
         }
       }
-      src_cells[i] = src_cell_idx;
+      cells[i] = cell_idx;
     }
   }
 
   yac_free_grid_cell(&buffer_cell);
-  free(num_src_cells_per_coord);
-  free(temp_src_cells);
+  free(num_cells_per_coord);
+  free(temp_cells);
 }
 
 static void lookup_single_remote_point_reorder_locally(
@@ -4517,13 +4517,13 @@ void yac_dist_grid_pair_do_point_search_(
 
   yac_mpi_call(MPI_Type_free(&dt_coord), comm);
 
-  size_t * local_src_cells =
-    xmalloc((request_count + local_count) * sizeof(*local_src_cells));
+  size_t * local_cells =
+    xmalloc((request_count + local_count) * sizeof(*local_cells));
 
   // do local search
   dist_grid_pair_do_point_search_local(
     grid_pair, grid_id, coord_recv_buffer, request_count + local_count,
-    local_src_cells, coord_in_cell);
+    local_cells, coord_in_cell);
 
   struct single_remote_point * single_remote_point_buffer =
     xmalloc((remote_count + request_count) *
@@ -4532,16 +4532,16 @@ void yac_dist_grid_pair_do_point_search_(
   struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
                                                 request_count;
 
-  struct dist_grid * src_grid =
+  struct dist_grid * grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
 
   // pack global ids of found source cells
   for (size_t i = 0; i < request_count; ++i) {
-    size_t src_cell_idx = local_src_cells[i];
+    size_t cell_idx = local_cells[i];
     id_send_buffer[i].data.rank = comm_rank;
-    if (src_cell_idx != SIZE_MAX) {
-      id_send_buffer[i].global_id = src_grid->cell_ids[src_cell_idx];
-      id_send_buffer[i].data.orig_pos = (uint64_t)src_cell_idx;
+    if (cell_idx != SIZE_MAX) {
+      id_send_buffer[i].global_id = grid->cell_ids[cell_idx];
+      id_send_buffer[i].data.orig_pos = (uint64_t)cell_idx;
     } else {
       id_send_buffer[i].global_id = XT_INT_MAX;
       id_send_buffer[i].data.orig_pos = UINT64_MAX;
@@ -4558,28 +4558,28 @@ void yac_dist_grid_pair_do_point_search_(
 
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
 
-  size_t * new_local_src_cells =
-    xmalloc(remote_count * sizeof(*new_local_src_cells));
+  size_t * new_local_cells =
+    xmalloc(remote_count * sizeof(*new_local_cells));
 
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
   yac_dist_grid_single_remote_point_to_local(
-    src_grid, id_recv_buffer, remote_count, CELL, new_local_src_cells);
+    grid, id_recv_buffer, remote_count, CELL, new_local_cells);
 
   // extract results from local and remote search
   for (size_t i = 0, k = 0; i < count; ++i) {
     if (ranks[i] == comm_rank) {
-      cells[i] = local_src_cells[request_count + k];
+      cells[i] = local_cells[request_count + k];
       ++k;
     } else {
       int displ = sdispls[ranks[i]]++;
-      cells[i] = new_local_src_cells[displ];
+      cells[i] = new_local_cells[displ];
     }
   }
 
-  free(new_local_src_cells);
+  free(new_local_cells);
   free(single_remote_point_buffer);
-  free(local_src_cells);
+  free(local_cells);
   free(coord_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(ranks);
@@ -5274,19 +5274,19 @@ void yac_dist_grid_pair_do_bnd_circle_search(
 
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
 
-  size_t * new_local_src_cells =
+  size_t * new_local_cells =
     xmalloc((result_recv_count + result_local_count) *
-            sizeof(*new_local_src_cells));
+            sizeof(*new_local_cells));
 
-  memcpy(new_local_src_cells + result_recv_count,
+  memcpy(new_local_cells + result_recv_count,
          local_cells + result_send_count,
-         result_local_count * sizeof(*new_local_src_cells));
+         result_local_count * sizeof(*new_local_cells));
   free(local_cells);
 
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
   yac_dist_grid_single_remote_point_to_local(
-    dist_grid, id_recv_buffer, result_recv_count, CELL, new_local_src_cells);
+    dist_grid, id_recv_buffer, result_recv_count, CELL, new_local_cells);
 
   free(single_remote_point_buffer);
 
@@ -5325,32 +5325,32 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   yac_quicksort_index_size_t_size_t(
-    reorder_idx, result_recv_count + result_local_count, new_local_src_cells);
+    reorder_idx, result_recv_count + result_local_count, new_local_cells);
   free(reorder_idx);
 
   // remove duplicated results
   for (size_t i = 0, offset = 0, new_offset = 0; i < count; ++i) {
 
-    size_t * curr_local_src_cells = new_local_src_cells + offset;
+    size_t * curr_local_cells = new_local_cells + offset;
     size_t curr_num_results_per_bnd_circle = num_results_per_bnd_circle[i];
     size_t new_num_results_per_bnd_circle = 0;
-    size_t prev_src = SIZE_MAX;
+    size_t prev_cell = SIZE_MAX;
     offset += curr_num_results_per_bnd_circle;
 
     yac_quicksort_index_size_t_size_t(
-      curr_local_src_cells, curr_num_results_per_bnd_circle, NULL);
+      curr_local_cells, curr_num_results_per_bnd_circle, NULL);
 
     for (size_t j = 0; j < curr_num_results_per_bnd_circle; ++j) {
-      size_t curr_src = curr_local_src_cells[j];
-      if (curr_src != prev_src) {
-        new_local_src_cells[new_offset++] = (prev_src = curr_src);
+      size_t curr_cell = curr_local_cells[j];
+      if (curr_cell != prev_cell) {
+        new_local_cells[new_offset++] = (prev_cell = curr_cell);
         ++new_num_results_per_bnd_circle;
       }
     }
     num_results_per_bnd_circle[i] = new_num_results_per_bnd_circle;
   }
 
-  *cells = new_local_src_cells;
+  *cells = new_local_cells;
 }
 
 static struct bounding_circle compute_edge_bnd_circle(
