@@ -270,11 +270,17 @@ int yac_event_check ( int event_id ) {
   /* Detect a restart event */
 
   if ( compareDatetime(event->currentdate,event->stopdate) == 0 ) {
+     /* RESTART action only if we hit the last coupling time step */
+     if ( isCurrentEventActive ( event->coupling,
+                                 event->currentdate,
+                                 event->dummy_time_step,
+                                 event->dummy_time_step ) != 0 ) {
 #ifdef YAC_VERBOSE_EVENT
-     printf ("event check for event ID %d delivers RESTART\n", event_id );
+        printf ("event check for event ID %d delivers RESTART\n", event_id );
 #endif
-     event->action = RESTART;
-     return RESTART;
+        event->action = RESTART;
+        return RESTART;
+     }
 
   } else if ( compareDatetime(event->currentdate,event->stopdate) > 0 ) {
 #ifdef YAC_VERBOSE_EVENT
@@ -284,7 +290,7 @@ int yac_event_check ( int event_id ) {
      return OUT_OF_BOUND;
   }
 
-  /* Detect a coupling event */
+  /* Detect a plain coupling event */
 
   if ( isCurrentEventActive ( event->coupling,
                               event->currentdate,
