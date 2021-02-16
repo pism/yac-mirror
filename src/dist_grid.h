@@ -258,19 +258,6 @@ size_t yac_dist_grid_get_local_count(
   struct dist_grid * dist_grid, enum yac_location location);
 
 /**
- * generates a redist that receives doubles to positions 0 to count-1, the
- * points to be received are specified by global ids
- * @param[in] grid       distributed grid
- * @param[in] location   data location
- * @param[in] global_ids points to be received
- * @param[in] count      size of global_ids
- * @returns redist
- */
-Xt_redist yac_dist_grid_generate_redist_get_double(
-  struct dist_grid * grid, enum yac_location location,
-  yac_int * global_ids, size_t count);
-
-/**
  * gets all unmasked points available in the local part of the distributed grid
  * @param[in]  grid    distributed grid
  * @param[in]  field   field description
