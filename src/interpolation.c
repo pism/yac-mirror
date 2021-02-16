@@ -1185,7 +1185,8 @@ void yac_interpolation_delete(struct interpolation * interp) {
 
   if (interp->direct != NULL) {
 
-    xt_redist_delete(interp->direct->redist);
+    if (interp->direct->redist != NULL)
+      xt_redist_delete(interp->direct->redist);
     free(interp->direct->src_field_buffer);
     free(interp->direct->field_dummy);
     free(interp->direct);
