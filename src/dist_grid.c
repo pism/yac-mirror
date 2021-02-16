@@ -6033,26 +6033,6 @@ void yac_dist_grid_global_to_local(
   free(point_info_buffer);
 }
 
-void yac_dist_grid_get_exchange_map(
-  struct dist_grid * dist_grid,
-    Xt_xmap * cell_xmap, Xt_xmap * vertex_xmap, Xt_xmap * edge_xmap) {
-
-  if (cell_xmap != NULL)
-    *cell_xmap =
-      generate_xmap_from_remote_point_infos(
-        dist_grid->cell_owners, dist_grid->num_total_cells, dist_grid->comm);
-
-  if (vertex_xmap != NULL)
-    *vertex_xmap =
-      generate_xmap_from_remote_point_infos(
-        dist_grid->vertex_owners, dist_grid->num_total_vertices, dist_grid->comm);
-
-  if (edge_xmap != NULL)
-    *edge_xmap =
-      generate_xmap_from_remote_point_infos(
-        dist_grid->edge_owners, dist_grid->num_total_edges, dist_grid->comm);
-}
-
 size_t yac_dist_grid_get_total_num_points(
   struct dist_grid * grid, enum yac_location location) {
 

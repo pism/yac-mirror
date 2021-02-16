@@ -199,10 +199,6 @@ void yac_dist_grid_global_to_local(
   struct dist_grid * dist_grid, enum yac_location location,
   yac_int * global_ids, size_t count, size_t * local_ids);
 
-void yac_dist_grid_get_exchange_map(
-  struct dist_grid * dist_grid,
-    Xt_xmap * cell_xmap, Xt_xmap * vertex_xmap, Xt_xmap * edge_xmap);
-
 size_t yac_dist_grid_get_total_num_points(
   struct dist_grid * grid, enum yac_location location);
 
