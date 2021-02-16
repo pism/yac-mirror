@@ -919,7 +919,7 @@ static void redist_weight_file_data(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  // get global id of target point that have to be interpolated
+  // get global ids of target points that have to be interpolated
   yac_int * tgt_global_ids = xmalloc(tgt_count * sizeof(*tgt_global_ids));
   yac_interp_grid_get_tgt_global_ids(
     interp_grid, tgt_points, tgt_count, tgt_global_ids);
@@ -1065,7 +1065,7 @@ static void redist_weight_file_data(
     }
   }
 
-  // sort received target point inforatiom by global target id
+  // sort received target point inforation by global target id
   qsort(
     send_results, recv_tgt_count, sizeof(*send_results),
     compare_temp_result_tgt);
@@ -1309,10 +1309,18 @@ static size_t do_search_file(struct interp_method * method,
 
   free(src_locations);
 
+  // relocates links and fixed to the processes, which require them to
+  // interpolate their local target points
   size_t num_interpolated_points;
   redist_weight_file_data(
     interp_grid, tgt_points, count, &num_interpolated_points,
     &links, &num_links, &fixed, &num_fixed);
+
+  for (size_t i = 0; i < num_links; ++i)
+    if (links[i].src_field_idx != 0)
+      yac_internal_abort_message(
+        "ERROR(do_search_file): src_field_idx != 0 not yet supported",
+        __FILE__, __LINE__);
 
   size_t num_fixed_tgt = 0;
   for (size_t i = 0; i < num_fixed; ++i) num_fixed_tgt += fixed[i].num_tgt;
@@ -1328,12 +1336,16 @@ static size_t do_search_file(struct interp_method * method,
 
     size_t * src_local_ids = xmalloc(num_links * sizeof(*src_local_ids));
 
+    // until interp_method_file supports more than one source field,
+    // we set the source field index to 0
+    size_t src_field_idx = 0;
+
     // get local ids for all source points
     yac_intep_grid_src_global_to_local(
-      interp_grid, 0, src_global_ids, num_links, src_local_ids);
+      interp_grid, src_field_idx, src_global_ids, num_links, src_local_ids);
 
     const_int_pointer src_mask =
-      yac_interp_grid_get_src_field_mask(interp_grid, 0);
+      yac_interp_grid_get_src_field_mask(interp_grid, src_field_idx);
 
     size_t * num_weights_per_tgt =
       xcalloc(num_link_tgt, sizeof(*num_weights_per_tgt));
@@ -1354,11 +1366,6 @@ static size_t do_search_file(struct interp_method * method,
       size_t temp_link_idx = link_idx;
       while ((temp_link_idx < num_links) &&
              (links[temp_link_idx].tgt.global_id == curr_tgt_global_id)) {
-
-        if (links[temp_link_idx].src_field_idx != 0)
-          yac_internal_abort_message(
-            "ERROR(do_search_file): src_field_idx != 0 not yet supported",
-            __FILE__, __LINE__);
 
         if (src_mask != NULL)
           mask_flag &= src_mask[src_local_ids[temp_link_idx]];
@@ -1413,6 +1420,8 @@ static size_t do_search_file(struct interp_method * method,
     free(src_global_ids);
   } else {
     // get local ids for all source points
+    // (since this routine is collective for all processes, we have to call
+    // this here if the local process received no links)
     yac_intep_grid_src_global_to_local(
       interp_grid, 0, NULL, 0, NULL);
   }
