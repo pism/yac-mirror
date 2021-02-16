@@ -134,9 +134,6 @@ void yac_intep_grid_src_global_to_local(
   struct interp_grid * interp_grid, size_t src_field_idx,
   yac_int * src_global_ids, size_t count, size_t * src_local_ids);
 
-struct remote_point * yac_interp_grid_get_tgt_remote_points(
-  struct interp_grid * interp_grid, size_t * tgt_points, size_t count);
-
 /**
  * gets the location of the target field
  * @param[in] interp_grid interpolation grid
