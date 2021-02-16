@@ -156,7 +156,8 @@ struct dist_grid * yac_dist_grid_pair_get_dist_grid(
  * @param[in]  search_coords search coordinates
  * @param[in]  count         number of search coordinates
  * @param[out] cells         local ids of matching cells
- * @remark SIZE_MAX is the returned result in case no cell was found
+ * @remark in case for a search coordinate no matching cell was found,
+ *         the respective entry in cells is SIZE_MAX
  */
 void yac_dist_grid_pair_do_point_search(
   struct dist_grid_pair * grid_pair, int grid_id,
@@ -194,7 +195,7 @@ void yac_dist_grid_pair_do_nnn_search(
   size_t n, struct interp_field field);
 
 /**
- * search for all cells matching provided bounding circles
+ * search for all cells matching the provided bounding circles
  * @param[in]  grid_pair                  distributed grid pair
  * @param[in]  grid_id                    grid id of the grid for which the
  *                                        search is to be performed
@@ -221,10 +222,12 @@ void yac_dist_grid_pair_do_bnd_circle_search(
  * @remark the user has to ensure that the array neighbours has the
  *         appropriate size, which is the sum of the number of edges for each
  *         provided cell
- * @remark for each provided cell, this routine will set the all edges of
- *         the cells
- * @remark in case there is no neighbour of an edge, the respective entry will
+ * @remark for each provided cell, this routine sets the
+ *         neighbours for all edges of the cells
+ * @remark in case there is no neighbour of an edge, the respective entry
  *         contains SIZE_MAX
+ * @remark the result cells are sorted in clock- or counter
+ *         clockwise order
  */
 void yac_dist_grid_pair_get_cell_neighbours(
   struct dist_grid_pair * grid_pair, int grid_id,
@@ -403,7 +406,7 @@ void yac_dist_grid_pair_get_aux_grid_cells(
   int * num_cells_per_vertex, struct interp_field field);
 
 /**
- * generates for all vertices if the grid the list of all cells
+ * generates for all vertices of the grid the list of all cells
  * surrounding the vertices\n
  * vertices not belonging to the selected cells will have a zero entry in
  * num_cells_per_vertex
@@ -438,16 +441,17 @@ void yac_dist_grid_pair_get_aux_grid(
  * This routine relocates point pairs of two grids. If (a_is_ref != 0), this
  * routine will relocate the point pairs such that each process only has pairs
  * with points_a being owned by the respective process.
- * @param[in] grid_pair distributed grid pair
- * @param[in] a_is_ref  determines whether points_a or points_b are used as
- *                      the sorting reference
+ * @param[in]    grid_pair  distributed grid pair
+ * @param[in]    a_is_ref   determines whether points_a or points_b are
+ *                          used as the sorting reference
  * @param[in]    grid_id_a  grid id for the a-part of point pairs
  * @param[inout] points_a   local ids of the a-part of the point pairs
  * @param[in]    location_a location of the a-part of the point pairs
  * @param[in]    grid_id_b  grid id for the b-part of point pairs
  * @param[inout] points_b   local ids of the b-part of the point pairs
  * @param[in]    location_b location of the b-part of the point pairs
- * @param[inout] count      number of point pairs before and after this routine
+ * @param[inout] count      number of point pairs before and after this
+ *                          routine
  */
 void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref,

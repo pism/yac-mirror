@@ -50,22 +50,88 @@
 
 void yac_interp_field_free(struct interp_field interp_field);
 
+/**
+ * generate a interpolation grid
+ * @param[in] grid_pair      distributed grid pair
+ * @param[in] src_grid_id    id of the source grid
+ * @param[in] tgt_grid_id    id of the target grid
+ * @param[in] num_src_fields number of source fields
+ * @param[in] src_fields     specifies the source fields
+ * @param[in] tgt_field      specifies the target field
+ * @return interpolation grid
+ */
 struct interp_grid * yac_interp_grid_new(
   struct dist_grid_pair * grid_pair, int src_grid_id, int tgt_grid_id,
   size_t num_src_fields, struct interp_field const * src_fields,
   struct interp_field const tgt_field);
 
+/**
+ * gets all unmasked points available in the local part of the
+ * distributed source grids
+ * @param[in]  interp_grid   interpolation grid
+ * @param[in]  src_field_idx index of the source field
+ * @param[out] src_indices   local indices of all unmasked local source cells
+ * @param[out] count         number of entries in src_indices
+ * @remark each unmask point of the global source grid is returned only by
+ *         a single process
+ */
 void yac_interp_grid_get_src_points(
   struct interp_grid * interp_grid, size_t src_field_idx,
   size_t ** src_indices, size_t * count);
 
+/**
+ * gets all unmasked points available in the local part of the
+ * distributed target grids
+ * @param[in]  interp_grid   interpolation grid
+ * @param[out] tgt_indices   local indices of all unmasked local target cells
+ * @param[out] count         number of entries in tgt_indices
+ * @remark each unmask point of the global target grid is returned only by
+ *         a single process
+ */
 void yac_interp_grid_get_tgt_points(
   struct interp_grid * interp_grid, size_t ** tgt_indices, size_t * count);
 
+/**
+ * allocates and returns remote_point informations for a list of selected
+ * source points
+ * @param[in] interp_grid   interpolation grid
+ * @param[in] src_field_idx index of the source field
+ * @param[in] src_points    local ids of selected source points
+ * @param[in] count         number of entries in src_points
+ * @return remote_point information for the selected source points
+ * @remark the user is responsible for freeing the memory allocated for the
+ *         remote_point information
+ */
 struct remote_point * yac_interp_grid_get_src_remote_points(
   struct interp_grid * interp_grid, size_t src_field_idx,
   size_t * src_points, size_t count);
 
+/**
+ * allocates and returns remote_point informations for a list of selected
+ * target points
+ * @param[in] interp_grid   interpolation grid
+ * @param[in] tgt_points    local ids of selected target points
+ * @param[in] count         number of entries in tgt_points
+ * @return remote_point information for the selected target points
+ * @remark the user is responsible for freeing the memory allocated for the
+ *         remote_point information
+ */
+struct remote_point * yac_interp_grid_get_tgt_remote_points(
+  struct interp_grid * interp_grid, size_t * tgt_points, size_t count);
+
+/**
+ * returns the local ids for the provided global source ids
+ * @param[in]  interp_grid    interpolation grid
+ * @param[in]  src_field_idx  index of the source field
+ * @param[in]  src_global_ids global ids of the selected source points
+ * @param[in]  count          number of entries in src_global_ids
+ * @param[out] src_local_ids  local ids of the selected source points
+ * @remark the user has to ensure that the array associated to
+ *         src_local_ids is big enough to hold enough elements
+ * @remark in case one or more selected global source ids are not available
+ *         in the local data, the local source data will be extended
+ *         accordingly
+ */
 void yac_intep_grid_src_global_to_local(
   struct interp_grid * interp_grid, size_t src_field_idx,
   yac_int * src_global_ids, size_t count, size_t * src_local_ids);
@@ -73,102 +139,307 @@ void yac_intep_grid_src_global_to_local(
 struct remote_point * yac_interp_grid_get_tgt_remote_points(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count);
 
+/**
+ * gets the location of the target field
+ * @param[in] interp_grid interpolation grid
+ * @return location of the target field
+ */
 enum yac_location yac_interp_grid_get_tgt_field_location(
   struct interp_grid * interp_grid);
 
+/**
+ * gets the global ids of the selected source points
+ * @param[in]  interp_grid    interpolation grid
+ * @param[in]  src_points     local ids of the selected source points
+ * @param[in]  count          number of entries in src_points
+ * @param[in]  src_field_idx  index of the source field
+ * @param[in]  src_global_ids global ids of selected source points
+ * @remark the user has to ensure that the array associated to
+ *         src_global_ids is big enough to hold enough elements
+ */
 void yac_interp_grid_get_src_global_ids(
   struct interp_grid * interp_grid, size_t * src_points, size_t count,
   size_t src_field_idx, yac_int * src_global_ids);
 
+/**
+ * gets the global ids of the selected target points
+ * @param[in]  interp_grid    interpolation grid
+ * @param[in]  tgt_points     local ids of the selected target points
+ * @param[in]  count          number of entries in tgt_points
+ * @param[in]  tgt_global_ids global ids of selected target points
+ * @remark the user has to ensure that the array associated to
+ *         tgt_global_ids is big enough to hold enough elements
+ */
 void yac_interp_grid_get_tgt_global_ids(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   yac_int * tgt_global_ids);
 
+/**
+ * gets the coordinates of the selected source points
+ * @param[in]  interp_grid     interpolation grid
+ * @param[in]  src_points      local ids of the selected source points
+ * @param[in]  count           number of entries in src_points
+ * @param[in]  src_field_idx   index of the source field
+ * @param[in]  src_coordinates coordinates of selected source points
+ * @remark the user has to ensure that the array associated to
+ *         src_coordinates is big enough to hold enough elements
+ * @remark if the source field location is CORNER and no field coordinates
+ *         are available/defined, this routine will return a pointer to the
+ *         vertex coordinates of the source grid
+ */
 void yac_interp_grid_get_src_coordinates(
   struct interp_grid * interp_grid, size_t * src_points, size_t count,
   size_t src_field_idx, coordinate_pointer src_coordinates);
 
+/**
+ * gets the coordinates of the selected target points
+ * @param[in]  interp_grid     interpolation grid
+ * @param[in]  tgt_points      local ids of the selected target points
+ * @param[in]  count           number of entries in tgt_points
+ * @param[in]  tgt_coordinates coordinates of selected target points
+ * @remark the user has to ensure that the array associated to
+ *         tgt_coordinates is big enough to hold enough elements
+ * @remark if the target field location is CORNER and no field coordinates
+ *         are available/defined, this routine will return a pointer to the
+ *         vertex coordinates of the source grid
+ */
 void yac_interp_grid_get_tgt_coordinates(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   coordinate_pointer tgt_coordinates);
 
+/**
+ * gets the number of source fields in the provided interpolation grid
+ * @param[in] interp_grid interpolation grid
+ * @return number of source fields
+ */
 size_t yac_interp_grid_get_num_src_fields(struct interp_grid * interp_grid);
 
+/**
+ * gets the location of a source field
+ * @param[in] interp_grid   interpolation grid
+ * @param[in] src_field_idx index of the source field
+ * @return location of selected source field
+ */
 enum yac_location yac_interp_grid_get_src_field_location(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
+/**
+ * gets the global ids of the selected field of all points in the local part
+ * of the distributed source grid
+ * @param[in] interp_grid   interpolation grid
+ * @param[in] src_field_idx index of the source field
+ * @return global ids for the selected source field
+ */
 const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
+/**
+ * gets the coordinates of the selected field of all points in the local part
+ * of the distributed source grid
+ * @param[in] interp_grid   interpolation grid
+ * @param[in] src_field_idx index of the source field
+ * @return coordinates for the selected source field
+ * @remark if the source field location is CORNER and no field coordinates
+ *         are available/defined, this routine will return a pointer to the
+ *         vertex coordinates of the source grid
+ * @remark if the source field location is not CORNER and no field coordinates
+ *         are available/defined, this routine will return NULL
+ */
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
+/**
+ * gets the coordinates of the target field of all points in the local part
+ * of the distributed target grid
+ * @param[in] interp_grid   interpolation grid
+ * @return coordinates for the target field
+ * @remark if the target field location is CORNER and no field coordinates
+ *         are available/defined, this routine will return a pointer to the
+ *         vertex coordinates of the target grid
+ * @remark if the target field location is not CORNER and no field coordinates
+ *         are available/defined, this routine will return NULL
+ */
 const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
   struct interp_grid * interp_grid);
 
+/**
+ * gets the mask of the selected field of all points in the local part
+ * of the distributed source grid
+ * @param[in] interp_grid   interpolation grid
+ * @param[in] src_field_idx index of the source field
+ * @return mask for the selected source field
+ * @remark if for the selected field no mask is available/defined,
+ *         NULL is returned
+ */
 const_int_pointer yac_interp_grid_get_src_field_mask(
   struct interp_grid * interp_grid, size_t src_field_idx);
 
+/**
+ * search for source cells that map to the provided search coordinates
+ * @param[in]  interp_grid   interpolation grid
+ * @param[in]  search_coords search coordinates
+ * @param[in]  count         number of search coordinates
+ * @param[out] src_cells     local ids of matching source cells
+ * @remark in case for a search coordinate no matching source cell was found,
+ *         the respective entry in src_cells is SIZE_MAX
+ */
 void yac_interp_grid_do_points_search(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t * src_cells);
 
+/**
+ * search for source cells that map to the provided search coordinates
+ * @param[in]  interp_grid   interpolation grid
+ * @param[in]  search_coords search coordinates
+ * @param[in]  count         number of search coordinates
+ * @param[out] src_cells     local ids of matching source cells
+ * @remark in case for a search coordinate no matching source cell was found,
+ *         the respective entry in src_cells is SIZE_MAX
+ * @remark assumes that all grid edges are on great circle edges
+ */
 void yac_interp_grid_do_points_search_gc(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t * src_cells);
 
+/**
+ * does a n-nearest-neighbour search on the source grid
+ * @param[in]  interp_grid   interpolation grid
+ * @param[in]  search_coords search coordinates
+ * @param[in]  count         number of search coordinates
+ * @param[in]  n             number of source points per search coordinate
+ * @param[out] src_points    local ids of result source points
+ */
 void yac_interp_grid_do_nnn_search_src(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_points);
 
+/**
+ * does a n-nearest-neighbour search on the target grid
+ * @param[in]  interp_grid   interpolation grid
+ * @param[in]  search_coords search coordinates
+ * @param[in]  count         number of search coordinates
+ * @param[in]  n             number of target points per search coordinate
+ * @param[out] tgt_points    local ids of result target points
+ */
 void yac_interp_grid_do_nnn_search_tgt(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t n, size_t * tgt_points);
 
+/**
+ * search for all source cells matching the provided bounding circles
+ * @param[in]  interp_grid            interpolation grid
+ * @param[in]  bnd_circles            search bounding circles
+ * @param[in]  count                  number of search bounding circles
+ * @param[out] src_cells              local ids of result source points
+ * @param[out] num_src_per_bnd_circle number of result source points per
+ *                                    bounding circle
+ */
 void yac_interp_grid_do_bnd_circle_search_src(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** src_cells, size_t * num_src_per_tgt);
+  size_t count, size_t ** src_cells, size_t * num_src_per_bnd_circle);
 
+/**
+ * search for all target cells matching the provided bounding circles
+ * @param[in]  interp_grid            interpolation grid
+ * @param[in]  bnd_circles            search bounding circles
+ * @param[in]  count                  number of search bounding circles
+ * @param[out] tgt_cells              local ids of result target points
+ * @param[out] num_src_per_bnd_circle number of result target points per
+ *                                    bounding circle
+ */
 void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** tgt_cells, size_t * num_tgt_per_src);
+  size_t count, size_t ** tgt_cells, size_t * num_src_per_bnd_circle);
 
+/**
+ * gets a communicator containing all ranks of the interpolation grid
+ * @param[in] interp_grid interpolation grid
+ * @return comm communicator
+ */
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid);
 
+/**
+ * gets the basic grid data of the source grid
+ * @param[in] interp_grid interpolation grid
+ * @return basic grid data
+ * @remark the contents of the basic grid data may change by some calls
+ *         (for example by \ref yac_interp_grid_do_bnd_circle_search_src)
+ */
 struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
   struct interp_grid * interp_grid);
 
+/**
+ * gets the basic grid data of the target grid
+ * @param[in] interp_grid interpolation grid
+ * @return basic grid data
+ * @remark the contents of the basic grid data may change by some calls
+ *         (for example by \ref yac_interp_grid_do_bnd_circle_search_src)
+ */
 struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
   struct interp_grid * interp_grid);
 
 /**
- * the neighbours returned by this routine are sorted per cell in clockwise or
- * counter-clockwise order
+ * gets neighbouring source grid cells for all provided source cells
+ * @param[in]  interp_grid interpolation grid
+ * @param[in]  src_cells   local ids of source cells for which the neighbours
+ *                         are to be determined
+ * @param[in]  count       number for entries in src_cells
+ * @param[out] neighbours  neighbours for all edges of all provided source cells
+ * @remark the user has to ensure that the array neighbours has the
+ *         appropriate size, which is the sum of the number of edges for each
+ *         provided cell
+ * @remark for each provided source cell, this routine sets the
+ *         neighbours for all edges of the cells
+ * @remark in case there is no neighbour of an edge, the respective entry
+ *         contains SIZE_MAX
+ * @remark the result cells are sorted in clock- or counter
+ *         clockwise order
  */
 void yac_interp_grid_get_src_cell_neighbours(
   struct interp_grid * interp_grid, size_t * src_cells, size_t count,
   size_t * neighbours);
 
 /**
- * Generates for each requested vertex, the list of cell surrounding it will.\n
- * If the vertex is not completely surrounded by cells, num_cells_per_vertex
- * will be zero for this vertex.\n
- * The cells are listed such that neighbouring cells are next to each other or
- * at the end and beginning of the list.\n
- * The lists are decomposition independant.
+ * returns for each selected source vertex the list of all source cells
+ * surrounding this vertex
+ * @param[in]  interp_grid          interpolation grid
+ * @param[in]  vertices             local ids of selected source vertices
+ * @param[in]  count                number of entries in vertices
+ * @param[out] cells                list of result cells for the selected
+ *                                  vertices
+ * @param[out] num_cells_per_vertex number of cells per selected vertex
+ * @remark the result cells for a vertex are sorted in clock- or counter
+ *         clockwise order
+ * @remark in case a vertex is not fully surrounded by unmasked cells,
+ *         the respective entry in num_cells_per_vertex is 0
+ * @remark the user is responsible to free the memory returned through cells
+ * @remark the user has to ensure that the array associated to
+ *         num_vertices_per_cell is big enough to hold enough elements
  */
 void yac_interp_grid_get_aux_grid_cells_src(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
   size_t ** cells, int * num_cells_per_vertex);
 
 /**
- * Generates lists for surrounding cell for all vertices associated to the
- * provided list of cells.
- * If the vertex is not completely surrounded by cells, num_cells_per_vertex
- * will be zero for this vertex.\n
- * The cells are listed such that neighbouring cells are next to each other or
- * at the end and beginning of the list.\n
- * The lists are decomposition independant.
+ * generates for all vertices of the source grid the list of all cells
+ * surrounding the vertices\n
+ * vertices not belonging to the selected cells will have a zero entry in
+ * num_cells_per_vertex
+ * @param[in]  interp_grid            interpolation grid
+ * @param[in]  cells                  selected source cells
+ * @param[in]  count                  number of entries in cells
+ * @param[out] vertex_to_cell         list of result cells for all vertices
+ *                                    associated to the selected cells
+ * @param[out] vertex_to_cell_offsets the results cells for vertex i can be
+ *                                    found at:\n
+ *                                    vertex_to_cell + vertex_to_cell_offsets[i]
+ * @param[out] num_cells_per_vertex   number of result cells for each vertex
+ * @remark the result cells for a vertex are sorted in clock- or counter
+ *         clockwise order
+ * @remark in case a vertex is not fully surrounded by unmasked cells,
+ *         the respective entry in num_cells_per_vertex is 0
+ * @remark the user is responsible to free the memory returned through the
+ *         out arrays
  */
 void yac_interp_grid_get_aux_grid_src(
   struct interp_grid * interp_grid, size_t * cells, size_t count,
@@ -179,12 +450,24 @@ void yac_interp_grid_get_aux_grid_src(
  * Relocates source-target-point-pairs. The flag "to_tgt_owner" determines
  * whether the pairs go to the dist owner process of the target or source
  * points for each pair.
+ * @param[in]    interp_grid   interpolation grid
+ * @param[in]    to_tgt_owner  determines whether the pairs go to the dist
+ *                             owner process of the target or source points
+ * @param[in]    src_field_idx index of the source field
+ * @param[inout] src_points    local ids of the source-part of the point pairs
+ * @param[inout] tgt_points    local ids of the target-part of the point pairs
+ * @param[inout] count         number of point pairs before and after
+ *                             this routine
  */
 void yac_interp_grid_relocate_src_tgt_pairs(
   struct interp_grid * interp_grid, int to_tgt_owner,
   size_t src_field_idx, size_t ** src_points, size_t ** tgt_points,
   size_t * count);
 
+/**
+ * deletes all memory associated with the provided interpolation grid
+ * @param[inout] interp_grid interpolation grid
+ */
 void yac_interp_grid_delete(struct interp_grid * interp_grid);
 
 #endif // INTERP_GRID_H

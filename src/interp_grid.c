@@ -382,7 +382,7 @@ void yac_interp_grid_do_nnn_search_tgt(
 
 void yac_interp_grid_do_bnd_circle_search_src(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** src_cells, size_t * num_src_per_tgt) {
+  size_t count, size_t ** src_cells, size_t * num_src_per_bnd_circle) {
 
   if (interp_grid->num_src_fields != 1)
     yac_internal_abort_message(
@@ -396,12 +396,12 @@ void yac_interp_grid_do_bnd_circle_search_src(
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, bnd_circles, count,
-    src_cells, num_src_per_tgt, interp_grid->src_fields[0]);
+    src_cells, num_src_per_bnd_circle, interp_grid->src_fields[0]);
 }
 
 void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** tgt_cells, size_t * num_tgt_per_src) {
+  size_t count, size_t ** tgt_cells, size_t * num_src_per_bnd_circle) {
 
   if (interp_grid->tgt_field.location != CELL)
     yac_internal_abort_message(
@@ -410,7 +410,7 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_id, bnd_circles, count,
-    tgt_cells, num_tgt_per_src, interp_grid->tgt_field);
+    tgt_cells, num_src_per_bnd_circle, interp_grid->tgt_field);
 }
 
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid) {
