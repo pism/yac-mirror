@@ -869,7 +869,7 @@ void yac_interpolation_execute(
     size_t * src_field_idx = interp->rsh_sf->src_field_idx;
     size_t * src_idx = interp->rsh_sf->src_idx;
 
-    // apply weights
+    // sum source points
     for (size_t l = 0; l < collection_size; ++l) {
       for (size_t i = 0, k = 0; i < tgt_count; ++i) {
         size_t curr_num_src_per_tgt = num_src_per_tgt[i];
@@ -1007,6 +1007,81 @@ void yac_interpolation_execute_put(
         &(interp->rsh_wsf->request_send_src));
   }
 
+  if (interp->rsh_sb_rrf != NULL) {
+
+    // wait until previous put is completed
+    xt_request_wait(&(interp->rsh_sb_rrf->request_results));
+
+    size_t num_src_fields = interp->rsh_sb_rrf->num_src_fields;
+    size_t send_offset = num_src_fields * collection_size;
+    double ** temp_src_fields = interp->rsh_sb_rrf->src_fields_buffer;
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j)
+        temp_src_fields[i * num_src_fields + j + send_offset] =
+          src_fields[i][j];
+
+    // do halo exchange
+    if (interp->rsh_sb_rrf->redist_halo != NULL)
+      xt_redist_s_exchange(
+        interp->rsh_sb_rrf->redist_halo,
+        (int)(collection_size * num_src_fields),
+        (void const**)(temp_src_fields + send_offset), (void**)temp_src_fields);
+
+    size_t tgt_count = interp->rsh_sb_rrf->tgt_count;
+    size_t * num_src_per_tgt = interp->rsh_sb_rrf->num_src_per_tgt;
+    size_t * src_field_idx = interp->rsh_sb_rrf->src_field_idx;
+    size_t * src_idx = interp->rsh_sb_rrf->src_idx;
+    double ** results = interp->rsh_sb_rrf->result_buffer;
+    size_t local_data_offset = send_offset - num_src_fields;
+
+    // sum sources
+    for (size_t l = 0; l < collection_size; ++l) {
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+        double result = 0.0;
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
+          result +=
+            temp_src_fields
+              [l * num_src_fields + src_field_idx[k] +
+               ((src_field_idx[k] >= num_src_fields)?(local_data_offset):(0))]
+              [src_idx[k]];
+        results[l][i] = result;
+      }
+    }
+
+    // redistribute results
+    double ** dummy = xmalloc(collection_size * sizeof(*dummy));
+    for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
+    xt_redist_a_exchange(
+      interp->rsh_sb_rrf->redist_results, interp->collection_size,
+      (const void **)results, (void **)dummy,
+      &(interp->rsh_sb_rrf->request_results));
+    free(dummy);
+  }
+
+  if (interp->rsh_sf != NULL) {
+
+    // wait until previous put is completed
+    xt_request_wait(&(interp->rsh_sf->request_send_src));
+
+    size_t num_src_fields = interp->rsh_sf->num_src_fields;
+    size_t * src_send_buffer_sizes = interp->rsh_sf->src_send_buffer_sizes;
+    double ** src_send_buffer = interp->rsh_sf->src_send_buffer;
+    double ** src_fields_buffer = interp->rsh_sf->src_fields_buffer;
+    if (interp->rsh_sf->is_source)
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
+                 src_send_buffer_sizes[j]);
+
+    // send source field data to target processes
+    if (interp->rsh_sf->redist_src != NULL)
+      xt_redist_a_exchange(
+        interp->rsh_sf->redist_src, (int)(num_src_fields * collection_size),
+        (const void **)src_send_buffer, (void**)src_fields_buffer,
+        &(interp->rsh_sf->request_send_src));
+  }
+
   if ((interp->direct != NULL) && (interp->direct->is_source)){
 
     double ** temp_src_fields = interp->direct->src_field_buffer;
@@ -1082,6 +1157,58 @@ void yac_interpolation_execute_get(
           result +=
             src_fields_buffer[src_field_idx[k] * collection_size + l]
                              [src_idx[k]] * weights[k];
+        tgt_field[l][tgt_pos[i]] = result;
+      }
+    }
+  }
+
+  if (interp->rsh_sb_rrf != NULL) {
+
+    // redistribute results
+    if (interp->rsh_sb_rrf->redist_results != NULL) {
+      double ** dummy = xmalloc(collection_size * sizeof(*dummy));
+      for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
+      xt_redist_a_exchange(
+        interp->rsh_sb_rrf->redist_results, collection_size,
+        (const void **)dummy, (void **)tgt_field,
+        &(interp->rsh_sb_rrf->request_results));
+      xt_request_wait(&(interp->rsh_sb_rrf->request_results));
+      free(dummy);
+    }
+  }
+
+  if (interp->rsh_sf != NULL) {
+    size_t num_src_fields = interp->rsh_sf->num_src_fields;
+    double ** src_fields_buffer = interp->rsh_sf->src_fields_buffer;
+
+    // receive source field data
+    Xt_request request_src_field;
+    double ** dummy =
+      xmalloc(num_src_fields * collection_size * sizeof(*dummy));
+    for (size_t i = 0; i < num_src_fields * collection_size; ++i)
+      dummy[i] = NULL;
+    xt_redist_a_exchange(
+      interp->rsh_sf->redist_src, (int)(num_src_fields * collection_size),
+      (const void **)dummy, (void**)src_fields_buffer,
+      &request_src_field);
+    xt_request_wait(&request_src_field);
+    free(dummy);
+
+    size_t * tgt_pos = interp->rsh_sf->tgt_pos;
+    size_t tgt_count = interp->rsh_sf->tgt_count;
+    size_t * num_src_per_tgt = interp->rsh_sf->num_src_per_tgt;
+    size_t * src_field_idx = interp->rsh_sf->src_field_idx;
+    size_t * src_idx = interp->rsh_sf->src_idx;
+
+    // sum source
+    for (size_t l = 0; l < collection_size; ++l) {
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+        double result = 0.0;
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k)
+          result +=
+            src_fields_buffer[src_field_idx[k] * collection_size + l]
+                             [src_idx[k]];
         tgt_field[l][tgt_pos[i]] = result;
       }
     }
