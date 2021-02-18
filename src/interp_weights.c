@@ -230,65 +230,114 @@ void yac_interp_weights_add_wsum(
   struct interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs, double * w) {
 
-  struct interp_weight_stencil * stencils = weights->stencils;
-  size_t stencils_array_size = weights->stencils_array_size;
-  size_t stencils_size = weights->stencils_size;
+  if (tgts->count == 0) return;
 
-  ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
+  // check whether all weights are 1.0 and whether the number of source
+  // points per target is one for all targets
+  int flag_weight_one = 1;
+  int flag_count_one = 1;
+  for (size_t i = 0, j = 0;
+       (i < tgts->count) && (flag_weight_one || flag_count_one); ++i) {
 
-  for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
+    size_t curr_count = num_src_per_tgt[i];
+    flag_count_one &= curr_count == 1;
 
-    size_t curr_num_src = num_src_per_tgt[i];
-    double * curr_weights =
-      xmalloc(curr_num_src * sizeof(*curr_weights));
-
-    stencils[stencils_size].type = WEIGHT_SUM;
-    stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
-    stencils[stencils_size].data.weight_sum.srcs =
-      copy_remote_points(srcs, curr_num_src);
-    stencils[stencils_size].data.weight_sum.weights = curr_weights;
-    memcpy(curr_weights, w, curr_num_src * sizeof(*curr_weights));
-
-    srcs += curr_num_src;
-    w += curr_num_src;
+    for (size_t k = 0; (k < curr_count) && flag_weight_one; ++k, ++j)
+      flag_weight_one &= fabs(w[j] - 1.0) < 1e-12;
   }
 
-  weights->stencils = stencils;
-  weights->stencils_array_size = stencils_array_size;
-  weights->stencils_size = stencils_size;
+  // if all weights are 1.0 -> use more optimised weight type
+  if (flag_weight_one) {
+
+    // if the number of source points for all target points is one
+    if (flag_count_one)
+      yac_interp_weights_add_direct(weights, tgts, srcs);
+    else
+      yac_interp_weights_add_sum(weights, tgts, num_src_per_tgt, srcs);
+
+  } else {
+
+    struct interp_weight_stencil * stencils = weights->stencils;
+    size_t stencils_array_size = weights->stencils_array_size;
+    size_t stencils_size = weights->stencils_size;
+
+    ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
+
+    for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
+
+      size_t curr_num_src = num_src_per_tgt[i];
+      double * curr_weights =
+        xmalloc(curr_num_src * sizeof(*curr_weights));
+
+      stencils[stencils_size].type = WEIGHT_SUM;
+      stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
+      stencils[stencils_size].data.weight_sum.srcs =
+        copy_remote_points(srcs, curr_num_src);
+      stencils[stencils_size].data.weight_sum.weights = curr_weights;
+      memcpy(curr_weights, w, curr_num_src * sizeof(*curr_weights));
+
+      srcs += curr_num_src;
+      w += curr_num_src;
+    }
+
+    weights->stencils = stencils;
+    weights->stencils_array_size = stencils_array_size;
+    weights->stencils_size = stencils_size;
+  }
 }
 
 void yac_interp_weights_add_sum(
   struct interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs) {
 
-  struct interp_weight_stencil * stencils = weights->stencils;
-  size_t stencils_array_size = weights->stencils_array_size;
-  size_t stencils_size = weights->stencils_size;
+  if (tgts->count == 0) return;
 
-  ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
-
-  for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
-
-    size_t curr_num_src = num_src_per_tgt[i];
-
-    stencils[stencils_size].type = SUM;
-    stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
-    stencils[stencils_size].data.weight_sum.srcs =
-      copy_remote_points(srcs, curr_num_src);
-    stencils[stencils_size].data.weight_sum.weights = NULL;
-
-    srcs += curr_num_src;
+  // check whether the number of source points per target is one
+  // for all targets
+  int flag_count_one = 1;
+  for (size_t i = 0, j = 0; i < tgts->count; ++i) {
+    if (num_src_per_tgt[i] != 1) {
+      flag_count_one = 0;
+      break;
+    }
   }
 
-  weights->stencils = stencils;
-  weights->stencils_array_size = stencils_array_size;
-  weights->stencils_size = stencils_size;
+  if (flag_count_one) {
+
+    yac_interp_weights_add_direct(weights, tgts, srcs);
+
+  } else {
+
+    struct interp_weight_stencil * stencils = weights->stencils;
+    size_t stencils_array_size = weights->stencils_array_size;
+    size_t stencils_size = weights->stencils_size;
+
+    ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
+
+    for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
+
+      size_t curr_num_src = num_src_per_tgt[i];
+
+      stencils[stencils_size].type = SUM;
+      stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
+      stencils[stencils_size].data.weight_sum.srcs =
+        copy_remote_points(srcs, curr_num_src);
+      stencils[stencils_size].data.weight_sum.weights = NULL;
+
+      srcs += curr_num_src;
+    }
+
+    weights->stencils = stencils;
+    weights->stencils_array_size = stencils_array_size;
+    weights->stencils_size = stencils_size;
+  }
 }
 
 void yac_interp_weights_add_direct(
   struct interp_weights * weights, struct remote_points * tgts,
   struct remote_point * srcs) {
+
+  if (tgts->count == 0) return;
 
   struct interp_weight_stencil * stencils = weights->stencils;
   size_t stencils_array_size = weights->stencils_array_size;

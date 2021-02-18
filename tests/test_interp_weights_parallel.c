@@ -59,6 +59,13 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+enum weight_type {
+  NONE = 0,
+  DIRECT = 1,
+  SUM = 2,
+  WSUM = 3
+};
+
 static void get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
@@ -66,6 +73,14 @@ static int check_direct_results(
   struct basic_grid_data * grid, int is_src, struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double ** tgt_data);
+static int check_results_ref(
+  int is_src, struct interp_weights * weights,
+  enum interp_weights_reorder_type reorder_type, double * src_data,
+  double * tgt_data, double * ref_tgt_data, size_t tgt_size);
+
+static struct basic_grid_data
+  generate_dummy_grid_data(
+    size_t num_cells, size_t global_num_cells, size_t num_cells_offset);
 
 int main(void) {
 
@@ -77,8 +92,8 @@ int main(void) {
   yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
 
-  if (comm_size < 4) {
-    PUT_ERR("too few processes\n");
+  if (comm_size != 5) {
+    PUT_ERR("This test requires 5 processes\n");
     xt_finalize();
     MPI_Finalize();
     return TEST_EXIT_CODE;
@@ -90,6 +105,234 @@ int main(void) {
   };
   size_t reorder_type_count =
     sizeof(reorder_types) / sizeof(reorder_types[0]);
+
+  { // test with 2 target and 3 source processes
+    // * number source and target points is identical
+    // * first target process owns all even target cells and the other
+    //   all odd target cells
+    // * each source process owns one third of the source points
+    //   (they are consecutive)
+    // * each process generates a part of the weights for a consecutive part
+    //   of the target points
+    int is_src = comm_rank < 3;
+
+    if (comm_size != 5) {
+      PUT_ERR("This test requires 5 processes\n");
+      xt_finalize();
+      MPI_Finalize();
+      return TEST_EXIT_CODE;
+    }
+
+    int const src_proc_count = 3;
+    int const tgt_proc_count = 2;
+    size_t const global_size =
+      src_proc_count * tgt_proc_count * (src_proc_count + tgt_proc_count) * 2;
+    size_t const local_size = global_size / (src_proc_count + tgt_proc_count);
+
+    double wsum_weights[3*local_size];
+    double sum_weights[3*local_size];
+    double direct_weights[local_size];
+    size_t wsum_num_src_per_tgt[local_size];
+    size_t direct_num_src_per_tgt[local_size];
+    struct remote_points * default_tgts = xmalloc(1 * sizeof(*default_tgts));
+    default_tgts->data = xmalloc(local_size * sizeof(*default_tgts->data));
+    struct remote_points none_tgts;
+    struct remote_point * wsum_srcs =
+      xmalloc(3 * local_size * sizeof(*wsum_srcs));
+    struct remote_point * direct_srcs =
+      xmalloc(local_size * sizeof(*wsum_srcs));
+
+    default_tgts->count = local_size;
+    for (size_t i = 0; i < local_size; ++i) {
+      for (size_t j = 0; j < 3; ++j) {
+        wsum_weights[3 * i + j] = (double)(j+1);
+        sum_weights[3 * i + j] = 1.0;
+      }
+      direct_weights[i] = 1.0;
+      wsum_num_src_per_tgt[i] = 3;
+      direct_num_src_per_tgt[i] = 1;
+
+      yac_int tgt_global_id = (yac_int)(comm_rank * local_size + i);
+      default_tgts->data[i].global_id = tgt_global_id;
+      default_tgts->data[i].data.count = 1;
+      default_tgts->data[i].data.data.single.rank =
+        (int)(tgt_global_id & 1) + (int)src_proc_count;
+      default_tgts->data[i].data.data.single.orig_pos =
+        (uint64_t)(tgt_global_id / 2);
+
+      for (size_t j = 0; j < 3; ++j) {
+        yac_int src_global_id =
+          (tgt_global_id + (yac_int)j)%((yac_int)global_size);
+        wsum_srcs[3 * i + j].global_id = src_global_id;
+        wsum_srcs[3 * i + j].data.count = 1;
+        wsum_srcs[3 * i + j].data.data.single.rank =
+          (int)src_global_id % (int)src_proc_count;
+        wsum_srcs[3 * i + j].data.data.single.orig_pos =
+          (uint64_t)(src_global_id / src_proc_count);
+      }
+
+      yac_int src_global_id = tgt_global_id;
+      direct_srcs[i].global_id = src_global_id;
+      direct_srcs[i].data.count = 1;
+      direct_srcs[i].data.data.single.rank =
+        (int)src_global_id % (int)src_proc_count;
+      direct_srcs[i].data.data.single.orig_pos =
+        (uint64_t)(src_global_id / src_proc_count);
+    }
+    none_tgts.count = 0;
+    none_tgts.data = 0;
+
+    double * out_data =
+      (is_src)?xmalloc((global_size / src_proc_count) * sizeof(*out_data)):NULL;
+    if (is_src)
+      for (size_t i = 0; i < global_size / src_proc_count; ++i)
+        out_data[i] = (double)((yac_int)comm_rank + i * src_proc_count);
+    double * in_data =
+      (is_src)?NULL:xmalloc((global_size / tgt_proc_count) * sizeof(*in_data));
+    double * ref_in_data =
+      (is_src)?NULL:xmalloc((global_size / tgt_proc_count) * sizeof(*ref_in_data));
+
+    struct basic_grid_data grid_data =
+      generate_dummy_grid_data(
+        global_size / ((is_src)?src_proc_count:tgt_proc_count), global_size,
+        (size_t)comm_rank - ((is_src)?0:src_proc_count));
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_new((is_src)?"src_grid":"tgt_grid", grid_data);
+
+    int grid_ids[2] = {2, 3};
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(
+        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
+
+    struct interp_field src_fields[] =
+      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
+                          num_src_fields, src_fields, tgt_field);
+
+    for (size_t i = 0; i < (1 << (2 * (src_proc_count + tgt_proc_count))); ++i) {
+
+      enum weight_type weight_type[src_proc_count + tgt_proc_count];
+      int max_weight_type = 0;
+
+      for (size_t j = 0; j < src_proc_count + tgt_proc_count; ++j) {
+        weight_type[j] = (enum weight_type)((i >> (3 * j)) & 3);
+        if ((int)(weight_type[j]) > max_weight_type)
+          max_weight_type = (int)(weight_type[j]);
+      }
+
+      if (!is_src) {
+        for (size_t j = 0; j < global_size / tgt_proc_count; ++j) {
+          yac_int tgt_global_id =
+            (yac_int)(comm_rank - (int)src_proc_count) + j * tgt_proc_count;
+          // which rank generates the weights
+          int weight_rank = (int)(tgt_global_id / (yac_int)local_size);
+          double ref_value;
+          switch (weight_type[weight_rank]) {
+            case(NONE):
+            default:
+              ref_value = -1.0;
+              break;
+            case(DIRECT):
+              ref_value = (double)tgt_global_id;
+              break;
+            case(SUM):
+              ref_value = (double)(((tgt_global_id + 0) % global_size) +
+                                   ((tgt_global_id + 1) % global_size) +
+                                   ((tgt_global_id + 2) % global_size));
+              break;
+            case(WSUM):
+              ref_value = (double)(1 * ((tgt_global_id + 0) % global_size) +
+                                   2 * ((tgt_global_id + 1) % global_size) +
+                                   3 * ((tgt_global_id + 2) % global_size));
+              break;
+          };
+          ref_in_data[j] = ref_value;
+          in_data[j] = -1.0;
+        }
+      }
+
+      struct remote_points * tgts;
+      size_t * num_src_per_tgt;
+      struct remote_point * srcs;
+      double * w;
+
+      switch (weight_type[comm_rank]) {
+        case(NONE):
+        default:
+          tgts = &none_tgts;
+          num_src_per_tgt = NULL;
+          srcs = NULL;
+          w = NULL;
+          break;
+        case(DIRECT):
+          tgts = default_tgts;
+          num_src_per_tgt = direct_num_src_per_tgt;
+          srcs = direct_srcs;
+          w = direct_weights;
+          break;
+        case(SUM):
+          tgts = default_tgts;
+          num_src_per_tgt = wsum_num_src_per_tgt;
+          srcs = wsum_srcs;
+          w = sum_weights;
+          break;
+        case(WSUM):
+          tgts = default_tgts;
+          num_src_per_tgt = wsum_num_src_per_tgt;
+          srcs = wsum_srcs;
+          w = wsum_weights;
+          break;
+      }
+
+      for (int j = MAX(max_weight_type, DIRECT); j <= (int)WSUM; ++j) {
+
+        struct interp_weights * weights = yac_interp_weights_new(interp_grid);
+
+        switch (j) {
+          case(NONE):
+          default:
+          break;
+          case(DIRECT):
+            yac_interp_weights_add_direct(weights, tgts, srcs);
+            break;
+          case(SUM):
+            yac_interp_weights_add_sum(weights, tgts, num_src_per_tgt, srcs);
+            break;
+          case(WSUM):
+            yac_interp_weights_add_wsum(
+              weights, tgts, num_src_per_tgt, srcs, w);
+            break;
+        }
+
+        // checking with different reorder types and collection sizes
+        for (size_t reorder_type = 0; reorder_type < reorder_type_count;
+             ++reorder_type)
+          if (check_results_ref(
+                is_src, weights, reorder_types[reorder_type],
+                out_data, in_data, ref_in_data, global_size / tgt_proc_count))
+            PUT_ERR("ERROR(yac_interp_weights_add_*): "
+                    "invalid interpolation result");
+
+        yac_interp_weights_delete(weights);
+      }
+    }
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
+    free(ref_in_data);
+    free(in_data);
+    free(out_data);
+    free(direct_srcs);
+    free(wsum_srcs);
+    free(default_tgts->data);
+    free(default_tgts);
+  }
 
   {
     int is_src = comm_rank < (comm_size / 2);
@@ -244,7 +487,7 @@ int main(void) {
         filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
     struct yac_basic_grid * grid =
       yac_basic_grid_new(filenames[is_src], grid_data);
-    
+
     int grid_ids[2] = {2, 3};
 
     struct dist_grid_pair * grid_pair =
@@ -472,6 +715,60 @@ static void get_basic_grid_data(
   handle_error(nc_inq_dimlen(ncid, dimid, num_vertices));
   handle_error(nc_inq_dimid(ncid, "edge", &dimid));
   handle_error(nc_inq_dimlen(ncid, dimid, num_edges));
+}
+
+static struct basic_grid_data
+  generate_dummy_grid_data(
+    size_t local_num_cells, size_t global_num_cells, size_t num_cells_offset) {
+
+  double coordinates_x[global_num_cells + 1];
+  double coordinates_y[2] = {0.0, 1.0};
+  size_t num_cells[2] = {global_num_cells, 1};
+  size_t local_start[2] = {num_cells_offset, 0};
+  size_t local_count[2] = {local_num_cells, 1};
+
+  for (size_t i = 0; i <= global_num_cells; ++i) coordinates_x[i] = (double)i;
+
+  return
+    yac_generate_basic_grid_data_reg2d(
+      coordinates_x, coordinates_y, num_cells, local_start, local_count, 0);
+}
+
+static int check_results_ref(
+  int is_src, struct interp_weights * weights,
+  enum interp_weights_reorder_type reorder_type, double * src_data,
+  double * tgt_data, double * ref_tgt_data, size_t tgt_size) {
+
+  int err_count = 0;
+
+  struct interpolation * interpolation =
+    yac_interp_weights_get_interpolation(
+      weights, reorder_type, 1);
+
+  double * tgt_data_[1] = {tgt_data};
+  double * src_data_[1] = {src_data};
+  double ** src_data__[1] = {src_data_};
+
+  if (!is_src)
+    for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
+
+  yac_interpolation_execute(interpolation, src_data__, tgt_data_);
+
+  if (!is_src)
+    for (size_t j = 0; j < tgt_size; ++j)
+      if (tgt_data[j] != ref_tgt_data[j]) err_count++;
+
+  if (is_src) {
+    yac_interpolation_execute_put(interpolation, src_data__);
+  } else {
+    for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
+    yac_interpolation_execute_get(interpolation, tgt_data_);
+    for (size_t j = 0; j < tgt_size; ++j)
+      if (tgt_data[j] != ref_tgt_data[j]) err_count++;
+  }
+  yac_interpolation_delete(interpolation);
+
+  return err_count;
 }
 
 #else
