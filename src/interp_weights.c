@@ -2726,6 +2726,7 @@ static void stencil_get_link_data(
           global_id_to_address(curr_stencil->data.direct.src.global_id);
         tgt_address[j] = curr_tgt_address;
         weight[j] = 1.0;
+        ++j;
         break;
       case(SUM): {
         size_t curr_count = curr_stencil->data.sum.srcs->count;
