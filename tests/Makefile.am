@@ -7,6 +7,7 @@ test_PROGRAMS_ =                                    \
         test_area.x                                 \
         test_cell_bnd_circle.x                      \
         test_clipping.x                             \
+        test_lat_clipping.x                         \
         test_compute_overlap_area.x                 \
         test_dist_grid_utils.x                      \
         test_events.x                               \
@@ -263,6 +264,8 @@ test_area_x_SOURCES = test_area.c tests.c test_common.c test_common.h
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c test_common.c test_common.h
 
 test_clipping_x_SOURCES = test_clipping.c tests.c test_common.c test_common.h
+
+test_lat_clipping_x_SOURCES = test_lat_clipping.c tests.c test_common.c test_common.h
 
 test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_common.c test_common.h
 

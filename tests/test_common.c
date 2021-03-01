@@ -112,6 +112,7 @@ int intersect(enum yac_edge_type edge_type_a,
     case ((1 << 0)            | (1 << 2)):
     case ((1 << 0) | (1 << 1) | (1 << 2)):
     case ((1 << 0)            | (1 << 2) | (1 << 3)):
+    case ((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3)):
       intersection[0] = p[0];
       intersection[1] = p[1];
       intersection[2] = p[2];

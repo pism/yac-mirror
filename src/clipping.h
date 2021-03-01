@@ -51,9 +51,13 @@
 #include "grid_cell.h"
 
 /** \example test_clipping.c
- * This contains some examples on how to use the cell_clipping routine.
+ * This contains some examples on how to use the \ref yac_cell_clipping
+ * routine.
  */
-
+/** \example test_lat_clipping.c
+ * This contains some examples on how to use the yac_cell_lat_clipping
+ * routine.
+ */
 
 /**
   * \brief cell clipping to get the cells describing the intersections
@@ -84,6 +88,31 @@ void yac_cell_clipping (size_t N,
                         struct grid_cell * source_cell,
                         struct grid_cell target_cell,
                         struct grid_cell * overlap_buffer);
+
+/**
+  * \brief cell clipping to get the cells describing the intersections
+  *
+  * The routine takes (a list of) cells and two latitude bounds.
+  *
+  * @param[in] N              number of cells
+  * @param[in] cells          list of cells
+  * @param[in] lat_bounds     latitude bounds in radiant
+  * @param[in] overlap_buffer buffer for the overlaps between the cells and
+  *                           latitude band
+  *
+  * \remark cells in overlap_buffer can be concave
+  * \remark overlap_buffer must contain valid grid_cells (have to be initialised
+  *         using \ref yac_init_grid_cell; initialisation have to be done only once,
+  *         in consecutive calls, the cells can be reused with have to be
+  *         reinitialised)
+  * \remark this routine is currently not being used within YAC but potentially
+  *         used within the CDOs
+  *
+ **/
+void yac_cell_lat_clipping (size_t N,
+                            struct grid_cell * cells,
+                            double lat_bounds[2],
+                            struct grid_cell * overlap_buffer);
 
 /** \example test_partial_areas.c
  * This contains examples on how to use \ref yac_compute_overlap_areas.

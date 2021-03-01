@@ -364,6 +364,14 @@ static int is_inside_latc(double point[], double z) {
   else return temp < 1.0;
 }
 
+static int is_inside_lat_circle(double z, double ref_z, int north_is_out) {
+
+  double diff_z = z - ref_z;
+
+  if (fabs(diff_z) <= yac_angle_tol * 1e-3) return 2;
+  else return (diff_z > 0.0) ^ north_is_out;
+}
+
 static int is_inside(double point[], double help_vec[],
                      enum yac_edge_type edge_type,
                      int cell_points_ordering) {
@@ -551,7 +559,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
             // if this is the first iteration
             if (j == 0) last_curr_is_inside = 2;
 
-          // if there are two intersections on the edge 
+          // if there are two intersections on the edge
           } else if ((intersect & P_ON_A) && (intersect & Q_ON_A)) {
 
             // if only one was expected
@@ -906,6 +914,397 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
   }
 }
 
+/**
+ * cell clipping along a single latitude circle using
+ * Sutherland-Hodgman algorithm;
+ */
+static size_t point_list_lat_clipping (
+  struct point_list * cell, size_t num_corners,
+  double lat_bound, int north_is_out) {
+
+  if (cell->start == NULL) return 0;
+
+  // if the latitude circle actually is a pole
+  if (fabs(lat_bound - 1.0) < yac_angle_tol) {
+
+    // if the outside pole and the latitude bound not are the same
+    if ((lat_bound > 0.0) ^ north_is_out) {
+      reset_point_list(cell);
+      return 0;
+    } else {
+      return num_corners;
+    }
+  }
+
+  struct point_list_element * prev_point = cell->start;
+  struct point_list_element * curr_point = prev_point->next;
+
+  int prev_is_inside, curr_is_inside, last_curr_is_inside;
+
+  prev_is_inside =
+    is_inside_lat_circle(
+      prev_point->vec_coords[2], lat_bound, north_is_out);
+  last_curr_is_inside = prev_is_inside;
+
+  double lon_bound = sqrt(1.0 - lat_bound * lat_bound);
+  double dummy_lat_edge_coords[2][3] =
+    {{lon_bound, 0.0, lat_bound}, {0.0, lon_bound, lat_bound}};
+
+  // for all edges of the source cell
+  for (size_t j = 0; j < num_corners; ++j) {
+
+    if (j != num_corners - 1)
+      curr_is_inside =
+        is_inside_lat_circle(
+          curr_point->vec_coords[2], lat_bound, north_is_out);
+    else
+      curr_is_inside = last_curr_is_inside;
+
+    double * cell_edge_coords[2] =
+      {prev_point->vec_coords, curr_point->vec_coords};
+
+    double intersection[2][3];
+    int num_intersections = 0;
+
+    // One intersection is possible, if either the previous or the current
+    // point is inside and the respective other one is outside.
+    // Otherwise, two intersections are possible unless both cell points
+    // are on the plane of the latitude circle.
+    int one_intersect_expected = (curr_is_inside + prev_is_inside == 1);
+    int two_intersect_possible =
+      !one_intersect_expected && (curr_is_inside + prev_is_inside != 4);
+
+    // if we need to check for intersections
+    if (one_intersect_expected || two_intersect_possible) {
+
+      // get intersection points
+      int intersect =
+        yac_intersect_vec(
+          GREAT_CIRCLE, cell_edge_coords[0], cell_edge_coords[1],
+          LAT_CIRCLE, dummy_lat_edge_coords[0], dummy_lat_edge_coords[1],
+          intersection[0], intersection[1]);
+
+      // if yac_intersect_lat_circle_vec found something -> determine
+      // the number of intersections and to some processing on them
+      // if necessary.
+      if (intersect != -1) {
+
+        // if both edges are in the same plane
+        if (intersect & SAME_PLANE) {
+
+          prev_is_inside = 2;
+          curr_is_inside = 2;
+          num_intersections = 0;
+
+          one_intersect_expected = 0;
+
+          // if this is the first iteration
+          if (j == 0) last_curr_is_inside = 2;
+
+        // if there are two intersections on the edge
+        } else if ((intersect & P_ON_A) && (intersect & Q_ON_A)) {
+
+          // if only one was expected
+          if (one_intersect_expected) {
+            char error_string[1024];
+            sprintf(error_string, "ERROR: two intersections found, even "
+                                  "though both edge vertices on different "
+                                  "sides of the cutting plane.\n"
+                                  "edge (%lf %lf %lf; %lf %lf %lf)\n"
+                                  "lat %lf\n"
+                                  "yac_intersect_vec return value %d\n"
+                                  "p %lf %lf %lf\n"
+                                  "q %lf %lf %lf\n",
+                    cell_edge_coords[0][0], cell_edge_coords[0][1],
+                    cell_edge_coords[0][2], cell_edge_coords[1][0],
+                    cell_edge_coords[1][1], cell_edge_coords[1][2],
+                    lat_bound, intersect,
+                    intersection[0][0], intersection[0][1], intersection[0][2],
+                    intersection[1][0], intersection[1][1], intersection[1][2]);
+            yac_internal_abort_message(error_string, __FILE__, __LINE__);
+          }
+
+          // if both cell edge vertices are on the same side of the
+          // target edge
+          if (curr_is_inside == prev_is_inside) {
+
+            // if the two intersection points are basically the same point
+            if (compare_angles(
+                 get_vector_angle_2(intersection[0],
+                                    intersection[1]), SIN_COS_TOL) <= 0) {
+
+              num_intersections = 1;
+
+            } else {
+
+              // compute the angle between the previous cell edge vertex and
+              // the two intersection points
+              struct sin_cos_angle angle_a =
+                get_vector_angle_2(cell_edge_coords[0], intersection[0]);
+              struct sin_cos_angle angle_b =
+                get_vector_angle_2(cell_edge_coords[0], intersection[1]);
+              int compare_angles_ret_value = compare_angles(angle_a, angle_b);
+
+              // if the two angles are identical, we assume that both points
+              // are more or less identical to each other
+              if (compare_angles_ret_value == 0) {
+
+                num_intersections = 1;
+
+              } else {
+
+                // if the first intersection point is further away from the
+                // previous cell edge vertex than the second one ->
+                // switch them
+                if (compare_angles_ret_value > 0) {
+
+                  double temp_intersection[3];
+                  temp_intersection[0] = intersection[1][0];
+                  temp_intersection[1] = intersection[1][1];
+                  temp_intersection[2] = intersection[1][2];
+                  intersection[1][0] = intersection[0][0];
+                  intersection[1][1] = intersection[0][1];
+                  intersection[1][2] = intersection[0][2];
+                  intersection[0][0] = temp_intersection[0];
+                  intersection[0][1] = temp_intersection[1];
+                  intersection[0][2] = temp_intersection[2];
+                }
+
+                num_intersections = 2;
+              }
+            }
+
+          // one of the two cell edge vertices is on the target edge
+          // => one of the two intersection points must be more or less
+          //    identical to a vertex of the cell edge
+          } else {
+
+            int on_edge_idx = (curr_is_inside == 2);
+
+            struct sin_cos_angle angles[2] =
+              {get_vector_angle_2(cell_edge_coords[on_edge_idx],
+                                  intersection[0]),
+               get_vector_angle_2(cell_edge_coords[on_edge_idx],
+                                  intersection[1])};
+            int compare_angles_ret_value[2] =
+              {compare_angles(angles[0], SIN_COS_TOL),
+               compare_angles(angles[1], SIN_COS_TOL)};
+
+            // if both intersection points are nearly identical to the cell
+            // edge vertex
+            if ((compare_angles_ret_value[0] <= 0) &&
+                (compare_angles_ret_value[1] <= 0)) {
+
+              num_intersections = 0;
+
+            } else {
+
+              num_intersections = 1;
+
+              // if the second intersection points is closer than the first
+              if (compare_angles(angles[0], angles[1]) < 0) {
+                intersection[0][0] = intersection[1][0];
+                intersection[0][1] = intersection[1][1];
+                intersection[0][2] = intersection[1][2];
+              }
+            }
+          }
+
+        // if one of the intersection points is on the cell edge
+        } else if (intersect & (P_ON_A | Q_ON_A)) {
+
+          // if one of the two cell edge vertices is on the target edge
+          if ((curr_is_inside == 2) || (prev_is_inside == 2)) {
+
+            // we assume that the intersection point is the respective
+            // cell edge vertex, which is on the target edge -> we do not
+            // need this intersection point
+            num_intersections = 0;
+
+          } else {
+
+            // if q is on the cell edge
+            if (intersect & Q_ON_A) {
+              intersection[0][0] = intersection[1][0];
+              intersection[0][1] = intersection[1][1];
+              intersection[0][2] = intersection[1][2];
+            }
+
+            num_intersections = 1;
+          }
+        }
+      }
+
+      // If an intersection was expected but none was found, the cutting edge
+      // was most propably to close to an edge vertex. We can now assume that
+      // the respective vertex is directly on the cutting edge.
+      if (one_intersect_expected && (num_intersections == 0)) {
+
+        double temp_a, temp_b;
+
+        // which of the two cell edge vertices closer to the cutting edge
+        temp_a = fabs(1.0 - fabs(cell_edge_coords[0][2] + lat_bound));
+        temp_b = fabs(1.0 - fabs(cell_edge_coords[1][2] + lat_bound));
+
+        if (temp_a < temp_b) prev_is_inside = 2;
+        else curr_is_inside = 2;
+
+        one_intersect_expected = 0;
+
+        // if this is the first iteration
+        if (j == 0) last_curr_is_inside = prev_is_inside;
+      }
+    }
+
+    // here we know the number of intersections and their location and we
+    // know the relation of the cell edge vertices to the cutting edge
+    // (prev_is_inside and curr_is_inside)
+
+    // if the previous cell edge vertex is outside -> dump it after cutting
+    // is finished
+    prev_point->to_be_removed = prev_is_inside == 0;
+
+    // the easiest case is that we expected one intersection and got one
+    if (one_intersect_expected) {
+
+      // insert an intersection point in the cell point list in the
+      // current edge
+      struct point_list_element * intersect_point =
+        get_free_point_list_element(cell);
+      prev_point->next = intersect_point;
+      intersect_point->next = curr_point;
+
+      intersect_point->vec_coords[0] = intersection[0][0];
+      intersect_point->vec_coords[1] = intersection[0][1];
+      intersect_point->vec_coords[2] = intersection[0][2];
+
+      intersect_point->edge_type =
+        (prev_is_inside)?LAT_CIRCLE:GREAT_CIRCLE;
+
+    // if the cutting edge goes through both of the two cell edge vertices
+    } else if ((prev_is_inside == 2) && (curr_is_inside == 2)) {
+
+      prev_point->edge_type = LAT_CIRCLE;
+
+    // if we have no intersection, but the previous cell point edge vector
+    // is on the target edge
+    } else if ((num_intersections == 0) && (prev_is_inside == 2)) {
+
+      // if the current cell edge vertex is outside
+      if (curr_is_inside == 0) prev_point->edge_type = LAT_CIRCLE;
+
+    // if we have two intersections
+    } else if (num_intersections == 2) {
+
+      struct point_list_element * intersect_points[2] =
+        {get_free_point_list_element(cell),
+         get_free_point_list_element(cell)};
+
+      // add two points between the current cell edge vertices
+      prev_point->next = intersect_points[0];
+      intersect_points[0]->next = intersect_points[1];
+      intersect_points[1]->next = curr_point;
+
+      intersect_points[0]->vec_coords[0] = intersection[0][0];
+      intersect_points[0]->vec_coords[1] = intersection[0][1];
+      intersect_points[0]->vec_coords[2] = intersection[0][2];
+      intersect_points[1]->vec_coords[0] = intersection[1][0];
+      intersect_points[1]->vec_coords[1] = intersection[1][1];
+      intersect_points[1]->vec_coords[2] = intersection[1][2];
+
+      // if a and b are outside
+      if ((prev_is_inside == 0) && (curr_is_inside == 0)) {
+        intersect_points[0]->edge_type = GREAT_CIRCLE;
+        intersect_points[1]->edge_type = LAT_CIRCLE;
+
+      // if a and b are inside
+      } else if ((prev_is_inside == 1) && (curr_is_inside == 1)) {
+        intersect_points[0]->edge_type = LAT_CIRCLE;
+        intersect_points[1]->edge_type = GREAT_CIRCLE;
+      } else {
+        yac_internal_abort_message(
+          "ERROR: one cell edge vertex is on the latitude circle, therefore "
+          "we should not have two intersections.", __FILE__, __LINE__);
+      }
+
+    // if we have one intersection even though the two cell edge vertices
+    // are not on opposite sides of the latitude circle
+    } else if (two_intersect_possible && (num_intersections == 1)) {
+
+      // if  both points are outside -> circle of latitude and greate circle
+      // touch at a single point
+      if ((prev_is_inside == 0) && (curr_is_inside == 0)) {
+
+        // insert an intersection point in the cell point list in the
+        // current edge
+        struct point_list_element * intersect_point =
+          get_free_point_list_element(cell);
+        prev_point->next = intersect_point;
+        intersect_point->next = curr_point;
+
+        intersect_point->vec_coords[0] = intersection[0][0];
+        intersect_point->vec_coords[1] = intersection[0][1];
+        intersect_point->vec_coords[2] = intersection[0][2];
+
+        intersect_point->edge_type = LAT_CIRCLE;
+
+      // if one of the two cell edge vertices is on the edge while the other
+      // is either inside or outside
+      } else if ((prev_is_inside == 2) || (curr_is_inside == 2)) {
+
+
+        // insert an intersection point in the cell point list in the
+        // current edge
+        struct point_list_element * intersect_point =
+          get_free_point_list_element(cell);
+        prev_point->next = intersect_point;
+        intersect_point->next = curr_point;
+
+        intersect_point->vec_coords[0] = intersection[0][0];
+        intersect_point->vec_coords[1] = intersection[0][1];
+        intersect_point->vec_coords[2] = intersection[0][2];
+
+        // if the previous cell edge vertex is on the latitude circle
+        if (prev_is_inside == 2) {
+          // if the current cell edge vertex in on the outside
+          if (curr_is_inside == 0) {
+            prev_point->edge_type = GREAT_CIRCLE;
+            intersect_point->edge_type = LAT_CIRCLE;
+          } else {
+            prev_point->edge_type = LAT_CIRCLE;
+            intersect_point->edge_type = GREAT_CIRCLE;
+          }
+        // if the current cell edge vertex is on the latitude circle
+        } else {
+          // if the previous cell edge vertex in on the outside
+          if (prev_is_inside == 0) {
+            prev_point->edge_type = LAT_CIRCLE;
+            intersect_point->edge_type = GREAT_CIRCLE;
+          } else {
+            prev_point->edge_type = GREAT_CIRCLE;
+            intersect_point->edge_type = LAT_CIRCLE;
+          }
+        }
+
+      // if both source edge vertices are inside
+      } else if ((curr_is_inside == 1) && (prev_is_inside == 1)) {
+        // nothing to be done here
+      } else {
+        yac_internal_abort_message(
+          "ERROR: unhandled intersection case", __FILE__, __LINE__);
+      }
+    }
+
+    prev_point = curr_point;
+    curr_point = curr_point->next;
+    prev_is_inside = curr_is_inside;
+
+  } // for all edges of the cell
+
+  // remove all points that are to be deleted
+  return remove_points(cell);
+}
+
 static void copy_point_list(struct point_list in, struct point_list * out) {
 
   reset_point_list(out);
@@ -1090,6 +1489,236 @@ void yac_cell_clipping (size_t N,
   free_point_list(&source_list);
   free_point_list(&target_list);
   free_point_list(&temp_list);
+}
+
+static void yac_lon_lat_cell_lat_clipping(
+  struct grid_cell * cell, double z_upper_bound, double z_lower_bound,
+  struct grid_cell * overlap_buffer) {
+
+  double cell_upper_bound = cell->coordinates_xyz[0][2];
+  double cell_lower_bound = cell->coordinates_xyz[2][2];
+
+  int upper_idx[2], lower_idx[2];
+
+  if (cell_upper_bound < cell_lower_bound) {
+    double temp = cell_upper_bound;
+    cell_upper_bound = cell_lower_bound;
+    cell_lower_bound = temp;
+    if (cell->edge_type[0] == LAT_CIRCLE) {
+      upper_idx[0] = 2;
+      upper_idx[1] = 3;
+      lower_idx[0] = 1;
+      lower_idx[1] = 0;
+    } else {
+      upper_idx[0] = 2;
+      upper_idx[1] = 1;
+      lower_idx[0] = 3;
+      lower_idx[1] = 0;
+    }
+  } else {
+    if (cell->edge_type[0] == LAT_CIRCLE) {
+      upper_idx[0] = 0;
+      upper_idx[1] = 1;
+      lower_idx[0] = 3;
+      lower_idx[1] = 2;
+    } else {
+      upper_idx[0] = 0;
+      upper_idx[1] = 3;
+      lower_idx[0] = 1;
+      lower_idx[1] = 2;
+    }
+  }
+
+  // if z_upper_bound and z_lower_bound are identical or
+  // if cell does not overlap with latitude band
+  if ((z_upper_bound == z_lower_bound) ||
+      (cell_upper_bound <= z_lower_bound) ||
+      (cell_lower_bound >= z_upper_bound)) {
+    overlap_buffer->num_corners = 0;
+    return;
+  }
+
+  if (overlap_buffer->array_size < 4) {
+    overlap_buffer->coordinates_xyz =
+      xmalloc(4 * sizeof(*(overlap_buffer->coordinates_xyz)));
+    overlap_buffer->edge_type =
+      xmalloc(4 * sizeof(*(overlap_buffer->edge_type)));
+    overlap_buffer->array_size = 4;
+  }
+
+  memcpy(overlap_buffer->coordinates_xyz, cell->coordinates_xyz,
+         4 * sizeof(*(cell->coordinates_xyz)));
+  memcpy(overlap_buffer->edge_type, cell->edge_type,
+         4 * sizeof(*(cell->edge_type)));
+  overlap_buffer->num_corners = 4;
+
+
+  double tmp_scale;
+  double * p[2];
+  if (fabs(cell_lower_bound) < fabs(cell_upper_bound)) {
+    p[0] = cell->coordinates_xyz[lower_idx[0]];
+    p[1] = cell->coordinates_xyz[lower_idx[1]];
+    tmp_scale = cell->coordinates_xyz[lower_idx[0]][0] *
+                cell->coordinates_xyz[lower_idx[0]][0] +
+                cell->coordinates_xyz[lower_idx[0]][1] *
+                cell->coordinates_xyz[lower_idx[0]][1];
+  } else {
+    p[0] = cell->coordinates_xyz[upper_idx[0]];
+    p[1] = cell->coordinates_xyz[upper_idx[1]];
+    tmp_scale = cell->coordinates_xyz[upper_idx[0]][0] *
+                cell->coordinates_xyz[upper_idx[0]][0] +
+                cell->coordinates_xyz[upper_idx[0]][1] *
+                cell->coordinates_xyz[upper_idx[0]][1];
+  }
+
+  // if upper bound overlaps with cell
+  if ((z_upper_bound < cell_upper_bound) &&
+      (z_upper_bound > cell_lower_bound)) {
+
+    double scale = sqrt((1.0 - z_upper_bound * z_upper_bound) / tmp_scale);
+
+    overlap_buffer->coordinates_xyz[upper_idx[0]][0] = p[0][0] * scale;
+    overlap_buffer->coordinates_xyz[upper_idx[0]][1] = p[0][1] * scale;
+    overlap_buffer->coordinates_xyz[upper_idx[0]][2] = z_upper_bound;
+    overlap_buffer->coordinates_xyz[upper_idx[1]][0] = p[1][0] * scale;
+    overlap_buffer->coordinates_xyz[upper_idx[1]][1] = p[1][1] * scale;
+    overlap_buffer->coordinates_xyz[upper_idx[1]][2] = z_upper_bound;
+  }
+
+  // if lower bound overlaps with cell
+  if ((z_lower_bound < cell_upper_bound) &&
+      (z_lower_bound > cell_lower_bound)) {
+
+    double scale = sqrt((1.0 - z_lower_bound * z_lower_bound) / tmp_scale);
+
+    overlap_buffer->coordinates_xyz[lower_idx[0]][0] = p[0][0] * scale;
+    overlap_buffer->coordinates_xyz[lower_idx[0]][1] = p[0][1] * scale;
+    overlap_buffer->coordinates_xyz[lower_idx[0]][2] = z_lower_bound;
+    overlap_buffer->coordinates_xyz[lower_idx[1]][0] = p[1][0] * scale;
+    overlap_buffer->coordinates_xyz[lower_idx[1]][1] = p[1][1] * scale;
+    overlap_buffer->coordinates_xyz[lower_idx[1]][2] = z_lower_bound;
+  }
+}
+
+static double get_closest_pole(struct point_list * cell_list) {
+
+  struct point_list_element * curr = cell_list->start;
+  struct point_list_element * start = cell_list->start;
+
+  if (curr == NULL) return 1.0;
+
+  double max_z = 0.0;
+
+  do {
+
+    double curr_z = curr->vec_coords[2];
+    if (fabs(curr_z) > fabs(max_z)) max_z = curr_z;
+
+    curr = curr->next;
+  } while (curr != start);
+
+  return (max_z > 0.0)?1.0:-1.0;
+}
+
+/*this routine is potentially being used in the CDO*/
+void yac_cell_lat_clipping (size_t N,
+                            struct grid_cell * cells,
+                            double lat_bounds[2], // lat in rad
+                            struct grid_cell * overlap_buffer) {
+
+  struct point_list cell_list;
+
+  init_point_list(&cell_list);
+
+  double upper_bound, lower_bound;
+  if (lat_bounds[0] > lat_bounds[1]) {
+    upper_bound = sin(lat_bounds[0]);
+    lower_bound = sin(lat_bounds[1]);
+  } else {
+    upper_bound = sin(lat_bounds[1]);
+    lower_bound = sin(lat_bounds[0]);
+  }
+
+  // if both bounds are at the same pole
+  if ((fabs(-1.0 - upper_bound) < yac_angle_tol) ||
+      (fabs(1.0 - lower_bound) < yac_angle_tol)) {
+
+    for (size_t n = 0; n < N; ++n)
+      overlap_buffer[n].num_corners = 0;
+    return;
+  }
+
+  // for all source cells
+  for (size_t n = 0; n < N; n++ ) {
+
+    if (cells[n].num_corners < 2) continue;
+
+    overlap_buffer[n].num_corners = 0;
+
+    enum yac_cell_type src_cell_type = get_cell_type(cells[n]);
+
+    if (src_cell_type == MIXED_CELL)
+      yac_internal_abort_message("invalid source cell type (cell contains edges consisting "
+                                 "of great circles and circles of latitude)\n",
+                                 __FILE__, __LINE__);
+
+    if (src_cell_type == LON_LAT_CELL) {
+
+      yac_lon_lat_cell_lat_clipping(
+        cells + n, upper_bound, lower_bound, overlap_buffer + n);
+
+    } else {
+
+      // generate point list for current source list
+      size_t num_corners = generate_point_list(&cell_list, cells[n]);
+
+      // if the cell contains a pole, we need to add this pole
+      double pole = get_closest_pole(&cell_list);
+      if (yac_point_in_cell(
+            (double[3]){0.0, 0.0, pole}, cells[n])) {
+
+        int flag = 0;
+
+        // if the cell contains the north pole
+        if (pole > 0.0) {
+          double bound =
+            (fabs(upper_bound - 1.0) > yac_angle_tol)?upper_bound:lower_bound;
+
+          for (size_t i = 0; i < num_corners; ++i) {
+            flag |= (bound < cells[n].coordinates_xyz[i][2]);
+          }
+        } else {
+          double bound =
+            (fabs(lower_bound + 1.0) > yac_angle_tol)?lower_bound:upper_bound;
+
+          for (size_t i = 0; i < num_corners; ++i) {
+            flag |= (bound > cells[n].coordinates_xyz[i][2]);
+          }
+        }
+
+        if (!flag) {
+
+          yac_internal_abort_message(
+            "ERROR(yac_cell_lat_clipping): Latitude bounds are within a cell "
+            "covering a pole, this is not supported. Increased grid resolution "
+            "or widen lat bounds may help.", __FILE__, __LINE__);
+        }
+
+      }
+
+      num_corners =
+        point_list_lat_clipping(
+          &cell_list, num_corners, upper_bound, 1);
+      point_list_lat_clipping(&cell_list, num_corners, lower_bound, 0);
+
+      remove_zero_length_edges(&cell_list);
+
+      if (cell_list.start != NULL)
+        generate_overlap_cell(&cell_list, overlap_buffer + n);
+    }
+  }
+
+  free_point_list(&cell_list);
 }
 
 /* ---------------------------------------------------- */
