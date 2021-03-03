@@ -295,7 +295,7 @@ void yac_interp_weights_add_sum(
   // check whether the number of source points per target is one
   // for all targets
   int flag_count_one = 1;
-  for (size_t i = 0, j = 0; i < tgts->count; ++i) {
+  for (size_t i = 0; i < tgts->count; ++i) {
     if (num_src_per_tgt[i] != 1) {
       flag_count_one = 0;
       break;
