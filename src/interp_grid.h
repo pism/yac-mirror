@@ -347,6 +347,30 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   size_t count, size_t ** tgt_cells, size_t * num_src_per_bnd_circle);
 
 /**
+ * search for all source cells matching the provided target cells
+ * @param[in]  interp_grid     interpolation grid
+ * @param[in]  tgt_cells       local ids of target cells
+ * @param[in]  count           number of target cells
+ * @param[out] src_cells       local ids of result source points
+ * @param[out] num_src_per_tgt number of result source points per target cell
+ */
+void yac_interp_grid_do_cell_search_src(
+  struct interp_grid * interp_grid, size_t * tgt_cells, size_t count,
+  size_t ** src_cells, size_t * num_src_per_tgt);
+
+/**
+ * search for all target cells matching the provided source cells
+ * @param[in]  interp_grid     interpolation grid
+ * @param[in]  src_cells       local ids of source cells
+ * @param[in]  count           number of source cells
+ * @param[out] tgt_cells       local ids of result target points
+ * @param[out] num_tgt_per_src number of result target points per source cell
+ */
+void yac_interp_grid_do_cell_search_tgt(
+  struct interp_grid * interp_grid, size_t * src_cells, size_t count,
+  size_t ** tgt_cells, size_t * num_tgt_per_src);
+
+/**
  * gets a communicator containing all ranks of the interpolation grid
  * @param[in] interp_grid interpolation grid
  * @return comm communicator

@@ -413,6 +413,54 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
     tgt_cells, num_src_per_bnd_circle, interp_grid->tgt_field);
 }
 
+void yac_interp_grid_do_cell_search_src(
+  struct interp_grid * interp_grid, size_t * tgt_cells, size_t count,
+  size_t ** src_cells, size_t * num_src_per_tgt) {
+
+  if (interp_grid->num_src_fields != 1)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_cell_search_src): "
+      "invalid number of source fields", __FILE__, __LINE__);
+
+  if (interp_grid->src_fields[0].location != CELL)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_cell_search_src): "
+      "invalid source field location; has to be CELL", __FILE__, __LINE__);
+
+  if (interp_grid->tgt_field.location != CELL)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_cell_search_src): "
+      "invalid target field location; has to be CELL", __FILE__, __LINE__);
+
+  yac_dist_grid_pair_do_cell_search(
+    interp_grid->grid_pair, interp_grid->tgt_grid_id, interp_grid->src_grid_id,
+    tgt_cells, count, src_cells, num_src_per_tgt, interp_grid->src_fields[0]);
+}
+
+void yac_interp_grid_do_cell_search_tgt(
+  struct interp_grid * interp_grid, size_t * src_cells, size_t count,
+  size_t ** tgt_cells, size_t * num_tgt_per_src) {
+
+  if (interp_grid->num_src_fields != 1)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_cell_search_tgt): "
+      "invalid number of source fields", __FILE__, __LINE__);
+
+  if (interp_grid->src_fields[0].location != CELL)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_cell_search_tgt): "
+      "invalid source field location; has to be CELL", __FILE__, __LINE__);
+
+  if (interp_grid->tgt_field.location != CELL)
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_do_cell_search_tgt): "
+      "invalid target field location; has to be CELL", __FILE__, __LINE__);
+
+  yac_dist_grid_pair_do_cell_search(
+    interp_grid->grid_pair, interp_grid->src_grid_id, interp_grid->tgt_grid_id,
+    src_cells, count, tgt_cells, num_tgt_per_src, interp_grid->tgt_field);
+}
+
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid) {
 
   return yac_dist_grid_pair_get_MPI_Comm(interp_grid->grid_pair);
