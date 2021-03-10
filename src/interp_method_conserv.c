@@ -296,32 +296,22 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
       "ERROR(do_search_conserv): unsupported target field location type",
       __FILE__, __LINE__);
 
-  struct const_basic_grid_data * tgt_basic_grid_data =
-    yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
-  struct bounding_circle * tgt_bnd_circles =
-    xmalloc(count * sizeof(*tgt_bnd_circles));
   size_t * src_cells = NULL;
   size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
 
-  // get bounding circles for all target cells
-  for (size_t i = 0; i < count; ++i)
-    tgt_bnd_circles[i] = tgt_basic_grid_data->cell_bnd_circles[tgt_points[i]];
-
-  // do bounding circle search
-  yac_interp_grid_do_bnd_circle_search_src(
-    interp_grid, tgt_bnd_circles, count, &src_cells, num_src_per_tgt);
+  // search matching cells
+  yac_interp_grid_do_cell_search_src(
+    interp_grid, tgt_points, count, &src_cells, num_src_per_tgt);
 
   // we did a search on the interp_grid, therefore we have to re-get the basic
   // grid data
+  struct const_basic_grid_data * tgt_basic_grid_data =
+    yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
   struct const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  tgt_basic_grid_data =
-    yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
   const_coordinate_pointer tgt_field_coords =
     yac_interp_grid_get_tgt_field_coords(interp_grid);
-
-  free(tgt_bnd_circles);
 
   size_t total_num_weights = 0;
   size_t max_num_src_per_tgt = 0;
@@ -617,20 +607,11 @@ static void compute_super_cells(
       "invalid normalisation option in conservative remapping",
       __FILE__, __LINE__);
 
-  struct bounding_circle * tgt_bnd_circles =
-    xmalloc(count * sizeof(*tgt_bnd_circles));
   size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
 
-  // get bounding circles for all target cells
-  struct const_basic_grid_data * tgt_basic_grid_data =
-    yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
-  for (size_t i = 0; i < count; ++i)
-    tgt_bnd_circles[i] = tgt_basic_grid_data->cell_bnd_circles[tgt_points[i]];
-
-  // search for all source cell overlapping with the bounding circle of
-  // the target cells
-  yac_interp_grid_do_bnd_circle_search_src(
-    interp_grid, tgt_bnd_circles, count, src_cells, num_src_per_tgt);
+  // search for all source cell overlapping with the the target cells
+  yac_interp_grid_do_cell_search_src(
+    interp_grid, tgt_points, count, src_cells, num_src_per_tgt);
 
   // determine the number of unique matching source cells
   size_t total_num_overlaps = 0;
@@ -639,25 +620,15 @@ static void compute_super_cells(
   *num_src_cells = total_num_overlaps;
   yac_remove_duplicates_size_t(*src_cells, num_src_cells);
 
-  struct bounding_circle * src_bnd_circles =
-    xrealloc(tgt_bnd_circles, *num_src_cells * sizeof(*src_bnd_circles));
   size_t * num_tgt_per_src =
     xrealloc(num_src_per_tgt, *num_src_cells * sizeof(*num_tgt_per_src));
-
-  // get bounding circles for all source cells
-  struct const_basic_grid_data * src_basic_grid_data =
-    yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  for (size_t i = 0; i < *num_src_cells; ++i)
-    src_bnd_circles[i] =
-      src_basic_grid_data->cell_bnd_circles[(*src_cells)[i]];
 
   // for some required source cells we may have not all required supermesh cells
   // in that case we have to finde the respective target cells and compute the
   // missing supermesh cells from them
-  size_t * tgt_cells;
-  yac_interp_grid_do_bnd_circle_search_tgt(
-    interp_grid, src_bnd_circles, *num_src_cells, &tgt_cells, num_tgt_per_src);
-  free(src_bnd_circles);
+  size_t * tgt_cells = NULL;
+  yac_interp_grid_do_cell_search_tgt(
+    interp_grid, *src_cells, *num_src_cells, &tgt_cells, num_tgt_per_src);
 
   total_num_overlaps = 0;
   for (size_t i = 0; i < *num_src_cells; ++i)
@@ -665,6 +636,11 @@ static void compute_super_cells(
 
   struct supermesh_cell * super_cells =
     xmalloc(total_num_overlaps * sizeof(*super_cells));
+
+  struct const_basic_grid_data * src_basic_grid_data =
+    yac_interp_grid_get_basic_grid_data_src(interp_grid);
+  struct const_basic_grid_data * tgt_basic_grid_data =
+    yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
   for (size_t i = 0, j = 0; i < *num_src_cells; ++i) {
 
