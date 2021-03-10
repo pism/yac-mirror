@@ -203,12 +203,30 @@ void yac_dist_grid_pair_do_nnn_search(
  * @param[in]  count                      number of search bounding circles
  * @param[out] cells                      local ids of results cells
  * @param[out] num_results_per_bnd_circle number of results per bounding circle
- * @param[in]  field       field description
+ * @param[in]  field                      field description
  */
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct dist_grid_pair * grid_pair, int grid_id,
   const_bounding_circle_pointer bnd_circles, size_t count, size_t ** cells,
   size_t * num_results_per_bnd_circle, struct interp_field field);
+
+/**
+ * search for matches between cells of the two grids within the grid pair
+ * @param[in]  grid_pair                   distributed grid pair
+ * @param[in]  search_grid_id              grid id of the grid from which to
+ *                                         take the search cells
+ * @param[in]  result_grid_id              grid id of the grid from which to
+ *                                         take the matching cells
+ * @param[in]  search_cells                local ids of search cells
+ * @param[in]  count                       number of search cells
+ * @param[out] result_cells                local ids of results cells
+ * @param[out] num_results_per_search_cell number of results per search cell
+ * @param[in]  result_field                field description
+ */
+void yac_dist_grid_pair_do_cell_search(
+  struct dist_grid_pair * grid_pair, int search_grid_id, int result_grid_id,
+  size_t * search_cells, size_t count, size_t ** result_cells,
+  size_t * num_results_per_search_cell, struct interp_field result_field);
 
 /**
  * gets neighbouring grid cells for all provided cells
