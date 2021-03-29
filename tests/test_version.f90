@@ -47,7 +47,7 @@
 program test_version
 
   use utest
-  use mo_yac_finterface, only : yac_fget_version, YAC_MAX_CHARLEN
+  use mo_yac_finterface, only : yac_fget_version
   implicit none
 
   call start_test("yac_version")

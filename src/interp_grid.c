@@ -69,14 +69,6 @@ struct interp_grid {
   struct interp_field src_fields[];
 };
 
-static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
-
-  MPI_Datatype coord_dt;
-  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
-  yac_mpi_call(MPI_Type_commit(&coord_dt), comm);
-  return coord_dt;
-}
-
 struct interp_grid * yac_interp_grid_new(
   struct dist_grid_pair * grid_pair, int src_grid_id, int tgt_grid_id,
   size_t num_src_fields, struct interp_field const * src_fields,

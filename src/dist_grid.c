@@ -2216,42 +2216,6 @@ static Xt_xmap generate_xmap_from_remote_point_info(
                        generate_xmap_pack_remote_point_info);
 }
 
-#define GET_RANK(X) ((X.count==1)?(X.data.single.rank):(X.data.multi[0].rank))
-#define GET_ORIG_POS(X) ((X.count==1)?(X.data.single.orig_pos):(X.data.multi[0].orig_pos))
-
-static void generate_xmap_set_sendcounts_remote_point_infos(
-  void * data, size_t count, int * sendcounts) {
-
-  struct remote_point_infos * point_infos = (struct remote_point_infos *)data;
-
-  for (size_t i = 0; i < count; ++i) sendcounts[GET_RANK(point_infos[i])]++;
-}
-
-static void generate_xmap_pack_remote_point_infos(
-  void * data, size_t count, int * sdispls,
-  int * dst_pos_buffer, int * send_pos_buffer) {
-
-  struct remote_point_infos * point_infos = (struct remote_point_infos *)data;
-
-  for (size_t i = 0; i < count; ++i) {
-    int pos = sdispls[GET_RANK(point_infos[i])+1]++;
-    dst_pos_buffer[pos] = (int)i;
-    send_pos_buffer[pos] = (int)(GET_ORIG_POS(point_infos[i]));
-  }
-}
-
-#undef GET_ORIG_POS
-#undef GET_RANK
-
-static Xt_xmap generate_xmap_from_remote_point_infos(
-  struct remote_point_infos * point_infos, size_t count, MPI_Comm comm) {
-
-  return
-    generate_xmap_data(point_infos, count, comm,
-                       generate_xmap_set_sendcounts_remote_point_infos,
-                       generate_xmap_pack_remote_point_infos);
-}
-
 static int compare_single_remote_point_reorder_global_id(
   const void * a, const void * b) {
 
@@ -2410,17 +2374,6 @@ static struct yac_field_data field_data_init(
   free(data_available_flag);
 
   return dist_field_data;
-}
-
-static void field_data_free(struct yac_field_data field_data) {
-
-  for (size_t i = 0; i < field_data.masks_count; ++i)
-    free(field_data.masks[i]);
-  free(field_data.masks);
-
-  for (size_t i = 0; i < field_data.coordinates_count; ++i)
-    free(field_data.coordinates[i]);
-  free(field_data.coordinates);
 }
 
 static void generate_dist_grid(
