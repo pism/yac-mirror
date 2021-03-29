@@ -1,6 +1,11 @@
 /**
  * \page version_info Condensed release information
 
+\section version_211 Version 2.1.1
+
+- a lot of cleanup and refactoring 
+- small bug fixes
+
 \section version_210 Version 2.1.0
 
 - new interface for mask handling (\ref yac_cdef_mask and \ref yac_cdef_field_mask)
