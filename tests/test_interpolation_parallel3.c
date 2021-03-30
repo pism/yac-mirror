@@ -286,9 +286,9 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     for (size_t i = 0; i < num_cells; ++i) {
       if (grid_data.core_cell_mask[i]) {
-        if (double_are_unequal(
-              target_data[0][i],
-              ref_global_target_data[grid_data.cell_ids[i]]))
+        if (fabs(
+              target_data[0][i] -
+              ref_global_target_data[grid_data.cell_ids[i]]) > 1e-10)
           PUT_ERR("error in interpolated data on target side\n");
       } else {
         if (target_data[0][i] != -1.0)
