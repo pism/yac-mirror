@@ -50,40 +50,98 @@
 #include "interp_grid.h"
 #include "interpolation.h"
 
+/** \example test_interp_weights_parallel.c
+ * This contains some examples on how to use interp_weights.
+ */
+
 enum interp_weights_reorder_type {
-  MAPPING_ON_SRC, // weights will be appied at source processes
-  MAPPING_ON_TGT, // weights will be applied at target processes
+  MAPPING_ON_SRC, //!< weights will be appied at source processes
+  MAPPING_ON_TGT, //!< weights will be applied at target processes
 };
 
 struct interp_weights;
 
+/**
+ * Constructor for interpolation weights.
+ * @param[in] interp_grid interpolation grid
+ * @return interpolation weights
+ */
 struct interp_weights *
 yac_interp_weights_new(struct interp_grid * interp_grid);
 
+/**
+ * adds targets that are to get a fixed value
+ * @param[in] weights     interpolation weights
+ * @param[in] tgts        targets that get a fixed value
+ * @param[in] fixed_value fixed value that is to be assigned to
+ *                        the provided targets
+ */
 void yac_interp_weights_add_fixed(
   struct interp_weights * weights, struct remote_points * tgts,
   double fixed_value);
 
+/**
+ * adds targets that are to get a weighted sum of source values
+ * @param[in] weights         interpolation weights
+ * @param[in] tgts            targets that get the weightes sum
+ * @param[in] num_src_per_tgt number of sources per target
+ * @param[in] srcs            sources
+ * @param[in] w               weights
+ */
 void yac_interp_weights_add_wsum(
   struct interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs, double * w);
 
+/**
+ * adds targets that are to get a sum of source values
+ * @param[in] weights         interpolation weights
+ * @param[in] tgts            targets that get the weightes sum
+ * @param[in] num_src_per_tgt number of sources per target
+ * @param[in] srcs            sources
+ */
 void yac_interp_weights_add_sum(
   struct interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs);
 
+/**
+ * adds targets that are to get the of source values
+ * @param[in] weights interpolation weights
+ * @param[in] tgts    targets that get the weightes sum
+ * @param[in] srcs    sources
+ */
 void yac_interp_weights_add_direct(
   struct interp_weights * weights, struct remote_points * tgts,
   struct remote_point * srcs);
 
+/**
+ * writes interpolation weights to file
+ * @param[in] weights       interpolation weights
+ * @param[in] filename      file name
+ * @param[in] src_grid_name name of the source grid
+ * @param[in] tgt_grid_name name of the target grid
+ * @param[in] io_proc_step  every io_proc_step's process will read a
+ *                          part of the file
+ */
 void yac_interp_weights_write_to_file(
   struct interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name, int io_proc_step);
 
+/**
+ * generates an interpolation from interpolation weights
+ * @param[in] weights         interpolation weights
+ * @param[in] reorder         determines at which processes the weights are
+ *                            to be applied
+ * @param[in] collection_size collection size
+ * @return interpolation
+ */
 struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size);
 
+/**
+ * Destructor for interpolation weights.
+ * @param[inout] weights interpolation weights
+ */
 void yac_interp_weights_delete(struct interp_weights * weights);
 
 #endif // INTERP_WEIGHTS_H
