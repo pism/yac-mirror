@@ -67,7 +67,6 @@
 
 // idxtype from yaxt as global id type in yac
 typedef Xt_int yac_int;
-typedef Xt_uint yac_uint;
 
 /**
  * functions used as error handler must conform to this interface
