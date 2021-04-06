@@ -219,28 +219,36 @@ void yac_interp_grid_get_tgt_global_ids(
     tgt_global_ids[i] = grid_global_ids[tgt_points[i]];
 }
 
+static void yac_interp_grid_get_coordinates(
+  size_t * points, size_t count, coordinate_pointer coordinates,
+  const_coordinate_pointer grid_coordinates) {
+
+  if ((grid_coordinates == NULL) && (count > 0))
+    yac_internal_abort_message(
+      "ERROR(yac_interp_grid_get_coordinates): grid_coordinates == NULL",
+      __FILE__, __LINE__);
+
+  for (size_t i = 0; i < count; ++i)
+    for (int j = 0; j < 3; ++j)
+      coordinates[i][j] = grid_coordinates[points[i]][j];
+}
+
 void yac_interp_grid_get_src_coordinates(
   struct interp_grid * interp_grid, size_t * src_points, size_t count,
   size_t src_field_idx, coordinate_pointer src_coordinates) {
 
-  const_coordinate_pointer grid_coordinates =
-    yac_interp_grid_get_src_field_coords(interp_grid, src_field_idx);
-
-  for (size_t i = 0; i < count; ++i)
-    for (int j = 0; j < 3; ++j)
-      src_coordinates[i][j] = grid_coordinates[src_points[i]][j];
+  yac_interp_grid_get_coordinates(
+    src_points, count, src_coordinates,
+    yac_interp_grid_get_src_field_coords(interp_grid, src_field_idx));
 }
 
 void yac_interp_grid_get_tgt_coordinates(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
   coordinate_pointer tgt_coordinates) {
 
-  const_coordinate_pointer grid_coordinates =
-    yac_interp_grid_get_tgt_field_coords(interp_grid);
-
-  for (size_t i = 0; i < count; ++i)
-    for (int j = 0; j < 3; ++j)
-      tgt_coordinates[i][j] = grid_coordinates[tgt_points[i]][j];
+  yac_interp_grid_get_coordinates(
+    tgt_points, count, tgt_coordinates,
+    yac_interp_grid_get_tgt_field_coords(interp_grid));
 }
 
 size_t yac_interp_grid_get_num_src_fields(struct interp_grid * interp_grid) {
