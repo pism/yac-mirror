@@ -339,12 +339,12 @@ void yac_interp_grid_do_bnd_circle_search_src(
  * @param[in]  bnd_circles            search bounding circles
  * @param[in]  count                  number of search bounding circles
  * @param[out] tgt_cells              local ids of result target points
- * @param[out] num_src_per_bnd_circle number of result target points per
+ * @param[out] num_tgt_per_bnd_circle number of result target points per
  *                                    bounding circle
  */
 void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** tgt_cells, size_t * num_src_per_bnd_circle);
+  size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle);
 
 /**
  * search for all source cells matching the provided target cells

@@ -393,7 +393,7 @@ void yac_interp_grid_do_bnd_circle_search_src(
 
 void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** tgt_cells, size_t * num_src_per_bnd_circle) {
+  size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle) {
 
   if (interp_grid->tgt_field.location != CELL)
     yac_internal_abort_message(
@@ -402,7 +402,7 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_id, bnd_circles, count,
-    tgt_cells, num_src_per_bnd_circle, interp_grid->tgt_field);
+    tgt_cells, num_tgt_per_bnd_circle, interp_grid->tgt_field);
 }
 
 void yac_interp_grid_do_cell_search_src(
