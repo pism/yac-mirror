@@ -687,6 +687,31 @@ int main (void) {
       yac_free_grid_cell(&overlap_cells[i]);
   }
 
+  { // check for a bug found by Uwe Schulzweida
+
+    struct grid_cell Tri =
+      generate_cell_deg((double[3]){0.5, 0.5, -0.5},
+                        (double[3]){0.0, 0.0, 0.0}, gc_edges, 3);
+
+    if (yac_triangle_area(Tri) != 0.0)
+      PUT_ERR("ERROR in yac_triangle_area");
+    yac_free_grid_cell(&Tri);
+
+    Tri = generate_cell_deg((double[3]){0.5, -0.5, 0.5},
+                            (double[3]){0.0, 0.0, 0.0}, gc_edges, 3);
+
+    if (yac_triangle_area(Tri) != 0.0)
+      PUT_ERR("ERROR in yac_triangle_area");
+    yac_free_grid_cell(&Tri);
+
+    Tri = generate_cell_deg((double[3]){-0.5, 0.5, 0.5},
+                            (double[3]){0.0, 0.0, 0.0}, gc_edges, 3);
+
+    if (yac_triangle_area(Tri) != 0.0)
+      PUT_ERR("ERROR in yac_triangle_area");
+    yac_free_grid_cell(&Tri);
+  }
+
   return TEST_EXIT_CODE;
 }
 
