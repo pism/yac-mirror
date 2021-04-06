@@ -49,6 +49,7 @@
 
 #include "string.h"
 #include "interp_method_spmap.h"
+#include "ensure_array_size.h"
 
 static size_t do_search_spmap(struct interp_method * method,
                               struct interp_grid * interp_grid,
@@ -65,6 +66,7 @@ static struct interp_method_vtable
 struct interp_method_spmap {
 
   struct interp_method_vtable * vtable;
+  double spread_distance;
 };
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -74,16 +76,133 @@ static inline int compare_size_t(const void * a, const void * b) {
   return (*a_ > *b_) - (*b_ > *a_);
 }
 
+static int lists_overlap(
+  size_t * list_a, size_t count_a, size_t * list_b, size_t count_b) {
+
+  if ((count_a == 0) || (count_b == 0)) return 0;
+
+  size_t i = 0, j = 0;
+  size_t curr_a, curr_b = list_b[0];
+
+  do {
+    while ((i < count_a) && (((curr_a = list_a[i++])) < curr_b));
+    if (curr_a == curr_b) return 1;
+    while ((j < count_b) && (((curr_b = list_b[j++])) < curr_a));
+    if (curr_a == curr_b) return 1;
+  } while ((i < count_a) || (j < count_b));
+
+  return 0;
+}
+
+static void merge_lists(
+  size_t * list, size_t * list_size, size_t * insert, size_t insert_size) {
+
+  if (insert_size == 0) return;
+
+  size_t new_list_size = *list_size;
+  size_t old_list_size = *list_size;
+
+  for (size_t i = 0, j = 0; i < insert_size; ++i) {
+    size_t curr_insert = insert[i];
+    while ((j < old_list_size) && (list[j] < curr_insert)) ++j;
+    if ((j >= old_list_size) || (list[j] != curr_insert))
+      list[new_list_size++] = curr_insert;
+  }
+
+  if (new_list_size != old_list_size) {
+    qsort(list, new_list_size, sizeof(*list), compare_size_t);
+    *list_size = new_list_size;
+  }
+}
+
+static void remove_disconnected_points(
+  struct interp_grid * interp_grid, size_t tgt_start_point,
+  size_t * from_tgt_points, size_t * to_tgt_points,
+  size_t * count, int * flag, size_t * temp_cell_edges,
+  size_t ** edges_buffer, size_t * edges_buffer_array_size) {
+
+  struct const_basic_grid_data * tgt_grid_data =
+    yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
+  const_size_t_pointer cell_to_edge = tgt_grid_data->cell_to_edge;
+  const_size_t_pointer cell_to_edge_offsets =
+    tgt_grid_data->cell_to_edge_offsets;
+  const int * num_vertices_per_cell =
+    tgt_grid_data->num_vertices_per_cell;
+
+  size_t old_count = *count;
+  memset(flag, 0, old_count * sizeof(*flag));
+
+  for (size_t i = 0; i < old_count; ++i) {
+    if (from_tgt_points[i] == tgt_start_point) {
+      flag[i] = 1;
+      break;
+    }
+  }
+
+  size_t * edges = *edges_buffer;
+  size_t num_edges = 0;
+  size_t edges_array_size = *edges_buffer_array_size;
+
+  const_size_t_pointer curr_edges =
+    cell_to_edge + cell_to_edge_offsets[tgt_start_point];
+  size_t curr_num_edges = num_vertices_per_cell[tgt_start_point];
+
+  ENSURE_ARRAY_SIZE(edges, edges_array_size, curr_num_edges);
+  num_edges = curr_num_edges;
+  memcpy(edges, curr_edges, num_edges * sizeof(*edges));
+  qsort(edges, num_edges, sizeof(*edges), compare_size_t);
+
+  int change_flag = 0;
+  do {
+
+    change_flag = 0;
+
+    for (size_t i = 0; i < old_count; ++i) {
+
+      if (flag[i]) continue;
+
+      const_size_t_pointer curr_edges =
+        tgt_grid_data->cell_to_edge + cell_to_edge_offsets[from_tgt_points[i]];
+      curr_num_edges = num_vertices_per_cell[from_tgt_points[i]];
+      memcpy(
+        temp_cell_edges, curr_edges, curr_num_edges * sizeof(*temp_cell_edges));
+      qsort(temp_cell_edges, curr_num_edges, sizeof(*edges), compare_size_t);
+      ENSURE_ARRAY_SIZE(edges, edges_array_size, num_edges + curr_num_edges);
+
+      if (lists_overlap(edges, num_edges, temp_cell_edges, curr_num_edges)) {
+        merge_lists(edges, &num_edges, temp_cell_edges, curr_num_edges);
+        flag[i] = 1;
+        change_flag = 1;
+      }
+    }
+  } while (change_flag);
+
+  *edges_buffer = edges;
+  *edges_buffer_array_size = edges_array_size;
+
+  size_t new_count = 0;
+  for (size_t i = 0; i < old_count; ++i)
+    if (flag[i]) to_tgt_points[new_count++] = from_tgt_points[i];
+
+  *count = new_count;
+}
+
 static size_t do_search_spmap (struct interp_method * method,
                                struct interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
                                struct interp_weights * weights) {
 
-  UNUSED(method);
-
   if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
     yac_internal_abort_message(
       "ERROR(do_search_spmap): invalid number of source fields",
+      __FILE__, __LINE__);
+  if (yac_interp_grid_get_src_field_location(interp_grid, 0) != CELL)
+    yac_internal_abort_message(
+      "ERROR(do_search_spmap): invalid source field location (has to be CELL)",
+      __FILE__, __LINE__);
+  if (yac_interp_grid_get_tgt_field_location(interp_grid) != CELL)
+    yac_internal_abort_message(
+      "ERROR(do_search_spmap): invalid target field location (has to be CELL)",
       __FILE__, __LINE__);
 
   // get coordinates of all source points
@@ -100,26 +219,113 @@ static size_t do_search_spmap (struct interp_method * method,
     xmalloc(num_src_points * sizeof(*tgt_result_points));
   yac_interp_grid_do_nnn_search_tgt(
     interp_grid, src_coords, num_src_points, 1, tgt_result_points);
-  free(src_coords);
   for (size_t i = 0; i < num_src_points; ++i)
     if (tgt_result_points[i] == SIZE_MAX)
       yac_internal_abort_message(
         "ERROR(do_search_spmap): could not find matching target point",
         __FILE__, __LINE__);
+  free(src_coords);
+
+  double * weight_data = NULL;
+
+  double spread_distance =
+    ((struct interp_method_spmap*)method)->spread_distance;
+  if (spread_distance > 0.0) {
+
+    struct sin_cos_angle inc_angle =
+      sin_cos_angle_new(sin(spread_distance), cos(spread_distance));
+    const_coordinate_pointer tgt_field_coords =
+      yac_interp_grid_get_tgt_field_coords(interp_grid);
+
+    struct bounding_circle * search_bnd_circles =
+      xmalloc(num_src_points * sizeof(*search_bnd_circles));
+    for (size_t i = 0; i < num_src_points; ++i) {
+      memcpy(
+        search_bnd_circles[i].base_vector,
+        tgt_field_coords[tgt_result_points[i]], sizeof(*tgt_field_coords));
+      search_bnd_circles[i].inc_angle = inc_angle;
+    }
+    size_t * temp_tgt_result_points = NULL;
+
+    // do bounding circle search around found tgt points
+    size_t * num_tgt_per_src =
+      xmalloc(num_src_points * sizeof(*num_tgt_per_src));
+    yac_interp_grid_do_bnd_circle_search_tgt(
+      interp_grid, search_bnd_circles, num_src_points,
+      &temp_tgt_result_points, num_tgt_per_src);
+    free(search_bnd_circles);
+
+    size_t max_num_tgt_per_src = 0;
+    for (size_t i = 0; i < num_src_points; ++i)
+      if (num_tgt_per_src[i] > max_num_tgt_per_src)
+        max_num_tgt_per_src = num_tgt_per_src[i];
+
+    int * flag = xmalloc(max_num_tgt_per_src * sizeof(*flag));
+
+    // remove tgt not directly connected to original tgt
+    size_t new_offset = 0;
+    size_t * cell_edge_buffer = NULL;
+    size_t cell_edge_buffer_array_size = 0;
+    size_t * edge_buffer = NULL;
+    size_t edge_buffer_array_size = 0;
+    size_t max_num_vertice_per_tgt = 0;
+    const int * num_vertices_per_tgt =
+      yac_interp_grid_get_basic_grid_data_tgt(interp_grid)->
+        num_vertices_per_cell;
+    for (size_t i = 0, old_offset = 0; i < num_src_points; ++i) {
+      size_t * old_results = temp_tgt_result_points + old_offset;
+      size_t * new_results = temp_tgt_result_points + new_offset;
+      size_t curr_num_tgt_per_src = num_tgt_per_src[i];
+      old_offset += curr_num_tgt_per_src;
+      for (size_t j = 0; j < curr_num_tgt_per_src; ++j)
+        if (num_vertices_per_tgt[old_results[j]] > max_num_vertice_per_tgt)
+          max_num_vertice_per_tgt = num_vertices_per_tgt[old_results[j]];
+      ENSURE_ARRAY_SIZE(
+        cell_edge_buffer, cell_edge_buffer_array_size, max_num_vertice_per_tgt);
+      remove_disconnected_points(
+        interp_grid, tgt_result_points[i],
+        old_results, new_results, num_tgt_per_src + i, flag, cell_edge_buffer,
+        &edge_buffer, &edge_buffer_array_size);
+      new_offset += num_tgt_per_src[i];
+    }
+    free(edge_buffer);
+    free(cell_edge_buffer);
+    free(flag);
+
+    weight_data = xmalloc(new_offset * sizeof(*weight_data));
+
+    // adjust src_points and compute weight data
+    size_t * new_src_points = xmalloc(new_offset * sizeof(*new_src_points));
+    for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+      size_t curr_src_point = src_points[i];
+      double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
+      for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
+        new_src_points[offset] = curr_src_point;
+        weight_data[offset] = curr_weight_data;
+      }
+    }
+    free(num_tgt_per_src);
+    free(tgt_result_points);
+    tgt_result_points =
+      xrealloc(
+        temp_tgt_result_points, new_offset * sizeof(*temp_tgt_result_points));
+    num_src_points = new_offset;
+    free(src_points);
+    src_points = new_src_points;
+  }
 
   // relocate source-target-point-pairs to dist owners of the respective
   // target points
   size_t result_count = num_src_points;
   int to_tgt_owner = 1;
-  double * weight_data_dummy = NULL;
   yac_interp_grid_relocate_src_tgt_pairs(
     interp_grid, to_tgt_owner,
-    0, &src_points, &tgt_result_points, &weight_data_dummy, &result_count);
+    0, &src_points, &tgt_result_points, &weight_data, &result_count);
   num_src_points = result_count;
 
   // sort source-target-point-pairs by target points
-  yac_quicksort_index_size_t_size_t(
-    tgt_result_points, result_count, src_points);
+  yac_quicksort_index_size_t_size_t_double(
+    tgt_result_points, result_count, src_points, weight_data);
 
   // generate num_src_per_tgt and compact tgt_result_points
   size_t * num_src_per_tgt = xmalloc(result_count * sizeof(*num_src_per_tgt));
@@ -172,9 +378,14 @@ static size_t do_search_spmap (struct interp_method * method,
   free(tgt_result_points);
 
   // store results
-  yac_interp_weights_add_sum(
-    weights, &tgts, num_src_per_tgt, srcs);
+  if (weight_data == NULL)
+    yac_interp_weights_add_sum(
+      weights, &tgts, num_src_per_tgt, srcs);
+  else
+    yac_interp_weights_add_wsum(
+      weights, &tgts, num_src_per_tgt, srcs, weight_data);
 
+  free(weight_data);
   free(src_points);
   free(tgts.data);
   free(srcs);
@@ -183,11 +394,17 @@ static size_t do_search_spmap (struct interp_method * method,
   return result_count;
 }
 
-struct interp_method * yac_interp_method_spmap_new() {
+struct interp_method * yac_interp_method_spmap_new(double spread_distance) {
 
   struct interp_method_spmap * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_spmap_vtable;
+  method->spread_distance = spread_distance;
+
+  if ((spread_distance < 0.0) || (spread_distance > M_PI_2))
+    yac_internal_abort_message(
+      "ERROR(yac_interp_method_spmap_new): invalid spread_distance "
+      "(has to be >= 0 and <= PI/2", __FILE__, __LINE__);
 
   return (struct interp_method*)method;
 }

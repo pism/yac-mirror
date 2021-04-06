@@ -47,7 +47,8 @@
 
 #include "interp_method.h"
 
+#define YAC_DEFAULT_SPREAD_DISTANCE (0.0)
 
-struct interp_method * yac_interp_method_spmap_new();
+struct interp_method * yac_interp_method_spmap_new(double spread_distance);
 
 #endif // INTERP_METHOD_SPMAP_H

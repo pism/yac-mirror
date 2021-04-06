@@ -140,6 +140,7 @@ libyac_a_SOURCES =                              \
         proc_sphere_part.h                      \
         quicksort.c                             \
         quicksort_template.h                    \
+        quicksort_template_2.h                  \
         sphere_part.c                           \
         sphere_part.h                           \
         utils.c                                 \
