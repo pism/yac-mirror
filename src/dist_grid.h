@@ -468,6 +468,7 @@ void yac_dist_grid_pair_get_aux_grid(
  * @param[in]    grid_id_b  grid id for the b-part of point pairs
  * @param[inout] points_b   local ids of the b-part of the point pairs
  * @param[in]    location_b location of the b-part of the point pairs
+ * @param[inout] weights    weights for all point pairs
  * @param[inout] count      number of point pairs before and after this
  *                          routine
  */
@@ -475,7 +476,7 @@ void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref,
   int grid_id_a, size_t ** points_a, enum yac_location location_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
-  size_t * count);
+  double ** weights, size_t * count);
 
 /**
  * returns a pointer to a field mask

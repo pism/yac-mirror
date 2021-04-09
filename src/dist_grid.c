@@ -6335,6 +6335,39 @@ static void relocate_points(
   free(old_points);
 }
 
+static void relocate_weights(
+  double ** weights, size_t * reorder_idx, int * ranks, size_t count,
+  size_t send_count, size_t local_count, size_t recv_count,
+  int * sendcounts, int * sdispls, int * recvcounts, int * rdispls,
+  MPI_Comm comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  
+  double * old_weights = *weights;
+  double * send_buffer = xmalloc(send_count * sizeof(*send_buffer));
+  double * recv_buffer =
+    xmalloc((local_count + recv_count) * sizeof(*recv_buffer));
+
+  for (size_t i = 0, j = 0, k = 0; i < count; ++i) {
+    size_t idx = reorder_idx[i];
+    double curr_weight = old_weights[idx];
+    int curr_rank = ranks[i];
+    if (curr_rank == comm_rank) recv_buffer[j++] = curr_weight;
+    else send_buffer[k++] = curr_weight;
+  }
+
+  // redistribute points
+  yac_alltoallv_p2p(
+    send_buffer, sendcounts, sdispls,
+    recv_buffer + local_count, recvcounts, rdispls,
+    sizeof(*send_buffer), MPI_DOUBLE, comm);
+
+  free(old_weights);
+  *weights = recv_buffer;
+  free(send_buffer);
+}
+
 void yac_dist_grid_determine_dist_vertex_owner(
   struct dist_grid * grid, struct proc_sphere_part_node * proc_sphere_part,
   size_t * vertices, size_t count, int * ranks) {
@@ -6484,12 +6517,25 @@ void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref,
   int grid_id_a, size_t ** points_a, enum yac_location location_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
-  size_t * count) {
+  double ** weights, size_t * count) {
 
   MPI_Comm comm = grid_pair->comm;
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // check whether we have to exchange weights
+  int weight_flag_local = (*count > 0) && (*weights != NULL);
+  int weight_flag;
+  yac_mpi_call(MPI_Allreduce(&weight_flag_local, &weight_flag, 1,
+                             MPI_INT, MPI_MAX, comm), comm);
+
+  // if there are vertices defined locally for the current grid
+  if (*count > 0)
+    if (!weight_flag_local && weight_flag)
+        yac_internal_abort_message(
+          "ERROR(yac_dist_grid_pair_relocate_point_pairs): weights\n",
+          __FILE__, __LINE__);
 
   // get the owner ranks for the reference points
   int * ranks = xmalloc(*count * sizeof(ranks));
@@ -6539,8 +6585,13 @@ void yac_dist_grid_pair_relocate_point_pairs(
     sendcounts, sdispls + 1, recvcounts, rdispls,
     single_remote_point_dt, comm,
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_b));
-
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+  if (weight_flag)
+    relocate_weights(
+      weights, reorder_idx, ranks, *count,
+      send_count, local_count, recv_count,
+      sendcounts, sdispls + 1, recvcounts, rdispls, comm);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(single_remote_point_buffer);

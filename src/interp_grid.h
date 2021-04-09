@@ -475,13 +475,16 @@ void yac_interp_grid_get_aux_grid_src(
  * @param[in]    src_field_idx index of the source field
  * @param[inout] src_points    local ids of the source-part of the point pairs
  * @param[inout] tgt_points    local ids of the target-part of the point pairs
+ * @param[inout] weights       weights for all point pairs
  * @param[inout] count         number of point pairs before and after
  *                             this routine
+ * @remark if the pointer weights points to NULL on all processes, no weights
+ *         will be exchanged
  */
 void yac_interp_grid_relocate_src_tgt_pairs(
   struct interp_grid * interp_grid, int to_tgt_owner,
   size_t src_field_idx, size_t ** src_points, size_t ** tgt_points,
-  size_t * count);
+  double ** weights, size_t * count);
 
 /**
  * deletes all memory associated with the provided interpolation grid

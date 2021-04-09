@@ -111,9 +111,10 @@ static size_t do_search_spmap (struct interp_method * method,
   // target points
   size_t result_count = num_src_points;
   int to_tgt_owner = 1;
+  double * weight_data_dummy = NULL;
   yac_interp_grid_relocate_src_tgt_pairs(
     interp_grid, to_tgt_owner,
-    0, &src_points, &tgt_result_points, &result_count);
+    0, &src_points, &tgt_result_points, &weight_data_dummy, &result_count);
   num_src_points = result_count;
 
   // sort source-target-point-pairs by target points
