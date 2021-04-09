@@ -632,13 +632,29 @@ int main (void) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
+      coordinate_pointer cell_middle_points =
+        malloc(grid_data.num_cells * sizeof(*cell_middle_points));
+      for (size_t i = 0; i < grid_data.num_cells; ++i) {
+        for (size_t j = 0; j < 3; ++j) cell_middle_points[i][j] = 0.0;
+        for (size_t j = 0; j < grid_data.num_vertices_per_cell[i]; ++j)
+          for (size_t k = 0; k < 3; ++k)
+            cell_middle_points[i][k] +=
+              grid_data.vertex_coordinates[
+                grid_data.cell_to_vertex[
+                  grid_data.cell_to_vertex_offsets[i] + j]][k];
+        normalise_vector(cell_middle_points[i]);
+      }
+
       struct interp_field interp_fields[2];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
       interp_fields[1].location = CELL;
-      interp_fields[1].coordinates_idx = SIZE_MAX;
+      interp_fields[1].coordinates_idx =
+        yac_basic_grid_add_coordinates(
+          grid, CELL, cell_middle_points, grid_data.num_cells);
       interp_fields[1].masks_idx = SIZE_MAX;
+      free(cell_middle_points);
 
       char const * weight_file_name = "couple_config_test_1_9.nc";
       if (rank == 0) {
@@ -673,18 +689,18 @@ int main (void) {
                              "4NN_GAUSS",
                              "HCSBB",
                              "RBF_4_GAUSS",
-                             "SPMAP",
                              "FIXED",
+                             "SPMAP",
                              "CONSERV_FRACAREA",
                              "CONSERV_DESTAREA",
                              "CONSERV2ND",
                              "USER_FILE"};
 
-      for (size_t i = 0; i < 9; ++i)
+      for (size_t i = 0; i < 8; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
             field_name[i], component_id, grid, &(interp_fields[0]), 1);
-      for (size_t i = 9; i < field_count; ++i)
+      for (size_t i = 8; i < field_count; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
             field_name[i], component_id, grid, &(interp_fields[1]), 1);
