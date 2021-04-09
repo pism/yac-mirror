@@ -67,6 +67,7 @@ struct interp_method_spmap {
 
   struct interp_method_vtable * vtable;
   double spread_distance;
+  enum yac_interp_spmap_weight_type weight_type;
 };
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -292,18 +293,78 @@ static size_t do_search_spmap (struct interp_method * method,
     free(cell_edge_buffer);
     free(flag);
 
-    weight_data = xmalloc(new_offset * sizeof(*weight_data));
 
-    // adjust src_points and compute weight data
+    // adjust src_points
     size_t * new_src_points = xmalloc(new_offset * sizeof(*new_src_points));
-    for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
-      size_t curr_src_point = src_points[i];
-      double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
-      for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
+    for (size_t i = 0, offset = 0; i < num_src_points; ++i)
+      for (size_t j = 0, curr_src_point = src_points[i];
+           j < num_tgt_per_src[i]; ++j, ++offset)
         new_src_points[offset] = curr_src_point;
-        weight_data[offset] = curr_weight_data;
+
+    // compute weight data
+    weight_data = xmalloc(new_offset * sizeof(*weight_data));
+    switch (((struct interp_method_spmap*)method)->weight_type) {
+      case (SPMAP_AVG): {
+        for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+          double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
+          for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
+            weight_data[offset] = curr_weight_data;
+          }
+        }
+        break;
       }
-    }
+      case (SPMAP_DIST): {
+
+        const_coordinate_pointer src_field_coords =
+          yac_interp_grid_get_src_field_coords(interp_grid, 0);
+        const_coordinate_pointer tgt_field_coords =
+          yac_interp_grid_get_tgt_field_coords(interp_grid);
+
+        for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+
+          size_t curr_num_tgt = num_tgt_per_src[i];
+          size_t * curr_result_points = temp_tgt_result_points + offset;
+          double const * curr_src_coord = src_field_coords[src_points[i]];
+          double * curr_weights = weight_data + offset;
+          offset += curr_num_tgt;
+
+          int match_flag = 0;
+
+          for (size_t j = 0; j < curr_num_tgt; ++j) {
+
+            double distance =
+              get_vector_angle(
+                (double*)curr_src_coord,
+                (double*)tgt_field_coords[curr_result_points[j]]);
+
+            if (distance < yac_angle_tol) {
+              for (size_t k = 0; k < curr_num_tgt; ++k) curr_weights[k] = 0.0;
+              curr_weights[j] = 1.0;
+              match_flag = 1;
+              break;
+            }
+            curr_weights[j] = 1.0 / distance;
+          }
+
+          if (!match_flag) {
+
+            // compute scaling factor for the weights
+            double inv_distance_sum = 0.0;
+            for (size_t j = 0; j < curr_num_tgt; ++j)
+              inv_distance_sum += curr_weights[j];
+            double scale = 1.0 / inv_distance_sum;
+
+            for (size_t j = 0; j < curr_num_tgt; ++j) curr_weights[j] *= scale;
+          }
+        }
+        break;
+      }
+      default: {
+        yac_internal_abort_message(
+          "ERROR(do_search_spmap): invalid weight_type", __FILE__, __LINE__);
+      }
+    };
+    
     free(num_tgt_per_src);
     free(tgt_result_points);
     tgt_result_points =
@@ -394,12 +455,14 @@ static size_t do_search_spmap (struct interp_method * method,
   return result_count;
 }
 
-struct interp_method * yac_interp_method_spmap_new(double spread_distance) {
+struct interp_method * yac_interp_method_spmap_new(
+  double spread_distance, enum yac_interp_spmap_weight_type weight_type) {
 
   struct interp_method_spmap * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_spmap_vtable;
   method->spread_distance = spread_distance;
+  method->weight_type = weight_type;
 
   if ((spread_distance < 0.0) || (spread_distance > M_PI_2))
     yac_internal_abort_message(

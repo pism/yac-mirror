@@ -227,7 +227,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_spmap_new(0.0),
+      {yac_interp_method_spmap_new(0.0, SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct interp_weights * weights =
@@ -429,7 +429,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_spmap_new(YAC_RAD * 0.1),
+      {yac_interp_method_spmap_new(YAC_RAD * 0.1, SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct interp_weights * weights =
@@ -661,7 +661,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_spmap_new(YAC_RAD * 2.8),
+      {yac_interp_method_spmap_new(YAC_RAD * 2.8, SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct interp_weights * weights =

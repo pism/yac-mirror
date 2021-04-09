@@ -1329,7 +1329,7 @@ static struct interp_weights * generate_interp_weights(
       }
       case (SOURCE_TO_TARGET_MAP): {
         method_stack[i] =
-          yac_interp_method_spmap_new(YAC_DEFAULT_SPREAD_DISTANCE);
+          yac_interp_method_spmap_new(YAC_DEFAULT_SPREAD_DISTANCE, SPMAP_AVG);
         break;
       }
       default:

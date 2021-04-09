@@ -49,6 +49,27 @@
 
 #define YAC_DEFAULT_SPREAD_DISTANCE (0.0)
 
-struct interp_method * yac_interp_method_spmap_new(double spread_distance);
+enum yac_interp_spmap_weight_type {
+  SPMAP_AVG,  // simple average
+  SPMAP_DIST, // distance weighted
+};
+
+/**
+ * Constructor for a interpolation method of type interp_method_spmap\n
+ * This method searches for each unmasked source point the closest unmasked
+ * target point.\n
+ * If spread_distance is > 0.0, the method uses the previously found target
+ * points as a starting point. Around each starting point, a bounding circle is
+ * generated. Afterwards for each starting point all target cells whose bounding
+ * circles intersect with the generated one are put into a list. Out of this
+ * list all target cells connected directly or indirectly through other cells
+ * from this list to the target cell of the starting are selected for the
+ * interpolation. Then a weighting method is applied to the selected target
+ * cells to generate the weights.
+ * @param[in] spread_distance spreading distance
+ * @param[in] weight_type     weighting type
+ */
+struct interp_method * yac_interp_method_spmap_new(
+  double spread_distance, enum yac_interp_spmap_weight_type weight_type);
 
 #endif // INTERP_METHOD_SPMAP_H
