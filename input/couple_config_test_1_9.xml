@@ -251,7 +251,9 @@
 					<target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements>
-				<interpolation method="source_to_target_map" />
+				<interpolation method="source_to_target_map"
+						spread_distance="1.0"
+						weighted="DISTANCE_WEIGHTED" />
 				</interpolation_requirements>
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>

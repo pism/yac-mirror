@@ -130,6 +130,8 @@ struct src_transient_config {
     } conservative;
     struct {
       enum yac_interpolation_list type;
+      double spread_distance;
+      enum yac_interp_spmap_weight_type weight_type;
     } spmap;
     struct {
       enum yac_interpolation_list type;
@@ -506,6 +508,54 @@ static struct src_transient_config read_src_interp_config_from_xml(
       }
       case (SOURCE_TO_TARGET_MAP):
       {
+
+        double spread_distance;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx,
+                                                i, "spread_distance")) {
+
+            spread_distance =
+              yac_xml_get_interpolation_parameter_value_double(
+                couple_idx, transient_idx, i,
+                "spread_distance");
+        } else {
+            spread_distance = YAC_DEFAULT_SPREAD_DISTANCE;
+        }
+
+        enum yac_interp_spmap_weight_type weight_type = SPMAP_AVG;
+
+        if (yac_xml_interpolation_has_parameter(
+              couple_idx, transient_idx, i, "weighted")) {
+
+            const char * weighted_str =
+              yac_xml_get_interpolation_parameter_value_string(
+                couple_idx, transient_idx, i, "weighted");
+
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+
+                weight_type = SPMAP_DIST;
+
+            } else if (!strcmp(weighted_str, "arithmetic_average") ||
+                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
+
+                weight_type = SPMAP_AVG;
+            } else {
+
+              yac_internal_abort_message(
+                "ERROR(read_src_interp_config_from_xml): "
+                "invalid \"weighted\" value for Soure-Point-Mapping",
+                __FILE__, __LINE__);
+            }
+
+            yac_xml_free_xml_string(weighted_str);
+        }
+
+        src_config.interp_stack_config[i]
+          .spmap.spread_distance = spread_distance;
+        src_config.interp_stack_config[i]
+          .spmap.weight_type = weight_type;
         break;
       }
       case (FIXED_VALUE):
@@ -1329,7 +1379,9 @@ static struct interp_weights * generate_interp_weights(
       }
       case (SOURCE_TO_TARGET_MAP): {
         method_stack[i] =
-          yac_interp_method_spmap_new(YAC_DEFAULT_SPREAD_DISTANCE, SPMAP_AVG);
+          yac_interp_method_spmap_new(
+            src_interp_config.interp_stack_config[i].spmap.spread_distance,
+            src_interp_config.interp_stack_config[i].spmap.weight_type);
         break;
       }
       default:
