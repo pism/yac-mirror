@@ -91,7 +91,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_CORNER_WEIGHT = "1";
 
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
-        public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "1.0";
+        public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "0.0";
 
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
