@@ -519,6 +519,14 @@ static struct src_transient_config read_src_interp_config_from_xml(
               yac_xml_get_interpolation_parameter_value_double(
                 couple_idx, transient_idx, i,
                 "spread_distance");
+
+            if ((spread_distance < 0.0) || (spread_distance > 90.0))
+              yac_internal_abort_message(
+                "ERROR: invalid spread_distance "
+                "(has to be >= 0 and <= 90", __FILE__, __LINE__);
+
+            spread_distance *= YAC_RAD;
+
         } else {
             spread_distance = YAC_DEFAULT_SPREAD_DISTANCE;
         }
