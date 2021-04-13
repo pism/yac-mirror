@@ -230,7 +230,7 @@ public class InterpolationFactory {
 			checkAttributeLength(attribute4);
 			checkAttributeName(attribute4, Dom.Attribute.NORMALISATION);
 
-            int conservativeOrder = Integer.parseInt(attribute1[1]);
+			int conservativeOrder = Integer.parseInt(attribute1[1]);
 			boolean enforcedConservation = Boolean.parseBoolean(attribute2[1]);
 			boolean partialCoverage = Boolean.parseBoolean(attribute3[1]);
 			
@@ -316,8 +316,8 @@ public class InterpolationFactory {
 			checkAttributeLength(attribute);
 			checkAttributeName(attribute, Dom.Attribute.SPREAD_DISTANCE);
 			double spreadDistance = Double.parseDouble(attribute[1]);
-			if (spreadDistance < 0) {
-				throw new IllegalArgumentException("spread distance must be larger than 0");
+			if (spreadDistance < 0.0 || spreadDistance > 90.0 ) {
+				throw new IllegalArgumentException("spread distance must be between 0 and 90");
 			}
 
 			String[] attribute2 = attributes.get(1);
