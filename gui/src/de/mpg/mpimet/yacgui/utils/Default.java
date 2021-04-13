@@ -77,7 +77,7 @@ public class Default {
 
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
-	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
+	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.ARITHMETIC_AVERAGE;
 	public static final String INTERPOLATION_ATTR_RBF_N = "9";
 	public static final String INTERPOLATION_ATTR_RBF_SCALE = "14.87973";
 	public static final String INTERPOLATION_ATTR_GAUSS_SCALE = "0.1";
@@ -91,6 +91,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_CORNER_WEIGHT = "1";
 
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
+        public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "1.0";
 
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
@@ -147,6 +148,8 @@ public class Default {
 			break;
 		case SOURCE2TARGET_MAP:
 			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] {Dom.Attribute.SPREAD_DISTANCE, INTERPOLATION_ATTR_SPREAD_DISTANCE});
+			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");

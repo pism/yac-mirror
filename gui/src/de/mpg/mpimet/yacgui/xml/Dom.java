@@ -111,6 +111,8 @@ public class Dom {
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
 		public static final String NORMALISATION = "normalisation";
 		
+		public static final String SPREAD_DISTANCE = "spread_distance";
+
 		public static final String EXTEND_SOURCE_PATCH = "extend_source_patch";
 		public static final String ALLOW_CORNER_WEIGHT = "allow_corner_weight";
 		

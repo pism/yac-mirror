@@ -310,8 +310,27 @@ public class InterpolationFactory {
 	 */
 	private static Source2TargetMapInterpolation createSource2TargetMap(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 0);
-			return new Source2TargetMapInterpolation();
+			checkAttributesSize(attributes, 2);
+
+			String[] attribute= attributes.get(0);
+			checkAttributeLength(attribute);
+			checkAttributeName(attribute, Dom.Attribute.SPREAD_DISTANCE);
+			double spreadDistance = Double.parseDouble(attribute[1]);
+			if (spreadDistance < 0) {
+				throw new IllegalArgumentException("spread distance must be larger than 0");
+			}
+
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.WEIGHTED);
+			
+			boolean partialCoverage = Boolean.parseBoolean(attribute2[1]);
+			if (!Weighted.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("Weighted String invalid");
+			}
+			Weighted weighted = Weighted.objectFromString(attribute2[1]);
+			
+			return new Source2TargetMapInterpolation(spreadDistance, weighted);
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;

@@ -84,29 +84,32 @@ public class InterpolationPanel extends JPanel {
 	private static final long serialVersionUID = 4936278751187365696L;
 
 	//default comboBoxValue
-	private static final String NONE_SELECTED = "none selected";
+	private static final String NONE_SELECTED = "None Selected";
 	private static final String OPTION = "Option ";
 	
 	//for n-nearest neighbor
-	private static final String LABEL_N = "n: ";
+	private static final String LABEL_N = "N: ";
 	private static final String LABEL_GAUSSCALE = "Gauss Scale Factor: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
+
+        //for source2target mapping
+        private static final String LABEL_SPREAD_DISTANCE = "Spread Distance: ";
 
         //for rbf
         private static final String LABEL_RBFKERNEL = "RBF Kernel: ";
         private static final String LABEL_RBFSCALE = "RBF Scale Factor: ";
 
         //for conservative and average
-	private static final String LABEL_CONSERVATIVE_ORDER = "order: ";
-	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation";
-	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage";
-	private static final String LABEL_NORMALISATION = "normalisation: ";
+	private static final String LABEL_CONSERVATIVE_ORDER = "Order: ";
+	private static final String LABEL_ENFORCED_CONSERVATION = "Enforced conservation";
+	private static final String LABEL_PARTIAL_COVERAGE = "Partial Coverage";
+	private static final String LABEL_NORMALISATION = "Normalisation: ";
 	
 	//for fixed value
-	private static final String LABEL_USER_VALUE = "user value: ";
+	private static final String LABEL_USER_VALUE = "User Value: ";
 	
 	//for user file
-	private static final String LABEL_FILE = "file: ";
+	private static final String LABEL_FILE = "File: ";
 	
 	private static final int DEFAULT_SELECTED_INDEX = 0;
 
@@ -506,7 +509,50 @@ public class InterpolationPanel extends JPanel {
 
 		case SOURCE2TARGET_MAP:
 			parametersPanel = new JPanel();
-			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
+			
+			// spread distance parameter
+			JPanel spreadDistancePanel = new JPanel();
+			spreadDistancePanel.add(new JLabel(LABEL_SPREAD_DISTANCE));
+			JFormattedTextField spreadDistanceInputField = new JFormattedTextField();
+			spreadDistanceInputField.setColumns(21);
+			spreadDistanceInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_SPREAD_DISTANCE));
+			spreadDistanceInputField.setHorizontalAlignment(JTextField.RIGHT);
+
+			spreadDistanceInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				// set number symbols using US symbols
+				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+				DecimalFormat format = (DecimalFormat)nf;
+				format.setMaximumIntegerDigits(10);
+				format.setMaximumFractionDigits(10);
+				// deactivate grouping, 123456.123 but not 123,456.123 
+				format.setGroupingUsed(false);
+				InternationalFormatter formatter = new InternationalFormatter(format);
+				formatter.setAllowsInvalid(true);
+				return formatter;
+				}
+			});
+
+			spreadDistancePanel.add(spreadDistanceInputField);
+			parameterComponents.put(LABEL_SPREAD_DISTANCE, spreadDistanceInputField);
+			parametersPanel.add(spreadDistancePanel);
+
+			// Weighted parameter
+			JPanel spreadWeightedPanel = new JPanel();
+			spreadWeightedPanel.add(new JLabel(LABEL_WEIGHTED));
+			
+			JComboBox<String> spreadWeightedComboBox = new JComboBox<String>(new String[] {
+					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+			/**
+			 * JComboBox<String> spreadWeightedComboBox = new JComboBox<String>(new String[] {
+					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.GAUSS_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+			*/
+			spreadWeightedPanel.add(spreadWeightedComboBox);
+			parameterComponents.put(LABEL_WEIGHTED, spreadWeightedComboBox);
+			parametersPanel.add(spreadWeightedPanel);
 			break;
 
 		default:
@@ -598,7 +644,13 @@ public class InterpolationPanel extends JPanel {
 			break;
 
 		case SOURCE2TARGET_MAP:
-			Source2TargetMapInterpolation source2targetmap = (Source2TargetMapInterpolation) interpolation;
+			Source2TargetMapInterpolation source2TargetMap = (Source2TargetMapInterpolation) interpolation;
+			JFormattedTextField spreadWeightInputField = (JFormattedTextField) parameterComponents.get(LABEL_SPREAD_DISTANCE);
+			spreadWeightInputField.setText(String.valueOf(source2TargetMap.getSpreadDistance()));
+
+			@SuppressWarnings("unchecked")
+			JComboBox<String> spreadWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			spreadWeightedComboBox.setSelectedItem(source2TargetMap.getWeighted().toString());
 			break;
 
 		default:
@@ -646,10 +698,10 @@ public class InterpolationPanel extends JPanel {
 	
 		case RADIAL_BASIS_FUNCTION:
 			JFormattedTextField rbfnInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
-	        String rbfnValue = rbfnInputField.getText();
+			String rbfnValue = rbfnInputField.getText();
 
 			JFormattedTextField rbfScaleInputField = (JFormattedTextField) parameterComponents.get(LABEL_RBFSCALE);
-	        String rbfscaleValue = rbfScaleInputField.getText();
+			String rbfscaleValue = rbfScaleInputField.getText();
 
 			@SuppressWarnings("unchecked")
 			JComboBox<String> rbfkernelComboBox = (JComboBox<String>) parameterComponents.get(LABEL_RBFKERNEL);
@@ -696,7 +748,16 @@ public class InterpolationPanel extends JPanel {
 			break;
 
 		case SOURCE2TARGET_MAP:
-			// no parameter 
+			JFormattedTextField source2TargetMapInputField = (JFormattedTextField) parameterComponents.get(LABEL_SPREAD_DISTANCE);
+			String spreadDistanceValue = source2TargetMapInputField.getText();
+
+			@SuppressWarnings("unchecked")
+			JComboBox<String> spreadWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			String spreadWeightedValue = (String) spreadWeightedComboBox.getSelectedItem();
+
+			interpolation = new Source2TargetMapInterpolation(Double.valueOf(spreadDistanceValue), 
+					Weighted.objectFromString(spreadWeightedValue));
+
 			break;
 
 		default:

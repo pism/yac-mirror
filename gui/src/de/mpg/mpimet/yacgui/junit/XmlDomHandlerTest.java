@@ -36,6 +36,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
 
 /**
  * Copyright (c) 2013 Max-Planck-Institute for Meteorology, Hamburg.
@@ -365,6 +366,13 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertEquals(average.getAttributeName(1), "weighted");
 			assertEquals(average.getAttributeValue(1), "DISTANCE_WEIGHTED");
 			
+			Source2TargetMapInterpolation source2Target = (Source2TargetMapInterpolation) interpolations.get(0);
+			assertTrue(average.getAttributesNumber() == 2);
+			assertEquals(average.getAttributeName(0), "spread_distance");
+			assertEquals(average.getAttributeValue(0), "1.0");
+			assertEquals(average.getAttributeName(1), "weighted");
+			assertEquals(average.getAttributeValue(1), "DISTANCE_WEIGHTED");
+
 			assertTrue(interpolations.get(1) instanceof NNearestNeighborInterpolation);
 			NNearestNeighborInterpolation nNearestNeighbor = 
 					(NNearestNeighborInterpolation) interpolations.get(1);
@@ -416,5 +424,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			}
 		}
 		return file;
+
 	}
 }

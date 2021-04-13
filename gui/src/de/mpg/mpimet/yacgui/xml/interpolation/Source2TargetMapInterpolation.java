@@ -1,9 +1,10 @@
 package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
+import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
 
 /**
- * Copyright (c) 2013 Max-Planck-Institute for Meteorology, Hamburg.
+ * Copyright (c) 2021 Max-Planck-Institute for Meteorology, Hamburg.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -36,13 +37,65 @@ import de.mpg.mpimet.yacgui.xml.Dom;
 /**
  * Define interpolation method source to target mapping
  * 
- * @author Junpei Xu
+ * @author Rene Redler
  */
 
 public class Source2TargetMapInterpolation extends Interpolation {
 
-	public Source2TargetMapInterpolation() throws IllegalArgumentException {
-		attributesNumber = 0;
+        private Weighted weighted;
+        private double spreadDistance;
+
+        public Source2TargetMapInterpolation ( double spreadDistance , Weighted weighted ) {
+                attributesNumber = 2;
 		method = InterpolationMethod.SOURCE2TARGET_MAP;
-	}
+                this.spreadDistance = spreadDistance;
+                this.weighted = weighted;
+        }
+
+        /**
+         *
+         * @return object of {@link Weighted} indicating method of weighted
+         */
+        public Weighted getWeighted() {
+                return weighted;
+        }
+
+        /**
+         *
+         * @return object of {@link double} indicating value of spread distance
+         */
+        public double getSpreadDistance() {
+                return spreadDistance;
+        }
+
+        /**
+         * get attribute name by the order of index
+         * @param index the order of attributes on the panel
+         * @return  the name of attribute
+         *                              if 0 return SPREAD_DISTANCE, if 1 return WEIGHTED
+         */
+        public String getAttributeName(int index) {
+                if (index == 0) {
+                        return Dom.Attribute.SPREAD_DISTANCE;
+                } else if (index == 1) {
+                        return Dom.Attribute.WEIGHTED;
+                }
+                return null;
+        }
+
+        /**
+         * get attribute value by the order of index
+         * @param index the order of attributes on the panel
+         * @return the value of attribute as String
+         *                              if 0 return spreadDistance, if 1 return weighted
+         */
+        public String getAttributeValue(int index) {
+                if (index == 0) {
+                        return String.valueOf(spreadDistance);
+                } else if (index == 1) {
+                        return weighted.toString();
+                }
+                return null;
+        }
+
 }
