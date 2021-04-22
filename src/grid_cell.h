@@ -64,6 +64,13 @@ struct grid_cell {
                       //!< coordinates_y, edge_type and 1/3 of coordinates_xyz
 };
 
+enum yac_cell_type {
+  LON_LAT_CELL,
+  LAT_CELL,
+  GREAT_CIRCLE_CELL,
+  MIXED_CELL
+};
+
 /**
  * initiates a grid_cell object
  * before the first being used a grid_cell object has to be initialised

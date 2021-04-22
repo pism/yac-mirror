@@ -5,11 +5,11 @@
 	xmlns="http://www.w3schools.com"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
-	
+
 	<redirect redirect_of_root="false" redirect_stdout="false"/>
 
 	<components>
-		<component id="1"> 
+		<component id="1">
 			<name>comp_1</name>
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
@@ -27,6 +27,7 @@
 				<transient_grid_ref id="11" transient_ref="11" grid_ref="1" collection_size="1"/>
 				<transient_grid_ref id="12" transient_ref="12" grid_ref="1" collection_size="1"/>
 				<transient_grid_ref id="13" transient_ref="13" grid_ref="1" collection_size="1"/>
+				<transient_grid_ref id="14" transient_ref="14" grid_ref="1" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 		<component id="2">
@@ -47,44 +48,46 @@
 				<transient_grid_ref id="11" transient_ref="11" grid_ref="2" collection_size="1"/>
 				<transient_grid_ref id="12" transient_ref="12" grid_ref="2" collection_size="1"/>
 				<transient_grid_ref id="13" transient_ref="13" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="14" transient_ref="14" grid_ref="2" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 	</components>
-	
+
 	<transients>
 		<transient id="1"  transient_standard_name="AVG_ARITHMETIC" />
 		<transient id="2"  transient_standard_name="AVG_DIST" />
-		<transient id="3"  transient_standard_name="4NN_ARITHMETIC" />
-		<transient id="4"  transient_standard_name="4NN_DIST" />
-		<transient id="5"  transient_standard_name="4NN_GAUSS" />
-		<transient id="6"  transient_standard_name="HCSBB" />
-		<transient id="7"  transient_standard_name="RBF_4_GAUSS" />
-		<transient id="8"  transient_standard_name="SPMAP" />
-		<transient id="9"  transient_standard_name="FIXED" />
-		<transient id="10" transient_standard_name="CONSERV_FRACAREA" />
-		<transient id="11" transient_standard_name="CONSERV_DESTAREA" />
-		<transient id="12" transient_standard_name="CONSERV2ND" />
-		<transient id="13" transient_standard_name="USER_FILE" />
+		<transient id="3"  transient_standard_name="AVG_BARY" />
+		<transient id="4"  transient_standard_name="4NN_ARITHMETIC" />
+		<transient id="5"  transient_standard_name="4NN_DIST" />
+		<transient id="6"  transient_standard_name="4NN_GAUSS" />
+		<transient id="7"  transient_standard_name="HCSBB" />
+		<transient id="8"  transient_standard_name="RBF_4_GAUSS" />
+		<transient id="9"  transient_standard_name="SPMAP" />
+		<transient id="10"  transient_standard_name="FIXED" />
+		<transient id="11" transient_standard_name="CONSERV_FRACAREA" />
+		<transient id="12" transient_standard_name="CONSERV_DESTAREA" />
+		<transient id="13" transient_standard_name="CONSERV2ND" />
+		<transient id="14" transient_standard_name="USER_FILE" />
 	</transients>
-	
+
 	<grids>
 		<grid id="1" alias_name="grid1" />
 		<grid id="2" alias_name="grid2" />
 	</grids>
-	
+
 	<dates>
 		<start_date>2008-03-09T16:05:07</start_date>
 		<end_date>2008-03-10T16:05:07</end_date>
 		<calendar>proleptic-gregorian</calendar>
 	</dates>
 	<timestep_unit>second</timestep_unit>
-	
+
 	<couples>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
+
 			<transient_couple transient_id="1">
 				<source component_ref="1" transient_grid_ref="1" />
 				<target                   transient_grid_ref="1" />
@@ -103,14 +106,14 @@
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
+
 			<transient_couple transient_id="2">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+				<source component_ref="1" transient_grid_ref="2" />
+				<target                   transient_grid_ref="2" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -126,14 +129,37 @@
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
+
 			<transient_couple transient_id="3">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+				<source component_ref="1" transient_grid_ref="3" />
+				<target                   transient_grid_ref="3" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<source_timelag>60</source_timelag>
+					<target_timelag>60</target_timelag>
+				</timestep>
+				<interpolation_requirements>
+				<interpolation method="average"
+						mask_handling="partial_average"
+            weighted="BARYCENTRIC_COORDINATE" />
+				</interpolation_requirements>
+				<enforce_write_weight_file>false</enforce_write_weight_file>
+			</transient_couple>
+		</couple>
+		<couple>
+
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+
+			<transient_couple transient_id="4">
+				<source component_ref="1" transient_grid_ref="4" />
+				<target                   transient_grid_ref="4" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -148,14 +174,14 @@
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="4">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="5">
+				<source component_ref="1" transient_grid_ref="5" />
+				<target                   transient_grid_ref="5" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -170,14 +196,14 @@
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="5">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="6">
+				<source component_ref="1" transient_grid_ref="6" />
+				<target                   transient_grid_ref="6" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -192,14 +218,14 @@
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="6">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="7">
+				<source component_ref="1" transient_grid_ref="7" />
+				<target                   transient_grid_ref="7" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -213,14 +239,14 @@
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
-		<couple> 
-		
+		<couple>
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="7">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="8">
+				<source component_ref="1" transient_grid_ref="8" />
+				<target                   transient_grid_ref="8" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -236,13 +262,13 @@
 			</transient_couple>
 		</couple>
 		<couple>
-		
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="8">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="9">
+				<source component_ref="1" transient_grid_ref="9" />
+				<target                   transient_grid_ref="9" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -259,13 +285,13 @@
 			</transient_couple>
 		</couple>
 		<couple>
-		
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="9">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="10">
+				<source component_ref="1" transient_grid_ref="10" />
+				<target                   transient_grid_ref="10" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -280,13 +306,13 @@
 			</transient_couple>
 		</couple>
 		<couple>
-		
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="10">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="11">
+				<source component_ref="1" transient_grid_ref="11" />
+				<target                   transient_grid_ref="11" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -302,13 +328,13 @@
 			</transient_couple>
 		</couple>
 		<couple>
-		
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="11">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="12">
+				<source component_ref="1" transient_grid_ref="12" />
+				<target                   transient_grid_ref="12" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -324,13 +350,13 @@
 			</transient_couple>
 		</couple>
 		<couple>
-		
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="12">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="13">
+				<source component_ref="1" transient_grid_ref="13" />
+				<target                   transient_grid_ref="13" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -345,13 +371,13 @@
 			</transient_couple>
 		</couple>
 		<couple>
-		
+
 			<component1 component_id="1" />
 			<component2 component_id="2" />
-			
-			<transient_couple transient_id="13">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
+
+			<transient_couple transient_id="14">
+				<source component_ref="1" transient_grid_ref="14" />
+				<target                   transient_grid_ref="14" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>

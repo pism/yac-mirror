@@ -50,6 +50,9 @@
 #include "string.h"
 #include "grid_cell.h"
 #include "interp_method_avg.h"
+#include "yac_lapack_interface.h"
+
+#define SWAP(x, y, T) do { T SWAP = x; x = y; y = SWAP; } while (0)
 
 static size_t do_search_avg(struct interp_method * method,
                             struct interp_grid * interp_grid,
@@ -58,7 +61,8 @@ static size_t do_search_avg(struct interp_method * method,
 static void delete_avg(struct interp_method * method);
 
 typedef int (*func_compute_weights)(
-  double[3], size_t, const_coordinate_pointer, int*, double*);
+  double[3], size_t, const_coordinate_pointer, int*, double*,
+  enum yac_cell_type cell_type);
 
 static struct interp_method_vtable
   interp_method_avg_vtable = {
@@ -106,6 +110,54 @@ static int check_src_field_cell(
   return yac_point_in_cell(point, *cell_buffer);
 }
 
+static enum yac_cell_type determine_cell_type(
+  enum yac_edge_type const * edge_types,
+  size_t const * edge_indices, size_t num_edges) {
+
+  if (edge_types == NULL) return GREAT_CIRCLE_CELL;
+
+  size_t count_lat_edges = 0, count_great_circle_edges = 0;
+
+  if (num_edges == 4) {
+
+    enum yac_edge_type temp_edges[4] =
+      {edge_types[edge_indices[0]],
+       edge_types[edge_indices[1]],
+       edge_types[edge_indices[2]],
+       edge_types[edge_indices[3]]};
+
+    if ((temp_edges[0] == LAT_CIRCLE && temp_edges[1] == LON_CIRCLE &&
+         temp_edges[2] == LAT_CIRCLE && temp_edges[3] == LON_CIRCLE) ||
+        (temp_edges[0] == LON_CIRCLE && temp_edges[1] == LAT_CIRCLE &&
+         temp_edges[2] == LON_CIRCLE && temp_edges[3] == LAT_CIRCLE))
+      return LON_LAT_CELL;
+
+    for (size_t i = 0; i < num_edges; ++i)
+      if (temp_edges[i] == LON_CIRCLE || temp_edges[i] == GREAT_CIRCLE)
+        count_great_circle_edges++;
+      else
+        count_lat_edges++;
+  } else {
+
+    for (size_t i = 0; i < num_edges; ++i) {
+
+      enum yac_edge_type curr_edge_type = edge_types[edge_indices[0]];
+
+      if (curr_edge_type == LON_CIRCLE || curr_edge_type == GREAT_CIRCLE)
+        count_great_circle_edges++;
+      else
+        count_lat_edges++;
+    }
+  }
+
+  if (count_lat_edges && count_great_circle_edges)
+    return MIXED_CELL;
+  else if (count_lat_edges)
+    return LAT_CELL;
+  else
+    return GREAT_CIRCLE_CELL;
+}
+
 static size_t do_search_avg (struct interp_method * method,
                              struct interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
@@ -142,7 +194,10 @@ static size_t do_search_avg (struct interp_method * method,
 
   size_t const * src_field_cell_to_vertex;
   size_t const * src_field_cell_to_vertex_offsets;
+  size_t const * src_field_cell_to_edge;
+  size_t const * src_field_cell_to_edge_offsets;
   int const * src_field_num_vertices_per_cell;
+  enum yac_edge_type const * src_edge_types;
 
   // if the source field is location at cell points
   if (src_field_location == CELL) {
@@ -197,6 +252,10 @@ static size_t do_search_avg (struct interp_method * method,
       src_field_cells[i] = result_src_field_cell;
     }
     yac_free_grid_cell(&cell_buffer);
+
+    src_edge_types = NULL;
+    src_field_cell_to_edge = NULL;
+    src_field_cell_to_edge_offsets = NULL;
   } else {
 
     struct const_basic_grid_data * grid_data =
@@ -204,9 +263,14 @@ static size_t do_search_avg (struct interp_method * method,
     src_field_cell_to_vertex = grid_data->cell_to_vertex;
     src_field_cell_to_vertex_offsets = grid_data->cell_to_vertex_offsets;
     src_field_num_vertices_per_cell = grid_data->num_vertices_per_cell;
+    src_edge_types = grid_data->edge_type;
+    src_field_cell_to_edge = grid_data->cell_to_edge;
+    src_field_cell_to_edge_offsets = grid_data->cell_to_edge_offsets;
   }
   const_coordinate_pointer src_field_coordinates =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
+  const_yac_int_pointer src_global_ids =
+    yac_interp_grid_get_src_field_global_ids(interp_grid, 0);
 
   // sort target points, for which we found a source cell, to the beginning of
   // the array
@@ -256,13 +320,34 @@ static size_t do_search_avg (struct interp_method * method,
     const_size_t_pointer curr_cell_to_vertex =
       src_field_cell_to_vertex +
       src_field_cell_to_vertex_offsets[src_field_cells[i]];
+    const_size_t_pointer curr_cell_to_edge =
+      (src_edge_types != NULL)?
+        (src_field_cell_to_edge +
+         src_field_cell_to_edge_offsets[src_field_cells[i]]):NULL;
     double * curr_weights = w + total_num_weights;
+
+    // get the index of the source cell corner with the lowest global id
+    // (this is being used, that the order in which the source corners are
+    //  processes is decomposition independent)
+    size_t lowest_global_id_idx = 0;
+    {
+      yac_int lowest_global_id = src_global_ids[curr_cell_to_vertex[0]];
+      for (size_t j = 1; j < curr_num_vertices; ++j) {
+        if (src_global_ids[curr_cell_to_vertex[j]] < lowest_global_id) {
+          lowest_global_id = src_global_ids[curr_cell_to_vertex[j]];
+          lowest_global_id_idx = j;
+        }
+      }
+    }
 
     // get the mask and the source coordinates of the source vertices required
     // for the current target point
-    for (size_t j = 0; j < curr_num_vertices; ++j, ++total_num_weights) {
+    for (size_t j = 0, l = lowest_global_id_idx; j < curr_num_vertices;
+         ++j, ++total_num_weights, ++l) {
 
-      size_t curr_vertex_idx = curr_cell_to_vertex[j];
+      if (l == curr_num_vertices) l = 0;
+
+      size_t curr_vertex_idx = curr_cell_to_vertex[l];
       src_points[total_num_weights] = curr_vertex_idx;
       for (size_t k = 0; k < 3; ++k)
         src_coord_buffer[j][k] = src_field_coordinates[curr_vertex_idx][k];
@@ -270,10 +355,14 @@ static size_t do_search_avg (struct interp_method * method,
         mask_buffer[j] = src_field_mask[curr_vertex_idx];
     }
 
+    enum yac_cell_type cell_type =
+      determine_cell_type(
+        src_edge_types, curr_cell_to_edge, curr_num_vertices);
+
     // compute the weights
     if (compute_weights(tgt_coords[reorder_idx[i]], curr_num_vertices,
                         (const_coordinate_pointer)src_coord_buffer, mask_buffer,
-                        curr_weights)) {
+                        curr_weights, cell_type)) {
 
       // if weight computation was successful
       num_weights_per_tgt[i] = curr_num_vertices;
@@ -327,7 +416,10 @@ static size_t do_search_avg (struct interp_method * method,
 
 static int compute_weights_avg_yes(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights) {
+  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type) {
+
+  UNUSED(cell_type);
 
   size_t num_unmasked_points = 0;
 
@@ -348,7 +440,10 @@ static int compute_weights_avg_yes(
 
 static int compute_weights_avg_no(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights) {
+  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type) {
+
+  UNUSED(cell_type);
 
   // if we have a source mask, check whether any points is masked
   if (src_mask != NULL)
@@ -363,7 +458,10 @@ static int compute_weights_avg_no(
 
 static int compute_weights_dist_yes(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights) {
+  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type) {
+
+  UNUSED(cell_type);
 
   // if there is a source mask, check if there are unmasked vertices
   if (src_mask != NULL) {
@@ -422,7 +520,10 @@ static int compute_weights_dist_yes(
 
 static int compute_weights_dist_no(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights) {
+  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type) {
+
+  UNUSED(cell_type);
 
   // if there is a source mask, check if there are masked vertices
   if (src_mask != NULL)
@@ -454,6 +555,345 @@ static int compute_weights_dist_no(
   return 1;
 }
 
+// compute the spherical barycentric coordinates of the given vertices with
+// respect to the given triangle
+static void compute_barycentric_coords(
+  double * barycentric_coords, size_t triangle_indices[3],
+  const_coordinate_pointer grid_coords) {
+
+  double A[3][3];
+  lapack_int n = 3, nrhs = 1, lda = n, ldx = n, ipiv[3], info;
+  for (int i = 0; i < 3; ++i)
+    memcpy(A[i], grid_coords[triangle_indices[i]], sizeof(*grid_coords));
+
+  // for a vertex v the spherical barycentric coordinates b are defined as
+  // follows
+  // A * b = v
+  // where: A is the matrix consisting of the vertex coordinates of the three
+  // corners of the triangle
+  // we compute b by solving this linear system using LAPACK
+  if (0 < (info = LAPACKE_dgesv(LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
+                                ipiv, barycentric_coords, ldx)))
+    yac_internal_abort_message(
+      "ERROR: internal error (could not solve linear 3x3 system)\n",
+      __FILE__, __LINE__);
+}
+
+static void get_cell_lon_lat_bounds(
+  const_coordinate_pointer coords,
+  double lon[2], double lat[2], int reorder[4]) {
+
+  int cell_order = fabs(coords[0][2] - coords[1][2]) >
+                   fabs(coords[0][2] - coords[2][2]);
+
+  reorder[0] = 0;
+  reorder[2] = 2;
+  if (cell_order) {
+    reorder[1] = 3;
+    reorder[3] = 1;
+  } else {
+    reorder[1] = 1;
+    reorder[3] = 3;
+  }
+
+  if (coords[0][2] > coords[2][2]) {
+    SWAP(reorder[0], reorder[3], int);
+    SWAP(reorder[1], reorder[2], int);
+  }
+
+  // if the lower edge is on the south pole
+  if ((fabs(coords[reorder[0]][2]) + 1.0) < yac_angle_tol) {
+
+    XYZtoLL((double*)(coords[reorder[3]]), &lon[0], &lat[1]);
+    XYZtoLL((double*)(coords[reorder[2]]), &lon[1], &lat[1]);
+    lat[0] = - M_PI_2;
+
+  // if the upper edge on the north pole
+  } else if (fabs(coords[reorder[2]][2] - 1.0) < yac_angle_tol) {
+
+    XYZtoLL((double*)(coords[reorder[0]]), &lon[0], &lat[0]);
+    XYZtoLL((double*)(coords[reorder[1]]), &lon[1], &lat[0]);
+    lat[1] = M_PI_2;
+
+  // no point is on a pole
+  } else {
+
+    XYZtoLL((double*)(coords[reorder[0]]), &lon[0], &lat[0]);
+    XYZtoLL((double*)(coords[reorder[2]]), &lon[1], &lat[1]);
+  }
+
+  if (lon[1] > lon[0]) {
+    while ((lon[1] - lon[0]) > M_PI) lon[0] += 2.0 * M_PI;
+  } else {
+    while ((lon[0] - lon[1]) > M_PI) lon[1] += 2.0 * M_PI;
+  }
+
+  if (lon[0] > lon[1]) {
+    SWAP(reorder[0], reorder[1], int);
+    SWAP(reorder[2], reorder[3], int);
+    SWAP(lon[0], lon[1], double);
+  }
+}
+
+static void get_point_lon_lat(
+  double point_coord[3], double cell_lon[2], double cell_lat[2],
+  double * point_lon, double * point_lat) {
+
+  double lon, lat;
+  XYZtoLL(point_coord, &lon, &lat);
+
+  // adjust target point lon to source cell lon
+  if (lon < cell_lon[0]) {
+    while (fabs(cell_lon[0] - lon) > M_PI) lon += 2.0 * M_PI;
+  } else {
+    while (fabs(lon - cell_lon[1]) > M_PI) lon -= 2.0 * M_PI;
+  }
+
+  *point_lon = lon;
+  *point_lat = lat;
+}
+
+static int determine_triangle_idx(
+  double point_lon, double point_lat, double cell_lon[2], double cell_lat[2]) {
+
+  return ((cell_lat[1] - cell_lat[0]) * (point_lat - cell_lat[0]) -
+          (cell_lat[1] - cell_lat[0]) * (point_lon - cell_lon[0])) > 0.0;
+}
+
+static void compute_weights_bary_reg(
+  double tgt_coords[3],
+  const_coordinate_pointer src_coords, double * weights) {
+
+  // get lon lat bounds of the cell and the target point
+  double src_lon[2], src_lat[2], tgt_lon, tgt_lat;
+  int src_reorder[4];
+  get_cell_lon_lat_bounds(src_coords, src_lon, src_lat, src_reorder);
+  get_point_lon_lat(tgt_coords, src_lon, src_lat, &tgt_lon, &tgt_lat);
+
+  int triangle_idx =
+    determine_triangle_idx(tgt_lon, tgt_lat, src_lon, src_lat);
+
+  if (triangle_idx) {
+
+    double w[2];
+    w[0] = (tgt_lat - src_lat[1]) / (src_lat[0] - src_lat[1]);
+    w[1] = ((src_lat[1] - src_lat[0]) * (tgt_lon - src_lon[0])) /
+           ((src_lon[0] - src_lon[1]) * (src_lat[0] - src_lat[1]));
+
+    weights[src_reorder[0]] = w[0];
+    weights[src_reorder[2]] = w[1];
+    weights[src_reorder[3]] = 1.0 - (w[0] + w[1]);
+    weights[src_reorder[1]] = 0.0;
+  } else {
+
+    double w[2];
+    w[0] = (tgt_lon - src_lon[1]) / (src_lon[0] - src_lon[1]);
+    w[1] = ((src_lat[1] - src_lat[0]) * (tgt_lon - src_lon[1]) +
+            (src_lon[0] - src_lon[1]) * (tgt_lat - src_lat[1])) /
+           ((src_lat[0] - src_lat[1]) * (src_lon[0] - src_lon[1]));
+
+    weights[src_reorder[0]] = w[0];
+    weights[src_reorder[1]] = w[1];
+    weights[src_reorder[2]] = 1.0 - (w[0] + w[1]);
+    weights[src_reorder[3]] = 0.0;
+  }
+}
+
+static int compute_weights_bary_yes(
+  double tgt_coords[3], size_t num_vertices,
+  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type) {
+
+  // if all source points are masked
+  if (src_mask != NULL) {
+    size_t i;
+    for (i = 0; i < num_vertices; ++i) if (src_mask[i] != 0) break;
+    if (i == num_vertices) return 0;
+  }
+
+  double const tol = 1e-9;
+
+  if (cell_type == LON_LAT_CELL) {
+
+    // compute weights
+    compute_weights_bary_reg(tgt_coords, src_coords, weights);
+
+    // apply mask handling
+    if (src_mask != NULL) {
+      double weight_sum = 1.0;
+
+      // check if any of the source points is masked
+      for (int i = 0; i < 4; ++i) if (!src_mask[i]) {
+        weight_sum -= weights[i];
+        weights[i] = 0.0;
+      }
+
+      // if all relevant points are masked
+      if (weight_sum < tol) return 0;
+
+      // if only some of the relevant points are masked
+      if (weight_sum < 1.0) {
+        double scale = 1.0 / weight_sum;
+        for (int i = 0; i < 4; ++i) weights[i] *= scale;
+      }
+    }
+
+    return 1;
+
+  } else if (cell_type != GREAT_CIRCLE_CELL)
+    yac_internal_abort_message(
+      "ERROR(compute_weights_bary_yes): barycentric coordinates "
+      "are only supported for great circle edge cells and lon lat cells",
+      __FILE__, __LINE__);
+
+  size_t corner_indices[num_vertices];
+  size_t triangle_indices[num_vertices-2][3];
+
+  for (size_t i = 0; i < num_vertices; ++i) corner_indices[i] = i;
+
+  // triangulate source polygon
+  if (num_vertices > 3) {
+    yac_triangulate_cell_indices(
+      corner_indices, num_vertices, 0, triangle_indices);
+  } else {
+    for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
+  }
+
+  for (size_t i = 0; i < num_vertices - 2; ++i) {
+
+    double barycentric_coords[3];
+    memcpy(barycentric_coords, tgt_coords, 3 * sizeof(double));
+
+    // compute barycentric coordinates for the current triangle
+    compute_barycentric_coords(
+      barycentric_coords, triangle_indices[i], src_coords);
+
+    // if the current triangle matches with the target point
+    if ((barycentric_coords[0] > - tol) &&
+        (barycentric_coords[1] > - tol) &&
+        (barycentric_coords[2] > - tol)) {
+
+      // initialise weights
+      if (num_vertices > 3)
+        for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+
+      // apply mask
+      if (src_mask != NULL)
+        for (int j = 0; j < 3; ++j)
+          if (src_mask[triangle_indices[i][j]] == 0)
+            barycentric_coords[j] = 0.0;
+
+      double weight_sum = 0.0;
+      for (int j = 0; j < 3; ++j) {
+        if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
+        else weight_sum += barycentric_coords[j];
+      }
+
+      if (weight_sum < tol) return 0;
+
+      double scale = 1.0 / weight_sum;
+
+      for (int j = 0; j < 3; ++j)
+        weights[triangle_indices[i][j]] = barycentric_coords[j] * scale;
+
+      return 1;
+    }
+  }
+
+  // target point not in source polygon
+  return 0;
+}
+
+static int compute_weights_bary_no(
+  double tgt_coords[3], size_t num_vertices,
+  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type) {
+
+  // if all source points are masked
+  if (src_mask != NULL) {
+    size_t i;
+    for (i = 0; i < num_vertices; ++i) if (src_mask[i] != 0) break;
+    if (i == num_vertices) return 0;
+  }
+
+  double const tol = 1e-9;
+
+  if (cell_type == LON_LAT_CELL) {
+
+    // compute weights
+    compute_weights_bary_reg(tgt_coords, src_coords, weights);
+
+    // check if any of the source points is masked
+    if (src_mask != NULL)
+      for (int i = 0; i < 4; ++i)
+        if (!src_mask[i] && (weights[i] > tol)) return 0;
+
+    return 1;
+
+  } else if (cell_type != GREAT_CIRCLE_CELL)
+    yac_internal_abort_message(
+      "ERROR(compute_weights_bary_yes): barycentric coordinates "
+      "are only supported for great circle edge cells and lon lat cells",
+      __FILE__, __LINE__);
+
+  size_t corner_indices[num_vertices];
+  size_t triangle_indices[num_vertices-2][3];
+
+  for (size_t i = 0; i < num_vertices; ++i) corner_indices[i] = i;
+
+  // triangulate source polygon
+  if (num_vertices > 3) {
+    yac_triangulate_cell_indices(
+      corner_indices, num_vertices, 0, triangle_indices);
+  } else {
+    for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
+  }
+
+  for (size_t i = 0; i < num_vertices - 2; ++i) {
+
+    double barycentric_coords[3];
+    memcpy(barycentric_coords, tgt_coords, 3 * sizeof(double));
+
+    // compute barycentric coordinates for the current triangle
+    compute_barycentric_coords(
+      barycentric_coords, triangle_indices[i], src_coords);
+
+    // if the current triangle matches with the target point
+    if ((barycentric_coords[0] > - tol) &&
+        (barycentric_coords[1] > - tol) &&
+        (barycentric_coords[2] > - tol)) {
+
+      // initialise weights
+      if (num_vertices > 3)
+        for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+
+      // apply mask
+      if (src_mask != NULL)
+        for (int j = 0; j < 3; ++j)
+          if (!src_mask[triangle_indices[i][j]] &&
+              (barycentric_coords[j] >= 1e-4)) return 0;
+
+      double weight_sum = 0.0;
+      for (int j = 0; j < 3; ++j) {
+        if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
+        else weight_sum += barycentric_coords[j];
+      }
+
+      if (weight_sum < tol) return 0;
+
+      double scale = 1.0 / weight_sum;
+
+      for (int j = 0; j < 3; ++j)
+        weights[triangle_indices[i][j]] = barycentric_coords[j] * scale;
+
+      return 1;
+    }
+  }
+
+  // target point not in source polygon
+  return 0;
+}
+
 static func_compute_weights select_compute_weight_routine(
   enum yac_interp_avg_weight_type weight_type, int partial_coverage) {
 
@@ -464,6 +904,9 @@ static func_compute_weights select_compute_weight_routine(
     case(DIST):
       if (partial_coverage) return compute_weights_dist_yes;
       else                  return compute_weights_dist_no;
+    case(BARY):
+      if (partial_coverage) return compute_weights_bary_yes;
+      else                  return compute_weights_bary_no;
     default:
       yac_internal_abort_message(
         "ERROR(select_compute_weight_routine): invalid weight type",

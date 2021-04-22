@@ -64,13 +64,6 @@
 
 static double const tol = 1.0e-12;
 
-enum cell_type {
-  LON_LAT_CELL,
-  LAT_CELL,
-  GREAT_CIRCLE_CELL,
-  MIXED_CELL
-};
-
 enum intersect_results {
   P_ON_A = 1,
   Q_ON_A = 2,
@@ -115,7 +108,7 @@ static int get_cell_points_ordering(struct point_list * cell);
 static void generate_overlap_cell(struct point_list * list,
                                   struct grid_cell * cell);
 
-static enum cell_type get_cell_type(struct grid_cell target_cell);
+static enum yac_cell_type get_cell_type(struct grid_cell target_cell);
 
 /* ------------------------- */
 
@@ -193,7 +186,7 @@ void yac_compute_concave_overlap_info (size_t N,
                                        double (*overlap_barycenters)[3]) {
 
   struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
-  enum cell_type target_cell_type;
+  enum yac_cell_type target_cell_type;
 
   if ( target_cell.num_corners > 3 )
     target_cell_type = get_cell_type (target_cell);
@@ -359,7 +352,7 @@ void yac_compute_concave_overlap_areas (size_t N,
                                         struct grid_cell target_cell,
                                         double target_node_xyz[3],
                                         double * partial_areas) {
-  enum cell_type target_cell_type;
+  enum yac_cell_type target_cell_type;
 
   if ( target_cell.num_corners > 3 )
     target_cell_type = get_cell_type (target_cell);
@@ -549,7 +542,7 @@ static int is_inside(double point[], double help_vec[],
   else return ret_val ^ cell_points_ordering;
 }
 
-static enum cell_type get_cell_type(struct grid_cell target_cell) {
+static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
 
   size_t count_lat_edges = 0, count_great_circle_edges = 0;
 
@@ -1100,7 +1093,7 @@ void yac_cell_clipping (size_t N,
   int source_ordering; /* ordering of source cell corners */
 
 
-  enum cell_type tgt_cell_type = get_cell_type(target_cell);
+  enum yac_cell_type tgt_cell_type = get_cell_type(target_cell);
 
   if (tgt_cell_type == MIXED_CELL)
     yac_internal_abort_message("invalid target cell type (cell contains edges consisting "
@@ -1166,7 +1159,7 @@ void yac_cell_clipping (size_t N,
 
     overlap_buffer[n].num_corners = 0;
 
-    enum cell_type src_cell_type = get_cell_type(source_cell[n]);
+    enum yac_cell_type src_cell_type = get_cell_type(source_cell[n]);
 
     if (src_cell_type == MIXED_CELL)
       yac_internal_abort_message("invalid source cell type (cell contains edges consisting "

@@ -680,10 +680,11 @@ int main (void) {
           num_fixed_values, tgt_location, grid_name[0], grid_name[1]);
       }
 
-      size_t const field_count = 13;
+      size_t const field_count = 14;
       struct coupling_field * coupling_fields[field_count];
       char * field_name[] = {"AVG_ARITHMETIC",
                              "AVG_DIST",
+                             "AVG_BARY",
                              "4NN_ARITHMETIC",
                              "4NN_DIST",
                              "4NN_GAUSS",
@@ -696,11 +697,11 @@ int main (void) {
                              "CONSERV2ND",
                              "USER_FILE"};
 
-      for (size_t i = 0; i < 8; ++i)
+      for (size_t i = 0; i < 9; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
             field_name[i], component_id, grid, &(interp_fields[0]), 1);
-      for (size_t i = 8; i < field_count; ++i)
+      for (size_t i = 9; i < field_count; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
             field_name[i], component_id, grid, &(interp_fields[1]), 1);

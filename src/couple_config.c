@@ -313,6 +313,11 @@ static struct src_transient_config read_src_interp_config_from_xml(
                        !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
 
                 reduction_type = AVG;
+
+            } else if (!strcmp(weighted_str, "barycentric_coordinate") ||
+                       !strcmp(weighted_str, "BARYCENTRIC_COORDINATE")) {
+
+                reduction_type = BARY;
             } else {
 
               yac_internal_abort_message(

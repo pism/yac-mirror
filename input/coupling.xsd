@@ -264,6 +264,7 @@
               <xs:enumeration value="DISTANCE_WEIGHTED" />
               <xs:enumeration value="GAUSS_WEIGHTED" />
               <xs:enumeration value="ARITHMETIC_AVERAGE" />
+              <xs:enumeration value="BARYCENTRIC_COORDINATE" />
             </xs:restriction>
           </xs:simpleType>
         </xs:attribute>
