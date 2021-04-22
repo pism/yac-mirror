@@ -69,6 +69,14 @@ struct proc_sphere_part_node {
   double gc_norm_vector[3];
 };
 
+static struct proc_sphere_part_node serial_proc_sphere_part = {
+  .U.data.rank = 0,
+  .U.is_leaf = 1,
+  .T.data.rank = 0,
+  .T.is_leaf = 1,
+  .gc_norm_vector = (double[]){0.0,0.0,1.0}
+};
+
 struct neigh_search_data {
   int * ranks;
   int num_ranks;
@@ -610,25 +618,50 @@ struct proc_sphere_part_node * yac_redistribute_cells(
 
   double base_gc_norm_vector[3] = {0.0,0.0,1.0};
 
-  int comm_rank;
+  int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  MPI_Datatype dist_cell_dt = yac_get_dist_cell_mpi_datatype(comm);
 
-  struct yac_group_comm group_comm = yac_group_comm_new(comm);
-  struct proc_sphere_part_node * proc_sphere_part =
-    redistribute_cells_recursive(cells, num_cells, group_comm,
-                                 base_gc_norm_vector, dist_cell_dt);
-  yac_group_comm_delete(group_comm);
+  struct proc_sphere_part_node * proc_sphere_part;
 
-  yac_mpi_call(MPI_Type_free(&dist_cell_dt), comm);
+  if (comm_size > 1) {
+
+    MPI_Datatype dist_cell_dt = yac_get_dist_cell_mpi_datatype(comm);
+    struct yac_group_comm group_comm = yac_group_comm_new(comm);
+    proc_sphere_part =
+      redistribute_cells_recursive(cells, num_cells, group_comm,
+                                   base_gc_norm_vector, dist_cell_dt);
+    yac_group_comm_delete(group_comm);
+
+    yac_mpi_call(MPI_Type_free(&dist_cell_dt), comm);
+  } else {
+    proc_sphere_part = xmalloc(1 * sizeof(*proc_sphere_part));
+    proc_sphere_part->U.data.rank = 0;
+    proc_sphere_part->U.is_leaf = 1;
+    proc_sphere_part->T.data.rank = 0;
+    proc_sphere_part->T.is_leaf = 1;
+    proc_sphere_part->gc_norm_vector[0] = base_gc_norm_vector[0];
+    proc_sphere_part->gc_norm_vector[1] = base_gc_norm_vector[1];
+    proc_sphere_part->gc_norm_vector[2] = base_gc_norm_vector[2];
+  }
 
   return proc_sphere_part;
+}
+
+static int is_serial_node(struct proc_sphere_part_node * node) {
+  return (node->U.is_leaf) && (node->T.is_leaf) &&
+         (node->U.data.rank == 0) && (node->T.data.rank == 0);
 }
 
 void yac_proc_sphere_part_do_point_search(
   struct proc_sphere_part_node * node, coordinate_pointer search_coords,
   size_t count, int * ranks) {
+
+  if (is_serial_node(node)) {
+    for (size_t i = 0; i < count; ++i) ranks[i] = 0;
+    return;
+  }
 
   for (size_t i = 0; i < count; ++i) {
 
@@ -709,8 +742,15 @@ void yac_proc_sphere_part_do_bnd_circle_search(
       "ERROR(yac_proc_sphere_part_do_bnd_circle_search): angle is >= PI",
       __FILE__, __LINE__);
 
-  *rank_count = 0;
-  bnd_circle_search(node, bnd_circle, ranks, rank_count);
+  // special case in which the proc_sphere_part_node only contains a single
+  // rank
+  if (is_serial_node(node)) {
+    ranks[0] = 0;
+    *rank_count = 1;
+  } else {
+    *rank_count = 0;
+    bnd_circle_search(node, bnd_circle, ranks, rank_count);
+  }
 }
 
 static int get_leaf_ranks(struct proc_sphere_part_node * node, int * ranks) {

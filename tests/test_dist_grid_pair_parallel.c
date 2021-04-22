@@ -1,7 +1,7 @@
 /**
- * @file test_dist_grid_pair_parallel.c
+ * @file test_dist_grid_pair.c
  *
- * @copyright Copyright  (C)  2019 DKRZ, MPI-M
+ * @copyright Copyright  (C)  2021 DKRZ, MPI-M
  *
  * @author Moritz Hanke <hanke@dkrz.de>
  *
@@ -340,6 +340,129 @@ int main(void) {
 
   } else {
     PUT_ERR("insufficient number of processes");
+  }
+
+  // test on a single process
+  {
+
+    // we only need 4 processes
+    int do_test = comm_rank < 1;
+    MPI_Comm comm;
+    yac_mpi_call(
+      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm), MPI_COMM_WORLD);
+
+    if (do_test) {
+
+      int comm_rank, comm_size;
+      yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+      yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+      double coordinates_x[2][5] = {{0.0,1.0,2.0,3.0,4.0}, {0.5,1.5,2.5,3.5,-1.0}};
+      double coordinates_y[2][4] = {{0.0,1.0,2.0,3.0}, {0.5,1.5,2.5,-1.0}};
+      size_t num_cells[2][2] = {{4,3},{3,2}};
+      size_t local_start[2][2] = {{0,0},{0,0}};
+      size_t local_count[2][2] = {{4,3},{3,2}};
+      int with_halo = 0;
+      for (int i = 0; i < 2; ++i){
+        for (int j = 0; j < 5; ++j) coordinates_x[i][j] *= YAC_RAD;
+        for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
+      }
+
+      struct basic_grid_data grid_data[2] =
+        {yac_generate_basic_grid_data_reg2d(
+           coordinates_x[0], coordinates_y[0], num_cells[0],
+           local_start[0], local_count[0], with_halo),
+         yac_generate_basic_grid_data_reg2d(
+           coordinates_x[1], coordinates_y[1], num_cells[1],
+           local_start[1], local_count[1], with_halo)};
+      struct yac_basic_grid * grid[2] =
+        {yac_basic_grid_new("src_grid", grid_data[0]),
+         yac_basic_grid_new("tgt_grid", grid_data[1])};
+
+      int grid_ids[2] = {0, 1};
+
+      struct dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(
+          grid[0], grid_ids[0], grid[1], grid_ids[1], comm);
+
+      // check basic grid data of local part of the grid
+      {
+        int ref_num_cells[2] = {12, 6};
+        int ref_num_vertices[2] = {20, 12};
+        int ref_num_edges[2] = {31, 17};
+        int ref_cell_to_vertex[2][12][4] =
+          {{{0,1,6,5},{1,2,7,6},{2,3,8,7},{3,4,9,8},
+            {5,6,11,10},{6,7,12,11},{7,8,13,12},{8,9,14,13},
+            {10,11,16,15},{11,12,17,16},{12,13,18,17},{13,14,19,18}},
+           {{0,1,5,4},{1,2,6,5},{2,3,7,6},
+            {4,5,9,8},{5,6,10,9},{6,7,11,10}}};
+        int ref_cell_to_edge[2][12][4] =
+          {{{0,3,9,1},{2,5,11,3},{4,7,13,5},{6,8,15,7},
+            {9,12,18,10},{11,14,20,12},{13,16,22,14},{15,17,24,16},
+            {18,21,27,19},{20,23,28,21},{22,25,29,23},{24,26,30,25}},
+           {{0,3,7,1},{2,5,9,3},{4,6,11,5},
+            {7,10,14,8},{9,12,15,10},{11,13,16,12}}};
+        enum yac_edge_type ref_edge_type[2][31] =
+          {{LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+            LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+            LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE},
+           {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+            LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+            LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE}};
+
+         int cell_mask[12];
+         int vertex_mask[20];
+         int edge_mask[31];
+
+         for (int i = 0; i < 2; ++i) {
+
+           struct const_basic_grid_data * grid_data =
+             yac_dist_grid_get_basic_grid_data(
+               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
+
+           check_global_ids(grid_data->cell_ids, grid_data->num_cells,
+                            cell_mask, ref_num_cells[i], comm);
+           check_global_ids(grid_data->vertex_ids, grid_data->num_vertices,
+                            vertex_mask, ref_num_vertices[i], comm);
+           check_global_ids(grid_data->edge_ids, grid_data->num_edges,
+                            edge_mask, ref_num_edges[i], comm);
+
+           for (size_t j = 0; j < grid_data->num_cells; ++j) {
+
+             int curr_cell_id = (int)(grid_data->cell_ids[j]);
+
+             if (grid_data->num_vertices_per_cell[j] != 4)
+               PUT_ERR("error in num_vertices_per_cell");
+
+             for (int k = 0; k < 4; ++k) {
+               if (ref_cell_to_vertex[i][curr_cell_id][k] !=
+                   grid_data->vertex_ids[
+                     grid_data->cell_to_vertex[
+                       grid_data->cell_to_vertex_offsets[j]+k]])
+                 PUT_ERR("error in cell_to_vertex");
+
+               if (ref_cell_to_edge[i][curr_cell_id][k] !=
+                   grid_data->edge_ids[
+                     grid_data->cell_to_edge[
+                       grid_data->cell_to_edge_offsets[j]+k]])
+                 PUT_ERR("error in cell_to_edge");
+             }
+           }
+
+           for (size_t j = 0; j < grid_data->num_edges; ++j)
+             if (ref_edge_type[i][grid_data->edge_ids[j]] !=
+                 grid_data->edge_type[j])
+               PUT_ERR("error in edge_type");
+         }
+      }
+
+      yac_dist_grid_pair_delete(grid_pair);
+      yac_basic_grid_delete(grid[1]);
+      yac_basic_grid_delete(grid[0]);
+    }
+
+    yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
   }
 
   xt_finalize();
