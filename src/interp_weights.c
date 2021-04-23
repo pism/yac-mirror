@@ -797,8 +797,11 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
 
   switch (stencil->type) {
     case(FIXED):
-    case(DIRECT):
       // nothing to be done
+      break;
+    case(DIRECT):
+      stencil_copy.data.direct.src =
+        copy_remote_point(stencil->data.direct.src);
       break;
     case(SUM):
       stencil_copy.data.weight_sum.weights = NULL;
