@@ -82,6 +82,7 @@ struct t_rsh_wsb_rrf {
 struct t_rsh_wsf {
   Xt_redist redist_src;
   Xt_request request_send_src;
+  enum buffer_state src_send_buffer_state;
   double ** src_send_buffer;
   double ** src_fields_buffer;
   size_t * src_send_buffer_sizes;
@@ -441,6 +442,7 @@ static struct t_rsh_wsf * generate_sum_rsh_wsf(
   struct t_rsh_wsf * rsh_wsf = xmalloc(1 * sizeof(*(rsh_wsf)));
   rsh_wsf->redist_src = (redist_src == NULL)?NULL:xt_redist_copy(redist_src);
   rsh_wsf->request_send_src = XT_REQUEST_NULL;
+  rsh_wsf->src_send_buffer_state = BUFFER_UNUSED;
   rsh_wsf->src_send_buffer =
     setup_src_buffer(src_send_buffer_sizes, num_src_fields, collection_size);
   rsh_wsf->src_send_buffer_sizes =
@@ -1006,25 +1008,41 @@ void yac_interpolation_execute_put(
 
   if (interp->rsh_wsf != NULL) {
 
-    // wait until previous put is completed
-    xt_request_wait(&(interp->rsh_wsf->request_send_src));
+    if (interp->rsh_wsf->redist_src != NULL) {
 
-    size_t num_src_fields = interp->rsh_wsf->num_src_fields;
-    size_t * src_send_buffer_sizes = interp->rsh_wsf->src_send_buffer_sizes;
-    double ** src_send_buffer = interp->rsh_wsf->src_send_buffer;
-    double ** src_fields_buffer = interp->rsh_wsf->src_fields_buffer;
-    if (interp->rsh_wsf->is_source)
-      for (size_t i = 0; i < collection_size; ++i)
-        for (size_t j = 0; j < num_src_fields; ++j)
-          memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
-                 src_send_buffer_sizes[j]);
+      if (interp->rsh_wsf->src_send_buffer_state == BUFFER_WAIT)
+        yac_internal_abort_message(
+          "ERROR(yac_interpolation_execute_put/rsh_wsf: "
+          "source field buffer has not yet been communicated to target",
+          __FILE__, __LINE__);
 
-    // send source field data to target processes
-    if (interp->rsh_wsf->redist_src != NULL)
-      xt_redist_a_exchange(
-        interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
-        (const void **)src_send_buffer, (void**)src_fields_buffer,
-        &(interp->rsh_wsf->request_send_src));
+      // wait until previous put is completed
+      if (interp->rsh_wsf->src_send_buffer_state == BUFFER_ACTIVE) {
+        xt_request_wait(&(interp->rsh_wsf->request_send_src));
+        interp->rsh_wsf->src_send_buffer_state = BUFFER_UNUSED;
+      }
+
+      size_t num_src_fields = interp->rsh_wsf->num_src_fields;
+      size_t * src_send_buffer_sizes = interp->rsh_wsf->src_send_buffer_sizes;
+      double ** src_send_buffer = interp->rsh_wsf->src_send_buffer;
+      double ** src_fields_buffer = interp->rsh_wsf->src_fields_buffer;
+      if (interp->rsh_wsf->is_source)
+        for (size_t i = 0; i < collection_size; ++i)
+          for (size_t j = 0; j < num_src_fields; ++j)
+            memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
+                   src_send_buffer_sizes[j]);
+
+      // if the local process is only source and not a target
+      if (!interp->is_target) {
+        xt_redist_a_exchange(
+          interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
+          (const void **)src_send_buffer, (void**)src_fields_buffer,
+          &(interp->rsh_wsf->request_send_src));
+        interp->rsh_wsf->src_send_buffer_state = BUFFER_ACTIVE;
+      } else {
+        interp->rsh_wsf->src_send_buffer_state = BUFFER_WAIT;
+      }
+    }
   }
 
   if (interp->rsh_sb_rrf != NULL) {
@@ -1144,21 +1162,25 @@ void yac_interpolation_execute_get(
 
   if (interp->rsh_wsf != NULL) {
 
+    if (interp->rsh_wsf->src_send_buffer_state == BUFFER_ACTIVE)
+      yac_internal_abort_message(
+        "ERROR(yac_interpolation_execute_get/rsh_wsf): "
+        "source field buffer already being communicated", __FILE__, __LINE__);
+
     size_t num_src_fields = interp->rsh_wsf->num_src_fields;
     double ** src_fields_buffer = interp->rsh_wsf->src_fields_buffer;
+    double ** src_send_buffer = interp->rsh_wsf->src_send_buffer;
 
     // receive source field data
-    Xt_request request_src_field;
-    double ** dummy =
-      xmalloc(num_src_fields * collection_size * sizeof(*dummy));
-    for (size_t i = 0; i < num_src_fields * collection_size; ++i)
-      dummy[i] = NULL;
-    xt_redist_a_exchange(
-      interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
-      (const void **)dummy, (void**)src_fields_buffer,
-      &request_src_field);
-    xt_request_wait(&request_src_field);
-    free(dummy);
+    if (interp->rsh_wsf->redist_src != NULL) {
+      Xt_request request_src_field;
+      xt_redist_a_exchange(
+        interp->rsh_wsf->redist_src, (int)(num_src_fields * collection_size),
+        (const void **)src_send_buffer, (void**)src_fields_buffer,
+        &request_src_field);
+      xt_request_wait(&request_src_field);
+      interp->rsh_wsf->src_send_buffer_state = BUFFER_UNUSED;
+    }
 
     size_t * tgt_pos = interp->rsh_wsf->tgt_pos;
     size_t tgt_count = interp->rsh_wsf->tgt_count;
