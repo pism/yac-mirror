@@ -132,7 +132,6 @@ public class Dom {
 		public static final String XMLNS_XSI = "http://www.w3.org/2001/XMLSchema-instance";
 		public static final String XSI_SCHEMALOCATION = "http://www.w3schools.com coupling.xsd";
 		public static final String NONE = "none";
-		public static final String PARTIAL_AVERAGE = "partial_average";
 		
 		public static final String FRACAREA = "FRACAREA";
 		public static final String DESTAREA = "DESTAREA";

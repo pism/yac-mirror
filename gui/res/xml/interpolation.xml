@@ -4,7 +4,6 @@
 	<interpolation method="average">
 		<parameter name="mask_handling" type="string/enum" default="none">
 			<option>none</option>
-			<option>partial_average</option>
 		</parameter>
 	</interpolation>
 	<interpolation method="n-nearest_neighbor">
