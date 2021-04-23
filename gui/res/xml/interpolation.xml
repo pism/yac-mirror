@@ -2,9 +2,6 @@
 
 <interpolations>
 	<interpolation method="average">
-		<parameter name="mask_handling" type="string/enum" default="none">
-			<option>none</option>
-		</parameter>
 	</interpolation>
 	<interpolation method="n-nearest_neighbor">
 		<parameter name="n" type="positiveInteger" default="1"/>

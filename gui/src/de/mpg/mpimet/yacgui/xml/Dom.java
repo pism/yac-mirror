@@ -98,7 +98,6 @@ public class Dom {
 		public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 		public static final String OPERATION = "operation";
 		public static final String METHOD = "method";
-		public static final String MASK_HANDLING = "mask_handling";
 		
 		public static final String N = "n";
 		public static final String WEIGHTED = "weighted";
