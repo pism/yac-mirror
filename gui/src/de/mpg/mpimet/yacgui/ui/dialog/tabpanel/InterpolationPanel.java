@@ -104,7 +104,7 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_ENFORCED_CONSERVATION = "Enforced conservation";
 	private static final String LABEL_PARTIAL_COVERAGE = "Partial Coverage";
 	private static final String LABEL_NORMALISATION = "Normalisation: ";
-	
+        private static final String LABEL_BARYCENTRIC_COORDINATE = "Barycentric coordinate";
 	//for fixed value
 	private static final String LABEL_USER_VALUE = "User Value: ";
 	
@@ -306,7 +306,9 @@ public class InterpolationPanel extends JPanel {
 			averageWeightedPanel.add(new JLabel(LABEL_WEIGHTED));
 			
 			JComboBox<String> averageWeightedComboBox = new JComboBox<String>(new String[] {
-					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+					Weighted.ARITHMETIC_AVERAGE.toString(),
+					Weighted.DISTANCE_WEIGHTED.toString(), 
+					Weighted.BARYCENTRIC_COORDINATE.toString() });
 			averageWeightedPanel.add(averageWeightedComboBox);
 			
 			parameterComponents.put(LABEL_WEIGHTED, averageWeightedComboBox);
@@ -363,7 +365,9 @@ public class InterpolationPanel extends JPanel {
 			weightedPanel.add(new JLabel(LABEL_WEIGHTED));
 			
 			JComboBox<String> weightedComboBox = new JComboBox<String>(new String[] {
-					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.GAUSS_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+					Weighted.DISTANCE_WEIGHTED.toString(),
+					Weighted.GAUSS_WEIGHTED.toString(),
+					Weighted.ARITHMETIC_AVERAGE.toString() });
 			weightedPanel.add(weightedComboBox);
 			parameterComponents.put(LABEL_WEIGHTED, weightedComboBox);
 			parametersPanel.add(weightedPanel);
@@ -545,10 +549,13 @@ public class InterpolationPanel extends JPanel {
 			spreadWeightedPanel.add(new JLabel(LABEL_WEIGHTED));
 			
 			JComboBox<String> spreadWeightedComboBox = new JComboBox<String>(new String[] {
-					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+					Weighted.DISTANCE_WEIGHTED.toString(),
+					Weighted.ARITHMETIC_AVERAGE.toString() });
 			/**
 			 * JComboBox<String> spreadWeightedComboBox = new JComboBox<String>(new String[] {
-					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.GAUSS_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+					Weighted.DISTANCE_WEIGHTED.toString(),
+					Weighted.GAUSS_WEIGHTED.toString(),
+					Weighted.ARITHMETIC_AVERAGE.toString() });
 			*/
 			spreadWeightedPanel.add(spreadWeightedComboBox);
 			parameterComponents.put(LABEL_WEIGHTED, spreadWeightedComboBox);

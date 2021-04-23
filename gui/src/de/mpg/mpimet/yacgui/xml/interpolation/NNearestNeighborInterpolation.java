@@ -43,16 +43,18 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	
 	/**
 	 * the method of weighted
-	 * {@code DISTANCE_WEIGHTED, GAUSS_WEIGHTED, ARITHMETIC_AVERAGE}
+	 * {@code DISTANCE_WEIGHTED, GAUSS_WEIGHTED, ARITHMETIC_AVERAGE, BARYCENTRIC_COORDINATE}
 	 */
 	public enum Weighted {
 		DISTANCE_WEIGHTED,
 		GAUSS_WEIGHTED,
-		ARITHMETIC_AVERAGE;
+		ARITHMETIC_AVERAGE,
+		BARYCENTRIC_COORDINATE;
 		
 		public static boolean isValidString(String s) {
 			return (s.equals(Dom.Value.DISTANCE_WEIGHTED) ||
 					s.equals(Dom.Value.GAUSS_WEIGHTED) ||
+					s.equals(Dom.Value.BARYCENTRIC_COORDINATE) ||
 					s.equals(Dom.Value.ARITHMETIC_AVERAGE));
 		}
 		public static Weighted objectFromString(String s) {
@@ -62,6 +64,8 @@ public class NNearestNeighborInterpolation extends Interpolation {
 				return GAUSS_WEIGHTED;
 			} else if (s.equals(Dom.Value.ARITHMETIC_AVERAGE)) {
 				return ARITHMETIC_AVERAGE;
+			} else if (s.equals(Dom.Value.BARYCENTRIC_COORDINATE)) {
+				return BARYCENTRIC_COORDINATE;
 			}
 			return null; 
 		}
@@ -72,6 +76,8 @@ public class NNearestNeighborInterpolation extends Interpolation {
 				return Dom.Value.DISTANCE_WEIGHTED;
 			} else if (this == GAUSS_WEIGHTED) {
 				return Dom.Value.GAUSS_WEIGHTED;
+			} else if (this == BARYCENTRIC_COORDINATE) {
+				return Dom.Value.BARYCENTRIC_COORDINATE;
 			} else if (this == ARITHMETIC_AVERAGE) {
 				return Dom.Value.ARITHMETIC_AVERAGE;
 			}
