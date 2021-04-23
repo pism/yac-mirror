@@ -99,9 +99,7 @@
 					<target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements>
-				<interpolation method="average"
-						mask_handling="partial_average"
-            weighted="ARITHMETIC_AVERAGE" />
+				<interpolation method="average" weighted="ARITHMETIC_AVERAGE" />
 				</interpolation_requirements>
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
@@ -122,9 +120,7 @@
 					<target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements>
-				<interpolation method="average"
-						mask_handling="partial_average"
-            weighted="DISTANCE_WEIGHTED" />
+				<interpolation method="average" weighted="DISTANCE_WEIGHTED" />
 				</interpolation_requirements>
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>
@@ -145,9 +141,7 @@
 					<target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements>
-				<interpolation method="average"
-						mask_handling="partial_average"
-            weighted="BARYCENTRIC_COORDINATE" />
+				<interpolation method="average" weighted="BARYCENTRIC_COORDINATE" />
 				</interpolation_requirements>
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>

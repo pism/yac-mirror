@@ -241,14 +241,6 @@
             </xs:restriction>
           </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="mask_handling" use="optional">
-          <xs:simpleType>
-            <xs:restriction base="xs:string">
-              <xs:enumeration value="none" />
-              <xs:enumeration value="partial_average" />
-            </xs:restriction>
-          </xs:simpleType>
-        </xs:attribute>
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
         <xs:attribute name="rbf_scale" type="xs:double" use="optional" />
         <xs:attribute name="rbf_kernel" use="optional" >

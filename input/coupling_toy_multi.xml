@@ -214,8 +214,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -233,8 +232,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -413,8 +411,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -432,8 +429,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -612,8 +608,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -631,8 +626,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -811,8 +805,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -830,8 +823,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -1010,8 +1002,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -1029,8 +1020,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -1209,8 +1199,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
@@ -1228,8 +1217,7 @@
                                 </timestep>
                                 <mapping_on_source>true</mapping_on_source>
                                 <interpolation_requirements>
-                                        <interpolation method="average"
-                                                mask_handling="partial_average" />
+                                        <interpolation method="average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
