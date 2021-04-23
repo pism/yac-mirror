@@ -105,9 +105,11 @@ struct t_fixed {
 
 struct interpolation {
 
+  // compute target results on source processes
   struct t_rsh_wsb_rrf * rsh_wsb_rrf; // with weights
   struct t_rsh_wsb_rrf * rsh_sb_rrf;  // without weights (all weights == 1.0)
 
+  // compute target results on target processes
   struct t_rsh_wsf * rsh_wsf; // with weights
   struct t_rsh_wsf * rsh_sf;  // without weights (all weights == 1.0)
 
