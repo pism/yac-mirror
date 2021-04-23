@@ -246,42 +246,52 @@ int main(int argc, char *argv[]) {
             ((double)(src_grid_data->vertex_ids[i])):(-1.0);
     }
 
-    if (is_target) {
+    for (int use_put_get = 0; use_put_get < 2; ++use_put_get) {
 
-      // target_data dimensions [collection_idx]
-      //                        [local_idx]
-      for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i)
-        target_data_field[i] = -1.0;
-    }
+      if (is_target) {
 
-    yac_interpolation_execute(interpolation, source_data, target_data);
+        // target_data dimensions [collection_idx]
+        //                        [local_idx]
+        for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i)
+          target_data_field[i] = -1.0;
+      }
 
-    if (is_source) free(source_data_field);
+      if (use_put_get) {
+        if (is_source)
+          yac_interpolation_execute_put(interpolation, source_data);
+        if (is_target)
+          yac_interpolation_execute_get(interpolation, target_data);
+      } else {
+        yac_interpolation_execute(interpolation, source_data, target_data);
+      }
 
-    if (is_target) {
+      if (is_target) {
 
-      //----------------------------
-      // check interpolation results
-      //----------------------------
+        //----------------------------
+        // check interpolation results
+        //----------------------------
 
-      double ref_target_data[] = {3.5,4.5,5.5,6.5,7.5,1337,1337,
-                                  9.5,10.5,11.5,12.5,13.5,1337,1337,
-                                  15.5,16.5,17.5,18.5,19.5,1337,1337,
-                                  21.5,22.5,23.5,24.5,25.5,1337,1337};
+        double ref_target_data[] = {3.5,4.5,5.5,6.5,7.5,1337,1337,
+                                    9.5,10.5,11.5,12.5,13.5,1337,1337,
+                                    15.5,16.5,17.5,18.5,19.5,1337,1337,
+                                    21.5,22.5,23.5,24.5,25.5,1337,1337};
 
-      for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
-        if (tgt_grid_data->core_vertex_mask[i]) {
-          if (double_are_unequal(
-                target_data[0][i],
-                ref_target_data[tgt_grid_data->vertex_ids[i]]))
-            PUT_ERR("error in interpolated data on target side\n");
-        } else {
-          if (target_data[0][i] != -1.0)
-            PUT_ERR("error in interpolated data on target side\n");
+        for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
+          if (tgt_grid_data->core_vertex_mask[i]) {
+            if (double_are_unequal(
+                  target_data[0][i],
+                  ref_target_data[tgt_grid_data->vertex_ids[i]]))
+              PUT_ERR("error in interpolated data on target side\n");
+          } else {
+            if (target_data[0][i] != -1.0)
+              PUT_ERR("error in interpolated data on target side\n");
+          }
         }
       }
-      free(target_data_field);
     }
+
+    if (is_target) free(target_data_field);
+    if (is_source) free(source_data_field);
 
     //--------
     // cleanup

@@ -54,10 +54,18 @@
 #include "interpolation.h"
 #include "yac_mpi.h"
 
+enum buffer_state {
+  BUFFER_UNUSED, //! contains no data and is currently
+                 //! not being used in any communication
+  BUFFER_WAIT,   //! contains valid data, but is not yet communicated
+  BUFFER_ACTIVE, //! contains valid data, which is being communicated
+};
+
 struct t_rsh_wsb_rrf {
   Xt_redist redist_halo;
   size_t * halo_sizes;
   size_t tgt_count;
+  enum buffer_state result_buffer_state;
   double ** result_buffer;
   size_t * num_src_per_tgt;
   double * weights;
@@ -302,6 +310,7 @@ static struct t_rsh_wsb_rrf * generate_sum_rsh_wsb_rrf(
          num_src_fields * sizeof(*halo_sizes));
   rsh_wsb_rrf->tgt_count = tgt_count;
   size_t result_buffer_size = tgt_count * sizeof(*(rsh_wsb_rrf->result_buffer));
+  rsh_wsb_rrf->result_buffer_state = BUFFER_UNUSED;
   rsh_wsb_rrf->result_buffer =
     setup_src_buffer(&result_buffer_size, 1, collection_size);
   rsh_wsb_rrf->num_src_per_tgt =
@@ -923,20 +932,23 @@ void yac_interpolation_execute(
 void yac_interpolation_execute_put(
   struct interpolation * interp, double *** src_fields) {
 
-  // put cannot be called by processes that are source and target
-  if (interp->is_source && interp->is_target)
-    yac_internal_abort_message(
-      "ERROR(yac_interpolation_execute_put): put called on process, which is "
-      "source and target", __FILE__, __LINE__);
-  else
-    if (!interp->is_source) return;
-
   size_t collection_size = (size_t)(interp->collection_size);
+
+  if (!interp->is_source) return;
 
   if (interp->rsh_wsb_rrf != NULL) {
 
+    if (interp->rsh_wsb_rrf->result_buffer_state == BUFFER_WAIT)
+      yac_internal_abort_message(
+        "ERROR(yac_interpolation_execute_put/rsh_wsb_rrf: "
+        "result buffer has not yet been communicated to target",
+        __FILE__, __LINE__);
+
     // wait until previous put is completed
-    xt_request_wait(&(interp->rsh_wsb_rrf->request_results));
+    if (interp->rsh_wsb_rrf->result_buffer_state == BUFFER_ACTIVE) {
+      xt_request_wait(&(interp->rsh_wsb_rrf->request_results));
+      interp->rsh_wsb_rrf->result_buffer_state = BUFFER_UNUSED;
+    }
 
     size_t num_src_fields = interp->rsh_wsb_rrf->num_src_fields;
     size_t send_offset = num_src_fields * collection_size;
@@ -976,14 +988,20 @@ void yac_interpolation_execute_put(
       }
     }
 
-    // redistribute results
-    double ** dummy = xmalloc(collection_size * sizeof(*dummy));
-    for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
-    xt_redist_a_exchange(
-      interp->rsh_wsb_rrf->redist_results, interp->collection_size,
-      (const void **)results, (void **)dummy,
-      &(interp->rsh_wsb_rrf->request_results));
-    free(dummy);
+    // if the local process is only source and not a target
+    if (!interp->is_target) {
+      // redistribute results
+      double ** dummy = xmalloc(collection_size * sizeof(*dummy));
+      for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
+      xt_redist_a_exchange(
+        interp->rsh_wsb_rrf->redist_results, interp->collection_size,
+        (const void **)results, (void **)dummy,
+        &(interp->rsh_wsb_rrf->request_results));
+      free(dummy);
+      interp->rsh_wsb_rrf->result_buffer_state = BUFFER_ACTIVE;
+    } else {
+      interp->rsh_wsb_rrf->result_buffer_state = BUFFER_WAIT;
+    }
   }
 
   if (interp->rsh_wsf != NULL) {
@@ -1101,28 +1119,27 @@ void yac_interpolation_execute_put(
 //                      [local_idx]
 void yac_interpolation_execute_get(
   struct interpolation * interp, double ** tgt_field) {
-
-  // get cannot be called by processes that are source and target
-  if (interp->is_source && interp->is_target)
-    yac_internal_abort_message(
-      "ERROR(yac_interpolation_execute_get): get called on process, which is "
-      "source and target", __FILE__, __LINE__);
-  else
-    if (!interp->is_target) return;
-
   size_t collection_size = interp->collection_size;
 
+  if (!interp->is_target) return;
+
   if (interp->rsh_wsb_rrf != NULL) {
+
+    if (interp->rsh_wsb_rrf->result_buffer_state == BUFFER_ACTIVE)
+      yac_internal_abort_message(
+        "ERROR(yac_interpolation_execute_get/rsh_wsb_rrf): "
+        "result buffer already being communicated", __FILE__, __LINE__);
 
     // redistribute results
     double ** dummy = xmalloc(collection_size * sizeof(*dummy));
     for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
     xt_redist_a_exchange(
       interp->rsh_wsb_rrf->redist_results, collection_size,
-      (const void **)dummy, (void **)tgt_field,
-      &(interp->rsh_wsb_rrf->request_results));
+      (const void **)(interp->rsh_wsb_rrf->result_buffer),
+      (void **)tgt_field, &(interp->rsh_wsb_rrf->request_results));
     xt_request_wait(&(interp->rsh_wsb_rrf->request_results));
     free(dummy);
+    interp->rsh_wsb_rrf->result_buffer_state = BUFFER_UNUSED;
   }
 
   if (interp->rsh_wsf != NULL) {
