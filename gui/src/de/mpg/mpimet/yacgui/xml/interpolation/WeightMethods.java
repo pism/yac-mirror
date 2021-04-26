@@ -84,46 +84,6 @@ public class WeightMethods extends Interpolation {
 			return null;
 		}
 	}
-
-	private double gausscalefactor;
-	private int n;
-	private Weighted weighted;
-	
-	public WeightMethods(double gausscalefactor, int n, Weighted weighted) throws IllegalArgumentException {
-		if (n < 1) {
-			throw new IllegalArgumentException("n must be bigger than 0");
-		}
-		
-		attributesNumber = 3;
-		method = InterpolationMethod.N_NEAREST_NEIGHBOR;
-		this.gausscalefactor = gausscalefactor;
-		this.n = n;
-		this.weighted = weighted;
-	}
-	
-	/**
-	 * 
-	 * @return number of source point values
-	 */
-	public int getN() {
-		return n;
-	}
-
-	/**
-	 * 
-	 * @return gauss scale value
-	 */
-	public double getGaussWgt() {
-		return gausscalefactor;
-	}
-
-	/**
-	 * 
-	 * @return object of {@link Weighted} indicating method of weighted
-	 */
-	public Weighted getWeighted() {
-		return weighted;
-	}
 	
 	/**
 	 * get attribute name by the order of index
@@ -142,6 +102,10 @@ public class WeightMethods extends Interpolation {
 		return null;
 	}
 	
+	private double gausscalefactor;
+	private int n;
+	private Weighted weighted;
+
 	/**
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel

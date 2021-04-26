@@ -34,6 +34,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.BernsteinBezierInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.FixedValueInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
+import de.mpg.mpimet.yacgui.xml.interpolation.WeightMethods;
 import de.mpg.mpimet.yacgui.xml.interpolation.WeightMethods.Weighted;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation.RBFKernel;

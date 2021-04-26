@@ -1,6 +1,7 @@
 package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
+import de.mpg.mpimet.yacgui.xml.interpolation.WeightMethods;
 import de.mpg.mpimet.yacgui.xml.interpolation.WeightMethods.Weighted;
 
 /**
