@@ -742,6 +742,8 @@ static void yac_interp_weights_redist_direct(
   free(stencil_buffer);
 
   yac_interpolation_add_direct(interp, redist);
+
+  if (redist != NULL) xt_redist_delete(redist);
 }
 
 static int get_stencil_pack_size_fixed(

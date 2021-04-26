@@ -54,6 +54,7 @@
 #include "tests.h"
 #include "interp_method.h"
 #include "interp_method_avg.h"
+#include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
@@ -161,8 +162,8 @@ int main(int argc, char *argv[]) {
           src_coordinates_x, src_coordinates_y, src_global_num_cells,
           src_local_start[comm_rank-1], src_local_count, src_with_halo)):NULL;
 
-  double tgt_coordinates_x[] = {0.5,1.5,2.5,3.5,4.5,5.5,6.5};
-  double tgt_coordinates_y[] = {0.5,1.5,2.5,3.5};
+  double tgt_coordinates_x[] = {0.7,1.7,2.7,3.7,4.7,5.7,6.7};
+  double tgt_coordinates_y[] = {0.7,1.7,2.7,3.7};
   size_t tgt_global_num_cells[] = {6,3};
   int tgt_with_halo = 1;
   size_t tgt_local_start[2][2] = {{3,0}, {0,0}};
@@ -197,111 +198,128 @@ int main(int argc, char *argv[]) {
       yac_interp_grid_new(grid_pair, source_grid_id, target_grid_id,
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG, 0),
-       yac_interp_method_fixed_new(1337),
-       NULL};
+    size_t const num_method_stacks = 2;
+    struct interp_method * method_stacks[2][3] =
+      {{yac_interp_method_avg_new(AVG, 0),
+        yac_interp_method_fixed_new(1337),
+        NULL},
+       {yac_interp_method_nnn_new(
+          (struct yac_nnn_config){.type = NNN_AVG, .n = 1}),
+        yac_interp_method_fixed_new(1337),
+       NULL}};
 
-    struct interp_weights * weights =
-      yac_interp_method_do_search(method_stack, interp_grid);
+    for (size_t method_stack_index = 0;
+         method_stack_index < num_method_stacks; ++method_stack_index) {
 
-    yac_interp_method_delete(method_stack);
+      struct interp_weights * weights =
+        yac_interp_method_do_search(
+          method_stacks[method_stack_index], interp_grid);
 
-    struct interpolation * interpolation =
-      yac_interp_weights_get_interpolation(weights, reorder_type, 1);
+      yac_interp_method_delete(method_stacks[method_stack_index]);
 
-    char const weight_file_out[] = "weight_file_out.nc";
-    char const src_grid_name[] = "src_grid";
-    char const tgt_grid_name[] = "tgt_grid";
-    yac_interp_weights_write_to_file(
-      weights, weight_file_out, src_grid_name, tgt_grid_name, -1);
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(weights, reorder_type, 1);
 
-    //---------------------
-    // do the interpolation
-    //---------------------
+      char const weight_file_out[] = "weight_file_out.nc";
+      char const src_grid_name[] = "src_grid";
+      char const tgt_grid_name[] = "tgt_grid";
+      yac_interp_weights_write_to_file(
+        weights, weight_file_out, src_grid_name, tgt_grid_name, -1);
 
-    struct basic_grid_data * src_grid_data =
-      is_source?yac_basic_grid_get_data(src_grid):NULL;
-    double * source_data_field =
-      is_source?
-        xmalloc(src_grid_data->num_vertices * sizeof(*source_data_field)):NULL;
-    double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
-    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
+      //---------------------
+      // do the interpolation
+      //---------------------
 
-    struct basic_grid_data * tgt_grid_data =
-      is_target?yac_basic_grid_get_data(tgt_grid):NULL;
-    double * target_data_field =
-      is_target?
-        xmalloc(tgt_grid_data->num_vertices * sizeof(*target_data_field)):NULL;
-    double * target_data[1] = {target_data_field}; // collection_size == 1
+      struct basic_grid_data * src_grid_data =
+        is_source?yac_basic_grid_get_data(src_grid):NULL;
+      double * source_data_field =
+        is_source?
+          xmalloc(src_grid_data->num_vertices * sizeof(*source_data_field)):NULL;
+      double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
+      double ** source_data[1] = {source_data_pointset}; // collection_size == 1
 
-    if (is_source) {
+      struct basic_grid_data * tgt_grid_data =
+        is_target?yac_basic_grid_get_data(tgt_grid):NULL;
+      double * target_data_field =
+        is_target?
+          xmalloc(tgt_grid_data->num_vertices * sizeof(*target_data_field)):NULL;
+      double * target_data[1] = {target_data_field}; // collection_size == 1
 
-      // source_data dimensions [collection_idx]
-      //                        [pointset_idx]
-      //                        [local_idx]
-      for (size_t i = 0; i < src_grid_data->num_vertices; ++i)
-        source_data_field[i] =
-          (src_grid_data->core_vertex_mask[i])?
-            ((double)(src_grid_data->vertex_ids[i])):(-1.0);
-    }
+      if (is_source) {
 
-    for (int use_put_get = 0; use_put_get < 2; ++use_put_get) {
-
-      if (is_target) {
-
-        // target_data dimensions [collection_idx]
+        // source_data dimensions [collection_idx]
+        //                        [pointset_idx]
         //                        [local_idx]
-        for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i)
-          target_data_field[i] = -1.0;
+        for (size_t i = 0; i < src_grid_data->num_vertices; ++i)
+          source_data_field[i] =
+            (src_grid_data->core_vertex_mask[i])?
+              ((double)(src_grid_data->vertex_ids[i])):(-1.0);
       }
 
-      if (use_put_get) {
-        if (is_source)
-          yac_interpolation_execute_put(interpolation, source_data);
-        if (is_target)
-          yac_interpolation_execute_get(interpolation, target_data);
-      } else {
-        yac_interpolation_execute(interpolation, source_data, target_data);
-      }
+      for (int use_put_get = 0; use_put_get < 2; ++use_put_get) {
 
-      if (is_target) {
+        if (is_target) {
 
-        //----------------------------
-        // check interpolation results
-        //----------------------------
+          // target_data dimensions [collection_idx]
+          //                        [local_idx]
+          for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i)
+            target_data_field[i] = -1.0;
+        }
 
-        double ref_target_data[] = {3.5,4.5,5.5,6.5,7.5,1337,1337,
-                                    9.5,10.5,11.5,12.5,13.5,1337,1337,
-                                    15.5,16.5,17.5,18.5,19.5,1337,1337,
-                                    21.5,22.5,23.5,24.5,25.5,1337,1337};
+        if (use_put_get) {
+          if (is_source)
+            yac_interpolation_execute_put(interpolation, source_data);
+          if (is_target)
+            yac_interpolation_execute_get(interpolation, target_data);
+        } else {
+          yac_interpolation_execute(interpolation, source_data, target_data);
+        }
 
-        for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
-          if (tgt_grid_data->core_vertex_mask[i]) {
-            if (double_are_unequal(
-                  target_data[0][i],
-                  ref_target_data[tgt_grid_data->vertex_ids[i]]))
-              PUT_ERR("error in interpolated data on target side\n");
-          } else {
-            if (target_data[0][i] != -1.0)
-              PUT_ERR("error in interpolated data on target side\n");
+        if (is_target) {
+
+          //----------------------------
+          // check interpolation results
+          //----------------------------
+
+          double ref_target_data[2][4*7] =
+            {{3.5,4.5,5.5,6.5,7.5,1337,1337,
+              9.5,10.5,11.5,12.5,13.5,1337,1337,
+              15.5,16.5,17.5,18.5,19.5,1337,1337,
+              21.5,22.5,23.5,24.5,25.5,1337,1337},
+             {7,8,9,10,11,11,11,
+              13,14,15,16,17,17,17,
+              19,20,21,22,23,23,23,
+              25,26,27,28,29,29,29}};
+
+          for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
+            if (tgt_grid_data->core_vertex_mask[i]) {
+              if (double_are_unequal(
+                    target_data[0][i],
+                    ref_target_data
+                      [method_stack_index][tgt_grid_data->vertex_ids[i]]))
+                PUT_ERR("error in interpolated data on target side\n");
+            } else {
+              if (target_data[0][i] != -1.0)
+                PUT_ERR("error in interpolated data on target side\n");
+            }
           }
         }
       }
+
+      if (is_target) free(target_data_field);
+      if (is_source) free(source_data_field);
+
+      //--------
+      // cleanup
+      //--------
+
+      if (is_source || is_target) yac_interpolation_delete(interpolation);
+      yac_interp_weights_delete(weights);
+
+      if (comm_rank == 0) unlink(weight_file_out);
     }
 
-    if (is_target) free(target_data_field);
-    if (is_source) free(source_data_field);
-
-    //--------
-    // cleanup
-    //--------
-
-    if (is_source || is_target) yac_interpolation_delete(interpolation);
-    yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
-
-    if (comm_rank == 0) unlink(weight_file_out);
   }
 
   //--------
