@@ -1,7 +1,7 @@
 package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
-import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.WeightMethods.Weighted;
 
 /**
  * Copyright (c) 2021 Max-Planck-Institute for Meteorology, Hamburg.

@@ -33,7 +33,7 @@ import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
-import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.WeightMethods.Weighted;
 
 /**
  * Copyright (c) 2013 Max-Planck-Institute for Meteorology, Hamburg.
