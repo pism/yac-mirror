@@ -1,6 +1,12 @@
 /**
  * \page version_info Condensed release information
 
+\section version_212 Version 2.1.2
+
+- interpolation method "Source Point Mapping" now has the option to distribute the source data to multiple target cell within a spread distance, which can be set by the user
+- interpolation method "Average" now has a new barycentric coordiante based weighting option
+- fixes issue that occured, when creating distributed grids on a single process
+
 \section version_211 Version 2.1.1
 
 - a lot of cleanup and refactoring 
