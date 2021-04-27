@@ -224,7 +224,7 @@ test_interpolation_parallel3_x_SOURCES = test_interpolation_parallel3.c weight_f
 
 test_interpolation_parallel4_x_SOURCES = test_interpolation_parallel4.c weight_file_common.c weight_file_common.h tests.c
 
-test_interpolation_parallel5_x_SOURCES = test_interpolation_parallel5.c tests.c test_common.c test_common.h
+test_interpolation_parallel5_x_SOURCES = test_interpolation_parallel5.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c tests.c test_cxc.h
 

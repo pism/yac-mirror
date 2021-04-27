@@ -55,6 +55,7 @@
 #include "interp_method.h"
 #include "interp_method_avg.h"
 #include "interp_method_nnn.h"
+#include "interp_method_file.h"
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
@@ -198,15 +199,53 @@ int main(int argc, char *argv[]) {
       yac_interp_grid_new(grid_pair, source_grid_id, target_grid_id,
                           num_src_fields, src_fields, tgt_field);
 
-    size_t const num_method_stacks = 2;
-    struct interp_method * method_stacks[2][3] =
+    // generate a weight file in which all weights are one
+    char const * sum_weight_file_name = "temp_weight_file.nc";
+    if (comm_rank == 0) {
+      int src_indices[4*5*4] =
+        {0,1,6,7,     1,2,7,8,     2,3,8,9,     3,4,9,10,    4,5,10,11,
+         6,7,12,13,   7,8,13,14,   8,9,14,15,   9,10,15,16,  10,11,16,17,
+         12,13,18,19, 13,14,19,20, 14,15,20,21, 15,16,21,22, 16,17,22,23,
+         18,19,24,25, 19,20,25,26, 20,21,26,27, 21,22,27,28, 22,23,28,29};
+      int tgt_indices[4*5*4] =
+        {0,0,0,0,     1,1,1,1,     2,2,2,2,     3,3,3,3,     4,4,4,4,
+         7,7,7,7,     8,8,8,8,     9,9,9,9,     10,10,10,10, 11,11,11,11,
+         14,14,14,14, 15,15,15,15, 16,16,16,16, 17,17,17,17, 18,18,18,18,
+         21,21,21,21, 22,22,22,22, 23,23,23,23, 24,24,24,24, 25,25,25,25};
+      double weights[4*5*4];
+      for (size_t i = 0; i < 4*5*4; ++i) weights[i] = 1.0;
+      size_t num_links = 4*5*4;
+      enum yac_location src_locations[1] = {CORNER};
+      enum yac_location tgt_location = CORNER;
+      unsigned num_src_fields = 1;
+      int num_links_per_field[1] = {num_links};
+      int * tgt_id_fixed = NULL;
+      size_t num_fixed_tgt = 0;
+      double * fixed_values = NULL;
+      int * num_tgt_per_fixed_value = NULL;
+      size_t num_fixed_values = 0;
+
+      write_weight_file(
+        sum_weight_file_name, src_indices, tgt_indices, weights, num_links,
+        src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
+        num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
+        num_fixed_values, tgt_location, "src_grid", "tgt_grid");
+    }
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    size_t const num_method_stacks = 3;
+    struct interp_method * method_stacks[3][3] =
       {{yac_interp_method_avg_new(AVG, 0),
         yac_interp_method_fixed_new(1337),
         NULL},
        {yac_interp_method_nnn_new(
           (struct yac_nnn_config){.type = NNN_AVG, .n = 1}),
         yac_interp_method_fixed_new(1337),
-       NULL}};
+        NULL},
+       {yac_interp_method_file_new(
+          sum_weight_file_name, -1, "src_grid", "tgt_grid"),
+        yac_interp_method_fixed_new(1337),
+        NULL}};
 
     for (size_t method_stack_index = 0;
          method_stack_index < num_method_stacks; ++method_stack_index) {
@@ -281,7 +320,7 @@ int main(int argc, char *argv[]) {
           // check interpolation results
           //----------------------------
 
-          double ref_target_data[2][4*7] =
+          double ref_target_data[3][4*7] =
             {{3.5,4.5,5.5,6.5,7.5,1337,1337,
               9.5,10.5,11.5,12.5,13.5,1337,1337,
               15.5,16.5,17.5,18.5,19.5,1337,1337,
@@ -289,7 +328,11 @@ int main(int argc, char *argv[]) {
              {7,8,9,10,11,11,11,
               13,14,15,16,17,17,17,
               19,20,21,22,23,23,23,
-              25,26,27,28,29,29,29}};
+              25,26,27,28,29,29,29},
+             {14,18,22,26,30,1337,1337,
+              38,42,46,50,54,1337,1337,
+              62,66,70,74,78,1337,1337,
+              86,90,94,98,102,1337,1337}};
 
           for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
             if (tgt_grid_data->core_vertex_mask[i]) {
@@ -318,6 +361,8 @@ int main(int argc, char *argv[]) {
 
       if (comm_rank == 0) unlink(weight_file_out);
     }
+
+    if (comm_rank == 0) unlink(sum_weight_file_name);
 
     yac_interp_grid_delete(interp_grid);
   }
