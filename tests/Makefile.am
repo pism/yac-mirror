@@ -53,6 +53,7 @@ test_SCRIPTS_ =                                             \
         test_interp_weights_parallel.sh                     \
         test_dummy_coupling.sh                              \
         test_dummy_coupling_c.sh                            \
+        test_dummy_coupling2_c.sh                           \
         test_interpolation_parallel1.sh                     \
         test_interpolation_parallel2.sh                     \
         test_interpolation_parallel3.sh                     \
@@ -101,7 +102,8 @@ check_PROGRAMS +=                      \
         test_couple_config_parallel3.x \
         test_couple_config_parallel4.x \
         test_dummy_coupling.x          \
-        test_dummy_coupling_c.x
+        test_dummy_coupling_c.x        \
+        test_dummy_coupling2_c.x
 endif
 
 if TEST_NETCDF
@@ -210,6 +212,9 @@ test_def_points_x_LDADD = $(FCLDADD)
 test_def_points_x_SOURCES = test_def_points.f90 utest.f90 test_macros.inc
 
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c test_common.c test_common.h
+
+test_dummy_coupling2_c_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_dummy_coupling2_c_x_SOURCES = test_dummy_coupling2_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling_x_LDADD = $(FCLDADD)
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc

@@ -27,6 +27,7 @@
 !!
 !!  - yac_fput
 !!  - yac_fget
+!!  - yac_fexchange
 !!
 !!  - yac_fget_local_comm
 !!  - \ref yac_fget_pair_rootcomm
@@ -1233,6 +1234,248 @@ module mo_yac_finterface
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
      end subroutine yac_cget
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for exchanging coupling fields
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fexchange
+
+     subroutine yac_fexchange_r4 ( send_field_id,       &
+          &                        recv_field_id,       &
+          &                        send_nbr_hor_points, &
+          &                        send_nbr_pointsets,  &
+          &                        recv_nbr_hor_points, &
+          &                        collection_size,     &
+          &                        send_field,          &
+          &                        recv_field,          &
+          &                        send_info,           &
+          &                        recv_info,           &
+          &                        ierror )
+     
+       integer, intent (in)  :: send_field_id       !< [IN] field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] field identifier
+       integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+       integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+       integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                           send_nbr_pointsets,  &
+                                           collection_size)
+                                                    !< [IN] returned send field
+       real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_r4
+
+     subroutine yac_fexchange_r4_ptr ( send_field_id,      &
+          &                            recv_field_id,      &
+          &                            send_nbr_pointsets, &
+          &                            collection_size,    &
+          &                            send_field,         &
+          &                            recv_field,         &
+          &                            send_info,          &
+          &                            recv_info,          &
+          &                            ierror )
+
+       import :: yac_r4_ptr
+     
+       integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       type(yac_r4_ptr), intent (in) ::                        &
+                                send_field(send_nbr_pointsets, &
+                                           collection_size)
+                                                    !< [IN] returned send field
+       type(yac_r4_ptr)      :: recv_field(collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_r4_ptr
+
+     subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
+          &                                        recv_field_id,       &
+          &                                        send_nbr_hor_points, &
+          &                                        recv_nbr_hor_points, &
+          &                                        collection_size,     &
+          &                                        send_field,          &
+          &                                        recv_field,          &
+          &                                        send_info,           &
+          &                                        recv_info,           &
+          &                                        ierror )
+     
+       integer, intent (in)  :: send_field_id        !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id        !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points  !< [IN] number of horizontal send points
+       integer, intent (in)  :: recv_nbr_hor_points  !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size      !< [IN] number of vertical level or bundles
+       real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                           collection_size)
+                                                     !< [IN] returned send field
+       real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                     !< [INOUT] returned recv field
+       integer, intent (out) :: send_info            !< [OUT] returned send info
+       integer, intent (out) :: recv_info            !< [OUT] returned recv info
+       integer, intent (out) :: ierror               !< [OUT] returned error
+
+     end subroutine yac_fexchange_single_pointset_r4
+
+     subroutine yac_fexchange_r8 ( send_field_id,       &
+          &                        recv_field_id,       &
+          &                        send_nbr_hor_points, &
+          &                        send_nbr_pointsets,  &
+          &                        recv_nbr_hor_points, &
+          &                        collection_size,     &
+          &                        send_field,          &
+          &                        recv_field,          &
+          &                        send_info,           &
+          &                        recv_info,           &
+          &                        ierror )
+
+       integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+       integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+       integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: &
+                                send_field(send_nbr_hor_points, &
+                                           send_nbr_pointsets,  &
+                                           collection_size)
+                                                    !< [IN] returned send field
+       double precision, intent (inout):: &
+                                recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_r8
+
+     subroutine yac_fexchange_r8_ptr ( send_field_id,      &
+          &                            recv_field_id,      &
+          &                            send_nbr_pointsets, &
+          &                            collection_size,    &
+          &                            send_field,         &
+          &                            recv_field,         &
+          &                            send_info,          &
+          &                            recv_info,          &
+          &                            ierror )
+
+       import :: yac_r8_ptr
+     
+       integer, intent (in)  :: send_field_id      !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id      !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_pointsets !< [IN] number of send point sets
+       integer, intent (in)  :: collection_size    !< [IN] number of vertical level or bundles
+       type(yac_r8_ptr), intent (in) ::                        &
+                                send_field(send_nbr_pointsets, &
+                                           collection_size)
+                                                   !< [IN] returned send field
+       type(yac_r8_ptr)      :: recv_field(collection_size)
+                                                   !< [OUT] returned recv field
+       integer, intent (out) :: send_info          !< [OUT] returned send info
+       integer, intent (out) :: recv_info          !< [OUT] returned recv info
+       integer, intent (out) :: ierror             !< [OUT] returned error
+
+     end subroutine yac_fexchange_r8_ptr
+
+     subroutine yac_fexchange_single_pointset_r8 ( send_field_id,       &
+          &                                        recv_field_id,       &
+          &                                        send_nbr_hor_points, &
+          &                                        recv_nbr_hor_points, &
+          &                                        collection_size,     &
+          &                                        send_field,          &
+          &                                        recv_field,          &
+          &                                        send_info,           &
+          &                                        recv_info,           &
+          &                                        ierror )
+     
+       integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+       integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       double precision, intent (in) ::                         &
+                                send_field(send_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [IN] returned send field
+       double precision, intent (inout)::                       &
+                                recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_single_pointset_r8
+
+  end interface yac_fexchange
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+
+     subroutine yac_cexchange_ ( send_field_id,   &
+                                 recv_field_id,   &
+                                 collection_size, &
+                                 send_field,      &
+                                 recv_field,      &
+                                 send_info,       &
+                                 recv_info,       &
+                            ierror ) bind ( c, name='yac_cexchange_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: send_field_id   !< [IN] send point identifier
+       integer ( kind=c_int ), value :: recv_field_id   !< [IN] recv point identifier
+       integer ( kind=c_int ), value :: collection_size !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: send_field(*)   !< [IN] returned send field handle
+       real    ( kind=c_double )     :: recv_field(*)   !< [OUT] returned recv field
+       integer ( kind=c_int )        :: send_info       !< [OUT] returned send info argument
+       integer ( kind=c_int )        :: recv_info       !< [OUT] returned recv info argument
+       integer ( kind=c_int )        :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_cexchange_
+
+  end interface
+
+  interface
+
+     subroutine yac_cexchange_ptr_ ( send_field_id,   &
+                                     recv_field_id,   &
+                                     collection_size, &
+                                     send_field,      &
+                                     recv_field,      &
+                                     send_info,       &
+                                     recv_info,       &
+                                     ierror ) bind ( c, name='yac_cexchange_ptr_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: send_field_id   !< [IN] send point identifier
+       integer ( kind=c_int ), value :: recv_field_id   !< [IN] recv point identifier
+       integer ( kind=c_int ), value :: collection_size !< [IN] number of vertical level or bundles
+       type(c_ptr)                   :: send_field(*)   !< [IN] returned send field handle
+       type(c_ptr)                   :: recv_field(*)   !< [OUT] returned recv field handle
+       integer ( kind=c_int )        :: send_info       !< [OUT] returned send info argument
+       integer ( kind=c_int )        :: recv_info       !< [OUT] returned recv info argument
+       integer ( kind=c_int )        :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_cexchange_ptr_
 
   end interface
 

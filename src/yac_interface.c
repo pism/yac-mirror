@@ -598,20 +598,16 @@ void yac_cdef_field ( char const * name,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cget_ ( int const field_id,
-                 int const collection_size,
-                 double *recv_field,   // recv_field[collection_size][Points]
-                 int    *info,
-                 int    *ierr ) {
-
-
-  /* Needed to transfer from Fortran data structure to C */
+static double ** get_recv_field_pointers(
+  int const field_id,
+  int const collection_size,
+  double *recv_field) { // recv_field[collection_size][Points]
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_coupling_field_get_num_interp_fields(cpl_field) != 1)
     yac_internal_abort_message(
-      "ERROR(yac_cget_): invalid number of interpolation fields "
+      "ERROR(get_recv_field_pointers): invalid number of interpolation fields "
       "(should be one)", __FILE__, __LINE__);
 
   enum yac_location location =
@@ -626,6 +622,20 @@ void yac_cget_ ( int const field_id,
     recv_field += num_points;
   }
 
+  return recv_field_;
+}
+
+void yac_cget_ ( int const field_id,
+                 int const collection_size,
+                 double *recv_field,   // recv_field[collection_size][Points]
+                 int    *info,
+                 int    *ierr ) {
+
+
+  /* Needed to transfer from Fortran data structure to C */
+  double ** recv_field_ =
+    get_recv_field_pointers(field_id, collection_size, recv_field);
+
   yac_cget ( field_id, collection_size, recv_field_, info, ierr );
 
   free(recv_field_);
@@ -633,11 +643,8 @@ void yac_cget_ ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cget ( int const field_id,
-                int collection_size,
-                double ** recv_field, // recv_field[collection_size][Points]
-                int    *info,
-                int    *ierr ) {
+static struct interpolation * yac_cget_pre_processing(
+  int const field_id, int collection_size, int *info, int *ierr) {
 
   *ierr = -1;
   *info = NONE;
@@ -649,7 +656,8 @@ void yac_cget ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET) return;
+  if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
+    return NULL;
 
   /* --------------------------------------------------------------------
      Check for restart and coupling events
@@ -677,7 +685,7 @@ void yac_cget ( int const field_id,
       *info = action;
       *ierr = 0;
 
-      return;
+      return  NULL;
   }
 
   /* --------------------------------------------------------------------
@@ -688,7 +696,7 @@ void yac_cget ( int const field_id,
     *info = action;
     *ierr = 0;
 
-    return;
+    return NULL;
   }
 
   if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
@@ -697,29 +705,31 @@ void yac_cget ( int const field_id,
 
   if ( action == RESTART ) action = GET_FOR_RESTART;
 
-  struct interpolation * interpolation =
-    yac_get_coupling_field_get_op_interpolation(cpl_field);
-
-  yac_interpolation_execute_get(interpolation, recv_field);
-
   *info = action;
   *ierr = 0;
 
-  return;
+  return yac_get_coupling_field_get_op_interpolation(cpl_field);
+}
+
+void yac_cget ( int const field_id,
+                int collection_size,
+                double ** recv_field, // recv_field[collection_size][Points]
+                int    *info,
+                int    *ierr ) {
+
+  struct interpolation * interpolation =
+    yac_cget_pre_processing(field_id, collection_size, info, ierr);
+
+  if ((*ierr == 0) && (interpolation != NULL))
+    yac_interpolation_execute_get(interpolation, recv_field);
 }
 
 /* ---------------------------------------------------------------------- */
 
-
-void yac_cput_ ( int const field_id,
-                 int const collection_size,
-                 double *send_field,   // send_field[collection_size]
-                                       //           [nPointSets]
-                                       //           [Points]
-                 int    *info,
-                 int    *ierr ) {
-
-  /* Needed to transfer from Fortran data structure to C */
+static double *** get_send_field_pointers(
+  int const field_id,
+  int const collection_size,
+  double *send_field) { // send_field[collection_size][nPointSets][Points]
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
@@ -747,25 +757,35 @@ void yac_cput_ ( int const field_id,
       send_field += num_points[j];
     }
   }
+  free(num_points);
+
+  return send_field_;
+}
+
+void yac_cput_ ( int const field_id,
+                 int const collection_size,
+                 double *send_field,   // send_field[collection_size]
+                                       //           [nPointSets]
+                                       //           [Points]
+                 int    *info,
+                 int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_ =
+    get_send_field_pointers(field_id, collection_size, send_field);
 
   yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
   for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
   free(send_field_);
-  free(num_points);
 }
 
 /* ---------------------------------------------------------------------- */
 
-
-void yac_cput_ptr_ ( int const field_id,
-                     int const collection_size,
-                     double ** send_field,   // send_field[collection_size *
-                                             //            nPointSets][Points]
-                     int    *info,
-                     int    *ierr ) {
-
-  /* Needed to transfer from Fortran data structure to C */
+static double *** get_send_field_pointers_ptr_(
+  int const field_id,
+  int const collection_size,
+  double **send_field) { // send_field[collection_size*nPointSets][Points]
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
@@ -789,21 +809,155 @@ void yac_cput_ptr_ ( int const field_id,
     for (size_t j = 0; j < num_interp_fields; ++j, ++k)
       send_field_[i][j] = send_field[k];
   }
+  free(num_points);
+
+  return send_field_;
+}
+
+void yac_cput_ptr_ ( int const field_id,
+                     int const collection_size,
+                     double ** send_field,   // send_field[collection_size *
+                                             //            nPointSets][Points]
+                     int    *info,
+                     int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_ =
+    get_send_field_pointers_ptr_(field_id, collection_size, send_field);
 
   yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
   for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
   free(send_field_);
-  free(num_points);
-
 }
 
 /* ---------------------------------------------------------------------- */
 
+static struct interpolation * yac_cput_pre_processing(
+  struct coupling_field * cpl_field, unsigned put_idx,
+  int const collection_size, double *** send_field,
+  double **** send_field_acc_, int *info, int *ierr) {
+
+  *ierr = 0;
+
+  /* ------------------------------------------------------------------
+     Check for restart and coupling events
+     ------------------------------------------------------------------ */
+  int event_id = yac_get_coupling_field_put_op_event_id(cpl_field, put_idx);
+  int action = yac_event_check(event_id);
+  *info = action;
+
+  /* ------------------------------------------------------------------
+     add one model time step (as provided in coupling.xml) to the current event date
+     ------------------------------------------------------------------ */
+  yac_event_update(event_id);
+
+  /* ------------------------------------------------------------------
+     return in case we are already beyond the end of the run
+     ------------------------------------------------------------------ */
+  if (action == OUT_OF_BOUND) {
+
+    fprintf(stderr, "WARNING: put action is beyond end of run date!\n");
+    fprintf(stdout, "WARNING: put action is beyond end of run date!\n");
+    *send_field_acc_ = NULL;
+    return NULL;
+  }
+
+  /* ------------------------------------------------------------------
+     start actions
+     ------------------------------------------------------------------ */
+  int time_operation = yac_get_event_time_operation(event_id);
+  if ( action == NONE && time_operation == INSTANT ) return NULL;
+
+  /* ------------------------------------------------------------------
+     If it is time for restart, set appropriate flags and continue
+     ------------------------------------------------------------------ */
+
+  if ( action == RESTART ) {
+    *info = PUT_FOR_RESTART;
+  }
+
+  /* ------------------------------------------------------------------
+     First deal with instant sends
+     ------------------------------------------------------------------ */
+
+  if ( time_operation == INSTANT ) {
+    *info = COUPLING;
+    *send_field_acc_ = NULL;
+    return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
+  }
+
+  /* ------------------------------------------------------------------
+     Accumulation & Averaging
+     ------------------------------------------------------------------ */
+
+  /* accumulate data */
+
+  double *** send_field_acc =
+    yac_get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
+  *send_field_acc_ = send_field_acc;
+
+  int time_accumulation_count =
+    yac_get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
+  time_accumulation_count++;
+
+  size_t num_interp_fields =
+    yac_coupling_field_get_num_interp_fields(cpl_field);
+
+  for (int h = 0; h < collection_size; h++) {
+    for (size_t i = 0; i < num_interp_fields; i++) {
+      size_t num_points =
+        yac_coupling_field_get_data_size(
+          cpl_field,
+          yac_coupling_field_get_interp_fields(cpl_field)[i].location);
+      memcpy(
+        send_field_acc[h][i], send_field[h][i],
+        num_points * sizeof(***(send_field)));
+    }
+  }
+
+/* --------------------------------------------------------------------
+   Check whether we have to perform the coupling in this call
+   -------------------------------------------------------------------- */
+
+  if (action == NONE) {
+    yac_set_coupling_field_put_op_time_accumulation_count(
+      cpl_field, put_idx, time_accumulation_count);
+    return NULL;
+  }
+
+/* --------------------------------------------------------------------
+   Average data if required
+   -------------------------------------------------------------------- */
+
+  if ( time_operation == TIME_AVERAGE ) {
+    double weight = 1.0 / (double)time_accumulation_count;
+
+    for (int h = 0; h < collection_size; ++h) {
+      for (size_t i = 0; i < num_interp_fields; i++) {
+        size_t num_points =
+          yac_coupling_field_get_data_size(
+            cpl_field,
+            yac_coupling_field_get_interp_fields(cpl_field)[i].location);
+        for (size_t j = 0; j < num_points; j++) {
+          send_field_acc[h][i][j] *= weight;
+        }
+      }
+    }
+  }
+
+/* --------------------------------------------------------------------
+   return interpolation
+   -------------------------------------------------------------------- */
+
+  *info = COUPLING;
+  return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
+}
+
 void yac_cput ( int const field_id,
                 int const collection_size,
                 double *** const send_field,   // send_field[collection_size]
-                                        //           [nPointSets][Points]
+                                               //           [nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
 
@@ -815,13 +969,11 @@ void yac_cput ( int const field_id,
                              "Coupling is not possible.", __FILE__, __LINE__);
 #endif
 
-  static int action;
-
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
-  size_t num_interp_fields =
-    yac_coupling_field_get_num_interp_fields(cpl_field);
-  unsigned * num_points = NULL;
+  if (collection_size != yac_get_coupling_field_collection_size(cpl_field))
+    yac_internal_abort_message(
+      "ERROR: collection size does not match with xml.", __FILE__, __LINE__);
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
@@ -829,152 +981,122 @@ void yac_cput ( int const field_id,
   for (unsigned put_idx = 0;
        put_idx < yac_get_coupling_field_num_puts(cpl_field); ++put_idx) {
 
-    /* ------------------------------------------------------------------
-       Check for restart and coupling events
-       ------------------------------------------------------------------ */
+    int curr_action;
+    int curr_ierr;
+    double *** send_field_acc;
+    struct interpolation * interpolation =
+      yac_cput_pre_processing(
+        cpl_field, put_idx, collection_size, send_field,
+        &send_field_acc, &curr_action, &curr_ierr);
 
-    int event_id = yac_get_coupling_field_put_op_event_id(cpl_field, put_idx);
-
-    action = yac_event_check ( event_id );
-
-    /* ------------------------------------------------------------------
-       add one model time step (as provided in coupling.xml) to the current event date
-       ------------------------------------------------------------------ */
-
-    yac_event_update ( event_id );
+    *info = MAX(*info, curr_action);
+    *ierr = MAX(*ierr, curr_ierr);
 
     /* ------------------------------------------------------------------
        return in case we are already beyond the end of the run
        ------------------------------------------------------------------ */
-
-    if ( action == OUT_OF_BOUND ) {
-
-        fprintf (stderr, "WARNING: put action is beyond end of run date!\n");
-        fprintf (stdout, "WARNING: put action is beyond end of run date!\n");
-
-        *info = action;
-        *ierr = 0;
-
-        return;
+    if (curr_action == OUT_OF_BOUND) {
+      *info = curr_action;
+      return;
     }
 
     /* ------------------------------------------------------------------
-       start actions
+       in case there is nothing to be done for the current put
        ------------------------------------------------------------------ */
-
-    int time_operation = yac_get_event_time_operation(event_id);
-
-    if ( action == NONE && time_operation == INSTANT ) continue;
+    if (curr_action == NONE) continue;
 
     /* ------------------------------------------------------------------
-       If it is time for restart, set appropriate flags and continue
-       ------------------------------------------------------------------ */
+       in case we are supposed to couple
+       ------------------------------------------------------------------ */    
+    if (curr_action == COUPLING) {
+      double *** send_field_ptr =
+        (send_field_acc == NULL)?send_field:send_field_acc;
+      yac_interpolation_execute_put(interpolation, send_field_ptr);
 
-    if ( action == RESTART ) {
-      *info = MAX (*info, PUT_FOR_RESTART);
-      *ierr = 0;
-    }
+      if (send_field_acc != NULL) {
 
-    struct interpolation * interpolation =
-      yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
-
-    if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
-      yac_internal_abort_message(
-        "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
-
-    /* ------------------------------------------------------------------
-       First deal with instant sends
-       ------------------------------------------------------------------ */
-
-    if ( time_operation == INSTANT ) {
-
-      yac_interpolation_execute_put ( interpolation, send_field );
-
-      *info = MAX (*info, COUPLING);
-      *ierr = 0;
-
+        /* --------------------------------------------------------------------
+           Initialise memory for the next accumulation
+           -------------------------------------------------------------------- */
+        yac_init_coupling_field_put_op_send_field_acc(cpl_field, put_idx, 0.0);
+        yac_set_coupling_field_put_op_time_accumulation_count(
+          cpl_field, put_idx, 0);
+      }
       continue;
     }
-
-    /* ------------------------------------------------------------------
-       Accumulation & Averaging
-       ------------------------------------------------------------------ */
-
-    /* prepare for accumulation */
-
-    if (num_points == NULL) {
-
-      num_points = xmalloc(num_interp_fields * sizeof(*num_points));
-
-      for (size_t i = 0; i < num_interp_fields; i++)
-        num_points[i] =
-          yac_coupling_field_get_data_size(
-            cpl_field,
-            yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-    }
-
-    /* accumulate data */
-
-    double *** send_field_acc =
-      yac_get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
-
-    int time_accumulation_count =
-      yac_get_coupling_field_put_op_time_accumulation_count(
-        cpl_field, put_idx);
-
-    time_accumulation_count++;
-
-    for (int h = 0; h < collection_size; h++)
-      for (size_t i = 0; i < num_interp_fields; i++)
-        for (size_t j = 0; j < num_points[i]; j++ )
-          send_field_acc[h][i][j] += send_field[h][i][j];
-
-  /* --------------------------------------------------------------------
-     Check whether we have to perform the coupling in this call
-     -------------------------------------------------------------------- */
-
-    if ( action == NONE ) {
-      yac_set_coupling_field_put_op_time_accumulation_count(
-        cpl_field, put_idx, time_accumulation_count);
-      continue;
-    }
-
-  /* --------------------------------------------------------------------
-     Average data if required
-     -------------------------------------------------------------------- */
-
-    if ( time_operation == TIME_AVERAGE ) {
-      double weight = 1.0 / time_accumulation_count;
-
-      for (int h = 0; h < collection_size; ++h)
-        for (size_t i = 0; i < num_interp_fields; i++)
-          for (size_t j = 0; j < num_points[i]; j++)
-            send_field_acc[h][i][j] *= weight;
-    }
-
-  /* --------------------------------------------------------------------
-     Apply interpolation and send away
-     -------------------------------------------------------------------- */
-
-      yac_interpolation_execute_put ( interpolation, send_field_acc );
-
-      *info = MAX (*info, COUPLING);
-
-  /* --------------------------------------------------------------------
-     Initialise memory for the next accumulation
-     -------------------------------------------------------------------- */
-
-    yac_init_coupling_field_put_op_send_field_acc(cpl_field, put_idx, 0.0);
-    yac_set_coupling_field_put_op_time_accumulation_count(
-      cpl_field, put_idx, 0);
-
   }
+}
 
-  free (num_points);
+/* ---------------------------------------------------------------------- */
 
-  *ierr = 0;
 
-  return;
+void yac_cexchange_ ( int const send_field_id,
+                      int const recv_field_id,
+                      int const collection_size,
+                      double *send_field, // send_field[collection_size]
+                                          //           [nPointSets]
+                                          //           [Points]
+                      double *recv_field, // recv_field[collection_size][Points]
+                      int    *send_info,
+                      int    *recv_info,
+                      int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_ =
+    get_send_field_pointers(send_field_id, collection_size, send_field);
+  double ** recv_field_ =
+    get_recv_field_pointers(recv_field_id, collection_size, recv_field);
+
+  yac_cexchange(
+    send_field_id, recv_field_id, collection_size, send_field_, recv_field_,
+    send_info, recv_info, ierr);
+
+  free(recv_field_);
+  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
+  free(send_field_);
+}
+
+/* ---------------------------------------------------------------------- */
+
+
+void yac_cexchange_ptr_ ( int const send_field_id,
+                          int const recv_field_id,
+                          int const collection_size,
+                          double ** send_field, // send_field[collection_size *
+                                                //            nPointSets][Points]
+                          double ** recv_field, // recv_field[collection_size][Points]
+                          int    *send_info,
+                          int    *recv_info,
+                          int    *ierr ) {
+
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_ =
+    get_send_field_pointers_ptr_(send_field_id, collection_size, send_field);
+
+  yac_cexchange(
+    send_field_id, recv_field_id, collection_size, send_field_, recv_field,
+    send_info, recv_info, ierr);
+
+  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
+  free(send_field_);
+
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cexchange ( int const send_field_id,
+                     int const recv_field_id,
+                     int const collection_size,
+                     double *** const send_field, // send_field[collection_size]
+                                                  //           [nPointSets][Points]
+                     double ** recv_field, // recv_field[collection_size][Points]
+                     int    *send_info,
+                     int    *recv_info,
+                     int    *ierr ) {
+
+  yac_cput(send_field_id, collection_size, send_field, send_info, ierr);
+  yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
 }
 
 /* ---------------------------------------------------------------------- */

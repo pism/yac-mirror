@@ -272,22 +272,22 @@ int yac_get_coupling_field_put_op_event_id(struct coupling_field * field,
   return field->exchange_data.put.puts[put_idx].event_id;
 }
 
-struct interpolation *
-yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
-                                            unsigned put_idx) {
+struct interpolation * yac_get_coupling_field_put_op_interpolation(
+  struct coupling_field * field, unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message(
+      "ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message(
+      "ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   return field->exchange_data.put.puts[put_idx].interpolation;
 }
 
-int
-yac_get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
-                                                      unsigned put_idx) {
+int yac_get_coupling_field_put_op_time_accumulation_count(
+  struct coupling_field * field, unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
     yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);

@@ -458,11 +458,92 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] ierror             - returned error
 */
 
-void yac_cput_ptr_ ( int const field_id,
-                     int const collection_size,
-                     double ** send_field,
-                     int    *info,
-                     int    *ierror );
+     void yac_cput_ptr_ ( int const field_id,
+                          int const collection_size,
+                          double ** send_field,
+                          int    *info,
+                          int    *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Exchange of the coupling fields
+
+     @param[in] send_field_id      -
+     @param[in] recv_field_id      -
+     @param[in] collection_size    -
+     @param[in] send_field         - send buffer (all data is stored in one
+                                                  contiguous part of the memory)
+                                     dimensions send_field[collection_size]
+                                                          [nbr_fields]
+                                                          [nbr_points]
+     @param[in] recv_field         - receive buffer (all data is stored in one
+                                                     contiguous part of the memory)
+                                     dimensions: recv_field[collection_size][nbr_points]
+     @param[in] send_info          - returned send info
+     @param[in] recv_info          - returned recv info
+     @param[in] ierror             - returned error
+*/
+
+     void yac_cexchange_ ( int const send_field_id,
+                           int const recv_field_id,
+                           int const collection_size,
+                           double *send_field ,
+                           double *recv_field,
+                           int    *send_info,
+                           int    *recv_info,
+                           int    *ierror );
+
+
+/** Exchange of the coupling fields
+
+     @param[in] send_field_id      -
+     @param[in] recv_field_id      -
+     @param[in] collection_size    -
+     @param[in] send_field         - send buffer
+                                     dimensions send_field[collection_size]
+                                                          [nbr_fields]
+                                                          [nbr_points]
+     @param[in] recv_field         - receive buffer
+                                     dimensions: recv_field[collection_size][nbr_points]
+     @param[in] send_info          - returned send info
+     @param[in] recv_info          - returned recv info
+     @param[in] ierror             - returned error
+*/
+
+     void yac_cexchange ( int const send_field_id,
+                          int const recv_field_id,
+                          int const collection_size,
+                          double *** const send_field,
+                          double ** recv_field,
+                          int *send_info,
+                          int *recv_info,
+                          int *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Sending of the coupling fields
+
+     @param[in] send_field_id      -
+     @param[in] recv_field_id      -
+     @param[in] collection_size    -
+     @param[in] send_field         - send buffer
+                                     dimensions send_field[collection_size * nbr_fields]
+                                                          [nbr_points]
+     @param[in] recv_field         - receive buffer
+                                     dimensions: recv_field[collection_size][nbr_points]
+     @param[in] send_info          - returned send info
+     @param[in] recv_info          - returned recv info
+     @param[in] ierror             - returned error
+*/
+
+     void yac_cexchange_ptr_ ( int const send_field_id,
+                               int const recv_field_id,
+                               int const collection_size,
+                               double ** send_field,
+                               double ** recv_field,
+                               int    *send_info,
+                               int    *recv_info,
+                               int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 

@@ -49,6 +49,7 @@
 !!
 !! - \ref mo_yac_finterface::yac_fput "yac_fput (*)"
 !! - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
+!! - \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
 !!
 !! Query routines
 !!
@@ -1233,6 +1234,304 @@ subroutine yac_fget_r8_ptr ( field_id,         &
      &            ierror )
 
 end subroutine yac_fget_r8_ptr
+
+! ---------------------------------- exchange --------------------------------
+
+subroutine yac_fexchange_r4 ( send_field_id,       &
+     &                        recv_field_id,       &
+     &                        send_nbr_hor_points, &
+     &                        send_nbr_pointsets,  &
+     &                        recv_nbr_hor_points, &
+     &                        collection_size,     &
+     &                        send_field,          &
+     &                        recv_field,          &
+     &                        send_info,           &
+     &                        recv_info,           &
+     &                        ierror )
+
+  use mo_yac_finterface, dummy => yac_fexchange_r4
+
+  integer, intent (in)  :: send_field_id       !< [IN] field identifier
+  integer, intent (in)  :: recv_field_id       !< [IN] field identifier
+  integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+  integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+  integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+  integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+  real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                      send_nbr_pointsets,  &
+                                      collection_size)
+                                               !< [IN] returned send field
+  real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
+                                      collection_size)
+                                               !< [INOUT] returned recv field
+  integer, intent (out) :: send_info           !< [OUT] returned send info
+  integer, intent (out) :: recv_info           !< [OUT] returned recv info
+  integer, intent (out) :: ierror              !< [OUT] returned error
+
+  double precision :: send_buffer(send_nbr_hor_points, &
+                                  send_nbr_pointsets,  &
+                                  collection_size)
+  double precision :: recv_buffer(recv_nbr_hor_points, &
+                                  collection_size)
+
+  send_buffer = DBLE(send_field)
+
+  call yac_cexchange_ ( send_field_id,   &
+     &                  recv_field_id,   &
+     &                  collection_size, &
+     &                  send_buffer,     &
+     &                  recv_buffer,     &
+     &                  send_info,       &
+     &                  recv_info,       &
+     &                  ierror )
+
+  recv_field = REAL(recv_buffer)
+
+end subroutine yac_fexchange_r4
+
+subroutine yac_fexchange_r4_ptr ( send_field_id,      &
+     &                            recv_field_id,      &
+     &                            send_nbr_pointsets, &
+     &                            collection_size,    &
+     &                            send_field,         &
+     &                            recv_field,         &
+     &                            send_info,          &
+     &                            recv_info,          &
+     &                            ierror )
+
+  use mo_yac_finterface, dummy => yac_fexchange_r4_ptr
+
+  integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+  integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+  integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+  integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+  type(yac_r4_ptr), intent (in) ::                        &
+                           send_field(send_nbr_pointsets, &
+                                      collection_size)
+                                               !< [IN] returned send field
+  type(yac_r4_ptr)      :: recv_field(collection_size)
+                                               !< [INOUT] returned recv field
+  integer, intent (out) :: send_info           !< [OUT] returned send info
+  integer, intent (out) :: recv_info           !< [OUT] returned recv info
+  integer, intent (out) :: ierror              !< [OUT] returned error
+
+  integer :: i, j
+  type(yac_r8_ptr) :: send_field_r8(send_nbr_pointsets, collection_size)
+  type(yac_r8_ptr) :: recv_field_r8(collection_size)
+
+  do i = 1, collection_size
+    do j = 1, send_nbr_pointsets
+      allocate(send_field_r8(j, i)%p(SIZE(send_field(j, i)%p)))
+      send_field_r8(j, i)%p = dble(send_field(j, i)%p)
+    end do
+  end do
+  do i = 1, collection_size
+    allocate(recv_field_r8(i)%p(SIZE(recv_field(i)%p)))
+    recv_field_r8(i)%p = dble(recv_field(i)%p)
+  end do
+
+  call yac_fexchange_r8_ptr ( send_field_id,      &
+     &                        recv_field_id,      &
+     &                        send_nbr_pointsets, &
+     &                        collection_size,    &
+     &                        send_field_r8,      &
+     &                        recv_field_r8,      &
+     &                        send_info,          &
+     &                        recv_info,          &
+     &                        ierror )
+
+  do i = 1, collection_size
+    deallocate(recv_field_r8(i)%p)
+  end do
+  do i = 1, collection_size
+    do j = 1, nbr_pointsets
+      deallocate(send_field_r8(j, i)%p)
+    end do
+  end do
+
+end subroutine yac_fexchange_r4_ptr
+
+subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
+     &                                        recv_field_id,       &
+     &                                        send_nbr_hor_points, &
+     &                                        recv_nbr_hor_points, &
+     &                                        collection_size,     &
+     &                                        send_field,          &
+     &                                        recv_field,          &
+     &                                        send_info,           &
+     &                                        recv_info,           &
+     &                                        ierror )
+
+  use mo_yac_finterface, dummy => yac_fexchange_single_pointset_r4
+
+  integer, intent (in)  :: send_field_id        !< [IN] send field identifier
+  integer, intent (in)  :: recv_field_id        !< [IN] recv field identifier
+  integer, intent (in)  :: send_nbr_hor_points  !< [IN] number of horizontal send points
+  integer, intent (in)  :: recv_nbr_hor_points  !< [IN] number of horizontal recv points
+  integer, intent (in)  :: collection_size      !< [IN] number of vertical level or bundles
+  real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                      collection_size)
+                                                !< [IN] returned send field
+  real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
+                                      collection_size)
+                                                !< [INOUT] returned recv field
+  integer, intent (out) :: send_info            !< [OUT] returned send info
+  integer, intent (out) :: recv_info            !< [OUT] returned recv info
+  integer, intent (out) :: ierror               !< [OUT] returned error
+
+  double precision :: send_buffer(send_nbr_hor_points, collection_size)
+  double precision :: recv_buffer(recv_nbr_hor_points, collection_size)
+
+  send_buffer = DBLE(send_field)
+
+  call yac_cexchange_ ( send_field_id,   &
+     &                  recv_field_id,   &
+     &                  collection_size, &
+     &                  send_buffer,     &
+     &                  recv_buffer,     &
+     &                  send_info,       &
+     &                  recv_info,       &
+     &                  ierror )
+
+  recv_field = REAL(recv_buffer)
+
+end subroutine yac_fexchange_single_pointset_r4
+
+subroutine yac_fexchange_r8 ( send_field_id,       &
+     &                        recv_field_id,       &
+     &                        send_nbr_hor_points, &
+     &                        send_nbr_pointsets,  &
+     &                        recv_nbr_hor_points, &
+     &                        collection_size,     &
+     &                        send_field,          &
+     &                        recv_field,          &
+     &                        send_info,           &
+     &                        recv_info,           &
+     &                        ierror )
+
+  use mo_yac_finterface, dummy => yac_fexchange_r8
+
+  integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+  integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+  integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+  integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+  integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+  integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+  double precision, intent (in) ::                         &
+                           send_field(send_nbr_hor_points, &
+                                      send_nbr_pointsets,  &
+                                      collection_size)
+                                               !< [IN] returned send field
+  double precision, intent (inout)::                       &
+                           recv_field(recv_nbr_hor_points, &
+                                      collection_size)
+                                               !< [INOUT] returned recv field
+  integer, intent (out) :: send_info           !< [OUT] returned send info
+  integer, intent (out) :: recv_info           !< [OUT] returned recv info
+  integer, intent (out) :: ierror              !< [OUT] returned error
+
+  call yac_cexchange_ ( send_field_id,   &
+     &                  recv_field_id,   &
+     &                  collection_size, &
+     &                  send_field,      &
+     &                  recv_field,      &
+     &                  send_info,       &
+     &                  recv_info,       &
+     &                  ierror )
+
+end subroutine yac_fexchange_r8
+
+subroutine yac_fexchange_r8_ptr ( send_field_id,      &
+     &                            recv_field_id,      &
+     &                            send_nbr_pointsets, &
+     &                            collection_size,    &
+     &                            send_field,         &
+     &                            recv_field,         &
+     &                            send_info,          &
+     &                            recv_info,          &
+     &                            ierror )
+
+  use mo_yac_finterface, dummy => yac_fexchange_r8_ptr
+  use iso_c_binding, only: c_ptr, c_loc
+
+  integer, intent (in)  :: send_field_id      !< [IN] send field identifier
+  integer, intent (in)  :: recv_field_id      !< [IN] recv field identifier
+  integer, intent (in)  :: send_nbr_pointsets !< [IN] number of send point sets
+  integer, intent (in)  :: collection_size    !< [IN] number of vertical level or bundles
+  type(yac_r8_ptr), intent (in) ::                        &
+                           send_field(send_nbr_pointsets, &
+                                      collection_size)
+                                              !< [IN] returned send field
+  type(yac_r8_ptr)      :: recv_field(collection_size)
+                                              !< [OUT] returned recv field
+  integer, intent (out) :: send_info          !< [OUT] returned send info
+  integer, intent (out) :: recv_info          !< [OUT] returned recv info
+  integer, intent (out) :: ierror             !< [OUT] returned error
+
+  integer :: i, j
+  type(c_ptr) :: send_field_(send_nbr_pointsets, collection_size)
+  type(c_ptr) :: recv_field_(collection_size)
+
+  do i = 1, collection_size
+    do j = 1, send_nbr_pointsets
+      send_field_(j, i) = c_loc(send_field(j, i)%p(1))
+    end do
+  end do
+  do i = 1, collection_size
+    recv_field_(i) = c_loc(recv_field(i)%p(1))
+  end do
+
+  call yac_cexchange_ptr_ ( send_field_id,   &
+     &                      recv_field_id,   &
+     &                      collection_size, &
+     &                      send_field_,     &
+     &                      recv_field_,     &
+     &                      send_info,       &
+     &                      recv_info,       &
+     &                      ierror )
+
+end subroutine yac_fexchange_r8_ptr
+
+subroutine yac_fexchange_single_pointset_r8 ( send_field_id,       &
+     &                                        recv_field_id,       &
+     &                                        send_nbr_hor_points, &
+     &                                        recv_nbr_hor_points, &
+     &                                        collection_size,     &
+     &                                        send_field,          &
+     &                                        recv_field,          &
+     &                                        send_info,           &
+     &                                        recv_info,           &
+     &                                        ierror )
+
+  use mo_yac_finterface, dummy => yac_fexchange_single_pointset_r8
+
+  integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+  integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+  integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+  integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+  integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+  double precision, intent (in) ::                         &
+                           send_field(send_nbr_hor_points, &
+                                      collection_size)
+                                               !< [IN] returned send field
+  double precision, intent (inout)::                       &
+                           recv_field(recv_nbr_hor_points, &
+                                      collection_size)
+                                               !< [INOUT] returned recv field
+  integer, intent (out) :: send_info           !< [OUT] returned send info
+  integer, intent (out) :: recv_info           !< [OUT] returned recv info
+  integer, intent (out) :: ierror              !< [OUT] returned error
+
+  call yac_cexchange_ ( send_field_id,   &
+     &                  recv_field_id,   &
+     &                  collection_size, &
+     &                  send_field,      &
+     &                  recv_field,      &
+     &                  send_info,       &
+     &                  recv_info,       &
+     &                  ierror )
+
+end subroutine yac_fexchange_single_pointset_r8
 
 ! ----------------------------------------------------------------------
 
