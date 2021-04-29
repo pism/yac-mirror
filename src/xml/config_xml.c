@@ -921,6 +921,28 @@ int yac_xml_get_number_of_grids() {
    return no_of_grids;
 }
 
+int yac_xml_grid_name_exists_in_xml(const char * grid_name) {
+   check_init(__LINE__);
+
+   // input string well-formed?
+   if (grid_name == NULL) {
+      return 0;
+   }
+   if (strcmp(grid_name, "") == 0) {
+      return 0;
+   }
+
+   // get xml element with given grid name
+   xmlNodePtr grids_node = get_node_by_name(coupling, GRIDS);
+   xmlNodePtr grid_node =
+    get_child_element_by_attribute(grids_node, ALIAS_NAME, grid_name);
+
+   if (grid_node != NULL) {
+      return 1; // found
+   }
+   return 0; // not found
+}
+
 int yac_xml_grid_id_exists_in_xml(const int grid_id) {
    check_init(__LINE__);
 

@@ -581,6 +581,15 @@ void yac_xml_get_all_transients(yac_xml_transient transients[]);
 int yac_xml_get_number_of_grids();
 
 /**
+ * Checks if \<grids\> element with given \<name\> value exists in
+ * coupling xml.
+ *
+ * @param grid_name   name of grid as specified in element \<grid\>\<name\>
+ * @returns 1 if true, 0 if false
+ */
+int yac_xml_grid_name_exists_in_xml(const char * grid_name);
+
+/**
  * Checks if \<grid\> element with given ID exists in coupling xml.
  *
  * @param grid_id  ID specifying a \<grid\> element
