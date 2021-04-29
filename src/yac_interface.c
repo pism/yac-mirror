@@ -269,6 +269,20 @@ void yac_cget_pair_rootcomm ( MPI_Comm *comm,
 
 void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
+  if (strlen(comp_name) > YAC_MAX_CHARLEN)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_comp): component name is too long "
+      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+  if (!yac_xml_component_name_exists_in_xml(comp_name)) {
+
+    char const err_string_format[] =
+      "ERROR(yac_cdef_comp): component \"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, comp_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
   struct component * component = yac_component_new(comp_name);
 
   *comp_id = yac_pointer_to_unique_id(component);
@@ -299,6 +313,23 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
 void
 yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
+
+  for (int i = 0; i < num_comps; ++i) {
+
+    if (strlen(comp_names[i]) > YAC_MAX_CHARLEN)
+      yac_internal_abort_message(
+        "ERROR(yac_cdef_comp): component name is too long "
+        "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+    if (!yac_xml_component_name_exists_in_xml(comp_names[i])) {
+
+      char const err_string_format[] =
+        "ERROR(yac_cdef_comp): component \"%s\" not in XML configuration file";
+      char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+      sprintf(err_string, err_string_format, comp_names[i]);
+      yac_internal_abort_message(err_string, __FILE__, __LINE__);
+    }
+  }
 
   struct component * components[num_comps];
 
@@ -461,6 +492,23 @@ void yac_cdef_field_mask ( char const * name,
     yac_internal_abort_message(
       "ERROR(yac_cdef_field): no point_ids provided", __FILE__, __LINE__);
 
+  if (strlen(name) > YAC_MAX_CHARLEN)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_field_mask): field name is too long "
+      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+  int global_transient_id =
+    yac_xml_get_transient_id_by_transient_standard_name(name);
+
+  if (global_transient_id == -1) {
+
+    char const err_string_format[] =
+      "ERROR(yac_cdef_field_mask): field \"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   struct interp_field * interp_fields =
     xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
@@ -496,6 +544,27 @@ void yac_cdef_field_mask ( char const * name,
     yac_coupling_field_new(
       name, component_id, grid, interp_fields, num_pointsets);
   free(interp_fields);
+
+  int global_comp_id = yac_get_coupling_field_global_comp_id(cpl_field);
+  int global_grid_id = yac_get_coupling_field_global_grid_id(cpl_field);
+
+  int transient_grid_ref_id =
+    yac_xml_get_transient_grid_ref_id_by_ids(
+      global_comp_id, global_grid_id, global_transient_id);
+
+  if (transient_grid_ref_id == -1) {
+
+    char const err_string_format[] =
+      "ERROR(yac_cdef_field_mask): the component-grid-field combination "
+      "\"%s\"-\"%s\"-\"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + 3 * YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format,
+            yac_component_get_name(
+              yac_get_coupling_field_component(cpl_field)),
+            yac_basic_grid_get_name(
+              yac_coupling_field_get_basic_grid(cpl_field)), name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
 
   *field_id = yac_pointer_to_unique_id(cpl_field);
 
@@ -1114,6 +1183,21 @@ void yac_cdef_grid_reg2d(
         "ERROR(yac_cdef_grid_reg2d): multiple definitions of grid with "
         "identical name", __FILE__, __LINE__);
 
+  if (strlen(grid_name) > YAC_MAX_CHARLEN)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_grid_reg2d): grid name is too long "
+      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+  if (!yac_xml_grid_name_exists_in_xml(grid_name)) {
+
+    char const err_string_format[] =
+      "ERROR(yac_cdef_grid_reg2d): "
+      "grid \"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, grid_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
@@ -1140,6 +1224,21 @@ void yac_cdef_grid_unstruct(
       yac_internal_abort_message(
         "ERROR(yac_cdef_grid_unstruct): multiple definitions of grid with "
         "identical name", __FILE__, __LINE__);
+
+  if (strlen(grid_name) > YAC_MAX_CHARLEN)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_grid_unstruct): grid name is too long "
+      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+  if (!yac_xml_grid_name_exists_in_xml(grid_name)) {
+
+    char const err_string_format[] =
+      "ERROR(yac_cdef_grid_unstruct): "
+      "grid \"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, grid_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
 
   struct yac_basic_grid * grid =
     yac_basic_grid_new(
