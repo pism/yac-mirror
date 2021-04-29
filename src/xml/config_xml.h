@@ -385,6 +385,18 @@ int yac_xml_get_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_index);
 
 /**
+ * Gets the ID of transient_grid_ref element for a given component, grid, and
+ * transient id.
+ *
+ * @param component_id  ID specifying a \<component\> element
+ * @param grid_id       ID specifying a \<grid\> element
+ * @param transient_id  ID specifying a \<transient\> element
+ * @returns value of parameter "id" in \<transient_grid_ref\> element
+ */
+int yac_xml_get_transient_grid_ref_id_by_ids(
+      int component_id, int grid_id, int transient_id);
+
+/**
  * Gets the ID of transient_grid_ref element at given transient_grid_ref_index
  * in component with given ID.
  *

@@ -673,6 +673,55 @@ int yac_xml_get_transient_grid_ref_id(const int component_index,
    return id;
 }
 
+int yac_xml_get_transient_grid_ref_id_by_ids(
+   int component_id, int grid_id, int transient_id) {
+
+   char grid_id_str[64];
+   char transient_id_str[64];
+   snprintf(grid_id_str, sizeof(grid_id_str), "%d", grid_id);
+   snprintf(transient_id_str, sizeof(transient_id_str), "%d", transient_id);
+
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr component_node = get_child_element_by_id_attribute(
+         components_node, component_id);
+   check_component_id(component_node, component_id, __LINE__);
+   xmlNodePtr transient_grid_refs_node =
+      get_node_by_name(component_node, TRANSIENT_GRID_REFS);
+   xmlNodePtr transient_grid_ref_node = transient_grid_refs_node->children;
+   while (transient_grid_ref_node) {
+      if (transient_grid_ref_node->type != XML_ELEMENT_NODE) {
+         transient_grid_ref_node = transient_grid_ref_node->next;
+         continue;
+      }
+      char * curr_grid_id_str =
+        (char *)xmlGetProp(
+           transient_grid_ref_node, (const xmlChar *) GRID_REF);
+      char * curr_transient_id_str =
+        (char *)xmlGetProp(
+           transient_grid_ref_node, (const xmlChar *) TRANSIENT_REF);
+
+      if ((curr_grid_id_str != NULL) &&
+          (curr_transient_id_str != NULL) &&
+          (!strcmp(grid_id_str, curr_grid_id_str)) &&
+          (!strcmp(transient_id_str, curr_transient_id_str))) {
+         char * id_value =
+            (char *) xmlGetProp(transient_grid_ref_node, (const xmlChar *) ID);
+         check_numeric_value(id_value, __LINE__);
+         int id = atoi(id_value);
+         xmlFree(id_value);
+         xmlFree(curr_transient_id_str);
+         xmlFree(curr_grid_id_str);
+         return id;
+      }
+
+      xmlFree(curr_transient_id_str);
+      xmlFree(curr_grid_id_str);
+
+      transient_grid_ref_node = transient_grid_ref_node->next;
+   }
+   return -1;
+}
+
 int yac_xml_get_transient_grid_ref_id_by_component_id(const int component_id,
       const int transient_grid_ref_index) {
    check_init(__LINE__);
