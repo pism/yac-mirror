@@ -58,6 +58,7 @@
 extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
 extern int const YAC_LOCATION_EDGE;
+#define YAC_MAX_CHARLEN (132)
 
 /** \example test_dummy_coupling_c.c
  * This example simulates a whole model setup with three components (ocean,
