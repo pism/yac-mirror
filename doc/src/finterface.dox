@@ -19,6 +19,7 @@
    - \ref yac_fsearch
    - \ref mo_yac_finterface::yac_fput "yac_fput (*)"
    - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
+   - \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
    - \ref yac_cget_pair_rootcomm
    - \ref yac_ffinalize
    - \ref yac_fget_nbr_fields

@@ -19,6 +19,7 @@
    - \ref yac_csearch
    - \ref yac_cput
    - \ref yac_cget
+   - \ref yac_cexchange
    - \ref yac_cfinalize
    - \ref yac_cget_nbr_fields
    - \ref yac_cget_field_ids
