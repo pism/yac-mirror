@@ -101,7 +101,6 @@ typedef enum Yac_xml_calendar {
 } yac_xml_calendar;
 
 
-
 //* init and destroy **********************************************************/
 
 
@@ -465,6 +464,14 @@ int yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id(
  */
 int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id);
+
+/**
+ * Gets the ID of grid referenced by the name of the grid.
+ *
+ * @param grid_name   name of grid as specified in element \<grid\>\<name\>
+ * @returns value of parameter "in" in \<grids\> element
+ */
+int yac_xml_get_grid_id_by_grid_name(const char * grid_name);
 
 /**
  * Gets the ID of yac_xml_grid referenced by transient_grid_ref with given ID in
