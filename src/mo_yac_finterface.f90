@@ -1256,7 +1256,7 @@ module mo_yac_finterface
           &                        send_info,           &
           &                        recv_info,           &
           &                        ierror )
-     
+
        integer, intent (in)  :: send_field_id       !< [IN] field identifier
        integer, intent (in)  :: recv_field_id       !< [IN] field identifier
        integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
@@ -1287,7 +1287,7 @@ module mo_yac_finterface
           &                            ierror )
 
        import :: yac_r4_ptr
-     
+
        integer, intent (in)  :: send_field_id       !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
        integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
@@ -1314,7 +1314,7 @@ module mo_yac_finterface
           &                                        send_info,           &
           &                                        recv_info,           &
           &                                        ierror )
-     
+
        integer, intent (in)  :: send_field_id        !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id        !< [IN] recv field identifier
        integer, intent (in)  :: send_nbr_hor_points  !< [IN] number of horizontal send points
@@ -1376,7 +1376,7 @@ module mo_yac_finterface
           &                            ierror )
 
        import :: yac_r8_ptr
-     
+
        integer, intent (in)  :: send_field_id      !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id      !< [IN] recv field identifier
        integer, intent (in)  :: send_nbr_pointsets !< [IN] number of send point sets
@@ -1403,7 +1403,7 @@ module mo_yac_finterface
           &                                        send_info,           &
           &                                        recv_info,           &
           &                                        ierror )
-     
+
        integer, intent (in)  :: send_field_id       !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
        integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
