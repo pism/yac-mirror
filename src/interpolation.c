@@ -133,6 +133,8 @@ struct interpolation {
 
   int is_source, is_target;
   size_t collection_size;
+
+  int ref_count;
 };
 
 struct interpolation * yac_interpolation_new(size_t collection_size) {
@@ -150,6 +152,8 @@ struct interpolation * yac_interpolation_new(size_t collection_size) {
   interp->is_source = 0;
   interp->is_target = 0;
   interp->collection_size = collection_size;
+
+  interp->ref_count = 1;
 
   return interp;
 }
@@ -1232,9 +1236,16 @@ void yac_interpolation_execute_get(
   }
 }
 
+void yac_interpolation_inc_ref_count(struct interpolation * interpolation) {
+
+  interpolation->ref_count++;
+}
+
 void yac_interpolation_delete(struct interpolation * interp) {
 
   if (interp == NULL) return;
+
+  if(--(interp->ref_count)) return;
 
   if (interp->rsh_wsb_rrf != NULL) {
     xt_request_wait(&(interp->rsh_wsb_rrf->request_results));

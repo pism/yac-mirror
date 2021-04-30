@@ -52,6 +52,8 @@ struct interpolation;
 
 struct interpolation * yac_interpolation_new(size_t collection_size);
 
+void yac_interpolation_inc_ref_count(struct interpolation * interpolation);
+
 void yac_interpolation_add_fixed(
   struct interpolation * interp, double value, size_t count, size_t * pos);
 

@@ -1653,19 +1653,23 @@ static void generate_interpolations(
       int is_source = curr_transient_config->src_interp_config.field != NULL;
       int is_target = curr_transient_config->tgt_interp_config.field != NULL;
 
-      if (is_source)
+      struct interpolation * interp_copy = yac_interpolation_copy(interp);
+
+      if (is_source) {
         yac_set_coupling_field_put_op(
           curr_transient_config->src_interp_config.field,
-          curr_transient_config->src_interp_config.event_id,
-          yac_interpolation_copy(interp));
-      else yac_event_free(curr_transient_config->src_interp_config.event_id);
+          curr_transient_config->src_interp_config.event_id, interp_copy);
+        yac_interpolation_inc_ref_count(interp_copy);
+      } else yac_event_free(curr_transient_config->src_interp_config.event_id);
 
-      if (is_target)
+      if (is_target) {
         yac_set_coupling_field_get_op(
           curr_transient_config->tgt_interp_config.field,
-          curr_transient_config->tgt_interp_config.event_id,
-          yac_interpolation_copy(interp));
-      else yac_event_free(curr_transient_config->tgt_interp_config.event_id);
+          curr_transient_config->tgt_interp_config.event_id, interp_copy);
+        yac_interpolation_inc_ref_count(interp_copy);
+      } else yac_event_free(curr_transient_config->tgt_interp_config.event_id);
+
+      yac_interpolation_delete(interp_copy);
 
     } else {
       yac_event_free(curr_transient_config->src_interp_config.event_id);
