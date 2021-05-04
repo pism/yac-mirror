@@ -88,6 +88,7 @@ YAC_ALLTOALLV_P2P_DEC(int, int)
 YAC_ALLTOALLV_P2P_DEC(yac_int, yac_int)
 YAC_ALLTOALLV_P2P_DEC(uint64, uint64_t)
 YAC_ALLTOALLV_P2P_DEC(packed, void)
+YAC_ALLTOALLV_P2P_DEC(dble, double)
 
 #undef YAC_ALLTOALLV_P2P_DEC
 

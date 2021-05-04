@@ -110,8 +110,8 @@ void yac_interp_grid_get_tgt_points(
     dist_grid, interp_grid->tgt_field, tgt_indices, count);
 }
 
-struct remote_point * yac_interp_grid_get_src_remote_points(
-  struct interp_grid * interp_grid, size_t src_field_idx,
+struct remote_point * yac_interp_grid_get_src_remote_points2(
+  struct interp_grid * interp_grid, enum yac_location location,
   size_t * src_points, size_t count) {
 
   struct dist_grid * dist_grid =
@@ -119,8 +119,16 @@ struct remote_point * yac_interp_grid_get_src_remote_points(
       interp_grid->grid_pair, interp_grid->src_grid_id);
 
   return
-    yac_dist_grid_get_remote_points(
-      dist_grid, interp_grid->src_fields[src_field_idx].location,
+    yac_dist_grid_get_remote_points(dist_grid, location, src_points, count);
+}
+
+struct remote_point * yac_interp_grid_get_src_remote_points(
+  struct interp_grid * interp_grid, size_t src_field_idx,
+  size_t * src_points, size_t count) {
+
+  return
+    yac_interp_grid_get_src_remote_points2(
+      interp_grid, interp_grid->src_fields[src_field_idx].location,
       src_points, count);
 }
 
@@ -514,7 +522,7 @@ void yac_interp_grid_relocate_src_tgt_pairs(
   size_t ** tgt_points, double ** weights, size_t * count) {
 
   yac_dist_grid_pair_relocate_point_pairs(
-    interp_grid->grid_pair, !to_tgt_owner,
+    interp_grid->grid_pair, !to_tgt_owner, 1,
     interp_grid->src_grid_id, src_points,
     interp_grid->src_fields[src_field_idx].location,
     interp_grid->tgt_grid_id, tgt_points,
@@ -538,6 +546,18 @@ void yac_interp_grid_get_tgt_vertex_neighbours(
     interp_grid->grid_pair, interp_grid->tgt_grid_id,
     vertices, count, neigh_vertices, num_neighs_per_vertex,
     interp_grid->tgt_field);
+}
+
+void yac_interp_grid_relocate_src_tgt_pairs_orig(
+  struct interp_grid * interp_grid, int to_tgt_owner,
+  enum yac_location src_location, size_t ** src_points,
+  size_t ** tgt_points, double ** weights, size_t * count) {
+
+  yac_dist_grid_pair_relocate_point_pairs(
+    interp_grid->grid_pair, !to_tgt_owner, 0,
+    interp_grid->src_grid_id, src_points, src_location,
+    interp_grid->tgt_grid_id, tgt_points,
+    interp_grid->tgt_field.location, weights, count);
 }
 
 void yac_interp_grid_delete(struct interp_grid * interp_grid) {

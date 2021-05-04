@@ -81,7 +81,8 @@ static const struct name_type_pair interpolation_methods[] =
    {.name = "check",                 .type = CHECK},
    {.name = "bernstein_bezier",      .type = BERNSTEIN_BEZIER},
    {.name = "radial_basis_function", .type = RADIAL_BASIS_FUNCTION},
-   {.name = "creep",                 .type = CREEP}};
+   {.name = "creep",                 .type = CREEP},
+   {.name = "user_callback",         .type = USER_CALLBACK}};
 static const int num_interpolation_methods =
   sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
 
@@ -437,6 +438,7 @@ static enum yac_interpolation_list get_interpolation_method(
 
   char const * method_name =
     (char const *)xmlGetProp(interpolation_node, (const xmlChar *)"method");
+
   YAC_ASSERT(
     method_name != NULL,
     "ERROR(get_interpolation_method): no \"method\"-string provided")
@@ -774,6 +776,25 @@ static struct yac_interp_stack_config get_interp_stack(
             get_interpolation_parameter_value_int(
               interpolation_node, "creep_distance",
               YAC_DEFAULT_CREEP_DISTANCE);
+          break;
+        }
+        case (USER_CALLBACK):
+        {
+          char const * func_compute_weights_key =
+            (const char *)xmlGetProp(
+              interpolation_node, (const xmlChar *)"func_compute_weights");
+
+          YAC_ASSERT(
+            func_compute_weights_key != NULL,
+            "ERROR: USER_CALLBACK func_compute_weights not provided");
+          YAC_ASSERT(
+            strlen(func_compute_weights_key) < MAX_ROUTINE_NAME_LENGTH,
+            "ERROR: USER_CALLBACK func_compute_weights is too long!")
+          strcpy(
+            config->user_callback.func_compute_weights_key,
+            func_compute_weights_key);
+          xmlFree((void*)func_compute_weights_key);
+
           break;
         }
       }

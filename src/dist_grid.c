@@ -6641,8 +6641,52 @@ void yac_dist_grid_pair_determine_dist_owner(
   };
 }
 
+void yac_dist_grid_pair_determine_orig_owner(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * points, size_t count, enum yac_location location, int * ranks) {
+
+  struct dist_grid * grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+
+  struct remote_point_infos * orig_owners;
+
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_pair_determine_orig_owner): invalid location");
+  switch (location) {
+    default:
+    case(CELL):
+      orig_owners = grid->cell_owners;
+      break;
+    case(CORNER):
+      orig_owners = grid->vertex_owners;
+      break;
+    case(EDGE):
+      orig_owners = grid->edge_owners;
+      break;
+  };
+
+  for (size_t i = 0; i < count; ++i) {
+
+    struct remote_point_infos * curr_orig_owner = orig_owners + points[i];
+
+    int min_rank;
+    int curr_count = curr_orig_owner->count;
+    if (curr_count == 1) {
+      min_rank = curr_orig_owner->data.single.rank;
+    } else {
+      int min_rank = curr_orig_owner->data.multi[0].rank;
+      for (int j = 1; j < curr_count; ++j) {
+        int curr_rank = curr_orig_owner->data.multi[j].rank;
+        if (min_rank > curr_rank) min_rank = curr_rank;
+      }
+    }
+    ranks[i] = min_rank;
+  }
+}
+
 void yac_dist_grid_pair_relocate_point_pairs(
-  struct dist_grid_pair * grid_pair, int a_is_ref,
+  struct dist_grid_pair * grid_pair, int a_is_ref, int to_dist_owner,
   int grid_id_a, size_t ** points_a, enum yac_location location_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
   double ** weights, size_t * count) {
@@ -6655,12 +6699,13 @@ void yac_dist_grid_pair_relocate_point_pairs(
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   // check whether we have to exchange weights
-  int weight_flag_local = (count_ > 0) && (*weights != NULL);
+  int weight_flag_local =
+    (count_ > 0) && (weights != NULL) && (*weights != NULL);
   int weight_flag;
   yac_mpi_call(MPI_Allreduce(&weight_flag_local, &weight_flag, 1,
                              MPI_INT, MPI_MAX, comm), comm);
 
-  // if there are vertices defined locally for the current grid
+  // if there are points defined locally for the current grid
   YAC_ASSERT(
     (count_ <= 0) || weight_flag_local || !weight_flag,
     "ERROR(yac_dist_grid_pair_relocate_point_pairs): weights")
@@ -6672,8 +6717,12 @@ void yac_dist_grid_pair_relocate_point_pairs(
     int grid_id = (a_is_ref)?grid_id_a:grid_id_b;
     size_t * points = (a_is_ref)?*points_a:*points_b;
     enum yac_location location = (a_is_ref)?location_a:location_b;
-    yac_dist_grid_pair_determine_dist_owner(
-      grid_pair, grid_id, points, count_, location, ranks);
+    if (to_dist_owner)
+      yac_dist_grid_pair_determine_dist_owner(
+        grid_pair, grid_id, points, count_, location, ranks);
+    else
+      yac_dist_grid_pair_determine_orig_owner(
+        grid_pair, grid_id, points, count_, location, ranks);
   }
   for (size_t i = 0; i < count_; ++i) reorder_idx[i] = i;
   yac_quicksort_index_int_size_t(ranks, count_, reorder_idx);

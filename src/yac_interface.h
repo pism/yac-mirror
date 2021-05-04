@@ -1637,5 +1637,93 @@ void yac_add_interp_stack_config_check(
 void yac_add_interp_stack_config_creep(
   int interp_stack_config_id, int creep_distance);
 
+/** method signature for weight compuation function used by
+    \ref interp_method_callback
+
+  If the field value of a target point, whose weights have been computed
+  by this routine, is to be computed on the source process at which this
+  routine was called, YAC would use the weights as follows (it is assumed
+  that all required source points are available at this process):
+
+  \code{.c}
+
+  // this routine return an index to a source field value associated to
+  // the provided global id
+  size_t global_id_2_local_idx(int src_field_idx, int global_id);
+
+  [...]
+
+  double tgt_value[collection_size];
+  for (int collection_idx = 0; collection_idx < collection_size;
+       collection_idx)
+    tgt_value[collection_idx] = 0.0;
+
+  // for all source fields
+  for (int src_field_idx = 0; src_field_idx < num_pointsets; ++src_field_idx) {
+
+    for (size_t i = 0; i < result_count[src_field_idx]; ++i) {
+
+      size_t src_field_point_idx =
+        global_id_2_local_idx(
+          src_field_idx, global_results_points[src_field_idx][i]);
+      double weight = result_weights[src_field_idx][src_field_point_idx];
+
+      for (int collection_idx = 0; collection_idx < collection_size;
+           collection_idx) {
+
+        tgt_value[collection_idx] +=
+          src_field[collection_idx][src_field_idx][src_field_point_idx] *
+          weight;
+      }
+    }
+  }
+
+  \endcode
+
+  If one or more source points associated to the global ids return by this
+  routine are not actually available at this process, YAC will ensure that
+  the respective value will be available for the interpolation.
+
+  @param[in]  tgt_coords            3D coordinates of the target point
+  @param[in]  src_cell_id           global id of the source cell matching
+                                    the target point
+  @param[in]  src_cell_idx          (zero based) index of the source
+                                    cell matching the target point
+  @param[out] global_results_points global ids of source points to be used
+                                    for the interpolation of the target point
+  @param[out] result_weights        weights to be used for the interpolation
+                                    of the target point
+  @param[out] result_count          number of source points to be used
+                                    for the interpolation of the target point
+                                    per pointset
+  @param[in]  user_data             user_data pointer provided to
+                                    \ref yac_add_compute_weights_callback
+  @remark The size of the first dimension of the arrays global_results_points,
+          result_weights, and result_count has to be equal to num_pointsets
+          provided to \ref yac_cdef_field or \ref yac_cdef_field_mask that was
+          used to define the field involved in the coupling that is
+          supposed to use this weight computation function.
+  @remark 3D coordinates are for a point of a unit sphere
+*/
+typedef void (*yac_func_compute_weights)(
+  double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
+  int const ** global_results_points, double ** result_weights,
+  size_t * result_count, void * user_data);
+
+/** registers a callback routine for the computation of weights by the
+ *  interpolation method user_callback
+
+     @param[in] compute_weights_callback pointer to a weight computation routine
+     @param[in] user_data                data pointer that will be passed to
+                                         compute_weights_callback
+     @param[in] key                      key for identifing the callback routine
+     @remark the callback has to be set on all source processes taking part in
+             respective coupling
+     @remark the key has to match the one provided in XML configuration file
+*/
+void yac_add_compute_weights_callback(
+  yac_func_compute_weights compute_weights_callback,
+  void * user_data, char const * key);
+
 #endif // YAC_INTERFACE_H
 

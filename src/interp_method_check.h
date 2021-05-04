@@ -113,4 +113,4 @@ void yac_interp_method_check_add_do_search_callback(
 void yac_interp_method_check_get_do_search_callback(
   char const * key, func_do_search * do_search_callback, void ** user_data);
 
-#endif // INTERP_METHOD_FIXED_H
+#endif // INTERP_METHOD_CHECK_H

@@ -596,53 +596,93 @@ static struct interp_weights * generate_interp_weights(
   return weights;
 }
 
-static struct interp_field get_interp_field_from_coupling_field(
-  struct coupling_field * field, MPI_Comm comm) {
+static void get_interp_fields_from_coupling_field(
+  struct coupling_field * field, struct interp_field ** interp_fields ,
+  size_t * num_fields, MPI_Comm comm) {
+
+  struct interp_field * interp_fields_;
+  uint64_t num_fields_;
 
   if (field != NULL) {
 
-    YAC_ASSERT(
-      yac_coupling_field_get_num_interp_fields(field) == 1,
-      "ERROR(get_interp_field_from_coupling_field): unsupported number of "
-      "interpolation fields")
+    num_fields_ = yac_coupling_field_get_num_interp_fields(field);
+    uint64_t global_num_fields;
 
-    struct interp_field interp_field =
-      *(yac_coupling_field_get_interp_fields(field));
-
-    uint64_t data[3] = {(uint64_t)interp_field.location,
-                        (uint64_t)interp_field.coordinates_idx,
-                        (uint64_t)interp_field.masks_idx};
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, data, 3, MPI_UINT64_T, MPI_MIN, comm), comm);
+        &num_fields_, &global_num_fields, 1,
+        MPI_UINT64_T, MPI_MAX, comm), comm);
 
     YAC_ASSERT(
-      data[0] == (uint64_t)(interp_field.location),
-      "ERROR(get_interp_field_from_coupling_field): location mismatch")
-    YAC_ASSERT(
-      data[1] == (uint64_t)(interp_field.coordinates_idx),
-      "ERROR(get_interp_field_from_coupling_field): "
-      "coordinates index mismatch")
-    YAC_ASSERT(
-      data[2] == (uint64_t)(interp_field.masks_idx),
-      "ERROR(get_interp_field_from_coupling_field): masks index mismatch")
+      num_fields_ == global_num_fields,
+      "ERROR(get_interp_fields_from_coupling_field): missmatch in number of"
+      "interpolation fields per coupling field")
 
-    return interp_field;
+    interp_fields_ = xmalloc(num_fields_ * sizeof(*interp_fields_));
+    struct interp_field const * temp_interp_fields =
+      yac_coupling_field_get_interp_fields(field);
+
+    uint64_t data[num_fields_][3];
+
+    for (size_t i = 0; i < num_fields_; ++i) {
+      interp_fields_[i] = temp_interp_fields[i];
+      data[i][0] = (uint64_t)temp_interp_fields[i].location;
+      data[i][1] = (uint64_t)temp_interp_fields[i].coordinates_idx;
+      data[i][2] = (uint64_t)temp_interp_fields[i].masks_idx;
+    }
+
+    yac_mpi_call(
+      MPI_Allreduce(
+        MPI_IN_PLACE, data, 3 * (int)num_fields_,
+        MPI_UINT64_T, MPI_MIN, comm), comm);
+
+    for (size_t i = 0; i < num_fields_; ++i) {
+      YAC_ASSERT(
+        data[i][0] == (uint64_t)(interp_fields_[i].location),
+        "ERROR(get_interp_fields_from_coupling_field): location mismatch")
+      YAC_ASSERT(
+        data[i][1] == (uint64_t)(interp_fields_[i].coordinates_idx),
+        "ERROR(get_interp_fields_from_coupling_field): "
+        "coordinates index mismatch")
+      YAC_ASSERT(
+        data[i][2] == (uint64_t)(interp_fields_[i].masks_idx),
+        "ERROR(get_interp_fields_from_coupling_field): "
+        "masks index mismatch")
+    }
 
   } else {
 
-    uint64_t data[3] = {(uint64_t)LOC_UNDEFINED, UINT64_MAX, UINT64_MAX};
+    num_fields_ = 0;
 
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, data, 3, MPI_UINT64_T, MPI_MIN, comm), comm);
+        MPI_IN_PLACE, &num_fields_, 1,
+        MPI_UINT64_T, MPI_MAX, comm), comm);
 
-    struct interp_field interp_field;
-    interp_field.location = (enum yac_location)data[0];
-    interp_field.coordinates_idx = (size_t)data[1];
-    interp_field.masks_idx = (size_t)data[2];
-    return interp_field;
+    interp_fields_ = xmalloc(num_fields_ * sizeof(*interp_fields_));
+
+    uint64_t data[num_fields_][3];
+
+    for (size_t i = 0; i < num_fields_; ++i) {
+      data[i][0] = (uint64_t)LOC_UNDEFINED;
+      data[i][1] = (uint64_t)UINT64_MAX;
+      data[i][2] = (uint64_t)UINT64_MAX;
+    }
+
+    yac_mpi_call(
+      MPI_Allreduce(
+        MPI_IN_PLACE, data, 3 * (int)num_fields_,
+        MPI_UINT64_T, MPI_MIN, comm), comm);
+
+    for (size_t i = 0; i < num_fields_; ++i) {
+      interp_fields_[i].location = (enum yac_location)data[i][0];
+      interp_fields_[i].coordinates_idx = (size_t)data[i][1];
+      interp_fields_[i].masks_idx = (size_t)data[i][2];
+    }
   }
+
+  *interp_fields = interp_fields_;
+  *num_fields = (size_t)num_fields_;
 }
 
 static void generate_interpolations(struct yac_instance * instance) {
@@ -766,13 +806,17 @@ static void generate_interpolations(struct yac_instance * instance) {
 
       build_flag = 1;
 
-      size_t num_src_fields = 1;
-      struct interp_field const src_fields[1] =
-        {get_interp_field_from_coupling_field(
-           curr_transient_config->src_interp_config.field, comp_pair_comm)};
-      struct interp_field const tgt_field =
-        get_interp_field_from_coupling_field(
-          curr_transient_config->tgt_interp_config.field, comp_pair_comm);
+      struct interp_field * src_fields;
+      size_t num_src_fields;
+      get_interp_fields_from_coupling_field(
+          curr_transient_config->src_interp_config.field,
+          &src_fields, &num_src_fields, comp_pair_comm);
+      struct interp_field * tgt_fields;
+      size_t num_tgt_fields;
+      get_interp_fields_from_coupling_field(
+          curr_transient_config->tgt_interp_config.field,
+          &tgt_fields, &num_tgt_fields, comp_pair_comm);
+
       int src_comp_idx = transient_configs[i].src_comp_idx;
       int src_grid_id =
         yac_couple_config_get_grid_id_by_name(
@@ -783,12 +827,15 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_comp_grid_pair->config[src_comp_idx^1].grid_name);
 
       // check whether source and target field are actually defined
-      field_flag = 1;
+      field_flag = (num_tgt_fields > 0) && (num_src_fields > 0);
       for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
            ++src_field_idx)
         field_flag &=
           src_fields[src_field_idx].location != LOC_UNDEFINED;
-      field_flag &= tgt_field.location != LOC_UNDEFINED;
+
+      for (size_t tgt_field_idx = 0; tgt_field_idx < num_tgt_fields;
+           ++tgt_field_idx)
+        field_flag &= tgt_fields[tgt_field_idx].location != LOC_UNDEFINED;
 
       yac_mpi_call(
         MPI_Allreduce(
@@ -798,12 +845,20 @@ static void generate_interpolations(struct yac_instance * instance) {
       // if source and target field are available, generate interp grid
       if (field_flag) {
 
+        YAC_ASSERT(
+          num_tgt_fields == 1,
+          "ERROR(generate_interpolations): "
+          "only one data field per target field supported")
+
         if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
 
         interp_grid = yac_interp_grid_new(
           dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
-          src_fields, tgt_field);
+          src_fields, *tgt_fields);
       }
+
+      free(tgt_fields);
+      free(src_fields);
     }
 
     // if the current interpolation method stack differes from the previous

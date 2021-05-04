@@ -20,6 +20,7 @@ which in turn consists of a number of interpolation methods.
 - \subpage interp_method_rbf
 - \subpage interp_method_spmap
 - \subpage interp_method_creep
+- \subpage interp_method_callback
 
 */
 
@@ -660,6 +661,43 @@ leads to obvious differences in the interpolation result.
 \code{.xml}
 <interpolation method="creep"
                creep_distance="-1"/>
+\endcode
+
+ */
+
+/**
+ * \page interp_method_callback User callback interpolation
+   \tableofcontents
+
+\section callback_desc Description
+
+This interpolation method allows the user to compute the interpolation
+weight at runtime and provide them to YAC to be used for the coupling.
+
+The interpolation method first searches for matching source cells for all
+target points that have to be interpolated. Afterwards a user provided
+weight computation function (\ref yac_func_compute_weights) is called for all
+of these target points on the processes, which have the required sources
+cell in their local grid data. The weights returned by this function will
+later be used for the interpolation.
+
+The weight computation function is provided through the
+\ref yac_add_compute_weights_callback interface. In addition,
+he can also provide a data pointer, which is later passed to the function.
+
+\section callback_opt Options
+
+- Callback function key
+
+  Key that that was passed to \ref yac_add_compute_weights_callback, which
+  allows YAC to identify the weight computation function to be used.
+
+\section callback_xml XML example
+
+\code{.xml}
+<interpolation method="user_callback"
+               func_compute_weights="compute_weights_callback"/>
+
 \endcode
 
  */

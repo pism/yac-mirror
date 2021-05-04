@@ -59,6 +59,12 @@
 #include "dist_grid_utils.h"
 #include "weight_file_common.h"
 #include "config_xml.h"
+#include "interp_method_callback.h"
+
+static void compute_weights_callback(
+  double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
+  int const ** global_results_points, double ** result_weights,
+  size_t * result_count, void * user_data);
 
 int main (void) {
 
@@ -541,9 +547,10 @@ int main (void) {
           yac_couple_config_xml_new(
             "instance_test_1_9.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
+      int comp_idx = rank >> 1;
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
-        instance, &(component_names[rank >> 1]), 1);
+        instance, &(component_names[comp_idx]), 1);
 
       double coordinates_x[5] = {0.0,1.0,2.0,3.0,4.0};
       double coordinates_y[5] = {0.0,1.0,2.0,3.0,4.0};
@@ -561,7 +568,7 @@ int main (void) {
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
-        yac_basic_grid_new(grid_name[rank>>1], grid_data);
+        yac_basic_grid_new(grid_name[comp_idx], grid_data);
 
       coordinate_pointer cell_middle_points =
         xmalloc(grid_data.num_cells * sizeof(*cell_middle_points));
@@ -611,7 +618,11 @@ int main (void) {
           num_fixed_values, tgt_location, grid_name[0], grid_name[1]);
       }
 
-      size_t const field_count = 15;
+      // register weight computation callback routine
+      if (comp_idx == 0)
+        yac_add_compute_weights_callback(
+          compute_weights_callback, NULL, "compute_weights_callback");
+
       char * field_name[] = {"AVG_ARITHMETIC",
                              "AVG_DIST",
                              "AVG_BARY",
@@ -626,14 +637,27 @@ int main (void) {
                              "CONSERV_DESTAREA",
                              "CONSERV2ND",
                              "USER_FILE",
-                             "CREEP"};
+                             "CREEP",
+                             "USER_CALLBACK"};
+      size_t const field_count = 16;
 
       for (size_t i = 0; i < 9; ++i)
         yac_instance_add_field(
           instance, field_name[i], 0, grid, &(interp_fields[0]), 1);
-      for (size_t i = 9; i < field_count; ++i)
+      for (size_t i = 9; i < 15; ++i)
         yac_instance_add_field(
           instance, field_name[i], 0, grid, &(interp_fields[1]), 1);
+
+      // two source fields and one target field
+      if (comp_idx == 0) {
+        for (size_t i = 15; i < field_count; ++i)
+          yac_instance_add_field(
+            instance, field_name[i], 0, grid, &(interp_fields[0]), 2);
+      } else {
+        for (size_t i = 15; i < field_count; ++i)
+          yac_instance_add_field(
+            instance, field_name[i], 0, grid, &(interp_fields[0]), 1);
+      }
 
       yac_setup_instance(instance);
 
@@ -707,4 +731,16 @@ int main (void) {
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   return TEST_EXIT_CODE;
+}
+
+static void compute_weights_callback(
+  double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
+  int const ** global_results_points, double ** result_weights,
+  size_t * result_count, void * user_data) {
+
+  for (size_t i = 0; i < 2; ++i) {
+    global_results_points[i] = NULL;
+    result_weights[i] = NULL;
+    result_count[i] = 0;
+  }
 }

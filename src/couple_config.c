@@ -64,6 +64,7 @@
 #include "interp_method_file.h"
 #include "interp_method_hcsbb.h"
 #include "interp_method_spmap.h"
+#include "interp_method_callback.h"
 
 struct yac_couple_config * yac_couple_config_new() {
 
@@ -1263,6 +1264,7 @@ static void inline check_interpolation_type(
     (type == USER_FILE) ||
     (type == CHECK) ||
     (type == CREEP) ||
+    (type == USER_CALLBACK) ||
     (type == UNDEFINED),
     "ERROR(%s): invalid interpolation type", routine)
 }
@@ -1293,7 +1295,8 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
     (a->general.type == CHECK) ||
     (a->general.type == BERNSTEIN_BEZIER) ||
     (a->general.type == RADIAL_BASIS_FUNCTION) ||
-    (a->general.type == CREEP),
+    (a->general.type == CREEP) ||
+    (a->general.type == USER_CALLBACK),
     "ERROR(yac_interp_stack_config_entry_compare): invalid interpolation type")
 
   switch(a->general.type) {
@@ -1410,6 +1413,14 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
       return
         (a->creep.creep_distance > b->creep.creep_distance) -
         (a->creep.creep_distance < b->creep.creep_distance);
+    }
+    case (USER_CALLBACK): {
+      int ret;
+      if ((ret = (a->user_callback.func_compute_weights_key == NULL) -
+                 (b->user_callback.func_compute_weights_key == NULL)))
+        return ret;
+      return strcmp(a->user_callback.func_compute_weights_key,
+                    b->user_callback.func_compute_weights_key);
     }
   };
 }
@@ -1545,6 +1556,17 @@ struct interp_method ** yac_interp_stack_config_generate(
         method_stack[i] =
           yac_interp_method_creep_new(
             interp_stack.config[i].creep.creep_distance);
+        break;
+      }
+      case(USER_CALLBACK): {
+        yac_func_compute_weights compute_weights_callback;
+        void * user_data;
+        yac_interp_method_callback_get_compute_weights_callback(
+          interp_stack.config[i].user_callback.func_compute_weights_key,
+          &compute_weights_callback, &user_data);
+
+        method_stack[i] =
+          yac_interp_method_callback_new(compute_weights_callback, user_data);
         break;
       }
     };
@@ -1747,12 +1769,17 @@ static size_t yac_couple_config_get_interp_stack_entry_pack_size(
     case (CHECK):
       return (size_t)int_pack_size + // type
              yac_couple_config_get_string_pack_size(
-               entry->check.constructor_key, comm) +
+               entry->check.constructor_key, comm) + // constructor_key
              yac_couple_config_get_string_pack_size(
-               entry->check.do_search_key, comm);   // weight_type
+               entry->check.do_search_key, comm);    // do_search_key
     case (CREEP):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size;  // creep_distance
+    case (USER_CALLBACK):
+      return (size_t)int_pack_size + // type
+             yac_couple_config_get_string_pack_size(
+               entry->user_callback.func_compute_weights_key, comm);
+               // func_compute_weights_key
   }
 }
 
@@ -2157,6 +2184,12 @@ static void yac_couple_config_pack_interp_stack_entry(
         MPI_Pack(
           &(entry->creep.creep_distance), 1, MPI_INT,
           buffer, buffer_size, position, comm), comm);
+      break;
+    }
+    case (USER_CALLBACK): {
+      yac_couple_config_pack_string(
+        entry->user_callback.func_compute_weights_key,
+        buffer, buffer_size, position, comm);
       break;
     }
   }
@@ -2717,6 +2750,13 @@ static void yac_couple_config_unpack_interp_stack_entry(
           &(entry->creep.creep_distance), 1, MPI_INT, comm), comm);
       break;
     }
+    case (USER_CALLBACK): {
+      yac_couple_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->user_callback.func_compute_weights_key,
+        MAX_ROUTINE_NAME_LENGTH, comm);
+      break;
+    }
   }
 }
 
@@ -3127,3 +3167,19 @@ void yac_interp_stack_config_add_creep(
   entry->creep.creep_distance = creep_distance;
 }
 
+void yac_interp_stack_config_add_user_callback(
+  struct yac_interp_stack_config * interp_stack_config,
+  char * func_compute_weights_key) {
+
+  check_string(
+    func_compute_weights_key, __FILE__, __LINE__,
+    "yac_interp_stack_config_add_user_callback",
+    "func_compute_weights_key");
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->user_callback.type = USER_CALLBACK;
+  strcpy(
+    entry->user_callback.func_compute_weights_key, func_compute_weights_key);
+}

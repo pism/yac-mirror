@@ -366,12 +366,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
          .size = 2},
       (struct yac_interp_stack_config){
          .config =
-           (union yac_interp_stack_config_entry[2])
+           (union yac_interp_stack_config_entry[3])
              {(union yac_interp_stack_config_entry){.creep.type = CREEP,
                                                     .creep.creep_distance = -1.0},
+              (union yac_interp_stack_config_entry){.user_callback.type = USER_CALLBACK,
+                                                    .user_callback.func_compute_weights_key = "compute_weights"},
               (union yac_interp_stack_config_entry){.fixed.type = FIXED_VALUE,
                                                     .fixed.value = -1.0}},
-         .size = 2}}};
+         .size = 3}}};
 
   for (size_t couple_idx = 0; couple_idx < 1; ++couple_idx) {
 
@@ -612,6 +614,7 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
 
   interp_stack = yac_interp_stack_config_new();
   yac_interp_stack_config_add_creep(&interp_stack, -1.0);
+  yac_interp_stack_config_add_user_callback(&interp_stack, "compute_weights");
   yac_interp_stack_config_add_fixed(&interp_stack, -1.0);
 
   yac_couple_config_add_transient_couple(

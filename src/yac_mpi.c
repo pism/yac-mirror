@@ -174,6 +174,17 @@ void yac_alltoallv_packed_p2p(
     (void *)recv_buffer, recvcounts, rdispls, 1, MPI_PACKED, comm);
 }
 
+void yac_alltoallv_dble_p2p(
+  double const * send_buffer, int const * sendcounts, int const * sdispls,
+  double * recv_buffer, int const * recvcounts, int const * rdispls,
+  MPI_Comm comm) {
+
+  yac_alltoallv_p2p(
+    (void const *)send_buffer, sendcounts, sdispls,
+    (void *)recv_buffer, recvcounts, rdispls,
+    sizeof(double), MPI_DOUBLE, comm);
+}
+
 void yac_alltoallv_p2p_group(
   void const * send_buffer, int const * sendcounts, int const * sdispls,
   void * recv_buffer, int const * recvcounts, int const * rdispls,

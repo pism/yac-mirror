@@ -56,6 +56,7 @@
 #include "ensure_array_size.h"
 #include "event.h"
 #include "interpolation.h"
+#include "interp_method_callback.h"
 #include "yac_interface.h"
 #include "utils.h"
 #include "version.h"
@@ -2676,3 +2677,12 @@ void yac_add_interp_stack_config_creep(
   yac_interp_stack_config_add_creep(interp_stack_config, creep_distance);
 }
 
+/* ---------------------------------------------------------------------- */
+
+void yac_add_compute_weights_callback(
+  yac_func_compute_weights compute_weights_callback,
+  void * user_data, char const * key) {
+
+  yac_interp_method_callback_add_compute_weights_callback(
+    compute_weights_callback, user_data, key);
+}

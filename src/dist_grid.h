@@ -436,21 +436,23 @@ void yac_dist_grid_pair_get_aux_grid(
  * This routine relocates point pairs of two grids. If (a_is_ref != 0), this
  * routine will relocate the point pairs such that each process only has pairs
  * with points_a being owned by the respective process.
- * @param[in]    grid_pair  distributed grid pair
- * @param[in]    a_is_ref   determines whether points_a or points_b are
- *                          used as the sorting reference
- * @param[in]    grid_id_a  grid id for the a-part of point pairs
- * @param[inout] points_a   local ids of the a-part of the point pairs
- * @param[in]    location_a location of the a-part of the point pairs
- * @param[in]    grid_id_b  grid id for the b-part of point pairs
- * @param[inout] points_b   local ids of the b-part of the point pairs
- * @param[in]    location_b location of the b-part of the point pairs
- * @param[inout] weights    weights for all point pairs
- * @param[inout] count      number of point pairs before and after this
- *                          routine
+ * @param[in]    grid_pair     distributed grid pair
+ * @param[in]    a_is_ref      determines whether points_a or points_b are
+ *                             used as the sorting reference
+ * @param[in]    to_dist_owner determines whether the sorting is based on
+ *                             the dist or orig owner of the respective points
+ * @param[in]    grid_id_a     grid id for the a-part of point pairs
+ * @param[inout] points_a      local ids of the a-part of the point pairs
+ * @param[in]    location_a    location of the a-part of the point pairs
+ * @param[in]    grid_id_b     grid id for the b-part of point pairs
+ * @param[inout] points_b      local ids of the b-part of the point pairs
+ * @param[in]    location_b    location of the b-part of the point pairs
+ * @param[inout] weights       weights for all point pairs
+ * @param[inout] count         number of point pairs before and after this
+ *                             routine
  */
 void yac_dist_grid_pair_relocate_point_pairs(
-  struct dist_grid_pair * grid_pair, int a_is_ref,
+  struct dist_grid_pair * grid_pair, int a_is_ref, int to_dist_owner,
   int grid_id_a, size_t ** points_a, enum yac_location location_a,
   int grid_id_b, size_t ** points_b, enum yac_location location_b,
   double ** weights, size_t * count);

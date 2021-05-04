@@ -110,6 +110,21 @@ struct remote_point * yac_interp_grid_get_src_remote_points(
 
 /**
  * allocates and returns remote_point informations for a list of selected
+ * source points
+ * @param[in] interp_grid interpolation grid
+ * @param[in] location    location for which the remote point info is requested
+ * @param[in] src_points  local ids of selected source points
+ * @param[in] count       number of entries in src_points
+ * @return remote_point information for the selected source points
+ * @remark the user is responsible for freeing the memory allocated for the
+ *         remote_point information
+ */
+struct remote_point * yac_interp_grid_get_src_remote_points2(
+  struct interp_grid * interp_grid, enum yac_location location,
+  size_t * src_points, size_t count);
+
+/**
+ * allocates and returns remote_point informations for a list of selected
  * target points
  * @param[in] interp_grid   interpolation grid
  * @param[in] tgt_points    local ids of selected target points
@@ -539,6 +554,27 @@ void yac_interp_grid_determine_dist_tgt_owners(
 void yac_interp_grid_get_tgt_vertex_neighbours(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
   size_t ** neigh_vertices, int * num_neighs_per_vertex);
+
+/**
+ * Relocates source-target-point-pairs. The flag "to_tgt_owner" determines
+ * whether the pairs go to the orig owner process of the target or source
+ * points for each pair.
+ * @param[in]    interp_grid  interpolation grid
+ * @param[in]    to_tgt_owner determines whether the pairs go to the dist
+ *                            owner process of the target or source points
+ * @param[in]    src_location location of the 
+ * @param[inout] src_points   local ids of the source-part of the point pairs
+ * @param[inout] tgt_points   local ids of the target-part of the point pairs
+ * @param[inout] weights      weights for all point pairs
+ * @param[inout] count        number of point pairs before and after
+ *                            this routine
+ * @remark if the pointer weights points to NULL on all processes, no weights
+ *         will be exchanged
+ */
+void yac_interp_grid_relocate_src_tgt_pairs_orig(
+  struct interp_grid * interp_grid, int to_tgt_owner,
+  enum yac_location src_location, size_t ** src_points, size_t ** tgt_points,
+  double ** weights, size_t * count);
 
 /**
  * deletes all memory associated with the provided interpolation grid

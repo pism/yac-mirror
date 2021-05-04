@@ -54,6 +54,7 @@ test_SCRIPTS_ =                                        \
         test_interp_grid_parallel.sh                   \
         test_interp_method_parallel.sh                 \
         test_interp_method_avg_parallel.sh             \
+        test_interp_method_callback_parallel.sh        \
         test_interp_method_conserv_parallel.sh         \
         test_interp_method_creep_parallel.sh           \
         test_interp_method_nnn_parallel.sh             \
@@ -179,6 +180,7 @@ check_PROGRAMS +=                             \
         test_interp_method_spmap_parallel.x   \
         test_interp_weights_parallel.x        \
         test_interp_method_conserv_parallel.x \
+        test_interp_method_callback_parallel.x \
         test_interp_method_creep_parallel.x
 
 if TEST_YAXT_FC
@@ -526,6 +528,9 @@ test_interp_method_nnn_parallel2_x_LDADD = $(top_builddir)/contrib/libgridio.a $
 test_interp_method_nnn_parallel2_x_SOURCES = test_interp_method_nnn_parallel2.c tests.c test_common.c test_common.h
 
 test_interp_method_rbf_parallel_x_SOURCES = test_interp_method_rbf_parallel.c tests.c test_common.c test_common.h
+
+test_interp_method_callback_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_interp_method_callback_parallel_x_SOURCES = test_interp_method_callback_parallel.c weight_file_common.h weight_file_common.c tests.c test_common.c test_common.h
 
 test_interp_method_file_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_file_parallel_x_SOURCES = test_interp_method_file_parallel.c weight_file_common.h weight_file_common.c tests.c test_common.c test_common.h

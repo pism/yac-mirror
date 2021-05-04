@@ -93,6 +93,7 @@ enum yac_interpolation_list {
    BERNSTEIN_BEZIER      = 8,
    RADIAL_BASIS_FUNCTION = 9,
    CREEP                 = 10,
+   USER_CALLBACK         = 11,
 };
 
 union yac_interp_stack_config_entry {
@@ -148,6 +149,10 @@ union yac_interp_stack_config_entry {
     enum yac_interpolation_list type;
     int creep_distance;
   } creep;
+  struct {
+    enum yac_interpolation_list type;
+    char func_compute_weights_key[MAX_ROUTINE_NAME_LENGTH];
+  } user_callback;
 };
 
 struct yac_interp_stack_config {
@@ -384,6 +389,9 @@ void yac_interp_stack_config_add_check(
   char * constructor_key, char * do_search_key);
 void yac_interp_stack_config_add_creep(
   struct yac_interp_stack_config * interp_stack_config, int creep_distance);
+void yac_interp_stack_config_add_user_callback(
+  struct yac_interp_stack_config * interp_stack_config,
+  char * func_compute_weights_key);
 
 int yac_interp_stack_config_entry_compare(void const * a, void const * b);
 int yac_interp_stack_config_compare(void const * a, void const * b);

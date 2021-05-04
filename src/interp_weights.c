@@ -608,18 +608,15 @@ void yac_interp_weights_add_wsum_mf(
         curr_num_weights += curr_num_src_per_src_field[j];
       double * curr_weights =
         xmalloc(curr_num_weights * sizeof(*curr_weights));
+      size_t * field_indices =
+        xmalloc(curr_num_weights * sizeof(*field_indices));
 
       stencils[stencils_size].type = WEIGHT_SUM_MF;
       stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
-      stencils[stencils_size].data.weight_sum_mf.field_indices =
-        xmalloc(
-          curr_num_weights *
-          sizeof(*(stencils[stencils_size].data.weight_sum_mf.field_indices)));
+      stencils[stencils_size].data.weight_sum_mf.field_indices = field_indices;
       for (size_t j = 0, l = 0; j < num_src_fields; ++j) {
         size_t curr_num_src = curr_num_src_per_src_field[j];
-        for (size_t k = 0; k < curr_num_src; ++k, ++l) {
-          stencils[stencils_size].data.weight_sum_mf.field_indices[l] = j;
-        }
+        for (size_t k = 0; k < curr_num_src; ++k, ++l) field_indices[l] = j;
       }
       stencils[stencils_size].data.weight_sum_mf.srcs =
         copy_remote_points_mf(curr_srcs_per_field, curr_num_src_per_src_field, num_src_fields);
