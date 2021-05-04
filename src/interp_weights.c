@@ -2102,11 +2102,11 @@ static void yac_interp_weights_redist_w_sum(
                     (xt_redist_get_num_recv_msg(result_redist) > 0);
 
     if (stencil_type == WEIGHT_SUM)
-      yac_interpolation_add_weight_sum_rsh_wsb_rrf(
+      yac_interpolation_add_weight_sum_mvp_at_src(
         interp, &halo_redist, wsum_count, num_src_per_tgt, weights,
         src_field_idx, src_idx, 1, result_redist, is_source, is_target);
     else if (stencil_type == SUM)
-      yac_interpolation_add_sum_rsh_sb_rrf(
+      yac_interpolation_add_sum_at_src(
         interp, &halo_redist, wsum_count, num_src_per_tgt,
         src_field_idx, src_idx, 1, result_redist, is_source, is_target);
     else
@@ -2129,11 +2129,11 @@ static void yac_interp_weights_redist_w_sum(
     }
 
     if (stencil_type == WEIGHT_SUM)
-      yac_interpolation_add_weight_sum_rsh_wsf(
+      yac_interpolation_add_weight_sum_mvp_at_tgt(
         interp, &halo_redist, tgt_orig_pos, wsum_count,
         num_src_per_tgt, weights, src_field_idx, src_idx, 1);
     else if (stencil_type == SUM)
-      yac_interpolation_add_sum_rsh_sf(
+      yac_interpolation_add_sum_at_tgt(
         interp, &halo_redist, tgt_orig_pos, wsum_count,
         num_src_per_tgt, src_field_idx, src_idx, 1);
     else

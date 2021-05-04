@@ -61,40 +61,35 @@ void yac_interpolation_add_direct(
   struct interpolation * interp, Xt_redist redist);
 
 /*
- * add_weight_sum naming convention:
- * rsh : redistribution source halo into halo buffer
- * sb : sum into result buffer
- * rrf : redistribution of results into target field
- * sf : sum directly into target field
+ * The target points consist of the sum of a number of source points. The sum
+ * can be computed on the source or target processes.
  */
-void yac_interpolation_add_sum_rsh_sb_rrf(
+void yac_interpolation_add_sum_at_src(
   struct interpolation * interp, Xt_redist * redist_halo,
   size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist redist_results,
   int is_source, int is_target);
 
-void yac_interpolation_add_sum_rsh_sf(
+void yac_interpolation_add_sum_at_tgt(
   struct interpolation * interp, Xt_redist * redist_src,
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields);
 
 /*
- * add_weight_sum naming convention:
- * rsh : redistribution source halo into halo buffer
- * wsb : weighted sum into result buffer
- * rrf : redistribution of results into target field
- * wsf : weighted sum directly into target field
+ * The target points consist of a weighted sum of a number of source points. The
+ * operation can be expressed as a distributed Matrix-Vector-Product. This
+ * Product can be computed on the source or target processes.
  */
-void yac_interpolation_add_weight_sum_rsh_wsb_rrf(
+void yac_interpolation_add_weight_sum_mvp_at_src(
   struct interpolation * interp, Xt_redist * redist_halo,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist redist_results,
   int is_source, int is_target);
 
-void yac_interpolation_add_weight_sum_rsh_wsf(
+void yac_interpolation_add_weight_sum_mvp_at_tgt(
   struct interpolation * interp, Xt_redist * redist_src,
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
