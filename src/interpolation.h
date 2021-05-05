@@ -85,14 +85,14 @@ void yac_interpolation_add_direct(
  * can be computed on the source or target processes.
  */
 void yac_interpolation_add_sum_at_src(
-  struct interpolation * interp, Xt_redist * redist_halo,
+  struct interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist redist_results,
+  size_t num_src_fields, Xt_redist result_redist,
   int is_source, int is_target);
 
 void yac_interpolation_add_sum_at_tgt(
-  struct interpolation * interp, Xt_redist * redist_src,
+  struct interpolation * interp, Xt_redist * src_redists,
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields);
@@ -103,14 +103,14 @@ void yac_interpolation_add_sum_at_tgt(
  * Product can be computed on the source or target processes.
  */
 void yac_interpolation_add_weight_sum_mvp_at_src(
-  struct interpolation * interp, Xt_redist * redist_halo,
+  struct interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist redist_results,
+  size_t num_src_fields, Xt_redist result_redist,
   int is_source, int is_target);
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
-  struct interpolation * interp, Xt_redist * redist_src,
+  struct interpolation * interp, Xt_redist * src_redists,
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields);

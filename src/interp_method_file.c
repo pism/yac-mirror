@@ -71,8 +71,9 @@ struct interp_method_file {
 };
 
 struct link_data {
-  struct {
+  union {
     yac_int global_id;
+    size_t local_id;
   } src, tgt;
   double weight;
   size_t src_field_idx;
@@ -1221,6 +1222,62 @@ static void redist_weight_file_data(
   free(tgt_global_ids);
 }
 
+static int compare_link_data_field_idx_src(void const *a, void const *b) {
+
+  struct link_data const * link_a = (struct link_data*)a;
+  struct link_data const * link_b = (struct link_data*)b;
+
+  int ret = (link_a->src_field_idx > link_b->src_field_idx) -
+            (link_a->src_field_idx < link_b->src_field_idx);
+
+  if (ret) return ret;
+
+  else return (link_a->src.global_id > link_b->src.global_id) -
+              (link_a->src.global_id < link_b->src.global_id);
+}
+
+// sort links by tgt local id and src ids (SIZE_MAX first; remaining by ascending src ids)
+static int compare_link_data_tgt_src_mask(void const *a, void const *b) {
+
+  struct link_data const * link_a = (struct link_data*)a;
+  struct link_data const * link_b = (struct link_data*)b;
+
+  int ret = (link_a->tgt.local_id > link_b->tgt.local_id) -
+            (link_a->tgt.local_id < link_b->tgt.local_id);
+
+  if (ret) return ret;
+
+  if (link_a->src.local_id == SIZE_MAX) return -1;
+  if (link_b->src.local_id == SIZE_MAX) return 1;
+
+  return (link_a->src.local_id > link_b->src.local_id) -
+         (link_a->src.local_id < link_b->src.local_id);
+}
+
+// sort links by tgt local id, source field index, and src local id
+static int compare_link_data_tgt_src_field_src_id(void const *a, void const *b) {
+
+  struct link_data const * link_a = (struct link_data*)a;
+  struct link_data const * link_b = (struct link_data*)b;
+
+  int ret = (link_a->tgt.local_id > link_b->tgt.local_id) -
+            (link_a->tgt.local_id < link_b->tgt.local_id);
+
+  if (ret) return ret;
+
+  ret = (link_a->src_field_idx > link_b->src_field_idx) -
+        (link_a->src_field_idx < link_b->src_field_idx);
+
+  if (ret) return ret;
+
+  if (link_a->src.local_id == SIZE_MAX) return -1;
+  if (link_b->src.local_id == SIZE_MAX) return 1;
+
+  return (link_a->src.local_id > link_b->src.local_id) -
+         (link_a->src.local_id < link_b->src.local_id);
+}
+
+
 static size_t do_search_file(struct interp_method * method,
                              struct interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
@@ -1255,122 +1312,21 @@ static size_t do_search_file(struct interp_method * method,
 
   // relocates links and fixed to the processes, which require them to
   // interpolate their local target points
+  // (the tgt_points first contain the link-tgt_points, then the fixed-tgt_points,
+  // and followed the non-interpolated tgt_points)
   size_t num_interpolated_points;
   redist_weight_file_data(
     interp_grid, tgt_points, count, &num_interpolated_points,
     &links, &num_links, &fixed, &num_fixed);
 
-  for (size_t i = 0; i < num_links; ++i)
-    YAC_ASSERT(
-      links[i].src_field_idx == 0,
-      "ERROR(do_search_file): src_field_idx != 0 not yet supported")
+  size_t * tgt_points_reorder_idx =
+    xmalloc(num_interpolated_points * sizeof(*tgt_points_reorder_idx));
+  for (size_t i = 0; i < num_interpolated_points; ++i)
+    tgt_points_reorder_idx[i] = i;
 
   size_t num_fixed_tgt = 0;
-  for (size_t i = 0; i < num_fixed; ++i) num_fixed_tgt += fixed[i].num_tgt;
-
-  if (num_links > 0) {
-
-    size_t num_link_tgt = num_interpolated_points - num_fixed_tgt;
-    yac_int * src_global_ids = xmalloc(num_links * sizeof(*src_global_ids));
-
-    // get global source ids
-    for (size_t i = 0; i < num_links; ++i)
-      src_global_ids[i] = links[i].src.global_id;
-
-    size_t * src_local_ids = xmalloc(num_links * sizeof(*src_local_ids));
-
-    // until interp_method_file supports more than one source field,
-    // we set the source field index to 0
-    size_t src_field_idx = 0;
-
-    // get local ids for all source points
-    yac_interp_grid_src_global_to_local(
-      interp_grid, src_field_idx, src_global_ids, num_links, src_local_ids);
-
-    const_int_pointer src_mask =
-      yac_interp_grid_get_src_field_mask(interp_grid, src_field_idx);
-
-    size_t * num_weights_per_tgt =
-      xcalloc(num_link_tgt, sizeof(*num_weights_per_tgt));
-    double * w = xmalloc(num_links * sizeof(*w));
-    size_t * tgt_reorder_idx = xmalloc(count * sizeof(*tgt_reorder_idx));
-    size_t masked_count = 0;
-
-    for (size_t i = 0; i < count; ++i) tgt_reorder_idx[i] = i;
-
-    size_t new_num_link_tgt = 0;
-    size_t new_num_links = 0;
-    for (size_t i = 0, link_idx = 0; i < num_link_tgt; ++i) {
-
-      yac_int curr_tgt_global_id = links[link_idx].tgt.global_id;
-      int mask_flag = 1;
-
-      // check the source mask
-      size_t temp_link_idx = link_idx;
-      while ((temp_link_idx < num_links) &&
-             (links[temp_link_idx].tgt.global_id == curr_tgt_global_id)) {
-
-        if (src_mask != NULL)
-          mask_flag &= src_mask[src_local_ids[temp_link_idx]];
-        ++temp_link_idx;
-      }
-
-      // if any of the source points for the current target point is masked
-      if (!mask_flag) {
-        tgt_reorder_idx[i] = count + masked_count;
-        link_idx = temp_link_idx;
-        ++masked_count;
-        continue;
-      }
-
-      num_weights_per_tgt[new_num_link_tgt] = temp_link_idx - link_idx;
-      for (; link_idx < temp_link_idx; ++link_idx, ++new_num_links) {
-        src_global_ids[new_num_links] = src_global_ids[link_idx];
-        src_local_ids[new_num_links] = src_local_ids[link_idx];
-        w[new_num_links] = links[link_idx].weight;
-      }
-
-      ++new_num_link_tgt;
-    }
-
-    if (masked_count > 0) {
-      yac_quicksort_index_size_t_size_t(tgt_reorder_idx, count, tgt_points);
-      num_interpolated_points -= masked_count;
-      num_links = new_num_links;
-      num_link_tgt = new_num_link_tgt;
-    }
-    free(tgt_reorder_idx);
-
-    struct remote_point * srcs =
-      yac_interp_grid_get_src_remote_points(
-        interp_grid, 0, src_local_ids, num_links);
-
-    struct remote_points tgts = {
-      .data =
-        yac_interp_grid_get_tgt_remote_points(
-          interp_grid, tgt_points, num_link_tgt),
-      .count = num_link_tgt};
-
-    // store weights
-    yac_interp_weights_add_wsum(
-      weights, &tgts, num_weights_per_tgt, srcs, w);
-
-    free(tgts.data);
-    free(srcs);
-    free(w);
-    free(num_weights_per_tgt);
-    free(src_local_ids);
-    free(src_global_ids);
-  } else {
-    // get local ids for all source points
-    // (since this routine is collective for all processes, we have to call
-    // this here if the local process received no links)
-    yac_interp_grid_src_global_to_local(
-      interp_grid, 0, NULL, 0, NULL);
-  }
-  free(links);
-
   if (num_fixed) {
+    for (size_t i = 0; i < num_fixed; ++i) num_fixed_tgt += fixed[i].num_tgt;
 
     size_t tgt_points_offset = num_interpolated_points - num_fixed_tgt;
 
@@ -1388,9 +1344,205 @@ static size_t do_search_file(struct interp_method * method,
     }
     free(fixed->tgt);
   }
-  free(fixed);
+  free(fixed);  
 
-  return num_interpolated_points;
+  size_t num_link_tgt = 0;
+  if (num_links > 0) {
+
+    // set local target ids for all links
+    for (size_t link_idx = 0, tgt_idx = 0; link_idx < num_links; tgt_idx++) {
+
+      yac_int curr_global_id = links[link_idx].tgt.global_id;
+      size_t curr_local_id = tgt_points[tgt_idx];
+
+      while ((link_idx < num_links) &&
+             (links[link_idx].tgt.global_id == curr_global_id)) {
+        links[link_idx].tgt.local_id = curr_local_id;
+        link_idx++;
+      }
+    }
+
+    // sort links by field idx and src id
+    qsort(links, num_links, sizeof(*links), compare_link_data_field_idx_src);
+
+    // determine number of source fields
+    size_t num_src_fields = links[num_links-1].src_field_idx + 1;
+
+    {
+      int int_num_src_fields = (int)num_src_fields;
+      MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+      yac_mpi_call(
+        MPI_Allreduce(MPI_IN_PLACE, &int_num_src_fields, 1, MPI_INT, MPI_MAX,
+                      comm), comm);
+      num_src_fields = (size_t)int_num_src_fields;
+    }
+
+    yac_int * src_global_ids = xmalloc(num_links * sizeof(*src_global_ids));
+    size_t * src_local_ids = xmalloc(num_links * sizeof(*src_local_ids));
+    size_t src_field_prefix_sum[num_src_fields];
+
+    // check the mask of the source points and get the local ids for the
+    // remaining ones
+    for (size_t src_field_idx = 0, link_idx = 0, offset = 0;
+         src_field_idx < num_src_fields; ++src_field_idx) {
+
+      size_t curr_num_links = 0;
+      while ((link_idx < num_links) &&
+             (links[link_idx].src_field_idx == src_field_idx)) {
+
+        // get global source ids
+        src_global_ids[offset + curr_num_links] =
+          links[link_idx].src.global_id;
+        ++curr_num_links;
+        ++link_idx;
+      }
+
+      // get local ids for all source points
+      yac_interp_grid_src_global_to_local(
+        interp_grid, src_field_idx, src_global_ids + offset, curr_num_links,
+        src_local_ids + offset);
+
+      // get the mask after the call to yac_interp_grid_src_global_to_local
+      const_int_pointer src_mask =
+        yac_interp_grid_get_src_field_mask(interp_grid, src_field_idx);
+
+      // check source masks and mask src ids of marked links with SIZE_MAX
+      link_idx -= curr_num_links;
+      if (src_mask != NULL) {
+        for (size_t i = 0; i < curr_num_links; ++i, ++link_idx)
+          links[link_idx].src.local_id =
+            (src_mask[src_local_ids[link_idx]])?
+              src_local_ids[link_idx]:SIZE_MAX;
+      } else {
+        for (size_t i = 0; i < curr_num_links; ++i, ++link_idx)
+          links[link_idx].src.local_id = src_local_ids[link_idx];
+      }
+
+      src_field_prefix_sum[src_field_idx] = offset;
+      offset += curr_num_links;
+    }
+
+    // sort links by tgt local id and src ids (SIZE_MAX first; remaining by ascending src ids)
+    qsort(links, num_links, sizeof(*links), compare_link_data_tgt_src_mask);
+
+    // pack links (remove links with targets that have at least one masked source point)
+    size_t new_num_links = 0;
+    int contains_masked_tgt = 0;
+    num_link_tgt = num_interpolated_points - num_fixed_tgt;
+    size_t * tgt_local_ids = xmalloc(num_link_tgt * sizeof(*tgt_local_ids));
+    size_t * num_src_per_field_per_tgt =
+      xcalloc(num_link_tgt * num_src_fields, sizeof(*num_src_per_field_per_tgt));
+    size_t num_links_per_src_field[num_src_fields];
+    memset(num_links_per_src_field, 0, sizeof(num_links_per_src_field));
+    num_link_tgt = 0;
+    for (size_t link_idx = 0, tgt_idx = 0; link_idx < num_links; ++tgt_idx) {
+
+      size_t curr_tgt_local_id = links[link_idx].tgt.local_id;
+      int is_masked = links[link_idx].src.local_id == SIZE_MAX;
+      tgt_points[tgt_idx] = curr_tgt_local_id;
+
+      // if the current target point has a masked source point
+      if (is_masked) {
+
+        while ((link_idx < num_links) &&
+               (links[link_idx].tgt.local_id == curr_tgt_local_id)) ++link_idx;
+        contains_masked_tgt = 1;
+        tgt_points_reorder_idx[tgt_idx] += num_interpolated_points;
+
+      // if there already have been target points with masked source points
+      } else {
+        size_t * curr_num_src_per_field_per_tgt =
+          num_src_per_field_per_tgt + num_link_tgt * num_src_fields;
+        if (contains_masked_tgt) {
+          while ((link_idx < num_links) &&
+                 (links[link_idx].tgt.local_id == curr_tgt_local_id)) {
+            size_t curr_src_field_idx = links[link_idx].src_field_idx;
+            src_local_ids[
+              src_field_prefix_sum[curr_src_field_idx] +
+              num_links_per_src_field[curr_src_field_idx] +
+              curr_num_src_per_field_per_tgt[curr_src_field_idx]++] =
+                links[link_idx].src.local_id;
+            links[new_num_links++] = links[link_idx++];
+          }
+        } else {
+
+          while ((link_idx < num_links) &&
+                 (links[link_idx].tgt.local_id == curr_tgt_local_id)) {
+            size_t curr_src_field_idx = links[link_idx].src_field_idx;
+            src_local_ids[
+              src_field_prefix_sum[curr_src_field_idx] +
+              num_links_per_src_field[curr_src_field_idx] +
+              curr_num_src_per_field_per_tgt[curr_src_field_idx]++] =
+                links[link_idx].src.local_id;
+            ++link_idx, ++new_num_links;
+          }
+        }
+        for (size_t i = 0; i < num_src_fields; ++i) {
+          num_links_per_src_field[i] += curr_num_src_per_field_per_tgt[i];
+        }
+        tgt_local_ids[num_link_tgt++] = curr_tgt_local_id;
+      }
+    }
+    num_links = new_num_links;
+    tgt_local_ids =
+      xrealloc(tgt_local_ids, num_link_tgt * sizeof(*tgt_local_ids));
+    num_src_per_field_per_tgt =
+      xrealloc(
+        num_src_per_field_per_tgt,
+        num_link_tgt * num_src_fields * sizeof(*num_src_per_field_per_tgt));
+
+    // get the remote points for all required source points
+    struct remote_point * srcs_per_field[num_src_fields];
+    for (size_t src_field_idx = 0; src_field_idx < num_src_fields; ++src_field_idx)
+      srcs_per_field[src_field_idx] =
+        yac_interp_grid_get_src_remote_points(
+          interp_grid, src_field_idx, src_local_ids + src_field_prefix_sum[src_field_idx],
+          num_links_per_src_field[src_field_idx]);
+    free(src_local_ids);
+
+    // sort links by tgt local id, source field index, and src local id
+    qsort(links, num_links, sizeof(*links), compare_link_data_tgt_src_field_src_id);
+
+    // gather weights
+    double * w = xmalloc(num_links * sizeof(*w));
+    for (size_t link_idx = 0; link_idx < num_links; ++link_idx)
+      w[link_idx] = links[link_idx].weight;
+
+    struct remote_points tgts = {
+      .data =
+        yac_interp_grid_get_tgt_remote_points(
+          interp_grid, tgt_local_ids, num_link_tgt),
+      .count = num_link_tgt};
+    free(tgt_local_ids);
+
+    yac_interp_weights_add_wsum_mf(
+      weights, &tgts, num_src_per_field_per_tgt, srcs_per_field, w, num_src_fields);
+
+    free(tgts.data);
+    for (size_t i = 0; i < num_src_fields; ++i) free(srcs_per_field[i]);
+    free(num_src_per_field_per_tgt);
+    free(w);
+    free(src_global_ids);
+
+  } else {
+      int num_src_fields = 0;
+      MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+      yac_mpi_call(
+        MPI_Allreduce(MPI_IN_PLACE, &num_src_fields, 1, MPI_INT, MPI_MAX,
+                      comm), comm);
+    // get local ids for all source points
+    // (since this routine is collective for all processes, we have to call
+    // this here if the local process received no links)
+    for (int i = 0; i < num_src_fields; ++i)
+      yac_interp_grid_src_global_to_local(interp_grid, 0, NULL, 0, NULL);
+  }
+  free(links);
+
+  yac_quicksort_index_size_t_size_t(
+    tgt_points_reorder_idx, num_interpolated_points, tgt_points);
+  free(tgt_points_reorder_idx);
+
+  return num_fixed_tgt + num_link_tgt;
 }
 
 struct interp_method * yac_interp_method_file_new(

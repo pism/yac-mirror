@@ -87,7 +87,7 @@ void yac_interp_weights_add_fixed(
 /**
  * adds targets that are to get a weighted sum of source values
  * @param[in] weights         interpolation weights
- * @param[in] tgts            targets that get the weightes sum
+ * @param[in] tgts            targets that get the sum
  * @param[in] num_src_per_tgt number of sources per target
  * @param[in] srcs            sources
  * @param[in] w               weights
@@ -99,7 +99,7 @@ void yac_interp_weights_add_wsum(
 /**
  * adds targets that are to get a sum of source values
  * @param[in] weights         interpolation weights
- * @param[in] tgts            targets that get the weightes sum
+ * @param[in] tgts            targets that get the weighted sum
  * @param[in] num_src_per_tgt number of sources per target
  * @param[in] srcs            sources
  */
@@ -110,12 +110,61 @@ void yac_interp_weights_add_sum(
 /**
  * adds targets that are to get single source values
  * @param[in] weights interpolation weights
- * @param[in] tgts    targets that get the weightes sum
+ * @param[in] tgts    targets that get the value of a selected source point
  * @param[in] srcs    sources
  */
 void yac_interp_weights_add_direct(
   struct interp_weights * weights, struct remote_points * tgts,
   struct remote_point * srcs);
+
+/**
+ * adds targets that are to get a weighted sum of source values
+ * @param[in] weights                   interpolation weights
+ * @param[in] tgts                      targets that get the weighted sum
+ * @param[in] num_src_per_field_per_tgt number of sources per target per
+ *                                      source field
+ * @param[in] srcs_per_field            sources per source field
+ * @param[in] w                         weights
+ * @param[in] num_src_fields            number of input source fields
+ * @remark num_src_per_field_per_tgt is a 1-D Array with the
+ *         following data layout:\n
+ *         num_src_per_field_per_tgt[tgts->count][num_src_fields]
+ */
+void yac_interp_weights_add_wsum_mf(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
+  double * w, size_t num_src_fields);
+
+/**
+ * adds targets that are to get a sum of source values
+ * @param[in] weights                   interpolation weights
+ * @param[in] tgts                      targets that get the sum
+ * @param[in] num_src_per_field_per_tgt number of sources per target per
+ *                                      source field
+ * @param[in] srcs_per_field            sources per source field
+ * @param[in] num_src_fields            number of input source fields
+ * @remark num_src_per_field_per_tgt is a 1-D Array with the
+ *         following data layout:\n
+ *         num_src_per_field_per_tgt[tgts->count][num_src_fields]
+ */
+void yac_interp_weights_add_sum_mf(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
+  size_t num_src_fields);
+
+/**
+ * adds targets that are to get single source values
+ * @param[in] weights           interpolation weights
+ * @param[in] tgts              targets that get the value of a selected
+ *                              source point
+ * @param[in] src_field_indices source field indices of selected source point
+ * @param[in] srcs_per_field    sources per source field
+ * @param[in] num_src_fields    number of input source fields
+ */
+void yac_interp_weights_add_direct_mf(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * src_field_indices, struct remote_point ** srcs_per_field,
+  size_t num_src_fields);
 
 /**
  * adds targets whose stencil is the weighted sum of the copies of
