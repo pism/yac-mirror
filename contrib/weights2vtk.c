@@ -368,7 +368,7 @@ static void get_cell_middle_point(
 
   int num_cell_corners = grid->num_vertices_per_cell[cell_index];
   size_t * cell_to_vertex = grid->cell_to_vertex +
-                            grid->cell_to_vertex[cell_index];
+                            grid->cell_to_vertex_offsets[cell_index];
   coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
 
   point[0] = 0;
@@ -436,12 +436,12 @@ static void write_data_to_file(char const * filename,
 
   // get the point data of the grids
   memcpy(points, src_grid.vertex_coordinates,
-         src_grid.num_cells * sizeof(*points));
-  memcpy(points + src_grid.num_cells, tgt_grid.vertex_coordinates,
-         tgt_grid.num_cells * sizeof(*points));
+         src_grid.num_vertices * sizeof(*points));
+  memcpy(points + src_grid.num_vertices, tgt_grid.vertex_coordinates,
+         tgt_grid.num_vertices * sizeof(*points));
   get_link_xyz_coordinates(
     links, num_links, &src_grid, &tgt_grid,
-    points + (num_grid_corners[0] + num_grid_corners[1]) * 3);
+    points + num_grid_corners[0] + num_grid_corners[1]);
 
   unsigned * num_points_per_polygon =
     xmalloc(total_num_polygons * sizeof(*num_points_per_polygon));
