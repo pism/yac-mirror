@@ -1,0 +1,16 @@
+/**
+ * \page weight_files Creating weight files and visualise them
+
+\author Moritz Hanke (Deutsches Klimarechenzentrum Hamburg)
+
+In order to let YAC write out weight files the writing has to be enabled in the coupling.xml file similar to 
+
+   <enforce_write_weight_file filename="my_weight_file.nc">true</enforce_write_weight_file>
+
+The my_weight_file.nc can be converted to vtk using weights2vtk.x in the contrib directory
+
+weights2vtk.x -S I -T I -s <source_grid.nc> -t <target_grid.nc> -w my_weight_file.nc -o weights.vtk
+
+weights.vtk can be visualised with paraview.
+
+ */
