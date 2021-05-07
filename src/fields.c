@@ -51,6 +51,7 @@
 #include "component.h"
 #include "fields.h"
 #include "interpolation.h"
+#include "xml/config_xml.h"
 
 struct coupling_field {
 
