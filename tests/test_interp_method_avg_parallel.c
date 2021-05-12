@@ -336,7 +336,7 @@ int main(void) {
    // linear distance weighted (no partial coverage) point interpolation
    // with two source processes and a single target process
 
-    // the global grid is a 4x4 grid:
+    // the global grid is a 3x3 grid:
     //       12--21--13--22--14--23--15
     //       |       |       |       |
     //       15  06  17  07  19  08  20
@@ -498,7 +498,7 @@ int main(void) {
    // linear distance weighted (with partial coverage) point interpolation
    // with two source processes and a single target process
 
-    // the global grid is a 4x4 grid:
+    // the global grid is a 3x3 grid:
     //       12--21--13--22--14--23--15
     //       |       |       |       |
     //       15  06  17  07  19  08  20
@@ -664,7 +664,7 @@ int main(void) {
    // with two source processes and a single target process
    // (target points are on vertices of the source grid
 
-    // the global grid is a 4x4 grid:
+    // the global grid is a 3x3 grid:
     //       12--21--13--22--14--23--15
     //       |       |       |       |
     //       15  06  17  07  19  08  20
