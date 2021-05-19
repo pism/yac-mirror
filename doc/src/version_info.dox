@@ -1,6 +1,11 @@
 /**
  * \page version_info Condensed release information
 
+\section version_220 Version 2.2.0
+
+- put/get now work on processes that are both source an target
+- adds new interface \ref yac_cexchange (yac_fexchange)
+
 \section version_212 Version 2.1.2
 
 - interpolation method "Source Point Mapping" now has the option to distribute the source data to multiple target cell within a spread distance, which can be set by the user

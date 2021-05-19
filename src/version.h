@@ -1,2 +1,2 @@
-static char * yac_version="v2.1.2";
+static char * yac_version="v2.2.0";
 
