@@ -627,6 +627,89 @@ int main(void) {
     yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
   }
 
+  { // check what happens when not all processes receive data
+    int is_src = comm_rank < (comm_size / 2);
+
+    MPI_Comm local_grid_comm;
+    int local_grid_comm_size;
+    yac_mpi_call(
+      MPI_Comm_split(
+        MPI_COMM_WORLD, is_src, 0, &local_grid_comm), MPI_COMM_WORLD);
+    yac_mpi_call(
+      MPI_Comm_size(
+        local_grid_comm, &local_grid_comm_size), local_grid_comm);
+
+    char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B02.nc"};
+    struct basic_grid_data grid_data =
+      read_icon_grid_information_parallel2(
+        filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
+    struct yac_basic_grid * grid =
+      yac_basic_grid_new(filenames[is_src], grid_data);
+
+    int grid_ids[2] = {2, 3};
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(
+        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
+
+    struct interp_field src_fields[] =
+      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_weights * weights = yac_interp_weights_new(interp_grid);
+
+    size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
+    get_basic_grid_data(
+      filenames[0], &num_tgt_cells, &num_tgt_vertices, &num_tgt_edges);
+
+    if (comm_rank == 0) {
+
+      struct remote_points tgts = {
+        .data =
+          yac_interp_grid_get_tgt_remote_points(
+            interp_grid, (size_t[]){0}, 1), .count = 1};
+
+      struct remote_point * srcs =
+        yac_interp_grid_get_src_remote_points(
+          interp_grid, 0, (size_t[]){0}, 1);
+
+      yac_interp_weights_add_direct(weights, &tgts, srcs);
+
+      free(tgts.data);
+      free(srcs);
+    } else {
+      struct remote_points tgts = {.data = NULL, .count = 0};
+
+      struct remote_point * srcs =
+        yac_interp_grid_get_src_remote_points(interp_grid, 0, NULL, 0);
+
+      yac_interp_weights_add_direct(weights, &tgts, srcs);
+
+      free(tgts.data);
+      free(srcs);
+    }
+
+    for (size_t i = 1; i <= 16; i *= 2) {
+
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, i);
+        
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
+    yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
+  }
+
   xt_finalize();
 
   MPI_Finalize();

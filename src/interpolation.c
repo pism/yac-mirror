@@ -280,7 +280,7 @@ void yac_interpolation_add_direct(
 
   size_t src_send_buffer_size = xt_redist_get_send_buffer_size(redist_);
 
-  if (collection_size > 1) {
+  if ((collection_size > 1) && (redist_ != NULL)) {
 
     Xt_redist * redist_buffer =
       xmalloc(collection_size  * sizeof(*redist_buffer));
