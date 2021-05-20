@@ -1344,7 +1344,7 @@ subroutine yac_fexchange_r4_ptr ( send_field_id,      &
     deallocate(recv_field_r8(i)%p)
   end do
   do i = 1, collection_size
-    do j = 1, nbr_pointsets
+    do j = 1, send_nbr_pointsets
       deallocate(send_field_r8(j, i)%p)
     end do
   end do
