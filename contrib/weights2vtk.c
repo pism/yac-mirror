@@ -688,6 +688,7 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
       yac_internal_abort_message(
         "ERROR(create_grid): invalid grid configuration",
         __FILE__, __LINE__);
+      memset(&dummy, 0, sizeof(dummy));
       return dummy;
     }
   }

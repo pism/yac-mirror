@@ -69,14 +69,6 @@ struct proc_sphere_part_node {
   double gc_norm_vector[3];
 };
 
-static struct proc_sphere_part_node serial_proc_sphere_part = {
-  .U.data.rank = 0,
-  .U.is_leaf = 1,
-  .T.data.rank = 0,
-  .T.is_leaf = 1,
-  .gc_norm_vector = (double[]){0.0,0.0,1.0}
-};
-
 struct neigh_search_data {
   int * ranks;
   int num_ranks;
