@@ -141,7 +141,7 @@ int main (void) {
   // do some ping-pongs
   for (int t = 0; t < 100; ++t) {
 
-    if ((global_rank == 0) || (global_rank == 1)) {
+    if (global_rank == 0) {
 
       {
         int info, err;
@@ -163,6 +163,29 @@ int main (void) {
         yac_cget(id, 1, collection_data, &info, &err);
 
         check_results(in_field_configs[0], out_field_configs[0]);
+      }
+    } else if (global_rank == 1) {
+
+      {
+        int info, err;
+        int id = in_field_configs[0].id;
+        double *collection_data[1] = {in_field_configs[0].data};
+
+        init_in_field_data(in_field_configs[0]);
+
+        yac_cget(id, 1, collection_data, &info, &err);
+
+        check_results(in_field_configs[0], out_field_configs[0]);
+      }
+
+      {
+        int info, err;
+        int id = out_field_configs[0].id;
+        double *point_set_data[1];
+        double **collection_data[1] = {point_set_data};
+        point_set_data[0] = out_field_configs[0].data;
+
+        yac_cput(id, 1, collection_data, &info, &err);
       }
     } else {
 
