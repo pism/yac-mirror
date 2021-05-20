@@ -1007,7 +1007,7 @@ void yac_cput ( int const field_id,
 
     /* ------------------------------------------------------------------
        in case we are supposed to couple
-       ------------------------------------------------------------------ */    
+       ------------------------------------------------------------------ */
     if (curr_action == COUPLING) {
       double *** send_field_ptr =
         (send_field_acc == NULL)?send_field:send_field_acc;
@@ -1095,8 +1095,92 @@ void yac_cexchange ( int const send_field_id,
                      int    *recv_info,
                      int    *ierr ) {
 
-  yac_cput(send_field_id, collection_size, send_field, send_info, ierr);
-  yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
+  *send_info = NONE;
+  *ierr = -1;
+
+#ifndef YAC_XML_ENABLED
+  yac_internal_abort_message("ERROR: Compiled without xml support! "
+                             "Coupling is not possible.", __FILE__, __LINE__);
+#endif
+
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(send_field_id);
+
+  if (collection_size != yac_get_coupling_field_collection_size(cpl_field))
+    yac_internal_abort_message(
+      "ERROR: collection size does not match with xml.", __FILE__, __LINE__);
+
+  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE) {
+    yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
+    return;
+  }
+
+  if (yac_get_coupling_field_num_puts(cpl_field) != 1)
+    yac_internal_abort_message(
+      "ERROR: more than one put per field is not supported for "
+      "yac_cexchange.", __FILE__, __LINE__);
+
+  int curr_action;
+  int curr_ierr;
+  double *** send_field_acc;
+  struct interpolation * put_interpolation =
+    yac_cput_pre_processing(
+      cpl_field, 0, collection_size, send_field,
+      &send_field_acc, &curr_action, &curr_ierr);
+
+  *send_info = MAX(*send_info, curr_action);
+  *ierr = MAX(*ierr, curr_ierr);
+
+  /* ------------------------------------------------------------------
+     return in case we are already beyond the end of the run
+     ------------------------------------------------------------------ */
+  if (curr_action == OUT_OF_BOUND) {
+    *send_info = curr_action;
+    yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
+    return;
+  }
+
+  /* ------------------------------------------------------------------
+     in case there is nothing to be done for the current put
+     ------------------------------------------------------------------ */
+  if (curr_action == NONE) {
+    yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
+    return;
+  }
+
+  /* ------------------------------------------------------------------
+     in case we are supposed to couple
+     ------------------------------------------------------------------ */
+  if (curr_action == COUPLING) {
+    double *** send_field_ptr =
+      (send_field_acc == NULL)?send_field:send_field_acc;
+
+    struct interpolation * get_interpolation =
+      yac_cget_pre_processing(recv_field_id, collection_size, recv_info, ierr);
+
+    if ((*ierr == 0) && (get_interpolation != NULL)) {
+
+      if (get_interpolation != put_interpolation)
+        yac_internal_abort_message(
+          "ERROR(yac_cexchange): "
+          "send_field_id and recv_field_id do not match", __FILE__, __LINE__);
+
+      yac_interpolation_execute(
+        put_interpolation, send_field_ptr, recv_field);
+
+    } else {
+      yac_interpolation_execute_put(put_interpolation, send_field_ptr);
+    }
+
+    if (send_field_acc != NULL) {
+
+      /* --------------------------------------------------------------------
+         Initialise memory for the next accumulation
+         -------------------------------------------------------------------- */
+      yac_init_coupling_field_put_op_send_field_acc(cpl_field, 0, 0.0);
+      yac_set_coupling_field_put_op_time_accumulation_count(
+        cpl_field, 0, 0);
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------- */
