@@ -418,6 +418,102 @@ void yac_interp_weights_add_direct(
   weights->stencils_size = stencils_size;
 }
 
+void yac_interp_weights_add_direct_mf(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * src_field_indices, struct remote_point ** srcs_per_field,
+  size_t num_src_fields) {
+
+  YAC_ABORT(
+    "ERROR(yac_interp_weights_add_direct_mf): not yet implemented")
+}
+
+void yac_interp_weights_add_sum_mf(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
+  size_t num_src_fields) {
+
+  if (tgts->count == 0) return;
+
+  if (num_src_fields == 1) {
+    yac_interp_weights_add_sum(
+      weights, tgts, num_src_per_field_per_tgt, srcs_per_field[0]);
+    return;
+  }
+
+  // check whether the number of source points per target is one
+  // for all targets
+  int flag_count_one = 1;
+  for (size_t i = 0, k = 0; i < tgts->count; ++i) {
+    size_t count = 0;
+    for (size_t j = 0; j < num_src_fields; ++j, ++k)
+      count += num_src_per_field_per_tgt[k];
+    if (count != 1) {
+      flag_count_one = 0;
+      break;
+    }
+  }
+
+  if (flag_count_one) {
+
+    size_t * src_field_indices =
+      xmalloc(tgts->count * sizeof(*src_field_indices));
+
+      for (size_t i = 0, k = 0; i < tgts->count; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j, ++k)
+          if (num_src_per_field_per_tgt[k])
+            src_field_indices[i] = j;
+
+    yac_interp_weights_add_direct_mf(
+      weights, tgts, src_field_indices, srcs_per_field, num_src_fields);
+
+    free(src_field_indices);
+
+  } else {
+    struct remote_point * curr_srcs_per_field[num_src_fields];
+    memcpy(curr_srcs_per_field, srcs_per_field,
+           num_src_fields * sizeof(*srcs_per_field));
+
+    struct interp_weight_stencil * stencils = weights->stencils;
+    size_t stencils_array_size = weights->stencils_array_size;
+    size_t stencils_size = weights->stencils_size;
+
+    ENSURE_ARRAY_SIZE(
+      stencils, stencils_array_size, stencils_size + tgts->count);
+
+    for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
+
+      size_t * curr_num_src_per_src_field =
+        num_src_per_field_per_tgt + i * num_src_fields;
+      size_t curr_num_src = 0;
+      for (size_t j = 0; j < num_src_fields; ++j)
+        curr_num_src += curr_num_src_per_src_field[j];
+
+      stencils[stencils_size].type = SUM_MF;
+      stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
+      stencils[stencils_size].data.sum_mf.field_indices =
+        xmalloc(
+          curr_num_src *
+          sizeof(*(stencils[stencils_size].data.sum_mf.field_indices)));
+      for (size_t j = 0, l = 0; j < num_src_fields; ++j) {
+        size_t curr_num_src = curr_num_src_per_src_field[j];
+        for (size_t k = 0; k < curr_num_src; ++k, ++l) {
+          stencils[stencils_size].data.sum_mf.field_indices[l] = j;
+        }
+      }
+      stencils[stencils_size].data.sum_mf.srcs =
+        copy_remote_points_mf(
+          curr_srcs_per_field, curr_num_src_per_src_field, num_src_fields);
+
+      for (size_t j = 0; j < num_src_fields; ++j)
+        curr_srcs_per_field[j] += curr_num_src_per_src_field[j];
+    }
+
+    weights->stencils = stencils;
+    weights->stencils_array_size = stencils_array_size;
+    weights->stencils_size = stencils_size;
+  }
+}
+
 void yac_interp_weights_add_wsum_mf(
   struct interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
@@ -451,10 +547,8 @@ void yac_interp_weights_add_wsum_mf(
   // if all weights are 1.0 -> use more optimised weight type
   if (flag_weight_one) {
 
-    YAC_ABORT(
-      "ERROR(yac_interp_weights_add_sum_mf): not yet implemented")
-    // yac_interp_weights_add_sum_mf(
-      // weights, tgts, num_src_per_field_per_tgt, srcs, num_src_fields);
+    yac_interp_weights_add_sum_mf(
+      weights, tgts, num_src_per_field_per_tgt, srcs_per_field, num_src_fields);
 
   } else {
 
@@ -935,6 +1029,41 @@ static int get_stencil_pack_size_wsum(
     pack_size_weights;
 }
 
+static int get_stencil_pack_size_wsum_mf(
+  struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
+
+  int pack_size_weights, pack_size_field_indices;
+  int count = (int)(stencil->data.weight_sum_mf.srcs->count);
+  yac_mpi_call(
+    MPI_Pack_size(
+      count, MPI_DOUBLE, comm, &pack_size_weights), comm);
+  yac_mpi_call(
+    MPI_Pack_size(
+      count, MPI_UINT64_T, comm, &pack_size_field_indices), comm);
+
+  return
+    yac_remote_points_get_pack_size(
+      stencil->data.weight_sum_mf.srcs, point_info_dt, comm) +
+    pack_size_weights + pack_size_field_indices;
+}
+
+static int get_stencil_pack_size_sum_mf(
+  struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
+
+  int pack_size_field_indices;
+  yac_mpi_call(
+    MPI_Pack_size(
+      (int)(stencil->data.sum_mf.srcs->count),
+      MPI_UINT64_T, comm, &pack_size_field_indices), comm);
+
+  return
+    yac_remote_points_get_pack_size(
+      stencil->data.sum_mf.srcs, point_info_dt, comm) +
+    pack_size_field_indices;
+}
+
 static struct interp_weight_stencil copy_interp_weight_stencil(
   struct interp_weight_stencil * stencil, struct remote_point point) {
 
@@ -942,16 +1071,16 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
   stencil_copy.tgt = copy_remote_point(point);
 
   YAC_ASSERT(
-    (stencil->type != DIRECT_MF) &&
-    (stencil->type != SUM_MF) &&
-    (stencil->type != WEIGHT_SUM_MF),
-    "ERROR(copy_interp_weight_stencil): pack size routine for current "
+    stencil->type != DIRECT_MF,
+    "ERROR(copy_interp_weight_stencil): copy routine for current "
     "stencil type is not yet implemented")
   YAC_ASSERT(
     (stencil->type == FIXED) ||
     (stencil->type == DIRECT) ||
     (stencil->type == SUM) ||
-    (stencil->type == WEIGHT_SUM),
+    (stencil->type == WEIGHT_SUM) ||
+    (stencil->type == SUM_MF) ||
+    (stencil->type == WEIGHT_SUM_MF),
     "ERROR(copy_interp_weight_stencil): invalid stencil type")
 
   switch (stencil->type) {
@@ -968,8 +1097,7 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
         copy_remote_points(
           stencil->data.sum.srcs->data, stencil->data.sum.srcs->count);
       break;
-    default:
-    case(WEIGHT_SUM):
+    case(WEIGHT_SUM): {
       stencil_copy.data.weight_sum.srcs =
         copy_remote_points(
           stencil->data.weight_sum.srcs->data,
@@ -981,6 +1109,41 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
       memcpy(stencil_copy.data.weight_sum.weights,
              stencil->data.weight_sum.weights, weight_size);
       break;
+    }
+    case(SUM_MF): {
+      stencil_copy.data.sum_mf.srcs =
+        copy_remote_points(
+          stencil->data.sum_mf.srcs->data,
+          stencil->data.sum_mf.srcs->count);
+      size_t field_indices_size =
+        stencil->data.sum_mf.srcs->count *
+        sizeof(*(stencil_copy.data.sum_mf.field_indices));
+      stencil_copy.data.sum_mf.field_indices = xmalloc(field_indices_size);
+      memcpy(stencil_copy.data.sum_mf.field_indices,
+             stencil->data.sum_mf.field_indices, field_indices_size);
+      break;
+    }
+    default:
+    case(WEIGHT_SUM_MF): {
+      stencil_copy.data.weight_sum_mf.srcs =
+        copy_remote_points(
+          stencil->data.weight_sum_mf.srcs->data,
+          stencil->data.weight_sum_mf.srcs->count);
+      size_t weight_size =
+        stencil->data.weight_sum_mf.srcs->count *
+        sizeof(*(stencil_copy.data.weight_sum_mf.weights));
+      stencil_copy.data.weight_sum_mf.weights = xmalloc(weight_size);
+      memcpy(stencil_copy.data.weight_sum_mf.weights,
+             stencil->data.weight_sum_mf.weights, weight_size);
+      size_t field_indices_size =
+        stencil->data.weight_sum_mf.srcs->count *
+        sizeof(*(stencil_copy.data.weight_sum_mf.field_indices));
+      stencil_copy.data.weight_sum_mf.field_indices =
+        xmalloc(field_indices_size);
+      memcpy(stencil_copy.data.weight_sum_mf.field_indices,
+             stencil->data.weight_sum_mf.field_indices, field_indices_size);
+      break;
+    }
   };
   return stencil_copy;
 }
@@ -1303,16 +1466,16 @@ static void get_stencils_pack_sizes(
       MPI_Comm comm);
 
     YAC_ASSERT(
-      (curr_stencil->type != DIRECT_MF) &&
-      (curr_stencil->type != SUM_MF) &&
-      (curr_stencil->type != WEIGHT_SUM_MF),
+      curr_stencil->type != DIRECT_MF,
       "ERROR(get_stencils_pack_sizes): pack size routine for current "
       "stencil type is not yet implemented")
     YAC_ASSERT(
       (curr_stencil->type == FIXED) ||
       (curr_stencil->type == DIRECT) ||
       (curr_stencil->type == SUM) ||
-      (curr_stencil->type == WEIGHT_SUM),
+      (curr_stencil->type == WEIGHT_SUM) ||
+      (curr_stencil->type == SUM_MF) ||
+      (curr_stencil->type == WEIGHT_SUM_MF),
       "ERROR(get_stencils_pack_sizes): invalid stencil type")
     switch (curr_stencil->type) {
       case(FIXED):
@@ -1327,6 +1490,12 @@ static void get_stencils_pack_sizes(
       default:
       case(WEIGHT_SUM):
         func_pack_size = get_stencil_pack_size_wsum;
+        break;
+      case(SUM_MF):
+        func_pack_size = get_stencil_pack_size_sum_mf;
+        break;
+      case(WEIGHT_SUM_MF):
+        func_pack_size = get_stencil_pack_size_wsum_mf;
         break;
     };
     pack_sizes[i] = pack_size_type +
@@ -1380,6 +1549,52 @@ static void pack_stencil_wsum(
              buffer, buffer_size, position, comm), comm);
 }
 
+static void pack_stencil_sum_mf(
+  struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  // srcs
+  yac_remote_points_pack(
+    stencil->data.sum_mf.srcs, buffer, buffer_size, position,
+    point_info_dt, comm);
+
+  size_t count = stencil->data.sum_mf.srcs->count;
+  // field_indices
+  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  for (size_t i = 0; i < count; ++i)
+    temp_field_indices[i] =
+      (uint64_t)(stencil->data.sum_mf.field_indices[i]);
+  yac_mpi_call(
+    MPI_Pack(temp_field_indices, (int)count, MPI_UINT64_T,
+             buffer, buffer_size, position, comm), comm);
+  free(temp_field_indices);
+}
+
+static void pack_stencil_wsum_mf(
+  struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  // srcs
+  yac_remote_points_pack(
+    stencil->data.weight_sum_mf.srcs, buffer, buffer_size, position,
+    point_info_dt, comm);
+
+  size_t count = stencil->data.weight_sum_mf.srcs->count;
+  // weights
+  yac_mpi_call(
+    MPI_Pack(stencil->data.weight_sum_mf.weights, (int)count, MPI_DOUBLE,
+             buffer, buffer_size, position, comm), comm);
+  // field_indices
+  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  for (size_t i = 0; i < count; ++i)
+    temp_field_indices[i] =
+      (uint64_t)(stencil->data.weight_sum_mf.field_indices[i]);
+  yac_mpi_call(
+    MPI_Pack(temp_field_indices, (int)count, MPI_UINT64_T,
+             buffer, buffer_size, position, comm), comm);
+  free(temp_field_indices);
+}
+
 static void pack_stencils(
   struct interp_weight_stencil * stencils, size_t count, size_t * pack_order,
   void ** pack_data, int * pack_sizes, MPI_Datatype point_info_dt,
@@ -1403,16 +1618,16 @@ static void pack_stencils(
       int * position, MPI_Datatype point_info_dt, MPI_Comm comm);
 
     YAC_ASSERT(
-      (curr_stencil->type != DIRECT_MF) &&
-      (curr_stencil->type != SUM_MF) &&
-      (curr_stencil->type != WEIGHT_SUM_MF),
+      curr_stencil->type != DIRECT_MF,
       "ERROR(pack_stencils): pack routine for current stencil type is "
       "not yet implemented")
     YAC_ASSERT(
       (curr_stencil->type == FIXED) ||
       (curr_stencil->type == DIRECT) ||
       (curr_stencil->type == SUM) ||
-      (curr_stencil->type == WEIGHT_SUM),
+      (curr_stencil->type == WEIGHT_SUM) ||
+      (curr_stencil->type == SUM_MF) ||
+      (curr_stencil->type == WEIGHT_SUM_MF),
       "ERROR(pack_stencils): invalid stencil type")
     switch (curr_stencil->type) {
       case(FIXED):
@@ -1427,6 +1642,12 @@ static void pack_stencils(
       default:
       case(WEIGHT_SUM):
         func_pack = pack_stencil_wsum;
+        break;
+      case(SUM_MF):
+        func_pack = pack_stencil_sum_mf;
+        break;
+      case(WEIGHT_SUM_MF):
+        func_pack = pack_stencil_wsum_mf;
         break;
     };
 
@@ -1502,6 +1723,66 @@ static void unpack_stencil_wsum(
                (int)count, MPI_DOUBLE, comm), comm);
 }
 
+static void unpack_stencil_sum_mf(
+  struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  // srcs
+  yac_remote_points_unpack(
+    buffer, buffer_size, position, &(stencil->data.sum_mf.srcs),
+    point_info_dt, comm);
+
+  size_t count = stencil->data.sum_mf.srcs->count;
+
+  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  stencil->data.sum_mf.field_indices =
+    xmalloc(count * sizeof(*(stencil->data.sum_mf.field_indices)));
+
+  // field_indices
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, temp_field_indices,
+      (int)count, MPI_UINT64_T, comm), comm);
+  for (size_t i = 0; i < count; ++i)
+    stencil->data.sum_mf.field_indices[i] = (size_t)(temp_field_indices[i]);
+  free(temp_field_indices);
+}
+
+static void unpack_stencil_wsum_mf(
+  struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
+  int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  // srcs
+  yac_remote_points_unpack(
+    buffer, buffer_size, position, &(stencil->data.weight_sum_mf.srcs),
+    point_info_dt, comm);
+
+  size_t count = stencil->data.weight_sum_mf.srcs->count;
+
+  stencil->data.weight_sum_mf.weights =
+    xmalloc(count * sizeof(*(stencil->data.weight_sum_mf.weights)));
+
+  // weights
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, stencil->data.weight_sum_mf.weights,
+      (int)count, MPI_DOUBLE, comm), comm);
+
+  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  stencil->data.weight_sum_mf.field_indices =
+    xmalloc(count * sizeof(*(stencil->data.weight_sum_mf.field_indices)));
+
+  // field_indices
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, temp_field_indices,
+      (int)count, MPI_UINT64_T, comm), comm);
+  for (size_t i = 0; i < count; ++i)
+    stencil->data.weight_sum_mf.field_indices[i] =
+      (size_t)(temp_field_indices[i]);
+  free(temp_field_indices);
+}
+
 static void unpack_stencils(
   struct interp_weight_stencil * stencils, size_t count,
   void * packed_data, size_t packed_data_size,
@@ -1524,12 +1805,13 @@ static void unpack_stencils(
       int * position, MPI_Datatype point_info_dt, MPI_Comm comm);
 
     YAC_ASSERT(
-      (type != DIRECT_MF) && (type != SUM_MF) && (type != WEIGHT_SUM_MF),
+      type != DIRECT_MF,
       "ERROR(unpack_stencils): unpack routine for current stencil type is "
       "not yet implemented")
     YAC_ASSERT(
       (type == FIXED) || (type == DIRECT) ||
-      (type == SUM) || (type == WEIGHT_SUM),
+      (type == SUM) || (type == WEIGHT_SUM) ||
+      (type == SUM_MF) || (type == WEIGHT_SUM_MF),
       "ERROR(unpack_stencils): invalid stencil type")
     switch (type) {
       case(FIXED):
@@ -1544,6 +1826,12 @@ static void unpack_stencils(
       default:
       case(WEIGHT_SUM):
         func_unpack = unpack_stencil_wsum;
+        break;
+      case(SUM_MF):
+        func_unpack = unpack_stencil_sum_mf;
+        break;
+      case(WEIGHT_SUM_MF):
+        func_unpack = unpack_stencil_wsum_mf;
         break;
     };
 
@@ -1904,11 +2192,31 @@ struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
       curr_links[j].src =
         (curr_count == 1)?
           (curr_srcs[j].data.data.single):(curr_srcs[j].data.data.multi[0]);
-      if ((stencil_type == WEIGHT_SUM) || (stencil_type == WEIGHT_SUM_MF))
-        curr_links[j].weight = stencils[i].data.weight_sum.weights[j];
-      curr_links[j].src_field_idx =
-        (stencil_type == WEIGHT_SUM_MF)?
-          stencils[i].data.weight_sum_mf.field_indices[j]:0;
+      YAC_ASSERT(
+        (stencil_type == SUM) || (stencil_type == WEIGHT_SUM) ||
+        (stencil_type == SUM_MF) || (stencil_type == WEIGHT_SUM_MF),
+        "ERROR(generate_w_sum_mf_stencils): unsupported stencil type")
+      switch(stencil_type) {
+        default:
+        case(SUM):
+          curr_links[j].weight = 1.0;
+          curr_links[j].src_field_idx = 0;
+          break;
+        case(WEIGHT_SUM):
+          curr_links[j].weight = stencils[i].data.weight_sum.weights[j];
+          curr_links[j].src_field_idx = 0;
+          break;
+        case(SUM_MF):
+          curr_links[j].weight = 1.0;
+          curr_links[j].src_field_idx =
+            stencils[i].data.sum_mf.field_indices[j];
+          break;
+        case(WEIGHT_SUM_MF):
+          curr_links[j].weight = stencils[i].data.weight_sum_mf.weights[j];
+          curr_links[j].src_field_idx =
+            stencils[i].data.weight_sum_mf.field_indices[j];
+          break;
+      };
     }
     k += curr_stencil_size;
   }
@@ -2996,11 +3304,24 @@ struct interpolation * yac_interp_weights_get_interpolation(
     free(wsum_stencils);
   }
 
-  YAC_ASSERT(
-    (global_stencil_counts[DIRECT_MF] == 0) &&
-    (global_stencil_counts[SUM_MF] == 0),
-    "ERROR(yac_interp_weights_get_interpolation): "
-    "weight stencil type not yet implemented")
+  if (global_stencil_counts[SUM_MF] > 0) {
+
+    struct interp_weight_stencils_wsum_mf * sum_mf_stencils =
+      generate_w_sum_mf_stencils(
+        weights->stencils + stencils_offsets[SUM_MF],
+        (size_t)(local_stencil_counts[SUM_MF]), SUM_MF);
+    YAC_ASSERT(
+      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
+    yac_interp_weights_redist_w_sum_mf(
+      weights->comm, weights->tgt_location,
+      sum_mf_stencils, interp, reorder, SUM_MF);
+    for (size_t i = 0; i < sum_mf_stencils->count; ++i)
+      free_remote_point(sum_mf_stencils->data[i].tgt);
+    free(sum_mf_stencils->data);
+    free(sum_mf_stencils);
+  }
+
   if (global_stencil_counts[WEIGHT_SUM_MF] > 0) {
 
     struct interp_weight_stencils_wsum_mf * wsum_mf_stencils =
@@ -3018,6 +3339,11 @@ struct interpolation * yac_interp_weights_get_interpolation(
     free(wsum_mf_stencils->data);
     free(wsum_mf_stencils);
   }
+
+  YAC_ASSERT(
+    global_stencil_counts[DIRECT_MF] == 0,
+    "ERROR(yac_interp_weights_get_interpolation): "
+    "weight stencil type not yet implemented")
 
   return interp;
 }
@@ -3379,16 +3705,16 @@ static void stencil_get_fixed_values(
 size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
 
   YAC_ASSERT(
-    (stencil->type != DIRECT_MF) &&
-    (stencil->type != SUM_MF) &&
-    (stencil->type != WEIGHT_SUM_MF),
+    stencil->type != DIRECT_MF,
     "ERROR(get_num_weights_per_link): pack size routine for current "
     "stencil type is not yet implemented")
   YAC_ASSERT(
     (stencil->type == FIXED) ||
     (stencil->type == DIRECT) ||
     (stencil->type == SUM) ||
-    (stencil->type == WEIGHT_SUM),
+    (stencil->type == WEIGHT_SUM) ||
+    (stencil->type == SUM_MF) ||
+    (stencil->type == WEIGHT_SUM_MF),
     "ERROR(get_num_weights_per_link): invalid stencil type")
   switch (stencil->type) {
     default:
@@ -3397,6 +3723,9 @@ size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
     case(DIRECT):
     case(SUM):
     case(WEIGHT_SUM):
+    case(SUM_MF):
+    case(WEIGHT_SUM_MF):
+      return 1;
       return 1;
   };
 }
@@ -3416,9 +3745,7 @@ static size_t get_num_links_per_src_field(
   struct interp_weight_stencil * stencil, size_t src_field_idx) {;
 
   YAC_ASSERT(
-    (stencil->type != DIRECT_MF) &&
-    (stencil->type != SUM_MF) &&
-    (stencil->type != WEIGHT_SUM_MF),
+    stencil->type != DIRECT_MF,
     "ERROR(get_num_links_per_src_field): pack size routine for current "
     "stencil type is not yet implemented")
   YAC_ASSERT(
@@ -3428,7 +3755,9 @@ static size_t get_num_links_per_src_field(
   YAC_ASSERT(
     (stencil->type == DIRECT) ||
     (stencil->type == SUM) ||
-    (stencil->type == WEIGHT_SUM),
+    (stencil->type == WEIGHT_SUM) ||
+    (stencil->type == SUM_MF) ||
+    (stencil->type == WEIGHT_SUM_MF),
     "ERROR(get_num_links_per_src_field): invalid stencil type")
   switch (stencil->type) {
     default:
@@ -3436,6 +3765,22 @@ static size_t get_num_links_per_src_field(
     case(SUM): return (src_field_idx == 0)?stencil->data.sum.srcs->count:0;
     case(WEIGHT_SUM):
       return (src_field_idx == 0)?stencil->data.weight_sum.srcs->count:0;
+    case(SUM_MF): {
+      size_t count = 0;
+      size_t stencil_size = stencil->data.sum_mf.srcs->count;
+      size_t * field_indices = stencil->data.sum_mf.field_indices;
+      for (size_t i = 0; i < stencil_size; ++i)
+        if (field_indices[i] == src_field_idx) ++count;
+      return count;
+    }
+    case(WEIGHT_SUM_MF): {
+      size_t count = 0;
+      size_t stencil_size = stencil->data.weight_sum_mf.srcs->count;
+      size_t * field_indices = stencil->data.weight_sum_mf.field_indices;
+      for (size_t i = 0; i < stencil_size; ++i)
+        if (field_indices[i] == src_field_idx) ++count;
+      return count;
+    }
   };
 }
 
@@ -3530,43 +3875,53 @@ static void stencil_get_tgt_address(
 
 static void stencil_get_link_data(
   struct interp_weight_stencil * stencils, size_t stencil_count,
+  size_t * num_links_per_src_field, size_t num_src_fields,
   int * src_address, int * tgt_address, double * weight) {
 
-  struct interp_weight_stencil * curr_stencil = stencils;
-  for (size_t i = 0, j = 0; i < stencil_count; ++i, ++curr_stencil) {
+  size_t * src_field_offsets =
+    xmalloc(2 * num_src_fields * sizeof(*src_field_offsets));
+  size_t * prev_src_field_offsets = src_field_offsets + num_src_fields;
+  for (size_t i = 0, accu = 0; i < num_src_fields; ++i) {
+    src_field_offsets[i] = accu;
+    accu += num_links_per_src_field[i];
+  }
 
-    size_t temp_j = j;
+  struct interp_weight_stencil * curr_stencil = stencils;
+  for (size_t i = 0; i < stencil_count; ++i, ++curr_stencil) {
+
+    memcpy(prev_src_field_offsets, src_field_offsets,
+           num_src_fields * sizeof(*prev_src_field_offsets));
 
     int curr_tgt_address =  global_id_to_address(curr_stencil->tgt.global_id);
     YAC_ASSERT(
       curr_stencil->type != FIXED,
       "ERROR(stencil_get_link_data): this call is invalid for FIXED stencils")
     YAC_ASSERT(
-      (curr_stencil->type != DIRECT_MF) &&
-      (curr_stencil->type != SUM_MF) &&
-      (curr_stencil->type != WEIGHT_SUM_MF),
+      curr_stencil->type != DIRECT_MF,
       "ERROR(stencil_get_link_data): stencil type is not yet implemented")
     YAC_ASSERT(
       (curr_stencil->type == DIRECT) ||
       (curr_stencil->type == SUM) ||
-      (curr_stencil->type == WEIGHT_SUM),
+      (curr_stencil->type == WEIGHT_SUM) ||
+      (curr_stencil->type == SUM_MF) ||
+      (curr_stencil->type == WEIGHT_SUM_MF),
       "ERROR(stencil_get_link_data): invalid stencil type")
     switch (curr_stencil->type) {
       case(DIRECT):
-        src_address[j] =
+        src_address[src_field_offsets[0]] =
           global_id_to_address(curr_stencil->data.direct.src.global_id);
-        tgt_address[j] = curr_tgt_address;
-        weight[j] = 1.0;
-        ++j;
+        tgt_address[src_field_offsets[0]] = curr_tgt_address;
+        weight[src_field_offsets[0]] = 1.0;
+        src_field_offsets[0]++;
         break;
       case(SUM): {
         size_t curr_count = curr_stencil->data.sum.srcs->count;
         struct remote_point * srcs = curr_stencil->data.sum.srcs->data;
-        for (size_t k = 0; k < curr_count; ++k, ++j) {
-          src_address[j] =
+        for (size_t k = 0; k < curr_count; ++k, src_field_offsets[0]++) {
+          src_address[src_field_offsets[0]] =
             global_id_to_address(srcs[k].global_id);
-          tgt_address[j] = curr_tgt_address;
-          weight[j] = 1.0;
+          tgt_address[src_field_offsets[0]] = curr_tgt_address;
+          weight[src_field_offsets[0]] = 1.0;
         }
         break;
       }
@@ -3575,19 +3930,54 @@ static void stencil_get_link_data(
         size_t curr_count = curr_stencil->data.weight_sum.srcs->count;
         struct remote_point * srcs = curr_stencil->data.weight_sum.srcs->data;
         double * weights = curr_stencil->data.weight_sum.weights;
-        for (size_t k = 0; k < curr_count; ++k, ++j) {
-          src_address[j] =
+        for (size_t k = 0; k < curr_count; ++k, src_field_offsets[0]++) {
+          src_address[src_field_offsets[0]] =
             global_id_to_address(srcs[k].global_id);
-          tgt_address[j] = curr_tgt_address;
-          weight[j] = weights[k];
+          tgt_address[src_field_offsets[0]] = curr_tgt_address;
+          weight[src_field_offsets[0]] = weights[k];
+        }
+        break;
+      }
+      case(SUM_MF): {
+        size_t curr_count = curr_stencil->data.sum_mf.srcs->count;
+        struct remote_point * srcs =
+          curr_stencil->data.sum_mf.srcs->data;
+        size_t * field_indices = curr_stencil->data.sum_mf.field_indices;
+        for (size_t k = 0, src_field_idx; k < curr_count;
+             ++k, src_field_offsets[src_field_idx]++) {
+          src_field_idx = field_indices[k];
+          src_address[src_field_offsets[src_field_idx]] =
+            global_id_to_address(srcs[k].global_id);
+          tgt_address[src_field_offsets[src_field_idx]] = curr_tgt_address;
+          weight[src_field_offsets[src_field_idx]] = 1.0;
+        }
+        break;
+      }
+      case(WEIGHT_SUM_MF): {
+        size_t curr_count = curr_stencil->data.weight_sum_mf.srcs->count;
+        struct remote_point * srcs =
+          curr_stencil->data.weight_sum_mf.srcs->data;
+        double * weights = curr_stencil->data.weight_sum_mf.weights;
+        size_t * field_indices = curr_stencil->data.weight_sum_mf.field_indices;
+        for (size_t k = 0, src_field_idx; k < curr_count;
+             ++k, src_field_offsets[src_field_idx]++) {
+          src_field_idx = field_indices[k];
+          src_address[src_field_offsets[src_field_idx]] =
+            global_id_to_address(srcs[k].global_id);
+          tgt_address[src_field_offsets[src_field_idx]] = curr_tgt_address;
+          weight[src_field_offsets[src_field_idx]] = weights[k];
         }
         break;
       }
     };
 
-    yac_quicksort_index_int_double(
-      src_address + temp_j, j - temp_j, weight + temp_j);
+    for (size_t j = 0; j < num_src_fields; ++j)
+      yac_quicksort_index_int_double(
+        src_address + prev_src_field_offsets[j],
+        src_field_offsets[j] - prev_src_field_offsets[j],
+        weight + prev_src_field_offsets[j]);
   }
+  free(src_field_offsets);
 }
 
 void yac_interp_weights_write_to_file(
@@ -3758,6 +4148,7 @@ void yac_interp_weights_write_to_file(
     double * w = xmalloc(num_links * num_weights_per_link * sizeof(*w));
     stencil_get_link_data(
       io_stencils + num_fixed_tgt, io_stencil_count - num_fixed_tgt,
+      num_links_per_src_field, num_src_fields,
       src_address_link, tgt_address_link, w);
 
     int var_src_add_id, var_dst_add_id, var_weight_id;
