@@ -1056,18 +1056,33 @@ static void source_main(MPI_Comm global_comm,
 
     // weight_type == 0 => weights have different values
     // weight_type == 1 => all weights have the value 1.0
-    for (int weight_type = 0; weight_type <= 1; ++weight_type) {
+    // weight_type == 2 => each target gets assigned a value
+    //                     from a single source point (from
+    //                     varying source field)
+    for (int weight_type = 0; weight_type <= 2; ++weight_type) {
 
       // create weight file
       if (my_source_rank == 0) {
 
-        int src_indices[] = {0,1,2,3,
-                             0,1,3,4, 1,2,4,5, 3,4,6,7, 4,5,7,8,
-                             0,1,3,5, 2,3,4,7, 5,6,8,10, 7,8,9,11};
-        int tgt_indices[] = {0,1,2,3,
-                             0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3,
-                             0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3};
-        double weights[2][36] = {{1,1,1,1,
+        int src_indices[3][36] = {{0,1,2,3,
+                                   0,1,3,4, 1,2,4,5, 3,4,6,7, 4,5,7,8,
+                                   0,1,3,5, 2,3,4,7, 5,6,8,10, 7,8,9,11},
+                                  {0,1,2,3,
+                                   0,1,3,4, 1,2,4,5, 3,4,6,7, 4,5,7,8,
+                                   0,1,3,5, 2,3,4,7, 5,6,8,10, 7,8,9,11},
+                                  {1,2,
+                                   4,
+                                   11}};
+        int tgt_indices[3][36] = {{0,1,2,3,
+                                   0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3,
+                                   0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3},
+                                  {0,1,2,3,
+                                   0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3,
+                                   0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3},
+                                  {1,2,
+                                   0,
+                                   3}};
+        double weights[3][36] = {{1,1,1,1,
                                   0.25,0.25,0.25,0.25, 0.25,0.25,0.25,0.25,
                                   0.25,0.25,0.25,0.25, 0.25,0.25,0.25,0.25,
                                   0.25,0.25,0.25,0.25, 0.25,0.25,0.25,0.25,
@@ -1076,12 +1091,17 @@ static void source_main(MPI_Comm global_comm,
                                   1,1,1,1, 1,1,1,1,
                                   1,1,1,1, 1,1,1,1,
                                   1,1,1,1, 1,1,1,1,
-                                  1,1,1,1, 1,1,1,1}};
-        size_t num_links = 1*4 + 4*4 + 4*4;
+                                  1,1,1,1, 1,1,1,1},
+                                 {1,1,1,1}};
+        size_t num_links[3] = {1*4 + 4*4 + 4*4,
+                               1*4 + 4*4 + 4*4,
+                               1*2 + 1*1 + 1*1};
         enum yac_location src_locations[3] = {CELL, CORNER, EDGE};
         enum yac_location tgt_location = CORNER;
         unsigned num_src_fields = 3;
-        int num_links_per_field[3] = {1*4, 4*4, 4*4};
+        int num_links_per_field[3][3] = {{1*4, 4*4, 4*4},
+                                         {1*4, 4*4, 4*4},
+                                         {2, 1, 1}};
         int * tgt_id_fixed = NULL;
         size_t num_fixed_tgt = 0;
         double * fixed_values = NULL;
@@ -1089,8 +1109,9 @@ static void source_main(MPI_Comm global_comm,
         size_t num_fixed_values = 0;
 
         write_weight_file(
-          file_name, src_indices, tgt_indices, weights[weight_type], num_links,
-          src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
+          file_name, src_indices[weight_type], tgt_indices[weight_type],
+          weights[weight_type], num_links[weight_type], src_locations,
+          num_src_fields, num_links_per_field[weight_type], tgt_id_fixed,
           num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
           num_fixed_values, tgt_location, src_grid_name, tgt_grid_name);
       }
@@ -1190,7 +1211,7 @@ static void source_main(MPI_Comm global_comm,
                     xmalloc(grid_data.num_cells * sizeof(*src_field));
                   for (size_t i = 0; i < grid_data.num_cells; ++i)
                     src_field[i] =
-                      (double)(grid_data.cell_ids[i] + 10 * collection_idx);
+                      (double)(grid_data.cell_ids[i] + 10 * collection_idx) + 0.0;
                   src_fields[0] = src_field;
                 }
                 {
@@ -1198,7 +1219,7 @@ static void source_main(MPI_Comm global_comm,
                     xmalloc(grid_data.num_vertices * sizeof(*src_field));
                   for (size_t i = 0; i < grid_data.num_vertices; ++i)
                     src_field[i] =
-                      (double)(grid_data.vertex_ids[i] + 10 * collection_idx);
+                      (double)(grid_data.vertex_ids[i] + 10 * collection_idx) + 0.3;
                   src_fields[1] = src_field;
                 }
                 {
@@ -1206,7 +1227,7 @@ static void source_main(MPI_Comm global_comm,
                     xmalloc(grid_data.num_edges * sizeof(*src_field));
                   for (size_t i = 0; i < grid_data.num_edges; ++i)
                     src_field[i] =
-                      (double)(grid_data.edge_ids[i] + 10 * collection_idx);
+                      (double)(grid_data.edge_ids[i] + 10 * collection_idx) + 0.7;
                   src_fields[2] = src_field;
                 }
               }
@@ -1243,6 +1264,212 @@ static void source_main(MPI_Comm global_comm,
       if (my_source_rank == 0) unlink(file_name);
       if (my_source_rank == 0) unlink(file_name_2);
     }
+  }
+
+  { // multi source field weight file interpolation
+    // with two source processes and a single target process
+
+    // the global source grid is a 4x4 grid:
+    //
+    //       20--36--21--37--22--38--23--39--24
+    //       |       |       |       |       |
+    //       28  12  30  13  32  14  34  15  35
+    //       |       |       |       |       |
+    //       15--27--16--29--17--31--18--33--19
+    //       |       |       |       |       |
+    //       19  08  21  09  23  10  25  11  26
+    //       |       |       |       |       |
+    //       10--18--11--20--12--22--13--24--14
+    //       |       |       |       |       |
+    //       10  04  12  05  14  06  16  07  17
+    //       |       |       |       |       |
+    //       05--09--06--11--07--13--08--15--09
+    //       |       |       |       |       |
+    //       01  00  03  01  05  02  07  03  08
+    //       |       |       |       |       |
+    //       00--00--01--02--02--04--03--06--04
+    //
+    //---------------
+    // setup
+    //---------------
+
+    // create weight file
+    if (my_source_rank == 0) {
+
+      int src_indices[16] = {0,1,4,8,13,14,
+                             8,12,13,17,24,
+                             8,17,25,26,30};
+      int tgt_indices[16] = {0,1,4,8,13,14,
+                             2,5,6,9,15,
+                             3,7,10,11,12};
+      double weights[16] = {1,1,1,1,1,1,
+                            1,1,1,1,1,
+                            1,1,1,1,1};
+      size_t num_links = 16;
+      enum yac_location src_locations[3] = {CELL, CORNER, EDGE};
+      enum yac_location tgt_location = CELL;
+      unsigned num_src_fields = 3;
+      int num_links_per_field[3] = {6, 5, 5};
+      int * tgt_id_fixed = NULL;
+      size_t num_fixed_tgt = 0;
+      double * fixed_values = NULL;
+      int * num_tgt_per_fixed_value = NULL;
+      size_t num_fixed_values = 0;
+
+      write_weight_file(
+        file_name, src_indices, tgt_indices, weights, num_links,
+        src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
+        num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
+        num_fixed_values, tgt_location, src_grid_name, tgt_grid_name);
+    }
+
+    double coordinates_x[] = {0.0, 1.0, 2.0, 3.0, 4.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0, 3.0, 4.0};
+    size_t const num_global_cells[2] = {4,4};
+    size_t local_start[2][2] = {{0,0},{2,0}};
+    size_t local_count[2][2] = {{2,4},{2,4}};
+    int with_halo = 1;
+    for (size_t i = 0; i <= num_global_cells[0]; ++i)
+      coordinates_x[i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_global_cells[1]; ++i)
+      coordinates_y[i] *= YAC_RAD;
+
+    struct basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x, coordinates_y, num_global_cells,
+        local_start[my_source_rank], local_count[my_source_rank], with_halo);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", grid_data);
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(
+        grid, grid_id_src, NULL, grid_id_tgt, MPI_COMM_WORLD);
+
+    struct interp_field src_fields[] =
+      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+       {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+       {.location = EDGE, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+                          num_src_fields, src_fields, tgt_field);
+
+    //----------------------------------------
+    // test generation of interpolation method
+    //----------------------------------------
+
+    //-----------------
+    // generate weights
+    //-----------------
+
+    struct interp_method * method_stack[2] = {
+      yac_interp_method_file_new(
+        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+    struct interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+    yac_interp_method_delete(method_stack);
+
+    // write weights to file
+
+    yac_interp_weights_write_to_file(
+      weights, file_name_2, src_grid_name, tgt_grid_name, -1);
+
+    // read weights
+    struct interp_method * method_stack_file[2] = {
+      yac_interp_method_file_new(
+        file_name_2, -1, src_grid_name, tgt_grid_name), NULL};
+    struct interp_weights * weights_from_file =
+      yac_interp_method_do_search(method_stack_file, interp_grid);
+    yac_interp_method_delete(method_stack_file);
+
+    enum interp_weights_reorder_type reorder_type[2] =
+      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+
+    for (int from_file = 0; from_file <= 1; ++from_file) {
+
+      for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
+           ++i) {
+
+        for (size_t collection_size = 1; collection_size <= 16;
+             collection_size *= 2) {
+
+          struct interpolation * interpolation =
+            yac_interp_weights_get_interpolation(
+              (from_file)?weights_from_file:weights,
+              reorder_type[i], collection_size);
+
+          //------------------------------
+          // check generated interpolation
+          //------------------------------
+          {
+            double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+
+            for (size_t collection_idx = 0; collection_idx < collection_size;
+                 ++collection_idx) {
+
+              double ** src_fields = xmalloc(3 * sizeof(*src_fields));
+              src_data[collection_idx] = src_fields;
+
+              {
+                double * src_field =
+                  xmalloc(grid_data.num_cells * sizeof(*src_field));
+                for (size_t i = 0; i < grid_data.num_cells; ++i)
+                  src_field[i] =
+                    (double)(grid_data.cell_ids[i] + 10 * collection_idx) + 0.0;
+                src_fields[0] = src_field;
+              }
+              {
+                double * src_field =
+                  xmalloc(grid_data.num_vertices * sizeof(*src_field));
+                for (size_t i = 0; i < grid_data.num_vertices; ++i)
+                  src_field[i] =
+                    (double)(grid_data.vertex_ids[i] + 10 * collection_idx) + 0.3;
+                src_fields[1] = src_field;
+              }
+              {
+                double * src_field =
+                  xmalloc(grid_data.num_edges * sizeof(*src_field));
+                for (size_t i = 0; i < grid_data.num_edges; ++i)
+                  src_field[i] =
+                    (double)(grid_data.edge_ids[i] + 10 * collection_idx) + 0.7;
+                src_fields[2] = src_field;
+              }
+            }
+
+            yac_interpolation_execute_put(interpolation, src_data);
+
+            for (size_t collection_idx = 0; collection_idx < collection_size;
+                 ++collection_idx) {
+              for (size_t i = 0; i < 3; ++i) free(src_data[collection_idx][i]);
+              free(src_data[collection_idx]);
+            }
+            free(src_data);
+          }
+
+          //---------------
+          // cleanup
+          //---------------
+
+          yac_interpolation_delete(interpolation);
+        }
+      }
+    }
+
+    //---------------
+    // cleanup
+    //---------------
+
+    yac_interp_weights_delete(weights_from_file);
+    yac_interp_weights_delete(weights);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
+
+    if (my_source_rank == 0) unlink(file_name);
+    if (my_source_rank == 0) unlink(file_name_2);
   }
 }
 
@@ -1999,7 +2226,10 @@ static void target_main(MPI_Comm global_comm,
 
     // weight_type == 0 => weights have different values
     // weight_type == 1 => all weights have the value 1.0
-    for (int weight_type = 0; weight_type <= 1; ++weight_type) {
+    // weight_type == 2 => each target gets assigned a value
+    //                     from a single source point (from
+    //                     varying source field)
+    for (int weight_type = 0; weight_type <= 2; ++weight_type) {
 
       double coordinates_x[] = {0.5, 1.5};
       double coordinates_y[] = {0.5, 1.5};
@@ -2038,7 +2268,6 @@ static void target_main(MPI_Comm global_comm,
       //----------------------------------------
       // test generation of interpolation method
       //----------------------------------------
-
 
       //-----------------
       // generate weights
@@ -2092,27 +2321,28 @@ static void target_main(MPI_Comm global_comm,
                 tgt_data[collection_idx][i] = -3;
             }
 
-            double ref_tgt_field[2][4] =
-              {{0.0 + 0.25 * (0.0+1.0+3.0+4.0) + 0.25 * (0.0+1.0+3.0+ 5.0),
-                1.0 + 0.25 * (1.0+2.0+4.0+5.0) + 0.25 * (2.0+3.0+4.0+ 7.0),
-                2.0 + 0.25 * (3.0+4.0+6.0+7.0) + 0.25 * (5.0+6.0+8.0+10.0),
-                3.0 + 0.25 * (4.0+5.0+7.0+8.0) + 0.25 * (7.0+8.0+9.0+11.0)},
-               {0.0 + (0.0+1.0+3.0+4.0) + (0.0+1.0+3.0+ 5.0),
-                1.0 + (1.0+2.0+4.0+5.0) + (2.0+3.0+4.0+ 7.0),
-                2.0 + (3.0+4.0+6.0+7.0) + (5.0+6.0+8.0+10.0),
-                3.0 + (4.0+5.0+7.0+8.0) + (7.0+8.0+9.0+11.0)}};
-            double collection_factor[2] = {30.0, 90.0};
+            double ref_tgt_field[3][4] =
+              {{0.0 + 0.25 * (0.3+1.3+3.3+4.3) + 0.25 * (0.7+1.7+3.7+ 5.7),
+                1.0 + 0.25 * (1.3+2.3+4.3+5.3) + 0.25 * (2.7+3.7+4.7+ 7.7),
+                2.0 + 0.25 * (3.3+4.3+6.3+7.3) + 0.25 * (5.7+6.7+8.7+10.7),
+                3.0 + 0.25 * (4.3+5.3+7.3+8.3) + 0.25 * (7.7+8.7+9.7+11.7)},
+               {0.0 + (0.3+1.3+3.3+4.3) + (0.7+1.7+3.7+ 5.7),
+                1.0 + (1.3+2.3+4.3+5.3) + (2.7+3.7+4.7+ 7.7),
+                2.0 + (3.3+4.3+6.3+7.3) + (5.7+6.7+8.7+10.7),
+                3.0 + (4.3+5.3+7.3+8.3) + (7.7+8.7+9.7+11.7)},
+               {4.3, 1.0, 2.0, 11.7}};
+            double collection_factor[3] = {30.0, 90.0, 10.0};
 
             yac_interpolation_execute_get(interpolation, tgt_data);
 
             for (size_t collection_idx = 0; collection_idx < collection_size;
-                 collection_idx++) {
+                 collection_idx++)
               for (size_t i = 0; i < grid_data.num_vertices; ++i)
-                if ((ref_tgt_field[weight_type][i] +
-                    collection_factor[weight_type] * (double)collection_idx !=
-                    tgt_data[collection_idx][i]))
+                if (fabs((ref_tgt_field[weight_type][i] +
+                          collection_factor[weight_type] *
+                          (double)collection_idx) -
+                         tgt_data[collection_idx][i]) > 1e-9)
                   PUT_ERR("wrong interpolation result");
-            }
 
             for (size_t collection_idx = 0; collection_idx < collection_size;
                  ++collection_idx) free(tgt_data[collection_idx]);
@@ -2137,5 +2367,167 @@ static void target_main(MPI_Comm global_comm,
       yac_dist_grid_pair_delete(grid_pair);
       yac_basic_grid_delete(grid);
     }
+  }
+
+  { // multi source field weight file interpolation
+    // with two source processes and a single target process
+
+    // the global target grid is a 4x4 grid:
+    //
+    //       20--36--21--37--22--38--23--39--24
+    //       |       |       |       |       |
+    //       28  12  30  13  32  14  34  15  35
+    //       |       |       |       |       |
+    //       15--27--16--29--17--31--18--33--19
+    //       |       |       |       |       |
+    //       19  08  21  09  23  10  25  11  26
+    //       |       |       |       |       |
+    //       10--18--11--20--12--22--13--24--14
+    //       |       |       |       |       |
+    //       10  04  12  05  14  06  16  07  17
+    //       |       |       |       |       |
+    //       05--09--06--11--07--13--08--15--09
+    //       |       |       |       |       |
+    //       01  00  03  01  05  02  07  03  08
+    //       |       |       |       |       |
+    //       00--00--01--02--02--04--03--06--04
+    //
+    //---------------
+    // setup
+    //---------------
+
+    // weight_type == 0 => weights have different values
+    // weight_type == 1 => all weights have the value 1.0
+    // weight_type == 2 => each target gets assigned a value
+    //                     from a single source point (from
+    //                     varying source field)
+
+    double coordinates_x[] = {0.0, 1.0, 2.0, 3.0, 4.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0, 3.0, 4.0};
+    size_t const num_global_cells[2] = {4,4};
+    size_t local_start[2] = {0,0};
+    size_t local_count[2] = {4,4};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_global_cells[0]; ++i)
+      coordinates_x[i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_global_cells[1]; ++i)
+      coordinates_y[i] *= YAC_RAD;
+
+    struct basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x, coordinates_y, num_global_cells,
+        local_start, local_count, with_halo);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", grid_data);
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(
+        grid, grid_id_tgt, NULL, grid_id_src, MPI_COMM_WORLD);
+
+    struct interp_field src_fields[] =
+      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+       {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+       {.location = EDGE, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct interp_field tgt_field =
+      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+                          num_src_fields, src_fields, tgt_field);
+
+    //----------------------------------------
+    // test generation of interpolation method
+    //----------------------------------------
+
+    //-----------------
+    // generate weights
+    //-----------------
+
+    struct interp_method * method_stack[2] = {
+      yac_interp_method_file_new(
+        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+    struct interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+    yac_interp_method_delete(method_stack);
+
+    // write weights to file
+    yac_interp_weights_write_to_file(
+      weights, file_name_2, src_grid_name, tgt_grid_name, -1);
+
+    // read weights
+    struct interp_method * method_stack_file[2] = {
+      yac_interp_method_file_new(
+        file_name_2, -1, src_grid_name, tgt_grid_name), NULL};
+    struct interp_weights * weights_from_file =
+      yac_interp_method_do_search(method_stack_file, interp_grid);
+    yac_interp_method_delete(method_stack_file);
+
+    enum interp_weights_reorder_type reorder_type[2] =
+      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+
+    for (int from_file = 0; from_file <= 1; ++from_file) {
+
+      for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
+           ++i) {
+
+        for (size_t collection_size = 1; collection_size <= 16;
+             collection_size *= 2) {
+
+          struct interpolation * interpolation =
+            yac_interp_weights_get_interpolation(
+              (from_file)?weights_from_file:weights,
+              reorder_type[i], collection_size);
+
+          //------------------------------
+          // check generated interpolation
+          //------------------------------
+
+          double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+               ++collection_idx) {
+            tgt_data[collection_idx] =
+              xmalloc(grid_data.num_cells * sizeof(**tgt_data));
+            for (size_t i = 0; i < grid_data.num_cells; ++i)
+              tgt_data[collection_idx][i] = -3;
+          }
+
+          double ref_tgt_field[16] =
+            { 0.0,  1.0,  8.3,  8.7,
+              4.0, 12.3, 13.3, 17.7,
+              8.0, 17.3, 25.7, 26.7,
+             30.7, 13.0, 14.0, 24.3};
+
+          yac_interpolation_execute_get(interpolation, tgt_data);
+
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+               collection_idx++)
+            for (size_t i = 0; i < grid_data.num_cells; ++i)
+              if (fabs((ref_tgt_field[i] + 10.0 * (double)collection_idx) -
+                       tgt_data[collection_idx][i]) > 1e-9)
+                PUT_ERR("wrong interpolation result");
+
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+               ++collection_idx) free(tgt_data[collection_idx]);
+          free(tgt_data);
+
+          //---------------
+          // cleanup
+          //---------------
+
+          yac_interpolation_delete(interpolation);
+        }
+      }
+    }
+
+    //---------------
+    // cleanup
+    //---------------
+
+    yac_interp_weights_delete(weights_from_file);
+    yac_interp_weights_delete(weights);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
   }
 }

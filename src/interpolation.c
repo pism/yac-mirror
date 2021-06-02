@@ -107,7 +107,20 @@ struct t_direct {
   size_t src_send_buffer_size;
   double ** src_send_buffer;
   double ** src_field_buffer;
-  double ** dummy_src_recv_buffer;
+  double ** dummy_recv_buffer;
+  int is_source;
+  int is_target;
+};
+
+struct t_direct_mf {
+  Xt_redist redist;
+  Xt_request request_redist;
+  enum buffer_state src_send_buffer_state;
+  size_t * src_send_buffer_sizes;
+  double ** src_send_buffer;
+  double ** src_field_buffer;
+  double ** dummy_recv_buffer;
+  size_t num_src_fields;
   int is_source;
   int is_target;
 };
@@ -129,6 +142,7 @@ struct interpolation {
   struct t_mvp_at_tgt * sum_at_tgt;  // without weights (all weights == 1.0)
 
   struct t_direct * direct;
+  struct t_direct_mf * direct_mf;
 
   struct t_fixed * fixed;
   size_t fixed_count;
@@ -148,6 +162,7 @@ struct interpolation * yac_interpolation_new(size_t collection_size) {
   interp->mvp_at_tgt = NULL;
   interp->sum_at_tgt = NULL;
   interp->direct = NULL;
+  interp->direct_mf = NULL;
   interp->fixed = NULL;
   interp->fixed_count = 0;
 
@@ -215,14 +230,48 @@ static struct t_direct * generate_direct(
     setup_src_buffer(&src_send_buffer_size, 1, collection_size);
   direct->src_field_buffer =
     xmalloc(collection_size * sizeof(*(direct->src_field_buffer)));
-  direct->dummy_src_recv_buffer =
-    xmalloc(collection_size * sizeof(*(direct->dummy_src_recv_buffer)));
-  for (size_t i = 0; i < collection_size; ++i)
-    direct->dummy_src_recv_buffer[i] = NULL;
+  direct->dummy_recv_buffer =
+    xmalloc(collection_size * sizeof(*(direct->dummy_recv_buffer)));
+  for (size_t i = 0; i < collection_size; ++i) {
+    direct->src_field_buffer[i] = NULL;
+    direct->dummy_recv_buffer[i] = NULL;
+  }
   direct->is_source = is_source;
   direct->is_target = is_target;
 
   return direct;
+}
+
+static struct t_direct_mf * generate_direct_mf(
+  Xt_redist redist, size_t * src_send_buffer_sizes,
+  size_t collection_size, size_t num_src_fields,
+  int is_source, int is_target) {
+
+  struct t_direct_mf * direct_mf = xmalloc(1 * sizeof(*direct_mf));
+  direct_mf->redist = (redist == NULL)?NULL:xt_redist_copy(redist);
+  direct_mf->request_redist = XT_REQUEST_NULL;
+  direct_mf->src_send_buffer_state = BUFFER_UNUSED;
+  direct_mf->src_send_buffer_sizes =
+    xmalloc(num_src_fields * sizeof(*(direct_mf->src_send_buffer_sizes)));
+  memcpy(direct_mf->src_send_buffer_sizes, src_send_buffer_sizes,
+         num_src_fields * sizeof(*(direct_mf->src_send_buffer_sizes)));
+  direct_mf->src_send_buffer =
+    setup_src_buffer(src_send_buffer_sizes, num_src_fields, collection_size);
+  direct_mf->src_field_buffer =
+    xmalloc(num_src_fields * collection_size *
+            sizeof(*(direct_mf->src_field_buffer)));
+  direct_mf->dummy_recv_buffer =
+    xmalloc(num_src_fields * collection_size *
+            sizeof(*(direct_mf->dummy_recv_buffer)));
+  for (size_t i = 0; i < num_src_fields * collection_size; ++i) {
+    direct_mf->src_field_buffer[i] = NULL;
+    direct_mf->dummy_recv_buffer[i] = NULL;
+  }
+  direct_mf->num_src_fields = num_src_fields;
+  direct_mf->is_source = is_source;
+  direct_mf->is_target = is_target;
+
+  return direct_mf;
 }
 
 size_t * get_buffer_sizes(
@@ -243,7 +292,7 @@ size_t * get_buffer_sizes(
 size_t xt_redist_get_buffer_size(
   Xt_redist redist, MPI_Datatype(*xt_redist_get_MPI_Datatype)(Xt_redist, int)) {
 
-  if (redist == 0) return 0;
+  if (redist == NULL) return 0;
 
   MPI_Comm comm = xt_redist_get_MPI_Comm(redist);
   int comm_size;
@@ -314,6 +363,68 @@ void yac_interpolation_add_direct(
   }
 }
 
+static Xt_redist combine_redists(
+  Xt_redist * redists, size_t num_redists, size_t collection_size) {
+
+  // check redists
+  if (redists != NULL) {
+    int redists_are_null = redists[0] == NULL;
+    for (size_t i = 1; i < num_redists; ++i)
+      YAC_ASSERT(
+        redists_are_null == (redists[i] == NULL),
+        "ERROR(combine_redists): invalid argument")
+  } else {
+    return NULL;
+  }
+
+  if (collection_size == 1) {
+    if (num_redists == 1) return redists[0];
+    else
+      return
+        xt_redist_collection_new(
+          redists, (int)(num_redists * collection_size), -1,
+          xt_redist_get_MPI_Comm(redists[0]));
+
+  } else {
+    Xt_redist * redists_buffer =
+      xmalloc(collection_size * num_redists * sizeof(*redists_buffer));
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_redists; ++j)
+        redists_buffer[i * num_redists + j] = redists[j];
+    Xt_redist redist =
+      xt_redist_collection_new(
+        redists_buffer, (int)(num_redists * collection_size), -1,
+        xt_redist_get_MPI_Comm(redists[0]));
+    free(redists_buffer);
+    return redist;
+  }
+}
+
+void yac_interpolation_add_direct_mf(
+  struct interpolation * interp, Xt_redist * redists, size_t num_src_fields) {
+
+  size_t collection_size = (size_t)(interp->collection_size);
+  Xt_redist redist = combine_redists(redists, num_src_fields, collection_size);
+
+  size_t * src_send_buffer_sizes =
+    get_buffer_sizes(redists, num_src_fields, xt_redist_get_send_buffer_size);
+
+  int is_source = (redist != NULL) && (xt_redist_get_num_send_msg(redist) > 0);
+  int is_target = (redist != NULL) && (xt_redist_get_num_recv_msg(redist) > 0);
+
+  interp->direct_mf =
+    generate_direct_mf(
+      redist, src_send_buffer_sizes, collection_size, num_src_fields,
+      is_source, is_target);
+  interp->is_source |= is_source;
+  interp->is_target |= is_target;
+
+  free(src_send_buffer_sizes);
+
+  if ((redist != NULL) && (redists != NULL) && (redist != redists[0]))
+    xt_redist_delete(redist);
+}
+
 static struct t_mvp_at_src * generate_sum_mvp_at_src(
   Xt_redist halo_redist, size_t * halo_sizes, size_t tgt_count,
   size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
@@ -368,43 +479,6 @@ static struct t_mvp_at_src * generate_sum_mvp_at_src(
   mvp_at_src->is_target = is_target;
 
   return mvp_at_src;
-}
-
-static Xt_redist combine_redists(
-  Xt_redist * redists, size_t num_redists, size_t collection_size) {
-
-  // check redists
-  if (redists != NULL) {
-    int redists_are_null = redists[0] == NULL;
-    for (size_t i = 1; i < num_redists; ++i)
-      YAC_ASSERT(
-        redists_are_null == (redists[i] == NULL),
-        "ERROR(combine_redists): invalid argument")
-  } else {
-    return NULL;
-  }
-
-  if (collection_size == 1) {
-    if (num_redists == 1) return redists[0];
-    else
-      return
-        xt_redist_collection_new(
-          redists, (int)(num_redists * collection_size), -1,
-          xt_redist_get_MPI_Comm(redists[0]));
-
-  } else {
-    Xt_redist * redists_buffer =
-      xmalloc(collection_size * num_redists * sizeof(*redists_buffer));
-    for (size_t i = 0; i < collection_size; ++i)
-      for (size_t j = 0; j < num_redists; ++j)
-        redists_buffer[i * num_redists + j] = redists[j];
-    Xt_redist redist =
-      xt_redist_collection_new(
-        redists_buffer, (int)(num_redists * collection_size), -1,
-        xt_redist_get_MPI_Comm(redists[0]));
-    free(redists_buffer);
-    return redist;
-  }
 }
 
 static void yac_interpolation_add_weight_sum_mvp_at_src_(
@@ -677,6 +751,16 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
     interp_copy->is_target |= interp->direct->is_target;
   }
 
+  if (interp->direct_mf != NULL) {
+    interp_copy->direct_mf =
+      generate_direct_mf(
+        interp->direct_mf->redist, interp->direct_mf->src_send_buffer_sizes,
+        interp->collection_size, interp->direct_mf->num_src_fields,
+        interp->direct_mf->is_source, interp->direct_mf->is_target);
+    interp_copy->is_source |= interp->direct_mf->is_source;
+    interp_copy->is_target |= interp->direct_mf->is_target;
+  }
+
   return interp_copy;
 }
 
@@ -864,21 +948,45 @@ void yac_interpolation_execute(
       for (size_t i = 0; i < collection_size; ++i)
         temp_src_fields[i] = src_fields[i][0];
     } else {
-      temp_src_fields = interp->direct->dummy_src_recv_buffer;
+      temp_src_fields = interp->direct->dummy_recv_buffer;
     }
 
-    double ** temp_tgt_field;
-    if (interp->direct->is_target) {
-      temp_tgt_field = tgt_field;
-    } else {
-      temp_tgt_field = interp->direct->dummy_src_recv_buffer;
-    }
+    double ** dummy_recv_buffer = interp->direct->dummy_recv_buffer;
+    if (interp->direct->is_target)
+      for (size_t i = 0; i < collection_size; ++i)
+        dummy_recv_buffer[i] = tgt_field[i];
 
     // send source points to the target processes
     if (interp->direct->is_source || interp->direct->is_target)
       xt_redist_s_exchange(
-        interp->direct->redist, interp->collection_size,
-        (const void **)temp_src_fields, (void **)temp_tgt_field);
+        interp->direct->redist, collection_size,
+        (const void **)temp_src_fields, (void **)dummy_recv_buffer);
+  }
+
+  if (interp->direct_mf != NULL) {
+
+    double ** temp_src_fields;
+    size_t num_src_fields = interp->direct_mf->num_src_fields;
+    if (interp->direct_mf->is_source) {
+      temp_src_fields = interp->direct_mf->src_field_buffer;
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
+    } else {
+      temp_src_fields = interp->direct_mf->dummy_recv_buffer;
+    }
+
+    double ** dummy_recv_buffer = interp->direct_mf->dummy_recv_buffer;
+    if (interp->direct_mf->is_target)
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          dummy_recv_buffer[i * num_src_fields + j] = tgt_field[i];
+
+    // send source points to the target processes
+    if (interp->direct_mf->is_source || interp->direct_mf->is_target)
+      xt_redist_s_exchange(
+        interp->direct_mf->redist, collection_size * num_src_fields,
+        (const void **)temp_src_fields, (void **)dummy_recv_buffer);
   }
 }
 
@@ -1052,22 +1160,62 @@ void yac_interpolation_execute_put(
       }
 
       double ** src_send_buffer = interp->direct->src_send_buffer;
+      size_t src_send_buffer_size = interp->direct->src_send_buffer_size;
       if (interp->direct->is_source)
         for (size_t i = 0; i < collection_size; ++i)
-          memcpy(src_send_buffer[i], src_fields[i][0],
-                 interp->direct->src_send_buffer_size);
+          memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
 
       // if the local process is only source and not a target
       if (!interp->is_target) {
 
         xt_redist_a_exchange(
-          interp->direct->redist, interp->collection_size,
+          interp->direct->redist, collection_size,
           (const void **)src_send_buffer,
-          (void **)interp->direct->dummy_src_recv_buffer,
+          (void **)interp->direct->dummy_recv_buffer,
           &(interp->direct->request_redist));
         interp->direct->src_send_buffer_state = BUFFER_ACTIVE;
       } else {
         interp->direct->src_send_buffer_state = BUFFER_WAIT;
+      }
+    }
+  }
+
+  if ((interp->direct_mf != NULL) && (interp->direct_mf->is_source)){
+
+    if (interp->direct_mf->redist != NULL) {
+
+      YAC_ASSERT(
+        interp->direct_mf->src_send_buffer_state != BUFFER_WAIT,
+        "ERROR(yac_interpolation_execute_put/direct_mf: "
+        "source field buffer has not yet been communicated to target")
+
+      // wait until previous put is completed
+      if (interp->direct_mf->src_send_buffer_state == BUFFER_ACTIVE) {
+        xt_request_wait(&(interp->direct_mf->request_redist));
+        interp->direct_mf->src_send_buffer_state = BUFFER_UNUSED;
+      }
+
+      double ** src_send_buffer = interp->direct_mf->src_send_buffer;
+      size_t * src_send_buffer_sizes =
+        interp->direct_mf->src_send_buffer_sizes;
+      size_t num_src_fields = interp->direct_mf->num_src_fields;
+      if (interp->direct_mf->is_source)
+        for (size_t i = 0; i < collection_size; ++i)
+          for (size_t j = 0; j < num_src_fields; ++j)
+            memcpy(src_send_buffer[i * num_src_fields + j],
+                   src_fields[i][j], src_send_buffer_sizes[j]);
+
+      // if the local process is only source and not a target
+      if (!interp->is_target) {
+
+        xt_redist_a_exchange(
+          interp->direct_mf->redist, collection_size * num_src_fields,
+          (const void **)src_send_buffer,
+          (void **)(interp->direct_mf->dummy_recv_buffer),
+          &(interp->direct_mf->request_redist));
+        interp->direct_mf->src_send_buffer_state = BUFFER_ACTIVE;
+      } else {
+        interp->direct_mf->src_send_buffer_state = BUFFER_WAIT;
       }
     }
   }
@@ -1210,6 +1358,29 @@ void yac_interpolation_execute_get(
     xt_request_wait(&(interp->direct->request_redist));
     interp->direct->src_send_buffer_state = BUFFER_UNUSED;
   }
+
+  if ((interp->direct_mf != NULL) && (interp->direct_mf->is_target)) {
+
+    YAC_ASSERT(
+      interp->direct_mf->src_send_buffer_state != BUFFER_ACTIVE,
+      "ERROR(yac_interpolation_execute_get/direct_mf): "
+      "source field buffer already being communicated")
+
+    double ** dummy_recv_buffer = interp->direct_mf->dummy_recv_buffer;
+    size_t num_src_fields = interp->direct_mf->num_src_fields;
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j)
+        dummy_recv_buffer[i * num_src_fields + j] = tgt_field[i];
+
+    // redistribute source data
+    xt_redist_a_exchange(
+      interp->direct_mf->redist,
+      collection_size * interp->direct_mf->num_src_fields,
+      (const void **)(interp->direct_mf->src_send_buffer),
+      (void **)dummy_recv_buffer, &(interp->direct_mf->request_redist));
+    xt_request_wait(&(interp->direct_mf->request_redist));
+    interp->direct_mf->src_send_buffer_state = BUFFER_UNUSED;
+  }
 }
 
 void yac_interpolation_inc_ref_count(struct interpolation * interpolation) {
@@ -1307,8 +1478,21 @@ void yac_interpolation_delete(struct interpolation * interp) {
     free(interp->direct->src_send_buffer[0]);
     free(interp->direct->src_send_buffer);
     free(interp->direct->src_field_buffer);
-    free(interp->direct->dummy_src_recv_buffer);
+    free(interp->direct->dummy_recv_buffer);
     free(interp->direct);
+  }
+
+  if (interp->direct_mf != NULL) {
+
+    if (interp->direct_mf->redist != NULL)
+      xt_redist_delete(interp->direct_mf->redist);
+    xt_request_wait(&(interp->direct_mf->request_redist));
+    free(interp->direct_mf->src_send_buffer[0]);
+    free(interp->direct_mf->src_send_buffer);
+    free(interp->direct_mf->src_send_buffer_sizes);
+    free(interp->direct_mf->src_field_buffer);
+    free(interp->direct_mf->dummy_recv_buffer);
+    free(interp->direct_mf);
   }
 
   for (size_t i = 0; i < interp->fixed_count; ++i)

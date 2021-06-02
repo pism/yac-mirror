@@ -80,6 +80,9 @@ void yac_interpolation_add_fixed(
 void yac_interpolation_add_direct(
   struct interpolation * interp, Xt_redist redist);
 
+void yac_interpolation_add_direct_mf(
+  struct interpolation * interp, Xt_redist * redists, size_t num_src_fields);
+
 /*
  * The target points consist of the sum of a number of source points. The sum
  * can be computed on the source or target processes.
