@@ -28,6 +28,7 @@
 				<transient_grid_ref id="12" transient_ref="12" grid_ref="1" collection_size="1"/>
 				<transient_grid_ref id="13" transient_ref="13" grid_ref="1" collection_size="1"/>
 				<transient_grid_ref id="14" transient_ref="14" grid_ref="1" collection_size="1"/>
+				<transient_grid_ref id="15" transient_ref="15" grid_ref="1" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 		<component id="2">
@@ -49,6 +50,7 @@
 				<transient_grid_ref id="12" transient_ref="12" grid_ref="2" collection_size="1"/>
 				<transient_grid_ref id="13" transient_ref="13" grid_ref="2" collection_size="1"/>
 				<transient_grid_ref id="14" transient_ref="14" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="15" transient_ref="15" grid_ref="2" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 	</components>
@@ -68,6 +70,7 @@
 		<transient id="12" transient_standard_name="CONSERV_DESTAREA" />
 		<transient id="13" transient_standard_name="CONSERV2ND" />
 		<transient id="14" transient_standard_name="USER_FILE" />
+		<transient id="15" transient_standard_name="CREEP" />
 	</transients>
 
 	<grids>
@@ -381,6 +384,27 @@
 				</timestep>
 				<interpolation_requirements>
 				<interpolation method="user_file" filename="couple_config_test_1_9.nc" />
+				</interpolation_requirements>
+				<enforce_write_weight_file>false</enforce_write_weight_file>
+			</transient_couple>
+		</couple>
+		<couple>
+
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+
+			<transient_couple transient_id="15">
+				<source component_ref="1" transient_grid_ref="15" />
+				<target                   transient_grid_ref="15" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<source_timelag>60</source_timelag>
+					<target_timelag>60</target_timelag>
+				</timestep>
+				<interpolation_requirements>
+				<interpolation method="creep" creep_distance="-1" />
 				</interpolation_requirements>
 				<enforce_write_weight_file>false</enforce_write_weight_file>
 			</transient_couple>

@@ -44,6 +44,7 @@ test_SCRIPTS_ =                                             \
         test_interp_method_parallel.sh                      \
         test_interp_method_avg_parallel.sh                  \
         test_interp_method_conserv_parallel.sh              \
+        test_interp_method_creep_parallel.sh                \
         test_interp_method_nnn_parallel.sh                  \
         test_interp_method_nnn_parallel2.sh                 \
         test_interp_method_rbf_parallel.sh                  \
@@ -123,7 +124,8 @@ check_PROGRAMS +=                             \
         test_interp_method_hcsbb_parallel.x   \
         test_interp_method_spmap_parallel.x   \
         test_interp_weights_parallel.x        \
-        test_interp_method_conserv_parallel.x
+        test_interp_method_conserv_parallel.x \
+        test_interp_method_creep_parallel.x
 endif
 endif
 
@@ -296,6 +298,9 @@ test_interp_method_avg_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(
 test_interp_method_avg_parallel_x_SOURCES = test_interp_method_avg_parallel.c tests.c test_common.c test_common.h
 
 test_interp_method_conserv_parallel_x_SOURCES = test_interp_method_conserv_parallel.c tests.c test_common.c test_common.h
+
+test_interp_method_creep_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_interp_method_creep_parallel_x_SOURCES = test_interp_method_creep_parallel.c tests.c test_common.c test_common.h
 
 test_interp_method_nnn_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_nnn_parallel_x_SOURCES = test_interp_method_nnn_parallel.c tests.c test_common.c test_common.h

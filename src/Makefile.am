@@ -101,6 +101,8 @@ libyac_a_SOURCES =                              \
         interp_method_check.h                   \
         interp_method_conserv.c                 \
         interp_method_conserv.h                 \
+        interp_method_creep.c                   \
+        interp_method_creep.h                   \
         interp_method_file.c                    \
         interp_method_file.h                    \
         interp_method_fixed.c                   \

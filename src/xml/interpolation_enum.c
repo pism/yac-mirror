@@ -55,6 +55,7 @@ static char user_file[]             = "user_file";
 static char check[]                 = "check";
 static char bernstein_bezier[]      = "bernstein_bezier";
 static char radial_basis_function[] = "radial_basis_function";
+static char creep[]                 = "creep";
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation) {
    switch (interpolation) {
@@ -76,6 +77,8 @@ char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interp
          return bernstein_bezier;
    case (RADIAL_BASIS_FUNCTION):
          return radial_basis_function;
+   case (CREEP):
+         return creep;
    default:
       return NULL;
    }
@@ -107,6 +110,8 @@ char * yac_interpolation_int_to_string(const int interpolation) {
          return bernstein_bezier;
    case (RADIAL_BASIS_FUNCTION):
          return radial_basis_function;
+   case (CREEP):
+         return creep;
    default:
       return NULL;
    }
@@ -133,6 +138,8 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
      return BERNSTEIN_BEZIER;
    } else if (strcmp(interpolation, radial_basis_function) == 0) {
      return RADIAL_BASIS_FUNCTION;
+   } else if (strcmp(interpolation, creep) == 0) {
+     return CREEP;
    } else {
       return UNDEFINED;
    }
@@ -157,6 +164,8 @@ char * yac_verified_interpolation(const char * interpolation) {
       return bernstein_bezier;
    } else if (strcmp(interpolation, radial_basis_function) == 0) {
       return radial_basis_function;
+   } else if (strcmp(interpolation, creep) == 0) {
+      return creep;
    } else {
       return NULL;
    }

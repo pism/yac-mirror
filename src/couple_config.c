@@ -71,6 +71,7 @@
 #include "interp_method_avg.h"
 #include "interp_method_check.h"
 #include "interp_method_conserv.h"
+#include "interp_method_creep.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 #include "interp_method_file.h"
@@ -152,6 +153,10 @@ struct src_transient_config {
       char constructor_key[MAX_ROUTINE_NAME_LENGTH];
       char do_search_key[MAX_ROUTINE_NAME_LENGTH];
     } check;
+    struct {
+      enum yac_interpolation_list type;
+      int creep_distance;
+    } creep;
   } * interp_stack_config;
   size_t interp_stack_size;
   const char * weight_file_name;
@@ -740,6 +745,26 @@ static struct src_transient_config read_src_interp_config_from_xml(
           n_nearest_neighbor.config.type = NNN_RBF;
         break;
       }
+      case (CREEP):
+      {
+
+        int creep_distance;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx,
+                                                transient_idx, i,
+                                                "creep_distance" )) {
+           creep_distance =
+             yac_xml_get_interpolation_parameter_value_int(
+               couple_idx, transient_idx, i,
+               "creep_distance" );
+
+        } else {
+            creep_distance = YAC_DEFAULT_CREEP_DISTANCE;
+        }
+
+        src_config.interp_stack_config[i].creep.creep_distance = creep_distance;
+        break;
+      }
       default:
         yac_internal_abort_message(
           "ERROR(read_src_interp_config_from_xml): start_search: unknown "
@@ -938,6 +963,14 @@ compare_transient_config_interp_method(const void * a, const void * b) {
                             check.do_search_key,
                           b_->src_interp_config.interp_stack_config[i].
                             check.do_search_key)))
+          return ret;
+        break;
+      case(CREEP):
+        if ((ret =
+               (a_->src_interp_config.interp_stack_config[i].
+                  creep.creep_distance -
+                b_->src_interp_config.interp_stack_config[i].
+                  creep.creep_distance)))
           return ret;
         break;
       default:
@@ -1395,6 +1428,12 @@ static struct interp_weights * generate_interp_weights(
           yac_interp_method_spmap_new(
             src_interp_config.interp_stack_config[i].spmap.spread_distance,
             src_interp_config.interp_stack_config[i].spmap.weight_type);
+        break;
+      }
+      case (CREEP): {
+        method_stack[i] =
+          yac_interp_method_creep_new(
+            src_interp_config.interp_stack_config[i].creep.creep_distance);
         break;
       }
       default:

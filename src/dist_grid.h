@@ -109,7 +109,6 @@ struct remote_points {
   struct remote_point_info buffer[];
 };
 
-
 /**
  * generate a distributed grid pair
  * @param[in] grid_a    first basic grid

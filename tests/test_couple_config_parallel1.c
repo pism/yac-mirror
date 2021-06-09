@@ -680,7 +680,7 @@ int main (void) {
           num_fixed_values, tgt_location, grid_name[0], grid_name[1]);
       }
 
-      size_t const field_count = 14;
+      size_t const field_count = 15;
       struct coupling_field * coupling_fields[field_count];
       char * field_name[] = {"AVG_ARITHMETIC",
                              "AVG_DIST",
@@ -695,7 +695,8 @@ int main (void) {
                              "CONSERV_FRACAREA",
                              "CONSERV_DESTAREA",
                              "CONSERV2ND",
-                             "USER_FILE"};
+                             "USER_FILE",
+                             "CREEP"};
 
       for (size_t i = 0; i < 9; ++i)
         coupling_fields[i] =

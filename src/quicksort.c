@@ -65,6 +65,14 @@
 #undef YAC_QSORT_ARRAY_TYPE
 
 #define YAC_QSORT_ARRAY_TYPE yac_int
+#define YAC_QSORT_INDEX_TYPE yac_int
+#define YAC_QSORT_NAME yac_quicksort_index_yac_int_yac_int
+#include "quicksort_template.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_INDEX_TYPE
+#undef YAC_QSORT_ARRAY_TYPE
+
+#define YAC_QSORT_ARRAY_TYPE yac_int
 #define YAC_QSORT_INDEX_TYPE uint64_t
 #define YAC_QSORT_NAME yac_quicksort_index_yac_int_uint64_t
 #include "quicksort_template.h"
