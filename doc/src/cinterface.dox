@@ -407,10 +407,6 @@ received.
 The coupling has to be terminated by calling yac_cfinalize.
 
 \code
-  yac_cfinalize();
-\endcode
-
-\code
   yac_cfinalize ( );
 \endcode
 
