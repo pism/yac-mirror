@@ -1,0 +1,42 @@
+/**
+ * \page interp_stack Interpolation stack
+   \tableofcontents
+
+\section intro Introduction
+
+\section examples Example interpolation stacks
+
+\subsection example_avg_fixed Average + Fixed
+
+xml configuration
+
+fixed as a default value or for debugging
+
+picture
+
+\subsection example_avg_NNN Average + N-Nearest-Neighbour
+
+xml configuration
+
+use NNN (3 NNN with inv-dist-weight)  for extrapolation
+
+picture
+
+\subsection example_hcsbb_nnn HCSBB + N-Nearest-Neighbour
+
+xml configuration
+
+HCSBB has a big stencil and might fail close to grid boundaries
+
+picture
+
+\subsection example_spmap_fixed Source-Point-Mapping + Fixed
+
+xml configuration
+
+fixed as default value at tgt positions that do not get any value
+
+picture
+
+\section write_stack Interpolation stack to file
+ */

@@ -1,0 +1,73 @@
+/**
+ * \page interp_methods Interpolation methods
+   \tableofcontents
+
+\section intro_interp_methods Introduction
+ 
+YAC implements a number of interpolation methods. All available
+are interpolation methods are compatible with all grids supported
+by YAC. An interpolation that is defined in the XML configuration
+file consists of a interpolation stack (\ref interp_stack),
+which in turn consists of a number of interpolation methods.
+ 
+\section method_list List of interpolation methods
+
+\subsection avg Average
+
+\subsubsection avg_desc Description
+
+This method supports source fields that are defined on grid vertices
+or cells. In case it is defined on cells, the user has to provide
+coordinates for the cells, for example cell centers.
+
+For each target point, this method searches for a matching source
+cell. If the source field is defined on the cells, YAC will generate
+a grid based on the provided coordinates and will use this instead
+of the original source grid.
+
+The method will then apply the selected weighting method to compute
+the interpolation stencil for all target points using the non-masked
+corners of the matching source cells.
+
+\image html corner_out_cube_high_coarse_with_icon_fine.png "Source field"
+
+\subsubsection avg_opt Options
+ 
+- Weighting type (default: ARITHMETIC_AVERAGE)
+
+  - ARITHMETIC_AVERAGE
+
+    Simple average
+
+    \image html avg_avg_icon_fine_with_cube_coarse.png "Target field"
+
+  - DISTANCE_WEIGHTED
+
+    Inverse distance weighting
+
+    \image html avg_dist_icon_fine_with_cube_coarse.png "Target field"
+
+  - BARYCENTRIC_COORDINATE
+
+    YAC will first triangulate the source cell, the find the matching
+    source triangle for the target point. The weights are then computed
+    based on the barycentric coordinates of the target point within
+    this triangle.
+
+    \image html avg_bary_icon_fine_with_cube_coarse.png "Target field"
+
+- Partial coverage (default: FALSE)
+
+  Target points that match with source cells that have at least one
+  masked corner will not be interpolated by this interpolation
+  method, if partial_coverage is set to false.
+
+\subsubsection avg_xml XML
+
+\code{.xml}
+<interpolation method="average"
+               weighted="BARYCENTRIC_COORDINATE"
+               partial_coverage="TRUE"/>
+\endcode
+
+ */
