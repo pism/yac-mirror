@@ -466,10 +466,12 @@ int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id);
 
 /**
- * Gets the ID of grid referenced by the name of the grid.
+ * Gets ID of grid with given name.
  *
- * @param grid_name   name of grid as specified in element \<grid\>\<name\>
- * @returns value of parameter "in" in \<grids\> element
+ * @throws error if grid_name is NULL or ""
+ * @param grid_name   name of grid as specified in element \<grid\>\<grid\>
+ * @returns value of id attribute of \<grid\>
+ * @returns -1 if there is no such \<grid\> with given name
  */
 int yac_xml_get_grid_id_by_grid_name(const char * grid_name);
 
@@ -627,16 +629,6 @@ int yac_xml_grid_id_exists_in_xml(const int grid_id);
  * @param grid_id ID specifying a \<grid\> element
  */
 const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id);
-
-/**
- * Gets ID of grid with given name.
- *
- * @throws error if grid_name is NULL or ""
- * @param grid_name   name of grid as specified in element \<grid\>\<grid\>
- * @returns value of id attribute of \<grid\>
- * @returns -1 if there is no such \<grid\> with given name
- */
-int yac_xml_get_grid_id_by_grid_name(const char * grid_name);
 
 /**
  * Gets ID and alias name of given grid.
