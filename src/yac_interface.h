@@ -698,20 +698,24 @@ void yac_cget_model_timestep_id ( int field_id,
            auxiliary routines
    -------------------------------------------------------------------------------- */
 
-/** auxiliary routine
-
- * @param  filestem   basename of stdout/stderr files
- * @param  lenstr     significant length (without \0) of "filestem"
- * @param  parallel   flag for direction of output
+/**
+ * redirect stderr and stdout into files with names depending on the process ID
+ *
+ * The original version was part of the OASIS4 coupler and has been adjusted to
+ * work for yac.
+ *
+ * @param[in]  filestem   basename of stdout/stderr files
+ * @param[in]  lenstr     significant length (without \0) of "filestem"
+ * @param[in]  parallel   flag for direction of output
                              parallel = 1 : Create single output files for each process
                              otherwise    : Create output files only for process 0.
                                            The output of other processes is not redirected.
- * @param  my_pe      local rank
- * @param  npes       total number of processes in set
- * @param  ierror     return code
+ * @param[in]  my_pe      local rank
+ * @param[in]  npes       total number of processes in set
+ * @param[out] ierror     return code
                              = 0 : no error
                              = 1 : error in malloc
-*/
+ */
 
 void yac_redirstdout ( const char *filestem, int lenstr,
                        int parallel, int my_pe,
