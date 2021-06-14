@@ -971,12 +971,12 @@ void yac_cput ( int const field_id,
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
+  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
+    return;
+
   if (collection_size != yac_get_coupling_field_collection_size(cpl_field))
     yac_internal_abort_message(
       "ERROR: collection size does not match with xml.", __FILE__, __LINE__);
-
-  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
-    return;
 
   for (unsigned put_idx = 0;
        put_idx < yac_get_coupling_field_num_puts(cpl_field); ++put_idx) {
