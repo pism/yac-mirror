@@ -1,6 +1,5 @@
 /**
  * \page interp_methods Interpolation methods
-   \tableofcontents
 
 \section intro_interp_methods Introduction
  
@@ -12,9 +11,16 @@ which in turn consists of a number of interpolation methods.
  
 \section method_list List of interpolation methods
 
-\subsection avg Average
+- \subpage interp_method_avg
+- \subpage interp_method_conserv
 
-\subsubsection avg_desc Description
+*/
+
+/**
+ * \page interp_method_avg Average interpolation
+   \tableofcontents
+
+\section avg_desc Description
 
 This method supports source fields that are defined on grid vertices
 or cells. In case it is defined on cells, the user has to provide
@@ -31,9 +37,9 @@ corners of the matching source cells.
 
 \image html corner_out_cube_high_coarse_with_icon_fine.png "Source field"
 
-\subsubsection avg_opt Options
+\section avg_opt Options
  
-- Weighting type (default: ARITHMETIC_AVERAGE)
+- Weighting type (default: weighted="ARITHMETIC_AVERAGE")
 
   - ARITHMETIC_AVERAGE
 
@@ -56,18 +62,115 @@ corners of the matching source cells.
 
     \image html avg_bary_icon_fine_with_cube_coarse.png "Target field"
 
-- Partial coverage (default: FALSE)
+- Partial coverage (default: partial_coverage="false")
 
   Target points that match with source cells that have at least one
   masked corner will not be interpolated by this interpolation
   method, if partial_coverage is set to false.
 
-\subsubsection avg_xml XML
+\section avg_xml XML example
 
 \code{.xml}
 <interpolation method="average"
                weighted="BARYCENTRIC_COORDINATE"
-               partial_coverage="TRUE"/>
+               partial_coverage="true"/>
+\endcode
+
+ */
+
+/**
+ * \page interp_method_conserv Conservative interpolation
+   \tableofcontents
+
+\section conserv_desc Description
+
+This interpolation method assumes that the source field values are
+fluxes defined on the source grid cells.
+
+For each target cell, this method searches for all overlapping
+source cells. Based on the overlap areas between the source and
+target grid cell the flux values for the target field will be
+computed.
+
+A first order (based on
+[Jones, P.W. 1999 Monthly Weather Review, 127, 2204-2210](https://doi.org/10.1175/1520-0493(1999)127%3C2204:FASOCR%3E2.0.CO;2))
+and a second order (based on
+[Conservative interpolation between general spherical meshes](https://doi.org/10.5194/gmd-10-425-2017))
+are supported.
+
+When computing the intersection areas between source and target cells,
+YAC differentiates between edges defined on greate circles and latitude
+circles. This is especially important for cell from regular grids that
+are located close to the pole. Therefore, in contrast to other
+software that also implement this interpolation method, YAC does not
+require the usage of coordinate transformations close to the pole.
+
+\image html cell_out_cube_coarse_with_icon_fine.png "Source Field"
+
+\section conserv_opt Options
+
+- Order (default: order="1")
+
+  - 1
+
+    First order conservative interpolation
+
+    \image html conserv_1_icon_fine_with_cube_coarse.png "Target field"
+
+  - 2
+
+    Second order conservative interpolation.
+
+    In contrast to first order conservative, this option generate a much
+    bigger stencil.
+
+    \image html conserv_2_icon_fine_with_cube_coarse.png "Target field"
+
+- Enforced conservation (default: enforced_conservation="false")
+
+  If true all weights for a target cell, will be scaled such that the sum
+  of them is 1.0.
+
+  For second order this option is not supported and only the value
+  false is allowed.
+
+- Partial coverage (default: partial_coverage="false")
+
+  If the value is false, target cells that are not completely covered by
+  non-masked source cells will not by interpolated.
+
+- Area normalisation (default: normalisation="DESTAREA")
+
+  Selects the area normalisation method as described in the SCRIP User
+  manual (Jones, Philip. (1998). A User's Guide for SCRIP: A Spherical
+  Coordinate Remapping and Interpolation Package, Version 1.4.).
+
+  Only for target cells that are only partially covered by non-masked source
+  cells the different options produce different results.
+
+  - FRACAREA
+
+    Sum of the area of the non-mask source cells overlapping with the target
+    cell is used to normalise the respective target field value.
+
+    This option gives reasonable flux values but may not be locally
+    conservative.
+
+  - DESTARE
+
+    Target cell area is used to normalised the target field value.
+
+    This option might generate unreasonable flux values but it ensures
+    local conservation of the source flux.
+
+\section conserv_xml XML example
+
+\code{.xml}
+<interpolation method="conservative"
+               order="1"
+               enforced_conservation="false"
+               partial_coverage="false"
+               normalisation="FRACAREA"/>
 \endcode
 
  */
