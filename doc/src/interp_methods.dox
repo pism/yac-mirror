@@ -14,6 +14,7 @@ which in turn consists of a number of interpolation methods.
 - \subpage interp_method_avg
 - \subpage interp_method_conserv
 - \subpage interp_method_file
+- \subpage interp_method_fixed
 
 */
 
@@ -205,6 +206,37 @@ other methods in the \ref interp_stack.
 \code{.xml}
 <interpolation method="user_file"
                filename="weight_file.nc"/>
+\endcode
+
+ */
+
+/**
+ * \page interp_method_fixed Fixed value interpolation
+   \tableofcontents
+
+\section fixed_desc Description
+
+This interpolation method assignes a user-defined fixed value to
+all target points.
+
+When writing an \ref interp_stack to file, fixed values will also
+be included in the resulting weight file.
+
+This interpolation method is usually used as the last one in an
+\ref interp_stack. It can be used to set fill values. Another
+use case is debugging. A fixed value can help to identify
+target points for which the other interpolation methods in the
+stack were not able to produce a result.
+
+\section fixed_opt Options
+
+- Fixed value (mandatory)
+
+\section fixed_xml XML example
+
+\code{.xml}
+<interpolation method="fixed_value"
+               user_value="-1.0"/>
 \endcode
 
  */
