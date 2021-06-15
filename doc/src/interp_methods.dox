@@ -16,6 +16,7 @@ which in turn consists of a number of interpolation methods.
 - \subpage interp_method_file
 - \subpage interp_method_fixed
 - \subpage interp_method_hcsbb
+- \subpage interp_method_nnn
 
 */
 
@@ -283,6 +284,104 @@ HCSBB currently has no option that can be configured by the user.
 
 \code{.xml}
 <interpolation method="bernstein_bezier"/>
+\endcode
+
+ */
+
+/**
+ * \page interp_method_nnn N-Nearest-Neighbour interpolation
+   \tableofcontents
+
+\section nnn_desc Description
+
+This method supports source fields that are defined on grid corners
+or cells.
+
+For each target point, this method searches for the "n" nearest source
+points. Using the weighting method selected by the user, the
+interpolation stencil will be generated from the found source points.
+
+Grid connection information is not taken into account by this
+interpolation method.
+
+\image html corner_out_cube_high_coarse_with_icon_fine.png "Source field"
+
+\section nnn_opt Options
+
+- Number of source points per target point (mandatory)
+
+- Weighting method (default: weighted="ARITHMETIC_AVERAGE")
+
+  - ARITHMETIC_AVERAGE
+
+    Simple average
+
+    <table>
+    <caption>Target field</caption>
+    <tr><th align="center">n = 1<th align="center">n = 4<th align="center">n = 9
+    <tr>
+      <td>
+        \image html 1nn_avg_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 4nn_avg_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 9nn_avg_icon_fine_with_cube_coarse.png ""
+      </td>
+    </tr>
+    </table>
+\n
+  - DISTANCE_WEIGHTED
+
+    Inverse distance weighting
+
+    <table>
+    <caption>Target field</caption>
+    <tr><th align="center">n = 1<th align="center">n = 4<th align="center">n = 9
+    <tr>
+      <td>
+        \image html 1nn_dist_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 4nn_dist_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 9nn_dist_icon_fine_with_cube_coarse.png ""
+      </td>
+    </tr>
+    </table>
+\n
+  - GAUSS_WEIGHTED
+
+    Gaussian filter
+
+    This method has a additional optional scaling parameter.\n
+    Through imperical tests a good default value has be determined.
+    (default: gauss_scale=YAC_DEFAULT_GAUSS_SCALE)
+
+    <table>
+    <caption>Target field</caption>
+    <tr><th align="center">n = 1<th align="center">n = 4<th align="center">n = 9
+    <tr>
+      <td>
+        \image html 1nn_gauss_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 4nn_gauss_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 9nn_gauss_icon_fine_with_cube_coarse.png ""
+      </td>
+    </tr>
+    </table>
+
+\section nnn_xml XML example
+
+\code{.xml}
+<interpolation method="n-nearest_neighbor"
+               n="4"
+               weighted="ARITHMETIC_AVERAGE" />
 \endcode
 
  */
