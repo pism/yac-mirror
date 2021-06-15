@@ -15,6 +15,7 @@ which in turn consists of a number of interpolation methods.
 - \subpage interp_method_conserv
 - \subpage interp_method_file
 - \subpage interp_method_fixed
+- \subpage interp_method_hcsbb
 
 */
 
@@ -237,6 +238,51 @@ stack were not able to produce a result.
 \code{.xml}
 <interpolation method="fixed_value"
                user_value="-1.0"/>
+\endcode
+
+ */
+
+/**
+ * \page interp_method_hcsbb Hybrid cubic spherical Bernstein-Bezier patch interpolation
+   \tableofcontents
+
+\section hcsbb_desc Description
+
+
+The Hybrid cubic spherical Bernstein-Bézier (short: HCSBB) patch
+interpolation method is based on
+[Alfeld, P. et al. “Bernstein-Bézier polynomials on spheres and sphere-like surfaces.” Comput. Aided Geom. Des. 13 (1996): 333-349.](https://doi.org/10.1016/0167-8396(95)00030-5).
+It is implemented for source fields defined on grid cell or corner points.
+
+The interpolation method first triangulates the source grid. Then the
+derivatives of the source field across the edges of the triangles are
+estimated. Using these, triangular patches from a blend of spherical
+Bernstein-Bézier polynomials are constructed, which are used for the
+interpolation of the target points.
+
+The resulting target field will always have a contiguous first derivative.
+
+The Patch recovery interpolation method
+([Zienkiewicz, O. and Zhu, J.: The Superconvergent Patch Recovery and a Posteriori Error Estimates. Part 1: The Recovery Technique, Int. J. Numer. Meth. Eng., 33, 1331–1364, 1992.](https://doi.org/10.1016/0168-874X(94)00054-J)),
+which was in included in YAC1 and is implemented in the
+[Earth System Modeling Framework](https://earthsystemmodeling.org/) does
+not guarantee the above mentioned property, which is why we implemented
+HCSBB in YAC2 as a replacment.
+
+This interpolation method is computationally expensive and produces a
+quite big interpolation stencil.
+
+\image html corner_out_cube_coarse_with_icon_fine.png "Source field"
+\image html hcsbb_icon_fine_with_cube_coarse.png "Target field"
+
+\section hcsbb_opt Options
+
+HCSBB currently has no option that can be configured by the user.
+
+\section hcsbb_xml XML example
+
+\code{.xml}
+<interpolation method="bernstein_bezier"/>
 \endcode
 
  */
