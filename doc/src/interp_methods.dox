@@ -17,6 +17,7 @@ which in turn consists of a number of interpolation methods.
 - \subpage interp_method_fixed
 - \subpage interp_method_hcsbb
 - \subpage interp_method_nnn
+- \subpage interp_method_rbf
 
 */
 
@@ -294,8 +295,8 @@ HCSBB currently has no option that can be configured by the user.
 
 \section nnn_desc Description
 
-This method supports source fields that are defined on grid corners
-or cells.
+This method supports source fields that are defined on points at the
+grid corners, cells, or edges.
 
 For each target point, this method searches for the "n" nearest source
 points. Using the weighting method selected by the user, the
@@ -382,6 +383,58 @@ interpolation method.
 <interpolation method="n-nearest_neighbor"
                n="4"
                weighted="ARITHMETIC_AVERAGE" />
+\endcode
+
+ */
+
+/**
+ * \page interp_method_rbf Radial basis function interpolation
+   \tableofcontents
+
+\section rbf_desc Description
+
+This method supports source fields that are defined on points at the
+grid corners, cells, or edges. It is based on
+"Reinheimer, J., 2018:  Vector Field Interpolation using Radial Basis Functions.  pp 68.".
+
+For each target point this method searches for the n nearest neighbours and then computes
+the weights based on the distances between the source points and the target point using
+the selected radial basis functions.
+
+\image html corner_out_cube_high_coarse_with_icon_fine.png "Source field"
+
+\section rbf_opt Options
+
+- Number of source points per target point (default: n="9")
+
+- Radial basis function (default: rbf_kernel="GAUSS_KERNEL")
+
+  - GAUSS_KERNEL
+
+    Gaussian function
+
+    <table>
+    <caption>Target field</caption>
+    <tr><th align="center">n = 1<th align="center">n = 4<th align="center">n = 9
+    <tr>
+      <td>
+        \image html 1_rbf_gauss_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 4_rbf_gauss_icon_fine_with_cube_coarse.png ""
+      </td>
+      <td>
+        \image html 9_rbf_gauss_icon_fine_with_cube_coarse.png ""
+      </td>
+    </tr>
+    </table>
+
+\section rbf_xml XML example
+
+\code{.xml}
+<interpolation method="radial_basis_function"
+               n="4"
+               rbf_kernel="GAUSS_KERNEL" />
 \endcode
 
  */
