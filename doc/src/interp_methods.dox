@@ -18,6 +18,7 @@ which in turn consists of a number of interpolation methods.
 - \subpage interp_method_hcsbb
 - \subpage interp_method_nnn
 - \subpage interp_method_rbf
+- \subpage interp_method_spmap
 
 */
 
@@ -435,6 +436,114 @@ the selected radial basis functions.
 <interpolation method="radial_basis_function"
                n="4"
                rbf_kernel="GAUSS_KERNEL" />
+\endcode
+
+ */
+
+/**
+ * \page interp_method_spmap Source to Target mapping
+   \tableofcontents
+
+\section spmap_desc Description
+
+This method supports source fields that are defined on points at the
+grid corners, cells, or edges.
+
+For each source point this method searches for the nearest target point.
+Around the target point a bounding circle is then generated. The field
+value of the source point will then be distributed among all non-masked
+target points within this circle. Weights for each source point are
+computed such that their sum is 1.0. The user can select the method that
+is being used for the computation of these weight. If multiple source
+point contribute to a target point, their contributions are summed up.
+Target points not associated with any source point will not get any
+value.
+
+This method has been implemented in particular to cover the mapping of
+the hydrological discharge. This quantity is provided on selected
+cells at the coastline. In
+[ICON](https://code.mpimet.mpg.de/projects/iconpublic), the
+discharge is assembled at coastal land cells and then stored on
+the nearest ocean cells on the donor grid. The goal of all other
+interpolation schemes is to generate an interpolation for target
+cells. In contrast to that, this method aims to be mass conserving
+and not to loose any water from the doner cells.
+
+\image html runoff_atm.png "Source field from atmosphere on ocean coast cells"
+
+\section spmap_opt Options
+
+- Radius of bounding circle in degree (default: spread_distance="0.0")
+
+  Valid range: 0.0 <= spread_distance < 90.0
+
+  A radius of 0.0 results in the source field values being assigned
+  to the single closest target point.
+
+- Weighting type (default weighted="ARITHMETIC_AVERAGE")
+
+  - ARITHMETIC_AVERAGE
+
+    Simple average
+
+    <table>
+    <caption>Target field on ocean</caption>
+    <tr>
+      <th align="center">spread_distance = 0.0</th>
+      <th align="center">spread_distance = 0.5</th>
+      <th align="center">spread_distance = 1.0</th>
+      <th align="center">spread_distance = 2.0</th>
+    <tr>
+      <td>
+        \image html runoff_ocn_avg_0.0.png ""
+      </td>
+      <td>
+        \image html runoff_ocn_avg_0.5.png ""
+      </td>
+      <td>
+        \image html runoff_ocn_avg_1.0.png ""
+      </td>
+      <td>
+        \image html runoff_ocn_avg_2.0.png ""
+      </td>
+    </tr>
+    </tr>
+    </table>
+
+  - DISTANCE_WEIGHTED
+
+    Inverse distance weighted
+
+    <table>
+    <caption>Target field on ocean</caption>
+    <tr>
+      <th align="center">spread_distance = 0.0</th>
+      <th align="center">spread_distance = 0.5</th>
+      <th align="center">spread_distance = 1.0</th>
+      <th align="center">spread_distance = 2.0</th>
+    </tr>
+    <tr>
+      <td>
+        \image html runoff_ocn_dist_0.0.png ""
+      </td>
+      <td>
+        \image html runoff_ocn_dist_0.5.png ""
+      </td>
+      <td>
+        \image html runoff_ocn_dist_1.0.png ""
+      </td>
+      <td>
+        \image html runoff_ocn_dist_2.0.png ""
+      </td>
+    </tr>
+    </table>
+
+\section spmap_xml XML example
+
+\code{.xml}
+<interpolation method="source_to_target_map"
+               weighted="ARITHMETIC_AVERAGE"
+               spread_distance="0.5"/>
 \endcode
 
  */
