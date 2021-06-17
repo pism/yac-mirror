@@ -78,7 +78,7 @@
 #include "interp_method_spmap.h"
 
 #ifdef YAC_XML_ENABLED
-#define MAX_FILE_NAME_LENGHT (512)
+#define MAX_FILE_NAME_LENGTH (512)
 #define MAX_ROUTINE_NAME_LENGTH (256)
 
 enum couple_status {
@@ -138,9 +138,9 @@ struct src_transient_config {
     } hcsbb;
     struct {
       enum yac_interpolation_list type;
-      char filename[MAX_FILE_NAME_LENGHT];
-      char src_grid_name[MAX_FILE_NAME_LENGHT];
-      char tgt_grid_name[MAX_FILE_NAME_LENGHT];
+      char filename[MAX_FILE_NAME_LENGTH];
+      char src_grid_name[MAX_FILE_NAME_LENGTH];
+      char tgt_grid_name[MAX_FILE_NAME_LENGTH];
       int io_proc_step;
     } user_file;
     struct {
@@ -601,7 +601,7 @@ static struct src_transient_config read_src_interp_config_from_xml(
           yac_xml_get_interpolation_parameter_value_string(
             couple_idx, transient_idx, i, "filename" );
 
-        if (strlen(filename) + 1 > MAX_FILE_NAME_LENGHT)
+        if (strlen(filename) + 1 > MAX_FILE_NAME_LENGTH)
           yac_internal_abort_message("ERROR: USER_FILE filename is too long!",
                                      __FILE__, __LINE__);
         strcpy(src_config.interp_stack_config[i].user_file.filename,
@@ -617,7 +617,7 @@ static struct src_transient_config read_src_interp_config_from_xml(
               yac_xml_get_source_component_id(couple_idx, transient_idx),
               yac_xml_get_source_transient_grid_ref_id(
                 couple_idx, transient_idx)));
-        if (strlen(src_grid_name) + 1 > MAX_FILE_NAME_LENGHT)
+        if (strlen(src_grid_name) + 1 > MAX_FILE_NAME_LENGTH)
           yac_internal_abort_message("ERROR: USER_FILE src_grid_name is too long!",
                                      __FILE__, __LINE__);
         strcpy(src_config.interp_stack_config[i].user_file.src_grid_name,
@@ -630,7 +630,7 @@ static struct src_transient_config read_src_interp_config_from_xml(
               yac_xml_get_target_component_id(couple_idx, transient_idx),
               yac_xml_get_target_transient_grid_ref_id(
                 couple_idx, transient_idx)));
-        if (strlen(tgt_grid_name) + 1 > MAX_FILE_NAME_LENGHT)
+        if (strlen(tgt_grid_name) + 1 > MAX_FILE_NAME_LENGTH)
           yac_internal_abort_message("ERROR: USER_FILE tgt_grid_name is too long!",
                                      __FILE__, __LINE__);
         strcpy(src_config.interp_stack_config[i].user_file.tgt_grid_name,
