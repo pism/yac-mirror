@@ -23,8 +23,8 @@
                         <model>...</model>
                         <simulated>atmosphere</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
         </components>
@@ -35,7 +35,8 @@
         </transients>
 
         <grids>
-                <grid id="1" alias_name="grid1" />
+                <grid id="1" alias_name="atm_grid" />
+                <grid id="2" alias_name="oce_grid" />
         </grids>
 
         <dates>

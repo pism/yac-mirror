@@ -160,7 +160,7 @@ int main () {
   x_center = x_cells;
   y_center = y_cells;
 
-  yac_cdef_grid_unstruct ( "grid1", num_vertices, num_cells, num_vertices_per_cell,
+  yac_cdef_grid_unstruct ( "oce_grid", num_vertices, num_cells, num_vertices_per_cell,
                            x_vertices, y_vertices, cell_to_vertex, &grid_id );
 
   yac_cset_global_index(global_cell_id, CELL, grid_id);
@@ -185,18 +185,17 @@ int main () {
 
   if ( checksum_mask > 0 ) {
      for ( int i = 0; i < num_cells; ++i ) {
-        if ( cell_mask[i] == -1 ) cell_mask_own[i] = 0;
-        else cell_mask_own[i] = 1;
+        cell_mask_own[i] = ( cell_mask[i] < 0 );
      }
   }
   else {
      for ( int i = 0; i < num_cells; ++i )
-        cell_mask_own[i] = 0;
+        cell_mask_own[i] = 1;
   }
 
   unsigned num_valid_cells = 0;
   for ( int i = 0; i < num_cells; ++i )
-	  num_valid_cells += ( cell_mask_own[i] == 0) ;
+	  num_valid_cells += cell_mask_own[i];
 #ifdef VERBOSE
   printf (". main: number of valid cells is %i\n", num_valid_cells );
 #endif
@@ -292,15 +291,12 @@ int main () {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_in_runoff_data[i] = -10;
-
-    cell_out_runoff_data[i] = test_func(lon, lat);
-  }
-
-  for ( int i = 0; i < num_cells; ++i ) {
-    if ( cell_mask_own[i] > 0 ) {
-      cell_out_runoff_data[i] = -99999;
+    if ( cell_mask_own[i] ) {
+      cell_in_runoff_data[i] = -10;
+      cell_out_runoff_data[i] = test_func(lon, lat);
+    } else {
       cell_in_runoff_data[i]  = -99999;
+      cell_out_runoff_data[i] = -99999;
     }
   }
 
@@ -377,17 +373,18 @@ int main () {
                                "global_cell_id");
 
     vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
+    vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "cell_mask_own");
     vtk_write_cell_scalars_double(vtk_file, cell_in_runoff_data, num_cells, "cell_in_runoff");
     vtk_write_cell_scalars_double(vtk_file, cell_out_runoff_data, num_cells, "cell_out_runoff");
     vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
-      if ( cell_mask_own[i] > 0 ) {
-        cell_out_runoff_data[i] = -99999;
-        cell_in_runoff_data[i]  = -99999;
-      } else {
+      if ( cell_mask_own[i] ) {
         cell_out_runoff_data[i] = cell_in_runoff_data[i];
         cell_in_runoff_data[i] = -10;
+      } else {
+        cell_out_runoff_data[i] = -99999;
+        cell_in_runoff_data[i]  = -99999;
       }
     }
   }
@@ -400,7 +397,6 @@ int main () {
   }
 
   free (cell_mask_own);
-  free (cell_core_mask);
 
   delete_icon_grid_data ( &cell_mask,
                           &global_cell_id,
