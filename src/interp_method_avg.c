@@ -424,18 +424,20 @@ static int compute_weights_avg_yes(
   size_t num_unmasked_points = 0;
 
   // if we have a source mask, check whether any points is masked
-  if (src_mask != NULL)
+  if (src_mask != NULL) {
     for (size_t i = 0; i < num_vertices; ++i)
       if (src_mask[i]) num_unmasked_points++;
-
-  if (num_unmasked_points > 0) {
+    if (num_unmasked_points == 0) return 0;
 
     double weight = 1.0 / (double)num_unmasked_points;
     for (size_t i = 0; i < num_vertices; ++i)
       weights[i] = (src_mask[i])?weight:0.0;
-  }
 
-  return num_unmasked_points > 0;
+  } else {
+    double weight = 1.0 / (double)num_vertices;
+    for (size_t i = 0; i < num_vertices; ++i) weights[i] = weight;
+  }
+  return 1;
 }
 
 static int compute_weights_avg_no(

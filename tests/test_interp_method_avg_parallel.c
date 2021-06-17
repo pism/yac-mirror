@@ -141,58 +141,61 @@ int main(void) {
       yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG, 0),
-       yac_interp_method_fixed_new(-1.0), NULL};
+    for (int partial_coverage = 0; partial_coverage <= 1; ++partial_coverage) {
 
-    struct interp_weights * weights =
-      yac_interp_method_do_search(method_stack, interp_grid);
+      struct interp_method * method_stack[] =
+        {yac_interp_method_avg_new(AVG, partial_coverage),
+        yac_interp_method_fixed_new(-1.0), NULL};
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      struct interp_weights * weights =
+        yac_interp_method_do_search(method_stack, interp_grid);
 
-    for (size_t i = 0; i < 2; ++i) {
+      enum interp_weights_reorder_type reorder_type[2] =
+        {MAPPING_ON_SRC, MAPPING_ON_TGT};
 
-      struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+      for (size_t i = 0; i < 2; ++i) {
 
-      // check generated interpolation
-      {
-        double * src_field = NULL;
-        double ** src_fields = &src_field;
-        double * tgt_field = NULL;
-        double * ref_tgt_field = NULL;
-        double ref_global_tgt_field[9] =
-          {2.5, 3.5, 4.5, 6.5, 7.5, 8.5, -1, -1, -1};
+        struct interpolation * interpolation =
+          yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
 
-        if (is_tgt) {
-          tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
-          ref_tgt_field = xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-          for (size_t i = 0; i < grid_data.num_vertices; ++i)
-            ref_tgt_field[i] = ref_global_tgt_field[grid_data.vertex_ids[i]];
-        } else {
-          src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
-          for (size_t i = 0; i < grid_data.num_vertices; ++i)
-            src_field[i] = (double)(grid_data.vertex_ids[i]);
+        // check generated interpolation
+        {
+          double * src_field = NULL;
+          double ** src_fields = &src_field;
+          double * tgt_field = NULL;
+          double * ref_tgt_field = NULL;
+          double ref_global_tgt_field[9] =
+            {2.5, 3.5, 4.5, 6.5, 7.5, 8.5, -1, -1, -1};
+
+          if (is_tgt) {
+            tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
+            ref_tgt_field = xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
+            for (size_t i = 0; i < grid_data.num_vertices; ++i)
+              ref_tgt_field[i] = ref_global_tgt_field[grid_data.vertex_ids[i]];
+          } else {
+            src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
+            for (size_t i = 0; i < grid_data.num_vertices; ++i)
+              src_field[i] = (double)(grid_data.vertex_ids[i]);
+          }
+
+          yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+          if (is_tgt)
+            for (size_t i = 0; i < grid_data.num_vertices; ++i)
+              if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-9)
+                PUT_ERR("wrong interpolation result");
+
+          free(src_field);
+          free(tgt_field);
+          free(ref_tgt_field);
         }
 
-        yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
-
-        if (is_tgt)
-          for (size_t i = 0; i < grid_data.num_vertices; ++i)
-            if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-9)
-              PUT_ERR("wrong interpolation result");
-
-        free(src_field);
-        free(tgt_field);
-        free(ref_tgt_field);
+        yac_interpolation_delete(interpolation);
       }
 
-      yac_interpolation_delete(interpolation);
-    }
-
-    yac_interp_weights_delete(weights);
-    yac_interp_method_delete(method_stack);
+      yac_interp_weights_delete(weights);
+      yac_interp_method_delete(method_stack);
+    } // partial_coverage
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grid);
