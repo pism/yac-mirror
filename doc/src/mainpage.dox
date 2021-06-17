@@ -27,6 +27,7 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
   - @ref gui_doc
   - @ref config_xml_doc
 - <b>Search and Interpolation</b>
+  - @ref interp_main
   - @ref clipping
   - @ref weight_files
 - @ref dev_tips
