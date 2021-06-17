@@ -30,11 +30,36 @@ of an interpolation.
 
 \subsection example_avg_fixed Average + Fixed
 
-xml configuration
+\subsubsection desc_avg_fixed Description
 
-fixed as a default value or for debugging
+A simple stack consist of an \ref interp_method_avg combined with
+\ref interp_method_fixed . The \ref interp_method_avg will fail for target
+points that are located outside of the region covered by the
+source grid or due to masked source points. The
+\ref interp_method_fixed will assign a fixed value (\c 0.0 in this
+case) to these target points. This may be a fill value to
+ensure that the target model is able to continue working or
+it may be used to identify the respective points, which may
+help to debug potential problems.
+(Grey target points are not interpolated and YAC will not assign any data to these points.)
 
-picture
+\image html avg_fixed_stack_src.png "Source field"
+\image html avg_fixed_stack_tgt_1.png "Target field after average"
+\image html avg_fixed_stack_tgt_2.png "Target field after fixed"
+
+\subsubsection xml_avg_fixed XML
+
+\code {.xml}
+
+<interpolation_requirements>
+  <interpolation method="average"
+                weighted="BARYCENTRIC_COORDINATE"
+                partial_coverage="false"/>
+  <interpolation method="fixed_value"
+                 user_value="-1.0"/>
+</interpolation_requirements>
+
+\endcode
 
 \subsection example_avg_NNN Average + N-Nearest-Neighbour
 
