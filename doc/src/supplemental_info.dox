@@ -1,0 +1,12 @@
+/**
+ * \page supp_info Supplemental information on YAC internals
+
+Here you can find some supplemental information on various topics related to
+YAC internal stuff.
+
+- \subpage clipping
+- \subpage dev_tips
+- \subpage sphere_part_docu
+- \subpage weight_files
+
+ */
