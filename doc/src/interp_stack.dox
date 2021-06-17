@@ -61,21 +61,30 @@ help to debug potential problems.
 
 \endcode
 
-\subsection example_avg_NNN Average + N-Nearest-Neighbour
-
-xml configuration
-
-use NNN (3 NNN with inv-dist-weight)  for extrapolation
-
-picture
-
 \subsection example_hcsbb_nnn HCSBB + N-Nearest-Neighbour
 
-xml configuration
+\subsubsection desc_hcsbb_nnn Description
 
-HCSBB has a big stencil and might fail close to grid boundaries
+A higher order stack consisting of an \ref interp_method_hcsbb with
+a \ref interp_method_nnn fallback, which is used for the
+extrapolation of target points not covered by the source grid.
+(Grey target points are not interpolated and YAC will not assign any data to these points.)
 
-picture
+\image html hcsbb_nnn_stack_src.png "Source field"
+\image html hcsbb_nnn_stack_tgt_1.png "Target field after HCSBB"
+\image html hcsbb_nnn_stack_tgt_2.png "Target field after NNN"
+
+\subsubsection xml_hcsbb_nnn XML
+
+\code {.xml}
+
+<interpolation_requirements>
+  <interpolation method="bernstein_bezier"/>
+  <interpolation method="n-nearest_neighbor"
+                 n="1"/>
+</interpolation_requirements>
+
+\endcode
 
 \subsection example_spmap_fixed Source-Point-Mapping + Fixed
 
