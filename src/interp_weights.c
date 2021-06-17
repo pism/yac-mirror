@@ -343,20 +343,18 @@ void yac_interp_weights_add_direct(
   size_t stencils_array_size = weights->stencils_array_size;
   size_t stencils_size = weights->stencils_size;
 
-  ENSURE_ARRAY_SIZE(
-    stencils, stencils_array_size, stencils_size + tgts->count);
-  stencils += stencils_size;
+  ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
 
-  for (size_t i = 0; i < tgts->count; ++i) {
+  for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
 
-    stencils[i].type = DIRECT;
-    stencils[i].tgt = copy_remote_point(tgts->data[i]);
-    stencils[i].data.direct.src = copy_remote_point(srcs[i]);
+    stencils[stencils_size].type = DIRECT;
+    stencils[stencils_size].tgt = copy_remote_point(tgts->data[i]);
+    stencils[stencils_size].data.direct.src = copy_remote_point(srcs[i]);
   }
 
   weights->stencils = stencils;
   weights->stencils_array_size = stencils_array_size;
-  weights->stencils_size += tgts->count;
+  weights->stencils_size = stencils_size;
 }
 
 static int compare_stencils_fixed(const void * a, const void * b) {
