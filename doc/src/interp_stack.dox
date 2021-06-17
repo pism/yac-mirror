@@ -4,6 +4,28 @@
 
 \section intro Introduction
 
+Individual \ref interp_methods "interpolation methods" may have
+limitations that prevents them from interpolating all required
+target field values. A typical solution is the definition of a
+fallback solution that tries to handle these remaining points.
+
+YAC introduced the concept of the interpolation stack. It is a more
+general approach to defining fallback soluions. A interpolation
+stack is comprised of a list of one or more
+\ref interp_methods "interpolation methods". To compute an
+interpolation, all required target field points are passed to the
+first method in a stack. This will try to generate interpolations
+for all target field points. The ones for which the memthod
+failed are passed to the next method in the stack. This is done
+until the end of the stack is reached.
+
+There are no limitations on which
+\ref interp_methods "interpolation methods" can occure at which
+position in the stack as long as the respective
+\ref interp_methods "methods" are compatible with available source
+and target field data. This allows for a very flexible definition
+of an interpolation.
+
 \section examples Example interpolation stacks
 
 \subsection example_avg_fixed Average + Fixed
