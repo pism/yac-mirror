@@ -18,8 +18,7 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
 - @ref availability
 - @ref rationale
 - @ref version_info
-- <b>User Interfaces</b>
-  - @ref overview
+- @ref overview "User Interface"
   - @ref cinterface 
   - @ref finterface 
 - <b>Configuration</b>
@@ -28,6 +27,8 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
   - @ref config_xml_doc
 - <b>Search and Interpolation</b>
   - @ref interp_main
+    - @ref interp_stack
+    - @ref interp_methods
   - @ref clipping
   - @ref weight_files
 - @ref dev_tips
