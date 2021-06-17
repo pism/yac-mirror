@@ -1,0 +1,369 @@
+/**
+ * \page xml_file XML configuration file
+   \tableofcontents
+
+\section xml_file_intro Introduction
+
+YAC uses a XML file to configure the coupling between model components.
+This configuration file contains information such as:
+- which model components take part in the coupling
+- which fields are supposed to be coupled
+- what interpolation is supposed to be used
+- at which frequency the coupling is supposed to be executed
+
+This configuration file is read in by YAC at the initialisation phase.
+All components initialing YAC have to be mentioned in file. All grid and
+fields defined by the user through the interface, which are not mentioned
+in the file are being ignored. In addition, the file can contain more grids
+and fields than defined by the user.
+
+\section xml_file_desc Description
+
+- \c &lsaquo;redirect&rsaquo;
+
+  If \c "redirect_stdout" is \c "true" the standart output of all processes
+  will be redirected into individual files.\n
+  Activating this may have a negative impact on the performance on the file
+  system.
+  
+  If \c "redirect_of_root" and \c "redirect_stdout" are \c "true" only the
+  root rank of each component will redirect its standart output to a file.
+
+- \c &lsaquo;components&rsaquo;
+
+  Defines all components.
+
+  - \c &lsaquo;component&rsaquo;
+
+    Definition of a single component
+
+    All components must have a unique \c "id", which is a integer value.
+
+    - \c &lsaquo;name&rsaquo;
+
+      Name of the component
+
+      The given string has to match with the one provided to
+      \ref yac_cdef_comp or \ref yac_fdef_comp.
+
+    - \c &lsaquo;model&rsaquo;
+
+      Name of the associated model
+
+      Currently unused
+
+    - \c &lsaquo;simulated&rsaquo;
+
+      Type of simulated model
+
+      Currently unused
+
+    - \c &lsaquo;transient_grid_refs&rsaquo;
+
+      list of coupled source and target fields
+
+      - \c &lsaquo;transient_grid_ref&rsaquo;
+
+        Declaration of a coupled field
+
+        \c "id" has to be a unique integer value within the associated list of
+        coupled fields
+
+        \c "transient_ref" references a field from the list of all coupled fields
+        in \c &lsaquo;transients&rsaquo;
+
+        \c "grid_ref" references a grid from the list of all grid in
+        \c &lsaquo;grids&rsaquo;
+
+        \c "collection_size" number of 2D fields coupled at the same time using
+        the same interpolation (see \ref interp_main)
+    
+- \c &lsaquo;transients&rsaquo;
+
+  List of fields that can be coupled
+
+  - \c &lsaquo;transient&rsaquo;
+
+    \c "id" has to be a unique integer value within the list of fields
+
+    \c "transient_standard_name" is the name of the field\n
+    field names provided to \ref yac_cdef_field or \ref yac_cdef_field are
+    matched against the transient standard names in order to identify the
+    associated field
+
+- \c &lsaquo;grids&rsaquo;
+
+  List of grids that may be used by the components
+
+  - \c &lsaquo;grid&rsaquo;
+
+    Single grid
+
+    \c "id" has to be a unique integer value within the list of grids
+
+    \c "alias_name" is the name of the grid\n
+    grid names provided to and yac_cdef_grid_* or
+    \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid" are
+    matched against the alias names in order to identify the associated
+    grid
+
+- \c &lsaquo;dates&rsaquo;
+
+  Defines a time range for the coupling.\n
+  All exchanges providing a date outside this range will not be executed.
+
+  - \c &lsaquo;start_date&rsaquo;
+
+    Start date of coupling time range (e.g. 2008-03-09T16:05:07)
+
+  - \c &lsaquo;end_date&rsaquo;
+
+    End date of coupling time range (e.g. 2008-03-10T16:05:07)
+
+  - \c &lsaquo;calendar&rsaquo;
+
+    Calendar being used in the coupled run
+    (available options: \c "proleptic-gregorian", \c "360d", and \c "365d")
+
+- \c &lsaquo;timestep_unit&rsaquo;
+
+  Time periodes between couplings is defined by multiple of this time step unit
+
+- \c &lsaquo;couples&rsaquo;
+
+  Configuration of the interpolations for the fields that are to be coupled
+
+  - \c &lsaquo;couple&rsaquo;
+
+    Description of the coupling between two components
+
+    - \c &lsaquo;component1&rsaquo; and \c &lsaquo;component2&rsaquo;
+
+      The two component for the coupling is described in the \c &lsaquo;couple&rsaquo;
+
+      \c "id" references \c "id" from \c &lsaquo;component&rsaquo;
+
+    - \c &lsaquo;transient_couple&rsaquo;
+
+      Description of the coupling of a single field
+
+      \c "transient_id" references \c "id" from \c &lsaquo;transients&rsaquo;
+
+      - \c &lsaquo;source&rsaquo;
+
+        Defines which of the two components in the \c &lsaquo;couple&rsaquo;
+        is the source.
+
+        \c "component_ref" is either \c "1" or \c "2" and refers to
+        <tt>&lsaquo;component<b>1</b>&rsaquo;</tt> and
+        <tt>&lsaquo;component<b>2</b>&rsaquo;</tt>
+
+        \c "transient_grid_ref" references \c "id" from
+        \c &lsaquo;transient_grid_ref&rsaquo; from the respective component
+
+      - \c &lsaquo;target&rsaquo;
+
+        \c "transient_grid_ref" references \c "id" from
+        \c &lsaquo;transient_grid_ref&rsaquo; from the respective component
+
+      - \c &lsaquo;timestep&rsaquo;
+
+        Defines the coupling frequency
+
+        Source or target time step must be equal to or an integer multiple
+        of the other
+
+        - \c &lsaquo;source&rsaquo;
+
+          Time interval between two consecutive calls to \ref yac_cput
+          or \ref mo_yac_finterface::yac_fput "yac_fput" \n
+          it is given in multiples of the time step unit
+
+        - \c &lsaquo;target&rsaquo;
+
+          Time interval between two consecutive calls to \ref yac_cget or
+          \ref mo_yac_finterface::yac_fget "yac_fget" \n
+          it is given in multiples of the time step unit
+
+        - \c &lsaquo;coupling_period operation="accumulate"&rsaquo;
+
+          Defines at which intervale the target processes should receive data
+          through its get call.\n
+          It is given in multiples of the time step unit.
+
+          Coupling period must be an integer multiple of the source/target
+          time step.
+
+          \c "operation" gives the user the option to define how YAC is
+          supposed to handle the source data provided by put that do not
+          match the coupling_period due to a higher frequency.\n
+          Possible options are: \c "accumulate", \c "average", and \c "none"
+
+        - \c &lsaquo;source_timelag&rsaquo;
+
+          Used to adjust the internal event trigger clock for the source
+
+          Timelag of 2 will put forward the internal clock for the put
+          event by 2 times the sourcetime step.
+
+        - \c &lsaquo;target_timelag&rsaquo;
+
+          Used to adjust the internal event trigger clock for the target
+
+        - \c &lsaquo;interpolation_requirements&rsaquo;
+
+          Defines the \ref interp_stack and contains one or more
+          \ref interp_methods
+
+          - \c &lsaquo;interpolation&rsaquo;
+
+            Defines a single \ref interp_methods "interpolation method"
+            in the \ref interp_stack
+
+        - \c &lsaquo;enforce_write_weight_file&rsaquo;
+
+          If \c "true", YAC will write the interpolation to a file containing all
+          the weights.
+
+          \c "filename" defines the name of the weight file
+
+          The weight file can be read in by the
+          \ref interp_method_file "user-file interpolation method"
+
+\section xml_file_example Example
+
+\image html xml_example_setup.png ""
+
+\code{.xml}
+
+<?xml version="1.0" encoding="UTF-8"?>
+
+<coupling
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+	
+	<redirect redirect_of_root="false" redirect_stdout="false"/>
+
+	<components>
+		<component id="1"> 
+			<name>comp_1</name>
+			<model>model_1</model>
+			<simulated>ocean</simulated>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="5"/>
+				<transient_grid_ref id="2" transient_ref="3" grid_ref="1" collection_size="7"/>
+			</transient_grid_refs>
+		</component>
+		<component id="2">
+			<name>comp_2</name>
+			<model>model_2</model>
+			<simulated>ocean</simulated>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="5"/>
+				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="6"/>
+			</transient_grid_refs>
+		</component>
+		<component id="3">
+			<name>comp_3</name>
+			<model>model_3</model>
+			<simulated>ocean</simulated>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="2" grid_ref="3" collection_size="6"/>
+				<transient_grid_ref id="2" transient_ref="3" grid_ref="3" collection_size="7"/>
+			</transient_grid_refs>
+		</component>
+	</components>
+	
+	<transients>
+		<transient id="1" transient_standard_name="transient_1" />
+		<transient id="2" transient_standard_name="transient_2" />
+		<transient id="3" transient_standard_name="transient_3" />
+	</transients>
+	
+	<grids>
+		<grid id="1" alias_name="grid_1" />
+		<grid id="2" alias_name="grid_2" />
+		<grid id="3" alias_name="grid_3" />
+	</grids>
+	
+	<dates>
+		<start_date>2008-03-09T16:05:07</start_date>
+		<end_date>2008-03-10T16:05:07</end_date>
+		<calendar>proleptic-gregorian</calendar>
+	</dates>
+	<timestep_unit>second</timestep_unit>
+	
+	<couples>
+		<couple> 
+		
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+			
+			<transient_couple transient_id="1">
+				<source component_ref="1" transient_grid_ref="1" />
+				<target                   transient_grid_ref="1" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
+				</timestep>
+				<interpolation_requirements>
+					<interpolation method="bernstein_bezier"/>
+				</interpolation_requirements>
+        <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+			</transient_couple>
+			
+		</couple>
+		<couple> 
+		
+			<component1 component_id="2" />
+			<component2 component_id="3" />
+			
+			<transient_couple transient_id="2">
+				<source component_ref="1" transient_grid_ref="2" />
+				<target                   transient_grid_ref="1" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
+				</timestep>
+				<interpolation_requirements>
+					<interpolation method="average"/>
+				</interpolation_requirements>
+        <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+			</transient_couple>
+			
+		</couple>
+		<couple> 
+		
+			<component1 component_id="1" />
+			<component2 component_id="3" />
+			
+			<transient_couple transient_id="3">
+				<source component_ref="2" transient_grid_ref="2" />
+				<target                   transient_grid_ref="2" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
+				</timestep>
+				<interpolation_requirements>
+					<interpolation method="radial_basis_function"/>
+				</interpolation_requirements>
+        <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+			</transient_couple>
+			
+		</couple>
+	</couples>
+</coupling>
+
+\endcode
+
+ */
