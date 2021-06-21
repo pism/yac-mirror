@@ -40,12 +40,12 @@ source grid or due to masked source points. The
 case) to these target points. This may be a fill value to
 ensure that the target model is able to continue working or
 it may be used to identify the respective points, which may
-help to debug potential problems.
+help to debug potential problems.\n
 (Grey target points are not interpolated and YAC will not assign any data to these points.)
 
 \image html avg_fixed_stack_src.png "Source field"
-\image html avg_fixed_stack_tgt_1.png "Target field after average"
-\image html avg_fixed_stack_tgt_2.png "Target field after fixed"
+\image html avg_fixed_stack_tgt_1.png "Target field after AVG"
+\image html avg_fixed_stack_tgt_2.png "Target field after FIXED"
 
 \subsubsection xml_avg_fixed XML
 
@@ -67,7 +67,7 @@ help to debug potential problems.
 
 A higher order stack consisting of an \ref interp_method_hcsbb with
 a \ref interp_method_nnn fallback, which is used for the
-extrapolation of target points not covered by the source grid.
+extrapolation of target points not covered by the source grid.\n
 (Grey target points are not interpolated and YAC will not assign any data to these points.)
 
 \image html hcsbb_nnn_stack_src.png "Source field"
@@ -88,11 +88,31 @@ extrapolation of target points not covered by the source grid.
 
 \subsection example_spmap_fixed Source-Point-Mapping + Fixed
 
-xml configuration
+\subsubsection desc_spmap_fixed Description
 
-fixed as default value at tgt positions that do not get any value
+A typical river-runoff stack can consist of \ref interp_method_spmap combined
+with \ref interp_method_fixed. The \ref interp_method_fixed ensures that all
+target ocean cells receive a valid value in the get operation.\n
+(Red cell indicate masked source cells or target cells that do not receive any
+data in the get operation.)
 
-picture
+\image html spmap_fixed_stack_src.png "Source field"
+\image html spmap_fixed_stack_tgt_1.png "Target field after SPMAP"
+\image html spmap_fixed_stack_tgt_2.png "Target field after FIXED"
+
+\subsubsection xml_spmap_fixed XML
+
+\code {.xml}
+
+<interpolation_requirements>
+  <interpolation method="source_to_target_map"
+                 weighted="ARITHMETIC_AVERAGE"
+                 spread_distance="0.5"/>
+  <interpolation method="fixed_value"
+                 user_value="0.0"/>
+</interpolation_requirements>
+
+\endcode
 
 \section write_stack Interpolation stack to file
  */
