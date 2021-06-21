@@ -5,22 +5,24 @@
 
 \section dev_tips_addinterpolations Adding interpolations to YAC
 
-Here we describe the necessary steps to add another interpolation scheme to yac.
+Here we describe the necessary steps to add another interpolation scheme to YAC.
 
 The interpolation scheme itself should be programmed in new files
-interpolation_method_<interpolation_name>.[ch]. These files have to be added
-to Makefile.am which then require to invoke autoreconf.
+interp_method_<interpolation_name>.[ch]. These files have to be added
+to Makefile.am, which needs to be followed with a call to autoreconf in the main
+directory containing the configure.ac file.
 
-The new interpolation has to be added to interpolation_enum.c, interpolation_enum.h, and coupling.xsd.in.
-Ensure that the sequence of interpolation schemes is consistent in these threee files.
+The new interpolation has to be added to src/interpolation_enum.[ch]
+and input/coupling.xsd.
 
-interpolation_method_<interpolation_name>.h has to be included in couple_config.c. A new struct
-has to be added for the yac_interpolation_list. In order to generate the interpolation method stack
-the new case selections has to be added to generate_interpolation_method_stack. The xml parsing for
-the the new interpolation has to be provided in generate_transient_src.
+interp_method_<interpolation_name>.h has to be included in couple_config.c. There
+the \ref src_transient_config "struct src_transient_config" and the routines
+\ref compare_transient_config_interp_method,
+\ref read_src_interp_config_from_xml, and
+\ref compare_transient_config_interp_method have to be extended accordingly.
 
-
-Last but not least, a new tests needs to be provided to check for the correctness of results later.
+Last but not least, a new tests needs to be provided to check for the correctness
+of results later.
 
 \section dev_tips_debug Debugging tips
 
@@ -29,15 +31,6 @@ Last but not least, a new tests needs to be provided to check for the correctnes
 - placing \code #define VERBOSE \endcode above the \code #include "tests.h" \endcode
   in the tests will print the string passed to the \code PUT_ERR() \endcode macro
   when the respective error occures
-
-\subsection dev_tips_debug_communication Communication
-
-- to help debugging the communication within YAC, you can compile communicator.c
-  with the following compiler macros
-  - \code DEBUG \endcode verbose output on nearly all communication calls within
-    YAC
-  - \code DEBUG_TAGS \endcode all tag strings and their associated tags will be
-    printed
 
 \section dev_tips_perf Performance tips
 
