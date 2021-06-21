@@ -115,4 +115,58 @@ data in the get operation.)
 \endcode
 
 \section write_stack Interpolation stack to file
+
+YAC support the writing of the results of any interpolation stack to
+file. Such a file can contain the weights of multiple
+\ref interp_methods and list of targets that receive a fixed value. The
+file is decomposition independent. It can be read in through the use
+of \ref interp_method_file.
+
+You may want to write a file in order to inspect the results of the
+interpolation stack. YAC futher supports this by providing a tool
+that allows you to visualise a weight file (see \ref weight_files).
+
+In case the weight generation for a specific interpolation stack is
+very costly, you can write out the results and reuse the precomputed
+weights in a later run. However, reading in and distributing the
+weights from file also takes some time. Therefore, it may often be
+quicker to recompute the weights for each run.
+
+Via the weight files other software can also use weights computed by
+YAC. The other software would have to support the YAC weight file
+format or the weight file would have to be converted, if possible.
+
+Writing is activated through the use of the
+\c &lsaquo;enforce_write_weight_file&rsaquo; tag.
+
+\subsection xml_weight_file XML
+
+\subsubsection xml_weight_file_write Writing
+
+\code {.xml}
+
+<interpolation_requirements>
+  <interpolation method="conservative"
+                 order="1"
+                 enforced_conservation="false"
+                 partial_coverage="false"
+                 normalisation="FRACAREA"/>
+  <interpolation method="fixed_value"
+                 user_value="-9999.0"/>
+</interpolation_requirements>
+<enforce_write_weight_file filename="my_weight_file.nc">true</enforce_write_weight_file>
+
+\endcode
+
+\subsubsection xml_weight_file_read Reading
+
+\code {.xml}
+
+<interpolation_requirements>
+  <interpolation method="user_file"
+                 filename="my_weight_file.nc"/>
+</interpolation_requirements>
+
+\endcode
+
  */
