@@ -25,7 +25,7 @@ and fields than defined by the user.
   will be redirected into individual files.\n
   Activating this may have a negative impact on the performance on the file
   system.
-  
+
   If \c "redirect_of_root" and \c "redirect_stdout" are \c "true" only the
   root rank of each component will redirect its standart output to a file.
 
@@ -77,7 +77,7 @@ and fields than defined by the user.
 
         \c "collection_size" number of 2D fields coupled at the same time using
         the same interpolation (see \ref interp_main)
-    
+
 - \c &lsaquo;transients&rsaquo;
 
   List of fields that can be coupled
@@ -210,25 +210,25 @@ and fields than defined by the user.
 
           Used to adjust the internal event trigger clock for the target
 
-        - \c &lsaquo;interpolation_requirements&rsaquo;
+      - \c &lsaquo;interpolation_requirements&rsaquo;
 
-          Defines the \ref interp_stack and contains one or more
-          \ref interp_methods
+        Defines the \ref interp_stack and contains one or more
+        \ref interp_methods
 
-          - \c &lsaquo;interpolation&rsaquo;
+        - \c &lsaquo;interpolation&rsaquo;
 
-            Defines a single \ref interp_methods "interpolation method"
-            in the \ref interp_stack
+          Defines a single \ref interp_methods "interpolation method"
+          in the \ref interp_stack
 
-        - \c &lsaquo;enforce_write_weight_file&rsaquo;
+      - \c &lsaquo;enforce_write_weight_file&rsaquo;
 
-          If \c "true", YAC will write the interpolation to a file containing all
-          the weights.
+        If \c "true", YAC will write the interpolation to a file containing all
+        the weights.
 
-          \c "filename" defines the name of the weight file
+        \c "filename" defines the name of the weight file
 
-          The weight file can be read in by the
-          \ref interp_method_file "user-file interpolation method"
+        The weight file can be read in by the
+        \ref interp_method_file "user-file interpolation method"
 
 \section xml_file_example Example
 
@@ -239,129 +239,129 @@ and fields than defined by the user.
 <?xml version="1.0" encoding="UTF-8"?>
 
 <coupling
-	xmlns="http://www.w3schools.com"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
-	
-	<redirect redirect_of_root="false" redirect_stdout="false"/>
+  xmlns="http://www.w3schools.com"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 
-	<components>
-		<component id="1"> 
-			<name>comp_1</name>
-			<model>model_1</model>
-			<simulated>ocean</simulated>
-			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="5"/>
-				<transient_grid_ref id="2" transient_ref="3" grid_ref="1" collection_size="7"/>
-			</transient_grid_refs>
-		</component>
-		<component id="2">
-			<name>comp_2</name>
-			<model>model_2</model>
-			<simulated>ocean</simulated>
-			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="5"/>
-				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="6"/>
-			</transient_grid_refs>
-		</component>
-		<component id="3">
-			<name>comp_3</name>
-			<model>model_3</model>
-			<simulated>ocean</simulated>
-			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="2" grid_ref="3" collection_size="6"/>
-				<transient_grid_ref id="2" transient_ref="3" grid_ref="3" collection_size="7"/>
-			</transient_grid_refs>
-		</component>
-	</components>
-	
-	<transients>
-		<transient id="1" transient_standard_name="transient_1" />
-		<transient id="2" transient_standard_name="transient_2" />
-		<transient id="3" transient_standard_name="transient_3" />
-	</transients>
-	
-	<grids>
-		<grid id="1" alias_name="grid_1" />
-		<grid id="2" alias_name="grid_2" />
-		<grid id="3" alias_name="grid_3" />
-	</grids>
-	
-	<dates>
-		<start_date>2008-03-09T16:05:07</start_date>
-		<end_date>2008-03-10T16:05:07</end_date>
-		<calendar>proleptic-gregorian</calendar>
-	</dates>
-	<timestep_unit>second</timestep_unit>
-	
-	<couples>
-		<couple> 
-		
-			<component1 component_id="1" />
-			<component2 component_id="2" />
-			
-			<transient_couple transient_id="1">
-				<source component_ref="1" transient_grid_ref="1" />
-				<target                   transient_grid_ref="1" />
-				<timestep>
-					<source>10</source>
-					<target>20</target>
-					<coupling_period operation="accumulate">60</coupling_period>
+  <redirect redirect_of_root="false" redirect_stdout="false"/>
+
+  <components>
+    <component id="1">
+      <name>comp_1</name>
+      <model>model_1</model>
+      <simulated>ocean</simulated>
+      <transient_grid_refs>
+        <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="5"/>
+        <transient_grid_ref id="2" transient_ref="3" grid_ref="1" collection_size="7"/>
+      </transient_grid_refs>
+    </component>
+    <component id="2">
+      <name>comp_2</name>
+      <model>model_2</model>
+      <simulated>ocean</simulated>
+      <transient_grid_refs>
+        <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="5"/>
+        <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="6"/>
+      </transient_grid_refs>
+    </component>
+    <component id="3">
+      <name>comp_3</name>
+      <model>model_3</model>
+      <simulated>ocean</simulated>
+      <transient_grid_refs>
+        <transient_grid_ref id="1" transient_ref="2" grid_ref="3" collection_size="6"/>
+        <transient_grid_ref id="2" transient_ref="3" grid_ref="3" collection_size="7"/>
+      </transient_grid_refs>
+    </component>
+  </components>
+
+  <transients>
+    <transient id="1" transient_standard_name="transient_1" />
+    <transient id="2" transient_standard_name="transient_2" />
+    <transient id="3" transient_standard_name="transient_3" />
+  </transients>
+
+  <grids>
+    <grid id="1" alias_name="grid_1" />
+    <grid id="2" alias_name="grid_2" />
+    <grid id="3" alias_name="grid_3" />
+  </grids>
+
+  <dates>
+    <start_date>2008-03-09T16:05:07</start_date>
+    <end_date>2008-03-10T16:05:07</end_date>
+    <calendar>proleptic-gregorian</calendar>
+  </dates>
+  <timestep_unit>second</timestep_unit>
+
+  <couples>
+    <couple>
+
+      <component1 component_id="1" />
+      <component2 component_id="2" />
+
+      <transient_couple transient_id="1">
+        <source component_ref="1" transient_grid_ref="1" />
+        <target                   transient_grid_ref="1" />
+        <timestep>
+          <source>10</source>
+          <target>20</target>
+          <coupling_period operation="accumulate">60</coupling_period>
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
-				</timestep>
-				<interpolation_requirements>
-					<interpolation method="bernstein_bezier"/>
-				</interpolation_requirements>
+        </timestep>
+        <interpolation_requirements>
+          <interpolation method="bernstein_bezier"/>
+        </interpolation_requirements>
         <enforce_write_weight_file filename="">false</enforce_write_weight_file>
-			</transient_couple>
-			
-		</couple>
-		<couple> 
-		
-			<component1 component_id="2" />
-			<component2 component_id="3" />
-			
-			<transient_couple transient_id="2">
-				<source component_ref="1" transient_grid_ref="2" />
-				<target                   transient_grid_ref="1" />
-				<timestep>
-					<source>10</source>
-					<target>20</target>
-					<coupling_period operation="accumulate">60</coupling_period>
+      </transient_couple>
+
+    </couple>
+    <couple>
+
+      <component1 component_id="2" />
+      <component2 component_id="3" />
+
+      <transient_couple transient_id="2">
+        <source component_ref="1" transient_grid_ref="2" />
+        <target                   transient_grid_ref="1" />
+        <timestep>
+          <source>10</source>
+          <target>20</target>
+          <coupling_period operation="accumulate">60</coupling_period>
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
-				</timestep>
-				<interpolation_requirements>
-					<interpolation method="average"/>
-				</interpolation_requirements>
+        </timestep>
+        <interpolation_requirements>
+          <interpolation method="average"/>
+        </interpolation_requirements>
         <enforce_write_weight_file filename="">false</enforce_write_weight_file>
-			</transient_couple>
-			
-		</couple>
-		<couple> 
-		
-			<component1 component_id="1" />
-			<component2 component_id="3" />
-			
-			<transient_couple transient_id="3">
-				<source component_ref="2" transient_grid_ref="2" />
-				<target                   transient_grid_ref="2" />
-				<timestep>
-					<source>10</source>
-					<target>20</target>
-					<coupling_period operation="accumulate">60</coupling_period>
+      </transient_couple>
+
+    </couple>
+    <couple>
+
+      <component1 component_id="1" />
+      <component2 component_id="3" />
+
+      <transient_couple transient_id="3">
+        <source component_ref="2" transient_grid_ref="2" />
+        <target                   transient_grid_ref="2" />
+        <timestep>
+          <source>10</source>
+          <target>20</target>
+          <coupling_period operation="accumulate">60</coupling_period>
           <source_timelag>60</source_timelag>
           <target_timelag>60</target_timelag>
-				</timestep>
-				<interpolation_requirements>
-					<interpolation method="radial_basis_function"/>
-				</interpolation_requirements>
+        </timestep>
+        <interpolation_requirements>
+          <interpolation method="radial_basis_function"/>
+        </interpolation_requirements>
         <enforce_write_weight_file filename="">false</enforce_write_weight_file>
-			</transient_couple>
-			
-		</couple>
-	</couples>
+      </transient_couple>
+
+    </couple>
+  </couples>
 </coupling>
 
 \endcode
