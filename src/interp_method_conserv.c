@@ -681,7 +681,8 @@ static void compute_super_cells(
   // For all supermesh cells compute the area and normalised area.
   // Additionally, remove all empty supermesh cells.
   size_t new_num_super_cells = 0;
-  for (size_t i = 0, j = 0, tgt_idx = 0; i < total_num_overlaps;) {
+  size_t tgt_idx = 0;
+  for (size_t i = 0, j = 0; i < total_num_overlaps;) {
 
     // get information about the current target cell
     size_t curr_tgt_cell = super_cells[i].tgt.local_id;
@@ -750,6 +751,8 @@ static void compute_super_cells(
       ++tgt_idx;
     }
   }
+  // for all remaining target cell that do not overlap with any source cell
+  for (; tgt_idx < count; ++tgt_idx) interp_fail_flag[tgt_idx] = 1;
   *num_super_cells = new_num_super_cells;
   *super_cells_ =
     xrealloc(super_cells, new_num_super_cells * sizeof(*super_cells));
