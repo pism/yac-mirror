@@ -2593,7 +2593,7 @@ static void test10() {
           free(src_data);
         }
         if (is_target) {
-          double ref_tgt_field[1] = {2.5};
+          /* double ref_tgt_field[1] = {2.5}; */
 
           struct basic_grid_data * tgt_grid_data =
             yac_basic_grid_get_data(tgt_grid);
