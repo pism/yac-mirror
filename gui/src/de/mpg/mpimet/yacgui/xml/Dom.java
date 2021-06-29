@@ -120,6 +120,7 @@ public class Dom {
 		
 		public static final String USER_VALUE = "user_value";		
 
+		public static final String USER_CALLBACK = "func_compute_weights";		
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
 		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";
 		public static final String AT_TARGET = "at_target";

@@ -46,6 +46,7 @@ public enum InterpolationMethod {
 	BERNSTEIN_BEZIER("bernstein_bezier"),
 	CREEP("creep"),
 	FIXED_VALUE("fixed_value"),
+	USER_CALLBACK("user_callback"),
 	USER_FILE("user_file"),
 	SOURCE2TARGET_MAP("source_to_target_map");
 	
@@ -78,6 +79,7 @@ public enum InterpolationMethod {
 		    || BERNSTEIN_BEZIER.equalsName(name)
 		    || CREEP.equalsName(name)
 		    || FIXED_VALUE.equalsName(name)
+		    || USER_CALLBACK.equalsName(name)
 		    || USER_FILE.equalsName(name)
 		    || SOURCE2TARGET_MAP.equalsName(name))
        		return true;
@@ -99,6 +101,7 @@ public enum InterpolationMethod {
 		else if (RADIAL_BASIS_FUNCTION.equalsName(name)) return RADIAL_BASIS_FUNCTION;
 		else if (CREEP.equalsName(name)) return CREEP;
 		else if (FIXED_VALUE.equalsName(name)) return FIXED_VALUE;
+		else if (USER_CALLBACK.equalsName(name)) return USER_CALLBACK;
 		else if (USER_FILE.equalsName(name)) return USER_FILE;
 		else if (SOURCE2TARGET_MAP.equalsName(name)) return SOURCE2TARGET_MAP;
 		return null;

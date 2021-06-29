@@ -41,6 +41,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation.RBFKernel;
 import de.mpg.mpimet.yacgui.xml.interpolation.RadialBasisFunctionInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.UserCallbackInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
 
 /**
@@ -114,6 +115,9 @@ public class InterpolationPanel extends JPanel {
 	//for fixed value
 	private static final String LABEL_USER_VALUE = "User Value: ";
 	
+	//for user callback
+	private static final String LABEL_USER_CALLBACK = "User Callback Function: ";
+
 	//for user file
 	private static final String LABEL_FILE = "File: ";
 	
@@ -521,6 +525,23 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(userValueInputField);
 			break;
 
+		case USER_CALLBACK:
+			parametersPanel = new JPanel();
+
+			// user callback
+			JLabel userCallbackLabel = new JLabel(LABEL_USER_CALLBACK);
+			JFormattedTextField userCallbackInputField = new JFormattedTextField();
+			userCallbackInputField.setColumns(30);
+			userCallbackInputField.setValue(Default.INTERPOLATION_ATTR_USER_CALLBACK);
+			userCallbackInputField.setHorizontalAlignment(JTextField.LEFT);
+			
+			userCallbackInputField.setHorizontalAlignment(JTextField.LEFT);
+
+			parametersPanel.add(userCallbackLabel);
+			parameterComponents.put(LABEL_USER_CALLBACK, userCallbackInputField);
+			parametersPanel.add(userCallbackInputField);
+			break;
+
 		case USER_FILE:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -697,6 +718,13 @@ public class InterpolationPanel extends JPanel {
 			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
 			break;
 
+		case USER_CALLBACK:
+			UserCallbackInterpolation userCallbackInterpolation = (UserCallbackInterpolation) interpolation;
+
+			JFormattedTextField userCallbackInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_CALLBACK);
+			userCallbackInputField.setText(userCallbackInterpolation.getUserCallbackFunction());
+			break;
+
 		case USER_FILE:
 			UserFileInterpolation userFileInterpolation = (UserFileInterpolation) interpolation;
 			
@@ -811,6 +839,12 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			String userValue = userValueInputField.getText();
 			interpolation = new FixedValueInterpolation(Double.valueOf(userValue));
+			break;
+
+		case USER_CALLBACK:
+			JFormattedTextField userCallbackInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_CALLBACK);
+			String userCallback = userCallbackInputField.getText();
+			interpolation = new UserCallbackInterpolation(userCallback);
 			break;
 
 		case USER_FILE:

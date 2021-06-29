@@ -75,6 +75,8 @@ public class InterpolationFactory {
 			return createCreep(attributes);
 		case FIXED_VALUE:
 			return createFixedValue(attributes);
+		case USER_CALLBACK:
+			return createUserCallback(attributes);
 		case USER_FILE:
 			return createUserFile(attributes);
 		case SOURCE2TARGET_MAP:
@@ -301,6 +303,27 @@ public class InterpolationFactory {
 		}
 	}
 
+	/**
+	 * Creates an implementation createInterpolation of {@link UserCallbackInterpolation} 
+	 * @param attributes  List of parameters of UserCallbackInterpolation: callback function name
+ 	 * the order of element attributes follows Alphabetical order when they are read from xml
+ 	 * meaning attributes[0] &rarr; callback function name
+	 * @return a object of {@link UserCallbackInterpolation}.
+	 */
+	private static UserCallbackInterpolation createUserCallback(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 1);
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.USER_CALLBACK);
+			String usercallbackfunction = attribute1[1];
+			return new UserCallbackInterpolation(usercallbackfunction);
+		} catch (IllegalArgumentException e) {
+			Logger.logError(e.getMessage());
+			return null;
+		}
+	}
+	
 	/**
 	 * Creates an implementation createInterpolation of {@link UserFileInterpolation} 
 	 * @param attributes  List of parameters of UserFileInterpolation: file name

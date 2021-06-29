@@ -90,7 +90,8 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_CORNER_WEIGHT = "1";
 
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
-	public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "0.0";
+	public static final String INTERPOLATION_ATTR_USER_CALLBACK = "func_comp_weights";
+        public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "0.0";
 	public static final String INTERPOLATION_ATTR_MAX_SEARCH_DISTANCE = "0.0";
 
 	public static final String INTERPOLATION_ATTR_CREEP_DISTANCE = "-1";
@@ -147,6 +148,10 @@ public class Default {
 		case FIXED_VALUE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE});
+			break;
+        	case USER_CALLBACK:
+            		attributes = new ArrayList<String[]>();
+			attributes.add(new String[] { Dom.Attribute.USER_CALLBACK, null });
 			break;
 		case USER_FILE:
 			attributes = new ArrayList<String[]>();
