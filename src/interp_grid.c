@@ -559,6 +559,15 @@ void yac_interp_grid_relocate_src_tgt_pairs(
     interp_grid->tgt_field.location, weights, count);
 }
 
+void yac_interp_grid_determine_dist_tgt_owners(
+  struct interp_grid * interp_grid, size_t * tgt_indices, size_t count,
+  int * owners) {
+
+  yac_dist_grid_pair_determine_dist_owner(
+    interp_grid->grid_pair, interp_grid->tgt_grid_id,
+    tgt_indices, count, interp_grid->tgt_field.location, owners);
+}
+
 void yac_interp_grid_delete(struct interp_grid * interp_grid) {
 
   if (interp_grid == NULL) return;

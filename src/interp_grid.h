@@ -524,6 +524,21 @@ void yac_interp_grid_relocate_src_tgt_pairs(
   double ** weights, size_t * count);
 
 /**
+ * Gets the distributed owners of the given target indices
+ * @param[in]  interp_grid interpolation grid
+ * @param[in]  tgt_indices local indices of target points
+ * @param[in]  count       number of indices in tgt_indices
+ * @param[out] owners      ranks of processes to which the target points in
+ *                         tgt_indices are assigned to by the distributed grid
+ *                         decomposition
+ * @remark the user has to ensure that owners is big enough to hold the results
+ *         for all target points
+ */
+void yac_interp_grid_determine_dist_tgt_owners(
+  struct interp_grid * interp_grid, size_t * tgt_indices, size_t count,
+  int * owners);
+
+/**
  * deletes all memory associated with the provided interpolation grid
  * @param[inout] interp_grid interpolation grid
  */
