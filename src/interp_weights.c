@@ -790,10 +790,11 @@ static int get_stencil_pack_size_wsum(
 }
 
 static struct interp_weight_stencil copy_interp_weight_stencil(
-  struct interp_weight_stencil * stencil) {
+  struct interp_weight_stencil * stencil,
+  struct remote_point point) {
 
   struct interp_weight_stencil stencil_copy = *stencil;
-  stencil_copy.tgt = copy_remote_point(stencil->tgt);
+  stencil_copy.tgt = copy_remote_point(point);
 
   switch (stencil->type) {
     case(FIXED):
@@ -835,6 +836,40 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
       break;
   };
   return stencil_copy;
+}
+
+void yac_interp_weights_copy_weights(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * stencil_indices) {
+
+  if (tgts->count == 0) return;
+
+  struct remote_point * tgt_remote_points = tgts->data;
+
+  struct interp_weight_stencil * stencils = weights->stencils;
+  size_t stencils_array_size = weights->stencils_array_size;
+  size_t stencils_size = weights->stencils_size;
+  size_t orig_stencils_size = weights->stencils_size;
+
+  ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
+
+  for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
+
+    size_t stencil_idx = stencil_indices[i];
+
+    if (stencil_idx >= orig_stencils_size)
+      yac_internal_abort_message(
+        "ERROR(yac_interp_weights_copy_weights): invalid stencil index",
+        __FILE__, __LINE__);
+
+    stencils[stencils_size] =
+      copy_interp_weight_stencil(
+        stencils + stencil_idx, tgt_remote_points[i]);
+  }
+
+  weights->stencils = stencils;
+  weights->stencils_array_size = stencils_array_size;
+  weights->stencils_size = stencils_size;
 }
 
 static void get_stencils_pack_sizes(
@@ -1186,7 +1221,9 @@ static void yac_interp_weights_redist_stencils(
   // put the stencil that stay locally to the front of the new stencil array
   yac_quicksort_index_size_t_size_t(reorder_idx + send_count, local_count, NULL);
   for (size_t i = 0, j = send_count; i < local_count; ++i, ++j)
-    (*new_stencils)[i] = copy_interp_weight_stencil(stencils + reorder_idx[j]);
+    (*new_stencils)[i] =
+      copy_interp_weight_stencil(
+        stencils + reorder_idx[j], stencils[reorder_idx[j]].tgt);
   free(reorder_idx);
 
   // unpack stencils

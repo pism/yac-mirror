@@ -114,6 +114,16 @@ void yac_interp_weights_add_direct(
   struct remote_point * srcs);
 
 /**
+ * adds targets whose stencil is the copy an existing stencil
+ * @param[in] weights         interpolation weights
+ * @param[in] tgts            targets that get the weightes sum
+ * @param[in] stencil_indices indices of the stencil to be copied
+ */
+void yac_interp_weights_copy_weights(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * stencil_indices);
+
+/**
  * writes interpolation weights to file
  * @param[in] weights       interpolation weights
  * @param[in] filename      file name
