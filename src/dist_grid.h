@@ -512,4 +512,18 @@ void yac_const_basic_grid_data_get_grid_cell(
   struct const_basic_grid_data * grid_data, size_t cell_idx,
   struct grid_cell * cell);
 
+/**
+ * Determines the ranks of the distributed owners for the selected points
+ * @param[in]  grid_pair distributed grid pair
+ * @param[in]  grid_id   grid id of the grid on which this
+ *                       routine is supposed to work on
+ * @param[in]  points    local ids of selected points
+ * @param[in]  count     number of entries in points
+ * @param[in]  location  location of the requested points
+ * @param[out] ranks     distributed owners of selected points
+ */
+void yac_dist_grid_pair_determine_dist_owner(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * points, size_t count, enum yac_location location, int * ranks);
+
 #endif // DIST_GRID_H
