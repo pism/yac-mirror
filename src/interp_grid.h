@@ -435,6 +435,27 @@ void yac_interp_grid_get_src_cell_neighbours(
   size_t * neighbours);
 
 /**
+ * gets neighbouring target grid cells for all provided target cells
+ * @param[in]  interp_grid interpolation grid
+ * @param[in]  tgt_cells   local ids of target cells for which the neighbours
+ *                         are to be determined
+ * @param[in]  count       number for entries in tgt_cells
+ * @param[out] neighbours  neighbours for all edges of all provided target cells
+ * @remark the user has to ensure that the array neighbours has the
+ *         appropriate size, which is the sum of the number of edges for each
+ *         provided cell
+ * @remark for each provided source cell, this routine sets the
+ *         neighbours for all edges of the cells
+ * @remark in case there is no neighbour of an edge, the respective entry
+ *         contains SIZE_MAX
+ * @remark the result cells are sorted in clock- or counter
+ *         clockwise order
+ */
+void yac_interp_grid_get_tgt_cell_neighbours(
+  struct interp_grid * interp_grid, size_t * tgt_cells, size_t count,
+  size_t * neighbours);
+
+/**
  * returns for each selected source vertex the list of all source cells
  * surrounding this vertex
  * @param[in]  interp_grid          interpolation grid

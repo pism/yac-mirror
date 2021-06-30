@@ -507,6 +507,15 @@ void yac_interp_grid_get_src_cell_neighbours(
     neighbours);
 }
 
+void yac_interp_grid_get_tgt_cell_neighbours(
+  struct interp_grid * interp_grid, size_t * tgt_cells, size_t count,
+  size_t * neighbours) {
+
+  yac_dist_grid_pair_get_cell_neighbours(
+    interp_grid->grid_pair, interp_grid->tgt_grid_id, tgt_cells, count,
+    neighbours);
+}
+
 void yac_interp_grid_get_aux_grid_cells_src(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
   size_t ** cells, int * num_cells_per_vertex) {
