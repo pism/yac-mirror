@@ -135,6 +135,22 @@ void yac_interp_grid_src_global_to_local(
   yac_int * src_global_ids, size_t count, size_t * src_local_ids);
 
 /**
+ * returns the local ids for the provided global target ids
+ * @param[in]  interp_grid    interpolation grid
+ * @param[in]  tgt_global_ids global ids of the selected target points
+ * @param[in]  count          number of entries in tgt_global_ids
+ * @param[out] tgt_local_ids  local ids of the selected target points
+ * @remark the user has to ensure that the array associated to
+ *         tgt_local_ids is big enough to hold enough elements
+ * @remark in case one or more selected global target ids are not available
+ *         in the local data, the local target data will be extended
+ *         accordingly
+ */
+void yac_interp_grid_tgt_global_to_local(
+  struct interp_grid * interp_grid, yac_int * tgt_global_ids,
+  size_t count, size_t * tgt_local_ids);
+
+/**
  * gets the location of the target field
  * @param[in] interp_grid interpolation grid
  * @return location of the target field

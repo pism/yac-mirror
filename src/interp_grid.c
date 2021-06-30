@@ -138,6 +138,20 @@ void yac_interp_grid_src_global_to_local(
       src_global_ids, count, src_local_ids);
 }
 
+void yac_interp_grid_tgt_global_to_local(
+  struct interp_grid * interp_grid, yac_int * tgt_global_ids,
+  size_t count, size_t * tgt_local_ids) {
+
+  struct dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(
+      interp_grid->grid_pair, interp_grid->tgt_grid_id);
+
+  return
+    yac_dist_grid_global_to_local(
+      dist_grid, interp_grid->tgt_field.location,
+      tgt_global_ids, count, tgt_local_ids);
+}
+
 struct remote_point * yac_interp_grid_get_tgt_remote_points(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count) {
 
