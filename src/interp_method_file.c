@@ -1341,7 +1341,7 @@ static size_t do_search_file(struct interp_method * method,
     size_t src_field_idx = 0;
 
     // get local ids for all source points
-    yac_intep_grid_src_global_to_local(
+    yac_interp_grid_src_global_to_local(
       interp_grid, src_field_idx, src_global_ids, num_links, src_local_ids);
 
     const_int_pointer src_mask =
@@ -1422,7 +1422,7 @@ static size_t do_search_file(struct interp_method * method,
     // get local ids for all source points
     // (since this routine is collective for all processes, we have to call
     // this here if the local process received no links)
-    yac_intep_grid_src_global_to_local(
+    yac_interp_grid_src_global_to_local(
       interp_grid, 0, NULL, 0, NULL);
   }
   free(links);

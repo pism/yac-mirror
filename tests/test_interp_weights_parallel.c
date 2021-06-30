@@ -523,7 +523,7 @@ int main(void) {
 
       // get local ids of matching source points
       size_t * src_points = xmalloc(count * sizeof(*src_points));
-      yac_intep_grid_src_global_to_local(
+      yac_interp_grid_src_global_to_local(
         interp_grid, 0, tgt_global_ids, count, src_points);
       free(tgt_global_ids);
 
