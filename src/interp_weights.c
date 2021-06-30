@@ -3048,6 +3048,24 @@ void yac_interp_weights_write_to_file(
 #endif
 }
 
+size_t yac_interp_weights_get_interp_count(struct interp_weights * weights) {
+
+  return weights->stencils_size;
+}
+
+yac_int * yac_interp_weights_get_interp_tgt(struct interp_weights * weights) {
+
+  struct interp_weight_stencil * stencils = weights->stencils;
+  size_t stencils_size = weights->stencils_size;
+
+  yac_int * global_ids = xmalloc(stencils_size * sizeof(*global_ids));
+
+  for (size_t i = 0; i < stencils_size; ++i)
+    global_ids[i] = stencils[i].tgt.global_id;
+
+  return global_ids;
+}
+
 void yac_interp_weights_delete(struct interp_weights * weights) {
 
   if (weights  == NULL) return;

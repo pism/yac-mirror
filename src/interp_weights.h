@@ -104,7 +104,7 @@ void yac_interp_weights_add_sum(
   size_t * num_src_per_tgt, struct remote_point * srcs);
 
 /**
- * adds targets that are to get the of source values
+ * adds targets that are to get single source values
  * @param[in] weights interpolation weights
  * @param[in] tgts    targets that get the weightes sum
  * @param[in] srcs    sources
@@ -137,6 +137,21 @@ void yac_interp_weights_write_to_file(
 struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size);
+
+/**
+ * returns the count of all target for which the weights contain a stencil
+ * @param[in] weights interpolation weights
+ * @return count of all targets in weights with a stencil
+ */
+size_t yac_interp_weights_get_interp_count(struct interp_weights * weights);
+
+/**
+ * returns the global ids of all targets for which the weights contain a
+ * stencil
+ * @param[in] weights interpolation weights
+ * @return global ids of all targets in weights with a stencil
+ */
+yac_int * yac_interp_weights_get_interp_tgt(struct interp_weights * weights);
 
 /**
  * Destructor for interpolation weights.
