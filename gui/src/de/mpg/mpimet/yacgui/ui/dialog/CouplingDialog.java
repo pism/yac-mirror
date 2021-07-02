@@ -19,7 +19,6 @@ import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
-import de.mpg.mpimet.yacgui.junit.XmlDomHandlerTest;
 
 /**
  * Copyright (c) 2013 Max-Planck-Institute for Meteorology, Hamburg.
