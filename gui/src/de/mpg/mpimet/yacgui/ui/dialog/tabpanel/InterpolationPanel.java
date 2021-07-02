@@ -31,6 +31,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.BernsteinBezierInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.CreepInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.FixedValueInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
@@ -78,7 +79,6 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
  * selected interpolation has any.
  * 
  * @author Maxim Yastremsky maxim.yastremsky@mpimet.mpg.de
- * @author modified by Junpei Xu  
  */
 public class InterpolationPanel extends JPanel {
 
@@ -106,6 +106,10 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_PARTIAL_COVERAGE = "Partial Coverage";
 	private static final String LABEL_NORMALISATION = "Normalisation: ";
         private static final String LABEL_BARYCENTRIC_COORDINATE = "Barycentric coordinate";
+
+	//for creep
+	private static final String LABEL_CREEP_DISTANCE = "Creep Distance: ";
+	
 	//for fixed value
 	private static final String LABEL_USER_VALUE = "User Value: ";
 	
@@ -469,6 +473,20 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
 			break;
 
+		case CREEP:
+			parametersPanel = new JPanel();
+			// user value
+			JLabel creepDistanceLabel = new JLabel(LABEL_CREEP_DISTANCE);
+			JFormattedTextField creepDistanceInputField = new JFormattedTextField();
+			creepDistanceInputField.setColumns(20);
+			creepDistanceInputField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_CREEP_DISTANCE));
+			creepDistanceInputField.setHorizontalAlignment(JTextField.RIGHT);
+			
+			parametersPanel.add(creepDistanceLabel);
+			parameterComponents.put(LABEL_CREEP_DISTANCE, creepDistanceInputField);
+			parametersPanel.add(creepDistanceInputField);
+			break;
+
 		case FIXED_VALUE:
 			parametersPanel = new JPanel();
 			// user value
@@ -635,6 +653,13 @@ public class InterpolationPanel extends JPanel {
 			BernsteinBezierInterpolation bernsteinBezier = (BernsteinBezierInterpolation) interpolation;
 			break;
 
+		case CREEP:
+			CreepInterpolation creep = (CreepInterpolation) interpolation;
+			
+			JFormattedTextField creepDistanceInputField = (JFormattedTextField) parameterComponents.get(LABEL_CREEP_DISTANCE);
+			creepDistanceInputField.setText(String.valueOf(creep.getCreepDistance()));
+			break;
+
 		case FIXED_VALUE:
 			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
 			
@@ -740,6 +765,12 @@ public class InterpolationPanel extends JPanel {
 
 		case BERNSTEIN_BEZIER:
 			// no parameter 
+			break;
+
+		case CREEP:
+			JFormattedTextField creepDistanceInputField = (JFormattedTextField) parameterComponents.get(LABEL_CREEP_DISTANCE);
+			String creepDistance = creepDistanceInputField.getText();
+			interpolation = new CreepInterpolation(Integer.valueOf(creepDistance));
 			break;
 
 		case FIXED_VALUE:

@@ -71,6 +71,8 @@ public class InterpolationFactory {
 			return createConservative(attributes);
 		case BERNSTEIN_BEZIER:
 			return createBernsteinBezier(attributes);
+		case CREEP:
+			return createCreep(attributes);
 		case FIXED_VALUE:
 			return createFixedValue(attributes);
 		case USER_FILE:
@@ -261,7 +263,25 @@ public class InterpolationFactory {
 		}
 	}
 
-	
+	/**
+	 * Creates an implementation createInterpolation of {@link CreepInterpolation} 
+	 * @param attributes  List of parameters of CreepInterpolation: creep distance
+	 * @return a object of {@link CreepInterpolation}.
+	 */
+	private static CreepInterpolation createCreep(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 1);
+			String[] attribute = attributes.get(0);
+			checkAttributeLength(attribute);
+			checkAttributeName(attribute, Dom.Attribute.CREEP_DISTANCE);
+			int creepDistance = Integer.parseInt(attribute[1]);
+			return new CreepInterpolation(creepDistance);
+		} catch (IllegalArgumentException e) {
+			Logger.logError(e.getMessage());
+			return null;
+		}
+	}
+
 	/**
 	 * Creates an implementation createInterpolation of {@link FixedValueInterpolation} 
 	 * @param attributes  List of parameters of FixedValueInterpolation: user value
@@ -280,7 +300,7 @@ public class InterpolationFactory {
 			return null;
 		}
 	}
-	
+
 	/**
 	 * Creates an implementation createInterpolation of {@link UserFileInterpolation} 
 	 * @param attributes  List of parameters of UserFileInterpolation: file name
@@ -301,7 +321,7 @@ public class InterpolationFactory {
 			return null;
 		}
 	}
-	
+
 	/**
 	 * Creates an implementation createInterpolation of {@link Source2TargetMapInterpolation} 
 	 * @param attributes  List of parameters of Source2TargetMapInterpolation: none
@@ -336,8 +356,7 @@ public class InterpolationFactory {
 			return null;
 		}
 	}
-	
-	
+
 	/**
 	 * dealt with the exception of attributes size overflow
 	 * @param attributes  List of parameters of a InterpolationMethod

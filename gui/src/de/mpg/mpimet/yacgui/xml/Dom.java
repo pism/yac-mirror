@@ -112,10 +112,13 @@ public class Dom {
 		
 		public static final String SPREAD_DISTANCE = "spread_distance";
 
+		public static final String CREEP_DISTANCE = "creep_distance";
+
 		public static final String EXTEND_SOURCE_PATCH = "extend_source_patch";
 		public static final String ALLOW_CORNER_WEIGHT = "allow_corner_weight";
 		
 		public static final String USER_VALUE = "user_value";		
+
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
 		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";
 		public static final String AT_TARGET = "at_target";

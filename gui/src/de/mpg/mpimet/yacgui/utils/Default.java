@@ -92,6 +92,8 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
         public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "0.0";
 
+        public static final String INTERPOLATION_ATTR_CREEP_DISTANCE = "-1";
+
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
 	 * given method, and uses default values as parameters. Sequence of
@@ -137,13 +139,17 @@ public class Default {
         	case BERNSTEIN_BEZIER:
             		attributes = new ArrayList<String[]>();
 			break;
+		case CREEP:
+			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] {Dom.Attribute.CREEP_DISTANCE, INTERPOLATION_ATTR_CREEP_DISTANCE});
+			break;
 		case FIXED_VALUE:
 			attributes = new ArrayList<String[]>();
-			attributes.add(new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE });
+			attributes.add(new String[] {Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE});
 			break;
 		case USER_FILE:
 			attributes = new ArrayList<String[]>();
-			attributes.add(new String[] { Dom.Attribute.FILENAME, null });
+			attributes.add(new String[] {Dom.Attribute.FILENAME, null });
 			break;
 		case SOURCE2TARGET_MAP:
 			attributes = new ArrayList<String[]>();
