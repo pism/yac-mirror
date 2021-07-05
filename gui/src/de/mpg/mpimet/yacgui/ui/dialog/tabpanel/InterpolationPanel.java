@@ -331,7 +331,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField nInputField = new JFormattedTextField();
 			nInputField.setColumns(5);
 			nInputField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_N));
-			nInputField.setHorizontalAlignment(JTextField.RIGHT);
+			nInputField.setHorizontalAlignment(JTextField.CENTER);
 			nPanel.add(nInputField);
 			parameterComponents.put(LABEL_N, nInputField);
 			parametersPanel.add(nPanel);
@@ -342,7 +342,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField gaussScaleInputField = new JFormattedTextField();
 			gaussScaleInputField.setColumns(21);
 			gaussScaleInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_GAUSS_SCALE));
-			gaussScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
+			gaussScaleInputField.setHorizontalAlignment(JTextField.CENTER);
 
 			gaussScaleInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
@@ -388,7 +388,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField rbfnInputField = new JFormattedTextField();
 			rbfnInputField.setColumns(5);
 			rbfnInputField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_RBF_N));
-			rbfnInputField.setHorizontalAlignment(JTextField.RIGHT);
+			rbfnInputField.setHorizontalAlignment(JTextField.CENTER);
 			rbfnPanel.add(rbfnInputField);
 			parameterComponents.put(LABEL_N, rbfnInputField);
 			parametersPanel.add(rbfnPanel);
@@ -399,7 +399,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField rbfScaleInputField = new JFormattedTextField();
 			rbfScaleInputField.setColumns(21);
 			rbfScaleInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_RBF_SCALE));
-			rbfScaleInputField.setHorizontalAlignment(JTextField.RIGHT);
+			rbfScaleInputField.setHorizontalAlignment(JTextField.CENTER);
 
 			rbfScaleInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
@@ -443,7 +443,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField conservativeOrderField = new JFormattedTextField();
 			conservativeOrderField.setColumns(5);
 			conservativeOrderField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_CONSERVATIVE_ORDER));
-			conservativeOrderField.setHorizontalAlignment(JTextField.RIGHT);
+			conservativeOrderField.setHorizontalAlignment(JTextField.CENTER);
 			conservativeOrderPanel.add(conservativeOrderField);
 			parameterComponents.put(LABEL_CONSERVATIVE_ORDER, conservativeOrderField);
 			parametersPanel.add(conservativeOrderPanel);
@@ -478,9 +478,9 @@ public class InterpolationPanel extends JPanel {
 			// user value
 			JLabel creepDistanceLabel = new JLabel(LABEL_CREEP_DISTANCE);
 			JFormattedTextField creepDistanceInputField = new JFormattedTextField();
-			creepDistanceInputField.setColumns(20);
+			creepDistanceInputField.setColumns(10);
 			creepDistanceInputField.setValue(Integer.valueOf(Default.INTERPOLATION_ATTR_CREEP_DISTANCE));
-			creepDistanceInputField.setHorizontalAlignment(JTextField.RIGHT);
+			creepDistanceInputField.setHorizontalAlignment(JTextField.CENTER);
 			
 			parametersPanel.add(creepDistanceLabel);
 			parameterComponents.put(LABEL_CREEP_DISTANCE, creepDistanceInputField);
@@ -494,7 +494,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField userValueInputField = new JFormattedTextField();
 			userValueInputField.setColumns(21);
 			userValueInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_USER_VALUE));
-			userValueInputField.setHorizontalAlignment(JTextField.RIGHT);
+			userValueInputField.setHorizontalAlignment(JTextField.CENTER);
 			
 			userValueInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
@@ -540,7 +540,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField spreadDistanceInputField = new JFormattedTextField();
 			spreadDistanceInputField.setColumns(21);
 			spreadDistanceInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_SPREAD_DISTANCE));
-			spreadDistanceInputField.setHorizontalAlignment(JTextField.RIGHT);
+			spreadDistanceInputField.setHorizontalAlignment(JTextField.CENTER);
 
 			spreadDistanceInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 
