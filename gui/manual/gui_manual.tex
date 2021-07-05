@@ -85,7 +85,7 @@
 \affil[2]{Deutsches Klimarechenzentrum, Hamburg}
 
 \date{
-  \textsf{Apr 2021}
+  \textsf{July 2021}
   \rule{\textwidth}{1pt}
 }
 
@@ -565,6 +565,24 @@ For further information see
 \item {\url{https://en.wikipedia.org/wiki/Bernstein_polynomial}}
 
 \item {\url{https://en.wikipedia.org/wiki/Bernstein-Bezier_curve}}
+
+\end{itemize}
+
+\subsubsection{Creep interpolation}
+
+Similar to the Creep fill extrapolation method of the Earth System 
+Modeling Framework (ESMF)\footnote{See Sec 52.17 in the ESMF Reference Manual, Version 8.1.0 \url{http://earthsystemmodeling.org/docs/release/ESMF_8_1_0/ESMF_refdoc}}
+all source cells that have not mapped to a target will get the interpolated value from the nearest source cell to whoch a valid interpolation stencil was assigned.
+
+\begin{itemize}
+
+\item[]\textit{Creep Distance} (Integer, Default -1)
+
+  \begin{quote}
+  Creep distance determines the number of creep cycles, or the distance
+  in number of cells away from the last valid cell which will be filled.
+  When set to the default of -1, YAC creeps until all cells are served.
+  \end{quote}
 
 \end{itemize}
 
