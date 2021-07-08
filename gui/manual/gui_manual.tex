@@ -570,9 +570,14 @@ For further information see
 
 \subsubsection{Creep interpolation}
 
-Similar to the Creep fill extrapolation method of the Earth System 
-Modeling Framework (ESMF)\footnote{See Sec 52.17 in the ESMF Reference Manual, Version 8.1.0 \url{http://earthsystemmodeling.org/docs/release/ESMF_8_1_0/ESMF_refdoc}}
-all source cells that have not mapped to a target will get the interpolated value from the nearest source cell to whoch a valid interpolation stencil was assigned.
+Creep fill is an extrapolation method described in
+\footnote{A Correction for Land Contamination of Atmospheric Variables near Land–Sea Boundaries". Journal of Physical Oceanography 37.4 (2007): 803-818. <\url{https://doi.org/10.1175/JPO2984.1}>. Web. 2 Jul. 2021.}.
+The implementation in YAC is similar to this. For all unmapped target points the
+method will check the interpolation status of its neighboring target points. If
+successfully interpolated neighbor points are available, the respective unmapped
+point will be interpolated based on their results. This check will be repeated
+until all target points are interpolated or a specified number of iterations of
+the algorithm is reached.
 
 \begin{itemize}
 
