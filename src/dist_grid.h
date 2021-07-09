@@ -526,4 +526,25 @@ void yac_dist_grid_pair_determine_dist_owner(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * points, size_t count, enum yac_location location, int * ranks);
 
+/**
+ * Determines all non-masked neighour vertices for the selected vertices
+ * @param[in]  grid_pair             distributed grid pair
+ * @param[in]  grid_id               grid id of the grid on which this
+ *                                   routine is supposed to work on
+ * @param[in]  vertices              local ids of selected vertices
+ * @param[in]  count                 number of entries in vertices
+ * @param[out] neigh_vertices        neighbour vertices
+ * @param[out] num_neighs_per_vertex number of neighbours per vertex
+ * @param[in]  field                 if the provided field contains a mask for
+ *                                   corners, it will be used
+ * @remark the user has to ensure that num_neighs_per_vertex is allocated
+ *         big enough
+ * @remark the user is responsible for freeing memory associated to
+ *         neigh_vertices
+ */
+void yac_dist_grid_pair_get_vertex_neighbours(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * vertices, size_t count, size_t ** neigh_vertices,
+  int * num_neighs_per_vertex, struct interp_field field);
+
 #endif // DIST_GRID_H

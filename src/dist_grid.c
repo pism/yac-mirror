@@ -6221,6 +6221,115 @@ static inline int compare_size_t(const void * a, const void * b) {
   return (*a_ > *b_) - (*b_ > *a_);
 }
 
+void yac_dist_grid_pair_get_vertex_neighbours(
+  struct dist_grid_pair * grid_pair, int grid_id,
+  size_t * vertices, size_t count, size_t ** neigh_vertices_,
+  int * num_neighs_per_vertex, struct interp_field field) {
+
+  struct dist_grid * grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+
+  // generate small bounding circle for all vertices
+  struct bounding_circle * vertex_bnd_circles =
+    xmalloc(count * sizeof(*vertex_bnd_circles));
+
+  struct sin_cos_angle sin_cos_high_tol =
+    {yac_angle_tol*100.0, cos(yac_angle_tol*100.0)};
+
+  for (size_t i = 0; i < count; ++i) {
+    memcpy(vertex_bnd_circles[i].base_vector,
+           grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
+    vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
+  }
+
+  size_t * bnd_result_cells;
+  size_t * num_result_per_vertex =
+    xmalloc(count * sizeof(*num_result_per_vertex));
+
+  // do bounding circle search
+  struct interp_field dummy_interp_field =
+    {.location = CELL,
+     .coordinates_idx = SIZE_MAX,
+     .masks_idx = SIZE_MAX};
+  yac_dist_grid_pair_do_bnd_circle_search(
+    grid_pair, grid_id, vertex_bnd_circles, count, &bnd_result_cells,
+    num_result_per_vertex, dummy_interp_field);
+  free(vertex_bnd_circles);
+
+  size_t total_num_neigh = 0;
+  size_t max_num_neigh = 0;
+  for (size_t i = 0; i < count; ++i) {
+    total_num_neigh += num_result_per_vertex[i];
+    if (num_result_per_vertex[i] > max_num_neigh)
+      max_num_neigh = num_result_per_vertex[i];
+  }
+
+  int const * vertex_mask = NULL;
+  if (field.location == CORNER)
+    vertex_mask = yac_dist_grid_get_field_mask(grid, field);
+
+  size_t * neigh_vertices =
+    xmalloc(total_num_neigh * sizeof(*neigh_vertices));
+  size_t * temp_neigh_vertices =
+    xmalloc(2 * max_num_neigh * sizeof(*temp_neigh_vertices));
+  total_num_neigh = 0;
+
+  // for all vertices
+  for (size_t i = 0, offset = 0; i < count; ++i) {
+
+    size_t curr_vertex = vertices[i];
+    size_t * curr_cells = bnd_result_cells + offset;
+    size_t curr_num_cells_per_vertex = num_result_per_vertex[i];
+
+    size_t curr_num_neigh_vertices = 0;
+
+    // remove all cells that do not contain the current vertex
+    for (size_t j = 0; j < curr_num_cells_per_vertex; ++j) {
+
+      size_t curr_cell = curr_cells[j];
+      size_t * curr_cell_vertices =
+        grid->cell_to_vertex + grid->cell_to_vertex_offsets[curr_cell];
+      size_t curr_cell_size = grid->num_vertices_per_cell[curr_cell];
+
+      size_t vertex_idx = 0;
+      for (; vertex_idx < curr_cell_size; ++vertex_idx)
+        if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
+
+      // if the current cell is not linked to the current vertex
+      if (vertex_idx == curr_cell_size) continue;
+
+
+      // get the vertex adjacent to the current vertex
+      size_t neigh_vertex_idx =
+        curr_cell_vertices[((vertex_idx + curr_cell_size) - 1)%curr_cell_size];
+      if ((vertex_mask != NULL) && (vertex_mask[neigh_vertex_idx]))
+        temp_neigh_vertices[curr_num_neigh_vertices++] = neigh_vertex_idx;
+      neigh_vertex_idx =
+        curr_cell_vertices[(vertex_idx + 1)%curr_cell_size];
+      if ((vertex_mask != NULL) && (vertex_mask[neigh_vertex_idx]))
+        temp_neigh_vertices[curr_num_neigh_vertices++] = neigh_vertex_idx;
+    }
+
+    qsort(temp_neigh_vertices, curr_num_neigh_vertices,
+          sizeof(*temp_neigh_vertices), compare_size_t);
+    yac_remove_duplicates_size_t(
+      temp_neigh_vertices, &curr_num_neigh_vertices);
+    memcpy(neigh_vertices + total_num_neigh, temp_neigh_vertices,
+           curr_num_neigh_vertices * sizeof(*neigh_vertices));
+
+    total_num_neigh += curr_num_neigh_vertices;
+    num_neighs_per_vertex[i] = curr_num_neigh_vertices;
+
+    offset += curr_num_cells_per_vertex;
+  }
+  free(temp_neigh_vertices);
+
+  free(bnd_result_cells);
+  free(num_result_per_vertex);
+
+  *neigh_vertices_ = neigh_vertices;
+}
+
 void yac_dist_grid_pair_get_aux_grid(
   struct dist_grid_pair * grid_pair, int grid_id,
   size_t * cells, size_t count,
