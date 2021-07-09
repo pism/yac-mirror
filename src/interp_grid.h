@@ -538,6 +538,10 @@ void yac_interp_grid_determine_dist_tgt_owners(
   struct interp_grid * interp_grid, size_t * tgt_indices, size_t count,
   int * owners);
 
+void yac_interp_grid_get_tgt_vertex_neighbours(
+  struct interp_grid * interp_grid, size_t * vertices, size_t count,
+  size_t ** neigh_vertices, int * num_neighs_per_vertex);
+
 /**
  * deletes all memory associated with the provided interpolation grid
  * @param[inout] interp_grid interpolation grid

@@ -568,6 +568,16 @@ void yac_interp_grid_determine_dist_tgt_owners(
     tgt_indices, count, interp_grid->tgt_field.location, owners);
 }
 
+void yac_interp_grid_get_tgt_vertex_neighbours(
+  struct interp_grid * interp_grid, size_t * vertices, size_t count,
+  size_t ** neigh_vertices, int * num_neighs_per_vertex) {
+
+  yac_dist_grid_pair_get_vertex_neighbours(
+    interp_grid->grid_pair, interp_grid->tgt_grid_id,
+    vertices, count, neigh_vertices, num_neighs_per_vertex,
+    interp_grid->tgt_field);
+}
+
 void yac_interp_grid_delete(struct interp_grid * interp_grid) {
 
   if (interp_grid == NULL) return;
