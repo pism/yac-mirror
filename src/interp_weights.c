@@ -175,6 +175,26 @@ static inline struct remote_point copy_remote_point(
   return point;
 }
 
+static inline void copy_remote_points_no_alloc(
+  struct remote_point * points_to, struct remote_point * points_from,
+  size_t count, struct remote_point_info ** point_info_buffer_) {
+
+  struct remote_point_info * point_info_buffer = *point_info_buffer_;
+
+  for (size_t i = 0; i < count; ++i) {
+    int curr_count = points_from[i].data.count;
+    points_to[i] = points_from[i];
+    if (curr_count > 1) {
+      points_to[i].data.data.multi = point_info_buffer;
+      memcpy(
+        point_info_buffer, points_from[i].data.data.multi,
+        (size_t)curr_count * sizeof(*point_info_buffer));
+      point_info_buffer += curr_count;
+    }
+  }
+  *point_info_buffer_ = point_info_buffer;
+}
+
 static inline struct remote_points * copy_remote_points(
   struct remote_point * points, size_t count) {
 
@@ -190,17 +210,9 @@ static inline struct remote_points * copy_remote_points(
   points_copy->count = count;
   struct remote_point_info * point_info_buffer = &(points_copy->buffer[0]);
 
-  for (size_t i = 0; i < count; ++i) {
-    int curr_count = points[i].data.count;
-    points_copy->data[i] = points[i];
-    if (curr_count > 1) {
-      points_copy->data[i].data.data.multi = point_info_buffer;
-      memcpy(
-        point_info_buffer, points[i].data.data.multi,
-        (size_t)curr_count * sizeof(*point_info_buffer));
-      point_info_buffer += curr_count;
-    }
-  }
+  copy_remote_points_no_alloc(
+    points_copy->data, points, count, &point_info_buffer);
+
   return points_copy;
 }
 
@@ -790,8 +802,7 @@ static int get_stencil_pack_size_wsum(
 }
 
 static struct interp_weight_stencil copy_interp_weight_stencil(
-  struct interp_weight_stencil * stencil,
-  struct remote_point point) {
+  struct interp_weight_stencil * stencil, struct remote_point point) {
 
   struct interp_weight_stencil stencil_copy = *stencil;
   stencil_copy.tgt = copy_remote_point(point);
@@ -838,38 +849,304 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
   return stencil_copy;
 }
 
-void yac_interp_weights_copy_weights(
-  struct interp_weights * weights, struct remote_points * tgts,
-  size_t * stencil_indices) {
+static struct interp_weight_stencil wcopy_interp_weight_stencil(
+  struct interp_weight_stencil * stencil, struct remote_point point,
+  double weight) {
 
-  if (tgts->count == 0) return;
+  if ((weight == 1.0) || (stencil->type == FIXED))
+    return copy_interp_weight_stencil(stencil, point);
 
-  struct remote_point * tgt_remote_points = tgts->data;
+  struct remote_point * srcs;
+  size_t src_count;
+  double * weights;
 
-  struct interp_weight_stencil * stencils = weights->stencils;
-  size_t stencils_array_size = weights->stencils_array_size;
-  size_t stencils_size = weights->stencils_size;
-  size_t orig_stencils_size = weights->stencils_size;
-
-  ENSURE_ARRAY_SIZE(stencils, stencils_array_size, stencils_size + tgts->count);
-
-  for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
-
-    size_t stencil_idx = stencil_indices[i];
-
-    if (stencil_idx >= orig_stencils_size)
+  switch (stencil->type) {
+    case (DIRECT):
+      src_count = 1;
+      srcs = &(stencil->data.direct.src);
+      weights = NULL;
+      break;
+    case (SUM):
+      src_count = stencil->data.sum.srcs->count;
+      srcs = stencil->data.sum.srcs->data;
+      weights = NULL;
+      break;
+    case (WEIGHT_SUM):
+      src_count = stencil->data.weight_sum.srcs->count;
+      srcs = stencil->data.weight_sum.srcs->data;
+      weights = stencil->data.weight_sum.weights;
+      break;
+    default:
       yac_internal_abort_message(
-        "ERROR(yac_interp_weights_copy_weights): invalid stencil index",
+        "ERROR(stencils_merge_wsum): invalid stencil type",
         __FILE__, __LINE__);
+  };
 
-    stencils[stencils_size] =
-      copy_interp_weight_stencil(
-        stencils + stencil_idx, tgt_remote_points[i]);
+  double * new_weights = xmalloc(src_count * sizeof(*new_weights));
+  if (weights == NULL)
+    memcpy(new_weights, weights, src_count * sizeof(*new_weights));
+  else
+    for (size_t i = 0; i < src_count; ++i)
+      new_weights[i] = weights[i] * weight;
+
+  struct interp_weight_stencil stencil_wcopy;
+  stencil_wcopy.type = WEIGHT_SUM;
+  stencil_wcopy.data.weight_sum.srcs = copy_remote_points(srcs, src_count);
+  stencil_wcopy.data.weight_sum.weights = new_weights;
+  stencil_wcopy.tgt = copy_remote_point(point);
+
+  return stencil_wcopy;
+}
+
+static struct interp_weight_stencil stencils_merge_wsum(
+  struct interp_weight_stencil ** stencils, double * w, size_t num_stencils) {
+
+  size_t src_count = 0;
+  size_t point_info_buffer_size = 0;
+
+  for (size_t i = 0; i < num_stencils; ++i) {
+    size_t curr_src_count;
+    struct remote_point * srcs;
+    switch (stencils[i]->type) {
+      case (DIRECT):
+        curr_src_count = 1;
+        srcs = &(stencils[i]->data.direct.src);
+        break;
+      case (SUM):
+        curr_src_count = stencils[i]->data.sum.srcs->count;
+        srcs = stencils[i]->data.sum.srcs->data;
+        break;
+      case (WEIGHT_SUM):
+        curr_src_count = stencils[i]->data.weight_sum.srcs->count;
+        srcs = stencils[i]->data.weight_sum.srcs->data;
+        break;
+      default:
+        yac_internal_abort_message(
+          "ERROR(stencils_merge_wsum): invalid stencil type",
+          __FILE__, __LINE__);
+    };
+    src_count += curr_src_count;
+    for (size_t j = 0, curr_src_data_count; j < curr_src_count; ++j)
+      if (((curr_src_data_count = srcs[j].data.count)) > 1)
+        point_info_buffer_size += curr_src_data_count;
   }
 
-  weights->stencils = stencils;
-  weights->stencils_array_size = stencils_array_size;
-  weights->stencils_size = stencils_size;
+  struct remote_points * srcs =
+    xmalloc(point_info_buffer_size * sizeof(struct remote_point_info) +
+            sizeof(*srcs));
+  srcs->data = xmalloc(src_count * sizeof(*(srcs->data)));
+  srcs->count = src_count;
+  struct remote_point_info * point_info_buffer = &(srcs->buffer[0]);
+  double * new_w = xmalloc(src_count * sizeof(*new_w));
+
+  for (size_t i = 0, offset = 0; i < num_stencils; ++i) {
+    size_t curr_src_count;
+    struct remote_point * curr_srcs;
+    double * stencil_w;
+    switch (stencils[i]->type) {
+      case (DIRECT):
+        curr_src_count = 1;
+        curr_srcs = &(stencils[i]->data.direct.src);
+        stencil_w = NULL;
+        break;
+      case (SUM):
+        curr_src_count = stencils[i]->data.sum.srcs->count;
+        curr_srcs = stencils[i]->data.sum.srcs->data;
+        stencil_w = NULL;
+        break;
+      case (WEIGHT_SUM):
+        curr_src_count = stencils[i]->data.weight_sum.srcs->count;
+        curr_srcs = stencils[i]->data.weight_sum.srcs->data;
+        stencil_w = stencils[i]->data.weight_sum.weights;
+        break;
+      default:
+        yac_internal_abort_message(
+          "ERROR(stencils_merge_wsum): invalid stencil type",
+          __FILE__, __LINE__);
+    };
+    copy_remote_points_no_alloc(
+      srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
+    if (stencil_w == NULL)
+      for (size_t j = 0; j < curr_src_count; ++j, ++offset)
+        new_w[offset] = w[i];
+    else
+      for (size_t j = 0; j < curr_src_count; ++j, ++offset)
+        new_w[offset] = w[i] * stencil_w[j];
+  }
+
+  struct interp_weight_stencil merge_stencil;
+  merge_stencil.type = WEIGHT_SUM;
+  merge_stencil.data.weight_sum.srcs = srcs;
+  merge_stencil.data.weight_sum.weights = new_w;
+
+  return merge_stencil;
+}
+
+static struct interp_weight_stencil stencils_merge_sum(
+  struct interp_weight_stencil ** stencils, double * w, size_t num_stencils) {
+
+  for (size_t i = 0; i < num_stencils; ++i)
+    if (w[i] != 1.0)
+      return stencils_merge_wsum(stencils, w, num_stencils);
+
+  size_t src_count = 0;
+  size_t point_info_buffer_size = 0;
+
+  for (size_t i = 0; i < num_stencils; ++i) {
+    size_t curr_src_count;
+    struct remote_point * srcs;
+    switch (stencils[i]->type) {
+      case (DIRECT):
+        curr_src_count = 1;
+        srcs = &(stencils[i]->data.direct.src);
+        break;
+      case (SUM):
+        curr_src_count = stencils[i]->data.sum.srcs->count;
+        srcs = stencils[i]->data.sum.srcs->data;
+        break;
+      default:
+        yac_internal_abort_message(
+          "ERROR(stencils_merge_sum): invalid stencil type",
+          __FILE__, __LINE__);
+    };
+    src_count += curr_src_count;
+    for (size_t j = 0, curr_src_data_count; j < curr_src_count; ++j)
+      if (((curr_src_data_count = srcs[j].data.count)) > 1)
+        point_info_buffer_size += curr_src_data_count;
+  }
+
+  struct remote_points * srcs =
+    xmalloc(point_info_buffer_size * sizeof(struct remote_point_info) +
+            sizeof(*srcs));
+  srcs->data = xmalloc(src_count * sizeof(*(srcs->data)));
+  srcs->count = src_count;
+  struct remote_point_info * point_info_buffer = &(srcs->buffer[0]);
+
+  for (size_t i = 0, offset = 0; i < num_stencils; ++i) {
+    switch (stencils[i]->type) {
+    size_t curr_src_count;
+    struct remote_point * curr_srcs;
+      case (DIRECT):
+        curr_src_count = 1;
+        curr_srcs = &(stencils[i]->data.direct.src);
+        break;
+      case (SUM):
+        curr_src_count = stencils[i]->data.sum.srcs->count;
+        curr_srcs = stencils[i]->data.sum.srcs->data;
+        break;
+      default:
+        yac_internal_abort_message(
+          "ERROR(stencils_merge_sum): invalid stencil type",
+          __FILE__, __LINE__);
+      copy_remote_points_no_alloc(
+        srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
+      offset += curr_src_count;
+    };
+  }
+
+  struct interp_weight_stencil merge_stencil;
+  merge_stencil.type = SUM;
+  merge_stencil.data.sum.srcs = srcs;
+
+  return merge_stencil;
+}
+
+static struct interp_weight_stencil stencils_merge_direct(
+  struct interp_weight_stencil ** stencils, double * w, size_t num_stencils) {
+
+  if (num_stencils > 1)
+    return stencils_merge_sum(stencils, w, num_stencils);
+
+  for (size_t i = 0; i < num_stencils; ++i)
+    if (w[i] != 1.0)
+      return stencils_merge_wsum(stencils, w, num_stencils);
+
+  if ((*stencils)->type != DIRECT)
+    yac_internal_abort_message(
+      "ERROR(stencils_merge_direct): invalid stencil type",
+      __FILE__, __LINE__);
+
+  struct interp_weight_stencil stencil_copy;
+  stencil_copy.type = DIRECT;
+  stencil_copy.data.direct.src =
+    copy_remote_point((*stencils)->data.direct.src);
+
+  return stencil_copy;
+}
+
+static struct interp_weight_stencil stencils_merge(
+  struct interp_weight_stencil ** stencils, double * w, size_t num_stencils,
+  struct remote_point point) {
+
+  if (num_stencils == 1)
+    return wcopy_interp_weight_stencil(*stencils, point, *w);
+
+  int fixed_count = 0;
+  int direct_count = 0;
+  int sum_count = 0;
+  int wsum_count = 0;
+  double fixed_value;
+
+  for (size_t i = 0; i < num_stencils; ++i) {
+    switch (stencils[i]->type) {
+      case (FIXED):
+        if (fixed_count == 0)
+          fixed_value = stencils[i]->data.fixed.value;
+        else if (fixed_value != stencils[i]->data.fixed.value)
+          yac_internal_abort_message(
+            "ERROR(stencils_merge): mismatching fixed values",
+            __FILE__, __LINE__);
+        fixed_count++;
+        break;
+      case (DIRECT):
+        direct_count++;
+        break;
+      case (SUM):
+        sum_count++;
+        break;
+      case (WEIGHT_SUM):
+        wsum_count++;
+        break;
+      case (DIRECT_MF):
+      case (SUM_MF):
+      case (WEIGHT_SUM_MF):
+        yac_internal_abort_message(
+          "ERROR(stencils_merge): multiple source fields not yet supported",
+          __FILE__, __LINE__);
+        break;
+      default:
+        yac_internal_abort_message(
+          "ERROR(stencils_merge): unsupported stencil type",
+          __FILE__, __LINE__);
+    };
+  }
+
+  struct interp_weight_stencil merge_stencil;
+
+  if (fixed_count > 0) {
+
+    if ((direct_count + sum_count + wsum_count) > 0)
+      yac_internal_abort_message(
+        "ERROR(stencils_merge): invalid stencil combination",
+        __FILE__, __LINE__);
+
+    merge_stencil = **stencils;
+  } else if (wsum_count > 0)
+    merge_stencil =
+      stencils_merge_wsum(stencils, w, num_stencils);
+  else if (sum_count > 0)
+    merge_stencil =
+      stencils_merge_sum(stencils, w, num_stencils);
+  else if (direct_count > 0)
+    merge_stencil =
+      stencils_merge_direct(stencils, w, num_stencils);
+  else
+    yac_internal_abort_message(
+      "ERROR(stencils_merge): unknown error", __FILE__, __LINE__);
+
+  merge_stencil.tgt = copy_remote_point(point);
+
+  return merge_stencil;
 }
 
 static void get_stencils_pack_sizes(
@@ -1091,8 +1368,9 @@ static void unpack_stencil_wsum(
 }
 
 static void unpack_stencils(
-  struct interp_weight_stencil * stencils, size_t count, void * packed_data,
-  size_t packed_data_size, MPI_Datatype point_info_dt, MPI_Comm comm) {
+  struct interp_weight_stencil * stencils, size_t count,
+  void * packed_data, size_t packed_data_size,
+  MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   for (size_t i = 0, offset = 0; i < count; ++i) {
 
@@ -1148,6 +1426,249 @@ static void unpack_stencils(
   }
 }
 
+static struct interp_weight_stencil * exchange_stenciles(
+  MPI_Comm comm, struct interp_weight_stencil * stencils,
+  size_t * stencil_indices,
+  int * stencil_sendcounts, int * stencil_recvcounts) {
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  if (stencil_sendcounts[comm_rank] != stencil_recvcounts[comm_rank])
+    yac_internal_abort_message(
+      "ERROR(exchange_stenciles): error in arguments", __FILE__, __LINE__);
+
+  size_t send_count = 0, recv_count = 0;
+  size_t local_send_offset = 0;
+  size_t local_recv_offset = 0;
+  size_t local_count = (size_t)(stencil_sendcounts[comm_rank]);
+  for (int i = 0; i < comm_rank; ++i) {
+    send_count += (size_t)(stencil_sendcounts[i]);
+    recv_count += (size_t)(stencil_recvcounts[i]);
+    local_send_offset += (size_t)(stencil_sendcounts[i]);
+    local_recv_offset += (size_t)(stencil_recvcounts[i]);
+  }
+  for (int i = comm_rank + 1; i < comm_size; ++i) {
+    send_count += (size_t)(stencil_sendcounts[i]);
+    recv_count += (size_t)(stencil_recvcounts[i]);
+  }
+  stencil_sendcounts[comm_rank] = 0;
+  stencil_recvcounts[comm_rank] = 0;
+
+  struct interp_weight_stencil * new_stencils =
+    xmalloc((recv_count + local_count) * sizeof(*new_stencils));
+  size_t * local_stencil_indices =
+    xmalloc(local_count * sizeof(*local_stencil_indices));
+  memcpy(local_stencil_indices, stencil_indices + local_send_offset,
+         local_count * sizeof(*local_stencil_indices));
+
+  // remove the local stencil indices
+  memmove(
+    stencil_indices + local_send_offset,
+    stencil_indices + local_send_offset + local_count,
+    (send_count - local_send_offset) * sizeof(*stencil_indices));
+
+  // pack the stencils that need to be send to other processes
+  void * send_buffer;
+  int * pack_sizes = xmalloc(send_count * sizeof(*pack_sizes));
+  MPI_Datatype point_info_dt = yac_get_remote_point_info_mpi_datatype(comm);
+  pack_stencils(
+    stencils, send_count, stencil_indices, &send_buffer, pack_sizes,
+    point_info_dt, comm);
+
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  send_count = 0;
+  for (int rank = 0; rank < comm_size; ++rank) {
+    size_t sendcount = 0;
+    int curr_num_stencils = stencil_sendcounts[rank];
+    for (int j = 0; j < curr_num_stencils; ++j, ++send_count)
+      sendcount += (size_t)(pack_sizes[send_count]);
+    if (sendcount > INT_MAX)
+      yac_internal_abort_message(
+        "ERROR(exchange_stenciles): pack size to big", __FILE__, __LINE__);
+    sendcounts[rank] = (int)sendcount;
+  }
+  free(pack_sizes);
+
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+  size_t recv_size = (size_t)(recvcounts[comm_size - 1]) +
+                     (size_t)(rdispls[comm_size - 1]);
+
+  void * recv_buffer = xmalloc(recv_size);
+
+  // exchange stencils
+  yac_alltoallv_packed_p2p(
+    send_buffer, sendcounts, sdispls+1,
+    recv_buffer, recvcounts, rdispls, comm);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+  free(send_buffer);
+
+  // unpack stencils
+  unpack_stencils(
+    new_stencils, recv_count,
+    recv_buffer, recv_size, point_info_dt, comm);
+  yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
+  free(recv_buffer);
+
+  memmove(new_stencils + local_recv_offset + local_count,
+          new_stencils + local_recv_offset ,
+          (recv_count - local_recv_offset ) * sizeof(*new_stencils));
+  for (size_t i = 0; i < local_count; ++i, ++local_recv_offset )
+    new_stencils[local_recv_offset ] =
+      copy_interp_weight_stencil(
+        stencils + local_stencil_indices[i],
+        stencils[local_stencil_indices[i]].tgt);
+  free(local_stencil_indices);
+
+  return new_stencils;
+}
+
+static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
+  struct interp_weights * weights, size_t * stencil_indices,
+  int * stencil_ranks, size_t count) {
+
+  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
+  for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
+
+  yac_quicksort_index_int_size_t_size_t(
+    stencil_ranks, count, stencil_indices, reorder_idx);
+
+  // exchange requested stencils indices
+  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+  for (size_t i = 0; i < count; ++i) sendcounts[stencil_ranks[i]]++;
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+  size_t recv_count =
+    (size_t)rdispls[comm_size - 1] + (size_t)recvcounts[comm_size - 1];
+  uint64_t * uint64_t_buffer =
+    xmalloc((count + recv_count) * sizeof(*uint64_t_buffer));
+  uint64_t * send_stencil_indices = uint64_t_buffer;
+  uint64_t * recv_stencil_indices = uint64_t_buffer + count;
+  for (size_t i = 0; i < count; ++i)
+    send_stencil_indices[i] = (uint64_t)(stencil_indices[i]);
+  yac_alltoallv_uint64_p2p(
+    send_stencil_indices, sendcounts, sdispls+1,
+    recv_stencil_indices, recvcounts, rdispls, comm);
+
+  // exchange stencils
+  size_t * exchange_stencil_indices =
+    xmalloc(recv_count * sizeof(*exchange_stencil_indices));
+  for (size_t i = 0; i < recv_count; ++i)
+    exchange_stencil_indices[i] = (size_t)(recv_stencil_indices[i]);
+  free(uint64_t_buffer);
+  struct interp_weight_stencil * stencils =
+    exchange_stenciles(comm, weights->stencils, exchange_stencil_indices,
+                       recvcounts, sendcounts);
+  free(exchange_stencil_indices);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  // sort received stencils into original order
+  struct interp_weight_stencil * sorted_stencils =
+    xmalloc(count * sizeof(*sorted_stencils));
+  for (size_t i = 0; i < count; ++i)
+    sorted_stencils[reorder_idx[i]] = stencils[i];
+  free(stencils);
+  free(reorder_idx);
+
+  return sorted_stencils;
+}
+
+static void yac_interp_weight_stencils_delete(
+  struct interp_weight_stencil * stencils, size_t count);
+
+void yac_interp_weights_wcopy_weights(
+  struct interp_weights * weights, struct remote_points * tgts,
+  size_t * num_stencils_per_tgt, size_t * stencil_indices,
+  int * stencil_ranks, double * w) {
+
+  size_t count = tgts->count;
+  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // count the number of missing stencils
+  size_t total_num_stencils = 0;
+  size_t max_num_stencils_per_tgt = 0;
+  for (size_t i = 0; i < count; ++i) {
+    size_t curr_num_stencils_per_tgt = num_stencils_per_tgt[i];
+    if (curr_num_stencils_per_tgt > max_num_stencils_per_tgt)
+      max_num_stencils_per_tgt = curr_num_stencils_per_tgt;
+    total_num_stencils += num_stencils_per_tgt[i];
+  }
+  size_t num_missing_stencils = 0;
+  for (size_t i = 0; i < total_num_stencils; ++i)
+    if (stencil_ranks[i] != comm_rank) num_missing_stencils++;
+
+  // get missing stencils
+  size_t * missing_stencil_indices =
+    xmalloc(num_missing_stencils * sizeof(*missing_stencil_indices));
+  int * missing_stencil_ranks =
+    xmalloc(num_missing_stencils * sizeof(*missing_stencil_ranks));
+  for (size_t i = 0, j = 0; i < total_num_stencils; ++i) {
+    if (stencil_ranks[i] != comm_rank) {
+      missing_stencil_indices[j] = stencil_indices[i];
+      missing_stencil_ranks[j] = stencil_ranks[i];
+      ++j;
+    }
+  }
+  struct interp_weight_stencil * missing_stencils =
+    yac_interp_weights_get_stencils(
+      weights, missing_stencil_indices, missing_stencil_ranks,
+      num_missing_stencils);
+  free(missing_stencil_ranks);
+  free(missing_stencil_indices);
+
+  // merge stencils to generate new ones
+  {
+    struct interp_weight_stencil * stencils = weights->stencils;
+    size_t stencils_array_size = weights->stencils_array_size;
+    size_t stencils_size = weights->stencils_size;
+
+    struct interp_weight_stencil ** stencils_buffer =
+      xmalloc(max_num_stencils_per_tgt * sizeof(*stencils_buffer));
+
+    ENSURE_ARRAY_SIZE(
+      stencils, stencils_array_size, stencils_size + count);
+
+    for (size_t i = 0, j = 0; i < count;
+         ++i, ++stencils_size) {
+
+      size_t curr_num_stencils = num_stencils_per_tgt[i];
+      for (size_t k = 0; k < curr_num_stencils; ++k)
+        stencils_buffer[k] =
+          (stencil_ranks[k] == comm_rank)?
+            (stencils + stencil_indices[k]):(missing_stencils + (j++));
+
+      stencils[stencils_size] =
+        stencils_merge(stencils_buffer, w, curr_num_stencils, tgts->data[i]);
+      w += curr_num_stencils;
+      stencil_indices += curr_num_stencils;
+      stencil_ranks += curr_num_stencils;
+    }
+
+    weights->stencils = stencils;
+    weights->stencils_array_size = stencils_array_size;
+    weights->stencils_size = stencils_size;
+
+    free(stencils_buffer);
+  }
+
+  yac_interp_weight_stencils_delete(missing_stencils, num_missing_stencils);
+}
+
 static void yac_interp_weights_redist_stencils(
   MPI_Comm comm, size_t count, struct interp_weight_stencil * stencils,
   int * owner_ranks, size_t * new_count,
@@ -1157,82 +1678,28 @@ static void yac_interp_weights_redist_stencils(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
-  for (size_t i = 0; i < count; ++i) {
-    reorder_idx[i] = i;
-    if (owner_ranks[i] == comm_rank) owner_ranks[i] = INT_MAX;
-  }
-  yac_quicksort_index_int_size_t(owner_ranks, count, reorder_idx);
-
-  size_t send_count = 0;
-  size_t local_count;
-  for (; send_count < count; ++send_count)
-    if (owner_ranks[send_count] == INT_MAX) break;
-  local_count = count - send_count;
-
-  MPI_Datatype point_info_dt = yac_get_remote_point_info_mpi_datatype(comm);
-
-  // pack the stencils that need to be send to other processes
-  void * send_buffer;
-  int * pack_sizes = xmalloc(send_count * sizeof(*pack_sizes));
-  pack_stencils(
-    stencils, send_count, reorder_idx, &send_buffer, pack_sizes,
-    point_info_dt, comm);
-
   int * sendcounts, * recvcounts, * sdispls, *rdispls;
   yac_get_comm_buffers(
-    2, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-  for (size_t i = 0; i < send_count; ++i) {
-    int curr_rank = owner_ranks[i];
-    sendcounts[2 * curr_rank + 0]++;
-    sendcounts[2 * curr_rank + 1] += pack_sizes[i];
-  }
-  free(pack_sizes);
-
-  // exchange the number of stencils to be exchanged and the total pack sizes
-  yac_mpi_call(MPI_Alltoall(sendcounts, 2, MPI_INT,
-                            recvcounts, 2, MPI_INT, comm), comm);
-
-  size_t recv_count = 0;
-  size_t recv_size = 0;
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
-    sdispls[i] = saccu;
-    rdispls[i] = raccu;
-    recv_count += (size_t)(recvcounts[2 * i + 0]);
-    recv_size += (size_t)(recvcounts[2 * i + 1]);
-    saccu += sendcounts[2 * i + 1];
-    raccu += recvcounts[2 * i + 1];
-    sendcounts[i] = sendcounts[2 * i + 1];
-    recvcounts[i] = recvcounts[2 * i + 1];
+  size_t * stencil_indices = xmalloc(count * sizeof(*stencil_indices));
+  for (size_t i = 0; i < count; ++i) {
+    stencil_indices[i] = i;
+    sendcounts[owner_ranks[i]]++;
   }
 
-  void * recv_buffer = xmalloc(recv_size);
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  // exchange stencils
-  yac_alltoallv_packed_p2p(
-    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
+  // sort the stencil indices by owner rank
+  yac_quicksort_index_int_size_t(owner_ranks, count, stencil_indices);
+
+  *new_stencils =
+    exchange_stenciles(comm, stencils, stencil_indices, sendcounts, recvcounts);
+  *new_count = (size_t)(recvcounts[comm_size - 1]) +
+               (size_t)(rdispls[comm_size - 1]);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-  free(send_buffer);
-
-  *new_stencils = xmalloc((local_count + recv_count) * sizeof(**new_stencils));
-  *new_count = local_count + recv_count;
-
-  // put the stencil that stay locally to the front of the new stencil array
-  yac_quicksort_index_size_t_size_t(reorder_idx + send_count, local_count, NULL);
-  for (size_t i = 0, j = send_count; i < local_count; ++i, ++j)
-    (*new_stencils)[i] =
-      copy_interp_weight_stencil(
-        stencils + reorder_idx[j], stencils[reorder_idx[j]].tgt);
-  free(reorder_idx);
-
-  // unpack stencils
-  unpack_stencils(
-    *new_stencils + local_count, recv_count, recv_buffer, recv_size,
-    point_info_dt, comm);
-
-  free(recv_buffer);
-  yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
+  free(stencil_indices);
 }
 
 static int compute_owner(int * ranks, size_t count) {
@@ -2318,7 +2785,7 @@ static void free_remote_points(struct remote_points * points) {
   free(points);
 }
 
-void yac_interp_weight_stencils_delete(
+static void yac_interp_weight_stencils_delete(
   struct interp_weight_stencil * stencils, size_t count) {
 
   for (size_t i = 0 ; i < count; ++i) {
