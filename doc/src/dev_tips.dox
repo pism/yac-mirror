@@ -12,14 +12,15 @@ interp_method_<interpolation_name>.[ch]. These files have to be added
 to Makefile.am, which needs to be followed with a call to autoreconf in the main
 directory containing the configure.ac file.
 
-The new interpolation has to be added to src/interpolation_enum.[ch]
+The new interpolation has to be added to src/xml/interpolation_enum.[ch]
 and input/coupling.xsd.
 
 interp_method_<interpolation_name>.h has to be included in couple_config.c. There
 the \ref src_transient_config "struct src_transient_config" and the routines
 \ref compare_transient_config_interp_method,
-\ref read_src_interp_config_from_xml, and
-\ref compare_transient_config_interp_method have to be extended accordingly.
+\ref read_src_interp_config_from_xml,
+\ref compare_transient_config_interp_method, and
+\ref generate_interp_weights have to be extended accordingly.
 
 Last but not least, a new tests needs to be provided to check for the correctness
 of results later.
