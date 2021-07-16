@@ -163,3 +163,13 @@
 #undef YAC_QSORT_ARRAY_TYPE_A
 #undef YAC_QSORT_ARRAY_TYPE_B
 #undef YAC_QSORT_ARRAY_TYPE_C
+
+#define YAC_QSORT_ARRAY_TYPE_A int
+#define YAC_QSORT_ARRAY_TYPE_B size_t
+#define YAC_QSORT_ARRAY_TYPE_C size_t
+#define YAC_QSORT_NAME yac_quicksort_index_int_size_t_size_t
+#include "quicksort_template_2.h"
+#undef YAC_QSORT_NAME
+#undef YAC_QSORT_ARRAY_TYPE_A
+#undef YAC_QSORT_ARRAY_TYPE_B
+#undef YAC_QSORT_ARRAY_TYPE_C
