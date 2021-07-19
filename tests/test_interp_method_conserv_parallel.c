@@ -48,6 +48,7 @@
 #include "tests.h"
 #include "interp_method.h"
 #include "interp_method_conserv.h"
+#include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
@@ -2543,7 +2544,8 @@ static void test10() {
 
     struct interp_method * method_stack[] = {
       yac_interp_method_conserv_new(
-        order, enforced_conserv, partial_coverage, normalisation), NULL};
+        order, enforced_conserv, partial_coverage, normalisation),
+      yac_interp_method_fixed_new(-2.0), NULL};
 
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
@@ -2593,7 +2595,7 @@ static void test10() {
           free(src_data);
         }
         if (is_target) {
-          /* double ref_tgt_field[1] = {2.5}; */
+          double ref_tgt_field[4] = {-2.0, -2.0, -2.0, -2.0};
 
           struct basic_grid_data * tgt_grid_data =
             yac_basic_grid_get_data(tgt_grid);
@@ -2609,21 +2611,20 @@ static void test10() {
 
           yac_interpolation_execute_get(interpolation, tgt_data);
 
-          /*for (size_t collection_idx = 0; collection_idx < collection_size;
+          for (size_t collection_idx = 0; collection_idx < collection_size;
               ++collection_idx) {
-            for (size_t j = 0, offset = collection_idx * 4;
-                j < tgt_grid_data->num_cells; ++j) {
+            for (size_t j = 0; j < tgt_grid_data->num_cells; ++j) {
               if (tgt_grid_data->core_cell_mask[j] &&
                   (ref_tgt_field[tgt_grid_data->cell_ids[j]] != -1.0)) {
-                if (fabs((ref_tgt_field[tgt_grid_data->cell_ids[j]] +
-                          (double)offset) - tgt_data[collection_idx][j]) > 1e-3)
+                if (fabs(ref_tgt_field[tgt_grid_data->cell_ids[j]] -
+                         tgt_data[collection_idx][j]) > 1e-3)
                   PUT_ERR("wrong interpolation result");
               } else {
                 if (tgt_data[collection_idx][j] != -1.0)
                   PUT_ERR("wrong interpolation result");
               }
             }
-          }*/
+          }
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
               ++collection_idx)
