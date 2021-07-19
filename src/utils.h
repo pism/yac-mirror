@@ -114,6 +114,8 @@ void yac_quicksort_index_yac_int_yac_int_size_t (
   yac_int * a, size_t n, yac_int * b, size_t * c );
 void yac_quicksort_index_int_size_t_size_t (
   int * a, size_t n, size_t * b, size_t * c );
+void yac_quicksort_index_int_size_t_yac_int (
+  int * a, size_t n, size_t * b, yac_int * c );
 
 /** \example test_mergesort.c
  *
