@@ -590,7 +590,7 @@ creep fill interpolation method is one option to fill these cells.
   target points can be interpolated by this method.
 
   <table>
-  <caption>Target field with additional creep fill interpolation (grey cell are not beeing interpolated)</caption>
+  <caption>Target field with additional creep fill interpolation (grey cell are not being interpolated)</caption>
   <tr>
     <th align="center">creep_distance =  0</th>
     <th align="center">creep_distance =  1</th>
