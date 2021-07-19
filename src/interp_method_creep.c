@@ -311,13 +311,24 @@ static struct result_stencils * exchange_interp_results(
   struct result_stencil*(*result_get_stencil)(void*), size_t * pack_order,
   int * ranks, struct comm_stuff comm) {
 
+  // mark and count local results
+  size_t local_count = 0;
+  for (size_t i = 0; i < result_count; ++i) {
+    if (ranks[i] == comm.rank) {
+      ranks[i] = INT_MAX;
+      ++local_count;
+    }
+  }
+  size_t send_count = result_count - local_count;
+
+  // sort results by rank (local results go to the end of the array)
   yac_quicksort_index_int_size_t(ranks, result_count, pack_order);
 
   // pack the result stencils that need to be send to other processes
   void * send_buffer;
-  int * pack_sizes = xmalloc(result_count * sizeof(*pack_sizes));
+  int * pack_sizes = xmalloc(send_count * sizeof(*pack_sizes));
   pack_result_stencils(
-    results, result_count, result_size,
+    results, send_count, result_size,
     result_get_stencil, pack_order, &send_buffer, pack_sizes,
     comm.stencil_info_dt, comm.comm);
 
@@ -326,19 +337,18 @@ static struct result_stencils * exchange_interp_results(
     xmalloc((size_t)comm.size * sizeof(*num_results_per_rank));
   memset(comm.sendcounts, 0,
          (size_t)comm.size * sizeof(*comm.sendcounts));
-  size_t send_count = 0;
+  size_t j = 0;
   for (int rank = 0; rank < comm.size; ++rank) {
     uint64_t curr_num_results = 0;
     size_t curr_sendcount = 0;
-    while ((send_count < result_count) &&
-           (ranks[send_count] == rank)) {
-      curr_sendcount += (size_t)(pack_sizes[send_count++]);
+    while ((j < send_count) && (ranks[j] == rank)) {
+      curr_sendcount += (size_t)(pack_sizes[j++]);
       curr_num_results++;
     }
     num_results_per_rank[rank] = curr_num_results;
     if (curr_sendcount > INT_MAX)
       yac_internal_abort_message(
-        "ERROR(relocate_interp_results): pack size to big",
+        "ERROR(exchange_interp_results): pack size to big",
         __FILE__, __LINE__);
     comm.sendcounts[rank] = (int)curr_sendcount;
   }
@@ -370,6 +380,21 @@ static struct result_stencils * exchange_interp_results(
     unpack_result_stencils(
       recv_count, recv_buffer, recv_size, comm.stencil_info_dt, comm.comm);
   free(recv_buffer);
+
+  result_stencils->count += local_count;
+  result_stencils->stencils =
+    xrealloc(
+      result_stencils->stencils,
+      (recv_count + local_count) * sizeof(*(result_stencils->stencils)));
+
+  // add the local result stenils
+  struct result_stencil * local_stencils =
+    result_stencils->stencils + recv_count;
+  pack_order += send_count;
+  for (size_t i = 0; i < local_count; ++i)
+    local_stencils[i] =
+      *(*result_get_stencil)(
+        (void*)((unsigned char*)results + pack_order[i] * result_size));
 
   return result_stencils;
 }
@@ -1117,8 +1142,6 @@ static void do_search_creep_2(
       update_neigh_requests(
         interp_grid, comm, neigh_requests, &request_count,
         interp_stencils);
-    free(interp_stencils->stencils);
-    free(interp_stencils);
 
     // match received neigh request answers with tgts
     result_count =
@@ -1126,6 +1149,8 @@ static void do_search_creep_2(
         neigh_matches, neigh_global_ids, neigh_to_tgt_global_id,
         stencil_indices, &total_num_neighbours, interp_results,
         &num_open_tgt);
+    free(interp_stencils->stencils);
+    free(interp_stencils);
     free(neigh_matches->stencils);
     free(neigh_matches);
   } // creep_distance < max_creep_distance
