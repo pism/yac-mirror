@@ -66,6 +66,8 @@
 #include "utils.h"
 #include "version.h"
 #include "interp_grid.h"
+#include "yac_init.h"
+#include "yac_finalize.h"
 
 int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;

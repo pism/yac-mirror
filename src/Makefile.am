@@ -153,8 +153,10 @@ libyac_a_SOURCES =                              \
         xml/interpolation_enum.c                \
         xml/interpolation_enum.h                \
         yac_finalize.c                          \
+        yac_finalize.h                          \
         yac_finterface.f90                      \
         yac_init.c                              \
+        yac_init.h                              \
         yac_interface.c                         \
         yac_interface.h                         \
         yac_lapack_interface.c                  \

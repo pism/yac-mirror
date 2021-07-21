@@ -67,7 +67,7 @@ program test_init_finalize
   integer  :: local_communicator
 #endif
 
-  call start_test("yac_init and yac_finalize")
+  call start_test("yac_finit and yac_ffinalize")
 
   xml_name    = 'coupling.xml'
   schema_name = 'coupling.xsd'

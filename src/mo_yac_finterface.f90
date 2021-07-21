@@ -160,7 +160,7 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
   !> \example test_init_final.f90
-  !! This contains an example on how to use yac_init and yac_ffinalize.
+  !! This contains an example on how to use yac_finit and yac_ffinalize.
 
   !----------------------------------------------------------------------
   !>

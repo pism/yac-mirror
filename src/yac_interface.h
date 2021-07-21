@@ -71,7 +71,7 @@ extern int const YAC_LOCATION_EDGE;
 
    ----------------------------------------------------------------------------- */
 
-/** Elementary definition of the whole system
+/** Elementary initialisation of the whole system
 
      @param[in] xml_filename    - coupling xml configuration
      @param[in] schema_filename - corresponding ml schema file
@@ -79,23 +79,12 @@ extern int const YAC_LOCATION_EDGE;
     void yac_cinit ( const char * xml_filename,
                      const char * schema_filename );
 
-    /** YAC internal elementary definition of the whole system
-
-         @param[in] xml_filename    - coupling xml configuration
-         @param[in] schema_filename - corresponding ml schema file
-         @return 1 if redirect of stdout is request in coupling xml
-    */
-
-    void yac_init ( const char * xml_filename,
-                    const char * schema_filename ) ;
-
 /* -------------------------------------------------------------------------------- */
 
-/** Clean-up YAC (same as yac_finalize but without MPI_Finalize)
+/** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see \ref CRestart)
 
 */
      void yac_ccleanup ();
-     void yac_cleanup (); // internal
 
 /* -------------------------------------------------------------------------------- */
 
@@ -103,7 +92,6 @@ extern int const YAC_LOCATION_EDGE;
 
 */
      void yac_cfinalize ();
-     void yac_finalize (); // internal
 
 /* -------------------------------------------------------------------------------- */
 

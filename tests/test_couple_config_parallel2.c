@@ -342,7 +342,6 @@ int main (void) {
     }
   }
 
-  yac_finalize();
   xt_finalize();
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
