@@ -104,9 +104,10 @@ static char job_end_datetime[MAX_CALENDAR_STR_LEN];
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
+void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
+                      MPI_Comm comm ) {
 
-  yac_init ( xml_filename, schema_filename );
+  yac_init ( xml_filename, schema_filename, comm );
 
   /* initialise start- and end dates with setting from xml.
    * This can be overwritten by calls to yac_cdef_datetime.
@@ -118,6 +119,19 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 #endif
 
   return;
+}
+
+void yac_cinit_comm_f ( const char * xml_filename, const char * schema_filename,
+                        MPI_Fint comm_f ) {
+
+  yac_cinit_comm(xml_filename, schema_filename, MPI_Comm_f2c(comm_f));
+
+  return;
+}
+
+void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
+
+  yac_cinit_comm(xml_filename, schema_filename, MPI_COMM_WORLD);
 }
 
 /* ---------------------------------------------------------------------- */

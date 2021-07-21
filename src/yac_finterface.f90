@@ -115,6 +115,26 @@
 !
 ! -------------------------- init -------------------------------------
 
+subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_comm
+
+  implicit none
+
+  character(len=*), intent(in)  :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in)  :: schema_filename !< [IN] corresponding xsd file
+  integer, intent(in) :: world_comm                !< [IN] MPI world communicator (optional)
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+
+  call yac_cinit_comm_f ( TRIM(xml_filename)    // c_null_char, &
+                          TRIM(schema_filename) // c_null_char, &
+                          world_comm )
+
+end subroutine yac_finit_comm
+
 subroutine yac_finit ( xml_filename, schema_filename )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -122,14 +142,14 @@ subroutine yac_finit ( xml_filename, schema_filename )
 
   implicit none
 
-  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
-  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  character(len=*), intent(in)  :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in)  :: schema_filename !< [IN] corresponding xsd file
 
   call yac_check_strlength ( xml_filename )
   call yac_check_strlength ( schema_filename )
 
   call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
-                   TRIM(schema_filename) // c_null_char )
+                   TRIM(schema_filename) // c_null_char)
 
 end subroutine yac_finit
 

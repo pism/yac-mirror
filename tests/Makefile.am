@@ -61,12 +61,14 @@ test_SCRIPTS_ =                                             \
         test_interpolation_parallel4.sh                     \
         test_interpolation_parallel5.sh                     \
         test_init_final.sh                                  \
+        test_init_comm_final.sh                             \
         test_read_fesom.sh                                  \
         test_read_icon.sh                                   \
         test_read_icon_parallel.sh                          \
         test_read_mpiom.sh                                  \
         test_read_scrip.sh                                  \
         test_restart.sh                                     \
+        test_restart2.sh                                    \
         test_version.sh
 
 # Build programs associated with test scripts:
@@ -77,6 +79,7 @@ check_PROGRAMS +=                      \
         test_def_mask.x                \
         test_def_points.x              \
         test_init_final.x              \
+        test_init_comm_final.x         \
         test_version.x
 
 if TEST_XML
@@ -106,7 +109,8 @@ check_PROGRAMS +=                      \
         test_dummy_coupling.x          \
         test_dummy_coupling_c.x        \
         test_dummy_coupling2_c.x       \
-        test_restart.x
+        test_restart.x                 \
+        test_restart2.x
 endif
 
 if TEST_NETCDF
@@ -168,13 +172,14 @@ endif
 $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
-test_def_comps.$(OBJEXT)      \
-test_def_datetime.$(OBJEXT)   \
-test_def_grid.$(OBJEXT)       \
-test_def_mask.$(OBJEXT)     \
-test_def_points.$(OBJEXT)     \
-test_dummy_coupling.$(OBJEXT) \
-test_init_final.$(OBJEXT)     \
+test_def_comps.$(OBJEXT)       \
+test_def_datetime.$(OBJEXT)    \
+test_def_grid.$(OBJEXT)        \
+test_def_mask.$(OBJEXT)        \
+test_def_points.$(OBJEXT)      \
+test_dummy_coupling.$(OBJEXT)  \
+test_init_final.$(OBJEXT)      \
+test_init_comm_final.$(OBJEXT) \
 test_version.$(OBJEXT) : $(utest_mod) test_macros.inc
 
 test_angle_x_SOURCES = test_angle.c tests.c
@@ -226,6 +231,9 @@ test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.in
 test_restart_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart_x_SOURCES = test_restart.c tests.c test_common.c test_common.h
 
+test_restart2_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_restart2_x_SOURCES = test_restart2.c tests.c test_common.c test_common.h test_restart2_xml_string.h
+
 test_events_x_SOURCES = test_events.c tests.c tests.h
 
 test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.c tests.c test_common.c test_common.h
@@ -251,6 +259,9 @@ test_grid_x_SOURCES = test_grid.c tests.c test_common.c test_common.h
 
 test_init_final_x_LDADD = $(FCLDADD)
 test_init_final_x_SOURCES = test_init_final.f90 utest.f90 test_macros.inc
+
+test_init_comm_final_x_LDADD = $(FCLDADD)
+test_init_comm_final_x_SOURCES = test_init_comm_final.f90 utest.f90 test_macros.inc
 
 test_interval_tree_x_SOURCES = test_interval_tree.c tests.c
 

@@ -44,11 +44,16 @@
 #define YAC_INIT_H
 
 /**
- * internal initilisation routine
+ * internal initialisation routine with user-define world MPI communicator
  *
  * @param[in] xml_filename    coupling xml configuration
  * @param[in] schema_filename corresponding ml schema file
-*/
-void yac_init(const char * xml_filename, const char * schema_filename);
+ * @param[in] world_comm      default MPI communicator
+ *
+ * @remark all collective yac calls are collective for processes in
+ *         the default MPI communicator
+ */
+void yac_init (const char * xml_filename, const char * schema_filename,
+               MPI_Comm world_comm);
 
 #endif // YAC_INIT_H

@@ -2,6 +2,7 @@
  * \page cinterface The C interface (yac_interface.h)
    \tableofcontents
    - \ref yac_cinit
+   - \ref yac_cinit_comm
    - \ref yac_cdef_comp
    - \ref yac_cdef_comps
    - \ref yac_cdef_datetime
@@ -44,6 +45,14 @@
   char * xsd_filename = "coupling.xsd";
 
   yac_cinit ( xml_filename, xsd_filename );
+\endcode
+
+\code
+  char * xml_filename = "coupling_aquaplanet.xml";
+  char * xsd_filename = "coupling.xsd";
+  MPI_Comm world_comm = MPI_COMM_WORLD;
+
+  yac_cinit_comm ( xml_filename, xsd_filename, world_comm );
 \endcode
 
 After the initialisation we have the possibility to overwrite
@@ -429,6 +438,9 @@ After yac_ccleanup has been called, the user can restart YAC by going
 through the Initialisation, Definition, and Data Exchange Phase
 as before. It is possible to restart YAC using a different XML
 configuration file.
+
+In case the user initialised yaxt himself, he has to finalise it after
+yac_ccleanup in order to be able to call \ref yac_cinit again.
 
 In the final Ending Phase \ref yac_cfinalize has to be called instead of
 yac_ccleanup.

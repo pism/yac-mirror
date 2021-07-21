@@ -54,9 +54,10 @@
 #include "xml/config_xml.h"
 #include "yac_mpi.h"
 
-void yac_init ( const char * xml_filename, const char * schema_filename ) {
+void yac_init ( const char * xml_filename, const char * schema_filename,
+                MPI_Comm world_comm ) {
 
-  yac_mpi_init();
+  yac_mpi_init(world_comm);
 
   /* Get the XML configuration tree */
 #ifdef YAC_XML_ENABLED

@@ -73,16 +73,28 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Elementary initialisation of the whole system
 
-     @param[in] xml_filename    - coupling xml configuration
-     @param[in] schema_filename - corresponding ml schema file
+     @param[in] xml_filename    coupling xml configuration
+     @param[in] schema_filename corresponding ml schema file
 */
     void yac_cinit ( const char * xml_filename,
                      const char * schema_filename );
 
+/** Elementary initialisation of the whole system using a user-provided
+ *  MPI world communicator
+
+     @param[in] xml_filename    coupling xml configuration
+     @param[in] schema_filename corresponding ml schema file
+     @param[in] comm            MPI world communicator
+*/
+    void yac_cinit_comm ( const char * xml_filename,
+                          const char * schema_filename,
+                          MPI_Comm comm );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see \ref CRestart)
-
+     @remark In case the user initialised yaxt himself, he has to finalise it after
+             yac_ccleanup in order to be able to call yac_cinit again.
 */
      void yac_ccleanup ();
 

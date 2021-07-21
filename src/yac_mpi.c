@@ -564,7 +564,7 @@ void yac_free_comm_buffers(
   else comm_buffer_in_use = 0;
 }
 
-void yac_mpi_init() {
+void yac_mpi_init(MPI_Comm world_comm) {
 
   int mpi_initialized;
   MPI_Initialized(&mpi_initialized);
@@ -572,16 +572,14 @@ void yac_mpi_init() {
   if (!mpi_initialized) {
     MPI_Init(NULL, NULL);
     mpi_initialised_by_yac = 1;
+    world_comm = MPI_COMM_WORLD;
   }
 
-  // if YAC is initialized for the first time
-  if (yac_mpi_comm_world == MPI_COMM_NULL) {
-    yac_mpi_call(
-      MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
-    Yac_set_default_comm(yac_mpi_comm_world);
-  }
+  yac_mpi_call(
+    MPI_Comm_dup(world_comm, &yac_mpi_comm_world), world_comm);
+  Yac_set_default_comm(yac_mpi_comm_world);
 
-  if (!xt_initialized()) {
+  if (!xt_initialized() || xt_finalized()) {
     xt_initialize(yac_mpi_comm_world);
     yaxt_initialised_by_yac = 1;
   }
@@ -596,13 +594,17 @@ void yac_mpi_cleanup() {
   free(comm_buffer);
   comm_buffer = NULL;
   comm_buffer_array_size = 0;
+  if (yaxt_initialised_by_yac) {
+    xt_finalize();
+    yaxt_initialised_by_yac = 0;
+  }
+  if (yac_mpi_comm_world != MPI_COMM_NULL)
+    yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
 }
 
 void yac_mpi_finalize() {
 
   yac_mpi_cleanup();
-  yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
-  if (yaxt_initialised_by_yac) xt_finalize();
   if (mpi_initialised_by_yac)
     yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 }

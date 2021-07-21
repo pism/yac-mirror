@@ -30,7 +30,7 @@
 !!  - yac_fget
 !!  - yac_fexchange
 !!
-!!  - yac_fget_local_comm
+!!  - \ref yac_fget_localcomm
 !!  - \ref yac_fget_pair_rootcomm
 !!  - \ref yac_fget_nbr_fields
 !!  - \ref yac_fget_field_ids
@@ -170,10 +170,22 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_finit ( xml_filename, schema_filename )
+     subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
 
        character(len=*), intent(in) :: xml_filename    !< [IN] xml description
        character(len=*), intent(in) :: schema_filename !< [IN] xml schema
+       integer, intent(in)          :: world_comm      !< [IN] MPI world comm
+
+     end subroutine yac_finit_comm
+
+  end interface
+
+  interface
+
+     subroutine yac_finit ( xml_filename, schema_filename )
+
+       character(len=*), intent(in)  :: xml_filename    !< [IN] xml description
+       character(len=*), intent(in)  :: schema_filename !< [IN] xml schema
 
      end subroutine yac_finit
 
@@ -192,6 +204,16 @@ module mo_yac_finterface
 
      end subroutine yac_cinit
 
+     subroutine yac_cinit_comm_f ( xml_filename, schema_filename, world_comm ) &
+    &      bind ( c, name='yac_cinit_comm_f' )
+
+       use, intrinsic :: iso_c_binding, only : c_char
+
+       character ( kind=c_char), dimension(*) :: xml_filename
+       character ( kind=c_char), dimension(*) :: schema_filename
+       integer, value                         :: world_comm
+
+     end subroutine yac_cinit_comm_f
   end interface
 
   !----------------------------------------------------------------------

@@ -580,12 +580,14 @@ AC_CONFIG_FILES([
         tests/test_interpolation_parallel4.sh
         tests/test_interpolation_parallel5.sh
         tests/test_init_final.sh
+        tests/test_init_comm_final.sh
         tests/test_read_fesom.sh
         tests/test_read_icon.sh
         tests/test_read_icon_parallel.sh
         tests/test_read_mpiom.sh
         tests/test_read_scrip.sh
         tests/test_restart.sh
+        tests/test_restart2.sh
         tests/test_version.sh
 ],
 [chmod a+x "$ac_file"])
@@ -621,6 +623,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         mesh_compA_convex.txt
         mesh_compA_exact.txt
         perf_toy.xml
+        test_init_comm_final.xml
 , [examples/file:input/file tests/file:input/file ]))
 
 AC_CONFIG_FILES([
