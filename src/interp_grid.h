@@ -538,6 +538,19 @@ void yac_interp_grid_determine_dist_tgt_owners(
   struct interp_grid * interp_grid, size_t * tgt_indices, size_t count,
   int * owners);
 
+/**
+ * Determines all non-masked neighour vertices for the selected
+ * target vertices
+ * @param[in]  interp_grid           interpolation grid
+ * @param[in]  vertices              local ids of selected vertices
+ * @param[in]  count                 number of entries in vertices
+ * @param[out] neigh_vertices        neighbour vertices
+ * @param[out] num_neighs_per_vertex number of neighbours per vertex
+ * @remark the user has to ensure that num_neighs_per_vertex is allocated
+ *         big enough
+ * @remark the user is responsible for freeing memory associated to
+ *         neigh_vertices
+ */
 void yac_interp_grid_get_tgt_vertex_neighbours(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
   size_t ** neigh_vertices, int * num_neighs_per_vertex);
