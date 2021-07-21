@@ -141,14 +141,13 @@ void yac_components_new(char const ** names, unsigned num_names,
 
   void *attr;
   int flag;
-  xt_mpi_call(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr, &flag),
-              MPI_COMM_WORLD);
+  xt_mpi_call(MPI_Comm_get_attr(yac_mpi_comm_world, MPI_TAG_UB, &attr, &flag),
+              yac_mpi_comm_world);
   if (!flag)
     yac_internal_abort_message(
       "ERROR(yac_components_new): unable to retrieve MPI_TAG_UB value",
       __FILE__, __LINE__);
   int mpi_tag_ub_val = *(int *)attr;
-
 
   if (((1 << total_num_components) - 1) > mpi_tag_ub_val)
     yac_internal_abort_message(
