@@ -66,6 +66,7 @@ test_SCRIPTS_ =                                             \
         test_read_icon_parallel.sh                          \
         test_read_mpiom.sh                                  \
         test_read_scrip.sh                                  \
+        test_restart.sh                                     \
         test_version.sh
 
 # Build programs associated with test scripts:
@@ -104,7 +105,8 @@ check_PROGRAMS +=                      \
         test_couple_config_parallel4.x \
         test_dummy_coupling.x          \
         test_dummy_coupling_c.x        \
-        test_dummy_coupling2_c.x
+        test_dummy_coupling2_c.x       \
+        test_restart.x
 endif
 
 if TEST_NETCDF
@@ -220,6 +222,9 @@ test_dummy_coupling2_c_x_SOURCES = test_dummy_coupling2_c.c tests.c test_common.
 
 test_dummy_coupling_x_LDADD = $(FCLDADD)
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
+
+test_restart_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_restart_x_SOURCES = test_restart.c tests.c test_common.c test_common.h
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
 

@@ -54,13 +54,22 @@
 #include "utils.h"
 #include "xml/config_xml.h"
 
-void yac_finalize ( ) {
+static void yac_cleanup_ () {
 
   yac_components_reset();
   yac_free_pointer_unique_lookup();
 #ifdef YAC_XML_ENABLED
   yac_xml_destroy_config_xml();
 #endif
+}
+
+void yac_cleanup ( ) {
+  yac_cleanup_();
+  yac_mpi_cleanup();
+}
+
+void yac_finalize ( ) {
+  yac_cleanup_();
   yac_mpi_finalize();
 }
 

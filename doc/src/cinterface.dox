@@ -20,6 +20,7 @@
    - \ref yac_cput
    - \ref yac_cget
    - \ref yac_cexchange
+   - \ref yac_ccleanup
    - \ref yac_cfinalize
    - \ref yac_cget_nbr_fields
    - \ref yac_cget_field_ids
@@ -411,8 +412,25 @@ The coupling has to be terminated by calling yac_cfinalize.
 \endcode
 
 In case MPI_Init has been called by yac_cinit, MPI_Finalize will be
-called by yac_cfinalize. If the user has called MPI_Init herself
+called by yac_cfinalize. If the user has called MPI_Init himself
 (before calling yac_cinit) she also has to call MPI_Finalize after the
 call to yac_cfinalize.
+
+\section CRestart Restarting YAC
+
+It is possible to restart YAC. To do that the user has to call
+yac_ccleanup in the Ending Phase instead of yac_cfinalize.
+
+\code
+  yac_ccleanup ( );
+\endcode
+
+After yac_ccleanup has been called, the user can restart YAC by going
+through the Initialisation, Definition, and Data Exchange Phase
+as before. It is possible to restart YAC using a different XML
+configuration file.
+
+In the final Ending Phase \ref yac_cfinalize has to be called instead of
+yac_ccleanup.
 
  */

@@ -21,6 +21,7 @@
 !! Initialisation
 !!
 !! - \ref yac_finit
+!! - \ref yac_fcleanup
 !! - \ref yac_ffinalize
 !! - \ref yac_fget_localcomm
 !!
@@ -131,6 +132,16 @@ subroutine yac_finit ( xml_filename, schema_filename )
                    TRIM(schema_filename) // c_null_char )
 
 end subroutine yac_finit
+
+! -------------------------- cleanup -----------------------------------
+
+subroutine yac_fcleanup ( )
+
+  use mo_yac_finterface, dummy => yac_fcleanup
+
+  call yac_ccleanup ( )
+
+end subroutine yac_fcleanup
 
 ! -------------------------- final -------------------------------------
 

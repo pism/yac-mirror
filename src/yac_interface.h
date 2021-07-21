@@ -91,11 +91,19 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Clean-up YAC (same as yac_finalize but without MPI_Finalize)
+
+*/
+     void yac_ccleanup ();
+     void yac_cleanup (); // internal
+
+/* -------------------------------------------------------------------------------- */
+
 /** Finalisation
 
 */
-     void yac_finalize ();
      void yac_cfinalize ();
+     void yac_finalize (); // internal
 
 /* -------------------------------------------------------------------------------- */
 

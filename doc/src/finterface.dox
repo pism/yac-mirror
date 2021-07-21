@@ -21,6 +21,7 @@
    - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
    - \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
    - \ref yac_cget_pair_rootcomm
+   - \ref yac_fcleanup
    - \ref yac_ffinalize
    - \ref yac_fget_nbr_fields
    - \ref yac_fget_field_ids
@@ -385,8 +386,25 @@ The coupling has to be terminated by
 \endcode
 
 In case MPI_Init has been called by yac_finit, MPI_Finalize will be
-called by yac_ffinalize. If the user hase called MPI_Init herself
+called by yac_ffinalize. If the user has called MPI_Init himself
 (before calling yac_finit) she also has to call MPI_Finalize after the
 call to yac_ffinalize.
+
+\section FortranRestart Restarting YAC
+
+It is possible to restart YAC. To do that the user has to call
+yac_fcleanup in the Ending Phase instead of yac_ffinalize.
+
+\code
+  CALL yac_fcleanup ( )
+\endcode
+
+After yac_fcleanup has been called, the user can restart YAC by going
+through the Initialisation, Definition, and Data Exchange Phase
+as before. It is possible to restart YAC using a different XML
+configuration file.
+
+In the final Ending Phase \ref yac_ffinalize has to be called instead of
+yac_fcleanup.
 
  */

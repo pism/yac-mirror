@@ -79,12 +79,12 @@ static size_t nbr_defined_grids = 0;
 static size_t list_of_grids_array_size = 0;
 static struct yac_basic_grid ** list_of_grids = NULL;
 
-static size_t nbr_defined_points = 0;
 static struct {
   int default_mask_id, grid_id;
   enum yac_location location;
   size_t coordinates_idx;
 } * list_of_points = NULL;
+static size_t nbr_defined_points = 0;
 
 static struct {
   int grid_id;
@@ -94,7 +94,7 @@ static struct {
 static size_t nbr_defined_masks = 0;
 
 static int nbr_defined_fields = 0;
-static int current_field_id_size = 0;
+static int list_of_field_ids_array_size = 0;
 static int *list_of_field_ids = NULL;
 
 static char job_start_datetime[MAX_CALENDAR_STR_LEN];
@@ -120,7 +120,7 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cfinalize () {
+static void yac_ccleanup_() {
 
   /* free memory */
 
@@ -131,8 +131,16 @@ void yac_cfinalize () {
   }
   free(list_of_field_ids);
   nbr_defined_fields = 0;
-  current_field_id_size = 0;
+  list_of_field_ids_array_size = 0;
   list_of_field_ids = NULL;
+
+  free(list_of_masks);
+  list_of_masks = NULL;
+  nbr_defined_masks = 0;
+
+  free(list_of_points);
+  list_of_points = NULL;
+  nbr_defined_points = 0;
 
   for (int i = 0; i < nbr_defined_grids; ++ i)
     yac_basic_grid_delete(list_of_grids[i]);
@@ -144,11 +152,34 @@ void yac_cfinalize () {
   for (int i = 0; i < nbr_defined_components; ++i)
     yac_component_delete(list_of_components[i]);
   free(list_of_components);
+  nbr_defined_components = 0;
+  current_components_size = 0;
+  list_of_components = NULL;
 
-  free(list_of_points);
-  free(list_of_masks);
+}
 
-  /* close MPI */
+void yac_ccleanup () {
+
+  /* free memory */
+
+  yac_ccleanup_();
+
+  /* cleanup internals */
+
+  yac_cleanup();
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cfinalize () {
+
+  /* free memory */
+
+  yac_ccleanup_();
+
+  /* cleanup internals and close MPI */
 
   yac_finalize();
 
@@ -570,7 +601,7 @@ void yac_cdef_field_mask ( char const * name,
 
   nbr_defined_fields++;
   ENSURE_ARRAY_SIZE(
-    list_of_field_ids, current_field_id_size, nbr_defined_fields);
+    list_of_field_ids, list_of_field_ids_array_size, nbr_defined_fields);
   list_of_field_ids[nbr_defined_fields-1] = *field_id;
 }
 

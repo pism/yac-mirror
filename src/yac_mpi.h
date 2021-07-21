@@ -141,6 +141,7 @@ void yac_free_comm_buffers(
   int * sendcounts, int * recvcounts, int * sdispls, int * rdispls);
 
 void yac_mpi_init();
+void yac_mpi_cleanup();
 void yac_mpi_finalize();
 
 #endif // YAC_MPI_H

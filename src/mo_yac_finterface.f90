@@ -10,6 +10,7 @@
 !!  Interface descriptions for
 !!
 !!  - \ref yac_finit
+!!  - \ref yac_fcleanup
 !!  - \ref yac_ffinalize
 !!  - \ref yac_fsearch
 !!
@@ -191,6 +192,24 @@ module mo_yac_finterface
 
      end subroutine yac_cinit
 
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the coupler cleanup before restart
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+     subroutine yac_fcleanup ()
+     end subroutine yac_fcleanup
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+     subroutine yac_ccleanup () bind ( c, name='yac_ccleanup' )
+     end subroutine yac_ccleanup
   end interface
 
   !----------------------------------------------------------------------

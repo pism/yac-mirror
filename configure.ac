@@ -585,6 +585,7 @@ AC_CONFIG_FILES([
         tests/test_read_icon_parallel.sh
         tests/test_read_mpiom.sh
         tests/test_read_scrip.sh
+        tests/test_restart.sh
         tests/test_version.sh
 ],
 [chmod a+x "$ac_file"])
@@ -604,6 +605,9 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling.xsd
         coupling_OASIS3_MCT.xml
         coupling_grid.xml
+        coupling_restart_1.xml
+        coupling_restart_2.xml
+        coupling_restart_3.xml
         coupling_test.xml
         coupling_test2.xml
         coupling_toy.xml
