@@ -57,6 +57,7 @@
 #include "yac_mpi.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
+#include "core/core.h"
 
 MPI_Comm yac_mpi_comm_world = MPI_COMM_NULL;
 static int mpi_initialised_by_yac = 0;
@@ -574,9 +575,11 @@ void yac_mpi_init() {
   }
 
   // if YAC is initialized for the first time
-  if (yac_mpi_comm_world == MPI_COMM_NULL)
+  if (yac_mpi_comm_world == MPI_COMM_NULL) {
     yac_mpi_call(
       MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
+    Yac_set_default_comm(yac_mpi_comm_world);
+  }
 
   if (!xt_initialized()) {
     xt_initialize(yac_mpi_comm_world);
