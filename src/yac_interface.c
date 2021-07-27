@@ -121,8 +121,8 @@ void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
   return;
 }
 
-void yac_cinit_comm_f ( const char * xml_filename, const char * schema_filename,
-                        MPI_Fint comm_f ) {
+void yac_cinit_comm_f2c ( const char * xml_filename, const char * schema_filename,
+                          MPI_Fint comm_f ) {
 
   yac_cinit_comm(xml_filename, schema_filename, MPI_Comm_f2c(comm_f));
 

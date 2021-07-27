@@ -148,8 +148,8 @@ subroutine yac_finit ( xml_filename, schema_filename )
   call yac_check_strlength ( xml_filename )
   call yac_check_strlength ( schema_filename )
 
-  call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
-                   TRIM(schema_filename) // c_null_char)
+  call yac_cinit_f ( TRIM(xml_filename)    // c_null_char, &
+                     TRIM(schema_filename) // c_null_char)
 
 end subroutine yac_finit
 
@@ -159,7 +159,7 @@ subroutine yac_fcleanup ( )
 
   use mo_yac_finterface, dummy => yac_fcleanup
 
-  call yac_ccleanup ( )
+  call yac_ccleanup_f ( )
 
 end subroutine yac_fcleanup
 
@@ -169,7 +169,7 @@ subroutine yac_ffinalize ( )
 
   use mo_yac_finterface, dummy => yac_ffinalize
 
-  call yac_cfinalize ( )
+  call yac_cfinalize_f ( )
 
 end subroutine yac_ffinalize
 
@@ -187,7 +187,7 @@ function yac_fget_version () result (version_string)
   character (len=YAC_MAX_CHARLEN)                        :: version_string
   integer :: i
 
-  c_string_ptr = yac_cget_version()
+  c_string_ptr = yac_cget_version_f()
 
   CALL c_f_pointer ( c_string_ptr, version_chars, [ YAC_MAX_CHARLEN ])
 
@@ -230,14 +230,14 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
   select case ( index )
 
     case ( 3 )
-      call yac_cdef_datetime ( TRIM(start_datetime) // c_null_char, &
-                               TRIM(end_datetime)   // c_null_char )
+      call yac_cdef_datetime_f ( TRIM(start_datetime) // c_null_char, &
+                                 TRIM(end_datetime)   // c_null_char )
     case ( 2 )
-      call yac_cdef_datetime ( c_null_char, &
-                               TRIM(end_datetime)   // c_null_char )
+      call yac_cdef_datetime_f ( c_null_char, &
+                                 TRIM(end_datetime)   // c_null_char )
     case ( 1 )
-      call yac_cdef_datetime ( TRIM(start_datetime) // c_null_char, &
-                               c_null_char )
+      call yac_cdef_datetime_f ( TRIM(start_datetime) // c_null_char, &
+                                 c_null_char )
     end select
 
 end subroutine yac_fdef_datetime
@@ -256,7 +256,7 @@ subroutine yac_fdef_comp ( comp_name, comp_id )
 
   call yac_check_strlength ( comp_name )
 
-  call yac_cdef_comp ( TRIM(comp_name) // c_null_char, comp_id )
+  call yac_cdef_comp_f ( TRIM(comp_name) // c_null_char, comp_id )
 
 end subroutine yac_fdef_comp
 
@@ -287,7 +287,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i));
   end do
 
-  call yac_cdef_comps ( comp_name_ptrs, num_comps, comp_ids )
+  call yac_cdef_comps_f ( comp_name_ptrs, num_comps, comp_ids )
 
 end subroutine yac_fdef_comps
 
@@ -318,12 +318,12 @@ subroutine yac_fdef_points_reg2d_r4 ( grid_id,       &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call yac_cdef_points_reg2d ( grid_id,    &
-                               nbr_points, &
-                               location,   &
-                               x_points,   &
-                               y_points,   &
-                               point_id )
+  call yac_cdef_points_reg2d_f ( grid_id,    &
+                                 nbr_points, &
+                                 location,   &
+                                 x_points,   &
+                                 y_points,   &
+                                 point_id )
 
 end subroutine yac_fdef_points_reg2d_r4
 
@@ -347,12 +347,12 @@ subroutine yac_fdef_points_reg2d_r8 ( grid_id,    &
 
   integer, intent(out) :: point_id                        !< [OUT] point identifier
 
-  call yac_cdef_points_reg2d ( grid_id, &
-                               nbr_points,  &
-                               location,    &
-                               x_points,    &
-                               y_points,    &
-                               point_id )
+  call yac_cdef_points_reg2d_f ( grid_id, &
+                                 nbr_points,  &
+                                 location,    &
+                                 x_points,    &
+                                 y_points,    &
+                                 point_id )
 
 end subroutine yac_fdef_points_reg2d_r8
 
@@ -383,12 +383,12 @@ subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call yac_cdef_points_unstruct ( grid_id,    &
-                                  nbr_points, &
-                                  location,   &
-                                  x_points,   &
-                                  y_points,   &
-                                  point_id )
+  call yac_cdef_points_unstruct_f ( grid_id,    &
+                                    nbr_points, &
+                                    location,   &
+                                    x_points,   &
+                                    y_points,   &
+                                    point_id )
 
 end subroutine yac_fdef_points_unstruct_r4
 
@@ -412,12 +412,12 @@ subroutine yac_fdef_points_unstruct_r8 ( grid_id,    &
 
   integer, intent(out) :: point_id                     !< [OUT] grid identifier
 
-  call yac_cdef_points_unstruct  ( grid_id,    &
-                                   nbr_points, &
-                                   location,   &
-                                   x_points,   &
-                                   y_points,   &
-                                   point_id )
+  call yac_cdef_points_unstruct_f  ( grid_id,    &
+                                     nbr_points, &
+                                     location,   &
+                                     x_points,   &
+                                     y_points,   &
+                                     point_id )
 
 end subroutine yac_fdef_points_unstruct_r8
 
@@ -467,14 +467,14 @@ subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
-  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
-                                 nbr_vertices,                   &
-                                 nbr_cells,                      &
-                                 nbr_vertices_per_cell,          &
-                                 x_vertices,                     &
-                                 y_vertices,                     &
-                                 cell_to_vertex,                 &
-                                 grid_id )
+  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
+                                   nbr_vertices,                   &
+                                   nbr_cells,                      &
+                                   nbr_vertices_per_cell,          &
+                                   x_vertices,                     &
+                                   y_vertices,                     &
+                                   cell_to_vertex,                 &
+                                   grid_id )
 
 end subroutine yac_fdef_grid_nonuniform_r4
 
@@ -516,14 +516,14 @@ subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
-  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
-                                 nbr_vertices,                   &
-                                 nbr_cells,                      &
-                                 nbr_vertices_per_cell,          &
-                                 x_vertices,                     &
-                                 y_vertices,                     &
-                                 cell_to_vertex,                 &
-                                 grid_id )
+  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
+                                   nbr_vertices,                   &
+                                   nbr_cells,                      &
+                                   nbr_vertices_per_cell,          &
+                                   x_vertices,                     &
+                                   y_vertices,                     &
+                                   cell_to_vertex,                 &
+                                   grid_id )
 
 end subroutine yac_fdef_grid_nonuniform_r8
 
@@ -572,14 +572,14 @@ subroutine yac_fdef_grid_unstruct_r4 ( grid_name,                &
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
-  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
-                                 nbr_vertices,                   &
-                                 nbr_cells,                      &
-                                 nbr_vertices_per_cell,          &
-                                 x_vertices,                     &
-                                 y_vertices,                     &
-                                 cell_to_vertex,                 &
-                                 grid_id )
+  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
+                                   nbr_vertices,                   &
+                                   nbr_cells,                      &
+                                   nbr_vertices_per_cell,          &
+                                   x_vertices,                     &
+                                   y_vertices,                     &
+                                   cell_to_vertex,                 &
+                                   grid_id )
 
 end subroutine yac_fdef_grid_unstruct_r4
 
@@ -622,14 +622,14 @@ subroutine yac_fdef_grid_unstruct_r8 ( grid_name,                &
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
-  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
-                                 nbr_vertices,                   &
-                                 nbr_cells,                      &
-                                 nbr_vertices_per_cell,          &
-                                 x_vertices,                     &
-                                 y_vertices,                     &
-                                 cell_to_vertex,                 &
-                                 grid_id )
+  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
+                                   nbr_vertices,                   &
+                                   nbr_cells,                      &
+                                   nbr_vertices_per_cell,          &
+                                   x_vertices,                     &
+                                   y_vertices,                     &
+                                   cell_to_vertex,                 &
+                                   grid_id )
 
 end subroutine yac_fdef_grid_unstruct_r8
 
@@ -660,12 +660,12 @@ subroutine yac_fdef_grid_reg2d_r4 ( grid_name,       &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call yac_cdef_grid_reg2d ( TRIM(grid_name) // c_null_char, &
-                             nbr_vertices,                   &
-                             cyclic,                         &
-                             x_vertices,                     &
-                             y_vertices,                     &
-                             grid_id )
+  call yac_cdef_grid_reg2d_f ( TRIM(grid_name) // c_null_char, &
+                               nbr_vertices,                   &
+                               cyclic,                         &
+                               x_vertices,                     &
+                               y_vertices,                     &
+                               grid_id )
 
 end subroutine yac_fdef_grid_reg2d_r4
 
@@ -690,12 +690,12 @@ subroutine yac_fdef_grid_reg2d_r8 ( grid_name,    &
 
   integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
 
-  call yac_cdef_grid_reg2d ( TRIM(grid_name) // c_null_char, &
-                             nbr_vertices,                   &
-                             cyclic,                         &
-                             x_vertices,                     &
-                             y_vertices,                     &
-                             grid_id )
+  call yac_cdef_grid_reg2d_f ( TRIM(grid_name) // c_null_char, &
+                               nbr_vertices,                   &
+                               cyclic,                         &
+                               x_vertices,                     &
+                               y_vertices,                     &
+                               grid_id )
 
 end subroutine yac_fdef_grid_reg2d_r8
 
@@ -713,9 +713,9 @@ subroutine yac_fset_global_index ( global_index, &
   integer, intent(in)  :: location        !< [IN] location
   integer, intent(in)  :: grid_id         !< [IN] point set indentifier
 
-  call yac_cset_global_index ( global_index, &
-                               location, &
-                               grid_id )
+  call yac_cset_global_index_f ( global_index, &
+                                 location, &
+                                 grid_id )
 
 end subroutine yac_fset_global_index
 
@@ -741,10 +741,10 @@ subroutine yac_fset_core_lmask ( is_core,    &
 
   interface
 
-     function yac_get_grid_size ( location, &
-                                  grid_id ) &
-    &      result ( grid_size )             &
-    &      bind ( c, name='yac_get_grid_size' )
+     function yac_get_grid_size_f ( location, &
+                                    grid_id ) &
+           result ( grid_size )               &
+           bind ( c, name='yac_get_grid_size' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_size_t
 
@@ -752,11 +752,11 @@ subroutine yac_fset_core_lmask ( is_core,    &
        integer ( kind=c_int ), value :: grid_id
        integer ( kind=c_size_t) :: grid_size
 
-     end function yac_get_grid_size
+     end function yac_get_grid_size_f
 
   end interface
 
-  count = yac_get_grid_size(location, grid_id)
+  count = yac_get_grid_size_f(location, grid_id)
   allocate(int_is_core(count))
 
   do i = 1, count
@@ -767,9 +767,9 @@ subroutine yac_fset_core_lmask ( is_core,    &
      endif
   enddo
 
-  call yac_cset_core_mask ( int_is_core,    &
-                            location, &
-                            grid_id )
+  call yac_cset_core_mask_f ( int_is_core, &
+                              location,    &
+                              grid_id )
 
 end subroutine yac_fset_core_lmask
 
@@ -787,9 +787,9 @@ subroutine yac_fset_core_imask ( is_core,    &
   integer, intent(in)  :: location   !< [IN] location
   integer, intent(in)  :: grid_id    !< [IN] point set indentifier
 
-  call yac_cset_core_mask ( is_core, &
-                            location, &
-                            grid_id )
+  call yac_cset_core_mask_f ( is_core,  &
+                              location, &
+                              grid_id )
 
 end subroutine yac_fset_core_imask
 
@@ -813,20 +813,20 @@ subroutine yac_fset_lmask ( is_valid,     &
 
   interface
 
-     function yac_get_points_size ( points_id ) &
-    &      result ( points_size )             &
-    &      bind ( c, name='yac_get_points_size' )
+     function yac_get_points_size_f ( points_id ) &
+           result ( points_size )                 &
+           bind ( c, name='yac_get_points_size' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_size_t
 
        integer ( kind=c_int ), value :: points_id
        integer ( kind=c_size_t) :: points_size
 
-     end function yac_get_points_size
+     end function yac_get_points_size_f
 
   end interface
 
-  count = yac_get_points_size(points_id)
+  count = yac_get_points_size_f(points_id)
   allocate(int_is_valid(count))
 
   do i = 1, count
@@ -837,8 +837,7 @@ subroutine yac_fset_lmask ( is_valid,     &
      endif
   enddo
 
-  call yac_cset_mask ( int_is_valid, &
-                       points_id )
+  call yac_cset_mask_f ( int_is_valid, points_id )
 
 end subroutine yac_fset_lmask
 
@@ -854,8 +853,7 @@ subroutine yac_fset_imask ( is_valid, &
                                        !< 1, point is valid
   integer, intent(in)  :: points_id    !< [IN] point set indentifier
 
-  call yac_cset_mask ( is_valid, &
-                       points_id )
+  call yac_cset_mask_f ( is_valid, points_id )
 
 end subroutine yac_fset_imask
 
@@ -892,11 +890,11 @@ subroutine yac_fdef_lmask ( grid_id,    &
      endif
   enddo
 
-  call yac_cdef_mask ( grid_id,      &
-                       nbr_points,   &
-                       location,     &
-                       int_is_valid, &
-                       mask_id )
+  call yac_cdef_mask_f ( grid_id,      &
+                         nbr_points,   &
+                         location,     &
+                         int_is_valid, &
+                         mask_id )
 
 end subroutine yac_fdef_lmask
 
@@ -918,11 +916,11 @@ subroutine yac_fdef_imask ( grid_id,    &
                                       !< true, point is valid
   integer, intent(out) :: mask_id     !< [OUT] mask identifier
 
-  call yac_cdef_mask ( grid_id,    &
-                       nbr_points, &
-                       location,   &
-                       is_valid,   &
-                       mask_id )
+  call yac_cdef_mask_f ( grid_id,    &
+                         nbr_points, &
+                         location,   &
+                         is_valid,   &
+                         mask_id )
 
 end subroutine yac_fdef_imask
 
@@ -952,12 +950,12 @@ subroutine yac_fdef_field ( field_name,    &
 
   call yac_check_strlength ( field_name )
 
-  call yac_cdef_field ( TRIM(field_name) // c_null_char, &
-                        component_id,                    &
-                        grid_id,                         &
-                        point_ids,                       &
-                        num_pointsets,                   &
-                        field_id )
+  call yac_cdef_field_f ( TRIM(field_name) // c_null_char, &
+                          component_id,                    &
+                          grid_id,                         &
+                          point_ids,                       &
+                          num_pointsets,                   &
+                          field_id )
 
 end subroutine yac_fdef_field
 
@@ -989,13 +987,13 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
   call yac_check_strlength ( field_name )
 
-  call yac_cdef_field_mask ( TRIM(field_name) // c_null_char, &
-                             component_id,                    &
-                             grid_id,                         &
-                             point_ids,                       &
-                             mask_ids,                        &
-                             num_pointsets,                   &
-                             field_id )
+  call yac_cdef_field_mask_f ( TRIM(field_name) // c_null_char, &
+                               component_id,                    &
+                               grid_id,                         &
+                               point_ids,                       &
+                               mask_ids,                        &
+                               num_pointsets,                   &
+                               field_id )
 
 end subroutine yac_fdef_field_mask
 
@@ -1026,11 +1024,11 @@ subroutine yac_fput_r4 ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cput_ ( field_id,         &
-     &             collection_size,  &
-     &             send_buffer,      &
-     &             info,             &
-     &             ierror )
+  call yac_cput_f_ ( field_id,         &
+     &               collection_size,  &
+     &               send_buffer,      &
+     &               info,             &
+     &               ierror )
 
 end subroutine yac_fput_r4
 
@@ -1101,11 +1099,11 @@ subroutine yac_fput_single_pointset_r4 ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cput_ ( field_id,         &
-     &             collection_size,  &
-     &             send_buffer,      &
-     &             info,             &
-     &             ierror )
+  call yac_cput_f_ ( field_id,         &
+     &               collection_size,  &
+     &               send_buffer,      &
+     &               info,             &
+     &               ierror )
 
 end subroutine yac_fput_single_pointset_r4
 
@@ -1130,11 +1128,11 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
-  call yac_cput_ ( field_id,         &
-     &             collection_size,  &
-     &             send_field,       &
-     &             info,             &
-     &             ierror )
+  call yac_cput_f_ ( field_id,         &
+     &               collection_size,  &
+     &               send_field,       &
+     &               info,             &
+     &               ierror )
 
 end subroutine yac_fput_r8
 
@@ -1167,11 +1165,11 @@ subroutine yac_fput_r8_ptr ( field_id,         &
     end do
   end do
 
-  call yac_cput_ptr_ ( field_id,         &
-     &                 collection_size,  &
-     &                 send_field_,      &
-     &                 info,             &
-     &                 ierror )
+  call yac_cput_ptr_f_ ( field_id,         &
+     &                   collection_size,  &
+     &                   send_field_,      &
+     &                   info,             &
+     &                   ierror )
 
 end subroutine yac_fput_r8_ptr
 
@@ -1194,11 +1192,11 @@ subroutine yac_fput_single_pointset_r8 ( field_id,         &
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
-  call yac_cput_ ( field_id,         &
-     &             collection_size,  &
-     &             send_field,       &
-     &             info,             &
-     &             ierror )
+  call yac_cput_f_ ( field_id,         &
+     &               collection_size,  &
+     &               send_field,       &
+     &               info,             &
+     &               ierror )
 
 end subroutine yac_fput_single_pointset_r8
 
@@ -1225,11 +1223,11 @@ subroutine yac_fget_r4 ( field_id,         &
 
   double precision :: recv_buffer(nbr_hor_points, collection_size)
 
-  call yac_cget_ ( field_id,         &
-     &             collection_size,  &
-     &             recv_buffer,      &
-     &             info,             &
-     &             ierror )
+  call yac_cget_f_ ( field_id,         &
+     &               collection_size,  &
+     &               recv_buffer,      &
+     &               info,             &
+     &               ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -1292,11 +1290,11 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
-  call yac_cget_ ( field_id,         &
-     &             collection_size,  &
-     &             recv_field,       &
-     &             info,             &
-     &             ierror )
+  call yac_cget_f_ ( field_id,         &
+     &               collection_size,  &
+     &               recv_field,       &
+     &               info,             &
+     &               ierror )
 
 end subroutine yac_fget_r8
 
@@ -1324,11 +1322,11 @@ subroutine yac_fget_r8_ptr ( field_id,         &
     recv_field_(i) = c_loc(recv_field(i)%p(1))
   end do
 
-  call yac_cget ( field_id,         &
-     &            collection_size,  &
-     &            recv_field_,      &
-     &            info,             &
-     &            ierror )
+  call yac_cget_f ( field_id,         &
+     &              collection_size,  &
+     &              recv_field_,      &
+     &              info,             &
+     &              ierror )
 
 end subroutine yac_fget_r8_ptr
 
@@ -1375,14 +1373,14 @@ subroutine yac_fexchange_r4 ( send_field_id,       &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cexchange_ ( send_field_id,   &
-     &                  recv_field_id,   &
-     &                  collection_size, &
-     &                  send_buffer,     &
-     &                  recv_buffer,     &
-     &                  send_info,       &
-     &                  recv_info,       &
-     &                  ierror )
+  call yac_cexchange_f_ ( send_field_id,   &
+     &                    recv_field_id,   &
+     &                    collection_size, &
+     &                    send_buffer,     &
+     &                    recv_buffer,     &
+     &                    send_info,       &
+     &                    recv_info,       &
+     &                    ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -1487,14 +1485,14 @@ subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cexchange_ ( send_field_id,   &
-     &                  recv_field_id,   &
-     &                  collection_size, &
-     &                  send_buffer,     &
-     &                  recv_buffer,     &
-     &                  send_info,       &
-     &                  recv_info,       &
-     &                  ierror )
+  call yac_cexchange_f_ ( send_field_id,   &
+     &                    recv_field_id,   &
+     &                    collection_size, &
+     &                    send_buffer,     &
+     &                    recv_buffer,     &
+     &                    send_info,       &
+     &                    recv_info,       &
+     &                    ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -1535,14 +1533,14 @@ subroutine yac_fexchange_r8 ( send_field_id,       &
   integer, intent (out) :: recv_info           !< [OUT] returned recv info
   integer, intent (out) :: ierror              !< [OUT] returned error
 
-  call yac_cexchange_ ( send_field_id,   &
-     &                  recv_field_id,   &
-     &                  collection_size, &
-     &                  send_field,      &
-     &                  recv_field,      &
-     &                  send_info,       &
-     &                  recv_info,       &
-     &                  ierror )
+  call yac_cexchange_f_ ( send_field_id,   &
+     &                    recv_field_id,   &
+     &                    collection_size, &
+     &                    send_field,      &
+     &                    recv_field,      &
+     &                    send_info,       &
+     &                    recv_info,       &
+     &                    ierror )
 
 end subroutine yac_fexchange_r8
 
@@ -1588,14 +1586,14 @@ subroutine yac_fexchange_r8_ptr ( send_field_id,      &
     recv_field_(i) = c_loc(recv_field(i)%p(1))
   end do
 
-  call yac_cexchange_ptr_ ( send_field_id,   &
-     &                      recv_field_id,   &
-     &                      collection_size, &
-     &                      send_field_,     &
-     &                      recv_field_,     &
-     &                      send_info,       &
-     &                      recv_info,       &
-     &                      ierror )
+  call yac_cexchange_ptr_f_ ( send_field_id,   &
+     &                        recv_field_id,   &
+     &                        collection_size, &
+     &                        send_field_,     &
+     &                        recv_field_,     &
+     &                        send_info,       &
+     &                        recv_info,       &
+     &                        ierror )
 
 end subroutine yac_fexchange_r8_ptr
 
@@ -1631,14 +1629,14 @@ subroutine yac_fexchange_single_pointset_r8 ( send_field_id,       &
   integer, intent (out) :: recv_info           !< [OUT] returned recv info
   integer, intent (out) :: ierror              !< [OUT] returned error
 
-  call yac_cexchange_ ( send_field_id,   &
-     &                  recv_field_id,   &
-     &                  collection_size, &
-     &                  send_field,      &
-     &                  recv_field,      &
-     &                  send_info,       &
-     &                  recv_info,       &
-     &                  ierror )
+  call yac_cexchange_f_ ( send_field_id,   &
+     &                    recv_field_id,   &
+     &                    collection_size, &
+     &                    send_field,      &
+     &                    recv_field,      &
+     &                    send_info,       &
+     &                    recv_info,       &
+     &                    ierror )
 
 end subroutine yac_fexchange_single_pointset_r8
 
@@ -1653,7 +1651,7 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
    integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
    integer, intent (in)  :: comp_id            !< [IN] component identifier
 
-   call yac_get_localcomm ( local_communicator, comp_id )
+   call yac_get_localcomm_f ( local_communicator, comp_id )
 
 end subroutine yac_fget_localcomm
 
@@ -1668,7 +1666,7 @@ subroutine yac_fget_comp_io_proc_step ( comp_id, io_proc_step )
    integer, intent (in)  :: comp_id            !< [IN] component identifier
    integer, intent (out) :: io_proc_step       !< [OUT] stride between ranks of io processes
 
-   call yac_cget_comp_io_proc_step ( comp_id, io_proc_step )
+   call yac_cget_comp_io_proc_step_f ( comp_id, io_proc_step )
 
 end subroutine yac_fget_comp_io_proc_step
 
@@ -1683,7 +1681,7 @@ subroutine yac_fset_comp_io_proc_step ( comp_id, io_proc_step )
    integer, intent (in) :: comp_id            !< [IN] component identifier
    integer, intent (in) :: io_proc_step       !< [IN] stride between ranks of io processes
 
-   call yac_cset_comp_io_proc_step ( comp_id, io_proc_step )
+   call yac_cset_comp_io_proc_step_f ( comp_id, io_proc_step )
 
 end subroutine yac_fset_comp_io_proc_step
 
@@ -1700,7 +1698,9 @@ subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
    character(len=*), intent(in) :: comp_name1  !< [IN]  first component name
    character(len=*), intent(in) :: comp_name2  !< [IN]  second component name
 
-   call yac_get_pair_rootcomm ( local_communicator, TRIM(comp_name1) // c_null_char, TRIM(comp_name2)  // c_null_char )
+   call yac_get_pair_rootcomm_f ( local_communicator,              &
+                                  TRIM(comp_name1) // c_null_char, &
+                                  TRIM(comp_name2)  // c_null_char )
 
 end subroutine yac_fget_pair_rootcomm
 
@@ -1718,7 +1718,7 @@ subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
    integer, intent (in)  :: field_ids(nbr_fields) !< [IN] list of field IDs
    integer, intent (out) :: ierror                !< [OUT] returned error
 
-   call yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+   call yac_csearch_f ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
 end subroutine yac_fsearch
 
@@ -1732,7 +1732,7 @@ subroutine yac_fget_nbr_fields ( nbr_fields )
 
    integer, intent (out) :: nbr_fields !< [OUT] number of coupling fields
 
-   call yac_cget_nbr_fields ( nbr_fields )
+   call yac_cget_nbr_fields_f ( nbr_fields )
 
 end subroutine yac_fget_nbr_fields
 
@@ -1747,7 +1747,7 @@ subroutine yac_fget_field_ids ( nbr_fields, field_ids )
    integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
    integer, intent (out) :: field_ids(nbr_fields) !< [OUT] list of field IDs
 
-   call yac_cget_field_ids ( nbr_fields, field_ids )
+   call yac_cget_field_ids_f ( nbr_fields, field_ids )
 
 end subroutine yac_fget_field_ids
 ! ---------------------------------------------------------------------
@@ -1762,7 +1762,7 @@ subroutine yac_fget_role_of_field_by_id ( field_id, role )
    integer, intent (out) :: role      !< [OUT] role for this field
                                       !<       NOTHING (0) | SOURCE (1) | TARGET (2)
 
-   call yac_cget_role_of_field_by_id ( field_id, role )
+   call yac_cget_role_of_field_by_id_f ( field_id, role )
 
 end subroutine yac_fget_role_of_field_by_id
 
@@ -1781,7 +1781,8 @@ subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_role_of_field_by_name ( TRIM(field_name) // c_null_char, role )
+   call yac_cget_role_of_field_by_name_f ( TRIM(field_name) // c_null_char, &
+                                           role )
 
 end subroutine yac_fget_role_of_field_by_name
 
@@ -1801,7 +1802,7 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_field_name_from_id ( field_id, field_name )
+   call yac_cget_field_name_from_id_f ( field_id, field_name )
 
    do i = 1, len(field_name)
       if (field_name(i:i) == c_null_char) exit
@@ -1825,8 +1826,8 @@ subroutine yac_fget_field_id_from_name ( field_name, field_id )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_field_id_from_name &
-                     ( TRIM(field_name) // c_null_char, field_id )
+   call yac_cget_field_id_from_name_f ( TRIM(field_name) // c_null_char, &
+                                        field_id)
 
 end subroutine yac_fget_field_id_from_name
 
@@ -1844,7 +1845,7 @@ subroutine yac_fget_model_timestep_id ( field_id, string )
 
    integer :: i
 
-   call yac_cget_model_timestep_id ( field_id, string )
+   call yac_cget_model_timestep_id_f ( field_id, string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1870,8 +1871,8 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_model_timestep_name &
-                     ( TRIM(field_name) // c_null_char, string )
+   call yac_cget_model_timestep_name_f ( TRIM(field_name) // c_null_char, &
+                                         string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1895,7 +1896,7 @@ subroutine yac_fget_coupling_timestep_id ( field_id, string )
 
    integer :: i
 
-   call yac_cget_coupling_timestep_id ( field_id, string )
+   call yac_cget_coupling_timestep_id_f ( field_id, string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1921,8 +1922,8 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_coupling_timestep_name &
-                     ( TRIM(field_name) // c_null_char, string )
+   call yac_cget_coupling_timestep_name_f ( TRIM(field_name) // c_null_char, &
+                                            string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
