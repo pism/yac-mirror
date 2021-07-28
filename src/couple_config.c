@@ -159,13 +159,13 @@ struct src_transient_config {
   } * interp_stack_config;
   size_t interp_stack_size;
   const char * weight_file_name;
-  int event_id;
+  struct event * event;
 };
 
 struct tgt_transient_config {
   struct coupling_field * field;
   int id;
-  int event_id;
+  struct event * event;
 };
 
 struct transient_config {
@@ -1002,7 +1002,7 @@ int compare_transient_config(const void * a, const void * b) {
   return (int)(a_->reorder_type) - (int)(b_->reorder_type);
 }
 
-int read_event_info_from_xml(
+struct event * read_event_info_from_xml(
   int couple_idx, int transient_idx, enum transient_type transient_type) {
 
   enum yac_reduction_type reduction_operation;
@@ -1064,9 +1064,7 @@ int read_event_info_from_xml(
       "ERROR: different calendars in use! Reconfigure model setup.\n",
       __FILE__, __LINE__);
 
-  int event_id;
-
-  yac_event_init(&event_id);
+  struct event * event = yac_event_new();
 
   if ( time_unit == C_ISO_FORMAT) {
 
@@ -1087,7 +1085,7 @@ int read_event_info_from_xml(
       char * end_datetime = yac_get_end_datetime();
 
       yac_event_add(
-        event_id, timestep, period, time_unit,
+        event, timestep, period, time_unit,
         timelag, reduction_operation, start_datetime, end_datetime);
 
   } else {
@@ -1108,11 +1106,11 @@ int read_event_info_from_xml(
       char * end_datetime = yac_get_end_datetime();
 
       yac_event_add(
-        event_id, &timestep, &period, time_unit,
+        event, &timestep, &period, time_unit,
         timelag, reduction_operation, start_datetime, end_datetime);
   }
 
-  return event_id;
+  return event;
 }
 
 static void read_transient_config_from_xml(
@@ -1203,9 +1201,9 @@ static void read_transient_config_from_xml(
       transient_configs[i].reorder_type =
         (yac_xml_mapping_on_source(couple_idx, transient_idx))?
         (MAPPING_ON_SRC):(MAPPING_ON_TGT);
-      transient_configs[i].src_interp_config.event_id =
+      transient_configs[i].src_interp_config.event =
         read_event_info_from_xml(couple_idx, transient_idx, SRC);
-      transient_configs[i].tgt_interp_config.event_id =
+      transient_configs[i].tgt_interp_config.event =
         read_event_info_from_xml(couple_idx, transient_idx, TGT);
       transient_configs[i].collection_size = collection_size;
     }
@@ -1696,22 +1694,22 @@ static void generate_interpolations(
       if (is_source) {
         yac_set_coupling_field_put_op(
           curr_transient_config->src_interp_config.field,
-          curr_transient_config->src_interp_config.event_id, interp_copy);
+          curr_transient_config->src_interp_config.event, interp_copy);
         yac_interpolation_inc_ref_count(interp_copy);
-      } else yac_event_free(curr_transient_config->src_interp_config.event_id);
+      } else yac_event_delete(curr_transient_config->src_interp_config.event);
 
       if (is_target) {
         yac_set_coupling_field_get_op(
           curr_transient_config->tgt_interp_config.field,
-          curr_transient_config->tgt_interp_config.event_id, interp_copy);
+          curr_transient_config->tgt_interp_config.event, interp_copy);
         yac_interpolation_inc_ref_count(interp_copy);
-      } else yac_event_free(curr_transient_config->tgt_interp_config.event_id);
+      } else yac_event_delete(curr_transient_config->tgt_interp_config.event);
 
       yac_interpolation_delete(interp_copy);
 
     } else {
-      yac_event_free(curr_transient_config->src_interp_config.event_id);
-      yac_event_free(curr_transient_config->tgt_interp_config.event_id);
+      yac_event_delete(curr_transient_config->src_interp_config.event);
+      yac_event_delete(curr_transient_config->tgt_interp_config.event);
     }
 
     prev_comp_grid_pair = curr_comp_grid_pair;

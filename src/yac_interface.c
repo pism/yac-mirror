@@ -692,15 +692,15 @@ static struct interpolation * yac_cget_pre_processing(
      Check for restart and coupling events
      -------------------------------------------------------------------- */
 
-  int event_id = yac_get_coupling_field_get_op_event_id(cpl_field);
+  struct event * event = yac_get_coupling_field_get_op_event(cpl_field);
 
-  int action = yac_event_check ( event_id );
+  int action = yac_event_check ( event );
 
   /* --------------------------------------------------------------------
      add one model time step (as provided in coupling.xml) to the current event date
      -------------------------------------------------------------------- */
 
-  yac_event_update ( event_id );
+  yac_event_update ( event );
 
   /* ------------------------------------------------------------------
      return in case we are already beyond the end of the run
@@ -872,14 +872,14 @@ static struct interpolation * yac_cput_pre_processing(
   /* ------------------------------------------------------------------
      Check for restart and coupling events
      ------------------------------------------------------------------ */
-  int event_id = yac_get_coupling_field_put_op_event_id(cpl_field, put_idx);
-  int action = yac_event_check(event_id);
+  struct event * event = yac_get_coupling_field_put_op_event(cpl_field, put_idx);
+  int action = yac_event_check(event);
   *info = action;
 
   /* ------------------------------------------------------------------
      add one model time step (as provided in coupling.xml) to the current event date
      ------------------------------------------------------------------ */
-  yac_event_update(event_id);
+  yac_event_update(event);
 
   /* ------------------------------------------------------------------
      return in case we are already beyond the end of the run
@@ -895,7 +895,7 @@ static struct interpolation * yac_cput_pre_processing(
   /* ------------------------------------------------------------------
      start actions
      ------------------------------------------------------------------ */
-  int time_operation = yac_get_event_time_operation(event_id);
+  int time_operation = yac_get_event_time_operation(event);
   if ( action == NONE && time_operation == INSTANT ) return NULL;
 
   /* ------------------------------------------------------------------
@@ -1331,7 +1331,7 @@ void yac_cget_coupling_timestep_id ( int field_id,
 
   struct coupling_field * field;
   field = yac_unique_id_to_pointer(field_id);
-  int event_id;
+  struct event * event;
 
   if ( field == NULL )
     yac_internal_abort_message(
@@ -1342,16 +1342,16 @@ void yac_cget_coupling_timestep_id ( int field_id,
   if ( role == SOURCE )
     for (unsigned put_idx = 0;
          put_idx < yac_get_coupling_field_num_puts(field); ++put_idx)
-      event_id = yac_get_coupling_field_put_op_event_id(field, put_idx);
+      event = yac_get_coupling_field_put_op_event(field, put_idx);
 
   else if ( role == TARGET )
-    event_id = yac_get_coupling_field_get_op_event_id(field);
+    event = yac_get_coupling_field_get_op_event(field);
 
   char my_string[MAX_TIMEDELTA_STR_LEN];
 
   if ( role == SOURCE || role == TARGET )
     strcpy(timestep_string,
-           yac_get_event_coupling_timestep(event_id,my_string));
+           yac_get_event_coupling_timestep(event, my_string));
 
   return;
 }
@@ -1374,7 +1374,7 @@ void yac_cget_model_timestep_id ( int field_id,
 
   struct coupling_field * field;
   field = yac_unique_id_to_pointer(field_id);
-  int event_id;
+  struct event * event;
 
   if ( field == NULL )
     yac_internal_abort_message(
@@ -1385,15 +1385,15 @@ void yac_cget_model_timestep_id ( int field_id,
   if ( role == SOURCE )
     for (unsigned put_idx = 0;
          put_idx < yac_get_coupling_field_num_puts(field); ++put_idx)
-      event_id = yac_get_coupling_field_put_op_event_id(field, put_idx);
+      event = yac_get_coupling_field_put_op_event(field, put_idx);
 
   else if ( role == TARGET )
-    event_id = yac_get_coupling_field_get_op_event_id(field);
+    event = yac_get_coupling_field_get_op_event(field);
 
   char my_string[MAX_TIMEDELTA_STR_LEN];
 
   if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string,yac_get_event_model_timestep(event_id,my_string));
+    strcpy(timestep_string,yac_get_event_model_timestep(event, my_string));
 
   return;
 }

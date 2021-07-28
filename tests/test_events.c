@@ -52,7 +52,7 @@
 
 int main (void) {
 
-  int event_id[2];
+  struct event * events[2];
 
   void * model_time_step_Ptr;
   void * coupling_time_step_Ptr;
@@ -87,7 +87,7 @@ int main (void) {
 
   /* --------------- First event ------------------ */
 
-  yac_event_init ( &event_id[0] );
+  events[0] = yac_event_new ();
 
   model_time_step    = 5000;
   coupling_time_step = 15000;
@@ -99,14 +99,14 @@ int main (void) {
   time_operation     = TIME_AVERAGE;
   time_unit          = C_MILLISECOND;
 
-  yac_event_add ( event_id[0], model_time_step_Ptr, coupling_time_step_Ptr,
+  yac_event_add ( events[0], model_time_step_Ptr, coupling_time_step_Ptr,
 		  time_unit, lag, time_operation,
                   "1850-01-01T00:00:00",
                   "1850-01-01T00:01:00");
 
   /* --------------- Second event ----------------- */
 
-  yac_event_init ( &event_id[1] );
+  events[1] = yac_event_new ();
 
   model_time_step_iso = "PT30M";
   coupling_time_step_iso = "PT60M";
@@ -118,7 +118,7 @@ int main (void) {
   time_operation     = TIME_AVERAGE;
   time_unit          = C_ISO_FORMAT;
 
-  yac_event_add ( event_id[1], model_time_step_Ptr, coupling_time_step_Ptr,
+  yac_event_add ( events[1], model_time_step_Ptr, coupling_time_step_Ptr,
                  time_unit, lag, time_operation,
                  "1850-01-01T00:00:00",
                  "1850-01-01T06:00:00");
@@ -132,13 +132,13 @@ int main (void) {
   /* Event 0 : 60 seconds run time, 5 seconds per time step -> 12 time steps*/
 
   for ( i = 0; i < 12; i++ ) {
-     yac_event_update ( event_id[0] );
-     action = yac_event_check ( event_id[0] );
+     yac_event_update ( events[0] );
+     action = yac_event_check ( events[0] );
 #ifdef VERBOSE
      if ( action == COUPLING )
-       printf ("event check: time for coupling for event %d \n", event_id[0]);
+       printf ("event check: time for coupling for event 0 \n");
      if ( action == RESTART )
-       printf ("event check: time for restart for event  %d \n", event_id[0]);
+       printf ("event check: time for restart for event  0 \n");
 #endif
      if ( action != action0[i] ) PUT_ERR("wrong action\n");
   }
@@ -150,19 +150,19 @@ int main (void) {
 #endif
 
   for ( i = 0; i < 12; i++ ) {
-     yac_event_update ( event_id[1] );
-     action = yac_event_check ( event_id[1] );
+     yac_event_update ( events[1] );
+     action = yac_event_check ( events[1] );
 #ifdef VERBOSE
      if ( action == COUPLING )
-       printf ("event check: time for coupling for event %d \n", event_id[1]);
+       printf ("event check: time for coupling for event 1 \n");
      if ( action == RESTART )
-       printf ("event check: time for restart for event  %d \n", event_id[1]);
+       printf ("event check: time for restart for event  1 \n");
 #endif
      if ( action != action1[i] ) PUT_ERR("wrong action\n");
   }
 
   for ( i = 0; i < 2; i++ )
-     yac_event_free ( event_id[i] );
+     yac_event_delete ( events[i] );
 
   freeCalendar();
   yac_free_pointer_unique_lookup();

@@ -200,17 +200,17 @@ yac_get_coupling_field_exchange_type(struct coupling_field * field);
 unsigned yac_get_coupling_field_num_puts(struct coupling_field * field);
 
 /**
- * gets the event id of a specified put operation
+ * gets the event of a specified put operation
  * @param[in] field
  * @param[in] put_idx index of the put operation
- * @return event id of specified put operation
+ * @return event of specified put operation
  * @remarks calling this routine for a coupling field that
  *          has a different exchange type than SOURCE yields
  *          undefined results
  * @see get_coupling_field_num_puts
  */
-int yac_get_coupling_field_put_op_event_id(struct coupling_field * field,
-                                           unsigned put_idx);
+struct event * yac_get_coupling_field_put_op_event(
+  struct coupling_field * field, unsigned put_idx);
 
 /**
  * gets the field interpolation of a specified put operation
@@ -288,14 +288,15 @@ yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
                                                       int count);
 
 /**
- * gets the event id of the get operation
+ * gets the event of the get operation
  * @param[in] field
- * @return event id of the get operation
+ * @return event of the get operation
  * @remarks calling this routine for a coupling field that
  *          has a different exchange type than TARGET yields
  *          undefined results
  */
-int yac_get_coupling_field_get_op_event_id(struct coupling_field * field);
+struct event * yac_get_coupling_field_get_op_event(
+  struct coupling_field * field);
 
 /**
  * gets the field interpolation of the get operation
@@ -311,24 +312,26 @@ yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
 /**
  * sets the put operation for the coupling field
  * @param[in,out] field
- * @param[in]     event_id      event id of the operation
+ * @param[in]     event         event of the operation
  * @param[in]     interpolation interpolation to be executed
  * @remarks the coupling field takes control of the input data, it will be
  *          free/deleted by the coupling field
  */
-void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
-                                   struct interpolation * interpolation);
+void yac_set_coupling_field_put_op(
+  struct coupling_field * field, struct event * event,
+  struct interpolation * interpolation);
 
 /**
  * set the get operation for the coupling field
  * @param[in,out] field
- * @param[in]     event_id      event id of the operation
+ * @param[in]     event         event of the operation
  * @param[in]     interpolation interpolation to be executed
  * @remarks the coupling field takes control of the input data, it will be
  *          free/deleted by the coupling field
  */
-void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
-                                   struct interpolation * interpolation);
+void yac_set_coupling_field_get_op(
+  struct coupling_field * field, struct event * event,
+  struct interpolation * interpolation);
 
 // destruction of fields
 void yac_coupling_field_delete(struct coupling_field * cpl_field);
