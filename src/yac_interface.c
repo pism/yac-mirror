@@ -575,7 +575,8 @@ void yac_cdef_field_mask ( char const * name,
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
-      name, component_id, grid, interp_fields, num_pointsets);
+      name, (struct component*)(yac_unique_id_to_pointer(component_id)),
+      grid, interp_fields, num_pointsets);
   free(interp_fields);
 
   int global_comp_id = yac_get_coupling_field_global_comp_id(cpl_field);

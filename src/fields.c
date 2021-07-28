@@ -59,8 +59,7 @@ struct coupling_field {
 
   char * name;
 
-  int local_comp_id;
-  int global_comp_id;
+  struct component * component;
 
   struct yac_basic_grid * grid;
   int global_grid_id;
@@ -91,22 +90,16 @@ struct coupling_field {
 };
 
 struct coupling_field *
-yac_coupling_field_new(char const * field_name, const int local_comp_id,
+yac_coupling_field_new(char const * field_name, struct component * component,
                        struct yac_basic_grid * grid,
                        struct interp_field * interp_fields,
                        unsigned num_interp_fields) {
 
   struct coupling_field * cpl_field = xmalloc(1 * sizeof(*cpl_field));
-  struct component * component = yac_unique_id_to_pointer(local_comp_id);
-
-  if ( component != NULL ) 
-    cpl_field->global_comp_id  = yac_component_get_global_id(component);
-  else
-    cpl_field->global_comp_id = -1;
 
   cpl_field->name              = xmalloc((strlen(field_name) + 1));
   strcpy(cpl_field->name, field_name);
-  cpl_field->local_comp_id     = local_comp_id;
+  cpl_field->component         = component;
   cpl_field->grid              = grid;
   cpl_field->global_grid_id    =
     yac_xml_get_grid_id_by_grid_name(yac_basic_grid_get_name(grid));
@@ -159,7 +152,9 @@ struct yac_basic_grid * yac_coupling_field_get_basic_grid(
 
 int yac_get_coupling_field_global_comp_id(struct coupling_field * field) {
 
-  return field->global_comp_id;
+  return
+    (field->component != NULL)?
+      yac_component_get_global_id(field->component):-1;
 }
 
 int yac_get_coupling_field_global_grid_id(struct coupling_field * field) {
@@ -169,7 +164,7 @@ int yac_get_coupling_field_global_grid_id(struct coupling_field * field) {
 
 struct component * yac_get_coupling_field_component(struct coupling_field * field) {
 
-  return (struct component *)yac_unique_id_to_pointer(field->local_comp_id);
+  return field->component;
 }
 
 enum yac_field_exchange_type

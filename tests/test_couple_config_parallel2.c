@@ -229,12 +229,10 @@ int main (void) {
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component;
-      unsigned component_id;
       MPI_Comm component_comm;
       int comp_rank;
 
       component = yac_component_new(component_names[rank % num_components]);
-      component_id = yac_pointer_to_unique_id(component);
       component_comm = yac_component_get_communicator(component);
       MPI_Comm_rank(component_comm, &comp_rank);
 
@@ -305,13 +303,13 @@ int main (void) {
       for (unsigned i = 0; i < 8; ++i) {
         coupling_fields[0][i] =
           yac_coupling_field_new(
-            field_name_in[i], component_id,
+            field_name_in[i], component,
             grid[0][field_configuration[tgt_config][comp_rank][i&3][0]],
             &interp_fields[field_configuration[tgt_config][comp_rank][i&3][1]],
             1);
         coupling_fields[1][i] =
           yac_coupling_field_new(
-            field_name_out[i], component_id,
+            field_name_out[i], component,
             grid[1][field_configuration[src_config][comp_rank][i&3][0]],
             &interp_fields[field_configuration[src_config][comp_rank][i&3][1]],
             1);

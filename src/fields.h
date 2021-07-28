@@ -55,6 +55,7 @@
 #include "grid.h"
 #include "dist_grid.h"
 #include "interp_grid.h"
+#include "component.h"
 
 // general coupling field struct
 
@@ -71,8 +72,17 @@ struct interpolation;
 
 // generation of a field
 
+/**
+ * Constructs a coupling field
+ *
+ * @param[in] field_name        name of the coupling field
+ * @param[in] component         component
+ * @param[in] grid              grid
+ * @param[in] interp_fields     interpolation fields
+ * @param[in] num_interp_fields number of entries in interp_fields
+ */
 struct coupling_field *
-yac_coupling_field_new(char const * field_name, const int local_comp_id,
+yac_coupling_field_new(char const * field_name, struct component * component,
                        struct yac_basic_grid * grid,
                        struct interp_field * interp_fields,
                        unsigned num_interp_fields);
