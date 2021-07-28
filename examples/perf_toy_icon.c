@@ -54,7 +54,6 @@
 #include <math.h>
 #include "xml/config_xml.h"
 #include "utils.h"
-#include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
@@ -146,14 +145,11 @@ int main () {
   int ierror = 0;
 
   int num_fields = 2;
-  int global_comp_id;
   int cell_point_id;
   int corner_point_id;
 
   int field_ids[2];
   int grid_id;
-
-  struct component * component;
 
   /* Grid definition for the first component (ICON) */
 
@@ -210,17 +206,6 @@ int main () {
     grid_id, num_vertices, YAC_LOCATION_CORNER, x_points, y_points, &corner_point_id );
 
   /* Field definition for the first component (ICON-atmosphere) */
-
-  component = yac_unique_id_to_pointer(comp_id);
-  global_comp_id = yac_component_get_global_id(component);
- 
-  num_fields =
-    yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
-  
-#ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n",
-          global_comp_id, num_fields);
-#endif
 
   yac_cdef_field(
     fieldName[0], comp_id, grid_id, &cell_point_id, 1, &field_ids[0]);

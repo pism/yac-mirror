@@ -57,7 +57,6 @@
 #include <sys/stat.h>
 #include "xml/config_xml.h"
 #include "utils.h"
-#include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"

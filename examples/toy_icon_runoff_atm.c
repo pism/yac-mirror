@@ -53,7 +53,6 @@
 #include <math.h>
 #include "xml/config_xml.h"
 #include "utils.h"
-#include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
@@ -65,6 +64,7 @@
 
 const char * fieldName[] = {"runoff_field_atm2oce",
                             "runoff_field_oce2atm"};
+const int num_fields = (int)(sizeof(fieldName)/sizeof(fieldName[0]));
 
 const char * xml_filename = "coupling_toy_runoff.xml";
 
@@ -117,13 +117,10 @@ int main () {
 
   int ierror = 0;
 
-  int global_comp_id;
   int point_id;
 
   int field_ids[8];
   int grid_id;
-
-  struct component * component;
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
@@ -201,15 +198,6 @@ int main () {
   yac_cset_mask ( cell_mask_own, point_id );
 
   /* Field definition for the first component (toy-icon-atmosphere) */
-
-  component = yac_unique_id_to_pointer(comp_id);
-  global_comp_id = yac_component_get_global_id(component);
- 
-  int num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
-  
-#ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
-#endif
 
   yac_cdef_field ( fieldName[0], comp_id, grid_id, &point_id, 1, &field_ids[0] );
   yac_cdef_field ( fieldName[1], comp_id, grid_id, &point_id, 1, &field_ids[1] );

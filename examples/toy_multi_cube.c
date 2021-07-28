@@ -54,7 +54,6 @@
 #include <math.h>
 #include "xml/config_xml.h"
 #include "utils.h"
-#include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
@@ -135,7 +134,7 @@ int main () {
 
   int ierror = 0;
 
-  int nbr_fields = 20;
+  int nbr_fields;
   int cell_point_id;
   int corner_point_id;
 
@@ -188,22 +187,17 @@ int main () {
 
   /* Field definition for the component */
 
-#ifdef VERBOSE
-  struct component * component = yac_unique_id_to_pointer(comp_id);
-  int global_comp_id = yac_component_get_global_id(component);
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
-#endif
-
+  nbr_fields = 0;
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+0], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+0]);
+    yac_cdef_field(fieldName[i+0], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+4], comp_id, grid_id, &corner_point_id, 1, &field_ids[i+4]);
+    yac_cdef_field(fieldName[i+4], comp_id, grid_id, &corner_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+8], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+8]);
+    yac_cdef_field(fieldName[i+8], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+12], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+12]);
+    yac_cdef_field(fieldName[i+12], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+16], comp_id, grid_id, &cell_point_id, 1, &field_ids[i+16]);
+    yac_cdef_field(fieldName[i+16], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   
   toc=MPI_Wtime();
   time = toc-tic;

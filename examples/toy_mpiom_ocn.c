@@ -54,7 +54,6 @@
 #include <math.h>
 #include "xml/config_xml.h"
 #include "utils.h"
-#include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
@@ -114,13 +113,10 @@ int main (int argc, char *argv[]) {
 
   int ierror = 0;
 
-  int global_comp_id;
   int point_id;
 
   int field_ids[4];
   int grid_id;
-
-  struct component * component;
 
   /* Grid definition for the third component (toy-mpiom-ocean) */
 
@@ -178,15 +174,6 @@ int main (int argc, char *argv[]) {
   yac_cset_mask ( cell_mask_own, point_id );
 
   /* Field definition for the ocean component (toy-mpiom-ocean) */
-
-  component = yac_unique_id_to_pointer(comp_id);
-  global_comp_id = yac_component_get_global_id(component);
-
-  int num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
-
-#ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
-#endif
 
   for ( int i = 0; i < num_fields; i++ )
     yac_cdef_field ( fieldName[i], comp_id, grid_id, &point_id, 1, &field_ids[i] );

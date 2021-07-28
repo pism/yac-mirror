@@ -54,7 +54,6 @@
 #include <math.h>
 #include "xml/config_xml.h"
 #include "utils.h"
-#include "component.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
@@ -215,12 +214,6 @@ int main () {
     grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_points, y_points, &corner_point_id);
 
   /* Field definition for the component */
-
-#ifdef VERBOSE
-  struct component * component = yac_unique_id_to_pointer(comp_id);
-  int global_comp_id = yac_component_get_global_id(component);
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
-#endif
 
   yac_cdef_field(
     fieldName[0], comp_id, grid_id, &cell_point_id, 1, &field_ids[0]);
