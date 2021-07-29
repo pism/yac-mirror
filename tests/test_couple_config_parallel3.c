@@ -97,8 +97,9 @@ int main (void) {
     }
     MPI_Barrier(MPI_COMM_WORLD);
 
-    yac_xml_init_config_xml(xml_config_filename, "coupling.xsd");
-    yac_cdef_datetime ( NULL, NULL) ;
+    struct yac_couple_config * config =
+      yac_couple_config_new(xml_config_filename, "coupling.xsd");
+    yac_couple_config_def_datetime(config, NULL, NULL);
 
     char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
     char const * local_component_names[2];
@@ -188,7 +189,8 @@ int main (void) {
             yac_coupling_field_new(field_name[i][j][k], components[i],
                                    grid[i], &interp_fields[i], 1);
 
-    yac_setup_couple_config(2, components, 8, &(coupling_fields[0][0][0]));
+    yac_setup_couple_config(
+      config, 2, components, 8, &(coupling_fields[0][0][0]));
 
     // unsigned ref_num_unique_configs =
       // get_num_unique_configurations(field_configuration[tgt_config],
@@ -209,7 +211,7 @@ int main (void) {
       yac_component_delete(components[i]);
     }
 
-    yac_xml_destroy_config_xml();
+    yac_couple_config_delete(config);
 
     yac_components_reset();
   }

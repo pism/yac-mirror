@@ -1,7 +1,7 @@
 /**
  * @file couple_config.c
  *
- * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ * @copyright Copyright  (C)  2021 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *
  * @version 1.0
@@ -81,10 +81,9 @@
 #define MAX_FILE_NAME_LENGTH (512)
 #define MAX_ROUTINE_NAME_LENGTH (256)
 
-enum couple_status {
-  INITIALISED  = 0,
-  FINALIZED    = 1,
-  FREED        = 2
+struct yac_couple_config {
+  char job_start_datetime[MAX_CALENDAR_STR_LEN];
+  char job_end_datetime[MAX_CALENDAR_STR_LEN];
 };
 
 enum transient_type {
@@ -1003,7 +1002,8 @@ int compare_transient_config(const void * a, const void * b) {
 }
 
 struct event * read_event_info_from_xml(
-  int couple_idx, int transient_idx, enum transient_type transient_type) {
+  struct yac_couple_config * config, int couple_idx, int transient_idx,
+  enum transient_type transient_type) {
 
   enum yac_reduction_type reduction_operation;
 
@@ -1081,12 +1081,10 @@ struct event * read_event_info_from_xml(
 
       char * period = yac_xml_get_isocoupling_period(couple_idx, transient_idx);
 
-      char * start_datetime = yac_get_start_datetime();
-      char * end_datetime = yac_get_end_datetime();
-
       yac_event_add(
         event, timestep, period, time_unit,
-        timelag, reduction_operation, start_datetime, end_datetime);
+        timelag, reduction_operation,
+        config->job_start_datetime, config->job_end_datetime);
 
   } else {
 
@@ -1102,18 +1100,18 @@ struct event * read_event_info_from_xml(
       }
 
       int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
-      char * start_datetime = yac_get_start_datetime();
-      char * end_datetime = yac_get_end_datetime();
 
       yac_event_add(
         event, &timestep, &period, time_unit,
-        timelag, reduction_operation, start_datetime, end_datetime);
+        timelag, reduction_operation,
+        config->job_start_datetime, config->job_end_datetime);
   }
 
   return event;
 }
 
 static void read_transient_config_from_xml(
+  struct yac_couple_config * config,
   struct transient_config ** transient_configs_, size_t * count,
   unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
 
@@ -1202,9 +1200,9 @@ static void read_transient_config_from_xml(
         (yac_xml_mapping_on_source(couple_idx, transient_idx))?
         (MAPPING_ON_SRC):(MAPPING_ON_TGT);
       transient_configs[i].src_interp_config.event =
-        read_event_info_from_xml(couple_idx, transient_idx, SRC);
+        read_event_info_from_xml(config, couple_idx, transient_idx, SRC);
       transient_configs[i].tgt_interp_config.event =
-        read_event_info_from_xml(couple_idx, transient_idx, TGT);
+        read_event_info_from_xml(config, couple_idx, transient_idx, TGT);
       transient_configs[i].collection_size = collection_size;
     }
   }
@@ -1501,6 +1499,7 @@ static struct interp_field get_interp_field_from_coupling_field(
 }
 
 static void generate_interpolations(
+  struct yac_couple_config * config,
   unsigned num_components, struct component * components[num_components],
   unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
 
@@ -1508,7 +1507,8 @@ static void generate_interpolations(
   struct transient_config * transient_configs;
   size_t transient_count;
   read_transient_config_from_xml(
-    &transient_configs, &transient_count, num_fields, coupling_fields);
+    config, &transient_configs, &transient_count, num_fields,
+    coupling_fields);
 
   // sort transient configurations
   qsort(transient_configs, transient_count, sizeof(*transient_configs),
@@ -1730,18 +1730,70 @@ static void generate_interpolations(
   free(transient_configs);
 }
 
-void yac_setup_couple_config(unsigned num_components,
+void yac_setup_couple_config(struct yac_couple_config * config,
+                             unsigned num_components,
                              struct component * components[num_components],
                              unsigned num_fields,
                              struct coupling_field * coupling_fields[num_fields]) {
 
   generate_interpolations(
-    num_components, components, num_fields, coupling_fields);
+    config, num_components, components, num_fields, coupling_fields);
 }
 
 MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
                                   char const * comp_name2 ) {
 
   return yac_component_get_pair_rootcomm(comp_name1, comp_name2);
+}
+
+struct yac_couple_config * yac_couple_config_new(
+  const char * xml_filename, const char * schema_filename) {
+
+  struct yac_couple_config * config = xmalloc(1 * sizeof(*config));
+
+  yac_xml_init_config_xml(xml_filename, schema_filename);
+
+  /* initialise start- and end dates with setting from xml.
+   * This can be overwritten by calls to yac_cdef_datetime.
+   */
+
+  strcpy (config->job_start_datetime, yac_xml_get_start_date());
+  strcpy (config->job_end_datetime, yac_xml_get_end_date());
+
+  return config;
+}
+
+/**
+ * Destructor for the couple configuration
+ * @param[in] config couple configuration to be deleted
+ */
+void yac_couple_config_delete(struct yac_couple_config * config) {
+
+  if (config == NULL) return;
+
+  yac_xml_destroy_config_xml();
+
+  free(config);
+}
+
+void yac_couple_config_def_datetime(
+  struct yac_couple_config * config, const char * start_datetime,
+  const char * end_datetime ) {
+
+  if ( start_datetime == NULL || strlen(start_datetime) == 0 )
+      strcpy (config->job_start_datetime, yac_xml_get_start_date());
+  else strcpy (config->job_start_datetime, start_datetime);
+
+  if ( end_datetime == NULL || strlen(end_datetime) == 0 )
+       strcpy (config->job_end_datetime, yac_xml_get_end_date());
+  else strcpy (config->job_end_datetime, end_datetime );
+}
+
+char * yac_couple_config_get_start_datetime(struct yac_couple_config * config) {
+  return config->job_start_datetime;
+}
+
+char * yac_couple_config_get_end_datetime(struct yac_couple_config * config) {
+  return config->job_end_datetime;
 }
 

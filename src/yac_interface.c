@@ -99,22 +99,21 @@ static int nbr_defined_fields = 0;
 static int list_of_field_ids_array_size = 0;
 static int *list_of_field_ids = NULL;
 
-static char job_start_datetime[MAX_CALENDAR_STR_LEN];
-static char job_end_datetime[MAX_CALENDAR_STR_LEN];
+static struct yac_couple_config * default_couple_config = NULL;
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
                       MPI_Comm comm ) {
 
-  yac_init ( xml_filename, schema_filename, comm );
+  yac_init ( comm );
 
-  /* initialise start- and end dates with setting from xml.
-   * This can be overwritten by calls to yac_cdef_datetime.
-   */
+  if (default_couple_config != NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cinit_comm): default couple configuration already defined",
+      __FILE__, __LINE__);
 
-  strcpy (job_start_datetime, yac_xml_get_start_date());
-  strcpy (job_end_datetime, yac_xml_get_end_date());
+  default_couple_config = yac_couple_config_new(xml_filename, schema_filename);
 
   return;
 }
@@ -170,6 +169,8 @@ static void yac_ccleanup_() {
   current_components_size = 0;
   list_of_components = NULL;
 
+  yac_couple_config_delete(default_couple_config);
+  default_couple_config = NULL;
 }
 
 void yac_ccleanup () {
@@ -205,27 +206,40 @@ void yac_cfinalize () {
 void yac_cdef_datetime ( const char * start_datetime,
                          const char * end_datetime ) {
 
-  if ( start_datetime == NULL || strlen(start_datetime) == 0 )
-      strcpy (job_start_datetime, yac_xml_get_start_date());
-  else strcpy (job_start_datetime, start_datetime);
+  if (default_couple_config == NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_datetime): "
+      "no default couple configuration is defined yet",
+      __FILE__, __LINE__);
 
-  if ( end_datetime == NULL || strlen(end_datetime) == 0 )
-       strcpy (job_end_datetime, yac_xml_get_end_date());
-  else strcpy (job_end_datetime, end_datetime );
-
-  return;
+  yac_couple_config_def_datetime(
+    default_couple_config, start_datetime, end_datetime);
 }
 
 /* ---------------------------------------------------------------------- */
 
 char * yac_get_start_datetime () {
-  return job_start_datetime;
+
+  if (default_couple_config == NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_get_start_datetime): "
+      "no default couple configuration is defined yet",
+      __FILE__, __LINE__);
+
+  return yac_couple_config_get_start_datetime(default_couple_config);
 }
 
 /* ---------------------------------------------------------------------- */
 
 char * yac_get_end_datetime () {
-  return job_end_datetime;
+
+  if (default_couple_config == NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_get_end_datetime): "
+      "no default couple configuration is defined yet",
+      __FILE__, __LINE__);
+
+  return yac_couple_config_get_end_datetime(default_couple_config);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1210,13 +1224,20 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror ) {
 
+  if (default_couple_config == NULL)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_datetime): "
+      "no default couple configuration is defined yet",
+      __FILE__, __LINE__);
+
   struct component ** components = xmalloc(nbr_comps * sizeof(*components));
   for (int i = 0; i < nbr_comps; ++i)
     components[i] = yac_unique_id_to_pointer(comp_ids[i]);
   struct coupling_field ** fields = xmalloc(nbr_fields * sizeof(*fields));
   for (int i = 0; i < nbr_fields; ++i)
     fields[i] = yac_unique_id_to_pointer(field_ids[i]);
-  yac_setup_couple_config(nbr_comps, components, nbr_fields, fields);
+  yac_setup_couple_config(
+    default_couple_config, nbr_comps, components, nbr_fields, fields);
 
   free(components);
   free(fields);

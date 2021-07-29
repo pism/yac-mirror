@@ -79,8 +79,9 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  yac_xml_init_config_xml("couple_config_test_4.xml", "coupling.xsd");
-  yac_cdef_datetime ( NULL, NULL) ;
+  struct yac_couple_config * config =
+    yac_couple_config_new("couple_config_test_4.xml", "coupling.xsd");
+  yac_couple_config_def_datetime ( config, NULL, NULL) ;
 
   { // three component, defined on disjoint sets of processes
 
@@ -174,7 +175,7 @@ int main (void) {
     yac_components_reset();
   }
 
-  yac_xml_destroy_config_xml();
+  yac_couple_config_delete(config);
 
   xt_finalize();
   MPI_Finalize();

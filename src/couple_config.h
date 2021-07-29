@@ -5,7 +5,7 @@
  * Stores reads in coupling configuration and sets up data structures
  * to do the coupling.
  *
- * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ * @copyright Copyright  (C)  2021 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *
  * @version 1.0
@@ -75,16 +75,58 @@
  * processes.
  */
 
+struct yac_couple_config;
+/**
+ * Constructor for the couple configuration
+ * @param[in] xml_filename    coupling xml configuration
+ * @param[in] schema_filename corresponding ml schema file
+ * @return couple configuration
+ */
+struct yac_couple_config * yac_couple_config_new(
+  const char * xml_filename, const char * schema_filename);
+
+/**
+ * Destructor for the couple configuration
+ * @param[in] config couple configuration to be deleted
+ */
+void yac_couple_config_delete(struct yac_couple_config * config);
+
+/**
+ * Definition of job start and end datetime
+ * @param[in] config         couple configuration
+ * @param[in] start_datetime calendar job start datetime
+ * @param[in] end_datetime   calendar job end datetime
+ */
+void yac_couple_config_def_datetime(
+  struct yac_couple_config * config, const char * start_datetime,
+  const char * end_datetime );
+
+/**
+ * query routine for the start datetime of the job
+ * @param[in] config couple configuration
+ * @return start datetime
+ */
+char * yac_couple_config_get_start_datetime(struct yac_couple_config * config);
+
+/**
+ * query routine for the end datetime of the job
+ * @param[in] config couple configuration
+ * @return end datetime
+ */
+char * yac_couple_config_get_end_datetime(struct yac_couple_config * config);
+
 /**
  * reads coupling configuration from configuration xml file and initiates
  * the generation of all data structures required for interpolation
+ * @param[in] config couple   configuration
  * @param[in] num_components  number of locally defined components
  * @param[in] components      array of locally defined components
  * @param[in] num_fields      number of locally defined fields
  * @param[in] coupling_fields array of locally defined fields
  * \remarks this routine can only be called once
  */
-void yac_setup_couple_config(unsigned num_components,
+void yac_setup_couple_config(struct yac_couple_config * config,
+                             unsigned num_components,
                              struct component * components[num_components],
                              unsigned num_fields,
                              struct coupling_field * coupling_fields[num_fields]);

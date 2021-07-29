@@ -48,19 +48,12 @@
 #include "config.h"
 #endif
 
-#include <stdio.h>
-#include <string.h>
-#include "yac_interface.h"
-#include "xml/config_xml.h"
+#include "yac_init.h"
 #include "yac_mpi.h"
 
-void yac_init ( const char * xml_filename, const char * schema_filename,
-                MPI_Comm world_comm ) {
+void yac_init ( MPI_Comm world_comm ) {
 
   yac_mpi_init(world_comm);
-
-  /* Get the XML configuration tree */
-  yac_xml_init_config_xml ( xml_filename , schema_filename );
 
   return;
 }
