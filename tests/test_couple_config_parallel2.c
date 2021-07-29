@@ -233,7 +233,10 @@ int main (void) {
       MPI_Comm component_comm;
       int comp_rank;
 
-      component = yac_component_new(component_names[rank % num_components]);
+      component =
+        yac_component_new(
+          yac_couple_config_get_config_xml(config),
+          component_names[rank % num_components]);
       component_comm = yac_component_get_communicator(component);
       MPI_Comm_rank(component_comm, &comp_rank);
 

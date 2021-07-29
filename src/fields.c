@@ -62,7 +62,6 @@ struct coupling_field {
   struct component * component;
 
   struct yac_basic_grid * grid;
-  int global_grid_id;
 
   struct interp_field * interp_fields;
   size_t num_interp_fields;
@@ -101,8 +100,6 @@ yac_coupling_field_new(char const * field_name, struct component * component,
   strcpy(cpl_field->name, field_name);
   cpl_field->component         = component;
   cpl_field->grid              = grid;
-  cpl_field->global_grid_id    =
-    yac_xml_get_grid_id_by_grid_name(yac_basic_grid_get_name(grid));
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
   cpl_field->collection_size   = 0;
   cpl_field->exchange_type     = NOTHING;
@@ -155,11 +152,6 @@ int yac_get_coupling_field_global_comp_id(struct coupling_field * field) {
   return
     (field->component != NULL)?
       yac_component_get_global_id(field->component):-1;
-}
-
-int yac_get_coupling_field_global_grid_id(struct coupling_field * field) {
-
-  return field->global_grid_id;
 }
 
 struct component * yac_get_coupling_field_component(struct coupling_field * field) {

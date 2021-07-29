@@ -86,7 +86,9 @@ int main (void) {
   { // three component, defined on disjoint sets of processes
 
     char const * component_name = component_names[rank / 3];
-    struct component * comp = yac_component_new(component_name);
+    struct component * comp =
+      yac_component_new(
+        yac_couple_config_get_config_xml(config), component_name);
 
     // root comm between comp_1 and comp_2
     if (rank < 6) check_comm(0, 1, 6);
@@ -105,7 +107,8 @@ int main (void) {
 
     char const * comp_names[2] = {component_names[0], component_names[1]};
     struct component * comps[2];
-    yac_components_new(comp_names, 2, comps);
+    yac_components_new(
+      yac_couple_config_get_config_xml(config), comp_names, 2, comps);
 
     check_comm(0, 1, 9);
 
@@ -132,7 +135,8 @@ int main (void) {
       num_comps = 2;
     }
 
-    yac_components_new(comp_names, num_comps, comps);
+    yac_components_new(
+      yac_couple_config_get_config_xml(config), comp_names, num_comps, comps);
 
     // root comm between comp_1 and comp_2
     check_comm(0, 1, 9);
@@ -159,7 +163,8 @@ int main (void) {
     else if (rank < 8) comp_names[num_comps++] = component_names[1];
     if (rank >= 6) comp_names[num_comps++] = component_names[2];
 
-    yac_components_new(comp_names, num_comps, comps);
+    yac_components_new(
+      yac_couple_config_get_config_xml(config), comp_names, num_comps, comps);
 
     // root comm between comp_1 and comp_2
     if (rank < 8) check_comm(0, 1, 8);

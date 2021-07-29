@@ -90,7 +90,9 @@ int main (void) {
 
       char * component_names[2] = {"comp_1", "comp_2"};
       struct component * component =
-        yac_component_new(component_names[rank >> 1]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config),
+          component_names[rank >> 1]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -146,7 +148,8 @@ int main (void) {
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component =
-        yac_component_new(component_names[rank]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config), component_names[rank]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -206,7 +209,8 @@ int main (void) {
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component =
-        yac_component_new(component_names[rank]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config), component_names[rank]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -276,7 +280,8 @@ int main (void) {
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component =
-        yac_component_new(component_names[rank]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config), component_names[rank]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -333,7 +338,8 @@ int main (void) {
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component =
-        yac_component_new(component_names[rank]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config), component_names[rank]);
 
       size_t num_vertices[2] = {5,5};
       int cyclic[2] = {0,0};
@@ -380,7 +386,9 @@ int main (void) {
 
       char * component_names[2] = {"comp_1", "comp_2"};
       struct component * component =
-        yac_component_new(component_names[rank >> 1]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config),
+          component_names[rank >> 1]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -451,8 +459,9 @@ int main (void) {
 
       char * component_names[2] = {"comp_1", "comp_2"};
       struct component * component =
-        yac_component_new(component_names[rank >> 1]);
-
+        yac_component_new(
+          yac_couple_config_get_config_xml(config),
+          component_names[rank >> 1]);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -530,7 +539,9 @@ int main (void) {
 
     { // all processes define comp_1, but the xml lists comp_1 and comp_2
 
-      struct component * component = yac_component_new("comp_1");
+      struct component * component =
+        yac_component_new(
+          yac_couple_config_get_config_xml(config), "comp_1");
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -591,7 +602,9 @@ int main (void) {
 
       char * component_names[2] = {"comp_1", "comp_2"};
       struct component * component =
-        yac_component_new(component_names[rank >> 1]);
+        yac_component_new(
+          yac_couple_config_get_config_xml(config),
+          component_names[rank >> 1]);
 
       double coordinates_x[5] = {0.0,1.0,2.0,3.0,4.0};
       double coordinates_y[5] = {0.0,1.0,2.0,3.0,4.0};

@@ -116,6 +116,14 @@ char * yac_couple_config_get_start_datetime(struct yac_couple_config * config);
 char * yac_couple_config_get_end_datetime(struct yac_couple_config * config);
 
 /**
+ * Get the xml configuration data from the couple configuration
+ * @param[in] config couple configuration
+ * @return xml configuration data
+ */
+struct config_xml * yac_couple_config_get_config_xml(
+  struct yac_couple_config * config);
+
+/**
  * reads coupling configuration from configuration xml file and initiates
  * the generation of all data structures required for interpolation
  * @param[in] config couple   configuration

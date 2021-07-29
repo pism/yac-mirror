@@ -111,7 +111,9 @@ int main (void) {
     for (unsigned i = 0; i < 2; ++i)
       local_component_names[i] = component_names[comp_idx[rank/3][i]];
 
-    yac_components_new(local_component_names, 2, components);
+    yac_components_new(
+      yac_couple_config_get_config_xml(config),
+      local_component_names, 2, components);
 
     for (unsigned i = 0; i < 2; ++i) {
       component_comms[i] = yac_component_get_communicator(components[i]);

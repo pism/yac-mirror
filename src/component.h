@@ -53,12 +53,15 @@
 
 #include "yac_mpi.h"
 #include "grid.h"
+#include "xml/config_xml.h"
 
 struct component;
 
-struct component * yac_component_new(char const * name);
-void yac_components_new(char const ** names, unsigned num_names,
-                        struct component ** comps);
+struct component * yac_component_new(
+  struct config_xml * xml, char const * name);
+void yac_components_new(
+  struct config_xml * xml, char const ** names, unsigned num_names,
+  struct component ** comps);
 
 const char * yac_component_get_name(struct component * component);
 unsigned int yac_component_get_global_id(struct component * comp);

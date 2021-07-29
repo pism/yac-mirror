@@ -448,9 +448,15 @@ int set_fields ( int comp_id,
                  int grid_id,
                  int point_id ) {
 
-  int xml_comp_id        = yac_xml_get_component_id_by_component_name ( "IOSERVER" );
-  int xml_nbr_of_couples = yac_xml_get_number_of_couples ();
-  int xml_nbr_transients = yac_xml_get_number_of_transient_grid_refs_by_component_id ( xml_comp_id );
+  struct config_xml * xml =
+    yac_config_xml_new ("coupling.xml", "coupling.xsd");
+
+  int xml_comp_id =
+    yac_xml_get_component_id_by_component_name ( xml, "IOSERVER" );
+  int xml_nbr_of_couples = yac_xml_get_number_of_couples ( xml );
+  int xml_nbr_transients =
+    yac_xml_get_number_of_transient_grid_refs_by_component_id (
+       xml, xml_comp_id );
 
   int field_id;
 
@@ -459,24 +465,29 @@ int set_fields ( int comp_id,
   for ( int index = 0; index < xml_nbr_transients; index++ ) {
 
     int xml_transient_grid_ref_id =
-        yac_xml_get_transient_grid_ref_id_by_component_id ( xml_comp_id, index );
+      yac_xml_get_transient_grid_ref_id_by_component_id (
+        xml, xml_comp_id, index );
 
     int xml_transient_id          =
-        yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id ( xml_comp_id, xml_transient_grid_ref_id );
+      yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id (
+        xml, xml_comp_id, xml_transient_grid_ref_id );
 
     // this works under the assumption that component xml_comp_id (ioserver) is only target in one xml couple
 
     for ( int couple_index = 0; couple_index < xml_nbr_of_couples; couple_index++ ) {
-      int xml_target_comp_id = yac_xml_get_target_component_id ( couple_index, index );
+      int xml_target_comp_id =
+        yac_xml_get_target_component_id ( xml, couple_index, index );
       if ( xml_comp_id == xml_target_comp_id ) {
         field_index++;
         const char * xml_transient_standard_name =
-            yac_xml_get_transient_standard_name_by_transient_id ( xml_transient_id );
+          yac_xml_get_transient_standard_name_by_transient_id (
+            xml, xml_transient_id );
         yac_cdef_field ( xml_transient_standard_name, comp_id, grid_id, &point_id, 1, &field_id );
         printf("defined field with standard name %s \n", xml_transient_standard_name);
       }
     }
   }
+  yac_config_xml_delete(xml);
   return field_index;
 }
 

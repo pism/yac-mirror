@@ -126,14 +126,15 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
    }
 }
 
-void yac_components_new(char const ** names, unsigned num_names,
-                        struct component ** comps) {
+void yac_components_new(
+  struct config_xml * xml, char const ** names, unsigned num_names,
+  struct component ** comps) {
 
    if (yac_components_new_first_call) yac_components_new_first_call = 0;
    else yac_internal_abort_message(
      "ERROR: yac_component_new can only be called once", __FILE__, __LINE__ );
 
-  total_num_components = (size_t)yac_xml_get_number_of_components();
+  total_num_components = (size_t)yac_xml_get_number_of_components(xml);
 
   void *attr;
   int flag;
@@ -155,7 +156,8 @@ void yac_components_new(char const ** names, unsigned num_names,
 
   // for all names get component ids from xml
   for (unsigned i = 0; i < num_names; ++i) {
-    global_comp_ids[i] = yac_xml_get_component_id_by_component_name(names[i]);
+    global_comp_ids[i] =
+      yac_xml_get_component_id_by_component_name(xml, names[i]);
     if (global_comp_ids[i] == (unsigned)-1) {
       fprintf (stderr, "Check def_comp call and xml file for %s!\n", names[i]);
       yac_internal_abort_message(
@@ -184,8 +186,8 @@ void yac_components_new(char const ** names, unsigned num_names,
 
   // for all components in xml
   for (size_t i = 0, comp_idx = 0; i < total_num_components; ++i) {
-    int curr_comp_id = yac_xml_get_component_id(i);
-    all_components[i].name = yac_xml_get_component_name(i);
+    int curr_comp_id = yac_xml_get_component_id(xml, i);
+    all_components[i].name = yac_xml_get_component_name(xml, i);
 
     unsigned curr_comp_idx;
     for (curr_comp_idx = 0; curr_comp_idx < num_names; ++curr_comp_idx)
@@ -269,11 +271,12 @@ void yac_components_new(char const ** names, unsigned num_names,
   free(global_comp_ids);
 }
 
-struct component * yac_component_new(char const * name) {
+struct component * yac_component_new(
+  struct config_xml * xml, char const * name) {
 
   struct component * comp;
 
-  yac_components_new(&name, 1, &comp);
+  yac_components_new(xml, &name, 1, &comp);
 
   return comp;
 }
