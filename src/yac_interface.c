@@ -103,6 +103,17 @@ static struct yac_couple_config * default_couple_config = NULL;
 
 /* ---------------------------------------------------------------------- */
 
+static void check_default_couple_config() {
+
+  if (default_couple_config != NULL)
+    yac_internal_abort_message(
+      "ERROR(check_default_couple_config): "
+      "no default couple configuration is defined yet",
+      __FILE__, __LINE__);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
                       MPI_Comm comm ) {
 
@@ -206,11 +217,7 @@ void yac_cfinalize () {
 void yac_cdef_datetime ( const char * start_datetime,
                          const char * end_datetime ) {
 
-  if (default_couple_config == NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_datetime): "
-      "no default couple configuration is defined yet",
-      __FILE__, __LINE__);
+  check_default_couple_config();
 
   yac_couple_config_def_datetime(
     default_couple_config, start_datetime, end_datetime);
@@ -220,11 +227,7 @@ void yac_cdef_datetime ( const char * start_datetime,
 
 char * yac_get_start_datetime () {
 
-  if (default_couple_config == NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_get_start_datetime): "
-      "no default couple configuration is defined yet",
-      __FILE__, __LINE__);
+  check_default_couple_config();
 
   return yac_couple_config_get_start_datetime(default_couple_config);
 }
@@ -233,11 +236,7 @@ char * yac_get_start_datetime () {
 
 char * yac_get_end_datetime () {
 
-  if (default_couple_config == NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_get_end_datetime): "
-      "no default couple configuration is defined yet",
-      __FILE__, __LINE__);
+  check_default_couple_config();
 
   return yac_couple_config_get_end_datetime(default_couple_config);
 }
@@ -257,6 +256,8 @@ char * yac_cget_version () {
 
 void yac_get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
+  check_default_couple_config();
+
   struct component * comp = yac_unique_id_to_pointer(comp_id);
   MPI_Comm tmp_comm;
 
@@ -270,6 +271,8 @@ void yac_get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
 void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
+  check_default_couple_config();
+
   struct component * comp = yac_unique_id_to_pointer(comp_id);
 
   MPI_Comm_dup(yac_component_get_communicator(comp), comm);
@@ -279,6 +282,8 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
 void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
 
+  check_default_couple_config();
+
   struct component * comp = yac_unique_id_to_pointer(comp_id);
 
   yac_component_set_io_proc_step(comp, io_proc_step);
@@ -287,6 +292,8 @@ void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
+
+  check_default_couple_config();
 
   struct component * comp = yac_unique_id_to_pointer(comp_id);
 
@@ -308,6 +315,8 @@ void yac_get_pair_rootcomm ( MPI_Fint *comm,
 void yac_cget_pair_rootcomm ( MPI_Comm *comm,
                               const char * comp_name1,
                               const char * comp_name2 ) {
+
+  check_default_couple_config();
 
   *comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
 }
@@ -360,6 +369,8 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
 void
 yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
+
+  check_default_couple_config();
 
   for (int i = 0; i < num_comps; ++i) {
 
@@ -416,6 +427,8 @@ void yac_cdef_points_reg2d ( int const grid_id,
                              double const *y_points,
                              int *point_id ) {
 
+  check_default_couple_config();
+
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
@@ -452,6 +465,8 @@ void yac_cdef_points_unstruct ( int const grid_id,
                                 double const *y_points,
                                 int *point_id ) {
 
+  check_default_couple_config();
+
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
@@ -485,6 +500,8 @@ void yac_cdef_mask ( int const grid_id,
                      int const * is_valid,
                      int *mask_id ) {
 
+  check_default_couple_config();
+
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
@@ -507,6 +524,8 @@ void yac_cdef_mask ( int const grid_id,
 
 void yac_cset_mask ( int const * is_valid,
                      int points_id ) {
+
+  check_default_couple_config();
 
   if ((points_id < 0) || (points_id >= nbr_defined_points))
     yac_internal_abort_message(
@@ -534,6 +553,8 @@ void yac_cdef_field_mask ( char const * name,
                            int const * mask_ids,
                            int const num_pointsets,
                            int * field_id ) {
+
+  check_default_couple_config();
 
   if (point_ids == NULL)
     yac_internal_abort_message(
@@ -629,6 +650,8 @@ void yac_cdef_field ( char const * name,
                       int const num_pointsets,
                       int * field_id ) {
 
+  check_default_couple_config();
+
   if (point_ids == NULL)
     yac_internal_abort_message(
       "ERROR(yac_cdef_field): no point_ids provided", __FILE__, __LINE__);
@@ -678,7 +701,6 @@ void yac_cget_ ( int const field_id,
                  double *recv_field,   // recv_field[collection_size][Points]
                  int    *info,
                  int    *ierr ) {
-
 
   /* Needed to transfer from Fortran data structure to C */
   double ** recv_field_ =
@@ -1224,11 +1246,7 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror ) {
 
-  if (default_couple_config == NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_datetime): "
-      "no default couple configuration is defined yet",
-      __FILE__, __LINE__);
+  check_default_couple_config();
 
   struct component ** components = xmalloc(nbr_comps * sizeof(*components));
   for (int i = 0; i < nbr_comps; ++i)
@@ -1250,19 +1268,23 @@ void yac_csearch ( int nbr_comps,
    ----------------------------------------------------------------------*/
 
 void yac_cget_nbr_fields ( int *nbr_fields ) {
+
+  check_default_couple_config();
+
   *nbr_fields = nbr_defined_fields;
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
+
+  check_default_couple_config();
+
   if ( nbr_fields != nbr_defined_fields )
     yac_internal_abort_message(
       "ERROR: nbr of fields does not match.", __FILE__, __LINE__);
   for ( int i = 0; i < nbr_defined_fields; ++i )
     field_ids[i] = list_of_field_ids[i];
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1270,21 +1292,21 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 void yac_cget_field_id_from_name ( const char *field_name,
                                    int *field_id ) {
 
-  int i;
+  check_default_couple_config();
 
-  for ( i = 0; i < nbr_defined_fields; ++i ) {
+  for ( int i = 0; i < nbr_defined_fields; ++i ) {
     struct coupling_field * field =
       yac_unique_id_to_pointer(list_of_field_ids[i]);
     if ( !strcmp(yac_get_coupling_field_name(field),field_name) ) {
       *field_id = list_of_field_ids[i];
-      break;
+      return;
     }
   }
 
-  if ( i == nbr_defined_fields )
-    yac_internal_abort_message(
-      "ERROR: no matching field name!", __FILE__, __LINE__);
+  field_id = -1;
 
+  yac_internal_abort_message(
+    "ERROR: no matching field name!", __FILE__, __LINE__);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1292,37 +1314,39 @@ void yac_cget_field_id_from_name ( const char *field_name,
 void yac_cget_field_name_from_id ( int field_id,
                                    char *field_name ) {
 
-  struct coupling_field * field;
-  field = yac_unique_id_to_pointer(field_id);
+  check_default_couple_config();
+
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
     yac_internal_abort_message(
       "ERROR: field ID not defined!", __FILE__, __LINE__);
 
   strcpy(field_name,yac_get_coupling_field_name(field));
-
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
 
-  struct coupling_field * field;
-  field = yac_unique_id_to_pointer(field_id);
+  check_default_couple_config();
+
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
     yac_internal_abort_message(
       "ERROR: field ID not defined!", __FILE__, __LINE__);
 
   *role = yac_get_coupling_field_exchange_type(field);
-
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
+
+  check_default_couple_config();
 
   int field_id;
   yac_cget_field_id_from_name ( field_name, &field_id );
@@ -1330,25 +1354,26 @@ void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
   struct coupling_field * field;
   field = yac_unique_id_to_pointer(field_id);
   *role = yac_get_coupling_field_exchange_type(field);
-
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_coupling_timestep_name ( const char * field_name,
                                        char *timestep_string ) {
+
+  check_default_couple_config();
+
   int field_id;
   yac_cget_field_id_from_name ( field_name, &field_id );
   yac_cget_coupling_timestep_id ( field_id, timestep_string );
-
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_coupling_timestep_id ( int field_id,
                                      char *timestep_string ) {
+
+  check_default_couple_config();
 
   struct coupling_field * field;
   field = yac_unique_id_to_pointer(field_id);
@@ -1373,19 +1398,18 @@ void yac_cget_coupling_timestep_id ( int field_id,
   if ( role == SOURCE || role == TARGET )
     strcpy(timestep_string,
            yac_get_event_coupling_timestep(event, my_string));
-
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_model_timestep_name ( const char * field_name,
                                     char *timestep_string ) {
+
+  check_default_couple_config();
+
   int field_id;
   yac_cget_field_id_from_name ( field_name, &field_id );
   yac_cget_model_timestep_id ( field_id, timestep_string );
-
-  return;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1393,8 +1417,10 @@ void yac_cget_model_timestep_name ( const char * field_name,
 void yac_cget_model_timestep_id ( int field_id,
                                   char *timestep_string ) {
 
-  struct coupling_field * field;
-  field = yac_unique_id_to_pointer(field_id);
+  check_default_couple_config();
+
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id);
   struct event * event;
 
   if ( field == NULL )
@@ -1415,13 +1441,13 @@ void yac_cget_model_timestep_id ( int field_id,
 
   if ( role == SOURCE || role == TARGET )
     strcpy(timestep_string,yac_get_event_model_timestep(event, my_string));
-
-  return;
 }
 
 void yac_cdef_grid_reg2d(
   const char * grid_name, int nbr_vertices[2], int cyclic[2],
   double *x_vertices, double *y_vertices, int *grid_id) {
+
+  check_default_couple_config();
 
   for (size_t i = 0; i < nbr_defined_grids; ++i)
     if (!strcmp(yac_basic_grid_get_name(list_of_grids[i]), grid_name))
@@ -1465,6 +1491,8 @@ void yac_cdef_grid_unstruct(
   int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
   double *y_vertices, int *cell_to_vertex, int *grid_id) {
 
+  check_default_couple_config();
+
   for (size_t i = 0; i < nbr_defined_grids; ++i)
     if (!strcmp(yac_basic_grid_get_name(list_of_grids[i]), grid_name))
       yac_internal_abort_message(
@@ -1503,6 +1531,8 @@ void yac_cdef_grid_unstruct(
 void yac_cset_global_index(
   yac_int const * global_index, int location, int grid_id) {
 
+  check_default_couple_config();
+
   struct basic_grid_data * grid_data =
     yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id));
 
@@ -1540,6 +1570,8 @@ void yac_cset_global_index(
 void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
+  check_default_couple_config();
+
   struct basic_grid_data * grid_data =
     yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id));
 
@@ -1574,8 +1606,9 @@ void yac_cset_core_mask(
   memcpy(*grid_core_mask, is_core, core_mask_size);
 }
 
-size_t yac_get_grid_size ( int located,
-                           int grid_id ) {
+size_t yac_get_grid_size ( int located, int grid_id ) {
+
+  check_default_couple_config();
 
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   enum yac_location location = yac_get_location(located);
@@ -1584,6 +1617,8 @@ size_t yac_get_grid_size ( int located,
 }
 
 size_t yac_get_points_size ( int points_id  ) {
+
+  check_default_couple_config();
 
   int grid_id = list_of_points[points_id].grid_id;
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
