@@ -328,6 +328,9 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
 
   check_default_couple_config();
 
+  struct config_xml * xml =
+    yac_couple_config_get_config_xml(default_couple_config);
+
   for (int i = 0; i < num_comps; ++i) {
 
     if (strlen(comp_names[i]) > YAC_MAX_CHARLEN)
@@ -335,9 +338,7 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
         "ERROR(yac_cdef_comps): component name is too long "
         "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
 
-    if (!yac_xml_component_name_exists_in_xml(
-           yac_couple_config_get_config_xml(
-             default_couple_config), comp_names[i])) {
+    if (!yac_xml_component_name_exists_in_xml(xml, comp_names[i])) {
 
       char const err_string_format[] =
         "ERROR(yac_cdef_comps): component \"%s\" not in XML configuration file";
@@ -349,16 +350,13 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
 
   struct component * components[num_comps];
 
-  yac_components_new(
-    yac_couple_config_get_config_xml(default_couple_config),
-    comp_names, num_comps, components);
+  yac_components_new(xml, comp_names, num_comps, components);
 
   for (int i = 0; i < num_comps; ++i)
     comp_ids[i] = yac_pointer_to_unique_id(components[i]);
 
   int redirect =
-    yac_xml_redirect_stdout(
-      yac_couple_config_get_config_xml(default_couple_config));
+    yac_xml_redirect_stdout(xml);
 
   if ( redirect ) {
       int ierr;
