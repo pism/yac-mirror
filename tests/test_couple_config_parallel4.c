@@ -57,7 +57,7 @@
 #include "yaxt.h"
 #include "yac_mpi.h"
 
-static char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 
 void check_comm(int comp_1_idx, int comp_2_idx, int ref_size);
 
@@ -79,16 +79,12 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  struct yac_couple_config * config =
-    yac_couple_config_new("couple_config_test_4.xml", "coupling.xsd");
-  yac_couple_config_def_datetime ( config, NULL, NULL) ;
-
   { // three component, defined on disjoint sets of processes
+    struct yac_couple_config * config =
+      yac_couple_config_new("couple_config_test_4.xml", "coupling.xsd");
 
-    char const * component_name = component_names[rank / 3];
-    struct component * comp =
-      yac_component_new(
-        yac_couple_config_get_config_xml(config), component_name);
+    yac_couple_config_def_components(
+      config, &(component_names[rank / 3]), 1);
 
     // root comm between comp_1 and comp_2
     if (rank < 6) check_comm(0, 1, 6);
@@ -99,30 +95,30 @@ int main (void) {
     // root comm between comp_2 and comp_3
     if (rank >= 3) check_comm(1, 2, 6);
 
-    yac_component_delete(comp);
+    yac_couple_config_delete(config);
     yac_components_reset();
   }
 
   { // two components sharing all processes
+    struct yac_couple_config * config =
+      yac_couple_config_new("couple_config_test_4.xml", "coupling.xsd");
 
     char const * comp_names[2] = {component_names[0], component_names[1]};
-    struct component * comps[2];
-    yac_components_new(
-      yac_couple_config_get_config_xml(config), comp_names, 2, comps);
+    yac_couple_config_def_components(config, comp_names, 2);
 
     check_comm(0, 1, 9);
 
-    yac_component_delete(comps[1]);
-    yac_component_delete(comps[0]);
+    yac_couple_config_delete(config);
     yac_components_reset();
   }
 
   { // three components one is defined on all processes, the other two are
     // a subset
+    struct yac_couple_config * config =
+      yac_couple_config_new("couple_config_test_4.xml", "coupling.xsd");
 
     int num_comps;
     char const * comp_names[2];
-    struct component * comps[2];
 
     comp_names[0] = component_names[0];
     if (rank < 3) {
@@ -135,8 +131,7 @@ int main (void) {
       num_comps = 2;
     }
 
-    yac_components_new(
-      yac_couple_config_get_config_xml(config), comp_names, num_comps, comps);
+    yac_couple_config_def_components(config, comp_names, num_comps);
 
     // root comm between comp_1 and comp_2
     check_comm(0, 1, 9);
@@ -147,24 +142,23 @@ int main (void) {
     // root comm between comp_2 and comp_3
     if ((rank < 3) || (rank >= 6)) check_comm(1, 2, 6);
 
-    yac_component_delete(comps[0]);
-    if (num_comps > 1) yac_component_delete(comps[1]);
+    yac_couple_config_delete(config);
     yac_components_reset();
   }
 
   { // three components, one having its one processes, the other two sharing
     // some
+    struct yac_couple_config * config =
+      yac_couple_config_new("couple_config_test_4.xml", "coupling.xsd");
 
     int num_comps = 0;
     char const * comp_names[2];
-    struct component * comps[2];
 
     if (rank < 3)      comp_names[num_comps++] = component_names[0];
     else if (rank < 8) comp_names[num_comps++] = component_names[1];
     if (rank >= 6) comp_names[num_comps++] = component_names[2];
 
-    yac_components_new(
-      yac_couple_config_get_config_xml(config), comp_names, num_comps, comps);
+    yac_couple_config_def_components(config, comp_names, num_comps);
 
     // root comm between comp_1 and comp_2
     if (rank < 8) check_comm(0, 1, 8);
@@ -175,12 +169,9 @@ int main (void) {
     // root comm between comp_2 and comp_3
     if (rank >= 3) check_comm(1, 2, 6);
 
-    yac_component_delete(comps[0]);
-    if (num_comps > 1) yac_component_delete(comps[1]);
+    yac_couple_config_delete(config);
     yac_components_reset();
   }
-
-  yac_couple_config_delete(config);
 
   xt_finalize();
   MPI_Finalize();

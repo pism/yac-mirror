@@ -73,10 +73,6 @@ int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
 int const YAC_LOCATION_EDGE = EDGE;
 
-static int nbr_defined_components = 0;
-static int current_components_size = 0;
-static struct component ** list_of_components = NULL;
-
 static size_t nbr_defined_grids = 0;
 static size_t list_of_grids_array_size = 0;
 static struct yac_basic_grid ** list_of_grids = NULL;
@@ -172,13 +168,6 @@ static void yac_ccleanup_() {
   nbr_defined_grids = 0;
   list_of_grids_array_size = 0;
   list_of_grids = NULL;
-
-  for (int i = 0; i < nbr_defined_components; ++i)
-    yac_component_delete(list_of_components[i]);
-  free(list_of_components);
-  nbr_defined_components = 0;
-  current_components_size = 0;
-  list_of_components = NULL;
 
   yac_couple_config_delete(default_couple_config);
   default_couple_config = NULL;
@@ -328,54 +317,12 @@ yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
 
   check_default_couple_config();
 
-  struct config_xml * xml =
-    yac_couple_config_get_config_xml(default_couple_config);
-
-  for (int i = 0; i < num_comps; ++i) {
-
-    if (strlen(comp_names[i]) > YAC_MAX_CHARLEN)
-      yac_internal_abort_message(
-        "ERROR(yac_cdef_comps): component name is too long "
-        "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
-
-    if (!yac_xml_component_name_exists_in_xml(xml, comp_names[i])) {
-
-      char const err_string_format[] =
-        "ERROR(yac_cdef_comps): component \"%s\" not in XML configuration file";
-      char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-      sprintf(err_string, err_string_format, comp_names[i]);
-      yac_internal_abort_message(err_string, __FILE__, __LINE__);
-    }
-  }
-
-  struct component * components[num_comps];
-
-  yac_components_new(xml, comp_names, num_comps, components);
+  struct component ** components =
+    yac_couple_config_def_components(
+      default_couple_config, comp_names, (size_t)num_comps);
 
   for (int i = 0; i < num_comps; ++i)
     comp_ids[i] = yac_pointer_to_unique_id(components[i]);
-
-  int redirect =
-    yac_xml_redirect_stdout(xml);
-
-  if ( redirect ) {
-      int ierr;
-      int lenstr = (int) strlen(comp_names[0]);
-      MPI_Comm comm =
-        yac_component_get_communicator(yac_unique_id_to_pointer(comp_ids[0]));
-      int rank, size;
-      yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
-      yac_mpi_call(MPI_Comm_size(comm, &size), comm);
-      if ( redirect == 1 )
-        yac_redirstdout ( comp_names[0], lenstr, 0, rank, size, &ierr ); // all redirect
-      else
-        yac_redirstdout ( comp_names[0], lenstr, 1, rank, size, &ierr ); // only root redirect
-  }
-
-  ENSURE_ARRAY_SIZE(list_of_components, current_components_size,
-                    nbr_defined_components + num_comps);
-  for (int i = 0; i < num_comps; ++i, ++nbr_defined_components)
-    list_of_components[nbr_defined_components] = components[i];
 }
 
 void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
@@ -1216,16 +1163,13 @@ void yac_csearch ( int nbr_comps,
 
   check_default_couple_config();
 
-  struct component ** components = xmalloc(nbr_comps * sizeof(*components));
-  for (int i = 0; i < nbr_comps; ++i)
-    components[i] = yac_unique_id_to_pointer(comp_ids[i]);
   struct coupling_field ** fields = xmalloc(nbr_fields * sizeof(*fields));
   for (int i = 0; i < nbr_fields; ++i)
     fields[i] = yac_unique_id_to_pointer(field_ids[i]);
-  yac_setup_couple_config(
-    default_couple_config, nbr_comps, components, nbr_fields, fields);
 
-  free(components);
+  yac_setup_couple_config(
+    default_couple_config,  nbr_fields, fields);
+
   free(fields);
 
   *ierror = 0;

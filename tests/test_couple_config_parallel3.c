@@ -99,11 +99,9 @@ int main (void) {
 
     struct yac_couple_config * config =
       yac_couple_config_new(xml_config_filename, "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL);
 
     char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
     char const * local_component_names[2];
-    struct component * components[2];
     MPI_Comm component_comms[2];
     int comp_ranks[2];
     int comp_idx[3][2] = {{0,1},{0,2},{1,2}};
@@ -111,9 +109,8 @@ int main (void) {
     for (unsigned i = 0; i < 2; ++i)
       local_component_names[i] = component_names[comp_idx[rank/3][i]];
 
-    yac_components_new(
-      yac_couple_config_get_config_xml(config),
-      local_component_names, 2, components);
+    struct component ** components =
+      yac_couple_config_def_components(config, local_component_names, 2);
 
     for (unsigned i = 0; i < 2; ++i) {
       component_comms[i] = yac_component_get_communicator(components[i]);
@@ -192,7 +189,7 @@ int main (void) {
                                    grid[i], &interp_fields[i], 1);
 
     yac_setup_couple_config(
-      config, 2, components, 8, &(coupling_fields[0][0][0]));
+      config, 8, &(coupling_fields[0][0][0]));
 
     // unsigned ref_num_unique_configs =
       // get_num_unique_configurations(field_configuration[tgt_config],
@@ -208,13 +205,9 @@ int main (void) {
         for (unsigned k = 0; k < 2; ++k)
           yac_coupling_field_delete(coupling_fields[i][j][k]);
 
-    for (unsigned i = 0; i < 2; ++i) {
-      yac_basic_grid_delete(grid[i]);
-      yac_component_delete(components[i]);
-    }
+    for (unsigned i = 0; i < 2; ++i) yac_basic_grid_delete(grid[i]);
 
     yac_couple_config_delete(config);
-
     yac_components_reset();
   }
 

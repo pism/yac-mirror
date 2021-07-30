@@ -226,18 +226,14 @@ int main (void) {
 
       struct yac_couple_config * config =
         yac_couple_config_new(xml_config_filename, "coupling.xsd");
-      yac_couple_config_def_datetime(config, NULL, NULL);
 
-      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component * component;
-      MPI_Comm component_comm;
+      char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank % num_components]), 1);
+
       int comp_rank;
-
-      component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config),
-          component_names[rank % num_components]);
-      component_comm = yac_component_get_communicator(component);
+      MPI_Comm component_comm = yac_component_get_communicator(*components);
       MPI_Comm_rank(component_comm, &comp_rank);
 
       size_t num_vertices[2] = {2,2};
@@ -307,20 +303,20 @@ int main (void) {
       for (unsigned i = 0; i < 8; ++i) {
         coupling_fields[0][i] =
           yac_coupling_field_new(
-            field_name_in[i], component,
+            field_name_in[i], *components,
             grid[0][field_configuration[tgt_config][comp_rank][i&3][0]],
             &interp_fields[field_configuration[tgt_config][comp_rank][i&3][1]],
             1);
         coupling_fields[1][i] =
           yac_coupling_field_new(
-            field_name_out[i], component,
+            field_name_out[i], *components,
             grid[1][field_configuration[src_config][comp_rank][i&3][0]],
             &interp_fields[field_configuration[src_config][comp_rank][i&3][1]],
             1);
       }
 
       yac_setup_couple_config(
-        config, 1, &component, 16, &(coupling_fields[0][0]));
+        config, 16, &(coupling_fields[0][0]));
 
       unsigned ref_num_unique_configs =
         get_num_unique_configurations(field_configuration[tgt_config],
@@ -337,10 +333,8 @@ int main (void) {
       for (unsigned i = 0; i < 4; ++i)
         for (unsigned j = 0; j < 2; ++j)
           yac_basic_grid_delete(grid[j][i]);
-      yac_component_delete(component);
 
       yac_couple_config_delete(config);
-
       yac_components_reset();
     }
   }

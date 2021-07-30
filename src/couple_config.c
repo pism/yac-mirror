@@ -87,6 +87,9 @@ struct yac_couple_config {
 
   char job_start_datetime[MAX_CALENDAR_STR_LEN];
   char job_end_datetime[MAX_CALENDAR_STR_LEN];
+
+  struct component ** components;
+  size_t num_components;
 };
 
 enum transient_type {
@@ -1740,14 +1743,18 @@ static void generate_interpolations(
   free(transient_configs);
 }
 
-void yac_setup_couple_config(struct yac_couple_config * config,
-                             unsigned num_components,
-                             struct component * components[num_components],
-                             unsigned num_fields,
-                             struct coupling_field * coupling_fields[num_fields]) {
+void yac_setup_couple_config(
+  struct yac_couple_config * config,
+  unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
+
+  if (config->num_components == SIZE_MAX)
+    yac_internal_abort_message(
+      "ERROR(yac_setup_couple_config): no components have been defined",
+      __FILE__, __LINE__);
 
   generate_interpolations(
-    config, num_components, components, num_fields, coupling_fields);
+    config, config->num_components, config->components,
+    num_fields, coupling_fields);
 }
 
 MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
@@ -1770,6 +1777,9 @@ struct yac_couple_config * yac_couple_config_new(
   strcpy (config->job_start_datetime, yac_xml_get_start_date(config->xml));
   strcpy (config->job_end_datetime, yac_xml_get_end_date(config->xml));
 
+  config->components = NULL;
+  config->num_components = SIZE_MAX;
+
   return config;
 }
 
@@ -1780,6 +1790,12 @@ struct yac_couple_config * yac_couple_config_new(
 void yac_couple_config_delete(struct yac_couple_config * config) {
 
   if (config == NULL) return;
+
+  if (config->num_components != SIZE_MAX) {
+    for (size_t i = 0; i < config->num_components; ++i)
+      yac_component_delete(config->components[i]);
+    free(config->components);
+  }
 
   yac_config_xml_delete(config->xml);
 
@@ -1811,5 +1827,58 @@ char * yac_couple_config_get_start_datetime(struct yac_couple_config * config) {
 
 char * yac_couple_config_get_end_datetime(struct yac_couple_config * config) {
   return config->job_end_datetime;
+}
+
+struct component ** yac_couple_config_def_components(
+  struct yac_couple_config * config,
+  char const ** comp_names, size_t num_comps) {
+
+  if (config->num_components != SIZE_MAX)
+    yac_internal_abort_message(
+      "ERROR(yac_couple_config_def_components): "
+      "components have already been defined", __FILE__, __LINE__);
+
+  struct config_xml * xml = yac_couple_config_get_config_xml(config);
+
+  for (size_t i = 0; i < num_comps; ++i) {
+
+    if (strlen(comp_names[i]) > YAC_MAX_CHARLEN)
+      yac_internal_abort_message(
+        "ERROR(yac_couple_config_def_components): component name is too long "
+        "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+    if (!yac_xml_component_name_exists_in_xml(xml, comp_names[i])) {
+
+      char const err_string_format[] =
+        "ERROR(yac_couple_config_def_components): "
+        "component \"%s\" not in XML configuration file";
+      char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+      sprintf(err_string, err_string_format, comp_names[i]);
+      yac_internal_abort_message(err_string, __FILE__, __LINE__);
+    }
+  }
+
+  struct component ** components = xmalloc(num_comps * sizeof(*components));
+
+  yac_components_new(xml, comp_names, num_comps, components);
+
+  int redirect = yac_xml_redirect_stdout(xml);
+
+  if ( redirect ) {
+    int ierr;
+    int lenstr = (int) strlen(comp_names[0]);
+    MPI_Comm comm = yac_component_get_communicator(components[0]);
+    int rank, size;
+    yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+    yac_mpi_call(MPI_Comm_size(comm, &size), comm);
+    int redirect_only_root = (redirect != 1);
+    yac_redirstdout(
+      comp_names[0], lenstr, redirect_only_root, rank, size, &ierr);
+  }
+
+  config->components = components;
+  config->num_components = num_comps;
+
+  return components;
 }
 

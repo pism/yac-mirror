@@ -124,18 +124,25 @@ struct config_xml * yac_couple_config_get_config_xml(
   struct yac_couple_config * config);
 
 /**
+ * Defines the components for the couple configuration
+ * @param[in] config     couple configuration
+ * @param[in] comp_names names of components
+ * @param[in] num_comps  number of entries in  comp_names
+ * @return array with pointers to the components
+ */
+struct component ** yac_couple_config_def_components(
+  struct yac_couple_config * config,
+  char const ** comp_names, size_t num_comps);
+
+/**
  * reads coupling configuration from configuration xml file and initiates
  * the generation of all data structures required for interpolation
  * @param[in] config couple   configuration
- * @param[in] num_components  number of locally defined components
- * @param[in] components      array of locally defined components
  * @param[in] num_fields      number of locally defined fields
  * @param[in] coupling_fields array of locally defined fields
  * \remarks this routine can only be called once
  */
 void yac_setup_couple_config(struct yac_couple_config * config,
-                             unsigned num_components,
-                             struct component * components[num_components],
                              unsigned num_fields,
                              struct coupling_field * coupling_fields[num_fields]);
 

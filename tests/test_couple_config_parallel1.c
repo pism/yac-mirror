@@ -78,21 +78,27 @@ int main (void) {
   }
 
   { // tests with couple_config_test_1_1.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_1.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL);
 
     { // no process defines a components
-      yac_setup_couple_config(config, 0, NULL, 0, NULL);
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_1.xml", "coupling.xsd");
+
+      yac_couple_config_def_components(config, NULL, 0);
+
+      yac_setup_couple_config(config, 0, NULL);
+
+      yac_couple_config_delete(config);
+      yac_components_reset();
     }
 
     { // first two process define component comp_1 and last defines comp_2
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_1.xml", "coupling.xsd");
 
-      char * component_names[2] = {"comp_1", "comp_2"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config),
-          component_names[rank >> 1]);
+      char const * component_names[2] = {"comp_1", "comp_2"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank >> 1]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -125,31 +131,29 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component, grid, interp_fields, 1);
+          field_name, *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, &component, 1, coupling_fields);
+      yac_setup_couple_config(config, 1, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_2.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_2.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_2.xml", "coupling.xsd");
 
-      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config), component_names[rank]);
+      char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -182,35 +186,33 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name[rank], component, grid, interp_fields, 1);
+          field_name[rank], *components, grid, interp_fields, 1);
       coupling_fields[1] =
         yac_coupling_field_new(
-          field_name[(rank + 2) % 3], component, grid, interp_fields, 1);
+          field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, &component, 2, coupling_fields);
+      yac_setup_couple_config(config, 2, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_3.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_3.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_3.xml", "coupling.xsd");
 
-      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config), component_names[rank]);
+      char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -244,44 +246,42 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name[rank], component, grid, interp_fields, 1);
+          field_name[rank], *components, grid, interp_fields, 1);
       coupling_fields[1] =
         yac_coupling_field_new(
-          field_name[(rank + 2) % 3], component, grid, interp_fields, 1);
+          field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
       coupling_fields[2] =
         yac_coupling_field_new(
-          field_name[rank + 3], component, grid, interp_fields, 1);
+          field_name[rank + 3], *components, grid, interp_fields, 1);
       coupling_fields[3] =
         yac_coupling_field_new(
-          field_name[((rank + 2) % 3) + 3], component, grid, interp_fields, 1);
+          field_name[((rank + 2) % 3) + 3], *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, &component, 4, coupling_fields);
+      yac_setup_couple_config(config, 4, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
       yac_coupling_field_delete(coupling_fields[2]);
       yac_coupling_field_delete(coupling_fields[3]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_4.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_4.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // each process has its own component
       // process one has one field that is to be sent to both other
       // processes in the same put
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_4.xml", "coupling.xsd");
 
-      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config), component_names[rank]);
+      char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -314,32 +314,30 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component, grid, interp_fields, 1);
+          field_name, *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, &component, 1, coupling_fields);
+      yac_setup_couple_config(config, 1, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_5.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_5.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // each process has its own component
       // process one has one field that is to be sent to both other
       // processes in the same put
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_5.xml", "coupling.xsd");
 
-      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config), component_names[rank]);
+      char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {5,5};
       int cyclic[2] = {0,0};
@@ -364,31 +362,28 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component, grid, interp_fields, 1);
+          field_name, *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, &component, 1, coupling_fields);
+      yac_setup_couple_config(config, 1, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_6.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_6.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // first two process define component comp_1 and last defines comp_2
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_6.xml", "coupling.xsd");
 
-      char * component_names[2] = {"comp_1", "comp_2"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config),
-          component_names[rank >> 1]);
+      char const * component_names[2] = {"comp_1", "comp_2"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank >> 1]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -426,9 +421,9 @@ int main (void) {
 
       coupling_fields[0] =
         yac_coupling_field_new(
-          field_name, component, grid, interp_fields, 1);
+          field_name, *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, &component, 1, coupling_fields);
+      yac_setup_couple_config(config, 1, coupling_fields);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -443,25 +438,22 @@ int main (void) {
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_7.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_7.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // first two process define component comp_1 and last defines comp_2
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_7.xml", "coupling.xsd");
 
-      char * component_names[2] = {"comp_1", "comp_2"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config),
-          component_names[rank >> 1]);
+      char const * component_names[2] = {"comp_1", "comp_2"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank >> 1]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -503,10 +495,10 @@ int main (void) {
 
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component, grid, interp_fields, 1);
+            field_name[i], *components, grid, interp_fields, 1);
       }
 
-      yac_setup_couple_config(config, 1, &component, 3, coupling_fields);
+      yac_setup_couple_config(config, 3, coupling_fields);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -525,23 +517,21 @@ int main (void) {
       for (unsigned i = 0; i < 3; ++i)
         yac_coupling_field_delete(coupling_fields[i]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_8.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_8.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // all processes define comp_1, but the xml lists comp_1 and comp_2
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_8.xml", "coupling.xsd");
 
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config), "comp_1");
+      char const * component_names[1] = {"comp_1"};
+      struct component ** components =
+        yac_couple_config_def_components(config, component_names, 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -577,34 +567,31 @@ int main (void) {
 
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component, grid, interp_fields, 1);
+            field_name[i], *components, grid, interp_fields, 1);
       }
 
-      yac_setup_couple_config(config, 1, &component, 3, coupling_fields);
+      yac_setup_couple_config(config, 3, coupling_fields);
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
       yac_coupling_field_delete(coupling_fields[2]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
-    }
 
-    yac_components_reset();
-    yac_couple_config_delete(config);
+      yac_couple_config_delete(config);
+      yac_components_reset();
+    }
   }
 
   { // tests with couple_config_test_1_9.xml
-    struct yac_couple_config * config =
-      yac_couple_config_new("couple_config_test_1_9.xml", "coupling.xsd");
-    yac_couple_config_def_datetime(config, NULL, NULL) ;
 
     { // tests various interpolation methods
+      struct yac_couple_config * config =
+        yac_couple_config_new("couple_config_test_1_9.xml", "coupling.xsd");
 
-      char * component_names[2] = {"comp_1", "comp_2"};
-      struct component * component =
-        yac_component_new(
-          yac_couple_config_get_config_xml(config),
-          component_names[rank >> 1]);
+      char const * component_names[2] = {"comp_1", "comp_2"};
+      struct component ** components =
+        yac_couple_config_def_components(
+          config, &(component_names[rank >> 1]), 1);
 
       double coordinates_x[5] = {0.0,1.0,2.0,3.0,4.0};
       double coordinates_y[5] = {0.0,1.0,2.0,3.0,4.0};
@@ -693,23 +680,22 @@ int main (void) {
       for (size_t i = 0; i < 9; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component, grid, &(interp_fields[0]), 1);
+            field_name[i], *components, grid, &(interp_fields[0]), 1);
       for (size_t i = 9; i < field_count; ++i)
         coupling_fields[i] =
           yac_coupling_field_new(
-            field_name[i], component, grid, &(interp_fields[1]), 1);
+            field_name[i], *components, grid, &(interp_fields[1]), 1);
 
-      yac_setup_couple_config(config, 1, &component, field_count, coupling_fields);
+      yac_setup_couple_config(config, field_count, coupling_fields);
 
       for (size_t i = 0; i < field_count; ++i)
         yac_coupling_field_delete(coupling_fields[i]);
       yac_basic_grid_delete(grid);
-      yac_component_delete(component);
+
+      yac_couple_config_delete(config);
+      yac_components_reset();
       if (rank == 0) unlink(weight_file_name);
     }
-
-    yac_components_reset();
-    yac_couple_config_delete(config);
   }
 
   xt_finalize();
