@@ -91,10 +91,6 @@ static struct {
 } * list_of_masks = NULL;
 static size_t nbr_defined_masks = 0;
 
-static int nbr_defined_fields = 0;
-static int list_of_field_ids_array_size = 0;
-static int *list_of_field_ids = NULL;
-
 static struct yac_couple_config * default_couple_config = NULL;
 
 /* ---------------------------------------------------------------------- */
@@ -143,16 +139,6 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 static void yac_ccleanup_() {
 
   /* free memory */
-
-  for (int i = 0; i < nbr_defined_fields; ++ i ) {
-    struct coupling_field * cpl_field =
-      yac_unique_id_to_pointer(list_of_field_ids[i]);
-    yac_coupling_field_delete ( cpl_field );
-  }
-  free(list_of_field_ids);
-  nbr_defined_fields = 0;
-  list_of_field_ids_array_size = 0;
-  list_of_field_ids = NULL;
 
   free(list_of_masks);
   list_of_masks = NULL;
@@ -466,29 +452,10 @@ void yac_cdef_field_mask ( char const * name,
                            int const num_pointsets,
                            int * field_id ) {
 
-  check_default_couple_config();
 
   if (point_ids == NULL)
     yac_internal_abort_message(
-      "ERROR(yac_cdef_field): no point_ids provided", __FILE__, __LINE__);
-
-  if (strlen(name) > YAC_MAX_CHARLEN)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_field_mask): field name is too long "
-      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
-
-  int global_transient_id =
-    yac_xml_get_transient_id_by_transient_standard_name(
-      yac_couple_config_get_config_xml(default_couple_config), name);
-
-  if (global_transient_id == -1) {
-
-    char const err_string_format[] =
-      "ERROR(yac_cdef_field_mask): field \"%s\" not in XML configuration file";
-    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format, name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
+      "ERROR(yac_cdef_field_mask): no point_ids provided", __FILE__, __LINE__);
 
   struct interp_field * interp_fields =
     xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
@@ -496,7 +463,7 @@ void yac_cdef_field_mask ( char const * name,
 
     if (grid_id != list_of_points[point_ids[i]].grid_id)
       yac_internal_abort_message(
-        "ERROR(yac_cdef_field): grid of point_ids do not match",
+        "ERROR(yac_cdef_field_mask): grid of point_ids do not match",
         __FILE__, __LINE__);
 
     if (mask_ids[i] != INT_MAX) {
@@ -520,42 +487,18 @@ void yac_cdef_field_mask ( char const * name,
       (mask_ids[i] != INT_MAX)?list_of_masks[mask_ids[i]].masks_idx:SIZE_MAX;
   }
 
+  check_default_couple_config();
+
   struct component * component = yac_unique_id_to_pointer(component_id);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
-  struct coupling_field * cpl_field =
-    yac_coupling_field_new(
-      name, component, grid, interp_fields, num_pointsets);
+  *field_id =
+    yac_pointer_to_unique_id(
+      yac_couple_config_add_field(
+      default_couple_config, name, component, grid, interp_fields,
+      num_pointsets));
+
   free(interp_fields);
-
-  struct config_xml * xml =
-    yac_couple_config_get_config_xml(default_couple_config);
-  int global_comp_id = yac_component_get_global_id(component);
-  int global_grid_id =
-    yac_xml_get_grid_id_by_grid_name(xml, yac_basic_grid_get_name(grid));
-
-  int transient_grid_ref_id =
-    yac_xml_get_transient_grid_ref_id_by_ids(
-      xml, global_comp_id, global_grid_id, global_transient_id);
-
-  if (transient_grid_ref_id == -1) {
-
-    char const err_string_format[] =
-      "ERROR(yac_cdef_field_mask): the component-grid-field combination "
-      "\"%s\"-\"%s\"-\"%s\" not in XML configuration file";
-    char err_string[sizeof(err_string_format) + 3 * YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format,
-            yac_component_get_name(component),
-            yac_basic_grid_get_name(grid), name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
-
-  *field_id = yac_pointer_to_unique_id(cpl_field);
-
-  nbr_defined_fields++;
-  ENSURE_ARRAY_SIZE(
-    list_of_field_ids, list_of_field_ids_array_size, nbr_defined_fields);
-  list_of_field_ids[nbr_defined_fields-1] = *field_id;
 }
 
 void yac_cdef_field ( char const * name,
@@ -1163,14 +1106,7 @@ void yac_csearch ( int nbr_comps,
 
   check_default_couple_config();
 
-  struct coupling_field ** fields = xmalloc(nbr_fields * sizeof(*fields));
-  for (int i = 0; i < nbr_fields; ++i)
-    fields[i] = yac_unique_id_to_pointer(field_ids[i]);
-
-  yac_setup_couple_config(
-    default_couple_config,  nbr_fields, fields);
-
-  free(fields);
+  yac_setup_couple_config(default_couple_config);
 
   *ierror = 0;
 }
@@ -1183,7 +1119,11 @@ void yac_cget_nbr_fields ( int *nbr_fields ) {
 
   check_default_couple_config();
 
-  *nbr_fields = nbr_defined_fields;
+  struct coupling_field ** fields;
+  size_t num_fields;
+  yac_couple_config_get_fields(default_couple_config, &fields, &num_fields);
+
+  *nbr_fields = (int)num_fields;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1192,11 +1132,22 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 
   check_default_couple_config();
 
-  if ( nbr_fields != nbr_defined_fields )
+  struct coupling_field ** fields;
+  size_t num_fields;
+  yac_couple_config_get_fields(default_couple_config, &fields, &num_fields);
+
+  if ( nbr_fields != (int)num_fields )
     yac_internal_abort_message(
-      "ERROR: nbr of fields does not match.", __FILE__, __LINE__);
-  for ( int i = 0; i < nbr_defined_fields; ++i )
-    field_ids[i] = list_of_field_ids[i];
+      "ERROR(yac_cget_field_ids): nbr of fields does not match.",
+      __FILE__, __LINE__);
+
+  for ( size_t i = 0; i < num_fields; ++i ) {
+    unsigned temp_field_id = yac_lookup_pointer(fields[i]);
+    if (temp_field_id == UINT_MAX)
+      yac_internal_abort_message(
+        "ERROR(yac_cget_field_ids): invalid field id", __FILE__, __LINE__);
+    field_ids[i] = (int)temp_field_id;
+  }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1206,11 +1157,18 @@ void yac_cget_field_id_from_name ( const char *field_name,
 
   check_default_couple_config();
 
-  for ( int i = 0; i < nbr_defined_fields; ++i ) {
-    struct coupling_field * field =
-      yac_unique_id_to_pointer(list_of_field_ids[i]);
-    if ( !strcmp(yac_get_coupling_field_name(field),field_name) ) {
-      *field_id = list_of_field_ids[i];
+  struct coupling_field ** fields;
+  size_t num_fields;
+  yac_couple_config_get_fields(default_couple_config, &fields, &num_fields);
+
+  for ( size_t i = 0; i < num_fields; ++i ) {
+    if (!strcmp(yac_get_coupling_field_name(fields[i]),field_name)) {
+      unsigned temp_field_id = yac_lookup_pointer(fields[i]);
+      if (temp_field_id == UINT_MAX)
+        yac_internal_abort_message(
+          "ERROR(yac_cget_field_id_from_name): invalid field id",
+          __FILE__, __LINE__);
+      *field_id = (int)temp_field_id;
       return;
     }
   }

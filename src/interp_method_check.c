@@ -80,7 +80,7 @@ static size_t do_search_check (struct interp_method * method,
   yac_int * tgt_global_ids = xmalloc(count * sizeof(*tgt_global_ids));
   coordinate_pointer tgt_coordinates =
     xmalloc(count * sizeof(*tgt_coordinates));
-    
+
   yac_interp_grid_get_tgt_global_ids(
     interp_grid, tgt_points, count, tgt_global_ids);
   yac_interp_grid_get_tgt_coordinates(

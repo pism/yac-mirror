@@ -179,17 +179,14 @@ int main (void) {
       }
     }
 
-    struct coupling_field * coupling_fields[2][2][2];
-
     for (unsigned i = 0; i < 2; ++i)
       for (unsigned j = 0; j < 2; ++j)
         for (unsigned k = 0; k < 2; ++k)
-          coupling_fields[i][j][k] =
-            yac_coupling_field_new(field_name[i][j][k], components[i],
-                                   grid[i], &interp_fields[i], 1);
+          yac_couple_config_add_field(
+            config, field_name[i][j][k], components[i],
+            grid[i], &interp_fields[i], 1);
 
-    yac_setup_couple_config(
-      config, 8, &(coupling_fields[0][0][0]));
+    yac_setup_couple_config(config);
 
     // unsigned ref_num_unique_configs =
       // get_num_unique_configurations(field_configuration[tgt_config],
@@ -199,11 +196,6 @@ int main (void) {
       // for (unsigned j = 0; j < 2; ++j)
         // if (num_interpolation_method_stacks[i][j] != ref_num_unique_configs)
           // PUT_ERR("ERROR: interpolation was not correctly reused\n");
-
-    for (unsigned i = 0; i < 2; ++i)
-      for (unsigned j = 0; j < 2; ++j)
-        for (unsigned k = 0; k < 2; ++k)
-          yac_coupling_field_delete(coupling_fields[i][j][k]);
 
     for (unsigned i = 0; i < 2; ++i) yac_basic_grid_delete(grid[i]);
 

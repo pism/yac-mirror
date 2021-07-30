@@ -135,16 +135,36 @@ struct component ** yac_couple_config_def_components(
   char const ** comp_names, size_t num_comps);
 
 /**
+ * Adds a coupling field to the couple configuration
+ * @param[in] config            couple configuration
+ * @param[in] field_name        name of the coupling field
+ * @param[in] component         component
+ * @param[in] grid              grid
+ * @param[in] interp_fields     interpolation fields
+ * @param[in] num_interp_fields number of entries in interp_fields
+ */
+struct coupling_field * yac_couple_config_add_field(
+  struct yac_couple_config * config,
+  char const * field_name, struct component * component,
+  struct yac_basic_grid * grid, struct interp_field * interp_fields,
+  size_t num_interp_fields);
+
+/**
+ * Get the coupling fields defined in the couple configuration
+ * @param[in]  config     couple configuration
+ * @param[out] fields     array containing pointers to coupling fields
+ * @param[out] num_fields number of entries in fields
+ */
+void yac_couple_config_get_fields(
+  struct yac_couple_config * config,
+  struct coupling_field *** fields, size_t * num_fields);
+
+/**
  * reads coupling configuration from configuration xml file and initiates
  * the generation of all data structures required for interpolation
  * @param[in] config couple   configuration
- * @param[in] num_fields      number of locally defined fields
- * @param[in] coupling_fields array of locally defined fields
- * \remarks this routine can only be called once
  */
-void yac_setup_couple_config(struct yac_couple_config * config,
-                             unsigned num_fields,
-                             struct coupling_field * coupling_fields[num_fields]);
+void yac_setup_couple_config(struct yac_couple_config * config);
 
 /**
  * returns a communicator for communicating between pairs of components

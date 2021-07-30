@@ -1,7 +1,7 @@
 /**
  * @file test_couple_config_parallel2.c
  *
- * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ * @copyright Copyright  (C)  2021 DKRZ, MPI-M
  *
  * @author Moritz Hanke <hanke@dkrz.de>
  *
@@ -45,6 +45,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <string.h>
 
 #include <mpi.h>
 
@@ -63,10 +64,36 @@ static void check_do_search(
   yac_int const * global_ids, double const (*coordinates_xyz)[3],
   size_t count, void * user_data);
 
-static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
-                                         unsigned src_config[3][4][2]);
+struct field_config {
+  size_t grid_idx;
+  size_t point_idx;
+};
+
+struct field_config_src_tgt {
+  struct field_config src, tgt;
+};
+
+static int get_num_unique_configurations(
+  struct field_config field_config_a[4],
+  struct field_config field_config_b[4]);
+
+enum DIRECTION {
+  IN = 0,
+  OUT = 1,
+};
+
+char const * xml_config_filename = "couple_config_2_test_1.xml";
+char const * xml_config_file_format =
+#include "test_couple_config_xml_string.h"
+;
+
+static void run_test_configuration(struct field_config test_config[2][3][4]);
 
 int main (void) {
+
+  // This test checks whether weights are reused for different transients
+  // if grid and field data is identical. In case any of these two differs
+  // weights cannot be reused.
 
   yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
   yac_mpi_call(
@@ -84,258 +111,109 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  char const * xml_config_filename = "couple_config_2_test_1.xml";
-  char const * xml_config_file_format =
-#include "test_couple_config_xml_string.h"
-;
+  int local_comp_idx = rank % 3;
 
-  unsigned num_components = 3;
+  // dimensions: [test_idx][field_idx]
+  struct field_config test_cases[][4] =
+    {{{.grid_idx = 0, .point_idx = 0},
+      {.grid_idx = 1, .point_idx = 1},
+      {.grid_idx = 2, .point_idx = 2},
+      {.grid_idx = 3, .point_idx = 3}},
+     {{.grid_idx = 1, .point_idx = 1},
+      {.grid_idx = 1, .point_idx = 2},
+      {.grid_idx = 1, .point_idx = 2},
+      {.grid_idx = 3, .point_idx = 2}},
+     {{.grid_idx = 3, .point_idx = 2},
+      {.grid_idx = 3, .point_idx = 2},
+      {.grid_idx = 3, .point_idx = 2},
+      {.grid_idx = 3, .point_idx = 2}},
+     {{.grid_idx = 0, .point_idx = 0},
+      {.grid_idx = 0, .point_idx = 1},
+      {.grid_idx = 0, .point_idx = 2},
+      {.grid_idx = 0, .point_idx = 3}},
+     {{.grid_idx = 0, .point_idx = 0},
+      {.grid_idx = 1, .point_idx = 0},
+      {.grid_idx = 2, .point_idx = 0},
+      {.grid_idx = 3, .point_idx = 0}},
+     {{.grid_idx = 0, .point_idx = 2},
+      {.grid_idx = 1, .point_idx = 3},
+      {.grid_idx = 0, .point_idx = 2},
+      {.grid_idx = 1, .point_idx = 3}}};
+  size_t num_test_cases = sizeof(test_cases) / sizeof(test_cases[0]);
 
-  unsigned field_configuration[6][3][4][2];
+  //[direction][other_comp]
+  int check_constructor_call_count[2][3];
+  int check_do_search_call_count[2][3];
 
-  for (unsigned comp_rank = 0; comp_rank < 3; ++comp_rank) {
-    // all fields have different configurations on all processes
-    field_configuration[0][comp_rank][0][0] = 0;
-    field_configuration[0][comp_rank][1][0] = 1;
-    field_configuration[0][comp_rank][2][0] = 2;
-    field_configuration[0][comp_rank][3][0] = 3;
-    field_configuration[0][comp_rank][0][1] = 0;
-    field_configuration[0][comp_rank][1][1] = 1;
-    field_configuration[0][comp_rank][2][1] = 2;
-    field_configuration[0][comp_rank][3][1] = 3;
+  for (int comp_offset = -1; comp_offset <= 1; comp_offset += 2) {
+    int other_comp_idx = (local_comp_idx  + comp_offset + 3)%3;
+    for (int direction = 0; direction < 2; ++direction) {
 
-    // all fields have identical configurations on all processes
-    field_configuration[1][comp_rank][0][0] = 0;
-    field_configuration[1][comp_rank][1][0] = 0;
-    field_configuration[1][comp_rank][2][0] = 0;
-    field_configuration[1][comp_rank][3][0] = 0;
-    field_configuration[1][comp_rank][0][1] = 0;
-    field_configuration[1][comp_rank][1][1] = 0;
-    field_configuration[1][comp_rank][2][1] = 0;
-    field_configuration[1][comp_rank][3][1] = 0;
+      char check_constructor_key[256];
+      sprintf(check_constructor_key, "check_constructor_%u_to_%u",
+        (direction == IN)?(other_comp_idx + 1):(local_comp_idx  + 1),
+        (direction == IN)?(local_comp_idx  + 1):(other_comp_idx + 1));
+      yac_interp_method_check_add_constructor_callback(
+        check_constructor,
+        &(check_constructor_call_count[direction][other_comp_idx]),
+        check_constructor_key);
 
-    // there are only two different configurations on all processes
-    field_configuration[2][comp_rank][0][0] = 0;
-    field_configuration[2][comp_rank][1][0] = 0;
-    field_configuration[2][comp_rank][2][0] = 1;
-    field_configuration[2][comp_rank][3][0] = 1;
-    field_configuration[2][comp_rank][0][1] = 0;
-    field_configuration[2][comp_rank][1][1] = 0;
-    field_configuration[2][comp_rank][2][1] = 1;
-    field_configuration[2][comp_rank][3][1] = 1;
-
-    // all fields have identical configurations on all processes except the
-    // first one
-    field_configuration[3][comp_rank][0][0] = 0;
-    field_configuration[3][comp_rank][1][0] = 0;
-    field_configuration[3][comp_rank][2][0] = 0;
-    field_configuration[3][comp_rank][3][0] = 0;
-    field_configuration[3][comp_rank][0][1] = (comp_rank == 0)?0:0;
-    field_configuration[3][comp_rank][1][1] = (comp_rank == 0)?1:0;
-    field_configuration[3][comp_rank][2][1] = (comp_rank == 0)?2:0;
-    field_configuration[3][comp_rank][3][1] = (comp_rank == 0)?3:0;
-
-    //
-    field_configuration[4][comp_rank][0][0] = 0;
-    field_configuration[4][comp_rank][1][0] = 0;
-    field_configuration[4][comp_rank][2][0] = 2;
-    field_configuration[4][comp_rank][3][0] = 3;
-    field_configuration[4][comp_rank][0][1] = (comp_rank&1)?0:0;
-    field_configuration[4][comp_rank][1][1] = (comp_rank&1)?1:0;
-    field_configuration[4][comp_rank][2][1] = (comp_rank&1)?2:2;
-    field_configuration[4][comp_rank][3][1] = (comp_rank&1)?2:3;
-
-    //
-    field_configuration[5][comp_rank][0][0] = 0;
-    field_configuration[5][comp_rank][1][0] = 1;
-    field_configuration[5][comp_rank][2][0] = 2;
-    field_configuration[5][comp_rank][3][0] = 0;
-    field_configuration[5][comp_rank][0][1] = 0;
-    field_configuration[5][comp_rank][1][1] = 1;
-    field_configuration[5][comp_rank][2][1] = 2;
-    field_configuration[5][comp_rank][3][1] = 0;
+      char check_do_search_key[256];
+      sprintf(check_do_search_key, "check_do_search_%u_to_%u",
+        (direction == IN)?(other_comp_idx + 1):(local_comp_idx  + 1),
+        (direction == IN)?(local_comp_idx  + 1):(other_comp_idx + 1));
+      yac_interp_method_check_add_do_search_callback(
+        check_do_search,
+        &(check_do_search_call_count[direction][other_comp_idx]),
+        check_do_search_key);
+    }
   }
 
-  char check_constructor_key[2][1024];
-  char check_do_search_key[2][1024];
+  struct field_config test_config[2][3][4];
 
-  sprintf(check_constructor_key[0], "check_constructor_%u_to_%u",
-          (rank % num_components) + 1,(((rank % num_components) + 1) % 3) + 1);
-  sprintf(check_constructor_key[1], "check_constructor_%u_to_%u",
-          (rank % num_components) + 1,(((rank % num_components) + 2) % 3) + 1);
+  // [direction][comp_idx]
+  int test_idx[2][3];
 
-  sprintf(check_do_search_key[0], "check_do_search_%u_to_%u",
-          (rank % num_components) + 1,(((rank % num_components) + 1) % 3) + 1);
-  sprintf(check_do_search_key[1], "check_do_search_%u_to_%u",
-          (rank % num_components) + 1,(((rank % num_components) + 2) % 3) + 1);
+  // for all in field configurations
+  for (int test_idx_in = 0; test_idx_in < num_test_cases; ++test_idx_in) {
 
-  int num_interpolation_method_stacks[2][2];
+    for (int comp_idx = 0; comp_idx < 3; ++comp_idx)
+      test_idx[IN][comp_idx] = test_idx_in;
 
-  for (unsigned i = 0; i < 2; ++i) {
-    yac_interp_method_check_add_constructor_callback(
-      check_constructor, &(num_interpolation_method_stacks[0][i]),
-      check_constructor_key[i]);
-    yac_interp_method_check_add_do_search_callback(
-      check_do_search, &(num_interpolation_method_stacks[1][i]),
-      check_do_search_key[i]);
-  }
+    // check all out configurations agains the current in config
+    for (int test_idx_out = 0, test_run_out = 0;
+          test_run_out < (num_test_cases + 2) / 3; ++test_run_out) {
 
-  /*for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config)*/ {
-    unsigned tgt_config = 1;
-    /*for (unsigned src_config = 0; src_config < 6; ++src_config)*/ {
-      unsigned src_config  = 1;
+      for (int comp_idx = 0; comp_idx < 3; ++comp_idx,
+            test_idx_out = (test_idx_out + 1)%num_test_cases)
+        test_idx[OUT][comp_idx] = test_idx_out;
 
-      for (unsigned i = 0; i < 2; ++i)
-        for (unsigned j = 0; j < 2; ++j)
-          num_interpolation_method_stacks[i][j] = 0;
+      for (int direction = 0; direction < 2; ++direction)
+        for (int comp_idx = 0; comp_idx < 3; ++comp_idx)
+          for (int field_idx = 0; field_idx < 4; ++field_idx)
+            test_config[direction][comp_idx][field_idx] =
+              test_cases[test_idx[direction][comp_idx]][field_idx];
 
-      MPI_Barrier(MPI_COMM_WORLD);
-      if (rank == 0) {
+      memset(check_constructor_call_count, 0,
+            sizeof(check_constructor_call_count));
+      memset(check_do_search_call_count, 0,
+            sizeof(check_do_search_call_count));
 
-        // generate xml file
-        FILE * xml_config_file = fopen(xml_config_filename, "w+");
-        fprintf(xml_config_file, xml_config_file_format,
-                field_configuration[tgt_config][0][0][0] + 1,
-                field_configuration[tgt_config][0][1][0] + 1,
-                field_configuration[tgt_config][0][2][0] + 1,
-                field_configuration[tgt_config][0][3][0] + 1,
-                field_configuration[src_config][0][0][0] + 1,
-                field_configuration[src_config][0][1][0] + 1,
-                field_configuration[src_config][0][2][0] + 1,
-                field_configuration[src_config][0][3][0] + 1,
-                field_configuration[tgt_config][1][0][0] + 1,
-                field_configuration[tgt_config][1][1][0] + 1,
-                field_configuration[tgt_config][1][2][0] + 1,
-                field_configuration[tgt_config][1][3][0] + 1,
-                field_configuration[src_config][1][0][0] + 1,
-                field_configuration[src_config][1][1][0] + 1,
-                field_configuration[src_config][1][2][0] + 1,
-                field_configuration[src_config][1][3][0] + 1,
-                field_configuration[tgt_config][2][0][0] + 1,
-                field_configuration[tgt_config][2][1][0] + 1,
-                field_configuration[tgt_config][2][2][0] + 1,
-                field_configuration[tgt_config][2][3][0] + 1,
-                field_configuration[src_config][2][0][0] + 1,
-                field_configuration[src_config][2][1][0] + 1,
-                field_configuration[src_config][2][2][0] + 1,
-                field_configuration[src_config][2][3][0] + 1);
-        fclose(xml_config_file);
+      // run the current test configuration
+      run_test_configuration(test_config);
+
+      // check results
+      for (int comp_offset = -1; comp_offset <= 1; comp_offset += 2) {
+        int other_comp_idx = (local_comp_idx  + comp_offset + 3)%3;
+        for (int direction = 0; direction < 2; ++direction)
+          if ((check_constructor_call_count[direction][other_comp_idx] != 
+                check_do_search_call_count[direction][other_comp_idx]) ||
+              (check_constructor_call_count[direction][other_comp_idx] !=
+               get_num_unique_configurations(
+                 test_config[direction][local_comp_idx ],
+                 test_config[direction^1][other_comp_idx])))
+            PUT_ERR("invalid call count");
       }
-
-      MPI_Barrier(MPI_COMM_WORLD);
-
-      struct yac_couple_config * config =
-        yac_couple_config_new(xml_config_filename, "coupling.xsd");
-
-      char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank % num_components]), 1);
-
-      int comp_rank;
-      MPI_Comm component_comm = yac_component_get_communicator(*components);
-      MPI_Comm_rank(component_comm, &comp_rank);
-
-      size_t num_vertices[2] = {2,2};
-      int cyclic[2] = {0,0};
-      double coordinates_x[2];
-      double coordinates_y[4][2] = {{0,1},{1,2},{2,3},{3,4}};
-
-      coordinates_x[0] = comp_rank;
-      coordinates_x[1] = comp_rank + 1;
-
-      yac_int global_cell_ids[1] = {comp_rank};
-      yac_int global_corner_ids[4] =
-        {4 * comp_rank + 0, 4 * comp_rank + 1,
-         4 * comp_rank + 2, 4 * comp_rank + 3};
-      int cell_core_mask[1] = {1};
-      int corner_core_mask[4] = {1,1,1,1};
-
-      struct yac_basic_grid * grid[2][4];
-
-      for (unsigned i = 0; i < 4; ++i) {
-        for (unsigned j = 0; j < 2; ++j) {
-          char grid_name[1024];
-          sprintf(grid_name, "grid_%u_%s", i+1, (j == 0)?"in":"out");
-          struct basic_grid_data grid_data =
-            yac_generate_basic_grid_data_reg_2d_deg(
-              num_vertices, cyclic, coordinates_x,
-              coordinates_y[
-                field_configuration[
-                  (j == 0)?tgt_config:src_config][comp_rank][i][0]]);
-          grid_data.cell_ids = TO_POINTER(global_cell_ids);
-          grid_data.vertex_ids = TO_POINTER(global_corner_ids);
-          grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-          grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
-          grid[j][i] = yac_basic_grid_new(grid_name, grid_data);
-          yac_basic_grid_add_coordinates_nocpy(grid[j][i], CORNER, NULL);
-        }
-      }
-
-      struct interp_field interp_fields[4];
-      for (unsigned i = 0; i < 4; ++i) {
-        interp_fields[i].location = CORNER;
-        interp_fields[i].coordinates_idx = 0;
-        interp_fields[i].masks_idx = SIZE_MAX;
-      }
-
-      char field_name_in[8][1024], field_name_out[8][1024];
-
-      {
-        unsigned count = 0;
-
-        for (unsigned i = 0; i < 3; ++i) {
-
-          if ((rank % num_components) == i) continue;
-
-          for (unsigned j = 1; j <= 4; ++j) {
-            sprintf(field_name_out[count], "transient_from_%u_to_%u_%u",
-                    (rank % num_components)+1, i+1, j);
-            sprintf(field_name_in[count], "transient_from_%u_to_%u_%u", i+1,
-                    (rank % num_components)+1, j);
-            ++count;
-          }
-        }
-      }
-
-      struct coupling_field * coupling_fields[2][8];
-
-      for (unsigned i = 0; i < 8; ++i) {
-        coupling_fields[0][i] =
-          yac_coupling_field_new(
-            field_name_in[i], *components,
-            grid[0][field_configuration[tgt_config][comp_rank][i&3][0]],
-            &interp_fields[field_configuration[tgt_config][comp_rank][i&3][1]],
-            1);
-        coupling_fields[1][i] =
-          yac_coupling_field_new(
-            field_name_out[i], *components,
-            grid[1][field_configuration[src_config][comp_rank][i&3][0]],
-            &interp_fields[field_configuration[src_config][comp_rank][i&3][1]],
-            1);
-      }
-
-      yac_setup_couple_config(
-        config, 16, &(coupling_fields[0][0]));
-
-      unsigned ref_num_unique_configs =
-        get_num_unique_configurations(field_configuration[tgt_config],
-                                      field_configuration[src_config]);
-
-      for (unsigned i = 0; i < 2; ++i)
-        for (unsigned j = 0; j < 2; ++j)
-          if (num_interpolation_method_stacks[i][j] != ref_num_unique_configs)
-            PUT_ERR("ERROR: interpolation was not correctly reused\n");
-
-      for (unsigned i = 0; i < 2; ++i)
-        for (unsigned j = 0; j < 8; ++j)
-          yac_coupling_field_delete(coupling_fields[i][j]);
-      for (unsigned i = 0; i < 4; ++i)
-        for (unsigned j = 0; j < 2; ++j)
-          yac_basic_grid_delete(grid[j][i]);
-
-      yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -367,29 +245,230 @@ static void check_do_search(
   return;
 }
 
-static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
-                                         unsigned src_config[3][4][2]) {
+static int compare_size_t(const void * a, const void * b) {
 
-  unsigned num_configs = 0;
-
-  for (unsigned i = 0; i < 4; ++i) {
-
-    unsigned k;
-
-    for (k = i + 1; k < 4; ++k) {
-
-      int differs = 0;
-
-      for (unsigned j = 0; j < 3; ++j)
-        differs |= (tgt_config[j][i][1] != tgt_config[j][k][1]) ||
-                   (src_config[j][i][1] != src_config[j][k][1]);
-
-      if (!differs) break;
-    }
-
-    num_configs += k == 4;
-  }
-
-  return num_configs;
+  return (*((const size_t*)a) > *((const size_t*)b)) -
+         (*((const size_t*)a) < *((const size_t*)b));
 }
 
+static int compare_field_config(const void * a, const void * b) {
+
+  int ret = compare_size_t(&(((const struct field_config*)a)->grid_idx),
+                           &(((const struct field_config*)b)->grid_idx));
+  if (ret) return ret;
+  else return compare_size_t(&(((const struct field_config*)a)->point_idx),
+                             &(((const struct field_config*)b)->point_idx));
+}
+
+static int compare_field_config_src_tgt(const void * a, const void * b) {
+
+  int ret =
+    compare_field_config(&(((const struct field_config_src_tgt*)a)->src),
+                         &(((const struct field_config_src_tgt*)b)->src));
+  if (ret) return ret;
+  else
+    return compare_field_config(&(((const struct field_config_src_tgt*)a)->tgt),
+                                &(((const struct field_config_src_tgt*)b)->tgt));
+}
+
+static int get_num_unique_configurations(
+  struct field_config field_config_a[4],
+  struct field_config field_config_b[4]) {
+
+  struct field_config_src_tgt field_configs[4];
+
+  for (int i = 0; i < 4; ++i) {
+    field_configs[i].src = field_config_a[i];
+    field_configs[i].tgt = field_config_b[i];
+  }
+
+  qsort(
+    field_configs, 4, sizeof(field_configs[0]), compare_field_config_src_tgt);
+
+  int num_unique_config = 1;
+  for (int i = 1; i < 4; ++i)
+    if (compare_field_config_src_tgt(&field_configs[i-1], &field_configs[i]))
+      ++num_unique_config;
+
+  return num_unique_config;
+}
+
+static void run_test_configuration(struct field_config test_config[2][3][4]) {
+
+  int rank;
+  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
+
+  int comp_idx = rank % 3;
+
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+
+    // dimensions [direction][comp_idx][grid_idx]
+    int grid_ids[2][3][4] = {{{1,2,3,4},{ 9,10,11,12},{17,18,19,20}},
+                             {{5,6,7,8},{13,14,15,16},{21,22,23,24}}};
+
+    // generate xml file
+    FILE * xml_config_file = fopen(xml_config_filename, "w+");
+    fprintf(xml_config_file, xml_config_file_format,
+      // comp_1
+        // to comp_2
+        grid_ids[OUT][0][test_config[OUT][0][0].grid_idx],
+        grid_ids[OUT][0][test_config[OUT][0][1].grid_idx],
+        grid_ids[OUT][0][test_config[OUT][0][2].grid_idx],
+        grid_ids[OUT][0][test_config[OUT][0][3].grid_idx],
+        // to comp_3
+        grid_ids[OUT][0][test_config[OUT][0][0].grid_idx],
+        grid_ids[OUT][0][test_config[OUT][0][1].grid_idx],
+        grid_ids[OUT][0][test_config[OUT][0][2].grid_idx],
+        grid_ids[OUT][0][test_config[OUT][0][3].grid_idx],
+        // from comp_2
+        grid_ids[IN][0][test_config[IN][0][0].grid_idx],
+        grid_ids[IN][0][test_config[IN][0][1].grid_idx],
+        grid_ids[IN][0][test_config[IN][0][2].grid_idx],
+        grid_ids[IN][0][test_config[IN][0][3].grid_idx],
+        // from comp_3
+        grid_ids[IN][0][test_config[IN][0][0].grid_idx],
+        grid_ids[IN][0][test_config[IN][0][1].grid_idx],
+        grid_ids[IN][0][test_config[IN][0][2].grid_idx],
+        grid_ids[IN][0][test_config[IN][0][3].grid_idx],
+      // comp_2
+        // to comp_1
+        grid_ids[OUT][1][test_config[OUT][1][0].grid_idx],
+        grid_ids[OUT][1][test_config[OUT][1][1].grid_idx],
+        grid_ids[OUT][1][test_config[OUT][1][2].grid_idx],
+        grid_ids[OUT][1][test_config[OUT][1][3].grid_idx],
+        // to comp_3
+        grid_ids[OUT][1][test_config[OUT][1][0].grid_idx],
+        grid_ids[OUT][1][test_config[OUT][1][1].grid_idx],
+        grid_ids[OUT][1][test_config[OUT][1][2].grid_idx],
+        grid_ids[OUT][1][test_config[OUT][1][3].grid_idx],
+        // from comp_1
+        grid_ids[IN][1][test_config[IN][1][0].grid_idx],
+        grid_ids[IN][1][test_config[IN][1][1].grid_idx],
+        grid_ids[IN][1][test_config[IN][1][2].grid_idx],
+        grid_ids[IN][1][test_config[IN][1][3].grid_idx],
+        // from comp_3
+        grid_ids[IN][1][test_config[IN][1][0].grid_idx],
+        grid_ids[IN][1][test_config[IN][1][1].grid_idx],
+        grid_ids[IN][1][test_config[IN][1][2].grid_idx],
+        grid_ids[IN][1][test_config[IN][1][3].grid_idx],
+      // comp_3
+        // to comp_1
+        grid_ids[OUT][2][test_config[OUT][2][0].grid_idx],
+        grid_ids[OUT][2][test_config[OUT][2][1].grid_idx],
+        grid_ids[OUT][2][test_config[OUT][2][2].grid_idx],
+        grid_ids[OUT][2][test_config[OUT][2][3].grid_idx],
+        // to comp_2
+        grid_ids[OUT][2][test_config[OUT][2][0].grid_idx],
+        grid_ids[OUT][2][test_config[OUT][2][1].grid_idx],
+        grid_ids[OUT][2][test_config[OUT][2][2].grid_idx],
+        grid_ids[OUT][2][test_config[OUT][2][3].grid_idx],
+        // from comp_1
+        grid_ids[IN][2][test_config[IN][2][0].grid_idx],
+        grid_ids[IN][2][test_config[IN][2][1].grid_idx],
+        grid_ids[IN][2][test_config[IN][2][2].grid_idx],
+        grid_ids[IN][2][test_config[IN][2][3].grid_idx],
+        // from comp_2
+        grid_ids[IN][2][test_config[IN][2][0].grid_idx],
+        grid_ids[IN][2][test_config[IN][2][1].grid_idx],
+        grid_ids[IN][2][test_config[IN][2][2].grid_idx],
+        grid_ids[IN][2][test_config[IN][2][3].grid_idx]);
+    fclose(xml_config_file);
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  struct yac_couple_config * config =
+    yac_couple_config_new(xml_config_filename, "coupling.xsd");
+
+  char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+  struct component ** components =
+    yac_couple_config_def_components(
+      config, &(component_names[comp_idx]), 1);
+
+  int comp_rank;
+  MPI_Comm component_comm =
+    yac_component_get_communicator(*components);
+  MPI_Comm_rank(component_comm, &comp_rank);
+
+  size_t num_vertices[2] = {2,2};
+  int cyclic[2] = {0,0};
+  double coordinates_x[2];
+  double coordinates_y[4][2] = {{0,1},{1,2},{2,3},{3,4}};
+
+  coordinates_x[0] = comp_rank;
+  coordinates_x[1] = comp_rank + 1;
+
+  yac_int global_cell_ids[1] = {comp_rank};
+  yac_int global_corner_ids[4] =
+    {4 * comp_rank + 0, 4 * comp_rank + 1,
+     4 * comp_rank + 2, 4 * comp_rank + 3};
+  int cell_core_mask[1] = {1};
+  int corner_core_mask[4] = {1,1,1,1};
+
+  // [direction][grid_idx]
+  struct yac_basic_grid * grid[2][4];
+  // [direction][grid_idx][field_idx]
+  struct interp_field interp_fields[2][4][4];
+
+  for (int grid_idx = 0; grid_idx < 4; ++grid_idx) {
+    for (int direction = 0; direction < 2; ++direction) {
+      char grid_name[256];
+      sprintf(
+        grid_name, "grid_%d_%d_%s", comp_idx+1,
+        grid_idx+1, (direction == IN)?"in":"out");
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x, coordinates_y[grid_idx]);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
+      grid[direction][grid_idx] =
+        yac_basic_grid_new(grid_name, grid_data);
+      for (int point_idx = 0; point_idx < 4; ++point_idx) {
+        size_t coordinates_idx =
+          yac_basic_grid_add_coordinates(
+            grid[direction][grid_idx], CORNER,
+            grid_data.vertex_coordinates, grid_data.num_vertices);
+        interp_fields[direction]
+                     [grid_idx]
+                     [point_idx].location = CORNER;
+        interp_fields[direction]
+                     [grid_idx]
+                     [point_idx].coordinates_idx = coordinates_idx;
+        interp_fields[direction]
+                     [grid_idx]
+                     [point_idx].masks_idx = SIZE_MAX;
+      }
+    }
+  }
+
+  for (int comp_offset = -1; comp_offset <= 1; comp_offset += 2) {
+    int other_comp_idx = (comp_idx + comp_offset + 3) % 3;
+    for (int field_idx = 0; field_idx < 4; ++field_idx) {
+      for (int direction = 0; direction < 2; ++direction) {
+        char field_name[256];
+        sprintf(field_name, "transient_from_%u_to_%u_%u",
+          ((direction == IN)?other_comp_idx:comp_idx)+1,
+          ((direction == IN)?comp_idx:other_comp_idx)+1,
+          field_idx + 1);
+        struct field_config transient_config =
+          test_config[direction][comp_idx][field_idx];
+        int grid_idx = transient_config.grid_idx;
+        int point_idx = transient_config.point_idx;
+        yac_couple_config_add_field(
+          config, field_name, *components, grid[direction][grid_idx],
+          &interp_fields[direction][grid_idx][point_idx], 1);
+      }
+    }
+  }
+
+  yac_setup_couple_config(config);
+
+  for (unsigned i = 0; i < 4; ++i)
+    for (unsigned j = 0; j < 2; ++j)
+      yac_basic_grid_delete(grid[j][i]);
+
+  yac_couple_config_delete(config);
+  yac_components_reset();
+}

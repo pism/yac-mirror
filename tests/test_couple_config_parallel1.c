@@ -85,7 +85,7 @@ int main (void) {
 
       yac_couple_config_def_components(config, NULL, 0);
 
-      yac_setup_couple_config(config, 0, NULL);
+      yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
       yac_components_reset();
@@ -126,16 +126,11 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[1];
-      char * field_name = "transient_1";
+      yac_couple_config_add_field(
+        config, "transient_1", *components, grid, interp_fields, 1);
 
-      coupling_fields[0] =
-        yac_coupling_field_new(
-          field_name, *components, grid, interp_fields, 1);
+      yac_setup_couple_config(config);
 
-      yac_setup_couple_config(config, 1, coupling_fields);
-
-      yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -181,20 +176,14 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[2];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
+      yac_couple_config_add_field(
+        config, field_name[rank], *components, grid, interp_fields, 1);
+      yac_couple_config_add_field(
+        config, field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
 
-      coupling_fields[0] =
-        yac_coupling_field_new(
-          field_name[rank], *components, grid, interp_fields, 1);
-      coupling_fields[1] =
-        yac_coupling_field_new(
-          field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
+      yac_setup_couple_config(config);
 
-      yac_setup_couple_config(config, 2, coupling_fields);
-
-      yac_coupling_field_delete(coupling_fields[0]);
-      yac_coupling_field_delete(coupling_fields[1]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -240,29 +229,19 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[4];
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
                               "transient_4", "transient_5", "transient_6"};
+      yac_couple_config_add_field(
+        config, field_name[rank], *components, grid, interp_fields, 1);
+      yac_couple_config_add_field(
+        config, field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
+      yac_couple_config_add_field(
+        config, field_name[rank + 3], *components, grid, interp_fields, 1);
+      yac_couple_config_add_field(
+        config, field_name[((rank + 2) % 3) + 3], *components, grid, interp_fields, 1);
 
-      coupling_fields[0] =
-        yac_coupling_field_new(
-          field_name[rank], *components, grid, interp_fields, 1);
-      coupling_fields[1] =
-        yac_coupling_field_new(
-          field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
-      coupling_fields[2] =
-        yac_coupling_field_new(
-          field_name[rank + 3], *components, grid, interp_fields, 1);
-      coupling_fields[3] =
-        yac_coupling_field_new(
-          field_name[((rank + 2) % 3) + 3], *components, grid, interp_fields, 1);
+      yac_setup_couple_config(config);
 
-      yac_setup_couple_config(config, 4, coupling_fields);
-
-      yac_coupling_field_delete(coupling_fields[0]);
-      yac_coupling_field_delete(coupling_fields[1]);
-      yac_coupling_field_delete(coupling_fields[2]);
-      yac_coupling_field_delete(coupling_fields[3]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -309,16 +288,11 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[1];
-      char * field_name = "transient_1";
+      yac_couple_config_add_field(
+        config, "transient_1", *components, grid, interp_fields, 1);
 
-      coupling_fields[0] =
-        yac_coupling_field_new(
-          field_name, *components, grid, interp_fields, 1);
+      yac_setup_couple_config(config);
 
-      yac_setup_couple_config(config, 1, coupling_fields);
-
-      yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -357,16 +331,11 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[1];
-      char * field_name = "transient_1";
+      yac_couple_config_add_field(
+        config, "transient_1", *components, grid, interp_fields, 1);
 
-      coupling_fields[0] =
-        yac_coupling_field_new(
-          field_name, *components, grid, interp_fields, 1);
+      yac_setup_couple_config(config);
 
-      yac_setup_couple_config(config, 1, coupling_fields);
-
-      yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -411,19 +380,15 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[1];
-      char * field_name = "transient_1";
-
       char * weight_file_name = "weight_file.nc";
 
       // delete weight file if it extists
       if (rank == 0) unlink(weight_file_name);
 
-      coupling_fields[0] =
-        yac_coupling_field_new(
-          field_name, *components, grid, interp_fields, 1);
+      yac_couple_config_add_field(
+        config, "transient_1", *components, grid, interp_fields, 1);
 
-      yac_setup_couple_config(config, 1, coupling_fields);
+      yac_setup_couple_config(config);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -436,7 +401,6 @@ int main (void) {
         unlink(weight_file_name);
       }
 
-      yac_coupling_field_delete(coupling_fields[0]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -481,7 +445,6 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[3];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
 
       char * weight_file_name[3] =
@@ -493,12 +456,11 @@ int main (void) {
         if ((rank == 0) && (weight_file_name[i] != NULL))
           unlink(weight_file_name[i]);
 
-        coupling_fields[i] =
-          yac_coupling_field_new(
-            field_name[i], *components, grid, interp_fields, 1);
+        yac_couple_config_add_field(
+          config, field_name[i], *components, grid, interp_fields, 1);
       }
 
-      yac_setup_couple_config(config, 3, coupling_fields);
+      yac_setup_couple_config(config);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -514,8 +476,6 @@ int main (void) {
         }
       }
 
-      for (unsigned i = 0; i < 3; ++i)
-        yac_coupling_field_delete(coupling_fields[i]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -559,22 +519,15 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      struct coupling_field * coupling_fields[3];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
 
       // delete weight file if it extists
-      for (unsigned i = 0; i < 3; ++i) {
+      for (unsigned i = 0; i < 3; ++i)
+        yac_couple_config_add_field(
+          config, field_name[i], *components, grid, interp_fields, 1);
 
-        coupling_fields[i] =
-          yac_coupling_field_new(
-            field_name[i], *components, grid, interp_fields, 1);
-      }
+      yac_setup_couple_config(config);
 
-      yac_setup_couple_config(config, 3, coupling_fields);
-
-      yac_coupling_field_delete(coupling_fields[0]);
-      yac_coupling_field_delete(coupling_fields[1]);
-      yac_coupling_field_delete(coupling_fields[2]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);
@@ -660,7 +613,6 @@ int main (void) {
       }
 
       size_t const field_count = 15;
-      struct coupling_field * coupling_fields[field_count];
       char * field_name[] = {"AVG_ARITHMETIC",
                              "AVG_DIST",
                              "AVG_BARY",
@@ -678,18 +630,14 @@ int main (void) {
                              "CREEP"};
 
       for (size_t i = 0; i < 9; ++i)
-        coupling_fields[i] =
-          yac_coupling_field_new(
-            field_name[i], *components, grid, &(interp_fields[0]), 1);
+        yac_couple_config_add_field(
+          config, field_name[i], *components, grid, &(interp_fields[0]), 1);
       for (size_t i = 9; i < field_count; ++i)
-        coupling_fields[i] =
-          yac_coupling_field_new(
-            field_name[i], *components, grid, &(interp_fields[1]), 1);
+        yac_couple_config_add_field(
+          config, field_name[i], *components, grid, &(interp_fields[1]), 1);
 
-      yac_setup_couple_config(config, field_count, coupling_fields);
+      yac_setup_couple_config(config);
 
-      for (size_t i = 0; i < field_count; ++i)
-        yac_coupling_field_delete(coupling_fields[i]);
       yac_basic_grid_delete(grid);
 
       yac_couple_config_delete(config);

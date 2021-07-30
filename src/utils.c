@@ -74,6 +74,14 @@ void * yac_unique_id_to_pointer(unsigned id) {
    }
 }
 
+unsigned yac_lookup_pointer(void const * pointer) {
+
+  for (unsigned i = 0; i < pointer_lookup_table_size; ++i)
+    if (pointer_lookup_table[i] == pointer)
+      return i;
+  return UINT_MAX;
+}
+
 void yac_free_pointer_unique_lookup() {
 
   free(pointer_lookup_table);

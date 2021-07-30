@@ -90,6 +90,9 @@ struct yac_couple_config {
 
   struct component ** components;
   size_t num_components;
+
+  struct coupling_field ** cpl_fields;
+  size_t num_cpl_fields;
 };
 
 enum transient_type {
@@ -1749,9 +1752,7 @@ static void generate_interpolations(
   free(transient_configs);
 }
 
-void yac_setup_couple_config(
-  struct yac_couple_config * config,
-  unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
+void yac_setup_couple_config(struct yac_couple_config * config) {
 
   if (config->num_components == SIZE_MAX)
     yac_internal_abort_message(
@@ -1760,7 +1761,7 @@ void yac_setup_couple_config(
 
   generate_interpolations(
     config, config->num_components, config->components,
-    num_fields, coupling_fields);
+    config->num_cpl_fields, config->cpl_fields);
 }
 
 MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
@@ -1786,6 +1787,9 @@ struct yac_couple_config * yac_couple_config_new(
   config->components = NULL;
   config->num_components = SIZE_MAX;
 
+  config->cpl_fields = NULL;
+  config->num_cpl_fields = 0;
+
   return config;
 }
 
@@ -1802,6 +1806,10 @@ void yac_couple_config_delete(struct yac_couple_config * config) {
       yac_component_delete(config->components[i]);
     free(config->components);
   }
+
+  for (int i = 0; i < config->num_cpl_fields; ++ i )
+    yac_coupling_field_delete(config->cpl_fields[i]);
+  free(config->cpl_fields);
 
   yac_config_xml_delete(config->xml);
 
@@ -1886,5 +1894,86 @@ struct component ** yac_couple_config_def_components(
   config->num_components = num_comps;
 
   return components;
+}
+
+struct coupling_field * yac_couple_config_add_field(
+  struct yac_couple_config * config,
+  char const * field_name, struct component * component,
+  struct yac_basic_grid * grid, struct interp_field * interp_fields,
+  size_t num_interp_fields) {
+
+  if (strlen(field_name) > YAC_MAX_CHARLEN)
+    yac_internal_abort_message(
+      "ERROR(yac_couple_config_add_field): field name is too long "
+      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+  int found_component = 0;
+  for (size_t i = 0; i < config->num_components; ++i)
+    if (config->components[i] == component)
+      found_component = 1;
+  if (!found_component) {
+    char const err_string_format[] =
+      "ERROR(yac_couple_config_add_field): "
+      "component for field \"%s\" not defined in couple_config";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, field_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
+  struct config_xml * xml = config->xml;
+
+  int global_transient_id =
+    yac_xml_get_transient_id_by_transient_standard_name(xml, field_name);
+
+  if (global_transient_id == -1) {
+
+    char const err_string_format[] =
+      "ERROR(yac_couple_config_add_field): "
+      "field \"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, field_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
+  int global_comp_id = yac_component_get_global_id(component);
+  int global_grid_id =
+    yac_xml_get_grid_id_by_grid_name(xml, yac_basic_grid_get_name(grid));
+
+  int transient_grid_ref_id =
+    yac_xml_get_transient_grid_ref_id_by_ids(
+      xml, global_comp_id, global_grid_id, global_transient_id);
+
+  if (transient_grid_ref_id == -1) {
+
+    char const err_string_format[] =
+      "ERROR(yac_couple_config_add_field): the component-grid-field combination "
+      "\"%s\"-\"%s\"-\"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + 3 * YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format,
+            yac_component_get_name(component),
+            yac_basic_grid_get_name(grid), field_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
+  struct coupling_field * cpl_field =
+    yac_coupling_field_new(
+      field_name, component, grid, interp_fields, num_interp_fields);
+
+  config->cpl_fields =
+    xrealloc(
+      config->cpl_fields,
+      (config->num_cpl_fields + 1) * sizeof(*(config->cpl_fields)));
+  config->cpl_fields[config->num_cpl_fields] = cpl_field;
+  config->num_cpl_fields++;
+
+  return cpl_field;
+}
+
+void yac_couple_config_get_fields(
+  struct yac_couple_config * config,
+  struct coupling_field *** fields, size_t * num_fields) {
+
+  *fields = config->cpl_fields;
+  *num_fields = config->num_cpl_fields;
 }
 

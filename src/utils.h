@@ -76,6 +76,16 @@ unsigned yac_pointer_to_unique_id(void * pointer);
 void * yac_unique_id_to_pointer(unsigned id);
 
 /**
+ * gives the unique index associated with pointer
+ * @param[in] pointer
+ * @return unique value associated to pointer
+ * @remark the pointer has to have been registers using
+ *         \ref yac_pointer_to_unique_id, otherwise this routine returns
+ *         UINT_MAX
+ */
+unsigned yac_lookup_pointer(void const * pointer);
+
+/**
  * frees all memory used for the pointer/unique_id conversion
  * \remarks this should only be called after the last call to 
  *          \ref yac_pointer_to_unique_id and \ref yac_unique_id_to_pointer, because afterwards
