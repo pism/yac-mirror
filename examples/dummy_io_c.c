@@ -215,7 +215,7 @@ int main () {
                      1,
                      &field_id[i] );
 
-  yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
   yac_cfinalize ();
 

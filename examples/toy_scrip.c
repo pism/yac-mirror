@@ -278,9 +278,7 @@ int main (int argc, char *argv[]) {
 
   // initialise coupling
   int ierror;
-  yac_csearch(
-    1, &comp_id, num_components * num_interpolations, &field_ids[0][0],
-    &ierror);
+  yac_csearch(&ierror);
 
   // initialise vtk output file
   VTK_FILE *vtk_file;

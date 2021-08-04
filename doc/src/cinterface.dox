@@ -312,19 +312,10 @@ Once all components, grids and fields are defined the search is invoked
 by
 
 \code
-  int const nbr_comps = ... ;
-  int const nbr_fields = ... ;
-
-  int comp_ids[nbr_comps];
-  int field_ids[nbr_fields];
 
   int ierror;
 
-  yac_csearch ( nbr_comps,
-                comp_ids,
-                nbr_fields,
-                field_ids,
-                &ierror );
+  yac_csearch ( &ierror );
 \endcode
 
 comp_ids contains the list of local component IDs returned by

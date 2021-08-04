@@ -83,7 +83,7 @@ program test_init_comm_finalize
     call MPI_COMM_FREE(comp_communicator, ierror)
 
 
-    call yac_fsearch(1,(/comp_id/), 0, (/-1/), ierror)
+    call yac_fsearch(ierror)
 
     call yac_ffinalize();
 

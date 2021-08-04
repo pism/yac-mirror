@@ -247,7 +247,7 @@ static void dummy_atmosphere () {
                           1,
                           &field_id[i] );
 
-  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
   // these queries can only be fulfilled once the search has been completed.
 
@@ -511,7 +511,7 @@ static void dummy_ocean () {
                           1,
                           &field_id[i] );
 
-  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
   free ( field_id );
 
@@ -626,7 +626,6 @@ static void dummy_io () {
 
   MPI_Comm local_comm;
 
-  int no_fields = 0;
   field_id = NULL;
 
   char * comp_name = "dummy_io";
@@ -646,7 +645,7 @@ static void dummy_io () {
 
   // An empty search call to mark the end of the definition phase
 
-  yac_csearch ( 1, &comp_id, no_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
   MPI_Comm_free ( &local_comm );
 }

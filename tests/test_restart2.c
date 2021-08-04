@@ -450,9 +450,8 @@ static void run_component(
   yac_cdef_field(
     field_in_name, comp_id, grid_id, &cell_point_id, 1, &field_in_id);
 
-  int field_ids[2] = {field_out_id, field_in_id};
   int ierror;
-  yac_csearch(1, &comp_id, 2, field_ids, &ierror);
+  yac_csearch(&ierror);
 
   double * field_data_in = xmalloc(field_data_size * sizeof(*field_data_in));
 

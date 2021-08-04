@@ -557,18 +557,10 @@ extern int const YAC_LOCATION_EDGE;
 
 /** End of the definition phase, invocation of the search
 
-     @param[in] nbr_comps          - number of components defined on the calling process
-     @param[in] comp_ids           - list of component IDs as they are returned by yac_cdef_comp
-     @param[in] nbr_fields         - number of fields defined on the calling process
-     @param[in] field_ids          - list of field IDs as they are returned by yac_cdef_field
-     @param[in] ierror             - returned error
+     @param[in] ierror returned error
 */
 
-void yac_csearch ( int nbr_comps,
-                   int * comp_ids,
-                   int nbr_fields,
-                   int * field_ids,
-                   int * ierror );
+void yac_csearch ( int * ierror );
 
 /* --------------------------------------------------------------------------------
            query routines

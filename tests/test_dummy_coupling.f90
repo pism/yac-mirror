@@ -313,7 +313,7 @@ SUBROUTINE dummy_atmosphere ( )
           & field_id(i) )
   ENDDO
 
-  CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+  CALL yac_fsearch ( ierror )
 
   DEALLOCATE(field_id)
 
@@ -661,7 +661,7 @@ SUBROUTINE dummy_ocean ( )
           & field_id(i) )
   ENDDO
 
-  CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+  CALL yac_fsearch ( ierror )
 
   DEALLOCATE(field_id)
 
@@ -771,6 +771,6 @@ SUBROUTINE dummy_io ( )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  CALL yac_fsearch ( 1, (/comp_id/), 0, (/0/), ierror )
+  CALL yac_fsearch ( ierror )
 
 END SUBROUTINE dummy_io

@@ -233,7 +233,7 @@ int main (void) {
   }
 
   int ierror;
-  yac_csearch(num_components, component_ids, num_fields, field_ids, &ierror);
+  yac_csearch(&ierror);
 
   // do some ping-pongs
 

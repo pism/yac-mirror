@@ -130,7 +130,6 @@ static const char FILE_NOT_FOUND[] = "File %s could not be found.";
 static const char FILE_NOT_PARSED[] = "Could not parse file %s";
 static const char FILE_EMPTY[] = "File %s is empty.";
 static const char XML_NOT_VALIDATING[] = "XML does not validate against schema.";
-static const char XML_TREE_NOT_INITIALIZED[] = "XML tree not initialized.";
 static const char SCHEMA_MALFORMED[] =
       "Schema cannot be loaded or is not well-formed";
 static const char SCHEMA_NO_PARSER[] =

@@ -144,7 +144,6 @@ int main () {
 
   int ierror = 0;
 
-  int num_fields = 2;
   int cell_point_id;
   int corner_point_id;
 
@@ -226,7 +225,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_csearch ( 1, &comp_id, num_fields, field_ids, &ierror );
+  yac_csearch ( &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;

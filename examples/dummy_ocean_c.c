@@ -193,7 +193,7 @@ int main () {
                      1,
                      &field_id[i] );
 
-  yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
   yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_atmosphere" );
   MPI_Comm_size ( local_comm, &size );

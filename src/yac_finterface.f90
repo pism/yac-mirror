@@ -1706,19 +1706,15 @@ end subroutine yac_fget_pair_rootcomm
 
 ! ------------------- search/end of definition -------------------------
 
-subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+subroutine yac_fsearch ( ierror )
 
    use mo_yac_finterface, dummy => yac_fsearch
 
    implicit none
 
-   integer, intent (in)  :: nbr_comps             !< [IN] number of components
-   integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN] list of components IDs
-   integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
-   integer, intent (in)  :: field_ids(nbr_fields) !< [IN] list of field IDs
    integer, intent (out) :: ierror                !< [OUT] returned error
 
-   call yac_csearch_f ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+   call yac_csearch_f ( ierror )
 
 end subroutine yac_fsearch
 

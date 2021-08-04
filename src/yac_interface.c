@@ -1098,11 +1098,7 @@ void yac_cexchange ( int const send_field_id,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_csearch ( int nbr_comps,
-                   int * comp_ids,
-                   int nbr_fields,
-                   int * field_ids,
-                   int * ierror ) {
+void yac_csearch ( int * ierror ) {
 
   check_default_couple_config();
 

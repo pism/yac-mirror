@@ -218,7 +218,7 @@ PROGRAM dummy_ocean
           & field_id(i) )
   ENDDO
 
-  CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+  CALL yac_fsearch ( ierror )
 
   DEALLOCATE(field_id)
 

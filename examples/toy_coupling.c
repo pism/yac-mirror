@@ -430,7 +430,7 @@ static void dummy_compA () {
 
   // Invoke the search
 
-  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
   // Data exchange
 
@@ -634,7 +634,7 @@ static void dummy_compB () {
 
   // Invoke the search
 
-  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  yac_csearch ( &ierror );
 
  // Data exchange
 

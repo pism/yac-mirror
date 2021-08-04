@@ -120,23 +120,8 @@ int main (void) {
       &(in_field_configs[global_rank == 2]),
       &(out_field_configs[global_rank == 2]));
 
-  int field_ids[4];
-  int num_fields;
-  if ((global_rank == 0) || (global_rank == 1)) {
-    field_ids[0] = in_field_configs[0].id;
-    field_ids[1] = out_field_configs[0].id;
-    num_fields = 2;
-  } else {
-    field_ids[0] = in_field_configs[0].id;
-    field_ids[1] = in_field_configs[1].id;
-    field_ids[2] = out_field_configs[0].id;
-    field_ids[3] = out_field_configs[1].id;
-    num_fields = 4;
-  }
-
   int ierror;
-  yac_csearch(
-    num_comps, comp_ids, num_fields, field_ids, &ierror);
+  yac_csearch(&ierror);
 
   // do some ping-pongs
   for (int t = 0; t < 100; ++t) {

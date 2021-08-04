@@ -244,7 +244,7 @@ PROGRAM dummy_io
           & field_id(i) )
   ENDDO
 
-  CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+  CALL yac_fsearch ( ierror )
 
   CALL yac_ffinalize
 

@@ -118,8 +118,7 @@ static void run_model_config(const char * xml_filename,
   }
 
   int ierror;
-  int field_ids[2] = {field_out_id, field_in_id};
-  yac_csearch(1, &comp_id, 2, field_ids, &ierror);
+  yac_csearch(&ierror);
 
   // do some ping-pongs
   for (int t = 0; t < 10; ++t) {

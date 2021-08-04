@@ -314,17 +314,9 @@ Once all components, grids and fields are defined the search is invoked
 by
 
 \code
-  INTEGER, PARAMETER :: nbr_comps = ...
-  INTEGER            :: comp_ids(nbr_comps)
-  INTEGER, PARAMETER :: nbr_fields = ...
-  INTEGER            :: field_ids(nbr_fields)
   INTEGER            :: ierror
 
-  CALL yac_fsearch ( nbr_comps,           &    ! [IN]
-                     comp_ids,            &    ! [IN]
-                     nbr_fields,          &    ! [IN]
-                     field_ids,           &    ! [IN]
-                     ierror )                  ! [OUT]
+  CALL yac_fsearch ( ierror )                  ! [OUT]
 \endcode
 
 comp_ids contains the list of local component IDs returned by
