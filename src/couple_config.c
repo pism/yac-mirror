@@ -795,6 +795,12 @@ static int compare_transient_config_fields(const void * a, const void * b) {
 
     int ret;
 
+    enum yac_location location_a = interp_fields[0][i].location;
+    enum yac_location location_b = interp_fields[1][i].location;
+
+    if ((ret = (location_a > location_b) -
+               (location_a < location_b))) return ret;
+
     coordinate_pointer coordinates_a =
       yac_basic_grid_get_field_coordinates(grid[0], interp_fields[0][i]);
     coordinate_pointer coordinates_b =
