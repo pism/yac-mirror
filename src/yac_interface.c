@@ -55,26 +55,20 @@
 #include <string.h>
 #include "couple_config.h"
 #include "xml/config_xml.h"
-#include "component.h"
 #include "ensure_array_size.h"
 #include "event.h"
-#include "fields.h"
 #include "interpolation.h"
-#include "grid.h"
 #include "yac_interface.h"
 #include "utils.h"
 #include "version.h"
 #include "interp_grid.h"
 #include "yac_init.h"
 #include "yac_finalize.h"
+#include "couple_config.h"
 
 int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
 int const YAC_LOCATION_EDGE = EDGE;
-
-static size_t nbr_defined_grids = 0;
-static size_t list_of_grids_array_size = 0;
-static struct yac_basic_grid ** list_of_grids = NULL;
 
 static struct {
   int default_mask_id, grid_id;
@@ -146,13 +140,6 @@ static void yac_ccleanup_() {
   free(list_of_points);
   list_of_points = NULL;
   nbr_defined_points = 0;
-
-  for (int i = 0; i < nbr_defined_grids; ++ i)
-    yac_basic_grid_delete(list_of_grids[i]);
-  free(list_of_grids);
-  nbr_defined_grids = 0;
-  list_of_grids_array_size = 0;
-  list_of_grids = NULL;
 
   yac_couple_config_delete(default_couple_config);
   default_couple_config = NULL;
@@ -1314,43 +1301,15 @@ void yac_cdef_grid_reg2d(
 
   check_default_couple_config();
 
-  for (size_t i = 0; i < nbr_defined_grids; ++i)
-    if (!strcmp(yac_basic_grid_get_name(list_of_grids[i]), grid_name))
-      yac_internal_abort_message(
-        "ERROR(yac_cdef_grid_reg2d): multiple definitions of grid with "
-        "identical name", __FILE__, __LINE__);
-
-  if (strlen(grid_name) > YAC_MAX_CHARLEN)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_grid_reg2d): grid name is too long "
-      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
-
-  if (!yac_xml_grid_name_exists_in_xml(
-         yac_couple_config_get_config_xml(default_couple_config),
-         grid_name)) {
-
-    char const err_string_format[] =
-      "ERROR(yac_cdef_grid_reg2d): "
-      "grid \"%s\" not in XML configuration file";
-    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format, grid_name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
-
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
   struct yac_basic_grid * grid =
-    yac_basic_grid_new(
-      grid_name,
+    yac_couple_config_add_grid(
+      default_couple_config, grid_name,
       yac_generate_basic_grid_data_reg_2d(
         nbr_vertices_size_t, cyclic, x_vertices, y_vertices));
   *grid_id = yac_pointer_to_unique_id(grid);
-
-  nbr_defined_grids++;
-  ENSURE_ARRAY_SIZE(
-    list_of_grids, list_of_grids_array_size, nbr_defined_grids);
-  list_of_grids[nbr_defined_grids-1] = grid;
 }
 
 void yac_cdef_grid_unstruct(
@@ -1360,41 +1319,13 @@ void yac_cdef_grid_unstruct(
 
   check_default_couple_config();
 
-  for (size_t i = 0; i < nbr_defined_grids; ++i)
-    if (!strcmp(yac_basic_grid_get_name(list_of_grids[i]), grid_name))
-      yac_internal_abort_message(
-        "ERROR(yac_cdef_grid_unstruct): multiple definitions of grid with "
-        "identical name", __FILE__, __LINE__);
-
-  if (strlen(grid_name) > YAC_MAX_CHARLEN)
-    yac_internal_abort_message(
-      "ERROR(yac_cdef_grid_unstruct): grid name is too long "
-      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
-
-  if (!yac_xml_grid_name_exists_in_xml(
-         yac_couple_config_get_config_xml(default_couple_config),
-         grid_name)) {
-
-    char const err_string_format[] =
-      "ERROR(yac_cdef_grid_unstruct): "
-      "grid \"%s\" not in XML configuration file";
-    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format, grid_name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
-
   struct yac_basic_grid * grid =
-    yac_basic_grid_new(
-      grid_name,
+    yac_couple_config_add_grid(
+      default_couple_config, grid_name,
       yac_generate_basic_grid_data_unstruct(
-      (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
-      x_vertices, y_vertices, cell_to_vertex));
+        (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
+        x_vertices, y_vertices, cell_to_vertex));
   *grid_id = yac_pointer_to_unique_id(grid);
-
-  nbr_defined_grids++;
-  ENSURE_ARRAY_SIZE(
-    list_of_grids, list_of_grids_array_size, nbr_defined_grids);
-  list_of_grids[nbr_defined_grids-1] = grid;
 }
 
 void yac_cset_global_index(

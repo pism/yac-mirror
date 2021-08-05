@@ -52,6 +52,7 @@
 #define COUPLE_CONFIG_H
 
 #include "fields.h"
+#include "grid.h"
 #include "component.h"
 #include "yac_mpi.h"
 
@@ -135,6 +136,17 @@ struct component ** yac_couple_config_def_components(
   char const ** comp_names, size_t num_comps);
 
 /**
+ * Adds a grid to the couple configuration
+ * @param[in] config    couple configuration
+ * @param[in] grid_name name of the grid
+ * @param[in] grid_data basic grid data
+ * @return pointer to grid
+ */
+struct yac_basic_grid * yac_couple_config_add_grid(
+  struct yac_couple_config * config,
+  const char * grid_name, struct basic_grid_data grid_data);
+
+/**
  * Adds a coupling field to the couple configuration
  * @param[in] config            couple configuration
  * @param[in] field_name        name of the coupling field
@@ -142,6 +154,7 @@ struct component ** yac_couple_config_def_components(
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
+ * @return pointer to coupling field
  */
 struct coupling_field * yac_couple_config_add_field(
   struct yac_couple_config * config,

@@ -424,7 +424,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
       grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
       grid[direction][grid_idx] =
-        yac_basic_grid_new(grid_name, grid_data);
+        yac_couple_config_add_grid(config, grid_name, grid_data);
       for (int point_idx = 0; point_idx < 4; ++point_idx) {
         size_t coordinates_idx =
           yac_basic_grid_add_coordinates(
@@ -464,10 +464,6 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   }
 
   yac_setup_couple_config(config);
-
-  for (unsigned i = 0; i < 4; ++i)
-    for (unsigned j = 0; j < 2; ++j)
-      yac_basic_grid_delete(grid[j][i]);
 
   yac_couple_config_delete(config);
   yac_components_reset();

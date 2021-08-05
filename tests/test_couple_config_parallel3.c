@@ -154,7 +154,7 @@ int main (void) {
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
       grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
       grid_data.core_edge_mask = TO_POINTER(edge_core_mask);
-      grid[i] = yac_basic_grid_new(grid_name, grid_data);
+      grid[i] = yac_couple_config_add_grid(config, grid_name, grid_data);
       yac_basic_grid_add_coordinates_nocpy(grid[i], CORNER, NULL);
     }
 
@@ -196,8 +196,6 @@ int main (void) {
       // for (unsigned j = 0; j < 2; ++j)
         // if (num_interpolation_method_stacks[i][j] != ref_num_unique_configs)
           // PUT_ERR("ERROR: interpolation was not correctly reused\n");
-
-    for (unsigned i = 0; i < 2; ++i) yac_basic_grid_delete(grid[i]);
 
     yac_couple_config_delete(config);
     yac_components_reset();

@@ -91,6 +91,9 @@ struct yac_couple_config {
   struct component ** components;
   size_t num_components;
 
+  struct yac_basic_grid ** grids;
+  size_t num_grids;
+
   struct coupling_field ** cpl_fields;
   size_t num_cpl_fields;
 };
@@ -1787,6 +1790,9 @@ struct yac_couple_config * yac_couple_config_new(
   config->components = NULL;
   config->num_components = SIZE_MAX;
 
+  config->grids = NULL;
+  config->num_grids = 0;
+
   config->cpl_fields = NULL;
   config->num_cpl_fields = 0;
 
@@ -1807,7 +1813,11 @@ void yac_couple_config_delete(struct yac_couple_config * config) {
     free(config->components);
   }
 
-  for (int i = 0; i < config->num_cpl_fields; ++ i )
+  for (size_t i = 0; i < config->num_grids; ++i)
+    yac_basic_grid_delete(config->grids[i]);
+  free(config->grids);
+
+  for (size_t i = 0; i < config->num_cpl_fields; ++i)
     yac_coupling_field_delete(config->cpl_fields[i]);
   free(config->cpl_fields);
 
@@ -1896,6 +1906,43 @@ struct component ** yac_couple_config_def_components(
   return components;
 }
 
+struct yac_basic_grid * yac_couple_config_add_grid(
+  struct yac_couple_config * config,
+  const char * grid_name, struct basic_grid_data grid_data) {
+
+  for (size_t i = 0; i < config->num_grids; ++i)
+    if (!strcmp(yac_basic_grid_get_name(config->grids[i]), grid_name))
+      yac_internal_abort_message(
+        "ERROR(yac_couple_config_add_grid): "
+        "multiple definitions of grid with identical name",
+        __FILE__, __LINE__);
+
+  if (strlen(grid_name) > YAC_MAX_CHARLEN)
+    yac_internal_abort_message(
+      "ERROR(yac_couple_config_add_grid): grid name is too long "
+      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+
+  if (!yac_xml_grid_name_exists_in_xml(config->xml, grid_name)) {
+
+    char const err_string_format[] =
+      "ERROR(yac_couple_config_add_grid): "
+      "grid \"%s\" not in XML configuration file";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, grid_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
+  struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+
+  config->grids =
+    xrealloc(
+      config->grids, (config->num_grids + 1) * sizeof(*(config->grids)));
+  config->grids[config->num_grids] = grid;
+  config->num_grids++;
+
+  return grid;
+}
+
 struct coupling_field * yac_couple_config_add_field(
   struct yac_couple_config * config,
   char const * field_name, struct component * component,
@@ -1915,6 +1962,19 @@ struct coupling_field * yac_couple_config_add_field(
     char const err_string_format[] =
       "ERROR(yac_couple_config_add_field): "
       "component for field \"%s\" not defined in couple_config";
+    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
+    sprintf(err_string, err_string_format, field_name);
+    yac_internal_abort_message(err_string, __FILE__, __LINE__);
+  }
+
+  int found_grid = 0;
+  for(size_t i = 0; i < config->num_grids; ++i)
+    if (config->grids[i] == grid)
+      found_grid = 1;
+  if (!found_grid) {
+    char const err_string_format[] =
+      "ERROR(yac_couple_config_add_field): "
+      "grid for field \"%s\" not defined in couple_config";
     char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
     sprintf(err_string, err_string_format, field_name);
     yac_internal_abort_message(err_string, __FILE__, __LINE__);
