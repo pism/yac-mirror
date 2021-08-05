@@ -62,7 +62,6 @@
 #include "interpolation.h"
 #include "grid.h"
 #include "yac_interface.h"
-#include "search.h"
 #include "utils.h"
 #include "version.h"
 #include "interp_grid.h"

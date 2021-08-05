@@ -48,7 +48,6 @@
 #include <stdio.h>
 #include <math.h>
 #include "test_cxc.h"
-#include "search.h"
 #include "geometry.h"
 
 static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
