@@ -96,6 +96,8 @@ struct user_input_data{
 
 static struct user_input_data * default_user_input_data = NULL;
 
+static int user_input_data_count = 0;
+
 /* ---------------------------------------------------------------------- */
 
 static void check_default_user_input_data() {
@@ -105,6 +107,47 @@ static void check_default_user_input_data() {
       "ERROR(check_default_user_input_data): "
       "no default user input data is defined yet",
       __FILE__, __LINE__);
+}
+
+/* ---------------------------------------------------------------------- */
+
+static struct user_input_data * user_input_data_new(
+  const char * xml_filename, const char * schema_filename) {
+
+  struct user_input_data * input_data = xmalloc(1 * sizeof(*input_data));
+  input_data->config =
+    yac_couple_config_new(xml_filename, schema_filename);
+  input_data->points = NULL;
+  input_data->num_points = 0;
+  input_data->masks = NULL;
+  input_data->num_masks = 0;
+
+  user_input_data_count++;
+
+  return input_data;
+}
+
+/* ---------------------------------------------------------------------- */
+
+static void user_input_data_delete(struct user_input_data * input_data) {
+
+  if (input_data == NULL) return;
+
+  if (user_input_data_count < 1)
+    yac_internal_abort_message(
+      "ERROR(user_input_data_delete): no valid user data available",
+      __FILE__, __LINE__);
+
+  yac_couple_config_delete(input_data->config);
+  for (size_t i = 0; i < input_data->num_points; ++i)
+    free(input_data->points[i]);
+  free(input_data->points);
+  for (size_t i = 0; i < input_data->num_masks; ++i)
+    free(input_data->masks[i]);
+  free(input_data->masks);
+  free(input_data);
+
+  user_input_data_count--;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -119,13 +162,8 @@ void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
       "ERROR(yac_cinit_comm): default user input data already defined",
       __FILE__, __LINE__);
 
-  default_user_input_data = xmalloc(1 * sizeof(*default_user_input_data));
-  default_user_input_data->config =
-    yac_couple_config_new(xml_filename, schema_filename);
-  default_user_input_data->points = NULL;
-  default_user_input_data->num_points = 0;
-  default_user_input_data->masks = NULL;
-  default_user_input_data->num_masks = 0;
+  default_user_input_data =
+    user_input_data_new(xml_filename, schema_filename);
 
   return;
 }
@@ -149,17 +187,8 @@ static void yac_ccleanup_() {
 
   /* free memory */
 
-  if (default_user_input_data != NULL) {
-    yac_couple_config_delete(default_user_input_data->config);
-    for (size_t i = 0; i < default_user_input_data->num_points; ++i)
-      free(default_user_input_data->points[i]);
-    free(default_user_input_data->points);
-    for (size_t i = 0; i < default_user_input_data->num_masks; ++i)
-      free(default_user_input_data->masks[i]);
-    free(default_user_input_data->masks);
-    free(default_user_input_data);
-    default_user_input_data = NULL;
-  }
+  user_input_data_delete(default_user_input_data);
+  default_user_input_data = NULL;
 }
 
 void yac_ccleanup () {
@@ -185,7 +214,7 @@ void yac_cfinalize () {
 
   /* cleanup internals and close MPI */
 
-  yac_finalize();
+  if (user_input_data_count == 0) yac_finalize();
 
   return;
 }
