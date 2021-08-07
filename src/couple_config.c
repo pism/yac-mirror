@@ -96,6 +96,8 @@ struct yac_couple_config {
 
   struct coupling_field ** cpl_fields;
   size_t num_cpl_fields;
+
+  MPI_Comm comm;
 };
 
 enum transient_type {
@@ -1130,6 +1132,7 @@ static void read_transient_config_from_xml(
   unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
 
   struct config_xml * xml = config->xml;
+  MPI_Comm comm = config->comm;
 
   int num_couples = yac_xml_get_number_of_couples(xml);
   size_t total_num_transients = 0;
@@ -1254,7 +1257,7 @@ static void read_transient_config_from_xml(
     yac_mpi_call(
       MPI_Allreduce(MPI_IN_PLACE, transient_src_field_config_compare_matrix,
                     total_num_transients * (total_num_transients - 1),
-                    MPI_INT, MPI_LOR, yac_mpi_comm_world), yac_mpi_comm_world);
+                    MPI_INT, MPI_LOR, comm), comm);
 
     int * transient_src_field_config_ids =
       xcalloc(2 * (size_t)total_num_transients,
@@ -1310,7 +1313,7 @@ static void read_transient_config_from_xml(
     yac_mpi_call(
       MPI_Allreduce(MPI_IN_PLACE, transient_config_compare_matrix,
                     (total_num_transients * (total_num_transients - 1)) / 2,
-                    MPI_INT, MPI_LOR, yac_mpi_comm_world), yac_mpi_comm_world);
+                    MPI_INT, MPI_LOR, comm), comm);
 
     int * transient_config_ids =
       xcalloc((size_t)total_num_transients, sizeof(*transient_config_ids));
@@ -1527,6 +1530,7 @@ static void generate_interpolations(
   unsigned num_fields, struct coupling_field * coupling_fields[num_fields]) {
 
   struct config_xml * xml = config->xml;
+  MPI_Comm comm = config->comm;
 
   // extract information about all transients from the XML file
   struct transient_config * transient_configs;
@@ -1566,7 +1570,7 @@ static void generate_interpolations(
       build_flag = 1;
 
       if (comp_pair_comm != MPI_COMM_NULL)
-        yac_mpi_call(MPI_Comm_free(&comp_pair_comm), yac_mpi_comm_world);
+        yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
 
       int comp_is_available[2] = {
         (get_local_component(
@@ -1580,13 +1584,12 @@ static void generate_interpolations(
 
       is_active = comp_is_available[0] || comp_is_available[1];
 
-      yac_mpi_call(MPI_Comm_split(yac_mpi_comm_world, is_active, 0,
-                                  &comp_pair_comm), yac_mpi_comm_world);
+      yac_mpi_call(MPI_Comm_split(comm, is_active, 0,
+                                  &comp_pair_comm), comm);
 
       // determine whether both components are available in the setup
       yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, comp_is_available, 2,
-                                 MPI_INT, MPI_LOR, comp_pair_comm),
-                   yac_mpi_comm_world);
+                                 MPI_INT, MPI_LOR, comp_pair_comm), comm);
       is_active = comp_is_available[0] && comp_is_available[1];
     }
 
@@ -1745,7 +1748,7 @@ static void generate_interpolations(
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(dist_grid_pair);
   if (comp_pair_comm != MPI_COMM_NULL)
-    yac_mpi_call(MPI_Comm_free(&comp_pair_comm), yac_mpi_comm_world);
+    yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
   for (size_t i = 0; i < transient_count; ++i) {
     free((void*)(transient_configs[i].comp_grid_pair.config[0].grid_name));
     free((void*)(transient_configs[i].comp_grid_pair.config[1].grid_name));
@@ -1767,14 +1770,16 @@ void yac_setup_couple_config(struct yac_couple_config * config) {
     config->num_cpl_fields, config->cpl_fields);
 }
 
-MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
-                                  char const * comp_name2 ) {
+MPI_Comm yac_get_pair_rootcomm_(
+  struct yac_couple_config * config,
+  char const * comp_name1, char const * comp_name2 ) {
 
-  return yac_component_get_pair_rootcomm(comp_name1, comp_name2);
+  return
+    yac_component_get_pair_rootcomm(comp_name1, comp_name2, config->comm);
 }
 
 struct yac_couple_config * yac_couple_config_new(
-  const char * xml_filename, const char * schema_filename) {
+  const char * xml_filename, const char * schema_filename, MPI_Comm comm) {
 
   struct yac_couple_config * config = xmalloc(1 * sizeof(*config));
 
@@ -1795,6 +1800,8 @@ struct yac_couple_config * yac_couple_config_new(
 
   config->cpl_fields = NULL;
   config->num_cpl_fields = 0;
+
+  yac_mpi_call(MPI_Comm_dup(comm, &(config->comm)), comm);
 
   return config;
 }
@@ -1822,6 +1829,8 @@ void yac_couple_config_delete(struct yac_couple_config * config) {
   free(config->cpl_fields);
 
   yac_config_xml_delete(config->xml);
+
+  yac_mpi_call(MPI_Comm_free(&(config->comm)), MPI_COMM_WORLD);
 
   free(config);
 }
@@ -1884,7 +1893,7 @@ struct component ** yac_couple_config_def_components(
 
   struct component ** components = xmalloc(num_comps * sizeof(*components));
 
-  yac_components_new(xml, comp_names, num_comps, components);
+  yac_components_new(xml, comp_names, num_comps, components, config->comm);
 
   int redirect = yac_xml_redirect_stdout(xml);
 

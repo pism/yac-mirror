@@ -62,7 +62,6 @@
 #include "utils.h"
 #include "version.h"
 #include "interp_grid.h"
-#include "yac_init.h"
 #include "yac_finalize.h"
 #include "couple_config.h"
 
@@ -112,11 +111,11 @@ static void check_default_user_input_data() {
 /* ---------------------------------------------------------------------- */
 
 static struct user_input_data * user_input_data_new(
-  const char * xml_filename, const char * schema_filename) {
+  const char * xml_filename, const char * schema_filename, MPI_Comm comm) {
 
   struct user_input_data * input_data = xmalloc(1 * sizeof(*input_data));
   input_data->config =
-    yac_couple_config_new(xml_filename, schema_filename);
+    yac_couple_config_new(xml_filename, schema_filename, comm);
   input_data->points = NULL;
   input_data->num_points = 0;
   input_data->masks = NULL;
@@ -155,15 +154,15 @@ static void user_input_data_delete(struct user_input_data * input_data) {
 void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
                       MPI_Comm comm ) {
 
-  yac_init ( comm );
-
   if (default_user_input_data != NULL)
     yac_internal_abort_message(
       "ERROR(yac_cinit_comm): default user input data already defined",
       __FILE__, __LINE__);
 
+  yac_mpi_init(comm);
+
   default_user_input_data =
-    user_input_data_new(xml_filename, schema_filename);
+    user_input_data_new(xml_filename, schema_filename, comm);
 
   return;
 }
@@ -186,7 +185,6 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 static void yac_ccleanup_() {
 
   /* free memory */
-
   user_input_data_delete(default_user_input_data);
   default_user_input_data = NULL;
 }
@@ -314,7 +312,13 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 void yac_get_pair_rootcomm ( MPI_Fint *comm,
                              const char * comp_name1,
                              const char * comp_name2 ) {
-  *comm = MPI_Comm_c2f(yac_get_pair_rootcomm_ ( comp_name1, comp_name2 ));
+
+  check_default_user_input_data();
+
+  *comm =
+    MPI_Comm_c2f(
+      yac_get_pair_rootcomm_
+        (default_user_input_data->config, comp_name1, comp_name2));
 }
 
 /* c interface routine */
@@ -325,7 +329,9 @@ void yac_cget_pair_rootcomm ( MPI_Comm *comm,
 
   check_default_user_input_data();
 
-  *comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
+  *comm =
+    yac_get_pair_rootcomm_(
+      default_user_input_data->config, comp_name1, comp_name2);
 }
 
 /* ---------------------------------------------------------------------- */

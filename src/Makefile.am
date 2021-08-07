@@ -155,8 +155,6 @@ libyac_a_SOURCES =                              \
         yac_finalize.c                          \
         yac_finalize.h                          \
         yac_finterface.f90                      \
-        yac_init.c                              \
-        yac_init.h                              \
         yac_interface.c                         \
         yac_interface.h                         \
         yac_lapack_interface.c                  \

@@ -63,14 +63,10 @@ char * str_logical[2] = {"true", "false"};
 int main (void) {
 
   yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
-  yac_mpi_call(
-    MPI_Comm_dup(MPI_COMM_WORLD, &yac_mpi_comm_world), MPI_COMM_WORLD);
-  xt_initialize(yac_mpi_comm_world);
+  xt_initialize(MPI_COMM_WORLD);
   int rank, size;
-  yac_mpi_call(
-    MPI_Comm_rank(yac_mpi_comm_world, &rank), yac_mpi_comm_world);
-  yac_mpi_call(
-    MPI_Comm_size(yac_mpi_comm_world, &size), yac_mpi_comm_world);
+  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
 
   if (size != 9) {
 
@@ -98,7 +94,8 @@ int main (void) {
     MPI_Barrier(MPI_COMM_WORLD);
 
     struct yac_couple_config * config =
-      yac_couple_config_new(xml_config_filename, "coupling.xsd");
+      yac_couple_config_new(
+        xml_config_filename, "coupling.xsd", MPI_COMM_WORLD);
 
     char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
     char const * local_component_names[2];

@@ -81,10 +81,13 @@ struct yac_couple_config;
  * Constructor for the couple configuration
  * @param[in] xml_filename    coupling xml configuration
  * @param[in] schema_filename corresponding ml schema file
+ * @param[in] comm            MPI communicator that contains the processes of
+ *                            all components that will be registered with this
+ *                            coupling configuration
  * @return couple configuration
  */
 struct yac_couple_config * yac_couple_config_new(
-  const char * xml_filename, const char * schema_filename);
+  const char * xml_filename, const char * schema_filename, MPI_Comm comm);
 
 /**
  * Destructor for the couple configuration
@@ -182,11 +185,13 @@ void yac_setup_couple_config(struct yac_couple_config * config);
 /**
  * returns a communicator for communicating between pairs of components
  *
+ * @param[in]  config couple  configuration
  * @param[in]  comp_name1     name of first component
  * @param[in]  comp_name2     name of second component
  */
-MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
-                                  char const * comp_name2 );
+MPI_Comm yac_get_pair_rootcomm_(
+  struct yac_couple_config * couple_config,
+  char const * comp_name1, char const * comp_name2 );
 
 #endif // COUPLE_CONFIG_H
 

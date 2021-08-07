@@ -59,7 +59,6 @@
 #include "ensure_array_size.h"
 #include "core/core.h"
 
-MPI_Comm yac_mpi_comm_world = MPI_COMM_NULL;
 static int mpi_initialised_by_yac = 0;
 static int yaxt_initialised_by_yac = 0;
 static int * comm_buffer = NULL;
@@ -564,7 +563,7 @@ void yac_free_comm_buffers(
   else comm_buffer_in_use = 0;
 }
 
-void yac_mpi_init(MPI_Comm world_comm) {
+void yac_mpi_init(MPI_Comm comm) {
 
   int mpi_initialized;
   MPI_Initialized(&mpi_initialized);
@@ -572,15 +571,10 @@ void yac_mpi_init(MPI_Comm world_comm) {
   if (!mpi_initialized) {
     MPI_Init(NULL, NULL);
     mpi_initialised_by_yac = 1;
-    world_comm = MPI_COMM_WORLD;
   }
 
-  yac_mpi_call(
-    MPI_Comm_dup(world_comm, &yac_mpi_comm_world), world_comm);
-  Yac_set_default_comm(yac_mpi_comm_world);
-
   if (!xt_initialized() || xt_finalized()) {
-    xt_initialize(yac_mpi_comm_world);
+    xt_initialize(comm);
     yaxt_initialised_by_yac = 1;
   }
 }
@@ -598,8 +592,6 @@ void yac_mpi_cleanup() {
     xt_finalize();
     yaxt_initialised_by_yac = 0;
   }
-  if (yac_mpi_comm_world != MPI_COMM_NULL)
-    yac_mpi_call(MPI_Comm_free(&yac_mpi_comm_world), MPI_COMM_WORLD);
 }
 
 void yac_mpi_finalize() {

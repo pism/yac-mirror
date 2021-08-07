@@ -54,8 +54,6 @@
 #include <mpi.h>
 #include "utils.h"
 
-extern MPI_Comm yac_mpi_comm_world;
-
 struct yac_group_comm {
   int start;
   int size;
