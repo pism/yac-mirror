@@ -195,7 +195,6 @@ int main (void) {
           // PUT_ERR("ERROR: interpolation was not correctly reused\n");
 
     yac_couple_config_delete(config);
-    yac_components_reset();
   }
 
   xt_finalize();

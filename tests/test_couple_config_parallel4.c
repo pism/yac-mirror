@@ -97,7 +97,6 @@ int main (void) {
     if (rank >= 3) check_comm(config, 1, 2, 6);
 
     yac_couple_config_delete(config);
-    yac_components_reset();
   }
 
   { // two components sharing all processes
@@ -111,7 +110,6 @@ int main (void) {
     check_comm(config, 0, 1, 9);
 
     yac_couple_config_delete(config);
-    yac_components_reset();
   }
 
   { // three components one is defined on all processes, the other two are
@@ -146,7 +144,6 @@ int main (void) {
     if ((rank < 3) || (rank >= 6)) check_comm(config, 1, 2, 6);
 
     yac_couple_config_delete(config);
-    yac_components_reset();
   }
 
   { // three components, one having its one processes, the other two sharing
@@ -174,7 +171,6 @@ int main (void) {
     if (rank >= 3) check_comm(config, 1, 2, 6);
 
     yac_couple_config_delete(config);
-    yac_components_reset();
   }
 
   xt_finalize();

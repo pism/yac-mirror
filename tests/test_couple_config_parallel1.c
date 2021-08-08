@@ -85,7 +85,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
 
     { // first two process define component comp_1 and last defines comp_2
@@ -130,7 +129,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -182,7 +180,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -239,7 +236,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -289,7 +285,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -331,7 +326,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -395,7 +389,6 @@ int main (void) {
       }
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -469,7 +462,6 @@ int main (void) {
       }
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -520,7 +512,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
     }
   }
 
@@ -629,7 +620,6 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
-      yac_components_reset();
       if (rank == 0) unlink(weight_file_name);
     }
   }

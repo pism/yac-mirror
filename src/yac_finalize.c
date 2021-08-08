@@ -49,13 +49,11 @@
 
 #include <stdio.h>
 #include "yac_interface.h"
-#include "component.h"
 #include "yac_mpi.h"
 #include "utils.h"
 
 static void yac_cleanup_ () {
 
-  yac_components_reset();
   yac_free_pointer_unique_lookup();
 }
 

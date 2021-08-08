@@ -463,5 +463,4 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   yac_setup_couple_config(config);
 
   yac_couple_config_delete(config);
-  yac_components_reset();
 }

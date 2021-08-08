@@ -55,13 +55,21 @@
 #include "grid.h"
 #include "xml/config_xml.h"
 
+struct yac_component_config;
 struct component;
 
-struct component * yac_component_new(
-  struct config_xml * xml, char const * name, MPI_Comm comm);
-void yac_components_new(
-  struct config_xml * xml, char const ** names, unsigned num_names,
-  struct component ** comps, MPI_Comm comm);
+struct yac_component_config * yac_component_config_new(
+  struct config_xml * xml, char const ** names, size_t num_names,
+  MPI_Comm comm);
+void yac_component_config_delete();
+
+struct component ** yac_component_config_get_components(
+  struct yac_component_config * comp_config);
+size_t yac_component_config_get_num_components(
+  struct yac_component_config * comp_config);
+MPI_Comm yac_component_config_get_pair_rootcomm(
+  struct yac_component_config * comp_config,
+  const char * comp_name1, const char * comp_name2);
 
 const char * yac_component_get_name(struct component * component);
 unsigned int yac_component_get_global_id(struct component * comp);
@@ -69,12 +77,6 @@ MPI_Comm yac_component_get_communicator(struct component * comp);
 unsigned yac_component_get_io_proc_step(struct component * comp);
 void yac_component_set_io_proc_step(struct component * comp,
                                     unsigned io_proc_step);
-MPI_Comm yac_component_get_pair_rootcomm(
-  const char * comp_name1, const char * comp_name2, MPI_Comm comm);
-
-void yac_component_delete(struct component * component);
-
-void yac_components_reset();
 
 #endif
 
