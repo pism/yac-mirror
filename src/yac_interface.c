@@ -212,7 +212,10 @@ void yac_cfinalize () {
 
   /* cleanup close MPI */
 
-  if (user_input_data_count == 0) yac_mpi_finalize();
+  if (user_input_data_count == 0) {
+    yac_mpi_finalize();
+    yac_free_pointer_unique_lookup();
+  }
 
   return;
 }
