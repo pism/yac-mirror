@@ -64,6 +64,7 @@ static int yaxt_initialised_by_yac = 0;
 static int * comm_buffer = NULL;
 static size_t comm_buffer_array_size = 0;
 static int comm_buffer_in_use = 0;
+static int init_count = 0;
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 void yac_mpi_error(int error_code, MPI_Comm comm) {
@@ -565,33 +566,47 @@ void yac_free_comm_buffers(
 
 void yac_mpi_init(MPI_Comm comm) {
 
-  int mpi_initialized;
-  MPI_Initialized(&mpi_initialized);
+  if (init_count == 0) {
+    int mpi_initialized;
+    MPI_Initialized(&mpi_initialized);
 
-  if (!mpi_initialized) {
-    MPI_Init(NULL, NULL);
-    mpi_initialised_by_yac = 1;
-  }
+    if (!mpi_initialized) {
+      MPI_Init(NULL, NULL);
+      mpi_initialised_by_yac = 1;
+    }
 
-  if (!xt_initialized() || xt_finalized()) {
-    xt_initialize(comm);
-    yaxt_initialised_by_yac = 1;
+    if (!xt_initialized() || xt_finalized()) {
+      xt_initialize(comm);
+      yaxt_initialised_by_yac = 1;
+    }
+  } else {
+
+    if (yaxt_initialised_by_yac)
+      yac_internal_abort_message(
+        "ERROR(yac_mpi_init): YAXT was initialised by YAC. \n"
+        "In case there are multiple instances of YAC in parallel, the user has "
+        "to initialise YAXT such that it is available on all processes that "
+        "use YAC.", __FILE__, __LINE__);
   }
+  init_count++;
 }
 
 void yac_mpi_cleanup() {
 
-  if (comm_buffer_in_use)
-    yac_internal_abort_message(
-      "ERROR(yac_mpi_finalize): comm_buffer still in use\n",
-      __FILE__, __LINE__);
-  free(comm_buffer);
-  comm_buffer = NULL;
-  comm_buffer_array_size = 0;
-  if (yaxt_initialised_by_yac) {
-    xt_finalize();
-    yaxt_initialised_by_yac = 0;
+  if (init_count == 1) {
+    if (comm_buffer_in_use)
+      yac_internal_abort_message(
+        "ERROR(yac_mpi_finalize): comm_buffer still in use\n",
+        __FILE__, __LINE__);
+    free(comm_buffer);
+    comm_buffer = NULL;
+    comm_buffer_array_size = 0;
+    if (yaxt_initialised_by_yac) {
+      xt_finalize();
+      yaxt_initialised_by_yac = 0;
+    }
   }
+  init_count--;
 }
 
 void yac_mpi_finalize() {

@@ -62,7 +62,6 @@
 #include "utils.h"
 #include "version.h"
 #include "interp_grid.h"
-#include "yac_finalize.h"
 #include "couple_config.h"
 
 int const YAC_LOCATION_CELL = CELL;
@@ -187,6 +186,7 @@ static void yac_ccleanup_() {
   /* free memory */
   user_input_data_delete(default_user_input_data);
   default_user_input_data = NULL;
+
 }
 
 void yac_ccleanup () {
@@ -195,9 +195,9 @@ void yac_ccleanup () {
 
   yac_ccleanup_();
 
-  /* cleanup internals */
+  /* cleanup mpi */
 
-  yac_cleanup();
+  yac_mpi_cleanup();
 
   return;
 }
@@ -210,9 +210,9 @@ void yac_cfinalize () {
 
   yac_ccleanup_();
 
-  /* cleanup internals and close MPI */
+  /* cleanup close MPI */
 
-  if (user_input_data_count == 0) yac_finalize();
+  if (user_input_data_count == 0) yac_mpi_finalize();
 
   return;
 }
