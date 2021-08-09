@@ -61,40 +61,6 @@ typedef double(*coordinate_pointer)[3];
 typedef double const (* const const_coordinate_pointer)[3] ;
 
 /**
- * gives a unique index for a given pointer
- * @param[in] pointer
- * @return unique value associated to pointer
- * @see unique_id_to_pointer
- */
-unsigned yac_pointer_to_unique_id(void * pointer);
-
-/**
- * gives the pointer that is associated to the given id
- * @param[in] id unique index previously returned by pointer_to_unique_id
- * @return pointer the is associated to the given id \n NULL if the id is invalid
- */
-void * yac_unique_id_to_pointer(unsigned id);
-
-/**
- * gives the unique index associated with pointer
- * @param[in] pointer
- * @return unique value associated to pointer
- * @remark the pointer has to have been registers using
- *         \ref yac_pointer_to_unique_id, otherwise this routine returns
- *         UINT_MAX
- */
-unsigned yac_lookup_pointer(void const * pointer);
-
-/**
- * frees all memory used for the pointer/unique_id conversion
- * \remarks this should only be called after the last call to 
- *          \ref yac_pointer_to_unique_id and \ref yac_unique_id_to_pointer, because afterwards
- *          \ref yac_unique_id_to_pointer will not be able to return the respective pointers
- *          for previously valid unique ids
- */
-void yac_free_pointer_unique_lookup();
-
-/**
  * prints a short error message and info from where it was called
  * followed by an exit. 
  */

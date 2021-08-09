@@ -50,45 +50,6 @@
 
 #include "utils.h"
 
-static void ** pointer_lookup_table = NULL;
-static unsigned pointer_lookup_table_size = 0;
-
-unsigned yac_pointer_to_unique_id(void * pointer) {
-
-   pointer_lookup_table = (void **)xrealloc (pointer_lookup_table,
-      ++pointer_lookup_table_size * sizeof(pointer_lookup_table[0]));
-
-   pointer_lookup_table[pointer_lookup_table_size-1] = pointer;
-
-   return pointer_lookup_table_size - 1;
-}
-
-void * yac_unique_id_to_pointer(unsigned id) {
-
-   if (id < pointer_lookup_table_size)
-      return pointer_lookup_table[id];
-   else {
-      yac_internal_abort_message(
-        "ERROR(yac_unique_id_to_pointer): invalid id", __FILE__, __LINE__);
-      return NULL;
-   }
-}
-
-unsigned yac_lookup_pointer(void const * pointer) {
-
-  for (unsigned i = 0; i < pointer_lookup_table_size; ++i)
-    if (pointer_lookup_table[i] == pointer)
-      return i;
-  return UINT_MAX;
-}
-
-void yac_free_pointer_unique_lookup() {
-
-  free(pointer_lookup_table);
-  pointer_lookup_table = NULL;
-  pointer_lookup_table_size = 0;
-}
-
 void yac_internal_abort_message(
   const char * text, const char * file, int line) {
 
