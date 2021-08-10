@@ -75,9 +75,23 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] xml_filename    coupling xml configuration
      @param[in] schema_filename corresponding ml schema file
+     @remark this call initialises the default YAC instance
+     @remark this call is collective for all processes in MPI_COMM_WORLD
 */
     void yac_cinit ( const char * xml_filename,
                      const char * schema_filename );
+
+/** Elementary initialisation of the whole system
+
+     @param[in]  xml_filename    coupling xml configuration
+     @param[in]  schema_filename corresponding ml schema file
+     @param[out] yac_instance_id id of the YAC instance initialised by
+                                 this call
+     @remark this call is collective for all processes in MPI_COMM_WORLD
+*/
+    void yac_cinit_instance ( const char * xml_filename,
+                              const char * schema_filename,
+                              int * yac_instance_id );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI world communicator
@@ -85,60 +99,144 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] xml_filename    coupling xml configuration
      @param[in] schema_filename corresponding ml schema file
      @param[in] comm            MPI world communicator
+     @remark this call initialises the default YAC instance
+     @remark the MPI communicator provided to this routine has to contain
+             all processes that will take part in the coupling
+     @remark this call is collective for all processes in comm
 */
     void yac_cinit_comm ( const char * xml_filename,
                           const char * schema_filename,
                           MPI_Comm comm );
+
+/** Elementary initialisation of the whole system using a user-provided
+ *  MPI world communicator
+
+     @param[in]  xml_filename    coupling xml configuration
+     @param[in]  schema_filename corresponding ml schema file
+     @param[in]  comm            MPI world communicator
+     @param[out] yac_instance_id id of the YAC instance initialised by
+                                 this call
+     @remark in case the user has multiple YAC instances in parallel, he has
+             to initialise YAXT himself
+*/
+    void yac_cinit_comm_instance ( const char * xml_filename,
+                                   const char * schema_filename,
+                                   MPI_Comm comm, int * yac_instance_id );
 
 /* -------------------------------------------------------------------------------- */
 
 /** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see \ref CRestart)
      @remark In case the user initialised yaxt himself, he has to finalise it after
              yac_ccleanup in order to be able to call yac_cinit again.
+     @remark cleans up default YAC instance
 */
      void yac_ccleanup ();
 
+/** Clean-up YAC (same as yac_cfinalize_instance but without MPI_Finalize;
+ *  see \ref CRestart)
+     @param[in] yac_instance_id id of the YAC instance to be cleaned up
+     @remark In case the user initialised yaxt himself, he has to finalise it after
+             yac_ccleanup in order to be able to call yac_cinit again.
+*/
+     void yac_ccleanup_instance ( int yac_instance_id );
+
 /* -------------------------------------------------------------------------------- */
 
-/** Finalisation
-
+/** Cleans up default YAC instance (if available) and finales MPI,
+ *  if it was initialised by YAC
 */
      void yac_cfinalize ();
 
+/** Cleans up provided YAC instance and finales MPI,
+ *  if it was initialised by YAC
+*/
+     void yac_cfinalize_instance ();
+
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of job start and end datetime
+/** Definition of job start and end datetime for the default YAC instance
 
-     @param[in] start_datetime   - calendar job start datetime
-     @param[in] end_datetime     - calendar job end datetime
+     @param[in] start_datetime calendar job start datetime
+     @param[in] end_datetime   calendar job end datetime
  */
 
      void yac_cdef_datetime ( const char * start_datetime,
                               const char * end_datetime );
 
+/** Definition of job start and end datetime
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] start_datetime  calendar job start datetime
+     @param[in] end_datetime    calendar job end datetime
+ */
+
+     void yac_cdef_datetime_instance ( int yac_instance_id,
+                                       const char * start_datetime,
+                                       const char * end_datetime );
+
 /* -------------------------------------------------------------------------------- */
 
-/** Elementary definition of the component.
+/** Elementary definition of the component for the default YAC instance
 
-     @param[in] comp_name   - name of the component
-     @param[in] comp_id     - component Id
+     @param[in] comp_name name of the component
+     @param[in] comp_id   component Id
+     @remark this call is collective for all processes that initialised the
+             default YAC instance
+     @remark components can only be defined once in the initialisation phase of
+             a YAC instance
 */
 
      void yac_cdef_comp ( const char * comp_name,
                           int * comp_id );
 
-/* -------------------------------------------------------------------------------- */
-
 /** Elementary definition of the component.
 
-     @param[in] comp_names   - names of the components
-     @param[in] num_comps    - number of components
-     @param[in] comp_ids     - component Id's
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] comp_name name of the component
+     @param[in] comp_id   component Id
+     @remark this call is collective for all processes that initialised the
+             provided YAC instance
+     @remark components can only be defined once in the initialisation phase of
+             a YAC instance
+*/
+
+     void yac_cdef_comp_instance ( int yac_instance_id,
+                                   const char * comp_name,
+                                   int * comp_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Elementary definition of the components for the default YAC instance
+
+     @param[in] comp_names names of the components
+     @param[in] num_comps  number of components
+     @param[in] comp_ids   component Id's
+     @remark this call is collective for all processes that initialised the
+             default YAC instance
+     @remark components can only be defined once in the initialisation phase of
+             a YAC instance
 */
 
      void yac_cdef_comps ( const char ** comp_names,
                            int num_comps,
                            int * comp_ids );
+
+/** Elementary definition of the components.
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] comp_names names of the components
+     @param[in] num_comps  number of components
+     @param[in] comp_ids   component Id's
+     @remark this call is collective for all processes that initialised the
+             provided YAC instance
+     @remark components can only be defined once in the initialisation phase of
+             a YAC instance
+*/
+
+     void yac_cdef_comps_instance ( int yac_instance_id,
+                                    const char ** comp_names,
+                                    int num_comps,
+                                    int * comp_ids );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -172,39 +270,46 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] local_communicator - returned local communicator
 
 */
-     void yac_get_localcomm ( MPI_Fint *local_communicator,
-                              int comp_id );
-
      void yac_cget_localcomm ( MPI_Comm *local_communicator,
                                int comp_id );
 
 /* -------------------------------------------------------------------------------- */
 
-/** Providing a MPI communicator for communication between the component root processes
+/** Providing a MPI communicator for communication between the component
+ *  root processes
 
-     @param[in] local_communicator - returned local communicator
-     @param[in] comp_name1  - name of the first component
-     @param[in] comp_name2  - name of the second component
-
+     @param[in] local_communicator returned local communicator
+     @param[in] comp_name1         name of the first component
+     @param[in] comp_name2         name of the second component
+     @remark the components have to defined in the default YAC instance
 */
-     void yac_get_pair_rootcomm ( MPI_Fint *local_communicator,
-                                  const char * comp_name1,
-                                  const char * comp_name2 );
-
      void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
                                    const char * comp_name1,
                                    const char * comp_name2 );
+
+/** Providing a MPI communicator for communication between the component
+ *  root processes
+
+     @param[in] yac_instance_id    id of the YAC instance
+     @param[in] local_communicator returned local communicator
+     @param[in] comp_name1         name of the first component
+     @param[in] comp_name2         name of the second component
+*/
+     void yac_cget_pair_rootcomm_instance ( int yac_instance_id,
+                                            MPI_Comm *local_communicator,
+                                            const char * comp_name1,
+                                            const char * comp_name2 );
 
 /* -------------------------------------------------------------------------------- */
 
 /** Definition of a set of points for 2D regular grids.
 
-     @param[in] grid_id      - handle to the grid struct (returned from yac_cdef_grid)
-     @param[in] nbr_points   - number of points
-     @param[in] location     - location of points [edge|vertex|center]
-     @param[in] x_points     - array of point longitudes
-     @param[in] y_points     - array of point latitudes
-     @param[in] point_id     - returned handle to the points struct
+     @param[in] grid_id    handle to the grid struct (returned from yac_cdef_grid)
+     @param[in] nbr_points number of points
+     @param[in] location   location of points [edge|vertex|center]
+     @param[in] x_points   array of point longitudes
+     @param[in] y_points   array of point latitudes
+     @param[in] point_id   returned handle to the points struct
 */
 
      void yac_cdef_points_reg2d ( int const grid_id,
@@ -218,12 +323,12 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of a set of points for 2D unstructured grids.
 
-     @param[in] grid_id      - handle to the grid struct (returned from yac_cdef_grid)
-     @param[in] nbr_points   - number of points
-     @param[in] location     - location of points [edge|vertex|center]
-     @param[in] x_points     - array of point longitudes
-     @param[in] y_points     - array of point latitudes
-     @param[in] point_id     - returned handle to the points struct
+     @param[in] grid_id    handle to the grid struct (returned from yac_cdef_grid)
+     @param[in] nbr_points number of points
+     @param[in] location   location of points [edge|vertex|center]
+     @param[in] x_points   array of point longitudes
+     @param[in] y_points   array of point latitudes
+     @param[in] point_id   returned handle to the points struct
 */
 
      void yac_cdef_points_unstruct ( int const grid_id,
@@ -235,14 +340,14 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of a 2d regular grid.
+/** Definition of a 2d regular grid for the default YAC instance.
 
-     @param[in]  grid_name           name of the grid
-     @param[in]  nbr_vertices        2d array containing the number of vertices in each dimension
-     @param[in]  cyclic              2d array containing information about cyclic behaviour in each dimension
-     @param[in]  x_vertices          array of vertex longitudes
-     @param[in]  y_vertices          array of vertex latitudes
-     @param[out] grid_id             id of generated grid
+     @param[in]  grid_name    name of the grid
+     @param[in]  nbr_vertices 2d array containing the number of vertices in each dimension
+     @param[in]  cyclic       2d array containing information about cyclic behaviour in each dimension
+     @param[in]  x_vertices   array of vertex longitudes
+     @param[in]  y_vertices   array of vertex latitudes
+     @param[out] grid_id      id of generated grid
      @remark on the local order of edges:
              generate for each edge a tuple containing the local indices of the
              adjacent vertices (lowest index first) and sort this list by the
@@ -255,9 +360,31 @@ extern int const YAC_LOCATION_EDGE;
                                 double *y_vertices,
                                 int *grid_id);
 
+/** Definition of a 2d regular grid.
+
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  grid_name       name of the grid
+     @param[in]  nbr_vertices    2d array containing the number of vertices in each dimension
+     @param[in]  cyclic          2d array containing information about cyclic behaviour in each dimension
+     @param[in]  x_vertices      array of vertex longitudes
+     @param[in]  y_vertices      array of vertex latitudes
+     @param[out] grid_id         id of generated grid
+     @remark on the local order of edges:
+             generate for each edge a tuple containing the local indices of the
+             adjacent vertices (lowest index first) and sort this list by the
+             vertex indices; this gives the the local order of edges
+*/
+     void yac_cdef_grid_reg2d_instance ( int yac_instance_id,
+                                         const char * grid_name,
+                                         int nbr_vertices[2],
+                                         int cyclic[2],
+                                         double *x_vertices,
+                                         double *y_vertices,
+                                         int *grid_id);
+
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of an unstructured grid.
+/** Definition of an unstructured grid for the default YAC instance.
 
      @param[in]  grid_name             name of the grid
      @param[in]  nbr_vertices          number of vertices
@@ -267,7 +394,7 @@ extern int const YAC_LOCATION_EDGE;
      @param[in]  y_vertices            array of vertex latitudes
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-     @param[out] grid_id             id of generated grid
+     @param[out] grid_id               id of generated grid
 */
      void yac_cdef_grid_unstruct ( const char * grid_name,
                                    int nbr_vertices,
@@ -277,6 +404,29 @@ extern int const YAC_LOCATION_EDGE;
                                    double *y_vertices,
                                    int *cell_to_vertex,
                                    int *grid_id);
+
+/** Definition of an unstructured grid.
+
+     @param[in]  yac_instance_id       id of the YAC instance
+     @param[in]  grid_name             name of the grid
+     @param[in]  nbr_vertices          number of vertices
+     @param[in]  nbr_cells             number of cells
+     @param[in]  num_vertices_per_cell array containing the number of vertices for each cell
+     @param[in]  x_vertices            array of vertex longitudes
+     @param[in]  y_vertices            array of vertex latitudes
+     @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
+                                       (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+     @param[out] grid_id               id of generated grid
+*/
+     void yac_cdef_grid_unstruct_instance ( int yac_instance_id,
+                                            const char * grid_name,
+                                            int nbr_vertices,
+                                            int nbr_cells,
+                                            int *num_vertices_per_cell,
+                                            double *x_vertices,
+                                            double *y_vertices,
+                                            int *cell_to_vertex,
+                                            int *grid_id);
 
 /* -------------------------------------------------------------------------------- */
 
@@ -555,26 +705,49 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
-/** End of the definition phase, invocation of the search
+/** End of the definition phase for the default YAC instance,
+ *  invocation of the search
 
-     @param[in] ierror returned error
+     @param[out] ierror returned error
 */
 
 void yac_csearch ( int * ierror );
+
+/** End of the definition phase, invocation of the search
+
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[out] ierror          returned error
+*/
+
+void yac_csearch_instance ( int yac_instance_id, int * ierror );
 
 /* --------------------------------------------------------------------------------
            query routines
    -------------------------------------------------------------------------------- */
 
-/** query routine for the start datetime of the job
+/** query routine for the start datetime of the job of the default YAC instance
 */
 
 char * yac_get_start_datetime ();
 
-/** query routine for the end datetime of the job
+/** query routine for the start datetime of the job
+
+     @param[in] yac_instance_id id of the YAC instance
+*/
+
+char * yac_get_start_datetime_instance ( int yac_instance_id );
+
+/** query routine for the end datetime of the job of the default YAC instance
 */
 
 char * yac_get_end_datetime ();
+
+/** query routine for the end datetime of the job
+
+     @param[in] yac_instance_id id of the YAC instance
+*/
+
+char * yac_get_end_datetime_instance ( int yac_instance_id );
 
 /** query routine for the yac version
 */
@@ -583,7 +756,8 @@ char * yac_cget_version ();
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routine for number of coupling fields defined
+/** query routine for number of coupling fields defined of the default YAC
+ *  instance
 
      @param[in] nbr_fields         - number of fields defined on the calling process
 
@@ -591,34 +765,71 @@ char * yac_cget_version ();
 
 void yac_cget_nbr_fields ( int *nbr_fields );
 
+/** query routine for number of coupling fields defined
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] nbr_fields      number of fields defined on the calling process
+
+*/
+
+void yac_cget_nbr_fields_instance ( int yac_instance_id, int *nbr_fields );
+
 /* -------------------------------------------------------------------------------- */
 
-/** query routine to get the list of field IDs for defined fields
+/** query routine to get the list of field IDs for defined fields of the
+ *  default YAC instance
 
-     @param[in] nbr_fields         - number of fields defined on the calling process
-     @param[in] field_ids          - list of delivered field IDs
+     @param[in] nbr_fields number of fields defined on the calling process
+     @param[in] field_ids  list of delivered field IDs
 
 */
 
 void yac_cget_field_ids ( int nbr_fields, int *field_ids );
 
+/** query routine to get the list of field IDs for defined fields
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] nbr_fields number of fields defined on the calling process
+     @param[in] field_ids  list of delivered field IDs
+
+*/
+
+void yac_cget_field_ids_instance ( int yac_instance_id,
+                                   int nbr_fields,
+                                   int * field_ids );
+
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get the field name for a given ID
+/** query routine to get the field name for a given ID of the default YAC
+ *  instance
 
-     @param[in] field_name         - field name that has been given to yac_cdef_field
-     @param[in] field_id           - ID as it has been provided by yac_cdef_field
+     @param[in] field_name field name that has been given to yac_cdef_field
+     @param[in] field_id   ID as it has been provided by yac_cdef_field
 
 */
 
 void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
 
+/** query routine to get the field name for a given ID of the default YAC
+ *  instance
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name that has been given to yac_cdef_field
+     @param[in] field_id        ID as it has been provided by yac_cdef_field
+
+*/
+
+void yac_cget_field_id_from_name_instance ( int yac_instance_id,
+                                            const char *field_name,
+                                            int *field_id );
+
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get the field name for a given ID
+/** query routine to get the field name for a given ID of the default YAC
+ *  instance
 
-     @param[in] field_id           - ID as provided by yac_cdef_field
-     @param[in] field_name         - field name that has been given to yac_cdef_field
+     @param[in] field_id   ID as provided by yac_cdef_field
+     @param[in] field_name field name that has been given to yac_cdef_field
 
 */
 
@@ -627,13 +838,30 @@ void yac_cget_field_name_from_id ( int field_id, char *field_name );
 /* ---------------------------------------------------------------------- */
 
 /** query routine to get the requested send/recv operation for a given field ID
+ *  of the default YAC instance
 
-     @param[in] field_name         - field name as provided by yac_cdef_field
-     @param[in] role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] field_name field name as provided by yac_cdef_field
+     @param[in] role       NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @remark the role is set by the call to \ref yac_csearch or
+             \ref yac_csearch_instance
 
 */
 
 void yac_cget_role_of_field_by_name ( char * field_name, int *role );
+
+/** query routine to get the requested send/recv operation for a given field ID
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name as provided by yac_cdef_field
+     @param[in] role            NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @remark the role is set by the call to \ref yac_csearch or
+             \ref yac_csearch_instance
+
+*/
+
+void yac_cget_role_of_field_by_name_instance ( int yac_instance_id,
+                                               char * field_name,
+                                               int *role );
 
 /* ---------------------------------------------------------------------- */
 
@@ -648,22 +876,35 @@ void yac_cget_role_of_field_by_id ( int field_id, int *role );
 
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get coupling interval for a given field name
+/** query routine to get coupling interval for a given field name of the default
+ *  YAC instance
 
-     @param[in] field_name         - field name as set in yac_cdef_field
-     @param[in] timestep_string    - coupling time step as iso8601 string
+     @param[in] field_name      field name as set in yac_cdef_field
+     @param[in] timestep_string coupling time step as iso8601 string
 
 */
 
 void yac_cget_coupling_timestep_name ( const char * field_name,
                                        char *timestep_string );
 
+/** query routine to get coupling interval for a given field name
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name as set in yac_cdef_field
+     @param[in] timestep_string coupling time step as iso8601 string
+
+*/
+
+void yac_cget_coupling_timestep_name_instance ( int yac_instance_id,
+                                                const char * field_name,
+                                                char *timestep_string );
+
 /* ---------------------------------------------------------------------- */
 
 /** query routine to get coupling interval for a given field id
 
-     @param[in] field_id           - field ID (as representative for a field name)
-     @param[in] timestep_string    - coupling time step as iso8601 string
+     @param[in] field_id        field ID (as representative for a field name)
+     @param[in] timestep_string coupling time step as iso8601 string
 
 */
 
@@ -672,15 +913,28 @@ void yac_cget_coupling_timestep_id ( const int field_id,
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routine to get model time step for a given field name
+/** query routine to get model time step for a given field name of the default
+ *  YAC instance
 
-     @param[in] field_name         - field name as set in yac_cdef_field
-     @param[in] timestep_string    - model time step as iso8601 string
+     @param[in] field_name      field name as set in yac_cdef_field
+     @param[in] timestep_string model time step as iso8601 string
 
 */
 
 void yac_cget_model_timestep_name ( const char * field_name,
                                     char *timestep_string );
+
+/** query routine to get model time step for a given field name
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name as set in yac_cdef_field
+     @param[in] timestep_string model time step as iso8601 string
+
+*/
+
+void yac_cget_model_timestep_name_instance ( int yac_instance_id,
+                                             const char * field_name,
+                                             char *timestep_string );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -730,8 +984,7 @@ void yac_redirstdout ( const char *filestem, int lenstr,
 
 */
 
-size_t yac_get_grid_size ( int location,
-                           int grid_id );
+size_t yac_get_grid_size ( int location, int grid_id );
 
 /* -------------------------------------------------------------------------------- */
 

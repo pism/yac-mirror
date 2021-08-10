@@ -1,43 +1,61 @@
 /**
  * \page finterface The Fortran interface (yac_finterface.f90 and mo_yac_finterface.f90)
    \tableofcontents
-   - \ref yac_finit
-   - \ref yac_finit_comm
-   - \ref yac_fdef_comp
-   - \ref yac_fdef_comps
-   - \ref yac_fdef_datetime
-   - \ref yac_fget_localcomm
-   - \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
-   - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
-   - \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"
-   - \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_coremask (*)"
-   - \ref yac_fset_global_index
-   - \ref yac_fdef_field
-   - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
-   - \ref yac_fdef_field_mask
-   - \ref yac_fget_nbr_fields
-   - \ref yac_fget_field_ids
-   - \ref yac_fsearch
-   - \ref mo_yac_finterface::yac_fput "yac_fput (*)"
-   - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
-   - \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
-   - \ref yac_cget_pair_rootcomm
-   - \ref yac_fcleanup
-   - \ref yac_ffinalize
-   - \ref yac_fget_nbr_fields
-   - \ref yac_fget_field_ids
-   - \ref yac_fget_field_id_from_name
-   - \ref yac_fget_field_name_from_id
-   - \ref yac_fget_role_of_field_by_id
-   - \ref yac_fget_role_of_field_by_name
-   - \ref yac_fget_coupling_timestep_id
-   - \ref yac_fget_coupling_timestep_name
-   - \ref yac_fget_model_timestep_id
-   - \ref yac_fget_model_timestep_name
-   - \ref yac_fget_pair_rootcomm
-   - \ref yac_redirstdout
-   - \ref yac_abort_message
-   
+
+Initialisation
+
+- \ref mo_yac_finterface::yac_finit "yac_finit (*)"
+- \ref mo_yac_finterface::yac_finit_comm "yac_finit_comm (*)"
+- \ref yac_fget_localcomm
+- \ref mo_yac_finterface::yac_fget_pair_rootcomm "yac_fget_pair_rootcomm (*)"
+
+Definition
+
+- \ref mo_yac_finterface::yac_fdef_datetime "yac_fdef_datetime (*)"
+- \ref mo_yac_finterface::yac_fdef_comp "yac_fdef_comp (*)"
+- \ref mo_yac_finterface::yac_fdef_comps "yac_fdef_comps (*)"
+- \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
+- \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
+- \ref yac_fset_global_index
+- \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"
+- \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"
+- \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
+- \ref yac_fdef_field
+- \ref yac_fdef_field_mask
+
+End of definition and search
+
+- \ref mo_yac_finterface::yac_fsearch "yac_fsearch (*)"
+
+Data exchange
+
+- \ref mo_yac_finterface::yac_fput "yac_fput (*)"
+- \ref mo_yac_finterface::yac_fget "yac_fget (*)"
+- \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
+
+Finalisation
+
+- \ref mo_yac_finterface::yac_fcleanup "yac_fcleanup (*)"
+- \ref mo_yac_finterface::yac_ffinalize "yac_ffinalize (*)"
+
+Query routines
+
+- \ref mo_yac_finterface::yac_fget_field_ids "yac_fget_field_ids (*)"
+- \ref mo_yac_finterface::yac_fget_nbr_fields "yac_fget_nbr_fields (*)"
+- \ref mo_yac_finterface::yac_fget_field_id_from_name "yac_fget_field_id_from_name (*)"
+- \ref yac_fget_field_name_from_id
+
+- \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"
+- \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"
+- \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
+
+Auxillary routines
+
+- \ref yac_fget_comp_io_proc_step
+- \ref yac_fset_comp_io_proc_step
+- \ref yac_fget_version
+- \ref yac_abort_message
+- \ref yac_redirstdout
 
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.f90 for details.
 

@@ -165,7 +165,6 @@ int main (void) {
      yac_event_delete ( events[i] );
 
   freeCalendar();
-  yac_free_pointer_unique_lookup();
 
   return TEST_EXIT_CODE;
 }

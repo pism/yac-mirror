@@ -1767,7 +1767,7 @@ void yac_setup_couple_config(struct yac_couple_config * config) {
   generate_interpolations(config);
 }
 
-MPI_Comm yac_get_pair_rootcomm_(
+MPI_Comm yac_couple_config_get_pair_rootcomm(
   struct yac_couple_config * config,
   char const * comp_name1, char const * comp_name2) {
 

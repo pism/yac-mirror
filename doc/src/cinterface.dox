@@ -1,41 +1,93 @@
 /**
  * \page cinterface The C interface (yac_interface.h)
    \tableofcontents
-   - \ref yac_cinit
-   - \ref yac_cinit_comm
-   - \ref yac_cdef_comp
-   - \ref yac_cdef_comps
-   - \ref yac_cdef_datetime
-   - \ref yac_cget_localcomm
-   - \ref yac_cdef_grid_reg2d
-   - \ref yac_cdef_grid_unstruct
-   - \ref yac_cdef_points_reg2d
-   - \ref yac_cdef_points_unstruct
-   - \ref yac_cset_mask
-   - \ref yac_cset_core_mask
-   - \ref yac_cset_global_index
-   - \ref yac_cdef_field
-   - \ref yac_cdef_mask
-   - \ref yac_cdef_field_mask
-   - \ref yac_csearch
-   - \ref yac_cput
-   - \ref yac_cget
-   - \ref yac_cexchange
-   - \ref yac_ccleanup
-   - \ref yac_cfinalize
-   - \ref yac_cget_nbr_fields
-   - \ref yac_cget_field_ids
-   - \ref yac_cget_field_id_from_name
-   - \ref yac_cget_field_name_from_id
-   - \ref yac_cget_role_of_field_by_id
-   - \ref yac_cget_role_of_field_by_name
-   - \ref yac_cget_coupling_timestep_id
-   - \ref yac_cget_coupling_timestep_name
-   - \ref yac_cget_model_timestep_id
-   - \ref yac_cget_model_timestep_name
-   - \ref yac_cget_pair_rootcomm
-   - \ref yac_redirstdout
-   - \ref yac_abort_message
+
+Initialisation
+
+- \ref yac_cinit
+- \ref yac_cinit_instance
+- \ref yac_cinit_comm
+- \ref yac_cinit_comm_instance
+- \ref yac_cget_localcomm
+- \ref yac_cget_pair_rootcomm
+- \ref yac_cget_pair_rootcomm_instance
+
+Definition
+
+- \ref yac_cdef_comp
+- \ref yac_cdef_comp_instance
+- \ref yac_cdef_comps
+- \ref yac_cdef_comps_instance
+- \ref yac_cdef_datetime
+- \ref yac_cdef_datetime_instance
+- \ref yac_cdef_grid_reg2d
+- \ref yac_cdef_grid_reg2d_instance
+- \ref yac_cdef_grid_unstruct
+- \ref yac_cdef_grid_unstruct_instance
+- \ref yac_cdef_points_reg2d
+- \ref yac_cdef_points_unstruct
+- \ref yac_cset_mask
+- \ref yac_cset_core_mask
+- \ref yac_cset_global_index
+- \ref yac_cdef_field
+- \ref yac_cdef_mask
+- \ref yac_cdef_field_mask
+
+End of definition and search
+
+- \ref yac_csearch
+- \ref yac_csearch_instance
+
+Data exchange
+
+- \ref yac_cput
+- \ref yac_cput_ptr_
+- \ref yac_cput_
+- \ref yac_cget
+- \ref yac_cget_
+- \ref yac_cexchange
+- \ref yac_cexchange_
+- \ref yac_cexchange_ptr_
+
+Finalisation
+
+- \ref yac_ccleanup
+- \ref yac_ccleanup_instance
+- \ref yac_cfinalize
+- \ref yac_cfinalize_instance
+
+Query routines
+
+- \ref yac_cget_nbr_fields
+- \ref yac_cget_nbr_fields_instance
+- \ref yac_cget_field_ids
+- \ref yac_cget_field_ids_instance
+- \ref yac_cget_field_id_from_name
+- \ref yac_cget_field_id_from_name_instance
+- \ref yac_cget_field_name_from_id
+- \ref yac_cget_role_of_field_by_id
+- \ref yac_cget_role_of_field_by_name
+- \ref yac_cget_role_of_field_by_name_instance
+- \ref yac_cget_coupling_timestep_id
+- \ref yac_cget_coupling_timestep_name
+- \ref yac_cget_coupling_timestep_name_instance
+- \ref yac_cget_model_timestep_id
+- \ref yac_cget_model_timestep_name
+- \ref yac_cget_model_timestep_name_instance
+- \ref yac_get_start_datetime
+- \ref yac_get_start_datetime_instance
+- \ref yac_get_end_datetime
+- \ref yac_get_end_datetime_instance
+- \ref yac_get_grid_size
+- \ref yac_get_points_size
+
+Auxillary routines
+
+- \ref yac_cget_comp_io_proc_step
+- \ref yac_cset_comp_io_proc_step
+- \ref yac_cget_version
+- \ref yac_redirstdout
+- \ref yac_abort_message
 
 \section CInit The Initialisation Phase
 

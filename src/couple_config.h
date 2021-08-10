@@ -185,12 +185,12 @@ void yac_setup_couple_config(struct yac_couple_config * config);
 /**
  * returns a communicator for communicating between pairs of components
  *
- * @param[in]  config couple  configuration
- * @param[in]  comp_name1     name of first component
- * @param[in]  comp_name2     name of second component
+ * @param[in]  config     couple configuration
+ * @param[in]  comp_name1 name of first component
+ * @param[in]  comp_name2 name of second component
  */
-MPI_Comm yac_get_pair_rootcomm_(
-  struct yac_couple_config * couple_config,
+MPI_Comm yac_couple_config_get_pair_rootcomm(
+  struct yac_couple_config * config,
   char const * comp_name1, char const * comp_name2 );
 
 #endif // COUPLE_CONFIG_H

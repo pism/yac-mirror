@@ -18,56 +18,6 @@
 !!
 !! @par Fortran User API
 !!
-!! Initialisation
-!!
-!! - \ref yac_finit
-!! - \ref yac_fcleanup
-!! - \ref yac_ffinalize
-!! - \ref yac_fget_localcomm
-!!
-!! Definition
-!!
-!! - \ref yac_fdef_datetime
-!! - \ref yac_fdef_comp
-!! - \ref yac_fdef_comps
-!! - \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
-!! - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
-!! - \ref yac_fset_global_index
-!! - \ref yac_fset_core_lmask
-!! - \ref yac_fset_core_imask
-!! - \ref yac_fset_lmask
-!! - \ref yac_fset_imask
-!! - \ref yac_fdef_lmask
-!! - \ref yac_fdef_imask
-!! - \ref yac_fdef_field
-!! - \ref yac_fdef_field_mask
-!!
-!! End of definition and search
-!!
-!! - \ref yac_fsearch
-!!
-!! Data exchange
-!!
-!! - \ref mo_yac_finterface::yac_fput "yac_fput (*)"
-!! - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
-!! - \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
-!!
-!! Query routines
-!!
-!! - \ref yac_fget_field_ids
-!! - \ref yac_fget_nbr_fields
-!! - \ref yac_fget_field_id_from_name
-!! - \ref yac_fget_field_name_from_id
-!!
-!! - \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"
-!! - \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"
-!! - \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
-!!
-!! Auxillary routines
-!!
-!! - \ref yac_abort_message
-!! - \ref yac_redirstdout
-!!
 !! For a detailed description of the Fortran interface please see mo_yac_finterface.f90.
 !! Functions marked with (*) are overloaded with respect to the data type.
 !! See mo_yac_finterface.f90
@@ -122,6 +72,22 @@ subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
 
   implicit none
 
+  interface
+
+      subroutine yac_cinit_comm ( xml_filename, schema_filename, world_comm ) &
+        bind ( c, name='yac_cinit_comm_f2c' )
+
+        use, intrinsic :: iso_c_binding, only : c_char
+        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+        character ( kind=c_char), dimension(*)    :: xml_filename
+        character ( kind=c_char), dimension(*)    :: schema_filename
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+
+      end subroutine yac_cinit_comm
+
+  end interface
+
   character(len=*), intent(in)  :: xml_filename    !< [IN] name of xml configuration file
   character(len=*), intent(in)  :: schema_filename !< [IN] corresponding xsd file
   integer, intent(in) :: world_comm                !< [IN] MPI world communicator (optional)
@@ -129,11 +95,56 @@ subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
   call yac_check_strlength ( xml_filename )
   call yac_check_strlength ( schema_filename )
 
-  call yac_cinit_comm_f ( TRIM(xml_filename)    // c_null_char, &
-                          TRIM(schema_filename) // c_null_char, &
-                          world_comm )
+  call yac_cinit_comm ( TRIM(xml_filename)    // c_null_char, &
+                        TRIM(schema_filename) // c_null_char, &
+                        world_comm )
 
 end subroutine yac_finit_comm
+
+subroutine yac_finit_comm_instance( xml_filename,    &
+                                    schema_filename, &
+                                    world_comm,      &
+                                    yac_instance_id)
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_comm_instance
+
+  implicit none
+
+  interface
+
+      subroutine yac_cinit_comm_instance ( xml_filename,    &
+                                           schema_filename, &
+                                           world_comm,      &
+                                           yac_instance_id) &
+        bind ( c, name='yac_cinit_comm_instance_f2c' )
+
+        use, intrinsic :: iso_c_binding, only : c_char, c_int
+        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+        character ( kind=c_char), dimension(*)    :: xml_filename
+        character ( kind=c_char), dimension(*)    :: schema_filename
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+        integer (kind=c_int)                      :: yac_instance_id
+
+      end subroutine yac_cinit_comm_instance
+
+  end interface
+
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  integer, intent(in)          :: world_comm      !< [IN] MPI world communicator (optional)
+  integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+
+  call yac_cinit_comm_instance ( TRIM(xml_filename)    // c_null_char, &
+                                 TRIM(schema_filename) // c_null_char, &
+                                 world_comm,                           &
+                                yac_instance_id )
+
+end subroutine yac_finit_comm_instance
 
 subroutine yac_finit ( xml_filename, schema_filename )
 
@@ -142,16 +153,67 @@ subroutine yac_finit ( xml_filename, schema_filename )
 
   implicit none
 
+  interface
+
+      subroutine yac_cinit ( xml_filename, schema_filename ) &
+        bind ( c, name='yac_cinit' )
+
+        use, intrinsic :: iso_c_binding, only : c_char
+
+        character (kind=c_char), dimension(*) :: xml_filename
+        character (kind=c_char), dimension(*) :: schema_filename
+
+      end subroutine yac_cinit
+
+  end interface
+
   character(len=*), intent(in)  :: xml_filename    !< [IN] name of xml configuration file
   character(len=*), intent(in)  :: schema_filename !< [IN] corresponding xsd file
 
   call yac_check_strlength ( xml_filename )
   call yac_check_strlength ( schema_filename )
 
-  call yac_cinit_f ( TRIM(xml_filename)    // c_null_char, &
-                     TRIM(schema_filename) // c_null_char)
+  call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
+                   TRIM(schema_filename) // c_null_char)
 
 end subroutine yac_finit
+
+subroutine yac_finit_instance ( xml_filename, schema_filename, yac_instance_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_instance
+
+  implicit none
+
+  interface
+
+      subroutine yac_cinit_instance ( xml_filename, &
+                                      schema_filename, &
+                                      yac_instance_id ) &
+        bind ( c, name='yac_cinit_instance' )
+
+        use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+        character (kind=c_char), dimension(*) :: xml_filename
+        character (kind=c_char), dimension(*) :: schema_filename
+        integer (kind=c_int)                  :: yac_instance_id
+
+      end subroutine yac_cinit_instance
+
+  end interface
+
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+
+  call yac_cinit_instance ( TRIM(xml_filename)    // c_null_char, &
+                            TRIM(schema_filename) // c_null_char, &
+                            yac_instance_id )
+
+end subroutine yac_finit_instance
 
 ! -------------------------- cleanup -----------------------------------
 
@@ -159,9 +221,43 @@ subroutine yac_fcleanup ( )
 
   use mo_yac_finterface, dummy => yac_fcleanup
 
-  call yac_ccleanup_f ( )
+  implicit none
+
+  interface
+
+      subroutine yac_ccleanup () bind ( c, name='yac_ccleanup' )
+      end subroutine yac_ccleanup
+
+  end interface
+
+  call yac_ccleanup ( )
 
 end subroutine yac_fcleanup
+
+subroutine yac_fcleanup_instance ( yac_instance_id )
+
+  use mo_yac_finterface, dummy => yac_fcleanup_instance
+
+  implicit none
+
+  interface
+
+      subroutine yac_ccleanup_instance ( yac_instance_id ) &
+        bind ( c, name='yac_ccleanup_instance' )
+
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer (kind=c_int), value :: yac_instance_id
+
+      end subroutine yac_ccleanup_instance
+
+  end interface
+
+  integer, intent(in) :: yac_instance_id !< [IN] YAC instance identifier
+
+  call yac_ccleanup_instance ( yac_instance_id )
+
+end subroutine yac_fcleanup_instance
 
 ! -------------------------- final -------------------------------------
 
@@ -169,9 +265,39 @@ subroutine yac_ffinalize ( )
 
   use mo_yac_finterface, dummy => yac_ffinalize
 
-  call yac_cfinalize_f ( )
+  implicit none
+
+  interface
+     subroutine yac_cfinalize () bind ( c, name='yac_cfinalize' )
+     end subroutine yac_cfinalize
+  end interface
+
+  call yac_cfinalize ( )
 
 end subroutine yac_ffinalize
+
+subroutine yac_ffinalize_instance ( yac_instance_id )
+
+  use mo_yac_finterface, dummy => yac_ffinalize_instance
+
+  implicit none
+
+  interface
+     subroutine yac_cfinalize_instance ( yac_instance_id ) &
+        bind ( c, name='yac_cfinalize_instance' )
+
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer (kind=c_int), value :: yac_instance_id
+
+     end subroutine yac_cfinalize_instance
+  end interface
+
+  integer, intent(in) :: yac_instance_id !< [IN] YAC instance identifier
+
+  call yac_cfinalize_instance ( yac_instance_id )
+
+end subroutine yac_ffinalize_instance
 
 ! -------------------------- version ----------------------------------
 
@@ -182,12 +308,21 @@ function yac_fget_version () result (version_string)
 
   implicit none
 
+  interface
+     function yac_cget_version () bind ( c, name='yac_cget_version' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr
+     type(c_ptr) :: yac_cget_version
+
+     end function yac_cget_version
+  end interface
+
   type (c_ptr)                                           :: c_string_ptr
   character (len=1, kind=c_char), dimension (:), pointer :: version_chars => null ()
   character (len=YAC_MAX_CHARLEN)                        :: version_string
   integer :: i
 
-  c_string_ptr = yac_cget_version_f()
+  c_string_ptr = yac_cget_version()
 
   CALL c_f_pointer ( c_string_ptr, version_chars, [ YAC_MAX_CHARLEN ])
 
@@ -208,6 +343,20 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
   use mo_yac_finterface, dummy => yac_fdef_datetime
 
   implicit none
+
+  interface
+
+     subroutine yac_cdef_datetime ( start_datetime, end_datetime ) &
+    &      bind ( c, name='yac_cdef_datetime' )
+
+       use, intrinsic :: iso_c_binding, only : c_char
+
+       character ( kind=c_char), dimension(*) :: start_datetime
+       character ( kind=c_char), dimension(*) :: end_datetime
+
+     end subroutine yac_cdef_datetime
+
+  end interface
 
   character(len=*), intent(in), optional :: start_datetime !< [IN] start datetime of job
   character(len=*), intent(in), optional :: end_datetime   !< [IN] end datetime of job
@@ -230,17 +379,79 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
   select case ( index )
 
     case ( 3 )
-      call yac_cdef_datetime_f ( TRIM(start_datetime) // c_null_char, &
-                                 TRIM(end_datetime)   // c_null_char )
+      call yac_cdef_datetime ( TRIM(start_datetime) // c_null_char, &
+                               TRIM(end_datetime)   // c_null_char )
     case ( 2 )
-      call yac_cdef_datetime_f ( c_null_char, &
-                                 TRIM(end_datetime)   // c_null_char )
+      call yac_cdef_datetime ( c_null_char, &
+                               TRIM(end_datetime)   // c_null_char )
     case ( 1 )
-      call yac_cdef_datetime_f ( TRIM(start_datetime) // c_null_char, &
-                                 c_null_char )
+      call yac_cdef_datetime ( TRIM(start_datetime) // c_null_char, &
+                               c_null_char )
     end select
 
 end subroutine yac_fdef_datetime
+
+subroutine yac_fdef_datetime_instance ( &
+  yac_instance_id, start_datetime, end_datetime )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_datetime_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_datetime_instance ( yac_instance_id, &
+                                             start_datetime,  &
+                                             end_datetime )   &
+       bind ( c, name='yac_cdef_datetime_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+       integer (kind=c_int), value            :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: start_datetime
+       character ( kind=c_char), dimension(*) :: end_datetime
+
+     end subroutine yac_cdef_datetime_instance
+
+  end interface
+
+  integer, intent(in)                    :: yac_instance_id !< [IN] YAC instance identifier
+  character(len=*), intent(in), optional :: start_datetime  !< [IN] start datetime of job
+  character(len=*), intent(in), optional :: end_datetime    !< [IN] end datetime of job
+
+  integer :: index
+
+  index = 0
+
+
+  if (present(start_datetime)) then
+    call yac_check_strlength ( start_datetime )
+    index = index + 1
+  end if
+
+  if (present(end_datetime)) then
+    call yac_check_strlength ( end_datetime )
+    index = index + 2
+  end if
+
+  select case ( index )
+
+    case ( 3 )
+      call yac_cdef_datetime_instance ( yac_instance_id, &
+                                        TRIM(start_datetime) // c_null_char, &
+                                        TRIM(end_datetime)   // c_null_char )
+    case ( 2 )
+      call yac_cdef_datetime_instance ( yac_instance_id, &
+                                        c_null_char, &
+                                        TRIM(end_datetime)   // c_null_char )
+    case ( 1 )
+      call yac_cdef_datetime_instance ( yac_instance_id, &
+                                        TRIM(start_datetime) // c_null_char, &
+                                         c_null_char )
+    end select
+
+end subroutine yac_fdef_datetime_instance
 
 ! ------------------------ def_comp ------------------------------------
 
@@ -251,14 +462,64 @@ subroutine yac_fdef_comp ( comp_name, comp_id )
 
   implicit none
 
-  character(len=*), intent(in) :: comp_name  !< [IN]  component name
-  integer, intent(out)         :: comp_id    !< [OUT] returned handle to the component
+  interface
+
+     subroutine yac_cdef_comp ( comp_name, comp_id ) &
+       bind ( c, name='yac_cdef_comp' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char), dimension(*) :: comp_name
+       integer   ( kind=c_int )               :: comp_id
+
+     end subroutine yac_cdef_comp
+
+  end interface
+
+  character(len=*), intent(in) :: comp_name !< [IN]  component name
+  integer, intent(out)         :: comp_id   !< [OUT] returned handle to the component
 
   call yac_check_strlength ( comp_name )
 
-  call yac_cdef_comp_f ( TRIM(comp_name) // c_null_char, comp_id )
+  call yac_cdef_comp ( TRIM(comp_name) // c_null_char, comp_id )
 
 end subroutine yac_fdef_comp
+
+subroutine yac_fdef_comp_instance ( yac_instance_id, comp_name, comp_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_comp_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_comp_instance ( yac_instance_id, &
+                                         comp_name,       &
+                                         comp_id ) &
+       bind ( c, name='yac_cdef_comp_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer (kind=c_int), value            :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: comp_name
+       integer   ( kind=c_int )               :: comp_id
+
+     end subroutine yac_cdef_comp_instance
+
+  end interface
+
+  integer, intent(in)          :: yac_instance_id !< [IN]  YAC instance identifier
+  character(len=*), intent(in) :: comp_name       !< [IN]  component name
+  integer, intent(out)         :: comp_id         !< [OUT] returned handle to the component
+
+  call yac_check_strlength ( comp_name )
+
+  call yac_cdef_comp_instance( yac_instance_id,                &
+                               TRIM(comp_name) // c_null_char, &
+                               comp_id )
+
+end subroutine yac_fdef_comp_instance
 
 ! ------------------------ def_comps ------------------------------------
 
@@ -268,6 +529,21 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
   use mo_yac_finterface, dummy => yac_fdef_comps
 
   implicit none
+
+  interface
+
+     subroutine yac_cdef_comps ( comp_names, num_comps, comp_ids ) &
+    &      bind ( c, name='yac_cdef_comps' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       type ( c_ptr )                :: comp_names(*)
+       integer ( kind=c_int ), value :: num_comps
+       integer ( kind=c_int )        :: comp_ids(*)
+
+     end subroutine yac_cdef_comps
+
+  end interface
 
   integer, intent(in)   :: num_comps !< [IN]  number of components
   character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
@@ -287,9 +563,64 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i));
   end do
 
-  call yac_cdef_comps_f ( comp_name_ptrs, num_comps, comp_ids )
+  call yac_cdef_comps ( comp_name_ptrs, num_comps, comp_ids )
 
 end subroutine yac_fdef_comps
+
+subroutine yac_fdef_comps_instance ( yac_instance_id, &
+                                    comp_names,       &
+                                    num_comps,        &
+                                    comp_ids )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
+  use mo_yac_finterface, dummy => yac_fdef_comps_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_comps_instance ( yac_instance_id, &
+                                          comp_names,      &
+                                          num_comps,       &
+                                          comp_ids ) &
+       bind ( c, name='yac_cdef_comps_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer (kind=c_int), value   :: yac_instance_id
+       type ( c_ptr )                :: comp_names(*)
+       integer ( kind=c_int ), value :: num_comps
+       integer ( kind=c_int )        :: comp_ids(*)
+
+     end subroutine yac_cdef_comps_instance
+
+  end interface
+
+  integer, intent(in)   :: yac_instance_id       !< [IN]  YAC instance identifier
+  integer, intent(in)   :: num_comps             !< [IN]  number of components
+  character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                           comp_names(num_comps) !< [IN]  component names
+  integer, intent(out)  :: comp_ids(num_comps)   !< [OUT] returned handle to the components
+
+  integer :: i, j
+  character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
+  type(c_ptr) :: comp_name_ptrs(num_comps)
+
+  comp_names_cpy = c_null_char
+
+  do i = 1, num_comps
+    do j = 1, len_trim(comp_names(i))
+      comp_names_cpy(j,i) = comp_names(i)(j:j)
+    end do
+    comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i));
+  end do
+
+  call yac_cdef_comps_instance ( yac_instance_id, &
+                                 comp_name_ptrs,  &
+                                 num_comps,       &
+                                 comp_ids )
+
+end subroutine yac_fdef_comps_instance
 
 
 ! ------------------------- def_points ----------------------------------
@@ -318,12 +649,12 @@ subroutine yac_fdef_points_reg2d_r4 ( grid_id,       &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call yac_cdef_points_reg2d_f ( grid_id,    &
-                                 nbr_points, &
-                                 location,   &
-                                 x_points,   &
-                                 y_points,   &
-                                 point_id )
+  call yac_fdef_points_reg2d_r8 ( grid_id,    &
+                                  nbr_points, &
+                                  location,   &
+                                  x_points,   &
+                                  y_points,   &
+                                  point_id )
 
 end subroutine yac_fdef_points_reg2d_r4
 
@@ -338,6 +669,31 @@ subroutine yac_fdef_points_reg2d_r8 ( grid_id,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_points_reg2d ( grid_id,      &
+                                        nbr_points,   &
+                                        location,     &
+                                        x_points,     &
+                                        y_points,     &
+                                        point_id )    &
+    &      bind ( c, name='yac_cdef_points_reg2d' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int )        :: nbr_points(2)
+       integer ( kind=c_int ), value :: location
+
+       real    ( kind=c_double )     :: x_points(nbr_points(1))
+       real    ( kind=c_double )     :: y_points(nbr_points(2))
+
+       integer ( kind=c_int )        :: point_id
+
+     end subroutine yac_cdef_points_reg2d
+
+  end interface
+
   integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
   integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points in x and y
   integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
@@ -347,12 +703,12 @@ subroutine yac_fdef_points_reg2d_r8 ( grid_id,    &
 
   integer, intent(out) :: point_id                        !< [OUT] point identifier
 
-  call yac_cdef_points_reg2d_f ( grid_id, &
-                                 nbr_points,  &
-                                 location,    &
-                                 x_points,    &
-                                 y_points,    &
-                                 point_id )
+  call yac_cdef_points_reg2d ( grid_id,    &
+                               nbr_points, &
+                               location,   &
+                               x_points,   &
+                               y_points,   &
+                               point_id )
 
 end subroutine yac_fdef_points_reg2d_r8
 
@@ -383,12 +739,12 @@ subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call yac_cdef_points_unstruct_f ( grid_id,    &
-                                    nbr_points, &
-                                    location,   &
-                                    x_points,   &
-                                    y_points,   &
-                                    point_id )
+  call yac_fdef_points_unstruct_r8 ( grid_id,    &
+                                     nbr_points, &
+                                     location,   &
+                                     x_points,   &
+                                     y_points,   &
+                                     point_id )
 
 end subroutine yac_fdef_points_unstruct_r4
 
@@ -403,6 +759,31 @@ subroutine yac_fdef_points_unstruct_r8 ( grid_id,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_points_unstruct ( grid_id,      &
+                                           nbr_points,   &
+                                           location,     &
+                                           x_points,     &
+                                           y_points,     &
+                                           point_id )    &
+    &      bind ( c, name='yac_cdef_points_unstruct' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer (kind=c_int), value :: grid_id
+       integer (kind=c_int), value :: nbr_points
+       integer (kind=c_int), value :: location
+
+       real    (kind=c_double)     :: x_points(nbr_points)
+       real    (kind=c_double)     :: y_points(nbr_points)
+
+       integer (kind=c_int)        :: point_id
+
+     end subroutine yac_cdef_points_unstruct
+
+  end interface
+
   integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
   integer, intent(in)  :: nbr_points                   !< [IN]  number of points
   integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
@@ -412,12 +793,12 @@ subroutine yac_fdef_points_unstruct_r8 ( grid_id,    &
 
   integer, intent(out) :: point_id                     !< [OUT] grid identifier
 
-  call yac_cdef_points_unstruct_f  ( grid_id,    &
-                                     nbr_points, &
-                                     location,   &
-                                     x_points,   &
-                                     y_points,   &
-                                     point_id )
+  call yac_cdef_points_unstruct  ( grid_id,    &
+                                   nbr_points, &
+                                   location,   &
+                                   x_points,   &
+                                   y_points,   &
+                                   point_id )
 
 end subroutine yac_fdef_points_unstruct_r8
 
@@ -455,26 +836,18 @@ subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
   double precision     :: x_vertices(nbr_vertices)
   double precision     :: y_vertices(nbr_vertices)
 
-  integer              :: cell_to_vertex(nbr_connections)
-
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  IF (ANY(cell_to_vertex_in < 1)) &
-    CALL yac_abort_message("ERROR(yac_fdef_grid_nonuniform_r4): " // &
-      &                    "all entries of cell_to_vertex have to be > 0", &
-      &                    __FILE__, __LINE__ )
-
-  cell_to_vertex(:) = cell_to_vertex_in(:) - 1
-
-  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
-                                   nbr_vertices,                   &
-                                   nbr_cells,                      &
-                                   nbr_vertices_per_cell,          &
-                                   x_vertices,                     &
-                                   y_vertices,                     &
-                                   cell_to_vertex,                 &
-                                   grid_id )
+  call yac_fdef_grid_nonuniform_r8 ( grid_name,             &
+                                     nbr_vertices,          &
+                                     nbr_cells,             &
+                                     nbr_connections,       &
+                                     nbr_vertices_per_cell, &
+                                     x_vertices,            &
+                                     y_vertices,            &
+                                     cell_to_vertex_in,     &
+                                     grid_id )
 
 end subroutine yac_fdef_grid_nonuniform_r4
 
@@ -493,6 +866,33 @@ subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_grid_unstruct ( grid_name,             &
+                                         nbr_vertices,          &
+                                         nbr_cells,             &
+                                         nbr_vertices_per_cell, &
+                                         x_vertices,            &
+                                         y_vertices,            &
+                                         cell_to_vertex,        &
+                                         grid_id )              &
+     &     bind ( c, name='yac_cdef_grid_unstruct' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct
+
+  end interface
+
   character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
   integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
   integer, intent(in)          :: nbr_cells                          !< [IN]  number of cells
@@ -503,9 +903,11 @@ subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
   double precision, intent(in) :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
 
   integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
-                                                                     !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+                                                                     !!      (the vertex indices per cell have to be in
+                                                                     !!      clockwise or counterclockwise ordering)
 
   integer, intent(out)         :: grid_id                            !< [OUT] grid identifier
+
 
   integer                      :: cell_to_vertex(nbr_connections)
 
@@ -516,14 +918,14 @@ subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
-  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
-                                   nbr_vertices,                   &
-                                   nbr_cells,                      &
-                                   nbr_vertices_per_cell,          &
-                                   x_vertices,                     &
-                                   y_vertices,                     &
-                                   cell_to_vertex,                 &
-                                   grid_id )
+  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
+                                 nbr_vertices,                   &
+                                 nbr_cells,                      &
+                                 nbr_vertices_per_cell,          &
+                                 x_vertices,                     &
+                                 y_vertices,                     &
+                                 cell_to_vertex,                 &
+                                 grid_id )
 
 end subroutine yac_fdef_grid_nonuniform_r8
 
@@ -557,28 +959,16 @@ subroutine yac_fdef_grid_unstruct_r4 ( grid_name,                &
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
 
-  integer                :: nbr_vertices_per_cell(nbr_cells)
-  integer                :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
-
-  nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
-
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  IF (ANY(cell_to_vertex_in < 1)) &
-    CALL yac_abort_message("ERROR(yac_fdef_grid_unstruct_r4): " // &
-      &                    "all entries of cell_to_vertex have to be > 0", &
-      &                    __FILE__, __LINE__ )
-
-  cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
-
-  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
-                                   nbr_vertices,                   &
-                                   nbr_cells,                      &
-                                   nbr_vertices_per_cell,          &
-                                   x_vertices,                     &
-                                   y_vertices,                     &
-                                   cell_to_vertex,                 &
+  call yac_fdef_grid_unstruct_r8 ( grid_name,                &
+                                   nbr_vertices,             &
+                                   nbr_cells,                &
+                                   nbr_vertices_per_cell_in, &
+                                   x_vertices,               &
+                                   y_vertices,               &
+                                   cell_to_vertex_in,        &
                                    grid_id )
 
 end subroutine yac_fdef_grid_unstruct_r4
@@ -597,6 +987,33 @@ subroutine yac_fdef_grid_unstruct_r8 ( grid_name,                &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_grid_unstruct ( grid_name,             &
+                                         nbr_vertices,          &
+                                         nbr_cells,             &
+                                         nbr_vertices_per_cell, &
+                                         x_vertices,            &
+                                         y_vertices,            &
+                                         cell_to_vertex,        &
+                                         grid_id )              &
+     &     bind ( c, name='yac_cdef_grid_unstruct' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct
+
+  end interface
+
   character(len=*), intent(in) :: grid_name                !< [IN]  grid name
   integer, intent(in)          :: nbr_vertices             !< [IN]  number of vertices
   integer, intent(in)          :: nbr_cells                !< [IN]  number of cells
@@ -605,8 +1022,10 @@ subroutine yac_fdef_grid_unstruct_r8 ( grid_name,                &
   double precision, intent(in) :: x_vertices(nbr_vertices) !< [IN]  longitudes of vertices
   double precision, intent(in) :: y_vertices(nbr_vertices) !< [IN]  latitudes of vertices
 
-  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells\n
-                                                                                !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+  integer, intent(in)  :: cell_to_vertex_in( &
+                            nbr_vertices_per_cell_in, &
+                            nbr_cells)                     !< [IN] connectivity between vertices and cells\n
+                                                           !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
   integer, intent(out)         :: grid_id                  !< [OUT] grid identifier
 
@@ -622,14 +1041,14 @@ subroutine yac_fdef_grid_unstruct_r8 ( grid_name,                &
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
-  call yac_cdef_grid_unstruct_f  ( TRIM(grid_name) // c_null_char, &
-                                   nbr_vertices,                   &
-                                   nbr_cells,                      &
-                                   nbr_vertices_per_cell,          &
-                                   x_vertices,                     &
-                                   y_vertices,                     &
-                                   cell_to_vertex,                 &
-                                   grid_id )
+  call yac_cdef_grid_unstruct  ( TRIM(grid_name) // c_null_char, &
+                                 nbr_vertices,                   &
+                                 nbr_cells,                      &
+                                 nbr_vertices_per_cell,          &
+                                 x_vertices,                     &
+                                 y_vertices,                     &
+                                 cell_to_vertex,                 &
+                                 grid_id )
 
 end subroutine yac_fdef_grid_unstruct_r8
 
@@ -660,12 +1079,12 @@ subroutine yac_fdef_grid_reg2d_r4 ( grid_name,       &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call yac_cdef_grid_reg2d_f ( TRIM(grid_name) // c_null_char, &
-                               nbr_vertices,                   &
-                               cyclic,                         &
-                               x_vertices,                     &
-                               y_vertices,                     &
-                               grid_id )
+  call yac_fdef_grid_reg2d_r8 ( grid_name,    &
+                                nbr_vertices, &
+                                cyclic,       &
+                                x_vertices,   &
+                                y_vertices,   &
+                                grid_id )
 
 end subroutine yac_fdef_grid_reg2d_r4
 
@@ -681,6 +1100,29 @@ subroutine yac_fdef_grid_reg2d_r8 ( grid_name,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_grid_reg2d ( grid_name,    &
+                                      nbr_vertices, &
+                                      cyclic,       &
+                                      x_vertices,   &
+                                      y_vertices,   &
+                                      grid_id )     &
+    &      bind ( c, name='yac_cdef_grid_reg2d' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    )               :: nbr_vertices(2)
+       integer ( kind=c_int    )               :: cyclic(2)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices(1))
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices(2))
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_reg2d
+
+  end interface
+
   character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
   integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
   integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
@@ -690,14 +1132,403 @@ subroutine yac_fdef_grid_reg2d_r8 ( grid_name,    &
 
   integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
 
-  call yac_cdef_grid_reg2d_f ( TRIM(grid_name) // c_null_char, &
-                               nbr_vertices,                   &
-                               cyclic,                         &
-                               x_vertices,                     &
-                               y_vertices,                     &
-                               grid_id )
+  call yac_cdef_grid_reg2d ( TRIM(grid_name) // c_null_char, &
+                             nbr_vertices,                   &
+                             cyclic,                         &
+                             x_vertices,                     &
+                             y_vertices,                     &
+                             grid_id )
 
 end subroutine yac_fdef_grid_reg2d_r8
+
+!>
+!! @param[in]  yac_instance_id       YAC instance identifier
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_connections       total size of cell_to_vertex
+!! @param[in]  nbr_vertices_per_cell number of vertices for each cell
+!! @param[in]  x_vertices_real       longitudes of vertices
+!! @param[in]  y_vertices_real       latitudes of vertices
+!! @param[in]  cell_to_vertex_in     connectivity between vertices and cells\n
+!!                                   (the vertex indices per cell have to be in
+!!                                   clockwise or counterclockwise ordering)
+!! @param[out] grid_id               grid identifier
+subroutine yac_fdef_grid_nonuniform_r4_instance ( yac_instance_id,       &
+                                                  grid_name,             &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  nbr_connections,       &
+                                                  nbr_vertices_per_cell, &
+                                                  x_vertices_real,       &
+                                                  y_vertices_real,       &
+                                                  cell_to_vertex_in,     &
+                                                  grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_r4_instance
+
+  implicit none
+
+  integer, intent(in)  :: yac_instance_id
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices
+  integer, intent(in)  :: nbr_cells
+  integer, intent(in)  :: nbr_connections
+  integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells)
+
+  real, intent(in)     :: x_vertices_real(nbr_vertices)
+  real, intent(in)     :: y_vertices_real(nbr_vertices)
+
+  integer, intent(in)  :: cell_to_vertex_in(nbr_connections)
+
+  integer, intent(out) :: grid_id
+
+  double precision     :: x_vertices(nbr_vertices)
+  double precision     :: y_vertices(nbr_vertices)
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  call yac_fdef_grid_nonuniform_r8_instance ( yac_instance_id,       &
+                                              grid_name,             &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_connections,       &
+                                              nbr_vertices_per_cell, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              cell_to_vertex_in,     &
+                                              grid_id )
+
+end subroutine yac_fdef_grid_nonuniform_r4_instance
+
+!>
+!! @param[in]  yac_instance_id       YAC instance identifier
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_connections       total size of cell_to_vertex
+!! @param[in]  nbr_vertices_per_cell number of vertices for each cell
+!! @param[in]  x_vertices            longitudes of vertices
+!! @param[in]  y_vertices            latitudes of vertices
+!! @param[in]  cell_to_vertex_in     connectivity between vertices and cells\n
+!!                                   (the vertex indices per cell have to be
+!!                                   in clockwise or counterclockwise ordering)
+!! @param[out] grid_id               grid identifier
+subroutine yac_fdef_grid_nonuniform_r8_instance ( yac_instance_id,       &
+                                                  grid_name,             &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  nbr_connections,       &
+                                                  nbr_vertices_per_cell, &
+                                                  x_vertices,            &
+                                                  y_vertices,            &
+                                                  cell_to_vertex_in,     &
+                                                  grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_r8_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_unstruct_instance ( yac_instance_id,       &
+                                                  grid_name,             &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  nbr_vertices_per_cell, &
+                                                  x_vertices,            &
+                                                  y_vertices,            &
+                                                  cell_to_vertex,        &
+                                                  grid_id )              &
+     &     bind ( c, name='yac_cdef_grid_unstruct_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       integer ( kind=c_int ), value           :: yac_instance_id
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_instance
+
+  end interface
+
+  integer, intent(in)          :: yac_instance_id
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices
+  integer, intent(in)          :: nbr_cells
+  integer, intent(in)          :: nbr_connections
+  integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)
+
+  double precision, intent(in) :: x_vertices(nbr_vertices)
+  double precision, intent(in) :: y_vertices(nbr_vertices)
+
+  integer, intent(in)          :: cell_to_vertex_in(nbr_connections)
+
+
+
+  integer, intent(out)         :: grid_id
+
+  integer                      :: cell_to_vertex(nbr_connections)
+
+  IF (ANY(cell_to_vertex_in < 1)) &
+    CALL yac_abort_message("ERROR(yac_fdef_grid_nonuniform_r8_instance): " // &
+      &                    "all entries of cell_to_vertex have to be > 0",    &
+      &                    __FILE__, __LINE__ )
+
+  cell_to_vertex(:) = cell_to_vertex_in(:) - 1
+
+  call yac_cdef_grid_unstruct_instance ( yac_instance_id,                &
+                                         TRIM(grid_name) // c_null_char, &
+                                         nbr_vertices,                   &
+                                         nbr_cells,                      &
+                                         nbr_vertices_per_cell,          &
+                                         x_vertices,                     &
+                                         y_vertices,                     &
+                                         cell_to_vertex,                 &
+                                         grid_id )
+
+end subroutine yac_fdef_grid_nonuniform_r8_instance
+
+subroutine yac_fdef_grid_unstruct_r4_instance ( yac_instance_id,          &
+                                                grid_name,                &
+                                                nbr_vertices,             &
+                                                nbr_cells,                &
+                                                nbr_vertices_per_cell_in, &
+                                                x_vertices_real,          &
+                                                y_vertices_real,          &
+                                                cell_to_vertex_in,        &
+                                                grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_r4_instance
+
+  implicit none
+
+  integer, intent(in)          :: yac_instance_id               !< [IN]  YAC instance identifier
+  character(len=*), intent(in) :: grid_name                     !< [IN]  grid name
+  integer, intent(in)          :: nbr_vertices                  !< [IN]  number of vertices
+  integer, intent(in)          :: nbr_cells                     !< [IN]  number of cells
+  integer, intent(in)          :: nbr_vertices_per_cell_in      !< [IN]  number of vertices for each cell
+
+  real, intent(in)             :: x_vertices_real(nbr_vertices) !< [IN]  longitudes of vertices
+  real, intent(in)             :: y_vertices_real(nbr_vertices) !< [IN]  latitudes of vertices
+
+  integer, intent(in)          :: cell_to_vertex_in(          &
+                                    nbr_vertices_per_cell_in, &
+                                    nbr_cells)                  !< [IN] connectivity between vertices and cells\n
+                                                                !! (the vertex indices per cell have to be in
+                                                                !!  clockwise or counterclockwise ordering)
+
+  integer, intent(out)         :: grid_id                       !< [OUT] grid identifier
+
+  double precision             :: x_vertices(nbr_vertices)
+  double precision             :: y_vertices(nbr_vertices)
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  call yac_fdef_grid_unstruct_r8_instance ( yac_instance_id,          &
+                                            grid_name,                &
+                                            nbr_vertices,             &
+                                            nbr_cells,                &
+                                            nbr_vertices_per_cell_in, &
+                                            x_vertices,               &
+                                            y_vertices,               &
+                                            cell_to_vertex_in,        &
+                                            grid_id )
+
+end subroutine yac_fdef_grid_unstruct_r4_instance
+
+subroutine yac_fdef_grid_unstruct_r8_instance ( yac_instance_id,          &
+                                                grid_name,                &
+                                                nbr_vertices,             &
+                                                nbr_cells,                &
+                                                nbr_vertices_per_cell_in, &
+                                                x_vertices,               &
+                                                y_vertices,               &
+                                                cell_to_vertex_in,        &
+                                                grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_r8_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_unstruct_instance ( yac_instance_id,       &
+                                                  grid_name,             &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  nbr_vertices_per_cell, &
+                                                  x_vertices,            &
+                                                  y_vertices,            &
+                                                  cell_to_vertex,        &
+                                                  grid_id )              &
+     &     bind ( c, name='yac_cdef_grid_unstruct_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       integer ( kind=c_int ), value           :: yac_instance_id
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_instance
+
+  end interface
+
+  integer, intent(in)          :: yac_instance_id          !< [IN]  YAC instance identifier
+  character(len=*), intent(in) :: grid_name                !< [IN]  grid name
+  integer, intent(in)          :: nbr_vertices             !< [IN]  number of vertices
+  integer, intent(in)          :: nbr_cells                !< [IN]  number of cells
+  integer, intent(in)          :: nbr_vertices_per_cell_in !< [IN]  number of vertices for each cell
+
+  double precision, intent(in) :: x_vertices(nbr_vertices) !< [IN]  longitudes of vertices
+  double precision, intent(in) :: y_vertices(nbr_vertices) !< [IN]  latitudes of vertices
+
+  integer, intent(in)          :: cell_to_vertex_in(          &
+                                    nbr_vertices_per_cell_in, &
+                                    nbr_cells)             !< [IN] connectivity between vertices and cells\n
+                                                           !! (the vertex indices per cell have to be in
+                                                           !!  clockwise or counterclockwise ordering)
+
+  integer, intent(out)         :: grid_id                  !< [OUT] grid identifier
+
+  integer                      :: nbr_vertices_per_cell(nbr_cells)
+  integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
+
+  nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
+
+  IF (ANY(cell_to_vertex_in < 1)) &
+    CALL yac_abort_message("ERROR(yac_fdef_grid_unstruct_r8_instance): " // &
+      &                    "all entries of cell_to_vertex have to be > 0",  &
+      &                    __FILE__, __LINE__ )
+
+  cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
+
+  call yac_cdef_grid_unstruct_instance ( yac_instance_id,                &
+                                         TRIM(grid_name) // c_null_char, &
+                                         nbr_vertices,                   &
+                                         nbr_cells,                      &
+                                         nbr_vertices_per_cell,          &
+                                         x_vertices,                     &
+                                         y_vertices,                     &
+                                         cell_to_vertex,                 &
+                                         grid_id )
+
+end subroutine yac_fdef_grid_unstruct_r8_instance
+
+subroutine yac_fdef_grid_reg2d_r4_instance ( yac_instance_id, &
+                                             grid_name,       &
+                                             nbr_vertices,    &
+                                             cyclic,          &
+                                             x_vertices_real, &
+                                             y_vertices_real, &
+                                             grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_r4_instance
+
+  implicit none
+
+  integer, intent(in)          :: yac_instance_id          !< [IN]  YAC instance identifier
+  character(len=*), intent(in) :: grid_name                !< [IN]  grid name
+  integer, intent(in)  :: nbr_vertices(2)                  !< [IN]  number of cells in each dimension
+  integer, intent(in)  :: cyclic(2)                        !< [IN]  cyclic behavior of cells in each dimension
+
+  real, intent(in)     :: x_vertices_real(nbr_vertices(1)) !< [IN]  longitudes of vertices
+  real, intent(in)     :: y_vertices_real(nbr_vertices(2)) !< [IN]  latitudes of vertices
+
+  integer, intent(out) :: grid_id                          !< [OUT] grid identifier
+
+  double precision     ::  x_vertices(nbr_vertices(1))
+  double precision     ::  y_vertices(nbr_vertices(2))
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  call yac_fdef_grid_reg2d_r8_instance ( yac_instance_id, &
+                                         grid_name,       &
+                                         nbr_vertices,    &
+                                         cyclic,          &
+                                         x_vertices,      &
+                                         y_vertices,      &
+                                         grid_id )
+
+end subroutine yac_fdef_grid_reg2d_r4_instance
+
+subroutine yac_fdef_grid_reg2d_r8_instance ( yac_instance_id, &
+                                             grid_name,       &
+                                             nbr_vertices,    &
+                                             cyclic,          &
+                                             x_vertices,      &
+                                             y_vertices,      &
+                                             grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_r8_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_reg2d_instance ( yac_instance_id, &
+                                               grid_name,       &
+                                               nbr_vertices,    &
+                                               cyclic,          &
+                                               x_vertices,      &
+                                               y_vertices,      &
+                                               grid_id )        &
+    &      bind ( c, name='yac_cdef_grid_reg2d_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       integer ( kind=c_int ), value           :: yac_instance_id
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    )               :: nbr_vertices(2)
+       integer ( kind=c_int    )               :: cyclic(2)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices(1))
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices(2))
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_reg2d_instance
+
+  end interface
+
+  integer, intent(in)          :: yac_instance_id             !< [IN]  YAC instance identifier
+  character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
+  integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
+  integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
+
+  double precision, intent(in) :: x_vertices(nbr_vertices(1)) !< [IN]  longitudes of vertices
+  double precision, intent(in) :: y_vertices(nbr_vertices(2)) !< [IN]  latitudes of vertices
+
+  integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
+
+  call yac_cdef_grid_reg2d_instance ( yac_instance_id,                &
+                                      TRIM(grid_name) // c_null_char, &
+                                      nbr_vertices,                   &
+                                      cyclic,                         &
+                                      x_vertices,                     &
+                                      y_vertices,                     &
+                                      grid_id )
+
+end subroutine yac_fdef_grid_reg2d_r8_instance
 
 ! ------------------------- set global_index ------------------------------
 
@@ -709,13 +1540,30 @@ subroutine yac_fset_global_index ( global_index, &
 
   implicit none
 
+  interface
+
+     subroutine yac_cset_global_index ( global_index, &
+                                        location,     &
+                                        grid_id )     &
+    &      bind ( c, name='yac_cset_global_index' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int )        :: global_index(*)
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int ), value :: grid_id
+
+     end subroutine yac_cset_global_index
+
+  end interface
+
   integer, intent(in)  :: global_index(*) !< [IN] global index
   integer, intent(in)  :: location        !< [IN] location
   integer, intent(in)  :: grid_id         !< [IN] point set indentifier
 
-  call yac_cset_global_index_f ( global_index, &
-                                 location, &
-                                 grid_id )
+  call yac_cset_global_index ( global_index, &
+                               location,     &
+                               grid_id )
 
 end subroutine yac_fset_global_index
 
@@ -741,8 +1589,8 @@ subroutine yac_fset_core_lmask ( is_core,    &
 
   interface
 
-     function yac_get_grid_size_f ( location, &
-                                    grid_id ) &
+     function yac_get_grid_size ( location, &
+                                  grid_id ) &
            result ( grid_size )               &
            bind ( c, name='yac_get_grid_size' )
 
@@ -752,11 +1600,11 @@ subroutine yac_fset_core_lmask ( is_core,    &
        integer ( kind=c_int ), value :: grid_id
        integer ( kind=c_size_t) :: grid_size
 
-     end function yac_get_grid_size_f
+     end function yac_get_grid_size
 
   end interface
 
-  count = yac_get_grid_size_f(location, grid_id)
+  count = yac_get_grid_size(location, grid_id)
   allocate(int_is_core(count))
 
   do i = 1, count
@@ -767,9 +1615,9 @@ subroutine yac_fset_core_lmask ( is_core,    &
      endif
   enddo
 
-  call yac_cset_core_mask_f ( int_is_core, &
-                              location,    &
-                              grid_id )
+  call yac_fset_core_imask ( int_is_core, &
+                             location,    &
+                             grid_id )
 
 end subroutine yac_fset_core_lmask
 
@@ -781,15 +1629,33 @@ subroutine yac_fset_core_imask ( is_core,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cset_core_mask ( mask,        &
+                                     location,    &
+                                     grid_id )    &
+    &      bind ( c, name='yac_cset_core_mask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int )        :: mask(*)
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int ), value :: grid_id
+
+     end subroutine yac_cset_core_mask
+
+  end interface
+
+
   integer, intent(in)  :: is_core(*) !< [IN] core flag
                                      !< 0, cell/vertex/edge is halo
                                      !< 1, cell/vertex/edge is core
   integer, intent(in)  :: location   !< [IN] location
   integer, intent(in)  :: grid_id    !< [IN] point set indentifier
 
-  call yac_cset_core_mask_f ( is_core,  &
-                              location, &
-                              grid_id )
+  call yac_cset_core_mask ( is_core,  &
+                            location, &
+                            grid_id )
 
 end subroutine yac_fset_core_imask
 
@@ -837,7 +1703,7 @@ subroutine yac_fset_lmask ( is_valid,     &
      endif
   enddo
 
-  call yac_cset_mask_f ( int_is_valid, points_id )
+  call yac_fset_imask ( int_is_valid, points_id )
 
 end subroutine yac_fset_lmask
 
@@ -848,12 +1714,27 @@ subroutine yac_fset_imask ( is_valid, &
 
   implicit none
 
+  interface
+
+     subroutine yac_cset_mask ( is_valid,     &
+                                points_id )   &
+    &      bind ( c, name='yac_cset_mask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int )        :: is_valid(*)
+       integer ( kind=c_int ), value :: points_id
+
+     end subroutine yac_cset_mask
+
+  end interface
+
   integer, intent(in)  :: is_valid(*)  !< [IN] integer mask
                                        !< 0, point is masked out
                                        !< 1, point is valid
   integer, intent(in)  :: points_id    !< [IN] point set indentifier
 
-  call yac_cset_mask_f ( is_valid, points_id )
+  call yac_cset_mask ( is_valid, points_id )
 
 end subroutine yac_fset_imask
 
@@ -890,11 +1771,11 @@ subroutine yac_fdef_lmask ( grid_id,    &
      endif
   enddo
 
-  call yac_cdef_mask_f ( grid_id,      &
-                         nbr_points,   &
-                         location,     &
-                         int_is_valid, &
-                         mask_id )
+  call yac_fdef_imask ( grid_id,      &
+                        nbr_points,   &
+                        location,     &
+                        int_is_valid, &
+                        mask_id )
 
 end subroutine yac_fdef_lmask
 
@@ -908,6 +1789,27 @@ subroutine yac_fdef_imask ( grid_id,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_mask ( grid_id,    &
+                                nbr_points, &
+                                location,   &
+                                is_valid,   &
+                                mask_id )   &
+    &      bind ( c, name='yac_cdef_mask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: nbr_points
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int )        :: is_valid(*)
+       integer ( kind=c_int )        :: mask_id
+
+     end subroutine yac_cdef_mask
+
+  end interface
+
   integer, intent(in)  :: grid_id     !< [IN] grid identifier
   integer, intent(in)  :: nbr_points  !< [IN] number of points
   integer, intent(in)  :: location    !< [IN] location, one of center/edge/vertex
@@ -916,11 +1818,11 @@ subroutine yac_fdef_imask ( grid_id,    &
                                       !< true, point is valid
   integer, intent(out) :: mask_id     !< [OUT] mask identifier
 
-  call yac_cdef_mask_f ( grid_id,    &
-                         nbr_points, &
-                         location,   &
-                         is_valid,   &
-                         mask_id )
+  call yac_cdef_mask ( grid_id,    &
+                       nbr_points, &
+                       location,   &
+                       is_valid,   &
+                       mask_id )
 
 end subroutine yac_fdef_imask
 
@@ -938,6 +1840,29 @@ subroutine yac_fdef_field ( field_name,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_field ( field_name,    &
+                                 component_id,  &
+                                 grid_id,       &
+                                 point_ids,     &
+                                 num_pointsets, &
+                                 field_id )     &
+    &      bind ( c, name='yac_cdef_field' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
+       integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
+       integer ( kind=c_int ), value :: grid_id              !< [IN] grid identifier
+       integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
+       integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
+       integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
+
+     end subroutine yac_cdef_field
+
+  end interface
+
   !
   ! Definition of coupling fields
   !
@@ -950,12 +1875,12 @@ subroutine yac_fdef_field ( field_name,    &
 
   call yac_check_strlength ( field_name )
 
-  call yac_cdef_field_f ( TRIM(field_name) // c_null_char, &
-                          component_id,                    &
-                          grid_id,                         &
-                          point_ids,                       &
-                          num_pointsets,                   &
-                          field_id )
+  call yac_cdef_field ( TRIM(field_name) // c_null_char, &
+                        component_id,                    &
+                        grid_id,                         &
+                        point_ids,                       &
+                        num_pointsets,                   &
+                        field_id )
 
 end subroutine yac_fdef_field
 
@@ -974,6 +1899,32 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
   implicit none
 
+  interface
+
+     subroutine yac_cdef_field_mask ( field_name,    &
+                                      component_id,  &
+                                      grid_id,       &
+                                      point_ids,     &
+                                      mask_ids,      &
+                                      num_pointsets, &
+                                      field_id )     &
+    &      bind ( c, name='yac_cdef_field_mask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
+       integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
+       integer ( kind=c_int ), value :: grid_id              !< [IN] grid identifier
+       integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
+       integer ( kind=c_int )        :: mask_ids(*)          !< [IN] mask identifier
+       integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
+       integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
+
+     end subroutine yac_cdef_field_mask
+
+  end interface
+
+
   !
   ! Definition of coupling fields
   !
@@ -987,13 +1938,13 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
   call yac_check_strlength ( field_name )
 
-  call yac_cdef_field_mask_f ( TRIM(field_name) // c_null_char, &
-                               component_id,                    &
-                               grid_id,                         &
-                               point_ids,                       &
-                               mask_ids,                        &
-                               num_pointsets,                   &
-                               field_id )
+  call yac_cdef_field_mask ( TRIM(field_name) // c_null_char, &
+                             component_id,                    &
+                             grid_id,                         &
+                             point_ids,                       &
+                             mask_ids,                        &
+                             num_pointsets,                   &
+                             field_id )
 
 end subroutine yac_fdef_field_mask
 
@@ -1024,11 +1975,13 @@ subroutine yac_fput_r4 ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cput_f_ ( field_id,         &
-     &               collection_size,  &
-     &               send_buffer,      &
-     &               info,             &
-     &               ierror )
+  call yac_fput_r8 ( field_id,         &
+                     nbr_hor_points,   &
+                     nbr_pointsets,    &
+                     collection_size,  &
+                     send_buffer,      &
+                     info,             &
+                     ierror )
 
 end subroutine yac_fput_r4
 
@@ -1099,11 +2052,12 @@ subroutine yac_fput_single_pointset_r4 ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cput_f_ ( field_id,         &
-     &               collection_size,  &
-     &               send_buffer,      &
-     &               info,             &
-     &               ierror )
+  call yac_fput_single_pointset_r8 ( field_id,         &
+                                     nbr_hor_points,   &
+                                     collection_size,  &
+                                     send_buffer,      &
+                                     info,             &
+                                     ierror )
 
 end subroutine yac_fput_single_pointset_r4
 
@@ -1119,6 +2073,26 @@ subroutine yac_fput_r8 ( field_id,         &
 
   implicit none
 
+  interface
+
+     subroutine yac_cput_ ( field_id,         &
+                            collection_size,  &
+                            send_field,       &
+                            info,             &
+                            ierror ) bind ( c, name='yac_cput_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
+       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cput_
+
+  end interface
+
   integer, intent (in)          :: field_id        !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
   integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
@@ -1128,11 +2102,11 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
-  call yac_cput_f_ ( field_id,         &
-     &               collection_size,  &
-     &               send_field,       &
-     &               info,             &
-     &               ierror )
+  call yac_cput_ ( field_id,         &
+                   collection_size,  &
+                   send_field,       &
+                   info,             &
+                   ierror )
 
 end subroutine yac_fput_r8
 
@@ -1147,6 +2121,26 @@ subroutine yac_fput_r8_ptr ( field_id,         &
   use iso_c_binding, only: c_ptr, c_loc
 
   implicit none
+
+  interface
+
+     subroutine yac_cput_ptr_ ( field_id,         &
+                                collection_size,  &
+                                send_field,       &
+                                info,             &
+                                ierror ) bind ( c, name='yac_cput_ptr_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int ), value :: collection_size
+       type(c_ptr)                   :: send_field(*)
+       integer ( kind=c_int )        :: info
+       integer ( kind=c_int )        :: ierror
+
+     end subroutine yac_cput_ptr_
+
+  end interface
 
   integer, intent (in)     :: field_id        !< [IN] field identifier
   integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
@@ -1165,11 +2159,11 @@ subroutine yac_fput_r8_ptr ( field_id,         &
     end do
   end do
 
-  call yac_cput_ptr_f_ ( field_id,         &
-     &                   collection_size,  &
-     &                   send_field_,      &
-     &                   info,             &
-     &                   ierror )
+  call yac_cput_ptr_ ( field_id,         &
+     &                 collection_size,  &
+     &                 send_field_,      &
+     &                 info,             &
+     &                 ierror )
 
 end subroutine yac_fput_r8_ptr
 
@@ -1184,6 +2178,26 @@ subroutine yac_fput_single_pointset_r8 ( field_id,         &
 
   implicit none
 
+  interface
+
+     subroutine yac_cput_ ( field_id,         &
+                            collection_size,  &
+                            send_field,       &
+                            info,             &
+                            ierror ) bind ( c, name='yac_cput_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
+       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cput_
+
+  end interface
+
   integer, intent (in)          :: field_id        !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
   integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
@@ -1192,11 +2206,11 @@ subroutine yac_fput_single_pointset_r8 ( field_id,         &
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
-  call yac_cput_f_ ( field_id,         &
-     &               collection_size,  &
-     &               send_field,       &
-     &               info,             &
-     &               ierror )
+  call yac_cput_ ( field_id,         &
+     &             collection_size,  &
+     &             send_field,       &
+     &             info,             &
+     &             ierror )
 
 end subroutine yac_fput_single_pointset_r8
 
@@ -1223,17 +2237,16 @@ subroutine yac_fget_r4 ( field_id,         &
 
   double precision :: recv_buffer(nbr_hor_points, collection_size)
 
-  call yac_cget_f_ ( field_id,         &
-     &               collection_size,  &
-     &               recv_buffer,      &
-     &               info,             &
-     &               ierror )
+  call yac_fget_r8 ( field_id,        &
+                     nbr_hor_points,  &
+                     collection_size, &
+                     recv_buffer,     &
+                     info,            &
+                     ierror )
 
   recv_field = REAL(recv_buffer)
 
 end subroutine yac_fget_r4
-
-
 
 subroutine yac_fget_r4_ptr ( field_id,         &
   &                          collection_size,  &
@@ -1282,6 +2295,26 @@ subroutine yac_fget_r8 ( field_id,         &
 
   implicit none
 
+  interface
+
+     subroutine yac_cget_ ( field_id,         &
+                            collection_size,  &
+                            recv_field,       &
+                            info,             &
+                            ierror ) bind ( c, name='yac_cget_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
+       real    ( kind=c_double )     :: recv_field(*)       !< [OUT] returned field
+       integer ( kind=c_int )        :: info                !< [OUT] returned info
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cget_
+
+  end interface
+
   integer, intent (in)          :: field_id        !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
   integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
@@ -1290,11 +2323,11 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
-  call yac_cget_f_ ( field_id,         &
-     &               collection_size,  &
-     &               recv_field,       &
-     &               info,             &
-     &               ierror )
+  call yac_cget_ ( field_id,         &
+                   collection_size,  &
+                   recv_field,       &
+                   info,             &
+                   ierror )
 
 end subroutine yac_fget_r8
 
@@ -1309,6 +2342,26 @@ subroutine yac_fget_r8_ptr ( field_id,         &
 
   implicit none
 
+  interface
+
+     subroutine yac_cget ( field_id,         &
+                           collection_size,  &
+                           recv_field,       &
+                           info,             &
+                           ierror ) bind ( c, name='yac_cget' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
+       type(c_ptr)                   :: recv_field(*)       !< [OUT] returned field
+       integer ( kind=c_int )        :: info                !< [OUT] returned info
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cget
+
+  end interface
+
   integer, intent (in)  :: field_id        !< [IN] field identifier
   integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
   type(yac_r8_ptr)      :: recv_field(collection_size) !< [OUT] returned field
@@ -1322,11 +2375,11 @@ subroutine yac_fget_r8_ptr ( field_id,         &
     recv_field_(i) = c_loc(recv_field(i)%p(1))
   end do
 
-  call yac_cget_f ( field_id,         &
-     &              collection_size,  &
-     &              recv_field_,      &
-     &              info,             &
-     &              ierror )
+  call yac_cget ( field_id,         &
+                  collection_size,  &
+                  recv_field_,      &
+                  info,             &
+                  ierror )
 
 end subroutine yac_fget_r8_ptr
 
@@ -1373,14 +2426,17 @@ subroutine yac_fexchange_r4 ( send_field_id,       &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cexchange_f_ ( send_field_id,   &
-     &                    recv_field_id,   &
-     &                    collection_size, &
-     &                    send_buffer,     &
-     &                    recv_buffer,     &
-     &                    send_info,       &
-     &                    recv_info,       &
-     &                    ierror )
+  call yac_fexchange_r8 ( send_field_id,       &
+                          recv_field_id,       &
+                          send_nbr_hor_points, &
+                          send_nbr_pointsets,  &
+                          recv_nbr_hor_points, &
+                          collection_size,     &
+                          send_buffer,         &
+                          recv_buffer,         &
+                          send_info,           &
+                          recv_info,           &
+                          ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -1485,14 +2541,16 @@ subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cexchange_f_ ( send_field_id,   &
-     &                    recv_field_id,   &
-     &                    collection_size, &
-     &                    send_buffer,     &
-     &                    recv_buffer,     &
-     &                    send_info,       &
-     &                    recv_info,       &
-     &                    ierror )
+  call yac_fexchange_single_pointset_r8 ( send_field_id,       &
+                                          recv_field_id,       &
+                                          send_nbr_hor_points, &
+                                          recv_nbr_hor_points, &
+                                          collection_size,     &
+                                          send_buffer,         &
+                                          recv_buffer,         &
+                                          send_info,           &
+                                          recv_info,           &
+                                          ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -1514,33 +2572,60 @@ subroutine yac_fexchange_r8 ( send_field_id,       &
 
   implicit none
 
+  interface
+
+     subroutine yac_cexchange_ ( send_field_id,   &
+                                 recv_field_id,   &
+                                 collection_size, &
+                                 send_field,      &
+                                 recv_field,      &
+                                 send_info,       &
+                                 recv_info,       &
+                                 ierror )         &
+                                 bind ( c, name='yac_cexchange_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: send_field_id   !< [IN] send point identifier
+       integer ( kind=c_int ), value :: recv_field_id   !< [IN] recv point identifier
+       integer ( kind=c_int ), value :: collection_size !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: send_field(*)   !< [IN] returned send field handle
+       real    ( kind=c_double )     :: recv_field(*)   !< [OUT] returned recv field
+       integer ( kind=c_int )        :: send_info       !< [OUT] returned send info argument
+       integer ( kind=c_int )        :: recv_info       !< [OUT] returned recv info argument
+       integer ( kind=c_int )        :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_cexchange_
+
+  end interface
+
   integer, intent (in)  :: send_field_id       !< [IN] send field identifier
   integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
   integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
   integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
   integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
   integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
-  double precision, intent (in) ::                         &
-                           send_field(send_nbr_hor_points, &
-                                      send_nbr_pointsets,  &
-                                      collection_size)
-                                               !< [IN] returned send field
-  double precision, intent (inout)::                       &
-                           recv_field(recv_nbr_hor_points, &
-                                      collection_size)
-                                               !< [INOUT] returned recv field
+  double precision, intent (in) ::               &
+                           send_field(           &
+                            send_nbr_hor_points, &
+                            send_nbr_pointsets,  &
+                            collection_size)   !< [IN] returned send field
+  double precision, intent (inout)::             &
+                           recv_field(           &
+                            recv_nbr_hor_points, &
+                            collection_size)   !< [INOUT] returned recv field
   integer, intent (out) :: send_info           !< [OUT] returned send info
   integer, intent (out) :: recv_info           !< [OUT] returned recv info
   integer, intent (out) :: ierror              !< [OUT] returned error
 
-  call yac_cexchange_f_ ( send_field_id,   &
-     &                    recv_field_id,   &
-     &                    collection_size, &
-     &                    send_field,      &
-     &                    recv_field,      &
-     &                    send_info,       &
-     &                    recv_info,       &
-     &                    ierror )
+  call yac_cexchange_ ( send_field_id,   &
+                        recv_field_id,   &
+                        collection_size, &
+                        send_field,      &
+                        recv_field,      &
+                        send_info,       &
+                        recv_info,       &
+                        ierror )
 
 end subroutine yac_fexchange_r8
 
@@ -1558,6 +2643,33 @@ subroutine yac_fexchange_r8_ptr ( send_field_id,      &
   use iso_c_binding, only: c_ptr, c_loc
 
   implicit none
+
+  interface
+
+     subroutine yac_cexchange_ptr_ ( send_field_id,   &
+                                     recv_field_id,   &
+                                     collection_size, &
+                                     send_field,      &
+                                     recv_field,      &
+                                     send_info,       &
+                                     recv_info,       &
+                                     ierror )         &
+                                     bind ( c, name='yac_cexchange_ptr_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: send_field_id   !< [IN] send point identifier
+       integer ( kind=c_int ), value :: recv_field_id   !< [IN] recv point identifier
+       integer ( kind=c_int ), value :: collection_size !< [IN] number of vertical level or bundles
+       type(c_ptr)                   :: send_field(*)   !< [IN] returned send field handle
+       type(c_ptr)                   :: recv_field(*)   !< [OUT] returned recv field handle
+       integer ( kind=c_int )        :: send_info       !< [OUT] returned send info argument
+       integer ( kind=c_int )        :: recv_info       !< [OUT] returned recv info argument
+       integer ( kind=c_int )        :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_cexchange_ptr_
+
+  end interface
 
   integer, intent (in)  :: send_field_id      !< [IN] send field identifier
   integer, intent (in)  :: recv_field_id      !< [IN] recv field identifier
@@ -1586,14 +2698,14 @@ subroutine yac_fexchange_r8_ptr ( send_field_id,      &
     recv_field_(i) = c_loc(recv_field(i)%p(1))
   end do
 
-  call yac_cexchange_ptr_f_ ( send_field_id,   &
-     &                        recv_field_id,   &
-     &                        collection_size, &
-     &                        send_field_,     &
-     &                        recv_field_,     &
-     &                        send_info,       &
-     &                        recv_info,       &
-     &                        ierror )
+  call yac_cexchange_ptr_ ( send_field_id,   &
+                            recv_field_id,   &
+                            collection_size, &
+                            send_field_,     &
+                            recv_field_,     &
+                            send_info,       &
+                            recv_info,       &
+                            ierror )
 
 end subroutine yac_fexchange_r8_ptr
 
@@ -1612,6 +2724,33 @@ subroutine yac_fexchange_single_pointset_r8 ( send_field_id,       &
 
   implicit none
 
+  interface
+
+     subroutine yac_cexchange_ ( send_field_id,   &
+                                 recv_field_id,   &
+                                 collection_size, &
+                                 send_field,      &
+                                 recv_field,      &
+                                 send_info,       &
+                                 recv_info,       &
+                                 ierror )         &
+                                 bind ( c, name='yac_cexchange_' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: send_field_id   !< [IN] send point identifier
+       integer ( kind=c_int ), value :: recv_field_id   !< [IN] recv point identifier
+       integer ( kind=c_int ), value :: collection_size !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: send_field(*)   !< [IN] returned send field handle
+       real    ( kind=c_double )     :: recv_field(*)   !< [OUT] returned recv field
+       integer ( kind=c_int )        :: send_info       !< [OUT] returned send info argument
+       integer ( kind=c_int )        :: recv_info       !< [OUT] returned recv info argument
+       integer ( kind=c_int )        :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_cexchange_
+
+  end interface
+
   integer, intent (in)  :: send_field_id       !< [IN] send field identifier
   integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
   integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
@@ -1629,14 +2768,14 @@ subroutine yac_fexchange_single_pointset_r8 ( send_field_id,       &
   integer, intent (out) :: recv_info           !< [OUT] returned recv info
   integer, intent (out) :: ierror              !< [OUT] returned error
 
-  call yac_cexchange_f_ ( send_field_id,   &
-     &                    recv_field_id,   &
-     &                    collection_size, &
-     &                    send_field,      &
-     &                    recv_field,      &
-     &                    send_info,       &
-     &                    recv_info,       &
-     &                    ierror )
+  call yac_cexchange_ ( send_field_id,   &
+                        recv_field_id,   &
+                        collection_size, &
+                        send_field,      &
+                        recv_field,      &
+                        send_info,       &
+                        recv_info,       &
+                        ierror )
 
 end subroutine yac_fexchange_single_pointset_r8
 
@@ -1648,10 +2787,25 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
    implicit none
 
+   interface
+
+     subroutine yac_get_localcomm ( local_communicator, comp_id ) &
+       bind ( c, name='yac_get_localcomm_f2c' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+       integer ( kind=YAC_MPI_FINT_KIND ) :: local_communicator
+       integer ( kind=c_int ), value      :: comp_id
+
+     end subroutine yac_get_localcomm
+
+   end interface
+
    integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
    integer, intent (in)  :: comp_id            !< [IN] component identifier
 
-   call yac_get_localcomm_f ( local_communicator, comp_id )
+   call yac_get_localcomm ( local_communicator, comp_id )
 
 end subroutine yac_fget_localcomm
 
@@ -1663,10 +2817,24 @@ subroutine yac_fget_comp_io_proc_step ( comp_id, io_proc_step )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_comp_io_proc_step ( comp_id, io_proc_step ) &
+       bind ( c, name='yac_cget_comp_io_proc_step' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: comp_id
+       integer ( kind=c_int ) :: io_proc_step
+
+     end subroutine yac_cget_comp_io_proc_step
+
+   end interface
+
    integer, intent (in)  :: comp_id            !< [IN] component identifier
    integer, intent (out) :: io_proc_step       !< [OUT] stride between ranks of io processes
 
-   call yac_cget_comp_io_proc_step_f ( comp_id, io_proc_step )
+   call yac_cget_comp_io_proc_step ( comp_id, io_proc_step )
 
 end subroutine yac_fget_comp_io_proc_step
 
@@ -1678,10 +2846,24 @@ subroutine yac_fset_comp_io_proc_step ( comp_id, io_proc_step )
 
    implicit none
 
+   interface
+
+     subroutine yac_cset_comp_io_proc_step ( comp_id, io_proc_step ) &
+       bind ( c, name='yac_cset_comp_io_proc_step' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: comp_id
+       integer ( kind=c_int ), value :: io_proc_step
+
+     end subroutine yac_cset_comp_io_proc_step
+
+   end interface
+
    integer, intent (in) :: comp_id            !< [IN] component identifier
    integer, intent (in) :: io_proc_step       !< [IN] stride between ranks of io processes
 
-   call yac_cset_comp_io_proc_step_f ( comp_id, io_proc_step )
+   call yac_cset_comp_io_proc_step ( comp_id, io_proc_step )
 
 end subroutine yac_fset_comp_io_proc_step
 
@@ -1694,15 +2876,74 @@ subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_pair_rootcomm ( local_communicator, &
+                                        comp_name1,         &
+                                        comp_name2 )        &
+    &      bind ( c, name='yac_cget_pair_rootcomm_f2c' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+       integer ( kind=YAC_MPI_FINT_KIND )     :: local_communicator
+       character ( kind=c_char), dimension(*) :: comp_name1
+       character ( kind=c_char), dimension(*) :: comp_name2
+
+     end subroutine yac_cget_pair_rootcomm
+
+   end interface
+
    integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
    character(len=*), intent(in) :: comp_name1  !< [IN]  first component name
    character(len=*), intent(in) :: comp_name2  !< [IN]  second component name
 
-   call yac_get_pair_rootcomm_f ( local_communicator,              &
-                                  TRIM(comp_name1) // c_null_char, &
-                                  TRIM(comp_name2)  // c_null_char )
+   call yac_cget_pair_rootcomm ( local_communicator,              &
+                                 TRIM(comp_name1) // c_null_char, &
+                                 TRIM(comp_name2)  // c_null_char )
 
 end subroutine yac_fget_pair_rootcomm
+
+subroutine yac_fget_pair_rootcomm_instance ( yac_instance_id,    &
+                                             local_communicator, &
+                                             comp_name1, comp_name2 )
+
+   use, intrinsic :: iso_c_binding, only : c_null_char
+   use mo_yac_finterface, dummy => yac_fget_pair_rootcomm_instance
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_pair_rootcomm_instance ( yac_instance_id,    &
+                                                  local_communicator, &
+                                                  comp_name1,         &
+                                                  comp_name2 )        &
+    &      bind ( c, name='yac_cget_pair_rootcomm_instance_f2c' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+       integer   ( kind=c_int ), value        :: yac_instance_id
+       integer ( kind=YAC_MPI_FINT_KIND )     :: local_communicator
+       character ( kind=c_char), dimension(*) :: comp_name1
+       character ( kind=c_char), dimension(*) :: comp_name2
+
+     end subroutine yac_cget_pair_rootcomm_instance
+
+   end interface
+
+   integer, intent(in)          :: yac_instance_id    !< [IN]  YAC instance identifier
+   integer, intent(out)         :: local_communicator !< [OUT] component MPI communicator
+   character(len=*), intent(in) :: comp_name1         !< [IN]  first component name
+   character(len=*), intent(in) :: comp_name2         !< [IN]  second component name
+
+   call yac_cget_pair_rootcomm_instance ( yac_instance_id,                 &
+                                          local_communicator,              &
+                                          TRIM(comp_name1) // c_null_char, &
+                                          TRIM(comp_name2)  // c_null_char )
+
+end subroutine yac_fget_pair_rootcomm_instance
 
 ! ------------------- search/end of definition -------------------------
 
@@ -1712,11 +2953,50 @@ subroutine yac_fsearch ( ierror )
 
    implicit none
 
-   integer, intent (out) :: ierror                !< [OUT] returned error
+   interface
 
-   call yac_csearch_f ( ierror )
+     subroutine yac_csearch ( ierror ) bind ( c, name='yac_csearch' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ) :: ierror !< [OUT] returned error handler
+
+     end subroutine yac_csearch
+
+   end interface
+
+   integer, intent (out) :: ierror !< [OUT] returned error
+
+   call yac_csearch ( ierror )
 
 end subroutine yac_fsearch
+
+subroutine yac_fsearch_instance ( yac_instance_id, ierror )
+
+   use mo_yac_finterface, dummy => yac_fsearch_instance
+
+   implicit none
+
+   interface
+
+     subroutine yac_csearch_instance ( yac_instance_id, ierror ) &
+       bind ( c, name='yac_csearch_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: yac_instance_id
+       integer ( kind=c_int )        :: ierror
+
+     end subroutine yac_csearch_instance
+
+   end interface
+
+   integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
+   integer, intent(out) :: ierror          !< [OUT] returned error
+
+   call yac_csearch_instance ( yac_instance_id, ierror )
+
+end subroutine yac_fsearch_instance
 
 ! ------------------------ query routines -----------------------------
 
@@ -1726,11 +3006,51 @@ subroutine yac_fget_nbr_fields ( nbr_fields )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_nbr_fields ( nbr_fields ) &
+           bind ( c, name='yac_cget_nbr_fields' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ) :: nbr_fields !< [OUT]  number of components
+
+     end subroutine yac_cget_nbr_fields
+
+   end interface
+
    integer, intent (out) :: nbr_fields !< [OUT] number of coupling fields
 
-   call yac_cget_nbr_fields_f ( nbr_fields )
+   call yac_cget_nbr_fields ( nbr_fields )
 
 end subroutine yac_fget_nbr_fields
+
+subroutine yac_fget_nbr_fields_instance ( yac_instance_id, nbr_fields )
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_fields_instance
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_nbr_fields_instance ( yac_instance_id, nbr_fields ) &
+           bind ( c, name='yac_cget_nbr_fields_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: yac_instance_id
+       integer ( kind=c_int )        :: nbr_fields
+
+     end subroutine yac_cget_nbr_fields_instance
+
+   end interface
+
+   integer, intent(in)   :: yac_instance_id !< [IN]  YAC instance identifier
+   integer, intent (out) :: nbr_fields      !< [OUT] number of coupling fields
+
+   call yac_cget_nbr_fields_instance ( yac_instance_id, nbr_fields )
+
+end subroutine yac_fget_nbr_fields_instance
 
 ! ---------------------------------------------------------------------
 
@@ -1740,12 +3060,62 @@ subroutine yac_fget_field_ids ( nbr_fields, field_ids )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_field_ids ( nbr_fields, field_ids ) &
+       bind ( c, name='yac_cget_field_ids' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: nbr_fields
+       integer ( kind=c_int )        :: field_ids(nbr_fields)
+
+     end subroutine yac_cget_field_ids
+
+   end interface
+
    integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
    integer, intent (out) :: field_ids(nbr_fields) !< [OUT] list of field IDs
 
-   call yac_cget_field_ids_f ( nbr_fields, field_ids )
+   call yac_cget_field_ids ( nbr_fields, field_ids )
 
 end subroutine yac_fget_field_ids
+
+subroutine yac_fget_field_ids_instance ( yac_instance_id, &
+                                         nbr_fields,      &
+                                         field_ids )
+
+   use mo_yac_finterface, dummy => yac_fget_field_ids_instance
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_field_ids_instance ( yac_instance_id, &
+                                              nbr_fields,      &
+                                              field_ids )      &
+       bind ( c, name='yac_cget_field_ids_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: yac_instance_id
+       integer ( kind=c_int ), value :: nbr_fields
+       integer ( kind=c_int )        :: field_ids(nbr_fields)
+
+     end subroutine yac_cget_field_ids_instance
+
+   end interface
+
+   integer, intent(in)   :: yac_instance_id       !< [IN]  YAC instance identifier
+   integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
+   integer, intent (out) :: field_ids(nbr_fields) !< [OUT] list of field IDs
+
+   call yac_cget_field_ids_instance ( yac_instance_id, &
+                                      nbr_fields,      &
+                                      field_ids )
+
+end subroutine yac_fget_field_ids_instance
+
 ! ---------------------------------------------------------------------
 
 subroutine yac_fget_role_of_field_by_id ( field_id, role )
@@ -1754,11 +3124,25 @@ subroutine yac_fget_role_of_field_by_id ( field_id, role )
 
    implicit none
 
-   integer, intent (in)  :: field_id  !< [IN]  field identifier
-   integer, intent (out) :: role      !< [OUT] role for this field
-                                      !<       NOTHING (0) | SOURCE (1) | TARGET (2)
+   interface
 
-   call yac_cget_role_of_field_by_id_f ( field_id, role )
+     subroutine yac_cget_role_of_field_by_id ( field_id, role ) &
+       bind ( c, name='yac_cget_role_of_field_by_id' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value  :: field_id
+       integer ( kind=c_int)          :: role
+
+    end subroutine yac_cget_role_of_field_by_id
+
+   end interface
+
+   integer, intent (in)  :: field_id !< [IN]  field identifier
+   integer, intent (out) :: role     !< [OUT] role for this field\n
+                                     !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+
+   call yac_cget_role_of_field_by_id ( field_id, role )
 
 end subroutine yac_fget_role_of_field_by_id
 
@@ -1771,16 +3155,70 @@ subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
    implicit none
 
+   interface
+
+    subroutine yac_cget_role_of_field_by_name ( field_name, role ) &
+      bind ( c, name='yac_cget_role_of_field_by_name' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+      character ( kind=c_char), dimension(*) :: field_name
+      integer ( kind=c_int)                  :: role
+
+    end subroutine yac_cget_role_of_field_by_name
+
+   end interface
+
    character (len=*), intent (in)    :: field_name !< [IN] field name
-   integer, intent (out)             :: role       !< [OUT] role for this field
-                                                   !<       NOTHING (0) | SOURCE (1) | TARGET (2)
+   integer, intent (out)             :: role       !< [OUT] role for this field\n
+                                                   !!       NOTHING (0) | SOURCE (1) | TARGET (2)
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_role_of_field_by_name_f ( TRIM(field_name) // c_null_char, &
-                                           role )
+   call yac_cget_role_of_field_by_name ( TRIM(field_name) // c_null_char, &
+                                         role )
 
 end subroutine yac_fget_role_of_field_by_name
+
+subroutine yac_fget_role_of_field_by_name_instance ( yac_instance_id, &
+                                                     field_name,      &
+                                                     role )
+
+   use mo_yac_finterface, dummy => yac_fget_role_of_field_by_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+    subroutine yac_cget_role_of_field_by_name_instance ( yac_instance_id, &
+                                                         field_name,      &
+                                                         role )           &
+      bind ( c, name='yac_cget_role_of_field_by_name_instance' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+      integer ( kind=c_int ), value          :: yac_instance_id
+      character ( kind=c_char), dimension(*) :: field_name
+      integer ( kind=c_int)                  :: role
+
+    end subroutine yac_cget_role_of_field_by_name_instance
+
+   end interface
+
+   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in) :: field_name      !< [IN]  field name
+   integer, intent (out)          :: role            !< [OUT] role for this field\n
+                                                     !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+
+   call yac_check_strlength ( field_name )
+
+   call yac_cget_role_of_field_by_name_instance ( &
+      yac_instance_id,                            &
+      TRIM(field_name) // c_null_char,            &
+      role )
+
+end subroutine yac_fget_role_of_field_by_name_instance
 
 ! ---------------------------------------------------------------------
 
@@ -1791,6 +3229,20 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_field_name_from_id ( field_id, field_name ) &
+       bind ( c, name='yac_cget_field_name_from_id' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: field_id   !< [IN]  field ID
+       character ( kind=c_char), dimension(*) :: field_name !< [OUT] field name
+
+     end subroutine yac_cget_field_name_from_id
+
+   end interface
+
    integer, intent (in)            :: field_id   !< [IN]  field identifier
    character (len=*), intent (out) :: field_name !< [OUT] field name
 
@@ -1798,7 +3250,7 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_field_name_from_id_f ( field_id, field_name )
+   call yac_cget_field_name_from_id ( field_id, field_name )
 
    do i = 1, len(field_name)
       if (field_name(i:i) == c_null_char) exit
@@ -1817,15 +3269,68 @@ subroutine yac_fget_field_id_from_name ( field_name, field_id )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_field_id_from_name ( field_name, field_id ) &
+       bind ( c, name='yac_cget_field_id_from_name' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char), dimension(*) :: field_name
+       integer ( kind=c_int )                 :: field_id
+
+     end subroutine yac_cget_field_id_from_name
+
+   end interface
+
    character (len=*), intent (in) :: field_name !< [IN] field name
    integer, intent (out)          :: field_id   !< [OUT]  field identifier
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_field_id_from_name_f ( TRIM(field_name) // c_null_char, &
-                                        field_id)
+   call yac_cget_field_id_from_name ( TRIM(field_name) // c_null_char, &
+                                      field_id)
 
 end subroutine yac_fget_field_id_from_name
+
+subroutine yac_fget_field_id_from_name_instance ( yac_instance_id, &
+                                                  field_name,      &
+                                                  field_id )
+
+   use mo_yac_finterface, dummy => yac_fget_field_id_from_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_field_id_from_name_instance ( yac_instance_id, &
+                                                       field_name,      &
+                                                       field_id )       &
+       bind ( c, name='yac_cget_field_id_from_name_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: field_name
+       integer ( kind=c_int )                 :: field_id
+
+     end subroutine yac_cget_field_id_from_name_instance
+
+   end interface
+
+   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in) :: field_name      !< [IN]  field name
+   integer, intent (out)          :: field_id        !< [OUT] field identifier
+
+   call yac_check_strlength ( field_name )
+
+   call yac_cget_field_id_from_name_instance ( &
+      yac_instance_id,                         &
+      TRIM(field_name) // c_null_char,         &
+      field_id)
+
+end subroutine yac_fget_field_id_from_name_instance
 
 ! ---------------------------------------------------------------------
 
@@ -1836,12 +3341,26 @@ subroutine yac_fget_model_timestep_id ( field_id, string )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_model_timestep_id ( field_id, string ) &
+       bind ( c, name='yac_cget_model_timestep_id' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: field_id
+       character ( kind=c_char), dimension(*) :: string
+
+     end subroutine yac_cget_model_timestep_id
+
+    end interface
+
    integer, intent (in)            :: field_id !< [IN]  field identifier
    character (len=*), intent (out) :: string   !< [OUT] timestep in iso format
 
    integer :: i
 
-   call yac_cget_model_timestep_id_f ( field_id, string )
+   call yac_cget_model_timestep_id ( field_id, string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1860,6 +3379,20 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_model_timestep_name ( field_name, string ) &
+    &      bind ( c, name='yac_cget_model_timestep_name' )
+
+       use, intrinsic :: iso_c_binding, only : c_char
+
+       character ( kind=c_char), dimension(*) :: field_name
+       character ( kind=c_char), dimension(*) :: string
+
+     end subroutine yac_cget_model_timestep_name
+
+   end interface
+
    character (len=*), intent (in)  :: field_name !< [IN] field name
    character (len=*), intent (out) :: string     !< [OUT] timestep in iso format
 
@@ -1867,8 +3400,8 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_model_timestep_name_f ( TRIM(field_name) // c_null_char, &
-                                         string )
+   call yac_cget_model_timestep_name ( TRIM(field_name) // c_null_char, &
+                                       string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1877,6 +3410,53 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
    string(i:len(string)) = ' '
 
 end subroutine yac_fget_model_timestep_name
+
+subroutine yac_fget_model_timestep_name_instance ( yac_instance_id, &
+                                                   field_name,      &
+                                                   string )
+
+   use mo_yac_finterface, dummy => yac_fget_model_timestep_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_model_timestep_name_instance ( yac_instance_id, &
+                                                        field_name,      &
+                                                        string ) &
+       bind ( c, name='yac_cget_model_timestep_name_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+       integer ( kind=c_int ), value          :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: field_name
+       character ( kind=c_char), dimension(*) :: string
+
+     end subroutine yac_cget_model_timestep_name_instance
+
+   end interface
+
+   integer, intent(in)             :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in)  :: field_name      !< [IN]  field name
+   character (len=*), intent (out) :: string          !< [OUT] timestep in iso format
+
+   integer :: i
+
+   call yac_check_strlength ( field_name )
+
+   call yac_cget_model_timestep_name_instance ( &
+      yac_instance_id,                          &
+      TRIM(field_name) // c_null_char,          &
+      string )
+
+   do i = 1, len(string)
+      if (string(i:i) == c_null_char) exit
+   end do
+
+   string(i:len(string)) = ' '
+
+end subroutine yac_fget_model_timestep_name_instance
 
 ! ---------------------------------------------------------------------
 
@@ -1887,12 +3467,26 @@ subroutine yac_fget_coupling_timestep_id ( field_id, string )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_coupling_timestep_id ( field_id, string ) &
+    &      bind ( c, name='yac_cget_coupling_timestep_id' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: field_id
+       character ( kind=c_char), dimension(*) :: string
+
+     end subroutine yac_cget_coupling_timestep_id
+
+   end interface
+
    integer, intent (in)            :: field_id !< [IN]  field identifier
    character (len=*), intent (out) :: string   !< [OUT] timestep in iso format
 
    integer :: i
 
-   call yac_cget_coupling_timestep_id_f ( field_id, string )
+   call yac_cget_coupling_timestep_id ( field_id, string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1911,6 +3505,20 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
 
    implicit none
 
+   interface
+
+     subroutine yac_cget_coupling_timestep_name ( field_name, string ) &
+    &      bind ( c, name='yac_cget_coupling_timestep_name' )
+
+       use, intrinsic :: iso_c_binding, only : c_char
+
+       character ( kind=c_char), dimension(*) :: field_name
+       character ( kind=c_char), dimension(*) :: string
+
+     end subroutine yac_cget_coupling_timestep_name
+
+   end interface
+
    character (len=*), intent (in)  :: field_name !< [IN] field name
    character (len=*), intent (out) :: string     !< [OUT] timestep in iso format
 
@@ -1918,8 +3526,8 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_coupling_timestep_name_f ( TRIM(field_name) // c_null_char, &
-                                            string )
+   call yac_cget_coupling_timestep_name ( TRIM(field_name) // c_null_char, &
+                                          string )
 
    do i = 1, len(string)
       if (string(i:i) == c_null_char) exit
@@ -1928,6 +3536,53 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
    string(i:len(string)) = ' '
 
 end subroutine yac_fget_coupling_timestep_name
+
+subroutine yac_fget_coupling_timestep_name_instance ( yac_instance_id, &
+                                                      field_name,      &
+                                                      string )
+
+   use mo_yac_finterface, dummy => yac_fget_coupling_timestep_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_coupling_timestep_name_instance ( yac_instance_id, &
+                                                           field_name,      &
+                                                           string ) &
+       bind ( c, name='yac_cget_coupling_timestep_name_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+       integer ( kind=c_int ), value          :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: field_name
+       character ( kind=c_char), dimension(*) :: string
+
+     end subroutine yac_cget_coupling_timestep_name_instance
+
+   end interface
+
+   integer, intent(in)             :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in)  :: field_name      !< [IN]  field name
+   character (len=*), intent (out) :: string          !< [OUT] timestep in iso format
+
+   integer :: i
+
+   call yac_check_strlength ( field_name )
+
+   call yac_cget_coupling_timestep_name_instance ( &
+      yac_instance_id,                             &
+      TRIM(field_name) // c_null_char,             &
+      string )
+
+   do i = 1, len(string)
+      if (string(i:i) == c_null_char) exit
+   end do
+
+   string(i:len(string)) = ' '
+
+end subroutine yac_fget_coupling_timestep_name_instance
 
 ! ---------------------------------------------------------------------
 

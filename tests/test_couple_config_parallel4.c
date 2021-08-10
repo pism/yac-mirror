@@ -184,7 +184,7 @@ void check_comm(
   int comp_1_idx, int comp_2_idx, int ref_size) {
 
   MPI_Comm rootcomm =
-    yac_get_pair_rootcomm_(
+    yac_couple_config_get_pair_rootcomm(
       config, component_names[comp_1_idx], component_names[comp_2_idx]);
   int rootcomm_size;
   yac_mpi_call(MPI_Comm_size(rootcomm, &rootcomm_size), MPI_COMM_WORLD);
