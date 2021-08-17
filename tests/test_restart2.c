@@ -502,7 +502,6 @@ static void run_setup(char local_comp_name, char comp_groups[2][2]) {
   MPI_Comm group_comm;
   MPI_Comm_split(MPI_COMM_WORLD, group_idx, 0, &group_comm);
 
-  char comp_names[4] = {'A', 'B', 'C', 'D'};
   char remote_comp_name =
     comp_groups[group_idx][comp_groups[group_idx][0] == local_comp_name];
 
