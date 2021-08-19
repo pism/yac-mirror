@@ -21,8 +21,8 @@ for the configuration management.</p>
 C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
 the ISO-C standard.</p>
 
-A detailed description of the Fortran and C interfaces can be found \ref finterface "here"
-and \ref cinterface "here" respectively.
+A detailed description of the Fortran and C interfaces can be found
+\subpage finterface "here" and \subpage cinterface "here" respectively.
 
 The GUI comes with its own documentation available in the local distribution or
 repository under gui/doc/index.html.

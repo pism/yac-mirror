@@ -114,7 +114,7 @@ any call to yac_fdef_fields.
 
 Otherwise it will not have any impact!
 
-Both arguments are optional:
+Both arguments are optional (can be NULL):
 
 \code
   const char * start_datetime = "01-01-1850T00:00:00";
