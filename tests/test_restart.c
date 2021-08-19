@@ -58,6 +58,7 @@
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
 #include "utils.h"
+#include "tests.h"
 
 #define DUMMY_VALUE (-1337.0)
 
@@ -72,7 +73,6 @@ static void generate_cube_grid(
 
 static void run_model_config(const char * xml_filename,
                              int icon_to_cube, int cube_to_icon) {
-#ifdef YAC_NETCDF_ENABLED
 
   yac_cinit (xml_filename, "coupling.xsd");
   int global_rank, global_size;
@@ -161,13 +161,6 @@ static void run_model_config(const char * xml_filename,
   free(field_in_data);
 
   yac_ccleanup();
-
-#else
-
-  fprintf(stderr, "YAC configured without NetCDF\n");
-  exit(EXIT_FAILURE);
-
-#endif
 }
 
 int main (void) {

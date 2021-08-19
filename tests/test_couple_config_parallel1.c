@@ -382,7 +382,6 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-#ifdef YAC_NETCDF_ENABLED
   { // tests with couple_config_test_1_6.xml
     yac_xml_init_config_xml("couple_config_test_1_6.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
@@ -455,9 +454,7 @@ int main (void) {
     yac_components_reset();
     yac_xml_destroy_config_xml();
   }
-#endif
 
-#ifdef YAC_NETCDF_ENABLED
   { // tests with couple_config_test_1_7.xml
     yac_xml_init_config_xml("couple_config_test_1_7.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
@@ -539,8 +536,6 @@ int main (void) {
     yac_components_reset();
     yac_xml_destroy_config_xml();
   }
-#endif
-
 
   { // tests with couple_config_test_1_8.xml
     yac_xml_init_config_xml("couple_config_test_1_8.xml", "coupling.xsd");
@@ -725,4 +720,3 @@ int main (void) {
 
   return TEST_EXIT_CODE;
 }
-

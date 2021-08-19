@@ -54,8 +54,6 @@
 #include "yac_mpi.h"
 #include "weight_file_common.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -1522,7 +1520,3 @@ static void target_main(MPI_Comm global_comm,
     yac_basic_grid_delete(grid);
   }
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED

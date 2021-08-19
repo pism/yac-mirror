@@ -94,22 +94,22 @@ if TEST_MPI
 check_PROGRAMS +=                      \
         test_interpolation_parallel1.x \
         test_interpolation_parallel2.x \
-        test_couple_config_parallel1.x \
         test_couple_config_parallel2.x \
         test_couple_config_parallel3.x \
         test_couple_config_parallel4.x \
         test_dummy_coupling.x          \
         test_dummy_coupling_c.x        \
-        test_dummy_coupling2_c.x       \
-        test_restart.x                 \
         test_restart2.x
 
 if TEST_NETCDF
 check_PROGRAMS +=                             \
+        test_couple_config_parallel1.x        \
+        test_dummy_coupling2_c.x              \
         test_interpolation_parallel3.x        \
         test_interpolation_parallel4.x        \
         test_interpolation_parallel5.x        \
         test_read_icon_parallel.x             \
+        test_restart.x                        \
         test_dist_grid_pair_parallel.x        \
         test_interp_grid_parallel.x           \
         test_interp_method_parallel.x         \

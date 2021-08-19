@@ -51,8 +51,6 @@
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -598,8 +596,3 @@ static void compute_field_data_XYZ(
     // f_v[i] = 1.0;
   }
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED
-

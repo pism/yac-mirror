@@ -52,8 +52,6 @@
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 
@@ -2646,7 +2644,3 @@ static void test10() {
   yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED

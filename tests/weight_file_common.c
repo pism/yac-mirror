@@ -547,4 +547,3 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   status = nc_close(ncid);
   if (status != NC_NOERR) handle_error(status);
 }
-

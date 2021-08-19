@@ -50,8 +50,6 @@
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -554,8 +552,3 @@ static void check_global_ids(yac_int const * ids, size_t count,
 
   for (int i = 0; i < global_count; ++i) if (!mask[i]) PUT_ERR("missing id");
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED
-

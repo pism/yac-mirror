@@ -58,6 +58,7 @@
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
 #include "utils.h"
+#include "tests.h"
 
 #define DUMMY_VALUE (-1337.0)
 
@@ -78,7 +79,6 @@ static void check_results(
   struct field_config field_config, struct field_config ref_field_config);
 
 int main (void) {
-#ifdef YAC_NETCDF_ENABLED
 
   yac_cinit ("coupling_test2.xml", "coupling.xsd");
   int global_rank, global_size;
@@ -218,12 +218,7 @@ int main (void) {
 
   yac_cfinalize();
 
-#else
-
-  fprintf(stderr, "YAC configured without NetCDF\n");
-  exit(EXIT_FAILURE);
-
-#endif
+  return TEST_EXIT_CODE;
 }
 
 static void generate_icon_grid(

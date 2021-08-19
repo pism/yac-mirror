@@ -53,8 +53,6 @@
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -853,7 +851,3 @@ static int check_results_ref(
 
   return err_count;
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED

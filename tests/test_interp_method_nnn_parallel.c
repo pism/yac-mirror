@@ -52,8 +52,6 @@
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -619,7 +617,3 @@ static void target_main(MPI_Comm global_comm,
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grid);
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED
