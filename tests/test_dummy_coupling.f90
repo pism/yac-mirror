@@ -296,7 +296,6 @@ SUBROUTINE dummy_atmosphere ( )
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
-          & grid_id,        &
           & cell_point_ids, &
           & 1,              &
           & field_id(i) )
@@ -306,7 +305,6 @@ SUBROUTINE dummy_atmosphere ( )
      CALL yac_fdef_field_mask (  &
           & field_name(i),  &
           & comp_id,        &
-          & grid_id,        &
           & cell_point_ids, &
           & cell_mask_ids,  &
           & 1,              &
@@ -644,7 +642,6 @@ SUBROUTINE dummy_ocean ( )
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
-          & grid_id,        &
           & cell_point_ids, &
           & 1,              &
           & field_id(i) )
@@ -654,7 +651,6 @@ SUBROUTINE dummy_ocean ( )
      CALL yac_fdef_field_mask (  &
           & field_name(i),  &
           & comp_id,        &
-          & grid_id,        &
           & cell_point_ids, &
           & cell_mask_ids,  &
           & 1,              &

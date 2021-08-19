@@ -331,7 +331,6 @@ Assuming that all five fields have to be defined this looks like
   for ( n = 0; n < nbr_fields; n++ )
     yac_cdef_field ( field_name[n],
                      comp_id,
-                     grid_id,
                      point_ids,
                      num_point_sets,
                      &field_id[n] );

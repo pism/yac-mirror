@@ -284,7 +284,6 @@ false cells have to be set to 0 in this case.
 \code
   CALL yac_fdef_field ( field_name,               &    ! [IN]
                         comp_id,                  &    ! [IN]
-                        grid_id,                  &    ! [IN]
                         point_ids,                &    ! [IN]
                         num_point_sets,           &    ! [IN]
                         field_id )                     ! [OUT]
@@ -317,7 +316,6 @@ false cells have to be set to 0 in this case.
 \code
   CALL yac_fdef_field_mask ( field_name,               &    ! [IN]
                              comp_id,                  &    ! [IN]
-                             grid_id,                  &    ! [IN]
                              point_ids,                &    ! [IN]
                              mask_ids,                 &    ! [IN]
                              num_point_sets,           &    ! [IN]

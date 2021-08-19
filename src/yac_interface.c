@@ -663,18 +663,24 @@ void yac_cset_mask ( int const * is_valid, int points_id ) {
 
 void yac_cdef_field_mask ( char const * name,
                            int const component_id,
-                           int const grid_id,
                            int const * point_ids,
                            int const * mask_ids,
                            int const num_pointsets,
                            int * field_id ) {
+
+  if (num_pointsets < 1)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_field_mask): invalid number of pointsets",
+      __FILE__, __LINE__);
 
   if (point_ids == NULL)
     yac_internal_abort_message(
       "ERROR(yac_cdef_field_mask): no point_ids provided", __FILE__, __LINE__);
 
   struct user_input_data * input_data, * temp_input_data;
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, &input_data);
+  struct yac_basic_grid * grid =
+      ((struct user_input_data_points *)
+         yac_unique_id_to_pointer(point_ids[0], &input_data))->grid;
 
   struct interp_field * interp_fields =
     xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
@@ -687,7 +693,7 @@ void yac_cdef_field_mask ( char const * name,
     if (input_data != temp_input_data)
       yac_internal_abort_message(
         "ERROR(yac_cdef_field_mask): "
-        "grid and point id from different YAC instance", __FILE__, __LINE__);
+        "points from different YAC instance", __FILE__, __LINE__);
 
     if (grid != points->grid)
       yac_internal_abort_message(
@@ -743,10 +749,14 @@ void yac_cdef_field_mask ( char const * name,
 
 void yac_cdef_field ( char const * name,
                       int const component_id,
-                      int const grid_id,
                       int const * point_ids,
                       int const num_pointsets,
                       int * field_id ) {
+
+  if (num_pointsets < 1)
+    yac_internal_abort_message(
+      "ERROR(yac_cdef_field): invalid number of pointsets",
+      __FILE__, __LINE__);
 
   if (point_ids == NULL)
     yac_internal_abort_message(
@@ -760,7 +770,7 @@ void yac_cdef_field ( char const * name,
          yac_unique_id_to_pointer(point_ids[i], NULL))->default_mask_id;
 
   yac_cdef_field_mask (
-    name, component_id, grid_id, point_ids, mask_ids, num_pointsets, field_id );
+    name, component_id, point_ids, mask_ids, num_pointsets, field_id );
 
   free(mask_ids);
 }

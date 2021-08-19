@@ -235,7 +235,6 @@ PROGRAM dummy_atmosphere
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
-          & grid_id,        &
           & cell_point_ids, &
           & 1,              &
           & field_id(i) )
@@ -247,7 +246,6 @@ PROGRAM dummy_atmosphere
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
-          & grid_id,        &
           & cell_point_ids, &
           & 1,              &
           & field_id(i) )

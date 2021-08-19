@@ -200,7 +200,6 @@ int main () {
   for ( i = 0; i < no_of_fields-4; i++ )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_ids[1],
                      &cell_point_ids[1],
                      1,
                      &field_id[i] );
@@ -210,7 +209,6 @@ int main () {
   for ( i = no_of_fields-4; i < no_of_fields; i++ )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_ids[0],
                      &cell_point_ids[0],
                      1,
                      &field_id[i] );

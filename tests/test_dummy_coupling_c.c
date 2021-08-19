@@ -233,7 +233,6 @@ static void dummy_atmosphere () {
   for (unsigned i = 0; i < no_of_fields/2; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_id,
                      cell_point_ids,
                      1,
                      &field_id[i] );
@@ -241,7 +240,6 @@ static void dummy_atmosphere () {
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
     yac_cdef_field_mask ( fieldName[i],
                           comp_id,
-                          grid_id,
                           cell_point_ids,
                           cell_mask_ids,
                           1,
@@ -497,7 +495,6 @@ static void dummy_ocean () {
   for (unsigned i = 0; i < no_of_fields/2; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_id,
                      cell_point_ids,
                      1,
                      &field_id[i] );
@@ -505,7 +502,6 @@ static void dummy_ocean () {
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
     yac_cdef_field_mask ( fieldName[i],
                           comp_id,
-                          grid_id,
                           cell_point_ids,
                           cell_mask_ids,
                           1,

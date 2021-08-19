@@ -210,7 +210,7 @@ int main (void) {
       yac_cdef_field(
         grid_config[
           config_per_global_rank[global_rank].grid_idx[i]].field_names[j],
-        component_ids[i], grid_id, &cell_point_id, 1, &field_ids[num_fields]);
+        component_ids[i], &cell_point_id, 1, &field_ids[num_fields]);
 
       field_data[i][j] = xmalloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (int k = 0; k < nbr_cells; ++k)

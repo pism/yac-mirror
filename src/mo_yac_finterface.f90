@@ -800,14 +800,12 @@ module mo_yac_finterface
 
      subroutine yac_fdef_field ( field_name,    &
                                  component_id,  &
-                                 grid_id,       &
                                  point_ids,     &
                                  num_pointsets, &
                                  field_id )
 
        character(len=*), intent (in) :: field_name    !< [IN] short name of the field
        integer, intent (in)          :: component_id  !< [IN] component identifier
-       integer, intent (in)          :: grid_id       !< [IN] grid identifier
        integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
        integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
        integer, intent (out)         :: field_id      !< [OUT] returned field handle
@@ -827,7 +825,6 @@ module mo_yac_finterface
 
      subroutine yac_fdef_field_mask ( field_name,    &
                                       component_id,  &
-                                      grid_id,       &
                                       point_ids,     &
                                       mask_ids,      &
                                       num_pointsets, &
@@ -835,7 +832,6 @@ module mo_yac_finterface
 
        character(len=*), intent (in) :: field_name    !< [IN] short name of the field
        integer, intent (in)          :: component_id  !< [IN] component identifier
-       integer, intent (in)          :: grid_id       !< [IN] grid identifier
        integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
        integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
        integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid

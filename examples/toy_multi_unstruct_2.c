@@ -203,15 +203,15 @@ int main (int argc, char *argv[]) {
 
   nbr_fields = 0;
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+0], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
+    yac_cdef_field(fieldName[i+0], comp_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+4], comp_id, grid_id, &corner_point_id, 1, &field_ids[nbr_fields++]);
+    yac_cdef_field(fieldName[i+4], comp_id, &corner_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+8], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
+    yac_cdef_field(fieldName[i+8], comp_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+12], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
+    yac_cdef_field(fieldName[i+12], comp_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
   for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(fieldName[i+16], comp_id, grid_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
+    yac_cdef_field(fieldName[i+16], comp_id, &cell_point_id, 1, &field_ids[nbr_fields++]);
 
   toc=MPI_Wtime();
   time = toc-tic;

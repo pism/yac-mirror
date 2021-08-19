@@ -1830,7 +1830,6 @@ end subroutine yac_fdef_imask
 
 subroutine yac_fdef_field ( field_name,    &
                             component_id,  &
-                            grid_id,       &
                             point_ids,     &
                             num_pointsets, &
                             field_id )
@@ -1844,7 +1843,6 @@ subroutine yac_fdef_field ( field_name,    &
 
      subroutine yac_cdef_field ( field_name,    &
                                  component_id,  &
-                                 grid_id,       &
                                  point_ids,     &
                                  num_pointsets, &
                                  field_id )     &
@@ -1854,7 +1852,6 @@ subroutine yac_fdef_field ( field_name,    &
 
        character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
        integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
-       integer ( kind=c_int ), value :: grid_id              !< [IN] grid identifier
        integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
        integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
        integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
@@ -1868,7 +1865,6 @@ subroutine yac_fdef_field ( field_name,    &
   !
   character(len=*), intent (in) :: field_name    !< [IN] short name of the field
   integer, intent (in)          :: component_id  !< [IN] component identifier
-  integer, intent (in)          :: grid_id       !< [IN] grid identifier
   integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
   integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
   integer, intent (out)         :: field_id      !< [OUT] returned field handle
@@ -1877,7 +1873,6 @@ subroutine yac_fdef_field ( field_name,    &
 
   call yac_cdef_field ( TRIM(field_name) // c_null_char, &
                         component_id,                    &
-                        grid_id,                         &
                         point_ids,                       &
                         num_pointsets,                   &
                         field_id )
@@ -1888,7 +1883,6 @@ end subroutine yac_fdef_field
 
 subroutine yac_fdef_field_mask ( field_name,    &
                                  component_id,  &
-                                 grid_id,       &
                                  point_ids,     &
                                  mask_ids,      &
                                  num_pointsets, &
@@ -1903,7 +1897,6 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
      subroutine yac_cdef_field_mask ( field_name,    &
                                       component_id,  &
-                                      grid_id,       &
                                       point_ids,     &
                                       mask_ids,      &
                                       num_pointsets, &
@@ -1914,7 +1907,6 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
        character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
        integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
-       integer ( kind=c_int ), value :: grid_id              !< [IN] grid identifier
        integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
        integer ( kind=c_int )        :: mask_ids(*)          !< [IN] mask identifier
        integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
@@ -1930,7 +1922,6 @@ subroutine yac_fdef_field_mask ( field_name,    &
   !
   character(len=*), intent (in) :: field_name    !< [IN] short name of the field
   integer, intent (in)          :: component_id  !< [IN] component identifier
-  integer, intent (in)          :: grid_id       !< [IN] grid identifier
   integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
   integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
   integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
@@ -1940,7 +1931,6 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
   call yac_cdef_field_mask ( TRIM(field_name) // c_null_char, &
                              component_id,                    &
-                             grid_id,                         &
                              point_ids,                       &
                              mask_ids,                        &
                              num_pointsets,                   &

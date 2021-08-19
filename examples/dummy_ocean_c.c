@@ -188,7 +188,6 @@ int main () {
   for ( i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_id,
                      cell_point_ids,
                      1,
                      &field_id[i] );

@@ -482,7 +482,7 @@ int set_fields ( int comp_id,
         const char * xml_transient_standard_name =
           yac_xml_get_transient_standard_name_by_transient_id (
             xml, xml_transient_id );
-        yac_cdef_field ( xml_transient_standard_name, comp_id, grid_id, &point_id, 1, &field_id );
+        yac_cdef_field ( xml_transient_standard_name, comp_id, &point_id, 1, &field_id );
         printf("defined field with standard name %s \n", xml_transient_standard_name);
       }
     }

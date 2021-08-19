@@ -423,7 +423,6 @@ static void dummy_compA () {
   for ( i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_id,
                      &cell_point_id,
                      1,
                      &field_id[i] );
@@ -627,7 +626,6 @@ static void dummy_compB () {
   for ( i = 0; i < 2; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
-                     grid_id,
                      &cell_point_id,
                      1,
                      &field_id[i] );

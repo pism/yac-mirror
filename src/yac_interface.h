@@ -495,7 +495,6 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_name               - character string providing the name of the coupling field
      @param[in] component_id             - component ID
-     @param[in] grid_id                  - grid ID
      @param[in] point_ids                - point IDs
      @param[in] num_pointsets            - number of pointsets per grid
      @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
@@ -504,7 +503,6 @@ extern int const YAC_LOCATION_EDGE;
 
        void yac_cdef_field ( char const * field_name,
                              int const component_id,
-                             int const grid_id,
                              int const * point_ids,
                              int const num_pointsets,
                              int * field_id );
@@ -515,7 +513,6 @@ extern int const YAC_LOCATION_EDGE;
 
      @param[in] field_name               - character string providing the name of the coupling field
      @param[in] component_id             - component ID
-     @param[in] grid_id                  - grid ID
      @param[in] point_ids                - point IDs
      @param[in] mask_ids                 - mask IDs
      @param[in] num_pointsets            - number of pointsets per grid
@@ -525,7 +522,6 @@ extern int const YAC_LOCATION_EDGE;
 
        void yac_cdef_field_mask ( char const * field_name,
                                   int const component_id,
-                                  int const grid_id,
                                   int const * point_ids,
                                   int const * mask_ids,
                                   int const num_pointsets,
