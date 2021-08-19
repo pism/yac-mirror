@@ -128,8 +128,12 @@ require the usage of coordinate transformations close to the poles.
 
     Second order conservative interpolation.
 
-    In contrast to first order conservative, this option generatse a much
-    bigger stencil.
+    In contrast to first order conservative, this option generates a much
+    bigger stencil. In order to do that, a gradient of the source field is
+    computed for each source cell based on its neighbouring cells. If the
+    gradient computation fail, a zero-gradient will be used for the respective
+    source cell, which is basically a fallback to first order conservative
+    interpolation.
 
     \image html conserv_2_icon_fine_with_cube_coarse.png "Target field"
 
