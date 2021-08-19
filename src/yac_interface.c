@@ -113,10 +113,8 @@ void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
    * This can be overwritten by calls to yac_cdef_datetime.
    */
 
-#ifdef YAC_XML_ENABLED
   strcpy (job_start_datetime, yac_xml_get_start_date());
   strcpy (job_end_datetime, yac_xml_get_end_date());
-#endif
 
   return;
 }
@@ -207,8 +205,6 @@ void yac_cfinalize () {
 void yac_cdef_datetime ( const char * start_datetime,
                          const char * end_datetime ) {
 
-#ifdef YAC_XML_ENABLED
-
   if ( start_datetime == NULL || strlen(start_datetime) == 0 )
       strcpy (job_start_datetime, yac_xml_get_start_date());
   else strcpy (job_start_datetime, start_datetime);
@@ -216,8 +212,6 @@ void yac_cdef_datetime ( const char * start_datetime,
   if ( end_datetime == NULL || strlen(end_datetime) == 0 )
        strcpy (job_end_datetime, yac_xml_get_end_date());
   else strcpy (job_end_datetime, end_datetime );
-
-#endif
 
   return;
 }
@@ -292,11 +286,7 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 void yac_get_pair_rootcomm ( MPI_Fint *comm,
                              const char * comp_name1,
                              const char * comp_name2 ) {
-#ifdef YAC_XML_ENABLED
   *comm = MPI_Comm_c2f(yac_get_pair_rootcomm_ ( comp_name1, comp_name2 ));
-#else
-  *comm = MPI_Comm_c2f(MPI_COMM_NULL);
-#endif
 }
 
 /* c interface routine */
@@ -305,11 +295,7 @@ void yac_cget_pair_rootcomm ( MPI_Comm *comm,
                               const char * comp_name1,
                               const char * comp_name2 ) {
 
-#ifdef YAC_XML_ENABLED
   *comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
-#else
-  *comm = MPI_Comm_c2f(MPI_COMM_NULL);
-#endif
 }
 
 /* ---------------------------------------------------------------------- */
@@ -696,11 +682,6 @@ static struct interpolation * yac_cget_pre_processing(
   *ierr = -1;
   *info = NONE;
 
-#ifndef YAC_XML_ENABLED
-  yac_internal_abort_message("ERROR: Compiled without xml support! "
-                             "Coupling is not possible.", __FILE__, __LINE__);
-#endif
-
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
@@ -1011,11 +992,6 @@ void yac_cput ( int const field_id,
   *info = NONE;
   *ierr = -1;
 
-#ifndef YAC_XML_ENABLED
-  yac_internal_abort_message("ERROR: Compiled without xml support! "
-                             "Coupling is not possible.", __FILE__, __LINE__);
-#endif
-
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
@@ -1144,11 +1120,6 @@ void yac_cexchange ( int const send_field_id,
 
   *send_info = NONE;
   *ierr = -1;
-
-#ifndef YAC_XML_ENABLED
-  yac_internal_abort_message("ERROR: Compiled without xml support! "
-                             "Coupling is not possible.", __FILE__, __LINE__);
-#endif
 
   struct coupling_field * cpl_field = yac_unique_id_to_pointer(send_field_id);
 

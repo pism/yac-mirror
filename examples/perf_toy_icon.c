@@ -75,8 +75,6 @@ const char * fieldName[] = {"icon_out", "cube_out"};
 
 int main () {
 
-#ifdef YAC_XML_ENABLED
-
   // Initialisation of MPI
 
   MPI_Init (NULL, NULL);
@@ -380,14 +378,6 @@ int main () {
   free(corner_out);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: perf_toy_icon requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 
 #else

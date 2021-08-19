@@ -157,7 +157,7 @@ AC_CHECK_HEADER([mpi.h],
         [YAC_PKGCONF_CLIBS="$MPI_CLIBS $YAC_PKGCONF_CLIBS"])
       LIBS="$MPI_CLIBS $LIBS"],
      [AC_MSG_FAILURE([cannot link to MPI C library])])],
-     [AC_MSG_FAILURE([mpi.h not found])], [//])
+  [AC_MSG_FAILURE([mpi.h not found])], [//])
 
 dnl Check for MPI_LAUNCH command.
 ACX_PROG_MPIRUN([MPI_LAUNCH],
@@ -214,7 +214,7 @@ ACX_FC_MODULE_CHECK([MPI],
       implicit none
       integer :: ierror
       call MPI_INIT(ierror)]])])],
-     [AC_MSG_FAILURE([MPI Fortran module is not available])])
+  [AC_MSG_FAILURE([MPI Fortran module is not available])])
 
 dnl Check for compatibility of Fortran and C MPI libraries
 yac_save_CFLAGS=$CFLAGS; yac_save_MPI_LAUNCH=$MPI_LAUNCH
@@ -241,7 +241,7 @@ AC_CHECK_HEADER([yaxt.h],
       AS_IF([test -n "$YAXT_CLIBS"],
         [YAC_PKGCONF_CLIBS="$YAXT_CLIBS $YAC_PKGCONF_CLIBS"])],
      [AC_MSG_FAILURE([cannot link to YAXT library])])],
-     [AC_MSG_FAILURE([yaxt.h not found])], [//])
+  [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
 dnl Checks for NetCDF library.
@@ -283,40 +283,20 @@ AM_CONDITIONAL([TEST_NETCDF], [test x"$enable_netcdf" = xyes])
 
 dnl Checks for XML library.
 
-AC_ARG_ENABLE([xml],
-  [AC_HELP_STRING([--enable-xml],
-     [enable XML parsing @<:@default=auto@:>@])], [],
-  [enable_xml=auto])
-
 ACX_LANG_PACKAGE_INIT([xml2], [-I], [-L], [/include/libxml2])
 
-AS_IF([test x"$enable_xml" != xno],
-  [yac_save_CFLAGS=$CFLAGS
-   XML2_CFLAGS=${XML2_CFLAGS-$acx_c_xml2_inc_search_args}
-   CFLAGS="$XML2_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([libxml/xmlversion.h],
-     [ACX_LANG_LIB_SEARCH([XML2_CLIBS], [xmlReadFile],
-        [ASX_PREPEND_LDFLAGS([$acx_c_xml2_lib_search_args], [-lxml2])],
-        [XML2_CLIBS=$acx_cv_c_lib_func_xmlReadFile
-         AS_IF([test -n "$XML2_CLIBS"],
-           [YAC_PKGCONF_CLIBS="$XML2_CLIBS $YAC_PKGCONF_CLIBS"])
-         AC_DEFINE([YAC_XML_ENABLED], [], [Enable XML parsing])
-         AC_MSG_NOTICE([XML parsing is enabled])
-         enable_xml=yes],
-        [AS_VAR_IF([enable_xml], [auto],
-           [AC_MSG_WARN([cannot link to libxml2 library, dnl
-XML parsing is disabled])
-            enable_xml=no],
-           [AC_MSG_FAILURE([cannot link to libxml2 library])])])],
-     [AS_VAR_IF([enable_xml], [auto],
-        [AC_MSG_WARN([libxml/xmlversion.h not found, XML parsing is disabled])
-         enable_xml=no],
-        [AC_MSG_FAILURE([libxml/xmlversion.h not found])])], [//])
-   CFLAGS=$yac_save_CFLAGS])
-
-AS_VAR_IF([enable_xml], [no], [XML2_CLIBS=;XML2_CFLAGS=])
-AM_CONDITIONAL([HAVE_XML], [test x"$enable_xml" = xyes])
-AM_CONDITIONAL([TEST_XML], [test x"$enable_xml" = xyes])
+yac_save_CFLAGS=$CFLAGS
+XML2_CFLAGS=${XML2_CFLAGS-$acx_c_xml2_inc_search_args}
+CFLAGS="$XML2_CFLAGS $CFLAGS"
+AC_CHECK_HEADER([libxml/xmlversion.h],
+  [ACX_LANG_LIB_SEARCH([XML2_CLIBS], [xmlReadFile],
+     [ASX_PREPEND_LDFLAGS([$acx_c_xml2_lib_search_args], [-lxml2])],
+     [XML2_CLIBS=$acx_cv_c_lib_func_xmlReadFile
+      AS_IF([test -n "$XML2_CLIBS"],
+        [YAC_PKGCONF_CLIBS="$XML2_CLIBS $YAC_PKGCONF_CLIBS"])],
+     [AC_MSG_FAILURE([cannot link to libxml2 library])])],
+  [AC_MSG_FAILURE([libxml/xmlversion.h not found])], [//])
+CFLAGS=$yac_save_CFLAGS
 
 dnl Checks for mtime library.
 
@@ -562,7 +542,6 @@ AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh
         examples/toy_coupling.sh
         examples/toy_multi.sh
-        tests/test_config_xml.sh
         tests/test_couple_config_parallel1.sh
         tests/test_couple_config_parallel2.sh
         tests/test_couple_config_parallel3.sh

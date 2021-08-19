@@ -78,7 +78,6 @@
 #include "interp_method_hcsbb.h"
 #include "interp_method_spmap.h"
 
-#ifdef YAC_XML_ENABLED
 #define MAX_FILE_NAME_LENGTH (512)
 #define MAX_ROUTINE_NAME_LENGTH (256)
 
@@ -1747,16 +1746,4 @@ MPI_Comm yac_get_pair_rootcomm_ ( char const * comp_name1,
 
   return yac_component_get_pair_rootcomm(comp_name1, comp_name2);
 }
-
-#else // YAC_XML_ENABLED
-
-void yac_setup_couple_config(unsigned num_components,
-                             struct component * components[num_components],
-                             unsigned num_fields,
-                             struct coupling_field * coupling_fields[num_fields]) {
-  fprintf (stderr, "WARNING: yac was compiled without xml support!\n");
-  fprintf (stdout, "WARNING: yac was compiled without xml support!\n");
-}
-
-#endif // YAC_XML_ENABLED
 

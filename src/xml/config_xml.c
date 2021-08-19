@@ -55,8 +55,6 @@
 #include "config_xml.h"
 #include "interpolation_enum.h"
 
-#ifdef YAC_XML_ENABLED
-
 //* macros and constants representing xml elements and attributes *************/
 
 
@@ -2141,38 +2139,4 @@ static int is_numeric(const char * s) {
    strtod(s, &p);
    return (*p == '\0');
 }
-
-
-#else
-
-static const char NO_XML_SUPPORT[] = "YAC configured without XML support";
-
-void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename) {
-#ifdef YAC_VERBOSE_XML
-  printf ( "WARNING: Compiled without xml support!\n");
-#endif
-}
-
-const char * yac_xml_get_start_date() {
-#ifdef YAC_VERBOSE_XML
-  printf ( "WARNING: Compiled without xml support!\n");
-#endif
-  return NO_XML_SUPPORT;
-}
-
-const char * yac_xml_get_end_date() {
-#ifdef YAC_VERBOSE_XML
-  printf ( "WARNING: Compiled without xml support!\n");
-#endif
-  return NO_XML_SUPPORT;
-}
-
-int yac_xml_redirect_stdout() {
-#ifdef YAC_VERBOSE_XML
-  printf ( "WARNING: Compiled without xml support!\n");
-#endif
-  return 0;
-}
-
-#endif
 

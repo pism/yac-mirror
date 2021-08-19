@@ -58,9 +58,7 @@ static void yac_cleanup_ () {
 
   yac_components_reset();
   yac_free_pointer_unique_lookup();
-#ifdef YAC_XML_ENABLED
   yac_xml_destroy_config_xml();
-#endif
 }
 
 void yac_cleanup ( ) {

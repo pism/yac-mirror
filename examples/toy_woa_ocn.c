@@ -69,7 +69,7 @@
 
 int main (int argc, char *argv[]) {
 
-#if defined (YAC_XML_ENABLED) && defined (YAC_NETCDF_ENABLED)
+#ifdef YAC_NETCDF_ENABLED
 
   // Initialisation of MPI
 
@@ -620,15 +620,10 @@ int main (int argc, char *argv[]) {
 
 #else
 
-#ifndef YAC_XML_ENABLED
-  fprintf(stderr, "ERROR: toy-woa-ocean requires XML2\n");
-#endif
-#ifndef YAC_NETCDF_ENABLED
   fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
-#endif
 
   return EXIT_FAILURE;
 
-#endif // YAC_XML_ENABLED
+#endif // YAC_NETCDF_ENABLED
 }
 

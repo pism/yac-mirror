@@ -70,8 +70,6 @@
 
 int main (int argc, char *argv[]) {
 
-#ifdef YAC_XML_ENABLED
-
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
@@ -514,14 +512,6 @@ int main (int argc, char *argv[]) {
                           &y_vertices );
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: toy-icon-ocean requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 
 #else

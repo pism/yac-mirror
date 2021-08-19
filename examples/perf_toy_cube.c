@@ -80,8 +80,6 @@ static void generate_part_cube_grid_information(
 
 int main () {
 
-#ifdef YAC_XML_ENABLED
-
   // Initialisation of MPI
 
   MPI_Init (NULL, NULL);
@@ -349,14 +347,6 @@ int main () {
   free(vertex_out);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: perf_toy_cube requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 
 static void decompose_domain_simple(unsigned n, int size, int * cell_owner) {

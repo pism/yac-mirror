@@ -76,8 +76,6 @@ static void handle_error(int status);
 
 int main (int argc, char *argv[]) {
 
-#ifdef YAC_XML_ENABLED
-
   /* Choose the experiment between
      "gen_mask" : all the grids, only interpolate the constant one
                   function with conservative 1st ord destarea
@@ -407,14 +405,6 @@ int main (int argc, char *argv[]) {
   free(global_cell_ids);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: toy_scrip requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 
 static void write_config_xml_file(

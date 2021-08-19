@@ -2,6 +2,5 @@
 #define YAC_CONFIG_H
 
 #undef YAC_NETCDF_ENABLED
-#undef YAC_XML_ENABLED
 
 #endif

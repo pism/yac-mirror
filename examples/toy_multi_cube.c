@@ -94,8 +94,6 @@ static void generate_part_cube_grid_information(
 
 int main () {
 
-#ifdef YAC_XML_ENABLED
-
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
@@ -692,14 +690,6 @@ int main () {
   free(cell_to_vertex);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: toy_multi_cube requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 
 static void generate_part_cube_grid_information(

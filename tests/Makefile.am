@@ -21,7 +21,8 @@ test_PROGRAMS_ =                                    \
         test_point_in_cell.x                        \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
-        test_read_cube_csv.x
+        test_read_cube_csv.x                        \
+        test_config_xml.x
 
 xfail_test_PROGRAMS_ =
 
@@ -29,7 +30,6 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                             \
-        test_config_xml.sh                                  \
         test_couple_config_parallel1.sh                     \
         test_couple_config_parallel2.sh                     \
         test_couple_config_parallel3.sh                     \
@@ -82,11 +82,6 @@ check_PROGRAMS +=                      \
         test_init_comm_final.x         \
         test_version.x
 
-if TEST_XML
-check_PROGRAMS +=         \
-        test_config_xml.x
-endif
-
 if TEST_NETCDF
 check_PROGRAMS +=                        \
         test_read_fesom.x                \
@@ -96,12 +91,9 @@ check_PROGRAMS +=                        \
 endif
 
 if TEST_MPI
-check_PROGRAMS +=                                         \
-        test_interpolation_parallel1.x                    \
-        test_interpolation_parallel2.x
-
-if TEST_XML
 check_PROGRAMS +=                      \
+        test_interpolation_parallel1.x \
+        test_interpolation_parallel2.x \
         test_couple_config_parallel1.x \
         test_couple_config_parallel2.x \
         test_couple_config_parallel3.x \
@@ -111,7 +103,6 @@ check_PROGRAMS +=                      \
         test_dummy_coupling2_c.x       \
         test_restart.x                 \
         test_restart2.x
-endif
 
 if TEST_NETCDF
 check_PROGRAMS +=                             \

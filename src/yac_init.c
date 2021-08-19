@@ -60,9 +60,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename,
   yac_mpi_init(world_comm);
 
   /* Get the XML configuration tree */
-#ifdef YAC_XML_ENABLED
   yac_xml_init_config_xml ( xml_filename , schema_filename );
-#endif
 
   return;
 }

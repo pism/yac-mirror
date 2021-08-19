@@ -72,7 +72,7 @@ static void generate_cube_grid(
 
 static void run_model_config(const char * xml_filename,
                              int icon_to_cube, int cube_to_icon) {
-#if defined (YAC_XML_ENABLED) && defined(YAC_NETCDF_ENABLED)
+#ifdef YAC_NETCDF_ENABLED
 
   yac_cinit (xml_filename, "coupling.xsd");
   int global_rank, global_size;
@@ -164,7 +164,7 @@ static void run_model_config(const char * xml_filename,
 
 #else
 
-  fprintf(stderr, "YAC configured without XML or NetCDF\n");
+  fprintf(stderr, "YAC configured without NetCDF\n");
   exit(EXIT_FAILURE);
 
 #endif

@@ -43,8 +43,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
 #undef VERBOSE
 
 #define T106
@@ -75,8 +73,6 @@
 #include "toy_common.h"
 
 int main (int argc, char *argv[]) {
-
-#ifdef YAC_XML_ENABLED
 
   // Initialisation of MPI
 
@@ -676,13 +672,5 @@ int main (int argc, char *argv[]) {
   free(global_y_vertices);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: toy-reg2d-atmosphere requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 

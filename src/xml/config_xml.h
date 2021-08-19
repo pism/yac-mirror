@@ -49,13 +49,10 @@
 #ifndef CONFIG_XML_H
 #define CONFIG_XML_H
 
-#include "yac_config.h"
-
-#ifdef YAC_XML_ENABLED
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
-#endif
+
 #include "interpolation_enum.h"
 
 

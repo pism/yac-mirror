@@ -73,8 +73,6 @@ const int num_steps = 1;
 
 int main () {
 
-#ifdef YAC_XML_ENABLED
-
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
@@ -418,14 +416,6 @@ int main () {
   free(cell_out_runoff_data);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: toy-icon-ocean requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 
 #else

@@ -45,8 +45,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -87,8 +85,6 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "cube_rbf_field_out"};
 
 int main () {
-
-#ifdef YAC_XML_ENABLED
 
   // Initialisation of MPI
 
@@ -631,13 +627,5 @@ int main () {
   free(global_y_vertices);
 
   return EXIT_SUCCESS;
-
-#else
-
-  fprintf(stderr, "ERROR: toy_multi_reg2d requires XML2\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_XML_ENABLED
 }
 

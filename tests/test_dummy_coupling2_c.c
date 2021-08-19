@@ -78,7 +78,7 @@ static void check_results(
   struct field_config field_config, struct field_config ref_field_config);
 
 int main (void) {
-#if defined (YAC_XML_ENABLED) && defined(YAC_NETCDF_ENABLED)
+#ifdef YAC_NETCDF_ENABLED
 
   yac_cinit ("coupling_test2.xml", "coupling.xsd");
   int global_rank, global_size;
@@ -220,7 +220,7 @@ int main (void) {
 
 #else
 
-  fprintf(stderr, "YAC configured without XML or NetCDF\n");
+  fprintf(stderr, "YAC configured without NetCDF\n");
   exit(EXIT_FAILURE);
 
 #endif

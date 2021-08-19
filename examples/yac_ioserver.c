@@ -45,10 +45,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
-#if defined YAC_XML_ENABLED
-
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -618,14 +614,4 @@ void get_dimensions ( int block_size[2],
 }
 
 /* ----------------------------------------------------------------------- */
-
-#else
-
-#include <stdlib.h>
-#include <stdio.h>
-int main () {
-  printf ("Examples requires compiling for use with XML.\n");
-  return EXIT_FAILURE;
-}
-#endif
 
