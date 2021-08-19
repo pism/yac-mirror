@@ -116,7 +116,7 @@ int main (void) {
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank>>1], grid_data);
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -129,6 +129,8 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -164,7 +166,7 @@ int main (void) {
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank], grid_data);
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -180,6 +182,8 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -215,7 +219,7 @@ int main (void) {
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank], grid_data);
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -236,6 +240,8 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -272,7 +278,7 @@ int main (void) {
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank], grid_data);
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -285,6 +291,8 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -313,7 +321,7 @@ int main (void) {
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank], grid_data);
+        yac_basic_grid_new(grid_name[rank], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -326,6 +334,8 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -360,7 +370,7 @@ int main (void) {
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank>>1], grid_data);
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -389,6 +399,8 @@ int main (void) {
       }
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -423,7 +435,7 @@ int main (void) {
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank>>1], grid_data);
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -462,6 +474,8 @@ int main (void) {
       }
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -495,7 +509,7 @@ int main (void) {
 
       char * grid_name[1] = {"grid1"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[0], grid_data);
+        yac_basic_grid_new(grid_name[0], grid_data);
 
       struct interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
@@ -512,6 +526,8 @@ int main (void) {
       yac_setup_couple_config(config);
 
       yac_couple_config_delete(config);
+
+      yac_basic_grid_delete(grid);
     }
   }
 
@@ -543,7 +559,7 @@ int main (void) {
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
-        yac_couple_config_add_grid(config, grid_name[rank>>1], grid_data);
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       coordinate_pointer cell_middle_points =
         malloc(grid_data.num_cells * sizeof(*cell_middle_points));
@@ -621,6 +637,8 @@ int main (void) {
 
       yac_couple_config_delete(config);
       if (rank == 0) unlink(weight_file_name);
+
+      yac_basic_grid_delete(grid);
     }
   }
 

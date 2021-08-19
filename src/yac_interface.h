@@ -353,7 +353,7 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of a 2d regular grid for the default YAC instance.
+/** Definition of a 2d regular grid
 
      @param[in]  grid_name    name of the grid
      @param[in]  nbr_vertices 2d array containing the number of vertices in each dimension
@@ -373,31 +373,9 @@ extern int const YAC_LOCATION_EDGE;
                                 double *y_vertices,
                                 int *grid_id);
 
-/** Definition of a 2d regular grid.
-
-     @param[in]  yac_instance_id id of the YAC instance
-     @param[in]  grid_name       name of the grid
-     @param[in]  nbr_vertices    2d array containing the number of vertices in each dimension
-     @param[in]  cyclic          2d array containing information about cyclic behaviour in each dimension
-     @param[in]  x_vertices      array of vertex longitudes
-     @param[in]  y_vertices      array of vertex latitudes
-     @param[out] grid_id         id of generated grid
-     @remark on the local order of edges:
-             generate for each edge a tuple containing the local indices of the
-             adjacent vertices (lowest index first) and sort this list by the
-             vertex indices; this gives the the local order of edges
-*/
-     void yac_cdef_grid_reg2d_instance ( int yac_instance_id,
-                                         const char * grid_name,
-                                         int nbr_vertices[2],
-                                         int cyclic[2],
-                                         double *x_vertices,
-                                         double *y_vertices,
-                                         int *grid_id);
-
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of an unstructured grid for the default YAC instance.
+/** Definition of an unstructured grid
 
      @param[in]  grid_name             name of the grid
      @param[in]  nbr_vertices          number of vertices
@@ -417,29 +395,6 @@ extern int const YAC_LOCATION_EDGE;
                                    double *y_vertices,
                                    int *cell_to_vertex,
                                    int *grid_id);
-
-/** Definition of an unstructured grid.
-
-     @param[in]  yac_instance_id       id of the YAC instance
-     @param[in]  grid_name             name of the grid
-     @param[in]  nbr_vertices          number of vertices
-     @param[in]  nbr_cells             number of cells
-     @param[in]  num_vertices_per_cell array containing the number of vertices for each cell
-     @param[in]  x_vertices            array of vertex longitudes
-     @param[in]  y_vertices            array of vertex latitudes
-     @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
-                                       (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-     @param[out] grid_id               id of generated grid
-*/
-     void yac_cdef_grid_unstruct_instance ( int yac_instance_id,
-                                            const char * grid_name,
-                                            int nbr_vertices,
-                                            int nbr_cells,
-                                            int *num_vertices_per_cell,
-                                            double *x_vertices,
-                                            double *y_vertices,
-                                            int *cell_to_vertex,
-                                            int *grid_id);
 
 /* -------------------------------------------------------------------------------- */
 

@@ -62,14 +62,13 @@
 
 #define DUMMY_VALUE (-1337.0)
 
-static void generate_icon_grid(
-  int comm_rank, int comm_size, int comp_id,
-  int * grid_id, int * field_out_id, int * field_in_id,
-  double ** field_out_data, double ** field_in_data, size_t * field_data_size);
-static void generate_cube_grid(
-  int comm_rank, int comm_size, int comp_id,
-  int * grid_id, int * field_out_id, int * field_in_id,
-  double ** field_out_data, double ** field_in_data, size_t * field_data_size);
+static int point_id = INT_MAX;
+double * field_out_data = NULL;
+double * field_in_data = NULL;
+size_t field_data_size = 0;
+
+static void generate_icon_grid(int comm_rank, int comm_size);
+static void generate_cube_grid(int comm_rank, int comm_size);
 
 static void run_model_config(const char * xml_filename,
                              int icon_to_cube, int cube_to_icon) {
@@ -97,24 +96,27 @@ static void run_model_config(const char * xml_filename,
   MPI_Comm_size(local_comm, &local_size);
   MPI_Comm_free(&local_comm);
 
+  // if no points have been registered yet
+  if (point_id == INT_MAX) {
+    if (is_icon) generate_icon_grid(local_rank, local_size);
+    else         generate_cube_grid(local_rank, local_size);
+  }
+
   // register grid
-  int grid_id;
   int field_out_id, field_in_id;
-  double * field_out_data, * field_in_data;
-  size_t field_size;
   int receives_data;
   if (is_icon) {
     receives_data = cube_to_icon;
-    generate_icon_grid(
-      local_rank, local_size, comp_id, &grid_id,
-      &field_out_id, &field_in_id,
-      &field_out_data, &field_in_data, &field_size);
+    yac_cdef_field(
+      "icon_to_cube", comp_id, &point_id, 1, &field_out_id);
+    yac_cdef_field(
+      "cube_to_icon", comp_id, &point_id, 1, &field_in_id);
   } else {
     receives_data = icon_to_cube;
-    generate_cube_grid(
-      local_rank, local_size, comp_id, &grid_id,
-      &field_out_id, &field_in_id,
-      &field_out_data, &field_in_data, &field_size);
+    yac_cdef_field(
+      "cube_to_icon", comp_id, &point_id, 1, &field_out_id);
+    yac_cdef_field(
+      "icon_to_cube", comp_id, &point_id, 1, &field_in_id);
   }
 
   int ierror;
@@ -132,14 +134,14 @@ static void run_model_config(const char * xml_filename,
     }
 
     {
-      for (size_t i = 0; i < field_size; ++i)
+      for (size_t i = 0; i < field_data_size; ++i)
         field_in_data[i] = DUMMY_VALUE;
 
       int info, err;
       double *collection_data[1] = {field_in_data};
       yac_cget(field_in_id, 1, collection_data, &info, &err);
 
-      for (size_t i = 0; i < field_size; ++i) {
+      for (size_t i = 0; i < field_data_size; ++i) {
         if (receives_data) {
           if (fabs(field_in_data[i] - field_out_data[i]) > 1e-3) {
             fputs("data missmatch\n", stderr);
@@ -155,10 +157,6 @@ static void run_model_config(const char * xml_filename,
     }
   }
 
-  // clean-up
-  free(field_out_data);
-  free(field_in_data);
-
   yac_ccleanup();
 }
 
@@ -169,13 +167,14 @@ int main (void) {
   run_model_config("coupling_restart_2.xml", 0, 0); // no coupling
   run_model_config("coupling_restart_3.xml", 1, 1); // coupling in both direction
 
+  // clean-up
+  free(field_out_data);
+  free(field_in_data);
+
   yac_cfinalize();
 }
 
-static void generate_icon_grid(
-  int comm_rank, int comm_size, int comp_id,
-  int * grid_id, int * field_out_id, int * field_in_id,
-  double ** field_out_data, double ** field_in_data, size_t * field_data_size) {
+static void generate_icon_grid(int comm_rank, int comm_size) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -199,39 +198,30 @@ static void generate_icon_grid(
     &cell_core_mask, &global_corner_id, &corner_core_mask,
     comm_rank, comm_size);
 
+  int grid_id;
   yac_cdef_grid_unstruct(
     "icon", nbr_vertices, nbr_cells, num_vertices_per_cell,
-    x_vertices, y_vertices, cell_to_vertex, grid_id);
+    x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
-  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, *grid_id);
-  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, *grid_id);
-  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, *grid_id);
-  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, *grid_id);
+  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
-  int corner_point_id, cell_point_id;
   yac_cdef_points_unstruct(
-    *grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_vertices, y_vertices,
-    &corner_point_id);
-  yac_cdef_points_unstruct(
-    *grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells,
-    &cell_point_id);
+    grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id);
 
   for (size_t i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
 
-  yac_cset_mask(cell_mask, cell_point_id);
+  yac_cset_mask(cell_mask, point_id);
 
-  yac_cdef_field(
-    "icon_to_cube", comp_id, &cell_point_id, 1, field_out_id);
-  yac_cdef_field(
-    "cube_to_icon", comp_id, &cell_point_id, 1, field_in_id);
-
-  *field_out_data = xmalloc(nbr_cells * sizeof(**field_out_data));
-  *field_data_size = nbr_cells;
+  field_out_data = xmalloc(nbr_cells * sizeof(*field_out_data));
+  field_data_size = nbr_cells;
   for (int i = 0; i < nbr_cells; ++i)
-    (*field_out_data)[i] =
+    field_out_data[i] =
       (cell_core_mask[i])?
         (test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):DUMMY_VALUE;
-  *field_in_data = xmalloc(nbr_cells * sizeof(**field_in_data));
+  field_in_data = xmalloc(nbr_cells * sizeof(*field_in_data));
 
   delete_icon_grid_data(&cell_mask,
                         &global_cell_id,
@@ -416,8 +406,6 @@ static void generate_part_cube_grid_information(
       (*cell_core_mask)[part_num_cells] = (cell_is_on_rank[i] == -1);
       double middle_point[3] = {x_cell_3d[i],y_cell_3d[i],z_cell_3d[i]};
 
-      
-
       for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
         (*cell_to_vertex)[num_cell_vertex_dependencies+j] =
           global_to_local_vertex[(*cell_to_vertex)[offset+j]];
@@ -452,10 +440,7 @@ static void generate_part_cube_grid_information(
   free(global_to_local_vertex);
 }
 
-static void generate_cube_grid(
-  int comm_rank, int comm_size, int comp_id,
-  int * grid_id, int * field_out_id, int * field_in_id,
-  double ** field_out_data, double ** field_in_data, size_t * field_data_size) {
+static void generate_cube_grid(int comm_rank, int comm_size) {
 
   unsigned n = 50;
 
@@ -480,35 +465,26 @@ static void generate_cube_grid(
                                       &cell_core_mask, &global_corner_id,
                                       &corner_core_mask, comm_rank, comm_size);
 
+  int grid_id;
   yac_cdef_grid_unstruct(
     "cube", nbr_vertices, nbr_cells, (int*)num_vertices_per_cell,
-    x_vertices, y_vertices, (int*)cell_to_vertex, grid_id);
+    x_vertices, y_vertices, (int*)cell_to_vertex, &grid_id);
 
-  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, *grid_id);
-  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, *grid_id);
-  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, *grid_id);
-  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, *grid_id);
+  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
-  int corner_point_id, cell_point_id;
   yac_cdef_points_unstruct(
-    *grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_vertices, y_vertices,
-    &corner_point_id);
-  yac_cdef_points_unstruct(
-    *grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells,
-    &cell_point_id);
+    grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id);
 
-  yac_cdef_field(
-    "cube_to_icon", comp_id, &cell_point_id, 1, field_out_id);
-  yac_cdef_field(
-    "icon_to_cube", comp_id, &cell_point_id, 1, field_in_id);
-
-  *field_out_data = xmalloc(nbr_cells * sizeof(**field_out_data));
+  field_out_data = xmalloc(nbr_cells * sizeof(*field_out_data));
   for (int i = 0; i < nbr_cells; ++i)
-    (*field_out_data)[i] =
+    field_out_data[i] =
       (cell_core_mask[i])?
         (test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):DUMMY_VALUE;
-  *field_in_data = xmalloc(nbr_cells * sizeof(**field_in_data));
-  *field_data_size = nbr_cells;
+  field_in_data = xmalloc(nbr_cells * sizeof(*field_in_data));
+  field_data_size = nbr_cells;
   free(cell_core_mask);
   free(corner_core_mask);
   free(global_cell_id);

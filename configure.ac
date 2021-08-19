@@ -577,7 +577,9 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_test.xml
         coupling_test2.xml
         coupling_test3_default.xml
-        coupling_test3_intra.xml
+        coupling_test3_comp_a_intra.xml
+        coupling_test3_comp_b_intra.xml
+        coupling_test3_comp_c_intra.xml
         coupling_test3_comp_a_comp_b.xml
         coupling_test3_comp_a_comp_c.xml
         coupling_test3_comp_b_comp_c.xml

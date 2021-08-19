@@ -87,7 +87,6 @@ struct grid_data {
 struct intra_comp_yac_info {
   int yac_id;
   int is_comp_root;
-  int nbr_vertices;
   int out_field_id;
   int in_field_id;
 };
@@ -100,10 +99,11 @@ struct comp_pair_yac_info {
 };
 
 static struct intra_comp_yac_info setup_intra_comp_yac(
-  MPI_Comm comp_comm, struct grid_data grid_data);
+  MPI_Comm comp_comm, char const * comp_name,
+  int base_point_id, int regional_point_id);
 
 static struct comp_pair_yac_info setup_comp_pair_yac(
-  char const * comp_pair_names[2], struct grid_data comp_grid_data[2],
+  char const * comp_pair_names[2], int point_ids[2], int nbr_cells[2],
   int local_comp_indices[2]);
 
 static struct grid_data generate_icon_grid_data(MPI_Comm comm);
@@ -177,42 +177,32 @@ int main (void) {
     yac_cget_localcomm(
       &(default_comp_comms[comp_idx]), default_comp_ids[comp_idx]);
 
-  // generate grid_data
+  // generate and register grid, global ids, core mask, and points
+  int grid_ids[2], cell_point_ids[2];
+  int regional_grid_id = -1, regional_point_id = -1;
+  int nbr_vertices_regional = 0;
   struct grid_data comp_grid_data[2];
-  for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
-    switch(local_comp_names[comp_idx][5]) {
-      case('a'): {
-        comp_grid_data[comp_idx] =
-         generate_icon_grid_data(default_comp_comms[comp_idx]);
-        break;
-      }
-      case('b'): {
-        comp_grid_data[comp_idx] =
-          generate_cube_grid_data(default_comp_comms[comp_idx]);
-        break;
-      }
-      case('c'): {
-        comp_grid_data[comp_idx] =
-          generate_mpiom_grid_data(default_comp_comms[comp_idx]);
-        break;
-      }
-      default:
-        break;
-    };
-  }
-
-  // setup yac instance which couples a component to one of its own ranks
-  struct intra_comp_yac_info yac_intra_infos[2];
-  if (!is_dummy)
-    for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
-      yac_intra_infos[comp_idx] =
-        setup_intra_comp_yac(
-          default_comp_comms[comp_idx], comp_grid_data[comp_idx]);
-
-  // register grid, global ids and core mask
-  int default_grid_ids[2];
   if (!is_dummy) {
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
+      switch(local_comp_names[comp_idx][5]) {
+        case('a'): {
+          comp_grid_data[comp_idx] =
+          generate_icon_grid_data(default_comp_comms[comp_idx]);
+          break;
+        }
+        case('b'): {
+          comp_grid_data[comp_idx] =
+            generate_cube_grid_data(default_comp_comms[comp_idx]);
+          break;
+        }
+        case('c'): {
+          comp_grid_data[comp_idx] =
+            generate_mpiom_grid_data(default_comp_comms[comp_idx]);
+          break;
+        }
+        default:
+          exit(EXIT_FAILURE);
+      };
       yac_cdef_grid_unstruct(
         comp_grid_data[comp_idx].name,
         comp_grid_data[comp_idx].nbr_vertices,
@@ -221,36 +211,68 @@ int main (void) {
         comp_grid_data[comp_idx].x_vertices,
         comp_grid_data[comp_idx].y_vertices,
         comp_grid_data[comp_idx].cell_to_vertex,
-        &(default_grid_ids[comp_idx]));
+        &(grid_ids[comp_idx]));
       yac_cset_global_index(
         comp_grid_data[comp_idx].global_corner_id, YAC_LOCATION_CORNER,
-        default_grid_ids[comp_idx]);
+        grid_ids[comp_idx]);
       yac_cset_core_mask(
         comp_grid_data[comp_idx].corner_core_mask, YAC_LOCATION_CORNER,
-        default_grid_ids[comp_idx]);
+        grid_ids[comp_idx]);
       yac_cset_global_index(
         comp_grid_data[comp_idx].global_cell_id, YAC_LOCATION_CELL,
-        default_grid_ids[comp_idx]);
+        grid_ids[comp_idx]);
       yac_cset_core_mask(
         comp_grid_data[comp_idx].cell_core_mask, YAC_LOCATION_CELL,
-        default_grid_ids[comp_idx]);
-    }
-  }
+        grid_ids[comp_idx]);
 
-  // register cell points and a default mask if available
-  int cell_point_ids[2];
-  if (!is_dummy) {
-    for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
       yac_cdef_points_unstruct(
-        default_grid_ids[comp_idx], comp_grid_data[comp_idx].nbr_cells,
+        grid_ids[comp_idx], comp_grid_data[comp_idx].nbr_cells,
         YAC_LOCATION_CELL, comp_grid_data[comp_idx].x_cells,
         comp_grid_data[comp_idx].y_cells, &(cell_point_ids[comp_idx]));
       if (comp_grid_data[comp_idx].cell_mask != NULL)
         yac_cset_mask(
           comp_grid_data[comp_idx].cell_mask, cell_point_ids[comp_idx]);
     }
+
+    // regional grid on root processes of each component
+    if ((global_rank == 0) || (global_rank == 1) || (global_rank == 2)) {
+
+      // register regional grid on rank 0
+      double regional_coord_x[] = {
+        -20,-18,-16,-14,-12,-10, -8, -6, -4, -2,
+          0,  2,  4,  6,  8, 10, 12, 14, 16, 18, 20};
+      double regional_coord_y[] = {
+        -20,-18,-16,-14,-12,-10, -8, -6, -4, -2,
+          0,  2,  4,  6,  8, 10, 12, 14, 16, 18, 20};
+      int num_vertices_regional[2] =
+        {sizeof(regional_coord_x) / sizeof(regional_coord_x[0]),
+        sizeof(regional_coord_y) / sizeof(regional_coord_y[0])};
+      nbr_vertices_regional =
+        num_vertices_regional[0] * num_vertices_regional[1];
+      int cyclic[2] = {0, 0};
+      for (int i = 0; i < num_vertices_regional[0]; ++i)
+        regional_coord_x[i] *= YAC_RAD;
+      for (int i = 0; i < num_vertices_regional[1]; ++i)
+        regional_coord_y[i] *= YAC_RAD;
+      yac_cdef_grid_reg2d(
+        "regional_grid", num_vertices_regional, cyclic,
+        regional_coord_x, regional_coord_y, &regional_grid_id);
+
+      yac_cdef_points_reg2d(
+        regional_grid_id, num_vertices_regional, YAC_LOCATION_CORNER,
+        regional_coord_x, regional_coord_y,  &regional_point_id);
+    }
   }
-  
+
+  // setup yac instance which couples a component to one of its own ranks
+  struct intra_comp_yac_info yac_intra_infos[2];
+  if (!is_dummy)
+    for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
+      yac_intra_infos[comp_idx] =
+        setup_intra_comp_yac(
+          default_comp_comms[comp_idx], local_comp_names[comp_idx],
+          cell_point_ids[comp_idx], regional_point_id);
+
   // register in and out fields
   int default_in_field_ids[2][2];// = {{INT_MAX, INT_MAX}, {INT_MAX, INT_MAX}};
   int default_out_field_ids[2];// = {INT_MAX, INT_MAX};
@@ -258,7 +280,7 @@ int main (void) {
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
       def_default_fields(
         default_comp_ids[comp_idx], local_comp_names[comp_idx],
-        default_grid_ids[comp_idx], cell_point_ids[comp_idx],
+        grid_ids[comp_idx], cell_point_ids[comp_idx],
         default_in_field_ids[comp_idx], &(default_out_field_ids[comp_idx]));
 
   // generate interpolations for the default YAC instance
@@ -285,10 +307,12 @@ int main (void) {
 
       char const * comp_pair_names[2] =
         {global_comp_names[i], global_comp_names[j]};
+      int nbr_cells[2] =
+        {comp_grid_data[0].nbr_cells, comp_grid_data[1].nbr_cells};
 
       yac_comp_pair_infos[k] =
         setup_comp_pair_yac(
-          comp_pair_names, comp_grid_data, local_comp_idx);
+          comp_pair_names, cell_point_ids, nbr_cells, local_comp_idx);
     }
   }
 
@@ -338,7 +362,7 @@ int main (void) {
     // interpolate received results to the regional grid defined on
     // rank 0 of the current component
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
-      
+
       if (yac_intra_infos[comp_idx].is_comp_root) {
         int out_info, in_info, err;
         int out_id = yac_intra_infos[comp_idx].out_field_id;
@@ -348,8 +372,8 @@ int main (void) {
 
         int in_id = yac_intra_infos[comp_idx].in_field_id;
         double *in_collection_data[1] = {
-          xmalloc(yac_intra_infos[comp_idx].nbr_vertices * sizeof(double))};
-        for (int i = 0; i < yac_intra_infos[comp_idx].nbr_vertices; ++i)
+          xmalloc(nbr_vertices_regional * sizeof(double))};
+        for (int i = 0; i < nbr_vertices_regional; ++i)
           in_collection_data[0][i] = DUMMY_VALUE;
 
         yac_cexchange(
@@ -479,80 +503,27 @@ int main (void) {
 }
 
 static struct intra_comp_yac_info setup_intra_comp_yac(
-  MPI_Comm comp_comm, struct grid_data base_grid_data) {
-
-  int comp_rank, comp_size;
-  MPI_Comm_rank(comp_comm, &comp_rank);
-  MPI_Comm_size(comp_comm, &comp_size);
+  MPI_Comm comp_comm, char const * comp_name,
+  int base_point_id, int regional_point_id) {
 
   // initialise intra component YAC instance
   int yac_id;
-  yac_cinit_comm_instance(
-    "coupling_test3_intra.xml", "coupling.xsd", comp_comm, &yac_id);
+  char xml_file_name[128];
+  sprintf(xml_file_name, "coupling_test3_%s_intra.xml", comp_name);
+  yac_cinit_comm_instance(xml_file_name, "coupling.xsd", comp_comm, &yac_id);
 
   // register component(s) (all processes are part of the base component
   //                        process 0 has an additional component)
-  char const * comp_names[2] = {"comp_base", "comp_regional"};
-  int num_comps = (comp_rank == 0)?2:1;
+  char const * comp_names[2] = {comp_name, "comp_regional"};
+  int num_comps = (regional_point_id != -1)?2:1;
   int comp_ids[2];
   yac_cdef_comps_instance(yac_id, comp_names, num_comps, comp_ids);
 
-  // register grid, global ids and core mask for base component
-  int grid_ids[2];
-  yac_cdef_grid_unstruct_instance(
-    yac_id, "base_grid", base_grid_data.nbr_vertices, base_grid_data.nbr_cells,
-    base_grid_data.num_vertices_per_cell,
-    base_grid_data.x_vertices, base_grid_data.y_vertices,
-    base_grid_data.cell_to_vertex, &(grid_ids[0]));
-  yac_cset_global_index(
-    base_grid_data.global_corner_id, YAC_LOCATION_CORNER, grid_ids[0]);
-  yac_cset_core_mask(
-    base_grid_data.corner_core_mask, YAC_LOCATION_CORNER, grid_ids[0]);
-  yac_cset_global_index(
-    base_grid_data.global_cell_id, YAC_LOCATION_CELL, grid_ids[0]);
-  yac_cset_core_mask(
-    base_grid_data.cell_core_mask, YAC_LOCATION_CELL, grid_ids[0]);
-
-
-  // register regional grid on rank 0
-  double regional_coord_x[] = {
-    -20,-18,-16,-14,-12,-10, -8, -6, -4, -2,
-      0,  2,  4,  6,  8, 10, 12, 14, 16, 18, 20};
-  double regional_coord_y[] = {
-    -20,-18,-16,-14,-12,-10, -8, -6, -4, -2,
-      0,  2,  4,  6,  8, 10, 12, 14, 16, 18, 20};
-  int num_vertices_regional[2] =
-    {sizeof(regional_coord_x) / sizeof(regional_coord_x[0]),
-     sizeof(regional_coord_y) / sizeof(regional_coord_y[0])};
-  if (comp_rank == 0) {
-    int cyclic[2] = {0, 0};
-    for (int i = 0; i < num_vertices_regional[0]; ++i)
-      regional_coord_x[i] *= YAC_RAD;
-    for (int i = 0; i < num_vertices_regional[1]; ++i)
-      regional_coord_y[i] *= YAC_RAD;
-    yac_cdef_grid_reg2d_instance(
-      yac_id, "regional_grid", num_vertices_regional, cyclic,
-      regional_coord_x, regional_coord_y, &(grid_ids[1]));
-  }
-
-  // register cell points and a default mask if available
-  int base_point_id, regional_point_id;
-  yac_cdef_points_unstruct(
-    grid_ids[0], base_grid_data.nbr_cells, YAC_LOCATION_CELL,
-    base_grid_data.x_cells, base_grid_data.y_cells, &base_point_id);
-  if (base_grid_data.cell_mask != NULL)
-    yac_cset_mask(base_grid_data.cell_mask, base_point_id);
-  if (comp_rank == 0) {
-    yac_cdef_points_reg2d(
-      grid_ids[1], num_vertices_regional, YAC_LOCATION_CORNER,
-      regional_coord_x, regional_coord_y,  &regional_point_id);
-  }
-  
   // register field (from base component to regional one)
   int field_ids[2];
   yac_cdef_field(
     "base_to_regional", comp_ids[0], &base_point_id, 1, &(field_ids[0]));
-  if (comp_rank == 0)
+  if (regional_point_id != -1)
     yac_cdef_field(
       "base_to_regional", comp_ids[1], &regional_point_id, 1, &(field_ids[1]));
 
@@ -562,9 +533,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
 
   struct intra_comp_yac_info yac_intra_info;
   yac_intra_info.yac_id = yac_id;
-  yac_intra_info.is_comp_root = comp_rank == 0;
-  yac_intra_info.nbr_vertices =
-    num_vertices_regional[0] * num_vertices_regional[1];
+  yac_intra_info.is_comp_root = regional_point_id != -1;
   yac_intra_info.out_field_id = field_ids[0];
   yac_intra_info.in_field_id = field_ids[1];
 
@@ -572,7 +541,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
 }
 
 static struct comp_pair_yac_info setup_comp_pair_yac(
-  char const * comp_pair_names[2], struct grid_data comp_grid_data[2],
+  char const * comp_pair_names[2], int point_ids[2], int nbr_cells[2],
   int local_comp_indices[2]) {
 
   if ((local_comp_indices[0] == INT_MAX) &&
@@ -610,36 +579,12 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
     int comp_idx = local_comp_indices[i];
     if (comp_idx == INT_MAX) continue;
 
-    struct grid_data curr_comp_grid_data = comp_grid_data[comp_idx];
-
-    // register grid, global ids and core mask for the component(s)
-    yac_cdef_grid_unstruct_instance(
-      yac_id, curr_comp_grid_data.name, curr_comp_grid_data.nbr_vertices,
-      curr_comp_grid_data.nbr_cells, curr_comp_grid_data.num_vertices_per_cell,
-      curr_comp_grid_data.x_vertices, curr_comp_grid_data.y_vertices,
-      curr_comp_grid_data.cell_to_vertex, &(grid_ids[i]));
-    yac_cset_global_index(
-      curr_comp_grid_data.global_corner_id, YAC_LOCATION_CORNER, grid_ids[i]);
-    yac_cset_core_mask(
-      curr_comp_grid_data.corner_core_mask, YAC_LOCATION_CORNER, grid_ids[i]);
-    yac_cset_global_index(
-      curr_comp_grid_data.global_cell_id, YAC_LOCATION_CELL, grid_ids[i]);
-    yac_cset_core_mask(
-      curr_comp_grid_data.cell_core_mask, YAC_LOCATION_CELL, grid_ids[i]);
-
-    // register cell points and a default mask if available
-    int point_id;
-    yac_cdef_points_unstruct(
-      grid_ids[i], curr_comp_grid_data.nbr_cells, YAC_LOCATION_CELL,
-      curr_comp_grid_data.x_cells, curr_comp_grid_data.y_cells, &point_id);
-    if (curr_comp_grid_data.cell_mask != NULL)
-      yac_cset_mask(curr_comp_grid_data.cell_mask, point_id);
-
     // register field
     for (int j = 0; j < 2; ++j) {
       char field_name[16];
       sprintf(field_name, "comp_%c_out", comp_pair_names[j][5]);
-      yac_cdef_field(field_name, comp_ids[k], &point_id, 1, &(field_ids[i][j]));
+      yac_cdef_field(
+        field_name, comp_ids[k], &(point_ids[comp_idx]), 1, &(field_ids[i][j]));
     }
     ++k;
   }
@@ -651,7 +596,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
   MPI_Comm_free(&comp_pair_comm);
 
   struct comp_pair_yac_info yac_info;
-  
+
   yac_info.yac_id = yac_id;
   for (int i = 0; i < 2; ++i) {
     int comp_idx = local_comp_indices[i];
@@ -660,7 +605,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
       yac_info.out_field_ids[i] = INT_MAX;
       yac_info.in_field_ids[i] = INT_MAX;
     } else {
-      yac_info.nbr_cells[i] = comp_grid_data[comp_idx].nbr_cells;
+      yac_info.nbr_cells[i] = nbr_cells[comp_idx];
       int roles[2];
       for (int j = 0; j < 2; ++j) {
         yac_cget_role_of_field_by_id(field_ids[i][j], &(roles[j]));

@@ -139,17 +139,6 @@ struct component ** yac_couple_config_def_components(
   char const ** comp_names, size_t num_comps);
 
 /**
- * Adds a grid to the couple configuration
- * @param[in] config    couple configuration
- * @param[in] grid_name name of the grid
- * @param[in] grid_data basic grid data
- * @return pointer to grid
- */
-struct yac_basic_grid * yac_couple_config_add_grid(
-  struct yac_couple_config * config,
-  const char * grid_name, struct basic_grid_data grid_data);
-
-/**
  * Adds a coupling field to the couple configuration
  * @param[in] config            couple configuration
  * @param[in] field_name        name of the coupling field
