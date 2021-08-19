@@ -172,6 +172,9 @@ AM_CFLAGS = $(LAPACK_CFLAGS) \
 	$(MPI_CFLAGS) \
 	$(YAXT_CFLAGS)
 
+AM_FCFLAGS = $(FCPPDEF)HAVE_CONFIG_H \
+             $(FCPPINC)$(builddir)
+
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi

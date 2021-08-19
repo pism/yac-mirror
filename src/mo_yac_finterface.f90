@@ -87,7 +87,14 @@
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
+#ifdef HAVE_CONFIG_H
+! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
+#include "config.h"
+#endif
+
 module mo_yac_finterface
+  use, intrinsic :: iso_c_binding, only : c_int, c_long, &
+                                        & c_long_long, c_short
 
   !----------------------------------------------------------------------
   !>
@@ -98,6 +105,7 @@ module mo_yac_finterface
   public
 
   integer, parameter :: YAC_MAX_CHARLEN = 132
+  integer, parameter :: YAC_MPI_FINT_KIND = YAC_MPI_FINT_FC_KIND
 
 
   !----------------------------------------------------------------------
