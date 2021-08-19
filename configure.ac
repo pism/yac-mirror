@@ -5,16 +5,14 @@ AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_SRCDIR([src/grid.c])
 
-dnl Generate the private config header:
-AC_CONFIG_HEADERS([src/config.h])
-dnl Generate the public config header and avoid C-style block comments in
-dnl it to safely include it into a Fortran source file:
-AC_CONFIG_HEADERS([src/yac_config.h],
+dnl Generate the private and public config headers and avoid C-style block
+dnl comments in it to safely include it into a Fortran source file:
+AC_CONFIG_HEADERS([src/config.h src/yac_config.h],
   [AS_IF([test x"$acx_cv_fc_pp_comments" != xyes],
-     [sed 's%/\*.*\*/%%g' "$ac_file" > "$tmp/yac_config.h" || dnl
-AC_MSG_ERROR([could not postprocess $ac_file])
+     [sed 's%/\*.*\*/%%g;\%/\*%,\%\*/%d;/^$/d' "$ac_file" dnl
+> "$tmp/tmp_config.h" || AC_MSG_ERROR([could not postprocess $ac_file])
       rm -f "$ac_file"
-      mv "$tmp/yac_config.h" "$ac_file" || dnl
+      mv "$tmp/tmp_config.h" "$ac_file" || dnl
 AC_MSG_ERROR([could not postprocess $ac_file])])],
   [acx_cv_fc_pp_comments=$acx_cv_fc_pp_comments])
 dnl Prevent yac_config from overriding macros defined in config.h when both
@@ -180,6 +178,21 @@ AS_VAR_IF([enable_mpi_checks], [yes],
 
 AS_VAR_IF([enable_mpi_pack_external], [yes],
   [AC_DEFINE([YAC_MPI_PACK_EXTERNAL], [], [Use MPI_Pack_external])])
+
+TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
+  [AS_CASE([$tj_cv_c_type_MPI_Fint],
+     [int], [YAC_MPI_FINT_MAX=INT_MAX; YAC_MPI_FINT_FC_KIND=c_int],
+     [long], [YAC_MPI_FINT_MAX=LONG_MAX; YAC_MPI_FINT_FC_KIND=c_long],
+     ['long long'], [YAC_MPI_FINT_MAX=LLONG_MAX
+                     YAC_MPI_FINT_FC_KIND=c_long_long],
+     [short], [YAC_MPI_FINT_MAX=SHRT_MAX; YAC_MPI_FINT_FC_KIND=c_short],
+     [AC_MSG_ERROR(
+        [unexpected matching typedef '$tj_cv_c_type_MPI_Fint' for MPI_Fint])])
+   AC_DEFINE_UNQUOTED([YAC_MPI_FINT_MAX], [$YAC_MPI_FINT_MAX],
+     [Maximum value of MPI_Fint])
+   AC_DEFINE_UNQUOTED([YAC_MPI_FINT_FC_KIND], [$YAC_MPI_FINT_FC_KIND],
+     [Fortran kind type parameter for MPI_Fint])],
+  [AC_MSG_FAILURE([unable to find a matching typedef for MPI_Fint])])
 
 CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
 
