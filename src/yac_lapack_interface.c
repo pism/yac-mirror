@@ -192,8 +192,6 @@ lapack_int LAPACKE_dgetri_work( int matrix_layout, lapack_int n, double* a,
   return (lapack_int) info; 
 }
 
-#include<stdio.h>
-
 lapack_int LAPACKE_dsytrf_work( int matrix_layout, char uplo, lapack_int n,
                                 double* a, lapack_int lda, lapack_int* ipiv,
                                 double* work, lapack_int lwork )
@@ -209,7 +207,6 @@ lapack_int LAPACKE_dsytrf_work( int matrix_layout, char uplo, lapack_int n,
   }
   else
   {
-    printf("Different\n");
     int i, size_ipiv = (int) n;
     integer n_ = (integer) n, lda_ = (integer) lda,
             lwork_ = (integer) lwork, ipiv_[size_ipiv];
