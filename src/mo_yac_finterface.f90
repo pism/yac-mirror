@@ -94,7 +94,7 @@
 
 module mo_yac_finterface
   use, intrinsic :: iso_c_binding, only : c_int, c_long, &
-                                        & c_long_long, c_short
+                                        & c_long_long, c_short, c_char
 
   !----------------------------------------------------------------------
   !>
@@ -205,7 +205,7 @@ module mo_yac_finterface
      subroutine yac_cinit_f ( xml_filename, schema_filename ) &
     &      bind ( c, name='yac_cinit' )
 
-       use, intrinsic :: iso_c_binding, only : c_char
+       import :: c_char, YAC_MPI_FINT_KIND
 
        character ( kind=c_char), dimension(*) :: xml_filename
        character ( kind=c_char), dimension(*) :: schema_filename
@@ -215,11 +215,11 @@ module mo_yac_finterface
      subroutine yac_cinit_comm_f ( xml_filename, schema_filename, world_comm ) &
     &      bind ( c, name='yac_cinit_comm_f2c' )
 
-       use, intrinsic :: iso_c_binding, only : c_char
+       import :: c_char, YAC_MPI_FINT_KIND
 
-       character ( kind=c_char), dimension(*) :: xml_filename
-       character ( kind=c_char), dimension(*) :: schema_filename
-       integer, value                         :: world_comm
+       character ( kind=c_char), dimension(*)    :: xml_filename
+       character ( kind=c_char), dimension(*)    :: schema_filename
+       integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
 
      end subroutine yac_cinit_comm_f
   end interface
@@ -1604,10 +1604,10 @@ module mo_yac_finterface
      subroutine yac_get_localcomm_f ( local_communicator, comp_id ) &
     &      bind ( c, name='yac_get_localcomm' )
 
-       use, intrinsic :: iso_c_binding, only : c_int
+       import :: c_int, YAC_MPI_FINT_KIND
 
-       integer ( kind=c_int ) :: local_communicator
-       integer ( kind=c_int ), value :: comp_id
+       integer ( kind=YAC_MPI_FINT_KIND ) :: local_communicator
+       integer ( kind=c_int ), value      :: comp_id
 
      end subroutine yac_get_localcomm_f
 
@@ -1639,9 +1639,9 @@ module mo_yac_finterface
      subroutine yac_get_pair_rootcomm_f ( local_communicator, comp_name1, comp_name2 ) &
     &      bind ( c, name='yac_get_pair_rootcomm' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       import :: c_int, c_char, YAC_MPI_FINT_KIND
 
-       integer ( kind=c_int ) :: local_communicator
+       integer ( kind=YAC_MPI_FINT_KIND )     :: local_communicator
        character ( kind=c_char), dimension(*) :: comp_name1
        character ( kind=c_char), dimension(*) :: comp_name2
 
