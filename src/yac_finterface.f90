@@ -18,12 +18,9 @@
 !!
 !! @par Fortran User API
 !!
-!! For a detailed description of the Fortran interface please see mo_yac_finterface.f90.
-!! Functions marked with (*) are overloaded with respect to the data type.
-!! See mo_yac_finterface.f90
-!! for details.
-!!
-!! For a detailed description of the c interface please see interface.h
+!! For a detailed description of the Fortran interface please see
+!! \ref finterface. Information on the C interface can be found here
+!! \ref cinterface.
 !!
 
 !

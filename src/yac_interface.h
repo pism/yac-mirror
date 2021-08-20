@@ -2,6 +2,7 @@
  * @file yac_interface.h
  * @brief C User Interface
  *
+ * An overview of the C User Interface can be found \ref cinterface "here".
  * For a detailed description of the Fortran interface please see
  * \ref mo_yac_finterface.f90 and \ref yac_finterface.f90
  *
@@ -12,6 +13,18 @@
  * @author Moritz Hanke <hanke@dkrz.de>
  *         Rene Redler <rene.redler@mpimet.mpg.de>
  *         Teresa Holfeld <teresa.holfeld@zmaw.de>
+ * @par Warranty
+ *
+ * This code has been tested up to a certain level. Defects and weaknesses,
+ * which may be included in the code, do not establish any warranties by the
+ * authors. The authors do not make any warranty, express or implied, or assume any
+ * liability or responsibility for the use, acquisition or application of this
+ * software.
+ *
+ * @par C User API
+ *
+ * For a detailed description of the C interface please see \ref cinterface.
+ * Information on the Fortran interface can be found here \ref finterface.
  */
 /*
  * Keywords:
