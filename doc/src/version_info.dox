@@ -1,10 +1,41 @@
 /**
  * \page version_info Condensed release information
 
+\section version_230 Version 2.3.0
+
+- improved doxygen documentation (\ref interp_main, \ref xml_file)
+- new interpolation: creep fill (\ref interp_method_creep)
+- support for restarting of YAC (\ref CRestart and \ref FortranRestart)
+- new interface that cleans up YAC without finalising MPI, which is
+  required for restarting (\ref yac_ccleanup and \ref yac_fcleanup)
+- new interface that allow YAC to be initialised with MPI communicator other
+  than MPI_COMM_WORLD (\ref yac_cinit_comm and \ref yac_finit_comm)
+- libxml2 is now a mandatory requirement for YAC
+- reduces number of arguments to \ref yac_csearch and \ref yac_fsearch
+- support for multiple YAC instances in parallel
+- new interfaces for working with multiple YAC instances
+  (\ref yac_cinit_instance, \ref yac_cinit_comm_instance,
+   \ref yac_ccleanup_instance, \ref yac_cfinalize_instance,
+   \ref yac_cdef_datetime_instance, \ref yac_cdef_comp_instance,
+   \ref yac_cdef_comps_instance, \ref yac_cget_pair_rootcomm_instance,
+   \ref yac_cdef_grid_reg2d_instance, \ref yac_cdef_grid_unstruct_instance,
+   \ref yac_csearch_instance, \ref yac_get_start_datetime_instance,
+   \ref yac_get_end_datetime_instance, \ref yac_cget_nbr_fields_instance,
+   \ref yac_cget_field_ids_instance, \ref yac_cget_field_id_from_name_instance,
+   \ref yac_cget_role_of_field_by_name_instance,
+   \ref yac_cget_coupling_timestep_name_instance,
+   \ref yac_cget_model_timestep_name_instance, and Fortran counterparts)
+- removes grid_id from def_field interfaces
+  (\ref yac_cdef_field, \ref yac_cdef_field_mask,
+   \ref yac_fdef_field, and \ref yac_fdef_field_mask)
+- various bug fixes
+
+
 \section version_220 Version 2.2.0
 
 - put/get now work on processes that are both source an target
-- adds new interface \ref yac_cexchange (yac_fexchange)
+- adds new interface \ref yac_cexchange
+  (\ref mo_yac_finterface::yac_fexchange "yac_fexchange")
 
 \section version_212 Version 2.1.2
 
