@@ -804,6 +804,18 @@ end subroutine yac_fdef_points_unstruct_r8
 
 ! ------------------------- def_grid -------------------------------
 
+!>
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_connections       total size of cell_to_vertex
+!! @param[in]  nbr_vertices_per_cell number of vertices for each cell
+!! @param[in]  x_vertices_real       longitudes of vertices
+!! @param[in]  y_vertices_real       latitudes of vertices
+!! @param[in]  cell_to_vertex_in     connectivity between vertices and cells\n
+!!                                   (the vertex indices per cell have to be
+!!                                   in clockwise or counterclockwise ordering)
+!! @param[out] grid_id               grid identifier
 subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
                                          nbr_vertices,          &
                                          nbr_cells,             &
@@ -819,19 +831,18 @@ subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
 
   implicit none
 
-  character(len=*), intent(in) :: grid_name                  !< [IN]  grid name
-  integer, intent(in)  :: nbr_vertices                       !< [IN]  number of vertices
-  integer, intent(in)  :: nbr_cells                          !< [IN]  number of cells
-  integer, intent(in)  :: nbr_connections                    !< [IN]  total size of cell_to_vertex
-  integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells)   !< [IN]  number of vertices for each cell
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices
+  integer, intent(in)  :: nbr_cells
+  integer, intent(in)  :: nbr_connections
+  integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells)
 
-  real, intent(in)     :: x_vertices_real(nbr_vertices)      !< [IN]  longitudes of vertices
-  real, intent(in)     :: y_vertices_real(nbr_vertices)      !< [IN]  latitudes of vertices
+  real, intent(in)     :: x_vertices_real(nbr_vertices)
+  real, intent(in)     :: y_vertices_real(nbr_vertices)
 
-  integer, intent(in)  :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
-                                                             !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+  integer, intent(in)  :: cell_to_vertex_in(nbr_connections)
 
-  integer, intent(out) :: grid_id                            !< [OUT] grid identifier
+  integer, intent(out) :: grid_id
 
   double precision     :: x_vertices(nbr_vertices)
   double precision     :: y_vertices(nbr_vertices)
@@ -851,6 +862,18 @@ subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
 
 end subroutine yac_fdef_grid_nonuniform_r4
 
+!>
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_connections       total size of cell_to_vertex
+!! @param[in]  nbr_vertices_per_cell number of vertices for each cell
+!! @param[in]  x_vertices            longitudes of vertices
+!! @param[in]  y_vertices            latitudes of vertices
+!! @param[in]  cell_to_vertex_in     connectivity between vertices and cells\n
+!!                                   (the vertex indices per cell have to be in
+!!                                   clockwise or counterclockwise ordering)
+!! @param[out] grid_id               grid identifier
 subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
                                          nbr_vertices,          &
                                          nbr_cells,             &
@@ -893,20 +916,18 @@ subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
 
   end interface
 
-  character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
-  integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
-  integer, intent(in)          :: nbr_cells                          !< [IN]  number of cells
-  integer, intent(in)          :: nbr_connections                    !< [IN]  total size of cell_to_vertex
-  integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)   !< [IN]  number of vertices for each cell
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices
+  integer, intent(in)          :: nbr_cells
+  integer, intent(in)          :: nbr_connections
+  integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)
 
-  double precision, intent(in) :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
-  double precision, intent(in) :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
+  double precision, intent(in) :: x_vertices(nbr_vertices)
+  double precision, intent(in) :: y_vertices(nbr_vertices)
 
-  integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
-                                                                     !!      (the vertex indices per cell have to be in
-                                                                     !!      clockwise or counterclockwise ordering)
+  integer, intent(in)          :: cell_to_vertex_in(nbr_connections)
 
-  integer, intent(out)         :: grid_id                            !< [OUT] grid identifier
+  integer, intent(out)         :: grid_id
 
 
   integer                      :: cell_to_vertex(nbr_connections)
@@ -929,6 +950,17 @@ subroutine yac_fdef_grid_nonuniform_r8 ( grid_name,             &
 
 end subroutine yac_fdef_grid_nonuniform_r8
 
+!>
+!! @param[in]  grid_name                grid name
+!! @param[in]  nbr_vertices             number of vertices
+!! @param[in]  nbr_cells                number of cells
+!! @param[in]  nbr_vertices_per_cell_in number of vertices for each cell
+!! @param[in]  x_vertices_real          longitudes of vertices
+!! @param[in]  y_vertices_real          latitudes of vertices
+!! @param[in]  cell_to_vertex_in        connectivity between vertices and cells\n
+!!                                      (the vertex indices per cell have to be
+!!                                      in clockwise or counterclockwise ordering)
+!! @param[out] grid_id                  grid identifier
 subroutine yac_fdef_grid_unstruct_r4 ( grid_name,                &
                                        nbr_vertices,             &
                                        nbr_cells,                &
@@ -943,18 +975,17 @@ subroutine yac_fdef_grid_unstruct_r4 ( grid_name,                &
 
   implicit none
 
-  character(len=*), intent(in) :: grid_name                 !< [IN]  grid name
-  integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
-  integer, intent(in)  :: nbr_cells                         !< [IN]  number of cells
-  integer, intent(in)  :: nbr_vertices_per_cell_in          !< [IN]  number of vertices for each cell
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices
+  integer, intent(in)  :: nbr_cells
+  integer, intent(in)  :: nbr_vertices_per_cell_in
 
-  real, intent(in)     :: x_vertices_real(nbr_vertices)     !< [IN]  longitudes of vertices
-  real, intent(in)     :: y_vertices_real(nbr_vertices)     !< [IN]  latitudes of vertices
+  real, intent(in)     :: x_vertices_real(nbr_vertices)
+  real, intent(in)     :: y_vertices_real(nbr_vertices)
 
-  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells\n
-                                                                                !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells)
 
-  integer, intent(out)   :: grid_id                         !< [OUT] grid identifier
+  integer, intent(out)   :: grid_id
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
@@ -2546,6 +2577,18 @@ subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
 
 end subroutine yac_fexchange_single_pointset_r4
 
+!>
+!! @param[in]    send_field_id       send field identifier
+!! @param[in]    recv_field_id       recv field identifier
+!! @param[in]    send_nbr_hor_points number of horizontal send points
+!! @param[in]    send_nbr_pointsets  number of send point sets
+!! @param[in]    recv_nbr_hor_points number of horizontal recv points
+!! @param[in]    collection_size     number of vertical level or bundles
+!! @param[in]    send_field          returned send field
+!! @param[inout] recv_field          returned recv field
+!! @param[out]   send_info           returned send info
+!! @param[out]   recv_info           returned recv info
+!! @param[out]   ierror              returned error
 subroutine yac_fexchange_r8 ( send_field_id,       &
      &                        recv_field_id,       &
      &                        send_nbr_hor_points, &
@@ -2576,37 +2619,37 @@ subroutine yac_fexchange_r8 ( send_field_id,       &
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
-       integer ( kind=c_int ), value :: send_field_id   !< [IN] send point identifier
-       integer ( kind=c_int ), value :: recv_field_id   !< [IN] recv point identifier
-       integer ( kind=c_int ), value :: collection_size !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: send_field(*)   !< [IN] returned send field handle
-       real    ( kind=c_double )     :: recv_field(*)   !< [OUT] returned recv field
-       integer ( kind=c_int )        :: send_info       !< [OUT] returned send info argument
-       integer ( kind=c_int )        :: recv_info       !< [OUT] returned recv info argument
-       integer ( kind=c_int )        :: ierror          !< [OUT] returned error handler
+       integer ( kind=c_int ), value :: send_field_id
+       integer ( kind=c_int ), value :: recv_field_id
+       integer ( kind=c_int ), value :: collection_size
+       real    ( kind=c_double )     :: send_field(*)
+       real    ( kind=c_double )     :: recv_field(*)
+       integer ( kind=c_int )        :: send_info
+       integer ( kind=c_int )        :: recv_info
+       integer ( kind=c_int )        :: ierror
 
      end subroutine yac_cexchange_
 
   end interface
 
-  integer, intent (in)  :: send_field_id       !< [IN] send field identifier
-  integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
-  integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
-  integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
-  integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
-  integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+  integer, intent (in)  :: send_field_id
+  integer, intent (in)  :: recv_field_id
+  integer, intent (in)  :: send_nbr_hor_points
+  integer, intent (in)  :: send_nbr_pointsets
+  integer, intent (in)  :: recv_nbr_hor_points
+  integer, intent (in)  :: collection_size
   double precision, intent (in) ::               &
                            send_field(           &
                             send_nbr_hor_points, &
                             send_nbr_pointsets,  &
-                            collection_size)   !< [IN] returned send field
+                            collection_size)
   double precision, intent (inout)::             &
                            recv_field(           &
                             recv_nbr_hor_points, &
-                            collection_size)   !< [INOUT] returned recv field
-  integer, intent (out) :: send_info           !< [OUT] returned send info
-  integer, intent (out) :: recv_info           !< [OUT] returned recv info
-  integer, intent (out) :: ierror              !< [OUT] returned error
+                            collection_size)
+  integer, intent (out) :: send_info
+  integer, intent (out) :: recv_info
+  integer, intent (out) :: ierror
 
   call yac_cexchange_ ( send_field_id,   &
                         recv_field_id,   &
