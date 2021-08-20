@@ -1,2 +1,4 @@
-static char * yac_version="v2.2.0";
+#include "yac_config.h"
+
+static char * yac_version="v" YAC_VERSION;
 

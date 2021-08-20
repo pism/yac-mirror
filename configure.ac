@@ -18,6 +18,7 @@ AC_MSG_ERROR([could not postprocess $ac_file])])],
 dnl Prevent yac_config from overriding macros defined in config.h when both
 dnl headers are included:
 AC_DEFINE([YAC_CONFIG_H], [], [do not include yac_config.h])
+AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
 
 AC_CANONICAL_HOST
 
