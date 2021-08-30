@@ -100,8 +100,8 @@ double yac_triangle_area ( struct grid_cell cell ) {
 
   /* Test for a degenerated triangle associated with collinear vertices. */
 
-  if ( fabs(s01) < tol &&
-       fabs(s12) < tol &&
+  if ( fabs(s01) < tol ||
+       fabs(s12) < tol ||
        fabs(s20) < tol )
     return 0.0;
 
