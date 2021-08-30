@@ -69,7 +69,7 @@ PROGRAM dummy_io
 
   INTEGER :: i, igrid, ierror
 
-  INTEGER :: comp_ids(1)
+  INTEGER :: comp_id
   INTEGER :: cell_point_ids(2)
   INTEGER :: grid_ids(2)
 
@@ -95,9 +95,9 @@ PROGRAM dummy_io
 
   ! Inform the coupler about what we are
   comp_name = "dummy_io"
-  CALL yac_fdef_comp ( comp_name, comp_ids(1) )
+  CALL yac_fdef_comp ( comp_name, comp_id )
 
-  CALL yac_fget_localcomm ( local_comm, comp_ids(1) )
+  CALL yac_fget_localcomm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
@@ -225,7 +225,7 @@ PROGRAM dummy_io
   DO i = 1, no_of_fields-4
      CALL yac_fdef_field (     &
           & field_name(i),     &
-          & comp_ids(1),       &
+          & comp_id,           &
           & cell_point_ids(2), &
           & 1,                 &
           & field_id(i) )
@@ -236,7 +236,7 @@ PROGRAM dummy_io
   DO i = no_of_fields-3, no_of_fields
      CALL yac_fdef_field (     &
           & field_name(i),     &
-          & comp_ids(1),       &
+          & comp_id,           &
           & cell_point_ids(1), &
           & 1,                 &
           & field_id(i) )

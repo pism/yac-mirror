@@ -79,7 +79,6 @@ PROGRAM dummy_atmosphere
   INTEGER :: id, role
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
-  INTEGER :: comp_ids(1)
   INTEGER :: cell_point_ids(1)
   INTEGER :: grid_id
 
@@ -109,7 +108,6 @@ PROGRAM dummy_atmosphere
   comp_name = "dummy_atmosphere"
   grid_name = "dummy_atmosphere_grid"
   CALL yac_fdef_comp ( comp_name, comp_id )
-  comp_ids(1) = comp_id
 
   print *, "YAC Version: ", TRIM(yac_fget_version())
 
