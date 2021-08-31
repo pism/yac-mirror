@@ -5,8 +5,6 @@
    - Stretch Linux
    - macOS
 
-
-
 \section Mistral Mistral bullx B700 DLC Intel Xeon E5-2680 v3 12-core (Haswell) Cluster
 
 For YAC with Intel run
@@ -19,7 +17,7 @@ module load intel/18.0.4
 module load openmpi/2.0.2p2_hpcx-intel14
 
 configure \
---with-yaxt-root=/home/mpim/m300083/opt/yaxt \
+--with-yaxt-root=<path_to_yaxt> \
 --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64 \
@@ -37,7 +35,7 @@ module load nag/6.2
 module load openmpi/2.0.2p2_hpcx-nag62
 
 configure \
---with-yaxt-root=/home/mpim/m300083/opt/yaxt \
+--with-yaxt-root=<path_to_yaxt> \
 --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.6.1-parallel-openmpi2-nag62 \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64 \
