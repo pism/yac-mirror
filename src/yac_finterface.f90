@@ -823,7 +823,6 @@ subroutine yac_fdef_grid_nonuniform_r4 ( grid_name,             &
                                          cell_to_vertex_in,     &
                                          grid_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_r4
 
   implicit none
@@ -967,7 +966,6 @@ subroutine yac_fdef_grid_unstruct_r4 ( grid_name,                &
                                        cell_to_vertex_in,        &
                                        grid_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_r4
 
   implicit none
@@ -1087,7 +1085,6 @@ subroutine yac_fdef_grid_reg2d_r4 ( grid_name,       &
                                     y_vertices_real, &
                                     grid_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_r4
 
   implicit none
@@ -1193,7 +1190,6 @@ subroutine yac_fdef_grid_nonuniform_r4_instance ( yac_instance_id,       &
                                                   cell_to_vertex_in,     &
                                                   grid_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_r4_instance
 
   implicit none
@@ -1336,7 +1332,6 @@ subroutine yac_fdef_grid_unstruct_r4_instance ( yac_instance_id,          &
                                                 cell_to_vertex_in,        &
                                                 grid_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_r4_instance
 
   implicit none
@@ -1469,7 +1464,6 @@ subroutine yac_fdef_grid_reg2d_r4_instance ( yac_instance_id, &
                                              y_vertices_real, &
                                              grid_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_r4_instance
 
   implicit none
@@ -2909,11 +2903,11 @@ subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
    interface
 
      subroutine yac_cget_pair_rootcomm ( local_communicator, &
-                                        comp_name1,         &
-                                        comp_name2 )        &
+                                         comp_name1,         &
+                                         comp_name2 )        &
     &      bind ( c, name='yac_cget_pair_rootcomm_f2c' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_char
        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
        integer ( kind=YAC_MPI_FINT_KIND )     :: local_communicator
@@ -2930,7 +2924,7 @@ subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
 
    call yac_cget_pair_rootcomm ( local_communicator,              &
                                  TRIM(comp_name1) // c_null_char, &
-                                 TRIM(comp_name2)  // c_null_char )
+                                 TRIM(comp_name2) // c_null_char  )
 
 end subroutine yac_fget_pair_rootcomm
 
@@ -2971,7 +2965,7 @@ subroutine yac_fget_pair_rootcomm_instance ( yac_instance_id,    &
    call yac_cget_pair_rootcomm_instance ( yac_instance_id,                 &
                                           local_communicator,              &
                                           TRIM(comp_name1) // c_null_char, &
-                                          TRIM(comp_name2)  // c_null_char )
+                                          TRIM(comp_name2) // c_null_char  )
 
 end subroutine yac_fget_pair_rootcomm_instance
 
