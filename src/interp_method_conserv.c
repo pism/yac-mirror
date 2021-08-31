@@ -232,6 +232,7 @@ static int compute_1st_order_weights(
     }
   }
   *num_weights = num_valid_weights;
+  if (num_valid_weights == 0) return 0;
 
   double tgt_cell_area = yac_huiliers_area(tgt_grid_cell_buffer);
   double norm_factor;
@@ -724,10 +725,12 @@ static void compute_super_cells(
 
     double norm_factor;
     double curr_tgt_cell_area = yac_huiliers_area(tgt_grid_cell);
-    if (normalisation == CONSERV_DESTAREA) {
-      norm_factor = 1.0 / curr_tgt_cell_area;
-    } else {
-      norm_factor = 1.0 / curr_tgt_cell_coverage;
+    if (new_num_super_cells > 0) {
+      if (normalisation == CONSERV_DESTAREA) {
+        norm_factor = 1.0 / curr_tgt_cell_area;
+      } else {
+        norm_factor = 1.0 / curr_tgt_cell_coverage;
+      }
     }
 
     // compute normalised area

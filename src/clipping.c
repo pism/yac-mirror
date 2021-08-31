@@ -194,8 +194,12 @@ void yac_compute_concave_overlap_info (size_t N,
   if ( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) {
     yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
     for (size_t i = 0; i < N; ++i) {
-      compute_cell_barycenter(overlap_buffer[i], overlap_barycenters[i]);
-      overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
+      if (overlap_buffer[i].num_corners > 1) {
+        compute_cell_barycenter(overlap_buffer[i], overlap_barycenters[i]);
+        overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
+      } else {
+        overlap_areas[i] = 0.0;
+      }
     }
     return;
   }
