@@ -294,7 +294,9 @@ void yac_compute_concave_overlap_info (size_t N,
       overlap_barycenters[n][2] += overlap_area * temp_cell_barycenter[2];
     }
   }
-  for (size_t n = 0; n < N; n++) normalise_vector(overlap_barycenters[n]);
+  for (size_t n = 0; n < N; n++)
+    if (overlap_areas[n] > 0.0)
+      normalise_vector(overlap_barycenters[n]);
 
 #ifdef YAC_VERBOSE_CLIPPING
   for (size_t n = 0; n < N; n++)
