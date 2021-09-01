@@ -570,7 +570,18 @@ static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
          else
             count_lat_edges++;
 
-   if (count_lat_edges && count_great_circle_edges)
+   if ((count_lat_edges == 1) && (count_great_circle_edges == 2)) {
+     size_t i;
+     for (i = 0; i < 3; ++i)
+       if (target_cell.edge_type[i] == LAT_CIRCLE) break;
+     size_t pol_index = (3 + i - 1) % 3;
+     if (fabs(fabs(target_cell.coordinates_xyz[pol_index][2])-1.0) <
+         yac_angle_low_tol)
+        return LON_LAT_CELL;
+     else
+        return MIXED_CELL;
+
+   } if (count_lat_edges && count_great_circle_edges)
       return MIXED_CELL;
    else if (count_lat_edges)
       return LAT_CELL;
