@@ -93,9 +93,8 @@ int main (void) {
           "couple_config_test_1_1.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank >> 1]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank >> 1]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -124,7 +123,7 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_couple_config_add_field(
-        config, "transient_1", *components, grid, interp_fields, 1);
+        config, "transient_1", 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -143,9 +142,8 @@ int main (void) {
           "couple_config_test_1_2.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -175,9 +173,9 @@ int main (void) {
 
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
       yac_couple_config_add_field(
-        config, field_name[rank], *components, grid, interp_fields, 1);
+        config, field_name[rank], 0, grid, interp_fields, 1);
       yac_couple_config_add_field(
-        config, field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
+        config, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -196,9 +194,8 @@ int main (void) {
           "couple_config_test_1_3.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -229,13 +226,13 @@ int main (void) {
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
                               "transient_4", "transient_5", "transient_6"};
       yac_couple_config_add_field(
-        config, field_name[rank], *components, grid, interp_fields, 1);
+        config, field_name[rank], 0, grid, interp_fields, 1);
       yac_couple_config_add_field(
-        config, field_name[(rank + 2) % 3], *components, grid, interp_fields, 1);
+        config, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1);
       yac_couple_config_add_field(
-        config, field_name[rank + 3], *components, grid, interp_fields, 1);
+        config, field_name[rank + 3], 0, grid, interp_fields, 1);
       yac_couple_config_add_field(
-        config, field_name[((rank + 2) % 3) + 3], *components, grid, interp_fields, 1);
+        config, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -255,9 +252,8 @@ int main (void) {
           "couple_config_test_1_4.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -286,7 +282,7 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_couple_config_add_field(
-        config, "transient_1", *components, grid, interp_fields, 1);
+        config, "transient_1", 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -306,9 +302,8 @@ int main (void) {
           "couple_config_test_1_5.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank]), 1);
 
       size_t num_vertices[2] = {5,5};
       int cyclic[2] = {0,0};
@@ -329,7 +324,7 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_couple_config_add_field(
-        config, "transient_1", *components, grid, interp_fields, 1);
+        config, "transient_1", 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -347,9 +342,8 @@ int main (void) {
           "couple_config_test_1_6.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank >> 1]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank >> 1]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -383,7 +377,7 @@ int main (void) {
       if (rank == 0) unlink(weight_file_name);
 
       yac_couple_config_add_field(
-        config, "transient_1", *components, grid, interp_fields, 1);
+        config, "transient_1", 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -412,9 +406,8 @@ int main (void) {
           "couple_config_test_1_7.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank >> 1]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank >> 1]), 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -454,7 +447,7 @@ int main (void) {
           unlink(weight_file_name[i]);
 
         yac_couple_config_add_field(
-          config, field_name[i], *components, grid, interp_fields, 1);
+          config, field_name[i], 0, grid, interp_fields, 1);
       }
 
       yac_setup_couple_config(config);
@@ -487,8 +480,7 @@ int main (void) {
           "couple_config_test_1_8.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[1] = {"comp_1"};
-      struct component ** components =
-        yac_couple_config_def_components(config, component_names, 1);
+      yac_couple_config_def_components(config, component_names, 1);
 
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
@@ -521,7 +513,7 @@ int main (void) {
       // delete weight file if it extists
       for (unsigned i = 0; i < 3; ++i)
         yac_couple_config_add_field(
-          config, field_name[i], *components, grid, interp_fields, 1);
+          config, field_name[i], 0, grid, interp_fields, 1);
 
       yac_setup_couple_config(config);
 
@@ -539,9 +531,8 @@ int main (void) {
           "couple_config_test_1_9.xml", "coupling.xsd", MPI_COMM_WORLD);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
-      struct component ** components =
-        yac_couple_config_def_components(
-          config, &(component_names[rank >> 1]), 1);
+      yac_couple_config_def_components(
+        config, &(component_names[rank >> 1]), 1);
 
       double coordinates_x[5] = {0.0,1.0,2.0,3.0,4.0};
       double coordinates_y[5] = {0.0,1.0,2.0,3.0,4.0};
@@ -628,10 +619,10 @@ int main (void) {
 
       for (size_t i = 0; i < 9; ++i)
         yac_couple_config_add_field(
-          config, field_name[i], *components, grid, &(interp_fields[0]), 1);
+          config, field_name[i], 0, grid, &(interp_fields[0]), 1);
       for (size_t i = 9; i < field_count; ++i)
         yac_couple_config_add_field(
-          config, field_name[i], *components, grid, &(interp_fields[1]), 1);
+          config, field_name[i], 0, grid, &(interp_fields[1]), 1);
 
       yac_setup_couple_config(config);
 

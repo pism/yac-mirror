@@ -68,6 +68,11 @@ int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
 int const YAC_LOCATION_EDGE = EDGE;
 
+struct user_input_data_component {
+  struct yac_couple_config * couple_config;
+  size_t component_index;
+};
+
 struct user_input_data_points {
   int default_mask_id;
   struct yac_basic_grid * grid;
@@ -81,24 +86,18 @@ struct user_input_data_masks {
   size_t masks_idx;
 };
 
-struct user_input_data{
-
-  struct yac_couple_config * config;
-
-};
-
 static int default_instance_id = INT_MAX;
 
-static int user_input_data_count = 0;
+static int yac_instance_count = 0;
 
-static struct {
-  void * pointer;
-  struct user_input_data * input_data;
-} * pointer_lookup_table = NULL;
+void ** pointer_lookup_table = NULL;
 static int pointer_lookup_table_size = 0;
 
 struct yac_basic_grid ** grids = NULL;
 size_t num_grids = 0;
+
+static struct user_input_data_component ** components = NULL;
+static size_t num_components = 0;
 
 static struct user_input_data_points ** points = NULL;
 static size_t num_points = 0;
@@ -113,15 +112,13 @@ static size_t num_masks = 0;
  * @return unique value associated to pointer
  * @see unique_id_to_pointer
  */
-static int yac_pointer_to_unique_id(
-  void * pointer, struct user_input_data * input_data) {
+static int yac_pointer_to_unique_id(void * pointer) {
 
   pointer_lookup_table =
     xrealloc (pointer_lookup_table,
-      (pointer_lookup_table_size + 1) * sizeof(pointer_lookup_table[0]));
+      (pointer_lookup_table_size + 1) * sizeof(*pointer_lookup_table));
 
-  pointer_lookup_table[pointer_lookup_table_size].pointer = pointer;
-  pointer_lookup_table[pointer_lookup_table_size].input_data = input_data;
+  pointer_lookup_table[pointer_lookup_table_size] = pointer;
 
   pointer_lookup_table_size++;
 
@@ -134,18 +131,15 @@ static int yac_pointer_to_unique_id(
  * @param[out] input_data
  * @return pointer the is associated to the given id \n NULL if the id is invalid
  */
-static void * yac_unique_id_to_pointer(
-  int id, struct user_input_data ** input_data) {
+static void * yac_unique_id_to_pointer(int id) {
 
-   if (id < pointer_lookup_table_size) {
-      if (input_data != NULL)
-        *input_data = pointer_lookup_table[id].input_data;
-      return pointer_lookup_table[id].pointer;
-   } else {
-      yac_internal_abort_message(
-        "ERROR(yac_unique_id_to_pointer): invalid id", __FILE__, __LINE__);
-      return NULL;
-   }
+  if (id < pointer_lookup_table_size) {
+    return pointer_lookup_table[id];
+  } else {
+    yac_internal_abort_message(
+      "ERROR(yac_unique_id_to_pointer): invalid id", __FILE__, __LINE__);
+    return NULL;
+  }
 }
 
 /**
@@ -159,7 +153,7 @@ static void * yac_unique_id_to_pointer(
 static int yac_lookup_pointer(void const * pointer) {
 
   for (int i = 0; i < pointer_lookup_table_size; ++i)
-    if (pointer_lookup_table[i].pointer == pointer)
+    if (pointer_lookup_table[i] == pointer)
       return i;
   return UINT_MAX;
 }
@@ -199,7 +193,7 @@ static int yac_add_grid(
   grids = xrealloc(grids, (num_grids + 1) * sizeof(*grids));
   grids[num_grids] = grid;
   num_grids++;
-  return yac_pointer_to_unique_id(grid, NULL);
+  return yac_pointer_to_unique_id(grid);
 }
 
 static void yac_free_grids() {
@@ -215,8 +209,7 @@ static void yac_free_grids() {
 
 static void yac_free_points() {
 
-  for (size_t i = 0; i < num_points; ++i)
-    free(points[i]);
+  for (size_t i = 0; i < num_points; ++i) free(points[i]);
   free(points);
   points = NULL;
   num_points = 0;
@@ -226,11 +219,20 @@ static void yac_free_points() {
 
 static void yac_free_masks() {
 
-  for (size_t i = 0; i < num_masks; ++i)
-    free(masks[i]);
+  for (size_t i = 0; i < num_masks; ++i) free(masks[i]);
   free(masks);
   masks = NULL;
   num_masks = 0;
+}
+
+/* ---------------------------------------------------------------------- */
+
+static void yac_free_components() {
+
+  for (size_t i = 0; i < num_components; ++i) free(components[i]);
+  free(components);
+  components = NULL;
+  num_components = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -245,37 +247,6 @@ static void check_default_instance_id() {
 
 /* ---------------------------------------------------------------------- */
 
-static struct user_input_data * user_input_data_new(
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm) {
-
-  struct user_input_data * input_data = xmalloc(1 * sizeof(*input_data));
-  input_data->config =
-    yac_couple_config_new(xml_filename, schema_filename, comm);
-
-  user_input_data_count++;
-
-  return input_data;
-}
-
-/* ---------------------------------------------------------------------- */
-
-static void user_input_data_delete(struct user_input_data * input_data) {
-
-  if (input_data == NULL) return;
-
-  if (user_input_data_count < 1)
-    yac_internal_abort_message(
-      "ERROR(user_input_data_delete): no valid user data available",
-      __FILE__, __LINE__);
-
-  yac_couple_config_delete(input_data->config);
-  free(input_data);
-
-  user_input_data_count--;
-}
-
-/* ---------------------------------------------------------------------- */
-
 void yac_cinit_comm_instance (
   const char * xml_filename, const char * schema_filename, MPI_Comm comm,
   int * yac_instance_id) {
@@ -284,7 +255,8 @@ void yac_cinit_comm_instance (
 
   *yac_instance_id =
     yac_pointer_to_unique_id(
-      user_input_data_new(xml_filename, schema_filename, comm), NULL);
+      yac_couple_config_new(xml_filename, schema_filename, comm));
+  yac_instance_count++;
 }
 
 void yac_cinit_comm_instance_f2c (
@@ -333,7 +305,8 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 static void yac_ccleanup_instance_(int yac_instance_id) {
 
   /* free memory */
-  user_input_data_delete(yac_unique_id_to_pointer(yac_instance_id, NULL));
+  yac_couple_config_delete(yac_unique_id_to_pointer(yac_instance_id));
+  --yac_instance_count;
 
 }
 
@@ -361,6 +334,7 @@ static void cleanup() {
   yac_free_grids();
   yac_free_points();
   yac_free_masks();
+  yac_free_components();
 }
 
 void yac_cfinalize_instance(int yac_instance_id) {
@@ -369,7 +343,7 @@ void yac_cfinalize_instance(int yac_instance_id) {
 
   /* cleanup close MPI */
 
-  if (user_input_data_count == 0) cleanup();
+  if (yac_instance_count == 0) cleanup();
 }
 
 void yac_cfinalize () {
@@ -380,7 +354,7 @@ void yac_cfinalize () {
 
   /* cleanup close MPI */
 
-  if (user_input_data_count == 0) cleanup();
+  if (yac_instance_count == 0) cleanup();
 }
 
 /* ---------------------------------------------------------------------- */
@@ -389,11 +363,8 @@ void yac_cdef_datetime_instance (
   int yac_instance_id, const char * start_datetime,
   const char * end_datetime) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
   yac_couple_config_def_datetime(
-    input_data->config, start_datetime, end_datetime);
+    yac_unique_id_to_pointer(yac_instance_id), start_datetime, end_datetime);
 }
 
 void yac_cdef_datetime ( const char * start_datetime,
@@ -408,10 +379,9 @@ void yac_cdef_datetime ( const char * start_datetime,
 
 char * yac_get_start_datetime_instance(int yac_instance_id) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
-  return yac_couple_config_get_start_datetime(input_data->config);
+  return
+    yac_couple_config_get_start_datetime(
+      yac_unique_id_to_pointer(yac_instance_id));
 }
 
 char * yac_get_start_datetime () {
@@ -424,10 +394,9 @@ char * yac_get_start_datetime () {
 
 char * yac_get_end_datetime_instance(int yac_instance_id) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
-  return yac_couple_config_get_end_datetime(input_data->config);
+  return
+    yac_couple_config_get_end_datetime(
+      yac_unique_id_to_pointer(yac_instance_id));
 }
 
 char * yac_get_end_datetime () {
@@ -451,9 +420,13 @@ char * yac_cget_version () {
 
 void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
-  struct component * comp = yac_unique_id_to_pointer(comp_id, NULL);
+  struct user_input_data_component * comp_info =
+    yac_unique_id_to_pointer(comp_id);
 
-  MPI_Comm_dup(yac_component_get_communicator(comp), comm);
+  MPI_Comm_dup(
+    yac_component_get_communicator(
+      yac_couple_config_get_component(
+        comp_info->couple_config, comp_info->component_index)), comm);
 }
 
 /* internal routine to serve the Fortran interface */
@@ -470,18 +443,25 @@ void yac_get_localcomm_f2c ( MPI_Fint *comm_f, int comp_id ) {
 
 void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
 
-  struct component * comp = yac_unique_id_to_pointer(comp_id, NULL);
+  struct user_input_data_component * comp_info =
+    yac_unique_id_to_pointer(comp_id);
 
-  yac_component_set_io_proc_step(comp, io_proc_step);
+  yac_component_set_io_proc_step(
+    yac_couple_config_get_component(
+      comp_info->couple_config, comp_info->component_index), io_proc_step);
 }
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
-  struct component * comp = yac_unique_id_to_pointer(comp_id, NULL);
+  struct user_input_data_component * comp_info =
+    yac_unique_id_to_pointer(comp_id);
 
-  *io_proc_step = yac_component_get_io_proc_step(comp);
+  *io_proc_step =
+    yac_component_get_io_proc_step(
+      yac_couple_config_get_component(
+        comp_info->couple_config, comp_info->component_index));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -492,11 +472,9 @@ void yac_cget_pair_rootcomm_instance(
   int yac_instance_id, MPI_Comm * comm,
   const char * comp_name1, const char * comp_name2 ) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
   *comm =
     yac_couple_config_get_pair_rootcomm(
-      input_data->config, comp_name1, comp_name2);
+      yac_unique_id_to_pointer(yac_instance_id), comp_name1, comp_name2);
 }
 
 void yac_cget_pair_rootcomm ( MPI_Comm *comm,
@@ -536,15 +514,22 @@ void yac_cdef_comps_instance(
   int yac_instance_id, char const ** comp_names, int num_comps,
   int * comp_ids) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
+  struct yac_couple_config * couple_config =
+    yac_unique_id_to_pointer(yac_instance_id);
 
-  struct component ** components =
-    yac_couple_config_def_components(
-      input_data->config, comp_names, (size_t)num_comps);
+  yac_couple_config_def_components(
+    couple_config, comp_names, (size_t)num_comps);
 
-  for (int i = 0; i < num_comps; ++i)
-    comp_ids[i] = yac_pointer_to_unique_id(components[i], input_data);
+  components =
+    xrealloc(
+      components, (num_components + (size_t)num_comps) * sizeof(*components));
+
+  for (int i = 0; i < num_comps; ++i, ++num_components) {
+    components[num_components] = xmalloc(1 * sizeof(**components));
+    components[num_components]->couple_config = couple_config;
+    components[num_components]->component_index = (size_t)i;
+    comp_ids[i] = yac_pointer_to_unique_id(components[num_components]);
+  }
 }
 
 void
@@ -583,7 +568,7 @@ static int user_input_data_add_points(
   points[num_points] = curr_points;
   num_points++;
 
-  return yac_pointer_to_unique_id(curr_points, NULL);
+  return yac_pointer_to_unique_id(curr_points);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -596,8 +581,7 @@ void yac_cdef_points_reg2d ( int const grid_id,
                              int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    yac_unique_id_to_pointer(grid_id, NULL);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
   size_t num_points = yac_basic_grid_get_data_size(grid, location);
   if (((size_t)nbr_points[0] * (size_t)nbr_points[1]) != num_points)
@@ -624,8 +608,7 @@ void yac_cdef_points_unstruct ( int const grid_id,
                                 int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    yac_unique_id_to_pointer(grid_id, NULL);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
   if ((size_t)nbr_points != yac_basic_grid_get_data_size(grid, location))
     yac_internal_abort_message(
@@ -656,7 +639,7 @@ static int user_input_data_add_mask(
   masks[num_masks] = curr_mask;
   num_masks++;
 
-  return yac_pointer_to_unique_id(curr_mask, NULL);
+  return yac_pointer_to_unique_id(curr_mask);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -668,8 +651,7 @@ void yac_cdef_mask ( int const grid_id,
                      int *mask_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    yac_unique_id_to_pointer(grid_id, NULL);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
 
   if ((size_t)nbr_points != yac_basic_grid_get_data_size(grid, location))
     yac_internal_abort_message(
@@ -682,8 +664,7 @@ void yac_cdef_mask ( int const grid_id,
 
 void yac_cset_mask ( int const * is_valid, int points_id ) {
 
-  struct user_input_data_points * points =
-    yac_unique_id_to_pointer(points_id, NULL);
+  struct user_input_data_points * points = yac_unique_id_to_pointer(points_id);
 
   if (points->default_mask_id != INT_MAX)
     yac_internal_abort_message(
@@ -701,7 +682,7 @@ void yac_cset_mask ( int const * is_valid, int points_id ) {
 /* ---------------------------------------------------------------------- */
 
 void yac_cdef_field_mask ( char const * name,
-                           int const component_id,
+                           int const comp_id,
                            int const * point_ids,
                            int const * mask_ids,
                            int const num_pointsets,
@@ -717,8 +698,8 @@ void yac_cdef_field_mask ( char const * name,
       "ERROR(yac_cdef_field_mask): no point_ids provided", __FILE__, __LINE__);
 
   struct yac_basic_grid * grid =
-      ((struct user_input_data_points *)
-         yac_unique_id_to_pointer(point_ids[0], NULL))->grid;
+    ((struct user_input_data_points *)
+      yac_unique_id_to_pointer(point_ids[0]))->grid;
 
   struct interp_field * interp_fields =
     xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
@@ -726,7 +707,7 @@ void yac_cdef_field_mask ( char const * name,
   for (int i = 0; i < num_pointsets; ++i) {
 
     struct user_input_data_points * points =
-      yac_unique_id_to_pointer(point_ids[i], NULL);
+      yac_unique_id_to_pointer(point_ids[i]);
 
     if (grid != points->grid)
       yac_internal_abort_message(
@@ -737,7 +718,7 @@ void yac_cdef_field_mask ( char const * name,
     if (mask_ids[i] != INT_MAX) {
 
       struct user_input_data_masks * mask =
-        yac_unique_id_to_pointer(mask_ids[i], NULL);
+        yac_unique_id_to_pointer(mask_ids[i]);
 
       if (mask->grid != points->grid)
         yac_internal_abort_message(
@@ -757,21 +738,20 @@ void yac_cdef_field_mask ( char const * name,
     interp_fields[i].masks_idx = masks_idx;
   }
 
-  struct user_input_data * input_data;
-  struct component * component =
-    yac_unique_id_to_pointer(component_id, &input_data);
+  struct user_input_data_component * comp_info =
+    yac_unique_id_to_pointer(comp_id);
 
   *field_id =
     yac_pointer_to_unique_id(
       yac_couple_config_add_field(
-        input_data->config, name, component, grid, interp_fields,
-        num_pointsets), input_data);
+        comp_info->couple_config, name, comp_info->component_index,
+        grid, interp_fields, num_pointsets));
 
   free(interp_fields);
 }
 
 void yac_cdef_field ( char const * name,
-                      int const component_id,
+                      int const comp_id,
                       int const * point_ids,
                       int const num_pointsets,
                       int * field_id ) {
@@ -790,10 +770,10 @@ void yac_cdef_field ( char const * name,
   for (int i = 0; i < num_pointsets; ++i)
     mask_ids[i] =
       ((struct user_input_data_points *)
-         yac_unique_id_to_pointer(point_ids[i], NULL))->default_mask_id;
+         yac_unique_id_to_pointer(point_ids[i]))->default_mask_id;
 
   yac_cdef_field_mask (
-    name, component_id, point_ids, mask_ids, num_pointsets, field_id );
+    name, comp_id, point_ids, mask_ids, num_pointsets, field_id );
 
   free(mask_ids);
 }
@@ -805,7 +785,7 @@ static double ** get_recv_field_pointers(
   int const collection_size,
   double *recv_field) { // recv_field[collection_size][Points]
 
-  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_coupling_field_get_num_interp_fields(cpl_field) != 1)
     yac_internal_abort_message(
@@ -850,7 +830,7 @@ static struct interpolation * yac_cget_pre_processing(
   *ierr = -1;
   *info = NONE;
 
-  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
     return NULL;
@@ -927,7 +907,7 @@ static double *** get_send_field_pointers(
   int const collection_size,
   double *send_field) { // send_field[collection_size][nPointSets][Points]
 
-  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   size_t num_interp_fields =
     yac_coupling_field_get_num_interp_fields(cpl_field);
@@ -983,7 +963,7 @@ static double *** get_send_field_pointers_ptr_(
   int const collection_size,
   double **send_field) { // send_field[collection_size*nPointSets][Points]
 
-  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   size_t num_interp_fields =
     yac_coupling_field_get_num_interp_fields(cpl_field);
@@ -1160,7 +1140,7 @@ void yac_cput ( int const field_id,
   *info = NONE;
   *ierr = -1;
 
-  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
@@ -1289,8 +1269,7 @@ void yac_cexchange ( int const send_field_id,
   *send_info = NONE;
   *ierr = -1;
 
-  struct coupling_field * cpl_field =
-    yac_unique_id_to_pointer(send_field_id, NULL);
+  struct coupling_field * cpl_field = yac_unique_id_to_pointer(send_field_id);
 
   if (collection_size != yac_get_coupling_field_collection_size(cpl_field))
     yac_internal_abort_message(
@@ -1374,10 +1353,7 @@ void yac_cexchange ( int const send_field_id,
 
 void yac_csearch_instance(int yac_instance_id, int * ierror) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
-  yac_setup_couple_config(input_data->config);
+  yac_setup_couple_config(yac_unique_id_to_pointer(yac_instance_id));
 
   *ierror = 0;
 }
@@ -1394,13 +1370,10 @@ void yac_csearch ( int * ierror ) {
 
 void yac_cget_nbr_fields_instance(int yac_instance_id, int *nbr_fields) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
   struct coupling_field ** fields;
   size_t num_fields;
   yac_couple_config_get_fields(
-    input_data->config, &fields, &num_fields);
+    yac_unique_id_to_pointer(yac_instance_id), &fields, &num_fields);
 
   *nbr_fields = (int)num_fields;
 }
@@ -1416,12 +1389,10 @@ void yac_cget_nbr_fields ( int *nbr_fields ) {
 void yac_cget_field_ids_instance(
   int yac_instance_id, int nbr_fields, int *field_ids) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
   struct coupling_field ** fields;
   size_t num_fields;
-  yac_couple_config_get_fields(input_data->config, &fields, &num_fields);
+  yac_couple_config_get_fields(
+    yac_unique_id_to_pointer(yac_instance_id), &fields, &num_fields);
 
   if ( nbr_fields != (int)num_fields )
     yac_internal_abort_message(
@@ -1449,14 +1420,12 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 void yac_cget_field_id_from_name_instance(
   int yac_instance_id, const char *field_name, int *field_id) {
 
-  struct user_input_data * input_data =
-    yac_unique_id_to_pointer(yac_instance_id, NULL);
-
   check_default_instance_id();
 
   struct coupling_field ** fields;
   size_t num_fields;
-  yac_couple_config_get_fields(input_data->config, &fields, &num_fields);
+  yac_couple_config_get_fields(
+    yac_unique_id_to_pointer(yac_instance_id), &fields, &num_fields);
 
   for ( size_t i = 0; i < num_fields; ++i ) {
     if (!strcmp(yac_get_coupling_field_name(fields[i]),field_name)) {
@@ -1489,7 +1458,7 @@ void yac_cget_field_id_from_name ( const char *field_name,
 void yac_cget_field_name_from_id ( int field_id,
                                    char *field_name ) {
 
-  struct coupling_field * field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * field = yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
     yac_internal_abort_message(
@@ -1502,7 +1471,7 @@ void yac_cget_field_name_from_id ( int field_id,
 
 void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
 
-  struct coupling_field * field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * field = yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
     yac_internal_abort_message(
@@ -1520,9 +1489,9 @@ void yac_cget_role_of_field_by_name_instance(
   yac_cget_field_id_from_name_instance(
     yac_instance_id, field_name, &field_id);
 
-  struct coupling_field * field;
-  field = yac_unique_id_to_pointer(field_id, NULL);
-  *role = yac_get_coupling_field_exchange_type(field);
+  *role =
+    yac_get_coupling_field_exchange_type(
+      yac_unique_id_to_pointer(field_id));
 }
 
 void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
@@ -1557,7 +1526,7 @@ void yac_cget_coupling_timestep_name ( const char * field_name,
 void yac_cget_coupling_timestep_id ( int field_id,
                                      char *timestep_string ) {
 
-  struct coupling_field * field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * field = yac_unique_id_to_pointer(field_id);
   struct event * event;
 
   if ( field == NULL )
@@ -1606,7 +1575,7 @@ void yac_cget_model_timestep_name ( const char * field_name,
 void yac_cget_model_timestep_id ( int field_id,
                                   char *timestep_string ) {
 
-  struct coupling_field * field = yac_unique_id_to_pointer(field_id, NULL);
+  struct coupling_field * field = yac_unique_id_to_pointer(field_id);
   struct event * event;
 
   if ( field == NULL )
@@ -1665,7 +1634,7 @@ void yac_cset_global_index(
   yac_int const * global_index, int location, int grid_id) {
 
   struct basic_grid_data * grid_data =
-    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, NULL));
+    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id));
 
   yac_int ** grid_global_ids;
   size_t count;
@@ -1704,7 +1673,7 @@ void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
   struct basic_grid_data * grid_data =
-    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, NULL));
+    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id));
 
   int ** grid_core_mask;
   size_t count;
@@ -1741,7 +1710,7 @@ void yac_cset_core_mask(
 
 size_t yac_get_grid_size ( int located, int grid_id ) {
 
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, NULL);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id);
   enum yac_location location = yac_get_location(located);
 
   return yac_basic_grid_get_data_size(grid, location);
@@ -1752,7 +1721,7 @@ size_t yac_get_grid_size ( int located, int grid_id ) {
 size_t yac_get_points_size ( int points_id  ) {
 
   struct user_input_data_points * points =
-    yac_unique_id_to_pointer(points_id, NULL);
+    yac_unique_id_to_pointer(points_id);
   struct yac_basic_grid * grid = points->grid;
   enum yac_location location = points->location;
 

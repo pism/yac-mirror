@@ -378,13 +378,13 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
       xml_config_filename, "coupling.xsd", MPI_COMM_WORLD);
 
   char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-  struct component ** components =
-    yac_couple_config_def_components(
-      config, &(component_names[comp_idx]), 1);
+  yac_couple_config_def_components(
+    config, &(component_names[comp_idx]), 1);
 
   int comp_rank;
   MPI_Comm component_comm =
-    yac_component_get_communicator(*components);
+    yac_component_get_communicator(
+      yac_couple_config_get_component(config, 0));
   MPI_Comm_rank(component_comm, &comp_rank);
 
   size_t num_vertices[2] = {2,2};
@@ -453,7 +453,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         int grid_idx = transient_config.grid_idx;
         int point_idx = transient_config.point_idx;
         yac_couple_config_add_field(
-          config, field_name, *components, grid[direction][grid_idx],
+          config, field_name, 0, grid[direction][grid_idx],
           &interp_fields[direction][grid_idx][point_idx], 1);
       }
     }

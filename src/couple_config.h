@@ -131,10 +131,9 @@ struct config_xml * yac_couple_config_get_config_xml(
  * Defines the components for the couple configuration
  * @param[in] config     couple configuration
  * @param[in] comp_names names of components
- * @param[in] num_comps  number of entries in  comp_names
- * @return array with pointers to the components
+ * @param[in] num_comps  number of entries in comp_names
  */
-struct component ** yac_couple_config_def_components(
+void yac_couple_config_def_components(
   struct yac_couple_config * config,
   char const ** comp_names, size_t num_comps);
 
@@ -142,17 +141,25 @@ struct component ** yac_couple_config_def_components(
  * Adds a coupling field to the couple configuration
  * @param[in] config            couple configuration
  * @param[in] field_name        name of the coupling field
- * @param[in] component         component
+ * @param[in] component_index   component index
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
  * @return pointer to coupling field
  */
 struct coupling_field * yac_couple_config_add_field(
-  struct yac_couple_config * config,
-  char const * field_name, struct component * component,
-  struct yac_basic_grid * grid, struct interp_field * interp_fields,
-  size_t num_interp_fields);
+  struct yac_couple_config * config, char const * field_name,
+  size_t component_index, struct yac_basic_grid * grid,
+  struct interp_field * interp_fields, size_t num_interp_fields);
+
+/**
+ * Gets a component defined in the coupling configuration
+ * @param[in] config            couple configuration
+ * @param[in] component_index   component index
+ * @return component
+ */
+struct component * yac_couple_config_get_component(
+  struct yac_couple_config * config, size_t component_index);
 
 /**
  * Get the coupling fields defined in the couple configuration

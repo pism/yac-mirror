@@ -106,11 +106,12 @@ int main (void) {
     for (unsigned i = 0; i < 2; ++i)
       local_component_names[i] = component_names[comp_idx[rank/3][i]];
 
-    struct component ** components =
-      yac_couple_config_def_components(config, local_component_names, 2);
+    yac_couple_config_def_components(config, local_component_names, 2);
 
     for (unsigned i = 0; i < 2; ++i) {
-      component_comms[i] = yac_component_get_communicator(components[i]);
+      component_comms[i] =
+        yac_component_get_communicator(
+          yac_couple_config_get_component(config, (size_t)i));
       MPI_Comm_rank(component_comms[i], comp_ranks + i);
     }
 
@@ -180,7 +181,7 @@ int main (void) {
       for (unsigned j = 0; j < 2; ++j)
         for (unsigned k = 0; k < 2; ++k)
           yac_couple_config_add_field(
-            config, field_name[i][j][k], components[i],
+            config, field_name[i][j][k], (size_t)i,
             grid[i], &interp_fields[i], 1);
 
     yac_setup_couple_config(config);

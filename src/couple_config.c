@@ -1845,7 +1845,7 @@ char * yac_couple_config_get_end_datetime(struct yac_couple_config * config) {
   return config->job_end_datetime;
 }
 
-struct component ** yac_couple_config_def_components(
+void yac_couple_config_def_components(
   struct yac_couple_config * config,
   char const ** comp_names, size_t num_comps) {
 
@@ -1873,15 +1873,25 @@ struct component ** yac_couple_config_def_components(
     yac_redirstdout(
       comp_names[0], lenstr, redirect_only_root, rank, size, &ierr);
   }
+}
 
-  return yac_component_config_get_components(config->comp_config);
+struct component * yac_couple_config_get_component(
+  struct yac_couple_config * config, size_t component_index) {
+
+  if (yac_component_config_get_num_components(config->comp_config) <=
+      component_index)
+    yac_internal_abort_message(
+      "ERROR(yac_couple_config_get_component): invalid component_index",
+      __FILE__, __LINE__);
+
+  return
+    yac_component_config_get_components(config->comp_config)[component_index];
 }
 
 struct coupling_field * yac_couple_config_add_field(
-  struct yac_couple_config * config,
-  char const * field_name, struct component * component,
-  struct yac_basic_grid * grid, struct interp_field * interp_fields,
-  size_t num_interp_fields) {
+  struct yac_couple_config * config, char const * field_name,
+  size_t component_index, struct yac_basic_grid * grid,
+  struct interp_field * interp_fields, size_t num_interp_fields) {
 
   if (!yac_xml_grid_name_exists_in_xml(
          config->xml, yac_basic_grid_get_name(grid))) {
@@ -1898,22 +1908,8 @@ struct coupling_field * yac_couple_config_add_field(
     yac_internal_abort_message(
       "ERROR(yac_couple_config_add_field): field name is too long "
       "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
-
-  int found_component = 0;
-  size_t num_components =
-    yac_component_config_get_num_components(config->comp_config);
-  struct component ** components =
-    yac_component_config_get_components(config->comp_config);
-  for (size_t i = 0; i < num_components; ++i)
-    if (components[i] == component) found_component = 1;
-  if (!found_component) {
-    char const err_string_format[] =
-      "ERROR(yac_couple_config_add_field): "
-      "component for field \"%s\" not defined in couple_config";
-    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format, field_name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
+  struct component * component =
+    yac_couple_config_get_component(config, component_index);
 
   struct config_xml * xml = config->xml;
 
