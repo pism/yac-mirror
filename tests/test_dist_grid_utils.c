@@ -241,8 +241,16 @@ int main (void) {
         LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
         LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
 
+#ifndef __NEC__
     for (size_t i = 0, k = 0; i < local_count[1] + 1 + 2; ++i)
       for (size_t j = 0; j < local_count[0] + 1 + 2; ++j, ++k)
+#else
+// NEC compiler optimizes the following loops out when
+// CFLAGS='-O2 -finline-functions' if they are specified
+// as above
+    for (size_t i = 0, k = 0; i < local_count[1] + 3; ++i)
+      for (size_t j = 0; j < local_count[0] + 3; ++j, ++k)
+#endif
         LLtoXYZ(coordinates_x[local_start[0]-1+j],
                 coordinates_y[local_start[1]-1+i],
                 &(ref_vertex_coordinates[k][0]));
@@ -355,8 +363,16 @@ int main (void) {
         LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
         LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
 
+#ifndef __NEC__
     for (size_t i = 0, k = 0; i < local_count[1] + 1 + 1; ++i)
       for (size_t j = 0; j < local_count[0] + 1 + 1; ++j, ++k)
+#else
+// NEC compiler optimizes the following loops out when
+// CFLAGS='-O2 -finline-functions' if they are specified
+// as above
+    for (size_t i = 0, k = 0; i < local_count[1] + 2; ++i)
+      for (size_t j = 0; j < local_count[0] + 2; ++j, ++k)
+#endif
         LLtoXYZ(coordinates_x[local_start[0]+j],
                 coordinates_y[local_start[1]+i],
                 &(ref_vertex_coordinates[k][0]));

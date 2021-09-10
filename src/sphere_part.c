@@ -1296,6 +1296,11 @@ static size_t initial_point_bnd_search_NNN(
   ENSURE_ARRAY_SIZE(*results, *results_array_size, num_points);
   struct point_id_xyz_angle * results_ = *results;
 
+// vectorization of the following loop leads to failues of
+// test_interp_method_hcsbb_parallel and
+// test_interp_method_nnn_parallel
+// with NEC compiler when CFLAGS='-O2'
+#pragma _NEC novector
   for (size_t i = 0; i < num_points; ++i) {
 
     *(struct point_id_xyz*)(results_ + i) = points[i];
