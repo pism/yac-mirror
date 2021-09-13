@@ -21,9 +21,7 @@ Definition
 - \ref yac_cdef_datetime
 - \ref yac_cdef_datetime_instance
 - \ref yac_cdef_grid_reg2d
-- \ref yac_cdef_grid_reg2d_instance
 - \ref yac_cdef_grid_unstruct
-- \ref yac_cdef_grid_unstruct_instance
 - \ref yac_cdef_points_reg2d
 - \ref yac_cdef_points_unstruct
 - \ref yac_cset_mask

@@ -108,7 +108,6 @@ static size_t num_masks = 0;
 /**
  * gives a unique index for a given pointer
  * @param[in] pointer
- * @param[in] input_data
  * @return unique value associated to pointer
  * @see unique_id_to_pointer
  */
@@ -128,7 +127,6 @@ static int yac_pointer_to_unique_id(void * pointer) {
 /**
  * gives the pointer that is associated to the given id
  * @param[in]  id unique index previously returned by pointer_to_unique_id
- * @param[out] input_data
  * @return pointer the is associated to the given id \n NULL if the id is invalid
  */
 static void * yac_unique_id_to_pointer(int id) {
