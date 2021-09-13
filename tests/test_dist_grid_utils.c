@@ -430,8 +430,8 @@ static void check_basic_grid_data(
 
   for (size_t i = 0; i < ref_grid_data.num_vertices; ++i)
     for (int j = 0; j < 3; ++j)
-      if (grid_data.vertex_coordinates[i][j] !=
-          ref_grid_data.vertex_coordinates[i][j])
+      if (fabs(grid_data.vertex_coordinates[i][j] -
+               ref_grid_data.vertex_coordinates[i][j]) > 1e-9)
         PUT_ERR("wrong grid_data.vertex_coordinates");
 
   for (size_t i = 0; i < ref_grid_data.num_cells; ++i) {
@@ -453,7 +453,7 @@ static void check_basic_grid_data(
       if (grid_data.cell_to_edge[grid_data.cell_to_edge_offsets[i]+j] !=
           ref_grid_data.cell_to_edge[ref_grid_data.cell_to_edge_offsets[i]+j])
         PUT_ERR("wrong cell_to_edge");
-      
+
   }
   for (size_t i = 0; i < ref_grid_data.num_vertices; ++i) {
     if (grid_data.vertex_ids[i] != ref_grid_data.vertex_ids[i])
