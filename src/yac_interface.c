@@ -53,7 +53,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "couple_config.h"
 #include "xml/config_xml.h"
 #include "ensure_array_size.h"
 #include "event.h"
@@ -69,7 +68,7 @@ int const YAC_LOCATION_CORNER = CORNER;
 int const YAC_LOCATION_EDGE = EDGE;
 
 struct user_input_data_component {
-  struct yac_couple_config * couple_config;
+  struct yac_instance * instance;
   size_t component_index;
 };
 
@@ -253,7 +252,7 @@ void yac_cinit_comm_instance (
 
   *yac_instance_id =
     yac_pointer_to_unique_id(
-      yac_couple_config_new(xml_filename, schema_filename, comm));
+      yac_instance_new(xml_filename, schema_filename, comm));
   yac_instance_count++;
 }
 
@@ -303,7 +302,7 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 static void yac_ccleanup_instance_(int yac_instance_id) {
 
   /* free memory */
-  yac_couple_config_delete(yac_unique_id_to_pointer(yac_instance_id));
+  yac_instance_delete(yac_unique_id_to_pointer(yac_instance_id));
   --yac_instance_count;
 
 }
@@ -361,7 +360,7 @@ void yac_cdef_datetime_instance (
   int yac_instance_id, const char * start_datetime,
   const char * end_datetime) {
 
-  yac_couple_config_def_datetime(
+  yac_instance_def_datetime(
     yac_unique_id_to_pointer(yac_instance_id), start_datetime, end_datetime);
 }
 
@@ -378,7 +377,7 @@ void yac_cdef_datetime ( const char * start_datetime,
 char * yac_get_start_datetime_instance(int yac_instance_id) {
 
   return
-    yac_couple_config_get_start_datetime(
+    yac_instance_get_start_datetime(
       yac_unique_id_to_pointer(yac_instance_id));
 }
 
@@ -393,7 +392,7 @@ char * yac_get_start_datetime () {
 char * yac_get_end_datetime_instance(int yac_instance_id) {
 
   return
-    yac_couple_config_get_end_datetime(
+    yac_instance_get_end_datetime(
       yac_unique_id_to_pointer(yac_instance_id));
 }
 
@@ -423,8 +422,8 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
   MPI_Comm_dup(
     yac_component_get_communicator(
-      yac_couple_config_get_component(
-        comp_info->couple_config, comp_info->component_index)), comm);
+      yac_instance_get_component(
+        comp_info->instance, comp_info->component_index)), comm);
 }
 
 /* internal routine to serve the Fortran interface */
@@ -445,8 +444,8 @@ void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
     yac_unique_id_to_pointer(comp_id);
 
   yac_component_set_io_proc_step(
-    yac_couple_config_get_component(
-      comp_info->couple_config, comp_info->component_index), io_proc_step);
+    yac_instance_get_component(
+      comp_info->instance, comp_info->component_index), io_proc_step);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -458,8 +457,8 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
   *io_proc_step =
     yac_component_get_io_proc_step(
-      yac_couple_config_get_component(
-        comp_info->couple_config, comp_info->component_index));
+      yac_instance_get_component(
+        comp_info->instance, comp_info->component_index));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -471,7 +470,7 @@ void yac_cget_pair_rootcomm_instance(
   const char * comp_name1, const char * comp_name2 ) {
 
   *comm =
-    yac_couple_config_get_pair_rootcomm(
+    yac_instance_get_pair_rootcomm(
       yac_unique_id_to_pointer(yac_instance_id), comp_name1, comp_name2);
 }
 
@@ -512,11 +511,9 @@ void yac_cdef_comps_instance(
   int yac_instance_id, char const ** comp_names, int num_comps,
   int * comp_ids) {
 
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(yac_instance_id);
+  struct yac_instance * instance = yac_unique_id_to_pointer(yac_instance_id);
 
-  yac_couple_config_def_components(
-    couple_config, comp_names, (size_t)num_comps);
+  yac_instance_def_components(instance, comp_names, (size_t)num_comps);
 
   components =
     xrealloc(
@@ -524,7 +521,7 @@ void yac_cdef_comps_instance(
 
   for (int i = 0; i < num_comps; ++i, ++num_components) {
     components[num_components] = xmalloc(1 * sizeof(**components));
-    components[num_components]->couple_config = couple_config;
+    components[num_components]->instance = instance;
     components[num_components]->component_index = (size_t)i;
     comp_ids[i] = yac_pointer_to_unique_id(components[num_components]);
   }
@@ -741,8 +738,8 @@ void yac_cdef_field_mask ( char const * name,
 
   *field_id =
     yac_pointer_to_unique_id(
-      yac_couple_config_add_field(
-        comp_info->couple_config, name, comp_info->component_index,
+      yac_instance_add_field(
+        comp_info->instance, name, comp_info->component_index,
         grid, interp_fields, num_pointsets));
 
   free(interp_fields);
@@ -1351,7 +1348,7 @@ void yac_cexchange ( int const send_field_id,
 
 void yac_csearch_instance(int yac_instance_id, int * ierror) {
 
-  yac_setup_couple_config(yac_unique_id_to_pointer(yac_instance_id));
+  yac_setup_instance(yac_unique_id_to_pointer(yac_instance_id));
 
   *ierror = 0;
 }
@@ -1370,7 +1367,7 @@ void yac_cget_nbr_fields_instance(int yac_instance_id, int *nbr_fields) {
 
   struct coupling_field ** fields;
   size_t num_fields;
-  yac_couple_config_get_fields(
+  yac_instance_get_fields(
     yac_unique_id_to_pointer(yac_instance_id), &fields, &num_fields);
 
   *nbr_fields = (int)num_fields;
@@ -1389,7 +1386,7 @@ void yac_cget_field_ids_instance(
 
   struct coupling_field ** fields;
   size_t num_fields;
-  yac_couple_config_get_fields(
+  yac_instance_get_fields(
     yac_unique_id_to_pointer(yac_instance_id), &fields, &num_fields);
 
   if ( nbr_fields != (int)num_fields )
@@ -1422,7 +1419,7 @@ void yac_cget_field_id_from_name_instance(
 
   struct coupling_field ** fields;
   size_t num_fields;
-  yac_couple_config_get_fields(
+  yac_instance_get_fields(
     yac_unique_id_to_pointer(yac_instance_id), &fields, &num_fields);
 
   for ( size_t i = 0; i < num_fields; ++i ) {

@@ -1,5 +1,5 @@
 /**
- * @file test_couple_config_parallel2.c
+ * @file test_instance_parallel2.c
  *
  * @copyright Copyright  (C)  2021 DKRZ, MPI-M
  *
@@ -82,9 +82,9 @@ enum DIRECTION {
   OUT = 1,
 };
 
-char const * xml_config_filename = "couple_config_2_test_1.xml";
+char const * xml_config_filename = "instance_2_test_1.xml";
 char const * xml_config_file_format =
-#include "test_couple_config_xml_string.h"
+#include "test_instance_xml_string.h"
 ;
 
 static void run_test_configuration(struct field_config test_config[2][3][4]);
@@ -373,18 +373,18 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   }
   MPI_Barrier(MPI_COMM_WORLD);
 
-  struct yac_couple_config * config =
-    yac_couple_config_new(
+  struct yac_instance * instance =
+    yac_instance_new(
       xml_config_filename, "coupling.xsd", MPI_COMM_WORLD);
 
   char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
-  yac_couple_config_def_components(
-    config, &(component_names[comp_idx]), 1);
+  yac_instance_def_components(
+    instance, &(component_names[comp_idx]), 1);
 
   int comp_rank;
   MPI_Comm component_comm =
     yac_component_get_communicator(
-      yac_couple_config_get_component(config, 0));
+      yac_instance_get_component(instance, 0));
   MPI_Comm_rank(component_comm, &comp_rank);
 
   size_t num_vertices[2] = {2,2};
@@ -452,16 +452,16 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
           test_config[direction][comp_idx][field_idx];
         int grid_idx = transient_config.grid_idx;
         int point_idx = transient_config.point_idx;
-        yac_couple_config_add_field(
-          config, field_name, 0, grid[direction][grid_idx],
+        yac_instance_add_field(
+          instance, field_name, 0, grid[direction][grid_idx],
           &interp_fields[direction][grid_idx][point_idx], 1);
       }
     }
   }
 
-  yac_setup_couple_config(config);
+  yac_setup_instance(instance);
 
-  yac_couple_config_delete(config);
+  yac_instance_delete(instance);
 
   for (int grid_idx = 0; grid_idx < 4; ++grid_idx)
     for (int direction = 0; direction < 2; ++direction)

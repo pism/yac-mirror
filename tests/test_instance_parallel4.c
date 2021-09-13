@@ -1,5 +1,5 @@
 /**
- * @file test_couple_config_parallel4.c
+ * @file test_instance_parallel4.c
  *
  * @copyright Copyright  (C)  2020 DKRZ, MPI-M
  *
@@ -60,7 +60,7 @@
 static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 
 void check_comm(
-  struct yac_couple_config * config,
+  struct yac_instance * instance,
   int comp_1_idx, int comp_2_idx, int ref_size);
 
 int main (void) {
@@ -80,43 +80,43 @@ int main (void) {
   }
 
   { // three component, defined on disjoint sets of processes
-    struct yac_couple_config * config =
-      yac_couple_config_new(
-        "couple_config_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
+    struct yac_instance * instance =
+      yac_instance_new(
+        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
 
-    yac_couple_config_def_components(
-      config, &(component_names[rank / 3]), 1);
+    yac_instance_def_components(
+      instance, &(component_names[rank / 3]), 1);
 
     // root comm between comp_1 and comp_2
-    if (rank < 6) check_comm(config, 0, 1, 6);
+    if (rank < 6) check_comm(instance, 0, 1, 6);
 
     // root comm between comp_1 and comp_3
-    if ((rank < 3) || (rank >= 6)) check_comm(config, 0, 2, 6);
+    if ((rank < 3) || (rank >= 6)) check_comm(instance, 0, 2, 6);
 
     // root comm between comp_2 and comp_3
-    if (rank >= 3) check_comm(config, 1, 2, 6);
+    if (rank >= 3) check_comm(instance, 1, 2, 6);
 
-    yac_couple_config_delete(config);
+    yac_instance_delete(instance);
   }
 
   { // two components sharing all processes
-    struct yac_couple_config * config =
-      yac_couple_config_new(
-        "couple_config_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
+    struct yac_instance * instance =
+      yac_instance_new(
+        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
 
     char const * comp_names[2] = {component_names[0], component_names[1]};
-    yac_couple_config_def_components(config, comp_names, 2);
+    yac_instance_def_components(instance, comp_names, 2);
 
-    check_comm(config, 0, 1, 9);
+    check_comm(instance, 0, 1, 9);
 
-    yac_couple_config_delete(config);
+    yac_instance_delete(instance);
   }
 
   { // three components one is defined on all processes, the other two are
     // a subset
-    struct yac_couple_config * config =
-      yac_couple_config_new(
-        "couple_config_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
+    struct yac_instance * instance =
+      yac_instance_new(
+        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
 
     int num_comps;
     char const * comp_names[2];
@@ -132,25 +132,25 @@ int main (void) {
       num_comps = 2;
     }
 
-    yac_couple_config_def_components(config, comp_names, num_comps);
+    yac_instance_def_components(instance, comp_names, num_comps);
 
     // root comm between comp_1 and comp_2
-    check_comm(config, 0, 1, 9);
+    check_comm(instance, 0, 1, 9);
 
     // root comm between comp_1 and comp_3
-    check_comm(config, 0, 2, 9);
+    check_comm(instance, 0, 2, 9);
 
     // root comm between comp_2 and comp_3
-    if ((rank < 3) || (rank >= 6)) check_comm(config, 1, 2, 6);
+    if ((rank < 3) || (rank >= 6)) check_comm(instance, 1, 2, 6);
 
-    yac_couple_config_delete(config);
+    yac_instance_delete(instance);
   }
 
   { // three components, one having its one processes, the other two sharing
     // some
-    struct yac_couple_config * config =
-      yac_couple_config_new(
-        "couple_config_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
+    struct yac_instance * instance =
+      yac_instance_new(
+        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
 
     int num_comps = 0;
     char const * comp_names[2];
@@ -159,18 +159,18 @@ int main (void) {
     else if (rank < 8) comp_names[num_comps++] = component_names[1];
     if (rank >= 6) comp_names[num_comps++] = component_names[2];
 
-    yac_couple_config_def_components(config, comp_names, num_comps);
+    yac_instance_def_components(instance, comp_names, num_comps);
 
     // root comm between comp_1 and comp_2
-    if (rank < 8) check_comm(config, 0, 1, 8);
+    if (rank < 8) check_comm(instance, 0, 1, 8);
 
     // root comm between comp_1 and comp_3
-    if ((rank < 3) || (rank >= 6)) check_comm(config, 0, 2, 6);
+    if ((rank < 3) || (rank >= 6)) check_comm(instance, 0, 2, 6);
 
     // root comm between comp_2 and comp_3
-    if (rank >= 3) check_comm(config, 1, 2, 6);
+    if (rank >= 3) check_comm(instance, 1, 2, 6);
 
-    yac_couple_config_delete(config);
+    yac_instance_delete(instance);
   }
 
   xt_finalize();
@@ -180,12 +180,12 @@ int main (void) {
 }
 
 void check_comm(
-  struct yac_couple_config * config,
+  struct yac_instance * instance,
   int comp_1_idx, int comp_2_idx, int ref_size) {
 
   MPI_Comm rootcomm =
-    yac_couple_config_get_pair_rootcomm(
-      config, component_names[comp_1_idx], component_names[comp_2_idx]);
+    yac_instance_get_pair_rootcomm(
+      instance, component_names[comp_1_idx], component_names[comp_2_idx]);
   int rootcomm_size;
   yac_mpi_call(MPI_Comm_size(rootcomm, &rootcomm_size), MPI_COMM_WORLD);
 

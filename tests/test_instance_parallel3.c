@@ -1,5 +1,5 @@
 /**
- * @file test_couple_config_parallel3.c
+ * @file test_instance_parallel3.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -74,9 +74,9 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  char const * xml_config_filename = "couple_config_3_test.xml";
+  char const * xml_config_filename = "instance_3_test.xml";
   char const * xml_config_file_format =
-#include "test_couple_config_3_xml_string.h"
+#include "test_instance_3_xml_string.h"
 ;
 
   for (unsigned n = 0; n < 1 << 6; ++n) {
@@ -93,8 +93,8 @@ int main (void) {
     }
     MPI_Barrier(MPI_COMM_WORLD);
 
-    struct yac_couple_config * config =
-      yac_couple_config_new(
+    struct yac_instance * instance =
+      yac_instance_new(
         xml_config_filename, "coupling.xsd", MPI_COMM_WORLD);
 
     char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
@@ -106,12 +106,12 @@ int main (void) {
     for (unsigned i = 0; i < 2; ++i)
       local_component_names[i] = component_names[comp_idx[rank/3][i]];
 
-    yac_couple_config_def_components(config, local_component_names, 2);
+    yac_instance_def_components(instance, local_component_names, 2);
 
     for (unsigned i = 0; i < 2; ++i) {
       component_comms[i] =
         yac_component_get_communicator(
-          yac_couple_config_get_component(config, (size_t)i));
+          yac_instance_get_component(instance, (size_t)i));
       MPI_Comm_rank(component_comms[i], comp_ranks + i);
     }
 
@@ -180,11 +180,11 @@ int main (void) {
     for (unsigned i = 0; i < 2; ++i)
       for (unsigned j = 0; j < 2; ++j)
         for (unsigned k = 0; k < 2; ++k)
-          yac_couple_config_add_field(
-            config, field_name[i][j][k], (size_t)i,
+          yac_instance_add_field(
+            instance, field_name[i][j][k], (size_t)i,
             grid[i], &interp_fields[i], 1);
 
-    yac_setup_couple_config(config);
+    yac_setup_instance(instance);
 
     // unsigned ref_num_unique_configs =
       // get_num_unique_configurations(field_configuration[tgt_config],
@@ -195,7 +195,7 @@ int main (void) {
         // if (num_interpolation_method_stacks[i][j] != ref_num_unique_configs)
           // PUT_ERR("ERROR: interpolation was not correctly reused\n");
 
-    yac_couple_config_delete(config);
+    yac_instance_delete(instance);
 
     for (unsigned i = 0; i < 2; ++i) yac_basic_grid_delete(grid[i]);
   }

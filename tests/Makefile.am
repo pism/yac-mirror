@@ -29,47 +29,47 @@ xfail_test_PROGRAMS_ =
 # Build test programs:
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
-test_SCRIPTS_ =                                             \
-        test_couple_config_parallel1.sh                     \
-        test_couple_config_parallel2.sh                     \
-        test_couple_config_parallel3.sh                     \
-        test_couple_config_parallel4.sh                     \
-        test_def_comps.sh                                   \
-        test_def_datetime.sh                                \
-        test_def_grid.sh                                    \
-        test_def_mask.sh                                    \
-        test_def_points.sh                                  \
-        test_dist_grid_pair_parallel.sh                     \
-        test_interp_grid_parallel.sh                        \
-        test_interp_method_parallel.sh                      \
-        test_interp_method_avg_parallel.sh                  \
-        test_interp_method_conserv_parallel.sh              \
-        test_interp_method_creep_parallel.sh                \
-        test_interp_method_nnn_parallel.sh                  \
-        test_interp_method_nnn_parallel2.sh                 \
-        test_interp_method_rbf_parallel.sh                  \
-        test_interp_method_file_parallel.sh                 \
-        test_interp_method_hcsbb_parallel.sh                \
-        test_interp_method_spmap_parallel.sh                \
-        test_interp_weights_parallel.sh                     \
-        test_dummy_coupling.sh                              \
-        test_dummy_coupling_c.sh                            \
-        test_dummy_coupling2_c.sh                           \
-        test_dummy_coupling3_c.sh                           \
-        test_interpolation_parallel1.sh                     \
-        test_interpolation_parallel2.sh                     \
-        test_interpolation_parallel3.sh                     \
-        test_interpolation_parallel4.sh                     \
-        test_interpolation_parallel5.sh                     \
-        test_init_final.sh                                  \
-        test_init_comm_final.sh                             \
-        test_read_fesom.sh                                  \
-        test_read_icon.sh                                   \
-        test_read_icon_parallel.sh                          \
-        test_read_mpiom.sh                                  \
-        test_read_scrip.sh                                  \
-        test_restart.sh                                     \
-        test_restart2.sh                                    \
+test_SCRIPTS_ =                                        \
+        test_instance_parallel1.sh                     \
+        test_instance_parallel2.sh                     \
+        test_instance_parallel3.sh                     \
+        test_instance_parallel4.sh                     \
+        test_def_comps.sh                              \
+        test_def_datetime.sh                           \
+        test_def_grid.sh                               \
+        test_def_mask.sh                               \
+        test_def_points.sh                             \
+        test_dist_grid_pair_parallel.sh                \
+        test_interp_grid_parallel.sh                   \
+        test_interp_method_parallel.sh                 \
+        test_interp_method_avg_parallel.sh             \
+        test_interp_method_conserv_parallel.sh         \
+        test_interp_method_creep_parallel.sh           \
+        test_interp_method_nnn_parallel.sh             \
+        test_interp_method_nnn_parallel2.sh            \
+        test_interp_method_rbf_parallel.sh             \
+        test_interp_method_file_parallel.sh            \
+        test_interp_method_hcsbb_parallel.sh           \
+        test_interp_method_spmap_parallel.sh           \
+        test_interp_weights_parallel.sh                \
+        test_dummy_coupling.sh                         \
+        test_dummy_coupling_c.sh                       \
+        test_dummy_coupling2_c.sh                      \
+        test_dummy_coupling3_c.sh                      \
+        test_interpolation_parallel1.sh                \
+        test_interpolation_parallel2.sh                \
+        test_interpolation_parallel3.sh                \
+        test_interpolation_parallel4.sh                \
+        test_interpolation_parallel5.sh                \
+        test_init_final.sh                             \
+        test_init_comm_final.sh                        \
+        test_read_fesom.sh                             \
+        test_read_icon.sh                              \
+        test_read_icon_parallel.sh                     \
+        test_read_mpiom.sh                             \
+        test_read_scrip.sh                             \
+        test_restart.sh                                \
+        test_restart2.sh                               \
         test_version.sh
 
 # Build programs associated with test scripts:
@@ -95,16 +95,16 @@ if TEST_MPI
 check_PROGRAMS +=                      \
         test_interpolation_parallel1.x \
         test_interpolation_parallel2.x \
-        test_couple_config_parallel2.x \
-        test_couple_config_parallel3.x \
-        test_couple_config_parallel4.x \
+        test_instance_parallel2.x      \
+        test_instance_parallel3.x      \
+        test_instance_parallel4.x      \
         test_dummy_coupling.x          \
         test_dummy_coupling_c.x        \
         test_restart2.x
 
 if TEST_NETCDF
 check_PROGRAMS +=                             \
-        test_couple_config_parallel1.x        \
+        test_instance_parallel1.x             \
         test_dummy_coupling2_c.x              \
         test_dummy_coupling3_c.x              \
         test_interpolation_parallel3.x        \
@@ -187,16 +187,17 @@ test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_c
 
 test_config_xml_x_SOURCES = test_config_xml.c tests.c
 
-test_couple_config_parallel1_x_SOURCES = test_couple_config_parallel1.c weight_file_common.c weight_file_common.h  tests.c test_common.c test_common.h
+test_instance_parallel1_x_SOURCES = test_instance_parallel1.c weight_file_common.c weight_file_common.h  \
+                                    tests.c test_common.c test_common.h
 
-test_couple_config_parallel2_x_SOURCES = test_couple_config_parallel2.c tests.c test_couple_config_xml_string.h \
-                                         test_common.c test_common.h
+test_instance_parallel2_x_SOURCES = test_instance_parallel2.c tests.c test_instance_xml_string.h \
+                                    test_common.c test_common.h
 
-test_couple_config_parallel3_x_SOURCES = test_couple_config_parallel3.c tests.c test_couple_config_3_xml_string.h \
-                                         test_common.c test_common.h
+test_instance_parallel3_x_SOURCES = test_instance_parallel3.c tests.c test_instance_3_xml_string.h \
+                                    test_common.c test_common.h
 
-test_couple_config_parallel4_x_SOURCES = test_couple_config_parallel4.c tests.c \
-                                         test_common.c test_common.h
+test_instance_parallel4_x_SOURCES = test_instance_parallel4.c tests.c \
+                                    test_common.c test_common.h
 
 test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.f90 utest.f90 test_macros.inc

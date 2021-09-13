@@ -81,7 +81,7 @@
 #define MAX_FILE_NAME_LENGTH (512)
 #define MAX_ROUTINE_NAME_LENGTH (256)
 
-struct yac_couple_config {
+struct yac_instance {
 
   struct config_xml * xml;
 
@@ -1001,11 +1001,11 @@ int compare_transient_config(const void * a, const void * b) {
 }
 
 struct event * read_event_info_from_xml(
-  struct yac_couple_config * config, int couple_idx, int transient_idx,
+  struct yac_instance * instance, int couple_idx, int transient_idx,
   enum transient_type transient_type) {
 
   enum yac_reduction_type reduction_operation;
-  struct config_xml * xml = config->xml;
+  struct config_xml * xml = instance->xml;
 
   switch (yac_xml_get_coupling_period_operation(
             xml, couple_idx, transient_idx)) {
@@ -1090,7 +1090,7 @@ struct event * read_event_info_from_xml(
       yac_event_add(
         event, timestep, period, time_unit,
         timelag, reduction_operation,
-        config->job_start_datetime, config->job_end_datetime);
+        instance->job_start_datetime, instance->job_end_datetime);
 
   } else {
 
@@ -1115,20 +1115,20 @@ struct event * read_event_info_from_xml(
       yac_event_add(
         event, &timestep, &period, time_unit,
         timelag, reduction_operation,
-        config->job_start_datetime, config->job_end_datetime);
+        instance->job_start_datetime, instance->job_end_datetime);
   }
 
   return event;
 }
 
 static void read_transient_config_from_xml(
-  struct yac_couple_config * config,
+  struct yac_instance * instance,
   struct transient_config ** transient_configs_, size_t * count) {
 
-  struct config_xml * xml = config->xml;
-  MPI_Comm comm = config->comm;
-  size_t num_fields = config->num_cpl_fields;
-  struct coupling_field ** coupling_fields = config->cpl_fields;
+  struct config_xml * xml = instance->xml;
+  MPI_Comm comm = instance->comm;
+  size_t num_fields = instance->num_cpl_fields;
+  struct coupling_field ** coupling_fields = instance->cpl_fields;
 
   int num_couples = yac_xml_get_number_of_couples(xml);
   size_t total_num_transients = 0;
@@ -1215,16 +1215,16 @@ static void read_transient_config_from_xml(
       transient_configs[i].src_comp_idx = src_comp_idx;
       transient_configs[i].src_interp_config =
         read_src_interp_config_from_xml(
-          config->xml, couple_idx, transient_idx);
+          instance->xml, couple_idx, transient_idx);
       transient_configs[i].src_interp_config.field = src_field;
       transient_configs[i].tgt_interp_config.field = tgt_field;
       transient_configs[i].reorder_type =
         (yac_xml_mapping_on_source(xml, couple_idx, transient_idx))?
         (MAPPING_ON_SRC):(MAPPING_ON_TGT);
       transient_configs[i].src_interp_config.event =
-        read_event_info_from_xml(config, couple_idx, transient_idx, SRC);
+        read_event_info_from_xml(instance, couple_idx, transient_idx, SRC);
       transient_configs[i].tgt_interp_config.event =
-        read_event_info_from_xml(config, couple_idx, transient_idx, TGT);
+        read_event_info_from_xml(instance, couple_idx, transient_idx, TGT);
       transient_configs[i].collection_size = collection_size;
     }
   }
@@ -1520,7 +1520,7 @@ static struct interp_field get_interp_field_from_coupling_field(
   }
 }
 
-static void generate_interpolations(struct yac_couple_config * config) {
+static void generate_interpolations(struct yac_instance * config) {
 
   struct config_xml * xml = config->xml;
   MPI_Comm comm = config->comm;
@@ -1754,118 +1754,120 @@ static void generate_interpolations(struct yac_couple_config * config) {
   free(transient_configs);
 }
 
-void yac_setup_couple_config(struct yac_couple_config * config) {
+void yac_setup_instance(struct yac_instance * instance) {
 
-  if (config->comp_config == NULL)
+  if (instance->comp_config == NULL)
     yac_internal_abort_message(
-      "ERROR(yac_setup_couple_config): no components have been defined",
+      "ERROR(yac_setup_instance): no components have been defined",
       __FILE__, __LINE__);
 
-  generate_interpolations(config);
+  generate_interpolations(instance);
 }
 
-MPI_Comm yac_couple_config_get_pair_rootcomm(
-  struct yac_couple_config * config,
+MPI_Comm yac_instance_get_pair_rootcomm(
+  struct yac_instance * instance,
   char const * comp_name1, char const * comp_name2) {
 
   return
     yac_component_config_get_pair_rootcomm(
-      config->comp_config, comp_name1, comp_name2);
+      instance->comp_config, comp_name1, comp_name2);
 }
 
-struct yac_couple_config * yac_couple_config_new(
+struct yac_instance * yac_instance_new(
   const char * xml_filename, const char * schema_filename, MPI_Comm comm) {
 
-  struct yac_couple_config * config = xmalloc(1 * sizeof(*config));
+  struct yac_instance * instance = xmalloc(1 * sizeof(*instance));
 
-  config->xml = yac_config_xml_new(xml_filename, schema_filename);
+  instance->xml = yac_config_xml_new(xml_filename, schema_filename);
 
   /* initialise start- and end dates with setting from xml.
    * This can be overwritten by calls to yac_cdef_datetime.
    */
 
-  strcpy (config->job_start_datetime, yac_xml_get_start_date(config->xml));
-  strcpy (config->job_end_datetime, yac_xml_get_end_date(config->xml));
+  strcpy (instance->job_start_datetime, yac_xml_get_start_date(instance->xml));
+  strcpy (instance->job_end_datetime, yac_xml_get_end_date(instance->xml));
 
-  config->comp_config = NULL;
+  instance->comp_config = NULL;
 
-  config->cpl_fields = NULL;
-  config->num_cpl_fields = 0;
+  instance->cpl_fields = NULL;
+  instance->num_cpl_fields = 0;
 
-  yac_mpi_call(MPI_Comm_dup(comm, &(config->comm)), comm);
+  yac_mpi_call(MPI_Comm_dup(comm, &(instance->comm)), comm);
 
-  return config;
+  return instance;
 }
 
 /**
- * Destructor for the couple configuration
- * @param[in] config couple configuration to be deleted
+ * Destructor for the instance
+ * @param[in] instance instance to be deleted
  */
-void yac_couple_config_delete(struct yac_couple_config * config) {
+void yac_instance_delete(struct yac_instance * instance) {
 
-  if (config == NULL) return;
+  if (instance == NULL) return;
 
-  yac_component_config_delete(config->comp_config);
+  yac_component_config_delete(instance->comp_config);
 
-  for (size_t i = 0; i < config->num_cpl_fields; ++i)
-    yac_coupling_field_delete(config->cpl_fields[i]);
-  free(config->cpl_fields);
+  for (size_t i = 0; i < instance->num_cpl_fields; ++i)
+    yac_coupling_field_delete(instance->cpl_fields[i]);
+  free(instance->cpl_fields);
 
-  yac_config_xml_delete(config->xml);
+  yac_config_xml_delete(instance->xml);
 
-  yac_mpi_call(MPI_Comm_free(&(config->comm)), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_free(&(instance->comm)), MPI_COMM_WORLD);
 
-  free(config);
+  free(instance);
 }
 
-struct config_xml * yac_couple_config_get_config_xml(
-  struct yac_couple_config * config) {
+struct config_xml * yac_instance_get_config_xml(
+  struct yac_instance * instance) {
 
-  return config->xml;
+  return instance->xml;
 }
 
-void yac_couple_config_def_datetime(
-  struct yac_couple_config * config, const char * start_datetime,
+void yac_instance_def_datetime(
+  struct yac_instance * instance, const char * start_datetime,
   const char * end_datetime ) {
 
   if ( start_datetime == NULL || strlen(start_datetime) == 0 )
-      strcpy (config->job_start_datetime, yac_xml_get_start_date(config->xml));
-  else strcpy (config->job_start_datetime, start_datetime);
+      strcpy (instance->job_start_datetime,
+              yac_xml_get_start_date(instance->xml));
+  else strcpy (instance->job_start_datetime, start_datetime);
 
   if ( end_datetime == NULL || strlen(end_datetime) == 0 )
-       strcpy (config->job_end_datetime, yac_xml_get_end_date(config->xml));
-  else strcpy (config->job_end_datetime, end_datetime );
+       strcpy (instance->job_end_datetime,
+               yac_xml_get_end_date(instance->xml));
+  else strcpy (instance->job_end_datetime, end_datetime );
 }
 
-char * yac_couple_config_get_start_datetime(struct yac_couple_config * config) {
-  return config->job_start_datetime;
+char * yac_instance_get_start_datetime(struct yac_instance * instance) {
+  return instance->job_start_datetime;
 }
 
-char * yac_couple_config_get_end_datetime(struct yac_couple_config * config) {
-  return config->job_end_datetime;
+char * yac_instance_get_end_datetime(struct yac_instance * instance) {
+  return instance->job_end_datetime;
 }
 
-void yac_couple_config_def_components(
-  struct yac_couple_config * config,
+void yac_instance_def_components(
+  struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
 
-  if (config->comp_config != NULL)
+  if (instance->comp_config != NULL)
     yac_internal_abort_message(
-      "ERROR(yac_couple_config_def_components): "
+      "ERROR(yac_instance_def_components): "
       "components have already been defined", __FILE__, __LINE__);
 
-  config->comp_config =
+  instance->comp_config =
     yac_component_config_new(
-      config->xml, comp_names, num_comps, config->comm);
+      instance->xml, comp_names, num_comps, instance->comm);
 
-  int redirect = yac_xml_redirect_stdout(config->xml);
+  int redirect = yac_xml_redirect_stdout(instance->xml);
 
   if ( redirect && (num_comps > 0)) {
     int ierr;
     int lenstr = (int) strlen(comp_names[0]);
     MPI_Comm comm =
       yac_component_get_communicator(
-        yac_component_config_get_components(config->comp_config)[0]);
+        yac_component_config_get_components(instance->comp_config)[0]);
     int rank, size;
     yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
     yac_mpi_call(MPI_Comm_size(comm, &size), comm);
@@ -1875,29 +1877,29 @@ void yac_couple_config_def_components(
   }
 }
 
-struct component * yac_couple_config_get_component(
-  struct yac_couple_config * config, size_t component_index) {
+struct component * yac_instance_get_component(
+  struct yac_instance * instance, size_t component_index) {
 
-  if (yac_component_config_get_num_components(config->comp_config) <=
+  if (yac_component_config_get_num_components(instance->comp_config) <=
       component_index)
     yac_internal_abort_message(
-      "ERROR(yac_couple_config_get_component): invalid component_index",
+      "ERROR(yac_instance_get_component): invalid component_index",
       __FILE__, __LINE__);
 
   return
-    yac_component_config_get_components(config->comp_config)[component_index];
+    yac_component_config_get_components(instance->comp_config)[component_index];
 }
 
-struct coupling_field * yac_couple_config_add_field(
-  struct yac_couple_config * config, char const * field_name,
+struct coupling_field * yac_instance_add_field(
+  struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
   struct interp_field * interp_fields, size_t num_interp_fields) {
 
   if (!yac_xml_grid_name_exists_in_xml(
-         config->xml, yac_basic_grid_get_name(grid))) {
+         instance->xml, yac_basic_grid_get_name(grid))) {
 
     char const err_string_format[] =
-      "ERROR(yac_couple_config_add_field): "
+      "ERROR(yac_instance_add_field): "
       "grid \"%s\" not in XML configuration file";
     char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
     sprintf(err_string, err_string_format, yac_basic_grid_get_name(grid));
@@ -1906,12 +1908,12 @@ struct coupling_field * yac_couple_config_add_field(
 
   if (strlen(field_name) > YAC_MAX_CHARLEN)
     yac_internal_abort_message(
-      "ERROR(yac_couple_config_add_field): field name is too long "
+      "ERROR(yac_instance_add_field): field name is too long "
       "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
   struct component * component =
-    yac_couple_config_get_component(config, component_index);
+    yac_instance_get_component(instance, component_index);
 
-  struct config_xml * xml = config->xml;
+  struct config_xml * xml = instance->xml;
 
   int global_transient_id =
     yac_xml_get_transient_id_by_transient_standard_name(xml, field_name);
@@ -1919,7 +1921,7 @@ struct coupling_field * yac_couple_config_add_field(
   if (global_transient_id == -1) {
 
     char const err_string_format[] =
-      "ERROR(yac_couple_config_add_field): "
+      "ERROR(yac_instance_add_field): "
       "field \"%s\" not in XML configuration file";
     char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
     sprintf(err_string, err_string_format, field_name);
@@ -1937,7 +1939,7 @@ struct coupling_field * yac_couple_config_add_field(
   if (transient_grid_ref_id == -1) {
 
     char const err_string_format[] =
-      "ERROR(yac_couple_config_add_field): the component-grid-field combination "
+      "ERROR(yac_instance_add_field): the component-grid-field combination "
       "\"%s\"-\"%s\"-\"%s\" not in XML configuration file";
     char err_string[sizeof(err_string_format) + 3 * YAC_MAX_CHARLEN + 1];
     sprintf(err_string, err_string_format,
@@ -1950,21 +1952,21 @@ struct coupling_field * yac_couple_config_add_field(
     yac_coupling_field_new(
       field_name, component, grid, interp_fields, num_interp_fields);
 
-  config->cpl_fields =
+  instance->cpl_fields =
     xrealloc(
-      config->cpl_fields,
-      (config->num_cpl_fields + 1) * sizeof(*(config->cpl_fields)));
-  config->cpl_fields[config->num_cpl_fields] = cpl_field;
-  config->num_cpl_fields++;
+      instance->cpl_fields,
+      (instance->num_cpl_fields + 1) * sizeof(*(instance->cpl_fields)));
+  instance->cpl_fields[instance->num_cpl_fields] = cpl_field;
+  instance->num_cpl_fields++;
 
   return cpl_field;
 }
 
-void yac_couple_config_get_fields(
-  struct yac_couple_config * config,
+void yac_instance_get_fields(
+  struct yac_instance * instance,
   struct coupling_field *** fields, size_t * num_fields) {
 
-  *fields = config->cpl_fields;
-  *num_fields = config->num_cpl_fields;
+  *fields = instance->cpl_fields;
+  *num_fields = instance->num_cpl_fields;
 }
 

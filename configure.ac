@@ -512,10 +512,10 @@ AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh
         examples/toy_coupling.sh
         examples/toy_multi.sh
-        tests/test_couple_config_parallel1.sh
-        tests/test_couple_config_parallel2.sh
-        tests/test_couple_config_parallel3.sh
-        tests/test_couple_config_parallel4.sh
+        tests/test_instance_parallel1.sh
+        tests/test_instance_parallel2.sh
+        tests/test_instance_parallel3.sh
+        tests/test_instance_parallel4.sh
         tests/test_def_comps.sh
         tests/test_def_datetime.sh
         tests/test_def_grid.sh
@@ -557,16 +557,16 @@ AC_CONFIG_FILES([
 [chmod a+x "$ac_file"])
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
-        couple_config_test_1_1.xml
-        couple_config_test_1_2.xml
-        couple_config_test_1_3.xml
-        couple_config_test_1_4.xml
-        couple_config_test_1_5.xml
-        couple_config_test_1_6.xml
-        couple_config_test_1_7.xml
-        couple_config_test_1_8.xml
-        couple_config_test_1_9.xml
-        couple_config_test_4.xml
+        instance_test_1_1.xml
+        instance_test_1_2.xml
+        instance_test_1_3.xml
+        instance_test_1_4.xml
+        instance_test_1_5.xml
+        instance_test_1_6.xml
+        instance_test_1_7.xml
+        instance_test_1_8.xml
+        instance_test_1_9.xml
+        instance_test_4.xml
         coupling.xml
         coupling.xsd
         coupling_OASIS3_MCT.xml
