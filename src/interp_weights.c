@@ -2142,12 +2142,14 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils_tgt(
         prev_orig_pos = SIZE_MAX;
         // find minimum local orig pos
 
+#ifdef __NEC__
 // vectorization of the following loop leads to failues of
 // test_interp_method_conserv_parallel,
 // test_interpolation_parallel1 and
 // test_interpolation_parallel2
 // with NEC compiler and CFLAGS='-O1'
 #pragma _NEC novector
+#endif
         for (size_t j = 0; j < curr_count; ++j)
           if ((curr_point_infos[j].rank == comm_rank) &&
               (curr_point_infos[j].orig_pos < prev_orig_pos))

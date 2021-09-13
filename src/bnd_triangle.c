@@ -88,10 +88,12 @@ static inline double * find_furthest_vertex(
   double * x_furthest = NULL;
   double min_dot = 2.0; // actual co-domain is [-1;1]
 
+#ifdef __NEC__
 // vectorization of the following loop leads to failue of
 // test_interp_method_hcsbb_parallel
 // with NEC compiler when 'CFLAGS='-O1 -finline-functions'
 #pragma _NEC novector
+#endif
   for (size_t i = 0; i < num_vertices; ++i) {
 
     double curr_dot = vertices[i][0] * middle_point[0] +
