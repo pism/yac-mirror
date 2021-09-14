@@ -2144,9 +2144,12 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils_tgt(
 
 #ifdef __NEC__
 // vectorization of the following loop leads to failues of
-// test_interp_method_conserv_parallel,
-// test_interpolation_parallel1 and
+//
+// test_interp_method_conserv_parallel
+// test_interpolation_parallel1
 // test_interpolation_parallel2
+// test_interpolation_parallel5
+//
 // with NEC compiler and CFLAGS='-O1'
 #pragma _NEC novector
 #endif

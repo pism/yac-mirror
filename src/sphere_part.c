@@ -1298,8 +1298,11 @@ static size_t initial_point_bnd_search_NNN(
 
 #ifdef __NEC__
 // vectorization of the following loop leads to failues of
-// test_interp_method_hcsbb_parallel and
+//
+// test_couple_config_parallel1
 // test_interp_method_nnn_parallel
+// test_interp_method_hcsbb_parallel
+//
 // with NEC compiler when CFLAGS='-O2'
 #pragma _NEC novector
 #endif
