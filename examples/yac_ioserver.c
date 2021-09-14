@@ -69,7 +69,7 @@ void set_connectivity ( int comp_id, int grid_id, int block_size[2],
 int set_points_and_elements ( int comp_id, int block_size[2], int block_pos[2], int cyclic[2],
                               int nbr_points[2], int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * grid_id );
 
-int set_fields ( int comp_id, int grid_id, int point_id );
+int set_fields ( int point_id );
 
 /* ===================================================== */
 
@@ -159,7 +159,7 @@ int main () {
 
   /* -------------- Field definition -------------- */
 
-  nbr_fields = set_fields ( comp_id, grid_id, point_id );
+  nbr_fields = set_fields ( point_id );
 
   int * field_ids  = xmalloc ( nbr_fields * sizeof(field_ids) );
 
@@ -444,51 +444,62 @@ int set_points_and_elements ( int comp_id,
 
 /* ----------------------------------------------------------------------- */
 
-int set_fields ( int comp_id,
-                 int grid_id,
-                 int point_id ) {
+int set_fields ( int point_id ) {
 
-  struct config_xml * xml =
-    yac_config_xml_new ("coupling.xml", "coupling.xsd");
+  struct yac_couple_config * couple_config =
+    yac_couple_config_xml_new ("coupling.xml", "coupling.xsd");
 
-  int xml_comp_id =
-    yac_xml_get_component_id_by_component_name ( xml, "IOSERVER" );
-  int xml_nbr_of_couples = yac_xml_get_number_of_couples ( xml );
-  int xml_nbr_transients =
-    yac_xml_get_number_of_transient_grid_refs_by_component_id (
-       xml, xml_comp_id );
+  int comp_id =
+    yac_couple_config_get_component_id_by_name(couple_config, "IOSERVER");
+  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
 
-  int field_id;
+  int field_count = 0;
 
-  int field_index = 0;
+  for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
 
-  for ( int index = 0; index < xml_nbr_transients; index++ ) {
+    int couple_comp_ids[2];
+    yac_couple_config_get_couple_component_ids(
+      couple_config, couple_idx, couple_comp_ids);
 
-    int xml_transient_grid_ref_id =
-      yac_xml_get_transient_grid_ref_id_by_component_id (
-        xml, xml_comp_id, index );
+    if ((couple_comp_ids[0] != comp_id) && (couple_comp_ids[1] != comp_id))
+      continue;
 
-    int xml_transient_id          =
-      yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id (
-        xml, xml_comp_id, xml_transient_grid_ref_id );
+    size_t num_transients =
+      yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
 
-    // this works under the assumption that component xml_comp_id (ioserver) is only target in one xml couple
+    for (size_t transient_idx = 0; transient_idx < num_transients;
+         ++transient_idx) {
 
-    for ( int couple_index = 0; couple_index < xml_nbr_of_couples; couple_index++ ) {
-      int xml_target_comp_id =
-        yac_xml_get_target_component_id ( xml, couple_index, index );
-      if ( xml_comp_id == xml_target_comp_id ) {
-        field_index++;
-        const char * xml_transient_standard_name =
-          yac_xml_get_transient_standard_name_by_transient_id (
-            xml, xml_transient_id );
-        yac_cdef_field ( xml_transient_standard_name, comp_id, &point_id, 1, &field_id );
-        printf("defined field with standard name %s \n", xml_transient_standard_name);
+      int source_comp_id, target_comp_id;
+      yac_couple_config_get_transient_component_ids(
+        couple_config, couple_idx, transient_idx,
+        &source_comp_id, &target_comp_id);
+      char const * transient_name =
+        yac_couple_config_get_transient_name(
+          couple_config, couple_idx, transient_idx);
+
+      if (source_comp_id == comp_id) {
+        fprintf(
+          stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n",
+          transient_name);
+        exit(EXIT_FAILURE);
+      } else if (comp_id == target_comp_id) {
+
+        field_count++;
+        int dummy;
+        yac_cdef_field(transient_name, comp_id, &point_id, 1, &dummy);
+        fprintf(
+          stderr, "defined field with standard name %s\n", transient_name);
+      } else {
+        fprintf(
+          stderr, "ERROR: IOSERVER is neither source nor target for \"%s\", "
+                  "this should not have happend\n", transient_name);
+        exit(EXIT_FAILURE);
       }
     }
   }
-  yac_config_xml_delete(xml);
-  return field_index;
+  yac_couple_config_delete(couple_config);
+  return field_count;
 }
 
 /* ----------------------------------------------------------------------- */

@@ -55,7 +55,6 @@
 #include "utils.h"
 #include "component.h"
 #include "yac_interface.h"
-#include "xml/config_xml.h"
 
 // general component struct
 struct component {
@@ -137,21 +136,16 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
 }
 
 struct yac_component_config * yac_component_config_new(
-  struct config_xml * xml, char const ** names, size_t num_names,
-  MPI_Comm comm) {
+  struct yac_couple_config * couple_config, char const ** names,
+  size_t num_names, MPI_Comm comm) {
 
   for (size_t i = 0; i < num_names; ++i) {
 
-    if (strlen(names[i]) > YAC_MAX_CHARLEN)
-      yac_internal_abort_message(
-        "ERROR(yac_component_config_new): component name is too long "
-        "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
-
-    if (!yac_xml_component_name_exists_in_xml(xml, names[i])) {
+    if (!yac_couple_config_component_name_is_valid(couple_config, names[i])) {
 
       char const err_string_format[] =
         "ERROR(yac_component_config_new): "
-        "component \"%s\" not in XML configuration file";
+        "component \"%s\" not coupling configuration";
       char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
       sprintf(err_string, err_string_format, names[i]);
       yac_internal_abort_message(err_string, __FILE__, __LINE__);
@@ -168,7 +162,7 @@ struct yac_component_config * yac_component_config_new(
 
   size_t num_comp_groups =
     ((comp_config->num_comp_groups =
-        (size_t)yac_xml_get_number_of_components(xml)));
+        yac_couple_config_get_num_components(couple_config)));
 
   void *attr;
   int flag;
@@ -188,12 +182,13 @@ struct yac_component_config * yac_component_config_new(
   unsigned * global_comp_ids = xmalloc(num_names * sizeof(*global_comp_ids));
   int * idx = xmalloc(num_names * sizeof(*idx));
 
-  // for all names get component ids from xml
+  // for all names get component ids from coupling configuration
   for (unsigned i = 0; i < num_names; ++i) {
     global_comp_ids[i] =
-      yac_xml_get_component_id_by_component_name(xml, names[i]);
+      yac_couple_config_get_component_id_by_name(couple_config, names[i]);
     if (global_comp_ids[i] == (unsigned)-1) {
-      fprintf (stderr, "Check def_comp call and xml file for %s!\n", names[i]);
+      fprintf (stderr, "Check def_comp call and coupling configuration for "
+               "%s!\n", names[i]);
       yac_internal_abort_message(
         "ERROR(yac_component_config_new): mismatch in component name",
         __FILE__, __LINE__);
@@ -218,10 +213,11 @@ struct yac_component_config * yac_component_config_new(
   MPI_Group world_group;
   mpi_err_handler(MPI_Comm_group(comm, &world_group), comm);
 
-  // for all components in xml
+  // for all components in coupling configuration
   for (size_t i = 0, comp_idx = 0; i < num_comp_groups; ++i) {
-    int curr_comp_id = yac_xml_get_component_id(xml, i);
-    comp_groups[i].name = yac_xml_get_component_name(xml, i);
+    int curr_comp_id = yac_couple_config_get_component_id(couple_config, i);
+    comp_groups[i].name =
+      yac_couple_config_get_component_name(couple_config, i);
 
     unsigned curr_comp_idx;
     for (curr_comp_idx = 0; curr_comp_idx < num_names; ++curr_comp_idx)
@@ -237,7 +233,7 @@ struct yac_component_config * yac_component_config_new(
       char const * curr_comp_name = names[idx[curr_comp_idx]];
       comp->name = xmalloc(strlen(curr_comp_name) + 1);
       strcpy(comp->name, curr_comp_name);
-      
+
       comp->global_comp_id = curr_comp_id;
       mpi_err_handler(MPI_Comm_split(comm, 0, 0, &(comp->comm)), comm);
 

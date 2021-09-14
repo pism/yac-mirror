@@ -55,6 +55,7 @@
 #include "mtime_datetime.h"
 #include "mtime_timedelta.h"
 #include "mtime_eventHandling.h"
+#include "couple_config.h"
 
 /** \example test_events.c
  * This show how to work with events.
@@ -69,23 +70,6 @@ enum yac_action_type {
   GET_FOR_CHECKPOINT = 5,
   PUT_FOR_CHECKPOINT = 6,
   OUT_OF_BOUND       = 7,
-};
-
-enum yac_reduction_type {
-  INSTANT      = 0,
-  ACCUMULATE   = 1,
-  TIME_AVERAGE = 2,
-};
-
-enum yac_time_unit_type {
-   C_MILLISECOND = 0,
-   C_SECOND      = 1,
-   C_MINUTE      = 2,
-   C_HOUR        = 3,
-   C_DAY         = 4,
-   C_MONTH       = 5,
-   C_YEAR        = 6,
-   C_ISO_FORMAT  = 7,
 };
 
 extern int yac_number_of_events;

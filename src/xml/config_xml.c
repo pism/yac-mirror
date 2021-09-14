@@ -47,6 +47,10 @@
 #include "config.h"
 #endif
 
+#include <libxml/parser.h>
+#include <libxml/tree.h>
+#include <libxml/xmlschemas.h>
+
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,6 +58,10 @@
 #include "utils.h"
 #include "config_xml.h"
 #include "interpolation_enum.h"
+#include "interp_method_avg.h"
+#include "interp_method_conserv.h"
+#include "interp_method_creep.h"
+#include "interp_method_spmap.h"
 
 //* macros and constants representing xml elements and attributes *************/
 
@@ -125,6 +133,17 @@ static const char PROLEPTIC_GREGORIAN_STR[] = "proleptic-gregorian";
 static const char REGULAR_360D_STR[] = "360d";
 static const char REGULAR_365D_STR[] = "365d";
 
+/// type for component, transient, and yac_xml_grid
+typedef struct Yac_xml_element_info {
+   char * name;
+   int global_id;
+} yac_xml_component, yac_xml_transient, yac_xml_grid;
+
+/// enum for calendar
+typedef enum Yac_xml_calendar {
+	C_PROLEPTIC_GREGORIAN, C_REGULAR_360D, C_REGULAR_365D
+} yac_xml_calendar;
+
 // strings for error messages
 static const char FILE_NOT_FOUND[] = "File %s could not be found.";
 static const char FILE_NOT_PARSED[] = "Could not parse file %s";
@@ -183,24 +202,10 @@ static const char TRANSIENT_GRID_REF_ID_NOT_FOUND[] =
       "No transient_grid_ref element found with ID %d.";
 static const char GRID_ID_NOT_FOUND[] = "No grid with ID %d found.";
 static const char NUMERIC_VALUE_INVALID[] = "Value '%s' is not a numeric value.";
-static const char WRONG_TIME_UNIT[] = "Unsupported time unit '%s'.";
-
-struct config_xml {
-
-  //! holds the document tree
-  xmlDocPtr document;
-
-  //! holds the root element
-  xmlNodePtr coupling;
-
-  int no_of_components;
-  int no_of_transients;
-  int no_of_grids;
-  int no_of_couples;
-  int * no_of_transient_couples;
-};
 
 //* help function declarations ************************************************/
+
+struct config_xml;
 
 static int file_exists(const char * filename);
 
@@ -229,17 +234,17 @@ static void check_transient_grid_ref_id(xmlNodePtr transient_grid_ref_node,
       const int id, const int line);
 
 static void check_transient_parameter(
-      struct config_xml * config, const int transient_index, const int line);
+      struct config_xml * config, size_t transient_index, const int line);
 
 static void check_grid_parameter(
-      struct config_xml * config, const int grid_index, const int line);
+      struct config_xml * config, size_t grid_index, const int line);
 
 static void check_couple_parameter(
-      struct config_xml * config, const int couple_index, const int line);
+      struct config_xml * config, size_t couple_index, const int line);
 
 static void check_couple_parameters(
-      struct config_xml * config, const int couple_index,
-      const int transient_couple_index, const int line);
+      struct config_xml * config, size_t couple_index,
+      size_t transient_couple_index, const int line);
 
 static void check_component_id(xmlNodePtr component_node, const int id,
       const int line);
@@ -254,13 +259,9 @@ static void check_numeric_value(const char * value, const int line);
 
 static void error_message_invalid_component_reference_value(const int line);
 
-static int get_number_of_component_elements(const xmlNodePtr coupling_node);
+static size_t get_number_of_transient_elements(const xmlNodePtr coupling);
 
-static int get_number_of_transient_elements(const xmlNodePtr coupling);
-
-static int get_number_of_grid_elements(const xmlNodePtr coupling);
-
-static int get_number_of_couple_elements(const xmlNodePtr coupling_node);
+static size_t get_number_of_grid_elements(const xmlNodePtr coupling);
 
 static xmlNodePtr get_child_element_by_id_attribute(
       const xmlNodePtr parent_node, const int id_value);
@@ -283,8 +284,8 @@ static xmlNodePtr get_transient_couple_node(
       const int transient_couple_index);
 
 static xmlNodePtr get_interpolation_node(
-      struct config_xml * config, const int couple_index,
-      const int transient_couple_index, const int interpolation_index);
+      struct config_xml * config, size_t couple_index,
+      size_t transient_couple_index, size_t interpolation_index);
 
 static xmlNodePtr nth_node(xmlNodePtr parent_node, int n);
 
@@ -292,94 +293,256 @@ static xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n);
 
 static xmlNodePtr get_node_by_name(xmlNodePtr parent_node, const char * name);
 
-static int get_number_of_elements_of_name(xmlNodePtr parent_node,
-      const char * name);
-
-static enum Yac_xml_time_operation operation_enum_from_string(
-      const char * operation_str);
-
-static enum Yac_xml_time_unit time_unit_enum_from_string(
-    const char * time_unit_str);
-
 static enum Yac_xml_calendar calendar_enum_from_string(
     const char * calendar_str);
 
 static int is_numeric(const char * s);
 
-//* init and destroy **********************************************************/
+/******************************************************************************/
 
-struct config_xml * yac_config_xml_new(
-   const char * xml_filename, const char * schema_filename) {
+static void delete_xml(struct yac_couple_config * couple_config);
+static size_t get_num_couples_xml(struct yac_couple_config * couple_config);
+static size_t get_num_couple_transients_xml(
+  struct yac_couple_config * couple_config, size_t couple_idx);
+static void get_couple_component_ids_xml(
+  struct yac_couple_config * couple_config, size_t couple_idx,
+  int couple_component_ids[2]);
+static int component_name_is_valid_xml(
+  struct yac_couple_config * couple_config, char const * component_name);
+static size_t get_num_components_xml(struct yac_couple_config * couple_config);
+static int get_component_id_xml(
+    struct yac_couple_config * couple_config, size_t component_index);
+static const char * get_component_name_xml(
+   struct yac_couple_config * couple_config, size_t component_index);
+static const char * get_component_name_by_id_xml(
+   struct yac_couple_config * couple_config, int component_id);
+static int get_component_id_by_name_xml(
+    struct yac_couple_config * couple_config, char const * component_name);
+static struct yac_interp_stack_config get_interp_stack_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static void get_transient_grid_names_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx,
+  char const ** src_grid_name, char const ** tgt_grid_name);
+static size_t get_transient_collection_size_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static void get_transient_component_ids_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx,
+  int * src_component_id, int * tgt_component_id);
+static char const * get_transient_name_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static int mapping_on_source_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static enum yac_time_unit_type get_timestep_unit_xml(
+  struct yac_couple_config * couple_conig);
+static char const * get_coupling_period_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static void get_source_timestep_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx, char const ** timestep, int * lag);
+static void get_target_timestep_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx, char const ** timestep, int * lag);
+static enum yac_reduction_type get_coupling_period_operation_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static void set_datetime_xml(
+  struct yac_couple_config * couple_config,
+  char const * start, char const * end);
+static char const * get_start_datetime_xml(
+  struct yac_couple_config * couple_config);
+static char const * get_end_datetime_xml(
+  struct yac_couple_config * couple_config);
+static int get_grid_id_by_name_xml(
+  struct yac_couple_config * couple_config, char const * grid_name);
+static int enforce_write_weight_file_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static char const * get_weight_file_name_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx);
+static int redirect_stdout_xml(struct yac_couple_config * couple_config);
+static int contains_grid_name_xml(
+  struct yac_couple_config * couple_config, char const * grid_name);
+static int get_transient_id_by_transient_name_xml(
+  struct yac_couple_config * couple_config, char const * transient_name);
+static int transient_config_is_valid_xml(
+  struct yac_couple_config * couple_config,
+  int component_id, int grid_id, int transient_id);
 
-   struct config_xml * config = xmalloc(1 * sizeof(*config));
+static struct yac_couple_config_vtable
+  couple_config_xml_vtable = {
+    .delete = delete_xml,
+    .get_num_couples = get_num_couples_xml,
+    .get_num_couple_transients = get_num_couple_transients_xml,
+    .get_couple_component_ids = get_couple_component_ids_xml,
+    .component_name_is_valid = component_name_is_valid_xml,
+    .get_num_components = get_num_components_xml,
+    .get_component_id = get_component_id_xml,
+    .get_component_name = get_component_name_xml,
+    .get_component_name_by_id = get_component_name_by_id_xml,
+    .get_component_id_by_name = get_component_id_by_name_xml,
+    .get_interp_stack = get_interp_stack_xml,
+    .get_transient_grid_names = get_transient_grid_names_xml,
+    .get_transient_collection_size = get_transient_collection_size_xml,
+    .get_transient_component_ids = get_transient_component_ids_xml,
+    .get_transient_name = get_transient_name_xml,
+    .mapping_on_source = mapping_on_source_xml,
+    .get_timestep_unit = get_timestep_unit_xml,
+    .get_coupling_period = get_coupling_period_xml,
+    .get_source_timestep = get_source_timestep_xml,
+    .get_target_timestep = get_target_timestep_xml,
+    .get_coupling_period_operation = get_coupling_period_operation_xml,
+    .set_datetime = set_datetime_xml,
+    .get_start_datetime = get_start_datetime_xml,
+    .get_end_datetime = get_end_datetime_xml,
+    .get_grid_id_by_name = get_grid_id_by_name_xml,
+    .enforce_write_weight_file = enforce_write_weight_file_xml,
+    .get_weight_file_name = get_weight_file_name_xml,
+    .redirect_stdout = redirect_stdout_xml,
+    .contains_grid_name = contains_grid_name_xml,
+    .get_transient_id_by_transient_name =
+      get_transient_id_by_transient_name_xml,
+    .transient_config_is_valid = transient_config_is_valid_xml
+  };
 
-   // error if file does not exist
-   if (!file_exists(xml_filename)) {
-      char message[100];
-      snprintf(message, sizeof(message), FILE_NOT_FOUND, xml_filename);
-      yac_internal_abort_message(message, __FILE__, __LINE__);
+struct config_xml {
+
+  struct yac_couple_config_vtable * vtable;
+
+  //! holds the document tree
+  xmlDocPtr document;
+
+  //! holds the root element
+  xmlNodePtr coupling;
+
+  size_t no_of_components;
+  size_t no_of_transients;
+  size_t no_of_grids;
+  size_t no_of_couples;
+  size_t * no_of_transient_couples;
+
+  char job_start_datetime[MAX_CALENDAR_STR_LEN];
+  char job_end_datetime[MAX_CALENDAR_STR_LEN];
+};
+
+static size_t get_number_of_elements_of_name(
+  xmlNodePtr parent_node, const char * name) {
+   xmlNodePtr child = parent_node->children;
+   int n = 0;
+   while (child) {
+      if (!xmlStrcmp(child->name, (const xmlChar *) name)) {
+         ++n;
+      }
+      child = child->next;
    }
-
-   // parse the XML file
-   config->document = xmlReadFile(xml_filename, UTF8, 0);
-
-   // error if parsing was not successful
-   if (config->document == NULL) {
-      char message[100];
-      snprintf(message, sizeof(message), FILE_NOT_PARSED, xml_filename);
-      yac_internal_abort_message(message, __FILE__, __LINE__);
-   }
-
-   // validate XML against schema
-   if (!is_valid(config->document, schema_filename)) {
-      char message[100];
-      snprintf(message, sizeof(message), XML_NOT_VALIDATING);
-      yac_internal_abort_message(message, __FILE__, __LINE__);
-   }
-#ifdef YAC_VERBOSE_XML
-   else
-   fprintf(stdout, "XML %s validates against schema.\n", xml_filename);
-#endif
-
-   // initialize types
-   config->coupling = xmlDocGetRootElement(config->document);
-
-   // error if file was empty
-   if (config->coupling == NULL) {
-      char message[100];
-      snprintf(message, sizeof(message), FILE_EMPTY, xml_filename);
-      yac_internal_abort_message(message, __FILE__, __LINE__);
-   }
-
-   // init values
-   config->no_of_components =
-      get_number_of_component_elements(config->coupling);
-   config->no_of_transients =
-      get_number_of_transient_elements(config->coupling);
-   config->no_of_grids =
-      get_number_of_grid_elements(config->coupling);
-   config->no_of_couples =
-      get_number_of_couple_elements(config->coupling);
-   config->no_of_transient_couples =
-      xmalloc((size_t)(config->no_of_couples) * sizeof(int));
-   for (int i = 0; i < config->no_of_couples; ++i)
-     config->no_of_transient_couples[i] =
-       get_number_of_elements_of_name(
-          get_couple_node(config, i), TRANSIENT_COUPLE);
-
-#ifdef YAC_VERBOSE_XML
-   fprintf(stdout, "XML parsed, contains %d components and %d couples. \n",
-           config->no_of_components, config->no_of_couples);
-#endif
-
-   // destroy parser
-   xmlCleanupParser();
-
-   return config;
+   return (size_t)n;
 }
 
-void yac_xml_free_xml_string(const char * string) {
-   xmlFree((void *) string);
+//* init and destroy **********************************************************/
+
+static const char * get_start_date(struct config_xml * config) {
+  xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
+  xmlNodePtr start_date_node = get_node_by_name(dates_node, START_DATE);
+  char * start_date = (char *) start_date_node->children->content;
+  return start_date;
+}
+
+static const char * get_end_date(struct config_xml * config) {
+  xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
+  xmlNodePtr end_date_node = get_node_by_name(dates_node, END_DATE);
+  char * end_date = (char *) end_date_node->children->content;
+  return end_date;
+}
+
+struct yac_couple_config * yac_couple_config_xml_new(
+  const char * xml_filename, const char * schema_filename) {
+
+  struct config_xml * config = xmalloc(1 * sizeof(*config));
+
+  config->vtable = &couple_config_xml_vtable;
+
+  // error if file does not exist
+  if (!file_exists(xml_filename)) {
+    char message[100];
+    snprintf(message, sizeof(message), FILE_NOT_FOUND, xml_filename);
+    yac_internal_abort_message(message, __FILE__, __LINE__);
+  }
+
+  // parse the XML file
+  config->document = xmlReadFile(xml_filename, UTF8, 0);
+
+  // error if parsing was not successful
+  if (config->document == NULL) {
+    char message[100];
+    snprintf(message, sizeof(message), FILE_NOT_PARSED, xml_filename);
+    yac_internal_abort_message(message, __FILE__, __LINE__);
+  }
+
+  // validate XML against schema
+  if (!is_valid(config->document, schema_filename)) {
+    char message[100];
+    snprintf(message, sizeof(message), XML_NOT_VALIDATING);
+    yac_internal_abort_message(message, __FILE__, __LINE__);
+  }
+#ifdef YAC_VERBOSE_XML
+  else
+  fprintf(stdout, "XML %s validates against schema.\n", xml_filename);
+#endif
+
+  // initialize types
+  config->coupling = xmlDocGetRootElement(config->document);
+
+  // error if file was empty
+  if (config->coupling == NULL) {
+    char message[100];
+    snprintf(message, sizeof(message), FILE_EMPTY, xml_filename);
+    yac_internal_abort_message(message, __FILE__, __LINE__);
+  }
+
+  // init values
+  config->no_of_components =
+    get_number_of_elements_of_name(
+      get_node_by_name(config->coupling, COMPONENTS), COMPONENT);
+  config->no_of_transients =
+    get_number_of_transient_elements(config->coupling);
+  config->no_of_grids =
+    get_number_of_grid_elements(config->coupling);
+  config->no_of_couples =
+    get_number_of_elements_of_name(
+      get_node_by_name(config->coupling, COUPLES), COUPLE);
+  config->no_of_transient_couples =
+    xmalloc(
+      config->no_of_couples * sizeof(*(config->no_of_transient_couples)));
+  for (size_t i = 0; i < config->no_of_couples; ++i)
+    config->no_of_transient_couples[i] =
+      get_number_of_elements_of_name(
+        get_couple_node(config, i), TRANSIENT_COUPLE);
+
+#ifdef YAC_VERBOSE_XML
+  fprintf(stdout, "XML parsed, contains %d components and %d couples. \n",
+         (int)(config->no_of_components), (int)(config->no_of_couples));
+#endif
+
+
+
+  /* initialise start- and end dates with setting from xml.
+  * This can be overwritten by calls to yac_cdef_datetime.
+  */
+
+  strcpy(config->job_start_datetime, get_start_date(config));
+  strcpy(config->job_end_datetime, get_end_date(config));
+
+  // destroy parser
+  xmlCleanupParser();
+
+  return (struct yac_couple_config *)config;
 }
 
 void yac_xml_free_xml_component(yac_xml_component * component) {
@@ -406,12 +569,13 @@ void yac_xml_free_xml_grids(yac_xml_grid * grids, const int n) {
    free(grids);
 }
 
-void yac_config_xml_delete(struct config_xml * config) {
+static void delete_xml(struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
 
    if (config == NULL)
       yac_internal_abort_message(
-         "ERROR(yac_config_xml_delete): invalid config",
-         __FILE__, __LINE__);
+         "ERROR(delete_xml): invalid config", __FILE__, __LINE__);
 
    if (config->document != NULL) xmlFreeDoc(config->document);
    free(config->no_of_transient_couples);
@@ -422,45 +586,69 @@ void yac_config_xml_delete(struct config_xml * config) {
 #endif
 }
 
-//* interface functions for \<components\> ************************************/
+/******************************************************************************/
 
-int yac_xml_get_number_of_components(struct config_xml * config) {
-   return config->no_of_components;
+
+static size_t get_num_couples_xml(struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  return config->no_of_couples;
 }
 
-int yac_xml_redirect_stdout(struct config_xml * config) {
 
-  xmlNodePtr redirect_node = get_node_by_name(config->coupling, REDIRECT);
+static size_t get_num_couple_transients_xml(
+  struct yac_couple_config * couple_config, size_t couple_idx) {
 
-  int redirect = 0;
+  struct config_xml * config = (struct config_xml *)couple_config;
 
-  if (redirect_node == NULL) return 0;
+  check_couple_parameter(config, couple_idx, __LINE__);
 
-  char * value;
-
-  value = (char *) xmlGetProp(redirect_node,
-          (const xmlChar *) REDIRECT_STDOUT);
-
-  redirect = !xmlStrcmp((const xmlChar *)value, (const xmlChar *) TRUE_STR);
-
-  if (redirect) {
-
-    xmlFree(value);
-
-    value = (char *) xmlGetProp(redirect_node,
-            (const xmlChar *) REDIRECT_OF_ROOT);
-
-    // increment only if redirect of all processes is requested
-    redirect += !xmlStrcmp((const xmlChar *)value, (const xmlChar *) FALSE_STR);
-  }
-
-  xmlFree(value);
-
-  return redirect;
+  return config->no_of_transient_couples[couple_idx];
 }
 
-int yac_xml_component_name_exists_in_xml(
-   struct config_xml * config, const char * component_name) {
+static int get_node_attribute_int(
+  xmlNodePtr node, xmlChar const * attribute_name, int line) {
+
+  char const * attribute_value =
+    (char const *)xmlGetProp(node, attribute_name);
+
+  check_numeric_value(attribute_value, __LINE__);
+  int attribute_value_int = atoi(attribute_value);
+  xmlFree((void*)attribute_value);
+  return attribute_value_int;
+}
+
+static void get_couple_component_ids(
+  struct config_xml * config, size_t couple_idx,
+  int * first_component_id, int * second_component_id) {
+
+  xmlNodePtr couple_node = get_couple_node(config, couple_idx);
+
+  *first_component_id =
+    get_node_attribute_int(
+      get_node_by_name(couple_node, COMPONENT1),
+      (const xmlChar *)COMPONENT_ID, __LINE__);
+  *second_component_id =
+    get_node_attribute_int(
+      get_node_by_name(couple_node, COMPONENT2),
+      (const xmlChar *)COMPONENT_ID, __LINE__);
+}
+
+static void get_couple_component_ids_xml(
+  struct yac_couple_config * couple_config, size_t couple_idx,
+  int couple_component_ids[2]) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  get_couple_component_ids(
+    config, couple_idx, &(couple_component_ids[0]), &(couple_component_ids[1]));
+}
+
+static int component_name_is_valid_xml(
+  struct yac_couple_config * couple_config, char const * component_name) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
 
    // input string well-formed?
    if (component_name == NULL) {
@@ -491,6 +679,1219 @@ int yac_xml_component_name_exists_in_xml(
    return 0;
 }
 
+
+static size_t get_num_components_xml(struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  return config->no_of_components;
+}
+
+static int get_component_id_xml(
+  struct yac_couple_config * couple_config, size_t component_index) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_component_parameter(config, component_index, __LINE__);
+
+  return
+    get_node_attribute_int(
+      get_component_node(config, component_index),
+      (xmlChar const *)ID, __LINE__);
+}
+
+static const char * get_component_name_xml(
+   struct yac_couple_config * couple_config, size_t component_index) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_component_parameter(config, component_index, __LINE__);
+
+  xmlNodePtr component_node = get_component_node(config, component_index);
+  xmlNodePtr name_node = get_node_by_name(component_node, NAME);
+  return (const char *) name_node->children->content;
+}
+
+static const char * get_component_name_by_id_xml(
+   struct yac_couple_config * couple_config, int component_id) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
+  xmlNodePtr component_node =
+    get_child_element_by_id_attribute(components_node, component_id);
+  check_component_id(component_node, component_id, __LINE__);
+  xmlNodePtr name_node = get_node_by_name(component_node, NAME);
+  return (const char *) name_node->children->content;
+}
+
+static int get_component_id_by_name_xml(
+  struct yac_couple_config * couple_config, char const * component_name) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_string(component_name, __LINE__);
+
+  xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
+  xmlNodePtr children = components_node->children;
+  char * id_value = NULL;
+  while (children) {
+    if (!xmlStrcmp(children->name, (const xmlChar *) COMPONENT)) {
+      xmlNodePtr name_node = get_node_by_name(children, NAME);
+      if (!xmlStrcmp(name_node->children->content,
+            (const xmlChar *) component_name)) {
+        id_value = (char *) xmlGetProp(children, (const xmlChar *) ID);
+        break;
+      }
+    }
+    children = children->next;
+  }
+  if (id_value == NULL) return -1;
+
+  check_numeric_value(id_value, __LINE__);
+  int ret = atoi(id_value);
+  xmlFree(id_value);
+  return ret;
+}
+
+static size_t get_number_of_interpolations(
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index) {
+   check_couple_parameters(
+      config, couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node =
+      get_transient_couple_node(
+         config, couple_index, transient_couple_index);
+   xmlNodePtr interpolation_requirements_node =
+      get_node_by_name( transient_couple_node, INTERPOLATION_REQUIREMENTS);
+   return
+     get_number_of_elements_of_name(
+       interpolation_requirements_node, INTERPOLATION);
+}
+
+static enum yac_interpolation_list get_interpolation_method(
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, size_t interpolation_index) {
+   check_couple_parameters(
+      config, couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr interpolation_node =
+      get_interpolation_node(
+         config, couple_index, transient_couple_index, interpolation_index);
+   char * method_value = (char *) xmlGetProp(interpolation_node,
+         (const xmlChar *) METHOD);
+   char * interpolation_method = yac_verified_interpolation(method_value);
+   xmlFree(method_value);
+   return yac_interpolation_enum_from_string(interpolation_method);
+}
+
+static int interpolation_has_parameter(
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, size_t interpolation_index,
+   const char * parameter) {
+   check_couple_parameters(
+      config, couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr interpolation_node =
+      get_interpolation_node(
+         config, couple_index, transient_couple_index, interpolation_index);
+   xmlChar * attr = xmlGetProp(interpolation_node, (const xmlChar *) parameter);
+   if (attr != NULL) {
+      xmlFree(attr);
+      return 1; // has parameter
+   }
+   return 0; // does not have parameter
+}
+
+static const char * get_interpolation_parameter_value_string(
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, size_t interpolation_index,
+   const char * parameter) {
+   check_couple_parameters(
+      config, couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr interpolation_node =
+      get_interpolation_node(
+         config, couple_index, transient_couple_index, interpolation_index);
+   xmlChar * attr = xmlGetProp(interpolation_node, (const xmlChar *) parameter);
+   if (attr == NULL) {
+      char message[100];
+      snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, parameter);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
+   }
+
+   return (const char *) attr;
+}
+
+static int get_interpolation_parameter_value_int(
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, size_t interpolation_index,
+   const char * parameter) {
+   const char * value =
+      get_interpolation_parameter_value_string(
+         config, couple_index, transient_couple_index,
+         interpolation_index, parameter);
+   check_numeric_value(value, __LINE__);
+   int result = atoi(value);
+   xmlFree((void*)value);
+   return result;
+}
+
+static double get_interpolation_parameter_value_double(
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, size_t interpolation_index,
+   const char * parameter) {
+   const char * value =
+      get_interpolation_parameter_value_string(
+         config, couple_index, transient_couple_index,
+         interpolation_index, parameter);
+   check_numeric_value(value, __LINE__);
+   double result = atof(value);
+   xmlFree((void*)value);
+   return result;
+}
+
+static int bool_str_2_int(const char * bool_str) {
+
+  int ret;
+
+  if (!strcmp(bool_str, "true") ||
+      !strcmp(bool_str, "True") ||
+      !strcmp(bool_str, "TRUE")) {
+
+    ret = 1;
+  } else {
+    ret = 0;
+    if (!(!strcmp(bool_str, "false") ||
+          !strcmp(bool_str, "False") ||
+          !strcmp(bool_str, "FALSE")))
+      yac_internal_abort_message(
+        "ERROR(bool_str_2_int): invalid value boolean string",
+        __FILE__, __LINE__);
+  }
+  return ret;
+}
+
+static struct yac_interp_stack_config get_interp_stack_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  struct yac_interp_stack_config interp_stack;
+
+  interp_stack.size =
+    get_number_of_interpolations(config, couple_idx, transient_idx);
+  interp_stack.config =
+    xcalloc(interp_stack.size, sizeof(*(interp_stack.config)));
+
+  for (size_t i = 0; i < interp_stack.size; ++i) {
+
+    interp_stack.config[i].general.type =
+      get_interpolation_method(config, couple_idx, transient_idx, i);
+
+    if (interp_stack.config[i].general.type == UNDEFINED)
+      yac_internal_abort_message(
+        "ERROR(get_interp_stack_xml): unsupported or "
+        "undefined interpolation in xml file!", __FILE__, __LINE__ );
+
+    switch ((int)(interp_stack.config[i].general.type)) {
+
+      case (AVERAGE): {
+
+        int partial_cov = 0;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "partial_coverage")) {
+
+          const char * partial_cov_str =
+            get_interpolation_parameter_value_string(
+              config, couple_idx, transient_idx, i, "partial_coverage");
+          partial_cov = bool_str_2_int(partial_cov_str);
+          xmlFree((void*)partial_cov_str);
+        }
+
+        enum yac_interp_avg_weight_type reduction_type = AVG;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "weighted")) {
+
+            const char * weighted_str =
+              get_interpolation_parameter_value_string(
+                config, couple_idx, transient_idx, i, "weighted");
+
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+
+                reduction_type = DIST;
+
+            } else if (!strcmp(weighted_str, "arithmetic_average") ||
+                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
+
+                reduction_type = AVG;
+
+            } else if (!strcmp(weighted_str, "barycentric_coordinate") ||
+                       !strcmp(weighted_str, "BARYCENTRIC_COORDINATE")) {
+
+                reduction_type = BARY;
+            } else {
+
+              yac_internal_abort_message(
+                "ERROR(get_interp_stack_xml): "
+                "invalid \"weighted\" value for n-nearest_neighbor",
+                __FILE__, __LINE__);
+            }
+
+            xmlFree((void*)weighted_str);
+        }
+
+        interp_stack.config[i].average.partial_coverage = partial_cov;
+        interp_stack.config[i].average.reduction_type = reduction_type;
+        break;
+      }
+      case (N_NEAREST_NEIGHBOR): {
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "n") == 0)
+          yac_internal_abort_message(
+            "ERROR(get_interp_stack_xml):  N_NEAREST_NEIGHBOR requires n!",
+            __FILE__, __LINE__ );
+
+        int nn =
+          get_interpolation_parameter_value_int(
+            config, couple_idx, transient_idx, i, "n" );
+
+        enum yac_interp_nnn_weight_type reduction_type = NNN_AVG;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "weighted")) {
+
+            const char * weighted_str =
+              get_interpolation_parameter_value_string(
+                config, couple_idx, transient_idx, i, "weighted");
+
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+
+                reduction_type = NNN_DIST;
+
+            } else if (!strcmp(weighted_str, "gauss_weighted") ||
+                       !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
+
+                reduction_type = NNN_GAUSS;
+
+            } else if (!strcmp(weighted_str, "arithmetic_average") ||
+                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
+
+                reduction_type = NNN_AVG;
+            } else {
+
+              yac_internal_abort_message(
+                "ERROR(get_interp_stack_xml): "
+                "invalid \"weighted\" value for n-nearest_neighbor",
+                __FILE__, __LINE__);
+            }
+
+            xmlFree((void*)weighted_str);
+        }
+
+        double gauss_scale = -1;
+
+        if (reduction_type == NNN_GAUSS) {
+          if (interpolation_has_parameter(
+                config, couple_idx, transient_idx, i, "gauss_scale")) {
+
+
+          gauss_scale =
+            get_interpolation_parameter_value_double(
+              config, couple_idx, transient_idx, i, "gauss_scale");
+          } else {
+            gauss_scale = YAC_DEFAULT_GAUSS_SCALE;
+          }
+        }
+
+        interp_stack.config[i].
+          n_nearest_neighbor.config.data.gauss_scale = gauss_scale;
+        interp_stack.config[i].
+          n_nearest_neighbor.config.n = (size_t)nn;
+        interp_stack.config[i].
+          n_nearest_neighbor.config.type = reduction_type;
+        break;
+      }
+      case (CONSERVATIVE): {
+        int order = 1;
+        int enforced_conserv = 0;
+        int partial_coverage = 0;
+        enum yac_interp_method_conserv_normalisation
+          normalisation = CONSERV_DESTAREA;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "order" ) == 1)
+           order =
+             get_interpolation_parameter_value_int(
+               config, couple_idx, transient_idx, i, "order");
+
+        if ((order != 1) && (order != 2))
+          yac_internal_abort_message(
+            "ERROR(get_interp_stack_xml): invalid value for conservative "
+            "remapping XML parameter order", __FILE__, __LINE__);
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "enforced_conservation")) {
+          const char * enforced_conserv_str =
+            get_interpolation_parameter_value_string(
+              config, couple_idx, transient_idx, i, "enforced_conservation");
+          if (!strcmp(enforced_conserv_str, "true") ||
+              !strcmp(enforced_conserv_str, "True") ||
+              !strcmp(enforced_conserv_str, "TRUE")) {
+
+            enforced_conserv = 1;
+          } else if (!(!strcmp(enforced_conserv_str, "false") ||
+                       !strcmp(enforced_conserv_str, "False") ||
+                       !strcmp(enforced_conserv_str, "FALSE"))) {
+
+            yac_internal_abort_message(
+              "ERROR(get_interp_stack_xml): invalid value for conservative "
+              "remapping XML parameter enforced_conservation",
+              __FILE__, __LINE__);
+          }
+
+          xmlFree((void*)enforced_conserv_str);
+        }
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "partial_coverage")) {
+
+          const char * partial_cov_str =
+            get_interpolation_parameter_value_string(
+              config, couple_idx, transient_idx, i, "partial_coverage");
+
+          if (!strcmp(partial_cov_str, "true") ||
+              !strcmp(partial_cov_str, "True") ||
+              !strcmp(partial_cov_str, "TRUE")) {
+
+            partial_coverage = 1;
+          } else if (!(!strcmp(partial_cov_str, "false") ||
+                       !strcmp(partial_cov_str, "False") ||
+                       !strcmp(partial_cov_str, "FALSE"))) {
+
+            yac_internal_abort_message(
+              "ERROR(get_interp_stack_xml): invalid value for conservative "
+              "remapping XML parameter partial_coverage", __FILE__, __LINE__);
+          }
+
+          xmlFree((void*)partial_cov_str);
+        }
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "normalisation")) {
+
+          const char * normalisation_str =
+            get_interpolation_parameter_value_string(
+              config, couple_idx, transient_idx, i, "normalisation");
+
+          if (!strcmp(normalisation_str, "fracarea") ||
+              !strcmp(normalisation_str, "FRACAREA")) {
+
+            normalisation = CONSERV_FRACAREA;
+
+          } else if (!(!strcmp(normalisation_str, "destarea") ||
+                       !strcmp(normalisation_str, "DESTAREA"))) {
+
+            normalisation = CONSERV_DESTAREA;
+
+          }
+
+          xmlFree((void*)normalisation_str);
+        }
+
+        interp_stack.config[i]
+          .conservative.order = order;
+        interp_stack.config[i]
+          .conservative.enforced_conserv = enforced_conserv;
+        interp_stack.config[i]
+          .conservative.partial_coverage = partial_coverage;
+        interp_stack.config[i]
+          .conservative.normalisation = normalisation;
+        break;
+      }
+      case (SOURCE_TO_TARGET_MAP):
+      {
+
+        double spread_distance;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "spread_distance")) {
+
+            spread_distance =
+              get_interpolation_parameter_value_double(
+                config, couple_idx, transient_idx, i, "spread_distance");
+
+            if ((spread_distance < 0.0) || (spread_distance > 90.0))
+              yac_internal_abort_message(
+                "ERROR(get_interp_stack_xml): invalid spread_distance "
+                "(has to be >= 0 and <= 90", __FILE__, __LINE__);
+
+            spread_distance *= YAC_RAD;
+
+        } else {
+            spread_distance = YAC_DEFAULT_SPREAD_DISTANCE;
+        }
+
+        enum yac_interp_spmap_weight_type weight_type = SPMAP_AVG;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "weighted")) {
+
+            const char * weighted_str =
+              get_interpolation_parameter_value_string(
+                config, couple_idx, transient_idx, i, "weighted");
+
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+
+                weight_type = SPMAP_DIST;
+
+            } else if (!strcmp(weighted_str, "arithmetic_average") ||
+                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
+
+                weight_type = SPMAP_AVG;
+            } else {
+
+              yac_internal_abort_message(
+                "ERROR(get_interp_stack_xml): "
+                "invalid \"weighted\" value for Soure-Point-Mapping",
+                __FILE__, __LINE__);
+            }
+
+            xmlFree((void*)weighted_str);
+        }
+
+        interp_stack.config[i]
+          .spmap.spread_distance = spread_distance;
+        interp_stack.config[i]
+          .spmap.weight_type = weight_type;
+        break;
+      }
+      case (FIXED_VALUE):
+      {
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "user_value" ) == 0)
+          yac_internal_abort_message(
+            "ERROR(get_interp_stack_xml): start_search: FIXED_VALUE "
+            "requires a value defined by the user!", __FILE__, __LINE__);
+
+        interp_stack.config[i].fixed.value =
+          get_interpolation_parameter_value_double(
+            config, couple_idx, transient_idx, i, "user_value" );
+        break;
+      }
+      case (USER_FILE):
+      {
+
+        // get the filename containing the weights
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "filename" ) == 0)
+          yac_internal_abort_message(
+            "ERROR(get_interp_stack_xml): "
+            "USER_FILE requires a filename containing "
+            "weights defined by the user!", __FILE__, __LINE__);
+
+        char const * filename =
+          get_interpolation_parameter_value_string(
+            config, couple_idx, transient_idx, i, "filename" );
+
+        if (strlen(filename) + 1 > MAX_FILE_NAME_LENGTH)
+          yac_internal_abort_message(
+            "ERROR(get_interp_stack_xml): USER_FILE filename is too long!",
+            __FILE__, __LINE__);
+        strcpy(interp_stack.config[i].user_file.filename, filename);
+
+        xmlFree((void*)filename);
+
+        interp_stack.config[i].user_file.io_proc_step = -1;
+
+        char const * src_grid_name, * tgt_grid_name;
+        get_transient_grid_names_xml(
+          couple_config, couple_idx, transient_idx,
+          &src_grid_name, &tgt_grid_name);
+        strcpy(interp_stack.config[i].user_file.src_grid_name, src_grid_name);
+        strcpy(interp_stack.config[i].user_file.tgt_grid_name, tgt_grid_name);
+        xmlFree((void*)src_grid_name);
+        xmlFree((void*)tgt_grid_name);
+
+        break;
+      }
+      case (CHECK):
+      {
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "constructor_key") != 0) {
+
+          char const * constructor_key =
+            get_interpolation_parameter_value_string(
+              config, couple_idx, transient_idx, i, "constructor_key");
+
+          if (strlen(constructor_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
+            yac_internal_abort_message(
+              "ERROR(get_interp_stack_xml): CHECK constructor_key is too long!",
+              __FILE__, __LINE__);
+          strcpy(interp_stack.config[i].
+                   check.constructor_key, constructor_key);
+
+          xmlFree((void*)constructor_key);
+        }
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "do_search_key") != 0) {
+
+          char const * do_search_key =
+            get_interpolation_parameter_value_string(
+              config, couple_idx, transient_idx, i, "do_search_key");
+
+          if (strlen(do_search_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
+            yac_internal_abort_message(
+              "ERROR(get_interp_stack_xml): CHECK do_search_key is too long!",
+              __FILE__, __LINE__);
+          strcpy(interp_stack.config[i].
+                   check.do_search_key, do_search_key);
+
+          xmlFree((void*)do_search_key);
+        }
+
+        break;
+      }
+      case (BERNSTEIN_BEZIER):
+      {
+        break;
+      }
+      case (RADIAL_BASIS_FUNCTION):
+      {
+
+        int nn;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "n")) {
+          nn =
+            get_interpolation_parameter_value_int(
+              config, couple_idx, transient_idx, i, "n" );
+        } else {
+          nn = 9;
+        }
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "rbf_kernel")) {
+
+            const char * weighted_str =
+              get_interpolation_parameter_value_string(
+                config, couple_idx, transient_idx, i, "rbf_kernel");
+
+            if (!strcmp(weighted_str, "gauss_kernel") &&
+                !strcmp(weighted_str, "GAUSS_KERNEL")) {
+
+              yac_internal_abort_message(
+                "ERROR(get_interp_stack_xml): invalid value for RBF XML "
+                "parameter rbf_kernel", __FILE__, __LINE__);
+            }
+
+            xmlFree((void*)weighted_str);
+        }
+
+        double rbf_scale;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "rbf_scale")) {
+
+            rbf_scale =
+              get_interpolation_parameter_value_double(
+                config, couple_idx, transient_idx, i, "rbf_scale");
+        } else {
+            rbf_scale = YAC_DEFAULT_RBF_SCALE;
+        }
+
+        interp_stack.config[i].
+          radial_basis_function.config.data.rbf_scale = rbf_scale;
+        interp_stack.config[i].
+          radial_basis_function.config.n = (size_t)nn;
+        interp_stack.config[i].
+          n_nearest_neighbor.config.type = NNN_RBF;
+        break;
+      }
+      case (CREEP):
+      {
+
+        int creep_distance;
+
+        if (interpolation_has_parameter(
+              config, couple_idx, transient_idx, i, "creep_distance" )) {
+           creep_distance =
+             get_interpolation_parameter_value_int(
+               config, couple_idx, transient_idx, i, "creep_distance" );
+
+        } else {
+            creep_distance = YAC_DEFAULT_CREEP_DISTANCE;
+        }
+
+        interp_stack.config[i].creep.creep_distance = creep_distance;
+        break;
+      }
+      default:
+        yac_internal_abort_message(
+          "ERROR(get_interp_stack_xml): start_search: unknown interpolation!",
+          __FILE__, __LINE__ );
+    };
+  }
+
+  return interp_stack;
+}
+
+static char const * get_grid_name_by_grid_id(
+   struct config_xml * config, int grid_id) {
+   check_grid_id(config, grid_id, __LINE__);
+
+   xmlNodePtr grids_node = get_node_by_name(config->coupling, GRIDS);
+   xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
+         grid_id);
+   return (const char *) xmlGetProp(grid_node, (const xmlChar *) ALIAS_NAME);
+}
+
+static int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+  struct config_xml * config, const int component_id,
+  const int transient_grid_ref_id) {
+
+   xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
+   xmlNodePtr component_node = get_child_element_by_id_attribute(
+         components_node, component_id);
+   check_component_id(component_node, component_id, __LINE__);
+
+   xmlNodePtr transient_grid_refs_node =
+      get_node_by_name(component_node, TRANSIENT_GRID_REFS);
+   xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
+         transient_grid_refs_node, transient_grid_ref_id);
+   check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
+         __LINE__);
+
+   char * id_value = (char *) xmlGetProp(transient_grid_ref_node,
+         (const xmlChar *) GRID_REF);
+   check_numeric_value(id_value, __LINE__);
+   int id = atoi(id_value);
+   xmlFree(id_value);
+   return id;
+}
+
+static char const * get_grid_name_by_transient_grid_ref_id_by_component_id(
+  struct config_xml * config, int component_id, int transient_grid_ref) {
+
+  char const * grid_name =
+    get_grid_name_by_grid_id(
+      config,
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+        config, component_id, transient_grid_ref));
+  if (strlen(grid_name) + 1 > MAX_FILE_NAME_LENGTH)
+    yac_internal_abort_message(
+      "ERROR(get_grid_name_by_transient_grid_ref_id_by_component_id): "
+      "grid name is too long!", __FILE__, __LINE__);
+  return grid_name;
+}
+
+static void get_transient_grid_ref_ids(
+   struct config_xml * config, size_t couple_idx, size_t transient_idx,
+   int * src_transient_grid_ref, int * tgt_transient_grid_ref) {
+   check_couple_parameters(
+      config, couple_idx, transient_idx, __LINE__);
+
+   xmlNodePtr transient_couple_node =
+      get_transient_couple_node(config, couple_idx, transient_idx);
+  *src_transient_grid_ref =
+    get_node_attribute_int(
+      get_node_by_name(transient_couple_node, SOURCE),
+      (xmlChar const *)TRANSIENT_GRID_REF, __LINE__);
+  *tgt_transient_grid_ref =
+    get_node_attribute_int(
+      get_node_by_name(transient_couple_node, TARGET),
+      (xmlChar const *)TRANSIENT_GRID_REF, __LINE__);
+}
+
+static void get_transient_grid_names_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx,
+  char const ** src_grid_name, char const ** tgt_grid_name) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  int src_transient_grid_ref, tgt_transient_grid_ref;
+  get_transient_grid_ref_ids(
+    config, couple_idx, transient_idx,
+    &src_transient_grid_ref, &tgt_transient_grid_ref);
+  int src_comp_id, tgt_comp_id;
+  get_transient_component_ids_xml(
+    couple_config, couple_idx, transient_idx, &src_comp_id, &tgt_comp_id);
+
+  *src_grid_name =
+    get_grid_name_by_transient_grid_ref_id_by_component_id(
+      config, src_comp_id, src_transient_grid_ref);
+
+  *tgt_grid_name =
+    get_grid_name_by_transient_grid_ref_id_by_component_id(
+      config, tgt_comp_id, tgt_transient_grid_ref);
+}
+
+static size_t get_transient_collection_size(
+  struct config_xml * config, int component_id, int transient_grid_ref_id) {
+
+  xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
+  xmlNodePtr component_node = get_child_element_by_id_attribute(
+      components_node, component_id);
+  check_component_id(component_node, component_id, __LINE__);
+
+  xmlNodePtr transient_grid_refs_node =
+     get_node_by_name(component_node, TRANSIENT_GRID_REFS);
+  xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
+      transient_grid_refs_node, transient_grid_ref_id);
+  check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
+      __LINE__);
+
+  return
+    (size_t)get_node_attribute_int(
+      transient_grid_ref_node, (xmlChar const *)COLLECTION_SIZE, __LINE__);
+}
+
+static size_t get_transient_collection_size_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  int src_transient_grid_ref, tgt_transient_grid_ref;
+  get_transient_grid_ref_ids(
+    config, couple_idx, transient_idx,
+    &src_transient_grid_ref, &tgt_transient_grid_ref);
+  int src_comp_id, tgt_comp_id;
+  get_transient_component_ids_xml(
+    couple_config, couple_idx, transient_idx, &src_comp_id, &tgt_comp_id);
+
+  size_t src_collection_size =
+    get_transient_collection_size(
+      config, src_comp_id, src_transient_grid_ref);
+  size_t tgt_collection_size =
+    get_transient_collection_size(
+      config, tgt_comp_id, tgt_transient_grid_ref);
+  if (src_collection_size != tgt_collection_size)
+    yac_internal_abort_message(
+      "ERROR(get_transient_collection_size_xml): collection sizes missmatch "
+      "between source and target component", __FILE__, __LINE__);
+  return src_collection_size;
+}
+
+static void get_transient_component_ids_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx,
+  int * src_component_id, int * tgt_component_id) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  int source_local_id =
+    get_node_attribute_int(
+      get_node_by_name(
+        get_transient_couple_node(config, couple_idx, transient_idx), SOURCE),
+      (const xmlChar *)COMPONENT_REF, __LINE__);
+
+  int global_component_id;
+  switch (source_local_id) {
+  case (1):
+      get_couple_component_ids(
+        config, couple_idx, src_component_id, tgt_component_id);
+      break;
+  case (2):
+      get_couple_component_ids(
+        config, couple_idx, tgt_component_id, src_component_id);
+      break;
+  default:
+      error_message_invalid_component_reference_value(__LINE__);
+      *src_component_id = -1;
+      *tgt_component_id = -1;
+      break;
+  }
+}
+
+static char const * get_transient_name_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  int transient_id =
+    get_transient_couple_attribute_value(
+      config, couple_idx, transient_idx, TRANSIENT_ID);
+
+  xmlNodePtr transients_node = get_node_by_name(config->coupling, TRANSIENTS);
+  xmlNodePtr transient_node =
+    get_child_element_by_id_attribute(transients_node, transient_id);
+  char const * temp_transient_name =
+    (const char *)xmlGetProp(
+      transient_node, (const xmlChar *) TRANSIENT_STANDARD_NAME);
+  size_t len = strlen(temp_transient_name) + 1;
+  char * transient_name = xmalloc(len);
+  strncpy(transient_name, temp_transient_name, len);
+  xmlFree((void*)temp_transient_name);
+  return transient_name;
+}
+
+static int mapping_on_source_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  xmlNodePtr mapping_on_source_node =
+    get_node_by_name(
+      get_transient_couple_node(
+        config, couple_idx, transient_idx), MAPPING_ON_SOURCE);
+
+  return
+    ((mapping_on_source_node == NULL) ||
+     !xmlStrcmp(
+       mapping_on_source_node->children->content, (const xmlChar *) TRUE_STR));
+}
+
+static enum yac_time_unit_type get_timestep_unit_xml(
+  struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  xmlNodePtr timestep_unit_node =
+    get_node_by_name(config->coupling, TIMESTEP_UNIT);
+  char * timestep_unit_str = (char *) timestep_unit_node->children->content;
+
+   if      (!strcmp(timestep_unit_str, MILLISECOND_STR)) return C_MILLISECOND;
+   else if (!strcmp(timestep_unit_str, SECOND_STR))      return C_SECOND;
+   else if (!strcmp(timestep_unit_str, MINUTE_STR))      return C_MINUTE;
+   else if (!strcmp(timestep_unit_str, HOUR_STR))        return C_HOUR;
+   else if (!strcmp(timestep_unit_str, DAY_STR))         return C_DAY;
+   else if (!strcmp(timestep_unit_str, MONTH_STR))       return C_MONTH;
+   else if (!strcmp(timestep_unit_str, YEAR_STR))        return C_YEAR;
+   else if (!strcmp(timestep_unit_str, ISO_FORMAT_STR))  return C_ISO_FORMAT;
+
+  char message[128];
+  snprintf(
+    message, sizeof(message), "Unsupported time unit '%s'.",
+    timestep_unit_str);
+  yac_internal_abort_message(message, __FILE__, __LINE__);
+  return 0;
+}
+
+static char const * get_coupling_period_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  xmlNodePtr coupling_period_node =
+    get_node_by_name(
+      get_node_by_name(
+        get_transient_couple_node(config, couple_idx, transient_idx),
+        TIMESTEP),
+      COUPLING_PERIOD);
+  char const * value = (char const *)coupling_period_node->children->content;
+
+  if (value == NULL)
+    yac_internal_abort_message(
+      "ERROR(get_coupling_period_xml): no coupling period", __FILE__, __LINE__);
+  return value;
+}
+
+static void get_timestep(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx, char const ** timestep, int * lag,
+  char const * WHOSE, char const * WHOSE_TIMELAG) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  xmlNodePtr transient_couple_node =
+    get_transient_couple_node(config, couple_idx, transient_idx);
+  xmlNodePtr timestep_node =
+    get_node_by_name(transient_couple_node, TIMESTEP);
+  xmlNodePtr whose_node = get_node_by_name(timestep_node, WHOSE);
+  *timestep = (char *)whose_node->children->content;
+
+  xmlNodePtr lag_node = get_node_by_name(timestep_node, WHOSE_TIMELAG);
+  char * lag_value = (char *) lag_node->children->content;
+  check_numeric_value(lag_value, __LINE__);
+  *lag = atoi(lag_value);
+}
+
+static void get_source_timestep_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx, char const ** timestep, int * lag) {
+
+  get_timestep(
+    couple_config, couple_idx, transient_idx, timestep, lag,
+    SOURCE, SOURCE_TIMELAG);
+}
+
+static void get_target_timestep_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx, char const ** timestep, int * lag) {
+
+  get_timestep(
+    couple_config, couple_idx, transient_idx, timestep, lag,
+    TARGET, TARGET_TIMELAG);
+}
+
+static enum yac_reduction_type get_coupling_period_operation_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  xmlNodePtr transient_couple_node =
+    get_transient_couple_node(config, couple_idx, transient_idx);
+  xmlNodePtr timestep_node =
+    get_node_by_name(transient_couple_node, TIMESTEP);
+  xmlNodePtr coupling_period_node =
+    get_node_by_name(timestep_node, COUPLING_PERIOD);
+  char * operation_str =
+    (char *)xmlGetProp(coupling_period_node, (const xmlChar *) OPERATION);
+  enum yac_reduction_type reduction_type;
+
+  if      (!strcmp(operation_str, ACCUMULATE_STR)) reduction_type = ACCUMULATE;
+  else if (!strcmp(operation_str, AVERAGE_STR))    reduction_type = TIME_AVERAGE;
+  else                                             reduction_type = INSTANT;
+  xmlFree((void*)operation_str);
+  return reduction_type;
+}
+
+static void set_datetime_xml(
+  struct yac_couple_config * couple_config,
+  char const * start, char const * end) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  if ( start == NULL || strlen(start) == 0 )
+      strcpy (config->job_start_datetime, get_start_date(config));
+  else strcpy (config->job_start_datetime, start);
+
+  if ( end == NULL || strlen(end) == 0 )
+       strcpy (config->job_end_datetime, get_end_date(config));
+  else strcpy (config->job_end_datetime, end );
+}
+
+static char const * get_start_datetime_xml(
+  struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  return config->job_start_datetime;
+}
+
+static char const * get_end_datetime_xml(
+  struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  return config->job_end_datetime;
+}
+
+static int get_grid_id_by_name_xml(
+  struct yac_couple_config * couple_config, char const * grid_name) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_string(grid_name, __LINE__);
+
+  xmlNodePtr grids_node = get_node_by_name(config->coupling, GRIDS);
+  xmlNodePtr children = grids_node->children;
+  char * id_value = NULL;
+  while (children) {
+    if (!xmlStrcmp(children->name, (const xmlChar *) GRID)) {
+      char * child_grid_name =
+        (char *) xmlGetProp(children, (const xmlChar *) ALIAS_NAME);
+      if (!xmlStrcmp((const xmlChar *)child_grid_name,
+                     (const xmlChar *) grid_name)) {
+        id_value = (char *) xmlGetProp(children, (const xmlChar *) ID);
+        xmlFree(child_grid_name);
+        break;
+      }
+      xmlFree(child_grid_name);
+    }
+    children = children->next;
+  }
+  if (id_value == NULL) {
+    yac_internal_abort_message(
+      "ERROR(get_grid_id_by_name_xml): invalid grid name", __FILE__, __LINE__);
+    return -1;
+  }
+
+  check_numeric_value(id_value, __LINE__);
+  int ret = atoi(id_value);
+  xmlFree(id_value);
+  return ret;
+}
+
+static int enforce_write_weight_file_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  xmlNodePtr transient_couple_node =
+    get_transient_couple_node(config, couple_idx, transient_idx);
+  xmlNodePtr enforce_write_weight_file_node =
+    get_node_by_name(transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
+
+  return
+    !xmlStrcmp(
+       enforce_write_weight_file_node->children->content,
+       (const xmlChar *)TRUE_STR);
+}
+
+static char const * get_weight_file_name_xml(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_idx) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_couple_parameters(config, couple_idx, transient_idx, __LINE__);
+
+  xmlNodePtr transient_couple_node =
+    get_transient_couple_node(config, couple_idx, transient_idx);
+  xmlNodePtr enforce_write_weight_file_node =
+    get_node_by_name(transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
+  xmlChar * attr =
+    xmlGetProp(enforce_write_weight_file_node, (const xmlChar *) "filename");
+  if (attr == NULL) {
+    char message[100];
+    snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, "filename");
+    yac_internal_abort_message(message, __FILE__, __LINE__);
+  }
+
+  return (const char *) attr;
+}
+
+static int redirect_stdout_xml(struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  xmlNodePtr redirect_node = get_node_by_name(config->coupling, REDIRECT);
+
+  if (redirect_node == NULL) return 0;
+
+  char * value =
+    (char *) xmlGetProp(redirect_node, (const xmlChar *)REDIRECT_STDOUT);
+
+  int redirect = !xmlStrcmp((const xmlChar *)value, (const xmlChar *)TRUE_STR);
+
+  if (redirect) {
+
+    xmlFree(value);
+
+    value =
+      (char *) xmlGetProp(redirect_node, (const xmlChar *)REDIRECT_OF_ROOT);
+
+    // increment only if redirect of all processes is requested
+    redirect += !xmlStrcmp((const xmlChar *)value, (const xmlChar *)FALSE_STR);
+  }
+
+  xmlFree(value);
+
+  return redirect;
+}
+
+static int contains_grid_name_xml(
+  struct yac_couple_config * couple_config, char const * grid_name) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  // input string well-formed?
+  if ((grid_name == NULL) || (strcmp(grid_name, "") == 0)) return 0;
+
+  // get xml element with given grid name
+  xmlNodePtr grids_node = get_node_by_name(config->coupling, GRIDS);
+  xmlNodePtr grid_node =
+    get_child_element_by_attribute(grids_node, ALIAS_NAME, grid_name);
+
+  return (grid_node != NULL);
+}
+
+static int get_transient_id_by_transient_name_xml(
+  struct yac_couple_config * couple_config, char const * transient_name) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  check_string(transient_name, __LINE__);
+
+  xmlNodePtr transients_node = get_node_by_name(config->coupling, TRANSIENTS);
+  xmlNodePtr transient_node =
+    get_child_element_by_attribute(
+      transients_node, TRANSIENT_STANDARD_NAME, transient_name);
+
+  if (transient_node == NULL) return -1;
+
+  return get_node_attribute_int(transient_node, (const xmlChar *) ID, __LINE__);
+}
+
+static int transient_config_is_valid_xml(
+  struct yac_couple_config * couple_config,
+  int component_id, int grid_id, int transient_id) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  char grid_id_str[64];
+  char transient_id_str[64];
+  snprintf(grid_id_str, sizeof(grid_id_str), "%d", grid_id);
+  snprintf(transient_id_str, sizeof(transient_id_str), "%d", transient_id);
+
+  xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
+  xmlNodePtr component_node =
+    get_child_element_by_id_attribute(components_node, component_id);
+  check_component_id(component_node, component_id, __LINE__);
+  xmlNodePtr transient_grid_refs_node =
+    get_node_by_name(component_node, TRANSIENT_GRID_REFS);
+  xmlNodePtr transient_grid_ref_node = transient_grid_refs_node->children;
+
+  int found = 0;
+  while (!found && transient_grid_ref_node) {
+    if (transient_grid_ref_node->type != XML_ELEMENT_NODE) {
+       transient_grid_ref_node = transient_grid_ref_node->next;
+       continue;
+    }
+    char * curr_grid_id_str =
+      (char *)xmlGetProp(
+        transient_grid_ref_node, (const xmlChar *) GRID_REF);
+    char * curr_transient_id_str =
+      (char *)xmlGetProp(
+        transient_grid_ref_node, (const xmlChar *) TRANSIENT_REF);
+
+    found =
+      (curr_grid_id_str != NULL) && (curr_transient_id_str != NULL) &&
+      (!strcmp(grid_id_str, curr_grid_id_str)) &&
+      (!strcmp(transient_id_str, curr_transient_id_str));
+
+    xmlFree(curr_transient_id_str);
+    xmlFree(curr_grid_id_str);
+
+    transient_grid_ref_node = transient_grid_ref_node->next;
+  }
+  return found;
+}
+
+//* interface functions for \<components\> ************************************/
+
 int yac_xml_component_id_exists_in_xml(
    struct config_xml * config, const int component_id) {
 
@@ -501,47 +1902,6 @@ int yac_xml_component_id_exists_in_xml(
       return 1;
    }
    return 0;
-}
-
-int yac_xml_get_component_id(
-   struct config_xml * config, const int component_index) {
-   check_component_parameter(config, component_index, __LINE__);
-
-   xmlNodePtr component_node = get_component_node(config, component_index);
-   char * id_value = (char *) xmlGetProp(component_node, (const xmlChar *) ID);
-
-   check_numeric_value(id_value, __LINE__);
-   int ret = atoi(id_value);
-   xmlFree(id_value);
-   return ret;
-}
-
-int yac_xml_get_component_id_by_component_name(
-   struct config_xml * config, const char * component_name) {
-   check_string(component_name, __LINE__);
-
-   xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
-   xmlNodePtr children = components_node->children;
-   char * id_value = NULL;
-   while (children) {
-      if (!xmlStrcmp(children->name, (const xmlChar *) COMPONENT)) {
-         xmlNodePtr name_node = get_node_by_name(children, NAME);
-         if (!xmlStrcmp(name_node->children->content,
-               (const xmlChar *) component_name)) {
-            id_value = (char *) xmlGetProp(children, (const xmlChar *) ID);
-            break;
-         }
-      }
-      children = children->next;
-   }
-   if (id_value == NULL) {
-      return -1;
-   }
-
-   check_numeric_value(id_value, __LINE__);
-   int ret = atoi(id_value);
-   xmlFree(id_value);
-   return ret;
 }
 
 void yac_xml_get_component(
@@ -586,28 +1946,10 @@ void yac_xml_get_component_by_component_name(
    check_string(component_name, __LINE__);
    check_component_pointer(component, __LINE__);
 
-   int id = yac_xml_get_component_id_by_component_name(config, component_name);
+   int id =
+    get_component_id_by_name_xml(
+      (struct yac_couple_config*)config, component_name);
    yac_xml_get_component_by_component_id(config, id, component);
-}
-
-const char * yac_xml_get_component_name(
-   struct config_xml * config, const int component_index) {
-   check_component_parameter(config, component_index, __LINE__);
-
-   xmlNodePtr component_node = get_component_node(config, component_index);
-   xmlNodePtr name_node = get_node_by_name(component_node, NAME);
-   return (const char *) name_node->children->content;
-}
-
-const char * yac_xml_get_component_name_by_component_id(
-   struct config_xml * config, int component_id) {
-
-   xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
-   xmlNodePtr component_node = get_child_element_by_id_attribute(
-         components_node, component_id);
-   check_component_id(component_node, component_id, __LINE__);
-   xmlNodePtr name_node = get_node_by_name(component_node, NAME);
-   return (const char *) name_node->children->content;
 }
 
 const char * yac_xml_get_component_model(
@@ -694,56 +2036,6 @@ int yac_xml_get_transient_grid_ref_id(
    int id = atoi(id_value);
    xmlFree(id_value);
    return id;
-}
-
-int yac_xml_get_transient_grid_ref_id_by_ids(
-   struct config_xml * config, int component_id, int grid_id,
-   int transient_id) {
-
-   char grid_id_str[64];
-   char transient_id_str[64];
-   snprintf(grid_id_str, sizeof(grid_id_str), "%d", grid_id);
-   snprintf(transient_id_str, sizeof(transient_id_str), "%d", transient_id);
-
-   xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
-   xmlNodePtr component_node = get_child_element_by_id_attribute(
-         components_node, component_id);
-   check_component_id(component_node, component_id, __LINE__);
-   xmlNodePtr transient_grid_refs_node =
-      get_node_by_name(component_node, TRANSIENT_GRID_REFS);
-   xmlNodePtr transient_grid_ref_node = transient_grid_refs_node->children;
-   while (transient_grid_ref_node) {
-      if (transient_grid_ref_node->type != XML_ELEMENT_NODE) {
-         transient_grid_ref_node = transient_grid_ref_node->next;
-         continue;
-      }
-      char * curr_grid_id_str =
-        (char *)xmlGetProp(
-           transient_grid_ref_node, (const xmlChar *) GRID_REF);
-      char * curr_transient_id_str =
-        (char *)xmlGetProp(
-           transient_grid_ref_node, (const xmlChar *) TRANSIENT_REF);
-
-      if ((curr_grid_id_str != NULL) &&
-          (curr_transient_id_str != NULL) &&
-          (!strcmp(grid_id_str, curr_grid_id_str)) &&
-          (!strcmp(transient_id_str, curr_transient_id_str))) {
-         char * id_value =
-            (char *) xmlGetProp(transient_grid_ref_node, (const xmlChar *) ID);
-         check_numeric_value(id_value, __LINE__);
-         int id = atoi(id_value);
-         xmlFree(id_value);
-         xmlFree(curr_transient_id_str);
-         xmlFree(curr_grid_id_str);
-         return id;
-      }
-
-      xmlFree(curr_transient_id_str);
-      xmlFree(curr_grid_id_str);
-
-      transient_grid_ref_node = transient_grid_ref_node->next;
-   }
-   return -1;
 }
 
 int yac_xml_get_transient_grid_ref_id_by_component_id(
@@ -836,55 +2128,11 @@ int yac_xml_get_grid_id_by_transient_grid_ref_id(
    return id;
 }
 
-int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
-  struct config_xml * config, const int component_id,
-  const int transient_grid_ref_id) {
-
-   xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
-   xmlNodePtr component_node = get_child_element_by_id_attribute(
-         components_node, component_id);
-   check_component_id(component_node, component_id, __LINE__);
-
-   xmlNodePtr transient_grid_refs_node =
-      get_node_by_name(component_node, TRANSIENT_GRID_REFS);
-   xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
-         transient_grid_refs_node, transient_grid_ref_id);
-   check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
-         __LINE__);
-
-   char * id_value = (char *) xmlGetProp(transient_grid_ref_node,
-         (const xmlChar *) GRID_REF);
-   check_numeric_value(id_value, __LINE__);
-   int id = atoi(id_value);
-   xmlFree(id_value);
-   return id;
-}
-
 //* interface functions for \<transients\> ************************************/
 
 int yac_xml_get_number_of_transients(struct config_xml * config) {
 
    return config->no_of_transients;
-}
-
-int yac_xml_get_transient_id_by_transient_standard_name(
-   struct config_xml * config, const char * transient_standard_name) {
-   check_string(transient_standard_name, __LINE__);
-
-   xmlNodePtr transients_node = get_node_by_name(config->coupling, TRANSIENTS);
-   xmlNodePtr transient_node = get_child_element_by_attribute(transients_node,
-         TRANSIENT_STANDARD_NAME, transient_standard_name);
-
-   if (transient_node == NULL) {
-      return -1;
-   }
-
-   char * id_value = (char *) xmlGetProp(transient_node, (const xmlChar *) ID);
-
-   check_numeric_value(id_value, __LINE__);
-   int ret = atoi(id_value);
-   xmlFree(id_value);
-   return ret;
 }
 
 int yac_xml_transient_id_exists_in_xml(
@@ -898,17 +2146,6 @@ int yac_xml_transient_id_exists_in_xml(
       return 1; // found
    }
    return 0; // not found
-}
-
-const char * yac_xml_get_transient_standard_name_by_transient_id(
-      struct config_xml * config, const int transient_id) {
-   check_transient_id(config, transient_id, __LINE__);
-
-   xmlNodePtr transients_node = get_node_by_name(config->coupling, TRANSIENTS);
-   xmlNodePtr transient_node = get_child_element_by_id_attribute(
-         transients_node, transient_id);
-   return (const char *) xmlGetProp(transient_node,
-         (const xmlChar *) TRANSIENT_STANDARD_NAME);
 }
 
 int yac_xml_transient_standard_name_exists_in_xml(
@@ -991,28 +2228,6 @@ int yac_xml_get_number_of_grids(struct config_xml * config) {
    return config->no_of_grids;
 }
 
-int yac_xml_grid_name_exists_in_xml(
-   struct config_xml * config, const char * grid_name) {
-
-   // input string well-formed?
-   if (grid_name == NULL) {
-      return 0;
-   }
-   if (strcmp(grid_name, "") == 0) {
-      return 0;
-   }
-
-   // get xml element with given grid name
-   xmlNodePtr grids_node = get_node_by_name(config->coupling, GRIDS);
-   xmlNodePtr grid_node =
-    get_child_element_by_attribute(grids_node, ALIAS_NAME, grid_name);
-
-   if (grid_node != NULL) {
-      return 1; // found
-   }
-   return 0; // not found
-}
-
 int yac_xml_grid_id_exists_in_xml(
    struct config_xml * config, const int grid_id) {
 
@@ -1024,47 +2239,6 @@ int yac_xml_grid_id_exists_in_xml(
       return 1; // found
    }
    return 0; // not found
-}
-
-const char * yac_xml_get_grid_alias_name_by_grid_id(
-   struct config_xml * config, const int grid_id) {
-   check_grid_id(config, grid_id, __LINE__);
-
-   xmlNodePtr grids_node = get_node_by_name(config->coupling, GRIDS);
-   xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
-         grid_id);
-   return (const char *) xmlGetProp(grid_node, (const xmlChar *) ALIAS_NAME);
-}
-
-int yac_xml_get_grid_id_by_grid_name(
-   struct config_xml * config, const char * grid_name) {
-   check_string(grid_name, __LINE__);
-
-   xmlNodePtr grids_node = get_node_by_name(config->coupling, GRIDS);
-   xmlNodePtr children = grids_node->children;
-   char * id_value = NULL;
-   while (children) {
-      if (!xmlStrcmp(children->name, (const xmlChar *) GRID)) {
-         char * child_grid_name =
-           (char *) xmlGetProp(children, (const xmlChar *) ALIAS_NAME);
-         if (!xmlStrcmp((const xmlChar *)child_grid_name,
-                        (const xmlChar *) grid_name)) {
-            id_value = (char *) xmlGetProp(children, (const xmlChar *) ID);
-            xmlFree(child_grid_name);
-            break;
-         }
-         xmlFree(child_grid_name);
-      }
-      children = children->next;
-   }
-   if (id_value == NULL) {
-      return -1;
-   }
-
-   check_numeric_value(id_value, __LINE__);
-   int ret = atoi(id_value);
-   xmlFree(id_value);
-   return ret;
 }
 
 void yac_xml_get_grid(
@@ -1120,20 +2294,6 @@ void yac_xml_get_all_grids(
 
 //* interface functions for \<dates\> *****************************************/
 
-const char * yac_xml_get_start_date(struct config_xml * config) {
-   xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
-   xmlNodePtr start_date_node = get_node_by_name(dates_node, START_DATE);
-   char * start_date = (char *) start_date_node->children->content;
-   return start_date;
-}
-
-const char * yac_xml_get_end_date(struct config_xml * config) {
-   xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
-   xmlNodePtr end_date_node = get_node_by_name(dates_node, END_DATE);
-   char * end_date = (char *) end_date_node->children->content;
-   return end_date;
-}
-
 yac_xml_calendar yac_xml_get_calendar(struct config_xml * config) {
   xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
   xmlNodePtr calendar_node = get_node_by_name(dates_node, CALENDAR);
@@ -1142,68 +2302,7 @@ yac_xml_calendar yac_xml_get_calendar(struct config_xml * config) {
   return calendar_value;
 }
 
-//* interface functions for \<timestep_unit\> *********************************/
-
-yac_xml_timestep_unit yac_xml_get_timestep_unit(struct config_xml * config) {
-   xmlNodePtr timestep_unit_node = get_node_by_name(config->coupling, TIMESTEP_UNIT);
-   char * timestep_unit_str = (char *) timestep_unit_node->children->content;
-   yac_xml_timestep_unit timestep_unit_value = time_unit_enum_from_string(
-         timestep_unit_str);
-   return timestep_unit_value;
-}
-
 //* interface functions for \<couples\> ***************************************/
-
-int yac_xml_get_number_of_couples(struct config_xml * config) {
-   return config->no_of_couples;
-}
-
-int yac_xml_get_first_component_id(
-   struct config_xml * config, const int couple_index) {
-   check_couple_parameter(config, couple_index, __LINE__);
-
-   xmlNodePtr couple_node = get_couple_node(config, couple_index);
-   xmlNodePtr component1_node = get_node_by_name(couple_node, COMPONENT1);
-   char * attribute_value = (char *) xmlGetProp(component1_node,
-         (const xmlChar *) COMPONENT_ID);
-
-   check_numeric_value(attribute_value, __LINE__);
-   int ret = atoi(attribute_value);
-   xmlFree(attribute_value);
-   return ret;
-}
-
-int yac_xml_get_second_component_id(
-   struct config_xml * config, const int couple_index) {
-   check_couple_parameter(config, couple_index, __LINE__);
-
-   xmlNodePtr couple_node = get_couple_node(config, couple_index);
-   xmlNodePtr component2_node = get_node_by_name(couple_node, COMPONENT2);
-   char * attribute_value = (char *) xmlGetProp(component2_node,
-         (const xmlChar *) COMPONENT_ID);
-
-   check_numeric_value(attribute_value, __LINE__);
-   int ret = atoi(attribute_value);
-   xmlFree(attribute_value);
-   return ret;
-}
-
-int yac_xml_get_number_of_transient_couples(
-   struct config_xml * config, const int couple_index) {
-   check_couple_parameter(config, couple_index, __LINE__);
-
-   return config->no_of_transient_couples[couple_index];
-}
-
-int yac_xml_get_transient_couple_transient_id(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-   return
-    get_transient_couple_attribute_value(
-      config, couple_index, transient_couple_index, TRANSIENT_ID);
-}
 
 void yac_xml_get_transient_couple_transient(
    struct config_xml * config, const int couple_index,
@@ -1215,421 +2314,6 @@ void yac_xml_get_transient_couple_transient(
       get_transient_couple_attribute_value(
         config, couple_index, transient_couple_index, TRANSIENT_ID);
    yac_xml_get_transient_by_id(config, transient_id, transient);
-}
-
-int yac_xml_get_source_component_id(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr source_node = get_node_by_name(transient_couple_node, SOURCE);
-   char * attribute_value =
-      (char *) xmlGetProp(source_node, (const xmlChar *) COMPONENT_REF);
-
-   check_numeric_value(attribute_value, __LINE__);
-   int source_local_id = atoi(attribute_value);
-   xmlFree(attribute_value);
-   int global_component_id;
-   switch (source_local_id) {
-   case (1):
-      global_component_id =
-         yac_xml_get_first_component_id(config, couple_index);
-      break;
-   case (2):
-      global_component_id =
-         yac_xml_get_second_component_id(config, couple_index);
-      break;
-   default:
-      error_message_invalid_component_reference_value(__LINE__);
-      global_component_id = -1;
-      break;
-   }
-   return global_component_id;
-}
-
-int yac_xml_get_target_component_id(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr source_node = get_node_by_name(transient_couple_node, SOURCE);
-   char * attribute_value =
-      (char *) xmlGetProp(
-         source_node, (const xmlChar *) COMPONENT_REF);
-
-   check_numeric_value(attribute_value, __LINE__);
-   int target_local_id = atoi(attribute_value);
-   xmlFree(attribute_value);
-   int global_component_id;
-   switch (target_local_id) {
-   case (1):
-      global_component_id =
-         yac_xml_get_second_component_id(config, couple_index);
-      break;
-   case (2):
-      global_component_id =
-         yac_xml_get_first_component_id(config, couple_index);
-      break;
-   default:
-      error_message_invalid_component_reference_value(__LINE__);
-      global_component_id = -1;
-      break;
-   }
-   return global_component_id;
-}
-
-int yac_xml_get_source_transient_grid_ref_id(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr source_node = get_node_by_name(transient_couple_node, SOURCE);
-   char * attribute_value = (char *) xmlGetProp(source_node,
-         (const xmlChar *) TRANSIENT_GRID_REF);
-   check_numeric_value(attribute_value, __LINE__);
-   int id = atoi(attribute_value);
-   xmlFree(attribute_value);
-   return  id;
-}
-
-int yac_xml_get_target_transient_grid_ref_id(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr source_node = get_node_by_name(transient_couple_node, TARGET);
-   char * attribute_value = (char *) xmlGetProp(source_node,
-         (const xmlChar *) TRANSIENT_GRID_REF);
-   check_numeric_value(attribute_value, __LINE__);
-   int id = atoi(attribute_value);
-   xmlFree(attribute_value);
-   return id;
-}
-
-char * yac_xml_get_source_isotimestep(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node = get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr source_node = get_node_by_name(timestep_node, SOURCE);
-   char * value = (char *) source_node->children->content;
-   return value;
-}
-
-char * yac_xml_get_target_isotimestep(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr target_node = get_node_by_name(timestep_node, TARGET);
-   char * value = (char *) target_node->children->content;
-   return value;
-}
-
-char * yac_xml_get_isocoupling_period(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr coupling_period_node = get_node_by_name(timestep_node,
-         COUPLING_PERIOD);
-   char * value = (char *) coupling_period_node->children->content;
-   return value;
-}
-
-int yac_xml_get_source_timestep(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr source_node = get_node_by_name(timestep_node, SOURCE);
-   char * value = (char *) source_node->children->content;
-   check_numeric_value(value, __LINE__);
-   return atoi(value);
-}
-
-int yac_xml_get_target_timestep(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr target_node = get_node_by_name(timestep_node, TARGET);
-   char * value = (char *) target_node->children->content;
-   check_numeric_value(value, __LINE__);
-   return atoi(value);
-}
-
-int yac_xml_get_coupling_period(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr coupling_period_node = get_node_by_name(timestep_node,
-         COUPLING_PERIOD);
-   char * value = (char *) coupling_period_node->children->content;
-   check_numeric_value(value, __LINE__);
-   return atoi(value);
-}
-
-yac_xml_operation yac_xml_get_coupling_period_operation(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr coupling_period_node =
-      get_node_by_name(timestep_node, COUPLING_PERIOD);
-   char * value = (char *) xmlGetProp(coupling_period_node,
-         (const xmlChar *) OPERATION);
-   yac_xml_operation ret = operation_enum_from_string(value);
-   xmlFree(value);
-   return ret;
-}
-
-int yac_xml_get_source_timelag(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr lag_node = get_node_by_name(timestep_node, SOURCE_TIMELAG);
-   char * value = (char *) lag_node->children->content;
-
-   check_numeric_value(value, __LINE__);
-   return atoi(value);
-}
-
-int yac_xml_get_target_timelag(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr timestep_node =
-      get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr lag_node = get_node_by_name(timestep_node, TARGET_TIMELAG);
-   char * value = (char *) lag_node->children->content;
-
-   check_numeric_value(value, __LINE__);
-   return atoi(value);
-}
-
-int yac_xml_get_number_of_interpolations(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr interpolation_requirements_node =
-      get_node_by_name( transient_couple_node, INTERPOLATION_REQUIREMENTS);
-   int no = get_number_of_elements_of_name(interpolation_requirements_node,
-         INTERPOLATION);
-   return no;
-}
-
-int yac_xml_compare_interpolation_lists(
-   struct config_xml * config, const int couple_index_1,
-   const int transient_couple_index_1, const int couple_index_2,
-   const int transient_couple_index_2) {
-   check_couple_parameters(
-      config, couple_index_1, transient_couple_index_1, __LINE__);
-   check_couple_parameters(
-      config, couple_index_2, transient_couple_index_2, __LINE__);
-
-   // first list
-   xmlNodePtr transient_couple_node_1 =
-     get_transient_couple_node(
-        config, couple_index_1, transient_couple_index_1);
-   xmlNodePtr interpolation_requirements_node_1 =
-      get_node_by_name(transient_couple_node_1, INTERPOLATION_REQUIREMENTS);
-
-   // second list
-   xmlNodePtr transient_couple_node_2 =
-      get_transient_couple_node(
-         config, couple_index_2, transient_couple_index_2);
-   xmlNodePtr interpolation_requirements_node_2 =
-      get_node_by_name(transient_couple_node_2, INTERPOLATION_REQUIREMENTS);
-
-   int no_1 = get_number_of_elements_of_name(interpolation_requirements_node_1,
-         INTERPOLATION);
-   int no_2 = get_number_of_elements_of_name(interpolation_requirements_node_2,
-         INTERPOLATION);
-   if (no_1 != no_2) {
-      return 0;
-   }
-
-   // compare all interpolations in list
-   int i;
-   for (i = 0; i < no_1; i++) {
-      enum yac_interpolation_list interpolation_method_1 =
-         yac_xml_get_interpolation_method(
-            config, couple_index_1, transient_couple_index_1, i);
-      enum yac_interpolation_list interpolation_method_2 =
-         yac_xml_get_interpolation_method(
-            config, couple_index_2, transient_couple_index_2, i);
-      if (interpolation_method_1 != interpolation_method_2) {
-         return 0;
-      }
-
-      int parameters_1 =
-         yac_xml_get_interpolation_number_of_parameters(
-            config, couple_index_1, transient_couple_index_1, i);
-      int parameters_2 =
-         yac_xml_get_interpolation_number_of_parameters(
-            config, couple_index_2, transient_couple_index_2, i);
-      if (parameters_1 != parameters_2) {
-         return 0;
-      }
-
-      // compare all parameters in interpolation
-      int j;
-      for (j = 0; j < parameters_1; j++) {
-         // check if parameter names are different
-         const char * name_1 =
-            yac_xml_get_interpolation_parameter_name(
-               config, couple_index_1, transient_couple_index_1, i, j);
-         const char * name_2 =
-            yac_xml_get_interpolation_parameter_name(
-               config, couple_index_2, transient_couple_index_2, i, j);
-         if (strcmp(name_1, name_2)) {
-            return 0;
-         }
-
-         // check if parameter values are different
-         const char * value_1 =
-            yac_xml_get_interpolation_parameter_value_string(
-               config, couple_index_1, transient_couple_index_1, i, name_1);
-         const char * value_2 =
-            yac_xml_get_interpolation_parameter_value_string(
-               config, couple_index_2, transient_couple_index_2, i, name_2);
-         int result = strcmp(value_1, value_2);
-         xmlFree((void*)value_1);
-         xmlFree((void*)value_2);
-         if (result) return 0;
-      }
-   }
-
-   return 1;
-}
-
-enum yac_interpolation_list yac_xml_get_interpolation_method(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr interpolation_node =
-      get_interpolation_node(
-         config, couple_index, transient_couple_index, interpolation_index);
-   char * method_value = (char *) xmlGetProp(interpolation_node,
-         (const xmlChar *) METHOD);
-   char * interpolation_method = yac_verified_interpolation(method_value);
-   xmlFree(method_value);
-   return yac_interpolation_enum_from_string(interpolation_method);
-}
-
-int yac_xml_interpolation_has_parameters(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr interpolation_node =
-      get_interpolation_node(
-         config, couple_index, transient_couple_index, interpolation_index);
-   xmlAttrPtr attr;
-   for (attr = interpolation_node->properties; attr != NULL; attr =
-         attr->next) {
-      if (xmlStrcmp(attr->name, (const xmlChar *) METHOD)) {
-         return 1; // more than just "method" attribute
-      }
-   }
-   return 0; // no other attribute
-}
-
-int yac_xml_interpolation_has_parameter(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index,
-   const char * parameter) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr interpolation_node =
-      get_interpolation_node(
-         config, couple_index, transient_couple_index, interpolation_index);
-   xmlChar * attr = xmlGetProp(interpolation_node, (const xmlChar *) parameter);
-   if (attr != NULL) {
-      xmlFree(attr);
-      return 1; // has parameter
-   }
-   return 0; // does not have parameter
 }
 
 int yac_xml_get_interpolation_number_of_parameters(
@@ -1677,138 +2361,6 @@ const char * yac_xml_get_interpolation_parameter_name(
    const xmlChar * attr_name = attr->name;
    return (const char *) attr_name;
 }
-
-const char * yac_xml_get_interpolation_parameter_value_string(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index,
-   const char * parameter) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr interpolation_node =
-      get_interpolation_node(
-         config, couple_index, transient_couple_index, interpolation_index);
-   xmlChar * attr = xmlGetProp(interpolation_node, (const xmlChar *) parameter);
-   if (attr == NULL) {
-      char message[100];
-      snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, parameter);
-      yac_internal_abort_message(message, __FILE__, __LINE__);
-   }
-
-   return (const char *) attr;
-}
-
-int yac_xml_get_interpolation_parameter_value_int(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index,
-   const char * parameter) {
-   const char * value =
-      yac_xml_get_interpolation_parameter_value_string(
-         config, couple_index, transient_couple_index,
-         interpolation_index, parameter);
-   check_numeric_value(value, __LINE__);
-   int result = atoi(value);
-   xmlFree((void*)value);
-   return result;
-}
-
-double yac_xml_get_interpolation_parameter_value_double(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index,
-   const char * parameter) {
-   const char * value =
-      yac_xml_get_interpolation_parameter_value_string(
-         config, couple_index, transient_couple_index,
-         interpolation_index, parameter);
-   check_numeric_value(value, __LINE__);
-   double result = atof(value);
-   xmlFree((void*)value);
-   return result;
-}
-
-int yac_xml_mapping_on_source(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr mapping_on_source_node =
-      get_node_by_name(transient_couple_node, MAPPING_ON_SOURCE);
-
-   if ((mapping_on_source_node == NULL) ||
-       !xmlStrcmp(mapping_on_source_node->children->content,
-                  (const xmlChar *) TRUE_STR)) {
-      return 1; // true
-   }
-   return 0; // false
-}
-
-int yac_xml_enforce_write_weight_file(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-     get_transient_couple_node(
-        config, couple_index, transient_couple_index);
-   xmlNodePtr enforce_write_weight_file_node =
-      get_node_by_name(transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
-
-   if (!xmlStrcmp(enforce_write_weight_file_node->children->content,
-         (const xmlChar *) TRUE_STR)) {
-      return 1; // true
-   }
-   return 0; // false
-}
-
-const char *  yac_xml_get_weight_file_name(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index) {
-   check_couple_parameters(
-      config, couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node =
-      get_transient_couple_node(
-         config, couple_index, transient_couple_index);
-   xmlNodePtr enforce_write_weight_file_node =
-      get_node_by_name(transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
-   xmlChar * attr = xmlGetProp(enforce_write_weight_file_node, (const xmlChar *) "filename");
-   if (attr == NULL) {
-      char message[100];
-      snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, "filename");
-      yac_internal_abort_message(message, __FILE__, __LINE__);
-   }
-
-   return (const char *) attr;
-}
-
-int yac_xml_get_transient_collection_size(
-  struct config_xml * config, const int component_id, const int transient_grid_ref_id) {
-
-  xmlNodePtr components_node = get_node_by_name(config->coupling, COMPONENTS);
-  xmlNodePtr component_node = get_child_element_by_id_attribute(
-      components_node, component_id);
-  check_component_id(component_node, component_id, __LINE__);
-
-  xmlNodePtr transient_grid_refs_node =
-     get_node_by_name(component_node, TRANSIENT_GRID_REFS);
-  xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
-      transient_grid_refs_node, transient_grid_ref_id);
-  check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
-      __LINE__);
-
-  char * size_value = (char *) xmlGetProp(transient_grid_ref_node,
-           (const xmlChar *) COLLECTION_SIZE);
-  check_numeric_value(size_value, __LINE__);
-  int collection_size = atoi(size_value);
-  xmlFree(size_value);
-  return collection_size;
-}
-
 
 //* help function implementations *********************************************/
 
@@ -1925,18 +2477,18 @@ static void check_transient_grid_ref_index(
 }
 
 static void check_transient_parameter(
-      struct config_xml * config, const int transient_index, const int line) {
+      struct config_xml * config, size_t transient_index, const int line) {
    if (transient_index >= config->no_of_transients) {
       char message[256];
       snprintf(message, sizeof(message), TRANSIENT_NOT_CONTAINED,
-            transient_index);
+            (int)transient_index);
       strcat(message, TRANSIENT_INDEX_OUT_OF_BOUNDS);
       yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
 static void check_grid_parameter(
-   struct config_xml * config, const int grid_index, const int line) {
+   struct config_xml * config, size_t grid_index, const int line) {
    if (grid_index >= config->no_of_grids) {
       char message[256];
       snprintf(message, sizeof(message), GRID_NOT_CONTAINED, grid_index);
@@ -1946,7 +2498,7 @@ static void check_grid_parameter(
 }
 
 static void check_couple_parameter(
-   struct config_xml * config, const int couple_index, const int line) {
+   struct config_xml * config, size_t couple_index, const int line) {
    if (couple_index >= config->no_of_couples) {
       char message[256];
       snprintf(message, sizeof(message), COUPLE_NOT_CONTAINED, couple_index);
@@ -1956,14 +2508,14 @@ static void check_couple_parameter(
 }
 
 static void check_couple_parameters(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int line) {
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, const int line) {
    check_couple_parameter(config, couple_index, line);
    if (transient_couple_index >=
        config->no_of_transient_couples[couple_index]) {
       char message[256];
       snprintf(message, sizeof(message), TRANSIENT_COUPLE_NOT_CONTAINED,
-            transient_couple_index, couple_index);
+            (int)transient_couple_index, (int)couple_index);
       strcat(message, TRANSIENT_COUPLE_INDEX_OUT_OF_BOUNDS);
       yac_internal_abort_message(message, __FILE__, line);
    }
@@ -2022,25 +2574,14 @@ static void error_message_invalid_component_reference_value(const int line) {
    strcat(message, "Reference has to be in [1,2].");
    yac_internal_abort_message(message, __FILE__, line);
 }
-
-static int get_number_of_component_elements(const xmlNodePtr coupling_node) {
-   xmlNodePtr components = get_node_by_name(coupling_node, COMPONENTS);
-   return get_number_of_elements_of_name(components, COMPONENT);
-}
-
-static int get_number_of_transient_elements(const xmlNodePtr coupling_node) {
+static size_t get_number_of_transient_elements(const xmlNodePtr coupling_node) {
    xmlNodePtr transients = get_node_by_name(coupling_node, TRANSIENTS);
    return get_number_of_elements_of_name(transients, TRANSIENT);
 }
 
-static int get_number_of_grid_elements(const xmlNodePtr coupling_node) {
+static size_t get_number_of_grid_elements(const xmlNodePtr coupling_node) {
    xmlNodePtr grids = get_node_by_name(coupling_node, GRIDS);
    return get_number_of_elements_of_name(grids, GRID);
-}
-
-static int get_number_of_couple_elements(const xmlNodePtr coupling_node) {
-   xmlNodePtr couples = get_node_by_name(coupling_node, COUPLES);
-   return get_number_of_elements_of_name(couples, COUPLE);
 }
 
 static xmlNodePtr get_child_element_by_id_attribute(
@@ -2124,15 +2665,15 @@ static xmlNodePtr get_transient_couple_node(
 }
 
 static xmlNodePtr get_interpolation_node(
-   struct config_xml * config, const int couple_index,
-   const int transient_couple_index, const int interpolation_index) {
+   struct config_xml * config, size_t couple_index,
+   size_t transient_couple_index, size_t interpolation_index) {
    xmlNodePtr transient_couple_node =
       get_transient_couple_node(
          config, couple_index, transient_couple_index);
    xmlNodePtr interpolation_requirements_node =
       get_node_by_name(
          transient_couple_node, INTERPOLATION_REQUIREMENTS);
-   int no = get_number_of_elements_of_name(interpolation_requirements_node,
+   size_t no = get_number_of_elements_of_name(interpolation_requirements_node,
          INTERPOLATION);
    if (interpolation_index >= no) {
       char message[150];
@@ -2184,59 +2725,6 @@ static xmlNodePtr get_node_by_name(
       node = node->next;
    }
    return NULL;
-}
-
-static int get_number_of_elements_of_name(xmlNodePtr parent_node,
-      const char * name) {
-   xmlNodePtr child = parent_node->children;
-   int n = 0;
-   while (child) {
-      if (!xmlStrcmp(child->name, (const xmlChar *) name)) {
-         ++n;
-      }
-      child = child->next;
-   }
-   return n;
-}
-
-static enum Yac_xml_time_operation operation_enum_from_string(
-      const char * operation_str) {
-   if (strcmp(operation_str, ACCUMULATE_STR) == 0) {
-      return T_ACCUMULATE;
-   } else if (strcmp(operation_str, AVERAGE_STR) == 0) {
-      return T_AVERAGE;
-   } else if (strcmp(operation_str, NONE_STR) == 0) {
-      return T_NONE;
-   } else {
-      return T_NONE;
-   }
-}
-
-static enum Yac_xml_time_unit time_unit_enum_from_string(
-      const char * time_unit_str) {
-   if (strcmp(time_unit_str, MILLISECOND_STR) == 0) {
-      return T_MILLISECOND;
-   } else if (strcmp(time_unit_str, SECOND_STR) == 0) {
-      return T_SECOND;
-   } else if (strcmp(time_unit_str, MINUTE_STR) == 0) {
-      return T_MINUTE;
-   } else if (strcmp(time_unit_str, HOUR_STR) == 0) {
-      return T_HOUR;
-   } else if (strcmp(time_unit_str, DAY_STR) == 0) {
-      return T_DAY;
-   } else if (strcmp(time_unit_str, MONTH_STR) == 0) {
-      return T_MONTH;
-   } else if (strcmp(time_unit_str, YEAR_STR) == 0) {
-      return T_YEAR;
-   } else if (strcmp(time_unit_str, ISO_FORMAT_STR) == 0) {
-      return T_ISO_FORMAT;
-   } else {
-      char message[150];
-      snprintf(message, sizeof(message), WRONG_TIME_UNIT, time_unit_str);
-      strcat(message, WRONG_TIME_UNIT);
-      yac_internal_abort_message(message, __FILE__, __LINE__);
-      return T_NO_FORMAT;
-   }
 }
 
 static enum Yac_xml_calendar calendar_enum_from_string(

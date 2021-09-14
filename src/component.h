@@ -53,14 +53,15 @@
 
 #include "yac_mpi.h"
 #include "grid.h"
-#include "xml/config_xml.h"
+#include "couple_config.h"
 
 struct yac_component_config;
 struct component;
+struct yac_couple_config;
 
 struct yac_component_config * yac_component_config_new(
-  struct config_xml * xml, char const ** names, size_t num_names,
-  MPI_Comm comm);
+  struct yac_couple_config * couple_config, char const ** names,
+  size_t num_names, MPI_Comm comm);
 void yac_component_config_delete();
 
 struct component ** yac_component_config_get_components(
