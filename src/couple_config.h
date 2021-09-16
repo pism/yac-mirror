@@ -231,6 +231,7 @@ struct yac_couple_config_vtable {
   int (*transient_config_is_valid)(
     struct yac_couple_config * couple_config,
     int component_id, int grid_id, int transient_id);
+  calendarType (*get_calendar)(struct yac_couple_config * couple_config);
 };
 
 struct yac_couple_config {
@@ -316,6 +317,8 @@ int yac_couple_config_get_transient_id_by_transient_name(
 int yac_couple_config_transient_config_is_valid(
   struct yac_couple_config * couple_config,
   int component_id, int grid_id, int transient_id);
+calendarType yac_couple_config_get_calendar(
+  struct yac_couple_config * couple_config);
 
 struct yac_instance;
 /**

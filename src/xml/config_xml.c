@@ -139,11 +139,6 @@ typedef struct Yac_xml_element_info {
    int global_id;
 } yac_xml_component, yac_xml_transient, yac_xml_grid;
 
-/// enum for calendar
-typedef enum Yac_xml_calendar {
-	C_PROLEPTIC_GREGORIAN, C_REGULAR_360D, C_REGULAR_365D
-} yac_xml_calendar;
-
 // strings for error messages
 static const char FILE_NOT_FOUND[] = "File %s could not be found.";
 static const char FILE_NOT_PARSED[] = "Could not parse file %s";
@@ -293,11 +288,6 @@ static xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n);
 
 static xmlNodePtr get_node_by_name(xmlNodePtr parent_node, const char * name);
 
-static enum Yac_xml_calendar calendar_enum_from_string(
-    const char * calendar_str);
-
-static int is_numeric(const char * s);
-
 /******************************************************************************/
 
 static void delete_xml(struct yac_couple_config * couple_config);
@@ -375,6 +365,8 @@ static int get_transient_id_by_transient_name_xml(
 static int transient_config_is_valid_xml(
   struct yac_couple_config * couple_config,
   int component_id, int grid_id, int transient_id);
+static calendarType get_calendar_xml(
+  struct yac_couple_config * couple_config);
 
 static struct yac_couple_config_vtable
   couple_config_xml_vtable = {
@@ -409,7 +401,8 @@ static struct yac_couple_config_vtable
     .contains_grid_name = contains_grid_name_xml,
     .get_transient_id_by_transient_name =
       get_transient_id_by_transient_name_xml,
-    .transient_config_is_valid = transient_config_is_valid_xml
+    .transient_config_is_valid = transient_config_is_valid_xml,
+    .get_calendar = get_calendar_xml
   };
 
 struct config_xml {
@@ -1890,6 +1883,25 @@ static int transient_config_is_valid_xml(
   return found;
 }
 
+static calendarType get_calendar_xml(
+  struct yac_couple_config * couple_config) {
+
+  struct config_xml * config = (struct config_xml *)couple_config;
+
+  xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
+  xmlNodePtr calendar_node = get_node_by_name(dates_node, CALENDAR);
+  char * calendar_str = (char *) calendar_node->children->content;
+  if (strcmp(calendar_str, PROLEPTIC_GREGORIAN_STR) == 0) {
+    return PROLEPTIC_GREGORIAN;
+  } else if (strcmp(calendar_str, REGULAR_360D_STR) == 0) {
+    return YEAR_OF_360_DAYS;
+  } else if (strcmp(calendar_str, REGULAR_365D_STR) == 0) {
+    return YEAR_OF_365_DAYS;
+  } else {
+    return CALENDAR_NOT_SET;
+  }
+}
+
 //* interface functions for \<components\> ************************************/
 
 int yac_xml_component_id_exists_in_xml(
@@ -2292,16 +2304,6 @@ void yac_xml_get_all_grids(
    }
 }
 
-//* interface functions for \<dates\> *****************************************/
-
-yac_xml_calendar yac_xml_get_calendar(struct config_xml * config) {
-  xmlNodePtr dates_node = get_node_by_name(config->coupling, DATES);
-  xmlNodePtr calendar_node = get_node_by_name(dates_node, CALENDAR);
-  char * calendar_str = (char *) calendar_node->children->content;
-  yac_xml_calendar calendar_value = calendar_enum_from_string(calendar_str);
-  return calendar_value;
-}
-
 //* interface functions for \<couples\> ***************************************/
 
 void yac_xml_get_transient_couple_transient(
@@ -2557,6 +2559,14 @@ static void check_grid_id(
    }
 }
 
+static int is_numeric(const char * s) {
+   if (s == NULL || *s == '\0' || isspace(*s))
+      return 0;
+   char * p;
+   strtod(s, &p);
+   return (*p == '\0');
+}
+
 static void check_numeric_value(const char * value, const int line) {
    if (!is_numeric(value)) {
       char message[100];
@@ -2726,25 +2736,3 @@ static xmlNodePtr get_node_by_name(
    }
    return NULL;
 }
-
-static enum Yac_xml_calendar calendar_enum_from_string(
-    const char * calendar_str) {
-  if (strcmp(calendar_str, PROLEPTIC_GREGORIAN_STR) == 0) {
-    return C_PROLEPTIC_GREGORIAN;
-  } else if (strcmp(calendar_str, REGULAR_360D_STR) == 0) {
-    return C_REGULAR_360D;
-  } else if (strcmp(calendar_str, REGULAR_365D_STR) == 0) {
-    return C_REGULAR_365D;
-  } else {
-    return C_PROLEPTIC_GREGORIAN;
-  }
-}
-
-static int is_numeric(const char * s) {
-   if (s == NULL || *s == '\0' || isspace(*s))
-      return 0;
-   char * p;
-   strtod(s, &p);
-   return (*p == '\0');
-}
-

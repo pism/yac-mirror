@@ -393,6 +393,12 @@ int yac_couple_config_transient_config_is_valid(
       couple_config, component_id, grid_id, transient_id);
 }
 
+calendarType yac_couple_config_get_calendar(
+  struct yac_couple_config * couple_config) {
+
+  return couple_config->vtable->get_calendar(couple_config);
+}
+
 static struct yac_basic_grid *
   get_basic_grid(const char * grid_name, int global_component_id,
                  size_t num_fields, struct coupling_field ** coupling_fields) {
@@ -713,14 +719,14 @@ struct event * get_event_info(
     yac_couple_config_get_timestep_unit(couple_config);
 
   // make sure that the calendar is defined and consistent
-
   calendarType set_calendar = getCalendarType ();
-  //! \todo get calendar type from coupling configuration.
-  calendarType my_calendar  = PROLEPTIC_GREGORIAN;
+  calendarType my_calendar  = yac_couple_config_get_calendar(couple_config);
 
-  if ( set_calendar == CALENDAR_NOT_SET )
-    initCalendar(my_calendar);
-  else if ( set_calendar != my_calendar )
+  if ( set_calendar == CALENDAR_NOT_SET ) {
+    initCalendar(
+      (my_calendar != CALENDAR_NOT_SET)?my_calendar:PROLEPTIC_GREGORIAN);
+  } else if ((my_calendar != CALENDAR_NOT_SET) &&
+             (set_calendar != my_calendar))
     yac_internal_abort_message(
       "ERROR: different calendars in use! Reconfigure model setup.\n",
       __FILE__, __LINE__);
