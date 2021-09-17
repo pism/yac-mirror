@@ -77,7 +77,6 @@
 // constants for component names
 static const char FIRST_NAME[] = "ICON-ocean";
 //static const char EMPTY[] = "";   // enable for testing for errors
-static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
 int main(void) {

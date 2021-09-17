@@ -61,7 +61,6 @@
 #include "fields.h"
 #include "component.h"
 #include "interpolation.h"
-#include "xml/interpolation_enum.h"
 #include "ensure_array_size.h"
 #include "geometry.h"
 #include "dist_grid.h"

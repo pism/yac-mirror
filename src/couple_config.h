@@ -56,6 +56,10 @@
 #include "yac_mpi.h"
 #include "interp_method_nnn.h"
 #include "mtime_calendar.h"
+#include "xml/interpolation_enum.h"
+#include "interp_method_avg.h"
+#include "interp_method_conserv.h"
+#include "interp_method_spmap.h"
 
 #define MAX_ROUTINE_NAME_LENGTH (256)
 #define MAX_FILE_NAME_LENGTH (512)

@@ -572,7 +572,6 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
       comp_names[num_comps++] = comp_pair_names[i];
   yac_cdef_comps_instance(yac_id, comp_names, num_comps, comp_ids);
 
-  int grid_ids[2];
   int field_ids[2][2];
   for (int i = 0, k = 0; i < 2; ++i) {
 
