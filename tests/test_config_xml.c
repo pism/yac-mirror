@@ -53,314 +53,393 @@
 #include "xml/config_xml.h"
 #include "xml/interpolation_enum.h"
 
-/**
- * Executes all given interface functions. Based on examples/config_xml_example.c
- * written by Teresa Holfeld.
- *
- */
-
-// macros for indices
-#define FIRST          0
-#define SECOND         1
-#define THIRD          2
-#define FOURTH         3
-#define THIRTEENTH    12
-
-// macros for IDs
-#define FIRST_ID       1
-#define SECOND_ID      2
-#define THIRD_ID       3
-#define FOURTH_ID      4
-#define SIXTH_ID       6
-#define THIRTEENTH_ID 13
-
-// constants for component names
-static const char FIRST_NAME[] = "ICON-ocean";
-//static const char EMPTY[] = "";   // enable for testing for errors
-static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
-
 int main(void) {
-   //* initialization *********************************************************/
 
-   char * xml_filename = "coupling.xml"; // file ok
-   char * schema_filename = "coupling.xsd";
-   struct yac_couple_config * couple_config =
-      yac_couple_config_xml_new(xml_filename, schema_filename);
+  struct yac_couple_config * couple_config =
+    yac_couple_config_xml_new("config_xml_test.xml", "coupling.xsd");
 
-   //* components *************************************************************/
+  if (yac_couple_config_redirect_stdout(couple_config))
+    PUT_ERR("ERROR in yac_couple_config_redirect_stdout\n");
 
-#ifdef VERBOSE
-   printf("\nTesting components:\n\n");
-#endif
+  if (yac_couple_config_get_num_components(couple_config) != 3)
+    PUT_ERR("ERROR in yac_couple_config_get_num_components\n");
 
-   size_t a = yac_couple_config_get_num_components(couple_config);
-#ifdef VERBOSE
-   printf("Number of components: %d\n", (int)a);
-#endif
-   if ( a != 3 ) PUT_ERR ("ERROR: unexpected number of components.\n");
+  if (!yac_couple_config_component_name_is_valid(couple_config, "ICON-O"))
+    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
+  if (!yac_couple_config_component_name_is_valid(couple_config, "ICON-A"))
+    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
+  if (!yac_couple_config_component_name_is_valid(couple_config, "DUMMY"))
+    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
+  if (yac_couple_config_component_name_is_valid(couple_config, "INVALID"))
+    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
 
-   int b = yac_couple_config_get_component_id(couple_config, FIRST);
-#ifdef VERBOSE
-   printf("ID of component %d: %d\n", FIRST, b);
-#endif
-   if ( b != 1 ) PUT_ERR ("ERROR: ERROR: unexpected component id.\n");
+  if (yac_couple_config_get_component_id(couple_config, 0) != 1)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
+  if (yac_couple_config_get_component_id(couple_config, 1) != 2)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
+  if (yac_couple_config_get_component_id(couple_config, 2) != 5)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
 
-   int c =
-      yac_couple_config_get_component_id_by_name(couple_config, FIRST_NAME);
-#ifdef VERBOSE
-   printf("ID of component '%s': %d \n", FIRST_NAME, c);
-#endif
-   if ( c != 1 ) PUT_ERR ("ERROR: ERROR: unexpected component id.\n");
+  if (strcmp(yac_couple_config_get_component_name(couple_config, 0), "ICON-O"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
+  if (strcmp(yac_couple_config_get_component_name(couple_config, 1), "ICON-A"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
+  if (strcmp(yac_couple_config_get_component_name(couple_config, 2), "DUMMY"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
 
-   const char * a_name =
-     yac_couple_config_get_component_name(couple_config, FIRST);
-#ifdef VERBOSE
-   printf("Get component name of %d: %s \n", FIRST, a_name);
-#endif
-   if (strcmp(a_name, "ICON-ocean"))
-      PUT_ERR ("ERROR: ERROR: unexpected component name.\n");
+  if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 1), "ICON-O"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
+  if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 2), "ICON-A"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
+  if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 5), "DUMMY"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
 
-   const char * b_name =
-      yac_couple_config_get_component_name_by_id(couple_config, FIRST_ID);
-#ifdef VERBOSE
-   printf("Get component name by component ID %d: %s \n", FIRST_ID, b_name);
-#endif
-   if (strcmp(b_name, "ICON-ocean"))
-      PUT_ERR ("ERROR: ERROR: unexpected component name.\n");
+  if (yac_couple_config_get_component_id_by_name(couple_config, "ICON-O") != 1)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
+  if (yac_couple_config_get_component_id_by_name(couple_config, "ICON-A") != 2)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
+  if (yac_couple_config_get_component_id_by_name(couple_config, "DUMMY") != 5)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
 
-   size_t collection_size =
-     yac_couple_config_get_transient_collection_size(
-       couple_config, FIRST, SECOND);
-#ifdef VERBOSE
-   printf(
-      "Get collection size of couple index %d and transient index %d: %d \n",
-      FIRST, SECOND, (int)collection_size);
-#endif
-   if ( collection_size != 4 )
-      PUT_ERR ("ERROR: unexpected collection_size.\n");
+  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid1") != 1)
+    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
+  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid2") != 2)
+    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
+  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid3") != 3)
+    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
+  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid4") != 4)
+    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
 
-   //* transients *************************************************************/
+  if (!yac_couple_config_contains_grid_name(couple_config, "grid1"))
+    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+  if (!yac_couple_config_contains_grid_name(couple_config, "grid2"))
+    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+  if (!yac_couple_config_contains_grid_name(couple_config, "grid3"))
+    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+  if (!yac_couple_config_contains_grid_name(couple_config, "grid4"))
+    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+  if (yac_couple_config_contains_grid_name(couple_config, "grid5"))
+    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
-#ifdef VERBOSE
-   printf("\nTesting transients:\n\n");
-#endif
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "sea_surface_temperature") != 1)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "wind_speed") != 2)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "water_flux_into_sea_water") != 3)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "grid_eastward_wind") != 4)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "grid_northward_wind") != 5)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "dummy_field_1") != 6)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "dummy_field_2") != 7)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "dummy_field_3") != 8)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+  if (yac_couple_config_get_transient_id_by_transient_name(
+        couple_config, "dummy_field_4") != 9)
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
 
-   int t_id =
-      yac_couple_config_get_transient_id_by_transient_name(
-         couple_config, TRANSIENT_STANDARD_NAME_EXAMPLE);
-#ifdef VERBOSE
-   printf("Get transient ID by transient standard name '%s': %d \n",
-         TRANSIENT_STANDARD_NAME_EXAMPLE, t_id);
-#endif
-   if ( t_id != 1 ) PUT_ERR ("ERROR: unexpected transient_id.\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 1))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 2))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 3))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 2, 4))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 2, 5))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 1))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 2))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 3))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 4))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 5))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 5, 4, 6))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 5, 4, 7))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 5, 4, 8))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (!yac_couple_config_transient_config_is_valid(couple_config, 5, 4, 9))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (yac_couple_config_transient_config_is_valid(couple_config, 1, 3, 1))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 6))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (yac_couple_config_transient_config_is_valid(couple_config, 2, 1, 1))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
+  if (yac_couple_config_transient_config_is_valid(couple_config, 1, 5, 1))
+    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
 
-   const char * a_standard_name =
-      yac_couple_config_get_transient_name(couple_config, FIRST, FIRST);
-#ifdef VERBOSE
-   printf("Get transient standard name by couple index %d and "
-          "transient index %d: %s \n", FIRST, FIRST, a_standard_name);
-#endif
-   if (strcmp(a_standard_name, "sea_surface_temperature"))
-      PUT_ERR ("ERROR: wrong transient standard name.\n");
-   free((void*)a_standard_name);
+  if (yac_couple_config_get_timestep_unit(couple_config) != C_SECOND)
+    PUT_ERR("ERROR in yac_couple_config_get_timestep_unit\n");
 
-   //* grids ******************************************************************/
+  if (yac_couple_config_get_calendar(couple_config) != PROLEPTIC_GREGORIAN)
+    PUT_ERR("ERROR in yac_couple_config_get_calendar");
 
-#ifdef VERBOSE
-   printf("\nTesting grids:\n\n");
-#endif
+  if (strcmp(yac_couple_config_get_start_datetime(couple_config),
+             "2008-03-09T16:05:07"))
+    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
 
-   //* dates and timestep *****************************************************/
+  if (strcmp(yac_couple_config_get_end_datetime(couple_config),
+             "2008-03-10T16:05:07"))
+    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
 
-#ifdef VERBOSE
-   printf("\nTesting dates and timestep:\n\n");
-#endif
+  yac_couple_config_set_datetime(
+    couple_config, "2009-03-09T16:05:07", "2009-03-10T16:05:07");
 
-   const char * start_date =
-      yac_couple_config_get_start_datetime(couple_config);
-#ifdef VERBOSE
-   printf("Start date: %s \n", start_date);
-#endif
-   if (strcmp(start_date, "2008-03-09T16:05:07"))
-      PUT_ERR ("ERROR: wrong start date.\n");
+  if (strcmp(yac_couple_config_get_start_datetime(couple_config),
+             "2009-03-09T16:05:07"))
+    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
 
-   const char * end_date = yac_couple_config_get_end_datetime(couple_config);
-#ifdef VERBOSE
-   printf("End date: %s \n", end_date);
-#endif
-   if (strcmp(end_date, "2008-03-10T16:05:07") == 1)
-      PUT_ERR ("ERROR: wrong end date.\n");
+  if (strcmp(yac_couple_config_get_end_datetime(couple_config),
+             "2009-03-10T16:05:07"))
+    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
 
-   enum yac_time_unit_type unit =
-      yac_couple_config_get_timestep_unit(couple_config);
-#ifdef VERBOSE
-   switch (unit) {
-   case C_SECOND:
-      printf("Timestep unit: C_SECOND \n");
-      break;
-   case C_MINUTE:
-      printf("Timestep unit: C_MINUTE \n");
-      break;
-   case C_HOUR:
-      printf("Timestep unit: C_HOUR \n");
-      break;
-   case C_DAY:
-      printf("Timestep unit: C_DAY \n");
-      break;
-   case C_MONTH:
-      printf("Timestep unit: C_MONTH \n");
-      break;
-   case C_YEAR:
-      printf("Timestep unit: C_YEAR \n");
-      break;
-   case C_MILLISECOND:
-      printf("Timestep unit: C_MILLISECOND \n");
-      break;
-   default:
-      printf("Error: timestep unit undefined. \n");
-      break;
-   }
-#else
-   switch (unit) {
-   case C_SECOND:
-   case C_MINUTE:
-   case C_HOUR:
-   case C_DAY:
-   case C_MONTH:
-   case C_YEAR:
-   case C_MILLISECOND:
-      break;
-   default:
-	  PUT_ERR ("ERROR: timestep unit undefined..\n");
-      break;
-   }
-#endif
+  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
+  if (num_couples != 1)
+    PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
 
-   //* couples ****************************************************************/
+  char const * ref_transient_grid_names[1][5][2] =
+    {{{"grid1","grid3"},
+      {"grid3","grid1"},
+      {"grid1","grid3"},
+      {"grid3","grid2"},
+      {"grid2","grid3"}}};
+  int ref_transient_component_ids[1][5][2] = {{{1,2},{2,1},{1,2},{2,1},{1,2}}};
+  size_t ref_transient_collection_size[1][5] = {{3,3,4,4,5}};
+  char const * ref_transient_name[1][5] =
+    {{"sea_surface_temperature",
+      "wind_speed",
+      "water_flux_into_sea_water",
+      "grid_eastward_wind",
+      "grid_northward_wind"}};
+  int ref_mapping_on_source[1][5] = {{1,1,0,0,1}};
+  int ref_coupling_period[1][5] = {{10,20,30,40,50}};
+  enum yac_reduction_type ref_coupling_period_operation[1][5] =
+    {{INSTANT, ACCUMULATE, TIME_AVERAGE, ACCUMULATE, INSTANT}};
+  int ref_timestep[1][5][2] = {{{1,10},{2,20},{3,30},{4,40},{5,50}}};
+  int ref_lag[1][5][2] = {{{0,4},{1,3},{2,2},{3,1},{4,0}}};
+  int ref_enforce_write_weight_file[1][5] = {{1,0,1,0,1}};
+  char const * ref_weight_file_name[1][5] =
+    {{"weights1.nc",
+      "weights2.nc",
+      "weights3.nc",
+      "weights4.nc",
+      "weights5.nc"}};
+  struct yac_interp_stack_config ref_interp_stack_config[1][5] =
+    {{(struct yac_interp_stack_config){
+         .config =
+           (union yac_interp_stack_config_entry[6])
+             {(union yac_interp_stack_config_entry){.n_nearest_neighbor.type = N_NEAREST_NEIGHBOR,
+                                                    .n_nearest_neighbor.config.type = NNN_AVG,
+                                                    .n_nearest_neighbor.config.n = 16},
+              (union yac_interp_stack_config_entry){.average.type = AVERAGE,
+                                                    .average.reduction_type = AVG,
+                                                    .average.partial_coverage = 0},
+              (union yac_interp_stack_config_entry){.conservative.type = CONSERVATIVE,
+                                                    .conservative.order = 1,
+                                                    .conservative.enforced_conserv = 0,
+                                                    .conservative.partial_coverage = 0,
+                                                    .conservative.normalisation = CONSERV_DESTAREA},
+              (union yac_interp_stack_config_entry){.hcsbb.type = BERNSTEIN_BEZIER},
+              (union yac_interp_stack_config_entry){.user_file.type = USER_FILE,
+                                                    .user_file.filename = "weights.nc",
+                                                    .user_file.src_grid_name = "grid1",
+                                                    .user_file.tgt_grid_name = "grid3",
+                                                    .user_file.io_proc_step = -1},
+              (union yac_interp_stack_config_entry){.fixed.type = FIXED_VALUE,
+                                                    .fixed.value = -1.0}},
+         .size = 6},
+      (struct yac_interp_stack_config){
+         .config =
+           (union yac_interp_stack_config_entry[3])
+             {(union yac_interp_stack_config_entry){.average.type = AVERAGE,
+                                                    .average.reduction_type = AVG,
+                                                    .average.partial_coverage = 0},
+              (union yac_interp_stack_config_entry){.n_nearest_neighbor.type = N_NEAREST_NEIGHBOR,
+                                                    .n_nearest_neighbor.config.type = NNN_DIST,
+                                                    .n_nearest_neighbor.config.n = 2},
+              (union yac_interp_stack_config_entry){.conservative.type = CONSERVATIVE,
+                                                    .conservative.order = 2,
+                                                    .conservative.enforced_conserv = 1,
+                                                    .conservative.partial_coverage = 1,
+                                                    .conservative.normalisation = CONSERV_FRACAREA}},
+         .size = 3},
+      (struct yac_interp_stack_config){
+         .config =
+           (union yac_interp_stack_config_entry[1])
+             {(union yac_interp_stack_config_entry){.radial_basis_function.type = RADIAL_BASIS_FUNCTION,
+                                                    .radial_basis_function.config.type = NNN_RBF,
+                                                    .radial_basis_function.config.n = 4,
+                                                    .radial_basis_function.config.data.rbf_scale =
+                                                      YAC_DEFAULT_RBF_SCALE}},
+         .size = 1},
+      (struct yac_interp_stack_config){
+         .config =
+           (union yac_interp_stack_config_entry[2])
+             {(union yac_interp_stack_config_entry){.n_nearest_neighbor.type = N_NEAREST_NEIGHBOR,
+                                                    .n_nearest_neighbor.config.type = NNN_GAUSS,
+                                                    .n_nearest_neighbor.config.n = 8,
+                                                    .n_nearest_neighbor.config.data.gauss_scale = 0.2},
+              (union yac_interp_stack_config_entry){.spmap.type = SOURCE_TO_TARGET_MAP,
+                                                    .spmap.spread_distance = 0.0,
+                                                    .spmap.weight_type = SPMAP_DIST}},
+         .size = 2},
+      (struct yac_interp_stack_config){
+         .config =
+           (union yac_interp_stack_config_entry[2])
+             {(union yac_interp_stack_config_entry){.creep.type = CREEP,
+                                                    .creep.creep_distance = -1.0},
+              (union yac_interp_stack_config_entry){.fixed.type = FIXED_VALUE,
+                                                    .fixed.value = -1.0}},
+         .size = 2}}};
 
-#ifdef VERBOSE
-   printf("\nTesting couples:\n\n");
-#endif
+  for (size_t couple_idx = 0; couple_idx < 1; ++couple_idx) {
 
-   size_t num_couples = yac_couple_config_get_num_couples(couple_config);
-#ifdef VERBOSE
-   printf("Number of couples: %d\n", (int)num_couples);
-#endif
-   if ( num_couples != 1 ) PUT_ERR ("ERROR: unexpected number of couples.\n");
+    int couple_comp_ids[2];
+    yac_couple_config_get_couple_component_ids(
+      couple_config, couple_idx, couple_comp_ids);
 
-   size_t no_t_c =
-     yac_couple_config_get_num_couple_transients(couple_config, FIRST);
-#ifdef VERBOSE
-   printf("Number of transient couples of couple %d: %d \n",
-          FIRST, (int)no_t_c);
-#endif
-   if ( no_t_c != 2 )
-      PUT_ERR ("ERROR: unexpected number of transient couples.\n");
+    if ((couple_comp_ids[0] != 1) || (couple_comp_ids[1] != 2))
+      PUT_ERR("ERROR in yac_couple_config_get_couple_component_ids\n");
 
-   int src_comp_id, tgt_comp_id;
-   yac_couple_config_get_transient_component_ids(
-     couple_config, FIRST, SECOND, &src_comp_id, &tgt_comp_id);
-#ifdef VERBOSE
-   printf("Get source component ID (of couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, src_comp_id);
-#endif
-   if ( src_comp_id != 2 ) PUT_ERR ("ERROR: unexpected ID.\n");
+    size_t num_transients =
+      yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
 
-#ifdef VERBOSE
-   printf("Get target component ID (of couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, tgt_comp_id);
-#endif
-   if ( tgt_comp_id != 1 ) PUT_ERR ("ERROR: unexpected ID.\n");
+    if (num_transients != 5)
+      PUT_ERR("ERROR in yac_couple_config_get_num_couple_transients\n");
 
-   char const * source_timestep_str;
-   int sourcelag;
-   yac_couple_config_get_source_timestep(
-     couple_config, FIRST, FIRST, &source_timestep_str, &sourcelag);
-   int source_timestep = atoi(source_timestep_str);
-#ifdef VERBOSE
-   printf("Get source timestep (of couple %d, transient couple %d): %d \n",
-         FIRST, FIRST, source_timestep);
-   printf(
-      "Get source timelag (of couple %d, transient couple %d): %d \n",
-      FIRST, FIRST, sourcelag);
-#endif
-   if ( source_timestep != 10 ) PUT_ERR ("ERROR: unexpected timestep.\n");
-   if ( sourcelag != 0 ) PUT_ERR ("ERROR: unexpected lag.\n");
+    for (size_t transient_idx = 0; transient_idx < num_transients;
+        ++transient_idx) {
 
-   char const * target_timestep_str;
-   int targetlag;
-   yac_couple_config_get_target_timestep(
-     couple_config, FIRST, FIRST, &target_timestep_str, &targetlag);
-   int target_timestep = atoi(target_timestep_str);
-#ifdef VERBOSE
-   printf("Get target timestep (of couple %d, transient couple %d): %d \n",
-            FIRST, FIRST, target_timestep);
-   printf(
-      "Get target timelag (of couple %d, transient couple %d): %d \n",
-      FIRST, FIRST, targetlag);
-#endif
-   if ( target_timestep != 20 ) PUT_ERR ("ERROR: unexpected timestep.\n");
-   if ( targetlag != 0 ) PUT_ERR ("ERROR: unexpected lag.\n");
+      char const * src_grid_name, * tgt_grid_name;
+      yac_couple_config_get_transient_grid_names(
+        couple_config, couple_idx, transient_idx,
+        &src_grid_name, &tgt_grid_name);
 
-   int coupling_period =
-    atoi(yac_couple_config_get_coupling_period(couple_config, FIRST, SECOND));
-#ifdef VERBOSE
-   printf("Get coupling period (of couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, coupling_period);
-#endif
-   if ( coupling_period != 60 )
-      PUT_ERR ("ERROR: unexpected coupling_period.\n");
+      if (strcmp(src_grid_name,
+                 ref_transient_grid_names[couple_idx][transient_idx][0]) ||
+          strcmp(tgt_grid_name,
+                 ref_transient_grid_names[couple_idx][transient_idx][1]))
+        PUT_ERR("ERROR in yac_couple_config_get_transient_grid_names\n");
+      free((void *)src_grid_name);
+      free((void *)tgt_grid_name);
 
-   enum yac_reduction_type o =
-      yac_couple_config_get_coupling_period_operation(
-         couple_config, FIRST, SECOND);
-#ifdef VERBOSE
-   if (o == ACCUMULATE) {
-      printf(
-         "Get coupling period operation (of couple %d, transient couple %d): "
-         "accumulate \n", FIRST, SECOND);
-   } else if (o == TIME_AVERAGE) {
-      printf(
-         "Get coupling period operation (of couple %d, transient couple %d): "
-         "average \n", FIRST, SECOND);
-   } else if (o == INSTANT) {
-      printf(
-         "Get coupling period operation (of couple %d, transient couple %d): "
-         "none \n", FIRST, SECOND);
-   }
-#endif
-   if (o != ACCUMULATE) PUT_ERR ("ERROR: unexpected time operation.\n");
+      int src_component_id, tgt_component_id;
+      yac_couple_config_get_transient_component_ids(
+        couple_config, couple_idx, transient_idx,
+        &src_component_id, &tgt_component_id);
 
-   struct yac_interp_stack_config interp_stack =
-     yac_couple_config_get_interp_stack(couple_config, FIRST, SECOND);
-#ifdef VERBOSE
-   printf("Number of interpolations (of couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, (int)(interp_stack.size));
-#endif
-   if ( interp_stack.size != 3 )
-      PUT_ERR ("ERROR: wrong number of interpolations.\n");
+      if ((src_component_id !=
+           ref_transient_component_ids[couple_idx][transient_idx][0]) ||
+          (tgt_component_id !=
+           ref_transient_component_ids[couple_idx][transient_idx][1]))
+        PUT_ERR("ERROR in yac_couple_config_get_transient_component_ids\n");
 
-   for (size_t i = 0; i < interp_stack.size; i++) {
-      enum yac_interpolation_list interpolation =
-        interp_stack.config[i].general.type;
-      char * interpolation_name =
-         yac_interpolation_enum_to_string(interpolation);
-#ifdef VERBOSE
-      printf("   Interpolation #%d: %s \n", i, interpolation_name);
-#endif
-      if ( i == 0 && strcmp(interpolation_name, "average") )
-         PUT_ERR ("ERROR: interp_stack.config[i].general.type average\n");
-      if ( i == 1 && strcmp(interpolation_name, "n-nearest_neighbor") )
-         PUT_ERR (
-            "ERROR: interp_stack.config[i].general.type n-nearest_neighbor\n");
-      if ( i == 2 && strcmp(interpolation_name, "conservative") )
-         PUT_ERR ("ERROR: interp_stack.config[i].general.type conservative\n");
-   }
-   free(interp_stack.config);
+      if (yac_couple_config_get_transient_collection_size(
+            couple_config, couple_idx, transient_idx) !=
+          ref_transient_collection_size[couple_idx][transient_idx])
+        PUT_ERR("ERROR in yac_couple_config_get_transient_collection_size\n");
 
-   //* destroy ****************************************************************/
+      char const * transient_name =
+        yac_couple_config_get_transient_name(
+          couple_config, couple_idx, transient_idx);
+      if (strcmp(
+            transient_name, ref_transient_name[couple_idx][transient_idx]))
+        PUT_ERR("ERROR in yac_couple_config_get_transient_name\n");
+      free((void*)transient_name);
 
-   yac_couple_config_delete(couple_config);
-   return TEST_EXIT_CODE;
+      if (yac_couple_config_mapping_on_source(
+            couple_config, couple_idx, transient_idx) !=
+          ref_mapping_on_source[couple_idx][transient_idx])
+        PUT_ERR("ERROR in yac_couple_config_mapping_on_source\n");
+
+      if (atoi(
+            yac_couple_config_get_coupling_period(
+              couple_config, couple_idx, transient_idx)) !=
+          ref_coupling_period[couple_idx][transient_idx])
+        PUT_ERR("ERROR in yac_couple_config_get_coupling_period\n");
+
+      if (yac_couple_config_get_coupling_period_operation(
+            couple_config, couple_idx, transient_idx) !=
+          ref_coupling_period_operation[couple_idx][transient_idx])
+        PUT_ERR("ERROR in yac_couple_config_get_coupling_period_operation\n");
+
+      char const * src_timestep;
+      int src_lag;
+      yac_couple_config_get_source_timestep(
+        couple_config, couple_idx, transient_idx, &src_timestep, &src_lag);
+
+      if ((atoi(src_timestep) != ref_timestep[couple_idx][transient_idx][0]) ||
+          (src_lag != ref_lag[couple_idx][transient_idx][0]))
+        PUT_ERR("ERROR in yac_couple_config_get_source_timestep\n");
+
+      char const * tgt_timestep;
+      int tgt_lag;
+      yac_couple_config_get_target_timestep(
+        couple_config, couple_idx, transient_idx, &tgt_timestep, &tgt_lag);
+
+      if ((atoi(tgt_timestep) != ref_timestep[couple_idx][transient_idx][1]) ||
+          (tgt_lag != ref_lag[couple_idx][transient_idx][1]))
+        PUT_ERR("ERROR in yac_couple_config_get_target_timestep\n");
+
+      if (yac_couple_config_enforce_write_weight_file(
+            couple_config, couple_idx, transient_idx) !=
+          ref_enforce_write_weight_file[couple_idx][transient_idx])
+        PUT_ERR("ERROR in yac_couple_config_enforce_write_weight_file\n");
+
+      char const * weight_file_name =
+        yac_couple_config_get_weight_file_name(
+          couple_config, couple_idx, transient_idx);
+      if (strcmp(
+            weight_file_name, ref_weight_file_name[couple_idx][transient_idx]))
+        PUT_ERR("ERROR in yac_couple_config_get_weight_file_name\n");
+      free((void*)weight_file_name);
+
+      struct yac_interp_stack_config interp_stack_config =
+        yac_couple_config_get_interp_stack(
+          couple_config, couple_idx, transient_idx);
+
+      if (interp_stack_config.size !=
+          ref_interp_stack_config[couple_idx][transient_idx].size)
+        PUT_ERR("ERROR in yac_couple_config_get_interp_stack\n");
+
+      if (yac_interp_stack_config_compare(
+             &(ref_interp_stack_config[couple_idx][transient_idx]),
+             &interp_stack_config))
+        PUT_ERR("ERROR in yac_interp_stack_config_compare");
+
+      for (size_t method_idx = 0; method_idx < interp_stack_config.size;
+           ++method_idx) {
+
+        if (yac_interp_stack_config_entry_compare(
+              &(ref_interp_stack_config[couple_idx][transient_idx]
+                  .config[method_idx]),
+              &(interp_stack_config.config[method_idx])))
+          PUT_ERR("ERROR in yac_couple_config_get_interp_stack or "
+                  "yac_interp_stack_config_entry_compare");
+      }
+      free(interp_stack_config.config);
+    }
+  }
+
+  yac_couple_config_delete(couple_config);
+  return TEST_EXIT_CODE;
 }
 

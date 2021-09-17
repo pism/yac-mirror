@@ -567,6 +567,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         instance_test_1_8.xml
         instance_test_1_9.xml
         instance_test_4.xml
+        config_xml_test.xml
         coupling.xml
         coupling.xsd
         coupling_OASIS3_MCT.xml

@@ -145,7 +145,7 @@ struct yac_component_config * yac_component_config_new(
 
       char const err_string_format[] =
         "ERROR(yac_component_config_new): "
-        "component \"%s\" not coupling configuration";
+        "component \"%s\" not in coupling configuration";
       char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
       sprintf(err_string, err_string_format, names[i]);
       yac_internal_abort_message(err_string, __FILE__, __LINE__);

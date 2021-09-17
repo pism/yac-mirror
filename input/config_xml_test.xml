@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+        xmlns="http://www.w3schools.com"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+
+        <redirect redirect_of_root="false" redirect_stdout="false"/>
+
+        <components>
+                <component id="1">
+                        <name>ICON-O</name>
+                        <model>...</model>
+                        <simulated>ocean</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="3"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="3"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="4"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" collection_size="4"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="2" collection_size="5"/>
+                        </transient_grid_refs>
+                </component>
+                <component id="2">
+                        <name>ICON-A</name>
+                        <model>...</model>
+                        <simulated>atmosphere</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="5" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="2" transient_ref="4" grid_ref="3" collection_size="4"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="3" collection_size="4"/>
+                                <transient_grid_ref id="4" transient_ref="2" grid_ref="3" collection_size="3"/>
+                                <transient_grid_ref id="5" transient_ref="1" grid_ref="3" collection_size="3"/>
+                        </transient_grid_refs>
+                </component>
+                <component id="5">
+                        <name>DUMMY</name>
+                        <model>...</model>
+                        <simulated>...</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="6" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="2" transient_ref="7" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="3" transient_ref="8" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="4" transient_ref="9" grid_ref="4" collection_size="1"/>
+                        </transient_grid_refs>
+                </component>
+        </components>
+
+        <transients>
+                <transient id="1" transient_standard_name="sea_surface_temperature"/>
+                <transient id="2" transient_standard_name="wind_speed"/>
+                <transient id="3" transient_standard_name="water_flux_into_sea_water"/>
+                <transient id="4" transient_standard_name="grid_eastward_wind"/>
+                <transient id="5" transient_standard_name="grid_northward_wind"/>
+                <transient id="6" transient_standard_name="dummy_field_1"/>
+                <transient id="7" transient_standard_name="dummy_field_2"/>
+                <transient id="8" transient_standard_name="dummy_field_3"/>
+                <transient id="9" transient_standard_name="dummy_field_4"/>
+        </transients>
+
+        <grids>
+                <grid id="1" alias_name="grid1"/>
+                <grid id="2" alias_name="grid2"/>
+                <grid id="3" alias_name="grid3"/>
+                <grid id="4" alias_name="grid4"/>
+        </grids>
+
+        <dates>
+                <start_date>2008-03-09T16:05:07</start_date>
+                <end_date>2008-03-10T16:05:07</end_date>
+                <calendar>proleptic-gregorian</calendar>
+        </dates>
+        <timestep_unit>second</timestep_unit>
+
+        <couples>
+                <couple>
+                        <component1 component_id="1"/>
+                        <component2 component_id="2"/>
+
+                        <transient_couple transient_id="1">
+                                <source component_ref="1" transient_grid_ref="1"/>
+                                <target                   transient_grid_ref="5"/>
+                                <timestep>
+                                        <source>1</source>
+                                        <target>10</target>
+                                        <coupling_period operation="none">10</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>4</target_timelag>
+                                </timestep>
+                                <interpolation_requirements>
+                                         <interpolation method="n-nearest_neighbor"
+                                                        n="16"/>
+                                         <interpolation method="average"/>
+                                         <interpolation method="conservative"/>
+                                         <interpolation method="bernstein_bezier" />
+                                         <interpolation method="user_file"
+                                                        filename="weights.nc"/>
+                                         <interpolation method="fixed_value"
+                                                        user_value="-1.0"/>
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="weights1.nc">true</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="2">
+                                <source component_ref="2" transient_grid_ref="4"/>
+                                <target                   transient_grid_ref="2"/>
+                                <timestep>
+                                        <source>2</source>
+                                        <target>20</target>
+                                        <coupling_period operation="accumulate">20</coupling_period>
+                                        <source_timelag>1</source_timelag>
+                                        <target_timelag>3</target_timelag>
+                                </timestep>
+                                <interpolation_requirements>
+                                        <interpolation method="average"/>
+                                        <interpolation method="n-nearest_neighbor"
+                                            n="2"  weighted="DISTANCE_WEIGHTED"/>
+                                        <interpolation method="conservative"
+                                                order="2"
+                                                enforced_conservation="true"
+                                                partial_coverage="true"
+                                                normalisation="FRACAREA" />
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="weights2.nc">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="3">
+                                <source component_ref="1" transient_grid_ref="3"/>
+                                <target                   transient_grid_ref="3"/>
+                                <timestep>
+                                        <source>3</source>
+                                        <target>30</target>
+                                        <coupling_period operation="average">30</coupling_period>
+                                        <source_timelag>2</source_timelag>
+                                        <target_timelag>2</target_timelag>
+                                </timestep>
+                                <mapping_on_source>false</mapping_on_source>
+                                <interpolation_requirements>
+                                        <interpolation method="radial_basis_function"
+                                                       n="4" rbf_kernel="GAUSS_KERNEL" />
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="weights3.nc">true</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="4">
+                                <source component_ref="2" transient_grid_ref="2"/>
+                                <target                   transient_grid_ref="4"/>
+                                <timestep>
+                                        <source>4</source>
+                                        <target>40</target>
+                                        <coupling_period operation="accumulate">40</coupling_period>
+                                        <source_timelag>3</source_timelag>
+                                        <target_timelag>1</target_timelag>
+                                </timestep>
+                                <mapping_on_source>false</mapping_on_source>
+                                <interpolation_requirements>
+                                        <interpolation method="n-nearest_neighbor"
+                                                       n="8"
+                                                       weighted="GAUSS_WEIGHTED"
+                                                       gauss_scale="0.2"/>
+                                        <interpolation method="source_to_target_map"
+                                                spread_distance="0.0"
+                                                weighted="DISTANCE_WEIGHTED" />
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="weights4.nc">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="5">
+                                <source component_ref="1" transient_grid_ref="5"/>
+                                <target                   transient_grid_ref="1"/>
+                                <timestep>
+                                        <source>5</source>
+                                        <target>50</target>
+                                        <coupling_period operation="none">50</coupling_period>
+                                        <source_timelag>4</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements>
+                                        <interpolation method="creep"
+                                                       creep_distance="-1" />
+                                        <interpolation method="fixed_value"
+                                                       user_value="-1.0"/>
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="weights5.nc">true</enforce_write_weight_file>
+                        </transient_couple>
+                </couple>
+        </couples>
+</coupling>
