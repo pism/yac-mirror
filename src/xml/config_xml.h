@@ -65,7 +65,8 @@
  */
 
 /** \example test_config_xml.c
- * This example shows how to use the XML interface routines
+ * This example tests the generation of a coupling configuration based on
+ * a XML configuration file.
  */
 
 /**

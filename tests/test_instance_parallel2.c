@@ -52,7 +52,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "xml/config_xml.h"
-#include "couple_config.h"
+#include "instance.h"
 #include "utils.h"
 #include "interp_method_check.h"
 #include "yac_interface.h"

@@ -91,6 +91,8 @@ libyac_a_SOURCES =                              \
         dist_grid_utils.h                       \
         io_utils.c                              \
         io_utils.h                              \
+        instance.c                              \
+        instance.h                              \
         interp_grid.c                           \
         interp_grid.h                           \
         interp_method.c                         \

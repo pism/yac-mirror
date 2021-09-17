@@ -61,7 +61,7 @@
 #include "utils.h"
 #include "version.h"
 #include "interp_grid.h"
-#include "couple_config.h"
+#include "instance.h"
 #include "fields.h"
 
 int const YAC_LOCATION_CELL = CELL;

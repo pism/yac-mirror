@@ -50,7 +50,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "xml/config_xml.h"
-#include "couple_config.h"
+#include "instance.h"
 #include "utils.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"

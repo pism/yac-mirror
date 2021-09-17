@@ -51,38 +51,15 @@
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 
-#include "grid.h"
-#include "component.h"
-#include "yac_mpi.h"
-#include "interp_method_nnn.h"
 #include "mtime_calendar.h"
 #include "xml/interpolation_enum.h"
 #include "interp_method_avg.h"
 #include "interp_method_conserv.h"
+#include "interp_method_nnn.h"
 #include "interp_method_spmap.h"
 
 #define MAX_ROUTINE_NAME_LENGTH (256)
 #define MAX_FILE_NAME_LENGTH (512)
-
-/** \example test_couple_config_parallel1.c
- * This example show how to set up a couple configuration. It uses three
- * processes.
- */
-
-/** \example test_couple_config_parallel2.c
- * This example show how to set up a couple configuration. It uses nine
- * processes.
- */
-
-/** \example test_couple_config_parallel3.c
- * This example show how to set up a couple configuration. It uses nine
- * processes.
- */
-
-/** \example test_couple_config_parallel4.c
- * This example show how to set up a couple configuration. It uses nine
- * processes.
- */
 
 enum yac_time_unit_type {
    C_MILLISECOND = 0,
@@ -324,117 +301,4 @@ int yac_couple_config_transient_config_is_valid(
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
 
-struct yac_instance;
-/**
- * Constructor for a yac instance
- * @param[in] xml_filename    coupling xml configuration
- * @param[in] schema_filename corresponding ml schema file
- * @param[in] comm            MPI communicator that contains the processes of
- *                            all components that will be registered with this
- *                            yac instance
- * @return yac instance
- */
-struct yac_instance * yac_instance_new(
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm);
-
-/**
- * Destructor for a yac instance
- * @param[in] instance yac instance to be deleted
- */
-void yac_instance_delete(struct yac_instance * instance);
-
-/**
- * Definition of job start and end datetime
- * @param[in] instance       yac instance
- * @param[in] start_datetime calendar job start datetime
- * @param[in] end_datetime   calendar job end datetime
- */
-void yac_instance_def_datetime(
-  struct yac_instance * instance, const char * start_datetime,
-  const char * end_datetime );
-
-/**
- * query routine for the start datetime of the job
- * @param[in] instance yac instance
- * @return start datetime
- */
-char * yac_instance_get_start_datetime(struct yac_instance * instance);
-
-/**
- * query routine for the end datetime of the job
- * @param[in] instance yac instance
- * @return end datetime
- */
-char * yac_instance_get_end_datetime(struct yac_instance * instance);
-
-/**
- * Get the coupling configuration data from a yac instance
- * @param[in] instance yac instance
- * @return coupling configuration data
- */
-struct yac_couple_config * yac_instance_get_couple_config(
-  struct yac_instance * instance);
-
-/**
- * Defines the components for a yac instance
- * @param[in] instance   yac instance
- * @param[in] comp_names names of components
- * @param[in] num_comps  number of entries in comp_names
- */
-void yac_instance_def_components(
-  struct yac_instance * instance, char const ** comp_names, size_t num_comps);
-
-/**
- * Adds a coupling field to a yac instance
- * @param[in] instance          yac instance
- * @param[in] field_name        name of the coupling field
- * @param[in] component_index   component index
- * @param[in] grid              grid
- * @param[in] interp_fields     interpolation fields
- * @param[in] num_interp_fields number of entries in interp_fields
- * @return pointer to coupling field
- */
-struct coupling_field * yac_instance_add_field(
-  struct yac_instance * instance, char const * field_name,
-  size_t component_index, struct yac_basic_grid * grid,
-  struct interp_field * interp_fields, size_t num_interp_fields);
-
-/**
- * Gets a component defined in a yac instance
- * @param[in] instance          yac instance
- * @param[in] component_index   component index
- * @return component
- */
-struct component * yac_instance_get_component(
-  struct yac_instance * instance, size_t component_index);
-
-/**
- * Get the coupling fields defined in a yac instance
- * @param[in]  instance   yac instance
- * @param[out] fields     array containing pointers to coupling fields
- * @param[out] num_fields number of entries in fields
- */
-void yac_instance_get_fields(
-  struct yac_instance * instance,
-  struct coupling_field *** fields, size_t * num_fields);
-
-/**
- * reads initiates the generation of all data structures required for
- * interpolation
- * @param[in] instance yac instance
- */
-void yac_setup_instance(struct yac_instance * instance);
-
-/**
- * returns a communicator for communicating between pairs of components
- *
- * @param[in]  instance   yac instance
- * @param[in]  comp_name1 name of first component
- * @param[in]  comp_name2 name of second component
- */
-MPI_Comm yac_instance_get_pair_rootcomm(
-  struct yac_instance * instance,
-  char const * comp_name1, char const * comp_name2 );
-
 #endif // COUPLE_CONFIG_H
-
