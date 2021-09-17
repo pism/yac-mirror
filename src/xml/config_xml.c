@@ -1317,36 +1317,20 @@ static struct yac_interp_stack_config get_interp_stack_xml(
   return interp_stack;
 }
 
-int yac_xml_grid_id_exists_in_xml(
-   struct config_xml * config, const int grid_id) {
-
-   xmlNodePtr grids_node = get_node_by_name(config->coupling, "grids");
-   xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
-         grid_id);
-
-   if (grid_node != NULL) {
-      return 1; // found
-   }
-   return 0; // not found
-}
-
-static void check_grid_id(
-   struct config_xml * config, const int grid_id, const int line) {
-   if (!yac_xml_grid_id_exists_in_xml(config, grid_id)) {
-      char message[100];
-      snprintf(message, sizeof(message), "No grid with ID %d found.", grid_id);
-      yac_internal_abort_message(message, __FILE__, line);
-   }
-}
-
 static char const * get_grid_name_by_grid_id(
-   struct config_xml * config, int grid_id) {
-   check_grid_id(config, grid_id, __LINE__);
+  struct config_xml * config, int grid_id) {
 
-   xmlNodePtr grids_node = get_node_by_name(config->coupling, "grids");
-   xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
-         grid_id);
-   return (const char *) xmlGetProp(grid_node, (const xmlChar *)"alias_name");
+  xmlNodePtr grid_node =
+    get_child_element_by_id_attribute(
+      get_node_by_name(config->coupling, "grids"), grid_id);
+
+  if (grid_node == NULL) {
+    char message[100];
+    snprintf(message, sizeof(message), "No grid with ID %d found.", grid_id);
+    yac_internal_abort_message(message, __FILE__, __LINE__);
+  }
+
+  return (const char *)xmlGetProp(grid_node, (const xmlChar *)"alias_name");
 }
 
 static void check_transient_grid_ref_id(xmlNodePtr transient_grid_ref_node,
@@ -1359,7 +1343,7 @@ static void check_transient_grid_ref_id(xmlNodePtr transient_grid_ref_node,
    }
 }
 
-static int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+static int get_grid_id_by_transient_grid_ref_id_by_component_id(
   struct config_xml * config, const int component_id,
   const int transient_grid_ref_id) {
 
@@ -1390,7 +1374,7 @@ static char const * get_grid_name_by_transient_grid_ref_id_by_component_id(
   char const * grid_name =
     get_grid_name_by_grid_id(
       config,
-      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+      get_grid_id_by_transient_grid_ref_id_by_component_id(
         config, component_id, transient_grid_ref));
   if (strlen(grid_name) + 1 > MAX_FILE_NAME_LENGTH)
     yac_internal_abort_message(
