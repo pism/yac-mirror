@@ -428,8 +428,12 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
     }
     case (CHECK): {
       int ret;
+      if ((ret = (a->check.constructor_key == NULL) -
+                 (b->check.constructor_key == NULL))) return ret;
       if ((ret = strcmp(a->check.constructor_key, b->check.constructor_key)))
         return ret;
+      if ((ret = (a->check.do_search_key == NULL) -
+                 (b->check.do_search_key == NULL))) return ret;
       return strcmp(a->check.do_search_key, b->check.do_search_key);
     };
     case (BERNSTEIN_BEZIER): {
@@ -450,3 +454,21 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
   };
 }
 
+int yac_interp_stack_config_compare(void const * a_, void const * b_) {
+
+  struct yac_interp_stack_config const * a =
+   (struct yac_interp_stack_config const *)a_;
+  struct yac_interp_stack_config const * b =
+   (struct yac_interp_stack_config const *)b_;
+
+  int ret;
+  if ((ret = (a->size > b->size) - (a->size < b->size))) return ret;
+
+  size_t stack_size = a->size;
+  for (size_t method_idx = 0; method_idx < stack_size; ++method_idx)
+    if ((ret =
+           yac_interp_stack_config_entry_compare(
+             &(a->config[method_idx]), &(b->config[method_idx]))))
+      return ret;
+  return 0;
+}
