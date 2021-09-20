@@ -301,4 +301,6 @@ int yac_couple_config_transient_config_is_valid(
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
 
+int yac_interp_stack_config_entry_compare(void const * a, void const * b);
+
 #endif // COUPLE_CONFIG_H

@@ -319,3 +319,134 @@ calendarType yac_couple_config_get_calendar(
 
   return couple_config->vtable->get_calendar(couple_config);
 }
+
+int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
+
+  union yac_interp_stack_config_entry const * a =
+   (union yac_interp_stack_config_entry const *)a_;
+  union yac_interp_stack_config_entry const * b =
+   (union yac_interp_stack_config_entry const *)b_;
+
+  if (a->general.type != b->general.type)
+    return (a->general.type > b->general.type) -
+           (a->general.type < b->general.type);
+
+  switch(a->general.type) {
+    case (UNDEFINED): {
+      return 0;
+    }
+    case (AVERAGE): {
+      if (a->average.reduction_type != b->average.reduction_type)
+        return (a->average.reduction_type > b->average.reduction_type) -
+               (a->average.reduction_type < b->average.reduction_type);
+      return (a->average.partial_coverage > b->average.partial_coverage) -
+             (a->average.partial_coverage < b->average.partial_coverage);
+    }
+    case (RADIAL_BASIS_FUNCTION):
+    case (N_NEAREST_NEIGHBOR): {
+      if (a->n_nearest_neighbor.config.n !=
+          b->n_nearest_neighbor.config.n)
+        return (a->n_nearest_neighbor.config.n >
+                b->n_nearest_neighbor.config.n) -
+               (a->n_nearest_neighbor.config.n <
+                b->n_nearest_neighbor.config.n);
+      if (a->n_nearest_neighbor.config.type !=
+          b->n_nearest_neighbor.config.type)
+        return (a->n_nearest_neighbor.config.type >
+                b->n_nearest_neighbor.config.type) -
+               (a->n_nearest_neighbor.config.type <
+                b->n_nearest_neighbor.config.type);
+      switch (a->n_nearest_neighbor.config.type) {
+        case (NNN_GAUSS):
+          return (a->n_nearest_neighbor.config.data.gauss_scale >
+                  b->n_nearest_neighbor.config.data.gauss_scale) -
+                 (a->n_nearest_neighbor.config.data.gauss_scale <
+                  b->n_nearest_neighbor.config.data.gauss_scale);
+        case (NNN_RBF):
+          return (a->n_nearest_neighbor.config.data.rbf_scale >
+                  b->n_nearest_neighbor.config.data.rbf_scale) -
+                 (a->n_nearest_neighbor.config.data.rbf_scale <
+                  b->n_nearest_neighbor.config.data.rbf_scale);
+        default:
+          return 0;
+      };
+    }
+    case (CONSERVATIVE): {
+      if (a->conservative.order !=
+          b->conservative.order)
+        return (a->conservative.order >
+                b->conservative.order) -
+               (a->conservative.order <
+                b->conservative.order);
+      if (a->conservative.enforced_conserv !=
+          b->conservative.enforced_conserv)
+        return (a->conservative.enforced_conserv >
+                b->conservative.enforced_conserv) -
+               (a->conservative.enforced_conserv <
+                b->conservative.enforced_conserv);
+      if (a->conservative.partial_coverage !=
+          b->conservative.partial_coverage)
+        return (a->conservative.partial_coverage >
+                b->conservative.partial_coverage) -
+               (a->conservative.partial_coverage <
+                b->conservative.partial_coverage);
+      return (a->conservative.normalisation >
+              b->conservative.normalisation) -
+              (a->conservative.normalisation <
+              b->conservative.normalisation);
+    }
+    case (SOURCE_TO_TARGET_MAP): {
+      if (a->spmap.spread_distance !=
+          b->spmap.spread_distance)
+        return (a->spmap.spread_distance >
+                b->spmap.spread_distance) -
+               (a->spmap.spread_distance <
+                b->spmap.spread_distance);
+      return (a->spmap.weight_type >
+              b->spmap.weight_type) -
+             (a->spmap.weight_type <
+              b->spmap.weight_type);
+    }
+    case (FIXED_VALUE): {
+      return (a->fixed.value >
+              b->fixed.value) -
+             (a->fixed.value <
+              b->fixed.value);
+    }
+    case (USER_FILE): {
+      int ret;
+      if ((ret = strcmp(a->user_file.filename, b->user_file.filename)))
+        return ret;
+      if ((ret = strcmp(a->user_file.src_grid_name, b->user_file.src_grid_name)))
+        return ret;
+      if ((ret = strcmp(a->user_file.tgt_grid_name, b->user_file.tgt_grid_name)))
+        return ret;
+      return (a->user_file.io_proc_step >
+              b->user_file.io_proc_step) -
+             (a->user_file.io_proc_step <
+              b->user_file.io_proc_step);
+    }
+    case (CHECK): {
+      int ret;
+      if ((ret = strcmp(a->check.constructor_key, b->check.constructor_key)))
+        return ret;
+      return strcmp(a->check.do_search_key, b->check.do_search_key);
+    };
+    case (BERNSTEIN_BEZIER): {
+      return 0;
+    };
+    case (CREEP): {
+      return (a->creep.creep_distance >
+              b->creep.creep_distance) -
+             (a->creep.creep_distance <
+              b->creep.creep_distance);
+    }
+    default: {
+      yac_internal_abort_message(
+        "ERROR(yac_interp_stack_config_entry_compare): "
+        "invalid interpolation type", __FILE__, __LINE__);
+      return 0;
+    }
+  };
+}
+
