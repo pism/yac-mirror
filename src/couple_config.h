@@ -303,5 +303,7 @@ calendarType yac_couple_config_get_calendar(
 
 int yac_interp_stack_config_entry_compare(void const * a, void const * b);
 int yac_interp_stack_config_compare(void const * a, void const * b);
+struct interp_method ** yac_interp_stack_config_generate(
+  struct yac_interp_stack_config interp_stack);
 
 #endif // COUPLE_CONFIG_H

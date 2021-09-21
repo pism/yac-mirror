@@ -54,6 +54,15 @@
 
 #include "couple_config.h"
 #include "yac_interface.h"
+#include "interp_method_avg.h"
+#include "interp_method_check.h"
+#include "interp_method_conserv.h"
+#include "interp_method_creep.h"
+#include "interp_method_nnn.h"
+#include "interp_method_fixed.h"
+#include "interp_method_file.h"
+#include "interp_method_hcsbb.h"
+#include "interp_method_spmap.h"
 
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
@@ -471,4 +480,120 @@ int yac_interp_stack_config_compare(void const * a_, void const * b_) {
              &(a->config[method_idx]), &(b->config[method_idx]))))
       return ret;
   return 0;
+}
+
+struct interp_method ** yac_interp_stack_config_generate(
+  struct yac_interp_stack_config interp_stack) {
+
+  size_t interp_stack_size = interp_stack.size;
+  struct interp_method ** method_stack =
+    xmalloc((interp_stack_size + 1) * sizeof(*method_stack));
+  method_stack[interp_stack_size] = NULL;
+
+  for (size_t i = 0; i < interp_stack_size; ++i) {
+
+    switch((int)(interp_stack.config[i].general.type)) {
+      case(AVERAGE): {
+        enum yac_interp_avg_weight_type weight_type =
+          interp_stack.config[i].average.reduction_type;
+        int partial_coverage =
+          (int)interp_stack.config[i].average.partial_coverage;
+        method_stack[i] =
+          yac_interp_method_avg_new(weight_type, partial_coverage);
+        break;
+      }
+      case(CONSERVATIVE): {
+        int order =
+          interp_stack.config[i].conservative.order;
+        int enforced_conserv =
+          interp_stack.config[i].conservative.enforced_conserv;
+        int partial_coverage =
+          interp_stack.config[i].conservative.partial_coverage;
+        enum yac_interp_method_conserv_normalisation normalisation =
+          interp_stack.config[i].conservative.normalisation;
+
+        method_stack[i] =
+          yac_interp_method_conserv_new(
+            order, enforced_conserv, partial_coverage, normalisation);
+        break;
+      }
+      case(FIXED_VALUE): {
+        double fixed_value =
+          interp_stack.config[i].fixed.value;
+        method_stack[i] = yac_interp_method_fixed_new(fixed_value);
+        break;
+      }
+      case(USER_FILE): {
+        char const * weight_file_name =
+          interp_stack.config[i].user_file.filename;
+        int io_proc_step =
+          interp_stack.config[i].user_file.io_proc_step;
+        char const * src_grid_name =
+          interp_stack.config[i].user_file.src_grid_name;
+        char const * tgt_grid_name =
+          interp_stack.config[i].user_file.tgt_grid_name;
+        method_stack[i] =
+          yac_interp_method_file_new(
+            weight_file_name, io_proc_step, src_grid_name, tgt_grid_name);
+        break;
+      }
+      case(CHECK): {
+        func_constructor constructor_callback;
+        void * constructor_user_data;
+        func_do_search do_search_callback;
+        void * do_search_user_data;
+
+        yac_interp_method_check_get_constructor_callback(
+          interp_stack.config[i].check.constructor_key,
+          &constructor_callback, &constructor_user_data);
+        yac_interp_method_check_get_do_search_callback(
+          interp_stack.config[i].check.do_search_key,
+          &do_search_callback, &do_search_user_data);
+
+        method_stack[i] =
+          yac_interp_method_check_new(
+            constructor_callback, constructor_user_data,
+            do_search_callback, do_search_user_data);
+        break;
+      }
+      case (N_NEAREST_NEIGHBOR): {
+        method_stack[i] =
+          yac_interp_method_nnn_new(
+            interp_stack.config[i].
+              n_nearest_neighbor.config);
+        break;
+      }
+      case (BERNSTEIN_BEZIER): {
+        method_stack[i] =
+          yac_interp_method_hcsbb_new();
+        break;
+      }
+      case (RADIAL_BASIS_FUNCTION): {
+        method_stack[i] =
+          yac_interp_method_nnn_new(
+            interp_stack.config[i].
+              radial_basis_function.config);
+        break;
+      }
+      case (SOURCE_TO_TARGET_MAP): {
+        method_stack[i] =
+          yac_interp_method_spmap_new(
+            interp_stack.config[i].spmap.spread_distance,
+            interp_stack.config[i].spmap.weight_type);
+        break;
+      }
+      case (CREEP): {
+        method_stack[i] =
+          yac_interp_method_creep_new(
+            interp_stack.config[i].creep.creep_distance);
+        break;
+      }
+      default:
+        yac_internal_abort_message(
+          "ERROR(yac_interp_stack_config_generate): "
+          "unsupported interpolation method", __FILE__, __LINE__);
+    };
+  }
+
+  return method_stack;
 }
