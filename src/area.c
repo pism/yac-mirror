@@ -58,9 +58,6 @@
 
 static inline double scalar_product(double a[], double b[]);
 
-static inline double inner_angle ( double plat, double plon,
-                                   double qlon, double qlat );
-
 /* ----------------------------------- */
 
 double yac_triangle_area ( struct grid_cell cell ) {
@@ -560,44 +557,6 @@ double yac_huiliers_area (struct grid_cell cell) {
   }
 
   return fabs(area);
-}
-
-/* ----------------------------------- */
-
-// double yac_partial_area ( double a_lon, double a_lat,
-                          // double b_lon, double b_lat,
-                          // double c_lon, double c_lat ) {
-
-  // double theta;
-  // double angle_f;
-  // double angle_b;
-
-  // angle_f = inner_angle ( a_lat, a_lon, b_lat, b_lon );
-  // angle_b = inner_angle ( a_lat, a_lon, c_lat, c_lon );
-
-  // theta = angle_b - angle_f;
-
-  // if ( theta < 0.0 ) theta = theta + M_PI + M_PI;
-
-  // return theta;
-// }
-
-/* ----------------------------------- */
-
-static inline double inner_angle ( double plat, double plon,
-                                   double qlat, double qlon ) {
-
-  double sin_qplon = sin(qlon-plon);
-  double cos_qlat = cos(qlat);
-  double t = sin_qplon * cos_qlat;
-
-  double sin_plat = sin(plat);
-  double sin_qlat = sin(qlat);
-  double cos_plat = cos(plat);
-  double cos_qplon = cos(qlon-plon);
-  double b = sin_qlat * cos_plat - cos_qlat * sin_plat * cos_qplon;
-
-  return atan2(b,t);
 }
 
 /* ----------------------------------- */
