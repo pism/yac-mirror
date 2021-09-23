@@ -464,19 +464,19 @@ int set_fields ( int point_id ) {
     if ((couple_comp_ids[0] != comp_id) && (couple_comp_ids[1] != comp_id))
       continue;
 
-    size_t num_transients =
+    size_t num_couple_transients =
       yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
 
-    for (size_t transient_idx = 0; transient_idx < num_transients;
-         ++transient_idx) {
+    for (size_t couple_transient_idx = 0;
+         couple_transient_idx < num_couple_transients; ++couple_transient_idx) {
 
       int source_comp_id, target_comp_id;
-      yac_couple_config_get_transient_component_ids(
-        couple_config, couple_idx, transient_idx,
+      yac_couple_config_get_transient_couple_component_ids(
+        couple_config, couple_idx, couple_transient_idx,
         &source_comp_id, &target_comp_id);
       char const * transient_name =
         yac_couple_config_get_transient_name(
-          couple_config, couple_idx, transient_idx);
+          couple_config, couple_idx, couple_transient_idx);
 
       if (source_comp_id == comp_id) {
         fprintf(

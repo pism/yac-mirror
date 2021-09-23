@@ -129,8 +129,14 @@ void yac_redirstdout ( const char *filestem, int lenstr,
         /* redirect stdout/stderr */
 
         if (redirect) {
-                freopen (sname, "w", stdout);
-                freopen (ename, "w", stderr);
+          if (!freopen (sname, "w", stdout))
+            yac_internal_abort_message(
+              "ERROR(yac_redirstdout): failed to redirect stdout",
+              __FILE__, __LINE__);
+          if (!freopen (ename, "w", stderr))
+            yac_internal_abort_message(
+              "ERROR(yac_redirstdout): failed to redirect stderr",
+              __FILE__, __LINE__);
         }
 
         /* free file names */

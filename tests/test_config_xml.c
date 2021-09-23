@@ -121,33 +121,33 @@ int main(void) {
   if (yac_couple_config_contains_grid_name(couple_config, "grid5"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
-  if (yac_couple_config_get_transient_id_by_transient_name(
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "sea_surface_temperature") != 1)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "wind_speed") != 2)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "water_flux_into_sea_water") != 3)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "grid_eastward_wind") != 4)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "grid_northward_wind") != 5)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "dummy_field_1") != 6)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "dummy_field_2") != 7)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "dummy_field_3") != 8)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
-  if (yac_couple_config_get_transient_id_by_transient_name(
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
+  if (yac_couple_config_get_transient_id_by_name(
         couple_config, "dummy_field_4") != 9)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_transient_name\n");
+    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
 
   if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 1))
     PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
@@ -319,109 +319,105 @@ int main(void) {
     if ((couple_comp_ids[0] != 1) || (couple_comp_ids[1] != 2))
       PUT_ERR("ERROR in yac_couple_config_get_couple_component_ids\n");
 
-    size_t num_transients =
+    size_t num_transient_couples =
       yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
 
-    if (num_transients != 5)
+    if (num_transient_couples != 5)
       PUT_ERR("ERROR in yac_couple_config_get_num_couple_transients\n");
 
-    for (size_t transient_idx = 0; transient_idx < num_transients;
-        ++transient_idx) {
+    for (size_t transient_couple_idx = 0;
+         transient_couple_idx < num_transient_couples; ++transient_couple_idx) {
 
       char const * src_grid_name, * tgt_grid_name;
       yac_couple_config_get_transient_grid_names(
-        couple_config, couple_idx, transient_idx,
+        couple_config, couple_idx, transient_couple_idx,
         &src_grid_name, &tgt_grid_name);
 
       if (strcmp(src_grid_name,
-                 ref_transient_grid_names[couple_idx][transient_idx][0]) ||
+                 ref_transient_grid_names[couple_idx][transient_couple_idx][0]) ||
           strcmp(tgt_grid_name,
-                 ref_transient_grid_names[couple_idx][transient_idx][1]))
+                 ref_transient_grid_names[couple_idx][transient_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_grid_names\n");
-      free((void *)src_grid_name);
-      free((void *)tgt_grid_name);
 
       int src_component_id, tgt_component_id;
-      yac_couple_config_get_transient_component_ids(
-        couple_config, couple_idx, transient_idx,
+      yac_couple_config_get_transient_couple_component_ids(
+        couple_config, couple_idx, transient_couple_idx,
         &src_component_id, &tgt_component_id);
 
       if ((src_component_id !=
-           ref_transient_component_ids[couple_idx][transient_idx][0]) ||
+           ref_transient_component_ids[couple_idx][transient_couple_idx][0]) ||
           (tgt_component_id !=
-           ref_transient_component_ids[couple_idx][transient_idx][1]))
+           ref_transient_component_ids[couple_idx][transient_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_component_ids\n");
 
       if (yac_couple_config_get_transient_collection_size(
-            couple_config, couple_idx, transient_idx) !=
-          ref_transient_collection_size[couple_idx][transient_idx])
+            couple_config, couple_idx, transient_couple_idx) !=
+          ref_transient_collection_size[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_transient_collection_size\n");
 
       char const * transient_name =
         yac_couple_config_get_transient_name(
-          couple_config, couple_idx, transient_idx);
+          couple_config, couple_idx, transient_couple_idx);
       if (strcmp(
-            transient_name, ref_transient_name[couple_idx][transient_idx]))
+            transient_name, ref_transient_name[couple_idx][transient_couple_idx]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_name\n");
-      free((void*)transient_name);
 
       if (yac_couple_config_mapping_on_source(
-            couple_config, couple_idx, transient_idx) !=
-          ref_mapping_on_source[couple_idx][transient_idx])
+            couple_config, couple_idx, transient_couple_idx) !=
+          ref_mapping_on_source[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_mapping_on_source\n");
 
       if (atoi(
             yac_couple_config_get_coupling_period(
-              couple_config, couple_idx, transient_idx)) !=
-          ref_coupling_period[couple_idx][transient_idx])
+              couple_config, couple_idx, transient_couple_idx)) !=
+          ref_coupling_period[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_coupling_period\n");
 
       if (yac_couple_config_get_coupling_period_operation(
-            couple_config, couple_idx, transient_idx) !=
-          ref_coupling_period_operation[couple_idx][transient_idx])
+            couple_config, couple_idx, transient_couple_idx) !=
+          ref_coupling_period_operation[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_coupling_period_operation\n");
 
       char const * src_timestep;
       int src_lag;
       yac_couple_config_get_source_timestep(
-        couple_config, couple_idx, transient_idx, &src_timestep, &src_lag);
+        couple_config, couple_idx, transient_couple_idx, &src_timestep, &src_lag);
 
-      if ((atoi(src_timestep) != ref_timestep[couple_idx][transient_idx][0]) ||
-          (src_lag != ref_lag[couple_idx][transient_idx][0]))
+      if ((atoi(src_timestep) != ref_timestep[couple_idx][transient_couple_idx][0]) ||
+          (src_lag != ref_lag[couple_idx][transient_couple_idx][0]))
         PUT_ERR("ERROR in yac_couple_config_get_source_timestep\n");
 
       char const * tgt_timestep;
       int tgt_lag;
       yac_couple_config_get_target_timestep(
-        couple_config, couple_idx, transient_idx, &tgt_timestep, &tgt_lag);
+        couple_config, couple_idx, transient_couple_idx, &tgt_timestep, &tgt_lag);
 
-      if ((atoi(tgt_timestep) != ref_timestep[couple_idx][transient_idx][1]) ||
-          (tgt_lag != ref_lag[couple_idx][transient_idx][1]))
+      if ((atoi(tgt_timestep) != ref_timestep[couple_idx][transient_couple_idx][1]) ||
+          (tgt_lag != ref_lag[couple_idx][transient_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_target_timestep\n");
 
       if (yac_couple_config_enforce_write_weight_file(
-            couple_config, couple_idx, transient_idx) !=
-          ref_enforce_write_weight_file[couple_idx][transient_idx])
+            couple_config, couple_idx, transient_couple_idx) !=
+          ref_enforce_write_weight_file[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_enforce_write_weight_file\n");
 
       char const * weight_file_name =
         yac_couple_config_get_weight_file_name(
-          couple_config, couple_idx, transient_idx);
+          couple_config, couple_idx, transient_couple_idx);
       if (strcmp(
-            weight_file_name, ref_weight_file_name[couple_idx][transient_idx]))
+            weight_file_name, ref_weight_file_name[couple_idx][transient_couple_idx]))
         PUT_ERR("ERROR in yac_couple_config_get_weight_file_name\n");
-      free((void*)weight_file_name);
 
       struct yac_interp_stack_config interp_stack_config =
         yac_couple_config_get_interp_stack(
-          couple_config, couple_idx, transient_idx);
+          couple_config, couple_idx, transient_couple_idx);
 
       if (interp_stack_config.size !=
-          ref_interp_stack_config[couple_idx][transient_idx].size)
+          ref_interp_stack_config[couple_idx][transient_couple_idx].size)
         PUT_ERR("ERROR in yac_couple_config_get_interp_stack\n");
 
       if (yac_interp_stack_config_compare(
-             &(ref_interp_stack_config[couple_idx][transient_idx]),
+             &(ref_interp_stack_config[couple_idx][transient_couple_idx]),
              &interp_stack_config))
         PUT_ERR("ERROR in yac_interp_stack_config_compare");
 
@@ -429,13 +425,12 @@ int main(void) {
            ++method_idx) {
 
         if (yac_interp_stack_config_entry_compare(
-              &(ref_interp_stack_config[couple_idx][transient_idx]
+              &(ref_interp_stack_config[couple_idx][transient_couple_idx]
                   .config[method_idx]),
               &(interp_stack_config.config[method_idx])))
           PUT_ERR("ERROR in yac_couple_config_get_interp_stack or "
                   "yac_interp_stack_config_entry_compare");
       }
-      free(interp_stack_config.config);
     }
   }
 

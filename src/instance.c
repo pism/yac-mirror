@@ -182,20 +182,20 @@ static struct coupling_field * get_coupling_field(
 
 static struct src_transient_config get_src_interp_config(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_idx) {
+  size_t couple_idx, size_t transient_couple_idx) {
 
   struct src_transient_config src_config;
 
   src_config.interp_stack =
     yac_couple_config_get_interp_stack(
-      couple_config, couple_idx, transient_idx);
+      couple_config, couple_idx, transient_couple_idx);
 
   // default is 1
   src_config.weight_file_name =
     (yac_couple_config_enforce_write_weight_file(
-       couple_config, couple_idx, transient_idx))?
+       couple_config, couple_idx, transient_couple_idx))?
       yac_couple_config_get_weight_file_name(
-        couple_config, couple_idx, transient_idx):NULL;
+        couple_config, couple_idx, transient_couple_idx):NULL;
 
   return src_config;
 }
@@ -303,14 +303,14 @@ int compare_transient_config(const void * a, const void * b) {
 }
 
 struct event * get_event_info(
-  struct yac_instance * instance, int couple_idx, int transient_idx,
+  struct yac_instance * instance, int couple_idx, int transient_couple_idx,
   enum transient_type transient_type) {
 
   struct yac_couple_config * couple_config = instance->couple_config;
 
   enum yac_reduction_type reduction_operation =
     yac_couple_config_get_coupling_period_operation(
-      couple_config, couple_idx, transient_idx);
+      couple_config, couple_idx, transient_couple_idx);
 
   enum yac_time_unit_type timestep_unit =
     yac_couple_config_get_timestep_unit(couple_config);
@@ -332,15 +332,15 @@ struct event * get_event_info(
 
   char const * coupling_period =
     yac_couple_config_get_coupling_period(
-      couple_config, couple_idx, transient_idx);
+      couple_config, couple_idx, transient_couple_idx);
   char const * timestep;
   int timelag;
   if ( transient_type == SRC )
     yac_couple_config_get_source_timestep(
-      couple_config, couple_idx, transient_idx, &timestep, &timelag);
+      couple_config, couple_idx, transient_couple_idx, &timestep, &timelag);
   else
     yac_couple_config_get_target_timestep(
-      couple_config, couple_idx, transient_idx, &timestep, &timelag);
+      couple_config, couple_idx, transient_couple_idx, &timestep, &timelag);
 
   if ( timestep_unit == C_ISO_FORMAT) {
 
@@ -408,14 +408,14 @@ static void get_transient_configuration(
     size_t curr_num_transients =
       yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
 
-    for (size_t transient_idx = 0; transient_idx < curr_num_transients;
-         ++transient_idx, ++i) {
+    for (size_t transient_couple_idx = 0; transient_couple_idx < curr_num_transients;
+         ++transient_couple_idx, ++i) {
 
       struct comp_grid_config src_config, tgt_config;
 
       int src_comp_id, tgt_comp_id;
-      yac_couple_config_get_transient_component_ids(
-        couple_config, couple_idx, transient_idx, &src_comp_id, &tgt_comp_id);
+      yac_couple_config_get_transient_couple_component_ids(
+        couple_config, couple_idx, transient_couple_idx, &src_comp_id, &tgt_comp_id);
 
       src_config.comp_name =
         yac_couple_config_get_component_name_by_id(couple_config, src_comp_id);
@@ -423,7 +423,7 @@ static void get_transient_configuration(
         yac_couple_config_get_component_name_by_id(couple_config, tgt_comp_id);
 
       yac_couple_config_get_transient_grid_names(
-        couple_config, couple_idx, transient_idx,
+        couple_config, couple_idx, transient_couple_idx,
         &(src_config.grid_name), &(tgt_config.grid_name));
 
       int src_comp_idx =
@@ -431,18 +431,17 @@ static void get_transient_configuration(
 
       const char * transient_name =
         yac_couple_config_get_transient_name(
-          couple_config, couple_idx, transient_idx);
+          couple_config, couple_idx, transient_couple_idx);
       struct coupling_field * src_field =
         get_coupling_field(
           src_comp_id, transient_name, num_fields, coupling_fields);
       struct coupling_field * tgt_field =
         get_coupling_field(
           tgt_comp_id, transient_name, num_fields, coupling_fields);
-      free((void*)transient_name);
 
       size_t collection_size =
         yac_couple_config_get_transient_collection_size(
-          couple_config, couple_idx, transient_idx);
+          couple_config, couple_idx, transient_couple_idx);
       if (src_field != NULL)
         yac_set_coupling_field_collection_size(src_field, collection_size);
       if (tgt_field != NULL)
@@ -452,17 +451,17 @@ static void get_transient_configuration(
       transient_configs[i].comp_grid_pair.config[src_comp_idx^1] = tgt_config;
       transient_configs[i].src_comp_idx = src_comp_idx;
       transient_configs[i].src_interp_config =
-        get_src_interp_config(couple_config, couple_idx, transient_idx);
+        get_src_interp_config(couple_config, couple_idx, transient_couple_idx);
       transient_configs[i].src_interp_config.field = src_field;
       transient_configs[i].tgt_interp_config.field = tgt_field;
       transient_configs[i].reorder_type =
         (yac_couple_config_mapping_on_source(
-           couple_config, couple_idx, transient_idx))?
+           couple_config, couple_idx, transient_couple_idx))?
         (MAPPING_ON_SRC):(MAPPING_ON_TGT);
       transient_configs[i].src_interp_config.event =
-        get_event_info(instance, couple_idx, transient_idx, SRC);
+        get_event_info(instance, couple_idx, transient_couple_idx, SRC);
       transient_configs[i].tgt_interp_config.event =
-        get_event_info(instance, couple_idx, transient_idx, TGT);
+        get_event_info(instance, couple_idx, transient_couple_idx, TGT);
       transient_configs[i].collection_size = collection_size;
     }
   }
@@ -878,12 +877,6 @@ static void generate_interpolations(struct yac_instance * instance) {
   yac_dist_grid_pair_delete(dist_grid_pair);
   if (comp_pair_comm != MPI_COMM_NULL)
     yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
-  for (size_t i = 0; i < transient_count; ++i) {
-    free((void*)(transient_configs[i].comp_grid_pair.config[0].grid_name));
-    free((void*)(transient_configs[i].comp_grid_pair.config[1].grid_name));
-    free(transient_configs[i].src_interp_config.interp_stack.config);
-    free((void*)(transient_configs[i].src_interp_config.weight_file_name));
-  }
   free(transient_configs);
 }
 
@@ -1036,7 +1029,7 @@ struct coupling_field * yac_instance_add_field(
     yac_instance_get_component(instance, component_index);
 
   int global_transient_id =
-    yac_couple_config_get_transient_id_by_transient_name(
+    yac_couple_config_get_transient_id_by_name(
       couple_config, field_name);
 
   if (global_transient_id == -1) {
