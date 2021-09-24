@@ -677,6 +677,7 @@ AC_CONFIG_FILES([
         tests/test_instance_parallel2.sh
         tests/test_instance_parallel3.sh
         tests/test_instance_parallel4.sh
+        tests/test_get_transients.sh
         tests/test_def_comps.sh
         tests/test_def_datetime.sh
         tests/test_def_grid.sh

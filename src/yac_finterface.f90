@@ -3926,3 +3926,303 @@ subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )
      TRIM(filestem) // c_null_char, parallel, my_pe, npes)
 
 end subroutine yac_redirstdout_f
+
+! ---------------------------------------------------------------------
+
+function yac_fget_transients_count( comp_id ) result (transients_count)
+
+  implicit none
+
+  integer, intent(in) :: comp_id
+  integer             :: transients_count
+
+  interface
+
+    function yac_get_transients_count_f ( comp_id ) &
+      result ( transients_count )                   &
+      bind ( c, name='yac_get_transients_count' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      implicit none
+
+      integer ( kind=c_int ), value :: comp_id
+      integer ( kind=c_int )        :: transients_count
+
+    end function yac_get_transients_count_f
+
+  end interface
+
+  transients_count = yac_get_transients_count_f(comp_id)
+
+end function yac_fget_transients_count
+
+subroutine yac_fget_transient_ids( comp_id, transient_ids )
+
+  implicit none
+
+  integer, intent(in)  :: comp_id
+  integer, intent(out) :: transient_ids(*)
+
+  interface
+
+    subroutine yac_get_transient_ids_f ( comp_id, transient_ids ) &
+      bind ( c, name='yac_get_transient_ids' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      integer ( kind=c_int ), value :: comp_id
+      integer ( kind=c_int )        :: transient_ids(*)
+
+    end subroutine yac_get_transient_ids_f
+
+  end interface
+
+  call yac_get_transient_ids_f ( comp_id, transient_ids )
+
+end subroutine yac_fget_transient_ids
+
+function yac_fis_transient_source( transient_id ) result (is_source)
+
+  implicit none
+
+  integer, intent(in) :: transient_id
+  logical             :: is_source
+
+  interface
+
+    function yac_is_transient_source_f ( transient_id ) &
+      result ( is_source )                   &
+      bind ( c, name='yac_is_transient_source' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      implicit none
+
+      integer ( kind=c_int ), value :: transient_id
+      integer ( kind=c_int )        :: is_source
+
+    end function yac_is_transient_source_f
+
+  end interface
+
+  is_source = yac_is_transient_source_f(transient_id) /= 0
+
+end function yac_fis_transient_source
+
+function yac_fis_transient_target( transient_id ) result (is_target)
+
+  implicit none
+
+  integer, intent(in) :: transient_id
+  logical             :: is_target
+
+  interface
+
+    function yac_is_transient_target_f ( transient_id ) &
+      result ( is_target )                   &
+      bind ( c, name='yac_is_transient_target' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      implicit none
+
+      integer ( kind=c_int ), value :: transient_id
+      integer ( kind=c_int )        :: is_target
+
+    end function yac_is_transient_target_f
+
+  end interface
+
+  is_target = yac_is_transient_target_f(transient_id) /= 0
+
+end function yac_fis_transient_target
+
+function yac_fget_transient_collection_size( transient_id ) &
+  result (collection_size)
+
+  implicit none
+
+  integer, intent(in) :: transient_id
+  integer             :: collection_size
+
+  interface
+
+    function yac_get_transient_collection_size_f ( transient_id ) &
+      result ( collection_size )                                  &
+      bind ( c, name='yac_get_transient_collection_size' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      implicit none
+
+      integer ( kind=c_int ), value :: transient_id
+      integer ( kind=c_int )        :: collection_size
+
+    end function yac_get_transient_collection_size_f
+
+  end interface
+
+  collection_size = yac_get_transient_collection_size_f(transient_id)
+
+end function yac_fget_transient_collection_size
+
+function yac_fget_transient_coupling_period ( transient_id ) &
+  result (coupling_period)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_transient_coupling_period
+
+  implicit none
+
+  integer, intent(in)              :: transient_id
+  type (c_ptr)                     :: c_string_ptr
+  character (kind=c_char), pointer :: coupling_period_chars(:)
+  character (len=YAC_MAX_CHARLEN)  :: coupling_period
+  integer :: i
+
+  interface
+
+    function yac_get_transient_coupling_period_f ( transient_id ) &
+      result ( coupling_period )                                  &
+      bind ( c, name='yac_get_transient_coupling_period' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+      integer ( kind=c_int ), value :: transient_id
+      type(c_ptr)                   :: coupling_period
+    end function yac_get_transient_coupling_period_f
+
+  end interface
+
+  c_string_ptr = yac_get_transient_coupling_period_f(transient_id)
+
+  CALL c_f_pointer ( c_string_ptr, coupling_period_chars, (/YAC_MAX_CHARLEN/))
+
+  coupling_period = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (coupling_period_chars(i) == c_null_char) exit
+    coupling_period(i:i) = coupling_period_chars(i)
+  end do
+
+end function yac_fget_transient_coupling_period
+
+function yac_fget_transient_source_grid_name ( transient_id ) &
+  result (source_grid_name)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_transient_source_grid_name
+
+  implicit none
+
+  integer, intent(in)              :: transient_id
+  type (c_ptr)                     :: c_string_ptr
+  character (kind=c_char), pointer :: source_grid_name_chars(:)
+  character (len=YAC_MAX_CHARLEN)  :: source_grid_name
+  integer :: i
+
+  interface
+
+    function yac_get_transient_source_grid_name_f ( transient_id ) &
+      result ( source_grid_name )                                  &
+      bind ( c, name='yac_get_transient_source_grid_name' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+      integer ( kind=c_int ), value :: transient_id
+      type(c_ptr)                   :: source_grid_name
+    end function yac_get_transient_source_grid_name_f
+
+  end interface
+
+  c_string_ptr = yac_get_transient_source_grid_name_f(transient_id)
+
+  CALL c_f_pointer ( c_string_ptr, source_grid_name_chars, (/YAC_MAX_CHARLEN/))
+
+  source_grid_name = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (source_grid_name_chars(i) == c_null_char) exit
+    source_grid_name(i:i) = source_grid_name_chars(i)
+  end do
+
+end function yac_fget_transient_source_grid_name
+
+function yac_fget_transient_target_grid_name ( transient_id ) &
+  result (target_grid_name)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_transient_target_grid_name
+
+  implicit none
+
+  integer, intent(in)              :: transient_id
+  type (c_ptr)                     :: c_string_ptr
+  character (kind=c_char), pointer :: target_grid_name_chars(:)
+  character (len=YAC_MAX_CHARLEN)  :: target_grid_name
+  integer :: i
+
+  interface
+
+    function yac_get_transient_target_grid_name_f ( transient_id ) &
+      result ( target_grid_name )                                  &
+      bind ( c, name='yac_get_transient_target_grid_name' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+      integer ( kind=c_int ), value :: transient_id
+      type(c_ptr)                   :: target_grid_name
+    end function yac_get_transient_target_grid_name_f
+
+  end interface
+
+  c_string_ptr = yac_get_transient_target_grid_name_f(transient_id)
+
+  CALL c_f_pointer ( c_string_ptr, target_grid_name_chars, (/YAC_MAX_CHARLEN/))
+
+  target_grid_name = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (target_grid_name_chars(i) == c_null_char) exit
+    target_grid_name(i:i) = target_grid_name_chars(i)
+  end do
+
+end function yac_fget_transient_target_grid_name
+
+function yac_fget_transient_name ( transient_id ) result (transient_name)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_transient_name
+
+  implicit none
+
+  integer, intent(in)              :: transient_id
+  type (c_ptr)                     :: c_string_ptr
+  character (kind=c_char), pointer :: transient_name_chars(:)
+  character (len=YAC_MAX_CHARLEN)  :: transient_name
+  integer :: i
+
+  interface
+
+    function yac_get_transient_name_f ( transient_id ) &
+      result ( transient_name )                                  &
+      bind ( c, name='yac_get_transient_name' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+      integer ( kind=c_int ), value :: transient_id
+      type(c_ptr)                   :: transient_name
+    end function yac_get_transient_name_f
+
+  end interface
+
+  c_string_ptr = yac_get_transient_name_f(transient_id)
+
+  CALL c_f_pointer ( c_string_ptr, transient_name_chars, (/YAC_MAX_CHARLEN/))
+
+  transient_name = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (transient_name_chars(i) == c_null_char) exit
+    transient_name(i:i) = transient_name_chars(i)
+  end do
+
+end function yac_fget_transient_name
+

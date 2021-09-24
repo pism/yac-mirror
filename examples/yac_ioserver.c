@@ -69,7 +69,7 @@ void set_connectivity ( int comp_id, int grid_id, int block_size[2],
 int set_points_and_elements ( int comp_id, int block_size[2], int block_pos[2], int cyclic[2],
                               int nbr_points[2], int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * grid_id );
 
-int set_fields ( int point_id );
+int set_fields ( int comp_id, int point_id );
 
 /* ===================================================== */
 
@@ -121,7 +121,7 @@ int main () {
   int NUM_CELLS_Y;
 
   int point_id;
-  
+
   int grid_id;
   int nbr_fields;
 
@@ -159,7 +159,7 @@ int main () {
 
   /* -------------- Field definition -------------- */
 
-  nbr_fields = set_fields ( point_id );
+  nbr_fields = set_fields ( comp_id, point_id );
 
   int * field_ids  = xmalloc ( nbr_fields * sizeof(field_ids) );
 
@@ -444,61 +444,45 @@ int set_points_and_elements ( int comp_id,
 
 /* ----------------------------------------------------------------------- */
 
-int set_fields ( int point_id ) {
+int set_fields ( int comp_id, int point_id ) {
 
-  struct yac_couple_config * couple_config =
-    yac_couple_config_xml_new ("coupling.xml", "coupling.xsd");
+  // gets the number of active transients for a component
+  int field_count = yac_get_transients_count(comp_id);
 
-  int comp_id =
-    yac_couple_config_get_component_id_by_name(couple_config, "IOSERVER");
-  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
+  int * transient_ids = xmalloc((size_t)field_count * sizeof(*transient_ids));
 
-  int field_count = 0;
+  // gets ids for all active transients
+  yac_get_transient_ids(comp_id, transient_ids);
 
-  for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
+  for (int i = 0; i < field_count; ++i) {
 
-    int couple_comp_ids[2];
-    yac_couple_config_get_couple_component_ids(
-      couple_config, couple_idx, couple_comp_ids);
+    int transient_id = transient_ids[i];
+    int is_source = yac_is_transient_source(transient_id);
+    int is_target = yac_is_transient_target(transient_id);
+    char const * transient_name = yac_get_transient_name(transient_id);
 
-    if ((couple_comp_ids[0] != comp_id) && (couple_comp_ids[1] != comp_id))
-      continue;
+    if (is_source) {
+      fprintf(
+        stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n",
+        transient_name);
+      exit(EXIT_FAILURE);
+    }
 
-    size_t num_couple_transients =
-      yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
+    if (is_target) {
 
-    for (size_t couple_transient_idx = 0;
-         couple_transient_idx < num_couple_transients; ++couple_transient_idx) {
+      int dummy;
+      yac_cdef_field(transient_name, comp_id, &point_id, 1, &dummy);
+      fprintf(
+        stderr, "defined field with standard name %s\n", transient_name);
+    }
 
-      int source_comp_id, target_comp_id;
-      yac_couple_config_get_transient_couple_component_ids(
-        couple_config, couple_idx, couple_transient_idx,
-        &source_comp_id, &target_comp_id);
-      char const * transient_name =
-        yac_couple_config_get_transient_name(
-          couple_config, couple_idx, couple_transient_idx);
-
-      if (source_comp_id == comp_id) {
-        fprintf(
-          stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n",
-          transient_name);
-        exit(EXIT_FAILURE);
-      } else if (comp_id == target_comp_id) {
-
-        field_count++;
-        int dummy;
-        yac_cdef_field(transient_name, comp_id, &point_id, 1, &dummy);
-        fprintf(
-          stderr, "defined field with standard name %s\n", transient_name);
-      } else {
-        fprintf(
-          stderr, "ERROR: IOSERVER is neither source nor target for \"%s\", "
-                  "this should not have happend\n", transient_name);
-        exit(EXIT_FAILURE);
-      }
+    if ((!is_source) && (!is_target)) {
+      fprintf(
+        stderr, "ERROR: IOSERVER is neither source nor target for \"%s\", "
+                "this should not have happend\n", transient_name);
+      exit(EXIT_FAILURE);
     }
   }
-  yac_couple_config_delete(couple_config);
   return field_count;
 }
 

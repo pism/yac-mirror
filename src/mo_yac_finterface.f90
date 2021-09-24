@@ -1612,4 +1612,82 @@ module mo_yac_finterface
 
   end interface
 
+  ! --- transients interface ------------------------------------------------
+
+  interface
+
+    function yac_fget_transients_count( comp_id ) result (transients_count)
+
+      integer, intent(in) :: comp_id
+      integer             :: transients_count
+
+    end function yac_fget_transients_count
+
+    subroutine yac_fget_transient_ids( comp_id, transient_ids )
+
+      integer, intent(in)  :: comp_id
+      integer, intent(out) :: transient_ids(*)
+
+    end subroutine yac_fget_transient_ids
+
+    function yac_fis_transient_source( transient_id ) result (is_source)
+
+      integer, intent(in) :: transient_id
+      logical             :: is_source
+
+    end function yac_fis_transient_source
+
+    function yac_fis_transient_target( transient_id ) result (is_target)
+
+      integer, intent(in) :: transient_id
+      logical             :: is_target
+
+    end function yac_fis_transient_target
+
+    function yac_fget_transient_collection_size( transient_id ) &
+      result (collection_size)
+
+      integer, intent(in) :: transient_id
+      integer             :: collection_size
+
+    end function yac_fget_transient_collection_size
+
+    function yac_fget_transient_coupling_period (transient_id) &
+      result (coupling_period)
+
+      import :: YAC_MAX_CHARLEN
+      integer, intent(in) :: transient_id
+      character(len=YAC_MAX_CHARLEN) :: coupling_period
+
+    end function yac_fget_transient_coupling_period
+
+    function yac_fget_transient_source_grid_name (transient_id) &
+      result (source_grid_name)
+
+      import :: YAC_MAX_CHARLEN
+      integer, intent(in) :: transient_id
+      character(len=YAC_MAX_CHARLEN) :: source_grid_name
+
+    end function yac_fget_transient_source_grid_name
+
+    function yac_fget_transient_target_grid_name (transient_id) &
+      result (target_grid_name)
+
+      import :: YAC_MAX_CHARLEN
+      integer, intent(in) :: transient_id
+      character(len=YAC_MAX_CHARLEN) :: target_grid_name
+
+    end function yac_fget_transient_target_grid_name
+
+    function yac_fget_transient_name (transient_id) &
+      result (transient_name)
+
+      import :: YAC_MAX_CHARLEN
+      integer, intent(in) :: transient_id
+      character(len=YAC_MAX_CHARLEN) :: transient_name
+
+    end function yac_fget_transient_name
+
+  end interface
+
 end module mo_yac_finterface

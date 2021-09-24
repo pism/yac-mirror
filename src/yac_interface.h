@@ -1197,6 +1197,84 @@ size_t yac_get_grid_size ( int location, int grid_id );
 
 size_t yac_get_points_size ( int points_id  );
 
+/* -------------------------------------------------------------------------------- */
+
+/** gets the number of active transients for a component
+
+     @param[in] comp_id component id
+     @return    number of active transients
+
+*/
+int yac_get_transients_count(int comp_id);
+
+/** gets ids for all active transients
+
+     @param[in]  comp_id       component id
+     @param[out] transient_ids transient ids
+     @remark the user has to provide the array for the transient ids
+
+*/
+void yac_get_transient_ids(int comp_id, int * transient_ids);
+
+/** determines whether a transient is source
+
+     @param[in] transient_id transient id
+     @return != 0 if the component of the transient is the source
+             for this transient
+     @remark a transient can be both, source and target, for a component
+
+*/
+int yac_is_transient_source(int transient_id);
+
+/** determines whether a transient is target
+
+     @param[in] transient_id transient id
+     @return != 0 if the component of the transient is the target
+             for this transient
+     @remark a transient can be both, source and target, for a component
+
+*/
+int yac_is_transient_target(int transient_id);
+
+/** gets the collection size of a transient
+
+     @param[in] transient_id transient id
+     @return collection size
+
+*/
+int yac_get_transient_collection_size(int transient_id);
+
+/** gets the coupling period of a transient
+
+     @param[in] transient_id transient id
+     @return coupling period
+
+*/
+char const * yac_get_transient_coupling_period(int transient_id);
+
+/** gets the name of source grid used
+
+     @param[in] transient_id transient id
+     @return name of the source grid
+
+*/
+char const * yac_get_transient_source_grid_name(int transient_id);
+
+/** gets the name of target grid used
+
+     @param[in] transient_id transient id
+     @return name of the target grid
+
+*/
+char const * yac_get_transient_target_grid_name(int transient_id);
+
+/** gets the name of a transient
+
+     @param[in] transient_id transient id
+     @return name of the transient
+
+*/
+char const * yac_get_transient_name(int transient_id);
 
 #endif // YAC_INTERFACE_H
 

@@ -43,6 +43,7 @@ test_SCRIPTS_ =                                        \
         test_instance_parallel2.sh                     \
         test_instance_parallel3.sh                     \
         test_instance_parallel4.sh                     \
+        test_get_transients.sh                         \
         test_def_comps.sh                              \
         test_def_datetime.sh                           \
         test_def_grid.sh                               \
@@ -97,6 +98,7 @@ xfail_test_SCRIPTS_ =                                  \
 check_PROGRAMS +=                      \
         test_abort_c.x                 \
         test_abort.x                   \
+        test_get_transients.x          \
         test_def_comps.x               \
         test_def_datetime.x            \
         test_def_grid.x                \
@@ -273,6 +275,7 @@ endif
 $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
+test_get_transients.$(OBJEXT)       \
 test_def_comps.$(OBJEXT)            \
 test_def_datetime.$(OBJEXT)         \
 test_def_grid.$(OBJEXT)             \
@@ -320,6 +323,9 @@ test_instance_parallel3_x_SOURCES = test_instance_parallel3.c tests.c test_insta
 
 test_instance_parallel4_x_SOURCES = test_instance_parallel4.c tests.c \
                                     test_common.c test_common.h
+
+test_get_transients_x_LDADD = $(FCLDADD)
+test_get_transients_x_SOURCES = test_get_transients.f90 utest.f90 test_macros.inc
 
 test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.f90 utest.f90 test_macros.inc
