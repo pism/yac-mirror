@@ -75,16 +75,25 @@
 
 struct yac_instance;
 /**
- * Constructor for a yac instance
+ * Constructor for a yac instance.
  * @param[in] xml_filename    coupling xml configuration
  * @param[in] schema_filename corresponding ml schema file
  * @param[in] comm            MPI communicator that contains the processes of
  *                            all components that will be registered with this
  *                            yac instance
  * @return yac instance
+ * @remark This is collectiv for all processes in comm. Processes that are in
+ *         comm, but do not wish to initialise a YAC instance can call
+ *         \ref yac_instance_dummy_new instead.
  */
 struct yac_instance * yac_instance_new(
   const char * xml_filename, const char * schema_filename, MPI_Comm comm);
+
+/**
+ * Dummy constructor, which can be called instead of \ref yac_instance_new.
+ * @param[in] comm
+ */
+void yac_instance_dummy_new(MPI_Comm comm);
 
 /**
  * Destructor for a yac instance

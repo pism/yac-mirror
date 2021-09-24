@@ -899,6 +899,12 @@ MPI_Comm yac_instance_get_pair_rootcomm(
       instance->comp_config, comp_name1, comp_name2);
 }
 
+void yac_instance_dummy_new(MPI_Comm comm) {
+
+  MPI_Comm dummy_comm;
+  yac_mpi_call(MPI_Comm_split(comm, MPI_UNDEFINED, 0, &dummy_comm), comm);
+}
+
 struct yac_instance * yac_instance_new(
   const char * xml_filename, const char * schema_filename, MPI_Comm comm) {
 
@@ -912,7 +918,7 @@ struct yac_instance * yac_instance_new(
   instance->cpl_fields = NULL;
   instance->num_cpl_fields = 0;
 
-  yac_mpi_call(MPI_Comm_dup(comm, &(instance->comm)), comm);
+  yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(instance->comm)), comm);
 
   return instance;
 }

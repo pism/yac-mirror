@@ -145,9 +145,20 @@ int main (void) {
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
 
-  if (global_size != 8) {
-    fprintf(stderr, "Wrong number of processes (should be 8)\n");
+  if (global_size != 10) {
+    fprintf(stderr, "Wrong number of processes (should be 10)\n");
     exit(EXIT_FAILURE);
+  }
+
+  // ranks 8 and 9 do not initialise YAC, but still need to call the
+  // respective dummy initilialisation and finalise routines
+  if (global_rank > 7) {
+
+    yac_cinit_dummy();
+    yac_cfinalize();
+    xt_finalize();
+    MPI_Finalize();
+    return TEST_EXIT_CODE;
   }
 
   // determine the local components
@@ -816,8 +827,6 @@ static void generate_part_cube_grid_information(
       (*global_cell_id)[part_num_cells] = i;
       (*cell_core_mask)[part_num_cells] = (cell_is_on_rank[i] == -1);
       double middle_point[3] = {x_cell_3d[i],y_cell_3d[i],z_cell_3d[i]};
-
-      
 
       for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
         (*cell_to_vertex)[num_cell_vertex_dependencies+j] =

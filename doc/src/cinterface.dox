@@ -6,8 +6,10 @@ Initialisation
 
 - \ref yac_cinit
 - \ref yac_cinit_instance
+- \ref yac_cinit_dummy
 - \ref yac_cinit_comm
 - \ref yac_cinit_comm_instance
+- \ref yac_cinit_comm_dummy
 - \ref yac_cget_localcomm
 - \ref yac_cget_pair_rootcomm
 - \ref yac_cget_pair_rootcomm_instance

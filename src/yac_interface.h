@@ -90,6 +90,8 @@ extern int const YAC_LOCATION_EDGE;
      @param[in] schema_filename corresponding ml schema file
      @remark this call initialises the default YAC instance
      @remark this call is collective for all processes in MPI_COMM_WORLD
+     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
+             YAC, it can call \ref yac_cinit_dummy instead.
 */
     void yac_cinit ( const char * xml_filename,
                      const char * schema_filename );
@@ -101,40 +103,65 @@ extern int const YAC_LOCATION_EDGE;
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
      @remark this call is collective for all processes in MPI_COMM_WORLD
+     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
+             YAC, it can call \ref yac_cinit_dummy instead.
 */
     void yac_cinit_instance ( const char * xml_filename,
                               const char * schema_filename,
                               int * yac_instance_id );
 
 /** Elementary initialisation of the whole system using a user-provided
- *  MPI world communicator
+ *  MPI communicator
 
      @param[in] xml_filename    coupling xml configuration
      @param[in] schema_filename corresponding ml schema file
-     @param[in] comm            MPI world communicator
+     @param[in] comm            MPI communicator
      @remark this call initialises the default YAC instance
      @remark the MPI communicator provided to this routine has to contain
              all processes that will take part in the coupling
      @remark this call is collective for all processes in comm
+     @remark In case a process in comm does not wish to initialise
+             YAC, it can call \ref yac_cinit_comm_dummy instead.
 */
     void yac_cinit_comm ( const char * xml_filename,
                           const char * schema_filename,
                           MPI_Comm comm );
 
 /** Elementary initialisation of the whole system using a user-provided
- *  MPI world communicator
+ *  MPI communicator
 
      @param[in]  xml_filename    coupling xml configuration
      @param[in]  schema_filename corresponding ml schema file
-     @param[in]  comm            MPI world communicator
+     @param[in]  comm            MPI communicator
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
-     @remark in case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself
+     @remark In case the user has multiple YAC instances in parallel, he has
+             to initialise YAXT himself.
+     @remark In case a process in comm does not wish to initialise
+             YAC, it can call \ref yac_cinit_comm_dummy instead.
 */
     void yac_cinit_comm_instance ( const char * xml_filename,
                                    const char * schema_filename,
                                    MPI_Comm comm, int * yac_instance_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Dummy for initialisation of the whole system
+     @remark This routine can be called instead of \ref yac_cinit or
+             \ref yac_cinit_instance, if the local process does not wish to
+             initialise a YAC instance.
+*/
+    void yac_cinit_dummy();
+
+/** Dummy initialisation of the whole system using a user-provided
+ *  MPI world communicator
+
+     @param[in] comm MPI communicator
+     @remark This routine can be called instead of \ref yac_cinit_comm or
+             \ref yac_cinit_comm_instance, if the local process does not wish to
+             initialise a YAC instance.
+*/
+    void yac_cinit_comm_dummy ( MPI_Comm comm );
 
 /* -------------------------------------------------------------------------------- */
 

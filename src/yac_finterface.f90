@@ -98,6 +98,31 @@ subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
 
 end subroutine yac_finit_comm
 
+subroutine yac_finit_comm_dummy ( world_comm )
+
+  use mo_yac_finterface, dummy => yac_finit_comm_dummy
+
+  implicit none
+
+  interface
+
+      subroutine yac_cinit_comm_dummy ( world_comm ) &
+        bind ( c, name='yac_cinit_comm_dummy_f2c' )
+
+        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+
+      end subroutine yac_cinit_comm_dummy
+
+  end interface
+
+  integer, intent(in) :: world_comm !< [IN] MPI world communicator (optional)
+
+  call yac_cinit_comm_dummy ( world_comm )
+
+end subroutine yac_finit_comm_dummy
+
 subroutine yac_finit_comm_instance( xml_filename,    &
                                     schema_filename, &
                                     world_comm,      &
@@ -174,6 +199,25 @@ subroutine yac_finit ( xml_filename, schema_filename )
                    TRIM(schema_filename) // c_null_char)
 
 end subroutine yac_finit
+
+subroutine yac_finit_dummy ( )
+
+  use mo_yac_finterface, dummy => yac_finit_dummy
+
+  implicit none
+
+  interface
+
+      subroutine yac_cinit_dummy ( ) &
+        bind ( c, name='yac_cinit_dummy' )
+
+      end subroutine yac_cinit_dummy
+
+  end interface
+
+  call yac_cinit_dummy ( )
+
+end subroutine yac_finit_dummy
 
 subroutine yac_finit_instance ( xml_filename, schema_filename, yac_instance_id )
 

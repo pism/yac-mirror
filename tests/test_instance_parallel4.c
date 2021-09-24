@@ -173,6 +173,29 @@ int main (void) {
     yac_instance_delete(instance);
   }
 
+  { // two components and a some processes that do not define any YAC instance
+
+    if ((rank % 3) == 2) {
+
+      yac_instance_dummy_new(MPI_COMM_WORLD);
+
+    } else {
+
+      struct yac_instance * instance =
+        yac_instance_new(
+          "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD);
+
+      char const * comp_names[] = {component_names[(rank & 1)]};
+
+      yac_instance_def_components(instance, comp_names, 1);
+
+      // root comm between comp_1 and comp_2
+      check_comm(instance, 0, 1, 6);
+
+      yac_instance_delete(instance);
+    }
+  }
+
   xt_finalize();
   MPI_Finalize();
 

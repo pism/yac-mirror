@@ -164,6 +164,12 @@ module mo_yac_finterface
 
      end subroutine yac_finit_comm_instance
 
+     subroutine yac_finit_comm_dummy ( world_comm )
+
+       integer, intent(in)          :: world_comm      !< [IN] MPI world comm
+
+     end subroutine yac_finit_comm_dummy
+
   end interface yac_finit_comm
 
   interface yac_finit
@@ -184,6 +190,9 @@ module mo_yac_finterface
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_instance
+
+     subroutine yac_finit_dummy ( )
+     end subroutine yac_finit_dummy
 
   end interface yac_finit
 

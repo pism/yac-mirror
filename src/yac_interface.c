@@ -298,6 +298,23 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
   yac_cinit_comm(xml_filename, schema_filename, MPI_COMM_WORLD);
 }
 
+void yac_cinit_comm_dummy ( MPI_Comm comm ) {
+
+  yac_mpi_init(comm);
+
+  yac_instance_dummy_new(comm);
+}
+
+void yac_cinit_comm_dummy_f2c ( MPI_Fint comm_f ) {
+
+  yac_cinit_comm_dummy(MPI_Comm_f2c(comm_f));
+}
+
+void yac_cinit_dummy() {
+
+  yac_cinit_comm_dummy(MPI_COMM_WORLD);
+}
+
 /* ---------------------------------------------------------------------- */
 
 static void yac_ccleanup_instance_(int yac_instance_id) {
