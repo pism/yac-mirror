@@ -587,7 +587,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
   end interface
 
   integer, intent(in)   :: num_comps !< [IN]  number of components
-  character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+  character(kind=c_char, len=*), intent(in) :: &
                            comp_names(num_comps) !< [IN]  component names
   integer, intent(out)  :: comp_ids(num_comps) !< [OUT] returned handle to the components
 
@@ -639,7 +639,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
 
   integer, intent(in)   :: yac_instance_id       !< [IN]  YAC instance identifier
   integer, intent(in)   :: num_comps             !< [IN]  number of components
-  character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+  character(kind=c_char, len=*), intent(in) :: &
                            comp_names(num_comps) !< [IN]  component names
   integer, intent(out)  :: comp_ids(num_comps)   !< [OUT] returned handle to the components
 

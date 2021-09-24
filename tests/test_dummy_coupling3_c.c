@@ -402,6 +402,14 @@ int main (void) {
       }
     }
 
+    // clean-up
+
+    for (size_t comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
+      free(out_field_data[comp_idx]);
+      free(in_field_data[comp_idx]);
+      grid_data_free(comp_grid_data[comp_idx]);
+    }
+
     // do some exchanges between within the component pair YAC instances
     // for all available component pairs
     for (int i = 0; i < 3; ++i) {
@@ -478,14 +486,6 @@ int main (void) {
           free(in_field_data);
         }
       }
-    }
-
-    // clean-up
-
-    for (size_t comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
-      free(out_field_data[comp_idx]);
-      free(in_field_data[comp_idx]);
-      grid_data_free(comp_grid_data[comp_idx]);
     }
   }
 

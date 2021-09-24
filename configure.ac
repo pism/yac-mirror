@@ -214,6 +214,27 @@ AC_CHECK_HEADER([yaxt.h],
   [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
+
+AC_LANG_PUSH([Fortran])
+ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC" "$FCINC"], [-L])
+
+YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
+FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
+ACX_FC_MODULE_CHECK([YAXT],
+  [ACX_LANG_LIB_SEARCH([YAXT_FCLIBS], [xt_initialized],
+     [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt -lyaxt_c])],
+     [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
+      LIBS="$YAXT_FCLIBS $LIBS"],
+     [AC_MSG_FAILURE([cannot link to YAXT Fortran library])],
+     [AC_LANG_PROGRAM([],[[      use YAXT, only : XT_INITIALIZED
+      implicit none
+      logical :: dummy
+      dummy = XT_INITIALIZED()]])])],
+  [AC_MSG_FAILURE([YAXT Fortran module is not available])])
+FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
+AC_LANG_POP([Fortran])
+
+
 dnl Checks for NetCDF library.
 
 AC_ARG_ENABLE([netcdf],
@@ -535,6 +556,7 @@ AC_CONFIG_FILES([
         tests/test_interp_method_spmap_parallel.sh
         tests/test_interp_weights_parallel.sh
         tests/test_dummy_coupling.sh
+        tests/test_dummy_coupling3.sh
         tests/test_dummy_coupling_c.sh
         tests/test_dummy_coupling2_c.sh
         tests/test_dummy_coupling3_c.sh

@@ -53,6 +53,7 @@ test_SCRIPTS_ =                                        \
         test_interp_method_spmap_parallel.sh           \
         test_interp_weights_parallel.sh                \
         test_dummy_coupling.sh                         \
+        test_dummy_coupling3.sh                        \
         test_dummy_coupling_c.sh                       \
         test_dummy_coupling2_c.sh                      \
         test_dummy_coupling3_c.sh                      \
@@ -107,6 +108,7 @@ check_PROGRAMS +=                             \
         test_instance_parallel1.x             \
         test_dummy_coupling2_c.x              \
         test_dummy_coupling3_c.x              \
+        test_dummy_coupling3.x                \
         test_interpolation_parallel3.x        \
         test_interpolation_parallel4.x        \
         test_interpolation_parallel5.x        \
@@ -145,7 +147,10 @@ AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 	$(MPI_CFLAGS) \
 	$(NETCDF_CFLAGS) \
 	$(MTIME_CFLAGS)
-AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_FCFLAGS)
+AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src \
+	$(FCPPINC)$(top_builddir)/src \
+	$(MPI_FCFLAGS) \
+	$(YAXT_FCFLAGS)
 
 LDADD_COMMON = $(top_builddir)/src/libyac.a \
 	$(LAPACK_CLIBS) \
@@ -154,7 +159,7 @@ LDADD_COMMON = $(top_builddir)/src/libyac.a \
 	$(NETCDF_CLIBS) \
 	$(YAXT_CLIBS)
 LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
-FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
+FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS) $(YAXT_FCLIBS)
 
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
@@ -171,6 +176,7 @@ test_def_grid.$(OBJEXT)        \
 test_def_mask.$(OBJEXT)        \
 test_def_points.$(OBJEXT)      \
 test_dummy_coupling.$(OBJEXT)  \
+test_dummy_coupling3.$(OBJEXT) \
 test_init_final.$(OBJEXT)      \
 test_init_comm_final.$(OBJEXT) \
 test_version.$(OBJEXT) : $(utest_mod) test_macros.inc
@@ -224,6 +230,9 @@ test_dummy_coupling3_c_x_SOURCES = test_dummy_coupling3_c.c tests.c test_common.
 
 test_dummy_coupling_x_LDADD = $(FCLDADD)
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
+
+test_dummy_coupling3_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling3_x_SOURCES = test_dummy_coupling3.f90 utest.f90 test_macros.inc
 
 test_restart_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart_x_SOURCES = test_restart.c tests.c test_common.c test_common.h
