@@ -15,7 +15,7 @@
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="3"/>
-                                <transient_grid_ref id="2" transient_ref="1" grid_ref="2" collection_size="3"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="3"/>
                                 <transient_grid_ref id="3" transient_ref="3" grid_ref="3" collection_size="4"/>
                                 <transient_grid_ref id="4" transient_ref="4" grid_ref="4" collection_size="5"/>
                                 <transient_grid_ref id="5" transient_ref="5" grid_ref="5" collection_size="6"/>
@@ -27,10 +27,10 @@
                         <simulated>atmosphere</simulated>
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="3"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="4"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="3"/>
                                 <transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="4"/>
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="6" collection_size="6"/>
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="6" collection_size="7"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="6" collection_size="5"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="6" collection_size="6"/>
                         </transient_grid_refs>
                 </component>
                 <component id="3">
@@ -90,12 +90,12 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements>
-                                         <interpolation method="n-nearest_neighbor"/>
+                                         <interpolation method="n-nearest_neighbor" n="4"/>
                                          <interpolation method="average"/>
                                          <interpolation method="conservative"/>
                                          <interpolation method="bernstein_bezier" />
-                                         <interpolation method="user_file"/>
-                                         <interpolation method="fixed_value"/>
+                                         <interpolation method="user_file" filename="weights.nc"/>
+                                         <interpolation method="fixed_value" user_value="-1.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
