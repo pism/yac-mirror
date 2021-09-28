@@ -48,7 +48,7 @@ void generate_cubed_sphere_grid_information(
   double ** x_vertices, double ** y_vertices, double ** z_vertices,
   unsigned ** cell_to_vertex, unsigned ** face_id) {
 
-  if (n < 1) {
+  if ((n < 1) || (n > 40000)) {
     fputs("invalid number of linear subdivisions", stderr);
     exit(EXIT_FAILURE);
   }
@@ -524,3 +524,271 @@ struct basic_grid_data generate_cubed_sphere_grid(unsigned n) {
   return grid_data;
 }
 
+static void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
+
+  unsigned nbr_cells = n * n * 6;
+
+  for (unsigned i = 0; i < nbr_cells; ++i)
+    cell_owner[i] = (i * size + size - 1) / nbr_cells;
+}
+
+static void compute_reg2d_decomp(int size, int * num_procs) {
+
+  int best_num_procs[2] = {size, 1};
+  float curr_proc_ratio = (float)size;
+  float best_proc_ratio = (float)size;
+
+  for (int i = size - 1; i > 0; --i) {
+
+    if (size % i == 0) {
+
+      curr_proc_ratio = (float)(i) / (float)(size/i);
+
+      double temp[2] =
+        {fabs(1.0 - curr_proc_ratio), fabs(1.0 - best_proc_ratio)};
+      if (temp[0] < temp[1]) {
+        best_num_procs[0] = i;
+        best_num_procs[1] = size/i;
+        best_proc_ratio = curr_proc_ratio;
+      }
+    }
+  }
+
+  num_procs[0] = best_num_procs[0];
+  num_procs[1] = best_num_procs[1];
+}
+
+static void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
+
+  // distribute processes among all six sides of the cubed sphere
+  int proc_start[6 + 1];
+  for (int i = 0; i < 6 + 1; ++i)
+    proc_start[i] = (size * i) / 6;
+
+  // for each side of the cube
+  for (unsigned i = 0, offset = 0; i < 6; ++i) {
+
+    int num_procs[2];
+    int curr_num_procs = proc_start[i+1] - proc_start[i];
+
+    compute_reg2d_decomp(curr_num_procs, num_procs);
+
+    int local_start_x[num_procs[0] + 1];
+    int local_start_y[num_procs[1] + 1];
+
+    for (int j = 0; j < num_procs[0] + 1; ++j)
+      local_start_x[j] = (n * j) / num_procs[0];
+    for (int j = 0; j < num_procs[1] + 1; ++j)
+      local_start_y[j] = (n * j) / num_procs[1];
+
+    for (int p_y = 0; p_y < num_procs[1]; ++p_y) {
+      for (int row = local_start_y[p_y]; row < local_start_y[p_y+1]; ++row) {
+        for (int p_x = 0; p_x < num_procs[0]; ++p_x) {
+          for (int column = local_start_x[p_x]; column < local_start_x[p_x+1];
+               ++column) {
+
+            cell_owner[offset++] = proc_start[i] + p_x + num_procs[0] * p_y;
+          }
+        }
+      }
+    }
+  }
+}
+
+static void decompose_domain(unsigned n, int size, int * cell_owner) {
+
+  if (size <= 6) {
+    decompose_domain_simple(n, size, cell_owner);
+  } else {
+    decompose_domain_2d(n, size, cell_owner);
+  }
+}
+
+void generate_part_cube_grid_information(
+  unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
+  unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
+  double ** x_vertices, double ** y_vertices, double ** x_cells,
+  double ** y_cells, int ** global_cell_id, int ** cell_core_mask,
+  int ** global_corner_id, int ** corner_core_mask, int rank, int size) {
+
+  double * x_vertices_3d, * y_vertices_3d, * z_vertices_3d;
+  unsigned * dummy;
+
+  // generate global grid
+  generate_cubed_sphere_grid_information(n, nbr_cells, nbr_vertices,
+                                         &x_vertices_3d, &y_vertices_3d,
+                                         &z_vertices_3d, cell_to_vertex,
+                                         &dummy);
+  *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
+  for (unsigned i = 0; i < *nbr_cells; ++i) (*num_vertices_per_cell)[i] = 4;
+  free(dummy);
+
+  double * x_cell_3d = xmalloc(*nbr_cells * sizeof(*x_cell_3d));
+  double * y_cell_3d = xmalloc(*nbr_cells * sizeof(*y_cell_3d));
+  double * z_cell_3d = xmalloc(*nbr_cells * sizeof(*z_cell_3d));
+
+  for (unsigned i = 0; i < *nbr_cells; ++i) {
+
+    x_cell_3d[i] = y_cell_3d[i] = z_cell_3d[i] = 0;
+
+    for (unsigned j = 0; j < 4; ++j) {
+
+      x_cell_3d[i] += x_vertices_3d[(*cell_to_vertex)[4 * i + j]];
+      y_cell_3d[i] += y_vertices_3d[(*cell_to_vertex)[4 * i + j]];
+      z_cell_3d[i] += z_vertices_3d[(*cell_to_vertex)[4 * i + j]];
+    }
+
+    double scale = 1.0 / sqrt(x_cell_3d[i] * x_cell_3d[i] + 
+                              y_cell_3d[i] * y_cell_3d[i] + 
+                              z_cell_3d[i] * z_cell_3d[i]);
+
+    x_cell_3d[i] *= scale;
+    y_cell_3d[i] *= scale;
+    z_cell_3d[i] *= scale;
+  }
+
+  int * cell_is_on_rank = xmalloc(*nbr_cells * sizeof(*cell_is_on_rank));
+
+  decompose_domain(n, size, cell_is_on_rank);
+
+  // mask for required vertices and cells
+  int * required_vertices = xcalloc(*nbr_vertices, sizeof(*required_vertices));
+  int * required_cells = xcalloc(*nbr_cells, sizeof(*required_cells));
+
+  // mark all local cells and their vertices as required
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
+
+    if (cell_is_on_rank[i] != rank) continue;
+
+    cell_is_on_rank[i] = -1;
+
+    required_cells[i] = 1;
+    for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j)
+      required_vertices[(*cell_to_vertex)[offset+j]] = 1;
+  }
+
+  // mark all halo cells as required and generate cell_is_on_rank
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
+
+    if (!required_cells[i]) {
+
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+
+        if (required_vertices[(*cell_to_vertex)[offset+j]]) {
+
+          required_cells[i] = 1;
+          break;
+        }
+      }
+
+    }
+  }
+
+  // mask for halo vertices
+  int * vertex_is_on_rank = xmalloc(*nbr_vertices * sizeof(*vertex_is_on_rank));
+
+  // mark all halo vertices as required and generate vertex_is_on_rank
+  for (unsigned i = 0; i < *nbr_vertices; ++i)
+    if (required_vertices[i])
+      vertex_is_on_rank[i] = -1;
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
+
+    if (required_cells[i] && cell_is_on_rank[i] != -1) {
+
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+
+        if (!required_vertices[(*cell_to_vertex)[offset+j]]) {
+
+          required_vertices[(*cell_to_vertex)[offset+j]] = 1;
+          vertex_is_on_rank[(*cell_to_vertex)[offset+j]] = cell_is_on_rank[i];
+        }
+      }
+    }
+  }
+
+  // count the number of cells and vertices
+  int part_num_vertices = 0;
+  int part_num_cells = 0;
+  for (unsigned i = 0; i < *nbr_vertices; ++i)
+    if (required_vertices[i])
+      part_num_vertices++;
+  for (unsigned i = 0; i < *nbr_cells; ++i)
+    if(required_cells[i])
+      part_num_cells++;
+
+  *global_cell_id = xmalloc(part_num_cells * sizeof(**global_cell_id));
+  *cell_core_mask = xmalloc(part_num_cells * sizeof(**cell_core_mask));
+  *global_corner_id = xmalloc(part_num_vertices * sizeof(**global_corner_id));
+  *corner_core_mask = xmalloc(part_num_vertices * sizeof(**corner_core_mask));
+
+  *x_cells = xmalloc(part_num_cells * sizeof(**x_cells));
+  *y_cells = xmalloc(part_num_cells * sizeof(**y_cells));
+  *x_vertices = xmalloc(part_num_vertices * sizeof(**x_vertices));
+  *y_vertices = xmalloc(part_num_vertices * sizeof(**y_vertices));
+
+  // generate final vertex data
+  part_num_vertices = 0;
+  int * global_to_local_vertex = xmalloc(*nbr_vertices * sizeof(*global_to_local_vertex));
+  for (unsigned i = 0; i < *nbr_vertices; ++i) {
+
+    if (required_vertices[i]) {
+
+      (*global_corner_id)[part_num_vertices] = i;
+      (*corner_core_mask)[part_num_vertices] = vertex_is_on_rank[i] == -1;
+      double p[3] = {x_vertices_3d[i], y_vertices_3d[i], z_vertices_3d[i]};
+      XYZtoLL(p, (*x_vertices) + part_num_vertices, (*y_vertices) + part_num_vertices);
+      global_to_local_vertex[i] = part_num_vertices;
+      part_num_vertices++;
+    }
+  }
+
+  free(vertex_is_on_rank);
+  *nbr_vertices = part_num_vertices;
+  free(required_vertices);
+
+  // generate final cell data
+  int num_cell_vertex_dependencies = 0;
+  part_num_cells = 0;
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
+
+    if (required_cells[i]) {
+
+      (*global_cell_id)[part_num_cells] = i;
+      (*cell_core_mask)[part_num_cells] = (cell_is_on_rank[i] == -1);
+      double middle_point[3] = {x_cell_3d[i],y_cell_3d[i],z_cell_3d[i]};
+
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+        (*cell_to_vertex)[num_cell_vertex_dependencies+j] =
+          global_to_local_vertex[(*cell_to_vertex)[offset+j]];
+      }
+
+      XYZtoLL(middle_point, (*x_cells)+part_num_cells, (*y_cells)+part_num_cells);
+
+      num_cell_vertex_dependencies += (*num_vertices_per_cell)[i];
+
+      (*num_vertices_per_cell)[part_num_cells] = (*num_vertices_per_cell)[i];
+
+      part_num_cells++;
+    }
+  }
+
+  free(x_cell_3d);
+  free(y_cell_3d);
+  free(z_cell_3d);
+  free(x_vertices_3d);
+  free(y_vertices_3d);
+  free(z_vertices_3d);
+
+  *num_vertices_per_cell = xrealloc(*num_vertices_per_cell, part_num_cells *
+                                    sizeof(**num_vertices_per_cell));
+  *cell_to_vertex = xrealloc(*cell_to_vertex, num_cell_vertex_dependencies *
+                             sizeof(**cell_to_vertex));
+  free(cell_is_on_rank);
+  *nbr_cells = part_num_cells;
+  free(required_cells);
+  free(global_to_local_vertex);
+}
