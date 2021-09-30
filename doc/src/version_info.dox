@@ -141,7 +141,7 @@
 - new features in user interface:
 
   - optional mapping of interpolated data on the target instead of source processes
-  - couple_config (\ref yac_setup_couple_config) now supports coupling of domains located on the same process
+  - couple_config (yac_setup_couple_config) now supports coupling of domains located on the same process
   - extension of the user interface by \ref yac_cdef_comps and \ref yac_fdef_comps
   - example based on OASIS_MCT paper (Craig et al, 2017), their Fig. 1 (see <https://www.geosci-model-dev-discuss.net/gmd-2017-64/>)
   - interface yac_fdef_field_nomask

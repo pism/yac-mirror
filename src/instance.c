@@ -922,10 +922,6 @@ struct yac_instance * yac_instance_new(
   return instance;
 }
 
-/**
- * Destructor for the instance
- * @param[in] instance instance to be deleted
- */
 void yac_instance_delete(struct yac_instance * instance) {
 
   if (instance == NULL) return;
