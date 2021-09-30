@@ -587,7 +587,6 @@ static struct interp_weights * generate_interp_weights(
   struct src_transient_config src_interp_config,
   struct interp_grid * interp_grid) {
 
-  size_t interp_stack_size = src_interp_config.interp_stack.size;
   struct interp_method ** method_stack =
     yac_interp_stack_config_generate(src_interp_config.interp_stack);
   struct interp_weights * weights =

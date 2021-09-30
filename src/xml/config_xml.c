@@ -216,14 +216,6 @@ static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
   return is_valid ? 1 : 0;
 }
 
-static void check_string(const char * string, const int line) {
-  if (string == NULL)
-    yac_internal_abort_message(
-      (char *) "Passed string is NULL.", __FILE__, line);
-  if (strcmp(string, "") == 0)
-    yac_internal_abort_message("Passed string is empty.", __FILE__, line);
-}
-
 static enum yac_time_unit_type get_timestep_unit(xmlNodePtr coupling) {
 
   xmlNodePtr timestep_unit_node =
@@ -1066,9 +1058,6 @@ static void get_couples(
         couple_node, num_transients, transients, num_grids, grids,
         num_components, components, component_indices, transient_grid_ref_ids,
         transient_couples);
-          
-      xmlNodePtr transient_couple_node =
-        get_node_by_name(couple_node, "transient_couple");
 
       couples->component_indices[0] = component_indices[0];
       couples->component_indices[1] = component_indices[1];
