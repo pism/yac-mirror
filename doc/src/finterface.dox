@@ -52,6 +52,15 @@ Query routines
 - \ref mo_yac_finterface::yac_fget_start_datetime "yac_fget_start_datetime (*)"
 - \ref mo_yac_finterface::yac_fget_end_datetime "yac_fget_end_datetime (*)"
 
+- \ref yac_fget_transients_count
+- \ref yac_fget_transient_ids
+- \ref yac_fis_transient_source
+- \ref yac_fis_transient_target
+- \ref yac_fget_transient_collection_size
+- \ref yac_fget_transient_source_grid_name
+- \ref yac_fget_transient_target_grid_name
+- \ref yac_fget_transient_name
+
 Auxillary routines
 
 - \ref yac_fget_comp_io_proc_step

@@ -87,6 +87,15 @@ Query routines
 - \ref yac_get_grid_size
 - \ref yac_get_points_size
 
+- \ref yac_get_transients_count
+- \ref yac_get_transient_ids
+- \ref yac_is_transient_source
+- \ref yac_is_transient_target
+- \ref yac_get_transient_collection_size
+- \ref yac_get_transient_source_grid_name
+- \ref yac_get_transient_target_grid_name
+- \ref yac_get_transient_name
+
 Auxillary routines
 
 - \ref yac_cget_comp_io_proc_step
