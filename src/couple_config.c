@@ -64,6 +64,33 @@
 #include "interp_method_hcsbb.h"
 #include "interp_method_spmap.h"
 
+struct yac_couple_config * yac_couple_config_new() {
+
+  struct yac_couple_config * couple_config =
+    xmalloc(1 * sizeof(*couple_config));
+
+  couple_config->timestep_unit = C_SECOND;
+  couple_config->start_datetime = NULL;
+  couple_config->end_datetime = NULL;
+  couple_config->calendar = CALENDAR_NOT_SET;
+
+  couple_config->grids = NULL;
+  couple_config->num_grids = 0;
+
+  couple_config->components = NULL;
+  couple_config->num_components = 0;
+
+  couple_config->transients = NULL;
+  couple_config->num_transients = 0;
+
+  couple_config->couples = NULL;
+  couple_config->num_couples = 0;
+
+  couple_config->redirect_stdout = 0;
+
+  return couple_config;
+}
+
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
@@ -128,6 +155,333 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   }
   free(couple_config->couples);
   free(couple_config);
+}
+
+void yac_couple_config_set_timestep_unit(
+  struct yac_couple_config * couple_config,
+  enum yac_time_unit_type timestep_unit) {
+
+  YAC_ASSERT(
+    (timestep_unit == C_MILLISECOND) ||
+    (timestep_unit == C_SECOND) ||
+    (timestep_unit == C_MINUTE) ||
+    (timestep_unit == C_HOUR) ||
+    (timestep_unit == C_DAY) ||
+    (timestep_unit == C_MONTH) ||
+    (timestep_unit == C_YEAR) ||
+    (timestep_unit == C_ISO_FORMAT),
+    "ERROR(yac_couple_config_set_timestep_unit): invalid timestep_unit");
+
+  couple_config->timestep_unit = timestep_unit;
+}
+
+static char const * string_dup(char const * string) {
+  return (string != NULL)?strdup(string):NULL;
+}
+
+void yac_couple_config_set_calendar(
+  struct yac_couple_config * couple_config, calendarType calendar) {
+
+  YAC_ASSERT(
+    (calendar == PROLEPTIC_GREGORIAN) ||
+    (calendar == YEAR_OF_360_DAYS) ||
+    (calendar == YEAR_OF_365_DAYS),
+    "ERROR(yac_couple_config_set_calendar): invalid calendar")
+
+  couple_config->calendar = calendar;
+}
+
+void yac_couple_config_add_grid(
+  struct yac_couple_config * couple_config, char const * name, int id) {
+
+  YAC_ASSERT(
+    name != NULL,
+    "ERROR(yac_couple_config_add_grid): invalid name (NULL is not allowed)")
+
+  for (size_t i = 0; i < couple_config->num_grids; ++i)
+    YAC_ASSERT(
+      (couple_config->grids[i].id != id) &&
+      strcmp(couple_config->grids[i].name, name),
+      "ERROR(yac_couple_config_add_grid): duplicated grid id or name")
+
+  size_t grid_idx = couple_config->num_grids;
+  couple_config->num_grids++;
+  couple_config->grids =
+    xrealloc(
+      couple_config->grids,
+      couple_config->num_grids * sizeof(*(couple_config->grids)));
+  couple_config->grids[grid_idx].name = string_dup(name);
+  couple_config->grids[grid_idx].id = id;
+}
+
+void yac_couple_config_add_component(
+  struct yac_couple_config * couple_config, char const * name, int id) {
+
+  YAC_ASSERT(
+    name != NULL,
+    "ERROR(yac_couple_config_add_component): "
+    "invalid name (NULL is not allowed)")
+
+  for (size_t i = 0; i < couple_config->num_components; ++i)
+    YAC_ASSERT(
+      (couple_config->components[i].id != id) &&
+      strcmp(couple_config->components[i].name, name),
+      "ERROR(yac_couple_config_add_component): "
+      "duplicated component id or name")
+
+  size_t component_idx = couple_config->num_components;
+  couple_config->num_components++;
+  couple_config->components =
+    xrealloc(
+      couple_config->components,
+      couple_config->num_components * sizeof(*(couple_config->components)));
+  couple_config->components[component_idx].component_transients = NULL;
+  couple_config->components[component_idx].num_component_transients = 0;
+  couple_config->components[component_idx].name = strdup(name);
+  couple_config->components[component_idx].id = id;
+}
+
+void yac_couple_config_add_transient(
+  struct yac_couple_config * couple_config,
+  char const * name, int id, size_t collection_size) {
+
+  YAC_ASSERT(
+    name != NULL,
+    "ERROR(yac_couple_config_add_transient): "
+    "invalid name (NULL is not allowed)")
+
+  for (size_t i = 0; i < couple_config->num_transients; ++i)
+    YAC_ASSERT(
+      (couple_config->transients[i].id != id) &&
+      strcmp(couple_config->transients[i].name, name),
+      "ERROR(yac_couple_config_add_transient): "
+      "duplicated transient id or name")
+
+  size_t transient_idx = couple_config->num_transients;
+  couple_config->num_transients++;
+  couple_config->transients =
+    xrealloc(
+      couple_config->transients,
+      couple_config->num_transients * sizeof(*(couple_config->transients)));
+  couple_config->transients[transient_idx].name = strdup(name);
+  couple_config->transients[transient_idx].id = id;
+  couple_config->transients[transient_idx].collection_size = collection_size;
+}
+
+void yac_couple_config_set_transient_collection_size(
+  struct yac_couple_config * couple_config,
+  char const * name, size_t collection_size) {
+
+  YAC_ASSERT(
+    name != NULL,
+    "ERROR(yac_couple_config_set_transient_collection_size): "
+    "invalid name (NULL is not allowed)")
+
+  size_t transient_idx;
+  for (transient_idx = 0; transient_idx < couple_config->num_transients;
+       ++transient_idx)
+    if (!strcmp(couple_config->transients[transient_idx].name, name)) break;
+
+  YAC_ASSERT(
+    transient_idx != couple_config->num_transients,
+    "ERROR(yac_couple_config_set_transient_collection_size): "
+    "invalid transient name")
+
+  couple_config->transients[transient_idx].collection_size = collection_size;
+}
+
+static size_t yac_couple_config_component_add_transient(
+  struct yac_couple_config_component * component,
+  size_t transient_idx, size_t grid_idx) {
+
+  for (size_t i = 0; i < component->num_component_transients; i++)
+    YAC_ASSERT(
+      (component->component_transients[i].transient_idx != transient_idx) ||
+      (component->component_transients[i].grid_idx != grid_idx),
+      "ERROR(yac_couple_config_component_add_transient): "
+      "duplicated component transient configuration")
+
+  size_t component_transient_idx = component->num_component_transients;
+  component->num_component_transients++;
+
+  component->component_transients =
+    xrealloc(
+      component->component_transients,
+      component->num_component_transients *
+      sizeof(*(component->component_transients)));
+
+  component->component_transients[component_transient_idx].transient_idx =
+    transient_idx;
+  component->component_transients[component_transient_idx].grid_idx = grid_idx;
+
+  return component_transient_idx;
+}
+
+static struct yac_interp_stack_config copy_interp_stack(
+  struct yac_interp_stack_config interp_stack) {
+
+  struct yac_interp_stack_config interp_stack_copy;
+  interp_stack_copy.size = interp_stack.size;
+  interp_stack_copy.config =
+    xmalloc(interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
+  memcpy(
+    interp_stack_copy.config, interp_stack.config,
+    interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
+  return interp_stack_copy;
+}
+
+static void yac_couple_config_transient_couple_init(
+  struct yac_couple_config_transient_couple * transient_couple,
+  struct yac_couple_config_component * components, size_t transient_idx,
+  size_t src_component_idx, size_t src_grid_idx, char const * src_timestep, int src_lag,
+  size_t tgt_component_idx, size_t tgt_grid_idx, char const * tgt_timestep, int tgt_lag,
+  int mapping_on_source, struct yac_interp_stack_config interp_stack,
+  enum yac_reduction_type coupling_period_operation,
+  char const * coupling_period,
+  int enforce_write_weight_file, char const * weight_file_name) {
+
+  size_t src_component_transient_idx =
+    yac_couple_config_component_add_transient(
+      components + src_component_idx, transient_idx, src_grid_idx);
+  size_t tgt_component_transient_idx =
+    yac_couple_config_component_add_transient(
+      components + tgt_component_idx, transient_idx, tgt_grid_idx);
+
+  transient_couple->source.component_idx = src_component_idx;
+  transient_couple->source.component_transient_idx =
+    src_component_transient_idx;
+  transient_couple->source.timestep = string_dup(src_timestep);
+  transient_couple->source.lag = src_lag;
+
+  transient_couple->target.component_idx = tgt_component_idx;
+  transient_couple->target.component_transient_idx =
+    tgt_component_transient_idx;
+  transient_couple->target.timestep = string_dup(tgt_timestep);
+  transient_couple->target.lag = tgt_lag;
+
+  transient_couple->mapping_on_source = mapping_on_source;
+
+  transient_couple->interp_stack = copy_interp_stack(interp_stack);
+
+  transient_couple->coupling_period_operation = coupling_period_operation;
+  transient_couple->coupling_period = string_dup(coupling_period);
+
+  transient_couple->enforce_write_weight_file = enforce_write_weight_file;
+  transient_couple->weight_file_name = string_dup(weight_file_name);
+}
+
+static size_t get_transient_idx(
+  struct yac_couple_config_transient * transients, size_t num_transients,
+  int transient_id) {
+
+  size_t transient_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_transients) && (transient_idx == SIZE_MAX); ++i)
+    if (transients[i].id == transient_id) transient_idx = i;
+
+  YAC_ASSERT(
+    transient_idx != SIZE_MAX,
+    "ERROR(get_transient_idx): transient id not in list of transients")
+
+  return transient_idx;
+}
+
+static size_t get_component_idx(
+  struct yac_couple_config_component * components, size_t num_components,
+  int component_id) {
+
+  size_t component_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_components) && (component_idx == SIZE_MAX); ++i)
+    if (components[i].id == component_id) component_idx = i;
+
+  YAC_ASSERT(
+    component_idx != SIZE_MAX,
+    "ERROR(get_component_idx): component id not in list of components")
+
+  return component_idx;
+}
+
+static size_t get_grid_idx(
+  struct yac_couple_config_grid * grids, size_t num_grids,
+  int grid_id) {
+
+  size_t grid_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_grids) && (grid_idx == SIZE_MAX); ++i)
+    if (grids[i].id == grid_id) grid_idx = i;
+
+  YAC_ASSERT(
+    grid_idx != SIZE_MAX,
+    "ERROR(get_grid_idx): grid id not in list of grids")
+
+  return grid_idx;
+}
+
+void yac_couple_config_add_transient_couple(
+  struct yac_couple_config * couple_config, int transient_id,
+  int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,
+  int tgt_component_id, int tgt_grid_id, char const * tgt_timestep, int tgt_lag,
+  int mapping_on_source, struct yac_interp_stack_config interp_stack,
+  enum yac_reduction_type coupling_period_operation,
+  char const * coupling_period,
+  int enforce_write_weight_file, char const * weight_file_name) {
+
+  size_t transient_idx =
+    get_transient_idx(
+      couple_config->transients, couple_config->num_transients, transient_id);
+
+  size_t src_component_idx =
+    get_component_idx(
+      couple_config->components, couple_config->num_components,
+      src_component_id);
+  size_t tgt_component_idx =
+    get_component_idx(
+      couple_config->components, couple_config->num_components,
+      tgt_component_id);
+  size_t component_indices[2] = {src_component_idx, tgt_component_idx};
+  if (src_component_idx > tgt_component_idx) {
+    size_t temp_component_idx = component_indices[0];
+    component_indices[0] = component_indices[1];
+    component_indices[1] = temp_component_idx;
+  }
+
+  size_t src_grid_idx =
+    get_grid_idx(couple_config->grids, couple_config->num_grids, src_grid_id);
+  size_t tgt_grid_idx =
+    get_grid_idx(couple_config->grids, couple_config->num_grids, tgt_grid_id);
+
+  size_t couple_idx = 0;
+  for (; couple_idx < couple_config->num_couples; ++couple_idx)
+    if (!memcmp(
+           couple_config->couples[couple_idx].component_indices,
+           component_indices, sizeof(component_indices))) break;
+  if (couple_idx == couple_config->num_couples) {
+    couple_config->num_couples++;
+    couple_config->couples =
+      xrealloc(
+        couple_config->couples,
+        couple_config->num_couples * sizeof(*(couple_config->couples)));
+    memcpy(couple_config->couples[couple_idx].component_indices,
+           component_indices, sizeof(component_indices));
+    couple_config->couples[couple_idx].transient_couples = NULL;
+    couple_config->couples[couple_idx].num_transient_couples = 0;
+  }
+
+  struct yac_couple_config_couple * couple =
+    couple_config->couples + couple_idx;
+  couple->num_transient_couples++;
+  couple->transient_couples =
+    xrealloc(
+      couple->transient_couples,
+      couple->num_transient_couples * sizeof(*(couple->transient_couples)));
+
+  struct yac_couple_config_transient_couple * transient_couple =
+    couple->transient_couples + (couple->num_transient_couples - 1);
+
+  yac_couple_config_transient_couple_init(
+    transient_couple, couple_config->components, transient_idx,
+    src_component_idx, src_grid_idx, src_timestep, src_lag,
+    tgt_component_idx, tgt_grid_idx, tgt_timestep, tgt_lag,
+    mapping_on_source, interp_stack, coupling_period_operation,
+    coupling_period, enforce_write_weight_file, weight_file_name);
 }
 
 size_t yac_couple_config_get_num_couples(
@@ -907,3 +1261,158 @@ struct interp_method ** yac_interp_stack_config_generate(
 
   return method_stack;
 }
+
+struct yac_interp_stack_config yac_interp_stack_config_new() {
+
+  return (struct yac_interp_stack_config){.config = NULL, .size = 0};
+}
+void yac_interp_stack_config_delete(
+  struct yac_interp_stack_config interp_stack_config) {
+  free(interp_stack_config.config);
+}
+
+static union yac_interp_stack_config_entry *
+  yac_interp_stack_config_add_entry(
+    struct yac_interp_stack_config * interp_stack_config) {
+
+  interp_stack_config->size++;
+  interp_stack_config->config =
+    xrealloc(
+      interp_stack_config->config,
+      interp_stack_config->size * sizeof(*(interp_stack_config->config)));
+
+  return interp_stack_config->config + (interp_stack_config->size - 1);
+}
+
+void yac_interp_stack_config_add_average(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_avg_weight_type reduction_type, int partial_coverage) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->average.type = AVERAGE;
+  entry->average.reduction_type = reduction_type;
+  entry->average.partial_coverage = partial_coverage;
+}
+
+void yac_interp_stack_config_add_nnn(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_nnn_weight_type type, size_t n, double scale) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  if (type == NNN_RBF) {
+    entry->radial_basis_function.type = RADIAL_BASIS_FUNCTION;
+    entry->radial_basis_function.config =
+      (struct yac_nnn_config){
+        .type = NNN_RBF, .n = n, .data.rbf_scale = scale};
+  } else {
+    entry->n_nearest_neighbor.type = N_NEAREST_NEIGHBOR;
+    entry->n_nearest_neighbor.config =
+      (struct yac_nnn_config){
+        .type = type, .n = n, .data.rbf_scale = scale};
+  }
+}
+
+void yac_interp_stack_config_add_conservative(
+  struct yac_interp_stack_config * interp_stack_config,
+  int order, int enforced_conserv, int partial_coverage,
+  enum yac_interp_method_conserv_normalisation normalisation) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->conservative.type = CONSERVATIVE;
+  entry->conservative.order = order;
+  entry->conservative.enforced_conserv = enforced_conserv;
+  entry->conservative.partial_coverage = partial_coverage;
+  entry->conservative.normalisation = normalisation;
+}
+
+void yac_interp_stack_config_add_spmap(
+  struct yac_interp_stack_config * interp_stack_config,
+  double spread_distance, double max_search_distance,
+  enum yac_interp_spmap_weight_type weight_type) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->spmap.type = SOURCE_TO_TARGET_MAP;
+  entry->spmap.spread_distance = spread_distance;
+  entry->spmap.max_search_distance = max_search_distance;
+  entry->spmap.weight_type = weight_type;
+}
+
+void yac_interp_stack_config_add_hcsbb(
+  struct yac_interp_stack_config * interp_stack_config) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->hcsbb.type = BERNSTEIN_BEZIER;
+}
+
+static void check_string(char * string, char const * file, int line) {
+
+  YAC_ASSERT(string != NULL, "ERROR(check_string): string is NULL")
+  YAC_ASSERT(
+    strlen(string) < MAX_FILE_NAME_LENGTH,
+    "ERROR(check_string): string is too long")
+}
+
+void yac_interp_stack_config_add_user_file(
+  struct yac_interp_stack_config * interp_stack_config,
+  char * filename, char * src_grid_name, char * tgt_grid_name,
+  int io_proc_step) {
+
+  check_string(filename, __FILE__, __LINE__);
+  check_string(src_grid_name, __FILE__, __LINE__);
+  check_string(tgt_grid_name, __FILE__, __LINE__);
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->user_file.type = USER_FILE;
+  strcpy(entry->user_file.filename, filename);
+  strcpy(entry->user_file.src_grid_name, src_grid_name);
+  strcpy(entry->user_file.tgt_grid_name, tgt_grid_name);
+  entry->user_file.io_proc_step = io_proc_step;
+}
+
+void yac_interp_stack_config_add_fixed(
+  struct yac_interp_stack_config * interp_stack_config, double value) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->fixed.type = FIXED_VALUE;
+  entry->fixed.value = value;
+}
+
+void yac_interp_stack_config_add_check(
+  struct yac_interp_stack_config * interp_stack_config,
+  char * constructor_key, char * do_search_key) {
+
+  check_string(constructor_key, __FILE__, __LINE__);
+  check_string(do_search_key, __FILE__, __LINE__);
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->check.type = CHECK;
+  strcpy(entry->check.constructor_key, constructor_key);
+  strcpy(entry->check.do_search_key, do_search_key);
+}
+
+void yac_interp_stack_config_add_creep(
+  struct yac_interp_stack_config * interp_stack_config, int creep_distance) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->creep.type = CREEP;
+  entry->creep.creep_distance = creep_distance;
+}
+

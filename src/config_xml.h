@@ -64,11 +64,6 @@
  * \ref config_xml_doc
  */
 
-/** \example test_config_xml.c
- * This example tests the generation of a coupling configuration based on
- * a XML configuration file.
- */
-
 /**
  * Constructor for xml configuration data, which parses the given xml file
  * and stores the information

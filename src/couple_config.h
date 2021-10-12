@@ -48,6 +48,10 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+/** \example test_couple_config.c
+ * This example tests the generation of a coupling configuration.
+ */
+
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 
@@ -227,7 +231,6 @@ struct yac_couple_config {
   int redirect_stdout;
 };
 
-void yac_couple_config_delete(struct yac_couple_config * couple_config);
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
 size_t yac_couple_config_get_num_couple_transients(
@@ -281,9 +284,6 @@ void yac_couple_config_get_target_timestep(
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
-void yac_couple_config_set_datetime(
-  struct yac_couple_config * couple_config,
-  char const * start, char const * end);
 char const * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config);
 char const * yac_couple_config_get_end_datetime(
@@ -307,6 +307,66 @@ int yac_couple_config_transient_config_is_valid(
   int component_id, int grid_id, int transient_id);
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
+
+struct yac_couple_config * yac_couple_config_new();
+void yac_couple_config_delete(struct yac_couple_config * couple_config);
+void yac_couple_config_set_timestep_unit(
+  struct yac_couple_config * couple_config,
+  enum yac_time_unit_type timestep_unit);
+void yac_couple_config_set_datetime(
+  struct yac_couple_config * couple_config,
+  char const * start, char const * end);
+void yac_couple_config_set_calendar(
+  struct yac_couple_config * couple_config, calendarType calendar);
+void yac_couple_config_add_grid(
+  struct yac_couple_config * couple_config, char const * name, int id);
+void yac_couple_config_add_component(
+  struct yac_couple_config * couple_config, char const * name, int id);
+void yac_couple_config_add_transient(
+  struct yac_couple_config * couple_config,
+  char const * name, int id, size_t collection_size);
+void yac_couple_config_set_transient_collection_size(
+  struct yac_couple_config * couple_config,
+  char const * name, size_t collection_size);
+void yac_couple_config_add_transient_couple(
+  struct yac_couple_config * couple_config, int transient_id,
+  int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,
+  int tgt_component_id, int tgt_grid_id, char const * tgt_timestep, int tgt_lag,
+  int mapping_on_source, struct yac_interp_stack_config interp_stack,
+  enum yac_reduction_type coupling_period_operation,
+  char const * coupling_period,
+  int enforce_write_weight_file, char const * weight_file_name);
+
+struct yac_interp_stack_config yac_interp_stack_config_new();
+void yac_interp_stack_config_delete(
+  struct yac_interp_stack_config interp_stack_config);
+void yac_interp_stack_config_add_average(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_avg_weight_type reduction_type, int partial_coverage);
+void yac_interp_stack_config_add_nnn(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_nnn_weight_type type, size_t n, double scale);
+void yac_interp_stack_config_add_conservative(
+  struct yac_interp_stack_config * interp_stack_config,
+  int order, int enforced_conserv, int partial_coverage,
+  enum yac_interp_method_conserv_normalisation normalisation);
+void yac_interp_stack_config_add_spmap(
+  struct yac_interp_stack_config * interp_stack_config,
+  double spread_distance, double max_search_distance,
+  enum yac_interp_spmap_weight_type weight_type);
+void yac_interp_stack_config_add_hcsbb(
+  struct yac_interp_stack_config * interp_stack_config);
+void yac_interp_stack_config_add_user_file(
+  struct yac_interp_stack_config * interp_stack_config,
+  char * filename, char * src_grid_name, char * tgt_grid_name,
+  int io_proc_step);
+void yac_interp_stack_config_add_fixed(
+  struct yac_interp_stack_config * interp_stack_config, double value);
+void yac_interp_stack_config_add_check(
+  struct yac_interp_stack_config * interp_stack_config,
+  char * constructor_key, char * do_search_key);
+void yac_interp_stack_config_add_creep(
+  struct yac_interp_stack_config * interp_stack_config, int creep_distance);
 
 int yac_interp_stack_config_entry_compare(void const * a, void const * b);
 int yac_interp_stack_config_compare(void const * a, void const * b);

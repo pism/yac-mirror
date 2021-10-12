@@ -29,7 +29,7 @@ test_PROGRAMS_ =                                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
         test_vtk_output.x                           \
-        test_config_xml.x
+        test_couple_config.x
 
 xfail_test_PROGRAMS_ =
 
@@ -318,7 +318,7 @@ test_lat_clipping_x_SOURCES = test_lat_clipping.c tests.c test_common.c test_com
 
 test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_common.c test_common.h
 
-test_config_xml_x_SOURCES = test_config_xml.c tests.c
+test_couple_config_x_SOURCES = test_couple_config.c tests.c
 
 test_component_config_x_SOURCES = test_component_config.c tests.c test_common.c test_common.h
 
