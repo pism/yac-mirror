@@ -51,18 +51,39 @@
 #include "tests.h"
 #include "utils.h"
 #include "config_xml.h"
+#include "yac_mpi.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_via_UI();
 
 int main(void) {
 
+  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+
   check_couple_config(
     yac_couple_config_xml_new(
       "couple_config_test.xml", "coupling.xsd"));
 
-  check_couple_config(
-    generate_couple_config_via_UI());
+  struct yac_couple_config * couple_config_UI =
+    generate_couple_config_via_UI();
+
+  { // check packing and unpacking of the coupling configuration
+    void * buffer;
+    int buffer_size;
+
+    yac_couple_config_pack(
+      couple_config_UI, &buffer_size, &buffer, MPI_COMM_WORLD);
+    struct yac_couple_config * couple_config_unpacked =
+      yac_couple_config_unpack(buffer, buffer_size, MPI_COMM_WORLD);
+
+    check_couple_config(couple_config_unpacked);
+
+    free(buffer);
+  }
+
+  check_couple_config(couple_config_UI);
+
+  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   return TEST_EXIT_CODE;
 }

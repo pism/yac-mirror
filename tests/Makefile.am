@@ -28,8 +28,7 @@ test_PROGRAMS_ =                                    \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
-        test_vtk_output.x                           \
-        test_couple_config.x
+        test_vtk_output.x
 
 xfail_test_PROGRAMS_ =
 
@@ -39,6 +38,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 test_SCRIPTS_ =                                        \
         test_abort.sh                                  \
         test_component_config.sh                       \
+        test_couple_config.sh                          \
         test_instance_parallel1.sh                     \
         test_instance_parallel2.sh                     \
         test_instance_parallel3.sh                     \
@@ -124,6 +124,7 @@ endif
 if TEST_MPI
 check_PROGRAMS +=                        \
         test_component_config.x          \
+        test_couple_config.x             \
         test_group_comm.x                \
         test_init_group_c.x              \
         test_interpolation_parallel1.x   \

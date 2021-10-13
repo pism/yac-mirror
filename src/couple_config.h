@@ -337,6 +337,12 @@ void yac_couple_config_add_transient_couple(
   char const * coupling_period,
   int enforce_write_weight_file, char const * weight_file_name);
 
+void yac_couple_config_pack(
+  struct yac_couple_config * config, int * buffer_size, void ** buffer,
+  MPI_Comm comm);
+struct yac_couple_config * yac_couple_config_unpack(
+  void * buffer, int buffer_size, MPI_Comm comm);
+
 struct yac_interp_stack_config yac_interp_stack_config_new();
 void yac_interp_stack_config_delete(
   struct yac_interp_stack_config interp_stack_config);

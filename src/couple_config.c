@@ -52,6 +52,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "yac_mpi.h"
 #include "couple_config.h"
 #include "yac_interface.h"
 #include "interp_method_avg.h"
@@ -984,12 +985,35 @@ calendarType yac_couple_config_get_calendar(
   return couple_config->calendar;
 }
 
+static void inline check_interpolation_type(
+  enum yac_interpolation_list type, char const * routine) {
+
+  YAC_ASSERT_F(
+    (type == AVERAGE) ||
+    (type == RADIAL_BASIS_FUNCTION) ||
+    (type == N_NEAREST_NEIGHBOR) ||
+    (type == CONSERVATIVE) ||
+    (type == SOURCE_TO_TARGET_MAP) ||
+    (type == FIXED_VALUE) ||
+    (type == BERNSTEIN_BEZIER) ||
+    (type == USER_FILE) ||
+    (type == CHECK) ||
+    (type == CREEP) ||
+    (type == UNDEFINED),
+    "ERROR(%s): invalid interpolation type", routine)
+}
+
 int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
 
   union yac_interp_stack_config_entry const * a =
    (union yac_interp_stack_config_entry const *)a_;
   union yac_interp_stack_config_entry const * b =
    (union yac_interp_stack_config_entry const *)b_;
+
+  check_interpolation_type(
+    a->general.type, "yac_interp_stack_config_entry_compare");
+  check_interpolation_type(
+    b->general.type, "yac_interp_stack_config_entry_compare");
 
   if (a->general.type != b->general.type)
     return (a->general.type > b->general.type) -
@@ -1155,7 +1179,14 @@ struct interp_method ** yac_interp_stack_config_generate(
 
   for (size_t i = 0; i < interp_stack_size; ++i) {
 
+    check_interpolation_type(
+      interp_stack.config[i].general.type, "yac_interp_stack_config_generate");
+    YAC_ASSERT(
+      interp_stack.config[i].general.type != UNDEFINED,
+      "ERROR(yac_interp_stack_config_generate): "
+      "unsupported interpolation method")
     switch((int)(interp_stack.config[i].general.type)) {
+      default:
       case(AVERAGE): {
         enum yac_interp_avg_weight_type weight_type =
           interp_stack.config[i].average.reduction_type;
@@ -1252,14 +1283,1391 @@ struct interp_method ** yac_interp_stack_config_generate(
             interp_stack.config[i].creep.creep_distance);
         break;
       }
-      default:
-        YAC_ABORT(
-          "ERROR(yac_interp_stack_config_generate): "
-          "unsupported interpolation method")
     };
   }
 
   return method_stack;
+}
+
+static size_t yac_couple_config_get_string_pack_size(
+  char const * string, MPI_Comm comm) {
+
+  int strlen_pack_size, string_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
+
+  if (string != NULL) {
+    yac_mpi_call(
+      MPI_Pack_size(
+        (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
+  } else {
+    string_pack_size = 0;
+  }
+
+  return (size_t)strlen_pack_size + (size_t)string_pack_size;
+}
+
+static size_t yac_couple_config_get_grid_pack_size(
+  struct yac_couple_config_grid * grid, MPI_Comm comm) {
+
+  int id_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &id_pack_size), comm);
+
+  return
+    (size_t)id_pack_size +
+    yac_couple_config_get_string_pack_size(grid->name, comm);
+}
+
+static size_t yac_couple_config_get_grids_pack_size(
+  size_t num_grids, struct yac_couple_config_grid * grids, MPI_Comm comm) {
+
+  int num_grids_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &num_grids_pack_size), comm);
+
+  size_t grids_pack_size = 0;
+  for (size_t i = 0; i < num_grids; ++i)
+    grids_pack_size +=
+      yac_couple_config_get_grid_pack_size(grids + i, comm);
+
+  return (size_t)num_grids_pack_size + grids_pack_size;
+}
+
+static size_t yac_couple_config_get_component_transient_pack_size(
+  struct yac_couple_config_component_transient * component_transient,
+  MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (component_transient->transient_idx >= 0) &&
+    (component_transient->transient_idx <= INT_MAX),
+    "ERROR(yac_couple_config_get_component_transient_pack_size):"
+    "transient_idx is too big")
+
+  YAC_ASSERT(
+    (component_transient->grid_idx >= 0) &&
+    (component_transient->grid_idx <= INT_MAX),
+    "ERROR(yac_couple_config_get_component_transient_pack_size):"
+    "grid_idx is too big")
+
+  int indices_pack_size;
+  yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &indices_pack_size), comm);
+
+  return (size_t)indices_pack_size;
+}
+
+static size_t yac_couple_config_get_component_transients_pack_size(
+  size_t num_component_transients,
+  struct yac_couple_config_component_transient * component_transients,
+  MPI_Comm comm) {
+
+  int num_component_transients_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &num_component_transients_pack_size), comm);
+
+  size_t component_transients_pack_size = 0;
+  for (size_t i = 0; i < num_component_transients; ++i)
+    component_transients_pack_size +=
+      yac_couple_config_get_component_transient_pack_size(
+        component_transients + i, comm);
+
+  return (size_t)num_component_transients_pack_size +
+         component_transients_pack_size;
+}
+
+static size_t yac_couple_config_get_component_pack_size(
+  struct yac_couple_config_component * component, MPI_Comm comm) {
+
+  int id_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &id_pack_size), comm);
+
+  return
+    (size_t)id_pack_size +
+    yac_couple_config_get_string_pack_size(component->name, comm) +
+    yac_couple_config_get_component_transients_pack_size(
+      component->num_component_transients,
+      component->component_transients, comm);
+}
+
+static size_t yac_couple_config_get_components_pack_size(
+  size_t num_components, struct yac_couple_config_component * components,
+  MPI_Comm comm) {
+
+  int num_components_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &num_components_pack_size), comm);
+
+  size_t components_pack_size = 0;
+  for (size_t i = 0; i < num_components; ++i)
+    components_pack_size +=
+      yac_couple_config_get_component_pack_size(components + i, comm);
+
+  return (size_t)num_components_pack_size + components_pack_size;
+}
+
+static size_t yac_couple_config_get_transient_pack_size(
+  struct yac_couple_config_transient * transient, MPI_Comm comm) {
+
+  int ints_pack_size;
+  yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &ints_pack_size), comm);
+
+  return
+    (size_t)ints_pack_size + // id + collection_size
+    yac_couple_config_get_string_pack_size(transient->name, comm);
+}
+
+static size_t yac_couple_config_get_transients_pack_size(
+  size_t num_transients, struct yac_couple_config_transient * transients,
+  MPI_Comm comm) {
+
+  int num_transients_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &num_transients_pack_size), comm);
+
+  size_t transients_pack_size = 0;
+  for (size_t i = 0; i < num_transients; ++i)
+    transients_pack_size +=
+      yac_couple_config_get_transient_pack_size(transients + i, comm);
+
+  return (size_t)num_transients_pack_size + transients_pack_size;
+}
+
+static size_t yac_couple_config_get_interp_stack_entry_pack_size(
+  union yac_interp_stack_config_entry * entry, MPI_Comm comm) {
+
+  int int_pack_size, dbl_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
+
+  check_interpolation_type(
+    entry->general.type,
+    "yac_couple_config_get_interp_stack_entry_pack_size");
+  YAC_ASSERT(
+    entry->general.type != UNDEFINED,
+    "ERROR(yac_couple_config_get_interp_stack_entry_pack_size): "
+    "invalid interpolation type")
+  switch (entry->general.type) {
+    default:
+    case (AVERAGE):
+      return (size_t)int_pack_size + // type
+             (size_t)int_pack_size + // reduction_type
+             (size_t)int_pack_size;  // partial_coverage
+    case (RADIAL_BASIS_FUNCTION):
+    case (N_NEAREST_NEIGHBOR):
+      return (size_t)int_pack_size + // type
+             (size_t)int_pack_size + // weight_type
+             (size_t)int_pack_size + // n
+             (size_t)dbl_pack_size;  // scale
+    case (CONSERVATIVE):
+      return (size_t)int_pack_size + // type
+             (size_t)int_pack_size + // order
+             (size_t)int_pack_size + // enforced_conserv
+             (size_t)int_pack_size + // partial_coverage
+             (size_t)int_pack_size;  // normalisation
+    case (SOURCE_TO_TARGET_MAP):
+      return (size_t)int_pack_size + // type
+             (size_t)dbl_pack_size + // spread_distance
+             (size_t)dbl_pack_size + // max_search_distance
+             (size_t)int_pack_size;  // weight_type
+    case (FIXED_VALUE):
+      return (size_t)int_pack_size + // type
+             (size_t)dbl_pack_size;  // value
+    case (BERNSTEIN_BEZIER):
+      return (size_t)int_pack_size;  // type
+    case (USER_FILE):
+      return (size_t)int_pack_size + // type
+             yac_couple_config_get_string_pack_size(
+               entry->user_file.filename, comm) +
+             yac_couple_config_get_string_pack_size(
+               entry->user_file.src_grid_name, comm) +
+             yac_couple_config_get_string_pack_size(
+               entry->user_file.tgt_grid_name, comm) +
+             (size_t)int_pack_size;  // io_proc_step
+    case (CHECK):
+      return (size_t)int_pack_size + // type
+             yac_couple_config_get_string_pack_size(
+               entry->check.constructor_key, comm) +
+             yac_couple_config_get_string_pack_size(
+               entry->check.do_search_key, comm);   // weight_type
+    case (CREEP):
+      return (size_t)int_pack_size + // type
+             (size_t)int_pack_size;  // creep_distance
+  }
+}
+
+static size_t yac_couple_config_get_interp_stack_pack_size(
+  struct yac_interp_stack_config interp_stack, MPI_Comm comm) {
+
+  int size_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &size_pack_size), comm);
+
+  size_t config_pack_size = 0;
+
+  for (size_t i = 0; i < interp_stack.size; ++i)
+    config_pack_size +=
+      yac_couple_config_get_interp_stack_entry_pack_size(
+        interp_stack.config + i, comm);
+
+  return (size_t)size_pack_size + config_pack_size;
+}
+
+static size_t yac_couple_config_get_transient_couple_pack_size(
+  struct yac_couple_config_transient_couple * transient_couple, MPI_Comm comm) {
+
+  int ints_pack_size;
+  yac_mpi_call(MPI_Pack_size(9, MPI_INT, comm, &ints_pack_size), comm);
+
+  return
+    (size_t)ints_pack_size + // source.component_idx
+                             // source.component_transient_idx
+                             // source.lag
+                             // target.component_idx
+                             // target.component_transient_idx
+                             // target.lag
+                             // mapping_on_source
+                             // coupling_period_operation
+                             // enforce_write_weight_file
+    yac_couple_config_get_string_pack_size(
+      transient_couple->source.timestep, comm) +
+    yac_couple_config_get_string_pack_size(
+      transient_couple->target.timestep, comm) +
+    yac_couple_config_get_interp_stack_pack_size(
+      transient_couple->interp_stack, comm) +
+    yac_couple_config_get_string_pack_size(
+      transient_couple->coupling_period, comm) +
+    yac_couple_config_get_string_pack_size(
+      transient_couple->weight_file_name, comm);
+}
+
+static size_t yac_couple_config_get_transient_couples_pack_size(
+  size_t num_transient_couples,
+  struct yac_couple_config_transient_couple * transient_couples,
+  MPI_Comm comm) {
+
+  int num_transient_couples_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &num_transient_couples_pack_size), comm);
+
+  size_t transient_couples_pack_size = 0;
+  for (size_t i = 0; i < num_transient_couples; ++i)
+    transient_couples_pack_size +=
+      yac_couple_config_get_transient_couple_pack_size(transient_couples + i, comm);
+
+  return (size_t)num_transient_couples_pack_size +
+         transient_couples_pack_size;
+}
+
+static size_t yac_couple_config_get_couple_pack_size(
+  struct yac_couple_config_couple * couple, MPI_Comm comm) {
+
+  int component_indices_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(2, MPI_INT, comm, &component_indices_pack_size), comm);
+
+  return
+    (size_t)component_indices_pack_size +
+    yac_couple_config_get_transient_couples_pack_size(
+      couple->num_transient_couples, couple->transient_couples, comm);
+}
+
+static size_t yac_couple_config_get_couples_pack_size(
+  size_t num_couples, struct yac_couple_config_couple * couples,
+  MPI_Comm comm) {
+
+  int num_couples_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &num_couples_pack_size), comm);
+
+  size_t couples_pack_size = 0;
+  for (size_t i = 0; i < num_couples; ++i)
+    couples_pack_size +=
+      yac_couple_config_get_couple_pack_size(couples + i, comm);
+
+  return (size_t)num_couples_pack_size + couples_pack_size;
+}
+
+static size_t  yac_couple_config_get_pack_size(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
+
+  int int_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+
+  return (size_t)int_pack_size + // timestep_unit
+         yac_couple_config_get_string_pack_size(
+           couple_config->start_datetime, comm) +
+         yac_couple_config_get_string_pack_size(
+           couple_config->end_datetime, comm) +
+         (size_t)int_pack_size + // calendar
+         yac_couple_config_get_grids_pack_size(
+           couple_config->num_grids, couple_config->grids, comm) +
+         yac_couple_config_get_components_pack_size(
+           couple_config->num_components, couple_config->components, comm) +
+         yac_couple_config_get_transients_pack_size(
+           couple_config->num_transients, couple_config->transients, comm) +
+         yac_couple_config_get_couples_pack_size(
+           couple_config->num_couples, couple_config->couples, comm) +
+         (size_t)int_pack_size;  // redirect_stdout
+}
+
+static void yac_couple_config_pack_string(
+  char const * string, void * buffer, int buffer_size, int * position,
+  MPI_Comm comm) {
+
+  size_t len = (string == NULL)?0:strlen(string);
+
+  YAC_ASSERT(
+    len <= INT_MAX, "ERROR(yac_couple_config_pack_string): string too long")
+
+  int len_int = (int)len;
+
+  yac_mpi_call(
+    MPI_Pack(
+      &len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  if (len > 0)
+    yac_mpi_call(
+      MPI_Pack(
+        string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
+      comm);
+}
+
+static void yac_couple_config_pack_grid(
+  struct yac_couple_config_grid * grid,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  yac_couple_config_pack_string(
+    grid->name, buffer, buffer_size, position, comm);
+
+  yac_mpi_call(
+    MPI_Pack(
+      &(grid->id), 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+}
+
+static void yac_couple_config_pack_grids(
+  size_t num_grids, struct yac_couple_config_grid * grids,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    num_grids <= INT_MAX,
+    "ERROR(yac_couple_config_pack_grids): num_grids bigger than INT_MAX")
+
+  int num_grids_int = (int)num_grids;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_grids_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_grids; ++i)
+    yac_couple_config_pack_grid(
+      grids + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_component_transient(
+  struct yac_couple_config_component_transient * component_transient,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (component_transient->transient_idx >= 0) &&
+    (component_transient->transient_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_component_transient):"
+    "transient_idx is too big")
+
+  YAC_ASSERT(
+    (component_transient->grid_idx >= 0) &&
+    (component_transient->grid_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_component_transient):"
+    "grid_idx is too big")
+
+  int indices[2] = {(int)(component_transient->transient_idx),
+                    (int)(component_transient->grid_idx)};
+
+  yac_mpi_call(
+    MPI_Pack(
+      indices, 2, MPI_INT, buffer, buffer_size, position, comm), comm);
+}
+
+static void yac_couple_config_pack_component_transients(
+  size_t num_component_transients,
+  struct yac_couple_config_component_transient * component_transients,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    num_component_transients <= INT_MAX,
+    "ERROR(yac_couple_config_pack_component_transients): "
+    "num_component_transients bigger than INT_MAX")
+
+  int num_component_transients_int = (int)num_component_transients;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_component_transients_int, 1, MPI_INT,
+      buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_component_transients; ++i)
+    yac_couple_config_pack_component_transient(
+      component_transients + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_component(
+  struct yac_couple_config_component * component,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  yac_couple_config_pack_component_transients(
+    component->num_component_transients, component->component_transients,
+    buffer, buffer_size, position, comm);
+
+  yac_couple_config_pack_string(
+    component->name, buffer, buffer_size, position, comm);
+
+  yac_mpi_call(
+    MPI_Pack(
+      &(component->id), 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+}
+
+static void yac_couple_config_pack_components(
+  size_t num_components, struct yac_couple_config_component * components,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    num_components <= INT_MAX,
+    "ERROR(yac_couple_config_pack_components): "
+    "num_components bigger than INT_MAX")
+
+  int num_components_int = (int)num_components;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_components_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_components; ++i)
+    yac_couple_config_pack_component(
+      components + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_transient(
+  struct yac_couple_config_transient * transient,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    transient->collection_size <= INT_MAX,
+    "ERROR(yac_couple_config_pack_components): "
+    "collection_size bigger than INT_MAX")
+
+  yac_couple_config_pack_string(
+    transient->name, buffer, buffer_size, position, comm);
+
+  int ints[2] = {transient->id, (int)(transient->collection_size)};
+  yac_mpi_call(
+    MPI_Pack(ints, 2, MPI_INT, buffer, buffer_size, position, comm), comm);
+}
+
+static void yac_couple_config_pack_transients(
+  size_t num_transients, struct yac_couple_config_transient * transients,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    num_transients <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transients): "
+    "num_transients bigger than INT_MAX")
+
+  int num_transients_int = (int)num_transients;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_transients_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_transients; ++i)
+    yac_couple_config_pack_transient(
+      transients + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_interp_stack_entry(
+  union yac_interp_stack_config_entry * entry,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  int type = (int)(entry->general.type);
+  yac_mpi_call(
+    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  check_interpolation_type(
+    entry->general.type,
+    "yac_couple_config_pack_interp_stack_entry");
+  YAC_ASSERT(
+    entry->general.type != UNDEFINED,
+    "ERROR(yac_couple_config_pack_interp_stack_entry): "
+    "invalid interpolation type")
+  switch (entry->general.type) {
+    default:
+    case (AVERAGE): {
+      int reduction_type = (int)(entry->average.reduction_type);
+      yac_mpi_call(
+        MPI_Pack(
+          &reduction_type, 1, MPI_INT, buffer, buffer_size, position, comm),
+        comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->average.partial_coverage), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
+      break;
+    }
+    case (RADIAL_BASIS_FUNCTION):
+    case (N_NEAREST_NEIGHBOR): {
+      YAC_ASSERT(
+        entry->n_nearest_neighbor.config.n <= INT_MAX,
+        "ERROR(yac_couple_config_pack_interp_stack_entry): "
+        "n_nearest_neighbor.config.n bigger than INT_MAX")
+      int type = (int)(entry->n_nearest_neighbor.config.type);
+      yac_mpi_call(
+        MPI_Pack(
+          &type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+      int n = (int)(entry->n_nearest_neighbor.config.n);
+      yac_mpi_call(
+        MPI_Pack(
+          &n, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->n_nearest_neighbor.config.data.rbf_scale), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
+      break;
+    }
+    case (CONSERVATIVE): {
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->conservative.order), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->conservative.enforced_conserv), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->conservative.partial_coverage), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
+      int normalisation = (int)(entry->conservative.normalisation);
+      yac_mpi_call(
+        MPI_Pack(
+          &normalisation, 1, MPI_INT, buffer, buffer_size, position, comm),
+        comm);
+      break;
+    }
+    case (SOURCE_TO_TARGET_MAP): {
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->spmap.spread_distance), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->spmap.max_search_distance), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
+      int weight_type = (int)(entry->spmap.weight_type);
+      yac_mpi_call(
+        MPI_Pack(
+          &weight_type, 1, MPI_INT, buffer, buffer_size, position, comm),
+        comm);
+      break;
+    }
+    case (FIXED_VALUE): {
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->fixed.value), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
+      break;
+    }
+    case (BERNSTEIN_BEZIER):
+      break;
+    case (USER_FILE): {
+      yac_couple_config_pack_string(
+        entry->user_file.filename, buffer, buffer_size, position, comm);
+      yac_couple_config_pack_string(
+        entry->user_file.src_grid_name, buffer, buffer_size, position, comm);
+      yac_couple_config_pack_string(
+        entry->user_file.tgt_grid_name, buffer, buffer_size, position, comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->user_file.io_proc_step), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
+      break;
+    }
+    case (CHECK): {
+      yac_couple_config_pack_string(
+        entry->check.constructor_key, buffer, buffer_size, position, comm);
+      yac_couple_config_pack_string(
+        entry->check.do_search_key, buffer, buffer_size, position, comm);
+      break;
+    }
+    case (CREEP): {
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->creep.creep_distance), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
+      break;
+    }
+  }
+}
+
+static void yac_couple_config_pack_interp_stack(
+  struct yac_interp_stack_config interp_stack,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    interp_stack.size <= INT_MAX,
+    "ERROR(yac_couple_config_pack_interp_stack): "
+    "interp_stack.size bigger than INT_MAX")
+
+  int stack_size = (int)(interp_stack.size);
+  yac_mpi_call(
+    MPI_Pack(
+      &stack_size, 1, MPI_INT,
+      buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < interp_stack.size; ++i)
+    yac_couple_config_pack_interp_stack_entry(
+      interp_stack.config + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_transient_couple(
+  struct yac_couple_config_transient_couple * transient_couple,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (transient_couple->source.component_idx >= 0) &&
+    (transient_couple->source.component_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "source.component_idx bigger than INT_MAX")
+  YAC_ASSERT(
+    (transient_couple->source.component_transient_idx >= 0) &&
+    (transient_couple->source.component_transient_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "source.component_transient_idx bigger than INT_MAX")
+  YAC_ASSERT(
+    transient_couple->source.lag <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "source.lag bigger than INT_MAX")
+  YAC_ASSERT(
+    (transient_couple->target.component_idx >= 0) &&
+    (transient_couple->target.component_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "target.component_idx bigger than INT_MAX")
+  YAC_ASSERT(
+    (transient_couple->target.component_transient_idx >= 0) &&
+    (transient_couple->target.component_transient_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "target.component_transient_idx bigger than INT_MAX")
+  YAC_ASSERT(
+    transient_couple->target.lag <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "target.lag bigger than INT_MAX")
+  YAC_ASSERT(
+    transient_couple->mapping_on_source <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "mapping_on_source bigger than INT_MAX")
+  YAC_ASSERT(
+    transient_couple->coupling_period_operation <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "coupling_period_operation bigger than INT_MAX")
+  YAC_ASSERT(
+    transient_couple->enforce_write_weight_file <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transient_couple): "
+    "enforce_write_weight_file bigger than INT_MAX")
+
+  int ints[9] = {
+    transient_couple->source.component_idx,
+    transient_couple->source.component_transient_idx,
+    transient_couple->source.lag,
+    transient_couple->target.component_idx,
+    transient_couple->target.component_transient_idx,
+    transient_couple->target.lag,
+    transient_couple->mapping_on_source,
+    transient_couple->coupling_period_operation,
+    transient_couple->enforce_write_weight_file};
+
+  yac_mpi_call(
+    MPI_Pack(ints, 9, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  yac_couple_config_pack_string(
+    transient_couple->source.timestep, buffer, buffer_size, position, comm);
+  yac_couple_config_pack_string(
+    transient_couple->target.timestep, buffer, buffer_size, position, comm);
+  yac_couple_config_pack_string(
+    transient_couple->coupling_period, buffer, buffer_size, position, comm);
+  yac_couple_config_pack_string(
+    transient_couple->weight_file_name, buffer, buffer_size, position, comm);
+
+  yac_couple_config_pack_interp_stack(
+    transient_couple->interp_stack, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_transient_couples(
+  size_t num_transient_couples, struct yac_couple_config_transient_couple * transient_couples,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    num_transient_couples <= INT_MAX,
+    "ERROR(yac_couple_config_pack_transient_couples): "
+    "num_transient_couples bigger than INT_MAX")
+
+  int num_transient_couples_int = (int)num_transient_couples;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_transient_couples_int, 1, MPI_INT,
+      buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_transient_couples; ++i)
+    yac_couple_config_pack_transient_couple(
+      transient_couples + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_couple(
+  struct yac_couple_config_couple * couple,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (couple->component_indices[0] <= INT_MAX) &&
+    (couple->component_indices[1] <= INT_MAX),
+    "ERROR(yac_couple_config_pack_couple): "
+    "component_indices bigger than INT_MAX")
+
+  int component_indices[2] = {(int)(couple->component_indices[0]),
+                              (int)(couple->component_indices[1])};
+
+  yac_mpi_call(
+    MPI_Pack(
+      component_indices, 2, MPI_INT, buffer, buffer_size, position, comm),
+    comm);
+
+  yac_couple_config_pack_transient_couples(
+    couple->num_transient_couples, couple->transient_couples,
+    buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_couples(
+  size_t num_couples, struct yac_couple_config_couple * couples,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    num_couples <= INT_MAX,
+    "ERROR(yac_couple_config_pack_couples): num_couples bigger than INT_MAX")
+
+  int num_couples_int = (int)num_couples;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_couples_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_couples; ++i)
+    yac_couple_config_pack_couple(
+      couples + i, buffer, buffer_size, position, comm);
+}
+
+void yac_couple_config_pack(
+  struct yac_couple_config * couple_config,
+  int * buffer_size, void ** buffer, MPI_Comm comm) {
+
+  size_t pack_size = yac_couple_config_get_pack_size(couple_config, comm);
+
+  YAC_ASSERT(
+    pack_size <= INT_MAX,
+    "ERROR(yac_couple_config_pack): "
+    "pack size of coupling configuration is too big")
+
+  void * pack_buffer = xmalloc(pack_size);
+
+  *buffer_size = (int)pack_size;
+  *buffer = pack_buffer;
+
+  int pack_size_int = (int)pack_size;
+  int position = 0;
+
+  int timestep_unit = (int)(couple_config->timestep_unit);
+  yac_mpi_call(
+    MPI_Pack(
+      &timestep_unit, 1, MPI_INT, pack_buffer, pack_size_int, &position, comm),
+    comm);
+  yac_couple_config_pack_string(
+    couple_config->start_datetime, pack_buffer, pack_size_int, &position,
+    comm);
+  yac_couple_config_pack_string(
+    couple_config->end_datetime, pack_buffer, pack_size_int, &position,
+    comm);
+  int calendar = (int)couple_config->calendar;
+  yac_mpi_call(
+    MPI_Pack(
+      &calendar, 1, MPI_INT, pack_buffer, pack_size_int, &position, comm),
+    comm);
+
+  yac_couple_config_pack_grids(
+    couple_config->num_grids, couple_config->grids,
+    pack_buffer, pack_size_int, &position, comm);
+  yac_couple_config_pack_components(
+    couple_config->num_components, couple_config->components,
+    pack_buffer, pack_size_int, &position, comm);
+  yac_couple_config_pack_transients(
+    couple_config->num_transients, couple_config->transients,
+    pack_buffer, pack_size_int, &position, comm);
+  yac_couple_config_pack_couples(
+    couple_config->num_couples, couple_config->couples,
+    pack_buffer, pack_size_int, &position, comm);
+
+  yac_mpi_call(
+    MPI_Pack(
+      &(couple_config->redirect_stdout), 1, MPI_INT,
+      pack_buffer, pack_size_int, &position, comm), comm);
+}
+
+static char const * yac_couple_config_unpack_string(
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  int string_len;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
+
+  if (string_len <= 0) return NULL;
+
+  char * string = xmalloc(((size_t)string_len + 1) * sizeof(*string));
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, string, string_len, MPI_CHAR, comm), comm);
+  string[string_len] = '\0';
+  return string;
+}
+
+static void yac_couple_config_unpack_grid(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_grid * grid, MPI_Comm comm) {
+
+  grid->name =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &(grid->id), 1, MPI_INT, comm), comm);
+}
+
+static void yac_couple_config_unpack_grids(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_grids, struct yac_couple_config_grid ** grids, MPI_Comm comm) {
+
+  int num_grids_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_grids_int, 1, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    num_grids_int >= 0,
+    "ERROR(yac_couple_config_unpack_grids): invalid number of grids")
+
+  *num_grids = (size_t)num_grids_int;
+  *grids = xmalloc(*num_grids * sizeof(**grids));
+
+  for (size_t i = 0; i < *num_grids; ++i)
+    yac_couple_config_unpack_grid(
+      buffer, buffer_size, position, *grids + i, comm);
+}
+
+static void yac_couple_config_unpack_component_transient(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_component_transient * component_transient, MPI_Comm comm) {
+
+  int indices[2];
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, indices, 2, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    indices[0] >= 0,
+    "ERROR(yac_couple_config_unpack_component_transient): "
+    "invalid number of transient_idx")
+  YAC_ASSERT(
+    indices[1] >= 0,
+    "ERROR(yac_couple_config_unpack_component_transient): "
+    "invalid number of grid_idx")
+
+  component_transient->transient_idx = (size_t)(indices[0]);
+  component_transient->grid_idx = (size_t)(indices[1]);
+}
+
+static void yac_couple_config_unpack_component_transients(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_component_transients,
+  struct yac_couple_config_component_transient ** component_transients,
+  MPI_Comm comm) {
+
+  int num_component_transients_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_component_transients_int, 1,
+      MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    num_component_transients_int >= 0,
+    "ERROR(yac_couple_config_unpack_component_transients): "
+    "invalid number of component_transients")
+
+  *num_component_transients = (size_t)num_component_transients_int;
+  *component_transients =
+    xmalloc(*num_component_transients * sizeof(**component_transients));
+
+  for (size_t i = 0; i < *num_component_transients; ++i)
+    yac_couple_config_unpack_component_transient(
+      buffer, buffer_size, position, *component_transients + i, comm);
+}
+
+static void yac_couple_config_unpack_component(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_component * component, MPI_Comm comm) {
+
+  yac_couple_config_unpack_component_transients(
+    buffer, buffer_size, position, &(component->num_component_transients),
+    &(component->component_transients), comm);
+  component->name =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &(component->id), 1, MPI_INT, comm),
+    comm);
+}
+
+static void yac_couple_config_unpack_components(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_components, struct yac_couple_config_component ** components,
+  MPI_Comm comm) {
+
+  int num_components_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_components_int, 1, MPI_INT, comm),
+    comm);
+
+  YAC_ASSERT(
+    num_components_int >= 0,
+    "ERROR(yac_couple_config_unpack_components): "
+    "invalid number of components")
+
+  *num_components = (size_t)num_components_int;
+  *components = xmalloc(*num_components * sizeof(**components));
+
+  for (size_t i = 0; i < *num_components; ++i)
+    yac_couple_config_unpack_component(
+      buffer, buffer_size, position, *components + i, comm);
+}
+
+static void yac_couple_config_unpack_transient(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_transient * transient, MPI_Comm comm) {
+
+  transient->name =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+
+  int ints[2];
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, ints, 2, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    ints[1] >= 0,
+    "ERROR(yac_couple_config_unpack_transient): "
+    "invalid collection size")
+
+  transient->id = ints[0];
+  transient->collection_size = ints[1];
+}
+
+static void yac_couple_config_unpack_transients(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_transients, struct yac_couple_config_transient ** transients,
+  MPI_Comm comm) {
+
+  int num_transients_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_transients_int, 1, MPI_INT, comm),
+    comm);
+
+  YAC_ASSERT(
+    num_transients_int >= 0,
+    "ERROR(yac_couple_config_unpack_transients): "
+    "invalid number of transients")
+
+  *num_transients = (size_t)num_transients_int;
+  *transients = xmalloc(*num_transients * sizeof(**transients));
+
+  for (size_t i = 0; i < *num_transients; ++i)
+    yac_couple_config_unpack_transient(
+      buffer, buffer_size, position, *transients + i, comm);
+}
+
+static void yac_couple_config_unpack_n_string(
+  void * buffer, int buffer_size, int * position,
+  char * string, int max_string_len, MPI_Comm comm) {
+
+  int string_len;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    string_len >= 0,
+    "ERROR(yac_couple_config_unpack_n_string): invalid string length")
+
+  YAC_ASSERT(
+    string_len < max_string_len,
+    "ERROR(yac_couple_config_unpack_n_string): string length to long")
+
+  if (string_len > 0)
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
+      comm);
+  string[string_len] = '\0';
+}
+
+static void yac_couple_config_unpack_interp_stack_entry(
+  void * buffer, int buffer_size, int * position,
+  union yac_interp_stack_config_entry * entry, MPI_Comm comm) {
+
+  int type;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+
+  entry->general.type = (enum yac_interpolation_list)type;
+
+  check_interpolation_type(
+    entry->general.type,
+    "yac_couple_config_unpack_interp_stack_entry");
+  YAC_ASSERT(
+    entry->general.type != UNDEFINED,
+    "ERROR(yac_couple_config_unpack_interp_stack_entry): "
+    "invalid interpolation type")
+  switch (type) {
+    default:
+    case (AVERAGE): {
+      int reduction_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &reduction_type, 1, MPI_INT, comm),
+        comm);
+      entry->average.reduction_type =
+        (enum yac_interp_avg_weight_type)reduction_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &(entry->average.partial_coverage),
+          1, MPI_INT, comm), comm);
+      break;
+    }
+    case (RADIAL_BASIS_FUNCTION):
+    case (N_NEAREST_NEIGHBOR): {
+      int type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+      entry->n_nearest_neighbor.config.type =
+        (enum yac_interp_nnn_weight_type)type;
+      int n;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
+      YAC_ASSERT(
+        n >= 0,
+        "ERROR(yac_couple_config_unpack_interp_stack_entry): "
+        "invalid n_nearest_neighbor.config.n")
+      entry->n_nearest_neighbor.config.n = (size_t)n;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->n_nearest_neighbor.config.data.rbf_scale),
+          1, MPI_DOUBLE, comm), comm);
+      break;
+    }
+    case (CONSERVATIVE): {
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->conservative.order), 1, MPI_INT, comm), comm);
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->conservative.enforced_conserv), 1, MPI_INT, comm), comm);
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->conservative.partial_coverage), 1, MPI_INT, comm), comm);
+      int normalisation;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &normalisation, 1, MPI_INT, comm),
+        comm);
+      entry->conservative.normalisation =
+        (enum yac_interp_method_conserv_normalisation)normalisation;
+      break;
+    }
+    case (SOURCE_TO_TARGET_MAP): {
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->spmap.spread_distance), 1, MPI_DOUBLE, comm), comm);
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->spmap.max_search_distance), 1, MPI_DOUBLE, comm), comm);
+      int weight_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &weight_type, 1, MPI_INT, comm),
+        comm);
+      entry->spmap.weight_type =
+        (enum yac_interp_spmap_weight_type)weight_type;
+      break;
+    }
+    case (FIXED_VALUE): {
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->fixed.value), 1, MPI_DOUBLE, comm), comm);
+      break;
+    }
+    case (BERNSTEIN_BEZIER):
+      break;
+    case (USER_FILE): {
+      yac_couple_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->user_file.filename, MAX_FILE_NAME_LENGTH, comm);
+      yac_couple_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->user_file.src_grid_name, MAX_FILE_NAME_LENGTH, comm);
+      yac_couple_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->user_file.tgt_grid_name, MAX_FILE_NAME_LENGTH, comm);
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->user_file.io_proc_step), 1, MPI_INT, comm), comm);
+      break;
+    }
+    case (CHECK): {
+      yac_couple_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->check.constructor_key, MAX_ROUTINE_NAME_LENGTH, comm);
+      yac_couple_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->check.do_search_key, MAX_ROUTINE_NAME_LENGTH, comm);
+      break;
+    }
+    case (CREEP): {
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->creep.creep_distance), 1, MPI_INT, comm), comm);
+      break;
+    }
+  }
+}
+
+static struct yac_interp_stack_config yac_couple_config_unpack_interp_stack(
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  int stack_size;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &stack_size, 1, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    stack_size >= 0,
+    "ERROR(yac_couple_config_unpack_interp_stack): "
+    "invalid stack size")
+
+  struct yac_interp_stack_config interp_stack;
+
+  interp_stack.size = (size_t)stack_size;
+  interp_stack.config =
+    xmalloc((size_t)stack_size * sizeof(*interp_stack.config));
+
+  for (int i = 0; i < stack_size; ++i)
+    yac_couple_config_unpack_interp_stack_entry(
+      buffer, buffer_size, position, interp_stack.config + (size_t)i, comm);
+
+  return interp_stack;
+}
+
+static void yac_couple_config_unpack_transient_couple(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_transient_couple * transient_couple,
+  MPI_Comm comm) {
+
+  int ints[9];
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, ints, 9, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    ints[0] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid source.component_idx")
+  YAC_ASSERT(
+    ints[1] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid source.component_transient_idx")
+  YAC_ASSERT(
+    ints[2] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid source.lag")
+  YAC_ASSERT(
+    ints[3] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "target.component_idx bigger than INT_MAX")
+  YAC_ASSERT(
+    ints[4] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid target.component_transient_idx")
+  YAC_ASSERT(
+    ints[5] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid target.lag")
+  YAC_ASSERT(
+    ints[6] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid mapping_on_source")
+  YAC_ASSERT(
+    ints[7] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid coupling_period_operation")
+  YAC_ASSERT(
+    ints[8] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid enforce_write_weight_file")
+
+  transient_couple->source.component_idx = (size_t)(ints[0]);
+  transient_couple->source.component_transient_idx = (size_t)(ints[1]);
+  transient_couple->source.lag = ints[2];
+  transient_couple->target.component_idx = (size_t)(ints[3]);
+  transient_couple->target.component_transient_idx = (size_t)(ints[4]);
+  transient_couple->target.lag = ints[5];
+  transient_couple->mapping_on_source = ints[6];
+  transient_couple->coupling_period_operation =
+    (enum yac_reduction_type)(ints[7]);
+  transient_couple->enforce_write_weight_file = ints[8];
+
+  transient_couple->source.timestep =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  transient_couple->target.timestep =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  transient_couple->coupling_period =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  transient_couple->weight_file_name =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+
+  transient_couple->interp_stack =
+    yac_couple_config_unpack_interp_stack(buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_unpack_transient_couples(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_transient_couples,
+  struct yac_couple_config_transient_couple ** transient_couples,
+  MPI_Comm comm) {
+
+  int num_transient_couples_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_transient_couples_int, 1,
+      MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    num_transient_couples_int >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couples): "
+    "invalid number of transient_couples")
+
+  *num_transient_couples = (size_t)num_transient_couples_int;
+  *transient_couples =
+    xmalloc(*num_transient_couples * sizeof(**transient_couples));
+
+  for (size_t i = 0; i < *num_transient_couples; ++i)
+    yac_couple_config_unpack_transient_couple(
+      buffer, buffer_size, position, *transient_couples + i, comm);
+}
+
+static void yac_couple_config_unpack_couple(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_couple * couple, MPI_Comm comm) {
+
+  int component_indices[2];
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, component_indices, 2, MPI_INT, comm),
+    comm);
+
+  YAC_ASSERT(
+    (component_indices[0] >= 0) && (component_indices[1] >= 0),
+    "ERROR(yac_couple_config_unpack_couple): invalid component indices")
+
+  couple->component_indices[0] = (size_t)(component_indices[0]);
+  couple->component_indices[1] = (size_t)(component_indices[1]);
+
+  yac_couple_config_unpack_transient_couples(
+    buffer, buffer_size, position,
+    &(couple->num_transient_couples), &(couple->transient_couples), comm);
+}
+
+static void yac_couple_config_unpack_couples(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_couples, struct yac_couple_config_couple ** couples,
+  MPI_Comm comm) {
+
+  int num_couples_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_couples_int, 1, MPI_INT, comm),
+    comm);
+
+  YAC_ASSERT(
+    num_couples_int >= 0,
+    "ERROR(yac_couple_config_unpack_couples): invalid number of couples")
+
+  *num_couples = (size_t)num_couples_int;
+  *couples = xmalloc(*num_couples * sizeof(**couples));
+
+  for (size_t i = 0; i < *num_couples; ++i)
+    yac_couple_config_unpack_couple(
+      buffer, buffer_size, position, *couples + i, comm);
+}
+
+struct yac_couple_config * yac_couple_config_unpack(
+  void * buffer, int buffer_size, MPI_Comm comm) {
+
+  struct yac_couple_config * couple_config =
+    xmalloc(1 * sizeof(*couple_config));
+
+  int position = 0;
+
+  int timestep_unit;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, &position, &timestep_unit, 1, MPI_INT, comm),
+    comm);
+  couple_config->timestep_unit = (enum yac_time_unit_type)timestep_unit;
+  couple_config->start_datetime =
+    yac_couple_config_unpack_string(buffer, buffer_size, &position, comm);
+  couple_config->end_datetime =
+    yac_couple_config_unpack_string(buffer, buffer_size, &position, comm);
+  int calendar;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, &position, &calendar, 1, MPI_INT, comm),
+    comm);
+  couple_config->calendar = (calendarType)calendar;
+
+  yac_couple_config_unpack_grids(
+    buffer, buffer_size, &position,
+    &(couple_config->num_grids), &(couple_config->grids), comm);
+  yac_couple_config_unpack_components(
+    buffer, buffer_size, &position,
+    &(couple_config->num_components), &(couple_config->components), comm);
+  yac_couple_config_unpack_transients(
+    buffer, buffer_size, &position,
+    &(couple_config->num_transients), &(couple_config->transients), comm);
+  yac_couple_config_unpack_couples(
+    buffer, buffer_size, &position,
+    &(couple_config->num_couples), &(couple_config->couples), comm);
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, &position,
+      &(couple_config->redirect_stdout), 1, MPI_INT, comm), comm);
+
+  return couple_config;
 }
 
 struct yac_interp_stack_config yac_interp_stack_config_new() {
@@ -1354,12 +2762,16 @@ void yac_interp_stack_config_add_hcsbb(
   entry->hcsbb.type = BERNSTEIN_BEZIER;
 }
 
-static void check_string(char * string, char const * file, int line) {
+static void check_string(
+  char * string, char const * file, int line, char const * routine,
+  char const * variable) {
 
-  YAC_ASSERT(string != NULL, "ERROR(check_string): string is NULL")
-  YAC_ASSERT(
-    strlen(string) < MAX_FILE_NAME_LENGTH,
-    "ERROR(check_string): string is too long")
+  YAC_ASSERT_F(
+    string != NULL, "ERROR(%s:%d:%s): %s is NULL",
+    file, line, routine, variable)
+  YAC_ASSERT_F(
+    strlen(string) < MAX_FILE_NAME_LENGTH, "ERROR(%s:%d:%s): %s is too long",
+    file, line, routine, variable)
 }
 
 void yac_interp_stack_config_add_user_file(
@@ -1367,9 +2779,15 @@ void yac_interp_stack_config_add_user_file(
   char * filename, char * src_grid_name, char * tgt_grid_name,
   int io_proc_step) {
 
-  check_string(filename, __FILE__, __LINE__);
-  check_string(src_grid_name, __FILE__, __LINE__);
-  check_string(tgt_grid_name, __FILE__, __LINE__);
+  check_string(
+    filename, __FILE__, __LINE__,
+    "yac_interp_stack_config_add_user_file", "filename");
+  check_string(
+    src_grid_name, __FILE__, __LINE__,
+    "yac_interp_stack_config_add_user_file", "src_grid_name");
+  check_string(
+    tgt_grid_name, __FILE__, __LINE__,
+    "yac_interp_stack_config_add_user_file", "tgt_grid_name");
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
@@ -1395,8 +2813,12 @@ void yac_interp_stack_config_add_check(
   struct yac_interp_stack_config * interp_stack_config,
   char * constructor_key, char * do_search_key) {
 
-  check_string(constructor_key, __FILE__, __LINE__);
-  check_string(do_search_key, __FILE__, __LINE__);
+  check_string(
+    constructor_key, __FILE__, __LINE__,
+    "yac_interp_stack_config_add_check", "constructor_key");
+  check_string(
+    do_search_key, __FILE__, __LINE__,
+    "yac_interp_stack_config_add_check", "do_search_key");
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
