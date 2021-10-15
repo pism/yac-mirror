@@ -56,6 +56,7 @@
 #include "interp_method_check.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
+#include "config_xml.h"
 
 static void check_constructor(void * user_data);
 
@@ -374,7 +375,8 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
 
   struct yac_instance * instance =
     yac_instance_new(
-      xml_config_filename, "coupling.xsd", MPI_COMM_WORLD, NULL);
+      yac_couple_config_xml_new(
+        xml_config_filename, "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
   char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
   yac_instance_def_components(

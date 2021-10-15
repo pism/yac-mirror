@@ -62,6 +62,8 @@
 #include "interp_grid.h"
 #include "instance.h"
 #include "fields.h"
+#include "couple_config.h"
+#include "config_xml.h"
 
 int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
@@ -247,7 +249,9 @@ void yac_cinit_comm_group_instance (
 
   *yac_instance_id =
     yac_pointer_to_unique_id(
-      yac_instance_new(xml_filename, schema_filename, comm, group_name));
+      yac_instance_new(
+        yac_couple_config_xml_new(xml_filename, schema_filename),
+        comm, group_name));
   yac_instance_count++;
 }
 

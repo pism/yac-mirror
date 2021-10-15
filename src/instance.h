@@ -76,11 +76,10 @@
 struct yac_instance;
 /**
  * Constructor for a yac instance.
- * @param[in] xml_filename    coupling xml configuration
- * @param[in] schema_filename corresponding ml schema file
- * @param[in] comm            MPI communicator that contains the processes of
- *                            all components that will be registered with this
- *                            yac instance
+ * @param[in] couple_config Coupling configuration
+ * @param[in] comm          MPI communicator that contains the processes of
+ *                          all components that will be registered with this
+ *                          yac instance
  * @param[in] group_name      name of a group of processes
  *                            (NULL is a valid argument)
  * @return yac instance
@@ -92,7 +91,7 @@ struct yac_instance;
  *         be retrived using \ref yac_instance_get_group_comm.
  */
 struct yac_instance * yac_instance_new(
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+  struct yac_couple_config * couple_config, MPI_Comm comm,
   char const * group_name);
 
 /**

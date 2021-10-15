@@ -55,6 +55,7 @@
 #include "yac_mpi.h"
 #include "yaxt.h"
 #include "yac_mpi.h"
+#include "config_xml.h"
 
 static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 
@@ -81,7 +82,8 @@ int main (void) {
   { // three component, defined on disjoint sets of processes
     struct yac_instance * instance =
       yac_instance_new(
-        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD, NULL);
+        yac_couple_config_xml_new(
+          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
     yac_instance_def_components(
       instance, &(component_names[rank / 3]), 1);
@@ -101,7 +103,8 @@ int main (void) {
   { // two components sharing all processes
     struct yac_instance * instance =
       yac_instance_new(
-        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD, NULL);
+        yac_couple_config_xml_new(
+          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
     char const * comp_names[2] = {component_names[0], component_names[1]};
     yac_instance_def_components(instance, comp_names, 2);
@@ -115,7 +118,8 @@ int main (void) {
     // a subset
     struct yac_instance * instance =
       yac_instance_new(
-        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD, NULL);
+        yac_couple_config_xml_new(
+          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
     int num_comps;
     char const * comp_names[2];
@@ -149,7 +153,8 @@ int main (void) {
     // some
     struct yac_instance * instance =
       yac_instance_new(
-        "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD, NULL);
+        yac_couple_config_xml_new(
+          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
     int num_comps = 0;
     char const * comp_names[2];
@@ -182,7 +187,8 @@ int main (void) {
 
       struct yac_instance * instance =
         yac_instance_new(
-          "instance_test_4.xml", "coupling.xsd", MPI_COMM_WORLD, NULL);
+          yac_couple_config_xml_new(
+            "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
 
       char const * comp_names[] = {component_names[(rank & 1)]};
 

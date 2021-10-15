@@ -939,13 +939,12 @@ static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
 }
 
 struct yac_instance * yac_instance_new(
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+  struct yac_couple_config * couple_config, MPI_Comm comm,
   char const * group_name) {
 
   struct yac_instance * instance = xmalloc(1 * sizeof(*instance));
 
-  instance->couple_config =
-    yac_couple_config_xml_new(xml_filename, schema_filename);
+  instance->couple_config = couple_config;
 
   instance->comp_config = NULL;
 
