@@ -2844,6 +2844,31 @@ struct yac_couple_config * yac_couple_config_unpack(
   return couple_config;
 }
 
+
+struct yac_couple_config * yac_couple_config_bcast(
+  struct yac_couple_config * couple_config, int root, MPI_Comm comm) {
+
+  int rank;
+  MPI_Comm_rank(comm, &rank);
+
+  void * buffer;
+  int buffer_size;
+  if (rank == root)
+    yac_couple_config_pack(couple_config, &buffer_size, &buffer, comm);
+
+  yac_mpi_call(MPI_Bcast(&buffer_size, 1, MPI_INT, root, comm), comm);
+
+  if (rank != root) buffer = xmalloc((size_t)buffer_size);
+
+  yac_mpi_call(MPI_Bcast(buffer, buffer_size, MPI_PACKED, root, comm), comm);
+
+  if (rank != root)
+    couple_config = yac_couple_config_unpack(buffer, buffer_size, comm);
+  free(buffer);
+
+  return couple_config;
+}
+
 struct yac_interp_stack_config yac_interp_stack_config_new() {
 
   return (struct yac_interp_stack_config){.config = NULL, .size = 0};

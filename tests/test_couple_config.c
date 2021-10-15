@@ -60,6 +60,15 @@ int main(void) {
 
   yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
 
+  int size, rank;
+  MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
+  MPI_Comm_size ( MPI_COMM_WORLD, &size );
+
+  if (size != 2) {
+    fputs("ERROR wrong number of processes (has to be 2)", stderr);
+    exit(EXIT_FAILURE);
+  }
+
   check_couple_config(
     yac_couple_config_xml_new(
       "couple_config_test.xml", "coupling.xsd"));
@@ -82,6 +91,11 @@ int main(void) {
   }
 
   check_couple_config(yac_couple_config_copy(couple_config_UI));
+
+  check_couple_config(
+    yac_couple_config_bcast(
+      (rank == 0)?yac_couple_config_copy(couple_config_UI):NULL,
+      0, MPI_COMM_WORLD));
 
   check_couple_config(couple_config_UI);
 
