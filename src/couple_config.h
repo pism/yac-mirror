@@ -309,6 +309,8 @@ calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
 
 struct yac_couple_config * yac_couple_config_new();
+struct yac_couple_config *  yac_couple_config_copy(
+  struct yac_couple_config * couple_config);
 void yac_couple_config_delete(struct yac_couple_config * couple_config);
 void yac_couple_config_set_timestep_unit(
   struct yac_couple_config * couple_config,

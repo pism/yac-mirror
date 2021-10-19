@@ -92,6 +92,197 @@ struct yac_couple_config * yac_couple_config_new() {
   return couple_config;
 }
 
+static char const * string_dup(char const * string) {
+  return (string != NULL)?strdup(string):NULL;
+}
+
+static struct yac_couple_config_grid *
+  yac_couple_config_grids_copy(
+    struct yac_couple_config_grid * grids, size_t num_grids) {
+
+  struct yac_couple_config_grid * grids_copy =
+    xmalloc(num_grids * sizeof(*grids_copy));
+
+  for (size_t i = 0; i < num_grids; ++i) {
+    grids_copy[i].name = string_dup(grids[i].name);
+    grids_copy[i].id = grids[i].id;
+  }
+
+  return grids_copy;
+}
+
+static struct yac_couple_config_component_transient *
+  yac_couple_config_component_transient_copy(
+    struct yac_couple_config_component_transient * component_transients,
+    size_t num_component_transients) {
+
+  struct yac_couple_config_component_transient * component_transients_copy =
+    xmalloc(num_component_transients * sizeof(*component_transients_copy));
+
+  for (size_t i = 0; i < num_component_transients; ++i) {
+    component_transients_copy[i].transient_idx =
+      component_transients[i].transient_idx;
+    component_transients_copy[i].grid_idx =
+      component_transients[i].grid_idx;
+  }
+
+  return component_transients_copy;
+}
+
+static struct yac_couple_config_component *
+  yac_couple_config_components_copy(
+    struct yac_couple_config_component * components, size_t num_components) {
+
+  struct yac_couple_config_component * components_copy =
+    xmalloc(num_components * sizeof(*components_copy));
+
+  for (size_t i = 0; i < num_components; ++i) {
+    components_copy[i].component_transients =
+      yac_couple_config_component_transient_copy(
+        components[i].component_transients,
+        components[i].num_component_transients);
+    components_copy[i].num_component_transients =
+      components[i].num_component_transients;
+    components_copy[i].name = string_dup(components[i].name);
+    components_copy[i].id = components[i].id;
+  }
+
+  return components_copy;
+}
+
+static struct yac_couple_config_transient *
+  yac_couple_config_transients_copy(
+    struct yac_couple_config_transient * transients, size_t num_transients) {
+
+  struct yac_couple_config_transient * transients_copy =
+    xmalloc(num_transients * sizeof(*transients_copy));
+
+  for (size_t i = 0; i < num_transients; ++i) {
+    transients_copy[i].name = string_dup(transients[i].name);
+    transients_copy[i].id = transients[i].id;
+    transients_copy[i].collection_size = transients[i].collection_size;
+  }
+
+  return transients_copy;
+}
+
+static struct yac_interp_stack_config copy_interp_stack(
+  struct yac_interp_stack_config interp_stack) {
+
+  struct yac_interp_stack_config interp_stack_copy;
+  interp_stack_copy.size = interp_stack.size;
+  interp_stack_copy.config =
+    xmalloc(interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
+  memcpy(
+    interp_stack_copy.config, interp_stack.config,
+    interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
+  return interp_stack_copy;
+}
+
+static struct yac_couple_config_transient_couple *
+  yac_couple_config_transient_couples_copy(
+    struct yac_couple_config_transient_couple * transient_couples,
+    size_t num_transient_couples) {
+
+  struct yac_couple_config_transient_couple * transient_couples_copy =
+    xmalloc(num_transient_couples * sizeof(*transient_couples_copy));
+
+  for (size_t i = 0; i < num_transient_couples; ++i) {
+    transient_couples_copy[i].source.component_idx =
+      transient_couples[i].source.component_idx;
+    transient_couples_copy[i].source.component_transient_idx =
+      transient_couples[i].source.component_transient_idx;
+    transient_couples_copy[i].source.timestep =
+      string_dup(transient_couples[i].source.timestep);
+    transient_couples_copy[i].source.lag =
+      transient_couples[i].source.lag;
+
+    transient_couples_copy[i].target.component_idx =
+      transient_couples[i].target.component_idx;
+    transient_couples_copy[i].target.component_transient_idx =
+      transient_couples[i].target.component_transient_idx;
+    transient_couples_copy[i].target.timestep =
+      string_dup(transient_couples[i].target.timestep);
+    transient_couples_copy[i].target.lag =
+      transient_couples[i].target.lag;
+
+    transient_couples_copy[i].mapping_on_source =
+      transient_couples[i].mapping_on_source;
+
+    transient_couples_copy[i].interp_stack =
+      copy_interp_stack(transient_couples[i].interp_stack);
+
+    transient_couples_copy[i].coupling_period_operation =
+      transient_couples[i].coupling_period_operation;
+    transient_couples_copy[i].coupling_period =
+      string_dup(transient_couples[i].coupling_period);
+
+    transient_couples_copy[i].enforce_write_weight_file =
+      transient_couples[i].enforce_write_weight_file;
+    transient_couples_copy[i].weight_file_name =
+      string_dup(transient_couples[i].weight_file_name);
+  }
+
+  return transient_couples_copy;
+}
+
+static struct yac_couple_config_couple *
+  yac_couple_config_couples_copy(
+    struct yac_couple_config_couple * couples, size_t num_couples) {
+
+  struct yac_couple_config_couple * couples_copy =
+    xmalloc(num_couples * sizeof(*couples_copy));
+
+  for (size_t i = 0; i < num_couples; ++i) {
+    couples_copy[i].component_indices[0] = couples[i].component_indices[0];
+    couples_copy[i].component_indices[1] = couples[i].component_indices[1];
+    couples_copy[i].transient_couples =
+      yac_couple_config_transient_couples_copy(
+        couples[i].transient_couples, couples[i].num_transient_couples);
+    couples_copy[i].num_transient_couples =
+      couples[i].num_transient_couples;
+  }
+
+  return couples_copy;
+}
+
+struct yac_couple_config * yac_couple_config_copy(
+  struct yac_couple_config * couple_config) {
+
+  struct yac_couple_config * couple_config_copy =
+    xmalloc(1 * sizeof(*couple_config));
+
+  couple_config_copy->timestep_unit = couple_config->timestep_unit;
+  couple_config_copy->start_datetime =
+    string_dup(couple_config->start_datetime);
+  couple_config_copy->end_datetime = string_dup(couple_config->end_datetime);
+  couple_config_copy->calendar = couple_config->calendar;
+
+  couple_config_copy->grids =
+    yac_couple_config_grids_copy(
+      couple_config->grids, couple_config->num_grids);
+  couple_config_copy->num_grids = couple_config->num_grids;
+
+  couple_config_copy->components =
+    yac_couple_config_components_copy(
+      couple_config->components, couple_config->num_components);
+  couple_config_copy->num_components = couple_config->num_components;
+
+  couple_config_copy->transients =
+    yac_couple_config_transients_copy(
+      couple_config->transients, couple_config->num_transients);
+  couple_config_copy->num_transients = couple_config->num_transients;
+
+  couple_config_copy->couples =
+    yac_couple_config_couples_copy(
+      couple_config->couples, couple_config->num_couples);
+  couple_config_copy->num_couples = couple_config->num_couples;
+
+  couple_config_copy->redirect_stdout = couple_config->redirect_stdout;
+
+  return couple_config_copy;
+}
+
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
@@ -174,10 +365,6 @@ void yac_couple_config_set_timestep_unit(
     "ERROR(yac_couple_config_set_timestep_unit): invalid timestep_unit");
 
   couple_config->timestep_unit = timestep_unit;
-}
-
-static char const * string_dup(char const * string) {
-  return (string != NULL)?strdup(string):NULL;
 }
 
 void yac_couple_config_set_calendar(
@@ -316,19 +503,6 @@ static size_t yac_couple_config_component_add_transient(
   component->component_transients[component_transient_idx].grid_idx = grid_idx;
 
   return component_transient_idx;
-}
-
-static struct yac_interp_stack_config copy_interp_stack(
-  struct yac_interp_stack_config interp_stack) {
-
-  struct yac_interp_stack_config interp_stack_copy;
-  interp_stack_copy.size = interp_stack.size;
-  interp_stack_copy.config =
-    xmalloc(interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
-  memcpy(
-    interp_stack_copy.config, interp_stack.config,
-    interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
-  return interp_stack_copy;
 }
 
 static void yac_couple_config_transient_couple_init(

@@ -81,6 +81,8 @@ int main(void) {
     free(buffer);
   }
 
+  check_couple_config(yac_couple_config_copy(couple_config_UI));
+
   check_couple_config(couple_config_UI);
 
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
