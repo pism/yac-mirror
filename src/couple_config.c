@@ -659,6 +659,96 @@ void yac_couple_config_add_transient_couple(
     coupling_period, enforce_write_weight_file, weight_file_name);
 }
 
+static int compare_int(const void * a, const void * b) {
+  return *(int*)a - *(int*)b;
+}
+
+int yac_couple_config_get_free_grid_id(
+  struct yac_couple_config * couple_config) {
+
+  if (couple_config->num_grids == 0) return 1;
+
+  int * all_grid_ids =
+    xmalloc(couple_config->num_grids * sizeof(*all_grid_ids));
+
+  for (size_t i = 0; i < couple_config->num_grids; ++i)
+    all_grid_ids[i] = couple_config->grids[i].id;
+  qsort(
+    all_grid_ids, couple_config->num_grids, sizeof(*all_grid_ids), compare_int);
+
+  int free_grid_id = all_grid_ids[0] + 1;
+
+  for (size_t i = 1; i < couple_config->num_grids; ++i) {
+    if (all_grid_ids[i] > free_grid_id) {
+      break;
+    } else {
+      free_grid_id = all_grid_ids[i] + 1;
+    }
+  }
+
+  free(all_grid_ids);
+
+  return free_grid_id;
+}
+
+int yac_couple_config_get_free_component_id(
+  struct yac_couple_config * couple_config) {
+
+  if (couple_config->num_components == 0) return 1;
+
+  int * all_component_ids =
+    xmalloc(couple_config->num_components * sizeof(*all_component_ids));
+
+  for (size_t i = 0; i < couple_config->num_components; ++i)
+    all_component_ids[i] = couple_config->components[i].id;
+  qsort(
+    all_component_ids, couple_config->num_components,
+    sizeof(*all_component_ids), compare_int);
+
+  int free_component_id = all_component_ids[0] + 1;
+
+  for (size_t i = 1; i < couple_config->num_components; ++i) {
+    if (all_component_ids[i] > free_component_id) {
+      break;
+    } else {
+      free_component_id = all_component_ids[i] + 1;
+    }
+  }
+
+  free(all_component_ids);
+
+  return free_component_id;
+}
+
+int yac_couple_config_get_free_transient_id(
+  struct yac_couple_config * couple_config) {
+
+  if (couple_config->num_transients == 0) return 1;
+
+  int * all_transient_ids =
+    xmalloc(couple_config->num_transients * sizeof(*all_transient_ids));
+
+  for (size_t i = 0; i < couple_config->num_transients; ++i)
+    all_transient_ids[i] = couple_config->transients[i].id;
+  qsort(
+    all_transient_ids, couple_config->num_transients,
+    sizeof(*all_transient_ids), compare_int);
+
+  int free_transient_id = all_transient_ids[0] + 1;
+
+  for (size_t i = 1; i < couple_config->num_transients; ++i) {
+    if (all_transient_ids[i] > free_transient_id) {
+      break;
+    } else {
+      free_transient_id = all_transient_ids[i] + 1;
+    }
+  }
+
+  free(all_transient_ids);
+
+  return free_transient_id;
+}
+
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config) {
 

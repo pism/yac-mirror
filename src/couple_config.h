@@ -339,6 +339,13 @@ void yac_couple_config_add_transient_couple(
   char const * coupling_period,
   int enforce_write_weight_file, char const * weight_file_name);
 
+int yac_couple_config_get_free_grid_id(
+  struct yac_couple_config * couple_config);
+int yac_couple_config_get_free_component_id(
+  struct yac_couple_config * couple_config);
+int yac_couple_config_get_free_transient_id(
+  struct yac_couple_config * couple_config);
+
 void yac_couple_config_pack(
   struct yac_couple_config * couple_config, int * buffer_size, void ** buffer,
   MPI_Comm comm);

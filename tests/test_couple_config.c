@@ -497,6 +497,19 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     }
   }
 
+  if (yac_couple_config_get_free_grid_id(couple_config) != 5)
+    PUT_ERR("ERROR(yac_couple_config_get_free_grid_id): wrong grid id");
+  if (yac_couple_config_get_free_grid_id(couple_config) != 5)
+    PUT_ERR("ERROR(yac_couple_config_get_free_grid_id): wrong grid id");
+  if (yac_couple_config_get_free_component_id(couple_config) != 4)
+    PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
+  if (yac_couple_config_get_free_component_id(couple_config) != 4)
+    PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
+  if (yac_couple_config_get_free_transient_id(couple_config) != 10)
+    PUT_ERR("ERROR(yac_couple_config_get_free_transient_id): wrong transiehnt id");
+  if (yac_couple_config_get_free_transient_id(couple_config) != 10)
+    PUT_ERR("ERROR(yac_couple_config_get_free_transient_id): wrong transiehnt id");
+
   yac_couple_config_delete(couple_config);
 }
 
