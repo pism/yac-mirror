@@ -73,6 +73,7 @@ test_SCRIPTS_ =                                        \
         test_dummy_coupling5.sh                        \
         test_dummy_coupling6.sh                        \
         test_dummy_coupling6_c.sh                      \
+        test_dummy_coupling7_c.sh                      \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
@@ -159,6 +160,7 @@ check_PROGRAMS +=                             \
         test_instance_parallel1.x             \
         test_dummy_coupling2_c.x              \
         test_dummy_coupling3_c.x              \
+        test_dummy_coupling7_c.x              \
         test_interpolation_parallel3.x        \
         test_interpolation_parallel4.x        \
         test_interpolation_parallel5.x        \
@@ -213,7 +215,8 @@ test_dummy_coupling4_c.log: test_dummy_coupling3_c.log
 test_dummy_coupling5.log: test_dummy_coupling4_c.log
 test_dummy_coupling6.log: test_dummy_coupling5.log
 test_dummy_coupling6_c.log: test_dummy_coupling6.log
-test_init_comm_final.log: test_dummy_coupling6_c.log
+test_dummy_coupling7_c.log: test_dummy_coupling6_c.log
+test_init_comm_final.log: test_dummy_coupling7_c.log
 test_init_final.log: test_init_comm_final.log
 test_init_group.log: test_init_final.log
 test_init_group_c.log: test_init_group.log
@@ -366,6 +369,9 @@ test_dummy_coupling4_c_x_SOURCES = test_dummy_coupling4_c.c tests.c test_common.
 test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.c test_common.h
+
+test_dummy_coupling7_c_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_dummy_coupling7_c_x_SOURCES = test_dummy_coupling7_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.f90 utest.f90 test_macros.inc

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<coupling xmlns="http://www.w3schools.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+   <redirect redirect_of_root="false" redirect_stdout="true"/>
+   <components>
+      <component id="1">
+         <name>ICON</name>
+         <model>dummy</model>
+         <simulated>atmosphere</simulated>
+         <transient_grid_refs>
+         </transient_grid_refs>
+      </component>
+   </components>
+   <transients>
+      <transient id="1" transient_standard_name="default_field_a"/>
+      <transient id="2" transient_standard_name="default_field_b"/>
+      <transient id="3" transient_standard_name="default_field_c"/>
+   </transients>
+   <grids>
+      <grid alias_name="R2B02" id="1"/>
+   </grids>
+   <dates>
+      <start_date>+1800-01-01T00:00:00.000</start_date>
+      <end_date>+2100-01-01T00:00:00.000</end_date>
+      <calendar>proleptic-gregorian</calendar>
+   </dates>
+   <timestep_unit>second</timestep_unit>
+
+   <couples>
+   </couples>
+</coupling>

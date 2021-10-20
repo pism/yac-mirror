@@ -20,6 +20,39 @@ Initialisation
 - \ref yac_cget_pair_rootcomm
 - \ref yac_cget_pair_rootcomm_instance
 
+Coupling configuration generation
+
+- \ref yac_get_couple_config_xml
+- \ref yac_get_couple_config_empty
+- \ref yac_free_couple_config
+
+- \ref yac_set_couple_config_timestep_unit
+- \ref yac_set_couple_config_datetime
+- \ref yac_set_couple_config_calendar
+- \ref yac_add_couple_config_grid
+- \ref yac_add_couple_config_component
+- \ref yac_add_couple_config_transient
+- \ref yac_set_couple_config_transient_collection_size
+- \ref yac_add_couple_config_transient_couple
+
+- \ref yac_get_couple_config_grid_id
+- \ref yac_get_couple_config_component_id
+- \ref yac_get_couple_config_transient_id
+
+- \ref yac_get_interp_stack_config
+- \ref yac_free_interp_stack_config
+
+- \ref yac_add_interp_stack_config_average
+- \ref yac_add_interp_stack_config_nnn
+- \ref yac_add_interp_stack_config_conservative
+- \ref yac_add_interp_stack_config_spmap
+- \ref yac_add_interp_stack_config_hcsbb
+- \ref yac_add_interp_stack_config_user_file
+- \ref yac_add_interp_stack_config_fixed
+- \ref yac_add_interp_stack_config_check
+- \ref yac_add_interp_stack_config_creep
+- \ref yac_add_interp_stack_config_user_callback
+
 Definition
 
 - \ref yac_cdef_comp

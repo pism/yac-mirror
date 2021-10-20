@@ -82,6 +82,39 @@ extern int const YAC_REDUCTION_INSTANT;
 extern int const YAC_REDUCTION_ACCUMULATE;
 extern int const YAC_REDUCTION_TIME_AVERAGE;
 
+extern int const YAC_TIME_UNIT_MILLISECOND;
+extern int const YAC_TIME_UNIT_SECOND;
+extern int const YAC_TIME_UNIT_MINUTE;
+extern int const YAC_TIME_UNIT_HOUR;
+extern int const YAC_TIME_UNIT_DAY;
+extern int const YAC_TIME_UNIT_MONTH;
+extern int const YAC_TIME_UNIT_YEAR;
+extern int const YAC_TIME_UNIT_ISO_FORMAT;
+
+extern int const YAC_CALENDAR_NOT_SET;
+extern int const YAC_PROLEPTIC_GREGORIAN;
+extern int const YAC_YEAR_OF_365_DAYS;
+extern int const YAC_YEAR_OF_360_DAYS;
+
+extern int const YAC_INSTANT;
+extern int const YAC_ACCUMULATE;
+extern int const YAC_TIME_AVERAGE;
+
+extern int const YAC_AVG;
+extern int const YAC_DIST;
+extern int const YAC_BARY;
+
+extern int const YAC_NNN_AVG;
+extern int const YAC_NNN_DIST;
+extern int const YAC_NNN_GAUSS;
+extern int const YAC_NNN_RBF;
+
+extern int const YAC_CONSERV_DESTAREA;
+extern int const YAC_CONSERV_FRACAREA;
+
+extern int const YAC_SPMAP_AVG;
+extern int const YAC_SPMAP_DIST;
+
 #define YAC_MAX_CHARLEN (132)
 
 /** \example test_dummy_coupling_c.c
@@ -270,6 +303,13 @@ extern int const YAC_REDUCTION_TIME_AVERAGE;
     void yac_cinit_comm_group_instance (
       const char * xml_filename, const char * schema_filename, MPI_Comm comm,
       const char * group_name, int * yac_instance_id);
+
+
+    void yac_cinit_couple_config( int rank,
+                                  int couple_config_id );
+    void yac_cinit_comm_couple_config( int rank,
+                                       MPI_Comm comm,
+                                       int couple_config_id);
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1365,6 +1405,237 @@ char const * yac_get_transient_target_grid_name(int transient_id);
 
 */
 char const * yac_get_transient_name(int transient_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** generates a couple configuration from a given XML configuration file
+
+     @param[in]  xml_filename     XML configuration file
+     @param[in]  schema_filename  schema file for the XML configuration file
+     @param[out] couple_config_id id to the coupling configuration that was
+                                  generated from the XML configuration file
+*/
+void yac_get_couple_config_xml(
+  const char * xml_filename, const char * schema_filename,
+  int * couple_config_id);
+
+/** generates an empty couple configuration
+
+     @param[in] couple_config_id id of empty couple configuration
+*/
+void yac_get_couple_config_empty(int * couple_config_id);
+
+/** frees a couple configuration
+
+     @param[in] couple_config_id id of couple configuration
+*/
+void yac_free_couple_config(int couple_config_id);
+
+/** sets the timestep unit for a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] timestep_unit    timestep unit
+*/
+void yac_set_couple_config_timestep_unit(
+  int couple_config_id, int timestep_unit);
+
+/** sets the start and end date for a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] start            start date
+     @param[in] end              end date
+*/
+void yac_set_couple_config_datetime(
+  int couple_config_id, char const * start, char const * end);
+
+/** sets the calendar type for a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] calendar         calendar type
+*/
+void yac_set_couple_config_calendar(int couple_config_id, int calendar);
+
+/** adds a grid name to a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] name             grid name
+*/
+void yac_add_couple_config_grid(int couple_config_id, char const * name);
+
+/** adds a component name to a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] name             component name
+*/
+void yac_add_couple_config_component(int couple_config_id, char const * name);
+
+/** adds a transient to a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] name             transient name
+     @param[in] collection_size  transient collection size
+*/
+void yac_add_couple_config_transient(
+  int couple_config_id, char const * name, size_t collection_size);
+
+/** sets the collection size of a transient of a given couple configuration
+     @param[in] couple_config_id id of couple configuration
+     @param[in] name             transient name
+     @param[in] collection_size  transient collection size
+*/
+void yac_set_couple_config_transient_collection_size(
+  int couple_config_id, char const * name, size_t collection_size);
+
+/** adds transient couple to a given couple configuration
+     @param[in] couple_config_id          id of couple configuration
+     @param[in] transient_name            transient name
+     @param[in] src_component_name        source component name
+     @param[in] src_grid_name             source grid name
+     @param[in] src_timestep              source time step
+     @param[in] src_lag                   source lag
+     @param[in] tgt_component_name        target component name
+     @param[in] tgt_grid_name             target grid name
+     @param[in] tgt_timestep              target time step
+     @param[in] tgt_lag                   target lag
+     @param[in] mapping_on_source         apply the weights at the
+                                          source or target processes
+     @param[in] interp_stack_config_id    id of an interpolation stack
+     @param[in] coupling_period_operation coupling period operation
+     @param[in] coupling_period           coupling period
+     @param[in] enforce_write_weight_file write weight file or not
+     @param[in] weight_file_name          name of the weight file
+*/
+void yac_add_couple_config_transient_couple(
+  int couple_config_id, char const * transient_name,
+  char const * src_component_name, char const * src_grid_name,
+  char const * src_timestep, int src_lag,
+  char const * tgt_component_name, char const * tgt_grid_name,
+  char const * tgt_timestep, int tgt_lag,
+  int mapping_on_source, int interp_stack_config_id,
+  int coupling_period_operation, char const * coupling_period,
+  int enforce_write_weight_file, char const * weight_file_name);
+
+/* -------------------------------------------------------------------------------- */
+
+/** get grid id
+     @param[in]  couple_config_id id of couple configuration
+     @param[in]  grid_name        grid name
+     @param[out] grid_id          grid id
+     @remark this routine returns the internal grid id, which is not
+             related to the one returned by yac_cdef_grid
+*/
+void yac_get_couple_config_grid_id(
+  int couple_config_id, char const * grid_name, int * grid_id);
+
+/** get component id
+     @param[in]  couple_config_id id of couple configuration
+     @param[in]  component_name   component name
+     @param[out] component_id     component id
+     @remark this routine returns the internal component id, which is not
+             related to the one returned by yac_cdef_component
+*/
+void yac_get_couple_config_component_id(
+  int couple_config_id, char const * component_name, int * component_id);
+
+/** get transient id
+     @param[in]  couple_config_id id of couple configuration
+     @param[in]  transient_name   transient name
+     @param[out] transient_id     transient id
+     @remark this routine returns the internal transient id, which is not
+             related to the one returned by yac_cdef_field
+*/
+void yac_get_couple_config_transient_id(
+  int couple_config_id, char const * transient_name, int * transient_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** gets an empty stack trace
+     @param[out] interp_stack_config_id interpolation stack
+*/
+void yac_get_interp_stack_config(int * interp_stack_config_id);
+
+/** frees a stack trace
+     @param[in] interp_stack_config_id interpolation stack
+*/
+void yac_free_interp_stack_config(int interp_stack_config_id);
+
+/** adds average interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] reduction_type         reduction type
+     @param[in] partial_coverage       allow partial coverage
+*/
+void yac_add_interp_stack_config_average(
+  int interp_stack_config_id, int reduction_type, int partial_coverage);
+
+/** adds n-nearest-neighbour interpolation to the buttom of a
+    interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] type                   reduction type
+     @param[in] n                      number of nearest neighbour points
+     @param[in] scale                  scale parameter required by some
+                                       reduction types
+*/
+void yac_add_interp_stack_config_nnn(
+  int interp_stack_config_id, int type, size_t n, double scale);
+
+/** adds conservative interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] order                  first or second order
+     @param[in] enforced_conserv       enforce local conservation
+     @param[in] partial_coverage       allow partial coverage
+     @param[in] normalisation          normalisation type
+*/
+void yac_add_interp_stack_config_conservative(
+  int interp_stack_config_id, int order, int enforced_conserv,
+  int partial_coverage, int normalisation);
+
+/** adds source point mapping interpolation to the buttom
+    of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] spread_distance        spread distance
+     @param[in] max_search_distance    maximum search distance
+     @param[in] weight_type            reduction type
+*/
+void yac_add_interp_stack_config_spmap(
+  int interp_stack_config_id, double spread_distance,
+  double max_search_distance, int weight_type);
+
+/** adds HCSBB interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+*/
+void yac_add_interp_stack_config_hcsbb(int interp_stack_config_id);
+
+/** adds user weight file interpolation to the buttom
+    of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] filename               weight file name
+     @param[in] src_grid_name          name of source grid
+     @param[in] tgt_grid_name          name of target grid
+     @param[in] io_proc_step           stride between process ranks that do I/O
+*/
+void yac_add_interp_stack_config_user_file(
+  int interp_stack_config_id, char * filename, char * src_grid_name,
+  char * tgt_grid_name, int io_proc_step);
+
+/** adds fixed interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] value                  fixed value
+*/
+void yac_add_interp_stack_config_fixed(
+  int interp_stack_config_id, double value);
+
+/** adds fixed interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] constructor_key        key provided to
+                                       \ref yac_interp_method_check_add_constructor_callback
+                                       for a constructor callback routine
+     @param[in] do_search_key          key provided to
+                                       \ref yac_interp_method_check_add_do_search_callback
+                                       for a do_search callback routine
+*/
+void yac_add_interp_stack_config_check(
+  int interp_stack_config_id, char * constructor_key, char * do_search_key);
+
+/** adds creep interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] creep_distance         creep distance
+*/
+void yac_add_interp_stack_config_creep(
+  int interp_stack_config_id, int creep_distance);
 
 #endif // YAC_INTERFACE_H
 

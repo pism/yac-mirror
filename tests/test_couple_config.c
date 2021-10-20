@@ -602,7 +602,7 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
 
   interp_stack = yac_interp_stack_config_new();
   yac_interp_stack_config_add_nnn(&interp_stack, NNN_GAUSS, 8, 0.2);
-  yac_interp_stack_config_add_spmap(&interp_stack, 0.0, SPMAP_DIST);
+  yac_interp_stack_config_add_spmap(&interp_stack, 0.0, 0.0, SPMAP_DIST);
 
   yac_couple_config_add_transient_couple(
     couple_config, 4, 2, 3, "4", 3, 1, 2, "40", 1,
