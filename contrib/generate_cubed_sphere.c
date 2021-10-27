@@ -38,6 +38,7 @@
 #include <math.h>
 
 #include "generate_cubed_sphere.h"
+#include "generate_reg2d.h"
 #include "geometry.h"
 #include "utils.h"
 
@@ -532,32 +533,6 @@ static void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
     cell_owner[i] = (i * size + size - 1) / nbr_cells;
 }
 
-static void compute_reg2d_decomp(int size, int * num_procs) {
-
-  int best_num_procs[2] = {size, 1};
-  float curr_proc_ratio = (float)size;
-  float best_proc_ratio = (float)size;
-
-  for (int i = size - 1; i > 0; --i) {
-
-    if (size % i == 0) {
-
-      curr_proc_ratio = (float)(i) / (float)(size/i);
-
-      double temp[2] =
-        {fabs(1.0 - curr_proc_ratio), fabs(1.0 - best_proc_ratio)};
-      if (temp[0] < temp[1]) {
-        best_num_procs[0] = i;
-        best_num_procs[1] = size/i;
-        best_proc_ratio = curr_proc_ratio;
-      }
-    }
-  }
-
-  num_procs[0] = best_num_procs[0];
-  num_procs[1] = best_num_procs[1];
-}
-
 static void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
 
   // distribute processes among all six sides of the cubed sphere
@@ -571,7 +546,7 @@ static void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
     int num_procs[2];
     int curr_num_procs = proc_start[i+1] - proc_start[i];
 
-    compute_reg2d_decomp(curr_num_procs, num_procs);
+    generate_reg2d_decomp((int[2]){(int)n,(int)n}, curr_num_procs, num_procs);
 
     int local_start_x[num_procs[0] + 1];
     int local_start_y[num_procs[1] + 1];
