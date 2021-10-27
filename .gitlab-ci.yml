@@ -1,12 +1,169 @@
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never
+
+stages:
+  - build
+  - gen_cov_rep_html
+  - gen_cov_rep_xml
+  - publish
+
+.init_build_stuff:
+  before_script:
+    - . /sw/rhel6-x64/etc/profile.mistral && module use /sw/spack-rhel6/spack/modules/linux-rhel6-haswell
+    - module purge
+    - module load libtool autoconf automake git
+    - module load python3/2020.02-gcc-9.1.0
+    - module load gcc/6.4.0 openmpi/2.0.2p2_hpcx-gcc64 autoconf/2.69 automake/1.16.1 valgrind
+    - module list
+  tags:
+    - mistral, singularity
+
+.install_gcovr: &install_gcovr
+  - export PATH=$PATH:$HOME/.local/bin
+  - echo $PATH
+  - pip install gcovr
+
+.build_external: &build_external
+    - cd $CI_BUILDS_DIR
+    - git clone --depth 1 --branch $EXTERNAL_TAG $EXTERNAL_URL $EXTERNAL_NAME
+    - cd $EXTERNAL_NAME
+    - autoreconf -i
+    - ./configure $EXTERNAL_CONFIGURE_ARG --prefix=$EXTERNALS_DIR/$EXTERNAL_NAME
+    - make -j8 install
+
+build_externals:
+  stage: build
+  variables:
+    GIT_STRATEGY: none
+  extends: .init_build_stuff
+  script:
+    - EXTERNALS_DIR=`pwd`/externals
+    - |
+      EXTERNAL_NAME=yaxt
+      EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt.git
+      EXTERNAL_TAG=v0.9.1
+      EXTERNAL_CONFIGURE_ARG=
+    - *build_external
+    - |
+      EXTERNAL_NAME=mtime
+      EXTERNAL_URL=https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.dkrz.de/icon-libraries/libmtime.git
+      EXTERNAL_TAG=1.0.10
+      EXTERNAL_CONFIGURE_ARG=
+    - *build_external
+  artifacts:
+    paths:
+      - externals/
+    expire_in: 5min
+
+gen_cov_data:
+  stage: build
+  needs:
+    - build_externals
+  extends: .init_build_stuff
+  script:
+    - export OMPI_MCA_btl_sm_use_knem=0
+    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - autoreconf -i
+    - >
+      ./configure
+      FCFLAGS="-O0 -g -cpp -fprofile-arcs -ftest-coverage"
+      CFLAGS="-O0 -g -Wall -fprofile-arcs -ftest-coverage"
+      CC=mpicc FC=mpif90
+      LDFLAGS="-lm -L/sw/rhel6-x64/gcc/gcc-6.4.0/lib/../lib64/"
+      --with-xml2-include=/usr/include/libxml2
+      --with-xml2-lib=/usr/lib64/
+      --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.4.0-gcc48
+      --with-atlas-root=/sw/rhel6-x64/numerics/atlas_lapack-3.10.2-gcc48
+      --with-external-mtime=yes
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+    - make -j8 check
+  artifacts:
+    paths:
+      - ./*.gcno
+      - ./*/*.gcno
+      - ./*/*/*.gcno
+      - ./*/*/*/*.gcno
+      - ./*.gcda
+      - ./*/*.gcda
+      - ./*/*/*.gcda
+      - ./*/*/*/*.gcda
+
+gen_cov_rep_html:
+  stage: gen_cov_rep_html
+  needs:
+    - gen_cov_data
+  extends: .init_build_stuff
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: always
+    - when: never
+  script:
+    - *install_gcovr
+    - mkdir coverage_tests
+    - mkdir coverage
+    - >
+      gcovr
+      --html-details
+      --exclude-unreachable-branches
+      -o coverage_tests/index.html
+      --root .
+      -f tests
+    - >
+      gcovr
+      --html-details
+      --exclude-unreachable-branches
+      --print-summary
+      -o coverage/index.html
+      --root .
+      -f src
+      -f contrib
+  coverage: /^\s*lines:\s*\d+.\d+\%/
+  artifacts:
+    paths:
+      - coverage/
+      - coverage_tests/
+    expire_in: 5min
+
 pages:
+  stage: publish
+  needs:
+    - gen_cov_rep_html
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: always
+    - when: never
   script:
   - doxygen doc/Doxyfile
   - mv doc/html/ public/
+  - mv coverage/ public/coverage
+  - mv coverage_tests public/coverage_tests
   artifacts:
     expire_in: 5min
     paths:
     - public
-  only:
-  - master
   tags:
   - doxygen
+
+#generate coverage report for diff view of merge request
+gen_cov_rep_xml:
+  stage: gen_cov_rep_xml
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never
+  needs:
+    - gen_cov_data
+  extends: .init_build_stuff
+  script:
+    - *install_gcovr
+    - gcovr --xml-pretty --exclude-unreachable-branches -o coverage.xml --root .
+  artifacts:
+    expire_in: 1 days
+    reports:
+      cobertura: coverage.xml
