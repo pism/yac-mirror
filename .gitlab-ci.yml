@@ -8,8 +8,7 @@ workflow:
 
 stages:
   - build
-  - gen_cov_rep_html
-  - gen_cov_rep_xml
+  - documentation
   - publish
 
 .init_build_stuff:
@@ -95,7 +94,7 @@ gen_cov_data:
       - ./*/*/*/*.gcda
 
 gen_cov_rep_html:
-  stage: gen_cov_rep_html
+  stage: documentation
   needs:
     - gen_cov_data
   extends: .init_build_stuff
@@ -130,16 +129,57 @@ gen_cov_rep_html:
       - coverage_tests/
     expire_in: 5min
 
-pages:
-  stage: publish
+gen_doxy_html:
+  stage: documentation
   needs:
-    - gen_cov_rep_html
+    - job: gen_cov_data
+      artifacts: false
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
       when: always
     - when: never
   script:
-  - doxygen doc/Doxyfile
+  - doxygen doc/Doxyfile 2> >(tee doxy.err)
+  artifacts:
+    expire_in: 5min
+    paths:
+    - doc/html
+    - error.out
+  tags:
+  - doxygen
+
+check_doxy:
+  stage: documentation
+  variables:
+    GIT_STRATEGY: none
+  needs:
+    - gen_doxy_html
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: always
+    - when: never
+  script:
+    - WARNINGS=$(awk '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/' doxy.err)
+    - echo debug start
+    - echo $WARNINGS
+    - echo debug end
+    - "if [[ $WARNINGS ]]; then echo $WARNINGS; exit 1; fi"
+  allow_failure: true
+  tags:
+  - doxygen
+
+pages:
+  stage: publish
+  variables:
+    GIT_STRATEGY: none
+  needs:
+    - gen_cov_rep_html
+    - gen_doxy_html
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: always
+    - when: never
+  script:
   - mv doc/html/ public/
   - mv coverage/ public/coverage
   - mv coverage_tests public/coverage_tests
@@ -152,7 +192,7 @@ pages:
 
 #generate coverage report for diff view of merge request
 gen_cov_rep_xml:
-  stage: gen_cov_rep_xml
+  stage: documentation
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
