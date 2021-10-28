@@ -47,6 +47,10 @@
 
 #include "interp_method.h"
 
+/** \example test_interp_method_avg_parallel.c
+ * A test for the parallel average interpolation method.
+ */
+
 enum yac_interp_avg_weight_type {
   AVG,  // simple average
   DIST, // distance weighted

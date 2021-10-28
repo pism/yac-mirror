@@ -48,6 +48,10 @@
 
 #include "interp_method.h"
 
+/** \example test_interp_method_file_parallel.c
+ * A test for the parallel file interpolation method.
+ */
+
 #define YAC_WEIGHT_FILE_VERSION_STRING "yac weight file 1.0"
 
 struct interp_method * yac_interp_method_file_new(

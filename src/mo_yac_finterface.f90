@@ -53,6 +53,9 @@
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
+!> \example test_dummy_coupling3.f90
+!! Fortran versio of \ref test_dummy_coupling3_c.c
+
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"
@@ -135,6 +138,9 @@ module mo_yac_finterface
 
   !> \example test_init_final.f90
   !! This contains an example on how to use yac_finit and yac_ffinalize.
+
+  !> \example test_init_comm_final.f90
+  !! This contains an example on how to use yac_finit_comm and yac_ffinalize.
 
   !----------------------------------------------------------------------
   !>
@@ -240,6 +246,9 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
+  !> \example test_version.f90
+  !! Test for correct setting of YAC version.
+
   interface
      function yac_fget_version () result (version_string)
      import :: YAC_MAX_CHARLEN
@@ -252,6 +261,9 @@ module mo_yac_finterface
   !!   Fortran interface for the component definition
   !!
   !----------------------------------------------------------------------
+
+  !> \example test_def_comps.f90
+  !! This contains an example on how to use yac_fdef_comp.
 
   interface yac_fdef_comp
 
@@ -627,6 +639,9 @@ module mo_yac_finterface
   !!   Fortran interface for the definition of masks
   !!
   !----------------------------------------------------------------------
+
+  !> \example test_def_mask.f90
+  !! This contains an example on how to use yac_fdef_mask.
 
   interface yac_fdef_mask
 

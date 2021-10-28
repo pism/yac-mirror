@@ -46,6 +46,10 @@
 
 #include "interp_method.h"
 
+/** \example test_interp_method_creep_parallel.c
+ * A test for the parallel creep interpolation method.
+ */
+
 #define YAC_DEFAULT_CREEP_DISTANCE (-1)
 
 struct interp_method * yac_interp_method_creep_new(int creep_distance);

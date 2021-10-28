@@ -41,6 +41,10 @@
  * This contains examples for read_icon_grid.
  */
 
+/** \example test_read_icon_parallel.c
+ * This contains examples for parallel use of read_icon_grid.
+ */
+
 /**
  * reads in an icon grid netcdf file and generates a struct %grid from it
  * @param[in] filename name of the icon grid netcdf file

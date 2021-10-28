@@ -52,6 +52,10 @@
 #include "proc_sphere_part.h"
 #include "grid.h"
 
+/** \example test_dist_grid_pair_parallel.c
+ * A test for distributed grid pairs.
+ */
+
 struct proc_sphere_part_node;
 struct dist_grid_pair;
 struct dist_grid;

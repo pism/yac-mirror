@@ -55,6 +55,10 @@
  * This contains some tests for basic routines of \ref geometry.h.
  */
 
+/** \example test_angle.c
+ * This contains some tests for angle calculations of \ref geometry.h.
+ */
+
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 

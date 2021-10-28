@@ -49,6 +49,10 @@
 
 #include "grid.h"
 
+/** \example test_generate_cubed_sphere.c
+ * A test for the generation of cubed sphere grids used in several toy models.
+ */
+
 void generate_cubed_sphere_grid_information(
   unsigned n, unsigned * num_cells, unsigned * num_vertices,
   double ** x_vertices, double ** y_vertices, double ** z_vertices,

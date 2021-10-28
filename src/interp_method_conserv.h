@@ -47,6 +47,10 @@
 
 #include "interp_method.h"
 
+/** \example test_interp_method_conserv_parallel.c
+ * A test for the parallel conservative‚ interpolation method.
+ */
+
 /**
  * normalisation options for conservative interpolation\n
  * (see SCRIP user manual for a more detailed description of the options)

@@ -47,6 +47,10 @@
 #include "grid_cell.h"
 #include "utils.h"
 
+/** \example test_common.c
+ * A test for test-internal functions - not relevant for the external user.
+ */
+
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
 
 struct grid_cell generate_cell_deg(

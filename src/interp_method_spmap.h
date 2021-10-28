@@ -47,6 +47,10 @@
 
 #include "interp_method.h"
 
+/** \example test_interp_method_spmap_parallel.c
+ * A test for the parallel source point mapping interpolation method.
+ */
+
 #define YAC_DEFAULT_SPREAD_DISTANCE (0.0)
 
 enum yac_interp_spmap_weight_type {

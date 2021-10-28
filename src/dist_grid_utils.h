@@ -48,6 +48,10 @@
 
 #include "dist_grid.h"
 
+/** \example test_dist_grid_utils.c
+ * A test for some basic tools used to generate distributed grids.
+ */
+
 struct basic_grid_data yac_generate_basic_grid_data_reg2d(
   double * coordinates_x, double * coordinates_y, size_t const num_cells[2],
   size_t local_start[2], size_t local_count[2], int with_halo);

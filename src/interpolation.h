@@ -48,6 +48,26 @@
 
 #include "core/core.h"
 
+/** \example test_interpolation.c
+ * A test for internal interpolation routines.
+ */
+
+/** \example test_interpolation_parallel1.c
+ * A test for internal interpolation routines.
+ */
+
+/** \example test_interpolation_parallel2.c
+ * A test for internal interpolation routines.
+ */
+
+/** \example test_interpolation_parallel3.c
+ * A test for internal interpolation routines.
+ */
+
+/** \example test_interpolation_parallel4.c
+ * A test for internal interpolation routines.
+ */
+
 struct interpolation;
 
 struct interpolation * yac_interpolation_new(size_t collection_size);

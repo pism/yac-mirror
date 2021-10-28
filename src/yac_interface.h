@@ -78,6 +78,25 @@ extern int const YAC_LOCATION_EDGE;
  * atmosphere, io). It uses one process for each component.
  */
 
+/** \example test_dummy_coupling2_c.c
+ * This example simulates a whole model setup with two components (ocean,
+ * atmosphere) where rank 2 is shared by both components.
+ */
+
+/** \example test_dummy_coupling3_c.c
+ * This tests checks the support for multiple parallel YAC instances.
+ * There are three main components and one dummy component. The dummy component
+ * does not take part in any coupling. YAC instances are used.
+ */
+
+/** \example test_restart.c
+ * This example simulates a restart of a coupled configuration with a grid redefiniton.
+ */
+
+/** \example test_restart2.c
+ * This example simulates a bit more complex restart of a coupled configuration with a grid redefiniton.
+ */
+
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API

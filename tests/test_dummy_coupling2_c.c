@@ -91,7 +91,7 @@ int main (void) {
   }
 
   // register component(s)
-  // (rank 1 => comp1; rank 2 => comp2; rank 3 => comp1 + comp2)
+  // (rank 0 => comp1; rank 1 => comp2; rank 2 => comp1 + comp2)
   int comp_ids[2];
   int num_comps;
   if ((global_rank == 0) || (global_rank == 1)) {
