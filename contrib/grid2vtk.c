@@ -255,6 +255,8 @@ void yac_write_grid_cells_to_file(
 
   if (num_cells == 0) return;
 
+  num_points_per_edge = MAX(num_points_per_edge, 3);
+
   unsigned * num_points_per_cell =
     xmalloc(num_cells * sizeof(*num_points_per_cell));
 

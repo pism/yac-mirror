@@ -11,6 +11,7 @@ test_PROGRAMS_ =                                    \
         test_generate_cubed_sphere.x                \
         test_geometry.x                             \
         test_grid.x                                 \
+        test_grid2vtk.x                             \
         test_interpolation.x                        \
         test_interval_tree.x                        \
         test_latcxlatc.x                            \
@@ -262,6 +263,9 @@ test_generate_cubed_sphere_x_SOURCES = test_generate_cubed_sphere.c tests.c
 test_geometry_x_SOURCES = test_geometry.c tests.c
 
 test_grid_x_SOURCES = test_grid.c tests.c test_common.c test_common.h
+
+test_grid2vtk_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_grid2vtk_x_SOURCES = test_grid2vtk.c tests.c test_common.c test_common.h
 
 test_init_final_x_LDADD = $(FCLDADD)
 test_init_final_x_SOURCES = test_init_final.f90 utest.f90 test_macros.inc
