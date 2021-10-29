@@ -634,7 +634,7 @@ SUBROUTINE def_default_fields ( comp_id,       &
   INTEGER             :: cell_point_id
   INTEGER             :: in_field_ids(2)
   INTEGER             :: out_field_id
-  CHARACTER (LEN=128) :: comp_name
+  CHARACTER (LEN=*)   :: comp_name
 
   INTEGER             :: i
   INTEGER             :: num_in_fields
@@ -927,7 +927,7 @@ SUBROUTINE grid_data_free ( grid )
 
       USE, INTRINSIC :: iso_c_binding, only : c_ptr
 
-      TYPE ( c_ptr ), VALUE :: ptr
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
     END SUBROUTINE C_FREE
 
@@ -1010,7 +1010,7 @@ CONTAINS
                                                 comm_rank,             &
                                                 comm_size )
 
-    USE iso_c_binding, ONLY: c_int, c_char, c_ptr, c_f_pointer, c_null_char
+    USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
 
     IMPLICIT NONE
 
@@ -1315,7 +1315,7 @@ CONTAINS
                                                  comm_rank,              &
                                                  comm_size )
 
-    USE iso_c_binding, ONLY: c_int, c_char, c_ptr, c_f_pointer, c_null_char
+    USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
 
     IMPLICIT NONE
 
