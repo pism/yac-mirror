@@ -60,7 +60,6 @@
 #include <float.h>
 #include "utils.h"
 #include "config_xml.h"
-#include "interpolation_enum.h"
 #include "interp_method_avg.h"
 #include "interp_method_conserv.h"
 #include "interp_method_creep.h"
@@ -423,11 +422,39 @@ static size_t get_component_transient_idx(
 static enum yac_interpolation_list get_interpolation_method(
   xmlNodePtr interpolation_node) {
 
-  char * method_value =
-    (char *)xmlGetProp(interpolation_node, (const xmlChar *)"method");
-  enum yac_interpolation_list interpolation_method =
-    yac_interpolation_enum_from_string(method_value);
-  xmlFree(method_value);
+  char const * method_value =
+    (char const *)xmlGetProp(interpolation_node, (const xmlChar *)"method");
+  enum yac_interpolation_list interpolation_method;
+
+  if (strcmp(method_value, "average") == 0) {
+     interpolation_method = AVERAGE;
+  } else if (strcmp(method_value, "n-nearest_neighbor") == 0) {
+     interpolation_method = N_NEAREST_NEIGHBOR;
+  } else if (strcmp(method_value, "conservative") == 0) {
+     interpolation_method = CONSERVATIVE;
+  } else if (strcmp(method_value, "source_to_target_map") == 0) {
+     interpolation_method = SOURCE_TO_TARGET_MAP;
+  } else if (strcmp(method_value, "fixed_value") == 0) {
+     interpolation_method = FIXED_VALUE;
+  } else if (strcmp(method_value, "user_file") == 0) {
+     interpolation_method = USER_FILE;
+  } else if (strcmp(method_value, "check") == 0) {
+     interpolation_method = CHECK;
+  } else if (strcmp(method_value, "bernstein_bezier") == 0) {
+    interpolation_method = BERNSTEIN_BEZIER;
+  } else if (strcmp(method_value, "radial_basis_function") == 0) {
+    interpolation_method = RADIAL_BASIS_FUNCTION;
+  } else if (strcmp(method_value, "creep") == 0) {
+    interpolation_method = CREEP;
+  } else {
+    interpolation_method = UNDEFINED;
+  }
+  xmlFree((void*)method_value);
+
+  if (interpolation_method == UNDEFINED)
+    yac_internal_abort_message(
+      "ERROR(get_interpolation_method): invalid interpolation method string",
+      __FILE__, __LINE__);
   return interpolation_method;
 }
 

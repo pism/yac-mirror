@@ -50,8 +50,7 @@
 
 #include "tests.h"
 #include "utils.h"
-#include "xml/config_xml.h"
-#include "xml/interpolation_enum.h"
+#include "config_xml.h"
 
 int main(void) {
 

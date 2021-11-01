@@ -48,11 +48,11 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "xml/config_xml.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "generate_reg2d.h"
 #include "utils.h"
+#include "config_xml.h"
 
 char * fieldName;
 

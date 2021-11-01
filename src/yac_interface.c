@@ -53,7 +53,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "xml/config_xml.h"
 #include "ensure_array_size.h"
 #include "event.h"
 #include "interpolation.h"

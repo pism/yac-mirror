@@ -56,7 +56,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#include "xml/config_xml.h"
 #include "utils.h"
 #include "fields.h"
 #include "yac_interface.h"

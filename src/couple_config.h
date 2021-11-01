@@ -52,7 +52,6 @@
 #define COUPLE_CONFIG_H
 
 #include "mtime_calendar.h"
-#include "xml/interpolation_enum.h"
 #include "interp_method_avg.h"
 #include "interp_method_conserv.h"
 #include "interp_method_nnn.h"
@@ -76,6 +75,20 @@ enum yac_reduction_type {
   INSTANT      = 0,
   ACCUMULATE   = 1,
   TIME_AVERAGE = 2,
+};
+
+enum yac_interpolation_list {
+   UNDEFINED             = 0,
+   AVERAGE               = 1,
+   N_NEAREST_NEIGHBOR    = 2,
+   CONSERVATIVE          = 3,
+   SOURCE_TO_TARGET_MAP  = 4,
+   FIXED_VALUE           = 5,
+   USER_FILE             = 6,
+   CHECK                 = 7,
+   BERNSTEIN_BEZIER      = 8,
+   RADIAL_BASIS_FUNCTION = 9,
+   CREEP                 = 10,
 };
 
 union yac_interp_stack_config_entry {

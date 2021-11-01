@@ -150,10 +150,8 @@ libyac_a_SOURCES =                              \
         utils.c                                 \
         utils.h                                 \
         version.h                               \
-        xml/config_xml.c                        \
-        xml/config_xml.h                        \
-        xml/interpolation_enum.c                \
-        xml/interpolation_enum.h                \
+        config_xml.c                            \
+        config_xml.h                            \
         yac_finterface.f90                      \
         yac_interface.c                         \
         yac_interface.h                         \

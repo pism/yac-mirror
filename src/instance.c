@@ -53,7 +53,6 @@
 #include <string.h>
 
 #include "utils.h"
-#include "xml/config_xml.h"
 #include "yac_interface.h"
 #include "event.h"
 #include "yac_mpi.h"
@@ -66,6 +65,7 @@
 #include "interp_grid.h"
 #include "interp_weights.h"
 #include "interp_method.h"
+#include "config_xml.h"
 
 struct yac_instance {
 
