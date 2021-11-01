@@ -224,7 +224,7 @@ PROGRAM main
     CALL yac_ffinalize()
     CALL xt_finalize()
     CALL MPI_Finalize(ierror)
-    CALL EXIT()
+    STOP
   END IF
 
   global_comp_names = (/ 'comp_a', 'comp_b', 'comp_c', 'dummy ' /)
