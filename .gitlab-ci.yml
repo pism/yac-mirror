@@ -227,6 +227,7 @@ run_test_nag:
       --with-xml2-include=/usr/include/libxml2
       --with-xml2-lib=/usr/lib64/
       --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.4.0-gcc48
+      --with-atlas-root=/sw/rhel6-x64/numerics/atlas_lapack-3.10.2-gcc48
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
