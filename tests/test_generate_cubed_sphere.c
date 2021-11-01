@@ -74,7 +74,6 @@ int main(void) {
     int sizes[] = {1,3,6,11};
     for (size_t i = 0; i < (sizeof(sizes)/sizeof(sizes[0])); ++i) {
 
-      unsigned num_core_vertices = 0;
       unsigned num_core_cells = 0;
 
       for (int rank = 0, size = sizes[i]; rank < size; ++rank) {
