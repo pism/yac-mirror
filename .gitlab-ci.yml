@@ -1,3 +1,4 @@
+#run for all commits to the master branch and for merge requests
 workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
@@ -6,6 +7,18 @@ workflow:
       when: always
     - when: never
 
+# build:
+#   - builds externals (mtime and yaxt)
+#   - generates the coverage report data
+# tests:
+#   - run_test_*: build and test YAC
+#   - check_warning_*: checks output of run_test_* compiler outputs
+#     - fails if it contains warings -> pipeline can still run
+#       successfully, but with warning
+# documentation:
+#   - generate html doxygen documentation and html coverage report
+# publish
+#   - uploads html pages
 stages:
   - build
   - tests
