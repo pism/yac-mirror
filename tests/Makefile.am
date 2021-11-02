@@ -72,7 +72,8 @@ test_SCRIPTS_ =                                        \
         test_read_scrip.sh                             \
         test_restart.sh                                \
         test_restart2.sh                               \
-        test_version.sh
+        test_version.sh                                \
+        test_weights2vtk.sh
 
 # Build programs associated with test scripts:
 check_PROGRAMS +=                      \
