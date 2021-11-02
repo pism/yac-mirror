@@ -90,7 +90,8 @@ check_PROGRAMS +=                        \
         test_read_fesom.x                \
         test_read_icon.x                 \
         test_read_scrip.x                \
-        test_read_mpiom.x
+        test_read_mpiom.x                \
+        test_weights2vtk.x
 endif
 
 if TEST_MPI
@@ -308,6 +309,10 @@ test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c test_common.c test_common.
 
 test_read_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_scrip_x_SOURCES = test_read_scrip.c tests.c test_common.c test_common.h
+
+test_weights2vtk_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_weights2vtk_x_SOURCES = test_weights2vtk.c tests.c test_common.c test_common.h \
+                             weight_file_common.c weight_file_common.h
 
 test_dist_grid_utils_x_SOURCES = test_dist_grid_utils.c tests.c
 

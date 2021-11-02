@@ -101,7 +101,9 @@ static void write_data_to_file(char const * filename,
                                struct basic_grid_data src_grid,
                                struct basic_grid_data tgt_grid,
                                struct link_data * links,
-                               unsigned num_links);
+                               unsigned num_links,
+                               enum yac_location * src_locations,
+                               enum yac_location tgt_location);
 static struct basic_grid_data create_grid(struct grid_config grid_config);
 
 int main(int argc, char ** argv) {
@@ -142,7 +144,9 @@ int main(int argc, char ** argv) {
   //---------------
   // write vtk file
   //---------------
-  write_data_to_file(vtk_filename, src_grid, tgt_grid, links, num_links);
+  write_data_to_file(
+    vtk_filename, src_grid, tgt_grid, links, num_links,
+    src_locations, tgt_location);
 
   //---------
   // clean up
@@ -381,15 +385,56 @@ static void get_cell_middle_point(
   normalise_vector(point);
 }
 
+static void get_edge_middle_point(
+  struct basic_grid_data * grid, size_t edge_index, double * point) {
+
+  size_t * edge_to_vertex = grid->edge_to_vertex[edge_index];
+  coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
+
+  point[0] = vertex_coordinates[edge_to_vertex[0]][0] +
+             vertex_coordinates[edge_to_vertex[1]][0];
+  point[1] = vertex_coordinates[edge_to_vertex[0]][1] +
+             vertex_coordinates[edge_to_vertex[1]][1];
+  point[2] = vertex_coordinates[edge_to_vertex[0]][2] +
+             vertex_coordinates[edge_to_vertex[1]][2];
+
+  normalise_vector(point);
+}
+
+static void get_point_coordinates(
+  struct basic_grid_data * grid, size_t point_index,
+  enum yac_location location, double * point) {
+
+  switch (location) {
+    case(CELL):
+      get_cell_middle_point(grid, point_index, point);
+      break;
+    case(CORNER):
+      memcpy(point, grid->vertex_coordinates[point_index], 3 * sizeof(*point));
+      break;
+    case(EDGE):
+      get_edge_middle_point(grid, point_index, point);
+      break;
+    default:
+      yac_internal_abort_message(
+        "ERROR(get_point_coordinates): unsupported point location",
+        __FILE__, __LINE__);
+  };
+}
+
 static void get_link_xyz_coordinates(
   struct link_data * links, unsigned num_links,
   struct basic_grid_data * src_grid, struct basic_grid_data * tgt_grid,
+  enum yac_location * src_locations, enum yac_location tgt_location,
   coordinate_pointer points) {
 
   for (unsigned i = 0; i < num_links; ++i) {
 
-    get_cell_middle_point(src_grid, (size_t)(links[i].src_idx), points[2*i+0]);
-    get_cell_middle_point(tgt_grid, (size_t)(links[i].tgt_idx), points[2*i+1]);
+    get_point_coordinates(
+      src_grid, (size_t)(links[i].src_idx), src_locations[links[i].points_idx],
+      points[2*i+0]);
+    get_point_coordinates(
+      tgt_grid, (size_t)(links[i].tgt_idx), tgt_location, points[2*i+1]);
   }
 }
 
@@ -417,7 +462,9 @@ static void get_link_address_data(
 static void write_data_to_file(char const * filename,
                                struct basic_grid_data src_grid,
                                struct basic_grid_data tgt_grid,
-                               struct link_data * links, unsigned num_links) {
+                               struct link_data * links, unsigned num_links,
+                               enum yac_location * src_locations,
+                               enum yac_location tgt_location) {
 
   //------------------------------------
   // generate cell data for the vtk file
@@ -440,7 +487,7 @@ static void write_data_to_file(char const * filename,
   memcpy(points + src_grid.num_vertices, tgt_grid.vertex_coordinates,
          tgt_grid.num_vertices * sizeof(*points));
   get_link_xyz_coordinates(
-    links, num_links, &src_grid, &tgt_grid,
+    links, num_links, &src_grid, &tgt_grid, src_locations, tgt_location,
     points + num_grid_corners[0] + num_grid_corners[1]);
 
   unsigned * num_points_per_polygon =
@@ -475,17 +522,53 @@ static void write_data_to_file(char const * filename,
   //------------------------------------
 
   unsigned * polygon_type = xmalloc(total_num_polygons * sizeof(*polygon_type));
-  for (unsigned i = 0; i < num_polygons[0]; ++i) polygon_type[i] = 0;
-  for (unsigned i = 0; i < num_polygons[1]; ++i)
+  for (size_t i = 0; i < num_polygons[0]; ++i) polygon_type[i] = 0;
+  for (size_t i = 0; i < num_polygons[1]; ++i)
     polygon_type[num_polygons[0] + i] = 1;
-  for (unsigned i = 0; i < num_polygons[2]; ++i)
+  for (size_t i = 0; i < num_polygons[2]; ++i)
     polygon_type[num_polygons[0] + num_polygons[1] + i] = 2;
 
   double * weights = xmalloc(total_num_polygons * sizeof(*weights));
-  for (unsigned i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
+  for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
     weights[i] = -1;
-  for (unsigned i = 0; i < num_polygons[2]; ++i)
+  for (size_t i = 0; i < num_polygons[2]; ++i)
    weights[i + num_polygons[0] + num_polygons[1]] = links[i].weight;
+
+  int * cell_ids = xmalloc(total_num_polygons * sizeof(*cell_ids));
+  if (src_grid.cell_ids != NULL) {
+    for (size_t i = 0; i < num_polygons[0]; ++i)
+      cell_ids[i] = (int)(src_grid.cell_ids[i]);
+  } else {
+    for (size_t i = 0; i < num_polygons[0]; ++i) cell_ids[i] = (int)i;
+  }
+  if (tgt_grid.cell_ids != NULL) {
+    for (size_t i = 0; i < num_polygons[1]; ++i)
+      cell_ids[num_polygons[0] + i] = (int)(tgt_grid.cell_ids[i]);
+  } else {
+    for (size_t i = 0; i < num_polygons[1]; ++i)
+      cell_ids[num_polygons[0] + i] = (int)i;
+  }
+  for (size_t i = 0; i < num_polygons[2]; ++i)
+    cell_ids[num_polygons[0] + num_polygons[1] + i] = (int)i;
+
+  int * vertex_ids = xmalloc(total_num_points * sizeof(*vertex_ids));
+  if (src_grid.vertex_ids != NULL) {
+    for (size_t i = 0; i < src_grid.num_vertices; ++i)
+      vertex_ids[i] = (int)(src_grid.vertex_ids[i]);
+  } else {
+    for (size_t i = 0; i < src_grid.num_vertices; ++i)
+      vertex_ids[i] = (int)i;
+  }
+  if (tgt_grid.vertex_ids != NULL) {
+    for (size_t i = 0; i < tgt_grid.num_vertices; ++i)
+      vertex_ids[src_grid.num_vertices + i] = (int)(src_grid.vertex_ids[i]);
+  } else {
+    for (size_t i = 0; i < tgt_grid.num_vertices; ++i)
+      vertex_ids[src_grid.num_vertices + i] = (int)i;
+  }
+  for (size_t i = 0; i < 2 * (size_t)num_links; ++i)
+    vertex_ids[src_grid.num_vertices + tgt_grid.num_vertices + i] =
+      (int)(i >> 1);
 
   //------------------------------------
   // generate the actual vtk file
@@ -494,8 +577,10 @@ static void write_data_to_file(char const * filename,
   VTK_FILE * file = vtk_open(filename, "grid data");
   vtk_write_point_data(file, &(points[0][0]), total_num_points);
   vtk_write_cell_data(file, polygon_data, num_points_per_polygon, total_num_polygons);
+  vtk_write_cell_scalars_int(file, cell_ids, total_num_polygons, "cell_ids");
   vtk_write_cell_scalars_uint(file, polygon_type, total_num_polygons, "polygon_type");
   vtk_write_cell_scalars_double(file, weights, total_num_polygons, "weights");
+  vtk_write_point_scalars_int(file, vertex_ids, total_num_points, "vertex_ids");
   vtk_close(file);
 
   //------------------------------------
@@ -504,6 +589,8 @@ static void write_data_to_file(char const * filename,
 
   free(weights);
   free(polygon_type);
+  free(cell_ids);
+  free(vertex_ids);
   free(polygon_data);
   free(num_points_per_polygon);
   free(points);
