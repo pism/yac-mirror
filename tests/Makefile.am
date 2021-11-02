@@ -23,6 +23,7 @@ test_PROGRAMS_ =                                    \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
+        test_vtk_output.x                           \
         test_config_xml.x
 
 xfail_test_PROGRAMS_ =
@@ -295,6 +296,9 @@ test_quicksort_x_SOURCES = test_quicksort.c tests.c
 
 test_read_cube_csv_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_cube_csv_x_SOURCES = test_read_cube_csv.c tests.c
+
+test_vtk_output_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_vtk_output_x_SOURCES = test_vtk_output.c tests.c
 
 test_read_fesom_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_fesom_x_SOURCES = test_read_fesom.c tests.c

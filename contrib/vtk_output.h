@@ -38,6 +38,10 @@
 
 #include <stdio.h>
 
+/** \example test_vtk_output.c
+ * Test for vtk output utility functions.
+ */
+
 /** \file vtk_output.h
   * \brief general routines for writing vtk files
   *

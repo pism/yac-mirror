@@ -61,6 +61,10 @@
 
 #define YAC_WEIGHT_FILE_VERSION_1_0_STRING "yac weight file 1.0"
 
+/** \example test_weights2vtk.c
+ * A test for weights2vtk utility program.
+ */
+
 struct link_data {
   int src_idx, tgt_idx, points_idx;
   double weight;
