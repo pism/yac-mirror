@@ -161,6 +161,7 @@ gen_cov_data:
       - ./*/*.gcda
       - ./*/*/*.gcda
       - ./*/*/*/*.gcda
+    expire_in: 5min
 
 run_test_gcc:
   stage: tests
