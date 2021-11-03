@@ -51,21 +51,22 @@
 
 int main(void) {
 
-   if (!file_exists("GR30_lsm.nc"))
-      return EXIT_SKIP_TEST;
+  char grid_filename[] = "GR30_lsm.nc";
 
-   struct basic_grid_data mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
+  if (!file_exists(grid_filename)) return EXIT_SKIP_TEST;
 
-   if (mpiom_grid.num_cells != 12120)
-      PUT_ERR("wrong number of grid cells");
+  struct basic_grid_data mpiom_grid = read_mpiom_grid(grid_filename);
+
+  if (mpiom_grid.num_cells != 12120)
+    PUT_ERR("wrong number of grid cells");
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_to_file(&mpiom_grid, "mpiom");
+  yac_write_basic_grid_to_file(&mpiom_grid, "mpiom");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_basic_grid_data_free(mpiom_grid);
+  yac_basic_grid_data_free(mpiom_grid);
 
-   return TEST_EXIT_CODE;
+  return TEST_EXIT_CODE;
 }
 

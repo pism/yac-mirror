@@ -44,35 +44,29 @@
 #include "read_mpiom_grid.h"
 #include "utils.h"
 
-static void open_mpiom_file    ( int *ncid, const char *filename);
+static void open_mpiom_file(int *ncid, const char *filename);
 
-static void close_mpiom_file   ( int ncid );
+static void close_mpiom_file(int ncid);
 
-static void get_mpiom_vertices ( int ncid,
-                                 int *vertex_type,  // data type for vertex coordinates
-                                 void **vertex_lon, // longitude of vertex coordinates
-                                 void **vertex_lat, // latitude of vertex coordinates
-                                 size_t *nbr_vertices );
+static void get_mpiom_vertices(int ncid,
+                               double **vertex_lon, // longitude of vertex coordinates
+                               double **vertex_lat, // latitude of vertex coordinates
+                               size_t *nbr_vertices);
 
-static void get_mpiom_cell_center ( int ncid,
-                                    int *cell_type,  // data type for cell coordinates
-                                    void **cell_lon, // longitude of cell coordinates
-                                    void **cell_lat, // latitude of cell coordinates
-                                    size_t *nbr_cells );
+static void get_mpiom_cell_center(int ncid,
+                                  double **cell_lon, // longitude of cell coordinates
+                                  double **cell_lat, // latitude of cell coordinates
+                                  size_t *nbr_cells);
 
-static void get_mpiom_cell_mask ( int ncid,
-                                  int *cell_type,  // data type for mask
-                                  int **cell_mask, // data for mask
-                                  size_t *nbr_cells );
+static void get_mpiom_cell_mask(int ncid,
+                                int **cell_mask, // data for mask
+                                size_t *nbr_cells );
 
-static void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
-                                       size_t * temp_nbr_vertices, int * old_to_new_id,
-                                       int vertex_type);
-
-static void remove_duplicated_cells ( void * temp_cell_lon, void * temp_cell_lat,
-                                      int * temp_cell_mask,
-                                      size_t * temp_nbr_cells, int * old_to_new_id,
-                                      int cell_type);
+static void remove_duplicated_coords(double * temp_coords_lon,
+                                     double * temp_coords_lat,
+                                     int * temp_coords_mask,
+                                     size_t * temp_nbr_coords,
+                                     int * old_to_new_id);
 
 static void handle_error(int status);
 
@@ -82,128 +76,95 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                  double ** y_vertices, double ** x_cells,
                                  double ** y_cells, int ** cell_mask) {
 
-   int ncid;
+  int ncid;
 
-   /* Open file */
+  /* Open file */
 
-   open_mpiom_file ( &ncid, filename );
+  open_mpiom_file ( &ncid, filename );
 
-   /* Get vertex longitudes and latitudes of cells and
-   relations between vertices and cells*/
+  /* Get vertex longitudes and latitudes of cells and
+  relations between vertices and cells*/
 
-   {
-      void * temp_vertex_lon;
-      void * temp_vertex_lat;
-      size_t temp_nbr_vertices;
-      int vertex_type;
+  {
+    double * temp_vertex_lon;
+    double * temp_vertex_lat;
+    size_t temp_nbr_vertices;
 
-      get_mpiom_vertices (ncid, &vertex_type, &temp_vertex_lon,
-                          &temp_vertex_lat, &temp_nbr_vertices);
+    get_mpiom_vertices(
+      ncid, &temp_vertex_lon, &temp_vertex_lat, &temp_nbr_vertices);
 
-      *nbr_cells = temp_nbr_vertices / 4;
+    *nbr_cells = (int)(temp_nbr_vertices / 4);
 
-      int * old_to_new_id = xmalloc(temp_nbr_vertices * sizeof(*old_to_new_id));
+    int * old_to_new_id = xmalloc(temp_nbr_vertices * sizeof(*old_to_new_id));
 
-      remove_duplicated_vertices(temp_vertex_lon, temp_vertex_lat,
-                                 &temp_nbr_vertices, old_to_new_id,
-                                 vertex_type);
+    remove_duplicated_coords(
+      temp_vertex_lon, temp_vertex_lat, NULL,
+      &temp_nbr_vertices, old_to_new_id);
 
-      *nbr_vertices = temp_nbr_vertices;
+    *nbr_vertices = temp_nbr_vertices;
 
-      if (vertex_type == NC_FLOAT) {
+    *x_vertices =
+      realloc(temp_vertex_lon, temp_nbr_vertices * sizeof(*temp_vertex_lon));
+    *y_vertices =
+      realloc(temp_vertex_lat, temp_nbr_vertices * sizeof(*temp_vertex_lat));
 
-         *x_vertices = xmalloc(temp_nbr_vertices * sizeof(**x_vertices));
-         *y_vertices = xmalloc(temp_nbr_vertices * sizeof(**y_vertices));
+    for (size_t i = 0; i < temp_nbr_vertices; ++i) {
+      (*x_vertices)[i] *= YAC_RAD;
+      (*y_vertices)[i] *= YAC_RAD;
+    }
 
-         for (size_t i = 0; i < temp_nbr_vertices; ++i) {
+    *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
+    for (int i = 0; i < *nbr_cells; ++i) (*num_vertices_per_cell)[i] = 4;
 
-            (*x_vertices)[i] = ((float*)temp_vertex_lon)[i] * YAC_RAD;
-            (*y_vertices)[i] = ((float*)temp_vertex_lat)[i] * YAC_RAD;
-         }
-         free(temp_vertex_lon);
-         free(temp_vertex_lat);
-      } else {
-         *x_vertices = realloc(temp_vertex_lon,
-               temp_nbr_vertices * sizeof(double));
-         *y_vertices = realloc(temp_vertex_lat,
-               temp_nbr_vertices * sizeof(double));
-      }
+    *cell_to_vertex = xmalloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
 
-      *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
-      for (int i = 0; i < *nbr_cells; ++i)
-         (*num_vertices_per_cell)[i] = 4;
+    // Unfortunately the data is only available in Fortran order
+    for (int i = 0; i < *nbr_cells; ++i)
+      for (int j = 0; j < 4; ++j)
+        (*cell_to_vertex)[4*i+j] = old_to_new_id[4*i+j];
+    free(old_to_new_id);
+  }
 
-      *cell_to_vertex = xmalloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
+  {
+    /* Get longitudes and latitudes of cell center points */
 
-      // Unfortunately the data is only available in Fortran order
-      for (int i = 0; i < *nbr_cells; ++i) {
+    double * temp_cell_lon;
+    double * temp_cell_lat;
+    int *  temp_cell_mask;
 
-         (*cell_to_vertex)[4*i+0] = old_to_new_id[4*i+0];
-         (*cell_to_vertex)[4*i+1] = old_to_new_id[4*i+1];
-         (*cell_to_vertex)[4*i+2] = old_to_new_id[4*i+2];
-         (*cell_to_vertex)[4*i+3] = old_to_new_id[4*i+3];
-      }
+    size_t temp_nbr_cells;
+    size_t temp_nbr_masks;
 
-      free(old_to_new_id);
+    get_mpiom_cell_center(
+      ncid, &temp_cell_lon, &temp_cell_lat, &temp_nbr_cells);
 
-   }
+    get_mpiom_cell_mask(ncid, &temp_cell_mask, &temp_nbr_masks);
 
-   {
-      /* Get longitudes and latitudes of cell center points */
+    if (temp_nbr_cells != temp_nbr_masks) exit(EXIT_FAILURE);
 
-      void * temp_cell_lon;
-      void * temp_cell_lat;
-      int *  temp_cell_mask;
+    int * old_to_new_id = xmalloc(temp_nbr_cells * sizeof(*old_to_new_id));
 
-      size_t temp_nbr_cells;
-      size_t temp_nbr_masks;
+    remove_duplicated_coords(
+      temp_cell_lon, temp_cell_lat, temp_cell_mask,
+      &temp_nbr_cells, old_to_new_id);
 
-      int cell_type;
-      int mask_type;
+    *nbr_cells = temp_nbr_cells;
 
-      get_mpiom_cell_center (ncid, &cell_type, &temp_cell_lon,
-                             &temp_cell_lat, &temp_nbr_cells);
+    *x_cells = realloc(temp_cell_lon, temp_nbr_cells * sizeof(**x_cells));
+    *y_cells = realloc(temp_cell_lat, temp_nbr_cells * sizeof(**y_cells));
 
-      get_mpiom_cell_mask (ncid, &mask_type, &temp_cell_mask,
-                           &temp_nbr_masks);
+    for (size_t i = 0; i < temp_nbr_cells; ++i) {
+      (*x_cells)[i] *= YAC_RAD;
+      (*y_cells)[i] *= YAC_RAD;
+    }
 
-      if ( temp_nbr_cells != temp_nbr_masks ) exit(EXIT_FAILURE);
+    *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
+    for (size_t i = 0; i < temp_nbr_cells; ++i)
+      (*cell_mask)[i] = !(*cell_mask)[i];
 
-      int * old_to_new_id = xmalloc(temp_nbr_cells * sizeof(*old_to_new_id));
-
-      remove_duplicated_cells(temp_cell_lon, temp_cell_lat, temp_cell_mask,
-                              &temp_nbr_cells, old_to_new_id,
-                              cell_type);
-
-      *nbr_cells = temp_nbr_cells;
-
-      if (cell_type == NC_FLOAT) {
-
-         *x_cells = xmalloc(temp_nbr_cells * sizeof(**x_cells));
-         *y_cells = xmalloc(temp_nbr_cells * sizeof(**y_cells));
-
-         for (size_t i = 0; i < temp_nbr_cells; ++i) {
-
-            (*x_cells)[i] = ((float*)temp_cell_lon)[i] * YAC_RAD;
-            (*y_cells)[i] = ((float*)temp_cell_lat)[i] * YAC_RAD;
-         }
-         free(temp_cell_lon);
-         free(temp_cell_lat);
-      } else {
-         *x_cells = realloc(temp_cell_lon,
-               temp_nbr_cells * sizeof(double));
-         *y_cells = realloc(temp_cell_lat,
-               temp_nbr_cells * sizeof(double));
-      }
-
-      *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
-      for (size_t i = 0; i < temp_nbr_cells; ++i)
-        (*cell_mask)[i] = !(*cell_mask)[i];
-
-      free(old_to_new_id);
-
-   }
-   close_mpiom_file ( ncid );
+    free(old_to_new_id);
+  }
+  close_mpiom_file(ncid);
 }
 
 void read_part_mpiom_grid_information(
@@ -416,308 +377,147 @@ static void close_mpiom_file (int ncid) {
 
 /* ---------------------------------------------------------------- */
 
-static void get_mpiom_vertices ( int ncid,
-                                 int  *vertex_type,
-                                 void **vertex_lon,
-                                 void **vertex_lat,
-                                 size_t *nbr_vertices ) {
+static void get_mpiom_vertices(
+  int ncid, double ** vertex_lon, double ** vertex_lat,
+  size_t * nbr_vertices) {
 
   int status;
 
-  int glat_id;                        // Various NetCDF IDs
   int glon_id;
+  int glat_id;
 
-  int glon_ndims;                     // number of dimensions in file
+  // get variable ids
+  status = nc_inq_varid(ncid, "lon_bounds", &glon_id);
+  if (status != NC_NOERR)
+    handle_error(nc_inq_varid(ncid, "lon_bnds", &glon_id));
+
+  status = nc_inq_varid(ncid, "lat_bounds", &glat_id);
+  if (status != NC_NOERR)
+    handle_error(nc_inq_varid(ncid, "lat_bnds", &glat_id));
+
+  int glon_ndims;
   int glat_ndims;
 
-  int glon_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-  int glat_dimids[NC_MAX_VAR_DIMS];
+  // get number of dimensions
+  handle_error(nc_inq_varndims(ncid, glon_id, &glon_ndims));
+  handle_error(nc_inq_varndims(ncid, glat_id, &glat_ndims));
+  if ((glon_ndims != 3) || (glat_ndims != 3)) exit(EXIT_FAILURE);
 
-  nc_type glon_type;                  // variable type
-  nc_type glat_type;
+  int glon_dimids[3];
+  int glat_dimids[3];
 
-  int nbr_atts;                       // number of attributes
+  // get dimension ids
+  handle_error(nc_inq_vardimid(ncid, glon_id, glon_dimids));
+  handle_error(nc_inq_vardimid(ncid, glat_id, glat_dimids));
 
-  status = nc_inq_varid (ncid, "lon_bounds", &glon_id);
-  if (status != NC_NOERR) {
-    status = nc_inq_varid (ncid, "lon_bnds", &glon_id);
-    if (status != NC_NOERR) handle_error(status);
-  }
+  size_t dimlen_lat[3];
+  size_t dimlen_lon[3];
 
-  status = nc_inq_varid (ncid, "lat_bounds", &glat_id);
-  if (status != NC_NOERR) {
-    status = nc_inq_varid (ncid, "lat_bnds", &glat_id);
-    if (status != NC_NOERR) handle_error(status);
-  }
-
-  status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  /* Allocate memory to read in coordinates */
-
-  if ( glon_type != glat_type ) {
-    exit(EXIT_FAILURE);
-  }
-
-  if (glon_ndims != 3 || glat_ndims != 3) {
-    exit(EXIT_FAILURE);
-  }
-
-  /* get size of arrays */
-
-  size_t dimlen_lat[3]; // dimension size for latitude
-  size_t dimlen_lon[3]; // dimension size for longitude
-
+  // get size of arrays
   for (int i = 0; i < 3; ++i) {
-    status = nc_inq_dimlen(ncid, glon_dimids[i], dimlen_lon + i);
-    if (status != NC_NOERR) handle_error(status);
-    status = nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i);
-    if (status != NC_NOERR) handle_error(status);
-    if (dimlen_lon[i] != dimlen_lat[i])
-      exit(EXIT_FAILURE);
+    handle_error(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
+    handle_error(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
+    if (dimlen_lon[i] != dimlen_lat[i]) exit(EXIT_FAILURE);
   }
-
-  if (dimlen_lon[2] != 4)
-    exit(EXIT_FAILURE);
+  if (dimlen_lon[2] != 4) exit(EXIT_FAILURE);
 
   *nbr_vertices = dimlen_lon[0] * dimlen_lon[1] * dimlen_lon[2];
 
-  /* read coordinates and convert radians into degrees */
+  *vertex_lon = xmalloc(*nbr_vertices * sizeof(**vertex_lon));
+  *vertex_lat = xmalloc(*nbr_vertices * sizeof(**vertex_lat));
 
-  size_t start[3] = {0,0,0};
-
-  switch(glon_type) {
-
-  case NC_FLOAT:
-
-    *vertex_lon = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
-    *vertex_lat = (float * ) xmalloc ( *nbr_vertices * sizeof ( float ) );
-
-    status = nc_get_vara (ncid, glon_id, start, dimlen_lon, (*vertex_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara (ncid, glat_id, start, dimlen_lon, (*vertex_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  case NC_DOUBLE:
-
-    *vertex_lon = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
-    *vertex_lat = (double * ) xmalloc ( *nbr_vertices * sizeof ( double ) );
-
-    status = nc_get_vara_double (ncid, glon_id, start, dimlen_lon, (*vertex_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara_double (ncid, glat_id, start, dimlen_lon, (*vertex_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  default:
-
-    exit(EXIT_FAILURE);
-
-  }
-
-  *vertex_type = glon_type;
+  handle_error(nc_get_var_double(ncid, glon_id, *vertex_lon));
+  handle_error(nc_get_var_double(ncid, glat_id, *vertex_lat));
 }
 
 /* ---------------------------------------------------------------- */
 
 static void get_mpiom_cell_center ( int ncid,
-                                    int  *cell_type,
-                                    void **cell_lon,
-                                    void **cell_lat,
+                                    double **cell_lon,
+                                    double **cell_lat,
                                     size_t *nbr_cells ) {
 
-  int status;
-
-  int glat_id;                        // Various NetCDF IDs
   int glon_id;
+  int glat_id;
 
-  int glon_ndims;                     // number of dimensions in file
+  // get variable ids
+  handle_error(nc_inq_varid (ncid, "lon", &glon_id));
+  handle_error(nc_inq_varid (ncid, "lat", &glat_id));
+
+  int glon_ndims;
   int glat_ndims;
 
-  int glon_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-  int glat_dimids[NC_MAX_VAR_DIMS];
+  // get number of dimensions
+  handle_error(nc_inq_varndims(ncid, glon_id, &glon_ndims));
+  handle_error(nc_inq_varndims(ncid, glat_id, &glat_ndims));
+  if ((glon_ndims != 2) || (glat_ndims != 2)) exit(EXIT_FAILURE);
 
-  nc_type glon_type;                  // variable type
-  nc_type glat_type;
+  int glon_dimids[2];
+  int glat_dimids[2];
 
-  int nbr_atts;                       // number of attributes
+  // get dimension ids
+  handle_error(nc_inq_vardimid(ncid, glon_id, glon_dimids));
+  handle_error(nc_inq_vardimid(ncid, glat_id, glat_dimids));
 
-  status = nc_inq_varid (ncid, "lon", &glon_id);
-  if (status != NC_NOERR) handle_error(status);
+  size_t dimlen_lon[2];
+  size_t dimlen_lat[2];
 
-  status = nc_inq_varid (ncid, "lat", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  /* Allocate memory to read in coordinates */
-
-  if ( glon_type != glat_type ) {
-    exit(EXIT_FAILURE);
-  }
-
-  if (glon_ndims != 2 || glat_ndims != 2) {
-    exit(EXIT_FAILURE);
-  }
-
-  /* get size of arrays */
-
-  size_t dimlen_lat[2]; // dimension size for latitude
-  size_t dimlen_lon[2]; // dimension size for longitude
-
+  // get size of arrays
   for (int i = 0; i < 2; ++i) {
-    status = nc_inq_dimlen(ncid, glon_dimids[i], dimlen_lon + i);
-    if (status != NC_NOERR) handle_error(status);
-    status = nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i);
-    if (status != NC_NOERR) handle_error(status);
-    if (dimlen_lon[i] != dimlen_lat[i])
-      exit(EXIT_FAILURE);
+    handle_error(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
+    handle_error(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
+    if (dimlen_lon[i] != dimlen_lat[i]) exit(EXIT_FAILURE);
   }
 
   *nbr_cells = dimlen_lon[0] * dimlen_lon[1];
 
-  /* read coordinates and convert radians into degrees */
+  *cell_lon = xmalloc(*nbr_cells * sizeof(**cell_lon));
+  *cell_lat = xmalloc(*nbr_cells * sizeof(**cell_lat));
 
-  size_t start[2] = {0,0};
-
-  switch(glon_type) {
-
-  case NC_FLOAT:
-
-    *cell_lon = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
-    *cell_lat = (float * ) xmalloc ( *nbr_cells * sizeof ( float ) );
-
-    status = nc_get_vara (ncid, glon_id, start, dimlen_lon, (*cell_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara (ncid, glat_id, start, dimlen_lon, (*cell_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  case NC_DOUBLE:
-
-    *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
-    *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( double ) );
-
-    status = nc_get_vara_double (ncid, glon_id, start, dimlen_lon, (*cell_lon));
-    if (status != NC_NOERR) handle_error(status);
-
-    status = nc_get_vara_double (ncid, glat_id, start, dimlen_lon, (*cell_lat));
-    if (status != NC_NOERR) handle_error(status);
-
-    break;
-
-  default:
-
-    exit(EXIT_FAILURE);
-
-  }
-
-  *cell_type = glon_type;
+  handle_error(nc_get_var_double(ncid, glon_id, *cell_lon));
+  handle_error(nc_get_var_double(ncid, glat_id, *cell_lat));
 }
 
 /* ---------------------------------------------------------------- */
 
-static void get_mpiom_cell_mask ( int ncid,
-                                  int  *mask_type,
-                                  int **cell_mask,
-                                  size_t *nbr_cells ) {
+static void get_mpiom_cell_mask(
+  int ncid, int **cell_mask, size_t *nbr_cells ) {
 
   int status;
 
-  int mask_id;                        // Various NetCDF IDs
-  int mask_ndims;                     // number of dimensions in file
-  int mask_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-
-  nc_type this_mask_type;             // variable type
-
-  int nbr_atts;                       // number of attributes
-
+  // get variable id
+  int mask_id;
   status = nc_inq_varid (ncid, "var1", &mask_id);
-  if (status != NC_NOERR) {
-      status = nc_inq_varid (ncid, "zo", &mask_id);
-      if (status != NC_NOERR) handle_error(status);
-  }
+  if (status != NC_NOERR) handle_error(nc_inq_varid(ncid, "zo", &mask_id));
 
-  status = nc_inq_var (ncid, mask_id, 0, &this_mask_type, &mask_ndims, mask_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
+  // get number of mask dimensions
+  int mask_ndims;
+  handle_error(nc_inq_varndims(ncid, mask_id, &mask_ndims));
+  if ((mask_ndims < 3) || (mask_ndims > 4))
+    yac_internal_abort_message(
+      "ERROR(get_mpiom_cell_mask): invalid number of dimensions",
+      __FILE__, __LINE__);
 
-  /* Allocate memory to read in coordinates */
+  // get dimension ids
+  int mask_dimids[4];
+  handle_error(nc_inq_vardimid(ncid, mask_id, mask_dimids));
 
-  if (mask_ndims < 3 || mask_ndims > 4) {
-     printf ("ERROR in reading MPIOM mask dimension.\n");
-     exit(EXIT_FAILURE);
-  }
+  // get size of mask dimensions
+  size_t dimlen_mask[4] = {0, 0, 0, 0};
+  for (int i = 0; i < mask_ndims; ++i)
+    handle_error(nc_inq_dimlen(ncid, mask_dimids[i], &dimlen_mask[i]));
 
-  /*  /po	et size of arrays */
+  *nbr_cells = dimlen_mask[mask_ndims - 2] * dimlen_mask[mask_ndims - 1];
 
-  size_t * start;
-  size_t * dimlen_mask;
+  int * temp_cell_mask = xmalloc(*nbr_cells * sizeof(*temp_cell_mask));
 
-  dimlen_mask = xmalloc ( mask_ndims * sizeof(*dimlen_mask)) ; // dimension size for mask
+  handle_error(nc_get_var_int(ncid, mask_id, temp_cell_mask));
 
-  start = (size_t * ) xmalloc ( mask_ndims * sizeof(size_t) ) ;
-  for ( int i = 0; i < mask_ndims; ++ i ) start[i] = 0;
-
-
-  switch(mask_ndims) {
-
-  case 3:
-
-    for (int i = 0; i < mask_ndims; ++i) {
-      status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
-      if (status != NC_NOERR) handle_error(status);
-    }
-
-    *nbr_cells = dimlen_mask[1] * dimlen_mask[2];
-
-    break;
-
-  case 4:
-
-    for (int i = 0; i < mask_ndims; ++i) {
-      status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
-      if (status != NC_NOERR) handle_error(status);
-    }
-
-    *nbr_cells = dimlen_mask[2] * dimlen_mask[3];
-
-    break;
-  }
-
-  /* read mask */
-
-  int * temp_cell_mask = xmalloc ( *nbr_cells * sizeof ( *temp_cell_mask ) );
-
-  status = nc_get_vara_int (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
-  if (status != NC_NOERR) handle_error(status);
-
-  if ( mask_ndims == 4 ) {
-    for ( size_t i = 0; i < *nbr_cells; ++i ) {
-       if (temp_cell_mask[i] == 1) temp_cell_mask[i] = 0;
-       else temp_cell_mask[i] = 1;
-    }
-  }
+  if (mask_ndims == 4)
+    for (size_t i = 0; i < *nbr_cells; ++i)
+      temp_cell_mask[i] = !(temp_cell_mask[i] == 1);
 
   *cell_mask = temp_cell_mask;
-
-  free(start);
-  free(dimlen_mask);
-
-  *mask_type = this_mask_type;
 }
 
 /* ---------------------------------------------------------------- */
@@ -733,226 +533,89 @@ static inline int compare_point_with_index(const void * a,const void * b) {
    return ( (*(int64_t*)a < *(int64_t*)b) - (*(int64_t*)a > *(int64_t*)b) );
 }
 
-static void remove_duplicated_vertices(
-  void * temp_vertex_lon, void * temp_vertex_lat, size_t * temp_nbr_vertices,
-  int * old_to_new_id, int vertex_type) {
+static void remove_duplicated_coords(
+  double * temp_coords_lon, double * temp_coords_lat, int * temp_coords_mask,
+  size_t * temp_nbr_coords, int * old_to_new_id) {
 
-   struct point_with_index * sort_array =
-      xmalloc(*temp_nbr_vertices * sizeof(*sort_array));
+  struct point_with_index * sort_array =
+    xmalloc(*temp_nbr_coords * sizeof(*sort_array));
 
-   if (vertex_type == NC_FLOAT) {
+  double const scale = (double)(2 << 20);
+  int32_t const periode = (int32_t)(360.0 * scale);
 
-      float const scale = (float)(2 << 20);
-      int const periode = 360 * scale;
+  for (size_t i = 0; i < *temp_nbr_coords; ++i) {
 
-      for (size_t i = 0; i < *temp_nbr_vertices; ++i) {
+    int32_t curr_lon, curr_lat;
 
-         int32_t curr_lon, curr_lat;
+    curr_lon = (int32_t)(temp_coords_lon[i] * scale);
+    curr_lat = (int32_t)(temp_coords_lat[i] * scale);
 
-         curr_lon = (int32_t)(((float*)temp_vertex_lon)[i] * scale);
-         curr_lat = (int32_t)(((float*)temp_vertex_lat)[i] * scale);
+    if (curr_lon <= 0)
+      curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
+    else if (curr_lon > periode)
+      curr_lon = curr_lon - ((curr_lon / periode) * periode);
 
-         if (curr_lon <= 0)
-            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
-         else if (curr_lon > periode)
-            curr_lon = curr_lon - ((curr_lon / periode) * periode);
+    sort_array[i].lon = curr_lon;
+    sort_array[i].lat = curr_lat;
 
-         sort_array[i].lon = curr_lon;
-         sort_array[i].lat = curr_lat;
+    sort_array[i].i = i;
+  }
 
-         sort_array[i].i = i;
-      }
-   } else {
+  qsort(sort_array, *temp_nbr_coords, sizeof(*sort_array),
+        compare_point_with_index);
 
-      double const scale = (double)(2 << 20);
-      int32_t const periode = (int32_t)(360.0 * scale);
+  old_to_new_id[sort_array[0].i] = 1;
 
-      for (size_t i = 0; i < *temp_nbr_vertices; ++i) {
+  int last_unique_idx = (int)(sort_array[0].i);
 
-         int32_t curr_lon, curr_lat;
+  for (size_t i = 1; i < *temp_nbr_coords; ++i) {
 
-         curr_lon = (int32_t)(((double*)temp_vertex_lon)[i] * scale);
-         curr_lat = (int32_t)(((double*)temp_vertex_lat)[i] * scale);
+    if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
 
-         if (curr_lon <= 0)
-            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
-         else if (curr_lon > periode)
-            curr_lon = curr_lon - ((curr_lon / periode) * periode);
+      old_to_new_id[sort_array[i].i] = 1;
+      last_unique_idx = (int)(sort_array[i].i);
 
-         sort_array[i].lon = curr_lon;
-         sort_array[i].lat = curr_lat;
+    } else {
 
-         sort_array[i].i = i;
-      }
-   }
+      old_to_new_id[sort_array[i].i] = -last_unique_idx;
+    }
+  }
 
-   yac_mergesort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
-                 compare_point_with_index);
+  free(sort_array);
 
-   old_to_new_id[sort_array[0].i] = 1;
+  size_t new_nbr_coords = 0;
 
-   int last_unique_idx = sort_array[0].i;
+  for (size_t i = 0; i < *temp_nbr_coords; ++i) {
 
-   for (size_t i = 1; i < *temp_nbr_vertices; ++i) {
+    if (old_to_new_id[i] == 1) {
 
-      if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
+      temp_coords_lon[new_nbr_coords] = temp_coords_lon[i];
+      temp_coords_lat[new_nbr_coords] = temp_coords_lat[i];
 
-         old_to_new_id[sort_array[i].i] = 1;
-         last_unique_idx = (int)(sort_array[i].i);
+      if (temp_coords_mask != NULL)
+        temp_coords_mask[new_nbr_coords] = temp_coords_mask[i];
 
-      } else {
+      old_to_new_id[i] = new_nbr_coords;
 
-         old_to_new_id[sort_array[i].i] = -last_unique_idx;
-      }
-   }
+      new_nbr_coords++;
+    }
+  }
 
-   free(sort_array);
+  for (size_t i = 0; i < *temp_nbr_coords; ++i)
+    if (old_to_new_id[i] <= 0)
+      old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
 
-   size_t new_nbr_vertices = 0;
-
-   for (size_t i = 0; i < *temp_nbr_vertices; ++i) {
-
-      if (old_to_new_id[i] == 1) {
-
-         if (vertex_type == NC_FLOAT) {
-
-            ((float*)temp_vertex_lon)[new_nbr_vertices] = ((float*)temp_vertex_lon)[i];
-            ((float*)temp_vertex_lat)[new_nbr_vertices] = ((float*)temp_vertex_lat)[i];
-         } else {
-
-            ((double*)temp_vertex_lon)[new_nbr_vertices] = ((double*)temp_vertex_lon)[i];
-            ((double*)temp_vertex_lat)[new_nbr_vertices] = ((double*)temp_vertex_lat)[i];
-         }
-
-         old_to_new_id[i] = new_nbr_vertices;
-
-         new_nbr_vertices++;
-      }
-   }
-
-   for (size_t i = 0; i < *temp_nbr_vertices; ++i)
-      if (old_to_new_id[i] <= 0)
-         old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
-
-   *temp_nbr_vertices = new_nbr_vertices;
+  *temp_nbr_coords = new_nbr_coords;
 }
 
 /* ---------------------------------------------------------------- */
 
-static void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
-                                    int * temp_cell_mask,
-                                    size_t * temp_nbr_cells, int * old_to_new_id,
-                                    int cell_type) {
+static void handle_error(int status) {
 
-   struct point_with_index * sort_array =
-      xmalloc(*temp_nbr_cells * sizeof(*sort_array));
-
-   if (cell_type == NC_FLOAT) {
-
-      float const scale = (float)(2 << 20);
-      int const periode = 360 * scale;
-
-      for (size_t i = 0; i < *temp_nbr_cells; ++i) {
-
-         int32_t curr_lon, curr_lat;
-
-         curr_lon = (int32_t)(((float*)temp_cell_lon)[i] * scale);
-         curr_lat = (int32_t)(((float*)temp_cell_lat)[i] * scale);
-
-         if (curr_lon <= 0)
-            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
-         else if (curr_lon > periode)
-            curr_lon = curr_lon - ((curr_lon / periode) * periode);
-
-         sort_array[i].lon = curr_lon;
-         sort_array[i].lat = curr_lat;
-
-         sort_array[i].i = i;
-      }
-   } else {
-
-      double const scale = (double)(2 << 20);
-      int32_t const periode = (int32_t)(360.0 * scale);
-
-      for (size_t i = 0; i < *temp_nbr_cells; ++i) {
-
-         int32_t curr_lon, curr_lat;
-
-         curr_lon = (int32_t)(((double*)temp_cell_lon)[i] * scale);
-         curr_lat = (int32_t)(((double*)temp_cell_lat)[i] * scale);
-
-         if (curr_lon <= 0)
-            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
-         else if (curr_lon > periode)
-            curr_lon = curr_lon - ((curr_lon / periode) * periode);
-
-         sort_array[i].lon = curr_lon;
-         sort_array[i].lat = curr_lat;
-
-         sort_array[i].i = i;
-      }
-   }
-
-   qsort(sort_array, *temp_nbr_cells, sizeof(*sort_array),
-         compare_point_with_index);
-
-   old_to_new_id[sort_array[0].i] = 1;
-
-   int last_unique_idx = (int)(sort_array[0].i);
-
-   for (size_t i = 1; i < *temp_nbr_cells; ++i) {
-
-      if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
-
-         old_to_new_id[sort_array[i].i] = 1;
-         last_unique_idx = (int)(sort_array[i].i);
-
-      } else {
-
-         old_to_new_id[sort_array[i].i] = -last_unique_idx;
-      }
-   }
-
-   free(sort_array);
-
-   size_t new_nbr_cells = 0;
-
-   for (size_t i = 0; i < *temp_nbr_cells; ++i) {
-
-      if (old_to_new_id[i] == 1) {
-
-         if (cell_type == NC_FLOAT) {
-
-            ((float*)temp_cell_lon)[new_nbr_cells] = ((float*)temp_cell_lon)[i];
-            ((float*)temp_cell_lat)[new_nbr_cells] = ((float*)temp_cell_lat)[i];
-         } else {
-
-            ((double*)temp_cell_lon)[new_nbr_cells] = ((double*)temp_cell_lon)[i];
-            ((double*)temp_cell_lat)[new_nbr_cells] = ((double*)temp_cell_lat)[i];
-         }
-         temp_cell_mask[new_nbr_cells] = temp_cell_mask[i];
-
-         old_to_new_id[i] = new_nbr_cells;
-
-         new_nbr_cells++;
-      }
-   }
-
-   for (size_t i = 0; i < *temp_nbr_cells; ++i)
-      if (old_to_new_id[i] <= 0)
-         old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
-
-   *temp_nbr_cells = new_nbr_cells;
-}
-
-/* ---------------------------------------------------------------- */
-
-static void handle_error(int status)
-{
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
   if (status != NC_NOERR) {
+    const char *err_string;
+    err_string = nc_strerror(status);
+    printf ( "%s \n", err_string );
     exit(EXIT_FAILURE);
   }
 }
