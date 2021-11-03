@@ -43,6 +43,7 @@
 #include "geometry.h"
 #include "read_mpiom_grid.h"
 #include "utils.h"
+#include "io_utils.h"
 
 static void open_mpiom_file(int *ncid, const char *filename);
 
@@ -67,8 +68,6 @@ static void remove_duplicated_coords(double * temp_coords_lon,
                                      int * temp_coords_mask,
                                      size_t * temp_nbr_coords,
                                      int * old_to_new_id);
-
-static void handle_error(int status);
 
 void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                  int * nbr_cells, int ** num_vertices_per_cell,
@@ -607,16 +606,3 @@ static void remove_duplicated_coords(
 
   *temp_nbr_coords = new_nbr_coords;
 }
-
-/* ---------------------------------------------------------------- */
-
-static void handle_error(int status) {
-
-  if (status != NC_NOERR) {
-    const char *err_string;
-    err_string = nc_strerror(status);
-    printf ( "%s \n", err_string );
-    exit(EXIT_FAILURE);
-  }
-}
-

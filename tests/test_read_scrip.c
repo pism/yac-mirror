@@ -51,6 +51,7 @@
 #include "test_common.h"
 #include "read_scrip_grid.h"
 #include "grid2vtk.h"
+#include "io_utils.h"
 
 static void write_dummy_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename);
@@ -96,15 +97,6 @@ int main(void) {
 #endif
 
   return TEST_EXIT_CODE;
-}
-
-static void handle_error(int status) {
-  if (status != NC_NOERR) {
-    const char *err_string;
-    err_string = nc_strerror(status);
-    printf ("%s \n", err_string);
-    exit(EXIT_FAILURE);
-  }
 }
 
 static void write_dummy_grid_file(

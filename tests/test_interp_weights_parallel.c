@@ -52,6 +52,7 @@
 #include "interp_weights.h"
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
+#include "io_utils.h"
 
 #include <mpi.h>
 #include <yaxt.h>
@@ -771,14 +772,6 @@ static int check_direct_results(
   yac_interpolation_delete(interpolation);
 
   return err_count;
-}
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  exit(EXIT_FAILURE);
 }
 
 static void get_basic_grid_data(

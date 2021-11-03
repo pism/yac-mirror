@@ -44,11 +44,11 @@
 #include "geometry.h"
 #include "read_mpiom_grid.h"
 #include "utils.h"
+#include "io_utils.h"
 
 static void remove_duplicated_vertices(
   double ** vertex_lon, double ** vertex_lat,
   size_t * nbr_vertices, int * old_to_new_id);
-static void handle_error(int status);
 
 void read_scrip_basic_grid_information(
   const char * filename, const char * grid_name,
@@ -398,12 +398,3 @@ static void remove_duplicated_vertices(
 
   free(sort_array);
 }
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
-  exit(EXIT_FAILURE);
-}
-

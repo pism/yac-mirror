@@ -55,6 +55,7 @@
 #include "grid.h"
 #include "geometry.h"
 #include "grid2vtk.h"
+#include "io_utils.h"
 
 #include <netcdf.h>
 
@@ -261,8 +262,6 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void handle_error(int status);
-
 static void write_test_grid_file(char const * file_name) {
 
   int ncid;
@@ -325,12 +324,3 @@ static void write_test_grid_file(char const * file_name) {
 
   handle_error(nc_close(ncid));
 }
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  exit(EXIT_FAILURE);
-}
-

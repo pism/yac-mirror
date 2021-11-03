@@ -42,6 +42,7 @@
 #include "geometry.h"
 #include "read_fesom_grid.h"
 #include "utils.h"
+#include "io_utils.h"
 
 static void open_fesom_file    ( int *ncid, const char *filename);
 
@@ -62,8 +63,6 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
                                        double * temp_vertex_lat,
                                        int * temp_nbr_vertices,
                                        int * old_to_new_id);
-
-static void handle_error(int status);
 
 void read_fesom_grid_information(const char * filename, int * nbr_vertices,
                                  int * nbr_cells, int ** num_vertices_per_cell,
@@ -462,16 +461,3 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
 
    *temp_nbr_vertices = new_nbr_vertices;
 }
-
-/* ---------------------------------------------------------------- */
-
-static void handle_error(int status)
-{
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
-

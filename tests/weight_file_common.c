@@ -48,17 +48,9 @@
 #include "weight_file_common.h"
 #include "interp_method_file.h"
 #include "utils.h"
+#include "io_utils.h"
 
 #include <netcdf.h>
-
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
 
 void write_weight_file(char const * file_name, int const * src_id,
                        int const * tgt_id, double const * weights,

@@ -58,6 +58,7 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "generate_cubed_sphere.h"
+#include "io_utils.h"
 
 #define YAC_WEIGHT_FILE_VERSION_1_0_STRING "yac weight file 1.0"
 
@@ -173,15 +174,6 @@ int file_exists(const char * filename) {
       return 1;
    }
    return 0;
-}
-
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
 }
 
 void read_link_data(char const * weight_filename, int src_address_offset,

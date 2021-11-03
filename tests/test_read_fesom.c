@@ -52,6 +52,7 @@
 #include "tests.h"
 #include "read_fesom_grid.h"
 #include "grid2vtk.h"
+#include "io_utils.h"
 
 static void write_dummy_grid_file(char * name);
 static void check_grid(struct basic_grid_data grid);
@@ -74,15 +75,6 @@ int main(void) {
    yac_basic_grid_data_free(fesom_grid);
 
    return TEST_EXIT_CODE;
-}
-
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
 }
 
 static void write_dummy_grid_file(char * file_name) {

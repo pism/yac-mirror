@@ -62,6 +62,7 @@
 #include "vtk_output.h"
 #include "read_scrip_grid.h"
 #include "test_function.h"
+#include "io_utils.h"
 
 static void write_config_xml_file(
   char const * filename,
@@ -70,7 +71,6 @@ static void write_config_xml_file(
   char const * interpolation_xml_string[],
   bool const write_weights);
 static int * read_mask(char const * filename, char const * grid_name, int const valid_mask_value);
-static void handle_error(int status);
 
 int main (int argc, char *argv[]) {
 
@@ -592,14 +592,6 @@ static int * read_mask(
   handle_error(nc_close(ncid));
 
   return cell_mask;
-}
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
-  exit(EXIT_FAILURE);
 }
 
 #else

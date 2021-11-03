@@ -39,17 +39,7 @@
 
 #include "read_woa_data.h"
 #include "utils.h"
-
-/* ------------------------------------------------ */
-
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
+#include "io_utils.h"
 
 /* ------------------------------------------------ */
 

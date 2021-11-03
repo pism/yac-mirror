@@ -43,6 +43,7 @@
 #include <netcdf.h>
 
 #include "utils.h"
+#include "io_utils.h"
 
 static void get_grid_dimensions(
   char const * grids_file_name,
@@ -116,14 +117,6 @@ int main(int argc, char* argv[]) {
   }
 
   return EXIT_SUCCESS;
-}
-
-static void handle_error(int status) {
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
-  exit(EXIT_FAILURE);
 }
 
 static void get_grid_dimensions(

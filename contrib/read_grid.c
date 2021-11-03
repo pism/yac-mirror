@@ -39,8 +39,7 @@
 
 #include "grid.h"
 #include "utils.h"
-
-static void handle_error(int status);
+#include "io_utils.h"
 
 static size_t check_dimension(int ncid, int varids[2]) {
 
@@ -118,15 +117,3 @@ void read_coords(
   *lon = read_coord(ncid, vlonid, varlen);
   *lat = read_coord(ncid, vlatid, varlen);
 }
-
-/* ---------------------------------------------------------------- */
-
-static void handle_error(int status)
-{
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
-  exit(EXIT_FAILURE);
-}
-

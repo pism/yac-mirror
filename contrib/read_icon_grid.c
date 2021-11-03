@@ -43,11 +43,11 @@
 
 #include "grid.h"
 #include "utils.h"
+#include "io_utils.h"
 #include "read_grid.h"
 #include "read_icon_grid.h"
 #include "geometry.h"
 
-static void handle_error(int status);
 static int * get_icon_cell_mask( int ncid, size_t nbr_cells );
 static int * get_icon_connect(int ncid, size_t nbr_cells);
 
@@ -1579,15 +1579,3 @@ void delete_icon_grid_data( int ** cell_mask,
     free (*x_vertices);
     free (*y_vertices);
 }
-
-/* ---------------------------------------------------------------- */
-
-static void handle_error(int status)
-{
-  if (status == NC_NOERR) return;
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ( "%s \n", err_string );
-  exit(EXIT_FAILURE);
-}
-
