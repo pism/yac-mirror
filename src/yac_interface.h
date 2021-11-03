@@ -976,14 +976,11 @@ void yac_cget_model_timestep_id ( int field_id,
                                            The output of other processes is not redirected.
  * @param[in]  my_pe      local rank
  * @param[in]  npes       total number of processes in set
- * @param[out] ierror     return code
-                             = 0 : no error
-                             = 1 : error in malloc
  */
 
 void yac_redirstdout ( const char *filestem, int lenstr,
                        int parallel, int my_pe,
-                       int npes, int *ierror );
+                       int npes );
 
 /* -------------------------------------------------------------------------------- */
 

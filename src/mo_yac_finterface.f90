@@ -1417,7 +1417,7 @@ module mo_yac_finterface
   interface
 
      subroutine yac_redirstdout ( filestem, lenstr, parallel, &
-                                  my_pe, npes, ierror ) &
+                                  my_pe, npes ) &
     &      bind ( c, name='yac_redirstdout' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
@@ -1427,7 +1427,6 @@ module mo_yac_finterface
        integer ( kind=c_int ), value           :: parallel
        integer ( kind=c_int ), value           :: my_pe
        integer ( kind=c_int ), value           :: npes
-       integer ( kind=c_int )                  :: ierror
 
      end subroutine yac_redirstdout
 
