@@ -377,9 +377,6 @@ static void dummy_compA () {
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 
-  int lenstr = (int) strlen(comp_name);
-  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
-
   int nbr_vertices, nbr_cells, * num_vertices_per_cell, * cell_to_vertex;
   double * buffer_lonv, * buffer_latv, * buffer_lon, * buffer_lat;
 
@@ -545,9 +542,6 @@ static void dummy_compB () {
 
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
-
-  int lenstr = (int) strlen(comp_name);
-  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
 
   /* Define compB grid */
 

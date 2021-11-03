@@ -154,9 +154,6 @@ static void dummy_atmosphere () {
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 
-  int lenstr = (int) strlen(comp_name);
-  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
-
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
@@ -418,9 +415,6 @@ static void dummy_ocean () {
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 
-  int lenstr = (int) strlen(comp_name);
-  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
-
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
@@ -633,9 +627,6 @@ static void dummy_io () {
 
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
-
-  int lenstr = (int) strlen(comp_name);
-  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
 
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 

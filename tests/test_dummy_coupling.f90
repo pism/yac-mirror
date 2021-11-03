@@ -163,8 +163,7 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fget_coupling_timestep,                  &
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
-       &                       yac_fget_field_id_from_name,                 &
-       &                       yac_redirstdout, YAC_LOCATION_CELL
+       &                       yac_fget_field_id_from_name, YAC_LOCATION_CELL
   USE utest
 
   IMPLICIT NONE
@@ -182,9 +181,6 @@ SUBROUTINE dummy_atmosphere ( )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
-
-  i = LEN_TRIM(comp_name)
-  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
@@ -511,8 +507,7 @@ SUBROUTINE dummy_ocean ( )
        &                       yac_fdef_mask, yac_fsearch,                  &
        &                       yac_fdef_field, yac_fdef_field_mask,         &
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
-       &                       yac_fget_field_ids, yac_redirstdout,         &
-       &                       YAC_LOCATION_CELL
+       &                       yac_fget_field_ids, YAC_LOCATION_CELL
 
   IMPLICIT NONE
 
@@ -528,9 +523,6 @@ SUBROUTINE dummy_ocean ( )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
-
-  i = LEN_TRIM(comp_name)
-  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
@@ -744,13 +736,13 @@ SUBROUTINE dummy_io ( )
 
   USE mpi
 
-  USE mo_yac_finterface, ONLY: yac_fget_localcomm, yac_redirstdout
+  USE mo_yac_finterface, ONLY: yac_fget_localcomm
 
   USE mo_dummy_coupling, ONLY: comp_name, comp_id
 
   IMPLICIT NONE
 
-  INTEGER :: i, ierror
+  INTEGER :: ierror
   INTEGER :: local_comm, npes, rank
 
   ! Inform the coupler about what we are
@@ -761,9 +753,6 @@ SUBROUTINE dummy_io ( )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
-
-  i = LEN_TRIM(comp_name)
-  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
