@@ -83,7 +83,7 @@ int main(void) {
   struct basic_grid_data scrip_grid =
     read_scrip_grid(grid_filename, mask_filename, gridname, valid_mask_value);
 
-#define WRITE_VTK_GRID_FILE
+// #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
    yac_write_basic_grid_to_file(&scrip_grid, gridname);
 #endif // WRITE_VTK_GRID_FILE

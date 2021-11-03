@@ -70,7 +70,7 @@ struct basic_grid_data read_scrip_grid(
 void read_scrip_grid_information(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value,
-  int * num_vertices, int * num_cells, int ** num_vertices_per_cell,
+  size_t * num_vertices, size_t * num_cells, int ** num_vertices_per_cell,
   double ** x_vertices, double ** y_vertices,
   double ** x_cells, double ** y_cells,
   int ** cell_to_vertex, int ** cell_core_mask);

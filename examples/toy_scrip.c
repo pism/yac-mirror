@@ -206,8 +206,8 @@ int main (int argc, char *argv[]) {
   char * grid_filename = "OASIS-grid/grids.nc";
   char * mask_filename = "OASIS-grid/masks_no_atm.nc";
   int valid_mask_value = 0;
-  int num_vertices;
-  int num_cells;
+  size_t num_vertices;
+  size_t num_cells;
   int * num_vertices_per_cell;
   double * x_vertices;
   double * y_vertices;
@@ -224,7 +224,7 @@ int main (int argc, char *argv[]) {
   // register grid
   int grid_id;
   yac_cdef_grid_unstruct(
-    comp_name, num_vertices, num_cells, num_vertices_per_cell,
+    comp_name, (int)num_vertices, (int)num_cells, num_vertices_per_cell,
     x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
   // set global ids and core masks
@@ -245,15 +245,15 @@ int main (int argc, char *argv[]) {
       cell_point_id_nogt_mask,
       cell_point_id_torc_mask;
   yac_cdef_points_unstruct(
-    grid_id, num_cells, CELL, x_cell, y_cell, &cell_point_id_no_mask);
+    grid_id, (int)num_cells, CELL, x_cell, y_cell, &cell_point_id_no_mask);
   if (nogt_mask != NULL) {
     yac_cdef_points_unstruct(
-      grid_id, num_cells, CELL, x_cell, y_cell, &cell_point_id_nogt_mask);
+      grid_id, (int)num_cells, CELL, x_cell, y_cell, &cell_point_id_nogt_mask);
     yac_cset_mask(nogt_mask, cell_point_id_nogt_mask);
   } else cell_point_id_nogt_mask = cell_point_id_no_mask;
   if (torc_mask != NULL) {
     yac_cdef_points_unstruct(
-      grid_id, num_cells, CELL, x_cell, y_cell, &cell_point_id_torc_mask);
+      grid_id, (int)num_cells, CELL, x_cell, y_cell, &cell_point_id_torc_mask);
     yac_cset_mask(torc_mask, cell_point_id_torc_mask);
   } else cell_point_id_torc_mask = cell_point_id_no_mask;
 
@@ -290,20 +290,22 @@ int main (int argc, char *argv[]) {
       LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
 
     vtk_file = vtk_open(vtk_filename, comp_name);
-    vtk_write_point_data(vtk_file, &point_data[0][0], num_vertices);
+    vtk_write_point_data(vtk_file, &point_data[0][0], (int)num_vertices);
     vtk_write_cell_data(
       vtk_file, (unsigned *)cell_to_vertex,
-      (unsigned*)num_vertices_per_cell, num_cells);
+      (unsigned*)num_vertices_per_cell, (int)num_cells);
     vtk_write_point_scalars_int(
-      vtk_file, global_vertex_ids, num_vertices, "global_vertex_id");
+      vtk_file, global_vertex_ids, (int)num_vertices, "global_vertex_id");
     vtk_write_cell_scalars_int(
-      vtk_file, cell_core_mask, num_cells, "cell_core_mask");
+      vtk_file, cell_core_mask, (int)num_cells, "cell_core_mask");
     vtk_write_cell_scalars_int(
-      vtk_file, global_cell_ids, num_cells, "global_cell_id");
+      vtk_file, global_cell_ids, (int)num_cells, "global_cell_id");
     if (nogt_mask != NULL)
-      vtk_write_cell_scalars_int(vtk_file, nogt_mask, num_cells, "nogt_mask");
+      vtk_write_cell_scalars_int(
+        vtk_file, nogt_mask, (int)num_cells, "nogt_mask");
     if (torc_mask != NULL)
-      vtk_write_cell_scalars_int(vtk_file, torc_mask, num_cells, "torc_mask");
+      vtk_write_cell_scalars_int(
+        vtk_file, torc_mask, (int)num_cells, "torc_mask");
     free(point_data);
   }
 
@@ -349,7 +351,7 @@ int main (int argc, char *argv[]) {
       char field_name[1024];
       snprintf(field_name, 1024, "test_%s_out", test_func_names[i]);
       vtk_write_cell_scalars_double(
-        vtk_file, out_data, num_cells, field_name);
+        vtk_file, out_data, (int)num_cells, field_name);
     }
 
     // put out fields
@@ -373,7 +375,7 @@ int main (int argc, char *argv[]) {
             field_name, 1024, "test_%s_%s_%s",
             test_func_names[i], component_names[j], interpolation_names[k]);
           vtk_write_cell_scalars_double(
-            vtk_file, in_data, num_cells, field_name);
+            vtk_file, in_data, (int)num_cells, field_name);
         }
       }
     }

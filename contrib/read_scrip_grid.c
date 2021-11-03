@@ -232,7 +232,7 @@ void read_scrip_mask_information(
 void read_scrip_grid_information(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value,
-  int * num_vertices_, int * num_cells_, int ** num_vertices_per_cell,
+  size_t * num_vertices, size_t * num_cells, int ** num_vertices_per_cell,
   double ** x_vertices, double ** y_vertices,
   double ** x_cells, double ** y_cells,
   int ** cell_to_vertex, int ** cell_core_mask) {
@@ -245,34 +245,29 @@ void read_scrip_grid_information(
   for (size_t i = 0; i < cell_mask_size; ++i)
     cell_mask[i] = cell_mask[i] == valid_mask_value;
 
-  size_t num_vertices;
-  size_t num_cells;
-
   read_scrip_basic_grid_information(
     grid_filename, grid_name, cell_mask_size, cell_mask,
-    &num_vertices, &num_cells, num_vertices_per_cell, cell_to_vertex,
+    num_vertices, num_cells, num_vertices_per_cell, cell_to_vertex,
     x_vertices, y_vertices, x_cells, y_cells);
 
-  for (size_t i = 0; i < num_vertices; ++i) {
+  for (size_t i = 0; i < *num_vertices; ++i) {
     (*x_vertices)[i] *= YAC_RAD;
     (*y_vertices)[i] *= YAC_RAD;
   }
-  for (size_t i = 0; i < num_cells; ++i) {
+  for (size_t i = 0; i < *num_cells; ++i) {
     (*x_cells)[i] *= YAC_RAD;
     (*y_cells)[i] *= YAC_RAD;
   }
 
-  if (num_vertices > INT_MAX)
+  if (*num_vertices > INT_MAX)
     yac_internal_abort_message(
       "ERROR(read_scrip_grid_information): too man vertices in grid",
       __FILE__, __LINE__);
-  if (num_cells > INT_MAX)
+  if (*num_cells > INT_MAX)
     yac_internal_abort_message(
       "ERROR(read_scrip_grid_information): too man cells in grid",
       __FILE__, __LINE__);
 
-  *num_vertices_ = (int)num_vertices;
-  *num_cells_ = (int)num_cells;
   *cell_core_mask = cell_mask;
 }
 
@@ -280,33 +275,28 @@ struct basic_grid_data read_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value) {
 
-  size_t cell_mask_size;
-  int * cell_mask;
-  read_scrip_mask_information(
-    mask_filename, grid_name, &cell_mask_size, &cell_mask);
-
-  for (size_t i = 0; i < cell_mask_size; ++i)
-    cell_mask[i] = cell_mask[i] == valid_mask_value;
-
   size_t num_vertices;
   size_t num_cells;
-  int * num_vertices_per_cell = NULL;
-  int * cell_to_vertex = NULL;
 
-  double * x_vertices = NULL;
-  double * y_vertices = NULL;
-  double * x_cells = NULL;
-  double * y_cells = NULL;
+  int * num_vertices_per_cell;
+  double * x_vertices;
+  double * y_vertices;
+  double * x_cells;
+  double * y_cells;
+  int * cell_to_vertex;
+  int * cell_core_mask;
 
-  read_scrip_basic_grid_information(
-    grid_filename, grid_name, cell_mask_size, cell_mask,
-    &num_vertices, &num_cells, &num_vertices_per_cell, &cell_to_vertex,
-    &x_vertices, &y_vertices, &x_cells, &y_cells);
+  read_scrip_grid_information(
+    grid_filename, mask_filename, grid_name, valid_mask_value,
+    &num_vertices, &num_cells, &num_vertices_per_cell,
+    &x_vertices, &y_vertices, &x_cells, &y_cells,
+    &cell_to_vertex, &cell_core_mask);
 
   struct basic_grid_data grid_data =
-    yac_generate_basic_grid_data_unstruct_deg(
+    yac_generate_basic_grid_data_unstruct(
       num_vertices, num_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);
+
   free(num_vertices_per_cell);
   free(x_vertices);
   free(y_vertices);
@@ -315,7 +305,7 @@ struct basic_grid_data read_scrip_grid(
   free(y_cells);
 
   free(grid_data.core_cell_mask);
-  grid_data.core_cell_mask = cell_mask;
+  grid_data.core_cell_mask = cell_core_mask;
 
   return grid_data;
 }
