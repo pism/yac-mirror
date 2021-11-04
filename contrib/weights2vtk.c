@@ -62,6 +62,17 @@
 
 #define YAC_WEIGHT_FILE_VERSION_1_0_STRING "yac weight file 1.0"
 
+#define CHECK_ERROR(test, err_string) \
+  if (test) { \
+    fputs(err_string, stderr); \
+    exit(EXIT_FAILURE); \
+  }
+#define CHECK_ERROR_ARG(test, err_string_fmt, x) \
+  if (test) { \
+    fprintf(stderr, err_string_fmt, x); \
+    exit(EXIT_FAILURE); \
+  }
+
 /** \example test_weights2vtk.c
  * A test for weights2vtk utility program.
  */
@@ -128,10 +139,10 @@ int main(int argc, char ** argv) {
   //-----------------
   // read weight file
   //-----------------
-  if (!file_exists(weight_filename)) {
-    fprintf(stderr, "File %s does not exist.\n", weight_filename);
-    return EXIT_FAILURE;
-  }
+  CHECK_ERROR_ARG(
+    !file_exists(weight_filename), "File %s does not exist.\n",
+    weight_filename);
+
   struct link_data * links;
   unsigned num_links, max_src_idx, max_tgt_idx;
   enum yac_location * src_locations;
@@ -140,11 +151,9 @@ int main(int argc, char ** argv) {
                  tgt_grid_config.address_offset, &links, &num_links,
                  &src_locations, &tgt_location, &max_src_idx, &max_tgt_idx);
 
-  if ((max_src_idx >= src_grid.num_cells) ||
-      (max_tgt_idx >= tgt_grid.num_cells)) {
-    fputs("weight file does not match with source and target grid\n", stderr);
-    exit(EXIT_FAILURE);
-  }
+  CHECK_ERROR(
+    (max_src_idx >= src_grid.num_cells) || (max_tgt_idx >= tgt_grid.num_cells),
+    "weight file does not match with source and target grid\n");
 
   //---------------
   // write vtk file
@@ -165,7 +174,7 @@ int main(int argc, char ** argv) {
   return EXIT_SUCCESS;
 }
 
-int file_exists(const char * filename) {
+static int file_exists(const char * filename) {
 
    FILE * file = fopen(filename, "r");
 
@@ -182,36 +191,30 @@ void read_link_data(char const * weight_filename, int src_address_offset,
                     enum yac_location * tgt_location, unsigned * max_src_idx,
                     unsigned * max_tgt_idx) {
 
-  int ncid, status, dimid, var_id;
-  status = nc_open(weight_filename, NC_NOWRITE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  int ncid, dimid, var_id;
+  handle_error(nc_open(weight_filename, NC_NOWRITE, &ncid));
 
   // global attributes
   size_t version_len;
   char * version;
-  status = nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len));
   version = xmalloc(version_len + 1);
   version[version_len] = '\0';
-  status = nc_get_att_text(ncid, NC_GLOBAL, "version", version);
-  if (status != NC_NOERR) handle_error(status);
-  if ((strlen(YAC_WEIGHT_FILE_VERSION_1_0_STRING) != version_len) ||
-      strncmp(version, YAC_WEIGHT_FILE_VERSION_1_0_STRING, version_len)) {
-    yac_internal_abort_message(
-      "ERROR(read_link_data): version string from weight file is not \""
-      YAC_WEIGHT_FILE_VERSION_1_0_STRING "\"\n", __FILE__, __LINE__);
-  }
+  handle_error(nc_get_att_text(ncid, NC_GLOBAL, "version", version));
+  CHECK_ERROR(
+    (strlen(YAC_WEIGHT_FILE_VERSION_1_0_STRING) != version_len) ||
+    strncmp(version, YAC_WEIGHT_FILE_VERSION_1_0_STRING, version_len),
+    "ERROR(read_link_data): version string from weight file is not \""
+    YAC_WEIGHT_FILE_VERSION_1_0_STRING "\"\n");
   free(version);
 
   size_t str_link_len;
   char * str_link;
   var_id = NC_GLOBAL;
-  status = nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len));
   str_link = xmalloc(str_link_len + 1);
   str_link[str_link_len] = '\0';
-  status = nc_get_att_text(ncid, var_id, "contains_links", str_link);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_get_att_text(ncid, var_id, "contains_links", str_link));
 
   unsigned contains_links = 0;
   if ((strlen("TRUE") == str_link_len) &&
@@ -219,11 +222,11 @@ void read_link_data(char const * weight_filename, int src_address_offset,
 
     contains_links = 1;
 
-  } else if ((strlen("FALSE") != str_link_len) ||
-             strncmp("FALSE", str_link, str_link_len))
-    yac_internal_abort_message("ERROR(read_link_data): invalid global "
-                               "attribute contains_links", __FILE__,
-                               __LINE__);
+  } else
+    CHECK_ERROR(
+      (strlen("FALSE") != str_link_len) ||
+      strncmp("FALSE", str_link, str_link_len),
+      "ERROR(read_link_data): invalid global attribute contains_links");
   free(str_link);
 
   if (!contains_links) {
@@ -236,51 +239,38 @@ void read_link_data(char const * weight_filename, int src_address_offset,
   }
 
   size_t num_wgts = 0;
-  status = nc_inq_dimid(ncid, "num_wgts", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_wgts);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_wgts != 1)
-      yac_internal_abort_message("ERROR(read_link_data): YAC only supports "
-                                 "num_wgts == 1\n", __FILE__, __LINE__);
+  handle_error(nc_inq_dimid(ncid, "num_wgts", &dimid));
+  handle_error(nc_inq_dimlen(ncid, dimid, &num_wgts));
+  CHECK_ERROR(
+    num_wgts != 1, "ERROR(read_link_data): YAC only supports num_wgts == 1\n");
 
   // get number of links from file
   size_t num_links_in_file = 0;
-  status = nc_inq_dimid(ncid, "num_links", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_links_in_file);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_links_in_file == 0)
-      yac_internal_abort_message("ERROR(read_link_data): no links defined",
-                                 __FILE__, __LINE__);
+  handle_error(nc_inq_dimid(ncid, "num_links", &dimid));
+  handle_error(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
+  CHECK_ERROR(
+    num_links_in_file == 0, "ERROR(read_link_data): no links defined\n");
   *num_links = num_links_in_file;
   *links = xmalloc(num_links_in_file * sizeof(**links));
 
   // get number of pointsets
   size_t num_pointsets = 0;
-  status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_pointsets);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_pointsets == 0)
-      yac_internal_abort_message("ERROR(read_link_data): no point sets in file\n",
-                                 __FILE__, __LINE__);
+  handle_error(nc_inq_dimid(ncid, "num_src_fields", &dimid));
+  handle_error(nc_inq_dimlen(ncid, dimid, &num_pointsets));
+  CHECK_ERROR(
+    num_pointsets == 0, "ERROR(read_link_data): no point sets in file\n");
 
   // get max location string length from file
   size_t max_loc_str_len;
-  status = nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &max_loc_str_len);
-  if (status != NC_NOERR) handle_error(status);
-  if (max_loc_str_len != YAC_MAX_LOC_STR_LEN)
-      yac_internal_abort_message("ERROR(read_link_data): wrong max location "
-                                 "string length in weight file", __FILE__,
-                                 __LINE__);
+  handle_error(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
+  handle_error(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
+  CHECK_ERROR(
+    max_loc_str_len != YAC_MAX_LOC_STR_LEN,
+    "ERROR(read_link_data): wrong max location string length in weight file\n");
 
   // get source locations
   *src_locations = xmalloc(num_pointsets * sizeof(**src_locations));
-  status = nc_inq_varid(ncid, "src_locations", &var_id);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_varid(ncid, "src_locations", &var_id));
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
 
@@ -289,28 +279,24 @@ void read_link_data(char const * weight_filename, int src_address_offset,
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, YAC_MAX_LOC_STR_LEN};
 
-    status = nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str);
-    if (status != NC_NOERR) handle_error(status);
+    handle_error(nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str));
 
     (*src_locations)[i] = yac_str2loc(loc_str);
   }
 
   // get target location
-  status = nc_inq_varid(ncid, "dst_location", &var_id);
+  handle_error(nc_inq_varid(ncid, "dst_location", &var_id));
   {
     char loc_str[YAC_MAX_LOC_STR_LEN];
-    status = nc_get_var_text(ncid, var_id, loc_str);
-    if (status != NC_NOERR) handle_error(status);
+    handle_error(nc_get_var_text(ncid, var_id, loc_str));
     *tgt_location = yac_str2loc(loc_str);
   }
 
   // get number of links per pointset
   unsigned * num_links_per_pointset =
     xmalloc(num_pointsets * sizeof(*num_links_per_pointset));
-  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_uint(ncid, var_id, num_links_per_pointset);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_varid(ncid, "num_links_per_src_field", &var_id));
+  handle_error(nc_get_var_uint(ncid, var_id, num_links_per_pointset));
 
   for (unsigned points_idx = 0, link_idx = 0; points_idx < num_pointsets;
        ++points_idx)
@@ -321,46 +307,36 @@ void read_link_data(char const * weight_filename, int src_address_offset,
 
   // get links
   int * address = xmalloc(num_links_in_file * sizeof(*address));
-  status = nc_inq_varid(ncid, "src_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, address);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_varid(ncid, "src_address", &var_id));
+  handle_error(nc_get_var_int(ncid, var_id, address));
   *max_src_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
     int idx = address[i] + src_address_offset;
-    if (idx < 0) {
-      fprintf(stderr, "invalid src index (%d)\n", idx);
-      exit(EXIT_FAILURE);
-    } else if ((unsigned)idx > *max_src_idx) *max_src_idx = (unsigned)idx;
+    CHECK_ERROR_ARG(
+      idx < 0, "ERROR(read_link_data): invalid src index (%d)\n", idx);
+    if ((unsigned)idx > *max_src_idx) *max_src_idx = (unsigned)idx;
     (*links)[i].src_idx = (unsigned)idx;
   }
 
-  status = nc_inq_varid(ncid, "dst_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, address);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_varid(ncid, "dst_address", &var_id));
+  handle_error(nc_get_var_int(ncid, var_id, address));
   *max_tgt_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
     int idx = address[i] + tgt_address_offset;
-    if (idx < 0) {
-      fprintf(stderr, "invalid tgt index (%d)\n", idx);
-      exit(EXIT_FAILURE);
-    } else if ((unsigned)idx > *max_tgt_idx) *max_tgt_idx = (unsigned)idx;
+    CHECK_ERROR_ARG(idx < 0, "invalid tgt index (%d)\n", idx);
+    if ((unsigned)idx > *max_tgt_idx) *max_tgt_idx = (unsigned)idx;
     (*links)[i].tgt_idx = (unsigned)idx;
   }
   free(address);
 
   double * weights = xmalloc(num_links_in_file * sizeof(*weights));
-  status = nc_inq_varid(ncid, "remap_matrix", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_double(ncid, var_id, weights);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_varid(ncid, "remap_matrix", &var_id));
+  handle_error(nc_get_var_double(ncid, var_id, weights));
   for (size_t i = 0; i < num_links_in_file; ++i)
     (*links)[i].weight = weights[i];
   free(weights);
 
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_close(ncid));
 }
 
 static void get_cell_middle_point(
@@ -412,9 +388,8 @@ static void get_point_coordinates(
       get_edge_middle_point(grid, point_index, point);
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(get_point_coordinates): unsupported point location",
-        __FILE__, __LINE__);
+      CHECK_ERROR(
+        1, "ERROR(get_point_coordinates): unsupported point location");
   };
 }
 
@@ -677,10 +652,8 @@ void parse_arguments(int argc, char ** argv,
       struct grid_config * grid_config =
         (opt == 'S')?src_grid_config:tgt_grid_config;
 
-      if (strlen(optarg) > 1) {
-        fprintf(stderr, "invalid grid type for argument %c\n", (char)opt);
-        exit(EXIT_FAILURE);
-      }
+      CHECK_ERROR_ARG(
+        strlen(optarg) > 1, "invalid grid type for argument %c\n", (char)opt);
 
       switch (optarg[0]) {
         case 'c':
@@ -753,24 +726,18 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
     case CUBE:
       return generate_cubed_sphere_grid(grid_config.config.cube.n);
     case CURVE:
-      if (!file_exists(grid_config.config.curve.filename)) {
-        fprintf(stderr, "File %s does not exist.\n",
-                grid_config.config.curve.filename);
-        exit(EXIT_FAILURE);
-      }
+      CHECK_ERROR_ARG(
+        !file_exists(grid_config.config.curve.filename),
+        "File %s does not exist.\n", grid_config.config.curve.filename);
       return read_mpiom_grid((char*)(grid_config.config.curve.filename));
     case UNSTRUCT:
-      if (!file_exists(grid_config.config.unstruct.filename)) {
-        fprintf(stderr, "File %s does not exist.\n",
-                grid_config.config.unstruct.filename);
-        exit(EXIT_FAILURE);
-      }
+      CHECK_ERROR_ARG(
+        !file_exists(grid_config.config.unstruct.filename),
+        "File %s does not exist.\n", grid_config.config.unstruct.filename);
       return read_icon_grid((char*)(grid_config.config.unstruct.filename));
     default: {
       struct basic_grid_data dummy;
-      yac_internal_abort_message(
-        "ERROR(create_grid): invalid grid configuration",
-        __FILE__, __LINE__);
+      CHECK_ERROR(1, "ERROR(create_grid): invalid grid configuration\n");
       memset(&dummy, 0, sizeof(dummy));
       return dummy;
     }
