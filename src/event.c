@@ -89,6 +89,23 @@ struct event * yac_event_new () {
 
 /* ---------------------------------------------------------------------- */
 
+static char * getPTStringFromISO(void * time, char* PTstr) {
+  UNUSED(PTstr);
+  return (char*)time;
+}
+static char * getPTStringFromMS_(void * time, char* PTstr) {
+  return getPTStringFromMS((int64_t)*(int*)time, PTstr);
+}
+static char * getPTStringFromSeconds_(void * time, char* PTstr) {
+  return getPTStringFromSeconds((int64_t)*(int*)time, PTstr);
+}
+static char * getPTStringFromMinutes_(void * time, char* PTstr) {
+  return getPTStringFromMinutes((int64_t)*(int*)time, PTstr);
+}
+static char * getPTStringFromHours_(void * time, char* PTstr) {
+  return getPTStringFromHours((int64_t)*(int*)time, PTstr);
+}
+
 void yac_event_add ( struct event * event,
                      void *delta_model_time,
                      void *delta_coupling_time,
@@ -100,10 +117,9 @@ void yac_event_add ( struct event * event,
 
   /* check for free event handles is the existing list */
 
-  if ( event->is_set != 0 ) {
-    printf ("event_add: Event is not initialised or event_add has\n");
-    printf ("           already been called for this event.\n");
-  }
+  if ( event->is_set != 0 )
+    fputs("event_add: Event is not initialised or event_add has\n"
+          "           already been called for this event.\n", stderr);
 
   /* set the event triggering parameters */
 
@@ -115,111 +131,42 @@ void yac_event_add ( struct event * event,
 
   /* create dummy_event */
 
-  event->dummy_time_step = newTimeDelta ( getPTStringFromMS ( 0, PTstring ) );
+  event->dummy_time_step = newTimeDelta(getPTStringFromMS(0, PTstring));
 
   /* model time step and coupling time step need to be converted */
 
-  int *delta_model_time_intPtr = (int *) delta_model_time;
-  int *delta_coupling_time_intPtr = (int *) delta_coupling_time;
-
+  char * (*getPTString)(void * time, char * PTstr);
   switch (time_unit) {
 
-  case (C_MILLISECOND):
-   {
-     event->model_time_step =
-       newTimeDelta (
-         getPTStringFromMS ( (long int) *delta_model_time_intPtr, PTstring ) );
-     if ( event->model_time_step == NULL )
+    case (C_MILLISECOND):
+      getPTString = getPTStringFromMS_;
+      break;
+    case (C_SECOND):
+      getPTString = getPTStringFromSeconds_;
+      break;
+    case (C_MINUTE):
+      getPTString = getPTStringFromMinutes_;
+      break;
+    case (C_HOUR):
+      getPTString = getPTStringFromHours_;
+      break;
+    case (C_ISO_FORMAT):
+      getPTString = getPTStringFromISO;
+      break;
+    default:
        yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step =
-      newTimeDelta (
-        getPTStringFromMS (
-          (long int) *delta_coupling_time_intPtr, PTstring ) );
-     if ( event->coupling_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     break;
-   }
-
-  case (C_SECOND):
-   {
-     event->model_time_step =
-       newTimeDelta (
-         getPTStringFromSeconds (
-           (long int) *delta_model_time_intPtr, PTstring ) );
-     if ( event->model_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step =
-       newTimeDelta (
-         getPTStringFromSeconds (
-           (long int) *delta_coupling_time_intPtr, PTstring ) );
-     if ( event->coupling_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     break;
-   }
-
-  case (C_MINUTE):
-   {
-     event->model_time_step =
-       newTimeDelta (
-         getPTStringFromMinutes (
-           (long int) *delta_model_time_intPtr, PTstring ) );
-     if ( event->model_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step =
-       newTimeDelta (
-         getPTStringFromMinutes (
-           (long int) *delta_coupling_time_intPtr, PTstring ) );
-     if ( event->coupling_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     break;
-   }
-
-  case (C_HOUR):
-   {
-     event->model_time_step =
-       newTimeDelta (
-         getPTStringFromHours (
-           (long int) *delta_model_time_intPtr, PTstring ) );
-     if ( event->model_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step =
-       newTimeDelta (
-         getPTStringFromHours (
-           (long int) *delta_coupling_time_intPtr, PTstring ) );
-     if ( event->coupling_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     break;
-   }
-
-  case (C_ISO_FORMAT):
-   {
-     event->model_time_step =
-       newTimeDelta ( (char*) delta_model_time );
-     if ( event->model_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step =
-       newTimeDelta ( (char *) delta_coupling_time );
-     if ( event->coupling_time_step == NULL )
-       yac_internal_abort_message (
-         "ERROR in event definition", __FILE__, __LINE__ );
-     break;
-   }
-
-  default:
-     yac_internal_abort_message (
-       "ERROR in event definition: unsupported time unit",
-       __FILE__, __LINE__ );
-
+         "ERROR in event definition: unsupported time unit",
+         __FILE__, __LINE__ );
   };
+
+  if ((((event->model_time_step =
+           newTimeDelta(
+             getPTString(delta_model_time, PTstring)))) == NULL) ||
+       ((event->coupling_time_step =
+           newTimeDelta(
+             getPTString(delta_coupling_time, PTstring)))) == NULL)
+    yac_internal_abort_message (
+      "ERROR in event definition", __FILE__, __LINE__ );
 
   // if the model time step and the coupling time step are identical, a time
   // operation does not make sense
@@ -298,14 +245,13 @@ void yac_event_add ( struct event * event,
 
 void yac_event_update ( struct event * event ) {
 
-   if ( event->is_set == 0 ) {
-      printf ("event_update: Event is initialised, but not filled with data.\n");
-      printf ("event_update: Call event_add prior to event_update.\n");
-   }
+  if ( event->is_set == 0 )
+    fputs("event_update: Event is initialised, but not filled with data.\n"
+          "event_update: Call event_add prior to event_update.\n", stderr);
 
-   event->currentdate =
-     addTimeDeltaToDateTime (
-       event->currentdate, event->model_time_step, event->currentdate );
+  event->currentdate =
+    addTimeDeltaToDateTime(
+      event->currentdate, event->model_time_step, event->currentdate);
 }
 
 /* ---------------------------------------------------------------------- */
