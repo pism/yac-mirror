@@ -340,6 +340,10 @@ check_warning_doxy:
   variables:
     AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
     OUTPUT_FILE: doxy.err
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: always
+    - when: never
   needs:
     - gen_doxy_html
 
