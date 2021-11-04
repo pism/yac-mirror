@@ -154,7 +154,7 @@ static void dummy_atmosphere () {
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 
-  printf (" %s rank %d : local size %d \n", comp_name, rank, size );
+  // printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
   buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
@@ -415,7 +415,7 @@ static void dummy_ocean () {
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 
-  printf (" %s rank %d : local size %d \n", comp_name, rank, size );
+  // printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
   buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
@@ -628,7 +628,7 @@ static void dummy_io () {
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
 
-  printf (" %s rank %d : local size %d \n", comp_name, rank, size );
+  // printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   // An empty search call to mark the end of the definition phase
 

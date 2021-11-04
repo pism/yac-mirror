@@ -182,7 +182,7 @@ SUBROUTINE dummy_atmosphere ( )
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
 
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
+  ! WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   ALLOCATE(buffer_lon(nbr_vertices))
   ALLOCATE(buffer_lat(nbr_vertices))
@@ -393,10 +393,14 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,2) = 10.2_wp
 
   CALL yac_fput ( field_id(1), nbr_cells, 2, buffer(1:nbr_cells,1:2), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUX 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
-  IF ( info > 0 ) WRITE ( 6 , * ) &
-                       "atmosphere CPL TAUX 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
+  ! IF ( info > 0 ) &
+  !   WRITE ( 6 , * ) "atmosphere CPL TAUX 1", &
+  !                   MINVAL(buffer(1:nbr_cells,1:1)), &
+  !                   MAXVAL(buffer(1:nbr_cells,1:1))
+  ! IF ( info > 0 ) &
+  !   WRITE ( 6 , * ) "atmosphere CPL TAUX 2", &
+  !                   MINVAL(buffer(1:nbr_cells,2:2)), &
+  !                   MAXVAL(buffer(1:nbr_cells,2:2))
 
 
   ! zonal  wind stress
@@ -404,10 +408,14 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,2) = 20.2_wp
 
   CALL yac_fput ( field_id(2), nbr_cells, 2, buffer(1:nbr_cells,1:2), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUY 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUY 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
+  ! IF ( info > 0 ) &
+  !   WRITE ( 6 , * ) "atmosphere CPL TAUY 1", &
+  !                   MINVAL(buffer(1:nbr_cells,1:1)), &
+  !                   MAXVAL(buffer(1:nbr_cells,1:1))
+  ! IF ( info > 0 ) &
+  !   WRITE ( 6 , * ) "atmosphere CPL TAUY 2", &
+  !                   MINVAL(buffer(1:nbr_cells,2:2)), &
+  !                   MAXVAL(buffer(1:nbr_cells,2:2))
 
   ! surface fresh water flux
   buffer(:,1) = 30.1_wp
@@ -524,7 +532,7 @@ SUBROUTINE dummy_ocean ( )
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
 
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
+  ! WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   ALLOCATE(buffer_lon(nbr_vertices))
   ALLOCATE(buffer_lat(nbr_vertices))
@@ -754,7 +762,7 @@ SUBROUTINE dummy_io ( )
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
 
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
+  ! WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   CALL yac_fsearch ( ierror )
 
