@@ -2840,10 +2840,8 @@ static void yac_interp_weight_stencils_delete(
 
 static int compare_double(void const * a, void const * b) {
 
-  double const * a_ = (double const *)a;
-  double const * b_ = (double const *)b;
-
-  return (a_ > b_) - (a_ < b_);
+  return (*(double const *)a > *(double const *)b) -
+         (*(double const *)a < *(double const *)b);
 }
 
 /**
@@ -3023,10 +3021,23 @@ static void create_weight_file(
 
 static int compare_interp_weight_stencil(const void * a, const void * b) {
 
-  int ret = (((struct interp_weight_stencil *)b)->type == FIXED) -
-            (((struct interp_weight_stencil *)a)->type == FIXED);
+  int a_is_fixed = (((struct interp_weight_stencil *)a)->type == FIXED);
+  int b_is_fixed = (((struct interp_weight_stencil *)b)->type == FIXED);
+  int ret = b_is_fixed - a_is_fixed;
 
   if (ret) return ret;
+
+  // if both are fixed stencils
+  if (a_is_fixed) {
+
+    double fixed_value_a =
+      ((struct interp_weight_stencil *)a)->data.fixed.value;
+    double fixed_value_b =
+      ((struct interp_weight_stencil *)b)->data.fixed.value;
+    ret = (fixed_value_a > fixed_value_b) -
+          (fixed_value_a < fixed_value_b);
+    if (ret) return ret;
+  }
 
   return (((struct interp_weight_stencil *)a)->tgt.global_id >
           ((struct interp_weight_stencil *)b)->tgt.global_id) -
@@ -3204,7 +3215,7 @@ static void stencil_get_counts(
   for (size_t i = 0; i < stencil_count; ++i) {
     if (stencils[i].type == FIXED) {
       double curr_fixed_value = stencils[i].data.fixed.value;
-      for (size_t j = 0; j < num_fixed_values; ++i) {
+      for (size_t j = 0; j < num_fixed_values; ++j) {
         if (curr_fixed_value == fixed_values[j]) {
           num_tgt_per_fixed_value[j]++;
           break;
@@ -3402,7 +3413,8 @@ void yac_interp_weights_write_to_file(
     return;
   }
 
-  // sort the stencils first by type (fixed first) and second by tgt id
+  // sort the stencils first by type (fixed first; fixed stencils are sorted
+  // by their fixed value) and second by tgt id
   qsort(io_stencils, io_stencil_count, sizeof(*io_stencils),
         compare_interp_weight_stencil);
 

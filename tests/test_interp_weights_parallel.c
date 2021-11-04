@@ -68,6 +68,11 @@ enum weight_type {
 static void get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
+static int check_fixed_results(
+  struct basic_grid_data * grid, int is_src,
+  struct interp_weights * weights,
+  enum interp_weights_reorder_type reorder_type,
+  double * field_data);
 static int check_direct_results(
   struct basic_grid_data * grid, int is_src, struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
@@ -412,54 +417,42 @@ int main(void) {
       free(tgt_points);
     }
 
-    for (size_t i = 0; i < reorder_type_count; ++i) {
+    double * field_data =
+      xmalloc(grid_data.num_cells * sizeof(*field_data));
 
-      struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+    for (size_t reorder_type = 0; reorder_type < reorder_type_count;
+         ++reorder_type)
+      if (check_fixed_results(
+            &grid_data, is_src, weights,
+            reorder_types[reorder_type], field_data))
+        PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
+                "invalid interpolation result");
 
-      double * field_data =
-        xmalloc(grid_data.num_cells * sizeof(*field_data));
-      if (is_src)
-        for (size_t j = 0; j < grid_data.num_cells; ++j)
-          field_data[j] = (double)1;
-      else
-        for (size_t j = 0; j < grid_data.num_cells; ++j)
-          field_data[j] = (double)-3;
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_fixed.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
 
-      double ** src_fields, * tgt_field;
-      if (is_src) {
-        src_fields = &field_data;
-        tgt_field = NULL;
-      } else {
-        src_fields = NULL;
-        tgt_field = field_data;
-      }
+      // read weights
+      struct interp_method * method_stack[2] = {
+        yac_interp_method_file_new(
+          weight_file_name, -1, "src_grid", "dst_grid"), NULL};
+      struct interp_weights * weights_from_file =
+        yac_interp_method_do_search(method_stack, interp_grid);
+      yac_interp_method_delete(method_stack);
 
-      yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
-
-      if (!is_src) {
-        for (size_t j = 0; j < grid_data.num_cells; ++j) {
-          if (grid_data.core_cell_mask[j]) {
-            if (grid_data.cell_ids[j] & 1) {
-              if (tgt_field[j] != -1.0)
-                PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
-                        "invalid interpolation result");
-            } else {
-              if (tgt_field[j] != -2.0)
-                PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
-                        "invalid interpolation result");
-            }
-          } else {
-            if (tgt_field[j] != -3.0)
-              PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
-                      "invalid interpolation result");
-          }
-        }
-      }
-
-      free(field_data);
-      yac_interpolation_delete(interpolation);
+      if (check_fixed_results(
+            &grid_data, is_src, weights_from_file, MAPPING_ON_SRC, field_data))
+        PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
+                "invalid interpolation result (read from file)");
+      if (comm_rank == 0) unlink(weight_file_name);
+      yac_interp_weights_delete(weights_from_file);
     }
+
+    free(field_data);
 
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
@@ -714,6 +707,53 @@ int main(void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
+}
+
+static int check_fixed_results(
+  struct basic_grid_data * grid, int is_src,
+  struct interp_weights * weights,
+  enum interp_weights_reorder_type reorder_type,
+  double * field_data) {
+
+  int err_count = 0;
+
+  struct interpolation * interpolation =
+    yac_interp_weights_get_interpolation(weights, reorder_type, 1);
+
+  if (is_src)
+    for (size_t j = 0; j < grid->num_cells; ++j)
+      field_data[j] = (double)1;
+  else
+    for (size_t j = 0; j < grid->num_cells; ++j)
+      field_data[j] = (double)-3;
+
+  double ** src_fields, * tgt_field;
+  if (is_src) {
+    src_fields = &field_data;
+    tgt_field = NULL;
+  } else {
+    src_fields = NULL;
+    tgt_field = field_data;
+  }
+
+  yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+  if (!is_src) {
+    for (size_t j = 0; j < grid->num_cells; ++j) {
+      if (grid->core_cell_mask[j]) {
+        if (grid->cell_ids[j] & 1) {
+          if (tgt_field[j] != -1.0) ++err_count;
+        } else {
+          if (tgt_field[j] != -2.0) ++err_count;
+        }
+      } else {
+        if (tgt_field[j] != -3.0) ++err_count;
+      }
+    }
+  }
+  yac_interpolation_delete(interpolation);
+
+  return err_count;
 }
 
 static int check_direct_results(
