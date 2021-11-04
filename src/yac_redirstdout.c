@@ -60,6 +60,16 @@
 #include "yac_interface.h"
 #include "utils.h"
 
+/**
+ * \example test_yac_redirstdout_c.c
+ * This contains an example on how to use \ref yac_redirstdout.
+ */
+
+/**
+ * \example test_yac_redirstdout.f90
+ * This contains an example on how to use \ref yac_redirstdout.
+ */
+
 void yac_redirstdout(const char *filestem, int lenstr,
                      int parallel, int my_pe,
                      int npes) {

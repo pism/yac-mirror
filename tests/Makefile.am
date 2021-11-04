@@ -71,6 +71,7 @@ test_SCRIPTS_ =                                        \
         test_read_icon_parallel.sh                     \
         test_read_mpiom.sh                             \
         test_read_scrip.sh                             \
+        test_redirstdout.sh                            \
         test_restart.sh                                \
         test_restart2.sh                               \
         test_version.sh                                \
@@ -105,6 +106,8 @@ check_PROGRAMS +=                      \
         test_instance_parallel4.x      \
         test_dummy_coupling.x          \
         test_dummy_coupling_c.x        \
+        test_redirstdout.x             \
+        test_redirstdout_c.x           \
         test_restart2.x
 
 if TEST_NETCDF
@@ -183,6 +186,7 @@ test_dummy_coupling.$(OBJEXT)  \
 test_dummy_coupling3.$(OBJEXT) \
 test_init_final.$(OBJEXT)      \
 test_init_comm_final.$(OBJEXT) \
+test_redirstdout.$(OBJEXT)     \
 test_version.$(OBJEXT) : $(utest_mod) test_macros.inc
 
 test_angle_x_SOURCES = test_angle.c tests.c
@@ -237,6 +241,11 @@ test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.in
 
 test_dummy_coupling3_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_x_SOURCES = test_dummy_coupling3.f90 utest.f90 test_macros.inc
+
+test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
+
+test_redirstdout_x_LDADD = $(FCLDADD)
+test_redirstdout_x_SOURCES = test_redirstdout.f90 utest.f90 test_macros.inc
 
 test_restart_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart_x_SOURCES = test_restart.c tests.c test_common.c test_common.h
