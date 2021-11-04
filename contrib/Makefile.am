@@ -18,8 +18,6 @@ libgridio_a_SOURCES =           \
         grid2vtk.h              \
         read_cube_csv_grid.c    \
         read_cube_csv_grid.h    \
-        read_fortran_data.c     \
-        read_fortran_data.h     \
         test_function.c         \
         test_function.h         \
         vtk_output.c            \
@@ -31,8 +29,6 @@ libgridio_a_SOURCES +=          \
         read_grid.h             \
         read_fesom_grid.c       \
         read_fesom_grid.h       \
-        read_icon_data.c        \
-        read_icon_data.h        \
         read_icon_grid.c        \
         read_icon_grid.h        \
         read_mpiom_grid.c       \
