@@ -349,12 +349,12 @@ static void read_weight_file(
     handle_error(nc_inq_varid(ncid, "num_links_per_src_field", &var_id));
     handle_error(nc_get_var_uint(ncid, var_id, num_links_per_src_field));
 
-    size_t local_size =
-      ((num_links_in_file + (size_t)num_io_procs) - 1) / (size_t)num_io_procs;
-
-    size_t offset = MIN(local_size * (size_t)io_idx, num_links_in_file);
+    size_t offset =
+      (size_t)(((long long)io_idx * (long long)num_links_in_file) /
+               (long long)num_io_procs);
     size_t count =
-      MAX(MIN(local_size, num_links_in_file - local_size * (size_t)io_idx), 0);
+      (size_t)(((long long)(io_idx + 1) * (long long)num_links_in_file) /
+               (long long)num_io_procs) - offset;
 
     *num_links = count;
 
@@ -449,12 +449,12 @@ static void read_weight_file(
     handle_error(nc_inq_dimid(ncid, "num_fixed_dst", &dimid));
     handle_error(nc_inq_dimlen(ncid, dimid, &num_fixed_tgt));
 
-    size_t local_size =
-      ((num_fixed_tgt + (size_t)num_io_procs) - 1) / (size_t)num_io_procs;
-
-    size_t offset = MIN(local_size * (size_t)io_idx, num_fixed_tgt);
+    size_t offset =
+      (size_t)(((long long)io_idx * (long long)num_fixed_tgt) /
+               (long long)num_io_procs);
     size_t count =
-      MAX(MIN(local_size, num_fixed_tgt - local_size * (size_t)io_idx), 0);
+      (size_t)(((long long)(io_idx + 1) * (long long)num_fixed_tgt) /
+               (long long)num_io_procs) - offset;
 
     *fixed = xmalloc(num_fixed_values * sizeof(**fixed));
     *num_fixed = num_fixed_values;
@@ -473,7 +473,8 @@ static void read_weight_file(
     handle_error(nc_get_var_double(ncid, var_id, fixed_values));
 
     handle_error(nc_inq_varid(ncid, "dst_address_fixed", &var_id));
-    handle_error(nc_get_var_int(ncid, var_id, global_tgt_indices));
+    handle_error(
+      nc_get_vara_int(ncid, var_id, &offset, &count, global_tgt_indices));
 
     if (count > 0) {
       void * tgt_global_id_buffer = xmalloc(count * sizeof(*((*fixed)->tgt)));
@@ -487,7 +488,7 @@ static void read_weight_file(
           (size_t)num_tgt_indices_per_fixed_value[fixed_value_idx];
         (*fixed)[fixed_value_idx].value = fixed_values[fixed_value_idx];
         (*fixed)[fixed_value_idx].num_tgt = 0;
-        (*fixed)[fixed_value_idx].tgt = NULL;
+        (*fixed)[fixed_value_idx].tgt = tgt_global_id_buffer;
         ++fixed_value_idx;
       };
       if (fixed_value_idx >= num_fixed_values)
@@ -511,6 +512,11 @@ static void read_weight_file(
         for (size_t i = 0; i < curr_tgt_count; ++fixed_value_offset, ++k, ++i)
           (*fixed)[fixed_value_idx].tgt[i].global_id =
             (yac_int)(global_tgt_indices[k] - 1);
+      }
+      for (; fixed_value_idx < num_fixed_values; ++fixed_value_idx) {
+        (*fixed)[fixed_value_idx].value = fixed_values[fixed_value_idx];
+        (*fixed)[fixed_value_idx].num_tgt = 0;
+        (*fixed)[fixed_value_idx].tgt = NULL;
       }
     }
     free(fixed_values);
