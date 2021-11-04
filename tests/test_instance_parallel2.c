@@ -303,7 +303,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
                              {{5,6,7,8},{13,14,15,16},{21,22,23,24}}};
 
     // generate xml file
-    FILE * xml_config_file = fopen(xml_config_filename, "w+");
+    FILE * xml_config_file = xfopen(xml_config_filename, "w+");
     fprintf(xml_config_file, xml_config_file_format,
       // comp_1
         // to comp_2
@@ -368,7 +368,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         grid_ids[IN][2][test_config[IN][2][1].grid_idx],
         grid_ids[IN][2][test_config[IN][2][2].grid_idx],
         grid_ids[IN][2][test_config[IN][2][3].grid_idx]);
-    fclose(xml_config_file);
+    xfclose(xml_config_file);
   }
   MPI_Barrier(MPI_COMM_WORLD);
 

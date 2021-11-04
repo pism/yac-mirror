@@ -96,11 +96,11 @@ unsigned int yac_hash(const char *str) {
 int yac_copy_file(const char *src, const char *dst) {
   char buf[BUF_SIZE];
 
-  FILE* src_stream = fopen(src, "r");
+  FILE* src_stream = xfopen(src, "r");
   if (NULL == src_stream)
     return 1;
 
-  FILE* dst_stream = fopen(dst, "w");
+  FILE* dst_stream = xfopen(dst, "w");
   if (NULL == dst_stream)
     return 1;
 
@@ -111,8 +111,8 @@ int yac_copy_file(const char *src, const char *dst) {
     }
   }
 
-  fclose(src_stream);
-  fclose(dst_stream);
+  xfclose(src_stream);
+  xfclose(dst_stream);
 
   return 0;
 }

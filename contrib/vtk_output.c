@@ -77,7 +77,7 @@ VTK_FILE * vtk_open(const char * filename, const char * title) {
    VTK_FILE * vtk_file = xmalloc(1 * sizeof(*vtk_file));
    FILE * file;
 
-   file = fopen(filename, "w+");
+   file = xfopen(filename, "w+");
    vtk_file->file = file;
    vtk_file->scalars_cell_data = NULL;
    vtk_file->num_scalars_cell_data = 0;
@@ -409,7 +409,7 @@ void vtk_close(VTK_FILE * vtk_file) {
    vtk_flush_scalar_point_data(vtk_file);
    free(vtk_file->scalars_point_data);
 
-   fclose(file);
+   xfclose(file);
 
    free(vtk_file);
 }

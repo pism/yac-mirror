@@ -46,6 +46,7 @@
 
 #include "geometry.h"
 #include "test_common.h"
+#include "utils.h"
 
 static struct grid_cell generate_cell_func(
   double * lon, double * lat, enum yac_edge_type * edge_type,

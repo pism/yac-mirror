@@ -1139,8 +1139,8 @@ static calendarType get_calendar(xmlNodePtr dates_node) {
 
 static int file_exists(const char * filename) {
    FILE * file;
-   if ((file = fopen(filename, "r")) != NULL) {
-      fclose(file);
+   if ((file = xfopen(filename, "r")) != NULL) {
+      xfclose(file);
       return 1;
    }
    return 0;

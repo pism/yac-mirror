@@ -173,13 +173,13 @@ static void generate_xml_file(
 ;
 
   // generate xml file
-  FILE * xml_config_file = fopen(xml_file_name, "w+");
+  FILE * xml_config_file = xfopen(xml_file_name, "w+");
   fprintf(xml_config_file, xml_config_file_format,
           comp_names[0], comp_names[1],
           comp_names[0], comp_names[1],
           comp_names[1], comp_names[0],
           comp_names[0], comp_names[1]);
-  fclose(xml_config_file);
+  xfclose(xml_config_file);
 }
 
 static void run_component(

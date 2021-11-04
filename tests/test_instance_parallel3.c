@@ -83,12 +83,12 @@ int main (void) {
     MPI_Barrier(MPI_COMM_WORLD);
     if (rank == 0) {
       // generate xml file
-      FILE * xml_config_file = fopen(xml_config_filename, "w+");
+      FILE * xml_config_file = xfopen(xml_config_filename, "w+");
       fprintf(xml_config_file, xml_config_file_format,
               str_logical[!(n & (1 << 0))], str_logical[!(n & (1 << 1))],
               str_logical[!(n & (1 << 2))], str_logical[!(n & (1 << 3))],
               str_logical[!(n & (1 << 4))], str_logical[!(n & (1 << 5))]);
-      fclose(xml_config_file);
+      xfclose(xml_config_file);
     }
     MPI_Barrier(MPI_COMM_WORLD);
 

@@ -76,11 +76,6 @@ SymPrefix(xfclose)(FILE *fp, const char *source, int line);
 
 #define xfclose(fp) SymPrefix(xfclose)(fp, __FILE__, __LINE__)
 
-int
-SymPrefix(xfputc)(int c, FILE *stream, const char *source, int line);
-
-#define xfputc(c,stream) SymPrefix(xfputc)((c),(stream), __FILE__, __LINE__)
-
 #endif
 /*
  * Local Variables:

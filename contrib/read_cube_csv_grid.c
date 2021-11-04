@@ -127,7 +127,7 @@ struct basic_grid_data read_cube_csv_grid(char * filename) {
 
 static FILE * open_cube_csv_file (const char *filename) {
 
-  FILE * file = fopen(filename, "r");
+  FILE * file = xfopen(filename, "r");
 
   if (file == NULL) {
     perror("Error while opening the file.\n");
@@ -141,6 +141,6 @@ static FILE * open_cube_csv_file (const char *filename) {
 
 static void close_cube_csv_file (FILE * file) {
 
-   fclose(file);
+   xfclose(file);
 }
 

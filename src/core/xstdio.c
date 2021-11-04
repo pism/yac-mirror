@@ -62,16 +62,6 @@ SymPrefix(xfclose)(FILE *fp, const char *source, int line)
   if (fclose(fp) != 0)
     SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
 }
-
-
-int
-SymPrefix(xfputc)(int c, FILE *stream, const char *source, int line)
-{
-  int r;
-  if ((r = fputc(c, stream)) == EOF)
-    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
-  return r;
-}
 /*
  * Local Variables:
  * license-project-url: "https://www.dkrz.de/redmine/projects/scales-ppm"

@@ -176,10 +176,10 @@ int main(int argc, char ** argv) {
 
 static int file_exists(const char * filename) {
 
-   FILE * file = fopen(filename, "r");
+   FILE * file = xfopen(filename, "r");
 
    if (file != NULL) {
-      fclose(file);
+      xfclose(file);
       return 1;
    }
    return 0;
