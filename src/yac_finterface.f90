@@ -1620,6 +1620,14 @@ end subroutine yac_fdef_field_mask
 
 ! ---------------------------------- put --------------------------------
 
+!>
+!! @param[in]  field_id        field identifier
+!! @param[in]  nbr_hor_points  number of horizontal points
+!! @param[in]  nbr_pointsets   number of point sets
+!! @param[in]  collection_size number of vertical level or bundles
+!! @param[in]  send_field      returned field
+!! @param[out] info            returned info
+!! @param[out] ierror          returned error
 subroutine yac_fput_r4 ( field_id,         &
      &                   nbr_hor_points,   &
      &                   nbr_pointsets,    &
@@ -1632,14 +1640,15 @@ subroutine yac_fput_r4 ( field_id,         &
 
   implicit none
 
-  integer, intent (in)  :: field_id        !< [IN] field identifier
-  integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
-  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
-  real, intent (in)     :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
-                                           !< [IN] returned field
-  integer, intent (out) :: info            !< [OUT] returned info
-  integer, intent (out) :: ierror          !< [OUT] returned error
+  integer, intent (in)  :: field_id
+  integer, intent (in)  :: nbr_hor_points
+  integer, intent (in)  :: nbr_pointsets
+  integer, intent (in)  :: collection_size
+  real, intent (in)     :: send_field(nbr_hor_points, &
+                                      nbr_pointsets, &
+                                      collection_size)
+  integer, intent (out) :: info
+  integer, intent (out) :: ierror
 
   double precision :: send_buffer(nbr_hor_points, nbr_pointsets, collection_size)
 
@@ -1655,6 +1664,13 @@ subroutine yac_fput_r4 ( field_id,         &
 
 end subroutine yac_fput_r4
 
+!>
+!! @param[in]  field_id        field identifier
+!! @param[in]  nbr_pointsets   number of point sets
+!! @param[in]  collection_size number of vertical level or bundles
+!! @param[in]  send_field      returned field
+!! @param[out] info            returned info
+!! @param[out] ierror          returned error
 subroutine yac_fput_r4_ptr ( field_id,         &
      &                       nbr_pointsets,    &
      &                       collection_size,  &
@@ -1666,13 +1682,13 @@ subroutine yac_fput_r4_ptr ( field_id,         &
 
   implicit none
 
-  integer, intent (in)     :: field_id        !< [IN] field identifier
-  integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
-  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
-  type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
-                                              !< [IN] returned field
-  integer, intent (out)    :: info            !< [OUT] returned info
-  integer, intent (out)    :: ierror          !< [OUT] returned error
+  integer, intent (in)     :: field_id
+  integer, intent (in)     :: nbr_pointsets
+  integer, intent (in)     :: collection_size
+  type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, &
+                                              collection_size)
+  integer, intent (out)    :: info
+  integer, intent (out)    :: ierror
 
   integer :: i, j
   type(yac_r8_ptr) :: send_field_r8(nbr_pointsets, collection_size)
@@ -1699,6 +1715,13 @@ subroutine yac_fput_r4_ptr ( field_id,         &
 
 end subroutine yac_fput_r4_ptr
 
+!>
+!! @param[in]  field_id        field identifier
+!! @param[in]  nbr_hor_points  number of horizontal points
+!! @param[in]  collection_size number of vertical level or bundles
+!! @param[in]  send_field      returned field
+!! @param[out] info            returned info
+!! @param[out] ierror          returned error
 subroutine yac_fput_single_pointset_r4 ( field_id,         &
      &                                   nbr_hor_points,   &
      &                                   collection_size,  &
@@ -1710,13 +1733,13 @@ subroutine yac_fput_single_pointset_r4 ( field_id,         &
 
   implicit none
 
-  integer, intent (in)          :: field_id        !< [IN] field identifier
-  integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-  real, intent (in)             :: send_field(nbr_hor_points, collection_size)
-                                                   !< [IN] returned field
-  integer, intent (out)         :: info            !< [OUT] returned info
-  integer, intent (out)         :: ierror          !< [OUT] returned error
+  integer, intent (in)          :: field_id
+  integer, intent (in)          :: nbr_hor_points
+  integer, intent (in)          :: collection_size
+  real, intent (in)             :: send_field(nbr_hor_points, &
+                                              collection_size)
+  integer, intent (out)         :: info
+  integer, intent (out)         :: ierror
 
   double precision :: send_buffer(nbr_hor_points, collection_size)
 
@@ -1731,6 +1754,14 @@ subroutine yac_fput_single_pointset_r4 ( field_id,         &
 
 end subroutine yac_fput_single_pointset_r4
 
+!>
+!! @param[in]  field_id        field identifier
+!! @param[in]  nbr_hor_points  number of horizontal points
+!! @param[in]  collection_size number of vertical level or bundles
+!! @param[in]  nbr_pointsets   number of point sets
+!! @param[in]  send_field      returned field
+!! @param[out] info            returned info
+!! @param[out] ierror          returned error
 subroutine yac_fput_r8 ( field_id,         &
      &                   nbr_hor_points,   &
      &                   collection_size,  &
@@ -1753,24 +1784,25 @@ subroutine yac_fput_r8 ( field_id,         &
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
-       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
-       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
-       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
-       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int ), value :: collection_size
+       real    ( kind=c_double )     :: send_field(*)
+       integer ( kind=c_int )        :: info
+       integer ( kind=c_int )        :: ierror
 
      end subroutine yac_cput_
 
   end interface
 
-  integer, intent (in)          :: field_id        !< [IN] field identifier
-  integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
-  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-  double precision, intent (in) :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
-                                                   !< [IN] returned field
-  integer, intent (out)         :: info            !< [OUT] returned info
-  integer, intent (out)         :: ierror          !< [OUT] returned error
+  integer, intent (in)          :: field_id
+  integer, intent (in)          :: nbr_hor_points
+  integer, intent (in)          :: nbr_pointsets
+  integer, intent (in)          :: collection_size
+  double precision, intent (in) :: send_field(nbr_hor_points, &
+                                              nbr_pointsets, &
+                                              collection_size)
+  integer, intent (out)         :: info
+  integer, intent (out)         :: ierror
 
   call yac_cput_ ( field_id,         &
                    collection_size,  &
@@ -1780,6 +1812,13 @@ subroutine yac_fput_r8 ( field_id,         &
 
 end subroutine yac_fput_r8
 
+!>
+!! @param[in]  field_id        field identifier
+!! @param[in]  nbr_pointsets   number of point sets
+!! @param[in]  collection_size number of vertical level or bundles
+!! @param[in]  send_field      returned field
+!! @param[out] info            returned info
+!! @param[out] ierror          returned error
 subroutine yac_fput_r8_ptr ( field_id,         &
      &                       nbr_pointsets,    &
      &                       collection_size,  &
@@ -1812,13 +1851,12 @@ subroutine yac_fput_r8_ptr ( field_id,         &
 
   end interface
 
-  integer, intent (in)     :: field_id        !< [IN] field identifier
-  integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
-  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+  integer, intent (in)     :: field_id
+  integer, intent (in)     :: nbr_pointsets
+  integer, intent (in)     :: collection_size
   type(yac_r8_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
-                                              !< [IN] returned field
-  integer, intent (out)    :: info            !< [OUT] returned info
-  integer, intent (out)    :: ierror          !< [OUT] returned error
+  integer, intent (out)    :: info
+  integer, intent (out)    :: ierror
 
   integer :: i, j
   type(c_ptr) :: send_field_(nbr_pointsets, collection_size)
@@ -1837,6 +1875,13 @@ subroutine yac_fput_r8_ptr ( field_id,         &
 
 end subroutine yac_fput_r8_ptr
 
+!>
+!! @param[in]  field_id        field identifier
+!! @param[in]  nbr_hor_points  number of horizontal points
+!! @param[in]  collection_size number of vertical level or bundles
+!! @param[in]  send_field      returned field
+!! @param[out] info            returned info
+!! @param[out] ierror          returned error
 subroutine yac_fput_single_pointset_r8 ( field_id,         &
      &                                   nbr_hor_points,   &
      &                                   collection_size,  &
@@ -1858,23 +1903,23 @@ subroutine yac_fput_single_pointset_r8 ( field_id,         &
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
-       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
-       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
-       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
-       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int ), value :: collection_size
+       real    ( kind=c_double )     :: send_field(*)
+       integer ( kind=c_int )        :: info
+       integer ( kind=c_int )        :: ierror
 
      end subroutine yac_cput_
 
   end interface
 
-  integer, intent (in)          :: field_id        !< [IN] field identifier
-  integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-  double precision, intent (in) :: send_field(nbr_hor_points, collection_size)
-                                                   !< [IN] returned field
-  integer, intent (out)         :: info            !< [OUT] returned info
-  integer, intent (out)         :: ierror          !< [OUT] returned error
+  integer, intent (in)          :: field_id
+  integer, intent (in)          :: nbr_hor_points
+  integer, intent (in)          :: collection_size
+  double precision, intent (in) :: send_field(nbr_hor_points, &
+                                              collection_size)
+  integer, intent (out)         :: info
+  integer, intent (out)         :: ierror
 
   call yac_cput_ ( field_id,         &
      &             collection_size,  &

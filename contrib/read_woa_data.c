@@ -189,7 +189,7 @@ void get_woa_memory ( void ** cell_data, struct fieldMetadata fieldInfo ) {
 #endif
     break;
   default:
-    fprintf(stdout, "get_memory: datatype not supported %i %i %i \n", fieldInfo.varType, FLOAT, DOUBLE);
+    fprintf(stdout, "get_woa_memory: datatype not supported %i %i %i \n", fieldInfo.varType, FLOAT, DOUBLE);
     exit(EXIT_FAILURE);
   }
 }

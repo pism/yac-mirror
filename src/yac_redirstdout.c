@@ -61,12 +61,12 @@
 #include "utils.h"
 
 /**
- * \example test_yac_redirstdout_c.c
+ * \example test_redirstdout_c.c
  * This contains an example on how to use \ref yac_redirstdout.
  */
 
 /**
- * \example test_yac_redirstdout.f90
+ * \example test_redirstdout.f90
  * This contains an example on how to use \ref yac_redirstdout.
  */
 

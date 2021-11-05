@@ -48,9 +48,9 @@
   *
   * -# \ref open_woa_output
   * -# \ref read_woa_dimensions
-  * -# \ref get_memory
+  * -# \ref get_woa_memory
   * -# \ref read_woa_timestep_level
-  * -# \ref free_memory
+  * -# \ref free_woa_memory
   * -# \ref close_woa_output
   *
   * \remark These routines are adapted to read the current WOA NetCDF output.
