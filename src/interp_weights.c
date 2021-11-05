@@ -3332,18 +3332,18 @@ static void stencil_get_link_data(
       }
       case(FIXED):
         yac_internal_abort_message(
-          "ERROR(stencil_get_link_data): this stencil should not be FIXED",
-          __FILE__, __LINE__);
+          "ERROR(stencil_get_link_data): "
+          "this call is invalid for FIXED stencils", __FILE__, __LINE__);
       case(DIRECT_MF):
       case(SUM_MF):
       case(WEIGHT_SUM_MF):
         yac_internal_abort_message(
-          "ERROR(get_stencils_pack_sizes): pack size routine for current "
-          "stencil type is not yet implemented", __FILE__, __LINE__);
+          "ERROR(stencil_get_link_data): stencil type is not yet implemented",
+          __FILE__, __LINE__);
         break;
       default:
         yac_internal_abort_message(
-          "ERROR(get_stencils_pack_sizes): invalid stencil type",
+          "ERROR(stencil_get_link_data): invalid stencil type",
           __FILE__, __LINE__);
         break;
     };
