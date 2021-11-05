@@ -351,6 +351,91 @@ int main (void) {
       yac_free_grid_cell(&cell);
    }
 
+   { // test degenerated triangles (with one very short edge)
+
+      double lon[3] = {0,0 + yac_angle_tol,0};
+      double lat[3] = {0,0,1};
+      struct {
+        double lon, lat, xyz[3];
+        int is_inside;
+      } test_points[] =
+        {{.lon = lon[0],              .lat = lat[0], .is_inside = 1},
+         {.lon = lon[1],              .lat = lat[1], .is_inside = 1},
+         {.lon = lon[2],              .lat = lat[2], .is_inside = 1},
+         {.lon = yac_angle_tol * 0.5, .lat = 0,      .is_inside = 1},
+         {.lon = yac_angle_tol * 0.5, .lat = 0.5,    .is_inside = 1},
+         {.lon = -0.01,               .lat = 0,      .is_inside = 0},
+         {.lon = 0.01,                .lat = 0,      .is_inside = 0},
+         {.lon = 0,                   .lat = 1.001,  .is_inside = 0},
+         {.lon = -0.01,               .lat = 0.5,    .is_inside = 0}};
+      size_t num_test_points = sizeof(test_points) / sizeof(test_points[0]);
+      for (size_t i = 0; i < num_test_points; ++i)
+        LLtoXYZ_deg(test_points[i].lon, test_points[i].lat, test_points[i].xyz);
+
+      for (int direction = -1; direction <= 1; direction += 2) {
+
+        for (int start = 0; start < 3; ++start) {
+
+          double temp_lon[3], temp_lat[3];
+          for (int edge_idx = start, i = 0; i < 3; ++i, edge_idx += direction) {
+            temp_lon[i] = lon[(edge_idx + 3) % 3];
+            temp_lat[i] = lat[(edge_idx + 3) % 3];
+          }
+          cell = generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
+
+          for (size_t i = 0; i < num_test_points; ++i)
+            if (yac_point_in_cell(test_points[i].xyz, cell) !=
+                test_points[i].is_inside)
+               PUT_ERR("error in point_in_cell\n")
+
+          yac_free_grid_cell(&cell);
+        }
+      }
+   }
+
+   { // test degenerated triangles (with three very short edges)
+
+      double lon[3] = {0,0 + yac_angle_tol,0};
+      double lat[3] = {0,0,0 + yac_angle_tol};
+      struct {
+        double lon, lat, xyz[3];
+        int is_inside;
+      } test_points[] =
+        {{.lon = lon[0],              .lat = lat[0], .is_inside = 1},
+         {.lon = lon[1],              .lat = lat[1], .is_inside = 1},
+         {.lon = lon[2],              .lat = lat[2], .is_inside = 1},
+         {.lon = yac_angle_tol * 0.5, .lat = 0,      .is_inside = 1},
+         {.lon = 0,                   .lat = yac_angle_tol * 0.5,
+                                                     .is_inside = 1},
+         {.lon = -0.001,              .lat = 0,      .is_inside = 0},
+         {.lon = 0.001,               .lat = 0,      .is_inside = 0},
+         {.lon = 0,                   .lat = 0.001,  .is_inside = 0},
+         {.lon = 0,                   .lat = -0.001, .is_inside = 0}};
+      size_t num_test_points = sizeof(test_points) / sizeof(test_points[0]);
+      for (size_t i = 0; i < num_test_points; ++i)
+        LLtoXYZ_deg(test_points[i].lon, test_points[i].lat, test_points[i].xyz);
+
+      for (int direction = -1; direction <= 1; direction += 2) {
+
+        for (int start = 0; start < 3; ++start) {
+
+          double temp_lon[3], temp_lat[3];
+          for (int edge_idx = start, i = 0; i < 3; ++i, edge_idx += direction) {
+            temp_lon[i] = lon[(edge_idx + 3) % 3];
+            temp_lat[i] = lat[(edge_idx + 3) % 3];
+          }
+          cell = generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
+
+          for (size_t i = 0; i < num_test_points; ++i)
+            if (yac_point_in_cell(test_points[i].xyz, cell) !=
+                test_points[i].is_inside)
+               PUT_ERR("error in point_in_cell\n")
+
+          yac_free_grid_cell(&cell);
+        }
+      }
+   }
+
    return TEST_EXIT_CODE;
 }
 
