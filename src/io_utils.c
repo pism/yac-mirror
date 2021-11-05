@@ -48,32 +48,19 @@
 
 static int determine_io_proc_step(int comm_size) {
 
-  int num_procs_per_node;
+
+  // node sizes have to decrease
+  // last one has to be one
+  static int const node_sizes[] = {36, 24, 16, 12, 8, 6, 4, 2, 1};
 
   // estimate the number of processes per node
-  if (comm_size % 36 == 0) {
-    num_procs_per_node = 36;
-  } else if (comm_size % 24 == 0) {
-    num_procs_per_node = 24;
-  } else if (comm_size % 16 == 0) {
-    num_procs_per_node = 16;
-  } else if (comm_size % 12 == 0) {
-    num_procs_per_node = 12;
-  } else if (comm_size % 8 == 0) {
-    num_procs_per_node = 8;
-  } else if (comm_size % 6 == 0) {
-    num_procs_per_node = 6;
-  } else if (comm_size % 4 == 0) {
-    num_procs_per_node = 4;
-  } else if (comm_size % 2 == 0) {
-    num_procs_per_node = 2;
-  } else {
-    num_procs_per_node = 1;
-  }
+  int const * num_procs_per_node = node_sizes;
+  while (comm_size % *num_procs_per_node) ++num_procs_per_node;
 
-  int num_nodes = comm_size / num_procs_per_node;
+  int num_nodes = comm_size / *num_procs_per_node;
   int num_io_procs = MIN((unsigned)sqrt((float)num_nodes), 64);
-  return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
+  return
+    ((num_nodes + num_io_procs - 1) / num_io_procs) * (*num_procs_per_node);
 }
 
 int yac_is_io_proc(
