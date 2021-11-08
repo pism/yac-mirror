@@ -181,6 +181,7 @@ int main (void) {
     yac_free_grid_cell(&Triangle);
     yac_free_grid_cell(&Square);
   }
+
   return TEST_EXIT_CODE;
 }
 

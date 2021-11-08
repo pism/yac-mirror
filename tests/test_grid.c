@@ -535,6 +535,78 @@ static void test_grid_data_4x1(
   check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
+static void test_grid_data_6x4_cyclic(
+  struct basic_grid_data grid, char * grid_name) {
+
+  double ref_coords_x[6] = {0,60,120,180,240,300};
+  double ref_coords_y[5] = {-89,-45,0,45,89};
+  double vertex_coordinates[30][3];
+  for (size_t i = 0, k = 0; i < 5; ++i)
+    for (size_t j = 0; j < 6; ++j, ++k)
+      LLtoXYZ_deg(ref_coords_x[j], ref_coords_y[i], vertex_coordinates[k]);
+
+  enum yac_edge_type ref_edge_type[] =
+    {LAT_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LON_CIRCLE,
+     LAT_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LON_CIRCLE,
+     LAT_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LON_CIRCLE,
+     LAT_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LAT_CIRCLE,LON_CIRCLE,LON_CIRCLE,
+     LAT_CIRCLE,LAT_CIRCLE,LAT_CIRCLE,LAT_CIRCLE,LAT_CIRCLE,LAT_CIRCLE};
+  size_t cell_to_vertex_offsets[24];
+  for (size_t i = 0; i < 24; ++i) cell_to_vertex_offsets[i] = 4 * i;
+  size_t vertex_to_cell_offsets[30];
+  for (size_t i = 0; i < 6; ++i) vertex_to_cell_offsets[i] = 2 * i;
+  for (size_t i = 6; i < 24; ++i) vertex_to_cell_offsets[i] = 4 * (i - 6) + 6 * 2;
+  for (size_t i = 24; i < 30; ++i) vertex_to_cell_offsets[i] = 2 * (i - 24) + 6 * 2 + 18 * 4 ;
+
+  struct basic_grid_data ref_grid_data = {
+    .vertex_coordinates = vertex_coordinates,
+    .cell_ids = NULL,
+    .vertex_ids = NULL,
+    .edge_ids = NULL,
+    .num_cells = 24,
+    .num_vertices = 30,
+    .num_edges = 54,
+    .core_cell_mask = NULL,
+    .core_vertex_mask = NULL,
+    .core_edge_mask = NULL,
+    .num_vertices_per_cell = (int[]){4,4,4,4,4,4,
+                                     4,4,4,4,4,4,
+                                     4,4,4,4,4,4,
+                                     4,4,4,4,4,4},
+    .num_cells_per_vertex = (int[]){2,2,2,2,2,2,
+                                    4,4,4,4,4,4,
+                                    4,4,4,4,4,4,
+                                    4,4,4,4,4,4,
+                                    2,2,2,2,2,2},
+    .cell_to_vertex = (size_t[]){0,1,7,6, 1,2,8,7, 2,3,9,8, 3,4,10,9, 4,5,11,10, 5,0,6,11,
+                                 6,7,13,12, 7,8,14,13, 8,9,15,14, 9,10,16,15, 10,11,17,16, 11,6,12,17,
+                                 12,13,19,18, 13,14,20,19, 14,15,21,20, 15,16,22,21, 16,17,23,22, 17,12,18,23,
+                                 18,19,25,24, 19,20,26,25, 20,21,27,26, 21,22,28,27, 22,23,29,28, 23,18,24,29},
+    .cell_to_vertex_offsets = cell_to_vertex_offsets,
+    .cell_to_edge = (size_t[]){0,4,12,2, 3,6,15,4, 5,8,17,6, 7,10,19,8, 9,11,21,10, 1,2,13,11,
+                               12,16,24,14, 15,18,27,16, 17,20,29,18, 19,22,31,20, 21,23,33,22, 13,14,25,23,
+                               24,28,36,26, 27,30,39,28, 29,32,41,30, 31,34,43,32, 33,35,45,34, 25,26,37,35,
+                               36,40,48,38, 39,42,50,40, 41,44,51,42, 43,46,52,44, 45,47,53,46, 37,38,49,47},
+    .cell_to_edge_offsets = cell_to_vertex_offsets,
+    .vertex_to_cell = (size_t[]){0,5, 0,1, 1,2, 2,3, 3,4, 4,5,
+                                 0,6,11,5, 0,1,7,6, 1,2,8,7, 2,3,9,8, 3,4,10,9, 4,5,11,10,
+                                 6,12,17,11, 6,7,13,12, 7,8,14,13, 8,9,15,14, 9,10,16,15, 10,11,17,16,
+                                 12,18,23,17, 12,13,19,18, 13,14,20,19, 14,15,21,20, 15,16,22,21, 16,17,23,22,
+                                 18,23, 18,19, 19,20, 20,21, 21,22, 22,23},
+    .vertex_to_cell_offsets = vertex_to_cell_offsets,
+    .edge_to_vertex = (size_t[][2]){{0,1},{0,5},{0,6},{1,2},{1,7},{2,3},{2,8},{3,4},{3,9},{4,5},{4,10},{5,11},
+                                    {6,7},{6,11},{6,12},{7,8},{7,13},{8,9},{8,14},{9,10},{9,15},{10,11},{10,16},{11,17},
+                                    {12,13},{12,17},{12,18},{13,14},{13,19},{14,15},{14,20},{15,16},{15,21},{16,17},{16,22},{17,23},
+                                    {18,19},{18,23},{18,24},{19,20},{19,25},{20,21},{20,26},{21,22},{21,27},{22,23},{22,28},{23,29},
+                                    {24,25},{24,29},{25,26},{26,27},{27,28},{28,29}},
+    .edge_type = ref_edge_type,
+    .num_total_cells = 24,
+    .num_total_vertices = 30,
+    .num_total_edges = 54};
+
+  check_basic_grid_data(grid, ref_grid_data, grid_name);
+}
+
 static void check_cell_triangulation(
   double * coordinates_x, double * coordinates_y, size_t num_corners) {
 
@@ -941,6 +1013,40 @@ int main (void) {
       yac_basic_grid_data_free(reg_grid);
    }
 
+   { // test setting up of cyclic 2d regular 6x4 grids
+
+      double coord_x[] = {0,60,120,180,240,300};
+      double coord_y[] = {-89,-45,0,45,89};
+
+      size_t num_vertices[2] = {6,5};
+      int cyclic[2] = {1,0};
+
+      struct basic_grid_data reg_grid =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coord_x, coord_y);
+
+      test_grid_data_6x4_cyclic(reg_grid, "regular 2d grid");
+
+      yac_basic_grid_data_free(reg_grid);
+   }
+#ifdef NOT_YET_SUPPORTED
+   { // test setting up of cyclic 2d regular 6x4 grids (that cover the pole)
+
+      double coord_x[] = {0,60,120,180,240};
+      double coord_y[] = {-90,45,0,45,90};
+
+      size_t num_vertices[2] = {5,4};
+      int cyclic[2] = {1,0};
+
+      struct basic_grid_data reg_grid =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coord_x, coord_y);
+
+      // test_grid_data_6x4_cyclic_pole(reg_grid, "regular 2d grid", REG2D);
+
+      yac_basic_grid_data_free(reg_grid);
+   }
+#endif
    { // test setting up of unstructured 4x1 grids
 
       size_t num_vertices = 10;
