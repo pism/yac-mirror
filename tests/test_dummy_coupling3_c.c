@@ -294,6 +294,12 @@ int main (void) {
         grid_ids[comp_idx], cell_point_ids[comp_idx],
         default_in_field_ids[comp_idx], &(default_out_field_ids[comp_idx]));
 
+  if (strcmp(yac_get_start_datetime(), "+1800-01-01T00:00:00.000"))
+    PUT_ERR("error in yac_get_start_datetime");
+
+  if (strcmp(yac_get_end_datetime(), "+2100-01-01T00:00:00.000"))
+    PUT_ERR("error in yac_get_end_datetime");
+
   // generate interpolations for the default YAC instance
   int ierror;
   yac_csearch(&ierror);
@@ -540,6 +546,14 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   if (regional_point_id != -1)
     yac_cdef_field(
       "base_to_regional", comp_ids[1], &regional_point_id, 1, &(field_ids[1]));
+
+  if (strcmp(yac_get_start_datetime_instance(yac_id),
+            "+1800-01-01T00:00:00.000"))
+    PUT_ERR("error in yac_get_start_datetime_instance");
+
+  if (strcmp(yac_get_end_datetime_instance(yac_id),
+            "+2100-01-01T00:00:00.000"))
+    PUT_ERR("error in yac_get_end_datetime_instance");
 
   // generate interpolations for the default YAC instance
   int ierror;
