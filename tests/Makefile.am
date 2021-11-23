@@ -55,10 +55,8 @@ test_SCRIPTS_ =                                        \
         test_interp_method_spmap_parallel.sh           \
         test_interp_weights_parallel.sh                \
         test_dummy_coupling.sh                         \
-        test_dummy_coupling3.sh                        \
-        test_dummy_coupling_c.sh                       \
         test_dummy_coupling2_c.sh                      \
-        test_dummy_coupling3_c.sh                      \
+        test_dummy_coupling3.sh                        \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
