@@ -528,7 +528,10 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   char const * comp_names[2] = {comp_name, "comp_regional"};
   int num_comps = (regional_point_id != -1)?2:1;
   int comp_ids[2];
-  yac_cdef_comps_instance(yac_id, comp_names, num_comps, comp_ids);
+  if (regional_point_id != -1)
+    yac_cdef_comps_instance(yac_id, comp_names, num_comps, comp_ids);
+  else
+    yac_cdef_comp_instance(yac_id, comp_names[0], &comp_ids[0]);
 
   // register field (from base component to regional one)
   int field_ids[2];

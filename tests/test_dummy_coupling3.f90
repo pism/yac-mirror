@@ -715,7 +715,6 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   INTEGER             :: field_ids(2)
 
   INTEGER             :: point_ids(1)
-  INTEGER             :: num_comps
   INTEGER             :: ierror
 
   WRITE ( xml_file_name , '(A15,A6,A10)' ) 'coupling_test3_', TRIM(comp_name), '_intra.xml'
@@ -728,12 +727,11 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   comp_names(2) = "comp_regional"
 
   IF ( regional_point_id /= -1 ) THEN
-    num_comps = 2
+    CALL yac_fdef_comps_instance ( yac_id, comp_names, 2, comp_ids )
   ELSE
-    num_comps = 1
+    CALL yac_fdef_comp_instance ( yac_id, comp_names(1), comp_ids(1) )
   ENDIF
 
-  CALL yac_fdef_comps_instance ( yac_id, comp_names, num_comps, comp_ids )
 
   ! register field (from base component to regional one)
 
