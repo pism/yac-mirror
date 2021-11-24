@@ -135,13 +135,16 @@ PROGRAM main
                                 yac_fget_start_datetime, &
                                 yac_fget_end_datetime,   &
                                 YAC_LOCATION_CELL,       &
-                                YAC_LOCATION_CORNER
+                                YAC_LOCATION_CORNER,     &
+                                yac_fget_model_timestep, &
+                                yac_fget_coupling_timestep
 
   USE yaxt
 
   CHARACTER (LEN=6)               :: global_comp_names(4)
   CHARACTER (LEN=6)               :: local_comp_names(2)
   CHARACTER (LEN=128)             :: comp_pair_names(2)
+  CHARACTER (LEN=128)             :: timestep_string
 
   INTEGER                         :: i, j, jj, k, t
   INTEGER                         :: ierror
@@ -451,6 +454,23 @@ PROGRAM main
   IF ( .NOT. is_dummy ) THEN
 
     DO comp_idx = 1, num_local_comps
+
+      CALL yac_fget_model_timestep( &
+        default_out_field_ids(comp_idx), timestep_string);
+      CALL test(TRIM(timestep_string) == "PT01.000S")
+      CALL yac_fget_model_timestep( &
+        local_comp_names(comp_idx) // "_out", timestep_string);
+      CALL test(TRIM(timestep_string) == "PT01.000S")
+      CALL yac_fget_coupling_timestep( &
+        default_out_field_ids(comp_idx), timestep_string);
+      CALL test(TRIM(timestep_string) == "PT01.000S")
+      CALL yac_fget_coupling_timestep( &
+        local_comp_names(comp_idx) // "_out", timestep_string);
+      CALL test(TRIM(timestep_string) == "PT01.000S")
+
+    END DO
+
+    DO comp_idx = 1, num_local_comps
       ALLOCATE(in_field(comp_idx)%data(comp_grid_data(comp_idx)%nbr_cells,1))
       ALLOCATE(out_field(comp_idx)%data(comp_grid_data(comp_idx)%nbr_cells,1))
       DO i = 1, comp_grid_data(comp_idx)%nbr_cells
@@ -707,7 +727,9 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fdef_field,          &
                                  yac_fget_start_datetime, &
                                  yac_fget_end_datetime,   &
-                                 yac_fsearch_instance
+                                 yac_fsearch_instance,    &
+                                 yac_fget_model_timestep, &
+                                 yac_fget_coupling_timestep
 
   USE mo_dummy_coupling3, ONLY : intra_comp_yac_info
   USE utest
@@ -724,6 +746,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   INTEGER yac_id
   CHARACTER (LEN=128) :: xml_file_name
   CHARACTER (LEN=128) :: comp_names(2)
+  CHARACTER (LEN=128) :: timestep_string
   INTEGER             :: comp_ids(2)
   INTEGER             :: field_ids(2)
 
@@ -775,6 +798,15 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   yac_intra_info%is_comp_root = regional_point_id /= -1
   yac_intra_info%out_field_id = field_ids(1)
   yac_intra_info%in_field_id  = field_ids(2)
+
+  CALL yac_fget_model_timestep(field_ids(1), timestep_string);
+  CALL test(TRIM(timestep_string) == "PT01.000S")
+  CALL yac_fget_model_timestep(yac_id, "base_to_regional", timestep_string);
+  CALL test(TRIM(timestep_string) == "PT01.000S")
+  CALL yac_fget_coupling_timestep(field_ids(1), timestep_string);
+  CALL test(TRIM(timestep_string) == "PT01.000S")
+  CALL yac_fget_coupling_timestep(yac_id, "base_to_regional", timestep_string);
+  CALL test(TRIM(timestep_string) == "PT01.000S")
 
 END FUNCTION setup_intra_comp_yac
 

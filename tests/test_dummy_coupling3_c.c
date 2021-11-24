@@ -336,6 +336,29 @@ int main (void) {
   // if this is not the dummy process, which is not involved in any coupling
   if (!is_dummy) {
 
+    for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
+
+      char timestep_string[132];
+      char field_name[64];
+      sprintf(field_name, "%s_out", local_comp_names[comp_idx]);
+      yac_cget_model_timestep_id(
+        default_out_field_ids[comp_idx], timestep_string);
+      if (strcmp(timestep_string, "PT01.000S"))
+        PUT_ERR("error in yac_cget_model_timestep_id");
+      yac_cget_model_timestep_name(
+        field_name, timestep_string);
+      if (strcmp(timestep_string, "PT01.000S"))
+        PUT_ERR("error in yac_cget_model_timestep_name");
+      yac_cget_coupling_timestep_id(
+        default_out_field_ids[comp_idx], timestep_string);
+      if (strcmp(timestep_string, "PT01.000S"))
+        PUT_ERR("error in yac_cget_coupling_timestep_id");
+      yac_cget_coupling_timestep_name(
+        field_name, timestep_string);
+      if (strcmp(timestep_string, "PT01.000S"))
+        PUT_ERR("error in yac_cget_coupling_timestep_name");
+    }
+
     double * out_field_data[2];
     double * in_field_data[2];
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
@@ -564,6 +587,22 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   yac_intra_info.is_comp_root = regional_point_id != -1;
   yac_intra_info.out_field_id = field_ids[0];
   yac_intra_info.in_field_id = field_ids[1];
+
+  char timestep_string[132];
+  yac_cget_model_timestep_id(field_ids[0], timestep_string);
+  if (strcmp(timestep_string, "PT01.000S"))
+    PUT_ERR("error in yac_cget_model_timestep_id");
+  yac_cget_model_timestep_name_instance(
+    yac_id, "base_to_regional", timestep_string);
+  if (strcmp(timestep_string, "PT01.000S"))
+    PUT_ERR("error in yac_cget_model_timestep_name_instance");
+  yac_cget_coupling_timestep_id(field_ids[0], timestep_string);
+  if (strcmp(timestep_string, "PT01.000S"))
+    PUT_ERR("error in yac_cget_coupling_timestep_id");
+  yac_cget_coupling_timestep_name_instance(
+    yac_id, "base_to_regional", timestep_string);
+  if (strcmp(timestep_string, "PT01.000S"))
+    PUT_ERR("error in yac_cget_coupling_timestep_name_instance");
 
   return yac_intra_info;
 }
