@@ -3330,6 +3330,158 @@ end subroutine yac_fget_coupling_timestep_name_instance
 
 ! ---------------------------------------------------------------------
 
+function yac_fget_start_datetime () result (start_datetime_string)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_start_datetime
+
+  implicit none
+
+  interface
+     function yac_cget_start_datetime () &
+        bind ( c, name='yac_cget_start_datetime' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr
+     type(c_ptr) :: yac_cget_start_datetime
+
+     end function yac_cget_start_datetime
+  end interface
+
+  type (c_ptr)                                           :: c_string_ptr
+  character (len=1, kind=c_char), dimension (:), pointer :: start_datetime_chars => null ()
+  character (len=YAC_MAX_CHARLEN)                        :: start_datetime_string
+  integer :: i
+
+  c_string_ptr = yac_cget_start_datetime()
+
+  CALL c_f_pointer ( c_string_ptr, start_datetime_chars, [ YAC_MAX_CHARLEN ])
+
+  start_datetime_string = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (start_datetime_chars(i) == c_null_char) exit
+    start_datetime_string(i:i) = start_datetime_chars(i)
+  end do
+
+end function yac_fget_start_datetime
+
+function yac_fget_start_datetime_instance (yac_instance_id) &
+  result (start_datetime_string)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_start_datetime_instance
+
+  implicit none
+
+  interface
+     function yac_cget_start_datetime_instance (yac_instance_id) &
+        bind ( c, name='yac_cget_start_datetime_instance' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr, c_int
+     integer ( kind=c_int ), value :: yac_instance_id
+     type(c_ptr)                   :: yac_cget_start_datetime_instance
+
+     end function yac_cget_start_datetime_instance
+  end interface
+
+  integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
+
+  type (c_ptr)                                           :: c_string_ptr
+  character (len=1, kind=c_char), dimension (:), pointer :: start_datetime_chars => null ()
+  character (len=YAC_MAX_CHARLEN)                        :: start_datetime_string
+  integer :: i
+
+  c_string_ptr = yac_cget_start_datetime_instance(yac_instance_id)
+
+  CALL c_f_pointer ( c_string_ptr, start_datetime_chars, [ YAC_MAX_CHARLEN ])
+
+  start_datetime_string = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (start_datetime_chars(i) == c_null_char) exit
+    start_datetime_string(i:i) = start_datetime_chars(i)
+  end do
+
+end function yac_fget_start_datetime_instance
+
+! ---------------------------------------------------------------------
+
+function yac_fget_end_datetime () result (end_datetime_string)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_end_datetime
+
+  implicit none
+
+  interface
+     function yac_cget_end_datetime () &
+        bind ( c, name='yac_cget_end_datetime' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr
+     type(c_ptr) :: yac_cget_end_datetime
+
+     end function yac_cget_end_datetime
+  end interface
+
+  type (c_ptr)                                           :: c_string_ptr
+  character (len=1, kind=c_char), dimension (:), pointer :: end_datetime_chars => null ()
+  character (len=YAC_MAX_CHARLEN)                        :: end_datetime_string
+  integer :: i
+
+  c_string_ptr = yac_cget_end_datetime()
+
+  CALL c_f_pointer ( c_string_ptr, end_datetime_chars, [ YAC_MAX_CHARLEN ])
+
+  end_datetime_string = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (end_datetime_chars(i) == c_null_char) exit
+    end_datetime_string(i:i) = end_datetime_chars(i)
+  end do
+
+end function yac_fget_end_datetime
+
+function yac_fget_end_datetime_instance (yac_instance_id) &
+  result (end_datetime_string)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_end_datetime_instance
+
+  implicit none
+
+  interface
+     function yac_cget_end_datetime_instance (yac_instance_id) &
+        bind ( c, name='yac_cget_end_datetime_instance' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr, c_int
+     integer ( kind=c_int ), value :: yac_instance_id
+     type(c_ptr)                   :: yac_cget_end_datetime_instance
+
+     end function yac_cget_end_datetime_instance
+  end interface
+
+  integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
+
+  type (c_ptr)                                           :: c_string_ptr
+  character (len=1, kind=c_char), dimension (:), pointer :: end_datetime_chars => null ()
+  character (len=YAC_MAX_CHARLEN)                        :: end_datetime_string
+  integer :: i
+
+  c_string_ptr = yac_cget_end_datetime_instance(yac_instance_id)
+
+  CALL c_f_pointer ( c_string_ptr, end_datetime_chars, [ YAC_MAX_CHARLEN ])
+
+  end_datetime_string = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (end_datetime_chars(i) == c_null_char) exit
+    end_datetime_string(i:i) = end_datetime_chars(i)
+  end do
+
+end function yac_fget_end_datetime_instance
+
+! ---------------------------------------------------------------------
+
 subroutine yac_check_strlength ( in_string )
 
   use mo_yac_finterface

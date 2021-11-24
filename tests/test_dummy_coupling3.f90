@@ -121,19 +121,21 @@ PROGRAM main
 
   USE mo_dummy_coupling3
 
-  USE mo_yac_finterface, ONLY : yac_fdef_comps,        &
-                                yac_fdef_grid,         &
-                                yac_fdef_points,       &
-                                yac_fset_mask,         &
-                                yac_fget_localcomm,    &
-                                yac_fset_global_index, &
-                                yac_fset_core_mask,    &
-                                yac_fset_global_index, &
-                                yac_fexchange,         &
-                                yac_fget,              &
-                                yac_fput
-
-  USE mo_yac_finterface, ONLY : YAC_LOCATION_CELL, YAC_LOCATION_CORNER
+  USE mo_yac_finterface, ONLY : yac_fdef_comps,          &
+                                yac_fdef_grid,           &
+                                yac_fdef_points,         &
+                                yac_fset_mask,           &
+                                yac_fget_localcomm,      &
+                                yac_fset_global_index,   &
+                                yac_fset_core_mask,      &
+                                yac_fset_global_index,   &
+                                yac_fexchange,           &
+                                yac_fget,                &
+                                yac_fput,                &
+                                yac_fget_start_datetime, &
+                                yac_fget_end_datetime,   &
+                                YAC_LOCATION_CELL,       &
+                                YAC_LOCATION_CORNER
 
   USE yaxt
 
@@ -202,6 +204,7 @@ PROGRAM main
 
   ! ===================================================================
 
+  CALL start_test('dummy_coupling3')
   CALL MPI_Init(ierror)
   CALL xt_initialize(MPI_COMM_WORLD)
 
@@ -224,6 +227,8 @@ PROGRAM main
     CALL yac_ffinalize()
     CALL xt_finalize()
     CALL MPI_Finalize(ierror)
+    CALL stop_test
+    CALL exit_tests
     STOP
   END IF
 
@@ -397,6 +402,9 @@ PROGRAM main
     END DO
 
   ENDIF ! .NOT. is_dummy
+
+  CALL test(yac_fget_start_datetime() == '+1800-01-01T00:00:00.000')
+  CALL test(yac_fget_end_datetime() == '+2100-01-01T00:00:00.000')
 
   ! generate interpolations for the default YAC instance
 
@@ -609,6 +617,8 @@ PROGRAM main
 
   CALL xt_finalize ()
   CALL MPI_Finalize (ierror)
+  CALL stop_test
+  CALL exit_tests
 
 END PROGRAM main
 
@@ -695,9 +705,12 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   USE mo_yac_finterface, ONLY  : yac_finit_comm_instance, &
                                  yac_fdef_comps_instance, &
                                  yac_fdef_field,          &
+                                 yac_fget_start_datetime, &
+                                 yac_fget_end_datetime,   &
                                  yac_fsearch_instance
 
   USE mo_dummy_coupling3, ONLY : intra_comp_yac_info
+  USE utest
 
   INTEGER           :: comp_comm
   CHARACTER (LEN=*) :: comp_name
@@ -750,6 +763,9 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                          1,                   &
                          field_ids(2) )
   ENDIF
+
+  CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
+  CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')
 
   ! generate interpolations for the default YAC instance
 

@@ -738,26 +738,26 @@ void yac_csearch_instance ( int yac_instance_id, int * ierror );
 /** query routine for the start datetime of the job of the default YAC instance
 */
 
-char * yac_get_start_datetime ();
+char * yac_cget_start_datetime ();
 
 /** query routine for the start datetime of the job
 
      @param[in] yac_instance_id id of the YAC instance
 */
 
-char * yac_get_start_datetime_instance ( int yac_instance_id );
+char * yac_cget_start_datetime_instance ( int yac_instance_id );
 
 /** query routine for the end datetime of the job of the default YAC instance
 */
 
-char * yac_get_end_datetime ();
+char * yac_cget_end_datetime ();
 
 /** query routine for the end datetime of the job
 
      @param[in] yac_instance_id id of the YAC instance
 */
 
-char * yac_get_end_datetime_instance ( int yac_instance_id );
+char * yac_cget_end_datetime_instance ( int yac_instance_id );
 
 /** query routine for the yac version
 */

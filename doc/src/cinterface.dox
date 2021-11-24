@@ -74,10 +74,10 @@ Query routines
 - \ref yac_cget_model_timestep_id
 - \ref yac_cget_model_timestep_name
 - \ref yac_cget_model_timestep_name_instance
-- \ref yac_get_start_datetime
-- \ref yac_get_start_datetime_instance
-- \ref yac_get_end_datetime
-- \ref yac_get_end_datetime_instance
+- \ref yac_cget_start_datetime
+- \ref yac_cget_start_datetime_instance
+- \ref yac_cget_end_datetime
+- \ref yac_cget_end_datetime_instance
 - \ref yac_get_grid_size
 - \ref yac_get_points_size
 

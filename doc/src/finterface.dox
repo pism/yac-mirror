@@ -48,6 +48,8 @@ Query routines
 - \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"
 - \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"
 - \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
+- \ref mo_yac_finterface::yac_fget_start_datetime "yac_fget_start_datetime (*)"
+- \ref mo_yac_finterface::yac_fget_end_datetime "yac_fget_end_datetime (*)"
 
 Auxillary routines
 

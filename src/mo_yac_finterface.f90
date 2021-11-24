@@ -346,6 +346,44 @@ module mo_yac_finterface
 
   end interface yac_fdef_datetime
 
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for getting the start- and end datetime
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fget_start_datetime
+
+     function yac_fget_start_datetime () result (start_datetime_string)
+     import :: YAC_MAX_CHARLEN
+     character(len=YAC_MAX_CHARLEN) :: start_datetime_string
+     end function yac_fget_start_datetime
+
+     function yac_fget_start_datetime_instance (yac_instance_id) &
+       result (start_datetime_string)
+     import :: YAC_MAX_CHARLEN
+     integer, intent(in)            :: yac_instance_id !< [IN] YAC instance identifier
+     character(len=YAC_MAX_CHARLEN) :: start_datetime_string
+     end function yac_fget_start_datetime_instance
+
+  end interface yac_fget_start_datetime
+
+  interface yac_fget_end_datetime
+
+     function yac_fget_end_datetime () result (end_datetime_string)
+     import :: YAC_MAX_CHARLEN
+     character(len=YAC_MAX_CHARLEN) :: end_datetime_string
+     end function yac_fget_end_datetime
+
+     function yac_fget_end_datetime_instance (yac_instance_id) &
+       result (end_datetime_string)
+     import :: YAC_MAX_CHARLEN
+     integer, intent(in)            :: yac_instance_id !< [IN] YAC instance identifier
+     character(len=YAC_MAX_CHARLEN) :: end_datetime_string
+     end function yac_fget_end_datetime_instance
+
+  end interface yac_fget_end_datetime
+
   !> \example test_def_grid.f90
   !! This shows how to use yac_fdef_grid
 

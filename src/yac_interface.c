@@ -391,32 +391,32 @@ void yac_cdef_datetime ( const char * start_datetime,
 
 /* ---------------------------------------------------------------------- */
 
-char * yac_get_start_datetime_instance(int yac_instance_id) {
+char * yac_cget_start_datetime_instance(int yac_instance_id) {
 
   return
     yac_instance_get_start_datetime(
       yac_unique_id_to_pointer(yac_instance_id));
 }
 
-char * yac_get_start_datetime () {
+char * yac_cget_start_datetime () {
 
   check_default_instance_id();
-  return yac_get_start_datetime_instance(default_instance_id);
+  return yac_cget_start_datetime_instance(default_instance_id);
 }
 
 /* ---------------------------------------------------------------------- */
 
-char * yac_get_end_datetime_instance(int yac_instance_id) {
+char * yac_cget_end_datetime_instance(int yac_instance_id) {
 
   return
     yac_instance_get_end_datetime(
       yac_unique_id_to_pointer(yac_instance_id));
 }
 
-char * yac_get_end_datetime () {
+char * yac_cget_end_datetime () {
 
   check_default_instance_id();
-  return yac_get_end_datetime_instance(default_instance_id);
+  return yac_cget_end_datetime_instance(default_instance_id);
 }
 
 /* ---------------------------------------------------------------------- */
