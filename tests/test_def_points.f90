@@ -154,7 +154,7 @@ program test_def_points
                          x_points,     &
                          y_points,     &
                          point_id )
-     
+
 #ifdef VERBOSE
   print *, ' def_points returned point_id ', point_id
 #endif
