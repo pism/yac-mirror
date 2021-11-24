@@ -857,7 +857,7 @@ void yac_cget_field_name_from_id ( int field_id, char *field_name );
 
 */
 
-void yac_cget_role_of_field_by_name ( char * field_name, int *role );
+void yac_cget_role_of_field_by_name ( char const * field_name, int *role );
 
 /** query routine to get the requested send/recv operation for a given field ID
 
@@ -870,7 +870,7 @@ void yac_cget_role_of_field_by_name ( char * field_name, int *role );
 */
 
 void yac_cget_role_of_field_by_name_instance ( int yac_instance_id,
-                                               char * field_name,
+                                               char const * field_name,
                                                int *role );
 
 /* ---------------------------------------------------------------------- */

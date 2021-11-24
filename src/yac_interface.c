@@ -1495,7 +1495,7 @@ void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_role_of_field_by_name_instance(
-  int yac_instance_id, char *field_name, int *role) {
+  int yac_instance_id, char const *field_name, int *role) {
 
   int field_id;
   yac_cget_field_id_from_name_instance(
@@ -1506,7 +1506,7 @@ void yac_cget_role_of_field_by_name_instance(
       yac_unique_id_to_pointer(field_id));
 }
 
-void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
+void yac_cget_role_of_field_by_name ( char const *field_name, int *role ) {
 
   check_default_instance_id();
   yac_cget_role_of_field_by_name_instance
