@@ -1603,11 +1603,13 @@ void yac_cget_model_timestep_id ( int field_id,
 
   else if ( role == TARGET )
     event = yac_get_coupling_field_get_op_event(field);
+  else
+    yac_internal_abort_message(
+      "ERROR(yac_cget_model_timestep_id): field is neither SOURCE nor TARGET",
+                               __FILE__, __LINE__);
 
   char my_string[MAX_TIMEDELTA_STR_LEN];
-
-  if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string,yac_get_event_model_timestep(event, my_string));
+  strcpy(timestep_string,yac_get_event_model_timestep(event, my_string));
 }
 
 /* ---------------------------------------------------------------------- */
