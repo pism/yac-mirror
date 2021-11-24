@@ -244,7 +244,20 @@ static void dummy_atmosphere () {
 
   yac_csearch ( &ierror );
 
+  //
+  //  Get some info back from the xml files
+  //
   // these queries can only be fulfilled once the search has been completed.
+
+  int temp_nbr_fields;
+  yac_cget_nbr_fields ( &temp_nbr_fields );
+  if (temp_nbr_fields != no_of_fields) PUT_ERR("wrong number of fields\n");
+
+  int * temp_field_id = xmalloc ( temp_nbr_fields * sizeof(*temp_field_id ));
+  yac_cget_field_ids ( temp_nbr_fields, temp_field_id );
+  for (int i = 0; i < temp_nbr_fields; ++i)
+    if (temp_field_id[i] != field_id[i]) PUT_ERR("wrong field ID\n");
+  free(temp_field_id);
 
   char * timestep_string;
   timestep_string = (char *) xcalloc ( 132, sizeof(timestep_string));
@@ -252,15 +265,31 @@ static void dummy_atmosphere () {
   for (unsigned i = 0; i < no_of_fields; ++i ) {
     yac_cget_model_timestep_id ( field_id[i], timestep_string );
     if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
-  }
+    yac_cget_model_timestep_name ( fieldName[i], timestep_string );
+    if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
 
-  for (unsigned i = 0; i < no_of_fields; ++i ) {
+    yac_cget_coupling_timestep_id( field_id[i], timestep_string );
+    if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
     yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
     if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
+
+    int id;
+    yac_cget_field_id_from_name(fieldName[i], &id);
+    if (field_id[i] != id) PUT_ERR ( "field ID does not match\n" );
+
+    char name[64];
+    yac_cget_field_name_from_id(field_id[i], name);
+    if (strcmp(fieldName[i], name)) PUT_ERR ( "field name does not match\n" );
+
+    int role;
+    yac_cget_role_of_field_by_id(field_id[i], &role);
+    if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
+    if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
+    yac_cget_role_of_field_by_name(fieldName[i], &role);
+    if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
+    if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
   }
   free (timestep_string);
-
-  free ( field_id );
 
   // Data exchange
 
@@ -278,11 +307,6 @@ static void dummy_atmosphere () {
      field_id[8] represents "OCEANV" v component of ocean surface current
      field_id[9] represents "ICEOCE" ice thickness, concentration and temperatures
   */
-
-  yac_cget_nbr_fields ( &nbr_fields );
-  field_id = xmalloc ( nbr_fields * sizeof(*field_id));
-
-  yac_cget_field_ids ( nbr_fields, field_id );
 
   // Send fields to ocean
   // --------------------

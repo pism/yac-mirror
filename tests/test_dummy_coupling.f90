@@ -311,25 +311,10 @@ SUBROUTINE dummy_atmosphere ( )
 
   DEALLOCATE(field_id)
 
-  ! Data exchange
-
-  ALLOCATE(buffer(nbr_cells,5))
-  buffer(:,:) = 0.0_wp
-
-  !   field_id(1) represents "TAUX"   wind stress component
-  !   field_id(2) represents "TAUY"   wind stress component
-  !   field_id(3) represents "SFWFLX" surface fresh water flux
-  !   field_id(4) represents "SFTEMP" surface temperature
-  !   field_id(5) represents "THFLX"  total heat flux
-  !   field_id(6) represents "ICEATM" ice temperatures and melt potential
-  !
-  !   field_id(7) represents "SST"    sea surface temperature
-  !   field_id(8) represents "OCEANU" u component of ocean surface current
-  !   field_id(9) represents "OCEANV" v component of ocean surface current
-  !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
   !
   !   Get some info back from the xml files
   !
+  !these queries can only be fulfilled once the search has been completed.
   CALL yac_fget_nbr_fields ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))
   CALL yac_fget_field_ids ( nbr_fields, field_id )
@@ -339,6 +324,23 @@ SUBROUTINE dummy_atmosphere ( )
                                    timestep_string )
     IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
        WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+       CALL test (.FALSE. )
+    ENDIF
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_model_timestep ( field_name(i), &
+                                   timestep_string )
+    IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
+       WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+       CALL test (.FALSE. )
+    ENDIF
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_coupling_timestep ( field_id(i), timestep_string )
+    IF ( TRIM(timestep_string) .NE. "PT01H" ) THEN
+       WRITE ( 6 , * ) "Wrong coupling step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
        CALL test (.FALSE. )
     ENDIF
   ENDDO
@@ -383,6 +385,23 @@ SUBROUTINE dummy_atmosphere ( )
     ENDIF
 
   ENDDO
+
+  ! Data exchange
+
+  ALLOCATE(buffer(nbr_cells,5))
+  buffer(:,:) = 0.0_wp
+
+  !   field_id(1) represents "TAUX"   wind stress component
+  !   field_id(2) represents "TAUY"   wind stress component
+  !   field_id(3) represents "SFWFLX" surface fresh water flux
+  !   field_id(4) represents "SFTEMP" surface temperature
+  !   field_id(5) represents "THFLX"  total heat flux
+  !   field_id(6) represents "ICEATM" ice temperatures and melt potential
+  !
+  !   field_id(7) represents "SST"    sea surface temperature
+  !   field_id(8) represents "OCEANU" u component of ocean surface current
+  !   field_id(9) represents "OCEANV" v component of ocean surface current
+  !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
 
   !
   ! Send fields to oceanid
