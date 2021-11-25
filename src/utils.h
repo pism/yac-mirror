@@ -102,14 +102,6 @@ void yac_mergesort(void* base, size_t num, size_t size,
                    int (*compar)(const void*,const void*));
 
 /**
-  * Copy file to a specified destination.
-  * @param[in] src path to the source file
-  * @param[in] dst path to the destination file
-  * @returns 0 on success and a non-zero value otherwise
-  */
-int yac_copy_file(const char *src, const char *dst);
-
-/**
  * remove duplicated entries from a list of integers
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array

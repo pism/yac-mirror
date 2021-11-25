@@ -61,30 +61,3 @@ void yac_internal_abort_message(
 void yac_abort_message ( char * text, char * file, int line ) {
   yac_internal_abort_message ( text, file, line );
 }
-
-#define BUF_SIZE 4096
-
-int yac_copy_file(const char *src, const char *dst) {
-  char buf[BUF_SIZE];
-
-  FILE* src_stream = xfopen(src, "r");
-  if (NULL == src_stream)
-    return 1;
-
-  FILE* dst_stream = xfopen(dst, "w");
-  if (NULL == dst_stream)
-    return 1;
-
-  while (!feof(src_stream)) {
-    size_t bytes = fread(buf, 1, sizeof(buf), src_stream);
-    if (bytes) {
-      fwrite(buf, 1, bytes, dst_stream);
-    }
-  }
-
-  xfclose(src_stream);
-  xfclose(dst_stream);
-
-  return 0;
-}
-
