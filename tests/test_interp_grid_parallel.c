@@ -53,6 +53,10 @@
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
+#include <string.h>
+
+static int check_global_ids(
+  yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm);
 
 int main(void) {
 
@@ -146,7 +150,9 @@ int main(void) {
           grid, grid_ids[is_tgt], NULL, grid_ids[is_tgt^1], comm);
 
       struct interp_field src_fields[] =
-        {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+        {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+         {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+         {.location = EDGE, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
       size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
       struct interp_field tgt_field =
         {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
@@ -157,19 +163,19 @@ int main(void) {
 
       // check
 
-      size_t * tgt_indices, count;
-      yac_interp_grid_get_tgt_points(interp_grid, &tgt_indices, &count);
+      size_t * tgt_indices, tgt_count;
+      yac_interp_grid_get_tgt_points(interp_grid, &tgt_indices, &tgt_count);
 
       yac_int tgt_global_ids[12];
       yac_interp_grid_get_tgt_global_ids(
-        interp_grid, tgt_indices, count, tgt_global_ids);
+        interp_grid, tgt_indices, tgt_count, tgt_global_ids);
 
       double tgt_coordinates[12][3];
       yac_interp_grid_get_tgt_coordinates(
-        interp_grid, tgt_indices, count, tgt_coordinates);
+        interp_grid, tgt_indices, tgt_count, tgt_coordinates);
 
       {
-        int count_ = (int)count, counts[4], displs[4];
+        int count_ = (int)tgt_count, counts[4], displs[4];
         yac_mpi_call(
           MPI_Allgather(&count_, 1, MPI_INT, counts, 1, MPI_INT, comm), comm);
         for (int i = 0, accu = 0; i < comm_size; accu += counts[i++])
@@ -181,13 +187,13 @@ int main(void) {
           PUT_ERR("error in yac_interp_grid_get_tgt_points");
 
         yac_int all_tgt_global_ids[12];
-        yac_mpi_call(MPI_Gatherv(tgt_global_ids, count, Xt_int_dt,
+        yac_mpi_call(MPI_Gatherv(tgt_global_ids, count_, Xt_int_dt,
                                  all_tgt_global_ids, counts, displs, Xt_int_dt,
                                  0, comm), comm);
         double all_tgt_coordinates[12][3];
         for (int i = 0; i < comm_size; ++i) counts[i] *= 3;
         for (int i = 0; i < comm_size; ++i) displs[i] *= 3;
-        yac_mpi_call(MPI_Gatherv(tgt_coordinates, 3*count, MPI_DOUBLE,
+        yac_mpi_call(MPI_Gatherv(tgt_coordinates, 3*count_, MPI_DOUBLE,
                                  all_tgt_coordinates, counts, displs, MPI_DOUBLE,
                                  0, comm), comm);
 
@@ -206,6 +212,28 @@ int main(void) {
               PUT_ERR("error in yac_interp_grid_get_tgt_points");
           }
         }
+      }
+
+      size_t ref_global_count[3] = {12, 20, 31};
+      for (size_t src_field_idx = 0; src_field_idx < 3; ++src_field_idx) {
+
+        if (yac_interp_grid_get_src_field_location(
+              interp_grid, src_field_idx) != src_fields[src_field_idx].location)
+          PUT_ERR("error in yac_interp_grid_get_src_field_location");
+
+        size_t * src_indices, src_count;
+        yac_interp_grid_get_src_points(
+          interp_grid, src_field_idx, &src_indices, &src_count);
+
+        yac_int src_global_ids[31];
+        yac_interp_grid_get_src_global_ids(
+          interp_grid, src_indices, src_count, src_field_idx, src_global_ids);
+
+        if (check_global_ids(
+              src_global_ids, src_count, ref_global_count[src_field_idx], comm))
+          PUT_ERR("error in yac_interp_grid_get_src_points or "
+                  "yac_interp_grid_get_src_global_ids");
+        free(src_indices);
       }
 
       {
@@ -261,4 +289,54 @@ int main(void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
+}
+
+static int check_global_ids(
+  yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm) {
+
+  int error_count = 0;
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int * counts = xmalloc((size_t)comm_size * sizeof(*counts));
+  int * displs = xmalloc((size_t)comm_size * sizeof(*displs));
+  yac_mpi_call(
+    MPI_Allgather(&count, 1, MPI_INT, counts, 1, MPI_INT, comm), comm);
+  for (int i = 0, accu = 0; i < comm_size; accu += counts[i++])
+    displs[i] = accu;
+
+  int global_count = 0;
+  for (int i = 0; i < comm_size; ++i) global_count += counts[i];
+
+  yac_int * all_global_ids =
+    (comm_rank == 0)?
+      xmalloc((size_t)global_count * sizeof(*all_global_ids)):
+      NULL;
+  yac_mpi_call(
+    MPI_Gatherv(global_ids, count, Xt_int_dt, all_global_ids,
+                counts, displs, Xt_int_dt, 0, comm), comm);
+
+  if (comm_rank == 0) {
+    int * flag = xcalloc((size_t)ref_global_count, sizeof(*flag));
+    int flag_count = 0;
+    for (int i = 0; i < global_count; ++i) {
+      if ((all_global_ids[i] >= ref_global_count) ||
+          (all_global_ids[i] < 0)) {
+        ++error_count;
+      } else {
+        if (!flag[all_global_ids[i]]) ++flag_count;
+        flag[all_global_ids[i]] = 1;
+      }
+    }
+    if (flag_count != ref_global_count) ++error_count;
+    free(flag);
+  }
+
+  free(all_global_ids);
+  free(displs);
+  free(counts);
+
+  return error_count;
 }
