@@ -533,6 +533,7 @@ AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh
         examples/toy_coupling.sh
         examples/toy_multi.sh
+        tests/test_abort.sh
         tests/test_instance_parallel1.sh
         tests/test_instance_parallel2.sh
         tests/test_instance_parallel3.sh

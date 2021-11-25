@@ -32,6 +32,7 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                        \
+        test_abort.sh                                  \
         test_instance_parallel1.sh                     \
         test_instance_parallel2.sh                     \
         test_instance_parallel3.sh                     \
@@ -77,6 +78,8 @@ test_SCRIPTS_ =                                        \
 
 # Build programs associated with test scripts:
 check_PROGRAMS +=                      \
+        test_abort_c.x                 \
+        test_abort.x                   \
         test_def_comps.x               \
         test_def_datetime.x            \
         test_def_grid.x                \
@@ -369,6 +372,9 @@ test_interpolation_x_SOURCES = test_interpolation.c tests.c test_common.c test_c
 
 test_version_x_LDADD = $(FCLDADD)
 test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
+
+test_abort_x_LDADD = $(FCLDADD)
+test_abort_x_SOURCES = test_abort.f90
 
 AUTOMAKE_OPTIONS = color-tests serial-tests
 

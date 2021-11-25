@@ -1,0 +1,5 @@
+#!@SHELL@
+
+./test_abort.x 2> /dev/null && exit 1
+./test_abort_c.x 2> /dev/null && exit 1 || exit 0
+
