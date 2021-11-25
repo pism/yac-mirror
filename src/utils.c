@@ -62,35 +62,6 @@ void yac_abort_message ( char * text, char * file, int line ) {
   yac_internal_abort_message ( text, file, line );
 }
 
-/* ------------------------------------
-
-   Source: http://www.cse.yorku.ca/~oz/hash.html 
-
-unsigned long hash(const char *str) {
-
-  unsigned long hash = 5381;
-  int c;
-
-  while ((c = *str++))
-    hash = ((hash << 5) + hash) + c; 
-
-  return hash;
-}
-
-  ------------------------------------*/
-
-/*  Source http://snipplr.com/view/9022/string-hash-table/ */
-
-#define NHASH 29989 //Use a prime number!
-#define MULT 31
-
-unsigned int yac_hash(const char *str) {
-  unsigned int h = 0;
-  for(; *str; str++)
-    h = MULT * h + *str;
-  return h % NHASH;
-}
-
 #define BUF_SIZE 4096
 
 int yac_copy_file(const char *src, const char *dst) {

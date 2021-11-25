@@ -102,21 +102,6 @@ void yac_mergesort(void* base, size_t num, size_t size,
                    int (*compar)(const void*,const void*));
 
 /**
- *
- * Hash function
- *
- * This algorithm (k=33) was first reported by Dan Bernstein many
- * years ago in comp.lang.c. another version of this algorithm (now
- * favored by Bernstein) uses xor: hash(i) = hash(i - 1) * 33 ^
- * str[i]; the magic of number 33 (why it works better than many other
- * constants, prime or not) has never been adequately explained.
- *
- * Source: http://www.cse.yorku.ca/~oz/hash.html 
- */
-
-unsigned int yac_hash(const char *str);
-
-/**
   * Copy file to a specified destination.
   * @param[in] src path to the source file
   * @param[in] dst path to the destination file
