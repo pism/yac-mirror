@@ -396,21 +396,22 @@ void yac_interp_grid_do_nnn_search_tgt(
 
 void yac_interp_grid_do_bnd_circle_search_src(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** src_cells, size_t * num_src_per_bnd_circle) {
+  size_t count, size_t src_field_idx, size_t ** src_cells,
+  size_t * num_src_per_bnd_circle) {
 
-  if (interp_grid->num_src_fields != 1)
+  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
     yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
-      "invalid number of source fields", __FILE__, __LINE__);
+      "ERROR(yac_interp_grid_do_bnd_circle_search_src): invalid src_field_idx",
+      __FILE__, __LINE__);
 
-  if (interp_grid->src_fields[0].location != CELL)
+  if (interp_grid->src_fields[src_field_idx].location != CELL)
     yac_internal_abort_message(
       "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
       "invalid source field location; has to be CELL", __FILE__, __LINE__);
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, bnd_circles, count,
-    src_cells, num_src_per_bnd_circle, interp_grid->src_fields[0]);
+    src_cells, num_src_per_bnd_circle, interp_grid->src_fields[src_field_idx]);
 }
 
 void yac_interp_grid_do_bnd_circle_search_tgt(

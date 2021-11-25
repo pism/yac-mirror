@@ -345,13 +345,15 @@ void yac_interp_grid_do_nnn_search_tgt(
  * @param[in]  interp_grid            interpolation grid
  * @param[in]  bnd_circles            search bounding circles
  * @param[in]  count                  number of search bounding circles
+ * @param[in]  src_field_idx          index of the source field
  * @param[out] src_cells              local ids of result source points
  * @param[out] num_src_per_bnd_circle number of result source points per
  *                                    bounding circle
  */
 void yac_interp_grid_do_bnd_circle_search_src(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
-  size_t count, size_t ** src_cells, size_t * num_src_per_bnd_circle);
+  size_t count, size_t src_field_idx, size_t ** src_cells,
+  size_t * num_src_per_bnd_circle);
 
 /**
  * search for all target cells matching the provided bounding circles

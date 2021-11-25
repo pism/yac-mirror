@@ -57,6 +57,8 @@
 
 static int check_global_ids(
   yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm);
+static int compare_global_ids(
+  yac_int * global_ids, yac_int * ref_global_ids, size_t count);
 
 int main(void) {
 
@@ -272,6 +274,64 @@ int main(void) {
         yac_free_grid_cell(&cell);
       }
 
+      {
+        double a[3], b[3];
+        struct bounding_circle bnd_circles[5];
+        size_t count = sizeof(bnd_circles) / sizeof(bnd_circles[0]);
+
+        LLtoXYZ_deg(0.0, 0.0, a);
+        LLtoXYZ_deg(0.4, 0.4, b);
+        LLtoXYZ_deg(0.0, 0.0, bnd_circles[0].base_vector);
+        bnd_circles[0].inc_angle = get_vector_angle_2(a, b);
+
+        LLtoXYZ_deg(0.0, 0.0, a);
+        LLtoXYZ_deg(0.0, 0.9, b);
+        LLtoXYZ_deg(0.0, 0.0, bnd_circles[1].base_vector);
+        bnd_circles[1].inc_angle = get_vector_angle_2(a, b);
+
+        LLtoXYZ_deg(-1.0, -1.0, a);
+        LLtoXYZ_deg(-0.9, -0.0, b);
+        LLtoXYZ_deg(-1.0, -1.0, bnd_circles[2].base_vector);
+        bnd_circles[2].inc_angle = get_vector_angle_2(a, b);
+
+        LLtoXYZ_deg(2.0, 1.5, a);
+        LLtoXYZ_deg(4.0, 3.0, b);
+        LLtoXYZ_deg(2.0, 1.5, bnd_circles[3].base_vector);
+        bnd_circles[3].inc_angle = get_vector_angle_2(a, b);
+
+        LLtoXYZ_deg(2.0, 1.5, a);
+        LLtoXYZ_deg(2.1, 1.5, b);
+        LLtoXYZ_deg(2.0, 1.5, bnd_circles[4].base_vector);
+        bnd_circles[4].inc_angle = get_vector_angle_2(a, b);
+
+        size_t ref_num_src_per_bnd_circle[] = {1, 3, 0, 12, 2};
+        yac_int ref_src_cell_global_ids[] =
+          {0, 0,1,4,   0,1,2,3,4,5,6,7,8,9,10,11, 5,6};
+
+        size_t * cells, num_cells_per_bnd_circle[count];
+
+        yac_interp_grid_do_bnd_circle_search_src(
+          interp_grid, bnd_circles, count, 0,
+          &cells, num_cells_per_bnd_circle);
+
+        for (size_t i = 0, displ = 0; i < count; ++i) {
+          if (num_cells_per_bnd_circle[i] !=  ref_num_src_per_bnd_circle[i]) {
+            PUT_ERR("error in yac_interp_grid_do_bnd_circle_search_src");
+          } else {
+            yac_int src_cell_global_ids[20];
+            yac_interp_grid_get_src_global_ids(
+              interp_grid, cells + displ, num_cells_per_bnd_circle[i], 0,
+              src_cell_global_ids);
+            if (compare_global_ids(
+                  src_cell_global_ids, ref_src_cell_global_ids + displ,
+                  num_cells_per_bnd_circle[i]))
+              PUT_ERR("error in yac_interp_grid_do_bnd_circle_search_src");
+          }
+          displ += num_cells_per_bnd_circle[i];
+        }
+        free(cells);
+      }
+
       free(tgt_indices);
       yac_interp_grid_delete(interp_grid);
       yac_dist_grid_pair_delete(grid_pair);
@@ -339,4 +399,14 @@ static int check_global_ids(
   free(counts);
 
   return error_count;
+}
+
+static int compare_global_ids(
+  yac_int * global_ids, yac_int * ref_global_ids, size_t count) {
+
+  size_t match_count = 0;
+  for (size_t i = 0; i < count; ++i)
+    for (size_t j = 0; j < count; ++j)
+      if (global_ids[i] == ref_global_ids[j]) ++match_count;
+  return match_count != count;
 }
