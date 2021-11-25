@@ -53,6 +53,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "utils.h"
+#include "yac_mpi.h"
 #include "component.h"
 #include "yac_interface.h"
 
@@ -112,27 +113,6 @@ static unsigned compute_io_proc_step(unsigned comm_size) {
   unsigned num_nodes = comm_size / num_procs_per_node;
   unsigned num_io_procs = MIN((unsigned)sqrt((float)num_nodes), 64);
   return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
-}
-
-//taken from http://beige.ucs.indiana.edu/I590/node85.html
-static void mpi_err_handler(int error_code, MPI_Comm comm) {
-
-   if (error_code != MPI_SUCCESS) {
-
-      int rank;
-
-      MPI_Comm_rank(comm, &rank);
-
-      char error_string[1024];
-      int length_of_error_string, error_class;
-
-      MPI_Error_class(error_code, &error_class);
-      MPI_Error_string(error_class, error_string, &length_of_error_string);
-      fprintf(stderr, "%3d: %s\n", rank, error_string);
-      MPI_Error_string(error_code, error_string, &length_of_error_string);
-      fprintf(stderr, "%3d: %s\n", rank, error_string);
-      MPI_Abort(comm, error_code);
-   }
 }
 
 struct yac_component_config * yac_component_config_new(
@@ -211,7 +191,7 @@ struct yac_component_config * yac_component_config_new(
         xmalloc(num_comp_groups * sizeof(*(comp_config->comp_groups)))));
 
   MPI_Group world_group;
-  mpi_err_handler(MPI_Comm_group(comm, &world_group), comm);
+  yac_mpi_call(MPI_Comm_group(comm, &world_group), comm);
 
   // for all components in coupling configuration
   for (size_t i = 0, comp_idx = 0; i < num_comp_groups; ++i) {
@@ -235,28 +215,26 @@ struct yac_component_config * yac_component_config_new(
       strcpy(comp->name, curr_comp_name);
 
       comp->global_comp_id = curr_comp_id;
-      mpi_err_handler(MPI_Comm_split(comm, 0, 0, &(comp->comm)), comm);
+      yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(comp->comm)), comm);
 
       // create group for all processes in the component communicator
       MPI_Group comp_group;
-      mpi_err_handler(
-        MPI_Comm_group(comp->comm, &comp_group), comp->comm);
+      yac_mpi_call(MPI_Comm_group(comp->comm, &comp_group), comp->comm);
       int comp_group_size;
-      mpi_err_handler(
-        MPI_Group_size(comp_group, &comp_group_size), comp->comm);
+      yac_mpi_call(MPI_Group_size(comp_group, &comp_group_size), comp->comm);
       int * rank_buffer =
         xmalloc(2 * (size_t)comp_group_size * sizeof(*rank_buffer));
       int * comp_ranks = rank_buffer,
           * world_ranks = rank_buffer + (size_t)comp_group_size;
       for (int j = 0; j < comp_group_size; ++j) comp_ranks[j] = j;
-      mpi_err_handler(
+      yac_mpi_call(
         MPI_Group_translate_ranks(
           comp_group, comp_group_size, comp_ranks,
           world_group, world_ranks), comp->comm);
-      mpi_err_handler(
+      yac_mpi_call(
         MPI_Group_incl(world_group, comp_group_size, world_ranks,
                        &(comp_groups[i].group)), comp->comm);
-      mpi_err_handler(MPI_Group_free(&comp_group), comm);
+      yac_mpi_call(MPI_Group_free(&comp_group), comm);
       free(rank_buffer);
 
       comp->io_proc_step = compute_io_proc_step(comp_group_size);
@@ -264,34 +242,33 @@ struct yac_component_config * yac_component_config_new(
     } else {
 
       MPI_Comm dummy_comm;
-      mpi_err_handler(MPI_Comm_split(comm, 1, 0, &dummy_comm), comm);
+      yac_mpi_call(MPI_Comm_split(comm, 1, 0, &dummy_comm), comm);
 
       // create group for all processes in the component communicator
       MPI_Group non_comp_group;
-      mpi_err_handler(
-        MPI_Comm_group(dummy_comm, &non_comp_group), dummy_comm);
+      yac_mpi_call(MPI_Comm_group(dummy_comm, &non_comp_group), dummy_comm);
       int non_comp_group_size;
-      mpi_err_handler(
+      yac_mpi_call(
         MPI_Group_size(non_comp_group, &non_comp_group_size), dummy_comm);
       int * rank_buffer =
         xmalloc(2 * (size_t)non_comp_group_size * sizeof(*rank_buffer));
       int * non_comp_ranks = rank_buffer,
           * world_ranks = rank_buffer + (size_t)non_comp_group_size;
       for (int j = 0; j < non_comp_group_size; ++j) non_comp_ranks[j] = j;
-      mpi_err_handler(
+      yac_mpi_call(
         MPI_Group_translate_ranks(
           non_comp_group, non_comp_group_size, non_comp_ranks,
           world_group, world_ranks), dummy_comm);
-      mpi_err_handler(
+      yac_mpi_call(
         MPI_Group_excl(world_group, non_comp_group_size, world_ranks,
                        &(comp_groups[i].group)), comm);
-      mpi_err_handler(MPI_Group_free(&non_comp_group), comm);
+      yac_mpi_call(MPI_Group_free(&non_comp_group), comm);
       free(rank_buffer);
-      mpi_err_handler(MPI_Comm_free(&dummy_comm), comm);
-    }  
+      yac_mpi_call(MPI_Comm_free(&dummy_comm), comm);
+    }
   }
 
-  mpi_err_handler(MPI_Group_free(&world_group), comm);
+  yac_mpi_call(MPI_Group_free(&world_group), comm);
 
   free(idx);
   free(global_comp_ids);
@@ -381,7 +358,7 @@ MPI_Comm yac_component_config_get_pair_rootcomm(
 
   MPI_Group root_group;
 
-  mpi_err_handler(
+  yac_mpi_call(
     MPI_Group_union(
       comp_config->comp_groups[comp_idx1].group,
       comp_config->comp_groups[comp_idx2].group,
@@ -389,11 +366,11 @@ MPI_Comm yac_component_config_get_pair_rootcomm(
 
   MPI_Comm root_comm;
   int tag = (1 << comp_idx1) | (1 << comp_idx2);
-  mpi_err_handler(
+  yac_mpi_call(
     MPI_Comm_create_group(
       comp_config->comm, root_group, tag, &root_comm), comp_config->comm);
 
-  mpi_err_handler(MPI_Group_free(&root_group), comp_config->comm);
+  yac_mpi_call(MPI_Group_free(&root_group), comp_config->comm);
 
   return root_comm;
 }
@@ -405,7 +382,7 @@ static void yac_component_delete(struct component * comp) {
                                  __FILE__, __LINE__ );
 
   free(comp->name);
-  mpi_err_handler(MPI_Comm_free(&(comp->comm)), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_free(&(comp->comm)), MPI_COMM_WORLD);
   free(comp);
 }
 
@@ -430,7 +407,7 @@ void yac_component_config_delete(struct yac_component_config * comp_config) {
   free(comp_config->components);
 
   for (size_t i = 0; i < comp_config->num_comp_groups; ++i)
-    mpi_err_handler(
+    yac_mpi_call(
       MPI_Group_free(&(comp_config->comp_groups[i].group)), comp_config->comm);
   free(comp_config->comp_groups);
 
