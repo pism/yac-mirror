@@ -62,7 +62,7 @@ struct yac_couple_config;
 struct yac_component_config * yac_component_config_new(
   struct yac_couple_config * couple_config, char const ** names,
   size_t num_names, MPI_Comm comm);
-void yac_component_config_delete();
+void yac_component_config_delete(struct yac_component_config * comp_config);
 
 struct component ** yac_component_config_get_components(
   struct yac_component_config * comp_config);

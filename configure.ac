@@ -534,6 +534,7 @@ AC_CONFIG_FILES([
         examples/toy_coupling.sh
         examples/toy_multi.sh
         tests/test_abort.sh
+        tests/test_component_config.sh
         tests/test_instance_parallel1.sh
         tests/test_instance_parallel2.sh
         tests/test_instance_parallel3.sh

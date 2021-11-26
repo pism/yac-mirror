@@ -33,6 +33,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                        \
         test_abort.sh                                  \
+        test_component_config.sh                       \
         test_instance_parallel1.sh                     \
         test_instance_parallel2.sh                     \
         test_instance_parallel3.sh                     \
@@ -100,6 +101,7 @@ endif
 
 if TEST_MPI
 check_PROGRAMS +=                      \
+        test_component_config.x        \
         test_interpolation_parallel1.x \
         test_interpolation_parallel2.x \
         test_instance_parallel2.x      \
@@ -201,6 +203,8 @@ test_clipping_x_SOURCES = test_clipping.c tests.c test_common.c test_common.h
 test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c test_common.c test_common.h
 
 test_config_xml_x_SOURCES = test_config_xml.c tests.c
+
+test_component_config_x_SOURCES = test_component_config.c tests.c test_common.c test_common.h
 
 test_instance_parallel1_x_SOURCES = test_instance_parallel1.c weight_file_common.c weight_file_common.h  \
                                     tests.c test_common.c test_common.h
