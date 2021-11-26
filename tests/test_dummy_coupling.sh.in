@@ -1,6 +1,6 @@
 #!@SHELL@
 
-set -x
+set -e
 
 @TEST_MPI_FALSE@exit 77
 
