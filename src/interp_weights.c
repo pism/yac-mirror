@@ -1023,9 +1023,9 @@ static struct interp_weight_stencil stencils_merge_sum(
   struct remote_point_info * point_info_buffer = &(srcs->buffer[0]);
 
   for (size_t i = 0, offset = 0; i < num_stencils; ++i) {
-    switch (stencils[i]->type) {
     size_t curr_src_count;
     struct remote_point * curr_srcs;
+    switch (stencils[i]->type) {
       case (DIRECT):
         curr_src_count = 1;
         curr_srcs = &(stencils[i]->data.direct.src);
@@ -1038,10 +1038,10 @@ static struct interp_weight_stencil stencils_merge_sum(
         yac_internal_abort_message(
           "ERROR(stencils_merge_sum): invalid stencil type",
           __FILE__, __LINE__);
-      copy_remote_points_no_alloc(
-        srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
-      offset += curr_src_count;
     };
+    copy_remote_points_no_alloc(
+      srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
+    offset += curr_src_count;
   }
 
   struct interp_weight_stencil merge_stencil;
