@@ -267,7 +267,7 @@ gen_doxy_html:
   script:
   - doxygen doc/Doxyfile 2> >(tee doxy.err)
   artifacts:
-    expire_in: 5min
+    expire_in: 30min
     paths:
     - doc/html
     - doxy.err
@@ -308,7 +308,7 @@ gen_cov_rep_html:
     paths:
       - coverage/
       - coverage_tests/
-    expire_in: 5min
+    expire_in: 30min
 
 check_warning_intel:
   stage: tests
