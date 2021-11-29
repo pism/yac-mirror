@@ -1,3 +1,5 @@
+TEST_EXTENSIONS = .x .sh
+
 test_PROGRAMS_ =                                    \
         test_angle.x                                \
         test_area.x                                 \
@@ -151,6 +153,45 @@ TESTS =                         \
 XFAIL_TESTS =                   \
         $(xfail_test_PROGRAMS_) \
         $(xfail_test_SCRIPTS_)
+
+# Run MPI tests ony by one:
+test_def_comps.log: test_component_config.log
+test_def_datetime.log: test_def_comps.log
+test_def_grid.log: test_def_datetime.log
+test_def_mask.log: test_def_grid.log
+test_def_points.log: test_def_mask.log
+test_dist_grid_pair_parallel.log: test_def_points.log
+test_dummy_coupling.log: test_dist_grid_pair_parallel.log
+test_dummy_coupling2_c.log: test_dummy_coupling.log
+test_dummy_coupling3.log: test_dummy_coupling2_c.log
+test_dummy_coupling4_c.log: test_dummy_coupling3.log
+test_init_comm_final.log: test_dummy_coupling4_c.log
+test_init_final.log: test_init_comm_final.log
+test_instance_parallel1.log: test_init_final.log
+test_instance_parallel2.log: test_instance_parallel1.log
+test_instance_parallel3.log: test_instance_parallel2.log
+test_instance_parallel4.log: test_instance_parallel3.log
+test_interp_grid_parallel.log: test_instance_parallel4.log
+test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
+test_interp_method_conserv_parallel.log: test_interp_method_avg_parallel.log
+test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
+test_interp_method_file_parallel.log: test_interp_method_creep_parallel.log
+test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
+test_interp_method_nnn_parallel.log: test_interp_method_hcsbb_parallel.log
+test_interp_method_nnn_parallel2.log: test_interp_method_nnn_parallel.log
+test_interp_method_parallel.log: test_interp_method_nnn_parallel2.log
+test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
+test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
+test_interp_weights_parallel.log: test_interp_method_spmap_parallel.log
+test_interpolation_parallel1.log: test_interp_weights_parallel.log
+test_interpolation_parallel2.log: test_interpolation_parallel1.log
+test_interpolation_parallel3.log: test_interpolation_parallel2.log
+test_interpolation_parallel4.log: test_interpolation_parallel3.log
+test_interpolation_parallel5.log: test_interpolation_parallel4.log
+test_read_icon_parallel.log: test_interpolation_parallel5.log
+test_redirstdout.log: test_read_icon_parallel.log
+test_restart.log: test_redirstdout.log
+test_restart2.log: test_restart.log
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 	$(MPI_CFLAGS) \
@@ -383,7 +424,7 @@ test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.f90
 
-AUTOMAKE_OPTIONS = color-tests serial-tests
+AUTOMAKE_OPTIONS = color-tests
 
 clean-local:
 	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0 *.i
