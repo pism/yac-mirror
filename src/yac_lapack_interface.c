@@ -4,6 +4,7 @@
 
 #include <assert.h>
 
+#if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                lapack_int n, lapack_int nrhs, double* a,
                                lapack_int lda, double* b, lapack_int ldb,
@@ -15,6 +16,7 @@ lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                     (ATL_INT) m, (ATL_INT) n, (ATL_INT) nrhs,
                                     a, (ATL_INT) lda, b, (int) ldb);
 }
+#endif
 
 lapack_int LAPACKE_dgesv( int matrix_layout, lapack_int n, lapack_int nrhs,
                           double* a, lapack_int lda, lapack_int* ipiv,
@@ -82,6 +84,7 @@ lapack_int LAPACKE_dgetri_work( int matrix_layout, lapack_int n, double* a,
 #include <assert.h>
 #include <clapack.h>
 
+#if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                lapack_int n, lapack_int nrhs, double* a,
                                lapack_int lda, double* b, lapack_int ldb,
@@ -111,6 +114,7 @@ lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
   }
   return (lapack_int) info;
 }
+#endif
 
 lapack_int LAPACKE_dgesv( int matrix_layout, lapack_int n, lapack_int nrhs,
                           double* a, lapack_int lda, lapack_int* ipiv,
@@ -259,9 +263,11 @@ extern "C" {
 #define LAPACK_dsytrf YAC_FC_GLOBAL(dsytrf,DSYTRF)
 #define LAPACK_dsytri YAC_FC_GLOBAL(dsytri,DSYTRI)
 
+#if 0
 void LAPACK_dgels( char* trans, lapack_int* m, lapack_int* n, lapack_int* nrhs,
                    double* a, lapack_int* lda, double* b, lapack_int* ldb,
                    double* work, lapack_int* lwork, lapack_int *info );
+#endif
 void LAPACK_dgesv( lapack_int* n, lapack_int* nrhs, double* a, lapack_int* lda,
                    lapack_int* ipiv, double* b, lapack_int* ldb,
                    lapack_int *info );
@@ -280,6 +286,8 @@ void LAPACK_dsytri( char* uplo, lapack_int* n, double* a, lapack_int* lda,
 }
 #endif
 
+
+#if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                lapack_int n, lapack_int nrhs, double* a,
                                lapack_int lda, double* b, lapack_int ldb,
@@ -291,6 +299,7 @@ lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
   if( info < 0 ) { info = info - 1; }
   return info;
 }
+#endif
 
 lapack_int LAPACKE_dgesv( int matrix_layout, lapack_int n, lapack_int nrhs,
                           double* a, lapack_int lda, lapack_int* ipiv,

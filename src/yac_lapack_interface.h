@@ -31,10 +31,12 @@
 
 #define LAPACK_COL_MAJOR CblasColMajor
 
+#if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                lapack_int n, lapack_int nrhs, double* a,
                                lapack_int lda, double* b, lapack_int ldb,
                                double* work, lapack_int lwork );
+#endif
 
 lapack_int LAPACKE_dgesv( int matrix_layout, lapack_int n, lapack_int nrhs,
                           double* a, lapack_int lda, lapack_int* ipiv,
@@ -60,10 +62,12 @@ lapack_int LAPACKE_dgetri_work( int matrix_layout, lapack_int n, double* a,
 
 #define LAPACK_COL_MAJOR 102
 
+#if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                lapack_int n, lapack_int nrhs, double* a,
                                lapack_int lda, double* b, lapack_int ldb,
                                double* work, lapack_int lwork );
+#endif
 
 lapack_int LAPACKE_dgesv( int matrix_layout, lapack_int n, lapack_int nrhs,
                           double* a, lapack_int lda, lapack_int* ipiv,
@@ -92,10 +96,12 @@ lapack_int LAPACKE_dsytri_work( int matrix_layout, char uplo, lapack_int n,
 
 #define LAPACK_COL_MAJOR 102
 
+#if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
                                lapack_int n, lapack_int nrhs, double* a,
                                lapack_int lda, double* b, lapack_int ldb,
                                double* work, lapack_int lwork );
+#endif
 
 lapack_int LAPACKE_dgesv( int matrix_layout, lapack_int n, lapack_int nrhs,
                           double* a, lapack_int lda, lapack_int* ipiv,
