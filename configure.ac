@@ -226,9 +226,14 @@ ACX_FC_MODULE_CHECK([YAXT],
      [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
       LIBS="$YAXT_FCLIBS $LIBS"],
      [AC_MSG_FAILURE([cannot link to YAXT Fortran library])],
-     [AC_LANG_PROGRAM([],[[      use YAXT, only : XT_INITIALIZED
+     [AC_LANG_PROGRAM([],
+dnl Note that the following test must check for a function implemented in the
+dnl Fortran library, as well as for a function implemented in the C library and
+dnl available via C bindings:
+[[      use YAXT, only : XT_INITIALIZED, XT_FINALIZE
       implicit none
-      print *, XT_INITIALIZED()]])])],
+      print *, XT_INITIALIZED()
+      call XT_FINALIZE()]])])],
   [AC_MSG_FAILURE([YAXT Fortran module is not available])])
 FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
 AC_LANG_POP([Fortran])
