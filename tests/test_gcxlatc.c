@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_gcxlatc.c
  *

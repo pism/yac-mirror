@@ -195,6 +195,7 @@ test_restart.log: test_redirstdout.log
 test_restart2.log: test_restart.log
 endif
 
+AM_CPPFLAGS = -DVERBOSE
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 	$(MPI_CFLAGS) \
 	$(YAXT_CFLAGS) \
@@ -202,7 +203,8 @@ AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 	$(MPI_CFLAGS) \
 	$(NETCDF_CFLAGS) \
 	$(MTIME_CFLAGS)
-AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src \
+AM_FCFLAGS = $(FCPPDEF)VERBOSE \
+        $(FCMODINC)$(top_builddir)/src \
 	$(FCPPINC)$(top_builddir)/src \
 	$(MPI_FCFLAGS) \
 	$(YAXT_FCFLAGS)
