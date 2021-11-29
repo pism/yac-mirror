@@ -221,7 +221,8 @@ YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
 FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
 ACX_FC_MODULE_CHECK([YAXT],
   [ACX_LANG_LIB_SEARCH([YAXT_FCLIBS], [xt_initialized],
-     [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt -lyaxt_c])],
+     [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args],
+        [-lyaxt], [-lyaxt -lyaxt_c])],
      [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
       LIBS="$YAXT_FCLIBS $LIBS"],
      [AC_MSG_FAILURE([cannot link to YAXT Fortran library])],
