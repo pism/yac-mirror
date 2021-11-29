@@ -53,7 +53,6 @@ ACX_FC_LINE_LENGTH([unlimited])
 ACX_FC_MODULE_NAMING([AC_SUBST([FCMODEXT], ["$acx_cv_fc_module_naming_ext"])])
 AM_CONDITIONAL([FCMODUC], [test x"$acx_cv_fc_module_naming_upper" = xyes])
 ACX_FC_MODULE_IN_FLAG([AC_SUBST([FCMODINC], ["$acx_cv_fc_module_in_flag"])])
-ACX_FC_INCLUDE_FLAG([AC_SUBST([FCINC], ["$acx_cv_fc_ftn_include_flag"])])
 ACX_FC_INCLUDE_FLAG_PP([AC_SUBST([FCPPINC], ["$acx_cv_fc_pp_include_flag"])])
 ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
 ACX_FC_MODULE_CHECK([ISO_C_BINDING])
@@ -169,7 +168,7 @@ CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
 
 dnl Checks for Fortran MPI headers, modules and libraries.
 AC_LANG_PUSH([Fortran])
-ACX_LANG_PACKAGE_INIT([MPI], ["$FCMODINC" "$FCINC"], [-L])
+ACX_LANG_PACKAGE_INIT([MPI], ["$FCMODINC"], [-L])
 
 yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
 
@@ -216,7 +215,7 @@ CFLAGS=$yac_save_CFLAGS
 
 
 AC_LANG_PUSH([Fortran])
-ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC" "$FCINC"], [-L])
+ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC"], [-L])
 
 YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
 FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
