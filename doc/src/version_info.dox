@@ -1,6 +1,22 @@
 /**
  * \page version_info Condensed release information
 
+\section version_240 Version 2.4.0
+
+- rework of internal handling of coupling configurations
+- new dummy initialisation routines for YAC
+  (\ref yac_cinit_dummy, \ref yac_cinit_comm_dummy,
+   \ref yac_finit_dummy, and \ref yac_finit_comm_dummy)
+- additional documentation on \ref yinstance
+- automatic unit tests by gitlab CI
+- automatic test coverage report by gitlab CI
+- improved test coverage
+- a lot of code cleanup
+- fixes issue with weight files that contained more than
+  one fixed value
+- fixes broken accumulation time opertion of put
+- some additional minor fixes
+
 \section version_232 Version 2.3.2
 
 - adds some workaround for NEC compiler
