@@ -53,7 +53,7 @@ int main(void) {
 
   char grid_filename[] = "GR30_lsm.nc";
 
-  if (!file_exists(grid_filename)) return EXIT_SKIP_TEST;
+  if (!yac_file_exists(grid_filename)) return EXIT_SKIP_TEST;
 
   struct basic_grid_data mpiom_grid = read_mpiom_grid(grid_filename);
 

@@ -78,8 +78,8 @@ int main(void) {
 
   int valid_mask_value = 0;
 
-  if (!file_exists(grid_filename)) return EXIT_FAILURE;
-  if (!file_exists(mask_filename)) return EXIT_FAILURE;
+  if (!yac_file_exists(grid_filename)) return EXIT_FAILURE;
+  if (!yac_file_exists(mask_filename)) return EXIT_FAILURE;
 
   struct basic_grid_data scrip_grid =
     read_scrip_grid(grid_filename, mask_filename, gridname, valid_mask_value);

@@ -52,7 +52,7 @@
 
 int main(void) {
 
-   if (!file_exists("icon_grid_R02B00.nc"))
+   if (!yac_file_exists("icon_grid_R02B00.nc"))
       return EXIT_SKIP_TEST;
 
    struct basic_grid_data icon_grid = read_icon_grid("icon_grid_R02B00.nc");

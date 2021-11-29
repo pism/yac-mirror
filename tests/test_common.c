@@ -135,17 +135,6 @@ void * to_pointer(void * data, size_t size_data) {
   return ret_value;
 }
 
-int file_exists(const char * filename) {
-
-   FILE * file = fopen(filename, "r");
-
-   if (file != NULL) {
-      fclose(file);
-      return 1;
-   }
-   return 0;
-}
-
 int double_are_equal(double a, double b) {
 
   return (a > b) == (a < b);

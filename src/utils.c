@@ -47,6 +47,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "utils.h"
 
@@ -60,4 +61,9 @@ void yac_internal_abort_message(
 
 void yac_abort_message ( char * text, char * file, int line ) {
   yac_internal_abort_message ( text, file, line );
+}
+
+int yac_file_exists(const char * filename) {
+  struct stat buffer;
+  return !stat(filename,&buffer);
 }

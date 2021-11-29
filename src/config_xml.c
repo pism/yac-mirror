@@ -1100,21 +1100,12 @@ static calendarType get_calendar(xmlNodePtr dates_node) {
   return CALENDAR_NOT_SET;
 }
 
-static int file_exists(const char * filename) {
-   FILE * file;
-   if ((file = xfopen(filename, "r")) != NULL) {
-      xfclose(file);
-      return 1;
-   }
-   return 0;
-}
-
 struct yac_couple_config * yac_couple_config_xml_new(
   const char * xml_filename, const char * schema_filename) {
 
   // error if file does not exist
   YAC_ASSERT_F(
-    file_exists(xml_filename), "File %s could not be found.", xml_filename)
+    yac_file_exists(xml_filename), "File %s could not be found.", xml_filename)
 
   // parse the XML file
   xmlDocPtr document = xmlReadFile(xml_filename, "UTF-8", 0);

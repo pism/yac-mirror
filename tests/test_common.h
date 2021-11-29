@@ -71,7 +71,6 @@ int intersect(enum yac_edge_type edge_type_a,
               double lon_c, double lat_c, double lon_d, double lat_d,
               double * intersection);
 void * to_pointer(void * data, size_t size_data);
-int file_exists(const char * filename);
 int double_are_equal(double a, double b);
 int double_are_unequal(double a, double b);
 

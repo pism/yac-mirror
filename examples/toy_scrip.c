@@ -54,7 +54,6 @@
 #include <math.h>
 #include <netcdf.h>
 #include <string.h>
-#include <sys/stat.h>
 #include "utils.h"
 #include "fields.h"
 #include "yac_interface.h"
@@ -539,12 +538,6 @@ static void write_config_xml_file(
 
   fclose(xmlfile);
 }
-
-static int file_exists(const char* filename){
-  struct stat buffer;
-  return !stat(filename,&buffer);
-}
-
 static int * read_mask(
   char const * filename, char const * grid_name, int const valid_mask_value) {
 
@@ -557,7 +550,7 @@ static int * read_mask(
   snprintf(y_dim_name, 2 + grid_name_len, "y_%s", grid_name);
   snprintf(mask_var_name, 4 + grid_name_len, "%s.msk", grid_name);
 
-  if (!file_exists(filename)) return NULL;
+  if (!yac_file_exists(filename)) return NULL;
 
   int ncid, status;
   handle_error(nc_open(filename, 0, &ncid));

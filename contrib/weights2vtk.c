@@ -96,7 +96,6 @@ static void parse_arguments(int argc, char ** argv,
                             struct grid_config * tgt_grid_config,
                             char const ** weight_filename,
                             char const ** vtk_filename);
-static int file_exists(char const * filename);
 static void read_link_data(char const * weight_filename, int src_address_offset,
                            int tgt_address_offset, struct link_data ** links,
                            unsigned * num_links, enum yac_location ** src_locations,
@@ -129,7 +128,8 @@ int main(int argc, char ** argv) {
   // read weight file
   //-----------------
   YAC_ASSERT_F(
-    file_exists(weight_filename), "File %s does not exist.", weight_filename)
+    yac_file_exists(weight_filename),
+    "File %s does not exist.", weight_filename)
 
   struct link_data * links;
   unsigned num_links, max_src_idx, max_tgt_idx;
@@ -160,17 +160,6 @@ int main(int argc, char ** argv) {
   yac_basic_grid_data_free(src_grid);
 
   return EXIT_SUCCESS;
-}
-
-static int file_exists(const char * filename) {
-
-   FILE * file = xfopen(filename, "r");
-
-   if (file != NULL) {
-      xfclose(file);
-      return 1;
-   }
-   return 0;
 }
 
 void read_link_data(char const * weight_filename, int src_address_offset,
@@ -717,13 +706,13 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
       return generate_cubed_sphere_grid(grid_config.config.cube.n);
     case CURVE:
       YAC_ASSERT_F(
-        file_exists(grid_config.config.curve.filename),
+        yac_file_exists(grid_config.config.curve.filename),
         "File %s does not exist.\n", grid_config.config.curve.filename);
       return read_mpiom_grid((char*)(grid_config.config.curve.filename));
     default:
     case UNSTRUCT:
       YAC_ASSERT_F(
-        file_exists(grid_config.config.unstruct.filename),
+        yac_file_exists(grid_config.config.unstruct.filename),
         "File %s does not exist.\n", grid_config.config.unstruct.filename);
       return read_icon_grid((char*)(grid_config.config.unstruct.filename));
   }

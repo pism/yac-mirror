@@ -66,7 +66,7 @@ int main(void) {
 
     yac_basic_grid_data_free(reg2d_grid);
 
-    if (!file_exists("test_grid2vtk_1.vtk")) {
+    if (!yac_file_exists("test_grid2vtk_1.vtk")) {
       PUT_ERR("ERROR in yac_write_basic_grid_to_file");
     } else {
       unlink("test_grid2vtk_1.vtk");
@@ -87,7 +87,7 @@ int main(void) {
 
     yac_write_basic_grid_to_file(&reg2d_grid, "test_grid2vtk_2");
 
-    if (!file_exists("test_grid2vtk_2.vtk")) {
+    if (!yac_file_exists("test_grid2vtk_2.vtk")) {
       PUT_ERR("ERROR in yac_write_basic_grid_to_file");
     } else {
       unlink("test_grid2vtk_2.vtk");
@@ -101,7 +101,7 @@ int main(void) {
 
     yac_write_basic_grid_to_file(&reg2d_grid, "test_grid2vtk_3");
 
-    if (!file_exists("test_grid2vtk_3.vtk")) {
+    if (!yac_file_exists("test_grid2vtk_3.vtk")) {
       PUT_ERR("ERROR in yac_write_basic_grid_to_file");
     } else {
       unlink("test_grid2vtk_3.vtk");
@@ -131,7 +131,7 @@ int main(void) {
     yac_write_grid_cells_to_file(
       cells, sizeof(cells) / sizeof(cells[0]), "test_grid2vtk_4", 5);
 
-    if (!file_exists("test_grid2vtk_4.vtk")) {
+    if (!yac_file_exists("test_grid2vtk_4.vtk")) {
       PUT_ERR("ERROR in yac_write_grid_cells_to_file");
     } else {
       unlink("test_grid2vtk_4.vtk");
