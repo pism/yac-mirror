@@ -227,8 +227,7 @@ ACX_FC_MODULE_CHECK([YAXT],
      [AC_MSG_FAILURE([cannot link to YAXT Fortran library])],
      [AC_LANG_PROGRAM([],[[      use YAXT, only : XT_INITIALIZED
       implicit none
-      logical :: dummy
-      dummy = XT_INITIALIZED()]])])],
+      print *, XT_INITIALIZED()]])])],
   [AC_MSG_FAILURE([YAXT Fortran module is not available])])
 FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
 AC_LANG_POP([Fortran])
