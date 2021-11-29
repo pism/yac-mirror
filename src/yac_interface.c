@@ -1098,9 +1098,8 @@ static struct interpolation * yac_cput_pre_processing(
         yac_coupling_field_get_data_size(
           cpl_field,
           yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-      memcpy(
-        send_field_acc[h][i], send_field[h][i],
-        num_points * sizeof(***(send_field)));
+      for (size_t j = 0; j < num_points; ++j)
+        send_field_acc[h][i][j] += send_field[h][i][j];
     }
   }
 
