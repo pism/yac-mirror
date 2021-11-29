@@ -1437,6 +1437,9 @@ module mo_yac_finterface
 
   ! --- ISO_C interface -------------------------------------------------
 
+  !> \example test_abort.f90
+  !! This contains an example on how to use yac_abort_message.
+
   interface
 
      subroutine yac_abort_message ( text, file, line ) &

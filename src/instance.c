@@ -322,11 +322,10 @@ struct event * get_event_info(
   if ( set_calendar == CALENDAR_NOT_SET ) {
     initCalendar(
       (my_calendar != CALENDAR_NOT_SET)?my_calendar:PROLEPTIC_GREGORIAN);
-  } else if ((my_calendar != CALENDAR_NOT_SET) &&
-             (set_calendar != my_calendar))
-    yac_internal_abort_message(
-      "ERROR: different calendars in use! Reconfigure model setup.\n",
-      __FILE__, __LINE__);
+  } else
+    YAC_ASSERT(
+      (my_calendar == CALENDAR_NOT_SET) || (set_calendar == my_calendar),
+      "ERROR: different calendars in use! Reconfigure model setup.")
 
   struct event * event = yac_event_new();
 
@@ -354,22 +353,15 @@ struct event * get_event_info(
 
       char * endptr;
       int coupling_period_int = (int)strtol(coupling_period, &endptr, 10);
-      if (*endptr != '\0') {
-        char message[128];
-        snprintf(
-          message, sizeof(message), "ERROR(get_event_info): invalid "
-          "coupling period string '%s'", coupling_period);
-        yac_internal_abort_message(message, __FILE__, __LINE__);
-      }
+      YAC_ASSERT_F(
+        *endptr == '\0',
+        "ERROR(get_event_info): invalid coupling period string '%s'",
+        coupling_period)
 
       int timestep_int = (int)strtol(timestep, &endptr, 10);
-      if (*endptr != '\0') {
-        char message[128];
-        snprintf(
-          message, sizeof(message), "ERROR(get_event_info): invalid "
-          "timestep string '%s'", timestep);
-        yac_internal_abort_message(message, __FILE__, __LINE__);
-      }
+      YAC_ASSERT_F(
+        *endptr == '\0',
+        "ERROR(get_event_info): invalid timestep string '%s'", timestep)
 
       yac_event_add(
         event, &timestep_int, &coupling_period_int, timestep_unit,
@@ -603,10 +595,10 @@ static struct interp_field get_interp_field_from_coupling_field(
 
   if (field != NULL) {
 
-    if (yac_coupling_field_get_num_interp_fields(field) != 1)
-      yac_internal_abort_message(
-        "ERROR(get_interp_field_from_coupling_field): unsupported number of "
-        "interpolation fields", __FILE__, __LINE__);
+    YAC_ASSERT(
+      yac_coupling_field_get_num_interp_fields(field) == 1,
+      "ERROR(get_interp_field_from_coupling_field): unsupported number of "
+      "interpolation fields")
 
     struct interp_field interp_field =
       *(yac_coupling_field_get_interp_fields(field));
@@ -618,18 +610,16 @@ static struct interp_field get_interp_field_from_coupling_field(
       MPI_Allreduce(
         MPI_IN_PLACE, data, 3, MPI_UINT64_T, MPI_MIN, comm), comm);
 
-    if (data[0] != (uint64_t)(interp_field.location))
-      yac_internal_abort_message(
-        "ERROR(get_interp_field_from_coupling_field): location mismatch",
-        __FILE__, __LINE__);
-    if (data[1] != (uint64_t)(interp_field.coordinates_idx))
-      yac_internal_abort_message(
-        "ERROR(get_interp_field_from_coupling_field): "
-        "coordinates index mismatch", __FILE__, __LINE__);
-    if (data[2] != (uint64_t)(interp_field.masks_idx))
-      yac_internal_abort_message(
-        "ERROR(get_interp_field_from_coupling_field): "
-        "masks index mismatch", __FILE__, __LINE__);
+    YAC_ASSERT(
+      data[0] == (uint64_t)(interp_field.location),
+      "ERROR(get_interp_field_from_coupling_field): location mismatch")
+    YAC_ASSERT(
+      data[1] == (uint64_t)(interp_field.coordinates_idx),
+      "ERROR(get_interp_field_from_coupling_field): "
+      "coordinates index mismatch")
+    YAC_ASSERT(
+      data[2] == (uint64_t)(interp_field.masks_idx),
+      "ERROR(get_interp_field_from_coupling_field): masks index mismatch")
 
     return interp_field;
 
@@ -881,10 +871,9 @@ static void generate_interpolations(struct yac_instance * instance) {
 
 void yac_setup_instance(struct yac_instance * instance) {
 
-  if (instance->comp_config == NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_setup_instance): no components have been defined",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    instance->comp_config != NULL,
+    "ERROR(yac_setup_instance): no components have been defined")
 
   generate_interpolations(instance);
 }
@@ -965,10 +954,9 @@ void yac_instance_def_components(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
 
-  if (instance->comp_config != NULL)
-    yac_internal_abort_message(
-      "ERROR(yac_instance_def_components): "
-      "components have already been defined", __FILE__, __LINE__);
+  YAC_ASSERT(
+    instance->comp_config == NULL,
+    "ERROR(yac_instance_def_components): components have already been defined")
 
   instance->comp_config =
     yac_component_config_new(
@@ -993,11 +981,11 @@ void yac_instance_def_components(
 struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
 
-  if (yac_component_config_get_num_components(instance->comp_config) <=
-      component_index)
-    yac_internal_abort_message(
-      "ERROR(yac_instance_get_component): invalid component_index",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (component_index >= 0) &&
+    (yac_component_config_get_num_components(instance->comp_config) >
+     component_index),
+    "ERROR(yac_instance_get_component): invalid component_index")
 
   return
     yac_component_config_get_components(instance->comp_config)[component_index];
@@ -1010,21 +998,16 @@ struct coupling_field * yac_instance_add_field(
 
   struct yac_couple_config * couple_config = instance->couple_config;
 
-  if (!yac_couple_config_contains_grid_name(
-         couple_config, yac_basic_grid_get_name(grid))) {
+  YAC_ASSERT_F(
+    yac_couple_config_contains_grid_name(
+      couple_config, yac_basic_grid_get_name(grid)),
+    "ERROR(yac_instance_add_field): grid \"%s\" not in coupling configuration",
+    yac_basic_grid_get_name(grid))
 
-    char const err_string_format[] =
-      "ERROR(yac_instance_add_field): "
-      "grid \"%s\" not in coupling configuration";
-    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format, yac_basic_grid_get_name(grid));
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
-
-  if (strlen(field_name) > YAC_MAX_CHARLEN)
-    yac_internal_abort_message(
-      "ERROR(yac_instance_add_field): field name is too long "
-      "(maximum is YAC_MAX_CHARLEN)", __FILE__, __LINE__);
+  YAC_ASSERT(
+    strlen(field_name) <= YAC_MAX_CHARLEN,
+    "ERROR(yac_instance_add_field): field name is too long "
+    "(maximum is YAC_MAX_CHARLEN)")
   struct component * component =
     yac_instance_get_component(instance, component_index);
 
@@ -1032,31 +1015,21 @@ struct coupling_field * yac_instance_add_field(
     yac_couple_config_get_transient_id_by_name(
       couple_config, field_name);
 
-  if (global_transient_id == -1) {
-
-    char const err_string_format[] =
-      "ERROR(yac_instance_add_field): "
-      "field \"%s\" not in coupling configuration";
-    char err_string[sizeof(err_string_format) + YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format, field_name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
-  if (!yac_couple_config_transient_config_is_valid(
-         couple_config,
-         yac_component_get_global_id(component),
-         yac_couple_config_get_grid_id_by_name(
-           couple_config, yac_basic_grid_get_name(grid)),
-         global_transient_id)) {
-
-    char const err_string_format[] =
-      "ERROR(yac_instance_add_field): the component-grid-field combination "
-      "\"%s\"-\"%s\"-\"%s\" not in coupling configuration";
-    char err_string[sizeof(err_string_format) + 3 * YAC_MAX_CHARLEN + 1];
-    sprintf(err_string, err_string_format,
-            yac_component_get_name(component),
-            yac_basic_grid_get_name(grid), field_name);
-    yac_internal_abort_message(err_string, __FILE__, __LINE__);
-  }
+  YAC_ASSERT_F(
+    global_transient_id != -1,
+    "ERROR(yac_instance_add_field): field \"%s\" not in coupling configuration",
+    field_name)
+  YAC_ASSERT_F(
+    yac_couple_config_transient_config_is_valid(
+      couple_config,
+      yac_component_get_global_id(component),
+      yac_couple_config_get_grid_id_by_name(
+        couple_config, yac_basic_grid_get_name(grid)),
+      global_transient_id),
+    "ERROR(yac_instance_add_field): the component-grid-field combination "
+    "\"%s\"-\"%s\"-\"%s\" not in coupling configuration",
+    yac_component_get_name(component),
+    yac_basic_grid_get_name(grid), field_name)
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(

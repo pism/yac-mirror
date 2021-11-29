@@ -68,6 +68,9 @@
 // first \<transient_couple\> is element of index 3 in \<couple\>
 #define FIRSTTRANSIENTCOUPLE 2
 
+static const char NUMERIC_FORMAT_STRING[] =
+  "ERROR(%s): Value '%s' is not a numeric value.";
+
 static int is_numeric(const char * s) {
    if (s == NULL || *s == '\0' || isspace(*s))
       return 0;
@@ -76,22 +79,15 @@ static int is_numeric(const char * s) {
    return (*p == '\0');
 }
 
-static void check_numeric_value(const char * value, const int line) {
-  if (!is_numeric(value)) {
-    char message[100];
-    snprintf(
-      message, sizeof(message), "Value '%s' is not a numeric value.", value);
-    yac_internal_abort_message(message, __FILE__, line);
-  }
-}
-
 static int get_node_attribute_int(
   xmlNodePtr node, char const * attribute_name, int line) {
 
   char const * attribute_value =
     (char const *)xmlGetProp(node, (xmlChar const *)attribute_name);
 
-  check_numeric_value(attribute_value, line);
+  YAC_ASSERT_F(
+    is_numeric(attribute_value), NUMERIC_FORMAT_STRING,
+    "get_node_attribute_int", attribute_value);
   int attribute_value_int = atoi(attribute_value);
   xmlFree((void*)attribute_value);
   return attribute_value_int;
@@ -103,13 +99,9 @@ static char const * get_node_attribute_str(
   char const * attribute_value =
     (char const *)xmlGetProp(node, (xmlChar const *)attribute_name);
 
-  if (attribute_value == NULL) {
-    char message[128];
-    snprintf(
-      message, sizeof(message), "ERROR attribute \"%s\" not found\n",
-      attribute_name);
-    yac_internal_abort_message(message, __FILE__, line);
-  }
+  YAC_ASSERT_F(
+    attribute_value != NULL,
+    "ERROR attribute \"%s\" not found\n", attribute_name)
 
   char const * result = strdup((char const *)attribute_value);
   xmlFree((void*)attribute_value);
@@ -141,13 +133,8 @@ static xmlNodePtr get_node_by_name(
 
 static char const * dup_node_content(xmlNodePtr node, char const * node_name) {
 
-  if (node == NULL) {
-    char message[256];
-    snprintf(
-      message, sizeof(message),
-      "ERROR xml node \"%s\" is not available\n", node_name);
-    yac_internal_abort_message(message, __FILE__, __LINE__);
-  }
+  YAC_ASSERT_F(
+    node != NULL, "ERROR xml node \"%s\" is not available\n", node_name)
 
   if (node->children->content == NULL) return NULL;
 
@@ -162,12 +149,9 @@ static const char * get_date(xmlNodePtr dates_node, char const * node_name) {
 
   if (date_str == NULL) return NULL;
 
-  if (strlen(date_str) >= MAX_CALENDAR_STR_LEN) {
-    char message[128];
-    snprintf(
-      message, sizeof(message), "ERROR \"%s\" string is too long", node_name);
-    yac_internal_abort_message(message, __FILE__, __LINE__);
-  }
+  YAC_ASSERT_F(
+    strlen(date_str) < MAX_CALENDAR_STR_LEN,
+    "ERROR \"%s\" string is too long", node_name)
 
   return date_str;
 }
@@ -183,36 +167,30 @@ static const char * get_end_date(xmlNodePtr dates_node) {
 }
 
 static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
+
   xmlDocPtr schema_doc = xmlReadFile(schema_filename, NULL, XML_PARSE_NONET);
-  if (schema_doc == NULL)
-    yac_internal_abort_message(
-      "Schema cannot be loaded or is not well-formed", __FILE__, __LINE__);
+  YAC_ASSERT(
+    schema_doc != NULL, "Schema cannot be loaded or is not well-formed")
+
   xmlSchemaParserCtxtPtr parser_ctxt = xmlSchemaNewDocParserCtxt(schema_doc);
-  if (parser_ctxt == NULL) {
-    xmlFreeDoc(schema_doc);
-    yac_internal_abort_message(
-      "Unable to create parser context for schema", __FILE__, __LINE__);
-  }
+  YAC_ASSERT(
+    parser_ctxt != NULL, "Unable to create parser context for schema")
+
   xmlSchemaPtr schema = xmlSchemaParse(parser_ctxt);
-  if (schema == NULL) {
-    xmlSchemaFreeParserCtxt(parser_ctxt);
-    xmlFreeDoc(schema_doc);
-    yac_internal_abort_message("Schema is not valid", __FILE__, __LINE__);
-  }
+  YAC_ASSERT(schema != NULL, "Schema is not valid")
+
   xmlSchemaValidCtxtPtr valid_ctxt = xmlSchemaNewValidCtxt(schema);
-  if (valid_ctxt == NULL) {
-    xmlSchemaFree(schema);
-    xmlSchemaFreeParserCtxt(parser_ctxt);
-    xmlFreeDoc(schema_doc);
-    yac_internal_abort_message(
-      "Unable to create validation context for schema", __FILE__, __LINE__);
-  }
-  int is_valid = (xmlSchemaValidateDoc(valid_ctxt, doc) == 0);
+  YAC_ASSERT(
+    valid_ctxt != NULL, "Unable to create validation context for schema")
+
+  int is_valid = xmlSchemaValidateDoc(valid_ctxt, doc) == 0;
+
   xmlSchemaFreeValidCtxt(valid_ctxt);
   xmlSchemaFree(schema);
   xmlSchemaFreeParserCtxt(parser_ctxt);
   xmlFreeDoc(schema_doc);
-  return is_valid ? 1 : 0;
+
+  return is_valid;
 }
 
 static enum yac_time_unit_type get_timestep_unit(xmlNodePtr coupling) {
@@ -221,21 +199,20 @@ static enum yac_time_unit_type get_timestep_unit(xmlNodePtr coupling) {
     get_node_by_name(coupling, "timestep_unit");
   char * timestep_unit_str = (char *) timestep_unit_node->children->content;
 
-   if      (!strcmp(timestep_unit_str, "millisecond")) return C_MILLISECOND;
-   else if (!strcmp(timestep_unit_str, "second"))      return C_SECOND;
-   else if (!strcmp(timestep_unit_str, "minute"))      return C_MINUTE;
-   else if (!strcmp(timestep_unit_str, "hour"))        return C_HOUR;
-   else if (!strcmp(timestep_unit_str, "day"))         return C_DAY;
-   else if (!strcmp(timestep_unit_str, "month"))       return C_MONTH;
-   else if (!strcmp(timestep_unit_str, "year"))        return C_YEAR;
-   else if (!strcmp(timestep_unit_str, "ISO_format"))  return C_ISO_FORMAT;
+  int timestep_unit = INT_MAX;
 
-  char message[128];
-  snprintf(
-    message, sizeof(message), "Unsupported time unit '%s'.",
-    timestep_unit_str);
-  yac_internal_abort_message(message, __FILE__, __LINE__);
-  return 0;
+   if      (!strcmp(timestep_unit_str, "millisecond")) timestep_unit = C_MILLISECOND;
+   else if (!strcmp(timestep_unit_str, "second"))      timestep_unit = C_SECOND;
+   else if (!strcmp(timestep_unit_str, "minute"))      timestep_unit = C_MINUTE;
+   else if (!strcmp(timestep_unit_str, "hour"))        timestep_unit = C_HOUR;
+   else if (!strcmp(timestep_unit_str, "day"))         timestep_unit = C_DAY;
+   else if (!strcmp(timestep_unit_str, "month"))       timestep_unit = C_MONTH;
+   else if (!strcmp(timestep_unit_str, "year"))        timestep_unit = C_YEAR;
+   else if (!strcmp(timestep_unit_str, "ISO_format"))  timestep_unit = C_ISO_FORMAT;
+
+  YAC_ASSERT_F(
+    timestep_unit != INT_MAX, "Unsupported time unit '%s'.", timestep_unit_str)
+  return (enum yac_time_unit_type)timestep_unit;
 }
 
 static void get_grids(
@@ -249,9 +226,9 @@ static void get_grids(
       grids->name = get_node_attribute_str(grid_node, "alias_name", __LINE__);
       grids->id = get_node_attribute_int(grid_node, "id", __LINE__);
 
-      if (strlen(grids->name) >= MAX_FILE_NAME_LENGTH)
-        yac_internal_abort_message(
-          "ERROR grid name is too long", __FILE__, __LINE__);
+      YAC_ASSERT(
+        strlen(grids->name) < MAX_FILE_NAME_LENGTH,
+        "ERROR grid name is too long")
 
       ++grids;
     }
@@ -325,22 +302,22 @@ static void get_component_transients(
 
       size_t transient_idx =
         get_transient_idx(num_transients, transients, transient_ref);
-      if (transient_idx == SIZE_MAX)
-        yac_internal_abort_message(
-          "ERROR could not find transient id from transient grid ref in "
-          "list of transients\n", __FILE__, __LINE__);
+      YAC_ASSERT(
+        transient_idx != SIZE_MAX,
+        "ERROR could not find transient id from transient grid ref in "
+        "list of transients")
+
       size_t grid_idx = get_grid_idx(num_grids, grids, grid_ref);
-      if (grid_idx == SIZE_MAX)
-        yac_internal_abort_message(
-          "ERROR could not find grid id from grid grid ref in "
-          "list of grids\n", __FILE__, __LINE__);
+      YAC_ASSERT(
+        grid_idx != SIZE_MAX,
+        "ERROR could not find grid id from grid grid ref in list of grids")
 
       if (transients[transient_idx].collection_size == SIZE_MAX)
         transients[transient_idx].collection_size = collection_size;
-      else if (transients[transient_idx].collection_size != collection_size)
-        yac_internal_abort_message(
-          "ERROR(get_component_transients): collection size missmatch\n",
-          __FILE__, __LINE__);
+      else
+        YAC_ASSERT(
+          transients[transient_idx].collection_size == collection_size,
+          "ERROR(get_component_transients): collection size missmatch")
 
       *transient_grid_ref_ids = id;
       component_transients->transient_idx = transient_idx;
@@ -451,10 +428,9 @@ static enum yac_interpolation_list get_interpolation_method(
   }
   xmlFree((void*)method_value);
 
-  if (interpolation_method == UNDEFINED)
-    yac_internal_abort_message(
-      "ERROR(get_interpolation_method): invalid interpolation method string",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    interpolation_method != UNDEFINED,
+    "ERROR(get_interpolation_method): invalid interpolation method string")
   return interpolation_method;
 }
 
@@ -476,7 +452,9 @@ static int get_interpolation_parameter_value_int(
 
   if (value == NULL) return default_value;
 
-  check_numeric_value(value, __LINE__);
+  YAC_ASSERT_F(
+    is_numeric(value), NUMERIC_FORMAT_STRING,
+    "get_interpolation_parameter_value_int", value);
   int result = atoi(value);
   xmlFree((void*)value);
   return result;
@@ -490,7 +468,9 @@ static double get_interpolation_parameter_value_double(
 
   if (value == NULL) return default_value;
 
-  check_numeric_value(value, __LINE__);
+  YAC_ASSERT_F(
+    is_numeric(value), NUMERIC_FORMAT_STRING,
+    "get_interpolation_parameter_value_double", value)
   double result = atof(value);
   xmlFree((void*)value);
   return result;
@@ -498,22 +478,16 @@ static double get_interpolation_parameter_value_double(
 
 static int bool_str_2_int(const char * bool_str) {
 
-  int ret;
+  int ret = !strcmp(bool_str, "true") ||
+            !strcmp(bool_str, "True") ||
+            !strcmp(bool_str, "TRUE");
 
-  if (!strcmp(bool_str, "true") ||
-      !strcmp(bool_str, "True") ||
-      !strcmp(bool_str, "TRUE")) {
+  YAC_ASSERT(
+    ret || !strcmp(bool_str, "false") ||
+           !strcmp(bool_str, "False") ||
+           !strcmp(bool_str, "FALSE"),
+    "ERROR(bool_str_2_int): invalid value boolean string")
 
-    ret = 1;
-  } else {
-    ret = 0;
-    if (!(!strcmp(bool_str, "false") ||
-          !strcmp(bool_str, "False") ||
-          !strcmp(bool_str, "FALSE")))
-      yac_internal_abort_message(
-        "ERROR(bool_str_2_int): invalid value boolean string",
-        __FILE__, __LINE__);
-  }
   return ret;
 }
 
@@ -550,10 +524,9 @@ static struct yac_interp_stack_config get_interp_stack(
       xmlNodePtr interpolation_node = children;
       config->general.type = get_interpolation_method(interpolation_node);
 
-      if (config->general.type == UNDEFINED)
-        yac_internal_abort_message(
-          "ERROR undefined interpolation method in interpolation",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        config->general.type != UNDEFINED,
+        "ERROR undefined interpolation method in interpolation")
 
       switch ((int)(config->general.type)) {
 
@@ -586,10 +559,9 @@ static struct yac_interp_stack_config get_interp_stack(
               reduction_type = BARY;
             } else {
 
-              yac_internal_abort_message(
+              YAC_ABORT(
                 "ERROR(get_interp_stack): "
-                "invalid \"weighted\" value for n-nearest_neighbor",
-                __FILE__, __LINE__);
+                "invalid \"weighted\" value for n-nearest_neighbor")
             }
 
             xmlFree((void*)weighted_str);
@@ -605,10 +577,9 @@ static struct yac_interp_stack_config get_interp_stack(
             get_interpolation_parameter_value_int(
               interpolation_node, "n", -1);
 
-          if (nn == -1)
-            yac_internal_abort_message(
-              "ERROR(get_interp_stack): N_NEAREST_NEIGHBOR requires valid n!",
-              __FILE__, __LINE__ );
+          YAC_ASSERT(
+            nn != -1,
+            "ERROR(get_interp_stack): N_NEAREST_NEIGHBOR requires valid n!")
 
           enum yac_interp_nnn_weight_type reduction_type = NNN_AVG;
           const char * weighted_str =
@@ -634,10 +605,9 @@ static struct yac_interp_stack_config get_interp_stack(
 
             } else {
 
-              yac_internal_abort_message(
+              YAC_ABORT(
                 "ERROR(get_interp_stack): "
-                "invalid \"weighted\" value for n-nearest_neighbor",
-                __FILE__, __LINE__);
+                "invalid \"weighted\" value for n-nearest_neighbor")
             }
 
             xmlFree((void*)weighted_str);
@@ -667,10 +637,10 @@ static struct yac_interp_stack_config get_interp_stack(
             get_interpolation_parameter_value_int(
               interpolation_node, "order", 1);
 
-          if ((order != 1) && (order != 2))
-            yac_internal_abort_message(
-              "ERROR(get_interp_stack): invalid value for conservative "
-              "remapping XML parameter order", __FILE__, __LINE__);
+          YAC_ASSERT(
+            (order == 1) || (order == 2),
+            "ERROR(get_interp_stack): invalid value for conservative "
+            "remapping XML parameter order")
 
           enum yac_interp_method_conserv_normalisation
             normalisation = CONSERV_DESTAREA;
@@ -708,10 +678,10 @@ static struct yac_interp_stack_config get_interp_stack(
               interpolation_node, "spread_distance",
               YAC_DEFAULT_SPREAD_DISTANCE);
 
-          if ((spread_distance < 0.0) || (spread_distance > 90.0))
-            yac_internal_abort_message(
-              "ERROR(get_interp_stack): invalid spread_distance "
-              "(has to be >= 0 and <= 90)\n", __FILE__, __LINE__);
+          YAC_ASSERT(
+            (spread_distance >= 0.0) && (spread_distance <= 90.0),
+            "ERROR(get_interp_stack): invalid spread_distance "
+            "(has to be >= 0 and <= 90)")
 
           spread_distance *= YAC_RAD;
 
@@ -734,10 +704,9 @@ static struct yac_interp_stack_config get_interp_stack(
 
             } else {
 
-              yac_internal_abort_message(
+              YAC_ABORT(
                 "ERROR(get_interp_stack): "
-                "invalid \"weighted\" value for Soure-Point-Mapping",
-                __FILE__, __LINE__);
+                "invalid \"weighted\" value for Soure-Point-Mapping")
             }
 
             xmlFree((void*)weighted_str);
@@ -753,10 +722,10 @@ static struct yac_interp_stack_config get_interp_stack(
             get_interpolation_parameter_value_double(
               interpolation_node, "user_value", DBL_MAX);
 
-          if (fixed_value == DBL_MAX)
-            yac_internal_abort_message(
-              "ERROR(get_interp_stack): start_search: FIXED_VALUE "
-              "requires a value defined by the user!", __FILE__, __LINE__);
+          YAC_ASSERT(
+            fixed_value != DBL_MAX,
+            "ERROR(get_interp_stack): start_search: FIXED_VALUE "
+            "requires a value defined by the user!")
 
           config->fixed.value = fixed_value;
           break;
@@ -769,16 +738,15 @@ static struct yac_interp_stack_config get_interp_stack(
           char const * filename =
             get_interpolation_parameter_value_string(
               interpolation_node, "filename" );
-          if (filename == NULL)
-            yac_internal_abort_message(
-              "ERROR(get_interp_stack): "
-              "USER_FILE requires a filename containing "
-              "weights defined by the user!", __FILE__, __LINE__);
+          YAC_ASSERT(
+            filename != NULL,
+            "ERROR(get_interp_stack): "
+            "USER_FILE requires a filename containing "
+            "weights defined by the user!")
 
-          if (strlen(filename) + 1 > MAX_FILE_NAME_LENGTH)
-            yac_internal_abort_message(
-              "ERROR(get_interp_stack): USER_FILE filename is too long!",
-              __FILE__, __LINE__);
+          YAC_ASSERT(
+            strlen(filename) < MAX_FILE_NAME_LENGTH,
+            "ERROR(get_interp_stack): USER_FILE filename is too long!")
           strcpy(config->user_file.filename, filename);
 
           xmlFree((void*)filename);
@@ -797,10 +765,9 @@ static struct yac_interp_stack_config get_interp_stack(
 
           if (constructor_key != NULL) {
 
-            if (strlen(constructor_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
-              yac_internal_abort_message(
-                "ERROR(get_interp_stack): CHECK constructor_key is too long!",
-                __FILE__, __LINE__);
+            YAC_ASSERT(
+              strlen(constructor_key) < MAX_ROUTINE_NAME_LENGTH,
+              "ERROR(get_interp_stack): CHECK constructor_key is too long!")
             strcpy(config->check.constructor_key, constructor_key);
 
             xmlFree((void*)constructor_key);
@@ -812,10 +779,9 @@ static struct yac_interp_stack_config get_interp_stack(
 
           if (do_search_key != NULL) {
 
-            if (strlen(do_search_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
-              yac_internal_abort_message(
-                "ERROR(get_interp_stack): CHECK do_search_key is too long!",
-                __FILE__, __LINE__);
+            YAC_ASSERT(
+              strlen(do_search_key) < MAX_ROUTINE_NAME_LENGTH,
+              "ERROR(get_interp_stack): CHECK do_search_key is too long!")
             strcpy(config->check.do_search_key, do_search_key);
 
             xmlFree((void*)do_search_key);
@@ -839,13 +805,11 @@ static struct yac_interp_stack_config get_interp_stack(
 
           if (weighted_str != NULL) {
 
-            if (!strcmp(weighted_str, "gauss_kernel") &&
-                !strcmp(weighted_str, "GAUSS_KERNEL")) {
-
-              yac_internal_abort_message(
-                "ERROR(get_interp_stack): invalid value for RBF XML "
-                "parameter rbf_kernel", __FILE__, __LINE__);
-            }
+            YAC_ASSERT(
+              !strcmp(weighted_str, "gauss_kernel") ||
+              !strcmp(weighted_str, "GAUSS_KERNEL"),
+              "ERROR(get_interp_stack): invalid value for RBF XML "
+              "parameter rbf_kernel")
 
             xmlFree((void*)weighted_str);
           }
@@ -867,16 +831,12 @@ static struct yac_interp_stack_config get_interp_stack(
           break;
         }
         case (UNDEFINED):
-        {
-          yac_internal_abort_message(
+          YAC_ABORT(
             "ERROR(get_interp_stack): unsupported or "
-            "undefined interpolation in xml file!", __FILE__, __LINE__ );
-            break;
-        }
+            "undefined interpolation in xml file!")
         default:
-          yac_internal_abort_message(
-            "ERROR(get_interp_stack): start_search: unknown interpolation!",
-            __FILE__, __LINE__ );
+          YAC_ABORT(
+            "ERROR(get_interp_stack): start_search: unknown interpolation!")
       }
       ++config;
     }
@@ -905,19 +865,19 @@ static void get_transient_couples(
           num_transients, transients,
           get_node_attribute_int(
             transient_couple_node, "transient_id", __LINE__));
-      if (transient_idx == SIZE_MAX)
-        yac_internal_abort_message(
-          "ERROR could not find transient id from transient couple in "
-          "list of transients\n", __FILE__, __LINE__);
+      YAC_ASSERT(
+        transient_idx != SIZE_MAX,
+        "ERROR could not find transient id from transient couple in "
+        "list of transients")
 
       xmlNodePtr source_node =
         get_node_by_name(transient_couple_node, "source");
       int source_component_ref =
         get_node_attribute_int(source_node, "component_ref", __LINE__);
-      if ((source_component_ref != 1) && (source_component_ref != 2))
-        yac_internal_abort_message(
-          "ERROR invalid component_ref in transient_couple "
-          "(has to be either 1 or 2)\n", __FILE__, __LINE__);
+      YAC_ASSERT(
+        (source_component_ref == 1) || (source_component_ref == 2),
+        "ERROR invalid component_ref in transient_couple "
+        "(has to be either 1 or 2)")
       size_t source_component_idx =
         component_indices[source_component_ref - 1];
       int source_transient_grid_ref =
@@ -925,12 +885,12 @@ static void get_transient_couples(
       size_t source_component_transient_idx =
         get_component_transient_idx(
           components + source_component_idx, transient_idx);
-      if (transient_grid_ref_ids[source_component_idx]
-                                [source_component_transient_idx] !=
-          source_transient_grid_ref)
-        yac_internal_abort_message(
-          "ERROR missmatch in transient_grid_ref of transient_couple and "
-          "transient_grid_refs", __FILE__, __LINE__);
+      YAC_ASSERT(
+        transient_grid_ref_ids
+          [source_component_idx][source_component_transient_idx] ==
+          source_transient_grid_ref,
+        "ERROR missmatch in transient_grid_ref of transient_couple and "
+        "transient_grid_refs")
 
       xmlNodePtr target_node =
         get_node_by_name(transient_couple_node, "target");
@@ -941,12 +901,12 @@ static void get_transient_couples(
       size_t target_component_transient_idx =
         get_component_transient_idx(
           components + target_component_idx, transient_idx);
-      if (transient_grid_ref_ids[target_component_idx]
-                                [target_component_transient_idx] !=
-          target_transient_grid_ref)
-        yac_internal_abort_message(
-          "ERROR missmatch in transient_grid_ref of transient_couple and "
-          "transient_grid_refs", __FILE__, __LINE__);
+      YAC_ASSERT(
+        transient_grid_ref_ids
+          [target_component_idx][target_component_transient_idx] ==
+          target_transient_grid_ref,
+        "ERROR missmatch in transient_grid_ref of transient_couple and "
+        "transient_grid_refs")
 
       xmlNodePtr timestep_node =
         get_node_by_name(transient_couple_node, "timestep");
@@ -964,7 +924,9 @@ static void get_transient_couples(
       xmlNodePtr source_timelag_node =
         get_node_by_name(timestep_node, "source_timelag");
       char * source_lag_value = (char*)source_timelag_node->children->content;
-      check_numeric_value(source_lag_value, __LINE__);
+      YAC_ASSERT_F(
+        is_numeric(source_lag_value), NUMERIC_FORMAT_STRING,
+        "get_transient_couples", source_lag_value);
       int source_lag = atoi(source_lag_value);
 
       xmlNodePtr target_timestep_node =
@@ -974,7 +936,9 @@ static void get_transient_couples(
       xmlNodePtr target_timelag_node =
         get_node_by_name(timestep_node, "target_timelag");
       char * target_lag_value = (char*)target_timelag_node->children->content;
-      check_numeric_value(target_lag_value, __LINE__);
+      YAC_ASSERT_F(
+        is_numeric(target_lag_value), NUMERIC_FORMAT_STRING,
+        "get_transient_couples", target_lag_value);
       int target_lag = atoi(target_lag_value);
 
       xmlNodePtr interpolation_requirements_node =
@@ -1010,9 +974,9 @@ static void get_transient_couples(
       char const * weight_file_name =
         (char *)xmlGetProp(
           enforce_write_weight_file_node, (const xmlChar *)"filename");
-      if ((enforce_write_weight_file) && (weight_file_name == NULL))
-        yac_internal_abort_message(
-          "Attribute \"filename\" not found.", __FILE__, __LINE__);
+      YAC_ASSERT(
+        !enforce_write_weight_file || (weight_file_name != NULL),
+        "Attribute \"filename\" not found.")
 
       transient_couples->source.component_idx = source_component_idx;
       transient_couples->source.component_transient_idx =
@@ -1071,11 +1035,10 @@ static void get_couples(
             get_node_by_name(couple_node, "component2"),
             "component_id", __LINE__))};
 
-      if ((component_indices[0] == SIZE_MAX) ||
-          (component_indices[0] == SIZE_MAX))
-        yac_internal_abort_message(
-          "ERROR component id of couple not in list of components",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        (component_indices[0] != SIZE_MAX) &&
+        (component_indices[1] != SIZE_MAX),
+        "ERROR component id of couple not in list of components")
 
       size_t num_transient_couples =
         get_number_of_elements_of_name(couple_node, "transient_couple");
@@ -1150,43 +1113,27 @@ struct yac_couple_config * yac_couple_config_xml_new(
   const char * xml_filename, const char * schema_filename) {
 
   // error if file does not exist
-  if (!file_exists(xml_filename)) {
-    char message[100];
-    snprintf(
-      message, sizeof(message), "File %s could not be found.", xml_filename);
-    yac_internal_abort_message(message, __FILE__, __LINE__);
-    return NULL;
-  }
+  YAC_ASSERT_F(
+    file_exists(xml_filename), "File %s could not be found.", xml_filename)
 
   // parse the XML file
   xmlDocPtr document = xmlReadFile(xml_filename, "UTF-8", 0);
 
   // error if parsing was not successful
-  if (document == NULL) {
-    char message[100];
-    snprintf(message, sizeof(message), "Could not parse file %s", xml_filename);
-    yac_internal_abort_message(message, __FILE__, __LINE__);
-    return NULL;
-  }
+  YAC_ASSERT_F(
+    document != NULL, "Could not parse file %s", xml_filename)
 
   // validate XML against schema
-  if (!is_valid(document, schema_filename)) {
-    char message[100];
-    snprintf(
-      message, sizeof(message), "XML does not validate against schema.");
-    yac_internal_abort_message(message, __FILE__, __LINE__);
-    return NULL;
-  }
+  YAC_ASSERT(
+    is_valid(document, schema_filename),
+    "XML does not validate against schema.")
 
   // get root element
   xmlNodePtr coupling_node = xmlDocGetRootElement(document);
 
   // error if file was empty
-  if (coupling_node == NULL) {
-    char message[100];
-    snprintf(message, sizeof(message), "File %s is empty.", xml_filename);
-    yac_internal_abort_message(message, __FILE__, __LINE__);
-  }
+  YAC_ASSERT_F(
+    coupling_node != NULL, "File %s is empty.", xml_filename)
 
   struct yac_couple_config * couple_config = xmalloc(1 * sizeof(*couple_config));
 

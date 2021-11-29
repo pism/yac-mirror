@@ -80,9 +80,10 @@ int main (void) {
 
   if ( set_calendar == CALENDAR_NOT_SET )
      initCalendar(my_calendar);
-  else if ( set_calendar != my_calendar ) {
-     yac_internal_abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
-     PUT_ERR("wrong action\n");
+  else {
+    YAC_ASSERT(
+      set_calendar == my_calendar,
+      "ERROR: different calendars in use! Reconfigure model setup.")
   }
 
   /* --------------- First event ------------------ */

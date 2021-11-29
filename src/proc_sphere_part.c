@@ -273,9 +273,9 @@ static void compute_redist_recvcounts_rdispls(
       uint64_t count = interval_end - interval_start;
       uint64_t disp = interval_start - local_interval_start;
 
-      if ((count > INT_MAX) || (disp > INT_MAX))
-        yac_internal_abort_message("ERROR(compute_redist_recvcounts_rdispls): "
-          "invalid interval", __FILE__, __LINE__);
+      YAC_ASSERT(
+        (count <= INT_MAX) && (disp <= INT_MAX),
+        "ERROR(compute_redist_recvcounts_rdispls): invalid interval")
 
       counts[i] = (int)count;
       displs[i] = (int)disp;
@@ -322,9 +322,9 @@ static void compute_redist_sendcounts_sdispls(
       uint64_t disp = interval_start - local_interval_start[color] +
                       ((color)?(U_size):(0));
 
-      if ((count > INT_MAX) || (disp > INT_MAX))
-        yac_internal_abort_message("ERROR(compute_redist_sendcounts_sdispls): "
-          "invalid interval", __FILE__, __LINE__);
+      YAC_ASSERT(
+        (count <= INT_MAX) && (disp <= INT_MAX),
+        "ERROR(compute_redist_sendcounts_sdispls): invalid interval")
 
       counts[i] = (int)count;
       displs[i] = (int)disp;
@@ -729,10 +729,9 @@ void yac_proc_sphere_part_do_bnd_circle_search(
   struct proc_sphere_part_node * node, struct bounding_circle bnd_circle,
   int * ranks, int * rank_count) {
 
-  if (compare_angles(bnd_circle.inc_angle, SIN_COS_M_PI) != -1)
-    yac_internal_abort_message(
-      "ERROR(yac_proc_sphere_part_do_bnd_circle_search): angle is >= PI",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    compare_angles(bnd_circle.inc_angle, SIN_COS_M_PI) == -1,
+    "ERROR(yac_proc_sphere_part_do_bnd_circle_search): angle is >= PI")
 
   // special case in which the proc_sphere_part_node only contains a single
   // rank
@@ -858,10 +857,10 @@ void yac_proc_sphere_part_get_neigh_ranks(
   uint64_t * temp_inner_node_sizes = inner_node_sizes;
   determine_node_sizes(node, leaf_sizes, &temp_inner_node_sizes);
 
-  if (*inner_node_sizes < min_size)
-    yac_internal_abort_message(
-      "ERROR(yac_proc_sphere_part_get_neigh_ranks): sum of global leaf sizes "
-      "is < min_size", __FILE__, __LINE__);
+  YAC_ASSERT(
+    *inner_node_sizes >= min_size,
+    "ERROR(yac_proc_sphere_part_get_neigh_ranks): sum of global leaf sizes "
+    "is < min_size")
 
   struct neigh_search_data search_data = {
     .ranks = xmalloc((size_t)comm_size * sizeof(int)),

@@ -193,18 +193,15 @@ static size_t do_search_spmap (struct interp_method * method,
                                size_t * tgt_points, size_t count,
                                struct interp_weights * weights) {
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_spmap): invalid number of source fields",
-      __FILE__, __LINE__);
-  if (yac_interp_grid_get_src_field_location(interp_grid, 0) != CELL)
-    yac_internal_abort_message(
-      "ERROR(do_search_spmap): invalid source field location (has to be CELL)",
-      __FILE__, __LINE__);
-  if (yac_interp_grid_get_tgt_field_location(interp_grid) != CELL)
-    yac_internal_abort_message(
-      "ERROR(do_search_spmap): invalid target field location (has to be CELL)",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_spmap): invalid number of source fields")
+  YAC_ASSERT(
+    yac_interp_grid_get_src_field_location(interp_grid, 0) == CELL,
+    "ERROR(do_search_spmap): invalid source field location (has to be CELL)")
+  YAC_ASSERT(
+    yac_interp_grid_get_tgt_field_location(interp_grid) == CELL,
+    "ERROR(do_search_spmap): invalid target field location (has to be CELL)")
 
   // get coordinates of all source points
   size_t * src_points;
@@ -221,10 +218,9 @@ static size_t do_search_spmap (struct interp_method * method,
   yac_interp_grid_do_nnn_search_tgt(
     interp_grid, src_coords, num_src_points, 1, tgt_result_points);
   for (size_t i = 0; i < num_src_points; ++i)
-    if (tgt_result_points[i] == SIZE_MAX)
-      yac_internal_abort_message(
-        "ERROR(do_search_spmap): could not find matching target point",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      tgt_result_points[i] != SIZE_MAX,
+      "ERROR(do_search_spmap): could not find matching target point")
   free(src_coords);
 
   double * weight_data = NULL;
@@ -303,6 +299,10 @@ static size_t do_search_spmap (struct interp_method * method,
 
     // compute weight data
     weight_data = xmalloc(new_offset * sizeof(*weight_data));
+    YAC_ASSERT(
+      (((struct interp_method_spmap*)method)->weight_type == SPMAP_AVG) ||
+      (((struct interp_method_spmap*)method)->weight_type == SPMAP_DIST),
+      "ERROR(do_search_spmap): invalid weight_type")
     switch (((struct interp_method_spmap*)method)->weight_type) {
       case (SPMAP_AVG): {
         for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
@@ -313,6 +313,7 @@ static size_t do_search_spmap (struct interp_method * method,
         }
         break;
       }
+      default:
       case (SPMAP_DIST): {
 
         const_coordinate_pointer src_field_coords =
@@ -359,12 +360,8 @@ static size_t do_search_spmap (struct interp_method * method,
         }
         break;
       }
-      default: {
-        yac_internal_abort_message(
-          "ERROR(do_search_spmap): invalid weight_type", __FILE__, __LINE__);
-      }
     };
-    
+
     free(num_tgt_per_src);
     free(tgt_result_points);
     tgt_result_points =
@@ -414,11 +411,10 @@ static size_t do_search_spmap (struct interp_method * method,
       size_t curr_result_tgt = tgt_result_points[i];
       while ((j < count) && (tgt_points[j] < curr_result_tgt))
         reorder_flag[j++] = 1;
-      if ((j == count) || (curr_result_tgt != tgt_points[j]))
-        yac_internal_abort_message(
-          "ERROR(do_search_spmap): "
-          "required target points already in use or not available",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        (j < count) && (curr_result_tgt == tgt_points[j]),
+        "ERROR(do_search_spmap): "
+        "required target points already in use or not available")
       reorder_flag[j++] = 0;
     }
     for (; j < count; ++j) reorder_flag[j] = 1;
@@ -464,10 +460,10 @@ struct interp_method * yac_interp_method_spmap_new(
   method->spread_distance = spread_distance;
   method->weight_type = weight_type;
 
-  if ((spread_distance < 0.0) || (spread_distance > M_PI_2))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_method_spmap_new): invalid spread_distance "
-      "(has to be >= 0 and <= PI/2", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (spread_distance >= 0.0) && (spread_distance <= M_PI_2),
+    "ERROR(yac_interp_method_spmap_new): invalid spread_distance "
+    "(has to be >= 0 and <= PI/2")
 
   return (struct interp_method*)method;
 }

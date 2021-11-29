@@ -105,10 +105,9 @@ yac_coupling_field_new(char const * field_name, struct component * component,
 
   if (num_interp_fields != 0) {
 
-    if (interp_fields == NULL)
-      yac_internal_abort_message(
-        "ERROR: num_interp_fields > 0 but not interpolation field provided",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      interp_fields != NULL,
+      "ERROR: num_interp_fields > 0 but not interpolation field provided")
 
     cpl_field->interp_fields =
       xmalloc((size_t)num_interp_fields * sizeof(*(cpl_field->interp_fields)));
@@ -180,11 +179,11 @@ double ***
 yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                              unsigned put_idx) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
-  if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
 
   if (field->exchange_data.put.puts[put_idx].send_field_acc != NULL)
     return field->exchange_data.put.puts[put_idx].send_field_acc;
@@ -222,11 +221,11 @@ yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                               unsigned put_idx,
                                               double init_value) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
-  if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
 
   double *** send_field_acc =
     (field->exchange_data.put.puts[put_idx].send_field_acc == NULL)?
@@ -250,11 +249,11 @@ yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
 struct event * yac_get_coupling_field_put_op_event(
   struct coupling_field * field, unsigned put_idx) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
-  if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
 
   return field->exchange_data.put.puts[put_idx].event;
 }
@@ -262,13 +261,11 @@ struct event * yac_get_coupling_field_put_op_event(
 struct interpolation * yac_get_coupling_field_put_op_interpolation(
   struct coupling_field * field, unsigned put_idx) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message(
-      "ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
-  if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message(
-      "ERROR: put_idx is invalid", __FILE__, __LINE__);
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
 
   return field->exchange_data.put.puts[put_idx].interpolation;
 }
@@ -276,11 +273,11 @@ struct interpolation * yac_get_coupling_field_put_op_interpolation(
 int yac_get_coupling_field_put_op_time_accumulation_count(
   struct coupling_field * field, unsigned put_idx) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
-  if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
 
   return field->exchange_data.put.puts[put_idx].time_accumulation_count;
 }
@@ -289,19 +286,19 @@ void
 yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
                                                       unsigned put_idx, int count) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
-  if (put_idx >= field->exchange_data.put.num_puts)
-    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
 
   field->exchange_data.put.puts[put_idx].time_accumulation_count = count;
 }
 
 unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 
-  if (field->exchange_type != SOURCE)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
 
   return field->exchange_data.put.num_puts;
 }
@@ -309,8 +306,8 @@ unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 struct event * yac_get_coupling_field_get_op_event(
   struct coupling_field * field) {
 
-  if (field->exchange_type != TARGET)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == TARGET, "ERROR: wrong field exchange type")
 
   return field->exchange_data.get.event;
 }
@@ -318,8 +315,8 @@ struct event * yac_get_coupling_field_get_op_event(
 struct interpolation *
 yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
-  if (field->exchange_type != TARGET)
-    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == TARGET, "ERROR: wrong field exchange type")
 
   return field->exchange_data.get.interpolation;
 }
@@ -328,40 +325,40 @@ void yac_set_coupling_field_put_op(
   struct coupling_field * field, struct event * event,
   struct interpolation * interpolation) {
 
-   if (field->exchange_type == TARGET)
-      yac_internal_abort_message("ERROR: a get operation has already been set\n",
-                                 __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type != TARGET,
+    "ERROR: a get operation has already been set")
 
-   if (field->exchange_type == NOTHING) {
-      field->exchange_data.put.puts = NULL;
-      field->exchange_data.put.num_puts = 0;
-      field->exchange_type = SOURCE;
-   }
+  if (field->exchange_type == NOTHING) {
+    field->exchange_data.put.puts = NULL;
+    field->exchange_data.put.num_puts = 0;
+    field->exchange_type = SOURCE;
+  }
 
-   unsigned num_puts = field->exchange_data.put.num_puts;
-   field->exchange_data.put.num_puts++;
+  unsigned num_puts = field->exchange_data.put.num_puts;
+  field->exchange_data.put.num_puts++;
 
-   field->exchange_data.put.puts =
-      xrealloc(field->exchange_data.put.puts, (num_puts + 1) *
-               sizeof(*(field->exchange_data.put.puts)));
+  field->exchange_data.put.puts =
+    xrealloc(field->exchange_data.put.puts, (num_puts + 1) *
+             sizeof(*(field->exchange_data.put.puts)));
 
-   field->exchange_data.put.puts[num_puts].event = event;
-   field->exchange_data.put.puts[num_puts].interpolation = interpolation;
-   field->exchange_data.put.puts[num_puts].time_accumulation_count = 0;
-   field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
+  field->exchange_data.put.puts[num_puts].event = event;
+  field->exchange_data.put.puts[num_puts].interpolation = interpolation;
+  field->exchange_data.put.puts[num_puts].time_accumulation_count = 0;
+  field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
 }
 
 void yac_set_coupling_field_get_op(
   struct coupling_field * field, struct event * event,
   struct interpolation * interpolation) {
 
-   if (field->exchange_type != NOTHING)
-      yac_internal_abort_message("ERROR: a put or get operation has already "
-                                 "been set\n", __FILE__, __LINE__);
+  YAC_ASSERT(
+    field->exchange_type == NOTHING,
+    "ERROR: a put or get operation has already been set")
 
-   field->exchange_type = TARGET;
-   field->exchange_data.get.event = event;
-   field->exchange_data.get.interpolation = interpolation;
+  field->exchange_type = TARGET;
+  field->exchange_data.get.event = event;
+  field->exchange_data.get.interpolation = interpolation;
 }
 
 struct interp_field const * yac_coupling_field_get_interp_fields(

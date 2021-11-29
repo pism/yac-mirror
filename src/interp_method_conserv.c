@@ -237,23 +237,21 @@ static int compute_1st_order_weights(
   double tgt_cell_area = yac_huiliers_area(tgt_grid_cell_buffer);
   double norm_factor;
 
+  YAC_ASSERT(
+    (normalisation == CONSERV_DESTAREA) || (normalisation == CONSERV_FRACAREA),
+    "ERROR(compute_weights_order_first_conserv_no_partial): "
+    "invalid normalisation option in conservative remapping")
   switch(normalisation) {
     case(CONSERV_DESTAREA):
       norm_factor = 1.0 / tgt_cell_area;
       break;
+    default:
     case(CONSERV_FRACAREA): {
       double fracarea = 0.0;
       for (size_t i = 0; i < num_valid_weights; ++i) fracarea += area[i];
       norm_factor = 1.0 / fracarea;
       break;
     }
-    default:
-      yac_internal_abort_message(
-        "ERROR(compute_weights_order_first_conserv_no_partial): "
-        "invalid normalisation option in conservative remapping",
-        __FILE__, __LINE__);
-      norm_factor = 0.0;
-      break;
   };
 
   if (partial_coverage) {
@@ -282,20 +280,17 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_conserv): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_conserv): invalid number of source fields")
 
-  if (yac_interp_grid_get_src_field_location(interp_grid, 0) != CELL)
-    yac_internal_abort_message(
-      "ERROR(do_search_conserv): unsupported source field location type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_src_field_location(interp_grid, 0) == CELL,
+    "ERROR(do_search_conserv): unsupported source field location type")
 
-  if (yac_interp_grid_get_tgt_field_location(interp_grid) != CELL)
-    yac_internal_abort_message(
-      "ERROR(do_search_conserv): unsupported target field location type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_tgt_field_location(interp_grid) == CELL,
+    "ERROR(do_search_conserv): unsupported target field location type")
 
 
   size_t * src_cells = NULL;
@@ -601,12 +596,10 @@ static void compute_super_cells(
   enum yac_interp_method_conserv_normalisation normalisation,
   int partial_coverage) {
 
-  if ((normalisation != CONSERV_DESTAREA) &&
-      (normalisation != CONSERV_FRACAREA))
-    yac_internal_abort_message(
-      "ERROR(compute_super_cells): "
-      "invalid normalisation option in conservative remapping",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (normalisation == CONSERV_DESTAREA) || (normalisation == CONSERV_FRACAREA),
+    "ERROR(compute_super_cells): "
+    "invalid normalisation option in conservative remapping")
 
   size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
 
@@ -1117,20 +1110,17 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_conserv): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_conserv): invalid number of source fields")
 
-  if (yac_interp_grid_get_src_field_location(interp_grid, 0) != CELL)
-    yac_internal_abort_message(
-      "ERROR(do_search_conserv): unsupported source field location type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_src_field_location(interp_grid, 0) == CELL,
+    "ERROR(do_search_conserv): unsupported source field location type")
 
-  if (yac_interp_grid_get_tgt_field_location(interp_grid) != CELL)
-    yac_internal_abort_message(
-      "ERROR(do_search_conserv): unsupported target field location type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_tgt_field_location(interp_grid) == CELL,
+    "ERROR(do_search_conserv): unsupported target field location type")
 
   // sort target points
   yac_quicksort_index_size_t_int(tgt_points, count, NULL);
@@ -1259,26 +1249,18 @@ struct interp_method * yac_interp_method_conserv_new(
 
   struct interp_method_conserv * method = xmalloc(1 * sizeof(*method));
 
-  if ((enforced_conserv == 1) && (order != 1))
-      yac_internal_abort_message(
-        "ERROR(yac_interp_method_conserv_new): interp_method_conserv only "
-        "supports enforced_conserv with first order conservative remapping",
-        __FILE__, __LINE__);
+  YAC_ASSERT(
+    (enforced_conserv != 1) || (order == 1),
+    "ERROR(yac_interp_method_conserv_new): interp_method_conserv only "
+    "supports enforced_conserv with first order conservative remapping")
+  YAC_ASSERT(
+    (order == 1) || (order == 2),
+    "ERROR(yac_interp_method_conserv_new): invalid order")
 
-  switch (order) {
-    case(1) : {
-      method->vtable = &interp_method_conserv_1st_order_vtable;
-      break;
-    }
-    case(2) : {
-      method->vtable = &interp_method_conserv_2nd_order_vtable;
-      break;
-    }
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_interp_method_conserv_new): invalid order",
-        __FILE__, __LINE__);
-  };
+  method->vtable =
+    (order == 1)?
+      &interp_method_conserv_1st_order_vtable:
+      &interp_method_conserv_2nd_order_vtable;
   method->partial_coverage = partial_coverage;
   method->normalisation = normalisation;
   method->enforced_conserv = enforced_conserv;

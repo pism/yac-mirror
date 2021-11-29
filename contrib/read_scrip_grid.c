@@ -96,11 +96,10 @@ void read_scrip_basic_grid_information(
   size_t num_cells = x_dim_len * y_dim_len;
   size_t num_vertices = num_cells * crn_dim_len;
 
-  if (num_cells != cell_mask_size)
-    yac_internal_abort_message(
-      "ERROR(read_scrip_basic_grid_information): "
-      "cell mask size is inconsistent with number of grid cells",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    num_cells == cell_mask_size,
+    "ERROR(read_scrip_basic_grid_information): "
+    "cell mask size is inconsistent with number of grid cells")
 
   // get variable ids
   int cla_var_id;
@@ -259,14 +258,12 @@ void read_scrip_grid_information(
     (*y_cells)[i] *= YAC_RAD;
   }
 
-  if (*num_vertices > INT_MAX)
-    yac_internal_abort_message(
-      "ERROR(read_scrip_grid_information): too man vertices in grid",
-      __FILE__, __LINE__);
-  if (*num_cells > INT_MAX)
-    yac_internal_abort_message(
-      "ERROR(read_scrip_grid_information): too man cells in grid",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    *num_vertices <= INT_MAX,
+    "ERROR(read_scrip_grid_information): too man vertices in grid")
+  YAC_ASSERT(
+    *num_cells <= INT_MAX,
+    "ERROR(read_scrip_grid_information): too man cells in grid")
 
   *cell_core_mask = cell_mask;
 }

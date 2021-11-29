@@ -154,19 +154,15 @@ void yac_event_add ( struct event * event,
       getPTString = getPTStringFromISO;
       break;
     default:
-       yac_internal_abort_message (
-         "ERROR in event definition: unsupported time unit",
-         __FILE__, __LINE__ );
+       YAC_ABORT("ERROR in event definition: unsupported time unit")
   };
 
-  if ((((event->model_time_step =
-           newTimeDelta(
-             getPTString(delta_model_time, PTstring)))) == NULL) ||
-       ((event->coupling_time_step =
-           newTimeDelta(
-             getPTString(delta_coupling_time, PTstring)))) == NULL)
-    yac_internal_abort_message (
-      "ERROR in event definition", __FILE__, __LINE__ );
+  YAC_ASSERT(
+    (((event->model_time_step =
+         newTimeDelta(getPTString(delta_model_time, PTstring)))) != NULL) &&
+    (((event->coupling_time_step =
+         newTimeDelta(getPTString(delta_coupling_time, PTstring)))) != NULL),
+    "ERROR in event definition")
 
   // if the model time step and the coupling time step are identical, a time
   // operation does not make sense
@@ -176,24 +172,17 @@ void yac_event_add ( struct event * event,
 
   calendarType set_calender = getCalendarType ();
 
-  if ( set_calender == CALENDAR_NOT_SET )
-    yac_internal_abort_message(
-      "ERROR: Calender is not set.\n",  __FILE__, __LINE__);
+  YAC_ASSERT(
+    set_calender != CALENDAR_NOT_SET, "ERROR: Calender is not set.")
 
   event->startdate = newDateTime(startdate);
-  if ( event->startdate == NULL )
-    yac_internal_abort_message (
-      "ERROR in event definition", __FILE__, __LINE__ );
+  YAC_ASSERT(event->startdate != NULL, "ERROR in event definition")
 
   event->currentdate = newDateTime(startdate);
-  if ( event->currentdate == NULL )
-    yac_internal_abort_message (
-      "ERROR in event definition", __FILE__, __LINE__ );
+  YAC_ASSERT(event->currentdate != NULL, "ERROR in event definition")
 
   event->stopdate = newDateTime(stopdate);
-  if ( event->stopdate == NULL )
-    yac_internal_abort_message (
-      "ERROR in event definition", __FILE__, __LINE__ );
+  YAC_ASSERT(event->stopdate != NULL, "ERROR in event definition")
 
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
@@ -202,9 +191,7 @@ void yac_event_add ( struct event * event,
       "Coupling", (char *) startdate, (char *) startdate, (char *) stopdate,
       timedeltaToString(event->coupling_time_step, timedelta_str), NULL );
 
-  if ( event->coupling == NULL )
-    yac_internal_abort_message (
-      "ERROR in event definition", __FILE__, __LINE__ );
+  YAC_ASSERT(event->coupling != NULL, "ERROR in event definition")
 
 #ifdef YAC_VERBOSE_EVENT
   char datetime_str[MAX_DATETIME_STR_LEN];
@@ -221,9 +208,7 @@ void yac_event_add ( struct event * event,
           timedeltaToString(event->coupling_time_step,timedelta_str) );
 #endif
 
-  if ( event->lag < 0 )
-    yac_internal_abort_message (
-      "ERROR: lag has to be greater than zero", __FILE__, __LINE__ );
+  YAC_ASSERT(event->lag >= 0, "ERROR: lag has to be greater than zero")
 
   /* add lag times delta(t) to the current date such that we can detect
      a restart event which has to be performed lag times delta(t) before

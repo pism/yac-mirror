@@ -139,10 +139,10 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
     get_mpiom_cell_mask(ncid, &temp_cell_mask, &temp_nbr_masks);
 
-    if (temp_nbr_cells != temp_nbr_masks)
-      yac_internal_abort_message(
-        "ERROR(read_mpiom_grid_information): missmatch between cell "
-        "count and mask value count", __FILE__, __LINE__);
+    YAC_ASSERT(
+      temp_nbr_cells == temp_nbr_masks,
+      "ERROR(read_mpiom_grid_information): missmatch between cell "
+      "count and mask value count")
 
     int * old_to_new_id = xmalloc(temp_nbr_cells * sizeof(*old_to_new_id));
 
@@ -403,10 +403,10 @@ static void get_mpiom_vertices(
   // get number of dimensions
   handle_error(nc_inq_varndims(ncid, glon_id, &glon_ndims));
   handle_error(nc_inq_varndims(ncid, glat_id, &glat_ndims));
-  if ((glon_ndims != 3) || (glat_ndims != 3))
-    yac_internal_abort_message(
-      "ERROR(get_mpiom_vertices): number of dimensions for lon and lat "
-      "does not match", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (glon_ndims == 3) && (glat_ndims == 3),
+    "ERROR(get_mpiom_vertices): "
+    "number of dimensions for lon and lat does not match")
 
   int glon_dimids[3];
   int glat_dimids[3];
@@ -422,15 +422,12 @@ static void get_mpiom_vertices(
   for (int i = 0; i < 3; ++i) {
     handle_error(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
     handle_error(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
-    if (dimlen_lon[i] != dimlen_lat[i])
-      yac_internal_abort_message(
-        "ERROR(get_mpiom_vertices): dimlen_lon[i] != dimlen_lat[i]",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      dimlen_lon[i] == dimlen_lat[i],
+      "ERROR(get_mpiom_vertices): dimlen_lon[i] != dimlen_lat[i]")
   }
-  if (dimlen_lon[2] != 4)
-    yac_internal_abort_message(
-      "ERROR(get_mpiom_vertices): dimlen_lon[2] has to be 4",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    dimlen_lon[2] == 4, "ERROR(get_mpiom_vertices): dimlen_lon[2] has to be 4")
 
   *nbr_vertices = dimlen_lon[0] * dimlen_lon[1] * dimlen_lon[2];
 
@@ -461,10 +458,9 @@ static void get_mpiom_cell_center ( int ncid,
   // get number of dimensions
   handle_error(nc_inq_varndims(ncid, glon_id, &glon_ndims));
   handle_error(nc_inq_varndims(ncid, glat_id, &glat_ndims));
-  if ((glon_ndims != 2) || (glat_ndims != 2))
-    yac_internal_abort_message(
-      "ERROR(get_mpiom_cell_center): (glon_ndims != 2) || (glat_ndims != 2)",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (glon_ndims == 2) && (glat_ndims == 2),
+    "ERROR(get_mpiom_cell_center): (glon_ndims != 2) || (glat_ndims != 2)")
 
   int glon_dimids[2];
   int glat_dimids[2];
@@ -480,10 +476,9 @@ static void get_mpiom_cell_center ( int ncid,
   for (int i = 0; i < 2; ++i) {
     handle_error(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
     handle_error(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
-    if (dimlen_lon[i] != dimlen_lat[i])
-      yac_internal_abort_message(
-        "ERROR(get_mpiom_cell_center): dimlen_lon[i] != dimlen_lat[i]",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      dimlen_lon[i] == dimlen_lat[i],
+      "ERROR(get_mpiom_cell_center): dimlen_lon[i] != dimlen_lat[i]")
   }
 
   *nbr_cells = dimlen_lon[0] * dimlen_lon[1];
@@ -510,10 +505,9 @@ static void get_mpiom_cell_mask(
   // get number of mask dimensions
   int mask_ndims;
   handle_error(nc_inq_varndims(ncid, mask_id, &mask_ndims));
-  if ((mask_ndims < 3) || (mask_ndims > 4))
-    yac_internal_abort_message(
-      "ERROR(get_mpiom_cell_mask): invalid number of dimensions",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (mask_ndims == 3) || (mask_ndims == 4),
+    "ERROR(get_mpiom_cell_mask): invalid number of dimensions")
 
   // get dimension ids
   int mask_dimids[4];

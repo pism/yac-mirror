@@ -114,57 +114,43 @@ static char const * yac_location_str[] = {"CELL",
                                           "EDGE",
                                           "UNDEFINED"};
 
-enum yac_location yac_str2loc(char const * location) {
+enum yac_location yac_str2loc(char const * location_str) {
 
-  if (!strncmp("CELL", location, YAC_MAX_LOC_STR_LEN))
-    return CELL;
-  else if (!strncmp("CORNER", location, YAC_MAX_LOC_STR_LEN))
-    return CORNER;
-  else if (!strncmp("EDGE", location, YAC_MAX_LOC_STR_LEN))
-    return EDGE;
-  else if (!strncmp("UNDEFINED", location, YAC_MAX_LOC_STR_LEN))
-    return LOC_UNDEFINED;
-  else
-      yac_internal_abort_message("ERROR(yac_str2loc): invalid location\n",
-                                 __FILE__, __LINE__);
+  int location = INT_MAX;
+  if (!strncmp("CELL", location_str, YAC_MAX_LOC_STR_LEN))
+    location = CELL;
+  else if (!strncmp("CORNER", location_str, YAC_MAX_LOC_STR_LEN))
+    location = CORNER;
+  else if (!strncmp("EDGE", location_str, YAC_MAX_LOC_STR_LEN))
+    location = EDGE;
+  else if (!strncmp("UNDEFINED", location_str, YAC_MAX_LOC_STR_LEN))
+    location = LOC_UNDEFINED;
 
-  // routine will never reach this point
-  return LOC_UNDEFINED;
+  YAC_ASSERT(location != INT_MAX, "ERROR(yac_str2loc): invalid location")
+
+  return (enum yac_location)location;
 }
 
 char const * yac_loc2str(enum yac_location location) {
 
-  switch (location) {
-    case (CELL):
-    case (CORNER):
-    case (EDGE):
-    case (LOC_UNDEFINED):
-      break;
-    default:
-      yac_internal_abort_message("ERROR(yac_loc2str): location must be one of "
-                                 "CORNER/EDGE/CELL/LOC_UNDEFINED.", __FILE__,
-                                 __LINE__ );
-  };
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) ||
+    (location == EDGE) || (location == LOC_UNDEFINED),
+    "ERROR(yac_loc2str): location must be one of "
+    "CORNER/EDGE/CELL/LOC_UNDEFINED.")
 
   return yac_location_str[location];
 }
 
 enum yac_location yac_get_location(int const location) {
 
-  switch (location) {
-    case (CELL):
-    case (CORNER):
-    case (EDGE):
-    case (LOC_UNDEFINED):
-      return (enum yac_location) location;
-    default:
-      yac_internal_abort_message("ERROR: get_location: location must be one "
-                                 "of CORNER/EDGE/CELL/LOC_UNDEFINED.", __FILE__,
-                                 __LINE__ );
-  };
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) ||
+    (location == EDGE) || (location == LOC_UNDEFINED),
+    "ERROR(get_location): location must be one of "
+    "CORNER/EDGE/CELL/LOC_UNDEFINED.")
 
-  // routine will never reach this point
-  return CORNER;
+  return (enum yac_location) location;
 }
 
 coordinate_pointer yac_basic_grid_get_field_coordinates(
@@ -177,10 +163,10 @@ coordinate_pointer yac_basic_grid_get_field_coordinates(
     struct yac_field_data * data =
       yac_basic_grid_get_field_data(grid, field.location);
 
-    if (field.coordinates_idx >= data->coordinates_count)
-      yac_internal_abort_message(
-        "ERROR(yac_basic_grid_get_field_coordinates): invalid coord_idx",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      (field.coordinates_idx >= 0) &&
+      (field.coordinates_idx < data->coordinates_count),
+      "ERROR(yac_basic_grid_get_field_coordinates): invalid coord_idx")
 
     coords = data->coordinates[field.coordinates_idx];
   }
@@ -201,10 +187,9 @@ int const * yac_basic_grid_get_field_mask(
   struct yac_field_data * data =
     yac_basic_grid_get_field_data(grid, field.location);
 
-  if (field.masks_idx >= data->masks_count)
-    yac_internal_abort_message(
-      "ERROR(yac_basic_grid_get_field_mask): invalid mask_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (field.masks_idx >= 0) && (field.masks_idx < data->masks_count),
+    "ERROR(yac_basic_grid_get_field_mask): invalid mask_idx")
 
   return data->masks[field.masks_idx];
 }
@@ -228,8 +213,7 @@ static struct yac_field_data * get_field_data(
     case (CORNER): return &field_data_set->vertex;
     case (EDGE): return &field_data_set->edge;
     default:
-      yac_internal_abort_message(
-        "ERROR(get_field_data): invalid location", __FILE__, __LINE__);
+      YAC_ABORT("ERROR(get_field_data): invalid location")
       return NULL;
   };
 }
@@ -245,9 +229,7 @@ size_t yac_basic_grid_get_data_size(
     case (EDGE):
       return grid->data.num_edges;
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_basic_grid_get_data_size): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_basic_grid_get_data_size): invalid location")
       return 0;
   };
 }

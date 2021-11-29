@@ -49,11 +49,10 @@
 struct basic_grid_data yac_generate_basic_grid_data_reg2d_common(
   size_t nbr_vertices[2], int cyclic[2]) {
 
-  if (cyclic[1])
-    yac_internal_abort_message(
-      "ERROR(yac_generate_basic_grid_data_reg2d_common): "
-      "grids that are cyclic in the y direction are not yet supported",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    !cyclic[1],
+    "ERROR(yac_generate_basic_grid_data_reg2d_common): "
+    "grids that are cyclic in the y direction are not yet supported")
 
   size_t num_cells_2d[2] =
     {nbr_vertices[0] - ((cyclic[0])?0:1), nbr_vertices[1] - 1};

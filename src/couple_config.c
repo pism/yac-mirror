@@ -140,12 +140,9 @@ static void check_couple_idx(
   struct yac_couple_config * couple_config, size_t couple_idx,
   char const * routine_name, int line) {
 
-  if (couple_idx < couple_config->num_couples) return;
-
-  char message[128];
-  snprintf(
-    message, sizeof(message), "ERROR(%s): invalid couple_idx", routine_name);
-  yac_internal_abort_message(message, __FILE__, line);
+  YAC_ASSERT_F(
+    (couple_idx >= 0) && (couple_idx < couple_config->num_couples),
+    "ERROR(%s:%d:%s): invalid couple_idx", __FILE__, line, routine_name);
 }
 
 size_t yac_couple_config_get_num_couple_transients(
@@ -176,11 +173,10 @@ void yac_couple_config_get_couple_component_ids(
 int yac_couple_config_component_name_is_valid(
   struct yac_couple_config * couple_config, char const * component_name) {
 
-  if (strlen(component_name) > YAC_MAX_CHARLEN)
-    yac_internal_abort_message(
-      "ERROR(yac_couple_config_component_name_is_valid): "
-      "component name is too long (maximum is YAC_MAX_CHARLEN)",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    strlen(component_name) <= YAC_MAX_CHARLEN,
+    "ERROR(yac_couple_config_component_name_is_valid): "
+    "component name is too long (maximum is YAC_MAX_CHARLEN)")
 
   for (size_t component_idx = 0; component_idx < couple_config->num_components;
        ++component_idx)
@@ -199,12 +195,9 @@ static void check_component_idx(
   struct yac_couple_config * couple_config, size_t component_idx,
   char const * routine_name, int line) {
 
-  if (component_idx < couple_config->num_components) return;
-
-  char message[128];
-  snprintf(
-    message, sizeof(message), "ERROR(%s): invalid component_idx", routine_name);
-  yac_internal_abort_message(message, __FILE__, line);
+  YAC_ASSERT_F(
+    (component_idx >= 0) && (component_idx < couple_config->num_components),
+    "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
 }
 
 int yac_couple_config_get_component_id(
@@ -230,35 +223,35 @@ char const * yac_couple_config_get_component_name(
 char const * yac_couple_config_get_component_name_by_id(
   struct yac_couple_config * couple_config, int component_id) {
 
-  for (size_t component_idx = 0; component_idx < couple_config->num_components;
+  char const * comp_name = NULL;
+  for (size_t component_idx = 0;
+       (component_idx < couple_config->num_components) && (comp_name == NULL);
        ++component_idx)
     if (couple_config->components[component_idx].id == component_id)
-      return couple_config->components[component_idx].name;
+      comp_name = couple_config->components[component_idx].name;
 
-  char message[128];
-  snprintf(
-    message, sizeof(message),
+  YAC_ASSERT_F(
+    comp_name != NULL,
     "ERROR(yac_couple_config_get_component_name_by_id): "
-    "No component with ID %d found.", component_id);
-  yac_internal_abort_message(message, __FILE__, __LINE__);
-  return NULL;
+    "No component with ID %d found.", component_id)
+  return comp_name;
 }
 
 int yac_couple_config_get_component_id_by_name(
   struct yac_couple_config * couple_config, char const * component_name) {
 
-  for (size_t component_idx = 0; component_idx < couple_config->num_components;
+  int comp_id = INT_MAX;
+  for (size_t component_idx = 0;
+       (component_idx < couple_config->num_components) && (comp_id == INT_MAX);
        ++component_idx)
     if (!strcmp(couple_config->components[component_idx].name, component_name))
-      return couple_config->components[component_idx].id;
+      comp_id = couple_config->components[component_idx].id;
 
-  char message[128];
-  snprintf(
-    message, sizeof(message),
+  YAC_ASSERT_F(
+    comp_id != INT_MAX,
     "ERROR(yac_couple_config_get_component_id_by_name): "
-    "No component with name \"%s\" found.", component_name);
-  yac_internal_abort_message(message, __FILE__, __LINE__);
-  return INT_MAX;
+    "No component with name \"%s\" found.", component_name)
+  return comp_id;
 }
 
 static void check_transient_couple_idx(
@@ -267,14 +260,12 @@ static void check_transient_couple_idx(
 
   check_couple_idx(couple_config, couple_idx, routine_name, __LINE__);
 
-  if (transient_couple_idx <
-      couple_config->couples[couple_idx].num_transient_couples) return;
-
-  char message[128];
-  snprintf(
-    message, sizeof(message), "ERROR(%s): invalid transient_couple_idx",
-    routine_name);
-  yac_internal_abort_message(message, __FILE__, line);
+  YAC_ASSERT_F(
+    (transient_couple_idx >= 0) &&
+    (transient_couple_idx <
+       couple_config->couples[couple_idx].num_transient_couples),
+    "ERROR(%s:%d:%s): invalid transient_couple_idx",
+    __FILE__, line, routine_name)
 }
 
 struct yac_interp_stack_config yac_couple_config_get_interp_stack(
@@ -517,18 +508,17 @@ char const * yac_couple_config_get_end_datetime(
 int yac_couple_config_get_grid_id_by_name(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
-  for (size_t grid_idx = 0; grid_idx < couple_config->num_grids;
-       ++grid_idx)
+  int grid_id = INT_MAX;
+  for (size_t grid_idx = 0;
+      (grid_idx < couple_config->num_grids) && (grid_id == INT_MAX); ++grid_idx)
     if (!strcmp(couple_config->grids[grid_idx].name, grid_name))
-      return couple_config->grids[grid_idx].id;
+      grid_id = couple_config->grids[grid_idx].id;
 
-  char message[128];
-  snprintf(
-    message, sizeof(message),
+  YAC_ASSERT_F(
+    grid_id != INT_MAX,
     "ERROR(yac_couple_config_get_grid_id_by_name): "
-    "No grid with name \"%s\" found.", grid_name);
-  yac_internal_abort_message(message, __FILE__, __LINE__);
-  return INT_MAX;
+    "No grid with name \"%s\" found.", grid_name)
+  return grid_id;
 }
 
 int yac_couple_config_enforce_write_weight_file(
@@ -583,18 +573,18 @@ int yac_couple_config_contains_grid_name(
 int yac_couple_config_get_transient_id_by_name(
   struct yac_couple_config * couple_config, char const * transient_name) {
 
-  for (size_t transient_idx = 0; transient_idx < couple_config->num_transients;
-       ++transient_idx)
+  int transient_id = INT_MAX;
+  for (size_t transient_idx = 0;
+       (transient_idx < couple_config->num_transients) &&
+       (transient_id == INT_MAX); ++transient_idx)
     if (!strcmp(couple_config->transients[transient_idx].name, transient_name))
-      return couple_config->transients[transient_idx].id;
+      transient_id = couple_config->transients[transient_idx].id;
 
-  char message[128];
-  snprintf(
-    message, sizeof(message),
+  YAC_ASSERT_F(
+    transient_id != INT_MAX,
     "ERROR(yac_couple_config_get_transient_id_by_name): "
-    "No transient with name \"%s\" found.", transient_name);
-  yac_internal_abort_message(message, __FILE__, __LINE__);
-  return INT_MAX;
+    "No transient with name \"%s\" found.", transient_name)
+  return transient_id;
 }
 
 int yac_couple_config_transient_config_is_valid(
@@ -766,9 +756,9 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
               b->creep.creep_distance);
     }
     default: {
-      yac_internal_abort_message(
+      YAC_ABORT(
         "ERROR(yac_interp_stack_config_entry_compare): "
-        "invalid interpolation type", __FILE__, __LINE__);
+        "invalid interpolation type")
       return 0;
     }
   };
@@ -900,9 +890,9 @@ struct interp_method ** yac_interp_stack_config_generate(
         break;
       }
       default:
-        yac_internal_abort_message(
+        YAC_ABORT(
           "ERROR(yac_interp_stack_config_generate): "
-          "unsupported interpolation method", __FILE__, __LINE__);
+          "unsupported interpolation method")
     };
   }
 

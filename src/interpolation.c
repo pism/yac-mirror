@@ -381,10 +381,9 @@ static void yac_interpolation_add_weight_sum_mvp_at_src_(
 
     int redist_halo_is_null = *redist_halo_ == NULL;
     for (size_t i = 1; i < num_src_fields; ++i)
-      if (redist_halo_is_null != (redist_halo_[i] == NULL))
-        yac_internal_abort_message(
-          "ERROR(yac_interpolation_add_weight_sum_mvp_at_src_): "
-          "invalid argument", __FILE__, __LINE__);
+      YAC_ASSERT(
+        redist_halo_is_null == (redist_halo_[i] == NULL),
+        "ERROR(yac_interpolation_add_weight_sum_mvp_at_src_): invalid argument")
 
     Xt_redist * redist_buffer =
       xmalloc(collection_size * num_src_fields * sizeof(*redist_buffer));
@@ -519,10 +518,9 @@ static void yac_interpolation_add_weight_sum_mvp_at_tgt_(
 
     int redist_src_is_null = *redist_src_ == NULL;
     for (size_t i = 1; i < num_src_fields; ++i)
-      if (redist_src_is_null != (redist_src_[i] == NULL))
-        yac_internal_abort_message(
-          "ERROR(yac_interpolation_add_weight_sum_mvp_at_tgt_): "
-          "invalid argument", __FILE__, __LINE__);
+      YAC_ASSERT(
+        redist_src_is_null == (redist_src_[i] == NULL),
+        "ERROR(yac_interpolation_add_weight_sum_mvp_at_tgt_): invalid argument")
 
 
     if (redist_src_is_null) {
@@ -914,11 +912,9 @@ static void yac_interpolation_execute_put_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src, double *** src_fields,
   size_t collection_size, int is_target) {
 
-  if (mvp_at_src->result_buffer_state == BUFFER_WAIT)
-    yac_internal_abort_message(
-      "ERROR(yac_interpolation_execute_put_mvp_at_src: "
-      "result buffer has not yet been communicated to target",
-      __FILE__, __LINE__);
+  YAC_ASSERT(mvp_at_src->result_buffer_state != BUFFER_WAIT,
+    "ERROR(yac_interpolation_execute_put_mvp_at_src: "
+    "result buffer has not yet been communicated to target")
 
   // wait until previous put is completed
   if (mvp_at_src->result_buffer_state == BUFFER_ACTIVE) {
@@ -1005,11 +1001,10 @@ static void yac_interpolation_execute_put_mvp_at_tgt(
 
   if (mvp_at_tgt->redist_src != NULL) {
 
-    if (mvp_at_tgt->src_send_buffer_state == BUFFER_WAIT)
-      yac_internal_abort_message(
-        "ERROR(yac_interpolation_execute_put_mvp_at_tgt: "
-        "source field buffer has not yet been communicated to target",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      mvp_at_tgt->src_send_buffer_state != BUFFER_WAIT,
+      "ERROR(yac_interpolation_execute_put_mvp_at_tgt: "
+      "source field buffer has not yet been communicated to target")
 
     // wait until previous put is completed
     if (mvp_at_tgt->src_send_buffer_state == BUFFER_ACTIVE) {
@@ -1070,11 +1065,10 @@ void yac_interpolation_execute_put(
 
     if (interp->direct->redist != NULL) {
 
-      if (interp->direct->src_send_buffer_state == BUFFER_WAIT)
-        yac_internal_abort_message(
-          "ERROR(yac_interpolation_execute_put/direct: "
-          "source field buffer has not yet been communicated to target",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        interp->direct->src_send_buffer_state != BUFFER_WAIT,
+        "ERROR(yac_interpolation_execute_put/direct: "
+        "source field buffer has not yet been communicated to target")
 
       // wait until previous put is completed
       if (interp->direct->src_send_buffer_state == BUFFER_ACTIVE) {
@@ -1108,10 +1102,9 @@ static void yac_interpolation_execute_get_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src, double ** tgt_field,
   size_t collection_size) {
 
-  if (mvp_at_src->result_buffer_state == BUFFER_ACTIVE)
-    yac_internal_abort_message(
-      "ERROR(yac_interpolation_execute_get_mvp_at_src): "
-      "result buffer already being communicated", __FILE__, __LINE__);
+  YAC_ASSERT(mvp_at_src->result_buffer_state != BUFFER_ACTIVE,
+    "ERROR(yac_interpolation_execute_get_mvp_at_src): "
+    "result buffer already being communicated")
 
   // redistribute results
   xt_redist_a_exchange(
@@ -1126,10 +1119,9 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
   struct t_mvp_at_tgt * mvp_at_tgt, double ** tgt_field,
   size_t collection_size) {
 
-  if (mvp_at_tgt->src_send_buffer_state == BUFFER_ACTIVE)
-    yac_internal_abort_message(
-      "ERROR(yac_interpolation_execute_get_mvp_at_tgt): "
-      "source field buffer already being communicated", __FILE__, __LINE__);
+  YAC_ASSERT(mvp_at_tgt->src_send_buffer_state != BUFFER_ACTIVE,
+    "ERROR(yac_interpolation_execute_get_mvp_at_tgt): "
+    "source field buffer already being communicated")
 
   size_t num_src_fields = mvp_at_tgt->num_src_fields;
   double ** src_fields_buffer = mvp_at_tgt->src_fields_buffer;
@@ -1221,10 +1213,9 @@ void yac_interpolation_execute_get(
 
   if ((interp->direct != NULL) && (interp->direct->is_target)) {
 
-    if (interp->direct->src_send_buffer_state == BUFFER_ACTIVE)
-      yac_internal_abort_message(
-        "ERROR(yac_interpolation_execute_get/direct): "
-        "source field buffer already being communicated", __FILE__, __LINE__);
+    YAC_ASSERT(interp->direct->src_send_buffer_state != BUFFER_ACTIVE,
+      "ERROR(yac_interpolation_execute_get/direct): "
+      "source field buffer already being communicated")
 
     // redistribute source data
     xt_redist_a_exchange(

@@ -142,12 +142,11 @@ static void interp_method_check_add_callback(
   for (size_t i = 0; i < callback_lookup_table_size; ++i) {
     if ((!strcmp(callback_lookup_table[i].key, key)) &&
         (callback_lookup_table[i].type == type)) {
-      if ((callback_lookup_table[i].value.callback != callback) ||
-          (callback_lookup_table[i].value.user_data != user_data))
-        yac_internal_abort_message(
-          "ERROR(interp_method_check_add_do_search_callback): "
-          "identical key has been set before with different value(s)\n",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        (callback_lookup_table[i].value.callback == callback) &&
+        (callback_lookup_table[i].value.user_data == user_data),
+        "ERROR(interp_method_check_add_do_search_callback): "
+        "identical key has been set before with different value(s)")
       return;
     }
   }

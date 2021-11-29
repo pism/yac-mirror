@@ -201,9 +201,9 @@ static void id2idx(
 
     yac_int curr_id = ids[i];
     while ((j < num_sorted_ids) && (ref_sorted_ids[j] < curr_id)) ++j;
-    if ((j >= num_sorted_ids) || (ref_sorted_ids[j] != curr_id))
-      yac_internal_abort_message(
-        "ERROR(id2idx): id not found", __FILE__, __LINE__);
+    YAC_ASSERT(
+      (j < num_sorted_ids) && (ref_sorted_ids[j] == curr_id),
+      "ERROR(id2idx): id not found")
     idx[reorder[i]] = j;
   }
 
@@ -444,9 +444,9 @@ static void lookup_remote_points(
     yac_int curr_id = requested_ids[i];
     while ((j < local_count) && (curr_id > local_remote_points[j].global_id))
       ++j;
-    if ((j >= local_count) || (curr_id != local_remote_points[j].global_id))
-      yac_internal_abort_message(
-        "ERROR(lookup_remote_points): id not found", __FILE__, __LINE__);
+    YAC_ASSERT(
+      (j < local_count) && (curr_id == local_remote_points[j].global_id),
+      "ERROR(lookup_remote_points): id not found")
     results[reorder_buffer[i]] = &(local_remote_points[j].data);
   }
 }
@@ -1003,11 +1003,11 @@ static void generate_dist_grid_remote_point_infos(
       total_sendcounts[i] = (int)curr_sendcount;
       total_recvcounts[i] = (int)curr_recvcount;
 
-      if ((saccu > INT_MAX) || (raccu > INT_MAX) ||
-          (curr_sendcount > INT_MAX) || (curr_recvcount > INT_MAX))
-        yac_internal_abort_message(
-          "ERROR(generate_dist_grid_remote_point_infos): "
-          "int argument to MPI is bigger than INT_MAX", __FILE__, __LINE__);
+      YAC_ASSERT(
+        (saccu <= INT_MAX) && (raccu <= INT_MAX) &&
+        (curr_sendcount <= INT_MAX) && (curr_recvcount <= INT_MAX),
+        "ERROR(generate_dist_grid_remote_point_infos): "
+        "int argument to MPI is bigger than INT_MAX")
 
       saccu += curr_sendcount;
       raccu += curr_recvcount;
@@ -1264,10 +1264,9 @@ static int * generate_vertex_ids(
 
   // if there are vertices defined locally for the current grid
   if (grid->num_vertices != 0) {
-    if (!ids_available_local && ids_available_global)
-        yac_internal_abort_message(
-          "ERROR(generate_dist_remote_points_vertex): "
-          "inconsistent global ids\n", __FILE__, __LINE__);
+    YAC_ASSERT(
+      ids_available_local || !ids_available_global,
+      "ERROR(generate_dist_remote_points_vertex): inconsistent global ids")
 
     // generate core mask if not available
     if (grid->core_vertex_mask == NULL) {
@@ -1346,10 +1345,9 @@ static int * generate_vertex_ids(
     curr->global_id = (yac_int)unique_count - 1;
   }
 
-  if (unique_count > (size_t)XT_INT_MAX)
-    yac_internal_abort_message(
-      "ERROR(generate_vertex_ids): global_id out of bounds",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    unique_count <= (size_t)XT_INT_MAX,
+    "ERROR(generate_vertex_ids): global_id out of bounds")
 
   yac_int yac_int_unique_count = (yac_int)unique_count;
   yac_int id_offset;
@@ -1362,10 +1360,9 @@ static int * generate_vertex_ids(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   if (comm_rank == 0) id_offset = 0;
 
-  if (((size_t)id_offset + unique_count) > (size_t)XT_INT_MAX)
-    yac_internal_abort_message(
-      "ERROR(generate_vertex_ids): global_id out of bounds",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    ((size_t)id_offset + unique_count) <= (size_t)XT_INT_MAX,
+    "ERROR(generate_vertex_ids): global_id out of bounds")
 
   // adjust global ids
   for (size_t i = 0; i < dist_vertex_count; ++i)
@@ -1419,10 +1416,9 @@ static void generate_ce_ids(
                              MPI_INT, MPI_MAX, comm), comm);
 
   if (grid->num_cells > 0) {
-    if (ids_available_local[0] != ids_available_global[0])
-        yac_internal_abort_message(
-          "ERROR(generate_ce_ids): inconsistent global ids\n",
-          __FILE__, __LINE__);
+    YAC_ASSERT(
+      ids_available_local[0] == ids_available_global[0],
+      "ERROR(generate_ce_ids): inconsistent global ids")
     // generate core mask if not available
     if (grid->core_cell_mask == NULL) {
       int * core_cell_mask =
@@ -1432,10 +1428,9 @@ static void generate_ce_ids(
     }
   }
   if (grid->num_edges > 0) {
-    if (ids_available_local[1] != ids_available_global[1])
-        yac_internal_abort_message(
-          "ERROR(generate_ce_ids): inconsistent global ids\n",
-          __FILE__, __LINE__);
+    YAC_ASSERT(
+      ids_available_local[1] == ids_available_global[1],
+      "ERROR(generate_ce_ids): inconsistent global ids")
     // generate core mask if not available
     if (grid->core_edge_mask == NULL) {
       int * core_edge_mask =
@@ -1624,10 +1619,9 @@ static void generate_ce_ids(
       curr->global_id = (yac_int)(unique_count - 1);
     }
 
-    if (unique_count > (size_t)XT_INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(generate_global_ce_ids): global_id out of bounds",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      unique_count <= (size_t)XT_INT_MAX,
+      "ERROR(generate_global_ce_ids): global_id out of bounds")
 
     yac_int yac_int_unique_count = (yac_int)unique_count;
     yac_int id_offset;
@@ -1637,10 +1631,9 @@ static void generate_ce_ids(
                             MPI_SUM, comm), comm);
     if (comm_rank == 0) id_offset = 0;
 
-    if (((size_t)id_offset + unique_count) > (size_t)XT_INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(generate_global_ce_ids): global_id out of bounds",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      ((size_t)id_offset + unique_count) <= (size_t)XT_INT_MAX,
+      "ERROR(generate_global_ce_ids): global_id out of bounds")
 
     // adjust global ids
     for (size_t j = 0; j < recv_counts[i]; ++j)
@@ -1735,10 +1728,10 @@ static size_t_2_pointer generate_edge_to_cell(
       size_t curr_edge = curr_cell_to_edge[j];
       size_t * curr_edge_to_cell = edge_to_cell[curr_edge];
       curr_edge_to_cell += *curr_edge_to_cell != SIZE_MAX;
-      if (*curr_edge_to_cell != SIZE_MAX)
-        yac_internal_abort_message(
-          "ERROR(generate_edge_to_cell): more than two cells point to a "
-          "single edge", __FILE__, __LINE__);
+      YAC_ASSERT(
+        *curr_edge_to_cell == SIZE_MAX,
+        "ERROR(generate_edge_to_cell): "
+        "more than two cells point to a single edge")
       *curr_edge_to_cell = i;
     }
   }
@@ -2310,11 +2303,10 @@ static struct yac_field_data field_data_init(
   yac_mpi_call(
     MPI_Allreduce(
       counts, max_counts, 2, MPI_UINT64_T, MPI_MAX, comm), comm);
-  if ((orig_field_data != NULL) &&
-      ((counts[0] != max_counts[0]) || (counts[1] != max_counts[1])))
-    yac_internal_abort_message(
-      "ERROR(field_data_init): "
-      "inconsistent number of masks or coordinates", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (orig_field_data == NULL) ||
+    ((counts[0] == max_counts[0]) && (counts[1] == max_counts[1])),
+    "ERROR(field_data_init): inconsistent number of masks or coordinates")
 
   int * data_available_flag =
     xcalloc(max_counts[0] + max_counts[1], sizeof(*data_available_flag));
@@ -2334,20 +2326,15 @@ static struct yac_field_data field_data_init(
 
   if (orig_field_data != NULL) {
     for (size_t i = 0; i < orig_field_data->masks_count; ++i)
-      if ((data_available_flag[i] && !(orig_field_data->masks[i] != NULL)) ||
-          (!data_available_flag[i] && (orig_field_data->masks[i] != NULL)))
-        yac_internal_abort_message(
-          "ERROR(field_data_init): "
-          "inconsistent availability of masks", __FILE__, __LINE__);
+      YAC_ASSERT(
+        data_available_flag[i] == (orig_field_data->masks[i] != NULL),
+        "ERROR(field_data_init): inconsistent availability of masks")
 
     for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
-      if ((data_available_flag[i + orig_field_data->masks_count] &&
-           !(orig_field_data->coordinates[i] != NULL)) ||
-          (!data_available_flag[i + orig_field_data->masks_count] &&
-           (orig_field_data->coordinates[i] != NULL)))
-        yac_internal_abort_message(
-          "ERROR(field_data_init): "
-          "inconsistent availability of coordinates", __FILE__, __LINE__);
+      YAC_ASSERT(
+        data_available_flag[i + orig_field_data->masks_count] ==
+        (orig_field_data->coordinates[i] != NULL),
+        "ERROR(field_data_init): inconsistent availability of coordinates")
   }
 
   for (uint64_t i = 0; i < max_counts[0]; ++i) {
@@ -2750,9 +2737,8 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
   struct yac_basic_grid * grid_a, int grid_id_a,
   struct yac_basic_grid * grid_b, int grid_id_b, MPI_Comm comm) {
 
-  if (grid_id_a == grid_id_b)
-    yac_internal_abort_message(
-      "ERROR(yac_dist_grid_pair_new): identical grid ids", __FILE__, __LINE__);
+  YAC_ASSERT(
+    grid_id_a != grid_id_b,"ERROR(yac_dist_grid_pair_new): identical grid ids")
 
   MPI_Comm comm_copy;
   yac_mpi_call(MPI_Comm_dup(comm, &comm_copy), comm);
@@ -2806,13 +2792,13 @@ MPI_Comm yac_dist_grid_pair_get_MPI_Comm(struct dist_grid_pair * grid_pair) {
 struct dist_grid * yac_dist_grid_pair_get_dist_grid(
   struct dist_grid_pair * grid_pair, int grid_id) {
 
-  for (int i = 0; i < 2; ++i)
+  struct dist_grid * grid = NULL;
+  for (int i = 0; (i < 2) && (grid == NULL); ++i)
     if (grid_id == grid_pair->grid_ids[i])
-      return &(grid_pair->dist_grid[i]);
-  yac_internal_abort_message(
-    "ERROR(yac_dist_grid_pair_get_dist_grid): invalid grid_id",
-    __FILE__, __LINE__);
-  return NULL;
+      grid = &(grid_pair->dist_grid[i]);
+  YAC_ASSERT(
+    grid != NULL, "ERROR(yac_dist_grid_pair_get_dist_grid): invalid grid_id")
+  return grid;
 }
 
 struct const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
@@ -2838,9 +2824,7 @@ size_t yac_dist_grid_get_local_count(
         determine_local_count(
           dist_grid->num_edges, dist_grid->core_edge_mask);
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_local_count): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_dist_grid_get_local_count): invalid location")
   };
 
   return 0;
@@ -2854,9 +2838,7 @@ static size_t yac_dist_grid_get_count(
     case (CORNER): return dist_grid->num_total_vertices;
     case (EDGE): return dist_grid->num_total_edges;
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_count): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_dist_grid_get_count): invalid location")
   };
 
   return 0;
@@ -2870,9 +2852,7 @@ static int const * yac_dist_grid_get_core_mask(
     case (CORNER): return dist_grid->core_vertex_mask;
     case (EDGE): return dist_grid->core_edge_mask;
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_core_mask): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_dist_grid_get_core_mask): invalid location")
   };
 
   return NULL;
@@ -2886,9 +2866,7 @@ static yac_int const * yac_dist_grid_get_global_ids(
     case (CORNER): return dist_grid->vertex_ids;
     case (EDGE): return dist_grid->edge_ids;
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_global_ids): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_dist_grid_get_global_ids): invalid location")
   };
 
   return NULL;
@@ -2928,9 +2906,7 @@ static struct yac_field_data * yac_dist_grid_get_field_data(
     case(CORNER): return &(dist_grid->field_data.vertex);
     case(EDGE): return &(dist_grid->field_data.edge);
     default: {
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_field_data): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_dist_grid_get_field_data): invalid location")
       return NULL;
     }
   };
@@ -2944,10 +2920,9 @@ int const * yac_dist_grid_get_field_mask(
   struct yac_field_data * data =
     yac_dist_grid_get_field_data(dist_grid, field.location);
 
-  if (field.masks_idx >= data->masks_count)
-    yac_internal_abort_message(
-      "ERROR(yac_dist_grid_get_field_mask): invalid mask_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    field.masks_idx < data->masks_count,
+    "ERROR(yac_dist_grid_get_field_mask): invalid mask_idx")
 
   return data->masks[field.masks_idx];
 }
@@ -2962,10 +2937,9 @@ coordinate_pointer yac_dist_grid_get_field_coords(
     struct yac_field_data * data =
       yac_dist_grid_get_field_data(dist_grid, field.location);
 
-    if (field.coordinates_idx >= data->coordinates_count)
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_field_coords): invalid coord_idx",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      field.coordinates_idx < data->coordinates_count,
+      "ERROR(yac_dist_grid_get_field_coords): invalid coord_idx")
 
     coords = data->coordinates[field.coordinates_idx];
   }
@@ -3102,13 +3076,15 @@ void yac_const_basic_grid_data_get_grid_cell(
 static struct bnd_sphere_part_search * dist_grid_pair_get_cell_sphere_part(
   struct dist_grid_pair * grid_pair, int grid_id) {
 
-  for (int i = 0; i < 2; ++i)
+  struct bnd_sphere_part_search * search = NULL;
+
+  for (int i = 0; (i < 2) && (search == NULL); ++i)
     if (grid_id == grid_pair->grid_ids[i])
-      return grid_pair->cell_sphere_part[i];
-  yac_internal_abort_message(
-    "ERROR(yac_dist_grid_pair_get_cell_sphere_part): invalid grid_id",
-    __FILE__, __LINE__);
-  return NULL;
+      search = grid_pair->cell_sphere_part[i];
+  YAC_ASSERT(
+    search != NULL,
+    "ERROR(yac_dist_grid_pair_get_cell_sphere_part): invalid grid_id")
+  return search;
 }
 
 static void dist_grid_pair_do_point_search_local(
@@ -3197,9 +3173,8 @@ static void lookup_single_remote_point_reorder_locally(
       num_ids = grid->num_total_edges;
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(lookup_single_remote_point_reorder_locally): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT(
+        "ERROR(lookup_single_remote_point_reorder_locally): invalid location")
   };
 
   size_t count_ = *count;
@@ -3371,8 +3346,7 @@ static void get_pack_sizes(
         grid, pos, count, pack_sizes, point_info_dt, comm);
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(get_pack_sizes): invalid location", __FILE__, __LINE__);
+      YAC_ABORT("ERROR(get_pack_sizes): invalid location")
   };
 }
 
@@ -3516,8 +3490,7 @@ static void pack_grid_data(
       func_pack = pack_grid_data_edge;
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(pack_grid_data): invalid location", __FILE__, __LINE__);
+      YAC_ABORT("ERROR(pack_grid_data): invalid location")
   };
 
   for (size_t i = 0, offset = 0; i < count; ++i) {
@@ -3868,10 +3841,9 @@ static void yac_dist_grid_add_edges(
     for (size_t i = 0, j = 0; i < 2 * add_count; ++i) {
       yac_int curr_id = vertex_ids[i];
       while ((j < total_num_vertices) && (sorted_vertex_ids[j] < curr_id)) ++j;
-      if ((j >= total_num_vertices) || (sorted_vertex_ids[j] != curr_id))
-        yac_internal_abort_message(
-          "ERROR(yac_dist_grid_add_edges): vertex id not found",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        (j < total_num_vertices) && (sorted_vertex_ids[j] == curr_id),
+        "ERROR(yac_dist_grid_add_edges): vertex id not found")
       edge_to_vertex_[reorder[i]] = sorted_vertex_reorder_idx[j];
     }
   }
@@ -4270,8 +4242,7 @@ static void unpack_grid_data(
         grid, count, buffer, buffer_size, point_info_dt, comm);
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(unpack_grid_data): invalid location", __FILE__, __LINE__);
+      YAC_ABORT("ERROR(unpack_grid_data): invalid location")
   };
 }
 
@@ -4722,10 +4693,10 @@ void yac_dist_grid_pair_do_nnn_search(
     for (int i = 0; i < comm_size; ++i)
       global_num_unmasked_count += unmasked_local_counts[i];
 
-    if ((size_t)global_num_unmasked_count < n)
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_pair_do_nnn_search): insufficient number of "
-        "unmasked points", __FILE__, __LINE__);
+    YAC_ASSERT(
+      (size_t)global_num_unmasked_count >= n,
+      "ERROR(yac_dist_grid_pair_do_nnn_search): insufficient number of "
+      "unmasked points")
 
     int * sendcounts, * recvcounts, * sdispls, * rdispls;
     yac_get_comm_buffers(
@@ -5478,18 +5449,18 @@ static void yac_dist_grid_get_cell_neighbours(
           break;
         }
       }
-      if (new_edge_idx == SIZE_MAX)
-        yac_internal_abort_message(
-          "ERROR(yac_basic_grid_data_get_cell_neighbours): "
-          "inconsistent cell_to_edge/edge_to_vertex data", __FILE__, __LINE__);
+      YAC_ASSERT(
+        new_edge_idx < SIZE_MAX,
+        "ERROR(yac_basic_grid_data_get_cell_neighbours): "
+        "inconsistent cell_to_edge/edge_to_vertex data")
       edge_idx = new_edge_idx;
     }
 
     // check whether we went once completely around the cell
-    if (prev_vertex != edge_vertices[0][0])
-      yac_internal_abort_message(
-        "ERROR(yac_basic_grid_data_get_cell_neighbours): "
-        "inconsistent cell_to_edge/edge_to_vertex data", __FILE__, __LINE__);
+    YAC_ASSERT(
+      prev_vertex == edge_vertices[0][0],
+      "ERROR(yac_basic_grid_data_get_cell_neighbours): "
+      "inconsistent cell_to_edge/edge_to_vertex data")
   }
 
   { // get the missing neighbours
@@ -5629,11 +5600,11 @@ static void yac_dist_grid_get_cell_neighbours(
       int missing_idx = global_edge_cell_ids[0] == available_edge_cell_id;
 
       // consistency check
-      if ((global_edge_cell_ids[missing_idx^1] != available_edge_cell_id) &&
-          (global_edge_cell_ids[missing_idx^1] != XT_INT_MAX))
-        yac_internal_abort_message(
-          "ERROR(yac_dist_grid_get_cell_neighbours): "
-          "inconsistent cell edge grid data", __FILE__, __LINE__);
+      YAC_ASSERT(
+        (global_edge_cell_ids[missing_idx^1] == available_edge_cell_id) ||
+        (global_edge_cell_ids[missing_idx^1] == XT_INT_MAX),
+        "ERROR(yac_dist_grid_get_cell_neighbours): "
+        "inconsistent cell edge grid data")
 
       point_send_buffer[curr_reorder_idx].global_id =
         global_edge_cell_ids[missing_idx];
@@ -5689,10 +5660,11 @@ static void yac_dist_grid_get_cell_neighbours(
 
           if (results[result_count].data.global_id == XT_INT_MAX)
             results[result_count] = results[i];
-          else if (results[i].data.global_id != XT_INT_MAX)
-            yac_internal_abort_message(
+          else
+            YAC_ASSERT(
+              results[i].data.global_id == XT_INT_MAX,
               "ERROR(yac_dist_grid_get_cell_neighbours): "
-              "inconsistent cell edge data", __FILE__, __LINE__);
+              "inconsistent cell edge data")
         }
       } else {
         results[++result_count] = results[i];
@@ -5757,9 +5729,7 @@ struct remote_point * yac_dist_grid_get_remote_points(
       point_infos = dist_grid->edge_owners;
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_get_remote_points): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(yac_dist_grid_get_remote_points): invalid location")
   };
 
   for (size_t i = 0; i < count; ++i) {
@@ -6022,11 +5992,10 @@ void yac_dist_grid_global_to_local(
     while ((j < recv_core_count) &&
            (recv_core_points[j].global_id < curr_global_id)) ++j;
 
-    if ((j >= recv_core_count) ||
-        (recv_core_points[j].global_id != curr_global_id))
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_global_to_local): no matching core point found",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      (j < recv_core_count) &&
+      (recv_core_points[j].global_id == curr_global_id),
+      "ERROR(yac_dist_grid_global_to_local): no matching core point found")
 
     send_point_info[reorder_idx[i]] = recv_core_points[j];
   }
@@ -6616,9 +6585,8 @@ void yac_dist_grid_pair_determine_dist_owner(
         grid, grid_pair->proc_sphere_part, points, count, ranks);
       break;
     default:
-      yac_internal_abort_message(
-        "ERROR(yac_dist_grid_pair_determine_dist_owner): invalid location",
-        __FILE__, __LINE__);
+      YAC_ABORT(
+        "ERROR(yac_dist_grid_pair_determine_dist_owner): invalid location")
   };
 }
 
@@ -6641,10 +6609,9 @@ void yac_dist_grid_pair_relocate_point_pairs(
 
   // if there are vertices defined locally for the current grid
   if (*count > 0)
-    if (!weight_flag_local && weight_flag)
-        yac_internal_abort_message(
-          "ERROR(yac_dist_grid_pair_relocate_point_pairs): weights\n",
-          __FILE__, __LINE__);
+    YAC_ASSERT(
+      weight_flag_local || !weight_flag,
+      "ERROR(yac_dist_grid_pair_relocate_point_pairs): weights")
 
   // get the owner ranks for the reference points
   int * ranks = xmalloc(*count * sizeof(ranks));

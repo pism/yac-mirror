@@ -178,12 +178,12 @@ static void vtk_write_cell_scalars(
   VTK_FILE * vtk_file, void * scalars, unsigned num_cells, char * name,
   enum scalars_dt dt) {
 
-   if (vtk_file->num_cells != num_cells)
-      yac_internal_abort_message("ERROR: vtk_write_cell_scalars number of cells does not match\n",
-                                 __FILE__, __LINE__);
+  YAC_ASSERT(
+    vtk_file->num_cells == num_cells,
+    "ERROR: vtk_write_cell_scalars number of cells does not match")
 
    int scalar_index = vtk_file->num_scalars_cell_data++;
-                    
+
    vtk_file->scalars_cell_data = realloc(vtk_file->scalars_cell_data,
                                          vtk_file->num_scalars_cell_data *
                                          sizeof(*(vtk_file->scalars_cell_data)));
@@ -216,12 +216,12 @@ static void vtk_write_point_scalars(
   VTK_FILE * vtk_file, void * scalars, unsigned num_points, char * name,
   enum scalars_dt dt) {
 
-   if (vtk_file->num_points != num_points)
-      yac_internal_abort_message("ERROR: vtk_write_point_scalars number of points does not match\n",
-                                 __FILE__, __LINE__);
+  YAC_ASSERT(
+    vtk_file->num_points == num_points,
+    "ERROR: vtk_write_point_scalars number of points does not match")
 
    int scalar_index = vtk_file->num_scalars_point_data++;
-                    
+
    vtk_file->scalars_point_data = realloc(vtk_file->scalars_point_data,
                                           vtk_file->num_scalars_point_data *
                                           sizeof(*(vtk_file->scalars_point_data)));

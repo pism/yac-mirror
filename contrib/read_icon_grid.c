@@ -1381,10 +1381,9 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     for (size_t i = 0, j = 0; i < 2 * num_core_edges; ++i) {
       yac_int curr_vertex = (yac_int)(local_edge_to_vertex[i]);
       while ((j < nvertices) && (core_vertices[j] < curr_vertex)) ++j;
-      if ((j >= nvertices) || (core_vertices[j] != curr_vertex))
-        yac_internal_abort_message(
-          "ERROR(read_icon_grid_information_parallel2): vertex id missmatch",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        (j < nvertices) && (core_vertices[j] == curr_vertex),
+        "ERROR(read_icon_grid_information_parallel2): vertex id missmatch")
       edge_to_vertex[permutation[i]] = j;
     }
 
@@ -1484,11 +1483,10 @@ static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
 
   // check number of dimension (has to be 1)
   int ndims;
-    handle_error(nc_inq_varndims(ncid, mask_id, &ndims));
-  if (ndims != 1)
-    yac_internal_abort_message(
-      "ERROR(get_icon_cell_mask): mask array has more than one dimension",
-      __FILE__, __LINE__);
+  handle_error(nc_inq_varndims(ncid, mask_id, &ndims));
+  YAC_ASSERT(
+    ndims == 1,
+    "ERROR(get_icon_cell_mask): mask array has more than one dimension")
 
   // get id of dimension
   int dimid;
@@ -1497,18 +1495,15 @@ static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
   // check size of mask (has to be equal to nbr_cells)
   size_t dimlen;
   handle_error(nc_inq_dimlen(ncid, dimid, &dimlen));
-  if (dimlen != nbr_cells)
-    yac_internal_abort_message(
-      "ERROR(get_icon_cell_mask): invalid size of mask array",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    dimlen == nbr_cells,
+    "ERROR(get_icon_cell_mask): invalid size of mask array")
 
   // check mask type (has to be NC_INT)
   nc_type mask_type;
   handle_error(nc_inq_vartype(ncid, mask_id, &mask_type));
-  if (mask_type != NC_INT)
-    yac_internal_abort_message(
-      "ERROR(get_icon_cell_mask): invalid mask type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    mask_type == NC_INT, "ERROR(get_icon_cell_mask): invalid mask type")
 
   // get and return mask
   int * cell_mask = xmalloc(nbr_cells * sizeof(*cell_mask));
@@ -1526,11 +1521,11 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
 
   // check number of dimension (has to be 1)
   int ndims;
-    handle_error(nc_inq_varndims(ncid, conn_id, &ndims));
-  if (ndims != 2)
-    yac_internal_abort_message(
-      "ERROR(get_icon_connect): connectivity array has invalid number of "
-      "dimensions", __FILE__, __LINE__);
+  handle_error(nc_inq_varndims(ncid, conn_id, &ndims));
+  YAC_ASSERT(
+    ndims == 2,
+    "ERROR(get_icon_connect): "
+    "connectivity array has invalid number of dimensions")
 
   // get ids of dimensions
   int dimids[2];
@@ -1539,15 +1534,15 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
   // check size of dimensions
   size_t dimlen;
   handle_error(nc_inq_dimlen(ncid, dimids[0], &dimlen));
-  if (dimlen != 3)
-    yac_internal_abort_message(
-      "ERROR(get_icon_connect): invalid size of first dimension of "
-      "connectivity array (has to be 3)", __FILE__, __LINE__);
+  YAC_ASSERT(
+    dimlen == 3,
+    "ERROR(get_icon_connect): invalid size of first dimension of "
+    "connectivity array (has to be 3)")
   handle_error(nc_inq_dimlen(ncid, dimids[1], &dimlen));
-  if (dimlen != nbr_cells)
-    yac_internal_abort_message(
-      "ERROR(get_icon_connect): invalid size of second dimension of "
-      "connectivity array (has to be nbr_cells)", __FILE__, __LINE__);
+  YAC_ASSERT(
+    dimlen == nbr_cells,
+    "ERROR(get_icon_connect): invalid size of second dimension of "
+    "connectivity array (has to be nbr_cells)")
 
   // get and return connectivity array
   int * vertex_of_cell = xmalloc(3 * nbr_cells * sizeof(*vertex_of_cell));

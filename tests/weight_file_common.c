@@ -244,9 +244,8 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   if (status != NC_NOERR) handle_error(status);
   status = nc_inq_dimlen(ncid, dimid, &num_wgts);
   if (status != NC_NOERR) handle_error(status);
-  if (num_wgts != 1)
-      yac_internal_abort_message("ERROR(check_weight_file): test only supports "
-                                 "num_wgts == 1", __FILE__, __LINE__);
+  YAC_ASSERT(
+    num_wgts == 1, "ERROR(check_weight_file): test only supports num_wgts == 1")
 
   // global attributes
   size_t str_version_len;
@@ -268,17 +267,14 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   status = nc_get_att_text(ncid, var_id, "contains_fixed_dst", str_fixed);
   if (status != NC_NOERR) handle_error(status);
 
-  unsigned contains_fixed_dst;
-  if ((strlen("FALSE") == str_fixed_len) &&
-      !strncmp("FALSE", str_fixed, str_fixed_len))
-      contains_fixed_dst = 0;
-  else if ((strlen("TRUE") == str_fixed_len) &&
-      !strncmp("TRUE", str_fixed, str_fixed_len))
-      contains_fixed_dst = 1;
-  else
-    yac_internal_abort_message("ERROR(check_weight_file): invalid global "
-                               "attribute contains_fixed_dst", __FILE__,
-                               __LINE__);
+  unsigned contains_fixed_dst =
+    ((strlen("TRUE") == str_fixed_len) &&
+     !strncmp("TRUE", str_fixed, str_fixed_len));
+  YAC_ASSERT(
+    contains_fixed_dst ||
+    ((strlen("FALSE") == str_fixed_len) &&
+     !strncmp("FALSE", str_fixed, str_fixed_len)),
+    "ERROR(check_weight_file): invalid global attribute contains_fixed_dst")
 
   char * src_grid_name, * tgt_grid_name;
   size_t src_grid_name_len = 0, tgt_grid_name_len = 0;
@@ -307,18 +303,15 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   status = nc_get_att_text(ncid, var_id, "contains_links", str_link);
   if (status != NC_NOERR) handle_error(status);
 
-  unsigned contains_links;
-  if ((strlen("FALSE") == str_link_len) &&
-      !strncmp("FALSE", str_link, str_link_len))
-      contains_links = 0;
-  else if ((strlen("TRUE") == str_link_len) &&
-      !strncmp("TRUE", str_link, str_link_len))
-      contains_links = 1;
-  else
-    yac_internal_abort_message("ERROR(check_weight_file): invalid global "
-                               "attribute contains_links", __FILE__, __LINE__);
+  unsigned contains_links =
+    (strlen("TRUE") == str_link_len) &&
+    !strncmp("TRUE", str_link, str_link_len);
+  YAC_ASSERT(
+    contains_links ||
+    ((strlen("FALSE") == str_link_len) &&
+     !strncmp("FALSE", str_link, str_link_len)),
+    "ERROR(check_weight_file): invalid global attribute contains_links")
   free(str_link);
-    
 
   // get number of links from file
   size_t num_links = 0;
@@ -327,9 +320,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     if (status != NC_NOERR) handle_error(status);
     status = nc_inq_dimlen(ncid, dimid, &num_links);
     if (status != NC_NOERR) handle_error(status);
-    if (num_links == 0)
-      yac_internal_abort_message("ERROR(check_weight_file): no links defined",
-                                 __FILE__, __LINE__);
+    YAC_ASSERT(num_links != 0, "ERROR(check_weight_file): no links defined")
   }
   if (ref_num_links != num_links)
     PUT_ERR("wrong number of links in weight file\n");
@@ -341,9 +332,8 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     if (status != NC_NOERR) handle_error(status);
     status = nc_inq_dimlen(ncid, dimid, &num_src_fields);
     if (status != NC_NOERR) handle_error(status);
-    if (num_src_fields == 0)
-        yac_internal_abort_message("ERROR(check_weight_file): no source fields",
-                                   __FILE__, __LINE__);
+    YAC_ASSERT(
+      num_src_fields != 0, "ERROR(check_weight_file): no source fields")
     if (ref_num_src_fields != num_src_fields)
       PUT_ERR("wrong number of source fields in weight file\n");
   }
@@ -354,9 +344,9 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   if (status != NC_NOERR) handle_error(status);
   status = nc_inq_dimlen(ncid, dimid, &max_loc_str_len);
   if (status != NC_NOERR) handle_error(status);
-  if (max_loc_str_len != YAC_MAX_LOC_STR_LEN)
-      yac_internal_abort_message("ERROR(check_weight_file): wrong max location "
-                                 "string length", __FILE__, __LINE__);
+  YAC_ASSERT(
+    max_loc_str_len == YAC_MAX_LOC_STR_LEN,
+    "ERROR(check_weight_file): wrong max location string length")
 
   size_t num_fixed_values = 0;
   size_t num_fixed_tgt = 0;

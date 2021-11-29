@@ -171,28 +171,28 @@ static void inverse(double * A, int n) {
   for (size_t i = 0; i < n+1; ++i) ipiv[i] = 0;
   for (size_t i = 0; i < n*n; ++i) work[i] = 0;
 
-  if (LAPACKE_dgetrf(
-        LAPACK_COL_MAJOR, (lapack_int) n, (lapack_int) n,
-        A, (lapack_int) n, ipiv) != 0 )
-    yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dgetrf(
+      LAPACK_COL_MAJOR, (lapack_int) n, (lapack_int) n,
+      A, (lapack_int) n, ipiv), "internal ERROR: dgetrf")
 
-  if (LAPACKE_dgetri_work(
-        LAPACK_COL_MAJOR, (lapack_int) n, A, (lapack_int) n,
-        ipiv, work, (lapack_int) (n * n)) != 0 )
-    yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dgetri_work(
+      LAPACK_COL_MAJOR, (lapack_int) n, A, (lapack_int) n,
+      ipiv, work, (lapack_int) (n * n)), "internal ERROR: dgetri")
 #else
   lapack_int ipiv[n];
   double work[n];
 
-  if (LAPACKE_dsytrf_work(
-        LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
-        (lapack_int) n, ipiv, work, (lapack_int) n) != 0)
-    yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dsytrf_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+      (lapack_int) n, ipiv, work, (lapack_int) n), "internal ERROR: dsytrf")
 
-  if (LAPACKE_dsytri_work(
-        LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
-        (lapack_int) n, ipiv, work) != 0)
-    yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dsytri_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+      (lapack_int) n, ipiv, work), "internal ERROR: dsytri")
 
   for (size_t i = 0; i < n; ++i)
     for (size_t j = i + 1; j < n; ++j)
@@ -270,10 +270,9 @@ static size_t do_search_nnn (struct interp_method * method,
 
   struct interp_method_nnn * method_nnn = (struct interp_method_nnn *)method;
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_nnn): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_nnn): invalid number of source fields")
 
   // get coordinates of target points
   coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -369,10 +368,9 @@ static size_t do_search_1nn(struct interp_method * method,
                             size_t * tgt_points, size_t count,
                             struct interp_weights * weights) {
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_1nn): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_1nn): invalid number of source fields")
 
   // get coordinates of target points
   coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -430,43 +428,42 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
 
   method->n = config.n;
 
+  YAC_ASSERT(
+    (config.type == NNN_AVG) || (config.type == NNN_DIST) ||
+    (config.type == NNN_GAUSS) || (config.type == NNN_RBF),
+    "ERROR(yac_interp_method_nnn_new): invalid NNN type")
+
   switch (config.type) {
     case(NNN_AVG):
-      if (config.n < 1)
-        yac_internal_abort_message(
-          "ERROR(yac_interp_method_nnn_new): n needs to be at least 1 for "
-          "distance weighted average", __FILE__, __LINE__);
+      YAC_ASSERT(
+        config.n >= 1,
+        "ERROR(yac_interp_method_nnn_new): n needs to be at least 1 for "
+        "distance weighted average")
       method->scale = 0.0;
       method->compute_weights = compute_weights_avg;
       break;
     case(NNN_DIST):
-      if (config.n < 2)
-        yac_internal_abort_message(
-          "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
-          "distance weighted average", __FILE__, __LINE__);
+      YAC_ASSERT(
+        config.n >= 2,
+        "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
+        "distance weighted average")
       method->scale = 0.0;
       method->compute_weights = compute_weights_dist;
       break;
     case(NNN_GAUSS):
-      if (config.n < 2)
-        yac_internal_abort_message(
-          "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
-          "gauss", __FILE__, __LINE__);
+      YAC_ASSERT(
+        config.n >= 2,
+        "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for gauss")
       method->scale = config.data.gauss_scale;
       method->compute_weights = compute_weights_gauss;
       break;
+    default:
     case(NNN_RBF):
-      if (config.n < 2)
-        yac_internal_abort_message(
-          "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
-          "RBF", __FILE__, __LINE__);
+      YAC_ASSERT(
+        config.n >= 2,
+        "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for RBF")
       method->scale = config.data.rbf_scale;
       method->compute_weights = compute_weights_rbf;
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_interp_method_nnn_new): invalid NNN type",
-        __FILE__, __LINE__);
       break;
   };
 

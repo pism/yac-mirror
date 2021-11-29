@@ -321,11 +321,11 @@ int main (int argc, char *argv[]) {
 
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[0], 1, collection_data, &info, &err);
-      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+      YAC_ASSERT(info, "check coupling period")
 
       point_set_data[0] = cell_out_hcsbb_data;
       yac_cput(field_ids[1], 1, collection_data, &info, &err);
-      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+      YAC_ASSERT(info, "check coupling period")
     }
 
     {
@@ -333,11 +333,11 @@ int main (int argc, char *argv[]) {
 
       collection_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[2], 1, collection_data, &info, &err);
-      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+      YAC_ASSERT(info, "check coupling period")
 
       collection_data[0] = cell_in_hcsbb_data;
       yac_cget(field_ids[3], 1, collection_data, &info, &err);
-      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+      YAC_ASSERT(info, "check coupling period")
     }
 
     toc=MPI_Wtime();

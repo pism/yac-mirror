@@ -272,9 +272,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
             int temp[2] =
              {fabs(temp_coordinates_x[i] - temp_coordinates_x[(i+3)%4]) > 0.0,
               fabs(temp_coordinates_y[i] - temp_coordinates_y[(i+3)%4]) > 0.0};
-            if (temp[0] == temp[1])
-               yac_internal_abort_message(
-                  "internal error\n", __FILE__, __LINE__);
+            YAC_ASSERT(temp[0] != temp[1], "internal error")
             edges[i] = (temp[0])?(LON_CIRCLE):(LAT_CIRCLE);
          }
 

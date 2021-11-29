@@ -46,20 +46,19 @@ static size_t check_dimension(int ncid, int varids[2]) {
   for (int i = 0; i < 2; ++i) {
     int ndims;
     handle_error(nc_inq_varndims(ncid, varids[i], &ndims));
-    if (ndims != 1)
-      yac_internal_abort_message(
-        "ERROR(check_dimension): coordinate array has more than one dimension",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      ndims == 1,
+      "ERROR(check_dimension): coordinate array has more than one dimension")
   }
 
   int dimids[2];
   for (int i = 0; i < 2; ++i)
     handle_error(nc_inq_vardimid(ncid, varids[i], &(dimids[i])));
 
-  if (dimids[0] != dimids[1])
-    yac_internal_abort_message(
-      "ERROR(check_dimension): lon lat coordinate arrays have differing "
-      "dimensions", __FILE__, __LINE__);
+  YAC_ASSERT(
+    dimids[0] == dimids[1],
+    "ERROR(check_dimension): "
+    "lon lat coordinate arrays have differing dimensions")
 
   size_t dimlen;
   handle_error(nc_inq_dimlen(ncid, dimids[0], &dimlen));
@@ -76,18 +75,16 @@ int check_coord_units(int ncid, int varid) {
   if (status != NC_ENOTATT) {
     handle_error(status);
     // if the attribute is not a string or too long
-    if ((att_type != NC_CHAR) || (att_len > 8))
-      yac_internal_abort_message(
-        "ERROR(read_coord): invalid units type or len", __FILE__, __LINE__);
+    YAC_ASSERT(
+      (att_type == NC_CHAR) && (att_len <= 8),
+      "ERROR(read_coord): invalid units type or len")
     char units[8];
     memset(units, 0, 8 * sizeof(units[0]));
     handle_error(nc_get_att_text(ncid, varid, "units", units));
-    if (!strcmp(units, "degree"))
-      is_degree = 1;
-    else
-      if (strcmp(units, "radian"))
-        yac_internal_abort_message(
-          "ERROR(read_coord): unsupported units type", __FILE__, __LINE__);
+    is_degree = !strcmp(units, "degree");
+    YAC_ASSERT(
+      is_degree || !strcmp(units, "radian"),
+      "ERROR(read_coord): unsupported units type")
   }
   return is_degree;
 }

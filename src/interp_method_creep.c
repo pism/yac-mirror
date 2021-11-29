@@ -346,10 +346,9 @@ static struct result_stencils * exchange_interp_results(
       curr_num_results++;
     }
     num_results_per_rank[rank] = curr_num_results;
-    if (curr_sendcount > INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(exchange_interp_results): pack size to big",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      curr_sendcount <= INT_MAX,
+      "ERROR(exchange_interp_results): pack size to big")
     comm.sendcounts[rank] = (int)curr_sendcount;
   }
   free(pack_sizes);
@@ -740,23 +739,19 @@ static void get_tgt_neigh_info(
   size_t * neigh_local_ids;
   yac_int * neigh_to_tgt_global_id;
   size_t total_num_neighbours;
-  switch(yac_interp_grid_get_tgt_field_location(interp_grid)) {
-    case(CELL):
-      get_tgt_neigh_info_cell(
-        interp_grid, tgt_local_ids, tgt_global_ids, count,
-        &neigh_local_ids, &neigh_to_tgt_global_id, &total_num_neighbours);
-      break;
-    case(CORNER):
-      get_tgt_neigh_info_vertex(
-        interp_grid, tgt_local_ids, tgt_global_ids, count,
-        &neigh_local_ids, &neigh_to_tgt_global_id, &total_num_neighbours);
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_tgt_neigh_info): unsupported target field location",
-        __FILE__, __LINE__);
-      break;
-  };
+  enum yac_location tgt_field_location =
+    yac_interp_grid_get_tgt_field_location(interp_grid);
+  YAC_ASSERT(
+    (tgt_field_location == CELL) || (tgt_field_location == CORNER),
+    "ERROR(get_tgt_neigh_info): unsupported target field location")
+  if (tgt_field_location == CELL)
+    get_tgt_neigh_info_cell(
+      interp_grid, tgt_local_ids, tgt_global_ids, count,
+      &neigh_local_ids, &neigh_to_tgt_global_id, &total_num_neighbours);
+  else
+    get_tgt_neigh_info_vertex(
+      interp_grid, tgt_local_ids, tgt_global_ids, count,
+      &neigh_local_ids, &neigh_to_tgt_global_id, &total_num_neighbours);
 
   // remove invalid neighbour indices
   yac_quicksort_index_size_t_yac_int(
@@ -823,10 +818,9 @@ static void send_neigh_request(
     }
     curr_count = new_to - to;
     to = new_to;
-    if (curr_count > INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(send_neigh_request): too many neighbour requests",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      curr_count <= INT_MAX,
+      "ERROR(send_neigh_request): too many neighbour requests")
     comm.sendcounts[rank] = (int)curr_count;
   }
   free(neigh_dist_owner);
@@ -1201,11 +1195,11 @@ static size_t do_search_creep (struct interp_method * method,
 
   if (max_creep_distance == 0) return 0;
 
-  if ((yac_interp_grid_get_tgt_field_location(interp_grid) != CELL) &&
-      (yac_interp_grid_get_tgt_field_location(interp_grid) != CORNER))
-    yac_internal_abort_message(
-      "ERROR(do_search_creep): unsupported target field location "
-      "(has to be CELL or CORNER)", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (yac_interp_grid_get_tgt_field_location(interp_grid) == CELL) ||
+    (yac_interp_grid_get_tgt_field_location(interp_grid) == CORNER),
+    "ERROR(do_search_creep): unsupported target field location "
+    "(has to be CELL or CORNER)")
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
   int * sendcounts, * recvcounts, * sdispls, * rdispls;

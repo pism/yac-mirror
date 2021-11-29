@@ -210,12 +210,11 @@ void yac_compute_concave_overlap_info (size_t N,
     return;
   }
 
-  if ( target_node_xyz == NULL )
-    yac_internal_abort_message(
-      "ERROR(yac_compute_concave_overlap_info): "
-      "missing target cell centers (required for "
-      "cells with more than 3 corners; lon-lat cells are an exception",
-      __FILE__ , __LINE__);
+  YAC_ASSERT(
+    target_node_xyz != NULL,
+    "ERROR(yac_compute_concave_overlap_info): "
+    "missing target cell centers (required for "
+    "cells with more than 3 corners; lon-lat cells are an exception")
 
   struct grid_cell target_partial_cell =
     {.coordinates_xyz = (double[3][3]){{-1}},
@@ -323,11 +322,9 @@ static void compute_norm_vector(double a[], double b[], double norm[]) {
 
   crossproduct_ld(a, b, norm);
 
-  if ((fabs(norm[0]) < tol) &&
-      (fabs(norm[1]) < tol) &&
-      (fabs(norm[2]) < tol))
-    yac_internal_abort_message("ERROR: a and b are identical -> no norm vector\n",
-                               __FILE__, __LINE__);
+  YAC_ASSERT(
+    (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),
+    "ERROR: a and b are identical -> no norm vector")
 
   double scale = 1.0 / sqrt(norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2]);
 
@@ -400,7 +397,7 @@ static int is_inside(double point[], double help_vec[],
       ret_val = is_inside_latc(point, help_vec[2]);
       break;
     default:
-      yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
+      YAC_ABORT("invalid edge type")
   };
 
   if (ret_val == 2) return 2;
@@ -575,26 +572,24 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
           } else if ((intersect & P_ON_A) && (intersect & Q_ON_A)) {
 
             // if only one was expected
-            if (one_intersect_expected) {
-              char error_string[1024];
-              sprintf(error_string, "ERROR: two intersections found, even "
-                                    "though no circle of latitude involed and "
-                                    "both edge vertices on different sides of "
-                                    "the cutting plane.\n"
-                                    "edge A %lf %lf %lf (edge type %d)\n"
-                                    "edge B %lf %lf %lf (edge type %d)\n"
-                                    "yac_intersect_vec return value %d\n"
-                                    "p %lf %lf %lf\n"
-                                    "q %lf %lf %lf\n",
-                      src_edge_coords[0][0], src_edge_coords[0][1],
-                      src_edge_coords[0][2], (int)src_edge_type,
-                      tgt_edge_coords[0][0], tgt_edge_coords[0][1],
-                      tgt_edge_coords[0][2], (int)tgt_edge_type, intersect,
-                      intersection[0][0], intersection[0][1],
-                      intersection[0][2], intersection[1][0],
-                      intersection[1][1], intersection[1][2]);
-              yac_internal_abort_message(error_string, __FILE__, __LINE__);
-            }
+            YAC_ASSERT_F(
+              !one_intersect_expected,
+              "ERROR: two intersections found, even "
+              "though no circle of latitude involed and "
+              "both edge vertices on different sides of "
+              "the cutting plane.\n"
+              "edge A %lf %lf %lf (edge type %d)\n"
+              "edge B %lf %lf %lf (edge type %d)\n"
+              "yac_intersect_vec return value %d\n"
+              "p %lf %lf %lf\n"
+              "q %lf %lf %lf\n",
+              src_edge_coords[0][0], src_edge_coords[0][1],
+              src_edge_coords[0][2], (int)src_edge_type,
+              tgt_edge_coords[0][0], tgt_edge_coords[0][1],
+              tgt_edge_coords[0][2], (int)tgt_edge_type, intersect,
+              intersection[0][0], intersection[0][1],
+              intersection[0][2], intersection[1][0],
+              intersection[1][1], intersection[1][2])
 
             // if both source edge vertices are on the same side of the
             // target edge
@@ -732,8 +727,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                                        curr_tgt_edge_norm_vec[2]));
               break;
             default:
-              yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
-              return;
+              YAC_ABORT("invalid edge type")
           };
 
           if (temp_a < temp_b) prev_is_inside = 2;
@@ -846,9 +840,9 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
           intersect_points[0]->edge_type = tgt_edge_type;
           intersect_points[1]->edge_type = src_edge_type;
         } else {
-          yac_internal_abort_message(
+          YAC_ABORT(
             "ERROR: one source edge vertex is on the target edge, therefore we "
-            "should not have two intersections.", __FILE__, __LINE__);
+            "should not have two intersections.")
         }
 
       // if we have one intersection even though the two source edge vertices
@@ -914,8 +908,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
         } else if ((curr_is_inside == 1) && (prev_is_inside == 1)) {
           // nothing to be done here
         } else {
-          yac_internal_abort_message(
-            "ERROR: unhandled intersection case", __FILE__, __LINE__);
+          YAC_ABORT("ERROR: unhandled intersection case")
         }
       }
 
@@ -971,10 +964,10 @@ void yac_cell_clipping (size_t N,
 
   enum yac_cell_type tgt_cell_type = get_cell_type(target_cell);
 
-  if (tgt_cell_type == MIXED_CELL)
-    yac_internal_abort_message("invalid target cell type (cell contains edges consisting "
-                               "of great circles and circles of latitude)\n",
-                               __FILE__, __LINE__);
+  YAC_ASSERT(
+   tgt_cell_type != MIXED_CELL,
+   "invalid target cell type (cell contains edges consisting "
+   "of great circles and circles of latitude)")
 
   init_point_list(&temp_list);
 
@@ -1022,7 +1015,7 @@ void yac_cell_clipping (size_t N,
                             norm_vec + 3 * i);
         break;
       default:
-        yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
+        YAC_ABORT("invalid edge type")
     };
     prev_tgt_point = curr_tgt_point;
     curr_tgt_point = curr_tgt_point->next;
@@ -1037,10 +1030,10 @@ void yac_cell_clipping (size_t N,
 
     enum yac_cell_type src_cell_type = get_cell_type(source_cell[n]);
 
-    if (src_cell_type == MIXED_CELL)
-      yac_internal_abort_message("invalid source cell type (cell contains edges consisting "
-                                 "of great circles and circles of latitude)\n",
-                                 __FILE__, __LINE__);
+    YAC_ASSERT(
+      src_cell_type != MIXED_CELL,
+      "invalid source cell type (cell contains edges consisting "
+      "of great circles and circles of latitude)")
 
     if (source_cell[n].num_corners < 2)
       continue;
@@ -1088,7 +1081,7 @@ void yac_cell_clipping (size_t N,
                                        temp_norm_vec + 3 * i);
             break;
           default:
-            yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
+            YAC_ABORT("invalid edge type")
         };
         src_point = src_point->next;
       }
@@ -1158,8 +1151,9 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
 static int get_cell_points_ordering(struct point_list * cell) {
 
-  if ((cell->start == NULL) || (cell->start == cell->start->next))
-    yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (cell->start != NULL) && (cell->start != cell->start->next),
+    "ERROR: invalid cell")
 
   double norm_vec[3];
   struct point_list_element * curr = cell->start;
@@ -1168,8 +1162,7 @@ static int get_cell_points_ordering(struct point_list * cell) {
 
   curr = curr->next;
 
-  if (curr->next == cell->start)
-    yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
+  YAC_ASSERT(curr->next != cell->start, "ERROR: invalid cell")
 
   do {
     curr = curr->next;

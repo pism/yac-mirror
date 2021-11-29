@@ -99,20 +99,10 @@ int main (void) {
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
   MPI_Comm_size ( MPI_COMM_WORLD, &size );
 
-  switch ( rank ) {
+  YAC_ASSERT(size == 2, "Too many processes have been launched")
 
-  case 0:
-    dummy_compA ( );
-    break;
-
-  case 1:
-    dummy_compB ( );
-    break;
-
-  default:
-    yac_internal_abort_message ("Too many processes have been launched", __FILE__, __LINE__ );
-
-  }
+  if (rank == 0) dummy_compA();
+  else           dummy_compB();
 
   MPI_Finalize ();
 

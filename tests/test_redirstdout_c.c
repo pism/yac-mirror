@@ -53,7 +53,6 @@
 #include "yac_interface.h"
 
 static int get_parallel(int argc, char* argv[]);
-static void check_test(int test_value, char const * err_string);
 static void delete_output_files(int comm_size);
 static void check_output_files(int parallel, int comm_size);
 
@@ -84,28 +83,16 @@ int main(int argc, char* argv[]) {
 
 static int get_parallel(int argc, char* argv[]) {
 
-  if (argc != 2)
-    yac_internal_abort_message(
-      "ERROR(get_parallel): wrong number of arguments (has to be 1)",
-      __FILE__, __LINE__);
-
-  if (strlen(argv[1]) != 1)
-    yac_internal_abort_message(
-      "ERROR(get_parallel): wrong argument length (has to be 1)",
-      __FILE__, __LINE__);
-
-  if ((argv[1][0] != 'T') && (argv[1][0] != 'F'))
-    yac_internal_abort_message(
-      "ERROR(get_parallel): wrong argument (has to be \"T\" or \"F\")",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    argc == 2, "ERROR(get_parallel): wrong number of arguments (has to be 1)")
+  YAC_ASSERT(
+    strlen(argv[1]) == 1,
+    "ERROR(get_parallel): wrong argument length (has to be 1)")
+  YAC_ASSERT(
+    (argv[1][0] == 'T') || (argv[1][0] == 'F'),
+    "ERROR(get_parallel): wrong argument (has to be \"T\" or \"F\")")
 
   return (argv[1][0] == 'T');
-}
-
-static void check_test(int test_value, char const * err_string) {
-
-  if (!test_value) return;
-  yac_internal_abort_message(err_string, __FILE__, __LINE__);
 }
 
 static void delete_output_files(int comm_size) {
@@ -129,40 +116,40 @@ static void check_output_files(int parallel, int comm_size) {
 
   if (parallel == 0) {
 
-    check_test(
-      !file_exists("test_redirstdout_c.log"),
-      "test_redirstdout_c.log does not exist");
-    check_test(
-      !file_exists("test_redirstdout_c.err"),
-      "test_redirstdout_c.err does not exist");
+    YAC_ASSERT(
+      file_exists("test_redirstdout_c.log"),
+      "test_redirstdout_c.log does not exist")
+    YAC_ASSERT(
+      file_exists("test_redirstdout_c.err"),
+      "test_redirstdout_c.err does not exist")
 
     for (int i = 0; i < comm_size; ++i) {
 
       sprintf(filename, "test_redirstdout_c.%d", i);
-      check_test(
-        file_exists(filename), "test_redirstdout_c.* should not exist");
+      YAC_ASSERT(
+        !file_exists(filename), "test_redirstdout_c.* should not exist")
       sprintf(filename, "test_redirstdout_c.err.%d", i);
-      check_test(
-        file_exists(filename), "test_redirstdout_c.err.* should not exist");
+      YAC_ASSERT(
+        !file_exists(filename), "test_redirstdout_c.err.* should not exist")
     }
 
   } else {
 
-    check_test(
-      file_exists("test_redirstdout_c.log"),
-      "test_redirstdout_c.log should not exist");
-    check_test(
-      file_exists("test_redirstdout_c.err"),
-      "test_redirstdout_c.err should not exist");
+    YAC_ASSERT(
+      !file_exists("test_redirstdout_c.log"),
+      "test_redirstdout_c.log should not exist")
+    YAC_ASSERT(
+      !file_exists("test_redirstdout_c.err"),
+      "test_redirstdout_c.err should not exist")
 
     for (int i = 0; i < comm_size; ++i) {
 
       sprintf(filename, "test_redirstdout_c.%d", i);
-      check_test(
-        !file_exists(filename), "test_redirstdout_c.* does not exist");
+      YAC_ASSERT(
+        file_exists(filename), "test_redirstdout_c.* does not exist")
       sprintf(filename, "test_redirstdout_c.err.%d", i);
-      check_test(
-        !file_exists(filename), "test_redirstdout_c.err.* does not exist");
+      YAC_ASSERT(
+        file_exists(filename), "test_redirstdout_c.err.* does not exist")
     }
   }
 }

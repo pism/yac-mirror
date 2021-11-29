@@ -246,7 +246,7 @@ static void compute_sb_coords(
   double * sb_coords, size_t num_vertices, double triangle[3][3]) {
 
   double A[3][3];
-  lapack_int n = 3, nrhs = (lapack_int) num_vertices, lda = n, ldx = n, ipiv[3], info;
+  lapack_int n = 3, nrhs = (lapack_int) num_vertices, lda = n, ldx = n, ipiv[3];
   memcpy(A, triangle, sizeof(A));
 
   // for a vertex v the spherical barycentric coordinates b are defined as
@@ -255,11 +255,10 @@ static void compute_sb_coords(
   // where: A is the matrix consisting of the vertex coordinates of the three
   // corners of the triangle
   // we compute b by solving this linear system using LAPACK
-  if (0 < (info = LAPACKE_dgesv(LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
-                                ipiv, sb_coords, ldx)))
-    yac_internal_abort_message(
-      "ERROR: internal error (could not solve linear 3x3 system)\n",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dgesv(
+      LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda, ipiv, sb_coords, ldx),
+    "ERROR: internal error (could not solve linear 3x3 system)")
 }
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -383,19 +382,16 @@ static void get_unique_interp_data(
   tgt_point_data -= num_edges + num_triangles;
   for (size_t i = 0, j = 0; i < num_edges; ++i, ++tgt_point_data) {
     while (compare_2_size_t(edge_vertices[j], tgt_point_data->src_points)) ++j;
-    if (j >= *num_unique_edges)
-      yac_internal_abort_message(
-        "ERROR(get_unique_interp_data): edge ids missmatch",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      j < *num_unique_edges, "ERROR(get_unique_interp_data): edge ids missmatch")
     tgt_point_data->interp_data.idx = j;
   }
   for (size_t i = 0, j = 0; i < num_triangles; ++i, ++tgt_point_data) {
     while (compare_3_size_t(triangle_vertices[j], tgt_point_data->src_points))
       ++j;
-    if (j >= *num_unique_triangles)
-      yac_internal_abort_message(
-        "ERROR(get_unique_interp_data): triangle ids missmatch",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      j < *num_unique_triangles,
+      "ERROR(get_unique_interp_data): triangle ids missmatch")
     tgt_point_data->interp_data.idx = j;
   }
   free(triangle_vertices);
@@ -1008,6 +1004,11 @@ static void compute_triangle_coefficients(
 static size_t get_max_num_weights(
   struct tgt_point_search_data * tgt_point_data) {
 
+  YAC_ASSERT(
+    (tgt_point_data->type_flag == ON_VERTEX) ||
+    (tgt_point_data->type_flag == ON_EDGE) ||
+    (tgt_point_data->type_flag == ON_TRIANGLE),
+    "ERROR(get_max_num_weights): invalid type_flag")
   switch(tgt_point_data->type_flag) {
 
     case (ON_VERTEX):
@@ -1015,6 +1016,7 @@ static size_t get_max_num_weights(
     case (ON_EDGE):
       return 2 + tgt_point_data->interp_data.edge->c[0].n +
              tgt_point_data->interp_data.edge->c[1].n;
+    default:
     case (ON_TRIANGLE): {
       struct triangle_interp_data * triangle_data =
         tgt_point_data->interp_data.triangle;
@@ -1026,10 +1028,6 @@ static size_t get_max_num_weights(
              triangle_data->c_111_a[1].n +
              triangle_data->c_111_a[2].n;
     }
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_max_num_weights): invalid type_flag", __FILE__, __LINE__);
-      return 0;
   };
 }
 
@@ -1191,6 +1189,12 @@ static void compute_hcsbb_weights(
   struct weight_vector_data * weights, size_t * n,
   struct weight_vector_data_pos * compact_buffer) {
 
+  YAC_ASSERT(
+    (tgt_point_data->type_flag == ON_VERTEX) ||
+    (tgt_point_data->type_flag == ON_EDGE) ||
+    (tgt_point_data->type_flag == ON_TRIANGLE),
+    "ERROR(compute_hcsbb_weights): invalid type_flag")
+
   switch(tgt_point_data->type_flag) {
 
     case (ON_VERTEX):
@@ -1199,12 +1203,10 @@ static void compute_hcsbb_weights(
     case (ON_EDGE):
       compute_hcsbb_weights_edge(tgt_point_data, weights, n);
       break;
+    default:
     case (ON_TRIANGLE):
       compute_hcsbb_weights_triangle(tgt_point_data, weights, n);
       break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(compute_hcsbb_weights): invalid type_flag", __FILE__, __LINE__);
   }
 
   compact_weight_vector_data(weights, n, compact_buffer);
@@ -1508,29 +1510,33 @@ static void inverse(double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
   lapack_int ipiv[HCSBB_NUM_SBB_COEFFS + 1] = {0};
   double work[HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS] = {0};
 
-  if (LAPACKE_dgetrf(
-        LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS,
-        (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0], (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv) != 0 )
-    yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dgetrf(
+      LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS,
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv), "internal ERROR: dgetrf")
 
-  if (LAPACKE_dgetri_work(
-        LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0],
-        (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work,
-        (lapack_int) (HCSBB_NUM_SBB_COEFFS * HCSBB_NUM_SBB_COEFFS)) != 0 )
-    yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dgetri_work(
+      LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work,
+      (lapack_int) (HCSBB_NUM_SBB_COEFFS * HCSBB_NUM_SBB_COEFFS)),
+      "internal ERROR: dgetri")
 #else
   lapack_int ipiv[HCSBB_NUM_SBB_COEFFS] = {0};
   double work[HCSBB_NUM_SBB_COEFFS] = {0};
 
-  if (LAPACKE_dsytrf_work(
-        LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
-        (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work, (lapack_int) HCSBB_NUM_SBB_COEFFS) != 0)
-    yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dsytrf_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work,
+      (lapack_int) HCSBB_NUM_SBB_COEFFS), "internal ERROR: dsytrf")
 
-  if (LAPACKE_dsytri_work(
-        LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
-        (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work) != 0)
-    yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dsytri_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work),
+      "internal ERROR: dsytri")
 
   for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS; ++i)
     for (size_t j = i + 1; j < HCSBB_NUM_SBB_COEFFS; ++j)
@@ -1982,21 +1988,21 @@ static struct tgt_point_search_data * init_tgt_point_data (
     size_t src_triangle_vertices[3];
     double sb_coords[3];
     int successfull;
+    YAC_ASSERT(
+      (src_location == CORNER) || (src_location == CELL),
+      "ERROR(init_tgt_point_search_data): invalid source location")
     if (src_location == CORNER) {
       successfull =
         get_matching_vertex_triangle(
           tgt_coord, src_cells[i], src_grid_data, src_point_coords,
           src_triangle_vertices, sb_coords);
-    } else if (src_location == CELL) {
+    } else {
       successfull =
         get_matching_aux_cell_triangle(
           tgt_coord, src_cells[i], src_grid_data, src_point_coords,
           vertex_to_cell, vertex_to_cell_offsets, num_cells_per_vertex,
           src_triangle_vertices, sb_coords);
-    } else
-      yac_internal_abort_message(
-        "ERROR(init_tgt_point_search_data): invalid source location",
-        __FILE__, __LINE__);
+    }
 
     if (successfull) {
 
@@ -2110,16 +2116,14 @@ static size_t do_search_hcsbb (struct interp_method * method,
                                size_t * tgt_points, size_t count,
                                struct interp_weights * weights) {
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_hcsbb): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_hcsbb): invalid number of source fields")
 
-  if ((yac_interp_grid_get_src_field_location(interp_grid, 0) != CORNER) &&
-      (yac_interp_grid_get_src_field_location(interp_grid, 0) != CELL))
-    yac_internal_abort_message(
-      "ERROR(do_search_hcsbb): unsupported source field location type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (yac_interp_grid_get_src_field_location(interp_grid, 0) == CORNER) ||
+    (yac_interp_grid_get_src_field_location(interp_grid, 0) == CELL),
+    "ERROR(do_search_hcsbb): unsupported source field location type")
 
   // get coordinates of target points
   coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));

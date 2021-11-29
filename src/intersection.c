@@ -231,7 +231,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
           q[0] = a[0], q[1] = a[1], q[2] = a[2];
           break;
         default:
-          yac_internal_abort_message("internal error", __FILE__, __LINE__);
+          YAC_ABORT("internal error")
       }
       return (1 << 0) + (1 << 1) + (1 << 2) + (1 << 3) + (1 << 4);
     }
@@ -361,7 +361,7 @@ int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
       if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
       else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
       else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-      else yac_internal_abort_message("internal error", __FILE__, __LINE__);
+      else YAC_ABORT("internal error")
 
    } else if (b_between_cd) {
 
@@ -371,7 +371,7 @@ int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 
       if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
       else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-      else yac_internal_abort_message("internal error", __FILE__, __LINE__);
+      else YAC_ABORT("internal error")
 
    } else if (c_between_ab && d_between_ab) {
 
@@ -524,7 +524,7 @@ int yac_loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
             q[0] = a[0], q[1] = a[1], q[2] = a[2];
             break;
          default:
-            yac_internal_abort_message("internal error", __FILE__, __LINE__);
+            YAC_ABORT("internal error")
       }
 
    } else {
@@ -574,12 +574,10 @@ int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
    // this test is not very accurate but should catch the most obvious cases
    // the accuracy of this test is not allowed to be higher than the one in then
    // routine is_inside_gc
-   if ((fabs(a[0] * b[1] - a[1] * b[0]) > 1e-7) &&
-       (fabs(fabs(a[2]) - 1.0) > tol) &&
-       (fabs(fabs(b[2]) - 1.0) > tol)) {
-
-      yac_internal_abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
-   }
+   YAC_ASSERT((fabs(a[0] * b[1] - a[1] * b[0]) <= 1e-7) ||
+              (fabs(fabs(a[2]) - 1.0) <= tol) ||
+              (fabs(fabs(b[2]) - 1.0) <= tol),
+              "edge is not a circle of longitude")
 
    unsigned ab_goes_across_pole =
       ((fabs(a[0]) < yac_angle_tol) && (fabs(a[1]) < yac_angle_tol)) ||
@@ -798,8 +796,7 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       double b_ = 2.0 * (t[0] * s[0] + t[1] * s[1]);
       double c_ = t[0] * t[0] + t[1] * t[1] + c[2] * c[2] - 1.0;
 
-      if (!(fabs(a_) > 0.0))
-         yac_internal_abort_message("internal error", __FILE__, __LINE__);
+      YAC_ASSERT(fabs(a_) > 0.0, "internal error")
 
       double temp = b_ * b_ - 4.0 * a_ * c_;
 
@@ -903,8 +900,7 @@ int yac_intersect_vec (enum yac_edge_type edge_type_a, double a[3], double b[3],
 
    } else {
 
-      yac_internal_abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
-      exit(EXIT_FAILURE);
+      YAC_ABORT("ERROR: unknown edge type.")
    }
 
    int ret_value;

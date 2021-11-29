@@ -807,6 +807,19 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
   struct interp_weight_stencil stencil_copy = *stencil;
   stencil_copy.tgt = copy_remote_point(point);
 
+  YAC_ASSERT(
+    (stencil->type != DIRECT_MF) &&
+    (stencil->type != SUM_MF) &&
+    (stencil->type != WEIGHT_SUM_MF),
+    "ERROR(copy_interp_weight_stencil): pack size routine for current "
+    "stencil type is not yet implemented")
+  YAC_ASSERT(
+    (stencil->type == FIXED) ||
+    (stencil->type == DIRECT) ||
+    (stencil->type == SUM) ||
+    (stencil->type == WEIGHT_SUM),
+    "ERROR(copy_interp_weight_stencil): invalid stencil type")
+
   switch (stencil->type) {
     case(FIXED):
       // nothing to be done
@@ -821,6 +834,7 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
         copy_remote_points(
           stencil->data.sum.srcs->data, stencil->data.sum.srcs->count);
       break;
+    default:
     case(WEIGHT_SUM):
       stencil_copy.data.weight_sum.srcs =
         copy_remote_points(
@@ -832,18 +846,6 @@ static struct interp_weight_stencil copy_interp_weight_stencil(
       stencil_copy.data.weight_sum.weights = xmalloc(weight_size);
       memcpy(stencil_copy.data.weight_sum.weights,
              stencil->data.weight_sum.weights, weight_size);
-      break;
-    case(DIRECT_MF):
-    case(SUM_MF):
-    case(WEIGHT_SUM_MF):
-      yac_internal_abort_message(
-        "ERROR(copy_interp_weight_stencil): pack size routine for current "
-        "stencil type is not yet implemented", __FILE__, __LINE__);
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(copy_interp_weight_stencil): invalid stencil type",
-        __FILE__, __LINE__);
       break;
   };
   return stencil_copy;
@@ -860,6 +862,12 @@ static struct interp_weight_stencil wcopy_interp_weight_stencil(
   size_t src_count;
   double * weights;
 
+  YAC_ASSERT(
+    (stencil->type == DIRECT) ||
+    (stencil->type == SUM) ||
+    (stencil->type == WEIGHT_SUM),
+    "ERROR(wcopy_interp_weight_stencil): invalid stencil type")
+
   switch (stencil->type) {
     case (DIRECT):
       src_count = 1;
@@ -871,15 +879,12 @@ static struct interp_weight_stencil wcopy_interp_weight_stencil(
       srcs = stencil->data.sum.srcs->data;
       weights = NULL;
       break;
+    default:
     case (WEIGHT_SUM):
       src_count = stencil->data.weight_sum.srcs->count;
       srcs = stencil->data.weight_sum.srcs->data;
       weights = stencil->data.weight_sum.weights;
       break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(stencils_merge_wsum): invalid stencil type",
-        __FILE__, __LINE__);
   };
 
   double * new_weights = xmalloc(src_count * sizeof(*new_weights));
@@ -907,6 +912,11 @@ static struct interp_weight_stencil stencils_merge_wsum(
   for (size_t i = 0; i < num_stencils; ++i) {
     size_t curr_src_count;
     struct remote_point * srcs;
+    YAC_ASSERT(
+      (stencils[i]->type == DIRECT) ||
+      (stencils[i]->type == SUM) ||
+      (stencils[i]->type == WEIGHT_SUM),
+      "ERROR(stencils_merge_wsum): invalid stencil type")
     switch (stencils[i]->type) {
       case (DIRECT):
         curr_src_count = 1;
@@ -916,14 +926,11 @@ static struct interp_weight_stencil stencils_merge_wsum(
         curr_src_count = stencils[i]->data.sum.srcs->count;
         srcs = stencils[i]->data.sum.srcs->data;
         break;
+      default:
       case (WEIGHT_SUM):
         curr_src_count = stencils[i]->data.weight_sum.srcs->count;
         srcs = stencils[i]->data.weight_sum.srcs->data;
         break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(stencils_merge_wsum): invalid stencil type",
-          __FILE__, __LINE__);
     };
     src_count += curr_src_count;
     for (size_t j = 0, curr_src_data_count; j < curr_src_count; ++j)
@@ -943,6 +950,11 @@ static struct interp_weight_stencil stencils_merge_wsum(
     size_t curr_src_count;
     struct remote_point * curr_srcs;
     double * stencil_w;
+    YAC_ASSERT(
+      (stencils[i]->type == DIRECT) ||
+      (stencils[i]->type == SUM) ||
+      (stencils[i]->type == WEIGHT_SUM),
+      "ERROR(stencils_merge_wsum): invalid stencil type")
     switch (stencils[i]->type) {
       case (DIRECT):
         curr_src_count = 1;
@@ -954,15 +966,12 @@ static struct interp_weight_stencil stencils_merge_wsum(
         curr_srcs = stencils[i]->data.sum.srcs->data;
         stencil_w = NULL;
         break;
+      default:
       case (WEIGHT_SUM):
         curr_src_count = stencils[i]->data.weight_sum.srcs->count;
         curr_srcs = stencils[i]->data.weight_sum.srcs->data;
         stencil_w = stencils[i]->data.weight_sum.weights;
         break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(stencils_merge_wsum): invalid stencil type",
-          __FILE__, __LINE__);
     };
     copy_remote_points_no_alloc(
       srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
@@ -995,19 +1004,20 @@ static struct interp_weight_stencil stencils_merge_sum(
   for (size_t i = 0; i < num_stencils; ++i) {
     size_t curr_src_count;
     struct remote_point * srcs;
+    YAC_ASSERT(
+      (stencils[i]->type == DIRECT) ||
+      (stencils[i]->type == SUM),
+      "ERROR(stencils_merge_sum): invalid stencil type")
     switch (stencils[i]->type) {
       case (DIRECT):
         curr_src_count = 1;
         srcs = &(stencils[i]->data.direct.src);
         break;
+      default:
       case (SUM):
         curr_src_count = stencils[i]->data.sum.srcs->count;
         srcs = stencils[i]->data.sum.srcs->data;
         break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(stencils_merge_sum): invalid stencil type",
-          __FILE__, __LINE__);
     };
     src_count += curr_src_count;
     for (size_t j = 0, curr_src_data_count; j < curr_src_count; ++j)
@@ -1025,19 +1035,20 @@ static struct interp_weight_stencil stencils_merge_sum(
   for (size_t i = 0, offset = 0; i < num_stencils; ++i) {
     size_t curr_src_count;
     struct remote_point * curr_srcs;
+    YAC_ASSERT(
+      (stencils[i]->type == DIRECT) ||
+      (stencils[i]->type == SUM),
+      "ERROR(stencils_merge_sum): invalid stencil type")
     switch (stencils[i]->type) {
       case (DIRECT):
         curr_src_count = 1;
         curr_srcs = &(stencils[i]->data.direct.src);
         break;
+      default:
       case (SUM):
         curr_src_count = stencils[i]->data.sum.srcs->count;
         curr_srcs = stencils[i]->data.sum.srcs->data;
         break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(stencils_merge_sum): invalid stencil type",
-          __FILE__, __LINE__);
     };
     copy_remote_points_no_alloc(
       srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
@@ -1061,10 +1072,8 @@ static struct interp_weight_stencil stencils_merge_direct(
     if (w[i] != 1.0)
       return stencils_merge_wsum(stencils, w, num_stencils);
 
-  if ((*stencils)->type != DIRECT)
-    yac_internal_abort_message(
-      "ERROR(stencils_merge_direct): invalid stencil type",
-      __FILE__, __LINE__);
+  YAC_ASSERT((*stencils)->type == DIRECT,
+             "ERROR(stencils_merge_direct): invalid stencil type")
 
   struct interp_weight_stencil stencil_copy;
   stencil_copy.type = DIRECT;
@@ -1088,14 +1097,25 @@ static struct interp_weight_stencil stencils_merge(
   double fixed_value;
 
   for (size_t i = 0; i < num_stencils; ++i) {
+    YAC_ASSERT(
+      (stencils[i]->type != DIRECT_MF) &&
+      (stencils[i]->type != SUM_MF) &&
+      (stencils[i]->type != WEIGHT_SUM_MF),
+      "ERROR(stencils_merge): multiple source fields not yet supported")
+    YAC_ASSERT(
+      (stencils[i]->type == FIXED) ||
+      (stencils[i]->type == DIRECT) ||
+      (stencils[i]->type == SUM) ||
+      (stencils[i]->type == WEIGHT_SUM),
+      "ERROR(stencils_merge): unsupported stencil type")
     switch (stencils[i]->type) {
       case (FIXED):
         if (fixed_count == 0)
           fixed_value = stencils[i]->data.fixed.value;
-        else if (fixed_value != stencils[i]->data.fixed.value)
-          yac_internal_abort_message(
-            "ERROR(stencils_merge): mismatching fixed values",
-            __FILE__, __LINE__);
+        else
+          YAC_ASSERT(
+            fixed_value == stencils[i]->data.fixed.value,
+            "ERROR(stencils_merge): mismatching fixed values")
         fixed_count++;
         break;
       case (DIRECT):
@@ -1104,31 +1124,24 @@ static struct interp_weight_stencil stencils_merge(
       case (SUM):
         sum_count++;
         break;
+      default:
       case (WEIGHT_SUM):
         wsum_count++;
         break;
-      case (DIRECT_MF):
-      case (SUM_MF):
-      case (WEIGHT_SUM_MF):
-        yac_internal_abort_message(
-          "ERROR(stencils_merge): multiple source fields not yet supported",
-          __FILE__, __LINE__);
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(stencils_merge): unsupported stencil type",
-          __FILE__, __LINE__);
     };
   }
 
   struct interp_weight_stencil merge_stencil;
 
+  YAC_ASSERT(
+    (fixed_count > 0) || (wsum_count > 0) ||
+    (sum_count > 0) || (direct_count > 0),
+    "ERROR(stencils_merge): unknown error")
   if (fixed_count > 0) {
 
-    if ((direct_count + sum_count + wsum_count) > 0)
-      yac_internal_abort_message(
-        "ERROR(stencils_merge): invalid stencil combination",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      (direct_count + sum_count + wsum_count) <= 0,
+      "ERROR(stencils_merge): invalid stencil combination")
 
     merge_stencil = **stencils;
   } else if (wsum_count > 0)
@@ -1140,9 +1153,6 @@ static struct interp_weight_stencil stencils_merge(
   else if (direct_count > 0)
     merge_stencil =
       stencils_merge_direct(stencils, w, num_stencils);
-  else
-    yac_internal_abort_message(
-      "ERROR(stencils_merge): unknown error", __FILE__, __LINE__);
 
   merge_stencil.tgt = copy_remote_point(point);
 
@@ -1163,6 +1173,18 @@ static void get_stencils_pack_sizes(
       struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
       MPI_Comm comm);
 
+    YAC_ASSERT(
+      (curr_stencil->type != DIRECT_MF) &&
+      (curr_stencil->type != SUM_MF) &&
+      (curr_stencil->type != WEIGHT_SUM_MF),
+      "ERROR(get_stencils_pack_sizes): pack size routine for current "
+      "stencil type is not yet implemented")
+    YAC_ASSERT(
+      (curr_stencil->type == FIXED) ||
+      (curr_stencil->type == DIRECT) ||
+      (curr_stencil->type == SUM) ||
+      (curr_stencil->type == WEIGHT_SUM),
+      "ERROR(get_stencils_pack_sizes): invalid stencil type")
     switch (curr_stencil->type) {
       case(FIXED):
         func_pack_size = get_stencil_pack_size_fixed;
@@ -1173,22 +1195,9 @@ static void get_stencils_pack_sizes(
       case(SUM):
         func_pack_size = get_stencil_pack_size_sum;
         break;
+      default:
       case(WEIGHT_SUM):
         func_pack_size = get_stencil_pack_size_wsum;
-        break;
-      case(DIRECT_MF):
-      case(SUM_MF):
-      case(WEIGHT_SUM_MF):
-        yac_internal_abort_message(
-          "ERROR(get_stencils_pack_sizes): pack size routine for current "
-          "stencil type is not yet implemented", __FILE__, __LINE__);
-        func_pack_size = NULL;
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(get_stencils_pack_sizes): invalid stencil type",
-          __FILE__, __LINE__);
-        func_pack_size = NULL;
         break;
     };
     pack_sizes[i] = pack_size_type +
@@ -1264,6 +1273,18 @@ static void pack_stencils(
       struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
       int * position, MPI_Datatype point_info_dt, MPI_Comm comm);
 
+    YAC_ASSERT(
+      (curr_stencil->type != DIRECT_MF) &&
+      (curr_stencil->type != SUM_MF) &&
+      (curr_stencil->type != WEIGHT_SUM_MF),
+      "ERROR(pack_stencils): pack routine for current stencil type is "
+      "not yet implemented")
+    YAC_ASSERT(
+      (curr_stencil->type == FIXED) ||
+      (curr_stencil->type == DIRECT) ||
+      (curr_stencil->type == SUM) ||
+      (curr_stencil->type == WEIGHT_SUM),
+      "ERROR(pack_stencils): invalid stencil type")
     switch (curr_stencil->type) {
       case(FIXED):
         func_pack = pack_stencil_fixed;
@@ -1274,21 +1295,9 @@ static void pack_stencils(
       case(SUM):
         func_pack = pack_stencil_sum;
         break;
+      default:
       case(WEIGHT_SUM):
         func_pack = pack_stencil_wsum;
-        break;
-      case(DIRECT_MF):
-      case(SUM_MF):
-      case(WEIGHT_SUM_MF):
-        yac_internal_abort_message(
-          "ERROR(pack_stencils): pack routine for current stencil type is "
-          "not yet implemented", __FILE__, __LINE__);
-        func_pack = NULL;
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(pack_stencils): invalid stencil type", __FILE__, __LINE__);
-        func_pack = NULL;
         break;
     };
 
@@ -1388,6 +1397,14 @@ static void unpack_stencils(
       struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
       int * position, MPI_Datatype point_info_dt, MPI_Comm comm);
 
+    YAC_ASSERT(
+      (type != DIRECT_MF) && (type != SUM_MF) && (type != WEIGHT_SUM_MF),
+      "ERROR(unpack_stencils): unpack routine for current stencil type is "
+      "not yet implemented")
+    YAC_ASSERT(
+      (type == FIXED) || (type == DIRECT) ||
+      (type == SUM) || (type == WEIGHT_SUM),
+      "ERROR(unpack_stencils): invalid stencil type")
     switch (type) {
       case(FIXED):
         func_unpack = unpack_stencil_fixed;
@@ -1398,21 +1415,9 @@ static void unpack_stencils(
       case(SUM):
         func_unpack = unpack_stencil_sum;
         break;
+      default:
       case(WEIGHT_SUM):
         func_unpack = unpack_stencil_wsum;
-        break;
-      case(DIRECT_MF):
-      case(SUM_MF):
-      case(WEIGHT_SUM_MF):
-        yac_internal_abort_message(
-          "ERROR(unpack_stencils): unpack routine for current stencil type is "
-          "not yet implemented", __FILE__, __LINE__);
-        func_unpack = NULL;
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(unpack_stencils): invalid stencil type", __FILE__, __LINE__);
-        func_unpack = NULL;
         break;
     };
 
@@ -1435,9 +1440,9 @@ static struct interp_weight_stencil * exchange_stenciles(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  if (stencil_sendcounts[comm_rank] != stencil_recvcounts[comm_rank])
-    yac_internal_abort_message(
-      "ERROR(exchange_stenciles): error in arguments", __FILE__, __LINE__);
+  YAC_ASSERT(
+    stencil_sendcounts[comm_rank] == stencil_recvcounts[comm_rank],
+    "ERROR(exchange_stenciles): error in arguments")
 
   size_t send_count = 0, recv_count = 0;
   size_t local_send_offset = 0;
@@ -1487,9 +1492,8 @@ static struct interp_weight_stencil * exchange_stenciles(
     int curr_num_stencils = stencil_sendcounts[rank];
     for (int j = 0; j < curr_num_stencils; ++j, ++send_count)
       sendcount += (size_t)(pack_sizes[send_count]);
-    if (sendcount > INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(exchange_stenciles): pack size to big", __FILE__, __LINE__);
+    YAC_ASSERT(
+      sendcount <= INT_MAX, "ERROR(exchange_stenciles): pack size to big")
     sendcounts[rank] = (int)sendcount;
   }
   free(pack_sizes);
@@ -1704,11 +1708,7 @@ static void yac_interp_weights_redist_stencils(
 
 static int compute_owner(int * ranks, size_t count) {
 
-  if (count == 0) {
-    yac_internal_abort_message(
-      "ERROR(compute_owner): count == 0", __FILE__, __LINE__);
-    return -1;
-  }
+  YAC_ASSERT(count != 0, "ERROR(compute_owner): count == 0")
 
   yac_quicksort_index(ranks, count, NULL);
 
@@ -1741,10 +1741,9 @@ struct interp_weight_stencils_wsum * generate_w_sum_stencils(
   size_t total_num_links = 0;
 
   for (size_t i = 0; i < count; ++i) {
-    if (stencils[i].type != stencil_type)
-      yac_internal_abort_message(
-        "ERROR(generate_w_sum_stencils): wrong stencil type",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      stencils[i].type == stencil_type,
+      "ERROR(generate_w_sum_stencils): wrong stencil type")
     // due to the data layout this works for "sum" and "weight_sum"
     total_num_links += stencils[i].data.weight_sum.srcs->count;
   }
@@ -1769,10 +1768,9 @@ struct interp_weight_stencils_wsum * generate_w_sum_stencils(
     curr_wsum_stencil->data = curr_links;
     for (size_t j = 0; j < curr_stencil_size; ++j) {
       int curr_count = curr_srcs[j].data.count;
-      if (curr_count < 1)
-        yac_internal_abort_message(
-          "ERROR(generate_w_sum_stencils): global src id no found",
-          __FILE__, __LINE__);
+      YAC_ASSERT(
+        curr_count >= 1,
+        "ERROR(generate_w_sum_stencils): global src id no found")
       curr_links[j].src =
         (curr_count == 1)?
           (curr_srcs[j].data.data.single):(curr_srcs[j].data.data.multi[0]);
@@ -2157,10 +2155,10 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils_tgt(
           if ((curr_point_infos[j].rank == comm_rank) &&
               (curr_point_infos[j].orig_pos < prev_orig_pos))
             prev_orig_pos = curr_point_infos[j].orig_pos;
-        if (prev_orig_pos == SIZE_MAX)
-          yac_internal_abort_message(
-            "ERROR(redist_wsum_stencils_tgt): non-local target point after "
-            "redistribution of stencils", __FILE__, __LINE__);
+        YAC_ASSERT(
+          prev_orig_pos != SIZE_MAX,
+          "ERROR(redist_wsum_stencils_tgt): non-local target point after "
+          "redistribution of stencils")
       } else {
         size_t next_min_orig_pos = SIZE_MAX;
         // find minimum local orig pos, which is bigger than the previous one
@@ -2178,10 +2176,10 @@ static struct interp_weight_stencils_wsum * redist_wsum_stencils_tgt(
       wsum_stencils[i].tgt.data.data.single.orig_pos = prev_orig_pos;
       free(curr_point_infos);
     }
-    if (wsum_stencils[i].tgt.data.data.single.rank != comm_rank)
-      yac_internal_abort_message(
-        "ERROR(redist_wsum_stencils_tgt): non-local target point after "
-        "redistribution of stencils", __FILE__, __LINE__);
+    YAC_ASSERT(
+      wsum_stencils[i].tgt.data.data.single.rank == comm_rank,
+      "ERROR(redist_wsum_stencils_tgt): non-local target point after "
+      "redistribution of stencils")
   }
 
   return new_wsum_stencils_data;
@@ -2215,10 +2213,9 @@ static Xt_redist generate_halo_redist(
   for (size_t i = 0; i < count; ++i) {
     int pos = sdispls[halo_points[i].data.rank + 1]++;
     uint64_t orig_pos = halo_points[i].data.orig_pos;
-    if (orig_pos > INT_MAX)
-      yac_internal_abort_message(
-        "ERROR(generate_halo_redist): offset not supported by MPI",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      orig_pos <= INT_MAX,
+      "ERROR(generate_halo_redist): offset not supported by MPI")
     send_buffer[pos] = (int)orig_pos;
     reorder_idx[pos] = i;
   }
@@ -2359,10 +2356,9 @@ static int compare_interp_weight_stencil_wsum_tgt_orig_pos(
   struct interp_weight_stencil_wsum * b_ =
     (struct interp_weight_stencil_wsum *)b;
 
-  if ((a_->tgt.data.count != 1) ||(b_->tgt.data.count != 1))
-    yac_internal_abort_message(
-      "ERROR(compare_interp_weight_stencil_wsum_tgt_orig_pos): invalid data",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (a_->tgt.data.count == 1) && (b_->tgt.data.count == 1),
+    "ERROR(compare_interp_weight_stencil_wsum_tgt_orig_pos): invalid data")
 
   size_t a_orig_pos = a_->tgt.data.data.single.orig_pos;
   size_t b_orig_pos = b_->tgt.data.data.single.orig_pos;
@@ -2391,10 +2387,9 @@ static Xt_redist generate_redist_put_double(
     struct remote_point_info * curr_point_infos =
       (curr_count == 1)?
         (&(point_infos[i].data.single)):(point_infos[i].data.multi);
-    if (curr_count < 1)
-      yac_internal_abort_message(
-        "ERROR(generate_redist_put_double): "
-        "no owner found for global id", __FILE__, __LINE__);
+    YAC_ASSERT(
+      curr_count >= 1,
+      "ERROR(generate_redist_put_double): no owner found for global id")
     for (int j = 0; j < curr_count; ++j)
       sendcounts[curr_point_infos[j].rank]++;
   }
@@ -2422,10 +2417,9 @@ static Xt_redist generate_redist_put_double(
     for (int j = 0; j < curr_count; ++j) {
       int pos = sdispls[curr_point_infos[j].rank + 1]++;
       uint64_t orig_pos = curr_point_infos[j].orig_pos;
-      if (orig_pos > INT_MAX)
-        yac_internal_abort_message(
-          "ERROR(generate_redist_put_double): "
-          "offset not supported by MPI", __FILE__, __LINE__);
+      YAC_ASSERT(
+        orig_pos <= INT_MAX,
+        "ERROR(generate_redist_put_double): offset not supported by MPI")
       send_buffer[pos] = (int)orig_pos;
       reorder_idx[pos] = i;
     }
@@ -2488,18 +2482,12 @@ static void yac_interp_weights_redist_w_sum(
   // redistribute stencils to respective owners
   struct interp_weight_stencils_wsum * (*redist_wsum_stencils)(
     MPI_Comm comm, struct interp_weight_stencils_wsum * wsum_stencils_data);
-  switch (reorder) {
-    case (MAPPING_ON_SRC):
-      redist_wsum_stencils = redist_wsum_stencils_src;
-      break;
-    case (MAPPING_ON_TGT):
-      redist_wsum_stencils = redist_wsum_stencils_tgt;
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(yac_interp_weights_redist_w_sum): invalid reorder type",
-        __FILE__, __LINE__);
-  };
+  YAC_ASSERT(
+    (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+    "ERROR(yac_interp_weights_redist_w_sum): invalid reorder type")
+  redist_wsum_stencils =
+    (reorder == MAPPING_ON_SRC)?
+      redist_wsum_stencils_src:redist_wsum_stencils_tgt;
   struct interp_weight_stencils_wsum * new_wsum_stencils_data =
     redist_wsum_stencils(comm, wsum_stencils_data);
 
@@ -2615,18 +2603,17 @@ static void yac_interp_weights_redist_w_sum(
     int is_target = (result_redist != NULL) &&
                     (xt_redist_get_num_recv_msg(result_redist) > 0);
 
+    YAC_ASSERT(
+      (stencil_type == WEIGHT_SUM) || (stencil_type == SUM),
+      "ERROR(yac_interp_weights_redist_w_sum): invalid stencil type")
     if (stencil_type == WEIGHT_SUM)
       yac_interpolation_add_weight_sum_mvp_at_src(
         interp, &halo_redist, wsum_count, num_src_per_tgt, weights,
         src_field_idx, src_idx, 1, result_redist, is_source, is_target);
-    else if (stencil_type == SUM)
+    else
       yac_interpolation_add_sum_at_src(
         interp, &halo_redist, wsum_count, num_src_per_tgt,
         src_field_idx, src_idx, 1, result_redist, is_source, is_target);
-    else
-      yac_internal_abort_message(
-        "ERROR(yac_interp_weights_redist_w_sum): invalid stencil type",
-        __FILE__, __LINE__);
 
     if (result_redist != NULL) xt_redist_delete(result_redist);
 
@@ -2634,26 +2621,25 @@ static void yac_interp_weights_redist_w_sum(
 
     size_t * tgt_orig_pos = xmalloc(wsum_count * sizeof(*tgt_orig_pos));
     for (size_t i = 0; i < wsum_count; ++i) {
-      if (wsum_stencils[i].tgt.data.count != 1)
-        yac_internal_abort_message(
-          "ERROR(yac_interp_weights_redist_w_sum): currently unsupported target "
-          "point distribution", __FILE__, __LINE__);
+      YAC_ASSERT(
+        wsum_stencils[i].tgt.data.count == 1,
+        "ERROR(yac_interp_weights_redist_w_sum): currently unsupported target "
+        "point distribution")
       tgt_orig_pos[i] =
         (size_t)(wsum_stencils[i].tgt.data.data.single.orig_pos);
     }
 
+    YAC_ASSERT(
+      (stencil_type == WEIGHT_SUM) || (stencil_type == SUM),
+      "ERROR(yac_interp_weights_redist_w_sum): invalid stencil type")
     if (stencil_type == WEIGHT_SUM)
       yac_interpolation_add_weight_sum_mvp_at_tgt(
         interp, &halo_redist, tgt_orig_pos, wsum_count,
         num_src_per_tgt, weights, src_field_idx, src_idx, 1);
-    else if (stencil_type == SUM)
+    else
       yac_interpolation_add_sum_at_tgt(
         interp, &halo_redist, tgt_orig_pos, wsum_count,
         num_src_per_tgt, src_field_idx, src_idx, 1);
-    else
-      yac_internal_abort_message(
-        "ERROR(yac_interp_weights_redist_w_sum): invalid stencil type",
-        __FILE__, __LINE__);
     free(tgt_orig_pos);
   }
 
@@ -2713,10 +2699,10 @@ struct interpolation * yac_interp_weights_get_interpolation(
       MPI_Allreduce(
         MPI_IN_PLACE, &max_collection_size, 1, MPI_UINT64_T, MPI_MAX, comm),
       comm);
-    if ((size_t)max_collection_size != collection_size)
-      yac_internal_abort_message(
-        "ERROR(yac_interp_weights_get_interpolation): "
-        "mismatching collection sizes", __FILE__, __LINE__);
+    YAC_ASSERT(
+      (size_t)max_collection_size == collection_size,
+      "ERROR(yac_interp_weights_get_interpolation): "
+      "mismatching collection sizes")
   }
 
   struct interpolation * interp = yac_interpolation_new(collection_size);
@@ -2737,18 +2723,11 @@ struct interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_stencils(
         weights->interp_grid, weights->stencils + stencils_offsets[SUM],
         (size_t)(local_stencil_counts[SUM]), SUM);
-    switch (reorder) {
-
-      case (MAPPING_ON_SRC):
-      case (MAPPING_ON_TGT):
-        yac_interp_weights_redist_w_sum(
-          weights->interp_grid, wsum_stencils, interp, reorder, SUM);
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(yac_interp_weights_get_interpolation): invalid reorder type",
-          __FILE__, __LINE__);
-    };
+    YAC_ASSERT(
+      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
+    yac_interp_weights_redist_w_sum(
+      weights->interp_grid, wsum_stencils, interp, reorder, SUM);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -2761,32 +2740,23 @@ struct interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_stencils(
         weights->interp_grid, weights->stencils + stencils_offsets[WEIGHT_SUM],
         (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM);
-    switch (reorder) {
-
-      case (MAPPING_ON_SRC):
-      case (MAPPING_ON_TGT):
-        yac_interp_weights_redist_w_sum(
-          weights->interp_grid, wsum_stencils, interp, reorder, WEIGHT_SUM);
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(yac_interp_weights_get_interpolation): invalid reorder type",
-          __FILE__, __LINE__);
-    };
+    YAC_ASSERT(
+      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
+    yac_interp_weights_redist_w_sum(
+      weights->interp_grid, wsum_stencils, interp, reorder, WEIGHT_SUM);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
     free(wsum_stencils);
   }
 
-  if ((global_stencil_counts[DIRECT_MF] > 0) ||
-      (global_stencil_counts[SUM_MF] > 0) ||
-      (global_stencil_counts[WEIGHT_SUM_MF] > 0)) {
-
-    yac_internal_abort_message(
-      "ERROR(yac_interp_weights_get_interpolation): weight stencil type not "
-      "yet implemented", __FILE__, __LINE__);
-  }
+  YAC_ASSERT(
+    (global_stencil_counts[DIRECT_MF] == 0) &&
+    (global_stencil_counts[SUM_MF] == 0) &&
+    (global_stencil_counts[WEIGHT_SUM_MF] == 0),
+    "ERROR(yac_interp_weights_get_interpolation): "
+    "weight stencil type not yet implemented")
 
   return interp;
 }
@@ -2802,6 +2772,15 @@ static void yac_interp_weight_stencils_delete(
 
   for (size_t i = 0 ; i < count; ++i) {
 
+    YAC_ASSERT(
+      (stencils[i].type == DIRECT) ||
+      (stencils[i].type == SUM) ||
+      (stencils[i].type == WEIGHT_SUM) ||
+      (stencils[i].type == DIRECT_MF) ||
+      (stencils[i].type == SUM_MF) ||
+      (stencils[i].type == WEIGHT_SUM_MF) ||
+      (stencils[i].type == FIXED),
+      "ERROR(yac_interp_weights_delete): invalid stencil type")
     switch(stencils[i].type) {
 
       case(DIRECT):
@@ -2826,12 +2805,9 @@ static void yac_interp_weight_stencils_delete(
         free(stencils[i].data.weight_sum_mf.weights);
         free(stencils[i].data.weight_sum_mf.field_indices);
         break;
+      default:
       case(FIXED):
         break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(yac_interp_weights_delete): invalid stencil type",
-          __FILE__, __LINE__);
     };
     free_remote_point(stencils[i].tgt);
   }
@@ -2869,8 +2845,7 @@ static void create_weight_file(
   UNUSED(num_links_per_src_field);
   UNUSED(src_locations);
   UNUSED(tgt_location);
-  yac_internal_abort_message(
-    "ERROR(create_weight_file): NETCDF not available", __FILE__, __LINE__);
+  YAC_ABORT("ERROR(create_weight_file): NETCDF not available")
 
 #else
 
@@ -2971,10 +2946,10 @@ static void create_weight_file(
     int * num_links_per_src_field_int =
       xmalloc(num_src_fields * sizeof(*num_links_per_src_field_int));
     for (size_t i = 0; i < num_src_fields; ++i) {
-      if (num_links_per_src_field[i] > INT_MAX)
-        yac_internal_abort_message(
-          "ERROR(create_weight_file): number of links per source field too big"
-          " (not yet supported)", __FILE__, __LINE__);
+      YAC_ASSERT(
+        num_links_per_src_field[i] <= INT_MAX,
+        "ERROR(create_weight_file): "
+        "number of links per source field too big (not yet supported)")
       num_links_per_src_field_int[i] = (int)num_links_per_src_field[i];
     }
     handle_error(
@@ -3002,10 +2977,10 @@ static void create_weight_file(
     int * num_tgt_per_fixed_value_int =
       xmalloc(num_fixed_values * sizeof(*num_tgt_per_fixed_value_int));
     for (unsigned i = 0; i < num_fixed_values; ++i) {
-      if (num_tgt_per_fixed_value[i] > INT_MAX)
-        yac_internal_abort_message(
-          "ERROR(create_weight_file): number of targets per fixed value is too "
-          "big (not yet supported)", __FILE__, __LINE__);
+      YAC_ASSERT(
+        num_tgt_per_fixed_value[i] <= INT_MAX,
+        "ERROR(create_weight_file): "
+        "number of targets per fixed value is too big (not yet supported)")
       num_tgt_per_fixed_value_int[i] = (int)num_tgt_per_fixed_value[i];
     }
     handle_error(nc_put_var_double(ncid, var_fixed_values_id, fixed_values));
@@ -3142,26 +3117,27 @@ static void stencil_get_fixed_values(
 
 size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
 
+  YAC_ASSERT(
+    (stencil->type != DIRECT_MF) &&
+    (stencil->type != SUM_MF) &&
+    (stencil->type != WEIGHT_SUM_MF),
+    "ERROR(get_num_weights_per_link): pack size routine for current "
+    "stencil type is not yet implemented")
+  YAC_ASSERT(
+    (stencil->type == FIXED) ||
+    (stencil->type == DIRECT) ||
+    (stencil->type == SUM) ||
+    (stencil->type == WEIGHT_SUM),
+    "ERROR(get_num_weights_per_link): invalid stencil type")
   switch (stencil->type) {
-    case(FIXED): return 0;
+    default:
+    case(FIXED):
+      return 0;
     case(DIRECT):
     case(SUM):
     case(WEIGHT_SUM):
       return 1;
-    case(DIRECT_MF):
-    case(SUM_MF):
-    case(WEIGHT_SUM_MF):
-      yac_internal_abort_message(
-        "ERROR(get_stencils_pack_sizes): pack size routine for current "
-        "stencil type is not yet implemented", __FILE__, __LINE__);
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_stencils_pack_sizes): invalid stencil type",
-        __FILE__, __LINE__);
-      break;
   };
-  return 0;
 }
 
 static size_t stencil_get_num_weights_per_tgt(
@@ -3178,26 +3154,27 @@ static size_t stencil_get_num_weights_per_tgt(
 static size_t get_num_links_per_src_field(
   struct interp_weight_stencil * stencil, size_t src_field_idx) {;
 
+  YAC_ASSERT(
+    (stencil->type != DIRECT_MF) &&
+    (stencil->type != SUM_MF) &&
+    (stencil->type != WEIGHT_SUM_MF),
+    "ERROR(get_stencils_pack_sizes): pack size routine for current "
+    "stencil type is not yet implemented")
+  YAC_ASSERT(
+    (stencil->type == FIXED) ||
+    (stencil->type == DIRECT) ||
+    (stencil->type == SUM) ||
+    (stencil->type == WEIGHT_SUM),
+    "ERROR(get_stencils_pack_sizes): invalid stencil type")
   switch (stencil->type) {
-    case(FIXED): return 0;
+    default:
+    case(FIXED):
+      return 0;
     case(DIRECT): return (src_field_idx == 0)?1:0;
     case(SUM): return (src_field_idx == 0)?stencil->data.sum.srcs->count:0;
     case(WEIGHT_SUM):
       return (src_field_idx == 0)?stencil->data.weight_sum.srcs->count:0;
-    case(DIRECT_MF):
-    case(SUM_MF):
-    case(WEIGHT_SUM_MF):
-      yac_internal_abort_message(
-        "ERROR(get_stencils_pack_sizes): pack size routine for current "
-        "stencil type is not yet implemented", __FILE__, __LINE__);
-      break;
-    default:
-      yac_internal_abort_message(
-        "ERROR(get_stencils_pack_sizes): invalid stencil type",
-        __FILE__, __LINE__);
-      break;
   };
-  return 0;
 }
 
 static void stencil_get_counts(
@@ -3273,10 +3250,10 @@ static void stencil_xscan_offsets(
 
 static int global_id_to_address(yac_int global_id) {
 
-  if ((global_id >= INT_MAX) || (global_id == XT_INT_MAX))
-    yac_internal_abort_message(
-      "ERROR(global_id_to_address): a global id cannot be converted into "
-      "a address; too big", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (global_id < INT_MAX) && (global_id != XT_INT_MAX),
+    "ERROR(global_id_to_address): "
+    "a global id cannot be converted into a address; too big")
   return (int)global_id + 1;
 }
 
@@ -3299,6 +3276,19 @@ static void stencil_get_link_data(
     size_t temp_j = j;
 
     int curr_tgt_address =  global_id_to_address(curr_stencil->tgt.global_id);
+    YAC_ASSERT(
+      curr_stencil->type != FIXED,
+      "ERROR(stencil_get_link_data): this call is invalid for FIXED stencils")
+    YAC_ASSERT(
+      (curr_stencil->type != DIRECT_MF) &&
+      (curr_stencil->type != SUM_MF) &&
+      (curr_stencil->type != WEIGHT_SUM_MF),
+      "ERROR(stencil_get_link_data): stencil type is not yet implemented")
+    YAC_ASSERT(
+      (curr_stencil->type == DIRECT) ||
+      (curr_stencil->type == SUM) ||
+      (curr_stencil->type == WEIGHT_SUM),
+      "ERROR(stencil_get_link_data): invalid stencil type")
     switch (curr_stencil->type) {
       case(DIRECT):
         src_address[j] =
@@ -3318,6 +3308,7 @@ static void stencil_get_link_data(
         }
         break;
       }
+      default:
       case(WEIGHT_SUM): {
         size_t curr_count = curr_stencil->data.weight_sum.srcs->count;
         struct remote_point * srcs = curr_stencil->data.weight_sum.srcs->data;
@@ -3330,22 +3321,6 @@ static void stencil_get_link_data(
         }
         break;
       }
-      case(FIXED):
-        yac_internal_abort_message(
-          "ERROR(stencil_get_link_data): "
-          "this call is invalid for FIXED stencils", __FILE__, __LINE__);
-      case(DIRECT_MF):
-      case(SUM_MF):
-      case(WEIGHT_SUM_MF):
-        yac_internal_abort_message(
-          "ERROR(stencil_get_link_data): stencil type is not yet implemented",
-          __FILE__, __LINE__);
-        break;
-      default:
-        yac_internal_abort_message(
-          "ERROR(stencil_get_link_data): invalid stencil type",
-          __FILE__, __LINE__);
-        break;
     };
 
     yac_quicksort_index_int_double(
@@ -3363,9 +3338,8 @@ void yac_interp_weights_write_to_file(
   UNUSED(filename);
   UNUSED(io_proc_step);
 
-  yac_internal_abort_message(
-    "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined",
-    __FILE__, __LINE__);
+  YAC_ABORT(
+    "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined")
 
 #else
 

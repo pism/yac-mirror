@@ -178,9 +178,7 @@ static yac_int const * get_src_grid_global_ids(
     case(CORNER): return basic_grid_data->vertex_ids;
     case(EDGE): return basic_grid_data->edge_ids;
     default:
-      yac_internal_abort_message(
-        "ERROR(get_src_grid_global_ids): invalide source location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(get_src_grid_global_ids): invalide source location")
   };
   return NULL;
 }
@@ -199,9 +197,7 @@ static yac_int const * get_tgt_grid_global_ids(
     case(CORNER): return basic_grid_data->vertex_ids;
     case(EDGE): return basic_grid_data->edge_ids;
     default:
-      yac_internal_abort_message(
-        "ERROR(get_tgt_grid_global_ids): invalide target location",
-        __FILE__, __LINE__);
+      YAC_ABORT("ERROR(get_tgt_grid_global_ids): invalide target location")
   };
   return NULL;
 }
@@ -237,10 +233,9 @@ static void yac_interp_grid_get_coordinates(
   size_t * points, size_t count, coordinate_pointer coordinates,
   const_coordinate_pointer grid_coordinates) {
 
-  if ((grid_coordinates == NULL) && (count > 0))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_coordinates): grid_coordinates == NULL",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (grid_coordinates != NULL) || (count == 0),
+    "ERROR(yac_interp_grid_get_coordinates): grid_coordinates == NULL")
 
   for (size_t i = 0; i < count; ++i)
     for (int j = 0; j < 3; ++j)
@@ -273,10 +268,9 @@ size_t yac_interp_grid_get_num_src_fields(struct interp_grid * interp_grid) {
 enum yac_location yac_interp_grid_get_src_field_location(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
-  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_src_field_location): invalid src_field_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    "ERROR(yac_interp_grid_get_src_field_location): invalid src_field_idx")
 
   return interp_grid->src_fields[src_field_idx].location;
 }
@@ -284,10 +278,9 @@ enum yac_location yac_interp_grid_get_src_field_location(
 const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
-  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx")
 
   struct const_basic_grid_data * basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
@@ -299,9 +292,9 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
     case (CELL): return basic_grid_data->cell_ids;
     case (EDGE): return basic_grid_data->edge_ids;
     default:
-      yac_internal_abort_message(
+      YAC_ABORT(
         "ERROR(yac_interp_grid_get_src_field_global_ids): "
-        "invalid source field location", __FILE__, __LINE__);
+        "invalid source field location")
       return NULL;
   };
 }
@@ -309,10 +302,9 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
-  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_src_field_coords): invalid src_field_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    "ERROR(yac_interp_grid_get_src_field_coords): invalid src_field_idx")
 
   struct dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
@@ -339,10 +331,9 @@ const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
 const_int_pointer yac_interp_grid_get_src_field_mask(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
-  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_src_field_mask): invalid src_field_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    "ERROR(yac_interp_grid_get_src_field_mask): invalid src_field_idx")
 
   struct dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
@@ -375,10 +366,9 @@ void yac_interp_grid_do_nnn_search_src(
   struct interp_grid * interp_grid, coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_points) {
 
-  if (interp_grid->num_src_fields != 1)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_nnn_search_src): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->num_src_fields == 1,
+    "ERROR(yac_interp_grid_do_nnn_search_src): invalid number of source fields")
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, search_coords, count,
@@ -399,15 +389,14 @@ void yac_interp_grid_do_bnd_circle_search_src(
   size_t count, size_t src_field_idx, size_t ** src_cells,
   size_t * num_src_per_bnd_circle) {
 
-  if ((src_field_idx < 0) || (src_field_idx >= interp_grid->num_src_fields))
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_bnd_circle_search_src): invalid src_field_idx",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    "ERROR(yac_interp_grid_do_bnd_circle_search_src): invalid src_field_idx")
 
-  if (interp_grid->src_fields[src_field_idx].location != CELL)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
-      "invalid source field location; has to be CELL", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->src_fields[src_field_idx].location == CELL,
+    "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
+    "invalid source field location; has to be CELL")
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, bnd_circles, count,
@@ -418,10 +407,10 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   struct interp_grid * interp_grid, const_bounding_circle_pointer bnd_circles,
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle) {
 
-  if (interp_grid->tgt_field.location != CELL)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_bnd_circle_search_tgt): "
-      "invalid target field location; has to be CELL", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->tgt_field.location == CELL,
+    "ERROR(yac_interp_grid_do_bnd_circle_search_tgt): "
+    "invalid target field location; has to be CELL")
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_id, bnd_circles, count,
@@ -432,20 +421,20 @@ void yac_interp_grid_do_cell_search_src(
   struct interp_grid * interp_grid, size_t * tgt_cells, size_t count,
   size_t ** src_cells, size_t * num_src_per_tgt) {
 
-  if (interp_grid->num_src_fields != 1)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_cell_search_src): "
-      "invalid number of source fields", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->num_src_fields == 1,
+    "ERROR(yac_interp_grid_do_cell_search_src): "
+    "invalid number of source fields")
 
-  if (interp_grid->src_fields[0].location != CELL)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_cell_search_src): "
-      "invalid source field location; has to be CELL", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->src_fields[0].location == CELL,
+    "ERROR(yac_interp_grid_do_cell_search_src): "
+    "invalid source field location; has to be CELL")
 
-  if (interp_grid->tgt_field.location != CELL)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_cell_search_src): "
-      "invalid target field location; has to be CELL", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->tgt_field.location == CELL,
+    "ERROR(yac_interp_grid_do_cell_search_src): "
+    "invalid target field location; has to be CELL")
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_id, interp_grid->src_grid_id,
@@ -456,20 +445,20 @@ void yac_interp_grid_do_cell_search_tgt(
   struct interp_grid * interp_grid, size_t * src_cells, size_t count,
   size_t ** tgt_cells, size_t * num_tgt_per_src) {
 
-  if (interp_grid->num_src_fields != 1)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_cell_search_tgt): "
-      "invalid number of source fields", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->num_src_fields == 1,
+    "ERROR(yac_interp_grid_do_cell_search_tgt): "
+    "invalid number of source fields")
 
-  if (interp_grid->src_fields[0].location != CELL)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_cell_search_tgt): "
-      "invalid source field location; has to be CELL", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->src_fields[0].location == CELL,
+    "ERROR(yac_interp_grid_do_cell_search_tgt): "
+    "invalid source field location; has to be CELL")
 
-  if (interp_grid->tgt_field.location != CELL)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_do_cell_search_tgt): "
-      "invalid target field location; has to be CELL", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->tgt_field.location == CELL,
+    "ERROR(yac_interp_grid_do_cell_search_tgt): "
+    "invalid target field location; has to be CELL")
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->src_grid_id, interp_grid->tgt_grid_id,
@@ -521,10 +510,10 @@ void yac_interp_grid_get_aux_grid_cells_src(
   struct interp_grid * interp_grid, size_t * vertices, size_t count,
   size_t ** cells, int * num_cells_per_vertex) {
 
-  if (interp_grid->num_src_fields != 1)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_aux_grid_cells_src): "
-      "invalid number of source fields", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->num_src_fields == 1,
+    "ERROR(yac_interp_grid_get_aux_grid_cells_src): "
+    "invalid number of source fields")
 
   yac_dist_grid_pair_get_aux_grid_cells(
     interp_grid->grid_pair, interp_grid->src_grid_id, vertices, count,
@@ -536,10 +525,9 @@ void yac_interp_grid_get_aux_grid_src(
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
   int ** num_cells_per_vertex) {
 
-  if (interp_grid->num_src_fields != 1)
-    yac_internal_abort_message(
-      "ERROR(yac_interp_grid_get_aux_grid_src): "
-      "invalid number of source fields", __FILE__, __LINE__);
+  YAC_ASSERT(
+    interp_grid->num_src_fields == 1,
+    "ERROR(yac_interp_grid_get_aux_grid_src): invalid number of source fields")
 
   yac_dist_grid_pair_get_aux_grid(
     interp_grid->grid_pair, interp_grid->src_grid_id, cells, count,

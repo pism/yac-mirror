@@ -450,9 +450,9 @@ void yac_group_comm_split(
   MPI_Comm comm = group_comm.comm;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
-  if ((split_rank < 0) || (split_rank >= group_comm.size))
-    yac_internal_abort_message(
-      "ERROR(yac_group_comm_split): invalid split rank", __FILE__, __LINE__);
+  YAC_ASSERT(
+    (split_rank >= 0) && (split_rank < group_comm.size),
+    "ERROR(yac_group_comm_split): invalid split rank")
 
   int start[2] = {group_comm.start, group_comm.start + split_rank};
   int size[2] = {split_rank, group_comm.size - split_rank};
@@ -581,12 +581,12 @@ void yac_mpi_init(MPI_Comm comm) {
     }
   } else {
 
-    if (yaxt_initialised_by_yac)
-      yac_internal_abort_message(
-        "ERROR(yac_mpi_init): YAXT was initialised by YAC. \n"
-        "In case there are multiple instances of YAC in parallel, the user has "
-        "to initialise YAXT such that it is available on all processes that "
-        "use YAC.", __FILE__, __LINE__);
+    YAC_ASSERT(
+      !yaxt_initialised_by_yac,
+      "ERROR(yac_mpi_init): YAXT was initialised by YAC. \n"
+      "In case there are multiple instances of YAC in parallel, the user has "
+      "to initialise YAXT such that it is available on all processes that "
+      "use YAC.")
   }
   init_count++;
 }
@@ -594,10 +594,8 @@ void yac_mpi_init(MPI_Comm comm) {
 void yac_mpi_cleanup() {
 
   if (init_count == 1) {
-    if (comm_buffer_in_use)
-      yac_internal_abort_message(
-        "ERROR(yac_mpi_finalize): comm_buffer still in use\n",
-        __FILE__, __LINE__);
+    YAC_ASSERT(
+      !comm_buffer_in_use, "ERROR(yac_mpi_finalize): comm_buffer still in use")
     free(comm_buffer);
     comm_buffer = NULL;
     comm_buffer_array_size = 0;

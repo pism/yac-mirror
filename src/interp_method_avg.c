@@ -166,18 +166,16 @@ static size_t do_search_avg (struct interp_method * method,
   struct interp_method_avg * method_avg = (struct interp_method_avg *)method;
   func_compute_weights compute_weights = method_avg->compute_weights;
 
-  if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
-    yac_internal_abort_message(
-      "ERROR(do_search_avg): invalid number of source fields",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_avg): invalid number of source fields")
 
   enum yac_location src_field_location =
     yac_interp_grid_get_src_field_location(interp_grid, 0);
 
-  if ((src_field_location != CORNER) && (src_field_location != CELL))
-    yac_internal_abort_message(
-      "ERROR(do_search_avg): unsupported source field location type",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    (src_field_location == CORNER) || (src_field_location == CELL),
+    "ERROR(do_search_avg): unsupported source field location type")
 
   // get coordinates of target points
   coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -564,7 +562,7 @@ static void compute_barycentric_coords(
   const_coordinate_pointer grid_coords) {
 
   double A[3][3];
-  lapack_int n = 3, nrhs = 1, lda = n, ldx = n, ipiv[3], info;
+  lapack_int n = 3, nrhs = 1, lda = n, ldx = n, ipiv[3];
   for (int i = 0; i < 3; ++i)
     memcpy(A[i], grid_coords[triangle_indices[i]], sizeof(*grid_coords));
 
@@ -574,11 +572,11 @@ static void compute_barycentric_coords(
   // where: A is the matrix consisting of the vertex coordinates of the three
   // corners of the triangle
   // we compute b by solving this linear system using LAPACK
-  if (0 < (info = LAPACKE_dgesv(LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
-                                ipiv, barycentric_coords, ldx)))
-    yac_internal_abort_message(
-      "ERROR: internal error (could not solve linear 3x3 system)\n",
-      __FILE__, __LINE__);
+  YAC_ASSERT(
+    !LAPACKE_dgesv(
+      LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
+      ipiv, barycentric_coords, ldx),
+    "ERROR: internal error (could not solve linear 3x3 system)")
 }
 
 static void get_cell_lon_lat_bounds(
@@ -742,11 +740,11 @@ static int compute_weights_bary_yes(
 
     return 1;
 
-  } else if (cell_type != GREAT_CIRCLE_CELL)
-    yac_internal_abort_message(
+  } else
+    YAC_ASSERT(
+      cell_type == GREAT_CIRCLE_CELL,
       "ERROR(compute_weights_bary_yes): barycentric coordinates "
-      "are only supported for great circle edge cells and lon lat cells",
-      __FILE__, __LINE__);
+      "are only supported for great circle edge cells and lon lat cells")
 
   size_t corner_indices[num_vertices];
   size_t triangle_indices[num_vertices-2][3];
@@ -832,11 +830,11 @@ static int compute_weights_bary_no(
 
     return 1;
 
-  } else if (cell_type != GREAT_CIRCLE_CELL)
-    yac_internal_abort_message(
+  } else
+    YAC_ASSERT(
+      cell_type == GREAT_CIRCLE_CELL,
       "ERROR(compute_weights_bary_yes): barycentric coordinates "
-      "are only supported for great circle edge cells and lon lat cells",
-      __FILE__, __LINE__);
+      "are only supported for great circle edge cells and lon lat cells")
 
   size_t corner_indices[num_vertices];
   size_t triangle_indices[num_vertices-2][3];
@@ -899,21 +897,18 @@ static int compute_weights_bary_no(
 static func_compute_weights select_compute_weight_routine(
   enum yac_interp_avg_weight_type weight_type, int partial_coverage) {
 
+  YAC_ASSERT(
+    (weight_type == AVG) || (weight_type == DIST) || (weight_type == BARY),
+    "ERROR(select_compute_weight_routine): invalid weight type")
+
   switch(weight_type) {
     case(AVG):
-      if (partial_coverage) return compute_weights_avg_yes;
-      else                  return compute_weights_avg_no;
+      return (partial_coverage)?compute_weights_avg_yes:compute_weights_avg_no;
     case(DIST):
-      if (partial_coverage) return compute_weights_dist_yes;
-      else                  return compute_weights_dist_no;
+      return (partial_coverage)?compute_weights_dist_yes:compute_weights_dist_no;
     case(BARY):
-      if (partial_coverage) return compute_weights_bary_yes;
-      else                  return compute_weights_bary_no;
     default:
-      yac_internal_abort_message(
-        "ERROR(select_compute_weight_routine): invalid weight type",
-        __FILE__, __LINE__);
-      return NULL;
+      return (partial_coverage)?compute_weights_bary_yes:compute_weights_bary_no;
   };
 }
 
