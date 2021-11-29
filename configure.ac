@@ -74,7 +74,14 @@ AC_ARG_ENABLE([lib-only],
   [AC_HELP_STRING([--enable-lib-only],
      [omit building examples and utility programs @<:@default=no@:>@])], [],
   [enable_lib_only=no])
-AM_CONDITIONAL([ENABLE_LIB_ONLY],[test x"$enable_lib_only" = xyes])
+AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
+
+AC_ARG_ENABLE([concurrent-mpi-tests],
+  [AC_HELP_STRING([--enable-concurrent-mpi-tests],
+     [allow for simultaneous runs of MPI tests @<:@default:=no@:>@])], [],
+  [enable_concurrent_mpi_tests=no])
+AM_CONDITIONAL([ENABLE_CONCURRENT_MPI_TESTS],
+  [test x"$enable_concurrent_mpi_tests" = xyes])
 
 dnl Variables for pkg-config file generation:
 AC_SUBST([YAC_PKGCONF_CLIBS], [''])

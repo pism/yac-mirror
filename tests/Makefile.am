@@ -154,6 +154,7 @@ XFAIL_TESTS =                   \
         $(xfail_test_PROGRAMS_) \
         $(xfail_test_SCRIPTS_)
 
+if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests ony by one:
 test_def_comps.log: test_component_config.log
 test_def_datetime.log: test_def_comps.log
@@ -192,6 +193,7 @@ test_read_icon_parallel.log: test_interpolation_parallel5.log
 test_redirstdout.log: test_read_icon_parallel.log
 test_restart.log: test_redirstdout.log
 test_restart2.log: test_restart.log
+endif
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 	$(MPI_CFLAGS) \
