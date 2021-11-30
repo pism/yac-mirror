@@ -220,18 +220,17 @@ AC_CHECK_HEADER([yaxt.h],
   [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
-
 AC_LANG_PUSH([Fortran])
 ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC"], [-L])
 
+yac_save_FCFLAGS=$FCFLAGS
 YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
 FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
 ACX_FC_MODULE_CHECK([YAXT],
   [ACX_LANG_LIB_SEARCH([YAXT_FCLIBS], [xt_initialized],
      [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args],
         [-lyaxt], [-lyaxt -lyaxt_c])],
-     [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
-      LIBS="$YAXT_FCLIBS $LIBS"],
+     [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED],
      [AC_MSG_FAILURE([cannot link to YAXT Fortran library])],
      [AC_LANG_PROGRAM([],
 dnl Note that the following test must check for a function implemented in the
@@ -242,9 +241,8 @@ dnl available via C bindings:
       print *, XT_INITIALIZED()
       call XT_FINALIZE()]])])],
   [AC_MSG_FAILURE([YAXT Fortran module is not available])])
-FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
+FCFLAGS=$yac_save_FCFLAGS
 AC_LANG_POP([Fortran])
-
 
 dnl Checks for NetCDF library.
 
