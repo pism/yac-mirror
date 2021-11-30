@@ -94,6 +94,8 @@ MODULE mo_dummy_coupling3
 
   END TYPE comp_pair_yac_info
 
+  PUBLIC
+
 END MODULE mo_dummy_coupling3
 
 !
