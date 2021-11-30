@@ -122,7 +122,6 @@ check_PROGRAMS +=                             \
         test_instance_parallel1.x             \
         test_dummy_coupling2_c.x              \
         test_dummy_coupling3_c.x              \
-        test_dummy_coupling3.x                \
         test_interpolation_parallel3.x        \
         test_interpolation_parallel4.x        \
         test_interpolation_parallel5.x        \
@@ -141,6 +140,11 @@ check_PROGRAMS +=                             \
         test_interp_weights_parallel.x        \
         test_interp_method_conserv_parallel.x \
         test_interp_method_creep_parallel.x
+
+if TEST_YAXT_FC
+check_PROGRAMS +=              \
+        test_dummy_coupling3.x
+endif
 endif
 endif
 
@@ -215,7 +219,13 @@ LDADD_COMMON = $(top_builddir)/src/libyac.a \
 	$(XML2_CLIBS) \
 	$(NETCDF_CLIBS)
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS)
-FCLDADD = $(LDADD_COMMON) $(YAXT_FCLIBS) $(MPI_FCLIBS)
+FCLDADD = $(LDADD_COMMON)
+if TEST_YAXT_FC
+FCLDADD += $(YAXT_FCLIBS)
+else
+FCLDADD += $(YAXT_CLIBS)
+endif
+FCLDADD += $(MPI_FCLIBS)
 
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
