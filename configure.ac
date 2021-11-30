@@ -511,7 +511,7 @@ AM_CONDITIONAL([EXTERNAL_LAPACK], [test x"$with_external_lapack" != xno])
 dnl Extract all paths provided with -L flag and prepend them to the
 dnl LD_LIBRARY_PATH (or its analogue) environment variable when running tests
 dnl (see Automake docs for the description of the TESTS_ENVIRONMENT variable):
-AC_SUBST([AM_TESTS_ENVIRONMENT], [''])
+AC_SUBST([SHLIB_ENVIRONMENT], [''])
 AS_CASE([$host_os],
   [darwin*],
   [dnl
@@ -533,7 +533,7 @@ dnl      see https://trac.macports.org/ticket/57821).
    done
    AS_IF([test -n "$yac_libdirs"],
      [ACX_SHLIB_PATH_VAR
-      AS_VAR_SET([AM_TESTS_ENVIRONMENT],
+      AS_VAR_SET([SHLIB_ENVIRONMENT],
         ["$acx_cv_shlib_path_var=dnl
 \"$yac_libdirs:\$\$$acx_cv_shlib_path_var\"; export $acx_cv_shlib_path_var;"])])])
 

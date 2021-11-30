@@ -1,3 +1,5 @@
+AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT)
+
 TEST_EXTENSIONS = .x .sh
 
 test_PROGRAMS_ =                                    \
