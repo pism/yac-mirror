@@ -1,6 +1,10 @@
 /**
  * \page version_info Condensed release information
 
+\section version_241 Version 2.4.1
+
+- some change to configure to avoid issues caused by ICON build process
+
 \section version_240 Version 2.4.0
 
 - rework of internal handling of coupling configurations
