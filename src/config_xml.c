@@ -111,6 +111,8 @@ static char const * get_node_attribute_str(
 static size_t get_number_of_elements_of_name(
   xmlNodePtr parent_node, const char * name) {
 
+  if (parent_node == NULL) return 0;
+
   xmlNodePtr child = parent_node->children;
   int n = 0;
   while (child) {
@@ -350,9 +352,10 @@ static void get_components(
         xmalloc(num_component_transients * sizeof(**transient_grid_ref_ids));
       struct yac_couple_config_component_transient * component_transients =
         xmalloc(num_component_transients * sizeof(*component_transients));
-      get_component_transients(
-        transient_grid_refs_node, num_transients, transients,
-        num_grids, grids, *transient_grid_ref_ids, component_transients);
+      if (num_component_transients > 0)
+        get_component_transients(
+          transient_grid_refs_node, num_transients, transients,
+          num_grids, grids, *transient_grid_ref_ids, component_transients);
 
       xmlNodePtr name_node = get_node_by_name(component_node, "name");
 
