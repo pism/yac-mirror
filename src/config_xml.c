@@ -111,7 +111,7 @@ static char const * get_node_attribute_str(
 static size_t get_number_of_elements_of_name(
   xmlNodePtr parent_node, const char * name) {
 
-  if (parent_node == NULL) return 0;
+  YAC_ASSERT(parent_node != NULL, "ERROR xml parent node is NULL");
 
   xmlNodePtr child = parent_node->children;
   int n = 0;
@@ -123,49 +123,38 @@ static size_t get_number_of_elements_of_name(
 }
 
 static xmlNodePtr get_node_by_name(
-  xmlNodePtr parent_node, const char * node_name) {
+  xmlNodePtr parent_node, const char * node_name, int child_is_optional) {
+
+  YAC_ASSERT(parent_node != NULL, "ERROR xml parent node is NULL");
 
   xmlNodePtr node = parent_node->children;
   while (node) {
-    if (!xmlStrcmp(node->name, (const xmlChar *) node_name)) return node;
+    if (!xmlStrcmp(node->name, (const xmlChar *) node_name)) break;
     node = node->next;
   }
-  return NULL;
-}
-
-static char const * dup_node_content(xmlNodePtr node, char const * node_name) {
 
   YAC_ASSERT_F(
-    node != NULL, "ERROR xml node \"%s\" is not available\n", node_name)
+    (node != NULL) || child_is_optional,
+    "ERROR xml node \"%s\" is not available", node_name);
 
-  if (node->children->content == NULL) return NULL;
-
-  return strdup((char const*)node->children->content);
+  return node;
 }
 
 static const char * get_date(xmlNodePtr dates_node, char const * node_name) {
 
-  char const * date_str =
-    dup_node_content(
-      get_node_by_name(dates_node, node_name), node_name);
+  xmlNodePtr date_node = get_node_by_name(dates_node, node_name, 0);
+  char const * date_node_content_str =
+    (char const*)date_node->children->content;
 
-  if (date_str == NULL) return NULL;
+  if (date_node_content_str == NULL) return NULL;
+
+  char const * date_str = strdup(date_node_content_str);
 
   YAC_ASSERT_F(
     strlen(date_str) < MAX_CALENDAR_STR_LEN,
-    "ERROR \"%s\" string is too long", node_name)
+    "ERROR \"%s\" string is too long", date_str)
 
   return date_str;
-}
-
-static const char * get_start_date(xmlNodePtr dates_node) {
-
-  return get_date(dates_node, "start_date");
-}
-
-static const char * get_end_date(xmlNodePtr dates_node) {
-
-  return get_date(dates_node, "end_date");
 }
 
 static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
@@ -198,7 +187,7 @@ static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
 static enum yac_time_unit_type get_timestep_unit(xmlNodePtr coupling) {
 
   xmlNodePtr timestep_unit_node =
-    get_node_by_name(coupling, "timestep_unit");
+    get_node_by_name(coupling, "timestep_unit", 0);
   char * timestep_unit_str = (char *) timestep_unit_node->children->content;
 
   int timestep_unit = INT_MAX;
@@ -344,10 +333,11 @@ static void get_components(
 
       xmlNodePtr component_node = children;
       xmlNodePtr transient_grid_refs_node =
-        get_node_by_name(component_node, "transient_grid_refs");
+        get_node_by_name(component_node, "transient_grid_refs", 1);
       size_t num_component_transients =
-        get_number_of_elements_of_name(
-          transient_grid_refs_node, "transient_grid_ref");
+        (transient_grid_refs_node != NULL)?
+          get_number_of_elements_of_name(
+            transient_grid_refs_node, "transient_grid_ref"):0;
       *transient_grid_ref_ids =
         xmalloc(num_component_transients * sizeof(**transient_grid_ref_ids));
       struct yac_couple_config_component_transient * component_transients =
@@ -357,7 +347,7 @@ static void get_components(
           transient_grid_refs_node, num_transients, transients,
           num_grids, grids, *transient_grid_ref_ids, component_transients);
 
-      xmlNodePtr name_node = get_node_by_name(component_node, "name");
+      xmlNodePtr name_node = get_node_by_name(component_node, "name", 0);
 
       components->component_transients = component_transients;
       components->num_component_transients = num_component_transients;
@@ -874,7 +864,7 @@ static void get_transient_couples(
         "list of transients")
 
       xmlNodePtr source_node =
-        get_node_by_name(transient_couple_node, "source");
+        get_node_by_name(transient_couple_node, "source", 0);
       int source_component_ref =
         get_node_attribute_int(source_node, "component_ref", __LINE__);
       YAC_ASSERT(
@@ -896,7 +886,7 @@ static void get_transient_couples(
         "transient_grid_refs")
 
       xmlNodePtr target_node =
-        get_node_by_name(transient_couple_node, "target");
+        get_node_by_name(transient_couple_node, "target", 0);
       size_t target_component_idx =
         component_indices[(source_component_ref - 1) ^ 1];
       int target_transient_grid_ref =
@@ -912,20 +902,20 @@ static void get_transient_couples(
         "transient_grid_refs")
 
       xmlNodePtr timestep_node =
-        get_node_by_name(transient_couple_node, "timestep");
+        get_node_by_name(transient_couple_node, "timestep", 0);
       xmlNodePtr coupling_period_node =
-        get_node_by_name(timestep_node, "coupling_period");
+        get_node_by_name(timestep_node, "coupling_period", 0);
       char const * coupling_period =
         strdup((char *)coupling_period_node->children->content);
       enum yac_reduction_type coupling_period_operation =
         get_reduction_type(coupling_period_node);
 
       xmlNodePtr source_timestep_node =
-        get_node_by_name(timestep_node, "source");
+        get_node_by_name(timestep_node, "source", 0);
       char const * source_timestep =
         strdup((char *)source_timestep_node->children->content);
       xmlNodePtr source_timelag_node =
-        get_node_by_name(timestep_node, "source_timelag");
+        get_node_by_name(timestep_node, "source_timelag", 0);
       char * source_lag_value = (char*)source_timelag_node->children->content;
       YAC_ASSERT_F(
         is_numeric(source_lag_value), NUMERIC_FORMAT_STRING,
@@ -933,11 +923,11 @@ static void get_transient_couples(
       int source_lag = atoi(source_lag_value);
 
       xmlNodePtr target_timestep_node =
-        get_node_by_name(timestep_node, "target");
+        get_node_by_name(timestep_node, "target", 0);
       char const * target_timestep =
         strdup((char *)target_timestep_node->children->content);
       xmlNodePtr target_timelag_node =
-        get_node_by_name(timestep_node, "target_timelag");
+        get_node_by_name(timestep_node, "target_timelag", 0);
       char * target_lag_value = (char*)target_timelag_node->children->content;
       YAC_ASSERT_F(
         is_numeric(target_lag_value), NUMERIC_FORMAT_STRING,
@@ -945,7 +935,8 @@ static void get_transient_couples(
       int target_lag = atoi(target_lag_value);
 
       xmlNodePtr interpolation_requirements_node =
-        get_node_by_name(transient_couple_node, "interpolation_requirements");
+        get_node_by_name(
+          transient_couple_node, "interpolation_requirements", 0);
       struct yac_interp_stack_config interp_stack =
         get_interp_stack(
           interpolation_requirements_node,
@@ -959,7 +950,7 @@ static void get_transient_couples(
                 grid_idx].name);
 
       xmlNodePtr mapping_on_source_node =
-        get_node_by_name(transient_couple_node, "mapping_on_source");
+        get_node_by_name(transient_couple_node, "mapping_on_source", 1);
       int mapping_on_source =
         (mapping_on_source_node == NULL) ||
          bool_str_2_int(
@@ -967,16 +958,17 @@ static void get_transient_couples(
 
       xmlNodePtr enforce_write_weight_file_node =
         get_node_by_name(
-          transient_couple_node, "enforce_write_weight_file");
+          transient_couple_node, "enforce_write_weight_file", 1);
       int enforce_write_weight_file =
-        (enforce_write_weight_file_node == NULL)?
-          0:bool_str_2_int(
-              (char const *)(
-                enforce_write_weight_file_node->children->content));
+        (enforce_write_weight_file_node != NULL)?
+          bool_str_2_int(
+            (char const *)(
+              enforce_write_weight_file_node->children->content)):0;
 
       char const * weight_file_name =
-        (char *)xmlGetProp(
-          enforce_write_weight_file_node, (const xmlChar *)"filename");
+        (enforce_write_weight_file_node != NULL)?
+          (char *)xmlGetProp(
+            enforce_write_weight_file_node, (const xmlChar *)"filename"):NULL;
       YAC_ASSERT(
         !enforce_write_weight_file || (weight_file_name != NULL),
         "Attribute \"filename\" not found.")
@@ -1030,12 +1022,12 @@ static void get_couples(
         get_component_idx(
           num_components, components,
           get_node_attribute_int(
-            get_node_by_name(couple_node, "component1"),
+            get_node_by_name(couple_node, "component1", 0),
             "component_id", __LINE__)),
         get_component_idx(
           num_components, components,
           get_node_attribute_int(
-            get_node_by_name(couple_node, "component2"),
+            get_node_by_name(couple_node, "component2", 0),
             "component_id", __LINE__))};
 
       YAC_ASSERT(
@@ -1064,7 +1056,7 @@ static void get_couples(
 
 static int redirect_stdout(xmlNodePtr coupling) {
 
-  xmlNodePtr redirect_node = get_node_by_name(coupling, "redirect");
+  xmlNodePtr redirect_node = get_node_by_name(coupling, "redirect", 1);
 
   if (redirect_node == NULL) return 0;
 
@@ -1090,7 +1082,7 @@ static int redirect_stdout(xmlNodePtr coupling) {
 
 static calendarType get_calendar(xmlNodePtr dates_node) {
 
-  xmlNodePtr calendar_node = get_node_by_name(dates_node, "calendar");
+  xmlNodePtr calendar_node = get_node_by_name(dates_node, "calendar", 0);
   char * calendar_str = (char *) calendar_node->children->content;
   if (strcmp(calendar_str, "proleptic-gregorian") == 0) {
     return PROLEPTIC_GREGORIAN;
@@ -1131,13 +1123,13 @@ struct yac_couple_config * yac_couple_config_xml_new(
 
   struct yac_couple_config * couple_config = xmalloc(1 * sizeof(*couple_config));
 
-  xmlNodePtr dates_node = get_node_by_name(coupling_node, "dates");
-  couple_config->start_datetime = get_start_date(dates_node);
-  couple_config->end_datetime = get_end_date(dates_node);
+  xmlNodePtr dates_node = get_node_by_name(coupling_node, "dates", 0);
+  couple_config->start_datetime = get_date(dates_node, "start_date");
+  couple_config->end_datetime = get_date(dates_node, "end_date");
   couple_config->calendar = get_calendar(dates_node);
   couple_config->timestep_unit = get_timestep_unit(coupling_node);
 
-  xmlNodePtr grids_node = get_node_by_name(coupling_node, "grids");
+  xmlNodePtr grids_node = get_node_by_name(coupling_node, "grids", 0);
   size_t num_grids =
     ((couple_config->num_grids =
         get_number_of_elements_of_name(grids_node, "grid")));
@@ -1145,7 +1137,8 @@ struct yac_couple_config * yac_couple_config_xml_new(
     ((couple_config->grids = xmalloc(num_grids * sizeof(*grids))));
   get_grids(grids_node, grids);
 
-  xmlNodePtr transients_node = get_node_by_name(coupling_node, "transients");
+  xmlNodePtr transients_node =
+    get_node_by_name(coupling_node, "transients", 0);
   size_t num_transients =
     ((couple_config->num_transients =
         get_number_of_elements_of_name(transients_node, "transient")));
@@ -1154,7 +1147,8 @@ struct yac_couple_config * yac_couple_config_xml_new(
         xmalloc(num_transients * sizeof(*transients))));
   get_transients(transients_node, transients);
 
-  xmlNodePtr components_node = get_node_by_name(coupling_node, "components");
+  xmlNodePtr components_node =
+    get_node_by_name(coupling_node, "components", 0);
   size_t num_components =
     ((couple_config->num_components =
         get_number_of_elements_of_name(components_node, "component")));
@@ -1167,7 +1161,7 @@ struct yac_couple_config * yac_couple_config_xml_new(
     components_node, num_transients, transients, num_grids, grids,
     transient_grid_ref_ids, components);
 
-  xmlNodePtr couples_node = get_node_by_name(coupling_node, "couples");
+  xmlNodePtr couples_node = get_node_by_name(coupling_node, "couples", 0);
   size_t num_couples =
     ((couple_config->num_couples =
         get_number_of_elements_of_name(couples_node, "couple")));
