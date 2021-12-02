@@ -60,7 +60,7 @@ int main(void) {
   if (yac_couple_config_redirect_stdout(couple_config))
     PUT_ERR("ERROR in yac_couple_config_redirect_stdout\n");
 
-  if (yac_couple_config_get_num_components(couple_config) != 3)
+  if (yac_couple_config_get_num_components(couple_config) != 4)
     PUT_ERR("ERROR in yac_couple_config_get_num_components\n");
 
   if (!yac_couple_config_component_name_is_valid(couple_config, "ICON-O"))
@@ -68,6 +68,8 @@ int main(void) {
   if (!yac_couple_config_component_name_is_valid(couple_config, "ICON-A"))
     PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
   if (!yac_couple_config_component_name_is_valid(couple_config, "DUMMY"))
+    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
+  if (!yac_couple_config_component_name_is_valid(couple_config, "DUMMY_2"))
     PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
   if (yac_couple_config_component_name_is_valid(couple_config, "INVALID"))
     PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
@@ -78,12 +80,16 @@ int main(void) {
     PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
   if (yac_couple_config_get_component_id(couple_config, 2) != 5)
     PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
+  if (yac_couple_config_get_component_id(couple_config, 3) != 3)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
 
   if (strcmp(yac_couple_config_get_component_name(couple_config, 0), "ICON-O"))
     PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
   if (strcmp(yac_couple_config_get_component_name(couple_config, 1), "ICON-A"))
     PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
   if (strcmp(yac_couple_config_get_component_name(couple_config, 2), "DUMMY"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
+  if (strcmp(yac_couple_config_get_component_name(couple_config, 3), "DUMMY_2"))
     PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
 
   if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 1), "ICON-O"))
@@ -92,12 +98,16 @@ int main(void) {
     PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
   if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 5), "DUMMY"))
     PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
+  if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 3), "DUMMY_2"))
+    PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
 
   if (yac_couple_config_get_component_id_by_name(couple_config, "ICON-O") != 1)
     PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
   if (yac_couple_config_get_component_id_by_name(couple_config, "ICON-A") != 2)
     PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
   if (yac_couple_config_get_component_id_by_name(couple_config, "DUMMY") != 5)
+    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
+  if (yac_couple_config_get_component_id_by_name(couple_config, "DUMMY_2") != 3)
     PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
 
   if (yac_couple_config_get_grid_id_by_name(couple_config, "grid1") != 1)

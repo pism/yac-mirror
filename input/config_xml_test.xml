@@ -44,6 +44,11 @@
                                 <transient_grid_ref id="4" transient_ref="9" grid_ref="4" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
+                <component id="3">
+                        <name>DUMMY_2</name>
+                        <model>...</model>
+                        <simulated>...</simulated>
+                </component>
         </components>
 
         <transients>
