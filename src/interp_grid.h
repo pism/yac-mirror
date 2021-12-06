@@ -462,27 +462,6 @@ void yac_interp_grid_get_tgt_cell_neighbours(
   size_t * neighbours);
 
 /**
- * returns for each selected source vertex the list of all source cells
- * surrounding this vertex
- * @param[in]  interp_grid          interpolation grid
- * @param[in]  vertices             local ids of selected source vertices
- * @param[in]  count                number of entries in vertices
- * @param[out] cells                list of result cells for the selected
- *                                  vertices
- * @param[out] num_cells_per_vertex number of cells per selected vertex
- * @remark the result cells for a vertex are sorted in clock- or counter
- *         clockwise order
- * @remark in case a vertex is not fully surrounded by unmasked cells,
- *         the respective entry in num_cells_per_vertex is 0
- * @remark the user is responsible to free the memory returned through cells
- * @remark the user has to ensure that the array associated to
- *         num_vertices_per_cell is big enough to hold enough elements
- */
-void yac_interp_grid_get_aux_grid_cells_src(
-  struct interp_grid * interp_grid, size_t * vertices, size_t count,
-  size_t ** cells, int * num_cells_per_vertex);
-
-/**
  * generates for all vertices of the source grid the list of all cells
  * surrounding the vertices\n
  * vertices not belonging to the selected cells will have a zero entry in

@@ -401,32 +401,6 @@ void yac_dist_grid_global_to_local(
   yac_int * global_ids, size_t count, size_t * local_ids);
 
 /**
- * returns for each selected vertex the list of all cells surrounding
- * this vertex
- * @param[in]  grid_pair            distributed grid pair
- * @param[in]  grid_id              grid id of the grid on which this
- *                                  routine is supposed to work on
- * @param[in]  vertices             local ids of selected vertices
- * @param[in]  count                number of entries in vertices
- * @param[out] cells                list of result cells for the selected
- *                                  vertices
- * @param[out] num_cells_per_vertex number of cells per selected vertex
- * @param[in]  field                if the provided field contains a mask for
- *                                  cells, it will be used
- * @remark the result cells for a vertex are sorted in clock- or counter
- *         clockwise order
- * @remark in case a vertex is not fully surrounded by unmasked cells,
- *         the respective entry in num_cells_per_vertex is 0
- * @remark the user is responsible to free the memory returned through cells
- * @remark the user has to ensure that the array associated to
- *         num_vertices_per_cell is big enough to hold enough elements
- */
-void yac_dist_grid_pair_get_aux_grid_cells(
-  struct dist_grid_pair * grid_pair, int grid_id,
-  size_t * vertices, size_t count, size_t ** cells,
-  int * num_cells_per_vertex, struct interp_field field);
-
-/**
  * generates for all vertices of the grid the list of all cells
  * surrounding the vertices\n
  * vertices not belonging to the selected cells will have a zero entry in

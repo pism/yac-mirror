@@ -506,20 +506,6 @@ void yac_interp_grid_get_tgt_cell_neighbours(
     neighbours);
 }
 
-void yac_interp_grid_get_aux_grid_cells_src(
-  struct interp_grid * interp_grid, size_t * vertices, size_t count,
-  size_t ** cells, int * num_cells_per_vertex) {
-
-  YAC_ASSERT(
-    interp_grid->num_src_fields == 1,
-    "ERROR(yac_interp_grid_get_aux_grid_cells_src): "
-    "invalid number of source fields")
-
-  yac_dist_grid_pair_get_aux_grid_cells(
-    interp_grid->grid_pair, interp_grid->src_grid_id, vertices, count,
-    cells, num_cells_per_vertex, interp_grid->src_fields[0]);
-}
-
 void yac_interp_grid_get_aux_grid_src(
   struct interp_grid * interp_grid, size_t * cells, size_t count,
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
