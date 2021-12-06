@@ -240,6 +240,20 @@ int main(void) {
       size_t num_cells[2][2] = {{4,3},{3,2}};
       size_t local_start[4][2] = {{0,0},{2,0},{0,0},{2,0}};
       size_t local_count[4][2] = {{2,3},{2,3},{2,2},{1,2}};
+      int core_vertex_mask[2][20] = {{0,0,0,0,0,
+                                      0,1,1,1,0,
+                                      0,1,1,1,0,
+                                      0,0,0,0,0},
+                                     {0,0,0,0,
+                                      0,1,1,0,
+                                      0,0,0,0}};
+      int core_edge_mask[2][31] = {{0,0,0,1,0,1,0,1,0,
+                                    1,0,1,1,1,1,1,1,0,
+                                    1,0,1,1,1,1,1,1,0,
+                                    0,0,0,0},
+                                    {0,0,0,1,0,1,0,
+                                     1,0,1,1,1,1,0,
+                                     0,0,0}};
       int with_halo = 0;
       for (int i = 0; i < 2; ++i){
         for (int j = 0; j < 5; ++j) coordinates_x[i][j] *= YAC_RAD;
@@ -250,6 +264,12 @@ int main(void) {
         yac_generate_basic_grid_data_reg2d(
           coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
           local_start[comm_rank], local_count[comm_rank], with_halo);
+      for (size_t i = 0; i < grid_data.num_vertices; ++i)
+        grid_data.core_vertex_mask[i] =
+          core_vertex_mask[is_tgt][grid_data.vertex_ids[i]];
+      for (size_t i = 0; i < grid_data.num_edges; ++i)
+        grid_data.core_edge_mask[i] =
+          core_edge_mask[is_tgt][grid_data.edge_ids[i]];
       struct yac_basic_grid * grid =
         yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 

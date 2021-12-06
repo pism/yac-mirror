@@ -433,6 +433,8 @@ static void lookup_remote_points(
 
   struct remote_point * local_remote_points = local_remote_data->data;
   size_t local_count = local_remote_data->count;
+  static struct remote_point_infos dummy_data =
+    {.count = 0, .data.single = {.rank = INT_MAX, .orig_pos = UINT64_MAX}};
 
   for (size_t j = 0; j < request_count; ++j) reorder_buffer[j] = j;
 
@@ -444,10 +446,9 @@ static void lookup_remote_points(
     yac_int curr_id = requested_ids[i];
     while ((j < local_count) && (curr_id > local_remote_points[j].global_id))
       ++j;
-    YAC_ASSERT(
-      (j < local_count) && (curr_id == local_remote_points[j].global_id),
-      "ERROR(lookup_remote_points): id not found")
-    results[reorder_buffer[i]] = &(local_remote_points[j].data);
+    results[reorder_buffer[i]] =
+      ((j < local_count) && (curr_id == local_remote_points[j].global_id))?
+        &(local_remote_points[j].data):&dummy_data;
   }
 }
 
@@ -514,16 +515,21 @@ static void yac_remote_point_infos_unpack(
 
   infos->count = count;
 
-  struct remote_point_info * point_infos;
-  if (count == 1)
-    point_infos = &(infos->data.single);
-  else
-    point_infos =
-      (infos->data.multi = xmalloc((size_t)count * sizeof(*point_infos)));
+  if (count > 0) {
+    struct remote_point_info * point_infos;
+    if (count == 1)
+      point_infos = &(infos->data.single);
+    else
+      point_infos =
+        (infos->data.multi = xmalloc((size_t)count * sizeof(*point_infos)));
 
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, point_infos, count,
-               point_info_dt, comm), comm);
+    yac_mpi_call(
+      MPI_Unpack(buffer, buffer_size, position, point_infos, count,
+                 point_info_dt, comm), comm);
+  } else {
+    infos->data.single.rank = INT_MAX;
+    infos->data.single.orig_pos = UINT64_MAX;
+  }
 }
 
 static void yac_remote_point_infos_unpack_info_buffer(
