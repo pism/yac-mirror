@@ -87,11 +87,6 @@ int main (void) {
       generate_cell_deg((double[4]){0.5, 0.0, -0.5, 0.0},
                         (double[4]){0.0, 0.5, 0.0, -0.5}, gc_edges, 4);
 
-    area = yac_cell_area ( Quad );
-#ifdef VERBOSE
-    printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -147,11 +142,6 @@ int main (void) {
       generate_cell_deg((double[4]){-0.5, 0.5, 0.5, -0.5},
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, gc_edges, 4);
 
-    area = yac_cell_area ( Quad );
-#ifdef VERBOSE
-    printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -182,11 +172,6 @@ int main (void) {
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
-    area = yac_cell_area ( Tri );
-#ifdef VERBOSE
-    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
     area = yac_pole_area ( Tri );
 #ifdef VERBOSE
     printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -207,11 +192,6 @@ int main (void) {
                         (double[3]){-60.0, -60.0, -90.0}, gc_edges, 3);
 
     area = yac_triangle_area ( Tri );
-#ifdef VERBOSE
-    printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
-    area = yac_cell_area ( Tri );
 #ifdef VERBOSE
     printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
@@ -248,11 +228,6 @@ int main (void) {
       generate_cell_deg((double[4]){0.0, 90.0, -180.0, -90.0},
                         (double[4]){89.5, 89.5, 89.5, 89.5}, gc_edges, 4);
 
-    area = yac_cell_area ( Quad );
-#ifdef VERBOSE
-    printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole   area of quad     over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -271,11 +246,6 @@ int main (void) {
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){60.0, 60.0, 90.0, 90.0}, gc_edges, 4);
 
-    area = yac_cell_area ( Quad );
-#ifdef VERBOSE
-    printf ( "ICON     area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -293,9 +263,6 @@ int main (void) {
     struct grid_cell Quad =
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){-90.0, -90.0, -60.0, -60.0}, gc_edges, 4);
-
-    /* would deliver NaN
-       area = cell_area ( Quad ); */
 
 #ifdef VERBOSE
     printf ( "ICON     area of quad   near South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -319,11 +286,6 @@ int main (void) {
       generate_cell_deg((double[5]){-180.0, -150.0, 0.0, -150.0, -180.0},
                         (double[5]){60.0, 60.0, 90.0, 90.0, 90.0}, gc_edges, 5);
 
-    area = yac_cell_area ( Quin );
-#ifdef VERBOSE
-    printf ( "ICON     area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
-
     area = yac_pole_area ( Quin );
 #ifdef VERBOSE
     printf ( "pole     area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
@@ -335,6 +297,34 @@ int main (void) {
 #endif
 
     yac_free_grid_cell(&Quin);
+  }
+
+  {
+    /* Triangle that contains an edge of length zero */
+
+    struct grid_cell Tri =
+      generate_cell_deg((double[3]){-0.5,  0.5, -0.5},
+                        (double[3]){-0.5, -0.5, -0.5}, gc_edges, 3);
+
+    area = yac_triangle_area ( Tri );
+#ifdef VERBOSE
+    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
+#endif
+
+    area = yac_pole_area ( Tri );
+#ifdef VERBOSE
+    printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
+#endif
+
+    area = yac_huiliers_area ( Tri );
+#ifdef VERBOSE
+    printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
+#endif
+
+    if ((area < 0.0) || (area > 1e-9))
+      PUT_ERR("ERROR in yac_huiliers_area for zero size triangle");
+
+    yac_free_grid_cell(&Tri);
   }
 
   {
