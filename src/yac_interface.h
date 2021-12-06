@@ -1637,6 +1637,15 @@ void yac_add_interp_stack_config_check(
 void yac_add_interp_stack_config_creep(
   int interp_stack_config_id, int creep_distance);
 
+/** adds user callback interpolation to the buttom of a interpolation stack
+     @param[in] interp_stack_config_id   interpolation stack
+     @param[in] func_compute_weights_key key provided to
+                                         \ref yac_add_compute_weights_callback
+                                         for a compute_weights callback routine
+*/
+void yac_add_interp_stack_config_user_callback(
+  int interp_stack_config_id, char * func_compute_weights_key);
+
 /** method signature for weight compuation function used by
     \ref interp_method_callback
 

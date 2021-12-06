@@ -2677,6 +2677,17 @@ void yac_add_interp_stack_config_creep(
   yac_interp_stack_config_add_creep(interp_stack_config, creep_distance);
 }
 
+void yac_add_interp_stack_config_user_callback(
+  int interp_stack_config_id, char * func_compute_weights_key) {
+
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_unique_id_to_pointer(
+      interp_stack_config_id, "interp_stack_config_id");
+
+  yac_interp_stack_config_add_user_callback(
+    interp_stack_config, func_compute_weights_key);
+}
+
 /* ---------------------------------------------------------------------- */
 
 void yac_add_compute_weights_callback(

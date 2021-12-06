@@ -73,6 +73,7 @@ Definition
 - \ref yac_cdef_field
 - \ref yac_cdef_mask
 - \ref yac_cdef_field_mask
+- \ref yac_add_compute_weights_callback
 
 End of definition and search
 
