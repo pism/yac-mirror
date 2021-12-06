@@ -74,10 +74,8 @@ double yac_triangle_area ( struct grid_cell cell ) {
   double * triangle[3];
   double u01[3], u12[3], u20[3];
 
-  if ( cell.num_corners != 3 ) {
-    printf ("Only for triangles!\n");
-    return -1;
-  }
+  YAC_ASSERT(
+    cell.num_corners == 3, "ERROR(yac_triangle_area): cell is not a triangle")
 
   triangle[0] = cell.coordinates_xyz[0];
   triangle[1] = cell.coordinates_xyz[1];
@@ -422,6 +420,12 @@ double yac_pole_area(struct grid_cell cell) {
       continue;
     }
 
+    YAC_ASSERT(
+      (cell.edge_type[i] == GREAT_CIRCLE) ||
+      (cell.edge_type[i] == LON_CIRCLE) ||
+      (cell.edge_type[i] == LAT_CIRCLE),
+      "ERROR: unsupported edge type")
+
     if (cell.edge_type[i] == GREAT_CIRCLE || cell.edge_type[i] == LON_CIRCLE) {
 
       double * a;
@@ -441,7 +445,7 @@ double yac_pole_area(struct grid_cell cell) {
       if (edge_direction > 0) area -= tmp_area;
       else                    area += tmp_area;
 
-    } else if (cell.edge_type[i] == LAT_CIRCLE) {
+    } else {
 
       // the area of a sphere cap is:
       // A = 2 * PI * r * h (where r == 1 and h == 1 - cos(d_lat))
@@ -461,9 +465,6 @@ double yac_pole_area(struct grid_cell cell) {
 
       area += d_lon * h;
 
-    } else {
-
-      YAC_ABORT("ERROR: unsupported edge type")
     }
   }
   // return fabs(area) * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
