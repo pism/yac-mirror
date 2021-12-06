@@ -55,6 +55,25 @@
 #include "test_common.h"
 
 static int compare_area(double a, double b);
+static void tri_barycenter_(
+  double u[3], double v[3], double w[3], double * barycenter) {
+
+  barycenter[0] = (u[0] + v[0] + w[0]);
+  barycenter[1] = (u[1] + v[1] + w[1]);
+  barycenter[2] = (u[2] + v[2] + w[2]);
+  normalise_vector(barycenter);
+}
+static void tri_barycenter(
+  struct grid_cell tri, double * barycenter) {
+
+  YAC_ASSERT(
+    tri.num_corners == 3, "ERROR(tri_barycenter): cell is not a triangle")
+
+  tri_barycenter_(tri.coordinates_xyz[0],
+                  tri.coordinates_xyz[1],
+                  tri.coordinates_xyz[2],
+                  barycenter);
+}
 
 int main (void) {
 
@@ -78,6 +97,8 @@ int main (void) {
   size_t nSourceCells = 4;
 
   enum yac_edge_type gc_edges[] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                   GREAT_CIRCLE, GREAT_CIRCLE,
+                                   GREAT_CIRCLE, GREAT_CIRCLE,
                                    GREAT_CIRCLE, GREAT_CIRCLE};
   enum yac_edge_type latlon_edges[4] = {LAT_CIRCLE, LON_CIRCLE,
                                         LAT_CIRCLE, LON_CIRCLE};
@@ -1026,6 +1047,144 @@ int main (void) {
 
     if ( compare_area(ref_area, area_sum) )
       PUT_ERR("test 18.) error in partial area computation\n");
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 19.) ----------- \n");
+#endif
+  { // test the barycenter returned by yac_compute_concave_overlap_info for a
+    // target cell with more than 4 edges
+    TargetCell =
+      generate_cell_deg((double[]){-0.5,  0.5, 0.75, 0.5, -0.5, -0.75},
+                        (double[]){-0.5, -0.5, 0.0 , 0.5,  0.5,  0.0},
+                        gc_edges, 6);
+
+    SourceCell[0] =
+      generate_cell_deg((double[]){0.3, -0.3,  0.0},
+                        (double[]){0.3,  0.3, -0.3}, gc_edges, 3);
+    SourceCell[1] =
+      generate_cell_deg((double[]){-0.4,  0.4, 0.4, -0.4},
+                        (double[]){-0.4, -0.4, 0.4,  0.4}, latlon_edges, 4);
+    SourceCell[2] =
+      generate_cell_deg((double[]){-0.6,  0.6, 0.8, 0.6, -0.6, -0.8},
+                        (double[]){-0.6, -0.6, 0.0, 0.6,  0.6,  0.0},
+                        gc_edges, 6);
+
+    double ref_barycenter[3][3];
+    double ref_area[3];
+    tri_barycenter(SourceCell[0], ref_barycenter[0]);
+    LLtoXYZ(0, 0, ref_barycenter[1]);
+    LLtoXYZ(0, 0, ref_barycenter[2]);
+    ref_area[0] = yac_huiliers_area(SourceCell[0]);
+    ref_area[1] = yac_huiliers_area(SourceCell[1]);
+    ref_area[2] = yac_huiliers_area(TargetCell);
+
+    double overlap_areas[3];
+    double overlap_barycenters[3][3];
+    double target_cell_center[3];
+    LLtoXYZ(0, 0, target_cell_center);
+    yac_compute_concave_overlap_info(
+      3, SourceCell, TargetCell, target_cell_center,
+      overlap_areas, &overlap_barycenters[0]);
+
+    for (int i = 0; i < 3; ++i) {
+      if (compare_area(ref_area[i], overlap_areas[i]))
+        PUT_ERR("test 19.) error in yac_compute_concave_overlap_info");
+      if(get_vector_angle(ref_barycenter[i], overlap_barycenters[i]) > 1e-6)
+        PUT_ERR("test 19.) error in yac_compute_concave_overlap_info");
+    }
+
+    for (size_t n = 0; n < 3; ++n) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 20.) ----------- \n");
+#endif
+  { // test the barycenter returned by yac_compute_concave_overlap_info for a
+    // triangle target cell
+    TargetCell =
+      generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+                        (double[]){-0.5, 0.5,  0.5}, gc_edges, 3);
+
+    SourceCell[0] =
+      generate_cell_deg((double[]){-0.6, 0.7, -0.6},
+                        (double[]){-0.7, 0.6,  0.6}, gc_edges, 3);
+    SourceCell[1] =
+      generate_cell_deg((double[]){-0.4, 0.3, -0.4},
+                        (double[]){-0.3, 0.4,  0.4}, gc_edges, 3);
+    SourceCell[2] =
+      generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+                        (double[]){-0.5, 0.5,  0.5}, gc_edges, 3);
+    SourceCell[3] =
+      generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
+                        (double[]){0.0, 0.0, 1.0, 1.0}, latlon_edges, 4);
+    SourceCell[4] =
+      generate_cell_deg((double[]){-1.0,  0.0, 0.0, -1.0},
+                        (double[]){-1.0, -1.0, 1.0,  1.0}, latlon_edges, 4);
+
+    double ref_barycenter[5][3];
+    double ref_area[5];
+    tri_barycenter(TargetCell, ref_barycenter[0]);
+    tri_barycenter(SourceCell[1], ref_barycenter[1]);
+    tri_barycenter(TargetCell, ref_barycenter[2]);
+    {
+      double temp_vertices[3][3];
+      LLtoXYZ_deg(0.0, 0.0, temp_vertices[0]);
+      LLtoXYZ_deg(0.5, 0.5, temp_vertices[1]);
+      LLtoXYZ_deg(0.0, 0.5, temp_vertices[2]);
+      tri_barycenter_(
+        temp_vertices[0], temp_vertices[1], temp_vertices[2],
+        ref_barycenter[3]);
+    }
+    {
+      double temp_barycenter[3][3];
+      double temp_vertices[3][3];
+      LLtoXYZ_deg(-0.5, -0.5, temp_vertices[0]);
+      LLtoXYZ_deg(0.0, 0.0, temp_vertices[1]);
+      LLtoXYZ_deg(-0.5, 0.0, temp_vertices[2]);
+      tri_barycenter_(
+        temp_vertices[0], temp_vertices[1], temp_vertices[2],
+        temp_barycenter[0]);
+      LLtoXYZ_deg(-0.5, 0.0, temp_vertices[0]);
+      LLtoXYZ_deg(0.0, 0.0, temp_vertices[1]);
+      LLtoXYZ_deg(-0.5, 0.5, temp_vertices[2]);
+      tri_barycenter_(
+        temp_vertices[0], temp_vertices[1], temp_vertices[2],
+        temp_barycenter[1]);
+      LLtoXYZ_deg(0.0, 0.0, temp_vertices[0]);
+      LLtoXYZ_deg(0.0, 0.5, temp_vertices[1]);
+      LLtoXYZ_deg(-0.5, 0.5, temp_vertices[2]);
+      tri_barycenter_(
+        temp_vertices[0], temp_vertices[1], temp_vertices[2],
+        temp_barycenter[2]);
+      tri_barycenter_(
+        temp_barycenter[0], temp_barycenter[1], temp_barycenter[2],
+        ref_barycenter[4]);
+    }
+    ref_area[0] = yac_huiliers_area(TargetCell);
+    ref_area[1] = yac_huiliers_area(SourceCell[1]);
+    ref_area[2] = yac_huiliers_area(TargetCell);
+    ref_area[3] = yac_huiliers_area(TargetCell) * 0.25;
+    ref_area[4] = yac_huiliers_area(TargetCell) * 0.75;
+
+    double overlap_areas[5];
+    double overlap_barycenters[5][3];
+    double target_cell_center[5];
+    LLtoXYZ(-0.2, 0.2, target_cell_center);
+    yac_compute_concave_overlap_info(
+      5, SourceCell, TargetCell, target_cell_center,
+      overlap_areas, &overlap_barycenters[0]);
+
+    for (int i = 0; i < 5; ++i) {
+      if (compare_area(ref_area[i], overlap_areas[i]))
+        PUT_ERR("test 20.) error in yac_compute_concave_overlap_info");
+      if(get_vector_angle(ref_barycenter[i], overlap_barycenters[i]) > 1e-6)
+        PUT_ERR("test 20.) error in yac_compute_concave_overlap_info");
+    }
+
+    for (size_t n = 0; n < 5; ++n) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
   }
 
   free(SourceCell);

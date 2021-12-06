@@ -163,21 +163,6 @@ void yac_compute_overlap_areas (size_t N,
 
 /* ------------------------- */
 
-static void compute_cell_barycenter(
-  struct grid_cell cell, double * barycenter) {
-
-  barycenter[0] = 0.0;
-  barycenter[1] = 0.0;
-  barycenter[2] = 0.0;
-
-  for (size_t k = 0; k < cell.num_corners; ++k) {
-    barycenter[0] += cell.coordinates_xyz[k][0];
-    barycenter[1] += cell.coordinates_xyz[k][1];
-    barycenter[2] += cell.coordinates_xyz[k][2];
-  }
-  normalise_vector(barycenter);
-}
-
 static inline int edge_has_zero_length(double * a, double * b) {
   return compare_angles(get_vector_angle_2(a, b), SIN_COS_LOW_TOL) <= 0;
 }
@@ -192,6 +177,11 @@ void yac_compute_concave_overlap_info (size_t N,
   struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
   enum yac_cell_type target_cell_type;
 
+  if (overlap_barycenters != NULL)
+    for (size_t i = 0; i < N; ++i)
+      for (int j = 0; j < 3; ++j)
+        overlap_barycenters[i][j] = 0.0;
+
   if ( target_cell.num_corners > 3 )
     target_cell_type = get_cell_type (target_cell);
 
@@ -199,10 +189,13 @@ void yac_compute_concave_overlap_info (size_t N,
     yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
     for (size_t i = 0; i < N; ++i) {
       if (overlap_buffer[i].num_corners > 1) {
-        if (overlap_barycenters != NULL)
-          compute_cell_barycenter(
-            overlap_buffer[i], overlap_barycenters[i]);
-        overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
+        if (overlap_barycenters == NULL)
+          overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
+        else {
+          overlap_areas[i] =
+            yac_huiliers_area_info(overlap_buffer[i], overlap_barycenters[i]);
+          normalise_vector(overlap_barycenters[i]);
+        }
       } else {
         overlap_areas[i] = 0.0;
       }
@@ -224,14 +217,6 @@ void yac_compute_concave_overlap_info (size_t N,
   /* Do the clipping and get the cell for the overlapping area */
 
   for ( size_t n = 0; n < N; n++) overlap_areas[n] = 0.0;
-
-  if (overlap_barycenters != NULL) {
-    for ( size_t n = 0; n < N; n++) {
-      overlap_barycenters[n][0] = 0.0;
-      overlap_barycenters[n][1] = 0.0;
-      overlap_barycenters[n][2] = 0.0;
-    }
-  }
 
   // common node point to all partial target cells
   target_partial_cell.coordinates_xyz[0][0] = target_node_xyz[0];
@@ -276,16 +261,14 @@ void yac_compute_concave_overlap_info (size_t N,
     /* Get the partial areas for the overlapping regions as sum over the partial target cells. */
 
     for (size_t n = 0; n < N; n++) {
+
       if (overlap_buffer[n].num_corners == 0) continue;
-      double overlap_area = yac_huiliers_area (overlap_buffer[n]);
-      double temp_cell_barycenter[3];
-      overlap_areas[n] += overlap_area;
-      compute_cell_barycenter(overlap_buffer[n], temp_cell_barycenter);
-      if (overlap_barycenters != NULL) {
-        overlap_barycenters[n][0] += overlap_area * temp_cell_barycenter[0];
-        overlap_barycenters[n][1] += overlap_area * temp_cell_barycenter[1];
-        overlap_barycenters[n][2] += overlap_area * temp_cell_barycenter[2];
-      }
+
+      if (overlap_barycenters == NULL)
+        overlap_areas[n] += yac_huiliers_area (overlap_buffer[n]);
+      else
+        overlap_areas[n] +=
+          yac_huiliers_area_info (overlap_buffer[n], overlap_barycenters[n]);
     }
   }
   if (overlap_barycenters != NULL)
@@ -295,7 +278,7 @@ void yac_compute_concave_overlap_info (size_t N,
 
 #ifdef YAC_VERBOSE_CLIPPING
   for (size_t n = 0; n < N; n++)
-    printf("overlap area %i: %lf \n", n, overlap_areas[n]);
+    printf("overlap area %zu: %lf \n", n, overlap_areas[n]);
 #endif
 }
 
