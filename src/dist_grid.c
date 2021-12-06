@@ -2816,7 +2816,11 @@ struct const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
 size_t yac_dist_grid_get_local_count(
   struct dist_grid * dist_grid, enum yac_location location) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_get_local_count): invalid location")
   switch (location) {
+    default:
     case(CELL):
       return
         determine_local_count(
@@ -2829,53 +2833,49 @@ size_t yac_dist_grid_get_local_count(
       return
         determine_local_count(
           dist_grid->num_edges, dist_grid->core_edge_mask);
-    default:
-      YAC_ABORT("ERROR(yac_dist_grid_get_local_count): invalid location")
   };
-
-  return 0;
 }
 
 static size_t yac_dist_grid_get_count(
   struct dist_grid * dist_grid, enum yac_location location) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_get_count): invalid location")
   switch (location) {
+    default:
     case(CELL): return dist_grid->num_total_cells;
     case (CORNER): return dist_grid->num_total_vertices;
     case (EDGE): return dist_grid->num_total_edges;
-    default:
-      YAC_ABORT("ERROR(yac_dist_grid_get_count): invalid location")
   };
-
-  return 0;
 }
 
 static int const * yac_dist_grid_get_core_mask(
   struct dist_grid * dist_grid, enum yac_location location) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_get_core_mask): invalid location")
   switch (location) {
+    default:
     case(CELL): return dist_grid->core_cell_mask;
     case (CORNER): return dist_grid->core_vertex_mask;
     case (EDGE): return dist_grid->core_edge_mask;
-    default:
-      YAC_ABORT("ERROR(yac_dist_grid_get_core_mask): invalid location")
   };
-
-  return NULL;
 }
 
 static yac_int const * yac_dist_grid_get_global_ids(
   struct dist_grid * dist_grid, enum yac_location location) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_get_global_ids): invalid location")
   switch (location) {
+    default:
     case(CELL): return dist_grid->cell_ids;
     case (CORNER): return dist_grid->vertex_ids;
     case (EDGE): return dist_grid->edge_ids;
-    default:
-      YAC_ABORT("ERROR(yac_dist_grid_get_global_ids): invalid location")
   };
-
-  return NULL;
 }
 
 void yac_dist_grid_get_local_unmasked_points(
@@ -2907,14 +2907,15 @@ void yac_dist_grid_get_local_unmasked_points(
 static struct yac_field_data * yac_dist_grid_get_field_data(
   struct dist_grid * dist_grid, enum yac_location location) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_get_field_data): invalid location")
+
   switch (location) {
+    default:
     case(CELL): return &(dist_grid->field_data.cell);
     case(CORNER): return &(dist_grid->field_data.vertex);
     case(EDGE): return &(dist_grid->field_data.edge);
-    default: {
-      YAC_ABORT("ERROR(yac_dist_grid_get_field_data): invalid location")
-      return NULL;
-    }
   };
 }
 
@@ -3161,8 +3162,13 @@ static void lookup_single_remote_point_reorder_locally(
   size_t * reorder_idx;
   size_t num_ids;
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(lookup_single_remote_point_reorder_locally): invalid location")
+
   // get required grid data
   switch (location) {
+    default:
     case (CELL):
       sorted_ids = grid->sorted_cell_ids;
       reorder_idx = grid->sorted_cell_reorder_idx;
@@ -3178,9 +3184,6 @@ static void lookup_single_remote_point_reorder_locally(
       reorder_idx = grid->sorted_edge_reorder_idx;
       num_ids = grid->num_total_edges;
       break;
-    default:
-      YAC_ABORT(
-        "ERROR(lookup_single_remote_point_reorder_locally): invalid location")
   };
 
   size_t count_ = *count;
@@ -3338,7 +3341,12 @@ static void get_pack_sizes(
   size_t count, int * pack_sizes, MPI_Datatype bnd_circle_dt,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(get_pack_sizes): invalid location")
+
   switch(location) {
+    default:
     case(CELL):
       get_pack_sizes_cell(
         grid, pos, count, pack_sizes, bnd_circle_dt, point_info_dt, comm);
@@ -3351,8 +3359,6 @@ static void get_pack_sizes(
       get_pack_sizes_edge(
         grid, pos, count, pack_sizes, point_info_dt, comm);
       break;
-    default:
-      YAC_ABORT("ERROR(get_pack_sizes): invalid location")
   };
 }
 
@@ -3485,7 +3491,12 @@ static void pack_grid_data(
     int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
     MPI_Comm comm);
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(pack_grid_data): invalid location")
+
   switch(location) {
+    default:
     case(CELL):
       func_pack = pack_grid_data_cell;
       break;
@@ -3495,8 +3506,6 @@ static void pack_grid_data(
     case(EDGE):
       func_pack = pack_grid_data_edge;
       break;
-    default:
-      YAC_ABORT("ERROR(pack_grid_data): invalid location")
   };
 
   for (size_t i = 0, offset = 0; i < count; ++i) {
@@ -4234,7 +4243,12 @@ static void unpack_grid_data(
   void * buffer, int buffer_size, MPI_Datatype bnd_circle_dt,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(unpack_grid_data): invalid location")
+
   switch(location) {
+    default:
     case(CELL):
       unpack_grid_data_cells(
         grid, count, buffer, buffer_size, bnd_circle_dt, point_info_dt, comm);
@@ -4247,8 +4261,6 @@ static void unpack_grid_data(
       unpack_grid_data_edges(
         grid, count, buffer, buffer_size, point_info_dt, comm);
       break;
-    default:
-      YAC_ABORT("ERROR(unpack_grid_data): invalid location")
   };
 }
 
@@ -5587,9 +5599,10 @@ static void yac_dist_grid_get_cell_neighbours(
 
       // if the edge is not available locally
       if ((j >= num_edges) || (sorted_edge_ids[j] != curr_edge_id)) {
-        point_send_buffer[curr_reorder_idx].global_id = XT_INT_MAX;
-        point_send_buffer[curr_reorder_idx].data.rank = comm_rank;
-        point_send_buffer[curr_reorder_idx].data.orig_pos = UINT64_MAX;
+        point_send_buffer[curr_reorder_idx] =
+        (struct single_remote_point)
+          {.global_id = XT_INT_MAX,
+           .data = {.rank = comm_rank, .orig_pos = UINT64_MAX}};
         continue;
       }
 
@@ -5721,7 +5734,11 @@ struct remote_point * yac_dist_grid_get_remote_points(
   yac_int * global_ids;
   struct remote_point_infos * point_infos;
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) ||(location == EDGE),
+    "ERROR(yac_dist_grid_get_remote_points): invalid location")
   switch (location) {
+    default:
     case(CELL):
       global_ids = dist_grid->cell_ids;
       point_infos = dist_grid->cell_owners;
@@ -5734,8 +5751,6 @@ struct remote_point * yac_dist_grid_get_remote_points(
       global_ids = dist_grid->edge_ids;
       point_infos = dist_grid->edge_owners;
       break;
-    default:
-      YAC_ABORT("ERROR(yac_dist_grid_get_remote_points): invalid location")
   };
 
   for (size_t i = 0; i < count; ++i) {
@@ -6598,7 +6613,11 @@ void yac_dist_grid_pair_determine_dist_owner(
   struct dist_grid * grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_dist_grid_pair_determine_dist_owner): invalid location")
   switch (location) {
+    default:
     case(CELL):
       yac_dist_grid_determine_dist_cell_owner(
         grid, grid_pair->proc_sphere_part, points, count, ranks);
@@ -6611,9 +6630,6 @@ void yac_dist_grid_pair_determine_dist_owner(
       yac_dist_grid_determine_dist_edge_owner(
         grid, grid_pair->proc_sphere_part, points, count, ranks);
       break;
-    default:
-      YAC_ABORT(
-        "ERROR(yac_dist_grid_pair_determine_dist_owner): invalid location")
   };
 }
 

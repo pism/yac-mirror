@@ -270,15 +270,19 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
       yac_dist_grid_pair_get_dist_grid(
         interp_grid->grid_pair, interp_grid->src_grid_id));
 
-  switch (interp_grid->src_fields[src_field_idx].location) {
+  enum yac_location location =
+    interp_grid->src_fields[src_field_idx].location;
+  YAC_ASSERT(
+    (location == CORNER) ||
+    (location == CELL) ||
+    (location == EDGE),
+    "ERROR(yac_interp_grid_get_src_field_global_ids): "
+    "invalid source field location")
+  switch (location) {
+    default:
     case (CORNER): return basic_grid_data->vertex_ids;
     case (CELL): return basic_grid_data->cell_ids;
     case (EDGE): return basic_grid_data->edge_ids;
-    default:
-      YAC_ABORT(
-        "ERROR(yac_interp_grid_get_src_field_global_ids): "
-        "invalid source field location")
-      return NULL;
   };
 }
 
