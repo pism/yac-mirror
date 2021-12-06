@@ -67,6 +67,10 @@ static void check_global_ids(yac_int const * ids, size_t count,
                              int * mask, int global_count,
                              MPI_Comm comm);
 
+static void check_dist_owner(
+  struct dist_grid_pair * grid_pair, int grid_id, enum yac_location location,
+  size_t global_size, MPI_Comm comm);
+
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -351,6 +355,16 @@ int main(void) {
          }
       }
 
+      // check dist owner information
+      {
+        size_t num_points[2][3] = {{12,20,31}, {6,12,17}};
+        enum yac_location locations[3] = {CELL, CORNER, EDGE};
+        for (int i = 0; i < 2; ++i)
+          for (int j = 0; j < 3; ++j)
+            check_dist_owner(
+              grid_pair, grid_ids[i], locations[j], num_points[i][j], comm);
+      }
+
       yac_dist_grid_pair_delete(grid_pair);
       yac_basic_grid_delete(grid);
     }
@@ -564,4 +578,73 @@ static void check_global_ids(yac_int const * ids, size_t count,
       MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_MAX, comm), comm);
 
   for (int i = 0; i < global_count; ++i) if (!mask[i]) PUT_ERR("missing id");
+}
+
+static void check_dist_owner(
+  struct dist_grid_pair * grid_pair, int grid_id, enum yac_location location,
+  size_t global_size, MPI_Comm comm) {
+
+  struct const_basic_grid_data * grid_data =
+    yac_dist_grid_get_basic_grid_data(
+      yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id));
+
+  size_t local_size;
+  yac_int const * local_ids;
+  switch(location) {
+    default:
+    case(CELL):
+      local_size = grid_data->num_cells;
+      local_ids = grid_data->cell_ids;
+      break;
+    case(CORNER):
+      local_size = grid_data->num_vertices;
+      local_ids = grid_data->vertex_ids;
+      break;
+    case(EDGE):
+      local_size = grid_data->num_edges;
+      local_ids = grid_data->edge_ids;
+      break;
+  };
+
+  size_t points[local_size];
+  for (size_t i = 0; i < local_size; ++i) points[i] = i;
+
+  // request dist owners for all points in the local part of the dist grid
+  int local_ranks[local_size];
+  yac_dist_grid_pair_determine_dist_owner(
+    grid_pair, grid_id, points, local_size, location, local_ranks);
+
+  // combine the result from all processes
+  int global_ranks[global_size];
+  for (size_t i = 0; i < global_size; ++i) global_ranks[i] = INT_MAX;
+  for (size_t i = 0; i < local_size; ++i)
+    global_ranks[local_ids[i]] = local_ranks[i];
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, global_ranks, (int)global_size, MPI_INT, MPI_MIN, comm),
+    comm);
+
+  // every point should be available on at least one process
+  for (size_t i = 0; i < global_size; ++i)
+    if (global_ranks[i] == INT_MAX)
+      PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
+
+  // for any point the dist owner should be the same on all ranks
+  for (size_t i = 0; i < local_size; ++i)
+    if (global_ranks[local_ids[i]] != local_ranks[i])
+      PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  // all points should be available on the dist owners
+  for (size_t i = 0; i < global_size; ++i) {
+    if (global_ranks[i] == comm_rank) {
+      int found = 0;
+      for(size_t j = 0; (j < local_size) && !found; ++j)
+        if (local_ids[j] == (size_t)i) found = 1;
+      if (!found)
+        PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
+    }
+  }
 }
