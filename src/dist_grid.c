@@ -5666,31 +5666,28 @@ static void yac_dist_grid_get_cell_neighbours(
 
     // remove duplicated results
     size_t result_count = 0;
-    for (size_t i = 1,
-         prev_reorder_idx = (send_count > 0)?results->reorder_idx:0;
-         i < send_count; ++i) {
+    yac_int prev_global_id = XT_INT_MAX;
+    for (size_t i = 0, prev_reorder_idx = SIZE_MAX; i < send_count; ++i) {
+
+      // if the current result does not contain useful data
+      yac_int curr_global_id = results[i].data.global_id;
+      if (curr_global_id == XT_INT_MAX) continue;
 
       size_t curr_reorder_idx = results[i].reorder_idx;
+      if (curr_reorder_idx != prev_reorder_idx){
 
-      if (curr_reorder_idx == prev_reorder_idx) {
-
-        if (results[i].data.global_id !=
-            results[result_count].data.global_id) {
-
-          if (results[result_count].data.global_id == XT_INT_MAX)
-            results[result_count] = results[i];
-          else
-            YAC_ASSERT(
-              results[i].data.global_id == XT_INT_MAX,
-              "ERROR(yac_dist_grid_get_cell_neighbours): "
-              "inconsistent cell edge data")
-        }
-      } else {
-        results[++result_count] = results[i];
+        results[result_count++] = results[i];
         prev_reorder_idx = curr_reorder_idx;
+        prev_global_id = curr_global_id;
+
+      } else {
+
+        YAC_ASSERT(
+          prev_global_id == curr_global_id,
+          "ERROR(yac_dist_grid_get_cell_neighbours): "
+          "inconsistent cell edge data")
       }
     }
-    if (send_count > 0) result_count++;
     for (size_t i = 0; i < result_count; ++i) {
       point_send_buffer[i] = results[i].data;
       result_reorder_idx[i] = results[i].reorder_idx;
