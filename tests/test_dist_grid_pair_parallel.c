@@ -283,6 +283,16 @@ int main(void) {
         yac_dist_grid_pair_new(
           grid, grid_ids[is_tgt], NULL, grid_ids[is_tgt^1], comm);
 
+      // check dist owner information
+      {
+        size_t num_points[2][3] = {{12,20,31}, {6,12,17}};
+        enum yac_location locations[3] = {CELL, CORNER, EDGE};
+        for (int i = 0; i < 2; ++i)
+          for (int j = 0; j < 3; ++j)
+            check_dist_owner(
+              grid_pair, grid_ids[i], locations[j], num_points[i][j], comm);
+      }
+
       // check basic grid data of local part of the grid
       {
         int ref_num_cells[2] = {12, 6};
@@ -309,60 +319,76 @@ int main(void) {
             LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
             LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE}};
 
-         int cell_mask[12];
-         int vertex_mask[20];
-         int edge_mask[31];
+        int cell_mask[12];
+        int vertex_mask[20];
+        int edge_mask[31];
 
-         for (int i = 0; i < 2; ++i) {
+        for (int i = 0; i < 2; ++i) {
 
-           struct const_basic_grid_data * grid_data =
-             yac_dist_grid_get_basic_grid_data(
-               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
+          struct const_basic_grid_data * grid_data =
+            yac_dist_grid_get_basic_grid_data(
+              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
 
-           check_global_ids(grid_data->cell_ids, grid_data->num_cells,
-                            cell_mask, ref_num_cells[i], comm);
-           check_global_ids(grid_data->vertex_ids, grid_data->num_vertices,
-                            vertex_mask, ref_num_vertices[i], comm);
-           check_global_ids(grid_data->edge_ids, grid_data->num_edges,
-                            edge_mask, ref_num_edges[i], comm);
+          check_global_ids(grid_data->cell_ids, grid_data->num_cells,
+                           cell_mask, ref_num_cells[i], comm);
+          check_global_ids(grid_data->vertex_ids, grid_data->num_vertices,
+                           vertex_mask, ref_num_vertices[i], comm);
+          check_global_ids(grid_data->edge_ids, grid_data->num_edges,
+                           edge_mask, ref_num_edges[i], comm);
 
-           for (size_t j = 0; j < grid_data->num_cells; ++j) {
+          for (size_t j = 0; j < grid_data->num_cells; ++j) {
 
-             int curr_cell_id = (int)(grid_data->cell_ids[j]);
+            int curr_cell_id = (int)(grid_data->cell_ids[j]);
 
-             if (grid_data->num_vertices_per_cell[j] != 4)
-               PUT_ERR("error in num_vertices_per_cell");
+            if (grid_data->num_vertices_per_cell[j] != 4)
+              PUT_ERR("error in num_vertices_per_cell");
 
-             for (int k = 0; k < 4; ++k) {
-               if (ref_cell_to_vertex[i][curr_cell_id][k] !=
-                   grid_data->vertex_ids[
-                     grid_data->cell_to_vertex[
-                       grid_data->cell_to_vertex_offsets[j]+k]])
-                 PUT_ERR("error in cell_to_vertex");
+            for (int k = 0; k < 4; ++k) {
+              if (ref_cell_to_vertex[i][curr_cell_id][k] !=
+                  grid_data->vertex_ids[
+                    grid_data->cell_to_vertex[
+                      grid_data->cell_to_vertex_offsets[j]+k]])
+                PUT_ERR("error in cell_to_vertex");
 
-               if (ref_cell_to_edge[i][curr_cell_id][k] !=
-                   grid_data->edge_ids[
-                     grid_data->cell_to_edge[
-                       grid_data->cell_to_edge_offsets[j]+k]])
-                 PUT_ERR("error in cell_to_edge");
-             }
-           }
+              if (ref_cell_to_edge[i][curr_cell_id][k] !=
+                  grid_data->edge_ids[
+                    grid_data->cell_to_edge[
+                      grid_data->cell_to_edge_offsets[j]+k]])
+                PUT_ERR("error in cell_to_edge");
+            }
+          }
 
-           for (size_t j = 0; j < grid_data->num_edges; ++j)
-             if (ref_edge_type[i][grid_data->edge_ids[j]] !=
-                 grid_data->edge_type[j])
-               PUT_ERR("error in edge_type");
-         }
-      }
+          for (size_t j = 0; j < grid_data->num_edges; ++j)
+            if (ref_edge_type[i][grid_data->edge_ids[j]] !=
+                grid_data->edge_type[j])
+              PUT_ERR("error in edge_type");
 
-      // check dist owner information
-      {
-        size_t num_points[2][3] = {{12,20,31}, {6,12,17}};
-        enum yac_location locations[3] = {CELL, CORNER, EDGE};
-        for (int i = 0; i < 2; ++i)
-          for (int j = 0; j < 3; ++j)
-            check_dist_owner(
-              grid_pair, grid_ids[i], locations[j], num_points[i][j], comm);
+          // check yac_dist_grid_global_to_local
+          {
+            yac_int global_edge_ids[ref_num_edges[i]];
+            size_t local_edge_ids[ref_num_edges[i]];
+            for (int j = 0; j < ref_num_edges[i]; ++j) global_edge_ids[j] = j;
+
+            yac_dist_grid_global_to_local(
+              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]), EDGE,
+              global_edge_ids, (size_t)ref_num_edges[i], local_edge_ids);
+
+
+            struct const_basic_grid_data * grid_data =
+              yac_dist_grid_get_basic_grid_data(
+                yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
+
+            for (int j = 0; j < ref_num_edges[i]; ++j) {
+
+              if (grid_data->edge_ids[local_edge_ids[j]] != global_edge_ids[j])
+                PUT_ERR("ERROR in yac_dist_grid_global_to_local");
+
+              if (ref_edge_type[i][global_edge_ids[j]] !=
+                  grid_data->edge_type[local_edge_ids[j]])
+                PUT_ERR("ERROR in yac_dist_grid_global_to_local");
+            }
+          }
+        }
       }
 
       yac_dist_grid_pair_delete(grid_pair);

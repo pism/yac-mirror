@@ -3327,13 +3327,22 @@ static void get_pack_sizes_edge(
   struct dist_grid * grid, uint64_t * pos, size_t count, int * pack_sizes,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
+  int pack_size_base_vertex =
+    get_pack_size_base_vertex(grid->field_data.vertex, comm);
   int pack_size_base_edge =
     get_pack_size_base_edge(grid->field_data.edge, comm);
-  for (size_t i = 0; i < count; ++i)
+  for (size_t i = 0; i < count; ++i) {
+    size_t * curr_vertices = grid->edge_to_vertex[pos[i]];
     pack_sizes[i] =
       pack_size_base_edge +
+      2 * pack_size_base_vertex +
       yac_remote_point_infos_get_pack_size(
-        grid->edge_owners + pos[i], point_info_dt, comm);
+        grid->edge_owners + pos[i], point_info_dt, comm) +
+      yac_remote_point_infos_get_pack_size(
+        grid->vertex_owners + curr_vertices[0], point_info_dt, comm) +
+      yac_remote_point_infos_get_pack_size(
+        grid->vertex_owners + curr_vertices[1], point_info_dt, comm);
+  }
 }
 
 static void get_pack_sizes(
@@ -3403,7 +3412,7 @@ static void pack_grid_data_vertex(
     idx, buffer, buffer_size, position, grid->field_data.vertex, comm);
 }
 
-static void pack_grid_data_edge(
+static void pack_grid_data_edge_(
   struct dist_grid * grid, size_t idx, void * buffer, int buffer_size,
   int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
   MPI_Comm comm) {
@@ -3434,6 +3443,22 @@ static void pack_grid_data_edge(
   // pack field data
   pack_field_data(
     idx, buffer, buffer_size, position, grid->field_data.edge, comm);
+}
+
+static void pack_grid_data_edge(
+  struct dist_grid * grid, size_t idx, void * buffer, int buffer_size,
+  int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
+  MPI_Comm comm) {
+
+  pack_grid_data_edge_(
+    grid, idx, buffer, buffer_size, position,
+    bnd_circle_dt, point_info_dt, comm);
+
+  // pack edge vertices
+  for (int i = 0; i < 2; ++i)
+    pack_grid_data_vertex(
+      grid, grid->edge_to_vertex[idx][i],
+      buffer, buffer_size, position, bnd_circle_dt, point_info_dt, comm);
 }
 
 static void pack_grid_data_cell(
@@ -3467,7 +3492,7 @@ static void pack_grid_data_cell(
     pack_grid_data_vertex(
       grid, grid->cell_to_vertex[grid->cell_to_vertex_offsets[idx] + i],
       buffer, buffer_size, position, bnd_circle_dt, point_info_dt, comm);
-    pack_grid_data_edge(
+    pack_grid_data_edge_(
       grid, grid->cell_to_edge[grid->cell_to_edge_offsets[idx] + i],
       buffer, buffer_size, position, bnd_circle_dt, point_info_dt, comm);
   }
@@ -3774,7 +3799,7 @@ static void yac_dist_grid_add_edges(
 
     // if the current global id is a duplicate
     if (prev_global_id == curr_global_id) {
-      idx[curr_reorder_idx] = prev_idx;
+      if (idx != NULL) idx[curr_reorder_idx] = prev_idx;
       yac_remote_point_infos_single_free(&(edges[i].owners));
       continue;
     }
@@ -3787,14 +3812,14 @@ static void yac_dist_grid_add_edges(
     // if we found a match in the local data
     if ((j < num_total_edges) && (sorted_edge_ids[j] == curr_global_id)) {
 
-      idx[curr_reorder_idx] = sorted_edge_reorder_idx[j];
+      if (idx != NULL) idx[curr_reorder_idx] = sorted_edge_reorder_idx[j];
       prev_idx = sorted_edge_reorder_idx[j];
       yac_remote_point_infos_single_free(&(edges[i].owners));
 
     // if we need to add the current edge to the local data
     } else {
 
-      idx[curr_reorder_idx] = num_total_edges + add_count;
+      if (idx != NULL) idx[curr_reorder_idx] = num_total_edges + add_count;
       prev_idx = num_total_edges + add_count;
       if (add_count != i) edges[add_count] = edges[i];
       ++add_count;
@@ -4212,9 +4237,13 @@ static void unpack_grid_data_edges(
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   struct global_edge_reorder * edges = xmalloc(count * sizeof(*edges));
+  struct global_vertex_reorder * vertices =
+    xmalloc(2 * count * sizeof(*vertices));
 
   struct temp_field_data temp_edge_field_data =
     temp_field_data_init(grid->field_data.edge, count);
+  struct temp_field_data temp_vertex_field_data =
+    temp_field_data_init(grid->field_data.vertex, 2 * count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
 
@@ -4226,15 +4255,24 @@ static void unpack_grid_data_edges(
       temp_edge_field_data, point_info_dt, comm);
     edges[i].reorder_idx = i;
 
+    for (size_t j = 0; j < 2; ++j)
+      unpack_grid_data_vertex(
+        vertices, 2 * i + j, curr_buffer, buffer_size, &position,
+        temp_vertex_field_data, point_info_dt, comm);
+
     buffer_offset += (size_t)position;
     buffer_size -= position;
   }
 
+  yac_dist_grid_add_vertices(
+    grid, vertices, 2 * count, NULL, temp_vertex_field_data);
   yac_dist_grid_add_edges(
     grid, edges, count, NULL, temp_edge_field_data);
 
+  temp_field_data_free(temp_vertex_field_data);
   temp_field_data_free(temp_edge_field_data);
 
+  free(vertices);
   free(edges);
 }
 
