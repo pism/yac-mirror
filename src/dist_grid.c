@@ -712,58 +712,32 @@ static void generate_dist_grid_remote_point_infos(
       dist_grid->sorted_edge_ids, dist_grid->sorted_edge_reorder_idx,
       dist_grid->num_edges, dist_edge_owner);
 
-  size_t num_missing_cells = 0;
   size_t num_missing_vertices = 0;
   size_t num_missing_edges = 0;
 
   for (size_t i = 0; i < dist_grid->num_cells; ++i)
-    if (dist_grid->cell_owners[i].count == -1) ++num_missing_cells;
+    YAC_ASSERT(
+      dist_grid->cell_owners[i].count != -1,
+      "ERROR(generate_dist_grid_remote_point_infos):"
+      "no owner information for a cell available")
   for (size_t i = 0; i < dist_grid->num_vertices; ++i)
     if (dist_grid->vertex_owners[i].count == -1) ++num_missing_vertices;
   for (size_t i = 0; i < dist_grid->num_edges; ++i)
     if (dist_grid->edge_owners[i].count == -1) ++num_missing_edges;
 
-  size_t total_num_missing =
-    num_missing_cells + num_missing_vertices + num_missing_edges;
+  size_t total_num_missing = num_missing_vertices + num_missing_edges;
   int * ranks_buffer = xmalloc(total_num_missing * sizeof(*ranks_buffer));
-  int * cell_ranks = ranks_buffer;
-  int * vertex_ranks = ranks_buffer + num_missing_cells;
-  int * edge_ranks = ranks_buffer + num_missing_cells + num_missing_vertices;
+  int * vertex_ranks = ranks_buffer;
+  int * edge_ranks = ranks_buffer + num_missing_vertices;
   size_t * size_t_buffer =
     xmalloc(3 * total_num_missing * sizeof(*size_t_buffer));
-  size_t * cell_reorder = size_t_buffer;
-  size_t * vertex_reorder = size_t_buffer + num_missing_cells;
-  size_t * edge_reorder =
-    size_t_buffer + num_missing_cells + num_missing_vertices;
+  size_t * vertex_reorder = size_t_buffer;
+  size_t * edge_reorder = size_t_buffer + num_missing_vertices;
   size_t * coord_indices = size_t_buffer + total_num_missing;
   size_t * ranks_idxs = coord_indices;
   size_t * cve_reorder = size_t_buffer + 2 * total_num_missing;
 
   size_t offset = 0;
-  for (size_t i = 0, j = 0; i < dist_grid->num_cells; ++i) {
-    if (dist_grid->cell_owners[i].count == -1) {
-
-      int num_vertices = dist_grid->num_vertices_per_cell[i];
-      size_t * vertices =
-        dist_grid->cell_to_vertex + dist_grid->cell_to_vertex_offsets[i];
-      // get the cell corner with the smallest global id
-      size_t min_idx = vertices[0];
-      yac_int min_global_id = dist_grid->vertex_ids[min_idx];
-      for (int j = 1; j < num_vertices; ++j) {
-        size_t curr_vertex = vertices[j];
-        yac_int curr_global_id = dist_grid->vertex_ids[curr_vertex];
-        if (min_global_id > curr_global_id) {
-          min_global_id = curr_global_id;
-          min_idx = curr_vertex;
-        }
-      }
-      cell_reorder[j] = i;
-      ++j;
-      coord_indices[offset] = min_idx;
-      cve_reorder[offset] = offset;
-      ++offset;
-    }
-  }
   for (size_t i = 0, j = 0; i < dist_grid->num_vertices; ++i) {
     if (dist_grid->vertex_owners[i].count == -1) {
 
@@ -823,8 +797,6 @@ static void generate_dist_grid_remote_point_infos(
     cve_reorder, total_num_missing, ranks_idxs);
 
   offset = 0;
-  for (size_t i = 0; i < num_missing_cells; ++i, ++offset)
-      cell_ranks[i] = search_ranks[ranks_idxs[offset]];
   for (size_t i = 0; i < num_missing_vertices; ++i, ++offset)
       vertex_ranks[i] = search_ranks[ranks_idxs[offset]];
   for (size_t i = 0; i < num_missing_edges; ++i, ++offset)
@@ -832,15 +804,13 @@ static void generate_dist_grid_remote_point_infos(
   free(search_ranks);
 
   yac_quicksort_index_int_size_t(
-    cell_ranks, num_missing_cells, cell_reorder);
-  yac_quicksort_index_int_size_t(
     vertex_ranks, num_missing_vertices, vertex_reorder);
   yac_quicksort_index_int_size_t(
     edge_ranks, num_missing_edges, edge_reorder);
 
   int * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
-    3, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+    2, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
   int * int_buffer =
     xmalloc(4 * (size_t)comm_size * sizeof(*int_buffer));
   int * total_sendcounts = int_buffer + 0 * comm_size;
@@ -848,26 +818,24 @@ static void generate_dist_grid_remote_point_infos(
   int * total_sdispls =    int_buffer + 2 * comm_size;
   int * total_rdispls =    int_buffer + 3 * comm_size;
 
-  for (size_t i = 0; i < num_missing_cells; ++i)
-      sendcounts[3 * cell_ranks[i] + 0]++;
   for (size_t i = 0; i < num_missing_vertices; ++i)
-      sendcounts[3 * vertex_ranks[i] + 1]++;
+      sendcounts[2 * vertex_ranks[i] + 0]++;
   for (size_t i = 0; i < num_missing_edges; ++i)
-      sendcounts[3 * edge_ranks[i] + 2]++;
+      sendcounts[2 * edge_ranks[i] + 1]++;
 
   yac_generate_alltoallv_args(
-    3, sendcounts, recvcounts, sdispls, rdispls, comm);
+    2, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  size_t num_requested_ids[3] = {0,0,0};
+  size_t num_requested_ids[2] = {0,0};
   for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
     total_sdispls[i] = saccu;
     total_rdispls[i] = raccu;
     total_sendcounts[i] = 0;
     total_recvcounts[i] = 0;
-    for (int j = 0; j < 3; ++j) {
-      total_sendcounts[i] += sendcounts[3 * i + j];
-      total_recvcounts[i] += recvcounts[3 * i + j];
-      num_requested_ids[j] += (size_t)(recvcounts[3 * i + j]);
+    for (int j = 0; j < 2; ++j) {
+      total_sendcounts[i] += sendcounts[2 * i + j];
+      total_recvcounts[i] += recvcounts[2 * i + j];
+      num_requested_ids[j] += (size_t)(recvcounts[2 * i + j]);
     }
     saccu += total_sendcounts[i];
     raccu += total_recvcounts[i];
@@ -882,16 +850,12 @@ static void generate_dist_grid_remote_point_infos(
   yac_int * id_recv_buffer = exchange_id_buffer + request_count + total_num_missing;
 
   // pack the ids for which the local process is missing the owner information
-  for (size_t i = 0; i < num_missing_cells; ++i) {
-    int pos = sdispls[3 * cell_ranks[i] + 0 + 1]++;
-    id_send_buffer[pos] = dist_grid->cell_ids[cell_reorder[i]];
-  }
   for (size_t i = 0; i < num_missing_vertices; ++i) {
-    int pos = sdispls[3 * vertex_ranks[i] + 1 + 1]++;
+    int pos = sdispls[2 * vertex_ranks[i] + 0 + 1]++;
     id_send_buffer[pos] = dist_grid->vertex_ids[vertex_reorder[i]];
   }
   for (size_t i = 0; i < num_missing_edges; ++i) {
-    int pos = sdispls[3 * edge_ranks[i] + 2 + 1]++;
+    int pos = sdispls[2 * edge_ranks[i] + 1 + 1]++;
     id_send_buffer[pos] = dist_grid->edge_ids[edge_reorder[i]];
   }
 
@@ -900,16 +864,15 @@ static void generate_dist_grid_remote_point_infos(
     id_send_buffer, total_sendcounts, total_sdispls,
     id_recv_buffer, total_recvcounts, total_rdispls, comm);
 
-  yac_int * requested_ids[3] =
-    {exchange_id_buffer, exchange_id_buffer + num_requested_ids[0],
-     exchange_id_buffer + num_requested_ids[0] + num_requested_ids[1]};
+  yac_int * requested_ids[2] =
+    {exchange_id_buffer, exchange_id_buffer + num_requested_ids[0]};
 
   // unpack data
   {
-    size_t ids_offset[3] = {0, 0, 0}, offset = 0;
+    size_t ids_offset[2] = {0, 0}, offset = 0;
     for (int i = 0; i < comm_size; ++i) {
-      for (int j = 0; j < 3; ++j) {
-        size_t curr_count = recvcounts[3 * i + j];
+      for (int j = 0; j < 2; ++j) {
+        size_t curr_count = recvcounts[2 * i + j];
         memcpy(requested_ids[j] + ids_offset[j], id_recv_buffer + offset,
                curr_count * sizeof(*(requested_ids[0])));
         ids_offset[j] += curr_count;
@@ -920,17 +883,16 @@ static void generate_dist_grid_remote_point_infos(
 
   struct remote_point_infos ** remote_point_infos_buffer =
     xmalloc(request_count * sizeof(*remote_point_infos_buffer));
-  struct remote_point_infos ** found_points[3] =
-    {remote_point_infos_buffer, remote_point_infos_buffer + num_requested_ids[0],
-     remote_point_infos_buffer + num_requested_ids[0] + num_requested_ids[1]};
-  struct remote_points * local_remote_points[3] =
-    {dist_cell_owner, dist_vertex_owner, dist_edge_owner};
+  struct remote_point_infos ** found_points[2] =
+    {remote_point_infos_buffer,
+     remote_point_infos_buffer + num_requested_ids[0]};
+  struct remote_points * local_remote_points[2] =
+    {dist_vertex_owner, dist_edge_owner};
 
-  size_t max_num_requested_ids =
-    MAX(num_requested_ids[0], MAX(num_requested_ids[1], num_requested_ids[2]));
+  size_t max_num_requested_ids = MAX(num_requested_ids[0], num_requested_ids[1]);
   size_t * reorder_buffer = xmalloc(max_num_requested_ids * sizeof(*reorder_buffer));
   // lookup owners for requested ids
-  for (int i = 0; i < 3; ++i)
+  for (int i = 0; i < 2; ++i)
     lookup_remote_points(
       requested_ids[i], found_points[i], reorder_buffer, num_requested_ids[i],
       local_remote_points[i]);
@@ -944,10 +906,10 @@ static void generate_dist_grid_remote_point_infos(
   MPI_Datatype point_info_dt = yac_get_remote_point_info_mpi_datatype(comm);
 
   {
-    size_t offset = 0, offsets[3] = {0, 0, 0};
+    size_t offset = 0, offsets[2] = {0, 0};
     for (int i = 0; i < comm_size; ++i) {
-      for (int j = 0; j < 3; ++j) {
-        size_t curr_count = (size_t)(recvcounts[3 * i + j]);
+      for (int j = 0; j < 2; ++j) {
+        size_t curr_count = (size_t)(recvcounts[2 * i + j]);
         // get pack sizes
         yac_remote_point_infos_get_pack_sizes(
           found_points[j] + offsets[j], curr_count,
@@ -975,10 +937,10 @@ static void generate_dist_grid_remote_point_infos(
 
   // pack data
   {
-    size_t send_buffer_size = 0, offset = 0, offsets[3] = {0,0,0};
+    size_t send_buffer_size = 0, offset = 0, offsets[2] = {0,0};
     for (int i = 0; i < comm_size; ++i) {
-      for (int j = 0; j < 3; ++j) {
-        size_t curr_count = (size_t)(recvcounts[3 * i + j]);
+      for (int j = 0; j < 2; ++j) {
+        size_t curr_count = (size_t)(recvcounts[2 * i + j]);
         // get pack sizes
         yac_remote_point_infos_pack(
           found_points[j] + offsets[j],
@@ -1000,10 +962,10 @@ static void generate_dist_grid_remote_point_infos(
       total_sdispls[i] = (int)saccu;
       total_rdispls[i] = (int)raccu;
       int curr_sendcount = 0, curr_recvcount = 0;
-      for (int k = 0; k < 3; ++k) {
-        for (int j = 0; j < recvcounts[3 * i + k]; ++j, ++send_offset)
+      for (int k = 0; k < 2; ++k) {
+        for (int j = 0; j < recvcounts[2 * i + k]; ++j, ++send_offset)
           curr_sendcount += (size_t)(send_pack_sizes[send_offset]);
-        for (int j = 0; j < sendcounts[3 * i + k]; ++j, ++recv_offset)
+        for (int j = 0; j < sendcounts[2 * i + k]; ++j, ++recv_offset)
           curr_recvcount += (size_t)(recv_pack_sizes[recv_offset]);
       }
       total_sendcounts[i] = (int)curr_sendcount;
@@ -1027,16 +989,16 @@ static void generate_dist_grid_remote_point_infos(
 
   // unpack results
   {
-    size_t counts[3] = {0, 0, 0}, count = 0, offset = 0;
-    struct remote_point_infos * remote_points[3] =
-      {dist_grid->cell_owners, dist_grid->vertex_owners, dist_grid->edge_owners};
-    size_t * reorder[3] = {cell_reorder, vertex_reorder, edge_reorder};
+    size_t counts[2] = {0, 0}, count = 0, offset = 0;
+    struct remote_point_infos * remote_points[2] =
+      {dist_grid->vertex_owners, dist_grid->edge_owners};
+    size_t * reorder[2] = {vertex_reorder, edge_reorder};
     for (int i = 0; i < comm_size; ++i) {
-      for (int j = 0; j < 3; ++j) {
-        size_t curr_count = sendcounts[3 * i + j];
+      for (int j = 0; j < 2; ++j) {
+        size_t curr_count = sendcounts[2 * i + j];
         for (size_t k = 0; k < curr_count; ++k, ++counts[j], ++count) {
           int curr_buffer_size =
-            recv_pack_sizes[(size_t)(sdispls[3 * i + j]) + k];
+            recv_pack_sizes[(size_t)(sdispls[2 * i + j]) + k];
           int position = 0;
           yac_remote_point_infos_unpack(
             (void*)((unsigned char*)recv_result_buffer + offset),
