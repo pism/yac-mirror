@@ -401,10 +401,87 @@ int main(void) {
     PUT_ERR("insufficient number of processes");
   }
 
+  if (comm_size >= 3) { // test with degenerated artificial grids
+
+    // we only need 3 processes
+    int do_test = comm_rank < 3;
+    MPI_Comm comm;
+    yac_mpi_call(
+      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm), MPI_COMM_WORLD);
+
+    if (do_test) {
+
+      int comm_rank, comm_size;
+      yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+      yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+      int is_tgt = comm_rank == 2;
+
+      struct basic_grid_data grid_data;
+      if (is_tgt) {
+        size_t nbr_vertices[2] = {5, 2};
+        int cyclic[2] = {0,0};
+        double lon_vertices[] = {-2.0,-1.0,0.0,1.0,2.0};
+        double lat_vertices[] = {-0.5,0.5};
+        grid_data =
+          yac_generate_basic_grid_data_reg_2d_deg(
+            nbr_vertices, cyclic, lon_vertices, lat_vertices);
+      } else {
+        size_t nbr_vertices[2] = {7,8};
+        size_t nbr_cells[2] = {4,4};
+        int num_vertices_per_cell[2][4] = {{5,3,3,0}, {3,6,3,0}};
+        double x_vertices[2][8] = {{-1.5,-0.5,0.5,-2.0,0.0,-0.75,0.5},
+                                   {-0.5,0.5,1.5,0.0,2.0,-0.75,0.5,1.5}};
+        double y_vertices[2][8] = {{-0.5,-0.5,-0.5,0.0,0.0,0.5,0.5},
+                                   {-0.5,-0.5,-0.5,0.0,0.0,0.5,0.5,0.5}};
+        int cell_to_vertex[2][12] = {{0,1,4,5,3, 1,2,4, 4,6,5},
+                                     {0,1,3, 1,2,4,7,6,3, 3,6,5}};
+        static int core_cell_mask[2][4] = {{1,1,0,1},{0,1,1,1}};
+        static int core_vertex_mask[2][8] = {{1,1,0,1,1,1,0},{0,1,1,1,1,0,1,1}};
+        grid_data =
+          yac_generate_basic_grid_data_unstruct_deg(
+            nbr_vertices[comm_rank], nbr_cells[comm_rank],
+            num_vertices_per_cell[comm_rank],
+            x_vertices[comm_rank], y_vertices[comm_rank],
+            cell_to_vertex[comm_rank]);
+
+        grid_data.core_cell_mask = TO_POINTER(core_cell_mask[comm_rank]);
+        grid_data.core_vertex_mask = TO_POINTER(core_vertex_mask[comm_rank]);
+      }
+
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+
+      int grid_ids[2] = {0, 1};
+
+      struct dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(
+          grid, grid_ids[is_tgt], NULL, grid_ids[is_tgt^1], comm);
+
+      // check dist owner information
+      {
+        size_t num_points[2][3] = {{5,10,13}, {4,10,13}};
+        enum yac_location locations[3] = {CELL, CORNER, EDGE};
+        for (int i = 0; i < 2; ++i)
+          for (int j = 0; j < 3; ++j)
+            check_dist_owner(
+              grid_pair, grid_ids[i], locations[j], num_points[i][j], comm);
+      }
+
+      yac_dist_grid_pair_delete(grid_pair);
+      yac_basic_grid_delete(grid);
+    }
+
+    yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
+
+  } else {
+    PUT_ERR("insufficient number of processes");
+  }
+
   // test on a single process
   {
 
-    // we only need 4 processes
+    // we only need 1 processes
     int do_test = comm_rank < 1;
     MPI_Comm comm;
     yac_mpi_call(

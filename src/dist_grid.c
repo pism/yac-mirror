@@ -229,6 +229,7 @@ static size_t get_cell_reference_vertex(
   struct dist_grid * grid, size_t cell_idx) {
 
   int num_vertices = grid->num_vertices_per_cell[cell_idx];
+  if (num_vertices == 0) return SIZE_MAX;
   yac_int * grid_vertex_ids = grid->vertex_ids;
   size_t * vertices =
     grid->cell_to_vertex + grid->cell_to_vertex_offsets[cell_idx];
@@ -250,32 +251,18 @@ static size_t get_cell_reference_vertex(
 // the core mask value is equal to that of the core mask value of the
 // cell vertex with the lowest global id
 static int * determine_cell_core_mask(
-  int const * vertex_core_mask, struct dist_grid * dist_grid) {
+  int const * vertex_core_mask, struct dist_grid * dist_grid, int is_root) {
 
   size_t num_cells = dist_grid->num_cells;
   int * core_cell_mask = xmalloc(num_cells * sizeof(core_cell_mask));
-  yac_int * vertex_ids = dist_grid->vertex_ids;
 
   //-------------------------
   // determine cell core mask
   //-------------------------
   for (size_t i = 0; i < num_cells; ++i) {
-    int num_vertices = dist_grid->num_vertices_per_cell[i];
-    size_t * vertices =
-      dist_grid->cell_to_vertex + dist_grid->cell_to_vertex_offsets[i];
-    // get the cell corner with the smallest global id
-    size_t min_idx = vertices[0];
-    yac_int min_global_id = vertex_ids[min_idx];
-    for (int j = 1; j < num_vertices; ++j) {
-      size_t curr_vertex = vertices[j];
-      yac_int curr_global_id = vertex_ids[curr_vertex];
-      if (min_global_id > curr_global_id) {
-        min_global_id = curr_global_id;
-        min_idx = curr_vertex;
-      }
-    }
+    size_t ref_vertex = get_cell_reference_vertex(dist_grid, i);
     core_cell_mask[i] =
-      vertex_core_mask[get_cell_reference_vertex(dist_grid, i)];
+      (ref_vertex != SIZE_MAX)?(vertex_core_mask[ref_vertex]):is_root;
   }
   return core_cell_mask;
 }
@@ -1059,18 +1046,14 @@ static void insert_rank(int * ranks, int * count, int rank) {
 static int compare_n_ids_reorder_ids (
   const void * a, const void * b) {
 
-  if (((struct n_ids_reorder const *)a)->count !=
-      ((struct n_ids_reorder const *)b)->count)
-    return (((struct n_ids_reorder const *)a)->count >
-            ((struct n_ids_reorder const *)b)->count)?1:-1;
-
-  int ret;
-  int count = ((struct n_ids_reorder const *)a)->count;
+  int count_a = ((struct n_ids_reorder const *)a)->count;
+  int count_b = ((struct n_ids_reorder const *)b)->count;
   yac_int * a_ids = ((struct n_ids_reorder const *)a)->ids;
   yac_int * b_ids = ((struct n_ids_reorder const *)b)->ids;
-  for (int i = 0; i < count; ++i)
-    if ((ret = (a_ids[i] > b_ids[i]) - (a_ids[i] < b_ids[i]))) return ret;
-  return 0;
+  int ret = count_a - count_b;
+  for (int i = 0; !ret && (i < count_a); ++i)
+    ret = (a_ids[i] > b_ids[i]) - (a_ids[i] < b_ids[i]);
+  return ret;
 }
 
 static int compare_n_ids_reorder_reorder (
@@ -1147,7 +1130,8 @@ static void determine_dist_cell_ranks(
       yac_proc_sphere_part_do_bnd_circle_search(
         proc_sphere_part, bnd_circle, ranks_buffer, &rank_count);
     } else {
-      rank_count = 0;
+      ranks_buffer[0] = 0;
+      rank_count = 1;
     }
 
     ENSURE_ARRAY_SIZE(dist_cell_ranks_, dist_cell_ranks_array_size,
@@ -1449,24 +1433,30 @@ static void generate_ce_ids(
     for (size_t i = 0; i < grid->num_cells; ++i) {
 
       size_t curr_num_vertices = grid->num_vertices_per_cell[i];
-      size_t * curr_cell_vertices =
-        grid->cell_to_vertex + grid->cell_to_vertex_offsets[i];
       yac_int * curr_cell_to_vertex_ids =
         cell_to_vertex_ids + i * max_num_vertices_per_cell;
 
-      size_t min_vertex = curr_cell_vertices[0];
-      curr_cell_to_vertex_ids[0] = grid->vertex_ids[min_vertex];
-      for (size_t j = 1; j < curr_num_vertices; ++j) {
-        size_t curr_vertex_idx = curr_cell_vertices[j];
-        yac_int curr_vertex_id = grid->vertex_ids[curr_vertex_idx];
-        insert_global_id(curr_cell_to_vertex_ids, j, curr_vertex_id);
-        if (curr_cell_to_vertex_ids[0] == curr_vertex_id)
-          min_vertex = curr_vertex_idx;
+      int cell_rank;
+      if (curr_num_vertices > 0) {
+        size_t * curr_cell_vertices =
+          grid->cell_to_vertex + grid->cell_to_vertex_offsets[i];
+        size_t min_vertex = curr_cell_vertices[0];
+        curr_cell_to_vertex_ids[0] = grid->vertex_ids[min_vertex];
+        for (size_t j = 1; j < curr_num_vertices; ++j) {
+          size_t curr_vertex_idx = curr_cell_vertices[j];
+          yac_int curr_vertex_id = grid->vertex_ids[curr_vertex_idx];
+          insert_global_id(curr_cell_to_vertex_ids, j, curr_vertex_id);
+          if (curr_cell_to_vertex_ids[0] == curr_vertex_id)
+            min_vertex = curr_vertex_idx;
+        }
+        cell_rank = vertex_ranks[min_vertex];
+      } else {
+        cell_rank = 0;
       }
       for (size_t j = curr_num_vertices; j < max_num_vertices_per_cell; ++j)
         curr_cell_to_vertex_ids[j] = XT_INT_MAX;
 
-      sendcounts[2 * ((cell_ranks[i] = vertex_ranks[min_vertex])) + 0]++;
+      sendcounts[2 * ((cell_ranks[i] = cell_rank)) + 0]++;
     }
   }
 
@@ -2562,7 +2552,13 @@ static void generate_dist_grid(
         cell.edge_type[j] = edge_type[curr_cell_to_edge[j]];
       }
       cell.num_corners = num_vertices_per_cell[i];
-      yac_get_cell_bounding_circle(cell, cell_bnd_circles + i);
+      if (cell.num_corners > 0)
+        yac_get_cell_bounding_circle(cell, cell_bnd_circles + i);
+      else
+        cell_bnd_circles[i] =
+          (struct bounding_circle) {
+            .base_vector = {1.0, 0.0, 0.0},
+            .inc_angle = SIN_COS_ZERO};
     }
     free(cell.edge_type);
     free(cell.coordinates_xyz);
@@ -2634,7 +2630,8 @@ static void generate_dist_grid(
     determine_core_vertex_mask(
       proc_sphere_part, comm_rank, vertex_coordinates, num_total_vertices);
   dist_grid->core_cell_mask =
-    determine_cell_core_mask(dist_grid->core_vertex_mask, dist_grid);
+    determine_cell_core_mask(
+      dist_grid->core_vertex_mask, dist_grid, comm_rank == 0);
   dist_grid->core_edge_mask =
     determine_edge_core_mask(dist_grid->core_vertex_mask, dist_grid);
   dist_grid->num_total_cells = num_total_cells;
@@ -6493,9 +6490,16 @@ void yac_dist_grid_determine_dist_vertex_owner(
   for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
   yac_quicksort_index_size_t_size_t(vertices, count, reorder_idx);
 
+  size_t valid_count;
+  for (valid_count = 0;
+       (valid_count < count) && (vertices[valid_count] != SIZE_MAX);
+       ++valid_count);
+
+  for (size_t i = valid_count; i < count; ++i) ranks[reorder_idx[i]] = 0;
+
   size_t unique_count = 0;
   size_t prev_vertex = SIZE_MAX;
-  for (size_t i = 0; i < count; ++i) {
+  for (size_t i = 0; i < valid_count; ++i) {
     size_t curr_vertex = vertices[i];
     if (curr_vertex != prev_vertex) {
       prev_vertex = curr_vertex;
@@ -6508,7 +6512,7 @@ void yac_dist_grid_determine_dist_vertex_owner(
     xmalloc(unique_count * sizeof(*search_coords));
 
   prev_vertex = SIZE_MAX;
-  for (size_t i = 0, j = 0; i < count; ++i) {
+  for (size_t i = 0, j = 0; i < valid_count; ++i) {
     size_t curr_vertex = vertices[i];
     if (curr_vertex != prev_vertex) {
       prev_vertex = curr_vertex;
@@ -6522,7 +6526,7 @@ void yac_dist_grid_determine_dist_vertex_owner(
     proc_sphere_part, search_coords, unique_count, temp_ranks);
 
   prev_vertex = SIZE_MAX;
-  for (size_t i = 0, j = 0; i < count; ++i) {
+  for (size_t i = 0, j = 0; i < valid_count; ++i) {
     size_t curr_vertex = vertices[i];
     if (curr_vertex != prev_vertex) {
       prev_vertex = curr_vertex;
