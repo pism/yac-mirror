@@ -58,6 +58,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <float.h>
+#include <math.h>
 #include "utils.h"
 #include "config_xml.h"
 #include "interp_method_avg.h"
@@ -71,12 +72,12 @@
 static const char NUMERIC_FORMAT_STRING[] =
   "ERROR(%s): Value '%s' is not a numeric value.";
 
-static int is_numeric(const char * s) {
-   if (s == NULL || *s == '\0' || isspace(*s))
-      return 0;
-   char * p;
-   strtod(s, &p);
-   return (*p == '\0');
+static void check_is_numeric(const char * s, const char * routine_name) {
+  char *p;
+  YAC_ASSERT_F(
+    (s != NULL) && (*s != '\0') && !isspace(*s) &&
+    !isnan(strtod(s, &p)) && (*p == '\0'),
+    NUMERIC_FORMAT_STRING, routine_name, s);
 }
 
 static int get_node_attribute_int(
@@ -85,9 +86,7 @@ static int get_node_attribute_int(
   char const * attribute_value =
     (char const *)xmlGetProp(node, (xmlChar const *)attribute_name);
 
-  YAC_ASSERT_F(
-    is_numeric(attribute_value), NUMERIC_FORMAT_STRING,
-    "get_node_attribute_int", attribute_value);
+  check_is_numeric(attribute_value, "get_node_attribute_int");
   int attribute_value_int = atoi(attribute_value);
   xmlFree((void*)attribute_value);
   return attribute_value_int;
@@ -445,9 +444,7 @@ static int get_interpolation_parameter_value_int(
 
   if (value == NULL) return default_value;
 
-  YAC_ASSERT_F(
-    is_numeric(value), NUMERIC_FORMAT_STRING,
-    "get_interpolation_parameter_value_int", value);
+  check_is_numeric(value, "get_interpolation_parameter_value_int");
   int result = atoi(value);
   xmlFree((void*)value);
   return result;
@@ -461,9 +458,7 @@ static double get_interpolation_parameter_value_double(
 
   if (value == NULL) return default_value;
 
-  YAC_ASSERT_F(
-    is_numeric(value), NUMERIC_FORMAT_STRING,
-    "get_interpolation_parameter_value_double", value)
+  check_is_numeric(value, "get_interpolation_parameter_value_double");
   double result = atof(value);
   xmlFree((void*)value);
   return result;
@@ -917,9 +912,7 @@ static void get_transient_couples(
       xmlNodePtr source_timelag_node =
         get_node_by_name(timestep_node, "source_timelag", 0);
       char * source_lag_value = (char*)source_timelag_node->children->content;
-      YAC_ASSERT_F(
-        is_numeric(source_lag_value), NUMERIC_FORMAT_STRING,
-        "get_transient_couples", source_lag_value);
+      check_is_numeric(source_lag_value, "get_transient_couples");
       int source_lag = atoi(source_lag_value);
 
       xmlNodePtr target_timestep_node =
@@ -929,9 +922,7 @@ static void get_transient_couples(
       xmlNodePtr target_timelag_node =
         get_node_by_name(timestep_node, "target_timelag", 0);
       char * target_lag_value = (char*)target_timelag_node->children->content;
-      YAC_ASSERT_F(
-        is_numeric(target_lag_value), NUMERIC_FORMAT_STRING,
-        "get_transient_couples", target_lag_value);
+      check_is_numeric(target_lag_value, "get_transient_couples");
       int target_lag = atoi(target_lag_value);
 
       xmlNodePtr interpolation_requirements_node =
