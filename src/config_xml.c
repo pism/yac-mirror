@@ -66,18 +66,76 @@
 #include "interp_method_creep.h"
 #include "interp_method_spmap.h"
 
-// first \<transient_couple\> is element of index 3 in \<couple\>
-#define FIRSTTRANSIENTCOUPLE 2
+struct name_type_pair {
+  const char * name;
+  int type;
+};
 
-static const char NUMERIC_FORMAT_STRING[] =
-  "ERROR(%s): Value '%s' is not a numeric value.";
+static const struct name_type_pair interpolation_methods[] =
+  {{.name = "average",               .type = AVERAGE},
+   {.name = "n-nearest_neighbor",    .type = N_NEAREST_NEIGHBOR},
+   {.name = "conservative",          .type = CONSERVATIVE},
+   {.name = "source_to_target_map",  .type = SOURCE_TO_TARGET_MAP},
+   {.name = "fixed_value",           .type = FIXED_VALUE},
+   {.name = "user_file",             .type = USER_FILE},
+   {.name = "check",                 .type = CHECK},
+   {.name = "bernstein_bezier",      .type = BERNSTEIN_BEZIER},
+   {.name = "radial_basis_function", .type = RADIAL_BASIS_FUNCTION},
+   {.name = "creep",                 .type = CREEP}};
+static const int num_interpolation_methods =
+  sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
+
+static const struct name_type_pair timestep_units[] =
+  {{.name = "millisecond", .type = C_MILLISECOND},
+   {.name = "second", .type = C_SECOND},
+   {.name = "minute", .type = C_MINUTE},
+   {.name = "hour", .type = C_HOUR},
+   {.name = "day", .type = C_DAY},
+   {.name = "month", .type = C_MONTH},
+   {.name = "year", .type = C_YEAR},
+   {.name = "ISO_format", .type = C_ISO_FORMAT}};
+static const int num_timestep_units =
+  sizeof(timestep_units)/sizeof(timestep_units[0]);
+
+static const struct name_type_pair time_operations[] =
+  {{.name = "accumulate", .type = ACCUMULATE},
+   {.name = "average", .type = TIME_AVERAGE},
+  {.name = "none", .type = INSTANT}};
+static const int num_time_operations =
+  sizeof(time_operations)/sizeof(time_operations[0]);
+
+static const struct name_type_pair calendar_types[] =
+  {{.name = "proleptic-gregorian", .type = PROLEPTIC_GREGORIAN},
+   {.name = "360d", .type = YEAR_OF_360_DAYS},
+   {.name = "365d", .type = YEAR_OF_365_DAYS}};
+static const int num_calendar_types =
+  sizeof(calendar_types)/sizeof(calendar_types[0]);
+
+static char const * name_type_pair_get_name(
+  struct name_type_pair const * pairs, size_t count, int type) {
+
+  char const * name = NULL;
+  for (size_t i = 0; (i < count) && (name == NULL); ++i)
+    if (pairs[i].type == type) name = pairs[i].name;
+  return name;
+}
+
+static int name_type_pair_get_type(
+  struct name_type_pair const * pairs, size_t count, char const * name) {
+
+  int type = INT_MAX;
+  if (name != NULL)
+    for (size_t i = 0; (i < count) && (type == INT_MAX); ++i)
+      if (!strcmp(pairs[i].name, name)) type = pairs[i].type;
+  return type;
+}
 
 static void check_is_numeric(const char * s, const char * routine_name) {
   char *p;
   YAC_ASSERT_F(
     (s != NULL) && (*s != '\0') && !isspace(*s) &&
     !isnan(strtod(s, &p)) && (*p == '\0'),
-    NUMERIC_FORMAT_STRING, routine_name, s);
+    "ERROR(%s): Value '%s' is not a numeric value.", routine_name, s);
 }
 
 static int get_node_attribute_int(
@@ -147,13 +205,11 @@ static const char * get_date(xmlNodePtr dates_node, char const * node_name) {
 
   if (date_node_content_str == NULL) return NULL;
 
-  char const * date_str = strdup(date_node_content_str);
-
   YAC_ASSERT_F(
-    strlen(date_str) < MAX_CALENDAR_STR_LEN,
-    "ERROR \"%s\" string is too long", date_str)
+    strlen(date_node_content_str) < MAX_CALENDAR_STR_LEN,
+    "ERROR \"%s\" string is too long", date_node_content_str)
 
-  return date_str;
+  return strdup(date_node_content_str);
 }
 
 static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
@@ -185,23 +241,16 @@ static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
 
 static enum yac_time_unit_type get_timestep_unit(xmlNodePtr coupling) {
 
-  xmlNodePtr timestep_unit_node =
-    get_node_by_name(coupling, "timestep_unit", 0);
+  xmlNodePtr timestep_unit_node = get_node_by_name(coupling, "timestep_unit", 0);
   char * timestep_unit_str = (char *) timestep_unit_node->children->content;
 
-  int timestep_unit = INT_MAX;
-
-   if      (!strcmp(timestep_unit_str, "millisecond")) timestep_unit = C_MILLISECOND;
-   else if (!strcmp(timestep_unit_str, "second"))      timestep_unit = C_SECOND;
-   else if (!strcmp(timestep_unit_str, "minute"))      timestep_unit = C_MINUTE;
-   else if (!strcmp(timestep_unit_str, "hour"))        timestep_unit = C_HOUR;
-   else if (!strcmp(timestep_unit_str, "day"))         timestep_unit = C_DAY;
-   else if (!strcmp(timestep_unit_str, "month"))       timestep_unit = C_MONTH;
-   else if (!strcmp(timestep_unit_str, "year"))        timestep_unit = C_YEAR;
-   else if (!strcmp(timestep_unit_str, "ISO_format"))  timestep_unit = C_ISO_FORMAT;
+  int timestep_unit =
+    name_type_pair_get_type(
+      timestep_units, num_timestep_units, timestep_unit_str);
 
   YAC_ASSERT_F(
     timestep_unit != INT_MAX, "Unsupported time unit '%s'.", timestep_unit_str)
+
   return (enum yac_time_unit_type)timestep_unit;
 }
 
@@ -250,19 +299,20 @@ static size_t get_transient_idx(
   size_t num_transients, struct yac_couple_config_transient * transients,
   int transient_id) {
 
-  for (size_t transient_idx = 0; transient_idx < num_transients;
-       ++transient_idx)
-    if (transients[transient_idx].id == transient_id) return transient_idx;
-  return SIZE_MAX;
+  size_t transient_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_transients) && (transient_idx == SIZE_MAX); ++i)
+    if (transients[i].id == transient_id) transient_idx = i;
+  return transient_idx;
 }
 
 static size_t get_grid_idx(
   size_t num_grids, struct yac_couple_config_grid * grids,
   int grid_id) {
 
-  for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx)
-    if (grids[grid_idx].id == grid_id) return grid_idx;
-  return SIZE_MAX;
+  size_t grid_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_grids) && (grid_idx == SIZE_MAX); ++i)
+    if (grids[i].id == grid_id) grid_idx = i;
+  return grid_idx;
 }
 
 static void get_component_transients(
@@ -365,13 +415,21 @@ static enum yac_reduction_type get_reduction_type(
 
   char * operation_str =
     (char *)xmlGetProp(coupling_period_node, (const xmlChar *)"operation");
-  enum yac_reduction_type reduction_type;
+  YAC_ASSERT(
+    operation_str != NULL,
+    "ERROR(get_reduction_type): no \"operation\"-string provided")
 
-  if      (!strcmp(operation_str, "accumulate")) reduction_type = ACCUMULATE;
-  else if (!strcmp(operation_str, "average"))    reduction_type = TIME_AVERAGE;
-  else                                           reduction_type = INSTANT;
+  int reduction_type =
+    name_type_pair_get_type(
+      time_operations, num_time_operations, operation_str);
+
+  YAC_ASSERT_F(
+    reduction_type != INT_MAX,
+    "ERROR(get_reduction_type): '%s' is not a valid time reduction operation",
+    operation_str)
   xmlFree((void*)operation_str);
-  return reduction_type;
+
+  return (enum yac_reduction_type)reduction_type;
 }
 
 static size_t get_component_transient_idx(
@@ -380,60 +438,33 @@ static size_t get_component_transient_idx(
   size_t num_component_transients = component->num_component_transients;
   struct yac_couple_config_component_transient * component_transients =
     component->component_transients;
-  for (size_t component_transient_idx = 0;
-       component_transient_idx < num_component_transients;
-       ++component_transient_idx)
-    if (component_transients[component_transient_idx].transient_idx ==
-        transient_idx) return component_transient_idx;
-  return SIZE_MAX;
+  size_t component_transient_idx = SIZE_MAX;
+  for (size_t i = 0;
+       (i < num_component_transients) && (component_transient_idx == SIZE_MAX);
+       ++i)
+    if (component_transients[i].transient_idx == transient_idx)
+      component_transient_idx = i;
+  return component_transient_idx;
 }
 
 static enum yac_interpolation_list get_interpolation_method(
   xmlNodePtr interpolation_node) {
 
-  char const * method_value =
+  char const * method_name =
     (char const *)xmlGetProp(interpolation_node, (const xmlChar *)"method");
-  enum yac_interpolation_list interpolation_method;
-
-  if (strcmp(method_value, "average") == 0) {
-     interpolation_method = AVERAGE;
-  } else if (strcmp(method_value, "n-nearest_neighbor") == 0) {
-     interpolation_method = N_NEAREST_NEIGHBOR;
-  } else if (strcmp(method_value, "conservative") == 0) {
-     interpolation_method = CONSERVATIVE;
-  } else if (strcmp(method_value, "source_to_target_map") == 0) {
-     interpolation_method = SOURCE_TO_TARGET_MAP;
-  } else if (strcmp(method_value, "fixed_value") == 0) {
-     interpolation_method = FIXED_VALUE;
-  } else if (strcmp(method_value, "user_file") == 0) {
-     interpolation_method = USER_FILE;
-  } else if (strcmp(method_value, "check") == 0) {
-     interpolation_method = CHECK;
-  } else if (strcmp(method_value, "bernstein_bezier") == 0) {
-    interpolation_method = BERNSTEIN_BEZIER;
-  } else if (strcmp(method_value, "radial_basis_function") == 0) {
-    interpolation_method = RADIAL_BASIS_FUNCTION;
-  } else if (strcmp(method_value, "creep") == 0) {
-    interpolation_method = CREEP;
-  } else {
-    interpolation_method = UNDEFINED;
-  }
-  xmlFree((void*)method_value);
-
   YAC_ASSERT(
-    interpolation_method != UNDEFINED,
-    "ERROR(get_interpolation_method): invalid interpolation method string")
-  return interpolation_method;
-}
+    method_name != NULL,
+    "ERROR(get_interpolation_method): no \"method\"-string provided")
 
-static const char * get_interpolation_parameter_value_string(
-  xmlNodePtr interpolation_node, const char * parameter) {
+  int interpolation_method =
+    name_type_pair_get_type(
+      interpolation_methods, num_interpolation_methods, method_name);
+  YAC_ASSERT_F(
+    interpolation_method != INT_MAX,
+    "Unsupported interpolation method '%s'", method_name)
+  xmlFree((void*)method_name);
 
-  xmlChar * value =
-    xmlGetProp(interpolation_node, (const xmlChar *) parameter);
-
-  if (value == NULL) return NULL;
-  return (const char *) value;
+  return (enum yac_interpolation_list)interpolation_method;
 }
 
 static int get_interpolation_parameter_value_int(
@@ -464,17 +495,41 @@ static double get_interpolation_parameter_value_double(
   return result;
 }
 
+static int get_interpolation_parameter_value_type(
+  xmlNodePtr interpolation_node, const char * parameter, int default_value,
+  struct name_type_pair * pairs, size_t pair_count,
+  const char * routine, enum yac_interpolation_list method) {
+
+  char * value =
+    (char *)xmlGetProp(interpolation_node, (const xmlChar *)parameter);
+
+  if (value == NULL) return default_value;
+
+  // convert to lower case
+  for(int i = 0; value[i]; i++) value[i] = tolower(value[i]);
+
+  int type = name_type_pair_get_type(pairs, pair_count, value);
+  YAC_ASSERT_F(
+    type != INT_MAX,
+    "ERROR(%s): '%s' is not a invalid \"%s\" value for %s",
+    routine, value, parameter,
+    name_type_pair_get_name(
+      interpolation_methods, num_interpolation_methods, (int)method))
+
+  xmlFree((void*)value);
+  return type;
+}
+
 static int bool_str_2_int(const char * bool_str) {
 
-  int ret = !strcmp(bool_str, "true") ||
-            !strcmp(bool_str, "True") ||
-            !strcmp(bool_str, "TRUE");
-
-  YAC_ASSERT(
-    ret || !strcmp(bool_str, "false") ||
-           !strcmp(bool_str, "False") ||
-           !strcmp(bool_str, "FALSE"),
-    "ERROR(bool_str_2_int): invalid value boolean string")
+  int ret =
+    name_type_pair_get_type(
+      (struct name_type_pair[])
+        {{.name = "true",  .type = 1},
+         {.name = "false", .type = 0}}, 2, bool_str);
+  YAC_ASSERT_F(
+    ret != INT_MAX,
+    "ERROR(bool_str_2_int): '%s' is not a invalid boolean string", bool_str)
 
   return ret;
 }
@@ -512,51 +567,23 @@ static struct yac_interp_stack_config get_interp_stack(
       xmlNodePtr interpolation_node = children;
       config->general.type = get_interpolation_method(interpolation_node);
 
-      YAC_ASSERT(
-        config->general.type != UNDEFINED,
-        "ERROR undefined interpolation method in interpolation")
-
       switch ((int)(config->general.type)) {
 
+        default:
         case (AVERAGE): {
 
-          int partial_cov =
+          config->average.partial_coverage =
             get_interpolation_parameter_value_bool(
               interpolation_node, "partial_coverage", 0);
-
-          enum yac_interp_avg_weight_type reduction_type = AVG;
-          const char * weighted_str =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "weighted");
-
-          if (weighted_str != NULL) {
-
-            if (!strcmp(weighted_str, "distance_weighted") ||
-                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
-
-              reduction_type = DIST;
-
-            } else if (!strcmp(weighted_str, "arithmetic_average") ||
-                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
-
-              reduction_type = AVG;
-
-            } else if (!strcmp(weighted_str, "barycentric_coordinate") ||
-                       !strcmp(weighted_str, "BARYCENTRIC_COORDINATE")) {
-
-              reduction_type = BARY;
-            } else {
-
-              YAC_ABORT(
-                "ERROR(get_interp_stack): "
-                "invalid \"weighted\" value for n-nearest_neighbor")
-            }
-
-            xmlFree((void*)weighted_str);
-          }
-
-          config->average.partial_coverage = partial_cov;
-          config->average.reduction_type = reduction_type;
+          config->average.reduction_type =
+            (enum yac_interp_avg_weight_type)
+              get_interpolation_parameter_value_type(
+                interpolation_node, "weighted", AVG,
+                (struct name_type_pair[])
+                  {{.name = "distance_weighted", .type = DIST},
+                   {.name = "arithmetic_average", .type = AVG},
+                   {.name = "barycentric_coordinate", .type = BARY}},
+                3, "get_interp_stack", AVERAGE);
           break;
         }
         case (N_NEAREST_NEIGHBOR): {
@@ -569,37 +596,15 @@ static struct yac_interp_stack_config get_interp_stack(
             nn != -1,
             "ERROR(get_interp_stack): N_NEAREST_NEIGHBOR requires valid n!")
 
-          enum yac_interp_nnn_weight_type reduction_type = NNN_AVG;
-          const char * weighted_str =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "weighted");
-
-          if (weighted_str != NULL) {
-
-            if (!strcmp(weighted_str, "distance_weighted") ||
-                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
-
-              reduction_type = NNN_DIST;
-
-            } else if (!strcmp(weighted_str, "gauss_weighted") ||
-                       !strcmp(weighted_str, "GAUSS_WEIGHTED")) {
-
-              reduction_type = NNN_GAUSS;
-
-            } else if (!strcmp(weighted_str, "arithmetic_average") ||
-                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
-
-              reduction_type = NNN_AVG;
-
-            } else {
-
-              YAC_ABORT(
-                "ERROR(get_interp_stack): "
-                "invalid \"weighted\" value for n-nearest_neighbor")
-            }
-
-            xmlFree((void*)weighted_str);
-          }
+          enum yac_interp_nnn_weight_type reduction_type =
+            (enum yac_interp_nnn_weight_type)
+              get_interpolation_parameter_value_type(
+                interpolation_node, "weighted", NNN_AVG,
+                (struct name_type_pair[])
+                  {{.name = "distance_weighted", .type = NNN_DIST},
+                   {.name = "gauss_weighted", .type = NNN_GAUSS},
+                   {.name = "arithmetic_average", .type = NNN_AVG}},
+                3, "get_interp_stack", N_NEAREST_NEIGHBOR);
 
           double gauss_scale = -1;
 
@@ -614,12 +619,6 @@ static struct yac_interp_stack_config get_interp_stack(
           break;
         }
         case (CONSERVATIVE): {
-          int enforced_conserv =
-            get_interpolation_parameter_value_bool(
-              interpolation_node, "enforced_conservation", 0);
-          int partial_coverage =
-            get_interpolation_parameter_value_bool(
-              interpolation_node, "partial_coverage", 0);
 
           int order =
             get_interpolation_parameter_value_int(
@@ -630,27 +629,20 @@ static struct yac_interp_stack_config get_interp_stack(
             "ERROR(get_interp_stack): invalid value for conservative "
             "remapping XML parameter order")
 
-          enum yac_interp_method_conserv_normalisation
-            normalisation = CONSERV_DESTAREA;
-          const char * normalisation_str =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "normalisation");
-
-          if (normalisation_str != NULL) {
-
-            if (!strcmp(normalisation_str, "fracarea") ||
-                !strcmp(normalisation_str, "FRACAREA")) {
-
-              normalisation = CONSERV_FRACAREA;
-
-            } else if (!(!strcmp(normalisation_str, "destarea") ||
-                         !strcmp(normalisation_str, "DESTAREA"))) {
-
-              normalisation = CONSERV_DESTAREA;
-            }
-
-            xmlFree((void*)normalisation_str);
-          }
+          int enforced_conserv =
+            get_interpolation_parameter_value_bool(
+              interpolation_node, "enforced_conservation", 0);
+          int partial_coverage =
+            get_interpolation_parameter_value_bool(
+              interpolation_node, "partial_coverage", 0);
+          enum yac_interp_method_conserv_normalisation normalisation =
+            (enum yac_interp_method_conserv_normalisation)
+              get_interpolation_parameter_value_type(
+                interpolation_node, "normalisation", CONSERV_DESTAREA,
+                (struct name_type_pair[])
+                  {{.name = "fracarea", .type = CONSERV_FRACAREA},
+                   {.name = "destarea", .type = CONSERV_DESTAREA}},
+                2, "get_interp_stack", CONSERVATIVE);
 
           config->conservative.order = order;
           config->conservative.enforced_conserv = enforced_conserv;
@@ -671,36 +663,16 @@ static struct yac_interp_stack_config get_interp_stack(
             "ERROR(get_interp_stack): invalid spread_distance "
             "(has to be >= 0 and <= 90)")
 
-          spread_distance *= YAC_RAD;
+          enum yac_interp_spmap_weight_type weight_type =
+            (enum yac_interp_spmap_weight_type)
+              get_interpolation_parameter_value_type(
+                interpolation_node, "weighted", SPMAP_AVG,
+                (struct name_type_pair[])
+                  {{.name = "distance_weighted", .type = SPMAP_DIST},
+                   {.name = "arithmetic_average", .type = SPMAP_AVG}},
+                2, "get_interp_stack", SOURCE_TO_TARGET_MAP);
 
-          enum yac_interp_spmap_weight_type weight_type = SPMAP_AVG;
-          const char * weighted_str =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "weighted");
-
-          if (weighted_str != NULL) {
-
-            if (!strcmp(weighted_str, "distance_weighted") ||
-                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
-
-              weight_type = SPMAP_DIST;
-
-            } else if (!strcmp(weighted_str, "arithmetic_average") ||
-                       !strcmp(weighted_str, "ARITHMETIC_AVERAGE")) {
-
-              weight_type = SPMAP_AVG;
-
-            } else {
-
-              YAC_ABORT(
-                "ERROR(get_interp_stack): "
-                "invalid \"weighted\" value for Soure-Point-Mapping")
-            }
-
-            xmlFree((void*)weighted_str);
-          }
-
-          config->spmap.spread_distance = spread_distance;
+          config->spmap.spread_distance = spread_distance * YAC_RAD;
           config->spmap.weight_type = weight_type;
           break;
         }
@@ -724,8 +696,8 @@ static struct yac_interp_stack_config get_interp_stack(
           // get the filename containing the weights
 
           char const * filename =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "filename" );
+            (const char *)xmlGetProp(
+              interpolation_node, (const xmlChar *)"filename");
           YAC_ASSERT(
             filename != NULL,
             "ERROR(get_interp_stack): "
@@ -748,8 +720,8 @@ static struct yac_interp_stack_config get_interp_stack(
         case (CHECK):
         {
           char const * constructor_key =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "constructor_key");
+            (const char *)xmlGetProp(
+              interpolation_node, (const xmlChar *)"constructor_key");
 
           if (constructor_key != NULL) {
 
@@ -762,8 +734,8 @@ static struct yac_interp_stack_config get_interp_stack(
           }
 
           char const * do_search_key =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "do_search_key");
+            (const char *)xmlGetProp(
+              interpolation_node, (const xmlChar *)"do_search_key");
 
           if (do_search_key != NULL) {
 
@@ -783,29 +755,19 @@ static struct yac_interp_stack_config get_interp_stack(
         }
         case (RADIAL_BASIS_FUNCTION):
         {
-
-          int nn =
-            get_interpolation_parameter_value_int(
-              interpolation_node, "n", 9);
-          const char * weighted_str =
-            get_interpolation_parameter_value_string(
-              interpolation_node, "rbf_kernel");
-
-          if (weighted_str != NULL) {
-
-            YAC_ASSERT(
-              !strcmp(weighted_str, "gauss_kernel") ||
-              !strcmp(weighted_str, "GAUSS_KERNEL"),
-              "ERROR(get_interp_stack): invalid value for RBF XML "
-              "parameter rbf_kernel")
-
-            xmlFree((void*)weighted_str);
-          }
+          int rbf_kernel_type =
+            get_interpolation_parameter_value_type(
+              interpolation_node, "rbf_kernel", 0,
+              (struct name_type_pair[])
+                {{.name = "gauss_kernel", .type = 0}},
+              1, "get_interp_stack", RADIAL_BASIS_FUNCTION);
+          UNUSED(rbf_kernel_type);
 
           config->radial_basis_function.config.data.rbf_scale =
               get_interpolation_parameter_value_double(
                 interpolation_node, "rbf_scale", YAC_DEFAULT_RBF_SCALE);
-          config->radial_basis_function.config.n = (size_t)nn;
+          config->radial_basis_function.config.n =
+            get_interpolation_parameter_value_int(interpolation_node, "n", 9);
           config->n_nearest_neighbor.config.type = NNN_RBF;
           break;
         }
@@ -814,17 +776,10 @@ static struct yac_interp_stack_config get_interp_stack(
 
           config->creep.creep_distance =
             get_interpolation_parameter_value_int(
-                interpolation_node, "creep_distance",
-                YAC_DEFAULT_CREEP_DISTANCE);
+              interpolation_node, "creep_distance",
+              YAC_DEFAULT_CREEP_DISTANCE);
           break;
         }
-        case (UNDEFINED):
-          YAC_ABORT(
-            "ERROR(get_interp_stack): unsupported or "
-            "undefined interpolation in xml file!")
-        default:
-          YAC_ABORT(
-            "ERROR(get_interp_stack): start_search: unknown interpolation!")
       }
       ++config;
     }
@@ -990,10 +945,10 @@ static size_t get_component_idx(
   size_t num_components, struct yac_couple_config_component * components,
   int component_id) {
 
-  for (size_t component_idx = 0; component_idx < num_components;
-       ++component_idx)
-    if (components[component_idx].id == component_id) return component_idx;
-  return SIZE_MAX;
+  size_t component_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_components) && (component_idx == SIZE_MAX); ++i)
+    if (components[i].id == component_id) component_idx = i;
+  return component_idx;
 }
 
 static void get_couples(
@@ -1055,18 +1010,18 @@ static int redirect_stdout(xmlNodePtr coupling) {
     (char *) xmlGetProp(redirect_node, (const xmlChar *)"redirect_stdout");
 
   int redirect = bool_str_2_int(value);
+  xmlFree(value);
 
   if (redirect) {
 
-    xmlFree(value);
     value =
       (char *) xmlGetProp(redirect_node, (const xmlChar *)"redirect_of_root");
 
     // increment only if redirect of all processes is requested
     redirect += !bool_str_2_int(value);
+    xmlFree(value);
   }
 
-  xmlFree(value);
 
   return redirect;
 }
@@ -1075,15 +1030,13 @@ static calendarType get_calendar(xmlNodePtr dates_node) {
 
   xmlNodePtr calendar_node = get_node_by_name(dates_node, "calendar", 0);
   char * calendar_str = (char *) calendar_node->children->content;
-  if (strcmp(calendar_str, "proleptic-gregorian") == 0) {
-    return PROLEPTIC_GREGORIAN;
-  } else if (strcmp(calendar_str, "360d") == 0) {
-    return YEAR_OF_360_DAYS;
-  } else if (strcmp(calendar_str, "365d") == 0) {
-    return YEAR_OF_365_DAYS;
-  }
 
-  return CALENDAR_NOT_SET;
+  int calendar_type =
+    name_type_pair_get_type(calendar_types, num_calendar_types, calendar_str);
+
+  return
+    (calendarType)
+      ((calendar_type != INT_MAX)?(calendar_type):(CALENDAR_NOT_SET));
 }
 
 struct yac_couple_config * yac_couple_config_xml_new(
