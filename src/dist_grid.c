@@ -2512,7 +2512,7 @@ static void generate_dist_grid(
     xt_redist_s_exchange1(
       redist_edge_int, temp_edge_type_src, temp_edge_type_dst);
 
-    if ((void*)temp_edge_type_dst != (void*)edge_type) {
+    if (sizeof(*edge_type) != sizeof(int)) {
 
       for (size_t i = 0; i < num_edges; ++i)
         edge_type[i] = (enum yac_edge_type)(temp_edge_type_dst[i]);
