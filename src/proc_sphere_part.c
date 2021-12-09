@@ -405,7 +405,12 @@ SCOREP_USER_REGION_BEGIN(
   SCOREP_USER_REGION_TYPE_COMMON )
 #endif
 
-  normalise_vector(balance_point);
+  // in case *num_cells is zero or something else happens where the coordinates
+  // of the balance point are zero, the normalisation would generate NaN's
+  if ((balance_point[0] != 0.0) ||
+      (balance_point[1] != 0.0) ||
+      (balance_point[2] != 0.0))
+    normalise_vector(balance_point);
 
   // compute global balance point (make sure that the allreduce operation
   // generates bit-identical results on all processes)
