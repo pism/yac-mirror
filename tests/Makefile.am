@@ -71,6 +71,7 @@ test_SCRIPTS_ =                                        \
         test_interpolation_parallel5.sh                \
         test_init_final.sh                             \
         test_init_comm_final.sh                        \
+        test_proc_sphere_part_parallel.sh              \
         test_read_fesom.sh                             \
         test_read_icon.sh                              \
         test_read_icon_parallel.sh                     \
@@ -105,18 +106,19 @@ check_PROGRAMS +=                        \
 endif
 
 if TEST_MPI
-check_PROGRAMS +=                      \
-        test_component_config.x        \
-        test_interpolation_parallel1.x \
-        test_interpolation_parallel2.x \
-        test_instance_parallel2.x      \
-        test_instance_parallel3.x      \
-        test_instance_parallel4.x      \
-        test_dummy_coupling.x          \
-        test_dummy_coupling_c.x        \
-        test_dummy_coupling4_c.x       \
-        test_redirstdout.x             \
-        test_redirstdout_c.x           \
+check_PROGRAMS +=                        \
+        test_component_config.x          \
+        test_interpolation_parallel1.x   \
+        test_interpolation_parallel2.x   \
+        test_instance_parallel2.x        \
+        test_instance_parallel3.x        \
+        test_instance_parallel4.x        \
+        test_dummy_coupling.x            \
+        test_dummy_coupling_c.x          \
+        test_dummy_coupling4_c.x         \
+        test_proc_sphere_part_parallel.x \
+        test_redirstdout.x               \
+        test_redirstdout_c.x             \
         test_restart2.x
 
 if TEST_NETCDF
@@ -195,7 +197,8 @@ test_interpolation_parallel2.log: test_interpolation_parallel1.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
 test_interpolation_parallel4.log: test_interpolation_parallel3.log
 test_interpolation_parallel5.log: test_interpolation_parallel4.log
-test_read_icon_parallel.log: test_interpolation_parallel5.log
+test_proc_sphere_part_parallel.log: test_interpolation_parallel5.log
+test_read_icon_parallel.log: test_proc_sphere_part_parallel.log
 test_redirstdout.log: test_read_icon_parallel.log
 test_restart.log: test_redirstdout.log
 test_restart2.log: test_restart.log
@@ -365,6 +368,8 @@ test_partial_areas_x_SOURCES = test_partial_areas.c tests.c test_common.c test_c
 test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c test_common.c test_common.h
 
 test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c test_common.c test_common.h
+
+test_proc_sphere_part_parallel_x_SOURCES = test_proc_sphere_part_parallel.c tests.c test_common.c test_common.h
 
 test_quicksort_x_SOURCES = test_quicksort.c tests.c
 
