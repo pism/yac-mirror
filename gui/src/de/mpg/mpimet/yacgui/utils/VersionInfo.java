@@ -39,7 +39,7 @@ package de.mpg.mpimet.yacgui.utils;
 
 public class VersionInfo {
 
-	public static final String number = "2.4.1";
+	public static final String number = "2.4.2";
 	
 	private VersionInfo() {}
 	

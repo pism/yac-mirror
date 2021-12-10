@@ -1,6 +1,18 @@
 /**
  * \page version_info Condensed release information
 
+\section version_242 Version 2.4.2
+
+- fixes bug which cause a segmentation fault in case the configuration
+  XML file did not contain a transient_grid_refs section for a component
+- improves computation of barycenters (relevant for 2nd order
+  conservative interpolation)
+- fixes bug that occured the core mask for a cell, vertex, or edge was
+  0 on all processes
+- fixes issue that occured if a process with no cells was part of a active
+  component
+- additional code cleanup and improved testing
+
 \section version_241 Version 2.4.1
 
 - some change to configure to avoid issues caused by ICON build process
