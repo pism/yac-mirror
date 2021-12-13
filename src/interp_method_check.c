@@ -139,6 +139,8 @@ static void interp_method_check_add_callback(
   func_dummy callback, enum callback_type type, void * user_data,
   char const * key) {
 
+  // ensure that the lookup table does already contain an entry with the same
+  // key and type but different callback or user_data
   for (size_t i = 0; i < callback_lookup_table_size; ++i) {
     if ((!strcmp(callback_lookup_table[i].key, key)) &&
         (callback_lookup_table[i].type == type)) {
@@ -167,7 +169,11 @@ static void interp_method_get_callback(
   char const * key, func_dummy * callback, enum callback_type type,
   void ** user_data) {
 
-  for (size_t i = 0; i < callback_lookup_table_size; ++i) {
+  *callback = NULL;
+  *user_data = NULL;
+  for (size_t i = 0;
+      (i < callback_lookup_table_size) &&
+      (*callback == NULL) && (*user_data == NULL); ++i) {
     if ((!strcmp(callback_lookup_table[i].key, key)) &&
         (callback_lookup_table[i].type == type)) {
       *callback = callback_lookup_table[i].value.callback;
@@ -175,8 +181,6 @@ static void interp_method_get_callback(
       return;
     }
   }
-  *callback = NULL;
-  *user_data = NULL;
 }
 
 void yac_interp_method_check_add_constructor_callback(
