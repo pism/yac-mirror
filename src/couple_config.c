@@ -641,10 +641,23 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
     return (a->general.type > b->general.type) -
            (a->general.type < b->general.type);
 
+  YAC_ASSERT(
+    (a->general.type == AVERAGE) ||
+    (a->general.type == N_NEAREST_NEIGHBOR) ||
+    (a->general.type == CONSERVATIVE) ||
+    (a->general.type == SOURCE_TO_TARGET_MAP) ||
+    (a->general.type == FIXED_VALUE) ||
+    (a->general.type == USER_FILE) ||
+    (a->general.type == CHECK) ||
+    (a->general.type == BERNSTEIN_BEZIER) ||
+    (a->general.type == RADIAL_BASIS_FUNCTION) ||
+    (a->general.type == CREEP),
+    "ERROR(yac_interp_stack_config_entry_compare): invalid interpolation type")
+
   switch(a->general.type) {
-    case (UNDEFINED): {
+    default:
+    case (BERNSTEIN_BEZIER):
       return 0;
-    }
     case (AVERAGE): {
       if (a->average.reduction_type != b->average.reduction_type)
         return (a->average.reduction_type > b->average.reduction_type) -
@@ -738,28 +751,17 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
     }
     case (CHECK): {
       int ret;
-      if ((ret = (a->check.constructor_key == NULL) -
-                 (b->check.constructor_key == NULL))) return ret;
-      if ((ret = strcmp(a->check.constructor_key, b->check.constructor_key)))
-        return ret;
-      if ((ret = (a->check.do_search_key == NULL) -
-                 (b->check.do_search_key == NULL))) return ret;
-      return strcmp(a->check.do_search_key, b->check.do_search_key);
-    };
-    case (BERNSTEIN_BEZIER): {
-      return 0;
+      if ((ret = strncmp(a->check.constructor_key, b->check.constructor_key,
+                         sizeof(a->check.constructor_key)))) return ret;
+      return
+        strncmp(
+          a->check.do_search_key, b->check.do_search_key,
+          sizeof(a->check.do_search_key));
     };
     case (CREEP): {
-      return (a->creep.creep_distance >
-              b->creep.creep_distance) -
-             (a->creep.creep_distance <
-              b->creep.creep_distance);
-    }
-    default: {
-      YAC_ABORT(
-        "ERROR(yac_interp_stack_config_entry_compare): "
-        "invalid interpolation type")
-      return 0;
+      return
+        (a->creep.creep_distance > b->creep.creep_distance) -
+        (a->creep.creep_distance < b->creep.creep_distance);
     }
   };
 }
