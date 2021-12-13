@@ -24,6 +24,7 @@ test_PROGRAMS_ =                                    \
         test_mergesort.x                            \
         test_partial_areas.x                        \
         test_point_in_cell.x                        \
+        test_bnd_sphere_part.x                      \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
@@ -366,6 +367,8 @@ test_mergesort_x_SOURCES = test_mergesort.c tests.c
 test_partial_areas_x_SOURCES = test_partial_areas.c tests.c test_common.c test_common.h
 
 test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c test_common.c test_common.h
+
+test_bnd_sphere_part_x_SOURCES = test_bnd_sphere_part.c tests.c test_common.c test_common.h
 
 test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c test_common.c test_common.h
 

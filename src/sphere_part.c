@@ -105,9 +105,10 @@ struct bnd_sphere_part_search {
 };
 
 enum node_type {
-  I_NODE = 0,
-  U_NODE = 1,
-  T_NODE = 2,
+  I_NODE_FULL = 0,
+  I_NODE = 1,
+  U_NODE = 2,
+  T_NODE = 3,
 };
 
 struct temp_partition_data {
@@ -158,6 +159,7 @@ static void init_sphere_part_node(struct sphere_part_node * node) {
    node->I_size = 0;
    node->U_size = 0;
    node->T_size = 0;
+   node->I_angle = SIN_COS_ZERO;
    node->gc_norm_vector[0] = 0;
    node->gc_norm_vector[1] = 0;
    node->gc_norm_vector[2] = 1;
@@ -209,6 +211,7 @@ static void partition_data (
    // partition data into cells that overlap with the great circle and cells
    // that are on side of the circle
 
+   size_t I_FULL_size = 0;
    size_t I_size = 0;
    size_t U_size = 0;
    size_t T_size = 0;
@@ -233,15 +236,27 @@ static void partition_data (
       // if the point intersects with the great circle
       if (compare_angles(diff_angle_gc, curr_bnd_circle.inc_angle) <= 0) {
 
-         // set node type for current cell
-         part_data[i].node_type = I_NODE;
-         I_size++;
+         // if gc_norm_vector or -gc_norm_vector is in the bounding circle
+         if (angle.sin < curr_bnd_circle.inc_angle.sin) {
 
-         struct sin_cos_angle inc_angle =
-            sum_angles_no_check(diff_angle_gc, curr_bnd_circle.inc_angle);
+            // set node type for current cell
+            part_data[i].node_type = I_NODE_FULL;
+            I_FULL_size++;
 
-         if (compare_angles(max_inc_angle, inc_angle) < 0)
-            max_inc_angle = inc_angle;
+            max_inc_angle = SIN_COS_M_PI_2;
+
+         } else {
+
+            // set node type for current cell
+            part_data[i].node_type = I_NODE;
+            I_size++;
+
+            struct sin_cos_angle inc_angle =
+               sum_angles_no_check(diff_angle_gc, curr_bnd_circle.inc_angle);
+
+            if (compare_angles(max_inc_angle, inc_angle) < 0)
+               max_inc_angle = inc_angle;
+         }
 
       // angle > M_PI_2
       } else if (angle.cos < 0.0) {
@@ -261,6 +276,7 @@ static void partition_data (
    qsort(
       part_data, num_cell_ids, sizeof(*part_data), compare_temp_partition_data);
 
+   I_size += I_FULL_size;
    parent_node->I_size = I_size;
    parent_node->U_size = U_size;
    parent_node->T_size = T_size;
@@ -281,36 +297,49 @@ static void partition_data (
          parent_node->I.ivt.head_node = head_node;
          parent_node->I.ivt.num_nodes = I_size;
 
-         for (size_t i = 0; i < I_size; ++i) {
+         // for all bounding circles that include gc_norm_vector or
+         // -gc_norm_vector
+         for (size_t i = 0; i < I_FULL_size; ++i) {
 
-            struct sin_cos_angle base_angle, corrected_inc_angle;
-            int big_sum, neg;
+            head_node[i].range.left = -M_PI;
+            head_node[i].range.right = M_PI;
+            head_node[i].value = part_data[i].local_id;
+         }
+
+         for (size_t i = I_FULL_size; i < I_size; ++i) {
+
             double GCp[3], bVp[3];
             struct bounding_circle curr_bnd_circle = part_data[i].bnd_circle;
 
+            // project the base vector of the current bounding circle onto the
+            // current partitioning great circle
             crossproduct_ld(parent_node->gc_norm_vector,
                             curr_bnd_circle.base_vector, GCp);
             crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
             normalise_vector(bVp);
-            base_angle = get_vector_angle_2(bVp, prev_gc_norm_vector);
-            big_sum =
-              sum_angles(curr_bnd_circle.inc_angle,
-                         get_vector_angle_2(bVp, curr_bnd_circle.base_vector),
-                         &corrected_inc_angle);
 
-            // if the angle is bigger then PI
-            if ((big_sum) || (corrected_inc_angle.sin < 0.0))
-              corrected_inc_angle = SIN_COS_M_PI;
+            // the inc_angle of the bounding circle also needs to be projected
+            // onto the great circle
+            // (the formula for this is:
+            //    new_inc_angle=acos(sin(inc_angle)/cos(base_angle))
+            // To find this formula, you have to determine the longitude of
+            // of longitude circle that has exactly one intersection with the
+            // bounding circle.
+            // (see https://www.dropbox.com/s/82bxzno1mjogbtf/function_2nd_try.pdf)
+            double bnd_circle_lat_cos =
+              get_vector_angle_2(bVp, curr_bnd_circle.base_vector).cos;
+            double inc_angle =
+              M_PI_2 - acos(curr_bnd_circle.inc_angle.sin/bnd_circle_lat_cos);
 
-            struct sin_cos_angle left, right;
-            // base_angle - corrected_inc_angle
-            neg = sub_angles(base_angle, corrected_inc_angle, &left);
-            // base_angle + corrected_inc_angle
-            big_sum = sum_angles(base_angle, corrected_inc_angle, &right);
+            // By definition the previous norm vector is on the current great
+            // great circle. We use this as a reference point for I
 
-            head_node[i].range.left = compute_angle(left) - (neg?2.0*M_PI:0.0);
-            head_node[i].range.right = compute_angle(right) +
-                                       (big_sum?2.0*M_PI:0.0);
+            // compute "distance" of the projected base vector to the reference
+            // point
+            double base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
+
+            head_node[i].range.left = base_angle - inc_angle;
+            head_node[i].range.right = base_angle + inc_angle;
             head_node[i].value = part_data[i].local_id;
          }
 
@@ -657,58 +686,67 @@ static void search_bnd_circle_I_node(
 
   if (node->flags & I_IS_INTERVAL_TREE) {
 
-     struct sin_cos_angle base_angle, corrected_inc_angle;
-     int big_sum, neg;
-     double GCp[3], bVp[3];
-     crossproduct_ld(node->gc_norm_vector,
-                     bnd_circle.base_vector, GCp);
-     crossproduct_ld(GCp, node->gc_norm_vector, bVp);
-     normalise_vector(bVp);
-     base_angle = get_vector_angle_2(bVp, prev_gc_norm_vector);
-     big_sum =
-        sum_angles(
-          bnd_circle.inc_angle, get_vector_angle_2(bVp, bnd_circle.base_vector),
-          &corrected_inc_angle);
+    struct sin_cos_angle angle =
+      get_vector_angle_2(
+        bnd_circle.base_vector, node->gc_norm_vector);
 
-     // if the angle is bigger then PI
-     if ((big_sum) || (corrected_inc_angle.sin < 0.0))
-       corrected_inc_angle = SIN_COS_M_PI;
-
-     struct sin_cos_angle left, right;
-     // base_angle - corrected_inc_angle
-     neg = sub_angles(base_angle, corrected_inc_angle, &left);
-     // base_angle + corrected_inc_angle
-     big_sum = sum_angles(base_angle, corrected_inc_angle, &right);
-
-     search_interval_tree_buffer->num_overlaps = 0;
-
-     yac_search_interval_tree(
-        node->I.ivt.head_node, node->I.ivt.num_nodes,
-        (struct interval){
-           .left = compute_angle(left) - (neg?2.0*M_PI:0.0),
-           .right = compute_angle(right) + (big_sum?2.0*M_PI:0.0)},
-        search_interval_tree_buffer);
-
-     ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
-                       *num_overlap_cells +
-                       search_interval_tree_buffer->num_overlaps);
-
-     for (size_t i = 0; i < search_interval_tree_buffer->num_overlaps;
-          ++i) {
+    // if gc_norm_vector or -gc_norm_vector is in the bounding circle
+    if (angle.sin < bnd_circle.inc_angle.sin) {
+      ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                        *num_overlap_cells + node->I.ivt.num_nodes);
+      for (size_t i = 0; i < node->I.ivt.num_nodes; ++i)
         (*overlap_cells)[(*num_overlap_cells)+i] =
-           node->I.ivt.head_node[
-              search_interval_tree_buffer->overlap_iv[i]].value;
-     }
+          node->I.ivt.head_node[i].value;
+      *num_overlap_cells += node->I.ivt.num_nodes;
+      return;
+    }
 
-     *num_overlap_cells += search_interval_tree_buffer->num_overlaps;
+    double GCp[3], bVp[3];
+
+    // project the base vector of the current bounding circle onto the
+    // current great circle
+    crossproduct_ld(node->gc_norm_vector, bnd_circle.base_vector, GCp);
+    crossproduct_ld(GCp, node->gc_norm_vector, bVp);
+    normalise_vector(bVp);
+
+    // the inc_angle of the bounding circle also needs to be projected
+    // onto the great circle (see routine partition data for a detailed
+    // explanation)
+    double bnd_circle_lat_cos =
+      get_vector_angle_2(bVp, bnd_circle.base_vector).cos;
+    double inc_angle =
+      M_PI_2 - acos(bnd_circle.inc_angle.sin/bnd_circle_lat_cos);
+
+    // compute "distance" of the projected base vector to the reference point
+    double base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
+
+    search_interval_tree_buffer->num_overlaps = 0;
+
+    yac_search_interval_tree(
+      node->I.ivt.head_node, node->I.ivt.num_nodes,
+      (struct interval){
+        .left = base_angle - inc_angle,
+        .right = base_angle + inc_angle},
+      search_interval_tree_buffer);
+
+    ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                      *num_overlap_cells +
+                      search_interval_tree_buffer->num_overlaps);
+
+    for (size_t i = 0; i < search_interval_tree_buffer->num_overlaps; ++i)
+      (*overlap_cells)[(*num_overlap_cells)+i] =
+        node->I.ivt.head_node[
+          search_interval_tree_buffer->overlap_iv[i]].value;
+
+    *num_overlap_cells += search_interval_tree_buffer->num_overlaps;
 
   } else {
 
-     ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
-                       *num_overlap_cells + node->I_size);
-     memcpy(*overlap_cells + *num_overlap_cells, node->I.list,
-            node->I_size * sizeof(**overlap_cells));
-     *num_overlap_cells += node->I_size;
+    ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                      *num_overlap_cells + node->I_size);
+    memcpy(*overlap_cells + *num_overlap_cells, node->I.list,
+    node->I_size * sizeof(**overlap_cells));
+    *num_overlap_cells += node->I_size;
   }
 }
 
