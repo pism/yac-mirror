@@ -292,13 +292,25 @@ int main(void) {
          .size = 3},
       (struct yac_interp_stack_config){
          .config =
-           (union yac_interp_stack_config_entry[1])
-             {(union yac_interp_stack_config_entry){.radial_basis_function.type = RADIAL_BASIS_FUNCTION,
+           (union yac_interp_stack_config_entry[5])
+             {(union yac_interp_stack_config_entry){.check.type = CHECK,
+                                                    .check.constructor_key = "",
+                                                    .check.do_search_key = ""},
+              (union yac_interp_stack_config_entry){.check.type = CHECK,
+                                                    .check.constructor_key = "check_constructor",
+                                                    .check.do_search_key = ""},
+              (union yac_interp_stack_config_entry){.check.type = CHECK,
+                                                    .check.constructor_key = "",
+                                                    .check.do_search_key = "check_do_search"},
+              (union yac_interp_stack_config_entry){.check.type = CHECK,
+                                                    .check.constructor_key = "check_constructor",
+                                                    .check.do_search_key = "check_do_search"},
+              (union yac_interp_stack_config_entry){.radial_basis_function.type = RADIAL_BASIS_FUNCTION,
                                                     .radial_basis_function.config.type = NNN_RBF,
                                                     .radial_basis_function.config.n = 4,
                                                     .radial_basis_function.config.data.rbf_scale =
                                                       YAC_DEFAULT_RBF_SCALE}},
-         .size = 1},
+         .size = 5},
       (struct yac_interp_stack_config){
          .config =
            (union yac_interp_stack_config_entry[2])

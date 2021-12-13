@@ -141,6 +141,14 @@
                                 </timestep>
                                 <mapping_on_source>false</mapping_on_source>
                                 <interpolation_requirements>
+                                        <interpolation method="check" />
+                                        <interpolation method="check"
+                                                       constructor_key="check_constructor" />
+                                        <interpolation method="check"
+                                                       do_search_key="check_do_search" />
+                                        <interpolation method="check"
+                                                       constructor_key="check_constructor"
+                                                       do_search_key="check_do_search" />
                                         <interpolation method="radial_basis_function"
                                                        n="4" rbf_kernel="GAUSS_KERNEL" />
                                 </interpolation_requirements>
