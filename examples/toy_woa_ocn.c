@@ -100,7 +100,7 @@ int main (int argc, char *argv[]) {
 #endif
 
   int comp_id;
-  char * comp_name = "OCEAN";
+  char * comp_name = "WOA";
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE

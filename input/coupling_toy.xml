@@ -23,7 +23,7 @@
                 <component id="2">
                         <name>OCEAN</name>
                         <model>toy</model>
-                        <simulated>atmosphere</simulated>
+                        <simulated>ocean</simulated>
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="1"/>
                                 <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="1"/>

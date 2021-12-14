@@ -332,6 +332,7 @@ int main (int argc, char *argv[]) {
       double *collection_data[1];
 
       collection_data[0] = cell_in_conserv_data;
+
       yac_cget(field_ids[2], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
 

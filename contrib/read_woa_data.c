@@ -158,14 +158,14 @@ void read_woa_dimensions ( int fileId, char * fieldName,
       fieldInfo->nbrLatPoints = fieldInfo->count[i];
       fieldInfo->latDim = i;
 #ifdef VERBOSE
-      printf ("number of horizontal lon data  %i \n",  fieldInfo->nbrLatPoints);
+      printf ("number of horizontal lat data %i \n",  fieldInfo->nbrLatPoints);
 #endif
     }
     if ( varDimids[i] == lonId  ) {
       fieldInfo->nbrLonPoints = fieldInfo->count[i];
       fieldInfo->lonDim = i;
 #ifdef VERBOSE
-      printf ("number of horizontal data lat  %i \n",  fieldInfo->nbrLonPoints);
+      printf ("number of horizontal lon data %i \n",  fieldInfo->nbrLonPoints);
 #endif
     }
   }

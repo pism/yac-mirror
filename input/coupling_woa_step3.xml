@@ -9,8 +9,8 @@
         <components>
                 <component id="1"> 
                         <name>ATMOS</name>
-                        <model>some_model...</model>
-                        <simulated>ocean</simulated>
+                        <model>toy</model>
+                        <simulated>atmosphere</simulated>
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
                                 <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
@@ -19,14 +19,14 @@
                         </transient_grid_refs>
                 </component>
                 <component id="2">
-                        <name>OCEAN</name>
-                        <model>...</model>
-                        <simulated>atmosphere</simulated>
+                        <name>WOA</name>
+                        <model>data</model>
+                        <simulated>ocean</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
         </components>
@@ -40,6 +40,7 @@
         
         <grids>
                 <grid id="1" alias_name="grid1" />
+                <grid id="2" alias_name="grid2" />
         </grids>
         
         <dates>
