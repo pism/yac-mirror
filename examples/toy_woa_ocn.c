@@ -250,11 +250,11 @@ int main (int argc, char *argv[]) {
       temperature[iii] = (double) tbuffer[ii];
 
       if ( temperature[iii] > 100.0 ) {
-        cell_mask[iii] = 1;
+        cell_mask[iii] = 0;
         temperature[iii] = 999.0;
         salinity[iii] = 999.0;
       }
-      else cell_mask[iii] = 0;
+      else cell_mask[iii] = 1;
       ++iii;
     }
   }
