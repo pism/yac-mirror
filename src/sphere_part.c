@@ -200,13 +200,30 @@ static void partition_data (
      balance_point[2] += part_data[i].bnd_circle.base_vector[2];
    }
 
-   normalise_vector(balance_point);
+   if ((fabs(balance_point[0]) > 1e-9) ||
+       (fabs(balance_point[1]) > 1e-9) ||
+       (fabs(balance_point[2]) > 1e-9)) {
+      normalise_vector(balance_point);
+   } else {
+     balance_point[0] = prev_gc_norm_vector[2];
+     balance_point[1] = prev_gc_norm_vector[0];
+     balance_point[2] = prev_gc_norm_vector[1];
+   }
 
    // compute the great circle that partitions the data in half (more or less)
 
    crossproduct_ld(
       balance_point, prev_gc_norm_vector, parent_node->gc_norm_vector);
-   normalise_vector(parent_node->gc_norm_vector);
+
+  if ((fabs(parent_node->gc_norm_vector[0]) > 1e-9) ||
+      (fabs(parent_node->gc_norm_vector[1]) > 1e-9) ||
+      (fabs(parent_node->gc_norm_vector[2]) > 1e-9)) {
+     normalise_vector(parent_node->gc_norm_vector);
+  } else {
+     parent_node->gc_norm_vector[0] = prev_gc_norm_vector[2];
+     parent_node->gc_norm_vector[1] = prev_gc_norm_vector[0];
+     parent_node->gc_norm_vector[2] = prev_gc_norm_vector[1];
+  }
 
    // partition data into cells that overlap with the great circle and cells
    // that are on side of the circle
@@ -415,13 +432,30 @@ static struct point_sphere_part_node * partition_point_data (
     balance_point[2] += curr_coordinates_xyz[2];
   }
 
-  normalise_vector(balance_point);
+  if ((fabs(balance_point[0]) > 1e-9) ||
+      (fabs(balance_point[1]) > 1e-9) ||
+      (fabs(balance_point[2]) > 1e-9)) {
+     normalise_vector(balance_point);
+  } else {
+     balance_point[0] = prev_gc_norm_vector[2];
+     balance_point[1] = prev_gc_norm_vector[0];
+     balance_point[2] = prev_gc_norm_vector[1];
+  }
 
   // compute the great circle that partitions the data in half (more or less)
 
   double * gc_norm_vector = &(node->gc_norm_vector[0]);
   crossproduct_ld(balance_point, prev_gc_norm_vector, gc_norm_vector);
-  normalise_vector(gc_norm_vector);
+
+  if ((fabs(gc_norm_vector[0]) > 1e-9) ||
+      (fabs(gc_norm_vector[1]) > 1e-9) ||
+      (fabs(gc_norm_vector[2]) > 1e-9)) {
+     normalise_vector(gc_norm_vector);
+  } else {
+     gc_norm_vector[0] = prev_gc_norm_vector[2];
+     gc_norm_vector[1] = prev_gc_norm_vector[0];
+     gc_norm_vector[2] = prev_gc_norm_vector[1];
+  }
 
   // angle between a point and the great circle plane
   // acos(dot(gc_norm_vector, point_xyz)) = angle(gc_norm_vector, point_xyz)

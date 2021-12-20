@@ -53,6 +53,7 @@
 
 static void random_test(size_t count);
 static void empty_test();
+static void zero_balance_point();
 
 int main(void) {
 
@@ -65,6 +66,7 @@ int main(void) {
     random_test(650);
   }
   empty_test();
+  zero_balance_point();
 
   return TEST_EXIT_CODE;
 }
@@ -224,5 +226,24 @@ static void empty_test() {
   yac_bnd_sphere_part_search_delete(search);
   free(point_coords);
   free(bnd_circles);
+}
+
+static void zero_balance_point() {
+
+  struct bounding_circle zero_balance_point_bnd_circles[6] =
+    {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_ZERO},
+     {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_ZERO},
+     {.base_vector = {0,1,0}, .inc_angle = SIN_COS_ZERO},
+     {.base_vector = {0,-1,0}, .inc_angle = SIN_COS_ZERO},
+     {.base_vector = {0,0,1}, .inc_angle = SIN_COS_ZERO},
+     {.base_vector = {0,0,-1}, .inc_angle = SIN_COS_ZERO}};
+
+  struct bnd_sphere_part_search * search =
+    yac_bnd_sphere_part_search_new(
+      zero_balance_point_bnd_circles,
+      sizeof(zero_balance_point_bnd_circles)/
+        sizeof(zero_balance_point_bnd_circles[0]));
+
+  yac_bnd_sphere_part_search_delete(search);
 }
 

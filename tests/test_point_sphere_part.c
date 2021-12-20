@@ -55,6 +55,7 @@ static void random_test(size_t const num_points);
 static void zero_point_test();
 static void single_point_test();
 static void empty_branch_test();
+static void zero_balance_point();
 
 int main(void) {
 
@@ -69,6 +70,7 @@ int main(void) {
   zero_point_test();
   single_point_test();
   empty_branch_test();
+  zero_balance_point();
 
   return TEST_EXIT_CODE;
 }
@@ -346,3 +348,18 @@ static void empty_branch_test() {
   yac_delete_point_sphere_part_search(search);
 }
 
+static void zero_balance_point() {
+
+  struct point_sphere_part_search * search;
+  {
+    double x_coordinate = 0, y_coordinate = 0;
+    double xyz_coordinate[6][3] =
+      {{1,0,0}, {-1,0,0},
+       {0,1,0}, {0,-1,0},
+       {0,0,1}, {0,0,-1}};
+    yac_int global_ids[6] = {0,1,2,3,4,5};
+    LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinate[0]);
+    search = yac_point_sphere_part_search_new(6, xyz_coordinate, global_ids);
+  }
+  yac_delete_point_sphere_part_search(search);
+}

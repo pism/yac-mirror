@@ -416,11 +416,28 @@ SCOREP_USER_REGION_BEGIN(
   // generates bit-identical results on all processes)
   yac_allreduce_sum_dble(&(balance_point[0]), 3, group_comm);
 
-  normalise_vector(balance_point);
+  if ((fabs(balance_point[0]) > 1e-9) ||
+      (fabs(balance_point[1]) > 1e-9) ||
+      (fabs(balance_point[2]) > 1e-9)) {
+     normalise_vector(balance_point);
+  } else {
+     balance_point[0] = prev_gc_norm_vector[2];
+     balance_point[1] = prev_gc_norm_vector[0];
+     balance_point[2] = prev_gc_norm_vector[1];
+  }
 
   double gc_norm_vector[3];
   crossproduct_ld(balance_point, prev_gc_norm_vector, gc_norm_vector);
-  normalise_vector(gc_norm_vector);
+
+  if ((fabs(gc_norm_vector[0]) > 1e-9) ||
+      (fabs(gc_norm_vector[1]) > 1e-9) ||
+      (fabs(gc_norm_vector[2]) > 1e-9)) {
+     normalise_vector(gc_norm_vector);
+  } else {
+     gc_norm_vector[0] = prev_gc_norm_vector[2];
+     gc_norm_vector[1] = prev_gc_norm_vector[0];
+     gc_norm_vector[2] = prev_gc_norm_vector[1];
+  }
 
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( global_balance_point_region )
