@@ -135,11 +135,27 @@ static void point_sphere_test_NNN(
   }
 }
 
+static void gen_random_point(double * point) {
+
+  double x_coordinate = 2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
+  double y_coordinate = M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
+  LLtoXYZ(x_coordinate, y_coordinate, point);
+}
+
+static void gen_random_bnd_circle(struct bounding_circle * circle) {
+
+  gen_random_point(circle->base_vector);
+  double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
+  circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+}
+
 static void random_test(size_t const num_points) {
 
   double (*coordinates_xyz)[3];
   double (*coordinates_xyz_a)[3];
   double (*coordinates_xyz_b)[3];
+  struct bounding_circle * bnd_circles =
+    xmalloc(num_points * sizeof(*bnd_circles));
   yac_int * global_ids = xmalloc(num_points * sizeof(*global_ids));
 
   coordinates_xyz = xmalloc(2 * num_points * sizeof(*coordinates_xyz));
@@ -153,16 +169,12 @@ static void random_test(size_t const num_points) {
   struct distance_index * distances =
     xmalloc(num_points * num_points * sizeof(*distances));
 
-  for (size_t i = 0; i < num_points; ++i) global_ids[i] = (yac_int)i;
-  for (size_t k = 0; k < 2 * num_points; ++k) {
-
-    double x_coordinate =
-      2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
-    double y_coordinate =
-      M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
-
-    LLtoXYZ(x_coordinate, y_coordinate, coordinates_xyz[k]);
+  for (size_t i = 0; i < num_points; ++i) {
+    gen_random_bnd_circle(bnd_circles + i);
+    global_ids[i] = (yac_int)i;
   }
+  for (size_t k = 0; k < 2 * num_points; ++k)
+    gen_random_point(coordinates_xyz[k]);
 
   for (size_t j = 0; j < num_points; ++j) {
     for (size_t k = 0; k < num_points; ++k) {
@@ -184,12 +196,29 @@ static void random_test(size_t const num_points) {
       search, n, coordinates_xyz_b, num_points, &local_point_ids,
       &local_point_ids_array_size, num_local_point_ids,  distances);
 
+
+  { // yac_point_sphere_part_search_bnd_circle_contains_points
+    for (size_t i = 0; i < num_points; ++i) {
+      int ref_flag = 0;
+      for (size_t j = 0; (j < num_points) && !ref_flag; ++j)
+        ref_flag =
+          yac_point_in_bounding_circle_vec(
+            coordinates_xyz_a[j], bnd_circles + i);
+      if (ref_flag !=
+          yac_point_sphere_part_search_bnd_circle_contains_points(
+            search, bnd_circles[i]))
+        PUT_ERR(
+          "ERROR in yac_point_sphere_part_search_bnd_circle_contains_points");
+    }
+  }
+
   yac_delete_point_sphere_part_search(search);
 
   free(distances);
   free(local_point_ids);
   free(num_local_point_ids);
   free(global_ids);
+  free(bnd_circles);
   free(coordinates_xyz);
 }
 
