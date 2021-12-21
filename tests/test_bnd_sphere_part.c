@@ -55,6 +55,7 @@ static void random_test(size_t count);
 static void random_test_big(size_t count);
 static void empty_test();
 static void zero_balance_point();
+static void mean_point_test();
 
 int main(void) {
 
@@ -69,6 +70,7 @@ int main(void) {
   }
   empty_test();
   zero_balance_point();
+  mean_point_test();
 
   return TEST_EXIT_CODE;
 }
@@ -305,3 +307,40 @@ static void zero_balance_point() {
   yac_bnd_sphere_part_search_delete(search);
 }
 
+static void mean_point_test() {
+
+  struct bounding_circle pole_balance_point_bnd_circles[5] =
+    {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_M_PI_2},
+     {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_M_PI_2},
+     {.base_vector = {0,1,0}, .inc_angle = SIN_COS_M_PI_2},
+     {.base_vector = {0,-1,0}, .inc_angle = SIN_COS_M_PI_2},
+     {.base_vector = {0,0,1}, .inc_angle = SIN_COS_M_PI_2}};
+
+  double search_points[6][3] =
+    {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+
+  struct bnd_sphere_part_search * search =
+    yac_bnd_sphere_part_search_new(
+      pole_balance_point_bnd_circles,
+      sizeof(pole_balance_point_bnd_circles)/
+        sizeof(pole_balance_point_bnd_circles[0]));
+
+  size_t num_points = sizeof(search_points)/sizeof(search_points[0]);
+  size_t * results;
+  size_t num_results[num_points];
+  yac_bnd_sphere_part_search_do_point_search(
+    search, search_points, num_points, &results, num_results);
+
+  size_t ref_results[6][5] =
+    {{0,2,3,4},{1,2,3,4},{0,1,3,4},{0,1,2,4},{0,1,2,3,4},{0,1,2,3}};
+  size_t ref_num_results[6] = {4,4,4,4,5,4};
+
+  for (size_t i = 0, offset = 0; i < num_points; offset += num_results[i++])
+    if ((ref_num_results[i] > num_results[i]) ||
+        check_results(
+          results + offset, num_results[i], ref_results[i], ref_num_results[i]))
+      PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_point_search");
+
+  free(results);
+  yac_bnd_sphere_part_search_delete(search);
+}

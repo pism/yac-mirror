@@ -1787,14 +1787,24 @@ static void search_point(struct sphere_part_node * node,
 
       if (node->flags & I_IS_INTERVAL_TREE) {
 
+         // project the point onto the current great circle
          double GCp[3], bVp[3];
          crossproduct_ld(node->gc_norm_vector, point, GCp);
          crossproduct_ld(GCp, node->gc_norm_vector, bVp);
-         normalise_vector(bVp);
-         double base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
 
-         struct interval search_interval =
-          {.left=base_angle, .right=base_angle};
+         struct interval search_interval;
+         // if the projected point does not coincide with the norm vector of
+         // the plane through the great circle
+         if ((fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) ||
+             (fabs(bVp[2]) > 1e-9)) {
+            normalise_vector(bVp);
+            double base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
+            search_interval.left=base_angle;
+            search_interval.right=base_angle;
+         } else {
+            search_interval.left = -M_PI;
+            search_interval.right = M_PI;
+         }
 
          search_interval_tree_buffer->num_overlaps = 0;
 
