@@ -215,7 +215,7 @@ static void empty_test() {
     yac_bnd_sphere_part_search_do_bnd_circle_search(
       search, bnd_circles, count, &results, num_results);
 
-    for (size_t i = 0, offset = 0; i < count; ++i)
+    for (size_t i = 0; i < count; ++i)
       if (num_results[i] != 0)
         PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_bnd_circle_search");
 

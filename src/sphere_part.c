@@ -112,21 +112,19 @@ enum node_type {
 };
 
 struct temp_partition_data {
+  struct bounding_circle bnd_circle; // has to be first entry
   size_t local_id;
-  struct bounding_circle bnd_circle;
   int node_type;
 };
 
 struct point_id_xyz {
+  double coordinates_xyz[3]; // has to be the first entry
   size_t idx; // index of the point in the coordinates array passed to
               // the constructor
-  double coordinates_xyz[3];
 };
 
 struct point_id_xyz_angle {
-  size_t idx; // index of the point in the coordinates array passed to
-              // the constructor
-  double coordinates_xyz[3];
+  struct point_id_xyz point;
   double cos_angle;
 };
 
@@ -180,24 +178,23 @@ static int compare_temp_partition_data(const void * a, const void * b) {
          ((const struct temp_partition_data *)b)->node_type;
 }
 
-static void partition_data (
-   size_t * local_cell_ids, struct temp_partition_data * part_data,
-   size_t num_cell_ids, size_t threshold, struct sphere_part_node * parent_node,
-   double prev_gc_norm_vector[]) {
+// computes the norm vector for the plane the partitions the data in half
+// (more or less)
+static inline void compute_gc_norm_vector(
+  void * coords_data, size_t coords_size, size_t coords_count,
+  double prev_gc_norm_vector[], double gc_norm_vector[]) {
 
-   if (num_cell_ids == 0) {
-     parent_node->flags = U_IS_LEAF + T_IS_LEAF;
-     return;
-   }
 
    double balance_point[3] = {0.0,0.0,0.0};
 
    // compute balance point
-   for (size_t i = 0; i < num_cell_ids; ++i) {
+   for (size_t i = 0; i < coords_count; ++i) {
 
-     balance_point[0] += part_data[i].bnd_circle.base_vector[0];
-     balance_point[1] += part_data[i].bnd_circle.base_vector[1];
-     balance_point[2] += part_data[i].bnd_circle.base_vector[2];
+     double * coords =
+      (double*)(((unsigned char*)coords_data) + i * coords_size);
+     balance_point[0] += coords[0];
+     balance_point[1] += coords[1];
+     balance_point[2] += coords[2];
    }
 
    if ((fabs(balance_point[0]) > 1e-9) ||
@@ -210,20 +207,33 @@ static void partition_data (
      balance_point[2] = prev_gc_norm_vector[1];
    }
 
-   // compute the great circle that partitions the data in half (more or less)
-
    crossproduct_ld(
-      balance_point, prev_gc_norm_vector, parent_node->gc_norm_vector);
+      balance_point, prev_gc_norm_vector, gc_norm_vector);
 
-  if ((fabs(parent_node->gc_norm_vector[0]) > 1e-9) ||
-      (fabs(parent_node->gc_norm_vector[1]) > 1e-9) ||
-      (fabs(parent_node->gc_norm_vector[2]) > 1e-9)) {
-     normalise_vector(parent_node->gc_norm_vector);
+  if ((fabs(gc_norm_vector[0]) > 1e-9) ||
+      (fabs(gc_norm_vector[1]) > 1e-9) ||
+      (fabs(gc_norm_vector[2]) > 1e-9)) {
+     normalise_vector(gc_norm_vector);
   } else {
-     parent_node->gc_norm_vector[0] = prev_gc_norm_vector[2];
-     parent_node->gc_norm_vector[1] = prev_gc_norm_vector[0];
-     parent_node->gc_norm_vector[2] = prev_gc_norm_vector[1];
+     gc_norm_vector[0] = prev_gc_norm_vector[2];
+     gc_norm_vector[1] = prev_gc_norm_vector[0];
+     gc_norm_vector[2] = prev_gc_norm_vector[1];
   }
+}
+
+static void partition_data (
+   size_t * local_cell_ids, struct temp_partition_data * part_data,
+   size_t num_cell_ids, size_t threshold, struct sphere_part_node * parent_node,
+   double prev_gc_norm_vector[]) {
+
+   if (num_cell_ids == 0) {
+     parent_node->flags = U_IS_LEAF + T_IS_LEAF;
+     return;
+   }
+
+   compute_gc_norm_vector(
+     part_data, sizeof(*part_data), num_cell_ids,
+     prev_gc_norm_vector, parent_node->gc_norm_vector);
 
    // partition data into cells that overlap with the great circle and cells
    // that are on side of the circle
@@ -419,43 +429,10 @@ static struct point_sphere_part_node * partition_point_data (
   if (curr_tree_depth > *max_tree_depth) *max_tree_depth = curr_tree_depth;
 
   struct point_sphere_part_node * node = xmalloc(1 * sizeof(*node));
-
-  double balance_point[3] = {0.0,0.0,0.0};
-
-  // compute balance point
-
-  for (size_t i = 0; i < num_points; ++i) {
-
-    double * curr_coordinates_xyz = &(points[i].coordinates_xyz[0]);
-    balance_point[0] += curr_coordinates_xyz[0];
-    balance_point[1] += curr_coordinates_xyz[1];
-    balance_point[2] += curr_coordinates_xyz[2];
-  }
-
-  if ((fabs(balance_point[0]) > 1e-9) ||
-      (fabs(balance_point[1]) > 1e-9) ||
-      (fabs(balance_point[2]) > 1e-9)) {
-     normalise_vector(balance_point);
-  } else {
-     balance_point[0] = prev_gc_norm_vector[2];
-     balance_point[1] = prev_gc_norm_vector[0];
-     balance_point[2] = prev_gc_norm_vector[1];
-  }
-
-  // compute the great circle that partitions the data in half (more or less)
-
   double * gc_norm_vector = &(node->gc_norm_vector[0]);
-  crossproduct_ld(balance_point, prev_gc_norm_vector, gc_norm_vector);
 
-  if ((fabs(gc_norm_vector[0]) > 1e-9) ||
-      (fabs(gc_norm_vector[1]) > 1e-9) ||
-      (fabs(gc_norm_vector[2]) > 1e-9)) {
-     normalise_vector(gc_norm_vector);
-  } else {
-     gc_norm_vector[0] = prev_gc_norm_vector[2];
-     gc_norm_vector[1] = prev_gc_norm_vector[0];
-     gc_norm_vector[2] = prev_gc_norm_vector[1];
-  }
+  compute_gc_norm_vector(
+    points, sizeof(*points), num_points, prev_gc_norm_vector, gc_norm_vector);
 
   // angle between a point and the great circle plane
   // acos(dot(gc_norm_vector, point_xyz)) = angle(gc_norm_vector, point_xyz)
@@ -1355,7 +1332,7 @@ static inline int compare_point_id_xyz_angle(const void * a, const void * b) {
 
   if (ret != 0) return ret;
 
-  return (p_a->idx > p_b->idx) - (p_a->idx < p_b->idx);
+  return (p_a->point.idx > p_b->point.idx) - (p_a->point.idx < p_b->point.idx);
 }
 
 static size_t initial_point_bnd_search_NNN(
@@ -1380,7 +1357,7 @@ static size_t initial_point_bnd_search_NNN(
 #endif
   for (size_t i = 0; i < num_points; ++i) {
 
-    *(struct point_id_xyz*)(results_ + i) = points[i];
+    results_[i].point = points[i];
     results_[i].cos_angle = clamp_abs_one(
       points[i].coordinates_xyz[0] * point_coordinates_xyz[0] +
       points[i].coordinates_xyz[1] * point_coordinates_xyz[1] +
@@ -1427,9 +1404,8 @@ static inline struct sin_cos_angle check_leaf_NNN(
     // if the point is worse than the currently best point
     if (curr_cos_angle < min_cos_angle) continue;
 
-    struct point_id_xyz_angle point;
-    *(struct point_id_xyz*)(&point) = points[i];
-    point.cos_angle = curr_cos_angle;
+    struct point_id_xyz_angle point =
+      {.point = points[i], .cos_angle = curr_cos_angle};
 
     // insert point
     size_t j;
@@ -1465,7 +1441,7 @@ static inline struct sin_cos_angle check_leaf_NNN(
 
     return
       get_vector_angle_2(
-        results_[num_results_-1].coordinates_xyz, point_coordinates_xyz);
+        results_[num_results_-1].point.coordinates_xyz, point_coordinates_xyz);
   } else return curr_angle;
 }
 
@@ -1478,7 +1454,8 @@ static void point_search_NNN(
 
   struct sin_cos_angle angle =
     get_vector_angle_2(
-      (*results)[(*num_results)-1].coordinates_xyz, point_coordinates_xyz);
+      (*results)[(*num_results)-1].point.coordinates_xyz,
+                       point_coordinates_xyz);
 
   // if we have already found at least n exactly matching points
   if ((*num_results >= n) && (angle.sin <= yac_angle_tol)) return;
@@ -1724,12 +1701,12 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
 
     for (size_t j = 0; j < num_results; ++j) {
 
-      local_point_ids_[j] = results[j].idx;
+      local_point_ids_[j] = results[j].point.idx;
       if (cos_angles_ != NULL) cos_angles_[j] = results[j].cos_angle;
       if (result_coordinates_xyz_ != NULL) {
-        result_coordinates_xyz_[j][0] = results[j].coordinates_xyz[0];
-        result_coordinates_xyz_[j][1] = results[j].coordinates_xyz[1];
-        result_coordinates_xyz_[j][2] = results[j].coordinates_xyz[2];
+        result_coordinates_xyz_[j][0] = results[j].point.coordinates_xyz[0];
+        result_coordinates_xyz_[j][1] = results[j].point.coordinates_xyz[1];
+        result_coordinates_xyz_[j][2] = results[j].point.coordinates_xyz[2];
       }
     }
 
