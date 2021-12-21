@@ -666,11 +666,6 @@ struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
   struct point_id_xyz * points =
     get_unique_points(&num_points, coordinates_xyz, ids, mask);
 
-  if (num_points == 0) {
-    free(points);
-    return NULL;
-  }
-
   struct point_sphere_part_search * search = xmalloc(1 * sizeof(*search));
   search->points = xrealloc(points, num_points * sizeof(*points));
 
@@ -700,9 +695,10 @@ static void search_bnd_circle_I_node(
     struct sin_cos_angle angle =
       get_vector_angle_2(
         bnd_circle.base_vector, node->gc_norm_vector);
+    angle.cos = fabs(angle.cos);
 
     // if gc_norm_vector or -gc_norm_vector is in the bounding circle
-    if (angle.sin < bnd_circle.inc_angle.sin) {
+    if (compare_angles(angle, bnd_circle.inc_angle) <= 0) {
       ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
                         *num_overlap_cells + node->I.ivt.num_nodes);
       for (size_t i = 0; i < node->I.ivt.num_nodes; ++i)

@@ -52,6 +52,7 @@
 #include "geometry.h"
 
 static void random_test(size_t count);
+static void random_test_big(size_t count);
 static void empty_test();
 static void zero_balance_point();
 
@@ -64,6 +65,7 @@ int main(void) {
     random_test(10);
     random_test(100);
     random_test(650);
+    random_test_big(50);
   }
   empty_test();
   zero_balance_point();
@@ -82,6 +84,13 @@ static void gen_random_bnd_circle(struct bounding_circle * circle) {
 
   gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
+  circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+}
+
+static void gen_random_bnd_circle_big(struct bounding_circle * circle) {
+
+  gen_random_point(circle->base_vector);
+  double angle = 3.0 * M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
 }
 
@@ -147,6 +156,55 @@ static void random_test(size_t count) {
     free(results);
     free(num_results);
   }
+
+  { // yac_bnd_sphere_part_search_do_bnd_circle_search
+    size_t * results;
+    size_t * num_results = xmalloc(count * sizeof(*num_results));
+    yac_bnd_sphere_part_search_do_bnd_circle_search(
+      search, bnd_circles_b, count, &results, num_results);
+
+    size_t * ref_results = xmalloc(count * sizeof(*ref_results));
+    for (size_t i = 0, offset = 0; i < count; ++i) {
+      size_t ref_num_results = 0;
+      for (size_t j = 0; j < count; ++j)
+        if (yac_extents_overlap(
+              bnd_circles_b + i, bnd_circles_a + j))
+          ref_results[ref_num_results++] = j;
+
+      if ((ref_num_results > num_results[i]) ||
+          check_results(
+            results + offset, num_results[i], ref_results, ref_num_results))
+        PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_bnd_circle_search");
+
+      offset += num_results[i];
+    }
+    free(ref_results);
+    free(results);
+    free(num_results);
+  }
+
+  yac_bnd_sphere_part_search_delete(search);
+  free(point_coords);
+  free(bnd_circles);
+}
+
+static void random_test_big(size_t count) {
+
+  struct bounding_circle * bnd_circles =
+    xmalloc(2 * count * sizeof(*bnd_circles));
+  struct bounding_circle * bnd_circles_a = bnd_circles;
+  struct bounding_circle * bnd_circles_b = bnd_circles + count;
+  double (*point_coords)[3] = xmalloc(count * sizeof(*point_coords));
+
+  for (size_t i = 0; i < count; ++i) {
+
+    gen_random_bnd_circle(bnd_circles_a + i);
+    gen_random_bnd_circle_big(bnd_circles_b + i);
+    gen_random_point(point_coords[i]);
+  }
+
+  struct bnd_sphere_part_search * search =
+    yac_bnd_sphere_part_search_new(bnd_circles_a, count);
 
   { // yac_bnd_sphere_part_search_do_bnd_circle_search
     size_t * results;
