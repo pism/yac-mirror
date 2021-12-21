@@ -343,6 +343,11 @@ static void partition_data (
             crossproduct_ld(parent_node->gc_norm_vector,
                             curr_bnd_circle.base_vector, GCp);
             crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
+            YAC_ASSERT(
+              (fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) ||
+              (fabs(bVp[2]) > 1e-9),
+              "ERROR(partition_data): "
+              "projected vector is nearly identical to gc_norm_vector")
             normalise_vector(bVp);
 
             // the inc_angle of the bounding circle also needs to be projected
@@ -714,6 +719,10 @@ static void search_bnd_circle_I_node(
     // current great circle
     crossproduct_ld(node->gc_norm_vector, bnd_circle.base_vector, GCp);
     crossproduct_ld(GCp, node->gc_norm_vector, bVp);
+    YAC_ASSERT(
+      (fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) || (fabs(bVp[2]) > 1e-9),
+      "ERROR(search_bnd_circle_I_node): "
+      "projected vector is nearly identical to gc_norm_vector")
     normalise_vector(bVp);
 
     // the inc_angle of the bounding circle also needs to be projected
