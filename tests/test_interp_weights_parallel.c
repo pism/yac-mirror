@@ -296,7 +296,9 @@ int main(void) {
 
       for (int j = MAX(max_weight_type, DIRECT); j <= (int)WSUM; ++j) {
 
-        struct interp_weights * weights = yac_interp_weights_new(interp_grid);
+        struct interp_weights * weights =
+          yac_interp_weights_new(
+            MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
 
         switch (j) {
           case(NONE):
@@ -372,7 +374,9 @@ int main(void) {
       yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights = yac_interp_weights_new(interp_grid);
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
@@ -496,7 +500,9 @@ int main(void) {
       yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights = yac_interp_weights_new(interp_grid);
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
@@ -654,7 +660,9 @@ int main(void) {
       yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights = yac_interp_weights_new(interp_grid);
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
@@ -691,7 +699,7 @@ int main(void) {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, i);
-        
+
       yac_interpolation_delete(interpolation);
     }
 

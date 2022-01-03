@@ -136,7 +136,11 @@ struct interp_weight_stencil_direct {
 
 struct interp_weights {
 
-  struct interp_grid * interp_grid;
+  MPI_Comm comm;
+
+  enum yac_location tgt_location;
+  enum yac_location * src_locations;
+  size_t num_src_fields;
 
   struct interp_weight_stencil * stencils;
   size_t stencils_array_size, stencils_size;
@@ -148,12 +152,19 @@ struct remote_point_info_reorder {
   size_t reorder_idx;
 };
 
-struct interp_weights *
-yac_interp_weights_new(struct interp_grid * interp_grid) {
+struct interp_weights * yac_interp_weights_new(
+  MPI_Comm comm, enum yac_location tgt_location,
+  enum yac_location * src_locations, size_t num_src_fields) {
 
   struct interp_weights * weights = xmalloc(1 * sizeof(*weights));
 
-  weights->interp_grid = interp_grid;
+  weights->comm = comm;
+  weights->tgt_location = tgt_location;
+  weights->src_locations = xmalloc(num_src_fields * sizeof(*src_locations));
+  memcpy(
+    weights->src_locations, src_locations,
+    num_src_fields * sizeof(*src_locations));
+  weights->num_src_fields = num_src_fields;
   weights->stencils = NULL;
   weights->stencils_array_size = 0;
   weights->stencils_size = 0;
@@ -400,11 +411,9 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
 }
 
 static void yac_interp_weights_redist_fixed(
-  struct interp_grid * interp_grid, uint64_t count,
+  MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * fixed_stencils,
   struct interpolation * interp) {
-
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -645,11 +654,9 @@ static int compare_stencils_direct(const void * a, const void * b) {
 }
 
 static void yac_interp_weights_redist_direct(
-  struct interp_grid * interp_grid, uint64_t count,
+  MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * direct_stencils,
   struct interpolation * interp) {
-
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1537,7 +1544,7 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
   struct interp_weights * weights, size_t * stencil_indices,
   int * stencil_ranks, size_t count) {
 
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
@@ -1598,7 +1605,7 @@ void yac_interp_weights_wcopy_weights(
   int * stencil_ranks, double * w) {
 
   size_t count = tgts->count;
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  MPI_Comm comm = weights->comm;
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1734,8 +1741,8 @@ static int compute_owner(int * ranks, size_t count) {
 }
 
 struct interp_weight_stencils_wsum * generate_w_sum_stencils(
-  struct interp_grid * interp_grid, struct interp_weight_stencil * stencils,
-  size_t count, enum yac_interp_weight_stencil_type stencil_type) {
+  struct interp_weight_stencil * stencils, size_t count,
+  enum yac_interp_weight_stencil_type stencil_type) {
 
   // compute total number of links
   size_t total_num_links = 0;
@@ -2470,12 +2477,11 @@ static Xt_redist generate_redist_put_double(
 }
 
 static void yac_interp_weights_redist_w_sum(
-  struct interp_grid * interp_grid,
+  MPI_Comm comm, enum yac_location tgt_location,
   struct interp_weight_stencils_wsum * wsum_stencils_data,
   struct interpolation * interp, enum interp_weights_reorder_type reorder,
   enum yac_interp_weight_stencil_type stencil_type) {
 
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
@@ -2592,8 +2598,7 @@ static void yac_interp_weights_redist_w_sum(
       tgt_infos[i] = wsum_stencils[i].tgt.data;
     Xt_redist result_redist =
       generate_redist_put_double(
-        yac_interp_grid_get_tgt_field_location(interp_grid),
-        tgt_infos, wsum_count, comm);
+        tgt_location, tgt_infos, wsum_count, comm);
     free(tgt_infos);
 
     // determine role
@@ -2666,7 +2671,7 @@ struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size) {
 
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  MPI_Comm comm = weights->comm;
 
   // sort stencils by type
   qsort(weights->stencils, weights->stencils_size, sizeof(*(weights->stencils)),
@@ -2709,25 +2714,26 @@ struct interpolation * yac_interp_weights_get_interpolation(
 
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(
-      weights->interp_grid, local_stencil_counts[FIXED],
+      weights->comm, local_stencil_counts[FIXED],
       weights->stencils + stencils_offsets[FIXED], interp);
 
   if (global_stencil_counts[DIRECT] > 0)
     yac_interp_weights_redist_direct(
-      weights->interp_grid, local_stencil_counts[DIRECT],
+      weights->comm, local_stencil_counts[DIRECT],
       weights->stencils + stencils_offsets[DIRECT], interp);
 
   if (global_stencil_counts[SUM] > 0) {
 
     struct interp_weight_stencils_wsum * wsum_stencils =
       generate_w_sum_stencils(
-        weights->interp_grid, weights->stencils + stencils_offsets[SUM],
+        weights->stencils + stencils_offsets[SUM],
         (size_t)(local_stencil_counts[SUM]), SUM);
     YAC_ASSERT(
       (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum(
-      weights->interp_grid, wsum_stencils, interp, reorder, SUM);
+      weights->comm, weights->tgt_location,
+      wsum_stencils, interp, reorder, SUM);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -2738,13 +2744,14 @@ struct interpolation * yac_interp_weights_get_interpolation(
 
     struct interp_weight_stencils_wsum * wsum_stencils =
       generate_w_sum_stencils(
-        weights->interp_grid, weights->stencils + stencils_offsets[WEIGHT_SUM],
+        weights->stencils + stencils_offsets[WEIGHT_SUM],
         (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM);
     YAC_ASSERT(
       (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum(
-      weights->interp_grid, wsum_stencils, interp, reorder, WEIGHT_SUM);
+      weights->comm, weights->tgt_location,
+      wsum_stencils, interp, reorder, WEIGHT_SUM);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -3344,7 +3351,7 @@ void yac_interp_weights_write_to_file(
 
 #else
 
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(weights->interp_grid);
+  MPI_Comm comm = weights->comm;
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -3400,8 +3407,7 @@ void yac_interp_weights_write_to_file(
   size_t num_fixed_values = 0;
   stencil_get_fixed_values(
     io_stencils, io_stencil_count, &fixed_values, &num_fixed_values, io_comm);
-  size_t num_src_fields =
-    yac_interp_grid_get_num_src_fields(weights->interp_grid);
+  size_t num_src_fields = weights->num_src_fields;
   size_t num_weights_per_link =
     stencil_get_num_weights_per_tgt(io_stencils, io_stencil_count);
 
@@ -3444,22 +3450,13 @@ void yac_interp_weights_write_to_file(
       accu += total_num_links_per_src_field[i];
     }
 
-    enum yac_location * src_locations =
-      xmalloc(num_src_fields * sizeof(*src_locations));
-    for (size_t i = 0; i < num_src_fields; ++i)
-      src_locations[i] =
-        yac_interp_grid_get_src_field_location(weights->interp_grid, i);
-    enum yac_location tgt_location =
-      yac_interp_grid_get_tgt_field_location(weights->interp_grid);
-
     create_weight_file(
       filename, src_grid_name, tgt_grid_name,
       num_fixed_values, fixed_values, total_num_tgt_per_fixed_value,
       total_num_links, num_weights_per_link,
       num_src_fields, total_num_links_per_src_field,
-      src_locations, tgt_location);
+      weights->src_locations, weights->tgt_location);
 
-    free(src_locations);
     free(total_num_links_per_src_field);
     free(total_num_tgt_per_fixed_value);
   }
@@ -3574,5 +3571,6 @@ void yac_interp_weights_delete(struct interp_weights * weights) {
   if (weights  == NULL) return;
 
   yac_interp_weight_stencils_delete(weights->stencils, weights->stencils_size);
+  free(weights->src_locations);
   free(weights);
 }

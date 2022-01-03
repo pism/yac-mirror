@@ -63,11 +63,15 @@ struct interp_weights;
 
 /**
  * Constructor for interpolation weights.
- * @param[in] interp_grid interpolation grid
+ * @param[in] comm           MPI communicator
+ * @param[in] tgt_location   location of target field
+ * @param[in] src_locations  locations of source fields
+ * @param[in] num_src_fields number of source fields
  * @return interpolation weights
  */
-struct interp_weights *
-yac_interp_weights_new(struct interp_grid * interp_grid);
+struct interp_weights * yac_interp_weights_new(
+  MPI_Comm comm, enum yac_location tgt_location,
+  enum yac_location * src_locations, size_t num_src_fields);
 
 /**
  * adds targets that are to get a fixed value
