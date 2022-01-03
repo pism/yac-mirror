@@ -3161,15 +3161,16 @@ static size_t get_num_links_per_src_field(
     "ERROR(get_stencils_pack_sizes): pack size routine for current "
     "stencil type is not yet implemented")
   YAC_ASSERT(
-    (stencil->type == FIXED) ||
+    stencil->type != FIXED,
+    "ERROR(get_stencils_pack_sizes): "
+    "stencil type FIXED not supported by this routine")
+  YAC_ASSERT(
     (stencil->type == DIRECT) ||
     (stencil->type == SUM) ||
     (stencil->type == WEIGHT_SUM),
     "ERROR(get_stencils_pack_sizes): invalid stencil type")
   switch (stencil->type) {
     default:
-    case(FIXED):
-      return 0;
     case(DIRECT): return (src_field_idx == 0)?1:0;
     case(SUM): return (src_field_idx == 0)?stencil->data.sum.srcs->count:0;
     case(WEIGHT_SUM):
