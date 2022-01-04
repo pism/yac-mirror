@@ -1321,10 +1321,7 @@ static void pack_stencils(
     total_pack_size += (size_t)position;
   }
 
-  if (total_pack_size != temp_total_pack_size)
-    pack_data_ = xrealloc(pack_data_, total_pack_size);
-
-  *pack_data = pack_data_;
+  *pack_data = xrealloc(pack_data_, total_pack_size);
 }
 
 static void unpack_stencil_fixed(
@@ -1571,8 +1568,12 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
   // exchange stencils
   size_t * exchange_stencil_indices =
     xmalloc(recv_count * sizeof(*exchange_stencil_indices));
-  for (size_t i = 0; i < recv_count; ++i)
+  for (size_t i = 0; i < recv_count; ++i) {
+    YAC_ASSERT(
+      (size_t)(recv_stencil_indices[i]) < weights->stencils_size,
+      "ERROR(yac_interp_weights_get_stencils): invalid stencil index");
     exchange_stencil_indices[i] = (size_t)(recv_stencil_indices[i]);
+  }
   free(uint64_t_buffer);
   struct interp_weight_stencil * stencils =
     exchange_stenciles(comm, weights->stencils, exchange_stencil_indices,
@@ -1869,10 +1870,7 @@ static void pack_stencils_wsum(
   yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
   yac_mpi_call(MPI_Type_free(&wsum_weight_dt), comm);
 
-  if (total_pack_size != temp_total_pack_size)
-    pack_data_ = xrealloc(pack_data_, total_pack_size);
-
-  *pack_data = pack_data_;
+  *pack_data = xrealloc(pack_data_, total_pack_size);
 }
 
 static size_t unpack_stencils_wsum(
