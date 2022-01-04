@@ -127,6 +127,7 @@ void yac_interp_weights_add_direct(
  * @param[in] stencil_ranks        ranks of the processs owning the respective
  *                                 stencil
  * @param[in] w                    weights
+ * @remark this call is collective
  */
 void yac_interp_weights_wcopy_weights(
   struct interp_weights * weights, struct remote_points * tgts,
@@ -141,6 +142,7 @@ void yac_interp_weights_wcopy_weights(
  * @param[in] tgt_grid_name name of the target grid
  * @param[in] io_proc_step  every io_proc_step's process will read a
  *                          part of the file
+ * @remark this call is collective
  */
 void yac_interp_weights_write_to_file(
   struct interp_weights * weights, char const * filename,

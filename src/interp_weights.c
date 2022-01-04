@@ -1600,7 +1600,7 @@ void yac_interp_weights_wcopy_weights(
   size_t * num_stencils_per_tgt, size_t * stencil_indices,
   int * stencil_ranks, double * w) {
 
-  size_t count = tgts->count;
+  size_t count = (tgts != NULL)?tgts->count:0;
   MPI_Comm comm = weights->comm;
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
