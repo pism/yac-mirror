@@ -896,10 +896,9 @@ static struct interp_weight_stencil wcopy_interp_weight_stencil(
 
   double * new_weights = xmalloc(src_count * sizeof(*new_weights));
   if (weights == NULL)
-    memcpy(new_weights, weights, src_count * sizeof(*new_weights));
+    for (size_t i = 0; i < src_count; ++i) new_weights[i] = weight;
   else
-    for (size_t i = 0; i < src_count; ++i)
-      new_weights[i] = weights[i] * weight;
+    for (size_t i = 0; i < src_count; ++i) new_weights[i] = weights[i] * weight;
 
   struct interp_weight_stencil stencil_wcopy;
   stencil_wcopy.type = WEIGHT_SUM;
