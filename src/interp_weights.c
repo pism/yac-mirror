@@ -1100,7 +1100,7 @@ static struct interp_weight_stencil stencils_merge(
   int direct_count = 0;
   int sum_count = 0;
   int wsum_count = 0;
-  double fixed_value;
+  double fixed_value = 0.0;
 
   for (size_t i = 0; i < num_stencils; ++i) {
     YAC_ASSERT(
@@ -1116,12 +1116,7 @@ static struct interp_weight_stencil stencils_merge(
       "ERROR(stencils_merge): unsupported stencil type")
     switch (stencils[i]->type) {
       case (FIXED):
-        if (fixed_count == 0)
-          fixed_value = stencils[i]->data.fixed.value;
-        else
-          YAC_ASSERT(
-            fixed_value == stencils[i]->data.fixed.value,
-            "ERROR(stencils_merge): mismatching fixed values")
+        fixed_value += stencils[i]->data.fixed.value * w[i];
         fixed_count++;
         break;
       case (DIRECT):
@@ -1150,6 +1145,7 @@ static struct interp_weight_stencil stencils_merge(
       "ERROR(stencils_merge): invalid stencil combination")
 
     merge_stencil = **stencils;
+    merge_stencil.data.fixed.value = fixed_value;
   } else if (wsum_count > 0)
     merge_stencil =
       stencils_merge_wsum(stencils, w, num_stencils);
