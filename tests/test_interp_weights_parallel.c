@@ -1061,6 +1061,279 @@ int main(void) {
     yac_interp_weights_delete(weights);
   }
 
+  { // test yac_interp_weights_wcopy_weights, sources are distributed among
+    // processes and partially available on multiple ones
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    // predefined stencils:
+    // on rank 0:
+    //   global_id=0 : sum from src 0, 1, and 2
+    //   global_id=1 : sum from src 1, 3, and 4
+    // on rank 1:
+    //   global_id=2 : sum from src 2, 3, and 4
+    //   global_id=3 : sum from src 0, 4, and 6
+    // on rank 2:
+    //   global_id=4 : wsum from src 0.3*0, 0.4*1, and 0.5*2
+    //   global_id=5 : wsum from src 0.1*1, 0.1*3, and 0.1*4
+    // on rank 3:
+    //   global_id=6 : wsum from src 1.0*2, 1.0*3, and 1.0*4
+    //   global_id=7 : wsum from src 1.0*0, 2.0*4, and 3.0*6
+    switch (comm_rank) {
+      case (0): {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+           {.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_tgt[] = {3,3};
+        struct remote_point srcs[] =
+          {{.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+           {.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+           {.global_id = 2,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 0, .orig_pos = 2},{.rank = 1, .orig_pos = 0}}}},
+           {.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+           {.global_id = 3,
+            .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 1}}},
+           {.global_id = 4,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 1, .orig_pos = 2},{.rank = 2, .orig_pos = 0}}}}};
+        yac_interp_weights_add_sum(weights, &tgts, num_src_per_tgt, srcs);
+        break;
+      }
+      case (1): {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 2,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+           {.global_id = 3,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_tgt[] = {3,3};
+        struct remote_point srcs[] =
+          {{.global_id = 2,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 0, .orig_pos = 2},{.rank = 1, .orig_pos = 0}}}},
+           {.global_id = 3,
+            .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 1}}},
+           {.global_id = 4,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 1, .orig_pos = 2},{.rank = 2, .orig_pos = 0}}}},
+           {.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+           {.global_id = 4,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 1, .orig_pos = 2},{.rank = 2, .orig_pos = 0}}}},
+           {.global_id = 6,
+            .data = {.count = 1, .data.single = {.rank = 2, .orig_pos = 2}}}};
+        yac_interp_weights_add_sum(weights, &tgts, num_src_per_tgt, srcs);
+        break;
+      }
+      case (2): {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 4,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 4}}},
+           {.global_id = 5,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 5}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_tgt[] = {3,3};
+        struct remote_point srcs[] =
+          {{.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+           {.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+           {.global_id = 2,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 0, .orig_pos = 2},{.rank = 1, .orig_pos = 0}}}},
+           {.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+           {.global_id = 3,
+            .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 1}}},
+           {.global_id = 4,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 1, .orig_pos = 2},{.rank = 2, .orig_pos = 0}}}}};
+          double w[] = {0.3,0.4,0.5, 0.1,0.1,0.1};
+          yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, srcs, w);
+        break;
+      }
+      case (3): {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 6,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 6}}},
+           {.global_id = 7,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 7}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_tgt[] = {3,3};
+        struct remote_point srcs[] =
+          {{.global_id = 2,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 0, .orig_pos = 2},{.rank = 1, .orig_pos = 0}}}},
+           {.global_id = 3,
+            .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 1}}},
+           {.global_id = 4,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 1, .orig_pos = 2},{.rank = 2, .orig_pos = 0}}}},
+           {.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+           {.global_id = 4,
+            .data =
+              {.count = 2,
+               .data.multi =
+                 (struct remote_point_info[])
+                  {{.rank = 1, .orig_pos = 2},{.rank = 2, .orig_pos = 0}}}},
+           {.global_id = 6,
+            .data = {.count = 1, .data.single = {.rank = 2, .orig_pos = 2}}}};
+          double w[] = {1.0,1.0,1.0, 1.0,2.0,3.0};
+          yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, srcs, w);
+        break;
+      }
+      default: break;
+    };
+
+    // copied stencils:
+    // on rank 0:
+    //   global_id 9: 1.0 * (sum from global_id 0) +
+    //                1.0 * (sum from global_id 2)
+    //   global_id 9: 0.1 * (sum from global_id 0) +
+    //                0.2 * (sum from global_id 1) +
+    //                0.3 * (sum from global_id 2) +
+    //                0.4 * (sum from global_id 3)
+    //   global_id 10: 0.2 * (sum from global_id 2) +
+    //                 0.2 * (sum from global_id 3) +
+    //                 0.2 * (wsum from global_id 4) +
+    //                 0.2 * (wsum from global_id 5)
+    //   global_id 11: 0.25 * (wsum from global_id 5) +
+    //                 0.25 * (wsum from global_id 6) +
+    //                 0.25 * (wsum from global_id 7) +
+    //                 0.25 * (wsum from global_id 8)
+    switch (comm_rank) {
+      case(0): {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 8,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 8}}},
+          {.global_id = 9,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 9}}},
+          {.global_id = 10,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 10}}},
+          {.global_id = 11,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 11}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+
+        size_t num_stencils_per_tgt[] = {2,4,4,4};
+        size_t stencil_indices[] = {0,0, 0,1,0,1, 0,1,0,1, 0,1,0,1};
+        int stencil_ranks[] = {0,1, 0,0,1,1, 1,1,2,2, 2,2,3,3};
+        double w[] =
+          {1.0,1.0, 0.1,0.2,0.3,0.4, 0.2,0.2,0.2,0.2, 0.25,0.25,0.25,0.25};
+
+        yac_interp_weights_wcopy_weights(
+          weights, &tgts, num_stencils_per_tgt, stencil_indices,
+          stencil_ranks, w);
+
+        break;
+      }
+      default: {
+
+        yac_interp_weights_wcopy_weights(
+          weights, NULL, NULL, NULL, NULL, NULL);
+        break;
+      }
+    }
+    for (size_t i = 0; i < reorder_type_count; ++i) {
+
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+
+      double src_field_data[3][3] = {{1,2,3},{3,4,5},{5,6,7}};
+      double * src_field[5] =
+        {src_field_data[0],src_field_data[1],src_field_data[2],NULL,NULL};
+      double ** src_fields = &(src_field[comm_rank]);
+      double tgt_field_data[] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+      double * tgt_field = tgt_field_data;
+
+      yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+      if (comm_rank == 0) {
+
+        double ref_tgt_field_data[] =
+          {1.0+2.0+3.0,
+           2.0+4.0+5.0,
+           3.0+4.0+5.0,
+           1.0+5.0+7.0,
+           0.3*1.0+0.4*2.0+0.5*3.0,
+           0.1*2.0+0.1*4.0+0.1*5.0,
+           1.0*3.0+1.0*4.0+1.0*5.0,
+           1.0*1.0+2.0*5.0+3.0*7.0,
+           1.0*(1.0+2.0+3.0)+1.0*(3.0+4.0+5.0),
+           0.1*(1.0+2.0+3.0)+0.2*(2.0+4.0+5.0)+
+             0.3*(3.0+4.0+5.)+0.4*(1.0+5.0+7.0),
+           0.2*(3.0+4.0+5.0)+0.2*(1.0+5.0+7.0)+
+             0.2*(0.3*1.0+0.4*2.0+0.5*3.0)+0.2*(0.1*2.0+0.1*4.0+0.1*5.0),
+           0.25*(0.3*1.0+0.4*2.0+0.5*3.0)+0.25*(0.1*2.0+0.1*4.0+0.1*5.0)+
+             0.25*(1.0*3.0+1.0*4.0+1.0*5.0)+0.25*(1.0*1.0+2.0*5.0+3.0*7.0)};
+
+        if (sizeof(tgt_field_data) != sizeof(ref_tgt_field_data))
+          PUT_ERR("invalid reference data");
+
+        for (size_t i = 0;
+            i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
+          if (fabs(tgt_field_data[i] - ref_tgt_field_data[i]) > 1e-9)
+            PUT_ERR("ERROR in yac_interp_weights_wcopy_weights");
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
   { // test weights using multiple source fields
 
     struct interp_weights * weights =
