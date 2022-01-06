@@ -905,6 +905,10 @@ int main(void) {
     //   global_id 19: 0.1 * (direct from global_id 4) +
     //                 0.2 * (sum from global_id 5) +
     //                 0.3 * (wsum from global_id 8)
+    //   global_id 20: 1.0 * (direct from global_id 3) +
+    //                 1.0 * (sum from global_id 5)
+    //   global_id 21: 0.5 * (direct from global_id 3)
+    //   global_id 22: 0.9 * (fixed_value 1.0 from global_id 0)
     switch (comm_rank) {
       case(0): {
         struct remote_point remote_tgt_points[] =
@@ -984,17 +988,22 @@ int main(void) {
            {.global_id = 18,
             .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 18}}},
            {.global_id = 19,
-            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 19}}}
-          };
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 19}}},
+           {.global_id = 20,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 20}}},
+           {.global_id = 21,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 21}}},
+           {.global_id = 22,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 22}}}};
         struct remote_points tgts = {
           .data = remote_tgt_points,
           .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
         };
 
-        size_t num_stencils_per_tgt[] = {1,2,3};
-        size_t stencil_indices[] = {1,1,1,0,1,0};
-        int stencil_ranks[] = {3,3,1,2,2,4};
-        double w[] = {0.1,0.2,0.8,0.1,0.2,0.3};
+        size_t num_stencils_per_tgt[] = {1,2,3,2,1,1};
+        size_t stencil_indices[] = {1,1,1,0,1,0,1,1,1,0};
+        int stencil_ranks[] = {3,3,1,2,2,4,1,2,1,0};
+        double w[] = {0.1,0.2,0.8,0.1,0.2,0.3,1.0,1.0,0.5,0.9};
 
         yac_interp_weights_wcopy_weights(
           weights, &tgts, num_stencils_per_tgt, stencil_indices,
@@ -1017,6 +1026,7 @@ int main(void) {
 
       double src_field_data[] = {1,2,3,4,5,6,7,8,9,10},
              tgt_field_data[] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+                                 -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
                                  -1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
              ref_tgt_field_data[] =
               {1.0,2.0,3.0,1.0,2.0,3.0+4.0,2.0+3.0+4.0,0.5*2.0+0.5*4.0,
@@ -1025,8 +1035,8 @@ int main(void) {
                  0.1*(1.0)+0.9*(2.0+3.0+4.0),
                  0.3*(2.0)+0.3*(2.0+3.0+4.0)+0.4*(3.0+4.0),
                  0.1*(0.5*2.0 + 0.5*4.0),0.2*(0.5*2.0+0.5*4.0)+0.8*(1.0),
-                 0.1*(2.0)+0.2*(3.0+4.0)+0.3*(0.2*4.0+0.5*6.0+0.4*5.0)
-              };
+                 0.1*(2.0)+0.2*(3.0+4.0)+0.3*(0.2*4.0+0.5*6.0+0.4*5.0),
+                 1.0*1.0+1.0*(3.0+4.0),0.5*1.0,0.9,-1,-1,-1,-1,-1,-1,-1};
       double * src_field = src_field_data,
              * tgt_field = tgt_field_data;
       double ** src_fields = &src_field;
@@ -1297,7 +1307,7 @@ int main(void) {
         for (size_t i = 0;
              i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
           if (fabs(tgt_field_data[i] - ref_tgt_field_data[i]) > 1e-9)
-            PUT_ERR("ERROR in yac_interp_weights_add_wsum_mf");
+            PUT_ERR("ERROR in multi source field support");
 
       } else {
 
@@ -1306,6 +1316,254 @@ int main(void) {
 
       yac_interpolation_delete(interpolation);
     }
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test interfaces for multiple source fields but only using
+    // a single source field
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    switch (comm_rank) {
+      case (0): {
+        // tgt global_id: 2
+        //   src_field 0:
+        //     src global_id 2
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 2,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t src_field_indices[] = {0,0,0};
+        struct remote_point srcs_per_field_data[1][1] =
+          {{{.global_id = 2,
+             .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}}}};
+        struct remote_point * srcs_per_field[] = {srcs_per_field_data[0]};
+        yac_interp_weights_add_direct_mf(
+          weights, &tgts, src_field_indices, srcs_per_field, 1);
+        break;
+      }
+      case (1): {
+        // tgt global_id: 4
+        //   src_field 0:
+        //     src global_id 0
+        //     src global_id 2
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 4,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 4}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_field_per_tgt[1][1] = {{2}};
+        struct remote_point srcs_per_field_data[1][2] =
+          {{{.global_id = 0,
+             .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+            {.global_id = 2,
+             .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}}}};
+        struct remote_point * srcs_per_field[] = {srcs_per_field_data[0]};
+        yac_interp_weights_add_sum_mf(
+          weights, &tgts, &num_src_per_field_per_tgt[0][0], srcs_per_field, 1);
+        break;
+      }
+      case (2): {
+        // tgt global_id: 6
+        //   src_field 0:
+        //     0.7 * src global_id 5
+        //     0.3 * src global_id 2
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 6,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 6}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_field_per_tgt[1][1] = {{2}};
+        struct remote_point srcs_per_field_data[1][2] =
+          {{{.global_id = 5,
+             .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 5}}},
+            {.global_id = 2,
+             .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}}}};
+        struct remote_point * srcs_per_field[] = {srcs_per_field_data[0]};
+        double w[] = {0.7,0.3};
+        yac_interp_weights_add_wsum_mf(
+          weights, &tgts, &num_src_per_field_per_tgt[0][0],
+          srcs_per_field, w, 1);
+        break;
+      }
+      default: break;
+    };
+
+    struct interpolation * interpolation =
+      yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, 1);
+
+    if (comm_rank == 0) {
+
+      double src_field_data[1][10] = {{1,2,3,4,5,6,7,8,9,10}};
+      double tgt_field_data[] = {-1,-1,-1,-1,-1,-1,-1,-1};
+
+      double ref_tgt_field_data[] =
+        {-1,-1,3.0,-1,1.0+3.0,-1,0.7*6.0+0.3*3.0,-1};
+      double * src_field[1] = {src_field_data[0]};
+      double * tgt_field = tgt_field_data;
+      double ** src_fields = src_field;
+
+      yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+      if (sizeof(tgt_field_data) != sizeof(ref_tgt_field_data))
+        PUT_ERR("invalid reference data");
+
+      for (size_t i = 0;
+            i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
+        if (fabs(tgt_field_data[i] - ref_tgt_field_data[i]) > 1e-9)
+          PUT_ERR("ERROR in multi source field support");
+
+    } else {
+
+      yac_interpolation_execute(interpolation, NULL, NULL);
+    }
+
+    yac_interpolation_delete(interpolation);
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test interfaces for multiple source fields,
+    // the target points are available on all processes
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL, CORNER}, 2);
+
+    switch (comm_rank) {
+      case (0): {
+        // tgt global_id: 2
+        //   src_field 1:
+        //     src global_id 2
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 2,
+            .data =
+              {.count = 5,
+               .data.multi =
+                 (struct remote_point_info[]){{.rank = 0, .orig_pos = 2},
+                                              {.rank = 1, .orig_pos = 2},
+                                              {.rank = 2, .orig_pos = 2},
+                                              {.rank = 3, .orig_pos = 2},
+                                              {.rank = 4, .orig_pos = 2}}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t src_field_indices[] = {1};
+        struct remote_point srcs_per_field_data[2][1] =
+          {{},
+           {{.global_id = 2,
+             .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 2}}}}};
+        struct remote_point * srcs_per_field[] =
+          {srcs_per_field_data[0], srcs_per_field_data[1]};
+        yac_interp_weights_add_direct_mf(
+          weights, &tgts, src_field_indices, srcs_per_field, 2);
+        break;
+      }
+      case (1): {
+        // tgt global_id: 4
+        //   src_field 0:
+        //     src global_id 0
+        //   src_field 1:
+        //     src global_id 2
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 4,
+            .data =
+              {.count = 5,
+               .data.multi =
+                 (struct remote_point_info[]){{.rank = 0, .orig_pos = 4},
+                                              {.rank = 1, .orig_pos = 4},
+                                              {.rank = 2, .orig_pos = 4},
+                                              {.rank = 3, .orig_pos = 4},
+                                              {.rank = 4, .orig_pos = 4}}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_field_per_tgt[2][1] = {{1},{1}};
+        struct remote_point srcs_per_field_data[2][1] =
+          {{{.global_id = 0,
+             .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 0}}}},
+           {{.global_id = 2,
+             .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 2}}}}};
+        struct remote_point * srcs_per_field[] =
+          {srcs_per_field_data[0], srcs_per_field_data[1]};
+        yac_interp_weights_add_sum_mf(
+          weights, &tgts, &num_src_per_field_per_tgt[0][0], srcs_per_field, 2);
+        break;
+      }
+      case (2): {
+        // tgt global_id: 6
+        //   src_field 0:
+        //     0.7 * src global_id 5
+        //   src_field 1:
+        //     0.3 * src global_id 2
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 6,
+            .data =
+              {.count = 5,
+               .data.multi =
+                 (struct remote_point_info[]){{.rank = 0, .orig_pos = 6},
+                                              {.rank = 1, .orig_pos = 6},
+                                              {.rank = 2, .orig_pos = 6},
+                                              {.rank = 3, .orig_pos = 6},
+                                              {.rank = 4, .orig_pos = 6}}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_field_per_tgt[2][1] = {{1},{1}};
+        struct remote_point srcs_per_field_data[2][1] =
+          {{{.global_id = 5,
+             .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 5}}}},
+           {{.global_id = 2,
+             .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 2}}}}};
+        struct remote_point * srcs_per_field[] =
+          {srcs_per_field_data[0],srcs_per_field_data[1]};
+        double w[] = {0.7,0.3};
+        yac_interp_weights_add_wsum_mf(
+          weights, &tgts, &num_src_per_field_per_tgt[0][0],
+          srcs_per_field, w, 2);
+        break;
+      }
+      default: break;
+    };
+
+    struct interpolation * interpolation =
+      yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, 1);
+
+    double src_field_data[2][10] =
+      {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
+    double tgt_field_data[] = {-1,-1,-1,-1,-1,-1,-1,-1};
+
+    double ref_tgt_field_data[] =
+      {-1,-1,30.0,-1,1.0+30.0,-1,0.7*6.0+0.3*30.0,-1};
+    double * src_field[2] = {src_field_data[0],src_field_data[1]};
+    double * tgt_field = tgt_field_data;
+    double ** src_fields = src_field;
+
+    yac_interpolation_execute(
+      interpolation, (comm_rank == 1)?(&src_fields):NULL, &tgt_field);
+
+    if (sizeof(tgt_field_data) != sizeof(ref_tgt_field_data))
+      PUT_ERR("invalid reference data");
+
+    for (size_t i = 0;
+          i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
+      if (fabs(tgt_field_data[i] - ref_tgt_field_data[i]) > 1e-9)
+        PUT_ERR("ERROR in multi source field support");
+
+    yac_interpolation_delete(interpolation);
 
     yac_interp_weights_delete(weights);
   }

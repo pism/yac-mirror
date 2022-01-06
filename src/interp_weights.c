@@ -431,6 +431,11 @@ void yac_interp_weights_add_direct_mf(
 
   if (tgts->count == 0) return;
 
+  if (num_src_fields == 1) {
+    yac_interp_weights_add_direct(weights, tgts, srcs_per_field[0]);
+    return;
+  }
+
   struct interp_weight_stencil * stencils = weights->stencils;
   size_t stencils_array_size = weights->stencils_array_size;
   size_t stencils_size = weights->stencils_size;
@@ -1535,20 +1540,26 @@ static struct interp_weight_stencil wcopy_interp_weight_stencil(
   struct interp_weight_stencil * stencil, struct remote_point point,
   double weight) {
 
-  if ((weight == 1.0) || (stencil->type == FIXED))
-    return copy_interp_weight_stencil(stencil, point);
+  if (weight == 1.0) return copy_interp_weight_stencil(stencil, point);
 
   struct remote_point * srcs;
   size_t src_count;
   double * weights;
 
   YAC_ASSERT(
+    (stencil->type == FIXED) ||
     (stencil->type == DIRECT) ||
     (stencil->type == SUM) ||
     (stencil->type == WEIGHT_SUM),
     "ERROR(wcopy_interp_weight_stencil): invalid stencil type")
 
   switch (stencil->type) {
+    case (FIXED):
+      return
+        (struct interp_weight_stencil) {
+          .type = FIXED,
+          .data.fixed.value = stencil->data.fixed.value * weight,
+          .tgt = copy_remote_point(point)};
     case (DIRECT):
       src_count = 1;
       srcs = &(stencil->data.direct.src);
@@ -1741,27 +1752,6 @@ static struct interp_weight_stencil stencils_merge_sum(
   return merge_stencil;
 }
 
-static struct interp_weight_stencil stencils_merge_direct(
-  struct interp_weight_stencil ** stencils, double * w, size_t num_stencils) {
-
-  if (num_stencils > 1)
-    return stencils_merge_sum(stencils, w, num_stencils);
-
-  for (size_t i = 0; i < num_stencils; ++i)
-    if (w[i] != 1.0)
-      return stencils_merge_wsum(stencils, w, num_stencils);
-
-  YAC_ASSERT((*stencils)->type == DIRECT,
-             "ERROR(stencils_merge_direct): invalid stencil type")
-
-  struct interp_weight_stencil stencil_copy;
-  stencil_copy.type = DIRECT;
-  stencil_copy.data.direct.src =
-    copy_remote_point((*stencils)->data.direct.src);
-
-  return stencil_copy;
-}
-
 static struct interp_weight_stencil stencils_merge(
   struct interp_weight_stencil ** stencils, double * w, size_t num_stencils,
   struct remote_point point) {
@@ -1822,12 +1812,9 @@ static struct interp_weight_stencil stencils_merge(
   } else if (wsum_count > 0)
     merge_stencil =
       stencils_merge_wsum(stencils, w, num_stencils);
-  else if (sum_count > 0)
+  else if ((sum_count > 0) || (direct_count > 0))
     merge_stencil =
       stencils_merge_sum(stencils, w, num_stencils);
-  else if (direct_count > 0)
-    merge_stencil =
-      stencils_merge_direct(stencils, w, num_stencils);
 
   merge_stencil.tgt = copy_remote_point(point);
 
