@@ -16,7 +16,6 @@ test_PROGRAMS_ =                                    \
         test_geometry.x                             \
         test_grid.x                                 \
         test_grid2vtk.x                             \
-        test_interpolation.x                        \
         test_interval_tree.x                        \
         test_latcxlatc.x                            \
         test_loncxlatc.x                            \
@@ -70,6 +69,7 @@ test_SCRIPTS_ =                                        \
         test_interpolation_parallel3.sh                \
         test_interpolation_parallel4.sh                \
         test_interpolation_parallel5.sh                \
+        test_interpolation_parallel6.sh                \
         test_init_final.sh                             \
         test_init_comm_final.sh                        \
         test_proc_sphere_part_parallel.sh              \
@@ -111,6 +111,7 @@ check_PROGRAMS +=                        \
         test_component_config.x          \
         test_interpolation_parallel1.x   \
         test_interpolation_parallel2.x   \
+        test_interpolation_parallel6.x   \
         test_instance_parallel2.x        \
         test_instance_parallel3.x        \
         test_instance_parallel4.x        \
@@ -198,7 +199,8 @@ test_interpolation_parallel2.log: test_interpolation_parallel1.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
 test_interpolation_parallel4.log: test_interpolation_parallel3.log
 test_interpolation_parallel5.log: test_interpolation_parallel4.log
-test_proc_sphere_part_parallel.log: test_interpolation_parallel5.log
+test_interpolation_parallel6.log: test_interpolation_parallel5.log
+test_proc_sphere_part_parallel.log: test_interpolation_parallel6.log
 test_read_icon_parallel.log: test_proc_sphere_part_parallel.log
 test_redirstdout.log: test_read_icon_parallel.log
 test_restart.log: test_redirstdout.log
@@ -334,6 +336,8 @@ test_interpolation_parallel4_x_SOURCES = test_interpolation_parallel4.c weight_f
 
 test_interpolation_parallel5_x_SOURCES = test_interpolation_parallel5.c weight_file_common.c weight_file_common.h tests.c test_common.c test_common.h
 
+test_interpolation_parallel6_x_SOURCES = test_interpolation_parallel6.c tests.c test_common.c test_common.h
+
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c tests.c test_cxc.h
 
 test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c tests.c test_cxc.h
@@ -439,8 +443,6 @@ test_interp_method_spmap_parallel_x_SOURCES = test_interp_method_spmap_parallel.
 
 test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_weights_parallel_x_SOURCES = test_interp_weights_parallel.c tests.c test_common.c test_common.h
-
-test_interpolation_x_SOURCES = test_interpolation.c tests.c test_common.c test_common.h
 
 test_version_x_LDADD = $(FCLDADD)
 test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc

@@ -582,6 +582,7 @@ AC_CONFIG_FILES([
         tests/test_interpolation_parallel3.sh
         tests/test_interpolation_parallel4.sh
         tests/test_interpolation_parallel5.sh
+        tests/test_interpolation_parallel6.sh
         tests/test_init_final.sh
         tests/test_init_comm_final.sh
         tests/test_proc_sphere_part_parallel.sh
