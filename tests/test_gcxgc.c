@@ -52,11 +52,15 @@ static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
 
 int main (void) {
 
-   unsigned const p_between_ab = 1 << 0;
-   unsigned const q_between_ab = 1 << 1;
-   unsigned const p_between_cd = 1 << 2;
-   unsigned const q_between_cd = 1 << 3;
-   unsigned const circles_are_identically = 1 << 4;
+   enum {
+      p_between_ab = 1,
+      q_between_ab = 2,
+      p_between_cd = 4,
+      q_between_cd = 8,
+      circles_are_identically = 16
+   };
+
+   double lon_middle_ab, lat_middle_ab, lon_middle_cd, lat_middle_cd;
 
    // simple example
 
@@ -91,13 +95,17 @@ int main (void) {
 
    // both circles on the same plane but no intersection
 
-   test_gcxgc(-45,  45, // point a
-                0,   0, // point b
-              225,  45, // point c
-              135, -45, // point d
-              -45,  45, // reference point p
-                0,   0, // reference point q
-              p_between_ab + q_between_ab +
+   get_edge_middle_point(
+     GREAT_CIRCLE, -45, 45, 0, 0, &lon_middle_ab, &lat_middle_ab);
+   get_edge_middle_point(
+     GREAT_CIRCLE, 225, 45, 135, -45, &lon_middle_cd, &lat_middle_cd);
+   test_gcxgc(-45,  45,                     // point a
+                0,   0,                     // point b
+              225,  45,                     // point c
+              135, -45,                     // point d
+              lon_middle_ab, lat_middle_ab, // reference point p
+              lon_middle_cd, lat_middle_cd, // reference point q
+              p_between_ab + q_between_cd +
               circles_are_identically); // reference return value
 
    // normal case + some cyclic stuff
@@ -244,17 +252,17 @@ int main (void) {
               -10, -10, // point b
               170,  10, // point c
               170,  10, // point d
-              -10, -10, // reference point p
-              170,  10, // reference point q
-              p_between_ab + q_between_cd); // reference return value
+               -1,  -1, // reference point p
+               -1,  -1, // reference point q
+              -1); // reference return value
 
    test_gcxgc(170,  10, // point a
               170,  10, // point b
               -10, -10, // point c
               -10, -10, // point d
-              170,  10, // reference point p
-              -10, -10, // reference point q
-              p_between_ab + q_between_cd); // reference return value
+               -1,  -1, // reference point p
+               -1,  -1, // reference point q
+              -1); // reference return value
 
    // both edges have length zero and match
 
@@ -276,7 +284,6 @@ static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             GREAT_CIRCLE, GREAT_CIRCLE,
-            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            yac_gcxgc_vec);
+            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
 

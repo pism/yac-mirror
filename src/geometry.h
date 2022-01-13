@@ -85,6 +85,7 @@
 // angle tolerance
 
 #define yac_angle_tol         (1e-9)
+#define yac_sq_angle_tol      (1e-9 * 1e-9)
 #define yac_cos_angle_tol     (0.9999999999999999995)
 #define yac_angle_low_tol     (1e-11)
 #define yac_cos_angle_low_tol (1.0)
@@ -151,118 +152,6 @@ static inline double get_angle (double a_lon, double b_lon) {
 #endif
 }
 
-/** \example test_gcxgc.c
- * This contains examples on how to use gcxgc and gcxgc_vec
- */
-
-/**
- * computes the intersection points of two great circles \n
- * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
- * @param[in] a first point of edge a the is on a great circle
- * @param[in] b second point of edge a the is on a great circle
- * @param[in] c first point of edge b the is on a great circle
- * @param[in] d second point of edge b the is on a great circle
- * @param[out] p intersection point
- * @param[out] q intersection point
- * @return  0 if the intersection points are neither on edge a or b \n
- *          -1 if an error occurred \n
- *          1st bit will be set if p is on edge a \n
- *          2nd bit will be set if q is on edge a \n
- *          3rd bit will be set if p is on edge b \n
- *          4th bit will be set if q is on edge b
-  *         5th bit will be set if both great circles are identically
- */
- int yac_gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
-                    double p[3], double q[3]);
-
-/** \example test_loncxlatc.c
- * This contains examples on loncxlatc and loncxlatc_vec
- */
-
-/** \brief compute the intersection point of a meridian and a parallel
- *
- * compute the intersection points of a circle of longitude (defined by a and b)
- * and a circle of latitude (defined by c and d)
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occurred
- *      - 1st bit will be set if p is between a and b
- *      - 2nd bit will be set if q is between a and b
- *      - 3rd bit will be set if p is between c and d
- *      - 4th bit will be set if q is between c and d
- **/
-int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
-                       double p[3], double q[3]);
-
-/** \example test_latcxlatc.c
- * This contains examples on latcxlatc and latcxlatc_vec
- */
-
-/** \brief compute the intersection point two circles of latitude
- *
- * compute the intersection points of two circle of latitude
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occurred
- *      - 1st bit will be set if p is between a and b
- *      - 2nd bit will be set if q is between a and b
- *      - 3rd bit will be set if p is between c and d
- *      - 4th bit will be set if q is between c and d
- *      - 5th bit will be set if both edges are on the same circle of latitude
- **/
-int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
-                       double p[3], double q[3]);
-
-/** \example test_loncxlonc.c
- * This contains examples on loncxlonc loncxlonc_vec
- */
-
-/** \brief compute the intersection point two circles of longitude
- *
- * compute the intersection points of two circle of longitude
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occurred
- *      - 1st bit will be set if p is between a and b
- *      - 2nd bit will be set if q is between a and b
- *      - 3rd bit will be set if p is between c and d
- *      - 4th bit will be set if q is between c and d
- *      - 5th bit will be set if both edges are on the same circle of longitude
- **/
-int yac_loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
-                       double p[3], double q[3]);
-
-/** \example test_gcxlatc.c
- * This contains examples on gcxlatc_vec.
- */
-
-/**
- * compute the intersection points of a great circles
- * and a circle of latitude \n
- * based on http://geospatialmethods.org/spheres/GCIntersect.html
- * @param[in] a first point of edge on a great circle
- * @param[in] b second point of edge on a great circle
- * @param[in] c first point of edge on a circle of latitude
- * @param[in] d second point of edge on a circle of latitude
- * @param[out] p intersection point
- * @param[out] q intersection point
- * @return  0 if the intersection points are neither on edge a or b \n
- *         -1 if the two circles do not intersect \n
- *          1st bit will be set if p is on edge a \n
- *          2nd bit will be set if q is on edge a \n
- *          3rd bit will be set if p is on edge b \n
- *          4th bit will be set if q is on edge b
- *
- * \remarks if -1 is returned neither p or q is set
- * \remarks if the two circles only have one intersection point,
- *          p and q will be identically, but only the p bits will be set
- */
-int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
-                    double p[3], double q[3]);
-
 /**
  * computes the intersection points of two edges
  * @param[in]  edge_type_a type of edge a
@@ -285,9 +174,10 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
  * \remarks if the two circles only have one intersection point,
  *          p and q will be identically, but only the p bits will be set
  */
-int yac_intersect_vec (enum yac_edge_type edge_type_a, double a[3], double b[3],
-                       enum yac_edge_type edge_type_b, double c[3], double d[3],
-                       double p[3], double q[3]);
+int yac_intersect_vec (
+  enum yac_edge_type edge_type_a, double const a[3], double const b[3],
+  enum yac_edge_type edge_type_b, double const c[3], double const d[3],
+  double p[3], double q[3]);
 
 /** \example test_cell_bnd_circle.c
  * These are some examples on how to use \ref yac_get_cell_bounding_circle.
@@ -729,6 +619,12 @@ static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
   else return sin_cos_angle_new(y, x);
 }
 
+//! computes square of the lenght of the vector ab
+static inline double sq_len_diff_vec(double const a[3], double const b[3]) {
+  double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]};
+  return ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
+}
+
 /**
  * determines whether two given points are (nearly) identically
  * @param[in] a point coordinates of point a
@@ -737,26 +633,9 @@ static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
  */
 static inline int points_are_identically(double const * a, double const * b) {
 
-   double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-
-   // if the angle is bigger than ~0.81 degree
-   // (in this range the acos is still rather accurate)
-   if (dot_product < 0.9999) // (acos(0.9999) = ~0.81 degree)
-
-      return 0;
-
-   else { // both points are close to each other -> use cross product for higher
-          // accuracy
-
-      double cross_ab[3];
-
-      crossproduct_ld(a, b, cross_ab);
-
-      // for very small angles: asin(alpha) = ~alpha   (alpha in rad)
-      return sqrt(cross_ab[0]*cross_ab[0] +
-                  cross_ab[1]*cross_ab[1] +
-                  cross_ab[2]*cross_ab[2]) < yac_angle_tol;
-   }
+  // for small angles the Euclidean distance is nearly identical to
+  // great circle distance between vectors a and b
+  return sq_len_diff_vec(a, b) <= yac_sq_angle_tol;
 }
 
 /**

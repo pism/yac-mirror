@@ -91,13 +91,16 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lat_coords[2][2] = {{-80, -70}, {20, 30}};
-      test_loncxlonc(30,  lat_coords[i][0],   // point a
-                     30,  lat_coords[i][1],   // point b
-                     30,  lat_coords[i^1][0], // point c
-                     30,  lat_coords[i^1][1], // point d
-                      0,  90,                 // reference point p
-                      0, -90,                 // reference point q
-                     circles_are_identically); // reference return value
+      test_loncxlonc(30, lat_coords[i][0],         // point a
+                     30, lat_coords[i][1],         // point b
+                     30, lat_coords[i^1][0],       // point c
+                     30, lat_coords[i^1][1],       // point d
+                     30, (lat_coords[i][0] +
+                          lat_coords[i][1])*0.5,   // reference point p
+                     30, (lat_coords[i^1][0] +
+                          lat_coords[i^1][1])*0.5, // reference point q
+                     p_between_ab + q_between_cd +
+                     circles_are_identically);     // reference return value
    }
 
    // two circles of longitude on different planes that do not intersect
@@ -119,7 +122,7 @@ int main (void) {
 
    for (int i = 0; i < 2; ++i) {
 
-      double lat_coords[2][2] = {{80, 80}, {70, 75}};
+      double lat_coords[2][2] = {{80, 85}, {70, 75}};
       test_loncxlonc(-45    ,  lat_coords[i][0],   // point a
                      -45+180,  lat_coords[i][1],   // point b
                       50    ,  lat_coords[i^1][0], // point c
@@ -194,56 +197,55 @@ int main (void) {
                    0,  10, // point b
                   10,   0, // point c
                   10,   0, // point d
-                   0,  90, // reference point p
-                   0, -90, // reference point q
-                   0);     // reference return value
+                  -1,  -1, // reference point p
+                  -1,  -1, // reference point q
+                  -1);     // reference return value
 
    test_loncxlonc(10, -10, // point a
                   10,  10, // point b
                    0,   0, // point c
                    0,   0, // point d
-                   0,  90, // reference point p
-                   0, -90, // reference point q
-                   0);     // reference return value
+                  -1,  -1, // reference point p
+                  -1,  -1, // reference point q
+                  -1);     // reference return value
 
    test_loncxlonc( 0,  10, // point a
                    0,  10, // point b
                   10,   0, // point c
                   10,   0, // point d
-                   0,  90, // reference point p
-                   0, -90, // reference point q
-                   0);     // reference return value
+                  -1,  -1, // reference point p
+                  -1,  -1, // reference point q
+                  -1);     // reference return value
 
    test_loncxlonc( 0,   0, // point a
                    0,   0, // point b
                   10,  10, // point c
                   10,  10, // point d
-                   0,  90, // reference point p
-                   0, -90, // reference point q
-                   0);     // reference return value
+                  -1,  -1, // reference point p
+                  -1,  -1, // reference point q
+                  -1);     // reference return value
 
    // two circles of longitude on the same planes but do not intersect
    // both circles have length zero
 
-   test_loncxlonc(0,  10, // point a
-                  0,  10, // point b
-                  0,   0, // point c
-                  0,   0, // point d
-                  0,  90, // reference point p
-                  0, -90, // reference point q
-                  circles_are_identically); // reference return value
+   test_loncxlonc( 0, 10, // point a
+                   0, 10, // point b
+                   0,  0, // point c
+                   0,  0, // point d
+                  -1, -1, // reference point p
+                  -1, -1, // reference point q
+                  -1);    // reference return value
 
-   // two circles of longitude on the same planes but do not intersect
-   // both circles have length zero
+   // two circles of longitude on the same planes
+   // both circles have length zero and are at the same location
 
-   test_loncxlonc(0, 0, // point a
-                  0, 0, // point b
-                  0, 0, // point c
-                  0, 0, // point d
-                  0, 0, // reference point p
-                  0, 0, // reference point q
-                  circles_are_identically + p_between_ab + p_between_cd +
-                  q_between_ab + q_between_cd); // reference return value
+   test_loncxlonc(  0, 0, // point a
+                    0, 0, // point b
+                    0, 0, // point c
+                    0, 0, // point d
+                    0, 0, // reference point p
+                  180, 0, // reference point q
+                  p_between_ab + p_between_cd); // reference return value
 
    // two circles of longitude, both have length zero and are on the poles
 
@@ -255,10 +257,11 @@ int main (void) {
                      lon_coords[i>>2], lat_coords[i&1],          // point b
                      lon_coords[(i>>2)^1], lat_coords[(i>>1)&1], // point c
                      lon_coords[(i>>2)^1], lat_coords[(i>>1)&1], // point d
-                      0, lat_coords[i&1],                        // reference point p
-                      0, lat_coords[(i&1)^1],                    // reference point q
-                     p_between_ab + 
-                     (((i&1)==((i>>1)&1))?(p_between_cd):q_between_cd)); // reference return value
+                      0,  lat_coords[i&1],                       // reference point p
+                      0, -lat_coords[i&1],                       // reference point q
+                     (((i&1)==((i>>1)&1))?
+                       (p_between_ab+p_between_cd):
+                       (-1))); // reference return value
    }
 
    // two circles of longitude, one has length zero and is on the pole
@@ -281,15 +284,15 @@ int main (void) {
    // two circles that intersect at the pole
 
    for (int i = 0; i < 4; ++i) {
-      double lat_coords[2] = {-90, 90};
+      double lat_coords[2][2] = {{-89, 89},{-90, 90}};
       int ret_val[2] = {p_between_ab+q_between_cd,
                         p_between_ab+p_between_cd};
-      test_loncxlonc(  0,  lat_coords[i&1], // point a
-                     180,  lat_coords[i&1], // point b
-                      45, lat_coords[i>>1], // point c
-                     225, lat_coords[i>>1], // point d
-                       0, lat_coords[i&1],  // reference point p
-                       0, lat_coords[(i&1)^1], // reference point q
+      test_loncxlonc(  0,  lat_coords[0][i&1], // point a
+                     180,  lat_coords[0][i&1], // point b
+                      45, lat_coords[0][i>>1], // point c
+                     225, lat_coords[0][i>>1], // point d
+                       0,  lat_coords[1][i&1], // reference point p
+                       0, -lat_coords[1][i&1], // reference point q
                      ret_val[(i&1)==(i>>1)]);
    }
 
@@ -304,7 +307,6 @@ int main (void) {
                        0, lat_coords[1][i&1],  // reference point p
                        0, lat_coords[1][(i&1)^1], // reference point q
                      ret_val[(i&1)==(i>>1)]);
-                     
    }
 
    // two edges on identical circles that cross different poles
@@ -320,7 +322,6 @@ int main (void) {
                         0,                    lat_coords[1][i&1],     // reference point p
                         0,                    lat_coords[1][(i&1)^1], // reference point q
                         p_between_ab + q_between_cd + circles_are_identically);
-                        
       }
    }
 
@@ -337,7 +338,6 @@ int main (void) {
                         0,               lat_coords[i][1],   // reference point p
                         0,               lat_coords[i^1][1], // reference point q
                         p_between_ab + p_between_cd);
-                        
       }
    }
 
@@ -345,14 +345,15 @@ int main (void) {
 
    for (int i = 0; i < 2; ++i) {
       double lat_coords[2][2] = {{-85, -90}, {85, 90}};
-      test_loncxlonc(60,     lat_coords[i][0],   // point a
-                     60,     lat_coords[i][1],   // point b
-                     60+180, lat_coords[i][0],   // point c
-                     60+180, lat_coords[i][1],   // point d
-                     0,      lat_coords[i][1],   // reference point p
-                     0,      lat_coords[i^1][1], // reference point q
-                     p_between_ab + p_between_cd + circles_are_identically);
-                     
+      test_loncxlonc(60,     lat_coords[i][0], // point a
+                     60,     lat_coords[i][1], // point b
+                     60+180, lat_coords[i][0], // point c
+                     60+180, lat_coords[i][1], // point d
+                     0,      lat_coords[i][1], // reference point p
+                     0,      lat_coords[i][1], // reference point q
+                     p_between_ab + p_between_cd +
+                     q_between_ab + q_between_cd +
+                     circles_are_identically);
    }
 
    // two edges on identical circles that overlap on the poles
@@ -367,7 +368,6 @@ int main (void) {
                      60+180, lat_coords[i][0], // reference point q
                      p_between_ab + p_between_cd +
                      q_between_ab + q_between_cd + circles_are_identically);
-                     
    }
 
    for (int i = 0; i < 2; ++i) {
@@ -390,7 +390,7 @@ int main (void) {
       test_loncxlonc(60, lat_coords[i][j],   // point a
                      60, lat_coords[i][2],   // point b
                      60, lat_coords[i][j^1], // point c
-                     60, lat_coords[i][2], // point d
+                     60, lat_coords[i][2],   // point d
                      60, lat_coords[i][1],   // reference point p
                      60, lat_coords[i][2],   // reference point q
                      p_between_ab + p_between_cd +
@@ -418,16 +418,7 @@ static void test_loncxlonc(double lon_a, double lat_a, double lon_b, double lat_
                            double lon_ref_p, double lat_ref_p,
                            double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
-   test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
-            LON_CIRCLE, LON_CIRCLE,
-            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            yac_loncxlonc_vec);
-   ref_ret_val = (ref_ret_val & (~(1+2+4+8))) |
-                 ((ref_ret_val >> 2) & (1 + 2)) |
-                 ((ref_ret_val & (1 + 2)) << 2);
-   test_cxc(lon_c, lat_c, lon_d, lat_d, lon_a, lat_a, lon_b, lat_b,
-            LON_CIRCLE, LON_CIRCLE,
-            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            yac_loncxlonc_vec);
+  test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
+           LON_CIRCLE, LON_CIRCLE,
+           lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
-

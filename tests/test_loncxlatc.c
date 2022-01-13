@@ -124,7 +124,7 @@ int main (void) {
                    20,     90, // point c
                    30,     90, // point d
                     0,     90, // reference point p
-                    0,     90, // reference point q
+                    0,    -90, // reference point q
                   p_between_ab + p_between_cd); // reference return value
 
    // circles that intersect at the south pole and the lon
@@ -135,18 +135,18 @@ int main (void) {
                    20,     -90, // point c
                    30,     -90, // point d
                     0,     -90, // reference point p
-                    0,     -90, // reference point q
+                    0,      90, // reference point q
                   p_between_ab + p_between_cd); // reference return value
 
    // circles that intersect at the north pole and the lon
    // edge does not cross the north pole
 
-   test_loncxlatc(-45, 80, // point a
-                  -45, 85, // point b
-                   20, 90, // point c
-                   30, 90, // point d
-                    0, 90, // reference point p
-                    0, 90, // reference point q
+   test_loncxlatc(-45,  80, // point a
+                  -45,  85, // point b
+                   20,  90, // point c
+                   30,  90, // point d
+                    0,  90, // reference point p
+                    0, -90, // reference point q
                   p_between_cd); // reference return value
 
    // circles that intersect at the south pole and the lon
@@ -157,7 +157,7 @@ int main (void) {
                    20, -90, // point c
                    30, -90, // point d
                     0, -90, // reference point p
-                    0, -90, // reference point q
+                    0,  90, // reference point q
                   p_between_cd); // reference return value
 
    // circles that intersect at the south pole and the lon
@@ -168,7 +168,7 @@ int main (void) {
                    20, -90, // point c
                    30, -90, // point d
                     0, -90, // reference point p
-                    0, -90, // reference point q
+                    0,  90, // reference point q
                   p_between_ab + p_between_cd); // reference return value
 
 
@@ -194,21 +194,21 @@ int main (void) {
    // longitude circle consists of two identical points and is not on
    // the latitude circle
 
-   test_loncxlatc(  0,  0, // point a
-                    0,  0, // point b
-                   -5, 10, // point c
-                    5, 10, // point d
-                    0, 10, // reference point p
-                  180, 10, // reference point q
-                  p_between_cd); // reference return value
+   test_loncxlatc( 0,  0, // point a
+                   0,  0, // point b
+                   5, 10, // point c
+                   5, 10, // point d
+                  -1, -1, // reference point p
+                  -1, -1, // reference point q
+                  -1);    // reference return value
 
-   test_loncxlatc(  0,  0, // point a
-                    0,  0, // point b
-                    5, 10, // point c
-                   10, 10, // point d
-                    0, 10, // reference point p
-                  180, 10, // reference point q
-                  0); // reference return value
+   test_loncxlatc( 0,  0, // point a
+                   0,  0, // point b
+                   5, 10, // point c
+                  10, 10, // point d
+                  -1, -1, // reference point p
+                  -1, -1, // reference point q
+                  -1);    // reference return value
 
    // longitude circle consists of two identical points and is on the
    // latitude circle
@@ -228,17 +228,17 @@ int main (void) {
                     0,  5, // point b
                     5,  0, // point c
                     5,  0, // point d
-                    0,  0, // reference point p
-                  180,  0, // reference point q
-                  p_between_ab); // reference return value
+                   -1, -1, // reference point p
+                   -1, -1, // reference point q
+                   -1); // reference return value
 
-   test_loncxlatc(  0, -5, // point a
-                    0,  5, // point b
-                    5, 10, // point c
-                    5, 10, // point d
-                    0, 10, // reference point p
-                  180, 10, // reference point q
-                  0); // reference return value
+   test_loncxlatc( 0, -5, // point a
+                   0,  5, // point b
+                   5, 10, // point c
+                   5, 10, // point d
+                  -1, -1, // reference point p
+                  -1, -1, // reference point q
+                  -1); // reference return value
 
    // longitude circle consists of two identical points and is on the
    // latitude circle
@@ -256,14 +256,13 @@ int main (void) {
    for (int i = 0; i < 4; ++i) {
 
       double lat_coords[2] = {90, -90};
-      int ret_val[2] = {p_between_cd,
-                        p_between_ab + p_between_cd};
-      test_loncxlatc( 20, lat_coords[i&1],  // point a
-                     200, lat_coords[i&1],  // point b
-                      10, lat_coords[i>>1], // point c
-                      20, lat_coords[i>>1], // point d
-                      20, lat_coords[i>>1],  // reference point p
-                     200, lat_coords[i>>1],  // reference point q
+      int ret_val[2] = {-1, p_between_ab + p_between_cd};
+      test_loncxlatc( 20,  lat_coords[i&1],   // point a
+                     200,  lat_coords[i&1],   // point b
+                      10,  lat_coords[i>>1],  // point c
+                      20,  lat_coords[i>>1],  // point d
+                       0,  lat_coords[i>>1],  // reference point p
+                       0, -lat_coords[i>>1],  // reference point q
                      ret_val[(i&1)==(i>>1)]); // reference return value
    }
 
@@ -308,7 +307,6 @@ static void test_loncxlatc(double lon_a, double lat_a, double lon_b, double lat_
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             LON_CIRCLE, LAT_CIRCLE,
-            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            yac_loncxlatc_vec);
+            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
 
