@@ -115,7 +115,7 @@ struct basic_grid_data yac_generate_basic_grid_data_reg2d_common(
       for (size_t j = 0; j < num_cells_2d[0]; ++j)
         for (int l = 0; l < 4; ++l, ++k)
           cell_to_vertex[k] = temp_cell_to_vertex[l]++;
-    for (size_t i = 0; i < num_vertices_2d[1]; ++i) {
+    for (size_t i = 0; i < num_cells_2d[1]; ++i) {
       cell_to_vertex[4*((i+1)*num_cells_2d[0]-1)+1] = i * num_cells_2d[0];
       cell_to_vertex[4*((i+1)*num_cells_2d[0]-1)+2] = (i + 1) * num_cells_2d[0];
     }
@@ -213,7 +213,7 @@ struct basic_grid_data yac_generate_basic_grid_data_reg2d_common(
     }
     vertex_to_cell[offset++] = num_cells - 1;
   } else {
-    vertex_to_cell_size = 4 * num_cells_2d[0] * num_cells_2d[1];
+    vertex_to_cell_size = 4 * (num_vertices - num_vertices_2d[0]);
     vertex_to_cell =
       xmalloc(vertex_to_cell_size * sizeof(*vertex_to_cell));
 
