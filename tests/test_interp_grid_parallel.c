@@ -41,6 +41,12 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 #include <stdlib.h>
+#include <string.h>
+#include <float.h>
+
+#include <mpi.h>
+#include <yaxt.h>
+#include <netcdf.h>
 
 #include "tests.h"
 #include "test_common.h"
@@ -49,11 +55,6 @@
 #include "interp_grid.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
-
-#include <mpi.h>
-#include <yaxt.h>
-#include <netcdf.h>
-#include <string.h>
 
 static int check_global_ids(
   yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm);
@@ -283,26 +284,31 @@ int main(void) {
         LLtoXYZ_deg(0.4, 0.4, b);
         LLtoXYZ_deg(0.0, 0.0, bnd_circles[0].base_vector);
         bnd_circles[0].inc_angle = get_vector_angle_2(a, b);
+        bnd_circles[0].sq_crd = DBL_MAX;
 
         LLtoXYZ_deg(0.0, 0.0, a);
         LLtoXYZ_deg(0.0, 0.9, b);
         LLtoXYZ_deg(0.0, 0.0, bnd_circles[1].base_vector);
         bnd_circles[1].inc_angle = get_vector_angle_2(a, b);
+        bnd_circles[1].sq_crd = DBL_MAX;
 
         LLtoXYZ_deg(-1.0, -1.0, a);
         LLtoXYZ_deg(-0.9, -0.0, b);
         LLtoXYZ_deg(-1.0, -1.0, bnd_circles[2].base_vector);
         bnd_circles[2].inc_angle = get_vector_angle_2(a, b);
+        bnd_circles[2].sq_crd = DBL_MAX;
 
         LLtoXYZ_deg(2.0, 1.5, a);
         LLtoXYZ_deg(4.0, 3.0, b);
         LLtoXYZ_deg(2.0, 1.5, bnd_circles[3].base_vector);
         bnd_circles[3].inc_angle = get_vector_angle_2(a, b);
+        bnd_circles[3].sq_crd = DBL_MAX;
 
         LLtoXYZ_deg(2.0, 1.5, a);
         LLtoXYZ_deg(2.1, 1.5, b);
         LLtoXYZ_deg(2.0, 1.5, bnd_circles[4].base_vector);
         bnd_circles[4].inc_angle = get_vector_angle_2(a, b);
+        bnd_circles[4].sq_crd = DBL_MAX;
 
         size_t ref_num_src_per_bnd_circle[] = {1, 3, 0, 12, 2};
         yac_int ref_src_cell_global_ids[] =

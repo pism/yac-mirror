@@ -48,6 +48,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <float.h>
 
 #include "grid2vtk.h"
 #include "vtk_output.h"
@@ -89,6 +90,7 @@ get_equator_point_data(size_t num_points, double * points) {
   equator.base_vector[1] = 0;
   equator.base_vector[2] = 1;
   equator.inc_angle = SIN_COS_M_PI_2;
+  equator.sq_crd = DBL_MAX;
 
   get_bounding_circle_point_data(equator, num_points, points);
 }

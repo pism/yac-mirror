@@ -199,7 +199,7 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
          // if (bnd_circle[1].inc_angle > bnd_circle[0].inc_angle)
          if (compare_angles(
-              bnd_circle[1].inc_angle, bnd_circle[0].inc_angle) > 0)
+               bnd_circle[1].inc_angle, bnd_circle[0].inc_angle) > 0)
             PUT_ERR("get_cell_bounding_circle_unstruct_triangle did not "
                     "compute smallest bounding circle\n");
 
@@ -333,7 +333,8 @@ static unsigned point_in_circle(double point[3], struct bounding_circle circle) 
    // double const pi = 3.14159265358979323846;
 
    struct sin_cos_angle inc_angle =
-      sum_angles_no_check(circle.inc_angle, SIN_COS_TOL);
+      sum_angles_no_check(
+        *(struct sin_cos_angle*)&(circle.inc_angle), SIN_COS_TOL);
 
    // if (circle.inc_angle + tol >= pi) return 1 == 1;
    if (compare_angles(inc_angle, SIN_COS_M_PI) >= 0) return 1 == 1;

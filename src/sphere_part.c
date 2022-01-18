@@ -54,6 +54,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdint.h>
+#include <float.h>
 
 #include "sphere_part.h"
 #include "geometry.h"
@@ -1303,9 +1304,10 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
       bnd_circle.base_vector[1] = curr_coordinates_xyz[1];
       bnd_circle.base_vector[2] = curr_coordinates_xyz[2];
       bnd_circle.inc_angle = SIN_COS_M_PI;
+      bnd_circle.sq_crd = DBL_MAX;
 
       check_leaf_NN(
-        points, curr_num_points, curr_coordinates_xyz, &(bnd_circle.inc_angle),
+        points, curr_num_points, curr_coordinates_xyz, &bnd_circle.inc_angle,
         result_coordinates_xyz, result_coordinates_xyz_array_size,
         local_point_ids, local_point_ids_array_size, total_num_local_point_ids,
         num_local_point_ids + i);

@@ -44,6 +44,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <float.h>
 
 #include "tests.h"
 #include "test_common.h"
@@ -87,6 +88,7 @@ static void gen_random_bnd_circle(struct bounding_circle * circle) {
   gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+  circle->sq_crd = DBL_MAX;
 }
 
 static void gen_random_bnd_circle_big(struct bounding_circle * circle) {
@@ -94,6 +96,7 @@ static void gen_random_bnd_circle_big(struct bounding_circle * circle) {
   gen_random_point(circle->base_vector);
   double angle = 3.0 * M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+  circle->sq_crd = DBL_MAX;
 }
 
 static int compare_size_t(void const * a, void const * b) {
@@ -291,12 +294,12 @@ static void empty_test() {
 static void zero_balance_point() {
 
   struct bounding_circle zero_balance_point_bnd_circles[6] =
-    {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_ZERO},
-     {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_ZERO},
-     {.base_vector = {0,1,0}, .inc_angle = SIN_COS_ZERO},
-     {.base_vector = {0,-1,0}, .inc_angle = SIN_COS_ZERO},
-     {.base_vector = {0,0,1}, .inc_angle = SIN_COS_ZERO},
-     {.base_vector = {0,0,-1}, .inc_angle = SIN_COS_ZERO}};
+    {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
+     {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
+     {.base_vector = {0,1,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
+     {.base_vector = {0,-1,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
+     {.base_vector = {0,0,1}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
+     {.base_vector = {0,0,-1}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX}};
 
   struct bnd_sphere_part_search * search =
     yac_bnd_sphere_part_search_new(
@@ -310,11 +313,11 @@ static void zero_balance_point() {
 static void mean_point_test() {
 
   struct bounding_circle pole_balance_point_bnd_circles[5] =
-    {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_M_PI_2},
-     {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_M_PI_2},
-     {.base_vector = {0,1,0}, .inc_angle = SIN_COS_M_PI_2},
-     {.base_vector = {0,-1,0}, .inc_angle = SIN_COS_M_PI_2},
-     {.base_vector = {0,0,1}, .inc_angle = SIN_COS_M_PI_2}};
+    {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_M_PI_2, .sq_crd = DBL_MAX},
+     {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_M_PI_2, .sq_crd = DBL_MAX},
+     {.base_vector = {0,1,0}, .inc_angle = SIN_COS_M_PI_2, .sq_crd = DBL_MAX},
+     {.base_vector = {0,-1,0}, .inc_angle = SIN_COS_M_PI_2, .sq_crd = DBL_MAX},
+     {.base_vector = {0,0,1}, .inc_angle = SIN_COS_M_PI_2, .sq_crd = DBL_MAX}};
 
   double search_points[6][3] =
     {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};

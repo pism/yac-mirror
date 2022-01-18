@@ -44,6 +44,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <float.h>
 
 #include "tests.h"
 #include "test_common.h"
@@ -147,6 +148,7 @@ static void gen_random_bnd_circle(struct bounding_circle * circle) {
   gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+  circle->sq_crd = DBL_MAX;
 }
 
 static void random_test(size_t const num_points) {

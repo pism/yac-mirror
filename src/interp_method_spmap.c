@@ -47,6 +47,8 @@
 #include "config.h"
 #endif
 
+#include <float.h>
+
 #include "string.h"
 #include "interp_method_spmap.h"
 #include "ensure_array_size.h"
@@ -241,6 +243,7 @@ static size_t do_search_spmap (struct interp_method * method,
         search_bnd_circles[i].base_vector,
         tgt_field_coords[tgt_result_points[i]], sizeof(*tgt_field_coords));
       search_bnd_circles[i].inc_angle = inc_angle;
+      search_bnd_circles[i].sq_crd = DBL_MAX;
     }
     size_t * temp_tgt_result_points = NULL;
 

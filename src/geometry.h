@@ -63,6 +63,7 @@
 #define GEOMETRY_H
 
 #include <math.h>
+#include <float.h>
 
 #ifdef HAVE_CONFIG_H
 // We include 'config.h' in this header file (which is a bad practice)
@@ -112,6 +113,9 @@ struct bounding_circle {
    double base_vector[3];
    //! angle between the middle point and the boundary of the spherical cap
    struct sin_cos_angle inc_angle;
+   //! squared Euclidean distance between the base vector and the edge of the
+   //! bounding circle (chord of inc_angle)
+   double sq_crd; // sq_crd = (chord)^2
 };
 
 /** \example test_point_in_cell.c
@@ -248,14 +252,34 @@ void yac_get_cell_bounding_circle_reg_quad(
 int yac_extents_overlap(struct bounding_circle * extent_a,
                         struct bounding_circle * extent_b);
 
+//! computes square of the lenght of the vector ab
+static inline double sq_len_diff_vec(double const a[3], double const b[3]) {
+  double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]};
+  return ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
+}
+
+static inline double compute_sq_crd(struct sin_cos_angle angle) {
+
+  double temp = 1.0 - angle.cos;
+  return temp * temp + angle.sin * angle.sin;
+}
+
 /**
  * checks whether a point is within a bounding circle
  * @param[in] point_vector point to be checked
  * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
-int yac_point_in_bounding_circle_vec(double point_vector[3],
-                                     struct bounding_circle * bnd_circle);
+static inline int yac_point_in_bounding_circle_vec(
+  double point_vector[3], struct bounding_circle * bnd_circle) {
+
+  if (bnd_circle->sq_crd == DBL_MAX)
+    bnd_circle->sq_crd = compute_sq_crd(bnd_circle->inc_angle);
+
+  return
+    bnd_circle->sq_crd >=
+    sq_len_diff_vec(bnd_circle->base_vector, point_vector);
+}
 
 /**
  * converts lon-lat coordinates into xyz ones
@@ -617,12 +641,6 @@ static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
   if (angle.sin >= 0.0) return sin_cos_angle_new(x, y);
   // third and fourth quadrant
   else return sin_cos_angle_new(y, x);
-}
-
-//! computes square of the lenght of the vector ab
-static inline double sq_len_diff_vec(double const a[3], double const b[3]) {
-  double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]};
-  return ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
 }
 
 /**

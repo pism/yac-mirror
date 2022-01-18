@@ -52,6 +52,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <float.h>
 
 #include "geometry.h"
 #include "utils.h"
@@ -112,9 +113,10 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
    }
 
    bnd_circle->inc_angle =
-      sum_angles_no_check(
-         get_vector_angle_2(
-            bnd_circle->base_vector, a), SIN_COS_TOL);
+       sum_angles_no_check(
+          get_vector_angle_2(
+             bnd_circle->base_vector, a), SIN_COS_TOL);
+   bnd_circle->sq_crd = DBL_MAX;
 }
 
 static inline double get_sin_vector_angle(
@@ -178,6 +180,7 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
   bnd_circle->base_vector[1] = middle_point[1];
   bnd_circle->base_vector[2] = middle_point[2];
   bnd_circle->inc_angle = sum_angles_no_check(inc_angle, SIN_COS_TOL);
+  bnd_circle->sq_crd = DBL_MAX;
 }
 
 // computes a) the angle between the middle point of the edge with the middle
@@ -237,6 +240,7 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    bnd_circle->base_vector[2] = middle_point[2];
 
    bnd_circle->inc_angle = sum_angles_no_check(max_angle, SIN_COS_TOL);
+   bnd_circle->sq_crd = DBL_MAX;
 }
 
 int yac_extents_overlap(struct bounding_circle * extent_a,
@@ -255,13 +259,3 @@ int yac_extents_overlap(struct bounding_circle * extent_a,
 
   return compare_angles(base_vector_angle, inc_angle_sum) <= 0;
 }
-
-int yac_point_in_bounding_circle_vec(
-  double point_vector[3], struct bounding_circle * bnd_circle) {
-
-  return
-    compare_angles(
-      get_vector_angle_2(bnd_circle->base_vector, point_vector),
-      bnd_circle->inc_angle) <= 0;
-}
-

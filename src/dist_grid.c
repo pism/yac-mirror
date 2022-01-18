@@ -51,6 +51,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#include <float.h>
 #include <yaxt.h>
 
 #include "grid.h"
@@ -2558,7 +2559,8 @@ static void generate_dist_grid(
         cell_bnd_circles[i] =
           (struct bounding_circle) {
             .base_vector = {1.0, 0.0, 0.0},
-            .inc_angle = SIN_COS_ZERO};
+            .inc_angle = SIN_COS_ZERO,
+            .sq_crd = DBL_MAX};
     }
     free(cell.edge_type);
     free(cell.coordinates_xyz);
@@ -5380,6 +5382,7 @@ static struct bounding_circle compute_edge_bnd_circle(
   normalise_vector(bnd_circle.base_vector);
   bnd_circle.inc_angle =
     half_angle(get_vector_angle_2(vertices[0], vertices[1]));
+  bnd_circle.sq_crd = DBL_MAX;
 
   return bnd_circle;
 }
@@ -6085,6 +6088,7 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
     memcpy(vertex_bnd_circles[i].base_vector,
            grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
     vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
+    vertex_bnd_circles[i].sq_crd = DBL_MAX;
   }
 
   size_t * bnd_result_cells;
@@ -6245,6 +6249,7 @@ void yac_dist_grid_pair_get_vertex_neighbours(
     memcpy(vertex_bnd_circles[i].base_vector,
            grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
     vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
+    vertex_bnd_circles[i].sq_crd = DBL_MAX;
   }
 
   size_t * bnd_result_cells;
