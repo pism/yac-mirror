@@ -245,15 +245,15 @@ void yac_allreduce_sum_dble(
     if (rank & 1) {
       yac_mpi_call(
         MPI_Recv(
-          recv_buffer, count, MPI_DOUBLE, rank - 1 + group_comm.start, 0,
+          (void*)recv_buffer, count, MPI_DOUBLE, rank - 1 + group_comm.start, 0,
           group_comm.comm, MPI_STATUS_IGNORE), group_comm.comm);
       for (int i = 0; i < count; ++i) buffer[i] += recv_buffer[i];
       my_rank = rank / 2;
     } else {
       yac_mpi_call(
         MPI_Send(
-          buffer, count, MPI_DOUBLE, rank + 1 + group_comm.start, 0,
-          group_comm.comm), group_comm.comm);
+          (void const *)buffer, count, MPI_DOUBLE, rank + 1 + group_comm.start,
+          0, group_comm.comm), group_comm.comm);
       my_rank = -1;
     }
   } else {
@@ -268,8 +268,8 @@ void yac_allreduce_sum_dble(
       else              dst = newdst + rem;
       yac_mpi_call(
         MPI_Sendrecv(
-          buffer, count, MPI_DOUBLE, dst + group_comm.start, 0,
-          recv_buffer, count, MPI_DOUBLE, dst + group_comm.start, 0,
+          (void const*)buffer, count, MPI_DOUBLE, dst + group_comm.start, 0,
+          (void*)recv_buffer, count, MPI_DOUBLE, dst + group_comm.start, 0,
           group_comm.comm, MPI_STATUS_IGNORE),
         group_comm.comm);
       for (int i = 0; i < count; ++i) buffer[i] += recv_buffer[i];
@@ -281,12 +281,12 @@ void yac_allreduce_sum_dble(
     if (rank & 1) {
       yac_mpi_call(
         MPI_Send(
-          buffer, count, MPI_DOUBLE, rank - 1 + group_comm.start, 0,
-          group_comm.comm), group_comm.comm);
+          (void const*)buffer, count, MPI_DOUBLE, rank - 1 + group_comm.start,
+          0, group_comm.comm), group_comm.comm);
     } else {
       yac_mpi_call(
         MPI_Recv(
-          buffer, count, MPI_DOUBLE, rank + 1 + group_comm.start, 0,
+          (void*)buffer, count, MPI_DOUBLE, rank + 1 + group_comm.start, 0,
           group_comm.comm, MPI_STATUS_IGNORE), group_comm.comm);
     }
   }
@@ -320,9 +320,9 @@ void yac_allgather_uint64(
     int src = (rank + nblk) % group_comm.size;
     yac_mpi_call(
       MPI_Sendrecv(
-        temp,                    curr_len, MPI_UINT64_T, dst + group_comm.start, 0,
-        temp + (size_t)curr_len, curr_len, MPI_UINT64_T, src + group_comm.start, 0,
-        group_comm.comm, MPI_STATUS_IGNORE),
+        (void const*)temp, curr_len, MPI_UINT64_T, dst + group_comm.start, 0,
+        (void *)(temp + (size_t)curr_len), curr_len, MPI_UINT64_T,
+        src + group_comm.start, 0, group_comm.comm, MPI_STATUS_IGNORE),
       group_comm.comm);
     nblk *= 2;
     curr_len *= 2;
@@ -332,9 +332,9 @@ void yac_allgather_uint64(
   int src = (rank + nblk) % group_comm.size;
   yac_mpi_call(
     MPI_Sendrecv(
-      temp,                    rest, MPI_UINT64_T, dst + group_comm.start, 0,
-      temp + (size_t)curr_len, rest, MPI_UINT64_T, src + group_comm.start, 0,
-      group_comm.comm, MPI_STATUS_IGNORE),
+      (void const*)temp, rest, MPI_UINT64_T, dst + group_comm.start, 0,
+      (void*)(temp + (size_t)curr_len), rest, MPI_UINT64_T,
+      src + group_comm.start, 0, group_comm.comm, MPI_STATUS_IGNORE),
     group_comm.comm);
   memcpy(recvbuf + (size_t)count * (size_t)rank,
          temp, (size_t)count * (size_t)(group_comm.size - rank) * sizeof(*temp));
@@ -358,13 +358,15 @@ void yac_bcast_group(
 
     if (comm_rank == root) {
       yac_mpi_call(
-        MPI_Send(buffer, count, datatype, group_comm.start, 0, group_comm.comm),
-        group_comm.comm);
+        MPI_Send(
+          (void const*)buffer, count, datatype, group_comm.start, 0,
+          group_comm.comm), group_comm.comm);
       return;
     } else if (comm_rank == group_comm.start) {
       yac_mpi_call(
-        MPI_Recv(buffer, count, datatype, root, 0, group_comm.comm,
-                 MPI_STATUS_IGNORE), group_comm.comm);
+        MPI_Recv(
+          buffer, count, datatype, root, 0, group_comm.comm,
+          MPI_STATUS_IGNORE), group_comm.comm);
     }
     root = 0;
   } else {
@@ -401,7 +403,8 @@ void yac_bcast_group(
     send_rank = ((send_rank + root) % group_comm.size) + group_comm.start;
 
     yac_mpi_call(
-      MPI_Send(buffer, count, datatype, send_rank, 0, group_comm.comm),
+      MPI_Send(
+        (void const*)buffer, count, datatype, send_rank, 0, group_comm.comm),
       group_comm.comm);
   }
 }
@@ -512,8 +515,10 @@ void yac_generate_alltoallv_args(
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   // exchange the number of requested points
-  yac_mpi_call(MPI_Alltoall(sendcounts, count, MPI_INT,
-                            recvcounts, count, MPI_INT, comm), comm);
+  yac_mpi_call(
+    MPI_Alltoall(
+      (void const*)sendcounts, count, MPI_INT,
+      (void*)recvcounts, count, MPI_INT, comm), comm);
 
   // sdispls are offset by one position, this is intentional because this is
   // usefull for packing of data
