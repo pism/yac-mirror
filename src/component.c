@@ -87,18 +87,18 @@ struct yac_component_config {
 
 static unsigned compute_io_proc_step(unsigned comm_size) {
 
-  unsigned num_procs_per_node;
+  unsigned num_procs_per_node = (unsigned)-1;
   // last entry has to be 1
   unsigned potential_node_sizes[] = {36, 24, 16, 12, 8, 6, 4, 2, 1};
 
   // estimate the number of processes per node
   for (size_t i = 0;
-       i < sizeof(potential_node_sizes) / sizeof(potential_node_sizes[0]); ++i) {
-    if (comm_size % potential_node_sizes[i] == 0) {
+       (i < sizeof(potential_node_sizes) / sizeof(potential_node_sizes[0])) &&
+       (num_procs_per_node == (unsigned)-1); ++i)
+    if (comm_size % potential_node_sizes[i] == 0)
       num_procs_per_node = potential_node_sizes[i];
-      break;
-    }
-  }
+
+  YAC_ASSERT(num_procs_per_node != (unsigned)-1, "internal error")
 
   unsigned num_nodes = comm_size / num_procs_per_node;
   unsigned num_io_procs = MIN((unsigned)sqrt((float)num_nodes), 64);
