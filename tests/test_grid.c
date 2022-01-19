@@ -109,9 +109,15 @@ static void check_basic_grid_data(
     if (grid_a.num_vertices_per_cell[i] != grid_b.num_vertices_per_cell[i])
       PUT_ERR("error in grid.num_vertices_per_cell\n")
 
-  for (size_t i = 0; i < grid_a.num_vertices; ++i)
+  for (size_t i = 0; i < grid_a.num_vertices; ++i) {
     if (grid_a.num_cells_per_vertex[i] != grid_b.num_cells_per_vertex[i])
       PUT_ERR("error in grid.num_cells_per_vertex\n")
+
+    if (get_vector_angle(
+          grid_a.vertex_coordinates[i],
+          grid_b.vertex_coordinates[i]) > yac_angle_tol)
+      PUT_ERR("error in grid.coordinates_xyz\n")
+  }
 
   for (size_t i = 0, offset = 0; i < grid_a.num_cells; ++i) {
 
@@ -165,8 +171,8 @@ static void check_basic_grid_data(
 static void test_grid_data_1x1(
   struct basic_grid_data grid, char * grid_name, enum grid_type type) {
 
-  double ref_coords_x[4] = {0.5,0.5,1.5,1.5};
-  double ref_coords_y[4] = {0.5,1.5,1.5,0.5};
+  double ref_coords_x[4] = {0.5,1.5,0.5,1.5};
+  double ref_coords_y[4] = {0.5,0.5,1.5,1.5};
   double vertex_coordinates[4][3];
   for (size_t i = 0; i < 4; ++i)
     LLtoXYZ_deg(ref_coords_x[i], ref_coords_y[i], vertex_coordinates[i]);
@@ -694,7 +700,7 @@ int main (void) {
 
       size_t num_vertices = 4;
       size_t num_cells = 1;
-      double coord_x[4] = {0.5,1.5,1.5,0.5};
+      double coord_x[4] = {0.5,1.5,0.5,1.5};
       double coord_y[4] = {0.5,0.5,1.5,1.5};
       int num_vertices_per_cell[] = {4};
       int cell_to_vertex[] = {0,1,3,2};
