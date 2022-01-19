@@ -87,7 +87,7 @@ int main (int argc, char *argv[]) {
   MPI_Init (0, NULL);
 
   bool write_weights;
-  size_t num_components;
+  size_t num_components = SIZE_MAX;
   size_t num_interpolations;
   char const ** component_names;
 
@@ -172,6 +172,8 @@ int main (int argc, char *argv[]) {
     num_components = 2;
     num_interpolations = 7;
     component_names = component_names_icos_icoh;
+  } else {
+    YAC_ABORT("invalid experiment name")
   }
 
   char * xml_config_filename = "coupling_scrip.xml";
