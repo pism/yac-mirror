@@ -88,7 +88,7 @@ int main (int argc, char* argv[]) {
     sprintf(
       cmd, "%s -S C -T C -s 20 -t 15 -w %s -o %s",
       weights2vtk_exec, weight_file_name, vtk_file_name);
-    system(cmd);
+    if (system(cmd)) PUT_ERR("failed to execute");
     unlink(weight_file_name);
     unlink(vtk_file_name);
   }
