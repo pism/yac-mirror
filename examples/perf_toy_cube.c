@@ -96,7 +96,8 @@ int main () {
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
 
     char *string = malloc(fsize + 1);
-    fread(string, 1, fsize, f);
+    size_t dummy = fread(string, 1, fsize, f);
+    UNUSED(dummy);
     fclose(f);
     free(string);
   }
@@ -108,7 +109,8 @@ int main () {
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
 
     char *string = malloc(fsize + 1);
-    fread(string, 1, fsize, f);
+    size_t dummy = fread(string, 1, fsize, f);
+    UNUSED(dummy);
     fclose(f);
     free(string);
   }

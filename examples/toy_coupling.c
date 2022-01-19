@@ -234,8 +234,10 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
   char* inFormat1 = "%*10c %lf";
 #ifdef EXACT
   char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf";
+  enum {num_entries_in_inFormat2 = 12};
 #else
   char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf";
+  enum {num_entries_in_inFormat2 = 7};
 #endif
 
   if ((inData=fopen(inputFile, "r")) == NULL) {
@@ -248,7 +250,8 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
   //skip first three lines
 
   for ( i = 0; i < 3; ++i )
-    fscanf (inData, inFormat0, dummy_string);
+    YAC_ASSERT(1 == fscanf (inData, inFormat0, dummy_string),
+      "fscanf failed reading data");
 
   *nbr_vertices = nbr_vertices_per_cell * (*nbr_cells);
 
@@ -258,45 +261,53 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
   *buffer_latv = xmalloc ( (*nbr_vertices) * sizeof(*buffer_latv) );
 
   for ( i = 0; i < *nbr_cells; ++i ) {
-    fscanf ( inData, inFormat1, &((*buffer_lon)[i]) );
+    YAC_ASSERT(1 == fscanf ( inData, inFormat1, &((*buffer_lon)[i]) ),
+               "fscanf failed reading data")
     printf ("point buffer_lat %i : %lf \n", i, (*buffer_lon)[i]);
   }
 
   for ( i = 0; i < *nbr_cells; ++i ) {
-    fscanf ( inData, inFormat2,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  0,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  1,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  2,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  3,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  4,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  5,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  6,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  7,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  8,
-             (*buffer_lonv) + i*nbr_vertices_per_cell +  9,
-             (*buffer_lonv) + i*nbr_vertices_per_cell + 10,
-             (*buffer_lonv) + i*nbr_vertices_per_cell + 11);
+    YAC_ASSERT(
+      num_entries_in_inFormat2 ==
+      fscanf ( inData, inFormat2,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  0,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  1,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  2,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  3,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  4,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  5,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  6,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  7,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  8,
+               (*buffer_lonv) + i*nbr_vertices_per_cell +  9,
+               (*buffer_lonv) + i*nbr_vertices_per_cell + 10,
+               (*buffer_lonv) + i*nbr_vertices_per_cell + 11),
+      "fscanf failed reading data")
   }
 
   for ( i = 0; i < *nbr_cells; ++i ) {
-    fscanf ( inData, inFormat1, &((*buffer_lat)[i]) );
+    YAC_ASSERT (1 == fscanf ( inData, inFormat1, &((*buffer_lat)[i]) ),
+                "fscanf failed reading data")
     printf ("point buffer_lat %i : %lf \n", i, (*buffer_lat)[i]);
   }
 
   for ( i = 0; i < *nbr_cells; ++i ) {
-    fscanf ( inData, inFormat2,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  0,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  1,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  2,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  3,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  4,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  5,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  6,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  7,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  8,
-             (*buffer_latv) + i*nbr_vertices_per_cell +  9,
-             (*buffer_latv) + i*nbr_vertices_per_cell + 10,
-             (*buffer_latv) + i*nbr_vertices_per_cell + 11);
+    YAC_ASSERT(
+      num_entries_in_inFormat2 ==
+      fscanf ( inData, inFormat2,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  0,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  1,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  2,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  3,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  4,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  5,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  6,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  7,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  8,
+               (*buffer_latv) + i*nbr_vertices_per_cell +  9,
+               (*buffer_latv) + i*nbr_vertices_per_cell + 10,
+               (*buffer_latv) + i*nbr_vertices_per_cell + 11),
+      "fscanf failed reading data")
   }
 
   for ( i = 0; i < *nbr_vertices; ++i )
