@@ -95,7 +95,7 @@ stages:
   artifacts:
     paths:
       - externals/
-    expire_in: 5min
+    expire_in: 30min
 
 .check_warning:
   variables:
@@ -161,7 +161,7 @@ gen_cov_data:
       - ./*/*.gcda
       - ./*/*/*.gcda
       - ./*/*/*/*.gcda
-    expire_in: 5min
+    expire_in: 30min
 
 run_test_gcc:
   stage: tests
@@ -192,7 +192,7 @@ run_test_gcc:
   artifacts:
     paths:
       - make.err
-    expire_in: 5min
+    expire_in: 30min
 
 run_test_intel:
   stage: tests
@@ -221,7 +221,7 @@ run_test_intel:
   artifacts:
     paths:
       - make.err
-    expire_in: 5min
+    expire_in: 30min
 
 run_test_nag:
   stage: tests
@@ -253,7 +253,7 @@ run_test_nag:
   artifacts:
     paths:
       - make.err
-    expire_in: 5min
+    expire_in: 30min
 
 gen_doxy_html:
   stage: documentation
@@ -363,7 +363,7 @@ pages:
   - mv coverage/ public/coverage
   - mv coverage_tests public/coverage_tests
   artifacts:
-    expire_in: 5min
+    expire_in: 30min
     paths:
     - public
   tags:
