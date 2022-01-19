@@ -965,7 +965,6 @@ void yac_instance_def_components(
   int redirect = yac_couple_config_redirect_stdout(instance->couple_config);
 
   if ( redirect && (num_comps > 0)) {
-    int lenstr = (int) strlen(comp_names[0]);
     MPI_Comm comm =
       yac_component_get_communicator(
         yac_component_config_get_components(instance->comp_config)[0]);
@@ -973,8 +972,7 @@ void yac_instance_def_components(
     yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
     yac_mpi_call(MPI_Comm_size(comm, &size), comm);
     int redirect_only_root = (redirect != 1);
-    yac_redirstdout(
-      comp_names[0], lenstr, redirect_only_root, rank, size);
+    yac_redirstdout(comp_names[0], redirect_only_root, rank, size);
   }
 }
 

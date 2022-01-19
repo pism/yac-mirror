@@ -69,7 +69,7 @@ int main(int argc, char* argv[]) {
 
   int parallel = get_parallel(argc, argv);
 
-  yac_redirstdout("test_redirstdout_c", 18, parallel, comm_rank, comm_size);
+  yac_redirstdout("test_redirstdout_c", parallel, comm_rank, comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   check_output_files(parallel, comm_size);

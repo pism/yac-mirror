@@ -73,7 +73,7 @@ PROGRAM test_redirstdout
 
   parallel = get_parallel()
 
-  CALL yac_redirstdout("test_redirstdout", 16, parallel, comm_rank, comm_size)
+  CALL yac_redirstdout("test_redirstdout", parallel, comm_rank, comm_size)
 
   CALL mpi_barrier(MPI_COMM_WORLD, ierror)
 

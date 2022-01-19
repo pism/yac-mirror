@@ -3498,3 +3498,38 @@ subroutine yac_check_strlength ( in_string )
   endif
 
 end subroutine
+
+! ---------------------------------------------------------------------
+
+subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )
+
+  use mo_yac_finterface, dummy => yac_redirstdout_f
+  use, intrinsic :: iso_c_binding, only : c_null_char
+
+  implicit none
+
+  interface
+     subroutine yac_redirstdout_c ( filestem, parallel, my_pe, npes ) &
+    &      bind ( c, name='yac_redirstdout' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: filestem
+       integer ( kind=c_int ), value           :: parallel
+       integer ( kind=c_int ), value           :: my_pe
+       integer ( kind=c_int ), value           :: npes
+
+     end subroutine yac_redirstdout_c
+  end interface
+
+  character(len=*), intent(in) :: filestem
+  integer, intent(in) :: parallel
+  integer, intent(in) :: my_pe
+  integer, intent(in) :: npes
+
+  call yac_check_strlength ( filestem )
+
+  call yac_redirstdout_c ( &
+     TRIM(filestem) // c_null_char, parallel, my_pe, npes)
+
+end subroutine yac_redirstdout_f

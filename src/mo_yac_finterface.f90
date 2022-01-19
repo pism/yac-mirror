@@ -1435,6 +1435,21 @@ module mo_yac_finterface
 
   end interface yac_fget_coupling_timestep
 
+  ! ---------------------------------------------------------------------
+
+  interface yac_redirstdout
+
+     subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )
+
+       character(len=*), intent (in) :: filestem
+       integer, intent(in) :: parallel
+       integer, intent(in) :: my_pe
+       integer, intent(in) :: npes
+
+     end subroutine yac_redirstdout_f
+
+  end interface yac_redirstdout
+
   ! --- ISO_C interface -------------------------------------------------
 
   !> \example test_abort.f90
@@ -1452,24 +1467,6 @@ module mo_yac_finterface
        integer ( kind=c_int ), value           :: line       !< [IN] line number
 
      end subroutine yac_abort_message
-
-  end interface
-
-  interface
-
-     subroutine yac_redirstdout ( filestem, lenstr, parallel, &
-                                  my_pe, npes ) &
-    &      bind ( c, name='yac_redirstdout' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       character ( kind=c_char ), dimension(*) :: filestem
-       integer ( kind=c_int ), value           :: lenstr
-       integer ( kind=c_int ), value           :: parallel
-       integer ( kind=c_int ), value           :: my_pe
-       integer ( kind=c_int ), value           :: npes
-
-     end subroutine yac_redirstdout
 
   end interface
 

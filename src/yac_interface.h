@@ -969,7 +969,6 @@ void yac_cget_model_timestep_id ( int field_id,
  * work for yac.
  *
  * @param[in]  filestem   basename of stdout/stderr files
- * @param[in]  lenstr     significant length (without \0) of "filestem"
  * @param[in]  parallel   flag for direction of output
                              parallel = 1 : Create single output files for each process
                              otherwise    : Create output files only for process 0.
@@ -978,7 +977,7 @@ void yac_cget_model_timestep_id ( int field_id,
  * @param[in]  npes       total number of processes in set
  */
 
-void yac_redirstdout ( const char *filestem, int lenstr,
+void yac_redirstdout ( const char *filestem,
                        int parallel, int my_pe,
                        int npes );
 

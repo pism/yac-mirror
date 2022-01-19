@@ -70,67 +70,41 @@
  * This contains an example on how to use \ref yac_redirstdout.
  */
 
-void yac_redirstdout(const char *filestem, int lenstr,
-                     int parallel, int my_pe,
-                     int npes) {
+void yac_redirstdout(const char *filestem, int parallel, int my_pe, int npes) {
 
-  size_t len_alloc = (size_t)lenstr;
+  YAC_ASSERT(my_pe >= 0, "ERROR(yac_redirstdout): invalid rank")
+  YAC_ASSERT(npes >= 1, "ERROR(yac_redirstdout): invalid number of ranks")
+  YAC_ASSERT(filestem != NULL, "ERROR(yac_redirstdout): filestem is NULL")
 
-  register int n_digits, num;
-  register int redirect = 1;
-
-  char *sname, *ename;
-  register char *p_err, *p_std;
-
-  ASSERT (lenstr > 0)
-  ASSERT (my_pe  >= 0)
+  size_t filestem_size = strlen(filestem);
+  YAC_ASSERT(filestem_size >= 1, "ERROR(yac_redirstdout): invalid filestem")
 
   /* get number of digits in rank */
 
-  num = (npes > 0) ? npes : 1;
-  n_digits = (int) (log10((double)(num) + (double) 0.5)) + 1;
+  register int num = (npes > 0) ? npes : 1;
+  register int n_digits = (int) (log10((double)(num) + (double) 0.5)) + 1;
   ASSERT (n_digits > 0)
 
   /* allocate file names */
 
-#define NUMBER_OF_EXTENSIONS 2
-#define LENGTH_OF_ERR 3
+  size_t len_alloc = filestem_size + 64;
 
-  len_alloc += n_digits + NUMBER_OF_EXTENSIONS + LENGTH_OF_ERR + 1;
+  char * buffer = (char *) xmalloc (2 * len_alloc);
+  char * sname = buffer;
+  char * ename = buffer + len_alloc;
 
-  sname = (char *) xmalloc (len_alloc);
-  ename = (char *) xmalloc (len_alloc);
+  char const * format_string[2][2] =
+    {{"%s.log", "%s.err"}, {"%s.%0*d", "%s.err.%0*d"}};
 
-  /* copy base name to standard output and standard error file name */
-
-  memcpy (sname, filestem, (size_t) lenstr);
-  memcpy (ename, filestem, (size_t) lenstr);
-
-  p_std = sname + (size_t) lenstr;
-  p_err = ename + (size_t) lenstr;
-
-  if (parallel == 1) {
-
-    /* all processes write into their own file */
-
-    sprintf(p_std, ".%0*d",     n_digits, my_pe);
-    sprintf(p_err, ".err.%0*d", n_digits, my_pe);
-
-  } else {
-
-    /* only local root redirects stdout */
-
-    redirect = (my_pe == 0);
-
-    if( redirect ) {
-      sprintf(p_std, ".log");
-      sprintf(p_err, ".err");
-    }
-  }
+  parallel = parallel == 1;
+  snprintf(
+    sname, len_alloc-1, format_string[parallel][0], filestem, n_digits, my_pe);
+  snprintf(
+    ename, len_alloc-1, format_string[parallel][1], filestem, n_digits, my_pe);
 
   /* redirect stdout/stderr */
 
-  if (redirect) {
+  if (parallel || (my_pe == 0)) {
     YAC_ASSERT(
       freopen (sname, "w", stdout),
       "ERROR(yac_redirstdout): failed to redirect stdout")
@@ -141,7 +115,6 @@ void yac_redirstdout(const char *filestem, int lenstr,
 
   /* free file names */
 
-  free (ename);
-  free (sname);
+  free (buffer);
 }
 
