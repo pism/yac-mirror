@@ -3873,6 +3873,48 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 18.1) lon-lat cell that touches the pole \n\n");
+#endif
+  /* cell a (circle around a pole; made of lat circle edges)
+
+       .-""-.
+      /      \
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  /* cell b (lon-lat cell whose upper bound is a zero lenght edge at the pole)
+
+         /\
+        /  \
+       '-..-'
+  */
+
+  {
+    test_clipping(
+      // input cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-5.0, 5.0, 0.0},
+                          (double[]){85.0, 85.0, 90.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE}, 3),
+        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+                          (double[]){ 84.0,84.0,84.0,84.0,84.0,84.0},
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                            GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}, 6)},
+      // reference cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-5.0, 5.0, 0.0},
+                          (double[]){85.0, 85.0, 90.0},
+                          (enum yac_edge_type[]){
+                            LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE}, 3)},
+      // number of reference cells
+      1);
+  }
+
   yac_free_grid_cell(overlap_cell);
   yac_free_grid_cell(overlap_cell+1);
 

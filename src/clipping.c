@@ -378,8 +378,15 @@ static int is_inside(double point[], double help_vec[],
 
   int ret_val = 0;
 
+  YAC_ASSERT(
+    (edge_type == LON_CIRCLE) ||
+    (edge_type == LAT_CIRCLE) ||
+    (edge_type == GREAT_CIRCLE),
+    "invalid edge type")
+
   switch (edge_type) {
 
+    default:
     case (LON_CIRCLE) :
     case (GREAT_CIRCLE) :
       ret_val = is_inside_gc(point, help_vec);
@@ -387,8 +394,6 @@ static int is_inside(double point[], double help_vec[],
     case (LAT_CIRCLE) :
       ret_val = is_inside_latc(point, help_vec[2]);
       break;
-    default:
-      YAC_ABORT("invalid edge type")
   };
 
   if (ret_val == 2) return 2;
@@ -397,43 +402,60 @@ static int is_inside(double point[], double help_vec[],
 
 static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
 
-  size_t count_lat_edges = 0, count_great_circle_edges = 0;
+  YAC_ASSERT(
+    target_cell.num_corners > 0, "ERROR(get_cell_type): CELL without edge")
 
-   if ((target_cell.num_corners == 4) &&
-       ((target_cell.edge_type[0] == LAT_CIRCLE &&
-         target_cell.edge_type[1] == LON_CIRCLE &&
-         target_cell.edge_type[2] == LAT_CIRCLE &&
-         target_cell.edge_type[3] == LON_CIRCLE) ||
-        (target_cell.edge_type[0] == LON_CIRCLE &&
-         target_cell.edge_type[1] == LAT_CIRCLE &&
-         target_cell.edge_type[2] == LON_CIRCLE &&
-         target_cell.edge_type[3] == LAT_CIRCLE)))
-      return LON_LAT_CELL;
-   else
-      for (size_t i = 0; i < target_cell.num_corners; ++i)
-         if (target_cell.edge_type[i] == LON_CIRCLE ||
-             target_cell.edge_type[i] == GREAT_CIRCLE)
-            count_great_circle_edges++;
-         else
-            count_lat_edges++;
+  enum yac_cell_type cell_type = MIXED_CELL;
 
-   if ((count_lat_edges == 1) && (count_great_circle_edges == 2)) {
-     size_t i;
-     for (i = 0; i < 3; ++i)
-       if (target_cell.edge_type[i] == LAT_CIRCLE) break;
-     size_t pol_index = (3 + i - 1) % 3;
-     if (fabs(fabs(target_cell.coordinates_xyz[pol_index][2])-1.0) <
-         yac_angle_low_tol)
-        return LON_LAT_CELL;
-     else
-        return MIXED_CELL;
+  // if the cell is a typical lon-lat cell
+  if ((target_cell.num_corners == 4) &&
+      ((target_cell.edge_type[0] == LAT_CIRCLE &&
+        target_cell.edge_type[1] == LON_CIRCLE &&
+        target_cell.edge_type[2] == LAT_CIRCLE &&
+        target_cell.edge_type[3] == LON_CIRCLE) ||
+       (target_cell.edge_type[0] == LON_CIRCLE &&
+        target_cell.edge_type[1] == LAT_CIRCLE &&
+        target_cell.edge_type[2] == LON_CIRCLE &&
+        target_cell.edge_type[3] == LAT_CIRCLE))) {
 
-   } if (count_lat_edges && count_great_circle_edges)
-      return MIXED_CELL;
-   else if (count_lat_edges)
-      return LAT_CELL;
-   else
-      return GREAT_CIRCLE_CELL;
+    cell_type = LON_LAT_CELL;
+
+  } else {
+
+    size_t count_lat_edges = 0, count_great_circle_edges = 0;
+
+    // count the number of edges for each type
+    // (lon edges are counted as gc ones)
+    for (size_t i = 0; i < target_cell.num_corners; ++i)
+      if (target_cell.edge_type[i] == LON_CIRCLE ||
+          target_cell.edge_type[i] == GREAT_CIRCLE)
+        count_great_circle_edges++;
+      else
+        count_lat_edges++;
+
+    // if the cell is a lon lat cell with one lat edge having a length of zero
+    // due to being at a pole
+    if ((count_lat_edges == 1) && (count_great_circle_edges == 2)) {
+
+      size_t i;
+      for (i = 0; i < 3; ++i) if (target_cell.edge_type[i] == LAT_CIRCLE) break;
+      size_t pol_index = (3 + i - 1) % 3;
+      if (fabs(fabs(target_cell.coordinates_xyz[pol_index][2])-1.0) <
+          yac_angle_low_tol) cell_type = LON_LAT_CELL;
+
+    // if the cell only consists of great circle edges
+    } else if (count_lat_edges == 0) cell_type = GREAT_CIRCLE_CELL;
+
+    // if the cell only consists of lat circle edges
+    else if (count_great_circle_edges == 0) cell_type = LAT_CELL;
+  }
+
+  YAC_ASSERT(
+    cell_type != MIXED_CELL,
+    "invalid cell type (cell contains edges consisting "
+    "of great circles and circles of latitude)")
+
+  return cell_type;
 }
 
 /**
@@ -475,16 +497,15 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
     }
   }
 
+  YAC_ASSERT(
+    source_list->start != NULL,
+    "ERROR(point_list_clipping): source cell without corners")
+
   // count the number of edges in the source cell
-  size_t ncs;
-  if (source_list->start != NULL) {
-    ncs = 1;
-    for (struct point_list_element * curr = source_list->start->next,
-                                   * end = source_list->start;
-         curr != end; curr = curr->next, ++ncs);
-  } else {
-    ncs = 0;
-  }
+  size_t ncs = 1;
+  for (struct point_list_element * curr = source_list->start->next,
+                                 * end = source_list->start;
+       curr != end; curr = curr->next, ++ncs);
 
   // for all edges of the target cell
   for (size_t i = 0; (i < nct) && (ncs > 1); ++i) {
