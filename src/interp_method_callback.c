@@ -122,6 +122,41 @@ static MPI_Datatype yac_get_request_data_mpi_datatype(MPI_Comm comm) {
   return yac_create_resized(tgt_request_data_dt, sizeof(dummy), comm);
 }
 
+// move the target points, which have a valid source cells
+// (invalid src_cell == SIZE_MAX) to the front of the array and count the number
+// of valid results
+static size_t get_valid_results(
+  size_t * src_cells, size_t count, size_t * tgt_points) {
+
+  size_t valid_count = 0;
+  size_t end_pos = count;
+
+  while (valid_count < end_pos) {
+
+    // find next invalid result
+    while ((valid_count < end_pos) && (src_cells[valid_count] != SIZE_MAX))
+      ++valid_count;
+
+    // find valid result from the end of the array
+    do {
+      --end_pos;
+    } while ((valid_count < end_pos) && (src_cells[end_pos] == SIZE_MAX));
+
+    // switch valid result with invalid one
+    if (valid_count < end_pos) {
+      size_t temp_src_cell = src_cells[valid_count];
+      size_t temp_tgt_point = tgt_points[valid_count];
+      src_cells[valid_count] = src_cells[end_pos];
+      tgt_points[valid_count] = tgt_points[end_pos];
+      src_cells[end_pos] = temp_src_cell;
+      tgt_points[end_pos] = temp_tgt_point;
+      ++valid_count;
+    }
+  }
+
+  return valid_count;
+}
+
 static size_t do_search_callback (struct interp_method * method,
                                   struct interp_grid * interp_grid,
                                   size_t * tgt_points, size_t count,
@@ -148,14 +183,10 @@ static size_t do_search_callback (struct interp_method * method,
 
   // move the target points, which have a valid source cells
   // (invalid src_cell == SIZE_MAX) to the front of the array
-  yac_quicksort_index_size_t_size_t(src_cells, count, tgt_points);
-
-  // count the number of target points for which we have a valid source cell
-  size_t temp_result_count = 0;
-  for (size_t i = 0; (i < count) && (src_cells[i] != SIZE_MAX);
-       ++i, ++temp_result_count);
+  size_t temp_result_count = get_valid_results(src_cells, count, tgt_points);
 
   // get all unique source result cells
+  yac_quicksort_index_size_t_size_t(src_cells, temp_result_count, tgt_points);
   size_t num_unique_src_cells = 0;
   size_t * src_to_unique_src =
     xmalloc(temp_result_count * sizeof(*src_to_unique_src));
