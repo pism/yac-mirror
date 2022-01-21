@@ -855,66 +855,74 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
       // are not on opposite sides of the target edge
       } else if (two_intersect_possible && (num_intersections == 1)) {
 
-        // if  both points are outside -> circle of latitude and greate circle
-        // touch at a single point
-        if ((prev_is_inside == 0) && (curr_is_inside == 0)) {
+        // ensure that both source edge vertices are on the same side of the
+        // target edge or that at least one source vertex is directly on
+        // the target edge
+        YAC_ASSERT(
+          (prev_is_inside == curr_is_inside) ||
+          ((prev_is_inside == 2) || (curr_is_inside == 2)),
+          "ERROR: unhandled intersection case")
 
-          // insert an intersection point in the source point list in the
-          // current edge
-          struct point_list_element * intersect_point =
-            get_free_point_list_element(source_list);
-          prev_src_point->next = intersect_point;
-          intersect_point->next = curr_src_point;
+        switch (MAX(prev_is_inside, curr_is_inside)) {
 
-          intersect_point->vec_coords[0] = intersection[0][0];
-          intersect_point->vec_coords[1] = intersection[0][1];
-          intersect_point->vec_coords[2] = intersection[0][2];
+          // if  both points are outside -> circle of latitude and greate circle
+          // touch at a single point
+          default:
+          case (0): {
+            // insert an intersection point in the source point list in the
+            // current edge
+            struct point_list_element * intersect_point =
+              get_free_point_list_element(source_list);
+            prev_src_point->next = intersect_point;
+            intersect_point->next = curr_src_point;
 
-          intersect_point->edge_type = tgt_edge_type;
+            intersect_point->vec_coords[0] = intersection[0][0];
+            intersect_point->vec_coords[1] = intersection[0][1];
+            intersect_point->vec_coords[2] = intersection[0][2];
 
-        // if one of the two source edge vertices is on the edge while the other
-        // is either inside or outside
-        } else if ((prev_is_inside == 2) || (curr_is_inside == 2)) {
-
-
-          // insert an intersection point in the source point list in the
-          // current edge
-          struct point_list_element * intersect_point =
-            get_free_point_list_element(source_list);
-          prev_src_point->next = intersect_point;
-          intersect_point->next = curr_src_point;
-
-          intersect_point->vec_coords[0] = intersection[0][0];
-          intersect_point->vec_coords[1] = intersection[0][1];
-          intersect_point->vec_coords[2] = intersection[0][2];
-
-          // if the previous source edge vertex is on the target edge
-          if (prev_is_inside == 2) {
-            // if the current source edge vertex in on the outside
-            if (curr_is_inside == 0) {
-              prev_src_point->edge_type = src_edge_type;
-              intersect_point->edge_type = tgt_edge_type;
-            } else {
-              prev_src_point->edge_type = tgt_edge_type;
-              intersect_point->edge_type = src_edge_type;
-            }
-          // if the current source edge vertex is on the target edge
-          } else {
-            // if the previous source edge vertex in on the outside
-            if (prev_is_inside == 0) {
-              prev_src_point->edge_type = tgt_edge_type;
-              intersect_point->edge_type = src_edge_type;
-            } else {
-              prev_src_point->edge_type = src_edge_type;
-              intersect_point->edge_type = tgt_edge_type;
-            }
+            intersect_point->edge_type = tgt_edge_type;
+            break;
           }
 
-        // if both source edge vertices are inside
-        } else if ((curr_is_inside == 1) && (prev_is_inside == 1)) {
-          // nothing to be done here
-        } else {
-          YAC_ABORT("ERROR: unhandled intersection case")
+          // if both source edge vertices are inside -> nothing to be done
+          case (1): break;
+
+          // if one of the two source edge vertices is on the edge while the
+          // other is either inside or outside
+          case (2): {
+            // insert an intersection point in the source point list in the
+            // current edge
+            struct point_list_element * intersect_point =
+              get_free_point_list_element(source_list);
+            prev_src_point->next = intersect_point;
+            intersect_point->next = curr_src_point;
+
+            intersect_point->vec_coords[0] = intersection[0][0];
+            intersect_point->vec_coords[1] = intersection[0][1];
+            intersect_point->vec_coords[2] = intersection[0][2];
+
+            // if the previous source edge vertex is on the target edge
+            if (prev_is_inside == 2) {
+              // if the current source edge vertex in on the outside
+              if (curr_is_inside == 0) {
+                prev_src_point->edge_type = src_edge_type;
+                intersect_point->edge_type = tgt_edge_type;
+              } else {
+                prev_src_point->edge_type = tgt_edge_type;
+                intersect_point->edge_type = src_edge_type;
+              }
+            // if the current source edge vertex is on the target edge
+            } else {
+              // if the previous source edge vertex in on the outside
+              if (prev_is_inside == 0) {
+                prev_src_point->edge_type = tgt_edge_type;
+                intersect_point->edge_type = src_edge_type;
+              } else {
+                prev_src_point->edge_type = src_edge_type;
+                intersect_point->edge_type = tgt_edge_type;
+              }
+            }
+          }
         }
       }
 
