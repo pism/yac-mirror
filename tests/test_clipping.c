@@ -880,7 +880,7 @@ int main (void) {
   }
 
 #ifdef VERBOSE
-  printf ("\n 8.) Test non intersecting cells \n\n");
+  printf ("\n 8.1) Test non intersecting cells \n\n");
 #endif
   /* 8.) source cell test data
 
@@ -910,6 +910,43 @@ int main (void) {
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
         generate_cell_deg((double[]){2.0,3.0,3.0,2.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4)},
+      // reference cells
+      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 8.2) Test non intersecting cells \n\n");
+#endif
+  /* 8.) source cell test data
+
+     +------+ 1
+     |      |
+     |      |
+     |      |
+     +------+ 0
+     0      1
+  */
+
+  /* target cell test data
+
+     +------+ 3
+     |      |
+     |      |
+     |      |
+     +------+ 2
+     1      2
+  */
+
+  {
+    test_clipping(
+      // input cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
+                          (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
+        generate_cell_deg((double[]){1.0,2.0,2.0,1.0},
+                          (double[]){2.0,2.0,3.0,3.0}, gc_edges, 4)},
       // reference cells
       (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
@@ -3914,6 +3951,169 @@ int main (void) {
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
                             LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE}, 3)},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 19.1) two square that partially share two edges \n\n");
+#endif
+  /* 11.) source cell test data
+
+    -1      1
+     +------+  1
+     |      |
+     |      |
+     |      |
+     +------+ -1
+  */
+  /* target cell test data
+
+     +------+  0.5
+     |      |
+     |      |
+     |      |
+     +------+ -0.5
+    -1      1
+  */
+
+  {
+    test_clipping(
+      // input cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
+                          (double[]){-1.0,-1.0, 1.0, 1.0}, latlon_edges, 4),
+        generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
+                          (double[]){-0.5,-0.5, 0.5, 0.5}, latlon_edges, 4)},
+      // reference cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
+                          (double[]){-0.5,-0.5, 0.5, 0.5}, latlon_edges, 4)},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 20.1) two polygons with two edges touch in a single point\n\n");
+#endif
+  /* 11.) source cell test data
+
+    -10     10
+     +------+ 90
+     |      |
+     |      |
+     |      |
+     +------+ 80 + dx
+  */
+  /* target cell test data
+
+        --------  80
+        \      /
+         \    /
+          \  /
+           \/     0
+      -10   0  10
+  */
+
+  {
+    double touch_point[3], touch_lon, touch_lat;
+
+    if (!intersect(GREAT_CIRCLE, -10.0, 80.0, 10.0, 80.0,
+                   LON_CIRCLE, 0.0, 70.0, 0.0, 90.0, touch_point))
+      return EXIT_FAILURE;
+    XYZtoLL(touch_point, &touch_lon, &touch_lat);
+    touch_lon /= YAC_RAD;
+    touch_lat /= YAC_RAD;
+
+    test_clipping(
+      // input cells
+
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){-10.0, 10.0, 10.0, -10.0},
+                          (double[]){touch_lat, touch_lat, 90.0, 90.0},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){0.0, 10.0, -10.0},
+                          (double[]){0.0, 80.0, 80.0}, gc_edges, 3)},
+      // reference cells
+      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 20.2) two polygons with two edges touch in a single point\n\n");
+#endif
+  /* 11.) source cell test data
+
+    -15     15
+     +------+ 80 + dx
+     |      |
+     |      |
+     |      |
+     +------+ 60
+  */
+  /* target cell test data
+
+        --------  80
+        \      /
+         \    /
+          \  /
+           \/     70
+      -10   0  10
+  */
+
+  {
+    double touch_point[3], touch_lon, touch_lat;
+
+    if (!intersect(GREAT_CIRCLE, -10.0, 80.0, 10.0, 80.0,
+                   LON_CIRCLE, 0.0, 70.0, 0.0, 90.0, touch_point))
+      return EXIT_FAILURE;
+    XYZtoLL(touch_point, &touch_lon, &touch_lat);
+    touch_lon /= YAC_RAD;
+    touch_lat /= YAC_RAD;
+
+    test_clipping(
+      // input cells
+
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){-15.0, 15.0, 15.0, -15.0},
+                          (double[]){60.0, 60.0, touch_lat, touch_lat},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){0.0, 10.0, -10.0},
+                          (double[]){70.0, 80.0, 80.0}, gc_edges, 3)},
+      // reference cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){0.0, 10.0, -10.0},
+                          (double[]){70.0, 80.0, 80.0}, gc_edges, 3),
+        generate_cell_deg((double[]){0.0, 10.0, 0.0, -10.0},
+                          (double[]){70.0, 80.0, touch_lat, 80.0}, gc_edges, 4)},
+      // number of reference cells
+      2);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 21.1) one cell is empty\n\n");
+#endif
+  /* 11.) source cell test data
+
+     +------+
+     |      |
+     |      |
+     |      |
+     +------+
+  */
+
+  {
+    test_clipping(
+      // input cells
+
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
+                          (double[]){0.0, 0.0, 1.0, 1.0},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){0.0}, (double[]){0.0}, gc_edges, 1)},
+      // reference cells
+      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
