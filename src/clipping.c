@@ -163,10 +163,6 @@ void yac_compute_overlap_areas (size_t N,
 
 /* ------------------------- */
 
-static inline int edge_has_zero_length(double * a, double * b) {
-  return compare_angles(get_vector_angle_2(a, b), SIN_COS_LOW_TOL) <= 0;
-}
-
 void yac_compute_concave_overlap_info (size_t N,
                                        struct grid_cell * source_cell,
                                        struct grid_cell target_cell,
@@ -245,8 +241,8 @@ void yac_compute_concave_overlap_info (size_t N,
     // Compared to the if statement below the alternative seems
     // to be quite costly.
 
-    if (edge_has_zero_length(target_cell.coordinates_xyz[corner_a],
-                             target_cell.coordinates_xyz[corner_b]))
+    if (points_are_identically(target_cell.coordinates_xyz[corner_a],
+                               target_cell.coordinates_xyz[corner_b]))
        continue;
 
     target_partial_cell.coordinates_xyz[1][0] = target_cell.coordinates_xyz[corner_a][0];
@@ -608,9 +604,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
             if (curr_is_inside == prev_is_inside) {
 
               // if the two intersection points are basically the same point
-              if (compare_angles(
-                   get_vector_angle_2(intersection[0],
-                                      intersection[1]), SIN_COS_TOL) <= 0) {
+              if (points_are_identically(intersection[0], intersection[1])) {
 
                 num_intersections = 1;
 
@@ -1050,9 +1044,7 @@ static size_t point_list_lat_clipping (
           if (curr_is_inside == prev_is_inside) {
 
             // if the two intersection points are basically the same point
-            if (compare_angles(
-                 get_vector_angle_2(intersection[0],
-                                    intersection[1]), SIN_COS_TOL) <= 0) {
+            if (points_are_identically(intersection[0], intersection[1])) {
 
               num_intersections = 1;
 
