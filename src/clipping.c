@@ -305,11 +305,7 @@ static void compute_norm_vector(double a[], double b[], double norm[]) {
     (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),
     "ERROR: a and b are identical -> no norm vector")
 
-  double scale = 1.0 / sqrt(norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2]);
-
-  norm[0] *= scale;
-  norm[1] *= scale;
-  norm[2] *= scale;
+  normalise_vector(norm);
 }
 
 static void compute_lat_circle_z_value(double a[], double b[], double z[]) {
@@ -561,12 +557,14 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
             intersection[0], intersection[1]);
 
         // if yac_intersect_vec found something -> determine the number of
-        // intersections and to some processing on them if necessary.
+        // intersections and do some processing on them if necessary.
         if (intersect != -1) {
 
           // if both edges are in the same plane
           if (intersect & SAME_PLANE) {
 
+            // MoHa: this part of the code should not be reachable...but I
+            // leave it just in case...
             prev_is_inside = 2;
             curr_is_inside = 2;
             num_intersections = 0;
@@ -836,19 +834,21 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
         intersect_points[1]->vec_coords[1] = intersection[1][1];
         intersect_points[1]->vec_coords[2] = intersection[1][2];
 
+        YAC_ASSERT(
+          ((prev_is_inside == 0) && (curr_is_inside == 0)) ||
+          ((prev_is_inside == 1) && (curr_is_inside == 1)),
+          "ERROR: one source edge vertex is on the target edge, therefore we "
+          "should not have two intersections.")
+
         // if a and b are outside
         if ((prev_is_inside == 0) && (curr_is_inside == 0)) {
           intersect_points[0]->edge_type = src_edge_type;
           intersect_points[1]->edge_type = tgt_edge_type;
 
         // if a and b are inside
-        } else if ((prev_is_inside == 1) && (curr_is_inside == 1)) {
+        } else /*if ((prev_is_inside == 1) && (curr_is_inside == 1))*/ {
           intersect_points[0]->edge_type = tgt_edge_type;
           intersect_points[1]->edge_type = src_edge_type;
-        } else {
-          YAC_ABORT(
-            "ERROR: one source edge vertex is on the target edge, therefore we "
-            "should not have two intersections.")
         }
 
       // if we have one intersection even though the two source edge vertices
@@ -1019,25 +1019,23 @@ static size_t point_list_lat_clipping (
         // if there are two intersections on the edge
         } else if ((intersect & P_ON_A) && (intersect & Q_ON_A)) {
 
-          // if only one was expected
-          if (one_intersect_expected) {
-            char error_string[1024];
-            sprintf(error_string, "ERROR: two intersections found, even "
-                                  "though both edge vertices on different "
-                                  "sides of the cutting plane.\n"
-                                  "edge (%lf %lf %lf; %lf %lf %lf)\n"
-                                  "lat %lf\n"
-                                  "yac_intersect_vec return value %d\n"
-                                  "p %lf %lf %lf\n"
-                                  "q %lf %lf %lf\n",
-                    cell_edge_coords[0][0], cell_edge_coords[0][1],
-                    cell_edge_coords[0][2], cell_edge_coords[1][0],
-                    cell_edge_coords[1][1], cell_edge_coords[1][2],
-                    lat_bound, intersect,
-                    intersection[0][0], intersection[0][1], intersection[0][2],
-                    intersection[1][0], intersection[1][1], intersection[1][2]);
-            yac_internal_abort_message(error_string, __FILE__, __LINE__);
-          }
+          // we have two intersection...one_intersect_expected should be false
+          YAC_ASSERT_F(
+            !one_intersect_expected,
+            "ERROR: two intersections found, even "
+            "though both edge vertices on different "
+            "sides of the cutting plane.\n"
+            "edge (%lf %lf %lf; %lf %lf %lf)\n"
+            "lat %lf\n"
+            "yac_intersect_vec return value %d\n"
+            "p %lf %lf %lf\n"
+            "q %lf %lf %lf\n",
+            cell_edge_coords[0][0], cell_edge_coords[0][1],
+            cell_edge_coords[0][2], cell_edge_coords[1][0],
+            cell_edge_coords[1][1], cell_edge_coords[1][2],
+            lat_bound, intersect,
+            intersection[0][0], intersection[0][1], intersection[0][2],
+            intersection[1][0], intersection[1][1], intersection[1][2])
 
           // if both cell edge vertices are on the same side of the
           // target edge
@@ -1398,8 +1396,15 @@ void yac_cell_clipping (size_t N,
   // or for lat circle edges a special z value
   for (size_t i = 0; i < nct; ++i) {
 
+    YAC_ASSERT(
+      (prev_tgt_point->edge_type == LON_CIRCLE) ||
+      (prev_tgt_point->edge_type == GREAT_CIRCLE) ||
+      (prev_tgt_point->edge_type == LAT_CIRCLE),
+      "ERROR(yac_cell_clipping): invalid target edge type")
+
     switch (prev_tgt_point->edge_type) {
 
+      default:
       case (LON_CIRCLE) :
       case (GREAT_CIRCLE) :
         compute_norm_vector(prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
@@ -1409,8 +1414,6 @@ void yac_cell_clipping (size_t N,
         compute_lat_circle_z_value(prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
                             norm_vec + 3 * i);
         break;
-      default:
-        YAC_ABORT("invalid edge type")
     };
     prev_tgt_point = curr_tgt_point;
     curr_tgt_point = curr_tgt_point->next;
@@ -1430,8 +1433,7 @@ void yac_cell_clipping (size_t N,
       "invalid source cell type (cell contains edges consisting "
       "of great circles and circles of latitude)")
 
-    if (source_cell[n].num_corners < 2)
-      continue;
+    if (source_cell[n].num_corners < 2) continue;
 
     // generate point list for current source list
     ncs = generate_point_list(&source_list, source_cell[n]);
@@ -1462,8 +1464,16 @@ void yac_cell_clipping (size_t N,
 
 
       for (size_t i = 0; i < ncs; ++i) {
+
+        YAC_ASSERT(
+          (src_point->edge_type == LON_CIRCLE) ||
+          (src_point->edge_type == GREAT_CIRCLE) ||
+          (src_point->edge_type == LAT_CIRCLE),
+          "ERROR(yac_cell_clipping): invalid source edge type")
+
         switch (src_point->edge_type) {
 
+          default:
           case (LON_CIRCLE) :
           case (GREAT_CIRCLE) :
             compute_norm_vector(src_point->vec_coords,
@@ -1475,8 +1485,6 @@ void yac_cell_clipping (size_t N,
                                        src_point->next->vec_coords,
                                        temp_norm_vec + 3 * i);
             break;
-          default:
-            YAC_ABORT("invalid edge type")
         };
         src_point = src_point->next;
       }
@@ -1881,9 +1889,7 @@ static size_t remove_zero_length_edges(struct point_list * list) {
   struct point_list_element * curr = list->start;
   struct point_list_element * start = list->start;
 
-  if (curr == NULL) return 0;
-
-  if (curr->next == curr) {
+  if ((curr == NULL) || (curr->next == curr)) {
     reset_point_list(list);
     return 0;
   }
