@@ -1754,38 +1754,21 @@ void yac_cell_lat_clipping (size_t N,
 
 void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
-  static const size_t maxIter = 10; // number of iterations to get better accuracy of the weights
-
-  double weight_diff;
-#ifdef YAC_VERBOSE_CLIPPING
-  double weight_sum;
-#endif
+  // number of iterations to get better accuracy of the weights
+  enum {maxIter = 10};
 
   for ( size_t iter = 1; iter < maxIter; iter++ ) {
 
-    weight_diff = 1.0;
+    double weight_sum = 0.0;
 
-    for ( size_t n = 0; n < nSourceCells; n++ ) weight_diff -= weight[n];
-
-#ifdef YAC_VERBOSE_CLIPPING
     for ( size_t n = 0; n < nSourceCells; n++ ) weight_sum += weight[n];
 
-    printf ("weight sum is %.15f \n", weight_sum);
-    printf ("weights are  ");
-    for (size_t i = 0; i < nSourceCells; ++i)
-      printf (" %.15f", weight[i]);
-    printf("\n");
-#endif
+    if ( fabs(1.0 - weight_sum) < tol ) break;
 
-    if ( fabs(weight_diff) < tol ) break;
+    double scale = 1.0 / weight_sum;
 
-    for ( size_t n = 0; n < nSourceCells; n++ )
-      weight[n] += weight[n] * weight_diff;
+    for ( size_t n = 0; n < nSourceCells; n++ ) weight[n] *= scale;
   }
-#ifdef YAC_VERBOSE_CLIPPING
-  if ( fabs(weight_diff) > tol )
-    printf ("weight sum is %.15f \n", weight_sum);
-#endif
 }
 
 /* ---------------------------------------------------- */

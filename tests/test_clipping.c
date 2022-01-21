@@ -62,6 +62,9 @@ static void test_clipping(struct grid_cell cells[2],
 
 static int compare_cells(struct grid_cell a, struct grid_cell b);
 
+static void check_weight_correction(
+  double * weights, size_t count, double * ref_weights);
+
 int main (void) {
 
   enum yac_edge_type gc_edges[] = {
@@ -3915,6 +3918,29 @@ int main (void) {
       1);
   }
 
+//-----------------test yac_correct_weights------------------------------------
+
+  {
+    enum {num_weights = 5};
+    double weights[num_weights] = {1,3,2,0.5,3.5};
+    double ref_weights[num_weights] = {0.1,0.3,0.2,0.05,0.35};
+    check_weight_correction(weights, num_weights, ref_weights);
+  }
+
+  {
+    enum {num_weights = 1};
+    double weights[num_weights] = {3};
+    double ref_weights[num_weights] = {1};
+    check_weight_correction(weights, num_weights, ref_weights);
+  }
+
+  {
+    enum {num_weights = 4};
+    double weights[num_weights] = {1,2,3,4};
+    double ref_weights[num_weights] = {0.1,0.2,0.3,0.4};
+    check_weight_correction(weights, num_weights, ref_weights);
+  }
+
   yac_free_grid_cell(overlap_cell);
   yac_free_grid_cell(overlap_cell+1);
 
@@ -4014,4 +4040,28 @@ static void test_clipping(struct grid_cell cells[2],
   for (unsigned i = 0; i < num_ref_cells; ++i)
     yac_free_grid_cell(&ref_cells[i]);
   yac_free_grid_cell(&overlap_cell);
+}
+
+static void check_weight_correction(
+  double * weights, size_t count, double * ref_weights) {
+
+  double scales[] = {0.001, 0.01, 0.1, 1.0, 10.0, 100.0};
+  size_t num_tests = sizeof(scales) / sizeof(scales[0]);
+
+  for (size_t i = 0; i < num_tests; ++i) {
+
+    double temp_weights[count];
+    for (size_t j = 0; j < count; ++j)
+      temp_weights[j] = weights[j] * scales[i];
+
+    yac_correct_weights(count, temp_weights);
+
+    double weight_diff = 1.0;
+    for (size_t j = 0; j < count; ++j) {
+      weight_diff -= temp_weights[j];
+      if (fabs(ref_weights[j] - temp_weights[j]) > 1e-9)
+        PUT_ERR("wrong weight");
+    }
+    if (fabs(weight_diff) > 1e-12) PUT_ERR("wrong weight sum");
+  }
 }
