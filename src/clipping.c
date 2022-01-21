@@ -1992,44 +1992,33 @@ static void free_point_list(struct point_list * list) {
 
 static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
 
-#define NORM_TOL (1e-6)
+  if (num_edges < 2) return 0;
 
-  if ((num_edges == 2) &&
-      !((list->start->edge_type == LAT_CIRCLE) ^
-        (list->start->next->edge_type == LAT_CIRCLE)))
-    return 1;
+  // if the polygon only has two vertices
+  if (num_edges == 2)
+    // the cell is empty if both edges have the same type
+    // (lon and gc are counted as the same type)
+    return !((list->start->edge_type == LAT_CIRCLE) ^
+             (list->start->next->edge_type == LAT_CIRCLE));
 
   struct point_list_element * curr = list->start;
 
-  for (size_t i = 0; i < num_edges; ++i) {
-
+  // if there is at least one lat circle edge, the cell is not empty
+  for (size_t i = 0; i < num_edges; ++i, curr = curr->next)
     if (curr->edge_type == LAT_CIRCLE) return 0;
-    curr = curr->next;
-  }
 
-  double ref_norm[3];
+  // compute the norm vector for the first edge
+  double norm_vec[3];
+  compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm_vec);
+  curr = curr->next->next;
 
-  compute_norm_vector(curr->vec_coords, curr->next->vec_coords, ref_norm);
-
-  for (size_t i = 0; i < num_edges-1; ++i) {
-
-    curr = curr->next;
-
-    double norm[3];
-
-    compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm);
-
-    if (((fabs(ref_norm[0] - norm[0]) > NORM_TOL) ||
-         (fabs(ref_norm[1] - norm[1]) > NORM_TOL) ||
-         (fabs(ref_norm[2] - norm[2]) > NORM_TOL)) &&
-        ((fabs(ref_norm[0] + norm[0]) > NORM_TOL) ||
-         (fabs(ref_norm[1] + norm[1]) > NORM_TOL) ||
-         (fabs(ref_norm[2] + norm[2]) > NORM_TOL)))
+  // check whether at least one vertex of the polygon is on a diffent plane
+  // than the one defined by the first edge of the polygon
+  for (size_t i = 0; i < num_edges - 2; ++i, curr = curr->next)
+    if (fabs(dotproduct(norm_vec, curr->vec_coords)) > yac_angle_tol)
       return 0;
-  }
 
   return 1;
-#undef NORM_TOL
 }
 
 static void generate_overlap_cell(struct point_list * list,
@@ -2040,8 +2029,7 @@ static void generate_overlap_cell(struct point_list * list,
 
   size_t num_edges = remove_zero_length_edges(list);
 
-  if ((num_edges < 2) ||
-      is_empty_gc_cell(list, num_edges)){
+  if (is_empty_gc_cell(list, num_edges)) {
 
     reset_point_list(list);
     cell->num_corners = 0;
