@@ -1194,8 +1194,7 @@ void yac_cell_clipping (size_t N,
       overlap = &source_list;
     }
 
-    if (overlap->start != NULL)
-      generate_overlap_cell(overlap, overlap_buffer + n);
+    generate_overlap_cell(overlap, overlap_buffer + n);
   }
 
   free(norm_vec);
@@ -1418,10 +1417,7 @@ void yac_cell_lat_clipping (size_t N,
         &cell_list, num_corners,
         z_bounds[upper_bound_idx], z_bounds[lower_bound_idx]);
 
-      remove_zero_length_edges(&cell_list);
-
-      if (cell_list.start != NULL)
-        generate_overlap_cell(&cell_list, overlap_buffer + n);
+      generate_overlap_cell(&cell_list, overlap_buffer + n);
     }
   }
 
@@ -1701,6 +1697,13 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
 
 static void generate_overlap_cell(struct point_list * list,
                                   struct grid_cell * cell) {
+
+  if (list->start == NULL) {
+
+    reset_point_list(list);
+    cell->num_corners = 0;
+    return;
+  }
 
   //! \todo test whether all points of the cell are on a single
   //!       great circle --> empty cell
