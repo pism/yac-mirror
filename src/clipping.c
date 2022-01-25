@@ -1339,30 +1339,27 @@ void yac_cell_lat_clipping (size_t N,
                             double lat_bounds[2], // lat in rad
                             struct grid_cell * overlap_buffer) {
 
-  struct point_list cell_list;
-
-  init_point_list(&cell_list);
-
-  double upper_bound, lower_bound;
-  if (lat_bounds[0] > lat_bounds[1]) {
-    upper_bound = sin(lat_bounds[0]);
-    lower_bound = sin(lat_bounds[1]);
-  } else {
-    upper_bound = sin(lat_bounds[1]);
-    lower_bound = sin(lat_bounds[0]);
-  }
-
-  // if both bounds are at the same pole
-  if ((fabs(-1.0 - upper_bound) < yac_angle_tol) ||
-      (fabs(1.0 - lower_bound) < yac_angle_tol)) {
+  // if both bounds are nearly identical
+  if (fabs(lat_bounds[0] - lat_bounds[1]) < yac_angle_tol) {
 
     for (size_t n = 0; n < N; ++n)
       overlap_buffer[n].num_corners = 0;
     return;
   }
 
+  double z_bounds[2] = {sin(lat_bounds[0]), sin(lat_bounds[1])};
+  int upper_bound_idx = lat_bounds[0] < lat_bounds[1];
+  int lower_bound_idx = upper_bound_idx ^ 1;
+  int upper_is_north_pole =
+    (lat_bounds[upper_bound_idx] > (M_PI_2 - yac_angle_tol));
+  int lower_is_south_pole =
+    (lat_bounds[lower_bound_idx] < -((M_PI_2 - yac_angle_tol)));
+
+  struct point_list cell_list;
+  init_point_list(&cell_list);
+
   // for all source cells
-  for (size_t n = 0; n < N; n++ ) {
+  for (size_t n = 0; n < N; n++) {
 
     if (cells[n].num_corners < 2) continue;
 
@@ -1378,7 +1375,8 @@ void yac_cell_lat_clipping (size_t N,
     if (src_cell_type == LON_LAT_CELL) {
 
       yac_lon_lat_cell_lat_clipping(
-        cells + n, upper_bound, lower_bound, overlap_buffer + n);
+        cells + n, z_bounds[upper_bound_idx], z_bounds[lower_bound_idx],
+        overlap_buffer + n);
 
     } else {
 
@@ -1394,33 +1392,31 @@ void yac_cell_lat_clipping (size_t N,
 
         // if the cell contains the north pole
         if (pole > 0.0) {
-          double bound =
-            (fabs(upper_bound - 1.0) > yac_angle_tol)?upper_bound:lower_bound;
+          // use lower bound if upper bound is north pole
+          double z_bound = z_bounds[upper_bound_idx ^ upper_is_north_pole];
 
           for (size_t i = 0; i < num_corners; ++i) {
-            flag |= (bound < cells[n].coordinates_xyz[i][2]);
+            flag |= (z_bound < cells[n].coordinates_xyz[i][2]);
           }
         } else {
-          double bound =
-            (fabs(lower_bound + 1.0) > yac_angle_tol)?lower_bound:upper_bound;
+          // use upper bound if lower bound is south pole
+          double z_bound = z_bounds[lower_bound_idx ^ lower_is_south_pole];
 
           for (size_t i = 0; i < num_corners; ++i) {
-            flag |= (bound > cells[n].coordinates_xyz[i][2]);
+            flag |= (z_bound > cells[n].coordinates_xyz[i][2]);
           }
         }
 
-        if (!flag) {
-
-          yac_internal_abort_message(
-            "ERROR(yac_cell_lat_clipping): Latitude bounds are within a cell "
-            "covering a pole, this is not supported. Increased grid resolution "
-            "or widen lat bounds may help.", __FILE__, __LINE__);
-        }
-
+        YAC_ASSERT(
+          flag,
+          "ERROR(yac_cell_lat_clipping): Latitude bounds are within a cell "
+          "covering a pole, this is not supported. Increased grid resolution "
+          "or widen lat bounds may help.")
       }
 
       point_list_lat_clipping(
-        &cell_list, num_corners, upper_bound, lower_bound);
+        &cell_list, num_corners,
+        z_bounds[upper_bound_idx], z_bounds[lower_bound_idx]);
 
       remove_zero_length_edges(&cell_list);
 
