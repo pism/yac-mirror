@@ -913,16 +913,16 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                                  struct point_list target_list, int target_ordering,
                                  size_t nct, double * tgt_edge_norm_vec) {
 
-  struct clipping_edge tgt_points[nct];
+  struct clipping_edge tgt_edges[nct];
 
   struct point_list_element * curr_tgt_point = target_list.start;
 
   for (size_t i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next) {
 
-    tgt_points[i].edge_norm_vec = tgt_edge_norm_vec + i * 3;
-    tgt_points[i].vec_coords[0] = curr_tgt_point->vec_coords;
-    tgt_points[i].vec_coords[1] = curr_tgt_point->next->vec_coords;
-    tgt_points[i].edge_type = curr_tgt_point->edge_type;
+    tgt_edges[i].edge_norm_vec = tgt_edge_norm_vec + i * 3;
+    tgt_edges[i].vec_coords[0] = curr_tgt_point->vec_coords;
+    tgt_edges[i].vec_coords[1] = curr_tgt_point->next->vec_coords;
+    tgt_edges[i].edge_type = curr_tgt_point->edge_type;
   }
 
   YAC_ASSERT(
@@ -936,7 +936,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
        curr != end; curr = curr->next, ++ncs);
 
   edge_list_clipping(
-    source_list, ncs, source_ordering, tgt_points, nct, target_ordering);
+    source_list, ncs, source_ordering, tgt_edges, nct, target_ordering);
 }
 
 /**
