@@ -945,7 +945,8 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
  */
 static void point_list_lat_clipping (
   struct point_list * cell, size_t num_corners,
-  double upper_lat_bound, double lower_lat_bound) {
+  double upper_z_bound, double lower_z_bound,
+  int upper_is_north_pole, int lower_is_south_pole) {
 
   struct clipping_edge lat_circles[2];
   double lat_circle_norm_vec[2][3];
@@ -954,27 +955,28 @@ static void point_list_lat_clipping (
 
   for (int north_is_out = 0; north_is_out < 2; ++north_is_out) {
 
-    double lat_bound = (north_is_out)?upper_lat_bound:lower_lat_bound;
-    int is_pole = fabs(fabs(lat_bound) - 1.0) < yac_angle_tol;
-
-    // if the latitude circle is on a pole and the other pole is outside
-    if (is_pole && ((lat_bound > 0.0) ^ north_is_out)) {
-      reset_point_list(cell);
-      return;
+    double z_bound;
+    int is_pole;
+    if (north_is_out) {
+      z_bound = upper_z_bound;
+      is_pole = upper_is_north_pole;
+    } else {
+      z_bound = lower_z_bound;
+      is_pole = lower_is_south_pole;
     }
 
     if (!is_pole) {
 
       compute_lat_circle_z_value(
-        lat_bound, north_is_out, lat_circle_norm_vec[num_lat_circles]);
+        z_bound, north_is_out, lat_circle_norm_vec[num_lat_circles]);
 
-      double lon_bound = sqrt(1.0 - lat_bound * lat_bound);
-      dummy_lat_edge_coords[num_lat_circles][0][0] = lon_bound;
+      double xy_bound = sqrt(1.0 - z_bound * z_bound);
+      dummy_lat_edge_coords[num_lat_circles][0][0] = xy_bound;
       dummy_lat_edge_coords[num_lat_circles][0][1] = 0.0;
-      dummy_lat_edge_coords[num_lat_circles][0][2] = lat_bound;
+      dummy_lat_edge_coords[num_lat_circles][0][2] = z_bound;
       dummy_lat_edge_coords[num_lat_circles][1][0] = 0.0;
-      dummy_lat_edge_coords[num_lat_circles][1][1] = lon_bound;
-      dummy_lat_edge_coords[num_lat_circles][1][2] = lat_bound;
+      dummy_lat_edge_coords[num_lat_circles][1][1] = xy_bound;
+      dummy_lat_edge_coords[num_lat_circles][1][2] = z_bound;
 
       lat_circles[num_lat_circles].edge_norm_vec =
         lat_circle_norm_vec[num_lat_circles];
@@ -1333,21 +1335,27 @@ void yac_cell_lat_clipping (size_t N,
                             double lat_bounds[2], // lat in rad
                             struct grid_cell * overlap_buffer) {
 
-  // if both bounds are nearly identical
-  if (fabs(lat_bounds[0] - lat_bounds[1]) < yac_angle_tol) {
+  double z_bounds[2] = {sin(lat_bounds[0]), sin(lat_bounds[1])};
+  int upper_bound_idx = lat_bounds[0] < lat_bounds[1];
+  int lower_bound_idx = upper_bound_idx ^ 1;
+  int is_pole[2] = {fabs(fabs(lat_bounds[0]) - M_PI_2) < yac_angle_tol,
+                    fabs(fabs(lat_bounds[1]) - M_PI_2) < yac_angle_tol};
+  int upper_is_north_pole =
+    is_pole[upper_bound_idx] && (lat_bounds[upper_bound_idx] > 0.0);
+  int lower_is_south_pole =
+    is_pole[lower_bound_idx] && (lat_bounds[lower_bound_idx] < 0.0);
+
+  // if both bounds are nearly identical,
+  // or if the upper bound is the south pole,
+  // or if the lower bound is the north pole
+  if ((fabs(lat_bounds[0] - lat_bounds[1]) < yac_angle_tol) ||
+      (is_pole[upper_bound_idx] ^ upper_is_north_pole) ||
+      (is_pole[lower_bound_idx] ^ lower_is_south_pole)) {
 
     for (size_t n = 0; n < N; ++n)
       overlap_buffer[n].num_corners = 0;
     return;
   }
-
-  double z_bounds[2] = {sin(lat_bounds[0]), sin(lat_bounds[1])};
-  int upper_bound_idx = lat_bounds[0] < lat_bounds[1];
-  int lower_bound_idx = upper_bound_idx ^ 1;
-  int upper_is_north_pole =
-    (lat_bounds[upper_bound_idx] > (M_PI_2 - yac_angle_tol));
-  int lower_is_south_pole =
-    (lat_bounds[lower_bound_idx] < -((M_PI_2 - yac_angle_tol)));
 
   struct point_list cell_list;
   init_point_list(&cell_list);
@@ -1410,7 +1418,8 @@ void yac_cell_lat_clipping (size_t N,
 
       point_list_lat_clipping(
         &cell_list, num_corners,
-        z_bounds[upper_bound_idx], z_bounds[lower_bound_idx]);
+        z_bounds[upper_bound_idx], z_bounds[lower_bound_idx],
+        upper_is_north_pole, lower_is_south_pole);
 
       generate_overlap_cell(&cell_list, overlap_buffer + n);
     }
