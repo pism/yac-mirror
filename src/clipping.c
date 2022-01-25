@@ -470,7 +470,7 @@ static int compare_clipping_edge_types(void const * a, void const * b) {
 /**
  * cell clipping using Sutherland-Hodgman algorithm;
  */
-static size_t edge_list_clipping(
+static void edge_list_clipping(
   struct point_list * cell, size_t num_cell_edges, int cell_ordering,
   struct clipping_edge * edges, size_t num_edges, int edge_ordering) {
 
@@ -912,7 +912,6 @@ static size_t edge_list_clipping(
     // remove all points that are to be deleted
     num_cell_edges = remove_points(cell);
   }
-  return num_cell_edges;
 }
 
 static void point_list_clipping (struct point_list * source_list, int source_ordering,
@@ -949,21 +948,23 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
  * cell clipping along a single latitude circle using
  * Sutherland-Hodgman algorithm;
  */
-static size_t point_list_lat_clipping (
+static void point_list_lat_clipping (
   struct point_list * cell, size_t num_corners,
-  double lat_bound, int north_is_out) {
+  double upper_lat_bound, double lower_lat_bound) {
 
-  // if the latitude circle actually is a pole
-  if (fabs(lat_bound - 1.0) < yac_angle_tol) {
+  int upper_bound_is_pole = fabs(fabs(upper_lat_bound) - 1.0) < yac_angle_tol;
+  int lower_bound_is_pole = fabs(fabs(lower_lat_bound) - 1.0) < yac_angle_tol;
 
-    // if the outside pole and the latitude bound not are the same
-    if ((lat_bound > 0.0) ^ north_is_out) {
-      reset_point_list(cell);
-      return 0;
-    } else {
-      return num_corners;
-    }
+  // if the upper latitude circle is the south pole or the lower one the
+  // north pole
+  if ((upper_bound_is_pole && (upper_lat_bound < 0.0)) ||
+      (lower_bound_is_pole && (lower_lat_bound > 0.0))) {
+    reset_point_list(cell);
+    return;
   }
+
+  YAC_ASSERT(
+    cell->start != NULL, "ERROR(point_list_lat_clipping): cell without corners")
 
   // compute cell edge direction
   int cell_ordering = get_cell_points_ordering(cell);
@@ -971,30 +972,62 @@ static size_t point_list_lat_clipping (
   // if all corners of the cell are on the same great circle
   if (cell_ordering == -1) {
     reset_point_list(cell);
-    return 0;
+    return;
   }
 
-  double lat_circle_norm_vec[3];
-  double lon_bound = sqrt(1.0 - lat_bound * lat_bound);
-  double dummy_lat_edge_coords[2][3] =
-    {{lon_bound, 0.0, lat_bound}, {0.0, lon_bound, lat_bound}};
-  compute_lat_circle_z_value(lat_bound, north_is_out, lat_circle_norm_vec);
-
-  struct clipping_edge lat_circle;
-  size_t num_lat_circles = 1;
+  struct clipping_edge lat_circles[2];
+  double lat_circle_norm_vec[2][3];
+  double dummy_lat_edge_coords[2][2][3];
+  size_t num_lat_circles = 0;
   int edge_ordering = 0;
-  lat_circle.edge_norm_vec = lat_circle_norm_vec;
-  lat_circle.vec_coords[0] = dummy_lat_edge_coords[north_is_out^1];
-  lat_circle.vec_coords[1] = dummy_lat_edge_coords[north_is_out];
-  lat_circle.edge_type = LAT_CIRCLE;
 
-  YAC_ASSERT(
-    cell->start != NULL, "ERROR(point_list_lat_clipping): cell without corners")
+  if (!upper_bound_is_pole) {
 
-  return
-    edge_list_clipping(
-      cell, num_corners, cell_ordering, &lat_circle,
-      num_lat_circles, edge_ordering);
+    int north_is_out = 1;
+
+    compute_lat_circle_z_value(
+      upper_lat_bound, north_is_out, lat_circle_norm_vec[0]);
+
+    double lon_bound = sqrt(1.0 - upper_lat_bound * upper_lat_bound);
+    dummy_lat_edge_coords[0][0][0] = lon_bound;
+    dummy_lat_edge_coords[0][0][1] = 0.0;
+    dummy_lat_edge_coords[0][0][2] = upper_lat_bound;
+    dummy_lat_edge_coords[0][1][0] = 0.0;
+    dummy_lat_edge_coords[0][1][1] = lon_bound;
+    dummy_lat_edge_coords[0][1][2] = upper_lat_bound;
+
+    lat_circles[0].edge_norm_vec = lat_circle_norm_vec[0];
+    lat_circles[0].vec_coords[0] = dummy_lat_edge_coords[0][north_is_out^1];
+    lat_circles[0].vec_coords[1] = dummy_lat_edge_coords[0][north_is_out];
+    lat_circles[0].edge_type = LAT_CIRCLE;
+    ++num_lat_circles;
+  }
+
+  if (!lower_bound_is_pole) {
+
+    int north_is_out = 0;
+
+    compute_lat_circle_z_value(
+      lower_lat_bound, north_is_out, lat_circle_norm_vec[1]);
+
+    double lon_bound = sqrt(1.0 - lower_lat_bound * lower_lat_bound);
+    dummy_lat_edge_coords[1][0][0] = lon_bound;
+    dummy_lat_edge_coords[1][0][1] = 0.0;
+    dummy_lat_edge_coords[1][0][2] = lower_lat_bound;
+    dummy_lat_edge_coords[1][1][0] = 0.0;
+    dummy_lat_edge_coords[1][1][1] = lon_bound;
+    dummy_lat_edge_coords[1][1][2] = lower_lat_bound;
+
+    lat_circles[num_lat_circles].edge_norm_vec = lat_circle_norm_vec[1];
+    lat_circles[num_lat_circles].vec_coords[0] = dummy_lat_edge_coords[1][north_is_out^1];
+    lat_circles[num_lat_circles].vec_coords[1] = dummy_lat_edge_coords[1][north_is_out];
+    lat_circles[num_lat_circles].edge_type = LAT_CIRCLE;
+    ++num_lat_circles;
+  }
+
+  edge_list_clipping(
+    cell, num_corners, cell_ordering, lat_circles,
+    num_lat_circles, edge_ordering);
 }
 
 static void copy_point_list(struct point_list in, struct point_list * out) {
@@ -1409,11 +1442,8 @@ void yac_cell_lat_clipping (size_t N,
 
       }
 
-      num_corners =
-        point_list_lat_clipping(
-          &cell_list, num_corners, upper_bound, 1);
-      if (num_corners > 0)
-        point_list_lat_clipping(&cell_list, num_corners, lower_bound, 0);
+      point_list_lat_clipping(
+        &cell_list, num_corners, upper_bound, lower_bound);
 
       remove_zero_length_edges(&cell_list);
 
