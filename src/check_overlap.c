@@ -107,7 +107,7 @@ static int point_in_cell_generic(
       int ret_value;
       double p[3], q[3];
 
-      ret_value = yac_intersect_vec(cell.edge_type[i], a, b, LON_CIRCLE,
+      ret_value = yac_intersect_vec(cell.edge_type[i], a, b, LON_CIRCLE_EDGE,
                                     point_coords, second_point, p, q);
 
       // if both edges do not intersect
@@ -517,15 +517,15 @@ int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
       return 1 == 0;
 
    if ((cell.num_corners == 3) &&
-       (cell.edge_type[0] == GREAT_CIRCLE) &&
-       (cell.edge_type[1] == GREAT_CIRCLE) &&
-       (cell.edge_type[2] == GREAT_CIRCLE))
+       (cell.edge_type[0] == GREAT_CIRCLE_EDGE) &&
+       (cell.edge_type[1] == GREAT_CIRCLE_EDGE) &&
+       (cell.edge_type[2] == GREAT_CIRCLE_EDGE))
       return point_in_cell_unstruct_triangle(point_coords, cell);
    else if ((cell.num_corners == 4) &&
-       (cell.edge_type[0] == GREAT_CIRCLE) &&
-       (cell.edge_type[1] == GREAT_CIRCLE) &&
-       (cell.edge_type[2] == GREAT_CIRCLE) &&
-       (cell.edge_type[3] == GREAT_CIRCLE))
+       (cell.edge_type[0] == GREAT_CIRCLE_EDGE) &&
+       (cell.edge_type[1] == GREAT_CIRCLE_EDGE) &&
+       (cell.edge_type[2] == GREAT_CIRCLE_EDGE) &&
+       (cell.edge_type[3] == GREAT_CIRCLE_EDGE))
       return point_in_cell_unstruct_quad(point_coords, cell);
    else
       return point_in_cell_generic(point_coords, cell);

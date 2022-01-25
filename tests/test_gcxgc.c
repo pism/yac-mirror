@@ -96,9 +96,9 @@ int main (void) {
    // both circles on the same plane but no intersection
 
    get_edge_middle_point(
-     GREAT_CIRCLE, -45, 45, 0, 0, &lon_middle_ab, &lat_middle_ab);
+     GREAT_CIRCLE_EDGE, -45, 45, 0, 0, &lon_middle_ab, &lat_middle_ab);
    get_edge_middle_point(
-     GREAT_CIRCLE, 225, 45, 135, -45, &lon_middle_cd, &lat_middle_cd);
+     GREAT_CIRCLE_EDGE, 225, 45, 135, -45, &lon_middle_cd, &lat_middle_cd);
    test_gcxgc(-45,  45,                     // point a
                 0,   0,                     // point b
               225,  45,                     // point c
@@ -283,7 +283,7 @@ static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
                        double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
-            GREAT_CIRCLE, GREAT_CIRCLE,
+            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
 

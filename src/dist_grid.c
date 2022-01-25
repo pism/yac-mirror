@@ -3003,7 +3003,7 @@ static int coord_in_cell_gc(double coord[3], struct dist_grid * grid,
   yac_const_basic_grid_data_get_grid_cell(
     (struct const_basic_grid_data *)grid, cell_idx, buffer_cell);
   for (size_t i = 0; i < buffer_cell->num_corners; ++i)
-    buffer_cell->edge_type[i] = GREAT_CIRCLE;
+    buffer_cell->edge_type[i] = GREAT_CIRCLE_EDGE;
 
   return
     yac_point_in_cell2(coord, *buffer_cell, grid->cell_bnd_circles[cell_idx]);

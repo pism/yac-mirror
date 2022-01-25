@@ -78,24 +78,24 @@ static struct basic_grid_data yac_generate_basic_grid_data_reg_2d_(
   if (!cyclic[0]) {
     for (size_t i = 0, k = 0; i < num_cells_2d[1]; ++i) {
       for (size_t j = 0; j < num_vertices_2d[0]; ++j, k += 2) {
-        edge_type[k] = LAT_CIRCLE;
-        edge_type[k+1] = LON_CIRCLE;
+        edge_type[k] = LAT_CIRCLE_EDGE;
+        edge_type[k+1] = LON_CIRCLE_EDGE;
       }
       if (!cyclic[0]) {
         --k;
-        edge_type[k-1] = LON_CIRCLE;
+        edge_type[k-1] = LON_CIRCLE_EDGE;
       }
     }
   } else {
     for (size_t i = 1; i < num_edges; ++i)
-      edge_type[i] = (i&1)?LAT_CIRCLE:LON_CIRCLE;
+      edge_type[i] = (i&1)?LAT_CIRCLE_EDGE:LON_CIRCLE_EDGE;
     for (size_t i = 0; i < num_cells_2d[1]; ++i) {
-      edge_type[2*i*num_cells_2d[0]] = LAT_CIRCLE;
-      edge_type[2*(i+1)*num_cells_2d[0]-1] = LON_CIRCLE;
+      edge_type[2*i*num_cells_2d[0]] = LAT_CIRCLE_EDGE;
+      edge_type[2*(i+1)*num_cells_2d[0]-1] = LON_CIRCLE_EDGE;
     }
   }
   for (size_t i = num_edges - num_cells_2d[0]; i < num_edges; ++i)
-    edge_type[i] = LAT_CIRCLE;
+    edge_type[i] = LAT_CIRCLE_EDGE;
 
   struct basic_grid_data grid =
     yac_generate_basic_grid_data_reg2d_common(nbr_vertices, cyclic);

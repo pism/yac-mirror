@@ -96,7 +96,7 @@ static int check_src_field_cell(
       xrealloc(
         cell_buffer->edge_type, cell_size * sizeof(cell_buffer->edge_type));
     for (size_t i = 0; i < cell_size; ++i)
-      cell_buffer->edge_type[i] = GREAT_CIRCLE;
+      cell_buffer->edge_type[i] = GREAT_CIRCLE_EDGE;
   } else {
     coordinates_xyz = cell_buffer->coordinates_xyz;
   }
@@ -126,14 +126,19 @@ static enum yac_cell_type determine_cell_type(
        edge_types[edge_indices[2]],
        edge_types[edge_indices[3]]};
 
-    if ((temp_edges[0] == LAT_CIRCLE && temp_edges[1] == LON_CIRCLE &&
-         temp_edges[2] == LAT_CIRCLE && temp_edges[3] == LON_CIRCLE) ||
-        (temp_edges[0] == LON_CIRCLE && temp_edges[1] == LAT_CIRCLE &&
-         temp_edges[2] == LON_CIRCLE && temp_edges[3] == LAT_CIRCLE))
+    if ((temp_edges[0] == LAT_CIRCLE_EDGE &&
+         temp_edges[1] == LON_CIRCLE_EDGE &&
+         temp_edges[2] == LAT_CIRCLE_EDGE &&
+         temp_edges[3] == LON_CIRCLE_EDGE) ||
+        (temp_edges[0] == LON_CIRCLE_EDGE &&
+         temp_edges[1] == LAT_CIRCLE_EDGE &&
+         temp_edges[2] == LON_CIRCLE_EDGE &&
+         temp_edges[3] == LAT_CIRCLE_EDGE))
       return LON_LAT_CELL;
 
     for (size_t i = 0; i < num_edges; ++i)
-      if (temp_edges[i] == LON_CIRCLE || temp_edges[i] == GREAT_CIRCLE)
+      if (temp_edges[i] == LON_CIRCLE_EDGE ||
+          temp_edges[i] == GREAT_CIRCLE_EDGE)
         count_great_circle_edges++;
       else
         count_lat_edges++;
@@ -143,7 +148,8 @@ static enum yac_cell_type determine_cell_type(
 
       enum yac_edge_type curr_edge_type = edge_types[edge_indices[0]];
 
-      if (curr_edge_type == LON_CIRCLE || curr_edge_type == GREAT_CIRCLE)
+      if (curr_edge_type == LON_CIRCLE_EDGE ||
+          curr_edge_type == GREAT_CIRCLE_EDGE)
         count_great_circle_edges++;
       else
         count_lat_edges++;

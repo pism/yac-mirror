@@ -51,10 +51,12 @@
 int main (void) {
 
    enum yac_edge_type gc_edges[8] =
-     {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-      GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+     {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+      GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+      GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+      GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
    enum yac_edge_type latlon_edges[4] =
-     {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+     {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
    double point_3d[3];
    struct grid_cell cell;
@@ -113,8 +115,8 @@ int main (void) {
       cell = generate_cell_deg((double[]){0,90,180,270},
                                (double[]){88,88,88,88},
                                (enum yac_edge_type[]){
-                                  LAT_CIRCLE, LAT_CIRCLE,
-                                  LAT_CIRCLE, LAT_CIRCLE}, 4);
+                                  LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
+                                  LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
@@ -188,8 +190,8 @@ int main (void) {
          for (int j = 0; j < 3; ++j) {
 
             enum yac_edge_type edge_type[2][3] =
-               {{GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
-                {LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
+               {{GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE},
+                {LON_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}};
 
             double point_lat[3] = {40, 45, 50};
 
@@ -212,8 +214,8 @@ int main (void) {
          double y_coords[2][3] = {{10,10,15}, {10,10,5}};
          cell = generate_cell_deg((double[]){0,10,0}, y_coords[i],
                                   (enum yac_edge_type[])
-                                    {LAT_CIRCLE, GREAT_CIRCLE,
-                                     GREAT_CIRCLE}, 3);
+                                    {LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+                                     GREAT_CIRCLE_EDGE}, 3);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -243,8 +245,8 @@ int main (void) {
 
          LLtoXYZ_deg(0.0, 11, point_3d);
          enum yac_edge_type edge_type[2][3] =
-            {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
-             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
+            {{LON_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE},
+             {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}};
          cell = generate_cell_deg((double[]){0,0,5},
                                   (double[]){5,10,20},
                                   edge_type[i], 3);
@@ -261,8 +263,10 @@ int main (void) {
 
          LLtoXYZ_deg(0.0, 7.0, point_3d);
          enum yac_edge_type edge_type[2][4] =
-            {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
-             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
+            {{LON_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+              GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE},
+             {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+              GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}};
          cell = generate_cell_deg((double[]){0, 0, -5, 5},
                                   (double[]){0, 5, 10, 10},
                                   edge_type[i], 4);
@@ -280,8 +284,10 @@ int main (void) {
 
          LLtoXYZ_deg(-2.5, 6.0, point_3d);
          enum yac_edge_type edge_type[2][4] =
-            {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
-             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
+            {{LON_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+              GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE},
+             {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+              GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}};
          cell = generate_cell_deg((double[]){0, 0, -5, 5},
                                   (double[]){0, 5, 10, 10},
                                   edge_type[i], 4);

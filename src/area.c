@@ -347,12 +347,13 @@ double yac_pole_area(struct grid_cell cell) {
     }
 
     YAC_ASSERT(
-      (cell.edge_type[i] == GREAT_CIRCLE) ||
-      (cell.edge_type[i] == LON_CIRCLE) ||
-      (cell.edge_type[i] == LAT_CIRCLE),
+      (cell.edge_type[i] == GREAT_CIRCLE_EDGE) ||
+      (cell.edge_type[i] == LON_CIRCLE_EDGE) ||
+      (cell.edge_type[i] == LAT_CIRCLE_EDGE),
       "ERROR: unsupported edge type")
 
-    if (cell.edge_type[i] == GREAT_CIRCLE || cell.edge_type[i] == LON_CIRCLE) {
+    if (cell.edge_type[i] == GREAT_CIRCLE_EDGE ||
+        cell.edge_type[i] == LON_CIRCLE_EDGE) {
 
       double * a;
       double * b;
@@ -438,7 +439,7 @@ double yac_huiliers_area (struct grid_cell cell) {
   int lat_flag = 0;
 
   for (size_t i = 0; i < M; i++)
-    lat_flag |= cell.edge_type[i] == LAT_CIRCLE;
+    lat_flag |= cell.edge_type[i] == LAT_CIRCLE_EDGE;
 
   if (M == 3 && !lat_flag)
     return fabs(tri_area(cell.coordinates_xyz[0],
@@ -470,7 +471,7 @@ double yac_huiliers_area (struct grid_cell cell) {
 
     for (size_t i = 0; i < M; ++i) {
 
-      if (cell.edge_type[i] == LAT_CIRCLE) {
+      if (cell.edge_type[i] == LAT_CIRCLE_EDGE) {
 
         size_t i_ = (i+1)%cell.num_corners;
 
@@ -504,7 +505,7 @@ double yac_huiliers_area_info (struct grid_cell cell, double * barycenter) {
   int lat_flag = 0;
 
   for (size_t i = 0; i < M; i++)
-    lat_flag |= cell.edge_type[i] == LAT_CIRCLE;
+    lat_flag |= cell.edge_type[i] == LAT_CIRCLE_EDGE;
 
   if (M == 3 && !lat_flag)
     return tri_area_info(cell.coordinates_xyz[0],
@@ -534,7 +535,7 @@ double yac_huiliers_area_info (struct grid_cell cell, double * barycenter) {
 
     for (size_t i = 0; i < M; ++i) {
 
-      if (cell.edge_type[i] == LAT_CIRCLE) {
+      if (cell.edge_type[i] == LAT_CIRCLE_EDGE) {
 
         size_t i_ = (i+1)%cell.num_corners;
 

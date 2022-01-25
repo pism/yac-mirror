@@ -1406,9 +1406,9 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     xmalloc(num_local_cells * sizeof(*num_vertices_per_cell));
   for (size_t i = 0; i < num_local_cells; ++i) num_vertices_per_cell[i] = 3;
 
-  // generate edge_type (for icon grids this is always GREAT_CIRCLE)
+  // generate edge_type (for icon grids this is always GREAT_CIRCLE_EDGE)
   enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
-  for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = GREAT_CIRCLE;
+  for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
 
   struct basic_grid_data grid_data;
   grid_data.vertex_coordinates      = vertex_coordinates;

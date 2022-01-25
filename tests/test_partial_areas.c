@@ -96,12 +96,12 @@ int main (void) {
 
   size_t nSourceCells = 4;
 
-  enum yac_edge_type gc_edges[] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                   GREAT_CIRCLE, GREAT_CIRCLE,
-                                   GREAT_CIRCLE, GREAT_CIRCLE,
-                                   GREAT_CIRCLE, GREAT_CIRCLE};
-  enum yac_edge_type latlon_edges[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                        LAT_CIRCLE, LON_CIRCLE};
+  enum yac_edge_type gc_edges[] = {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+                                   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+                                   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+                                   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
+  enum yac_edge_type latlon_edges[4] = {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE,
+                                        LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
 #ifdef VERBOSE
   printf (" ---------- test 1.) ----------- \n");

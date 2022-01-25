@@ -113,13 +113,15 @@ int main(void) {
   {
     double icon_cell_coords[2][3] = {{0,120,240}, {85,85,85}};
     enum yac_edge_type icon_cell_edge_types[3] =
-      {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
     double reg2d_cell_coords[2][4] = {{-30,30,30,-30},{87,87,84,84}};
     enum yac_edge_type reg2d_cell_edge_types[4] =
-      {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
-    double fesom_cell_coords[2][6] = {{65,125,185,245,305,365}, {86,86,86,86,86,86}};
+      {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
+    double fesom_cell_coords[2][6] =
+      {{65,125,185,245,305,365}, {86,86,86,86,86,86}};
     enum yac_edge_type fesom_cell_edge_types[6] =
-      {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+       GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
     struct grid_cell cells[] = {
       generate_cell_deg(
         icon_cell_coords[0], icon_cell_coords[1], icon_cell_edge_types, 3),

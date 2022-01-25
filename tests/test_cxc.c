@@ -204,15 +204,15 @@ void get_edge_middle_point(
   LLtoXYZ_deg(lon_b, lat_b, b);
 
   YAC_ASSERT(
-    (edge_type == GREAT_CIRCLE) ||
-    (edge_type == LON_CIRCLE) ||
-    (edge_type == LAT_CIRCLE),
+    (edge_type == GREAT_CIRCLE_EDGE) ||
+    (edge_type == LON_CIRCLE_EDGE) ||
+    (edge_type == LAT_CIRCLE_EDGE),
     "ERROR(get_edge_middle_point): invalid edge_type")
 
   switch (edge_type) {
     default:
-    case (LON_CIRCLE):
-    case (GREAT_CIRCLE): {
+    case (LON_CIRCLE_EDGE):
+    case (GREAT_CIRCLE_EDGE): {
       double middle[3];
       middle[0] = a[0] + b[0];
       middle[1] = a[1] + b[1];
@@ -225,7 +225,7 @@ void get_edge_middle_point(
       *lat_middle /= YAC_RAD;
       break;
     }
-    case (LAT_CIRCLE): {
+    case (LAT_CIRCLE_EDGE): {
       *lon_middle = (lon_a + adjust_lon(lon_b, lon_a))*0.5;
       *lat_middle = lat_a;
     }

@@ -70,8 +70,8 @@ static double get_intersection(
 
   if (!intersect(edge_type, points[0][0], points[0][1],
                             points[1][0], points[1][1],
-                 LAT_CIRCLE, points[0][0], lat,
-                             points[1][0], lat, intersection))
+                 LAT_CIRCLE_EDGE, points[0][0], lat,
+                                  points[1][0], lat, intersection))
     exit(EXIT_FAILURE);
   XYZtoLL(intersection, &intersection_lon, &intersection_lat);
   return intersection_lon / YAC_RAD;
@@ -80,10 +80,12 @@ static double get_intersection(
 int main (void) {
 
   enum yac_edge_type gc_edges[] = {
-    GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-    GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
   enum yac_edge_type latlon_edges[] = {
-    LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+    LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
   double temp_lon[16];
 
@@ -339,13 +341,14 @@ int main (void) {
       generate_cell_deg(
        (double[]){15,
                   get_intersection(
-                     GREAT_CIRCLE,
+                     GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {10, 30}}, 35),
                   get_intersection(
-                     GREAT_CIRCLE,
+                     GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {20, 30}}, 35)},
        (double[]){40,35,35},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE}, 3)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 3)}, 1);
 
   // a triangle cell
   test_lat_clipping(
@@ -357,14 +360,14 @@ int main (void) {
       generate_cell_deg(
        (double[]){20, 10,
                   get_intersection(
-                     GREAT_CIRCLE,
+                     GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {10, 30}}, 35),
                   get_intersection(
-                     GREAT_CIRCLE,
+                     GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {20, 30}}, 35)},
        (double[]){30,30,35,35},
-       (enum yac_edge_type[]){GREAT_CIRCLE, GREAT_CIRCLE,
-                              LAT_CIRCLE, GREAT_CIRCLE}, 4)}, 1);
+       (enum yac_edge_type[]){GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+                              LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 4)}, 1);
 
   // a triangle cell
   test_lat_clipping(
@@ -386,20 +389,20 @@ int main (void) {
     (struct grid_cell[]){
       generate_cell_deg(
        (double[]){get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {20, 30}}, 32),
                   get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {20, 30}}, 38),
                   get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {10, 30}}, 38),
                   get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {10, 30}}, 32)},
        (double[]){32,38,38,32},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE,
-                              GREAT_CIRCLE, LAT_CIRCLE}, 4)}, 1);
+       (enum yac_edge_type[]){GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
+                              GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 4)}, 1);
 
   // a triangle cell
   test_lat_clipping(
@@ -411,21 +414,21 @@ int main (void) {
       generate_cell_deg(
        (double[]){0,
                   get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{0, 85}, {-20, 80}}, 80.001),
                   -fabs(get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{-20, 80}, {20, 80}}, 80.001)),
                   fabs(get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{-20, 80}, {20, 80}}, 80.001)),
                   get_intersection(
-                    GREAT_CIRCLE,
+                    GREAT_CIRCLE_EDGE,
                     (double[2][2]){{0, 85}, {20, 80}}, 80.001),},
        (double[]){85,80.001,80.001,80.001,80.001},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE,
-                              GREAT_CIRCLE, LAT_CIRCLE,
-                              GREAT_CIRCLE}, 5)}, 1);
+       (enum yac_edge_type[]){GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
+                              GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
+                              GREAT_CIRCLE_EDGE}, 5)}, 1);
 
   // a triangle cell
   test_lat_clipping(
@@ -497,9 +500,9 @@ int main (void) {
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
@@ -509,18 +512,19 @@ int main (void) {
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1]},
        (double[]){85,80,80},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE}, 3)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 3)}, 1);
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 72);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 72);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{120, 70}, {240, 70}}, 72);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{120, 70}, {240, 70}}, 72);
   temp_lon[1] = (temp_lon[1] < 0)?(temp_lon[1] + 360):(temp_lon[1]);
   temp_lon[1] = (temp_lon[1] < 180)?(temp_lon[1]):(360 - temp_lon[1]);
   temp_lon[2] = 360 - temp_lon[1];
   temp_lon[3] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 72);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
@@ -530,14 +534,15 @@ int main (void) {
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){85,72,72,72,72},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE,
-                              LAT_CIRCLE, GREAT_CIRCLE}, 5)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+         LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 5)}, 1);
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
@@ -547,18 +552,19 @@ int main (void) {
       generate_cell_deg(
        (double[]){temp_lon[0],120,240,temp_lon[1]},
        (double[]){80,70,70,80},
-       (enum yac_edge_type[]){GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                              LAT_CIRCLE}, 4)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+         LAT_CIRCLE_EDGE}, 4)}, 1);
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 84);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 84);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[2] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   temp_lon[3] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 84);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 84);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
@@ -568,23 +574,24 @@ int main (void) {
       generate_cell_deg(
        (double[]){temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){84,80,80,84},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE,
-                              LAT_CIRCLE}, 4)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+         LAT_CIRCLE_EDGE}, 4)}, 1);
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {120, 70}}, 72);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 72);
   temp_lon[2] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{240, 70}, {120, 70}}, 72);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{240, 70}, {120, 70}}, 72);
   temp_lon[2] = (temp_lon[2] < 0)?(temp_lon[2] + 360):(temp_lon[2]);
   temp_lon[2] = (temp_lon[2] < 180)?(temp_lon[2]):(360 - temp_lon[2]);
   temp_lon[3] = 360 - temp_lon[2];
   temp_lon[4] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 72);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
   temp_lon[5] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
@@ -595,14 +602,15 @@ int main (void) {
        (double[]){temp_lon[0],temp_lon[1],temp_lon[2],
                   temp_lon[3],temp_lon[4],temp_lon[5]},
        (double[]){80,72,72,72,72,80},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE,
-                              LAT_CIRCLE, GREAT_CIRCLE, LAT_CIRCLE}, 6)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+         LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 6)}, 1);
 
   // a triangle cell touching the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 90}, {120, 80}}, 85);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {120, 80}}, 85);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 90}, {240, 80}}, 85);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {240, 80}}, 85);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
@@ -612,17 +620,18 @@ int main (void) {
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1]},
        (double[]){90,85,85},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE}, 3)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 3)}, 1);
 
   // a triangle cell touching the pole
   temp_lon[0] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{0, 0}, {10, 5}}, 2.5);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{0, 0}, {10, 5}}, 2.5);
   temp_lon[1] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{10, -5}, {10, 5}}, 2.5);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {10, 5}}, 2.5);
   temp_lon[2] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{10, -5}, {10, 5}}, -2.5);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {10, 5}}, -2.5);
   temp_lon[3] =
-    get_intersection(GREAT_CIRCLE, (double[2][2]){{10, -5}, {0, 0}}, -2.5);
+    get_intersection(GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {0, 0}}, -2.5);
   test_lat_clipping(
     generate_cell_deg(
        (double[]){0,10,10},
@@ -632,8 +641,9 @@ int main (void) {
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){0,2.5,2.5,-2.5,-2.5},
-       (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE,
-                              LAT_CIRCLE, GREAT_CIRCLE}, 5)}, 1);
+       (enum yac_edge_type[]){
+         GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+         LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 5)}, 1);
 
   return TEST_EXIT_CODE;
 }
@@ -662,10 +672,10 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
         if (get_vector_angle(a.coordinates_xyz[i], b.coordinates_xyz[j]) > tol)
           ++differences;
 
-        else if ((a.edge_type[i] == LAT_CIRCLE) !=
+        else if ((a.edge_type[i] == LAT_CIRCLE_EDGE) !=
                  (b.edge_type[
                     (((int)(a.num_corners))+j-(order<0))%
-                    ((int)(a.num_corners))] == LAT_CIRCLE))
+                    ((int)(a.num_corners))] == LAT_CIRCLE_EDGE))
           ++differences;
       }
 

@@ -152,7 +152,7 @@ static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
     xrealloc(edge_to_vertex, nbr_edges * sizeof(*edge_to_vertex));
 
   enum yac_edge_type * edge_type = xmalloc(nbr_edges * sizeof(*edge_type));
-  for (size_t i = 0; i < nbr_edges; ++i) edge_type[i] = GREAT_CIRCLE;
+  for (size_t i = 0; i < nbr_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
 
   struct basic_grid_data grid;
   grid.vertex_coordinates = vertex_coordinates;

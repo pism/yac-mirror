@@ -419,6 +419,6 @@ static void test_loncxlonc(double lon_a, double lat_a, double lon_b, double lat_
                            double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
   test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
-           LON_CIRCLE, LON_CIRCLE,
+           LON_CIRCLE_EDGE, LON_CIRCLE_EDGE,
            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }

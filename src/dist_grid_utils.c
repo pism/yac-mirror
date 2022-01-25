@@ -293,12 +293,12 @@ struct basic_grid_data yac_generate_basic_grid_data_reg2d(
     size_t y_index = i / (2*num_global_cells_[0]+1);
     size_t x_index = i - y_index * (2*num_global_cells_[0]+1);
     if (y_index == num_global_cells_[1])  {
-      global_edges[i].type = LAT_CIRCLE;
+      global_edges[i].type = LAT_CIRCLE_EDGE;
       x_index *= 2;
     } else if (x_index == 2*num_global_cells_[0]) {
-      global_edges[i].type = LON_CIRCLE;
+      global_edges[i].type = LON_CIRCLE_EDGE;
       ++x_index;
-    } else global_edges[i].type = (x_index&1)?LON_CIRCLE:LAT_CIRCLE;
+    } else global_edges[i].type = (x_index&1)?LON_CIRCLE_EDGE:LAT_CIRCLE_EDGE;
     global_edges[i].vertex_idx[0] =
       x_index / 2 + y_index * (num_global_cells_[0] + 1);
     global_edges[i].vertex_idx[1] =

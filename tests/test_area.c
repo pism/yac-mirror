@@ -58,9 +58,10 @@ static void test_area(struct grid_cell cell, double ref_area,
 int main (void) {
 
   enum yac_edge_type gc_edges[5] =
-    {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+    {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+     GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
   enum yac_edge_type lat_edges[4] =
-    {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+    {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
   double area;
 
@@ -442,7 +443,8 @@ int main (void) {
       struct grid_cell cell =
         generate_cell_deg((double[2]){0.0, 20.0},
                           (double[2]){(double)y, (double)y},
-                          (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE}, 2);
+                          (enum yac_edge_type[]){
+                            GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 2);
 
       // compute reference area
       double ref_area;
@@ -533,7 +535,7 @@ int main (void) {
       double coordinates_y[2][4] = {{ 0.5, 0.5, 1.0,  1.0},
                                     {-0.5,-0.5,-1.0, -1.0}};
       enum yac_edge_type edge_types[4] =
-        {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+        {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
       struct grid_cell cell =
         generate_cell_deg(coordinates_x, coordinates_y[i], edge_types, 4);
@@ -549,12 +551,12 @@ int main (void) {
 
     double intersections[2][3];
 
-    if (!intersect(GREAT_CIRCLE, 20.0, 59.0, 0.0, 80.0,
-                   LAT_CIRCLE, 0.0, 60.0, 20.0, 60.0,
+    if (!intersect(GREAT_CIRCLE_EDGE, 20.0, 59.0, 0.0, 80.0,
+                   LAT_CIRCLE_EDGE, 0.0, 60.0, 20.0, 60.0,
                    intersections[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE, 20.0, 59.0, -20.0, 59.0,
-                   LAT_CIRCLE, 0.0, 60.0, 20.0, 60.0,
+    if (!intersect(GREAT_CIRCLE_EDGE, 20.0, 59.0, -20.0, 59.0,
+                   LAT_CIRCLE_EDGE, 0.0, 60.0, 20.0, 60.0,
                    intersections[1]))
       return EXIT_FAILURE;
 
@@ -568,7 +570,7 @@ int main (void) {
         (double[]){20.0, intersections_lon[0]/YAC_RAD,
                    intersections_lon[1]/YAC_RAD},
         (double[]){59.0, 60.0, 60.0},
-        (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE}, 3);
+        (enum yac_edge_type[]){GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 3);
 
     double partial_area = yac_pole_area(partial_ref_cell);
 
@@ -586,8 +588,9 @@ int main (void) {
                     -intersections_lon[1]/YAC_RAD,
                     -intersections_lon[0]/YAC_RAD, -20.0},
          (double[]){59.0, 60.0, 60.0, 60.0, 60.0, 59.0},
-         (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE,
-                                LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}, 6),
+         (enum yac_edge_type[]){
+           GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+           LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6),
        generate_cell_deg(
          (double[]){20.0,
                      intersections_lon[0]/YAC_RAD,
@@ -596,8 +599,9 @@ int main (void) {
                     -intersections_lon[1]/YAC_RAD,
                      intersections_lon[1]/YAC_RAD},
          (double[]){59.0, 60.0, 60.0, 59.0, 60.0, 60.0},
-         (enum yac_edge_type[]){GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE,
-                                GREAT_CIRCLE, LAT_CIRCLE, GREAT_CIRCLE}, 6)};
+         (enum yac_edge_type[]){
+           GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+           GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)};
 
     for (int i = 0; i < 2; ++i) {
       test_area(cells[i], ref_area, yac_pole_area);

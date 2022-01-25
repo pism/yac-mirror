@@ -72,7 +72,7 @@ static struct basic_grid_data yac_generate_basic_grid_data_curve_2d_(
                 &(vertex_coordinates[i][0]));
 
   enum yac_edge_type * edge_type = xmalloc(num_edges * sizeof(*edge_type));
-  for (size_t i = 0; i < num_edges; ++i) edge_type[i] = GREAT_CIRCLE;
+  for (size_t i = 0; i < num_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
 
   struct basic_grid_data grid =
     yac_generate_basic_grid_data_reg2d_common(nbr_vertices, cyclic);

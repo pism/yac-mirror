@@ -169,7 +169,8 @@ int main (void) {
 
 static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
-   enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+   enum yac_edge_type edges[] = {
+     GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -215,8 +216,8 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
 static void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
-   enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                 GREAT_CIRCLE, GREAT_CIRCLE};
+   enum yac_edge_type edges[] = {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+                                 GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
 
    for (unsigned i = 0; i < 4; ++i) {
      coordinates_x[i] *= YAC_RAD;
@@ -273,7 +274,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
              {fabs(temp_coordinates_x[i] - temp_coordinates_x[(i+3)%4]) > 0.0,
               fabs(temp_coordinates_y[i] - temp_coordinates_y[(i+3)%4]) > 0.0};
             YAC_ASSERT(temp[0] != temp[1], "internal error")
-            edges[i] = (temp[0])?(LON_CIRCLE):(LAT_CIRCLE);
+            edges[i] = (temp[0])?(LON_CIRCLE_EDGE):(LAT_CIRCLE_EDGE);
          }
 
          struct grid_cell cell =
