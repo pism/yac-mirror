@@ -314,23 +314,18 @@ static void compute_norm_vector(double a[], double b[], double norm[]) {
   normalise_vector(norm);
 }
 
-static void compute_lat_edge_z_value(double a[], double b[], double z[]) {
-
-  double temp[3];
-
-  crossproduct_ld(a, b, temp);
+static void compute_lat_circle_z_value(
+  double circle_z, int north_is_out, double z[]) {
 
   z[0] = 0.0;
   z[1] = 0.0;
-  z[2] = - a[2] + ((temp[2] > 0)?1.0:-1.0);
+  z[2] = - circle_z + ((north_is_out)?1.0:-1.0);
 }
 
-static void compute_lat_circle_z_value(
-  double lat, int north_is_out, double z[]) {
+static void compute_lat_edge_z_value(double a[], double b[], double z[]) {
 
-  z[0] = 0.0;
-  z[1] = 0.0;
-  z[2] = - lat + ((north_is_out)?1.0:-1.0);
+  int edge_direction = (a[0] * b[1] - a[1] * b[0]) > 0.0;
+  compute_lat_circle_z_value(a[2], edge_direction, z);
 }
 
 /**
