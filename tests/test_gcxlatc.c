@@ -167,24 +167,13 @@ int main (void) {
 
    // the great circle edge has a length of zero and an intersection with
    // the circle of latitude
-   {
-      double a[3], b[3], c[3], d[3], p[3], q[3], p_lon, p_lat, q_lon, q_lat;
-      LLtoXYZ_deg(15, -30, a);
-      LLtoXYZ_deg(15,  30, b);
-      LLtoXYZ_deg(10,  10, c);
-      LLtoXYZ_deg(20,  10, d);
-      yac_intersect_vec(LON_CIRCLE_EDGE, a, b, LAT_CIRCLE_EDGE, c, d, p, q);
-      XYZtoLL(p, &p_lon, &p_lat);
-      XYZtoLL(q, &q_lon, &q_lat);
-
-      test_gcxlatc(15, 10,                       // point a
-                   15, 10,                       // point b
-                   10, 10,                       // point c
-                   20, 10,                       // point d
-                   p_lon/YAC_RAD, p_lat/YAC_RAD, // reference point p
-                   q_lon/YAC_RAD, q_lat/YAC_RAD, // reference point q
-                   p_between_ab + p_between_cd); // reference return value
-   }
+   test_gcxlatc( 15, 10, // point a
+                 15, 10, // point b
+                 10, 10, // point c
+                 20, 10, // point d
+                 15, 10, // reference point p
+                195, 10, // reference point q
+                p_between_ab + p_between_cd); // reference return value
 
    // the latitude circle edge has a length of zero and has no intersection with
    // the great circle edge

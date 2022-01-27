@@ -57,6 +57,7 @@
 
 // angle tolerance
 static double const tol = 1.0e-12;
+static long double const tol_ld = 1.0e-12;
 
 enum {
   p_on_a = 1,
@@ -73,6 +74,280 @@ enum {
   c_between_ab = 4,
   d_between_ab = 8,
 };
+
+/**
+ * computes the intersection of two great circles
+ * @param[in]  norm_vector_a norm vector of circle a
+ * @param[in]  norm_vector_b norm vector of circle b
+ * @param[out] p             first intersection point
+ * @param[out] q             second intersection point
+ * @return -1 if the two circles are identical; 2 otherwise
+ */
+static int gcxgc(
+  long double const norm_vector_a[3], long double const norm_vector_b[3],
+  double p[3], double q[3]) {
+
+  // compute p and q
+  // p' = (a X b) X (c X d)
+  // p  = p' / length(p')
+  // q = -p
+  long double temp_p[3] =
+    {norm_vector_a[1] * norm_vector_b[2] - norm_vector_a[2] * norm_vector_b[1],
+     norm_vector_a[2] * norm_vector_b[0] - norm_vector_a[0] * norm_vector_b[2],
+     norm_vector_a[0] * norm_vector_b[1] - norm_vector_a[1] * norm_vector_b[0]};
+
+  long double sq_sin_plane_angle =
+    temp_p[0] * temp_p[0] + temp_p[1] * temp_p[1] + temp_p[2] * temp_p[2];
+
+  // if both circles are on the same plane
+  if (sq_sin_plane_angle <= yac_sq_angle_tol) return -1;
+
+  long double scale = 1.0 / sqrtl(sq_sin_plane_angle);
+  p[0] = (double)(temp_p[0] * scale);
+  p[1] = (double)(temp_p[1] * scale);
+  p[2] = (double)(temp_p[2] * scale);
+  q[0] = -p[0], q[1] = -p[1], q[2] = -p[2];
+
+  return 2;
+}
+
+#if defined __INTEL_COMPILER
+#pragma intel optimization_level 0
+#elif defined _CRAYC
+#pragma _CRI noopt
+#endif
+
+static int loncxlatc(
+  long double const gc_norm_vector[3], double const z,
+  double p[3], double q[3]) {
+
+  // based on gcxlatc with some optimisations for circles of longitude
+
+  // square of z of lat circle
+  long double sq_z = (long double)(z * z);
+
+  long double b = sqrt(MAX(1.0 - sq_z,0.0));
+  long double b_n0 = b * gc_norm_vector[0];
+  long double b_n1 = b * gc_norm_vector[1];
+
+  p[0] = (double)(+ b_n1);
+  p[1] = (double)(- b_n0);
+  p[2] = z;
+  q[0] = -p[0];
+  q[1] = -p[1];
+  q[2] = z;
+
+  return 2;
+}
+
+static int gcxlatc(
+  long double const gc_norm_vector[3], double const z,
+  double p[3], double q[3]) {
+
+/* How to compute intersection point(s) between great circle (given by its
+ * norm vector) and a circle of latitude (give by z coordinate):
+ *
+ * n = norm vector of great circle
+ * x = vector to intersection point(s)
+ * z = cos(lat)   // where lat is the latitude of the circle of latitude
+ *
+ * I.   n * x = 0 // intersection is orthogonal to the norm vector
+ * II.  x * x = 1 // intersection vector has a length of 1
+ * III. x_2   = z // z-coordinate of intersection point is z
+ *
+ * from I we can derive:
+ * x_1=-(n_0*x_0+n_2*z)/n_1
+ *
+ * x_1 and x_2 in II:
+ * x_0^2+(n_0*x_0+n_2*z)^2/n_1^2+z^2=1
+ * x_0^2+(2*n_0*n_2*z)/(n_0^2+n_1^2)*x_0+
+ *   (n_2^2*z^2+n_1^2*z^2-n_1^2)/(n_0^2+n_1^2)=0
+ *
+ * with M = n_0^2+n_1^2:
+ * x_0^2 + (2*n_0*n_2*z)/M*x_0 + (n_2^2*z^2+n_1^2*z^2-n_1^2)/M = 0
+ *
+ * x_0 = -(n_0*n_2*z)/M
+ *       +- sqrt((n_0*n_2*z)^2/M^2 - (n_2^2*z^2+n_1^2*z^2-n_1^2)/M)
+ *     = -(*n_2*z/M)*n_0 +- sqrt(M-z^2)/M*n_1
+ *
+ * with a = -n_2*z/M and b = sqrt(M-z^2)/M:
+ * x_0 = a * n_0 +- b * n_1
+ * x_1 = a * n_1 -+ b * n_0
+ */
+
+  // if the great circle is a circle of longitude
+  if (fabs(gc_norm_vector[2]) < yac_angle_low_tol)
+     return loncxlatc(gc_norm_vector, z, p, q);
+
+  long double sq_n[3] = {gc_norm_vector[0] * gc_norm_vector[0],
+                         gc_norm_vector[1] * gc_norm_vector[1],
+                         gc_norm_vector[2] * gc_norm_vector[2]};
+
+  // square of highest z-value of great circle
+  long double max_sq_gc_z = sq_n[0] + sq_n[1];
+
+  // square of z of lat circle
+  long double sq_z = (long double)(z * z);
+
+  // if both circles are the equator -> identical circles
+  if ((max_sq_gc_z < yac_sq_angle_tol) && (sq_z < yac_sq_angle_tol)) return -1;
+
+  // determine number of intersections
+  int num_intersections =
+    ((max_sq_gc_z > (sq_z - tol_ld)) - (max_sq_gc_z < (sq_z + tol_ld))) + 1;
+
+  switch (num_intersections) {
+
+    // if no intersection is possible
+    case (0): break;
+
+    // the great circles touches the circle of latitude in a single point
+    // ==> (b = 0)
+    case (1): {
+
+      long double a = -(gc_norm_vector[2] * z) / max_sq_gc_z;
+
+      p[0] = ((q[0] = (double)(gc_norm_vector[0] * a)));
+      p[1] = ((q[1] = (double)(gc_norm_vector[1] * a)));
+      p[2] = z, q[2] = z;
+      break;
+    }
+
+    default:
+    case (2): {
+
+      long double a = -(gc_norm_vector[2] * z) / max_sq_gc_z;
+      long double b = sqrt(max_sq_gc_z - sq_z)/max_sq_gc_z;
+      long double a_n0 = a * gc_norm_vector[0];
+      long double a_n1 = a * gc_norm_vector[1];
+      long double b_n0 = b * gc_norm_vector[0];
+      long double b_n1 = b * gc_norm_vector[1];
+
+      p[0] = (double)(a_n0 + b_n1);
+      p[1] = (double)(a_n1 - b_n0);
+      p[2] = z;
+      q[0] = (double)(a_n0 - b_n1);
+      q[1] = (double)(a_n1 + b_n0);
+      q[2] = z;
+      break;
+    }
+  }
+
+  return num_intersections;
+}
+
+#if defined _CRAYC
+#pragma _CRI opt
+#endif
+
+static int loncxlonc(
+  long double const norm_vector_a[3], long double const norm_vector_b[3],
+  double p[3], double q[3]) {
+
+  long double sq_plane_diff =
+    (norm_vector_a[0] - norm_vector_b[0]) *
+    (norm_vector_a[0] - norm_vector_b[0]) +
+    (norm_vector_a[1] - norm_vector_b[1]) *
+    (norm_vector_a[1] - norm_vector_b[1]);
+
+  // if both circles are on the same circle of longitude
+  if ((sq_plane_diff < yac_sq_angle_tol) ||
+      ((4.0 - sq_plane_diff) < yac_sq_angle_tol)) return -1;
+
+  // the intersection points of the two circles of longitude are the poles
+  p[0] = 0, p[1] = 0; p[2] = 1;
+  q[0] = 0, q[1] = 0; q[2] = -1;
+
+  return 2;
+}
+
+static int pxgc(
+  double const vec[3], double long const norm_vector[3], double p[3], double q[3]) {
+
+  // compute the angle between the point vector and the norm vector
+  long double dot = (long double)(vec[0]) * norm_vector[0] +
+                    (long double)(vec[1]) * norm_vector[1] +
+                    (long double)(vec[2]) * norm_vector[2];
+
+  // if the point is not on the plane
+  if (fabs(dot) > yac_angle_tol) return 0;
+
+  q[0] = -((p[0] = vec[0]));
+  q[1] = -((p[1] = vec[1]));
+  q[2] = -((p[2] = vec[2]));
+  return 1;
+}
+
+static int pxlatc(
+  double const vec[3], double z, double p[3], double q[3]) {
+
+  // if the point is not on the plane of the circle of latitude
+  if (fabs(vec[2] - z) > tol) return 0;
+
+  q[0] = -((p[0] = vec[0]));
+  q[1] = -((p[1] = vec[1]));
+  q[2] = -((p[2] = vec[2]));
+  return 1;
+}
+
+static int pxp(
+  double const vec_a[3], double const vec_b[3], double p[3], double q[3]) {
+
+  // if the points are identical
+  if (points_are_identically(vec_a, vec_b)) {
+    q[0] = -((p[0] = vec_a[0]));
+    q[1] = -((p[1] = vec_a[1]));
+    q[2] = -((p[2] = vec_a[2]));
+    return 1;
+  } else {
+    return 0;
+  }
+}
+
+int yac_circle_intersect(
+  struct yac_circle a, struct yac_circle b, double p[3], double q[3]) {
+
+  YAC_ASSERT(
+    ((a.type == GREAT_CIRCLE) ||
+     (a.type == LON_CIRCLE) ||
+     (a.type == LAT_CIRCLE) ||
+     (a.type == POINT)) &&
+    ((b.type == LON_CIRCLE) ||
+     (b.type == GREAT_CIRCLE) ||
+     (b.type == LAT_CIRCLE) ||
+     (b.type == POINT)),
+    "ERROR(yac_circle_intersect): unknown circle type.")
+
+  if (((a.type == GREAT_CIRCLE) && (b.type == GREAT_CIRCLE)) ||
+      ((a.type == GREAT_CIRCLE) && (b.type == LON_CIRCLE)) ||
+      ((a.type == LON_CIRCLE) && (b.type == GREAT_CIRCLE))) {
+    return gcxgc(a.data.gc.norm_vector, b.data.gc.norm_vector, p, q);
+  } else if (((a.type == GREAT_CIRCLE) && (b.type == LAT_CIRCLE))) {
+    return gcxlatc(a.data.gc.norm_vector, b.data.lat.z, p, q);
+  } else if (((a.type == LAT_CIRCLE) && (b.type == GREAT_CIRCLE))) {
+    return gcxlatc(b.data.gc.norm_vector, a.data.lat.z, p, q);
+  } else if ((a.type == LON_CIRCLE) && (b.type == LON_CIRCLE)) {
+    return loncxlonc(a.data.lon.norm_vector, b.data.lon.norm_vector, p, q);
+  } else if ((a.type == LON_CIRCLE) && (b.type == LAT_CIRCLE)) {
+    return loncxlatc(a.data.lon.norm_vector, b.data.lat.z, p, q);
+  } else if ((a.type == LAT_CIRCLE) && (b.type == LON_CIRCLE)) {
+    return loncxlatc(b.data.lon.norm_vector, a.data.lat.z, p, q);
+  } else if ((a.type == POINT) && (b.type == GREAT_CIRCLE)) {
+    return pxgc(a.data.p.vec, b.data.gc.norm_vector, p, q);
+  } else if ((a.type == POINT) && (b.type == LON_CIRCLE)) {
+    return pxgc(a.data.p.vec, b.data.gc.norm_vector, p, q);
+  } else if ((a.type == POINT) && (b.type == LAT_CIRCLE)) {
+    return pxlatc(a.data.p.vec, b.data.lat.z, p, q);
+  } else if ((a.type == POINT) && (b.type == POINT)) {
+    return pxp(a.data.p.vec, b.data.p.vec, p, q);
+  } else if ((a.type == GREAT_CIRCLE) && (b.type == POINT)) {
+    return pxgc(b.data.p.vec, a.data.gc.norm_vector, p, q);
+  } else if ((a.type == LON_CIRCLE) && (b.type == POINT)) {
+    return pxgc(b.data.p.vec, a.data.gc.norm_vector, p, q);
+  } else /*if ((a.type == LAT_CIRCLE) && (b.type == POINT))*/ {
+    return pxlatc(b.data.p.vec, a.data.lat.z, p, q);
+  }
+}
 
 /**
  * determines whether vector p is between vectors a and b
@@ -262,6 +537,24 @@ static int yac_check_pq_gcxgc(
          (vector_is_between(c, d, q, sq_len_diff_cd) << 3);  
 }
 
+static void compute_norm_vector_ld(
+  double const a[3], double const b[3], long double norm_vector[3]) {
+
+  long double const a_[3] = {a[0], a[1], a[2]};
+  long double const b_[3] = {b[0], b[1], b[2]};
+
+  norm_vector[0] = a_[1] * b_[2] - a_[2] * b_[1];
+  norm_vector[1] = a_[2] * b_[0] - a_[0] * b_[2];
+  norm_vector[2] = a_[0] * b_[1] - a_[1] * b_[0];
+
+  long double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
+                                  norm_vector[1] * norm_vector[1] +
+                                  norm_vector[2] * norm_vector[2]);
+  norm_vector[0] *= scale;
+  norm_vector[1] *= scale;
+  norm_vector[2] *= scale;
+}
+
 /** \example test_gcxgc.c
  * This contains examples on how to use \ref yac_gcxgc_vec
  */
@@ -287,56 +580,18 @@ static int yac_gcxgc_vec(
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  long double cross_ab[3], cross_cd[3], cross_abxcd[3];
+  long double norm_vector_ab[3], norm_vector_cd[3];
 
-  // compute p and q
-  // p' = (a X b) X (c X d)
-  // p  = p' / length(p')
-  // q = -p
-  long double const a_[3] = {a[0], a[1], a[2]};
-  long double const b_[3] = {b[0], b[1], b[2]};
-  long double const c_[3] = {c[0], c[1], c[2]};
-  long double const d_[3] = {d[0], d[1], d[2]};
-  long double sq_sin_ab_, sq_sin_cd_;
+  compute_norm_vector_ld(a, b, norm_vector_ab);
+  compute_norm_vector_ld(c, d, norm_vector_cd);
 
-  cross_ab[0] = a_[1] * b_[2] - a_[2] * b_[1];
-  cross_ab[1] = a_[2] * b_[0] - a_[0] * b_[2];
-  cross_ab[2] = a_[0] * b_[1] - a_[1] * b_[0];
-  cross_cd[0] = c_[1] * d_[2] - c_[2] * d_[1];
-  cross_cd[1] = c_[2] * d_[0] - c_[0] * d_[2];
-  cross_cd[2] = c_[0] * d_[1] - c_[1] * d_[0];
-  cross_abxcd[0] = cross_ab[1] * cross_cd[2] - cross_ab[2] * cross_cd[1];
-  cross_abxcd[1] = cross_ab[2] * cross_cd[0] - cross_ab[0] * cross_cd[2];
-  cross_abxcd[2] = cross_ab[0] * cross_cd[1] - cross_ab[1] * cross_cd[0];
-  sq_sin_ab_ = cross_ab[0] * cross_ab[0] +
-               cross_ab[1] * cross_ab[1] +
-               cross_ab[2] * cross_ab[2];
-  sq_sin_cd_ = cross_cd[0] * cross_cd[0] +
-               cross_cd[1] * cross_cd[1] +
-               cross_cd[2] * cross_cd[2];
-
-  YAC_ASSERT((sq_sin_ab_ > 0.0) && (sq_sin_cd_ > 0.0), "internal error");
-  long double sq_length_abxcd = cross_abxcd[0] * cross_abxcd[0] +
-                                cross_abxcd[1] * cross_abxcd[1] +
-                                cross_abxcd[2] * cross_abxcd[2];
-  double sq_sin_abxcd = (double)(sq_length_abxcd / (sq_sin_ab_ * sq_sin_cd_));
-
-  // if both edges are on different great circles
-  if (sq_sin_abxcd > yac_sq_angle_tol) {
-
-    long double scale = 1.0 / sqrtl(sq_length_abxcd);
-    p[0] = (double)(cross_abxcd[0] * scale);
-    p[1] = (double)(cross_abxcd[1] * scale);
-    p[2] = (double)(cross_abxcd[2] * scale);
-    q[0] = -p[0], q[1] = -p[1], q[2] = -p[2];
-
-    return yac_check_pq_gcxgc(a, b, c, d, p, q);
-
-  // both edges are on the same great circle
-  } else {
-
-    return yac_identical_gcxgc_vec(a, b, c, d, p, q);
-  }
+  switch (gcxgc(norm_vector_ab, norm_vector_cd, p, q)) {
+    default:
+    case(2):
+      return yac_check_pq_gcxgc(a, b, c, d, p, q);
+    case(-1):
+      return yac_identical_gcxgc_vec(a, b, c, d, p, q);
+  };
 }
 
 /** \example test_latcxlatc.c
@@ -372,23 +627,20 @@ static int yac_latcxlatc_vec(
         (vector_is_between_lat(a, b, d) << 3));
 }
 
-static void compute_lon_abs_norm_cross(
-  double const a[3], double const b[3], double abs_norm_cross[2]) {
+static void compute_lon_norm_vector_ld(
+  double const a[3], double const b[3], long double norm_vector[3]) {
 
-  double const * ref_point = ((fabs(a[2]) > fabs(b[2]))?b:a);
+  long double const a_[3] = {a[0], a[1], a[2]};
+  long double const b_[3] = {b[0], b[1], b[2]};
 
-  double scale = 1.0 / sqrt(ref_point[0]*ref_point[0] +
-                            ref_point[1]*ref_point[1]);
-  abs_norm_cross[0] = ref_point[1] * scale;
-  abs_norm_cross[1] = ref_point[0] * scale;
+  norm_vector[0] = a_[1] * b_[2] - a_[2] * b_[1];
+  norm_vector[1] = a_[2] * b_[0] - a_[0] * b_[2];
+  norm_vector[2] = 0.0;
 
-  double max_abs_val =
-    (fabs(abs_norm_cross[0]) > fabs(abs_norm_cross[1]))?
-      (abs_norm_cross[0]):(abs_norm_cross[1]);
-  if (max_abs_val < 0) {
-    abs_norm_cross[0] = -abs_norm_cross[0];
-    abs_norm_cross[1] = -abs_norm_cross[1];
-  }
+  long double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
+                                  norm_vector[1] * norm_vector[1]);
+  norm_vector[0] *= scale;
+  norm_vector[1] *= scale;
 }
 
 /** \example test_loncxlonc.c
@@ -412,24 +664,18 @@ static int yac_loncxlonc_vec(
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  double abs_norm_cross_ab[2], abs_norm_cross_cd[2];
-  compute_lon_abs_norm_cross(a, b, abs_norm_cross_ab);
-  compute_lon_abs_norm_cross(c, d, abs_norm_cross_cd);
+  long double norm_vector_ab[3], norm_vector_cd[3];
+  compute_lon_norm_vector_ld(a, b, norm_vector_ab);
+  compute_lon_norm_vector_ld(c, d, norm_vector_cd);
 
-  // if both edges are on the same circle of longitude
-  if (fabs(abs_norm_cross_ab[0] - abs_norm_cross_cd[0]) < tol &&
-      fabs(abs_norm_cross_ab[1] - abs_norm_cross_cd[1]) < tol) {
+  switch(loncxlonc(norm_vector_ab, norm_vector_cd, p, q)) {
 
-    return yac_identical_gcxgc_vec(a, b, c, d, p, q);
-
-  } else {
-
-    // the intersection points of the two circles of longitude are the poles
-    p[0] = 0, p[1] = 0; p[2] = 1;
-    q[0] = 0, q[1] = 0; q[2] = -1;
-
-    return yac_check_pq_gcxgc(a, b, c, d, p, q);
-  }
+    default:
+    case(2):
+      return yac_check_pq_gcxgc(a, b, c, d, p, q);
+    case(-1):
+      return yac_identical_gcxgc_vec(a, b, c, d, p, q);
+  };
 }
 
 // determines the return value for the provided intersection points p and q
@@ -468,54 +714,11 @@ static int yac_loncxlatc_vec (
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  // this test is not very accurate but should catch the most obvious cases
-  // the accuracy of this test is not allowed to be higher than the one in then
-  // routine is_inside_gc
-  YAC_ASSERT((fabs(a[0] * b[1] - a[1] * b[0]) <= 1e-7) ||
-             (fabs(fabs(a[2]) - 1.0) <= tol) ||
-             (fabs(fabs(b[2]) - 1.0) <= tol),
-             "edge is not a circle of longitude")
+  long double norm_vector_ab[3];
+  compute_lon_norm_vector_ld(a, b, norm_vector_ab);
 
-  /*
-  // the cos is too inaccurate close to the equator
-  {
-     if (fabs(a[2]) < fabs(b[2])) {
-
-        double scale = cos(c[2]) / cos(a[2]);
-
-        if (p != NULL)
-           p[0] = a[0] * scale, p[1] = a[1] * scale, p[2] = c[2];
-        if (q != NULL)
-           q[0] = -a[0] * scale, q[1] = -a[1] * scale, q[2] = c[2];
-     } else {d
-
-        double scale = cos(c[2]) / cos(b[2]);
-
-        if (p != NULL)
-           p[0] = b[0] * scale, p[1] = b[1] * scale, p[2] = c[2];
-        if (q != NULL)
-           q[0] = -b[0] * scale, q[1] = -b[1] * scale, q[2] = c[2];
-     }
-  }
-  */
-
-  // compute the two intersection points
-  double tmp_scale_a = a[0] * a[0] + a[1] * a[1];
-  double tmp_scale_b = b[0] * b[0] + b[1] * b[1];
-  if (tmp_scale_a > tmp_scale_b) {
-
-    double scale = sqrt((1.0 - c[2] * c[2])/tmp_scale_a);
-
-    if (p != NULL) p[0] =  a[0] * scale, p[1] =  a[1] * scale, p[2] = c[2];
-    if (q != NULL) q[0] = -a[0] * scale, q[1] = -a[1] * scale, q[2] = c[2];
-
-  } else {
-
-    double scale = sqrt((1.0 - c[2] * c[2])/tmp_scale_b);
-
-    if (p != NULL) p[0] =  b[0] * scale, p[1] =  b[1] * scale, p[2] = c[2];
-    if (q != NULL) q[0] = -b[0] * scale, q[1] = -b[1] * scale, q[2] = c[2];
-  }
+  int num_intersections = loncxlatc(norm_vector_ab, c[2], p, q);
+  YAC_ASSERT(num_intersections == 2, "ERROR(yac_loncxlatc_vec): internal error")
 
   return yac_check_pq_gcxlatc(a, b, c, d, p, q);
 }
@@ -552,97 +755,21 @@ static int yac_gcxlatc_vec(
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  double fabs_a_2 = fabs(a[2]);
-  double fabs_b_2 = fabs(b[2]);
+  long double norm_vector_ab[3];
+  compute_norm_vector_ld(a, b, norm_vector_ab);
 
-  // if the great circle is the equator
-  if (fabs_a_2 < tol && fabs_b_2 < tol)
-    return yac_latcxlatc_vec(a, b, c, d, p, q);
+  int num_intersections = gcxlatc(norm_vector_ab, c[2], p, q);
 
-  double cross_ab[3];
-  crossproduct_ld(a, b, cross_ab);
-  double scale =
-    sqrt(cross_ab[0]*cross_ab[0] +
-         cross_ab[1]*cross_ab[1] +
-         cross_ab[2]*cross_ab[2]);
-
-  // if the great circle is  a circle of longitude
-  if (scale < tol || fabs(cross_ab[2]/scale) < tol ||
-             fabs(fabs_a_2-1.0) < 1e-13 ||
-             fabs(fabs_b_2-1.0) < 1e-13) {
-
-     return yac_loncxlatc_vec(a, b, c, d, p, q);
+  switch (num_intersections) {
+    default:
+    case(2):
+    case(1):
+      return yac_check_pq_gcxlatc(a, b, c, d, p, q);
+    case(0):
+      return -1;
+    case(-1):
+      return yac_latcxlatc_vec(a, b, c, d, p, q);
   }
-
-  double t[3], s[3];
-
-  if (fabs_a_2 > fabs_b_2) {
-
-     scale = c[2] / a[2];
-
-     t[0] = scale * a[0];
-     t[1] = scale * a[1];
-
-  } else {
-
-     scale = c[2] / b[2];
-
-     t[0] = scale * b[0];
-     t[1] = scale * b[1];
-  }
-
-  t[2] = c[2];
-
-  s[2] = 0;
-
-  if (fabs_a_2 < tol)
-     s[0] = a[0], s[1] = a[1];
-  else if (fabs_b_2 < tol)
-     s[0] = b[0], s[1] = b[1];
-  else if (fabs_a_2 > fabs_b_2) {
-     scale = b[2] / a[2];
-     s[0] = b[0] - scale * a[0];
-     s[1] = b[1] - scale * a[1];
-  } else {
-     scale = a[2] / b[2];
-     s[0] = a[0] - scale * b[0];
-     s[1] = a[1] - scale * b[1];
-  }
-
-  {
-    // the intersection of the planes of both circles is defined by:
-    // x = t + n * s
-
-    // x_0^2 + x_1^2 + x_2^2 = 1
-    // x_2 = c_2
-
-    double a_ = s[0] * s[0] + s[1] * s[1];
-    double b_ = 2.0 * (t[0] * s[0] + t[1] * s[1]);
-    double c_ = t[0] * t[0] + t[1] * t[1] + c[2] * c[2] - 1.0;
-
-    YAC_ASSERT(fabs(a_) > 0.0, "internal error")
-
-    double temp = b_ * b_ - 4.0 * a_ * c_;
-
-    // no intersection possible
-    if (temp < -tol) return -1;
-    temp = MAX(temp, 0.0);
-
-    double n[2];
-
-    n[0] = - (b_ + sqrt(temp)) / (2.0 * a_);
-    n[1] = - (b_ - sqrt(temp)) / (2.0 * a_);
-
-    p[0] = t[0] + n[0] * s[0];
-    p[1] = t[1] + n[0] * s[1];
-    p[2] = t[2] + n[0] * s[2];
-
-    q[0] = t[0] + n[1] * s[0];
-    q[1] = t[1] + n[1] * s[1];
-    q[2] = t[2] + n[1] * s[2];
-  }
-
-  return yac_check_pq_gcxlatc(a, b, c, d, p, q);
 }
 
 #if defined _CRAYC

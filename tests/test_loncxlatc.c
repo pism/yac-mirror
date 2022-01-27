@@ -251,6 +251,14 @@ int main (void) {
                   180,  0, // reference point q
                   p_between_ab + p_between_cd); // reference return value
 
+   test_loncxlatc(  0,  90, // point a
+                  140,  60, // point b
+                   90, -45, // point c
+                   39, -45, // point d
+                  140, -45, // reference point p
+                  -40, -45, // reference point q
+                    0); // reference return value
+
    // both edges have length zero and are on a pole
 
    for (int i = 0; i < 4; ++i) {

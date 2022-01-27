@@ -118,6 +118,28 @@ struct bounding_circle {
    double sq_crd; // sq_crd = (chord)^2
 };
 
+enum yac_circle_type {
+   GREAT_CIRCLE = GREAT_CIRCLE_EDGE,
+   LAT_CIRCLE   = LAT_CIRCLE_EDGE,
+   LON_CIRCLE   = LON_CIRCLE_EDGE,
+   POINT,
+};
+
+struct yac_circle {
+  enum yac_circle_type type;
+  union {
+    struct {
+      long double norm_vector[3];
+    } gc, lon;
+    struct {
+      double lat, z;
+    } lat;
+    struct {
+      double vec[3];
+    } p;
+  } data;
+};
+
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
  */
