@@ -534,7 +534,7 @@ static int yac_check_pq_gcxgc(
   return (vector_is_between(a, b, p, sq_len_diff_ab) << 0) +
          (vector_is_between(a, b, q, sq_len_diff_ab) << 1) +
          (vector_is_between(c, d, p, sq_len_diff_cd) << 2) +
-         (vector_is_between(c, d, q, sq_len_diff_cd) << 3);  
+         (vector_is_between(c, d, q, sq_len_diff_cd) << 3);
 }
 
 static void compute_norm_vector_ld(
@@ -940,5 +940,26 @@ int yac_intersect_vec (
              edge_type_b == LON_CIRCLE_EDGE )*/ {
 
     return adjust_ret_value(yac_loncxlatc_vec(c, d, a, b, p, q));
+  }
+}
+
+int yac_point_on_edge(
+  double p[3], double const a[3], double const b[3],
+  enum yac_edge_type edge_type) {
+
+  YAC_ASSERT(
+    (edge_type == LON_CIRCLE_EDGE) ||
+    (edge_type == LAT_CIRCLE_EDGE) ||
+    (edge_type == GREAT_CIRCLE_EDGE),
+    "ERROR(yac_point_on_edge): unknown edge type.")
+
+
+  switch (edge_type) {
+    default:
+    case (GREAT_CIRCLE_EDGE):
+    case (LON_CIRCLE_EDGE):
+      return vector_is_between(a, b, p, sq_len_diff_vec(a, b));
+    case (LAT_CIRCLE_EDGE):
+      return vector_is_between_lat(a, b, p);
   }
 }

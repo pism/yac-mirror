@@ -462,6 +462,55 @@ static int compare_clipping_edge_types(void const * a, void const * b) {
   return ret;
 }
 
+static void compute_norm_vector_ld(
+  double const a[3], double const b[3], long double norm_vector[3]) {
+
+  long double const a_[3] = {a[0], a[1], a[2]};
+  long double const b_[3] = {b[0], b[1], b[2]};
+
+  norm_vector[0] = a_[1] * b_[2] - a_[2] * b_[1];
+  norm_vector[1] = a_[2] * b_[0] - a_[0] * b_[2];
+  norm_vector[2] = a_[0] * b_[1] - a_[1] * b_[0];
+
+  long double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
+                                  norm_vector[1] * norm_vector[1] +
+                                  norm_vector[2] * norm_vector[2]);
+  norm_vector[0] *= scale;
+  norm_vector[1] *= scale;
+  norm_vector[2] *= scale;
+}
+
+static struct yac_circle
+  generate_circle(double a[3], double b[3], enum yac_edge_type type) {
+
+  struct yac_circle circle;
+
+  if (points_are_identically(a, b)) {
+    circle.type = POINT;
+    circle.data.p.vec[0] = a[0];
+    circle.data.p.vec[1] = a[1];
+    circle.data.p.vec[2] = a[2];
+  } else {
+    switch (type) {
+      default:
+      case(GREAT_CIRCLE_EDGE):
+        circle.type = GREAT_CIRCLE;
+        compute_norm_vector_ld(a, b, circle.data.gc.norm_vector);
+        break;
+      case(LON_CIRCLE_EDGE):
+        circle.type = LON_CIRCLE;
+        compute_norm_vector_ld(a, b, circle.data.gc.norm_vector);
+        break;
+      case(LAT_CIRCLE_EDGE):
+        circle.type = LAT_CIRCLE;
+        circle.data.lat.z = a[2];
+        break;
+    }
+  }
+
+  return circle;
+}
+
 /**
  * cell clipping using Sutherland-Hodgman algorithm;
  */
@@ -485,6 +534,11 @@ static void edge_list_clipping(
     enum yac_edge_type edge_type = edges[edge_idx].edge_type;
     double * edge_norm_vec = edges[edge_idx].edge_norm_vec;
 
+    struct yac_circle clipping_circle =
+      generate_circle(
+        edges[edge_idx].vec_coords[0], edges[edge_idx].vec_coords[1],
+        edges[edge_idx].edge_type);
+
     int start_is_inside, first_start_is_inside;
 
     start_is_inside =
@@ -506,8 +560,13 @@ static void edge_list_clipping(
         {cell_edge_start->vec_coords, cell_edge_end->vec_coords};
       enum yac_edge_type cell_edge_type = cell_edge_start->edge_type;
 
+      struct yac_circle edge_circle =
+        generate_circle(
+          cell_edge_start->vec_coords, cell_edge_end->vec_coords,
+          cell_edge_start->edge_type);
+
       double intersection[2][3];
-      int num_intersections = 0;
+      int num_edge_intersections = -1;
 
       // One intersection is possible, if either the start or the end vertex
       // of the current cell edge is inside and the respective other one is
@@ -526,171 +585,251 @@ static void edge_list_clipping(
       if (one_intersect_expected || two_intersect_possible) {
 
         // get intersection points
-        int intersect =
-          yac_intersect_vec(
-            cell_edge_type, cell_edge_coords[0], cell_edge_coords[1],
-            edge_type, edge_coords[0], edge_coords[1],
+        int num_circle_intersections =
+          yac_circle_intersect(clipping_circle, edge_circle,
             intersection[0], intersection[1]);
 
-        // if yac_intersect_vec found something -> determine the number of
-        // intersections and do some processing on them if necessary.
-        if (intersect != -1) {
+        YAC_ASSERT(
+          (num_circle_intersections >= -1) && (num_circle_intersections <= 2),
+          "ERROR(edge_list_clipping): invalid number of intersections")
 
-          // if both edges are in the same plane
-          if (intersect & SAME_PLANE) {
+        switch (num_circle_intersections) {
+
+          // special case:
+          // both circles are on the same plane
+          case (-1): {
 
             // MoHa: this part of the code should not be reachable...but I
             // leave it just in case...
             start_is_inside = 2;
             end_is_inside = 2;
-            num_intersections = 0;
+            num_edge_intersections = 0;
 
             one_intersect_expected = 0;
 
             // if this is the first iteration
             if (cell_edge_idx == 0) first_start_is_inside = 2;
 
-          // if there are two intersections on the edge
-          } else if ((intersect & P_ON_A) && (intersect & Q_ON_A)) {
+            break;
+          }
+          // special case:
+          // no intersections between the two circles
+          case (0): {
 
-            // if only one intersection was expected
-            YAC_ASSERT_F(
-              !one_intersect_expected,
-              "ERROR: two intersections found, even "
-              "though no circle of latitude involed and "
-              "both edge vertices on different sides of "
-              "the cutting plane.\n"
-              "edge A %lf %lf %lf (edge type %d)\n"
-              "edge B %lf %lf %lf (edge type %d)\n"
-              "yac_intersect_vec return value %d\n"
-              "p %lf %lf %lf\n"
-              "q %lf %lf %lf\n",
-              cell_edge_coords[0][0], cell_edge_coords[0][1],
-              cell_edge_coords[0][2], (int)cell_edge_type,
-              edge_coords[0][0], edge_coords[0][1],
-              edge_coords[0][2], (int)edge_type, intersect,
-              intersection[0][0], intersection[0][1],
-              intersection[0][2], intersection[1][0],
-              intersection[1][1], intersection[1][2])
+            // If an intersection was expected but none was found, the clipping edge
+            // was most propably to close to an edge vertex. We can now assume that
+            // the respective vertex is directly on the clipping edge.
+            if (one_intersect_expected) {
 
-            // if both cell edge vertices are on the same side of the
-            // clipping edge
-            if (end_is_inside == start_is_inside) {
+              double temp_a, temp_b;
 
-              // if the two intersection points are basically the same point
-              if (points_are_identically(intersection[0], intersection[1])) {
+              YAC_ASSERT(
+                (edge_type == LON_CIRCLE_EDGE) ||
+                (edge_type == LAT_CIRCLE_EDGE) ||
+                (edge_type == GREAT_CIRCLE_EDGE),
+                "ERROR(edge_list_clipping): invalid edge type")
 
-                num_intersections = 1;
+              // which of the two cell edge vertices closer to the clipping edge
+              switch (edge_type) {
 
-              } else {
+                default:
+                case (LON_CIRCLE_EDGE) :
+                case (GREAT_CIRCLE_EDGE) :
+                  temp_a = fabs(dotproduct(cell_edge_coords[0], edge_norm_vec));
+                  temp_b = fabs(dotproduct(cell_edge_coords[1], edge_norm_vec));
+                  break;
+                case (LAT_CIRCLE_EDGE) :
+                  temp_a = fabs(1.0 - fabs(cell_edge_coords[0][2] +
+                                          edge_norm_vec[2]));
+                  temp_b = fabs(1.0 - fabs(cell_edge_coords[1][2] +
+                                          edge_norm_vec[2]));
+                  break;
+              };
 
-                // compute the angle between the cell start edge vertex and
-                // the two intersection points
-                struct sin_cos_angle angle_a =
-                  get_vector_angle_2(cell_edge_coords[0], intersection[0]);
-                struct sin_cos_angle angle_b =
-                  get_vector_angle_2(cell_edge_coords[0], intersection[1]);
-                int compare_angles_ret_value = compare_angles(angle_a, angle_b);
+              if (temp_a < temp_b) start_is_inside = 2;
+              else end_is_inside = 2;
 
-                // if the two angles are identical, we assume that both points
-                // are more or less identical to each other
-                if (compare_angles_ret_value == 0) {
+              one_intersect_expected = 0;
 
-                  num_intersections = 1;
+              // if this is the first iteration
+              if (cell_edge_idx == 0) first_start_is_inside = start_is_inside;
+            }
+
+            num_edge_intersections = 0;
+            break;
+          }
+          // standart case:
+          // two intersections between the two circles
+          default:
+          case (1):
+          case (2): {
+
+            // check the relation between the two intersection points and the
+            // cell edge
+            int is_on_edge[2] = {
+              yac_point_on_edge(
+                intersection[0], cell_edge_coords[0], cell_edge_coords[1],
+                cell_edge_type),
+              (num_circle_intersections == 2)?
+                yac_point_on_edge(
+                  intersection[1], cell_edge_coords[0], cell_edge_coords[1],
+                  cell_edge_type):0};
+
+            // if both intersection points are on the edge
+            if (is_on_edge[0] && is_on_edge[1]) {
+
+              // if only one intersection was expected
+              YAC_ASSERT_F(
+                !one_intersect_expected,
+                "ERROR: two intersections found, even "
+                "though no circle of latitude involed and "
+                "both edge vertices on different sides of "
+                "the cutting plane.\n"
+                "edge A %lf %lf %lf (edge type %d)\n"
+                "edge B %lf %lf %lf (edge type %d)\n"
+                "p %lf %lf %lf\n"
+                "q %lf %lf %lf\n",
+                cell_edge_coords[0][0], cell_edge_coords[0][1],
+                cell_edge_coords[0][2], (int)cell_edge_type,
+                edge_coords[0][0], edge_coords[0][1],
+                edge_coords[0][2], (int)edge_type,
+                intersection[0][0], intersection[0][1],
+                intersection[0][2], intersection[1][0],
+                intersection[1][1], intersection[1][2])
+
+              // if both cell edge vertices are on the same side of the
+              // clipping edge
+              if (end_is_inside == start_is_inside) {
+
+                // if the two intersection points are basically the same point
+                if (points_are_identically(intersection[0], intersection[1])) {
+
+                  num_edge_intersections = 1;
 
                 } else {
 
-                  // if the first intersection point is further away from the
-                  // cell start edge vertex than the second one ->
-                  // switch them
-                  if (compare_angles_ret_value > 0) {
+                  // compute the angle between the cell start edge vertex and
+                  // the two intersection points
+                  struct sin_cos_angle angle_a =
+                    get_vector_angle_2(cell_edge_coords[0], intersection[0]);
+                  struct sin_cos_angle angle_b =
+                    get_vector_angle_2(cell_edge_coords[0], intersection[1]);
+                  int compare_angles_ret_value = compare_angles(angle_a, angle_b);
 
-                    double temp_intersection[3];
-                    temp_intersection[0] = intersection[1][0];
-                    temp_intersection[1] = intersection[1][1];
-                    temp_intersection[2] = intersection[1][2];
-                    intersection[1][0] = intersection[0][0];
-                    intersection[1][1] = intersection[0][1];
-                    intersection[1][2] = intersection[0][2];
-                    intersection[0][0] = temp_intersection[0];
-                    intersection[0][1] = temp_intersection[1];
-                    intersection[0][2] = temp_intersection[2];
+                  // if the two angles are identical, we assume that both points
+                  // are more or less identical to each other
+                  if (compare_angles_ret_value == 0) {
+
+                    num_edge_intersections = 1;
+
+                  } else {
+
+                    // if the first intersection point is further away from the
+                    // cell start edge vertex than the second one ->
+                    // switch them
+                    if (compare_angles_ret_value > 0) {
+
+                      double temp_intersection[3];
+                      temp_intersection[0] = intersection[1][0];
+                      temp_intersection[1] = intersection[1][1];
+                      temp_intersection[2] = intersection[1][2];
+                      intersection[1][0] = intersection[0][0];
+                      intersection[1][1] = intersection[0][1];
+                      intersection[1][2] = intersection[0][2];
+                      intersection[0][0] = temp_intersection[0];
+                      intersection[0][1] = temp_intersection[1];
+                      intersection[0][2] = temp_intersection[2];
+                    }
+
+                    num_edge_intersections = 2;
                   }
+                }
 
-                  num_intersections = 2;
+              // one of the two cell edge vertices is on the clipping edge
+              // => one of the two intersection points must be more or less
+              //    identical to a vertex of the cell edge
+              } else {
+
+                double * cell_edge_coord = cell_edge_coords[end_is_inside == 2];
+
+                struct sin_cos_angle angles[2] =
+                  {get_vector_angle_2(cell_edge_coord, intersection[0]),
+                  get_vector_angle_2(cell_edge_coord, intersection[1])};
+                int compare_angles_ret_value[2] =
+                  {compare_angles(angles[0], SIN_COS_TOL),
+                  compare_angles(angles[1], SIN_COS_TOL)};
+
+                // if both intersection points are nearly identical to the cell
+                // edge vertex
+                if ((compare_angles_ret_value[0] <= 0) &&
+                    (compare_angles_ret_value[1] <= 0)) {
+
+                  num_edge_intersections = 0;
+
+                } else {
+
+                  num_edge_intersections = 1;
+
+                  // if the second intersection points is closer than the first
+                  if (compare_angles(angles[0], angles[1]) < 0) {
+                    intersection[0][0] = intersection[1][0];
+                    intersection[0][1] = intersection[1][1];
+                    intersection[0][2] = intersection[1][2];
+                  }
                 }
               }
+            // if only one intersection point is on the cell edge
+            } else if (is_on_edge[0] || is_on_edge[1]) {
 
-            // one of the two cell edge vertices is on the clipping edge
-            // => one of the two intersection points must be more or less
-            //    identical to a vertex of the cell edge
-            } else {
+              // if one of the two cell edge vertices is on the clipping edge
+              if ((end_is_inside == 2) || (start_is_inside == 2)) {
 
-              double * cell_edge_coord = cell_edge_coords[end_is_inside == 2];
-
-              struct sin_cos_angle angles[2] =
-                {get_vector_angle_2(cell_edge_coord, intersection[0]),
-                 get_vector_angle_2(cell_edge_coord, intersection[1])};
-              int compare_angles_ret_value[2] =
-                {compare_angles(angles[0], SIN_COS_TOL),
-                 compare_angles(angles[1], SIN_COS_TOL)};
-
-              // if both intersection points are nearly identical to the cell
-              // edge vertex
-              if ((compare_angles_ret_value[0] <= 0) &&
-                  (compare_angles_ret_value[1] <= 0)) {
-
-                num_intersections = 0;
+                // we assume that the intersection point is the respective
+                // cell edge vertex, which is on the clipping edge -> we do not
+                // need this intersection point
+                num_edge_intersections = 0;
 
               } else {
 
-                num_intersections = 1;
-
-                // if the second intersection points is closer than the first
-                if (compare_angles(angles[0], angles[1]) < 0) {
+                // if q is on the cell edge
+                if (is_on_edge[1]) {
                   intersection[0][0] = intersection[1][0];
                   intersection[0][1] = intersection[1][1];
                   intersection[0][2] = intersection[1][2];
                 }
+
+                num_edge_intersections = 1;
               }
-            }
 
-          // if one of the intersection points is on the cell edge
-          } else if (intersect & (P_ON_A | Q_ON_A)) {
-
-            // if one of the two cell edge vertices is on the clipping edge
-            if ((end_is_inside == 2) || (start_is_inside == 2)) {
-
-              // we assume that the intersection point is the respective
-              // cell edge vertex, which is on the clipping edge -> we do not
-              // need this intersection point
-              num_intersections = 0;
-
+            // if none of the two intersection points is on the cell edge
             } else {
-
-              // if q is on the cell edge
-              if (intersect & Q_ON_A) {
-                intersection[0][0] = intersection[1][0];
-                intersection[0][1] = intersection[1][1];
-                intersection[0][2] = intersection[1][2];
-              }
-
-              num_intersections = 1;
+              num_edge_intersections = 0;
             }
+            break;
           }
         }
+
+        YAC_ASSERT(
+          num_edge_intersections != -1,
+          "ERROR(edge_list_clipping): internal error");
 
         // If an intersection was expected but none was found, the clipping edge
         // was most propably to close to an edge vertex. We can now assume that
         // the respective vertex is directly on the clipping edge.
-        if (one_intersect_expected && (num_intersections == 0)) {
+        if (one_intersect_expected && (num_edge_intersections == 0)) {
 
           double temp_a, temp_b;
 
-          // which of the two cell edge vertices closer to the clipping edge
+          YAC_ASSERT(
+            (edge_type == LON_CIRCLE_EDGE) ||
+            (edge_type == GREAT_CIRCLE_EDGE) ||
+            (edge_type == LAT_CIRCLE_EDGE),
+            "ERROR(edge_list_clipping): invalid edge type");
 
+          // which of the two cell edge vertices closer to the clipping edge
           switch (edge_type) {
 
+            default:
             case (LON_CIRCLE_EDGE) :
             case (GREAT_CIRCLE_EDGE) :
               temp_a = fabs(dotproduct(cell_edge_coords[0], edge_norm_vec));
@@ -702,8 +841,6 @@ static void edge_list_clipping(
               temp_b = fabs(1.0 - fabs(cell_edge_coords[1][2] +
                                        edge_norm_vec[2]));
               break;
-            default:
-              YAC_ABORT("invalid edge type")
           };
 
           if (temp_a < temp_b) start_is_inside = 2;
@@ -781,14 +918,14 @@ static void edge_list_clipping(
 
       // if we have no intersection, but the start cell edge vertex
       // is on the clipping edge
-      } else if ((num_intersections == 0) && (start_is_inside == 2)) {
+      } else if ((num_edge_intersections == 0) && (start_is_inside == 2)) {
 
         // if the end cell edge vertex is outside
         if (end_is_inside == 0) cell_edge_start->edge_type = edge_type;
 
       // if we have two intersections (only happens if one of the two edges is
       // a circle of latitude while the other is not)
-      } else if (num_intersections == 2) {
+      } else if (num_edge_intersections == 2) {
 
         struct point_list_element * intersect_points[2] =
           {get_free_point_list_element(cell),
@@ -825,7 +962,7 @@ static void edge_list_clipping(
 
       // if we have one intersection even though the two cell edge vertices
       // are not on opposite sides of the clipping edge
-      } else if (two_intersect_possible && (num_intersections == 1)) {
+      } else if (two_intersect_possible && (num_edge_intersections == 1)) {
 
         // ensure that both cell edge vertices are on the same side of the
         // clipping edge or that at least one cell vertex is directly on

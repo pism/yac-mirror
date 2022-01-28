@@ -132,7 +132,7 @@ struct yac_circle {
       long double norm_vector[3];
     } gc, lon;
     struct {
-      double lat, z;
+      double z;
     } lat;
     struct {
       double vec[3];
@@ -809,6 +809,13 @@ void yac_triangulate_cell_indices(
 void yac_compute_bnd_triangle(
   double * vertices, size_t num_vertices, double triangle[][3],
   size_t num_tests);
+
+int yac_circle_intersect(
+  struct yac_circle a, struct yac_circle b, double p[3], double q[3]);
+
+int yac_point_on_edge(
+  double p[3], double const a[3], double const b[3],
+  enum yac_edge_type edge_type);
 
 #endif // GEOMETRY_H
 
