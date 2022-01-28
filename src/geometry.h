@@ -125,13 +125,17 @@ enum yac_circle_type {
    POINT,
 };
 
+// each circle partitions the sphere into an inside and an outside part
+// (the point is the exception; everything except the point is outside)
 struct yac_circle {
   enum yac_circle_type type;
   union {
     struct {
+      // the norm vector points into the inside direction
       long double norm_vector[3];
     } gc, lon;
     struct {
+      int north_is_out;
       double z;
     } lat;
     struct {

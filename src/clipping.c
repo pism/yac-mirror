@@ -481,7 +481,9 @@ static void compute_norm_vector_ld(
 }
 
 static struct yac_circle
-  generate_circle(double a[3], double b[3], enum yac_edge_type type) {
+  generate_circle(
+    double const * a, double const * b, enum yac_edge_type type,
+    int edge_ordering) {
 
   struct yac_circle circle;
 
@@ -491,6 +493,15 @@ static struct yac_circle
     circle.data.p.vec[1] = a[1];
     circle.data.p.vec[2] = a[2];
   } else {
+
+    // switch edges to ensure that "inside/outside" of the circle is computed
+    // correctly
+    if (!edge_ordering) {
+      double const * temp = a;
+      a = b;
+      b = temp;
+    }
+
     switch (type) {
       default:
       case(GREAT_CIRCLE_EDGE):
@@ -503,12 +514,26 @@ static struct yac_circle
         break;
       case(LAT_CIRCLE_EDGE):
         circle.type = LAT_CIRCLE;
+        circle.data.lat.north_is_out = (a[0] * b[1] - a[1] * b[0]) < 0.0;
         circle.data.lat.z = a[2];
         break;
     }
   }
 
   return circle;
+}
+
+static int circle_contains_north_pole(struct yac_circle circle) {
+
+  YAC_ASSERT(
+    (circle.type == GREAT_CIRCLE) || (circle.type == LAT_CIRCLE),
+    "ERROR(circle_contains_north_pole): circle type has to be either "
+    "GREAT_CIRCLE or LAT_CIRCLE")
+
+  if (circle.type == GREAT_CIRCLE)
+    return circle.data.gc.norm_vector[2] > 0.0;
+  else
+    return !circle.data.lat.north_is_out;
 }
 
 /**
@@ -529,15 +554,13 @@ static void edge_list_clipping(
     struct point_list_element * cell_edge_start = cell->start;
     struct point_list_element * cell_edge_end = cell_edge_start->next;
 
-    double * edge_coords[2] = {edges[edge_idx].vec_coords[0],
-                               edges[edge_idx].vec_coords[1]};
     enum yac_edge_type edge_type = edges[edge_idx].edge_type;
     double * edge_norm_vec = edges[edge_idx].edge_norm_vec;
 
     struct yac_circle clipping_circle =
       generate_circle(
         edges[edge_idx].vec_coords[0], edges[edge_idx].vec_coords[1],
-        edges[edge_idx].edge_type);
+        edges[edge_idx].edge_type, edge_ordering);
 
     int start_is_inside, first_start_is_inside;
 
@@ -563,7 +586,7 @@ static void edge_list_clipping(
       struct yac_circle edge_circle =
         generate_circle(
           cell_edge_start->vec_coords, cell_edge_end->vec_coords,
-          cell_edge_start->edge_type);
+          cell_edge_start->edge_type, cell_ordering);
 
       double intersection[2][3];
       int num_edge_intersections = -1;
@@ -809,10 +832,6 @@ static void edge_list_clipping(
           }
         }
 
-        YAC_ASSERT(
-          num_edge_intersections != -1,
-          "ERROR(edge_list_clipping): internal error");
-
         // If an intersection was expected but none was found, the clipping edge
         // was most propably to close to an edge vertex. We can now assume that
         // the respective vertex is directly on the clipping edge.
@@ -851,7 +870,13 @@ static void edge_list_clipping(
           // if this is the first iteration
           if (cell_edge_idx == 0) first_start_is_inside = start_is_inside;
         }
+      } else {
+        num_edge_intersections = 0;
       }
+
+      YAC_ASSERT(
+        num_edge_intersections != -1,
+        "ERROR(edge_list_clipping): internal error");
 
       // here we know the number of intersections and their location and we
       // know the relation of the cell edge vertices to the clipping edge
@@ -885,33 +910,25 @@ static void edge_list_clipping(
         // not
         if ((cell_edge_type == LAT_CIRCLE_EDGE) ^ (edge_type == LAT_CIRCLE_EDGE)) {
 
-          double cross_cell_edge_z = (double)((long double)cell_edge_coords[0][0] *
-                                              (long double)cell_edge_coords[1][1] -
-                                              (long double)cell_edge_coords[0][1] *
-                                              (long double)cell_edge_coords[1][0]);
-          double cross_edge_z = (double)((long double)edge_coords[0][0] *
-                                         (long double)edge_coords[1][1] -
-                                         (long double)edge_coords[0][1] *
-                                         (long double)edge_coords[1][0]);
+          int clipping_circle_contains_north =
+            circle_contains_north_pole(clipping_circle);
+          int same_inside_direction =
+            clipping_circle_contains_north ==
+            circle_contains_north_pole(edge_circle);
+          int cell_edge_is_on_south_hemisphere =
+            (cell_edge_end->vec_coords[2] < 0.0);
+          int clipping_circle_is_lat = clipping_circle.type == LAT_CIRCLE;
 
-          int same_ordering = cell_ordering == edge_ordering;
-          int same_direction = (cross_cell_edge_z > 0) == (cross_edge_z > 0);
+          // after generating a truth table with these four logical values
+          // I came up with the following formula to determine whether
+          // the cell edge type should switch to the one of the clipping circle
+          // or not
+          if (same_inside_direction &&
+              (cell_edge_is_on_south_hemisphere ^
+               clipping_circle_contains_north ^
+               clipping_circle_is_lat))
+            cell_edge_start->edge_type = edge_type;
 
-          // if cell vertices and clipping edges vertices have the same
-          // ordering and both edges have the same direction or if both cells
-          // have different ordering and the edges have different directions,
-          // then we might have to change the edge type of the cell edge
-          if (same_ordering == same_direction) {
-
-            // well...it works...do not ask  ;-)
-            // ((edge is on south hemisphere) XOR (direction of cell edge) XOR
-            //  (ordering of cell vertices))
-            if ((cell_edge_end->vec_coords[2] > 0) ^
-                (cross_cell_edge_z < 0) ^ cell_ordering)
-              cell_edge_start->edge_type = LAT_CIRCLE_EDGE;
-            else
-              cell_edge_start->edge_type = GREAT_CIRCLE_EDGE;
-          }
         } else {
           // nothing to be done here
         }
