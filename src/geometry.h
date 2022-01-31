@@ -819,7 +819,7 @@ int yac_circle_intersect(
 
 int yac_point_on_edge(
   double p[3], double const a[3], double const b[3],
-  enum yac_edge_type edge_type);
+  enum yac_circle_type circle_type);
 
 #endif // GEOMETRY_H
 

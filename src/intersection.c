@@ -945,21 +945,24 @@ int yac_intersect_vec (
 
 int yac_point_on_edge(
   double p[3], double const a[3], double const b[3],
-  enum yac_edge_type edge_type) {
+  enum yac_circle_type circle_type) {
 
   YAC_ASSERT(
-    (edge_type == LON_CIRCLE_EDGE) ||
-    (edge_type == LAT_CIRCLE_EDGE) ||
-    (edge_type == GREAT_CIRCLE_EDGE),
+    (circle_type == LON_CIRCLE) ||
+    (circle_type == LAT_CIRCLE) ||
+    (circle_type == GREAT_CIRCLE) ||
+    (circle_type == POINT),
     "ERROR(yac_point_on_edge): unknown edge type.")
 
 
-  switch (edge_type) {
+  switch (circle_type) {
     default:
-    case (GREAT_CIRCLE_EDGE):
-    case (LON_CIRCLE_EDGE):
+    case (GREAT_CIRCLE):
+    case (LON_CIRCLE):
       return vector_is_between(a, b, p, sq_len_diff_vec(a, b));
-    case (LAT_CIRCLE_EDGE):
+    case (LAT_CIRCLE):
       return vector_is_between_lat(a, b, p);
+    case(POINT):
+      return points_are_identically(p, a);
   }
 }

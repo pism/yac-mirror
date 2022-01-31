@@ -75,7 +75,7 @@ enum intersect_results {
 struct point_list_element {
 
   double vec_coords[3];
-  enum yac_edge_type edge_type; // type of edge with next corner
+  struct yac_circle edge_circle;
   int to_be_removed;
   struct point_list_element * next;
 };
@@ -86,12 +86,6 @@ struct point_list {
   struct point_list_element * free_elements;
 };
 
-struct clipping_edge {
-  double * vec_coords[2];
-  double * edge_norm_vec;
-  enum yac_edge_type edge_type;
-};
-
 /* internal helper routines for working with linked lists of points */
 
 static void init_point_list(struct point_list * list);
@@ -99,7 +93,7 @@ static void init_point_list(struct point_list * list);
 static void reset_point_list(struct point_list * list);
 
 static size_t generate_point_list(
-  struct point_list * list, struct grid_cell cell);
+  struct point_list * list, struct grid_cell cell, int cell_ordering);
 
 static struct point_list_element *
 get_free_point_list_element(struct point_list * list);
@@ -109,7 +103,7 @@ static size_t remove_zero_length_edges(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
 
-static int get_cell_points_ordering(struct point_list * cell);
+static int get_cell_points_ordering(struct grid_cell cell);
 
 static void generate_overlap_cell(struct point_list * list,
                                   struct grid_cell * cell);
@@ -602,18 +596,6 @@ static int compare_distances_to_circle(
   return (dist_a > dist_b) - (dist_a < dist_b);
 }
 
-static inline enum yac_edge_type circle2edge_type(enum yac_circle_type type) {
-  switch (type) {
-    default:
-    case (GREAT_CIRCLE):
-      return GREAT_CIRCLE_EDGE;
-    case (LON_CIRCLE):
-      return LON_CIRCLE_EDGE;
-    case (LAT_CIRCLE):
-      return LAT_CIRCLE_EDGE;
-  }
-}
-
 static int circle_contains_north_pole(struct yac_circle circle) {
 
   YAC_ASSERT(
@@ -665,12 +647,7 @@ static void circle_clipping(
 
       double * cell_edge_coords[2] =
         {cell_edge_start->vec_coords, cell_edge_end->vec_coords};
-      enum yac_edge_type cell_edge_type = cell_edge_start->edge_type;
-
-      struct yac_circle edge_circle =
-        generate_circle(
-          cell_edge_start->vec_coords, cell_edge_end->vec_coords,
-          cell_edge_start->edge_type, cell_ordering);
+      struct yac_circle cell_edge_circle = cell_edge_start->edge_circle;
 
       double intersection[2][3];
       int num_edge_intersections = -1;
@@ -684,7 +661,7 @@ static void circle_clipping(
       // cell edge vertices are on the plane of the clipping edge.
       int one_intersect_expected = (end_is_inside + start_is_inside == 1);
       int two_intersect_possible =
-        ((cell_edge_type == LAT_CIRCLE_EDGE) ^
+        ((cell_edge_circle.type == LAT_CIRCLE) ^
          (clipping_circle.type == LAT_CIRCLE)) &&
         (end_is_inside + start_is_inside != 1) &&
         (end_is_inside + start_is_inside != 4);
@@ -694,7 +671,8 @@ static void circle_clipping(
 
         // get intersection points
         int num_circle_intersections =
-          yac_circle_intersect(clipping_circle, edge_circle,
+          yac_circle_intersect(
+            clipping_circle, cell_edge_circle,
             intersection[0], intersection[1]);
 
         YAC_ASSERT(
@@ -740,11 +718,11 @@ static void circle_clipping(
             int is_on_edge[2] = {
               yac_point_on_edge(
                 intersection[0], cell_edge_coords[0], cell_edge_coords[1],
-                cell_edge_type),
+                cell_edge_circle.type),
               (num_circle_intersections == 2)?
                 yac_point_on_edge(
                   intersection[1], cell_edge_coords[0], cell_edge_coords[1],
-                  cell_edge_type):0};
+                  cell_edge_circle.type):0};
 
             // if both intersection points are on the edge
             if (is_on_edge[0] && is_on_edge[1]) {
@@ -767,7 +745,7 @@ static void circle_clipping(
                 cell_edge_coords[0][2],
                 cell_edge_coords[1][0],
                 cell_edge_coords[1][1],
-                cell_edge_coords[1][2], (int)cell_edge_type,
+                cell_edge_coords[1][2], (int)cell_edge_circle.type,
                 (double)(clipping_circle.data.gc.norm_vector[0]),
                 (double)(clipping_circle.data.gc.norm_vector[1]),
                 (double)(clipping_circle.data.gc.norm_vector[2]),
@@ -941,23 +919,22 @@ static void circle_clipping(
         intersect_point->vec_coords[1] = intersection[0][1];
         intersect_point->vec_coords[2] = intersection[0][2];
 
-        intersect_point->edge_type =
-          (start_is_inside)?
-            circle2edge_type(clipping_circle.type):cell_edge_type;
+        intersect_point->edge_circle =
+          (start_is_inside)?clipping_circle:cell_edge_circle;
 
       // if the clipping edge goes through both of the two cell edge vertices
       } else if ((start_is_inside == 2) && (end_is_inside == 2)) {
 
         // if one of the two edges is a circle of latitude while the other is
         // not
-        if ((cell_edge_type == LAT_CIRCLE_EDGE) ^
+        if ((cell_edge_circle.type == LAT_CIRCLE) ^
             (clipping_circle.type == LAT_CIRCLE)) {
 
           int clipping_circle_contains_north =
             circle_contains_north_pole(clipping_circle);
           int same_inside_direction =
             clipping_circle_contains_north ==
-            circle_contains_north_pole(edge_circle);
+            circle_contains_north_pole(cell_edge_circle);
           int cell_edge_is_on_south_hemisphere =
             (cell_edge_end->vec_coords[2] < 0.0);
           int clipping_circle_is_lat = clipping_circle.type == LAT_CIRCLE;
@@ -970,7 +947,7 @@ static void circle_clipping(
               (cell_edge_is_on_south_hemisphere ^
                clipping_circle_contains_north ^
                clipping_circle_is_lat))
-            cell_edge_start->edge_type = circle2edge_type(clipping_circle.type);
+            cell_edge_start->edge_circle = clipping_circle;
 
         } else {
           // nothing to be done here
@@ -981,8 +958,7 @@ static void circle_clipping(
       } else if ((num_edge_intersections == 0) && (start_is_inside == 2)) {
 
         // if the end cell edge vertex is outside
-        if (end_is_inside == 0)
-          cell_edge_start->edge_type = circle2edge_type(clipping_circle.type);
+        if (end_is_inside == 0) cell_edge_start->edge_circle = clipping_circle;
 
       // if we have two intersections (only happens if one of the two edges is
       // a circle of latitude while the other is not)
@@ -1012,15 +988,13 @@ static void circle_clipping(
 
         // if a and b are outside
         if ((start_is_inside == 0) && (end_is_inside == 0)) {
-          intersect_points[0]->edge_type = cell_edge_type;
-          intersect_points[1]->edge_type =
-            circle2edge_type(clipping_circle.type);
+          intersect_points[0]->edge_circle = cell_edge_circle;
+          intersect_points[1]->edge_circle = clipping_circle;
 
         // if a and b are inside
         } else /*if ((start_is_inside == 1) && (end_is_inside == 1))*/ {
-          intersect_points[0]->edge_type =
-            circle2edge_type(clipping_circle.type);
-          intersect_points[1]->edge_type = cell_edge_type;
+          intersect_points[0]->edge_circle = clipping_circle;
+          intersect_points[1]->edge_circle = cell_edge_circle;
         }
 
       // if we have one intersection even though the two cell edge vertices
@@ -1052,7 +1026,7 @@ static void circle_clipping(
             intersect_point->vec_coords[1] = intersection[0][1];
             intersect_point->vec_coords[2] = intersection[0][2];
 
-            intersect_point->edge_type = circle2edge_type(clipping_circle.type);
+            intersect_point->edge_circle = clipping_circle;
             break;
           }
 
@@ -1077,25 +1051,21 @@ static void circle_clipping(
             if (start_is_inside == 2) {
               // if the end cell edge vertex in on the outside
               if (end_is_inside == 0) {
-                cell_edge_start->edge_type = cell_edge_type;
-                intersect_point->edge_type =
-                  circle2edge_type(clipping_circle.type);
+                cell_edge_start->edge_circle = cell_edge_circle;
+                intersect_point->edge_circle = clipping_circle;
               } else {
-                cell_edge_start->edge_type =
-                  circle2edge_type(clipping_circle.type);
-                intersect_point->edge_type = cell_edge_type;
+                cell_edge_start->edge_circle = clipping_circle;
+                intersect_point->edge_circle = cell_edge_circle;
               }
             // if the end cell edge vertex is on the clipping edge
             } else {
               // if the start cell edge vertex in on the outside
               if (start_is_inside == 0) {
-                cell_edge_start->edge_type =
-                  circle2edge_type(clipping_circle.type);
-                intersect_point->edge_type = cell_edge_type;
+                cell_edge_start->edge_circle = clipping_circle;
+                intersect_point->edge_circle = cell_edge_circle;
               } else {
-                cell_edge_start->edge_type = cell_edge_type;
-                intersect_point->edge_type =
-                  circle2edge_type(clipping_circle.type);
+                cell_edge_start->edge_circle = cell_edge_circle;
+                intersect_point->edge_circle = clipping_circle;
               }
             }
           }
@@ -1115,17 +1085,14 @@ static void circle_clipping(
 
 static void point_list_clipping (struct point_list * source_list, int source_ordering,
                                  struct point_list target_list, int target_ordering,
-                                 size_t nct, double * tgt_edge_norm_vec) {
+                                 size_t nct) {
 
   struct yac_circle clipping_circles[nct];
 
   struct point_list_element * curr_tgt_point = target_list.start;
 
   for (size_t i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next)
-    clipping_circles[i] =
-      generate_circle(
-        curr_tgt_point->vec_coords , curr_tgt_point->next->vec_coords,
-        curr_tgt_point->edge_type, target_ordering);
+    clipping_circles[i] = curr_tgt_point->edge_circle;
 
   YAC_ASSERT(
     source_list->start != NULL,
@@ -1146,9 +1113,15 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
  * Sutherland-Hodgman algorithm;
  */
 static void point_list_lat_clipping (
-  struct point_list * cell, size_t num_corners,
+  struct point_list * cell, size_t num_corners, int cell_ordering,
   double upper_z_bound, double lower_z_bound,
   int upper_is_north_pole, int lower_is_south_pole) {
+
+  // if all corners of the cell are on the same great circle
+  if (cell_ordering == -1) {
+    reset_point_list(cell);
+    return;
+  }
 
   struct yac_circle lat_circles[2];
   size_t num_lat_circles = 0;
@@ -1187,12 +1160,6 @@ static void point_list_lat_clipping (
 
   YAC_ASSERT(
     cell->start != NULL, "ERROR(point_list_lat_clipping): cell without corners")
-  int cell_ordering = get_cell_points_ordering(cell);
-  // if all corners of the cell are on the same great circle
-  if (cell_ordering == -1) {
-    reset_point_list(cell);
-    return;
-  }
 
   circle_clipping(
     cell, num_corners, cell_ordering, lat_circles, num_lat_circles);
@@ -1228,14 +1195,10 @@ void yac_cell_clipping (size_t N,
                         struct grid_cell target_cell,
                         struct grid_cell * overlap_buffer) {
 
-  size_t ncs;               /* number of vertices of source cell */
-  size_t nct;               /* number of vertices of target cell */
-
-  struct point_list target_list, source_list, temp_list;
-
-  int target_ordering; /* ordering of target cell corners */
-  int source_ordering; /* ordering of source cell corners */
-
+  if (target_cell.num_corners < 2) {
+    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
+    return;
+  }
 
   enum yac_cell_type tgt_cell_type = get_cell_type(target_cell);
 
@@ -1244,11 +1207,18 @@ void yac_cell_clipping (size_t N,
    "invalid target cell type (cell contains edges consisting "
    "of great circles and circles of latitude)")
 
-  init_point_list(&temp_list);
+  // determine ordering of target cell corners
+  int target_ordering = get_cell_points_ordering(target_cell);
+  // if all corners of the target cell are on the same great circle
+  if (target_ordering == -1) {
+    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
+    return;
+  }
 
   // generate point list for target cell (clip cell)
+  struct point_list target_list;
   init_point_list(&target_list);
-  nct = generate_point_list(&target_list, target_cell);
+  size_t nct = generate_point_list(&target_list, target_cell, target_ordering);
 
   // if there is no target cell (e.g. if all edges of target cell have a length
   // of zero)
@@ -1258,50 +1228,12 @@ void yac_cell_clipping (size_t N,
     return;
   }
 
-  // compute target direction
-  target_ordering = get_cell_points_ordering(&target_list);
-
-  // if all corners of the target cell are on the same great circle
-  if (target_ordering == -1) {
-    free_point_list(&target_list);
-    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
-    return;
-  }
-
   struct point_list_element * prev_tgt_point = target_list.start;
   struct point_list_element * curr_tgt_point = target_list.start->next;
 
-  /* norm vector for temporary target edge plane */
-  double * norm_vec = (double *)xmalloc(3 * nct * sizeof(*norm_vec));
 
-  // compute norm vectors for all edges
-  // or for lat circle edges a special z value
-  for (size_t i = 0; i < nct; ++i) {
-
-    YAC_ASSERT(
-      (prev_tgt_point->edge_type == LON_CIRCLE_EDGE) ||
-      (prev_tgt_point->edge_type == GREAT_CIRCLE_EDGE) ||
-      (prev_tgt_point->edge_type == LAT_CIRCLE_EDGE),
-      "ERROR(yac_cell_clipping): invalid target edge type")
-
-    switch (prev_tgt_point->edge_type) {
-
-      default:
-      case (LON_CIRCLE_EDGE) :
-      case (GREAT_CIRCLE_EDGE) :
-        compute_norm_vector(prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
-                            norm_vec + 3 * i);
-        break;
-      case (LAT_CIRCLE_EDGE):
-        compute_lat_edge_z_value(
-          prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
-          norm_vec + 3 * i);
-        break;
-    };
-    prev_tgt_point = curr_tgt_point;
-    curr_tgt_point = curr_tgt_point->next;
-  }
-
+  struct point_list source_list, temp_list;
+  init_point_list(&temp_list);
   init_point_list(&source_list);
 
   // for all source cells
@@ -1318,20 +1250,21 @@ void yac_cell_clipping (size_t N,
 
     if (source_cell[n].num_corners < 2) continue;
 
-    // generate point list for current source list
-    ncs = generate_point_list(&source_list, source_cell[n]);
-
-    // compute source direction
-    source_ordering = get_cell_points_ordering(&source_list);
+    // determine ordering of source cell corners
+    int source_ordering = get_cell_points_ordering(source_cell[n]);
 
     // if all corners of the source cell are on the same great circle
     if (source_ordering == -1) continue;
+
+    // generate point list for current source list
+    size_t ncs =
+      generate_point_list(&source_list, source_cell[n], source_ordering);
 
     struct point_list * overlap;
     double fabs_tgt_coordinate_z = fabs(target_cell.coordinates_xyz[0][2]);
     double fabs_src_coordinate_z = fabs(source_cell[n].coordinates_xyz[0][2]);
 
-    // in this case the source an target cell are both LAT_CELL's than the
+    // in the case that source and target cell are both LAT_CELL's, than the
     // bigger one has to be the target cell
     // a similar problem occurs when the target cell is a LAT_CELL and the
     // source is a GREAT_CIRCLE_CELL which overlaps with the pole that is also
@@ -1342,45 +1275,15 @@ void yac_cell_clipping (size_t N,
 
       copy_point_list(target_list, &temp_list);
 
-      double temp_norm_vec[3*ncs];
-      struct point_list_element * src_point = source_list.start;
-
-
-      for (size_t i = 0; i < ncs; ++i) {
-
-        YAC_ASSERT(
-          (src_point->edge_type == LON_CIRCLE_EDGE) ||
-          (src_point->edge_type == GREAT_CIRCLE_EDGE) ||
-          (src_point->edge_type == LAT_CIRCLE_EDGE),
-          "ERROR(yac_cell_clipping): invalid source edge type")
-
-        switch (src_point->edge_type) {
-
-          default:
-          case (LON_CIRCLE_EDGE) :
-          case (GREAT_CIRCLE_EDGE) :
-            compute_norm_vector(src_point->vec_coords,
-                                src_point->next->vec_coords,
-                                temp_norm_vec + 3 * i);
-            break;
-          case (LAT_CIRCLE_EDGE):
-            compute_lat_edge_z_value(src_point->vec_coords,
-                                       src_point->next->vec_coords,
-                                       temp_norm_vec + 3 * i);
-            break;
-        };
-        src_point = src_point->next;
-      }
-
       point_list_clipping(&temp_list, target_ordering,
-                          source_list, source_ordering, ncs, temp_norm_vec);
+                          source_list, source_ordering, ncs);
 
       overlap = &temp_list;
 
     } else {
 
       point_list_clipping(&source_list, source_ordering,
-                          target_list, target_ordering, nct, norm_vec);
+                          target_list, target_ordering, nct);
 
       overlap = &source_list;
     }
@@ -1388,7 +1291,6 @@ void yac_cell_clipping (size_t N,
     generate_overlap_cell(overlap, overlap_buffer + n);
   }
 
-  free(norm_vec);
   free_point_list(&source_list);
   free_point_list(&target_list);
   free_point_list(&temp_list);
@@ -1576,8 +1478,11 @@ void yac_cell_lat_clipping (size_t N,
 
     } else {
 
+      int cell_ordering = get_cell_points_ordering(cells[n]);
+
       // generate point list for current source list
-      size_t num_corners = generate_point_list(&cell_list, cells[n]);
+      size_t num_corners =
+        generate_point_list(&cell_list, cells[n], cell_ordering);
 
       // if the cell contains a pole, we need to add this pole
       double pole = get_closest_pole(&cell_list);
@@ -1611,7 +1516,7 @@ void yac_cell_lat_clipping (size_t N,
       }
 
       point_list_lat_clipping(
-        &cell_list, num_corners,
+        &cell_list, num_corners, cell_ordering,
         z_bounds[upper_bound_idx], z_bounds[lower_bound_idx],
         upper_is_north_pole, lower_is_south_pole);
 
@@ -1645,32 +1550,31 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
 /* ---------------------------------------------------- */
 
-static int get_cell_points_ordering(struct point_list * cell) {
+static int get_cell_points_ordering(struct grid_cell cell) {
 
   YAC_ASSERT(
-    (cell->start != NULL) && (cell->start != cell->start->next),
-    "ERROR: invalid cell")
+    cell.num_corners > 1, "ERROR(get_cell_points_ordering): invalid cell")
 
+  // find first non-zero length edge
+  size_t i = 0;
   double norm_vec[3];
-  struct point_list_element * curr = cell->start;
+  for (i = 0; i < cell.num_corners; ++i) {
+    if (!points_are_identically(
+           cell.coordinates_xyz[i],
+           cell.coordinates_xyz[(i+1)%(cell.num_corners)])) {
+      compute_norm_vector(
+        cell.coordinates_xyz[i],
+        cell.coordinates_xyz[(i+1)%(cell.num_corners)], norm_vec);
+      break;
+    }
+  }
 
-  compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm_vec);
-
-  curr = curr->next;
-
-  YAC_ASSERT(curr->next != cell->start, "ERROR: invalid cell")
-
-  do {
-    curr = curr->next;
-
-    double dot = dotproduct(curr->vec_coords, norm_vec);
-
-    if (fabs(dot) > tol)
-      return dot > 0;
-
-  } while (curr != cell->start);
-
-  return -1;
+  int ret = -1;
+  for (i = i + 1; (ret == -1) && (i < cell.num_corners); ++i) {
+    double dot = dotproduct(cell.coordinates_xyz[i], norm_vec);
+    if (fabs(dot) > tol) ret = dot > 0;
+  }
+  return ret;
 }
 
 static void init_point_list(struct point_list * list) {
@@ -1766,9 +1670,11 @@ static size_t remove_zero_length_edges(struct point_list * list) {
         curr->to_be_removed = 1;
 
       // check whether we can merge two lat circle edges
-      } else if (curr->edge_type == LAT_CIRCLE_EDGE && curr->next->edge_type == LAT_CIRCLE_EDGE) {
+      } else if (curr->edge_circle.type == LAT_CIRCLE &&
+                 curr->next->edge_circle.type == LAT_CIRCLE) {
         double temp_a = atan2(curr->vec_coords[1], curr->vec_coords[0]);
-        double temp_b = atan2(curr->next->next->vec_coords[1], curr->next->next->vec_coords[0]);
+        double temp_b = atan2(curr->next->next->vec_coords[1],
+                              curr->next->next->vec_coords[0]);
         if (fabs(get_angle(temp_a, temp_b)) < M_PI_2)
           curr->next->to_be_removed = 1;
       }
@@ -1780,8 +1686,8 @@ static size_t remove_zero_length_edges(struct point_list * list) {
   return remove_points(list);
 }
 
-static size_t generate_point_list(struct point_list * list,
-                                  struct grid_cell cell) {
+static size_t generate_point_list(
+  struct point_list * list, struct grid_cell cell, int cell_ordering) {
 
   reset_point_list(list);
 
@@ -1790,23 +1696,20 @@ static size_t generate_point_list(struct point_list * list,
   struct point_list_element * curr = get_free_point_list_element(list);
 
   list->start = curr;
-  curr->vec_coords[0] = cell.coordinates_xyz[0][0];
-  curr->vec_coords[1] = cell.coordinates_xyz[0][1];
-  curr->vec_coords[2] = cell.coordinates_xyz[0][2];
 
-  for (size_t i = 1; i < cell.num_corners; ++i) {
-
-    curr->next = get_free_point_list_element(list);
-    curr->edge_type = cell.edge_type[i - 1];
-    curr = curr->next;
+  for (size_t i = 0; i < cell.num_corners; ++i, curr = curr->next) {
 
     curr->vec_coords[0] = cell.coordinates_xyz[i][0];
     curr->vec_coords[1] = cell.coordinates_xyz[i][1];
     curr->vec_coords[2] = cell.coordinates_xyz[i][2];
-    curr->edge_type = cell.edge_type[i];
+    curr->edge_circle =
+      generate_circle(
+        cell.coordinates_xyz[i], cell.coordinates_xyz[(i+1)%(cell.num_corners)],
+        cell.edge_type[i], cell_ordering);
+    curr->next =
+      ((i + 1) == cell.num_corners)?
+        (list->start):get_free_point_list_element(list);
   }
-
-  curr->next = list->start;
 
   return remove_zero_length_edges(list);
 }
@@ -1870,14 +1773,14 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
   if (num_edges == 2)
     // the cell is empty if both edges have the same type
     // (lon and gc are counted as the same type)
-    return !((list->start->edge_type == LAT_CIRCLE_EDGE) ^
-             (list->start->next->edge_type == LAT_CIRCLE_EDGE));
+    return !((list->start->edge_circle.type == LAT_CIRCLE) ^
+             (list->start->next->edge_circle.type == LAT_CIRCLE));
 
   struct point_list_element * curr = list->start;
 
   // if there is at least one lat circle edge, the cell is not empty
   for (size_t i = 0; i < num_edges; ++i, curr = curr->next)
-    if (curr->edge_type == LAT_CIRCLE_EDGE) return 0;
+    if (curr->edge_circle.type == LAT_CIRCLE) return 0;
 
   // compute the norm vector for the first edge
   double norm_vec[3];
@@ -1891,6 +1794,15 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
       return 0;
 
   return 1;
+}
+
+static inline enum yac_edge_type circle2edge_type(enum yac_circle_type type) {
+  switch (type) {
+    default:
+    case (GREAT_CIRCLE): return GREAT_CIRCLE_EDGE;
+    case (LON_CIRCLE): return LON_CIRCLE_EDGE;
+    case (LAT_CIRCLE): return LAT_CIRCLE_EDGE;
+  }
 }
 
 static void generate_overlap_cell(struct point_list * list,
@@ -1931,7 +1843,7 @@ static void generate_overlap_cell(struct point_list * list,
     cell->coordinates_xyz[i][0] = curr->vec_coords[0];
     cell->coordinates_xyz[i][1] = curr->vec_coords[1];
     cell->coordinates_xyz[i][2] = curr->vec_coords[2];
-    cell->edge_type[i] = curr->edge_type;
+    cell->edge_type[i] = circle2edge_type(curr->edge_circle.type);
 
     curr = curr->next;
   }
