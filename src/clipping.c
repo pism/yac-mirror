@@ -328,67 +328,6 @@ static void compute_lat_edge_z_value(double a[], double b[], double z[]) {
   compute_lat_circle_z_value(a[2], edge_direction, z);
 }
 
-/**
- * Determines whether a given point is on a hemisphere that is defined by a plane
- * through the middle of the sphere.\n
- * The plane is defined by its norm vector.
- * @param[in] point point to be checked
- * @param[in] norm_vec norm vector of the plane dividing the sphere
- * @returns  0 if the point is not inside the hemisphere
- *           1 if the point is inside the hemisphere
- *           2 if the point is in the plane
- */
-static int is_inside_gc(double point[], double norm_vec[]) {
-
-  // the product is defined as follows
-  // a * b = |a| * |b| * cos(alpha)
-  // where alpha is the angle between a and b
-
-  double dot = dotproduct(point, norm_vec);
-
-  // if the point is on the line
-  if (fabs(dot) <= yac_angle_tol * 1e-3)
-    return 2;
-
-  return dot < 0;
-}
-
-static int is_inside_latc(double point[], double z) {
-
-  double temp = fabs(point[2] + z);
-
-  if (fabs(1.0 - temp) <= yac_angle_tol * 1e-3) return 2;
-  else return temp < 1.0;
-}
-
-static int is_inside(double point[], double help_vec[],
-                     enum yac_edge_type edge_type,
-                     int cell_points_ordering) {
-
-  int ret_val = 0;
-
-  YAC_ASSERT(
-    (edge_type == LON_CIRCLE_EDGE) ||
-    (edge_type == LAT_CIRCLE_EDGE) ||
-    (edge_type == GREAT_CIRCLE_EDGE),
-    "invalid edge type")
-
-  switch (edge_type) {
-
-    default:
-    case (LON_CIRCLE_EDGE) :
-    case (GREAT_CIRCLE_EDGE) :
-      ret_val = is_inside_gc(point, help_vec);
-      break;
-    case (LAT_CIRCLE_EDGE) :
-      ret_val = is_inside_latc(point, help_vec[2]);
-      break;
-  };
-
-  if (ret_val == 2) return 2;
-  else return ret_val ^ cell_points_ordering;
-}
-
 static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
 
   YAC_ASSERT(
@@ -523,6 +462,53 @@ static struct yac_circle
   return circle;
 }
 
+/**
+ * Determines whether a given point is on the "inside"-side of a plane
+ * defined by the given circle.\n
+ * @param[in] point  point to be checked
+ * @param[in] circle circle
+ * @returns  0 if the point is not inside
+ *           1 if the point is inside
+ *           2 if the point is on the plane
+ */
+static int point_is_inside_circle(
+  double const point[3], struct yac_circle circle) {
+
+  YAC_ASSERT(
+    (circle.type == GREAT_CIRCLE) ||
+    (circle.type == LON_CIRCLE) ||
+    (circle.type == LAT_CIRCLE) ||
+    (circle.type == POINT),
+    "ERROR(point_is_in_circle): invalid circle type")
+
+  switch (circle.type) {
+    default:
+    case (GREAT_CIRCLE): {
+      double dot = point[0] * (double)(circle.data.gc.norm_vector[0]) +
+                   point[1] * (double)(circle.data.gc.norm_vector[1]) +
+                   point[2] * (double)(circle.data.gc.norm_vector[2]);
+      if      (dot < (- yac_angle_tol * 1e-3)) return 0;
+      else if (dot > (+ yac_angle_tol * 1e-3)) return 1;
+      else return 2;
+    }
+    case (LON_CIRCLE): {
+      double dot = point[0] * (double)(circle.data.lon.norm_vector[0]) +
+                   point[1] * (double)(circle.data.lon.norm_vector[1]) +
+                   point[2] * (double)(circle.data.lon.norm_vector[2]);
+      if      (dot < (- yac_angle_tol * 1e-3)) return 0;
+      else if (dot > (+ yac_angle_tol * 1e-3)) return 1;
+      else return 2;
+    }
+    case (LAT_CIRCLE): {
+      double diff_z = circle.data.lat.z - point[2];
+      if (fabs(diff_z) < yac_angle_tol * 1e-3) return 2;
+      else return (diff_z < 0.0) ^ circle.data.lat.north_is_out;
+    }
+    case (POINT):
+      return points_are_identically(point, circle.data.p.vec)?2:0;
+  }
+}
+
 static int circle_contains_north_pole(struct yac_circle circle) {
 
   YAC_ASSERT(
@@ -565,8 +551,8 @@ static void edge_list_clipping(
     int start_is_inside, first_start_is_inside;
 
     start_is_inside =
-      is_inside(
-        cell_edge_start->vec_coords, edge_norm_vec, edge_type, edge_ordering);
+      point_is_inside_circle(
+        cell_edge_start->vec_coords, clipping_circle);
     first_start_is_inside = start_is_inside;
 
     // for all edges of the cell
@@ -575,9 +561,8 @@ static void edge_list_clipping(
 
       int end_is_inside =
         (cell_edge_idx != num_cell_edges - 1)?
-          (is_inside(
-             cell_edge_end->vec_coords, edge_norm_vec,
-             edge_type, edge_ordering)):first_start_is_inside;
+          (point_is_inside_circle(
+             cell_edge_end->vec_coords, clipping_circle)):first_start_is_inside;
 
       double * cell_edge_coords[2] =
         {cell_edge_start->vec_coords, cell_edge_end->vec_coords};
@@ -708,14 +693,22 @@ static void edge_list_clipping(
                 "though no circle of latitude involed and "
                 "both edge vertices on different sides of "
                 "the cutting plane.\n"
-                "edge A %lf %lf %lf (edge type %d)\n"
-                "edge B %lf %lf %lf (edge type %d)\n"
+                "edge A (%lf %lf %lf) (%lf %lf %lf) (edge type %d)\n"
+                "edge B (%lf %lf %lf) (%lf %lf %lf) (edge type %d)\n"
                 "p %lf %lf %lf\n"
                 "q %lf %lf %lf\n",
-                cell_edge_coords[0][0], cell_edge_coords[0][1],
-                cell_edge_coords[0][2], (int)cell_edge_type,
-                edge_coords[0][0], edge_coords[0][1],
-                edge_coords[0][2], (int)edge_type,
+                cell_edge_coords[0][0],
+                cell_edge_coords[0][1],
+                cell_edge_coords[0][2],
+                cell_edge_coords[1][0],
+                cell_edge_coords[1][1],
+                cell_edge_coords[1][2], (int)cell_edge_type,
+                edges[edge_idx].vec_coords[0][0],
+                edges[edge_idx].vec_coords[0][1],
+                edges[edge_idx].vec_coords[0][2],
+                edges[edge_idx].vec_coords[1][0],
+                edges[edge_idx].vec_coords[1][1],
+                edges[edge_idx].vec_coords[1][2], (int)edge_type,
                 intersection[0][0], intersection[0][1],
                 intersection[0][2], intersection[1][0],
                 intersection[1][1], intersection[1][2])
