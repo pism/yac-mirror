@@ -562,6 +562,18 @@ static int compare_distances_to_circle(
   return (dist_a > dist_b) - (dist_a < dist_b);
 }
 
+static inline enum yac_edge_type circle2edge_type(enum yac_circle_type type) {
+  switch (type) {
+    default:
+    case (GREAT_CIRCLE):
+      return GREAT_CIRCLE_EDGE;
+    case (LON_CIRCLE):
+      return LON_CIRCLE_EDGE;
+    case (LAT_CIRCLE):
+      return LAT_CIRCLE_EDGE;
+  }
+}
+
 static int circle_contains_north_pole(struct yac_circle circle) {
 
   YAC_ASSERT(
@@ -592,9 +604,6 @@ static void edge_list_clipping(
 
     struct point_list_element * cell_edge_start = cell->start;
     struct point_list_element * cell_edge_end = cell_edge_start->next;
-
-    enum yac_edge_type edge_type = edges[edge_idx].edge_type;
-    double * edge_norm_vec = edges[edge_idx].edge_norm_vec;
 
     struct yac_circle clipping_circle =
       generate_circle(
@@ -638,7 +647,8 @@ static void edge_list_clipping(
       // cell edge vertices are on the plane of the clipping edge.
       int one_intersect_expected = (end_is_inside + start_is_inside == 1);
       int two_intersect_possible =
-        ((cell_edge_type == LAT_CIRCLE_EDGE) ^ (edge_type == LAT_CIRCLE_EDGE)) &&
+        ((cell_edge_type == LAT_CIRCLE_EDGE) ^
+         (clipping_circle.type == LAT_CIRCLE)) &&
         (end_is_inside + start_is_inside != 1) &&
         (end_is_inside + start_is_inside != 4);
 
@@ -724,7 +734,7 @@ static void edge_list_clipping(
                 edges[edge_idx].vec_coords[0][2],
                 edges[edge_idx].vec_coords[1][0],
                 edges[edge_idx].vec_coords[1][1],
-                edges[edge_idx].vec_coords[1][2], (int)edge_type,
+                edges[edge_idx].vec_coords[1][2], (int)(clipping_circle.type),
                 intersection[0][0], intersection[0][1],
                 intersection[0][2], intersection[1][0],
                 intersection[1][1], intersection[1][2])
@@ -890,14 +900,16 @@ static void edge_list_clipping(
         intersect_point->vec_coords[2] = intersection[0][2];
 
         intersect_point->edge_type =
-          (start_is_inside)?edge_type:cell_edge_type;
+          (start_is_inside)?
+            circle2edge_type(clipping_circle.type):cell_edge_type;
 
       // if the clipping edge goes through both of the two cell edge vertices
       } else if ((start_is_inside == 2) && (end_is_inside == 2)) {
 
         // if one of the two edges is a circle of latitude while the other is
         // not
-        if ((cell_edge_type == LAT_CIRCLE_EDGE) ^ (edge_type == LAT_CIRCLE_EDGE)) {
+        if ((cell_edge_type == LAT_CIRCLE_EDGE) ^
+            (clipping_circle.type == LAT_CIRCLE)) {
 
           int clipping_circle_contains_north =
             circle_contains_north_pole(clipping_circle);
@@ -916,7 +928,7 @@ static void edge_list_clipping(
               (cell_edge_is_on_south_hemisphere ^
                clipping_circle_contains_north ^
                clipping_circle_is_lat))
-            cell_edge_start->edge_type = edge_type;
+            cell_edge_start->edge_type = circle2edge_type(clipping_circle.type);
 
         } else {
           // nothing to be done here
@@ -927,7 +939,8 @@ static void edge_list_clipping(
       } else if ((num_edge_intersections == 0) && (start_is_inside == 2)) {
 
         // if the end cell edge vertex is outside
-        if (end_is_inside == 0) cell_edge_start->edge_type = edge_type;
+        if (end_is_inside == 0)
+          cell_edge_start->edge_type = circle2edge_type(clipping_circle.type);
 
       // if we have two intersections (only happens if one of the two edges is
       // a circle of latitude while the other is not)
@@ -958,11 +971,13 @@ static void edge_list_clipping(
         // if a and b are outside
         if ((start_is_inside == 0) && (end_is_inside == 0)) {
           intersect_points[0]->edge_type = cell_edge_type;
-          intersect_points[1]->edge_type = edge_type;
+          intersect_points[1]->edge_type =
+            circle2edge_type(clipping_circle.type);
 
         // if a and b are inside
         } else /*if ((start_is_inside == 1) && (end_is_inside == 1))*/ {
-          intersect_points[0]->edge_type = edge_type;
+          intersect_points[0]->edge_type =
+            circle2edge_type(clipping_circle.type);
           intersect_points[1]->edge_type = cell_edge_type;
         }
 
@@ -995,7 +1010,7 @@ static void edge_list_clipping(
             intersect_point->vec_coords[1] = intersection[0][1];
             intersect_point->vec_coords[2] = intersection[0][2];
 
-            intersect_point->edge_type = edge_type;
+            intersect_point->edge_type = circle2edge_type(clipping_circle.type);
             break;
           }
 
@@ -1021,20 +1036,24 @@ static void edge_list_clipping(
               // if the end cell edge vertex in on the outside
               if (end_is_inside == 0) {
                 cell_edge_start->edge_type = cell_edge_type;
-                intersect_point->edge_type = edge_type;
+                intersect_point->edge_type =
+                  circle2edge_type(clipping_circle.type);
               } else {
-                cell_edge_start->edge_type = edge_type;
+                cell_edge_start->edge_type =
+                  circle2edge_type(clipping_circle.type);
                 intersect_point->edge_type = cell_edge_type;
               }
             // if the end cell edge vertex is on the clipping edge
             } else {
               // if the start cell edge vertex in on the outside
               if (start_is_inside == 0) {
-                cell_edge_start->edge_type = edge_type;
+                cell_edge_start->edge_type =
+                  circle2edge_type(clipping_circle.type);
                 intersect_point->edge_type = cell_edge_type;
               } else {
                 cell_edge_start->edge_type = cell_edge_type;
-                intersect_point->edge_type = edge_type;
+                intersect_point->edge_type =
+                  circle2edge_type(clipping_circle.type);
               }
             }
           }
