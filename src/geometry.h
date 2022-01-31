@@ -388,7 +388,7 @@ static inline void crossproduct_d (
  * @param[in] b point coordinates of point b
  * @return great circle distance in rad between both points
  */
-static inline double get_vector_angle(double a[3], double b[3]) {
+static inline double get_vector_angle(double const a[3], double const b[3]) {
 
    double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 

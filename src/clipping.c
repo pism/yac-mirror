@@ -509,6 +509,59 @@ static int point_is_inside_circle(
   }
 }
 
+// compares the distances of two points to a given circle
+static int compare_distances_to_circle(
+  double const a[0], double const b[2], struct yac_circle circle) {
+
+  YAC_ASSERT(
+    (circle.type == GREAT_CIRCLE) ||
+    (circle.type == LON_CIRCLE) ||
+    (circle.type == LAT_CIRCLE) ||
+    (circle.type == POINT),
+    "ERROR(compare_distances_to_circle): invalid circle type")
+
+  double dist_a, dist_b;
+  switch (circle.type) {
+    default:
+    case(GREAT_CIRCLE): {
+      double norm_vector[3] = {(double)(circle.data.gc.norm_vector[0]),
+                               (double)(circle.data.gc.norm_vector[1]),
+                               (double)(circle.data.gc.norm_vector[2])};
+      dist_a = a[0] * norm_vector[0] +
+               a[1] * norm_vector[1] +
+               a[2] * norm_vector[2];
+      dist_b = b[0] * norm_vector[0] +
+               b[1] * norm_vector[1] +
+               b[2] * norm_vector[2];
+      break;
+    }
+    case(LON_CIRCLE): {
+      double norm_vector[3] = {(double)(circle.data.lon.norm_vector[0]),
+                               (double)(circle.data.lon.norm_vector[1]),
+                               (double)(circle.data.lon.norm_vector[2])};
+      dist_a = a[0] * norm_vector[0] +
+               a[1] * norm_vector[1] +
+               a[2] * norm_vector[2];
+      dist_b = b[0] * norm_vector[0] +
+               b[1] * norm_vector[1] +
+               b[2] * norm_vector[2];
+      break;
+    }
+    case(LAT_CIRCLE): {
+      dist_a = fabs(circle.data.lat.z - a[2]);
+      dist_b = fabs(circle.data.lat.z - b[2]);
+      break;
+    }
+    case(POINT): {
+      dist_a = get_vector_angle(circle.data.p.vec, a);
+      dist_b = get_vector_angle(circle.data.p.vec, b);
+      break;
+    }
+  }
+
+  return (dist_a > dist_b) - (dist_a < dist_b);
+}
+
 static int circle_contains_north_pole(struct yac_circle circle) {
 
   YAC_ASSERT(
@@ -601,6 +654,8 @@ static void edge_list_clipping(
           (num_circle_intersections >= -1) && (num_circle_intersections <= 2),
           "ERROR(edge_list_clipping): invalid number of intersections")
 
+        // determine the intersections with the cell edge based on the
+        // circle intersections
         switch (num_circle_intersections) {
 
           // special case:
@@ -617,52 +672,13 @@ static void edge_list_clipping(
 
             // if this is the first iteration
             if (cell_edge_idx == 0) first_start_is_inside = 2;
-
             break;
           }
           // special case:
           // no intersections between the two circles
+          // (can occure if one of the two circles is a latitude circle while
+          //  the other is a great circle)
           case (0): {
-
-            // If an intersection was expected but none was found, the clipping edge
-            // was most propably to close to an edge vertex. We can now assume that
-            // the respective vertex is directly on the clipping edge.
-            if (one_intersect_expected) {
-
-              double temp_a, temp_b;
-
-              YAC_ASSERT(
-                (edge_type == LON_CIRCLE_EDGE) ||
-                (edge_type == LAT_CIRCLE_EDGE) ||
-                (edge_type == GREAT_CIRCLE_EDGE),
-                "ERROR(edge_list_clipping): invalid edge type")
-
-              // which of the two cell edge vertices closer to the clipping edge
-              switch (edge_type) {
-
-                default:
-                case (LON_CIRCLE_EDGE) :
-                case (GREAT_CIRCLE_EDGE) :
-                  temp_a = fabs(dotproduct(cell_edge_coords[0], edge_norm_vec));
-                  temp_b = fabs(dotproduct(cell_edge_coords[1], edge_norm_vec));
-                  break;
-                case (LAT_CIRCLE_EDGE) :
-                  temp_a = fabs(1.0 - fabs(cell_edge_coords[0][2] +
-                                          edge_norm_vec[2]));
-                  temp_b = fabs(1.0 - fabs(cell_edge_coords[1][2] +
-                                          edge_norm_vec[2]));
-                  break;
-              };
-
-              if (temp_a < temp_b) start_is_inside = 2;
-              else end_is_inside = 2;
-
-              one_intersect_expected = 0;
-
-              // if this is the first iteration
-              if (cell_edge_idx == 0) first_start_is_inside = start_is_inside;
-            }
-
             num_edge_intersections = 0;
             break;
           }
@@ -807,7 +823,7 @@ static void edge_list_clipping(
 
               } else {
 
-                // if q is on the cell edge
+                // if the second intersection point is on the cell edge
                 if (is_on_edge[1]) {
                   intersection[0][0] = intersection[1][0];
                   intersection[0][1] = intersection[1][1];
@@ -822,47 +838,27 @@ static void edge_list_clipping(
               num_edge_intersections = 0;
             }
             break;
-          }
-        }
+          } // case one or two circle intersections
+        } // switch (num_circle_intersections)
 
         // If an intersection was expected but none was found, the clipping edge
         // was most propably to close to an edge vertex. We can now assume that
         // the respective vertex is directly on the clipping edge.
-        if (one_intersect_expected && (num_edge_intersections == 0)) {
+        if ((one_intersect_expected)  && (num_edge_intersections == 0)) {
 
-          double temp_a, temp_b;
-
-          YAC_ASSERT(
-            (edge_type == LON_CIRCLE_EDGE) ||
-            (edge_type == GREAT_CIRCLE_EDGE) ||
-            (edge_type == LAT_CIRCLE_EDGE),
-            "ERROR(edge_list_clipping): invalid edge type");
-
-          // which of the two cell edge vertices closer to the clipping edge
-          switch (edge_type) {
-
-            default:
-            case (LON_CIRCLE_EDGE) :
-            case (GREAT_CIRCLE_EDGE) :
-              temp_a = fabs(dotproduct(cell_edge_coords[0], edge_norm_vec));
-              temp_b = fabs(dotproduct(cell_edge_coords[1], edge_norm_vec));
-              break;
-            case (LAT_CIRCLE_EDGE) :
-              temp_a = fabs(1.0 - fabs(cell_edge_coords[0][2] +
-                                       edge_norm_vec[2]));
-              temp_b = fabs(1.0 - fabs(cell_edge_coords[1][2] +
-                                       edge_norm_vec[2]));
-              break;
-          };
-
-          if (temp_a < temp_b) start_is_inside = 2;
-          else end_is_inside = 2;
+          if (compare_distances_to_circle(
+                cell_edge_coords[0], cell_edge_coords[1],
+                clipping_circle) <= 0)
+            start_is_inside = 2;
+          else
+            end_is_inside = 2;
 
           one_intersect_expected = 0;
 
           // if this is the first iteration
           if (cell_edge_idx == 0) first_start_is_inside = start_is_inside;
         }
+      // else -> not edge intersection was excepted
       } else {
         num_edge_intersections = 0;
       }
