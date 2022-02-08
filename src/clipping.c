@@ -64,14 +64,6 @@
 
 static double const tol = 1.0e-12;
 
-enum intersect_results {
-  P_ON_A = 1,
-  Q_ON_A = 2,
-  P_ON_B = 4,
-  Q_ON_B = 8,
-  SAME_PLANE = 16,
-};
-
 struct point_list_element {
 
   double vec_coords[3];
@@ -106,8 +98,8 @@ static void free_point_list(struct point_list * list);
 
 static int get_cell_points_ordering(struct grid_cell cell);
 
-static void generate_overlap_cell(struct point_list * list,
-                                  struct grid_cell * cell);
+static void generate_cell(struct point_list * list,
+                          struct grid_cell * cell);
 
 static enum yac_cell_type get_cell_type(struct grid_cell target_cell);
 
@@ -149,12 +141,8 @@ void yac_compute_overlap_areas (size_t N,
 
   /* Get the partial areas for the overlapping regions */
 
-  for (size_t n = 0; n < N; n++) {
+  for (size_t n = 0; n < N; n++)
     partial_areas[n] = yac_huiliers_area (overlap_buffer[n]);
-    // we cannot use pole_area because it is rather inaccurate for great circle
-    // edges that are nearly circles of longitude
-    //partial_areas[n] = pole_area (overlap_buffer[n]);
-  }
 
 #ifdef YAC_VERBOSE_CLIPPING
   for (size_t n = 0; n < N; n++)
@@ -234,7 +222,7 @@ void yac_compute_concave_overlap_info (size_t N,
     //     init_point_list(&target_list);
     //     generate_point_list(&target_list, target_cell);
     //     struct grid_cell temp_target_cell;
-    //     generate_overlap_cell(target_list, temp_target_cell);
+    //     generate_cell(target_list, temp_target_cell);
     //     free_point_list(&target_list);
     //
     // and use temp_target_cell for triangulation.
@@ -307,20 +295,6 @@ static void compute_norm_vector(double a[], double b[], double norm[]) {
     "ERROR: a and b are identical -> no norm vector")
 
   normalise_vector(norm);
-}
-
-static void compute_lat_circle_z_value(
-  double circle_z, int north_is_out, double z[]) {
-
-  z[0] = 0.0;
-  z[1] = 0.0;
-  z[2] = - circle_z + ((north_is_out)?1.0:-1.0);
-}
-
-static void compute_lat_edge_z_value(double a[], double b[], double z[]) {
-
-  int edge_direction = (a[0] * b[1] - a[1] * b[0]) > 0.0;
-  compute_lat_circle_z_value(a[2], edge_direction, z);
 }
 
 static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
@@ -625,7 +599,7 @@ static int circle_contains_north_pole(struct yac_circle * circle) {
  * cell clipping using Sutherland-Hodgman algorithm;
  */
 static void circle_clipping(
-  struct point_list * cell, size_t num_cell_edges, int cell_ordering,
+  struct point_list * cell, size_t num_cell_edges,
   struct yac_circle ** clipping_circles, size_t num_clipping_circles) {
 
   // to avoid some problems that can occur close the the pole, we process the
@@ -633,7 +607,7 @@ static void circle_clipping(
   qsort(clipping_circles, num_clipping_circles, sizeof(*clipping_circles),
         compare_circle_types);
 
-  // for all clipping edges
+  // for all clipping circles
   for (size_t i = 0; (i < num_clipping_circles) && (num_cell_edges > 1); ++i) {
 
     struct point_list_element * cell_edge_start = cell->start;
@@ -664,13 +638,14 @@ static void circle_clipping(
       double intersection[2][3];
       int num_edge_intersections = -1;
 
-      // One intersection is possible, if either the start or the end vertex
-      // of the current cell edge is inside and the respective other one is
-      // outside.
-      // Two intersections are possible, if one edge is a circle of latitude,
-      // while this other is not. Additionally, this is not possible if one of
-      // the two cell edge vertices is inside while the other is not or if both
-      // cell edge vertices are on the plane of the clipping edge.
+      // One intersection between the clipping circle and the cell edge is
+      // possible, if either the start or the end vertex of the current cell
+      // edge is inside and the respective other one is outside.
+      // Two intersections are possible, if either the clipping circle or the
+      // cell edge is a circle of latitude, while this other is not.
+      // Additionally, this is not possible if one of the two cell edge
+      // vertices is inside while the other is not or if both cell edge
+      // vertices are on the plane of the clipping edge.
       int one_intersect_expected = (end_is_inside + start_is_inside == 1);
       int two_intersect_possible =
         ((cell_edge_circle->type == LAT_CIRCLE) ^
@@ -681,7 +656,8 @@ static void circle_clipping(
       // if we need to check for intersections
       if (one_intersect_expected || two_intersect_possible) {
 
-        // get intersection points
+        // get intersection points between the clipping circle and the circle
+        // of the cell edge
         int num_circle_intersections =
           yac_circle_intersect(
             *clipping_circle, *cell_edge_circle,
@@ -691,8 +667,8 @@ static void circle_clipping(
           (num_circle_intersections >= -1) && (num_circle_intersections <= 2),
           "ERROR(circle_clipping): invalid number of intersections")
 
-        // determine the intersections with the cell edge based on the
-        // circle intersections
+        // determine the intersections of the clipping circle with the cell
+        // edge based on the circle intersections
         switch (num_circle_intersections) {
 
           // special case:
@@ -721,11 +697,13 @@ static void circle_clipping(
           }
           // standart case:
           // two intersections between the two circles
+          // (one intersection between two circles is a special case, but is
+          //  being handled here anyway)
           default:
           case (1):
           case (2): {
 
-            // check the relation between the two intersection points and the
+            // check the relation between the intersection points and the
             // cell edge
             int is_on_edge[2] = {
               yac_point_on_edge(
@@ -884,9 +862,9 @@ static void circle_clipping(
           } // case one or two circle intersections
         } // switch (num_circle_intersections)
 
-        // If an intersection was expected but none was found, the clipping edge
-        // was most propably to close to an edge vertex. We can now assume that
-        // the respective vertex is directly on the clipping edge.
+        // If an intersection was expected but none was found, the clipping
+        // circle was most propably to close to an edge vertex. We can now
+        // assume that the respective vertex is directly on the clipping circle.
         if ((one_intersect_expected)  && (num_edge_intersections == 0)) {
 
           if (compare_distances_to_circle(
@@ -939,7 +917,8 @@ static void circle_clipping(
       } else if ((start_is_inside == 2) && (end_is_inside == 2)) {
 
         // if one of the two edges is a circle of latitude while the other is
-        // not
+        // not, then we may have to replace the cell edge circle with the
+        // clipping circle
         if ((cell_edge_circle->type == LAT_CIRCLE) ^
             (clipping_circle->type == LAT_CIRCLE)) {
 
@@ -962,16 +941,15 @@ static void circle_clipping(
                clipping_circle_is_lat))
             cell_edge_start->edge_circle = clipping_circle;
 
-        } else {
-          // nothing to be done here
         }
 
-      // if we have no intersection, but the start cell edge vertex
+      // if we have no intersection, but the cell edge start vertex
       // is on the clipping edge
       } else if ((num_edge_intersections == 0) && (start_is_inside == 2)) {
 
         // if the end cell edge vertex is outside
-        if (end_is_inside == 0) cell_edge_start->edge_circle = clipping_circle;
+        if (end_is_inside == 0)
+          cell_edge_start->edge_circle = clipping_circle;
 
       // if we have two intersections (only happens if one of the two edges is
       // a circle of latitude while the other is not)
@@ -1096,9 +1074,8 @@ static void circle_clipping(
   }
 }
 
-static void point_list_clipping (struct point_list * source_list, int source_ordering,
-                                 struct point_list target_list, int target_ordering,
-                                 size_t nct) {
+static void point_list_clipping (
+  struct point_list * source_list, struct point_list target_list, size_t nct) {
 
   struct yac_circle * clipping_circles[nct];
 
@@ -1117,68 +1094,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                                  * end = source_list->start;
        curr != end; curr = curr->next, ++ncs);
 
-  circle_clipping(
-    source_list, ncs, source_ordering, clipping_circles, nct);
-}
-
-/**
- * cell clipping along a single latitude circle using
- * Sutherland-Hodgman algorithm;
- */
-static void point_list_lat_clipping (
-  struct point_list * cell, size_t num_corners, int cell_ordering,
-  double upper_z_bound, double lower_z_bound,
-  int upper_is_north_pole, int lower_is_south_pole) {
-
-  // if all corners of the cell are on the same great circle
-  if (cell_ordering == -1) {
-    reset_point_list(cell);
-    return;
-  }
-
-  static struct yac_circle lat_circle_buffer[2];
-  struct yac_circle * lat_circles[2];
-  size_t num_lat_circles = 0;
-
-  for (int north_is_out = 0; north_is_out < 2; ++north_is_out) {
-
-    double z_bound;
-    struct yac_circle * circle;
-    int is_pole;
-    if (north_is_out) {
-      z_bound = upper_z_bound;
-      is_pole = upper_is_north_pole;
-    } else {
-      z_bound = lower_z_bound;
-      is_pole = lower_is_south_pole;
-    }
-
-    if (!is_pole) {
-
-      double dummy_lat_edge_coords[2][3];
-      double xy_bound = sqrt(1.0 - z_bound * z_bound);
-      dummy_lat_edge_coords[0][0] = xy_bound;
-      dummy_lat_edge_coords[0][1] = 0.0;
-      dummy_lat_edge_coords[0][2] = z_bound;
-      dummy_lat_edge_coords[1][0] = 0.0;
-      dummy_lat_edge_coords[1][1] = xy_bound;
-      dummy_lat_edge_coords[1][2] = z_bound;
-
-      int const edge_ordering = 0;
-      lat_circles[num_lat_circles] = &(lat_circle_buffer[num_lat_circles]);
-      lat_circle_buffer[num_lat_circles] =
-        generate_circle(
-          dummy_lat_edge_coords[north_is_out^1] ,
-          dummy_lat_edge_coords[north_is_out], LAT_CIRCLE, edge_ordering);
-      ++num_lat_circles;
-    }
-  }
-
-  YAC_ASSERT(
-    cell->start != NULL, "ERROR(point_list_lat_clipping): cell without corners")
-
-  circle_clipping(
-    cell, num_corners, cell_ordering, lat_circles, num_lat_circles);
+  circle_clipping(source_list, ncs, clipping_circles, nct);
 }
 
 static void copy_point_list(struct point_list in, struct point_list * out) {
@@ -1305,20 +1221,18 @@ void yac_cell_clipping (size_t N,
 
       copy_point_list(target_list, &temp_list);
 
-      point_list_clipping(&temp_list, target_ordering,
-                          source_list, source_ordering, ncs);
+      point_list_clipping(&temp_list, source_list, ncs);
 
       overlap = &temp_list;
 
     } else {
 
-      point_list_clipping(&source_list, source_ordering,
-                          target_list, target_ordering, nct);
+      point_list_clipping(&source_list, target_list, nct);
 
       overlap = &source_list;
     }
 
-    generate_overlap_cell(overlap, overlap_buffer + n);
+    generate_cell(overlap, overlap_buffer + n);
   }
 
   free(circle_buffer);
@@ -1514,10 +1428,10 @@ void yac_cell_lat_clipping (size_t N,
 
     enum yac_cell_type src_cell_type = get_cell_type(cells[n]);
 
-    if (src_cell_type == MIXED_CELL)
-      yac_internal_abort_message("invalid source cell type (cell contains edges consisting "
-                                 "of great circles and circles of latitude)\n",
-                                 __FILE__, __LINE__);
+    YAC_ASSERT(
+      src_cell_type != MIXED_CELL,
+      "invalid source cell type (cell contains edges consisting "
+      "of great circles and circles of latitude)\n")
 
     if (src_cell_type == LON_LAT_CELL) {
 
@@ -1531,7 +1445,8 @@ void yac_cell_lat_clipping (size_t N,
 
       // generate point list for current source list
       size_t num_corners =
-        generate_point_list(&cell_list, cells[n], cell_ordering, circle_buffer);
+        generate_point_list(
+          &cell_list, cells[n], cell_ordering, circle_buffer);
 
       // if the cell contains a pole, we need to add this pole
       double pole = get_closest_pole(&cell_list);
@@ -1564,10 +1479,9 @@ void yac_cell_lat_clipping (size_t N,
           "or widen lat bounds may help.")
       }
 
-      circle_clipping(
-        &cell_list, num_corners, cell_ordering, lat_circles, num_lat_circles);
+      circle_clipping(&cell_list, num_corners, lat_circles, num_lat_circles);
 
-      generate_overlap_cell(&cell_list, overlap_buffer + n);
+      generate_cell(&cell_list, overlap_buffer + n);
     }
   }
 
@@ -1855,8 +1769,8 @@ static inline enum yac_edge_type circle2edge_type(enum yac_circle_type type) {
   }
 }
 
-static void generate_overlap_cell(struct point_list * list,
-                                  struct grid_cell * cell) {
+static void generate_cell(struct point_list * list,
+                          struct grid_cell * cell) {
 
   if (list->start == NULL) {
 
@@ -1898,4 +1812,3 @@ static void generate_overlap_cell(struct point_list * list,
     curr = curr->next;
   }
 }
-
