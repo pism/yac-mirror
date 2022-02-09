@@ -196,7 +196,9 @@ void yac_compute_concave_overlap_info (size_t N,
 
   struct grid_cell target_partial_cell =
     {.coordinates_xyz = (double[3][3]){{-1}},
-     .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE_EDGE},
+     .edge_type       = (enum yac_edge_type[3]){GREAT_CIRCLE_EDGE,
+                                                GREAT_CIRCLE_EDGE,
+                                                GREAT_CIRCLE_EDGE},
      .num_corners     = 3};
 
   /* Do the clipping and get the cell for the overlapping area */
@@ -363,12 +365,12 @@ static int compare_circle_types(void const * a, void const * b) {
   YAC_ASSERT(
     ((circle_a->type == GREAT_CIRCLE) ||
      (circle_a->type == LON_CIRCLE) ||
-     (circle_a->type == LAT_CIRCLE) ||
-     (circle_a->type == POINT)) &&
+     (circle_a->type == LAT_CIRCLE)/* ||
+     (circle_a->type == POINT)*/) &&
     ((circle_b->type == GREAT_CIRCLE) ||
      (circle_b->type == LON_CIRCLE) ||
-     (circle_b->type == LAT_CIRCLE) ||
-     (circle_b->type == POINT)),
+     (circle_b->type == LAT_CIRCLE)/* ||
+     (circle_b->type == POINT)*/),
     "ERROR(compare_circle_types): invalid circle type")
 
   // put lat circles to the end
@@ -399,11 +401,11 @@ static int compare_circle_types(void const * a, void const * b) {
           ret = (circle_a->data.lat.z > circle_b->data.lat.z) -
                 (circle_a->data.lat.z < circle_b->data.lat.z);
         break;
-      case (POINT):
-        for (int i = 0; !ret && (i < 3); ++i)
-          ret = (circle_a->data.p.vec[i] > circle_b->data.p.vec[i]) -
-                (circle_a->data.p.vec[i] < circle_b->data.p.vec[i]);
-        break;
+      // case (POINT):
+        // for (int i = 0; !ret && (i < 3); ++i)
+          // ret = (circle_a->data.p.vec[i] > circle_b->data.p.vec[i]) -
+                // (circle_a->data.p.vec[i] < circle_b->data.p.vec[i]);
+        // break;
     }
   }
 
@@ -497,8 +499,8 @@ static int point_is_inside_circle(
   YAC_ASSERT(
     (circle->type == GREAT_CIRCLE) ||
     (circle->type == LON_CIRCLE) ||
-    (circle->type == LAT_CIRCLE) ||
-    (circle->type == POINT),
+    (circle->type == LAT_CIRCLE)/* ||
+    (circle->type == POINT)*/,
     "ERROR(point_is_in_circle): invalid circle type")
 
   switch (circle->type) {
@@ -524,8 +526,8 @@ static int point_is_inside_circle(
       if (fabs(diff_z) < yac_angle_tol * 1e-3) return 2;
       else return (diff_z < 0.0) ^ circle->data.lat.north_is_out;
     }
-    case (POINT):
-      return points_are_identically(point, circle->data.p.vec)?2:0;
+    // case (POINT):
+      // return points_are_identically(point, circle->data.p.vec)?2:0;
   }
 }
 
@@ -1165,18 +1167,6 @@ void yac_cell_clipping (size_t N,
     generate_point_list(
       &target_list, target_cell, target_ordering, circle_buffer);
 
-  // if there is no target cell (e.g. if all edges of target cell have a length
-  // of zero)
-  if (nct == 0) {
-    free(circle_buffer);
-    free_point_list(&target_list);
-    for (size_t i = 0; i < N; ++i) overlap_buffer[i].num_corners = 0;
-    return;
-  }
-
-  struct point_list_element * prev_tgt_point = target_list.start;
-  struct point_list_element * curr_tgt_point = target_list.start->next;
-
   struct point_list source_list, temp_list;
   init_point_list(&temp_list);
   init_point_list(&source_list);
@@ -1617,11 +1607,6 @@ static size_t remove_zero_length_edges(struct point_list * list) {
 
   struct point_list_element * curr = list->start;
   struct point_list_element * start = list->start;
-
-  if ((curr == NULL) || (curr->next == curr)) {
-    reset_point_list(list);
-    return 0;
-  }
 
   do {
 

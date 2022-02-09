@@ -645,6 +645,13 @@ int main (void) {
          GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
          LAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 5)}, 1);
 
+  // empty great circle cell
+  test_lat_clipping(
+    generate_cell_deg(
+       (double[]){0,0,0},
+       (double[]){-5,0,5}, gc_edges, 3),
+    (double[2]){2.5, -2.5}, NULL, 0);
+
   return TEST_EXIT_CODE;
 }
 
@@ -694,7 +701,6 @@ static void test_lat_clipping(struct grid_cell cell,
   double rad_lat_bounds[2] =
     {deg_lat_bounds[0] * YAC_RAD, deg_lat_bounds[1] * YAC_RAD};
 
-  int order, start;
   double mem_dummy_[128][3];
   enum yac_edge_type edge_dummy[128];
   struct grid_cell overlap_cell,
@@ -705,36 +711,46 @@ static void test_lat_clipping(struct grid_cell cell,
 
   yac_init_grid_cell(&overlap_cell);
 
-  for (order = -1; order <= 1; order += 2) {
-    for (start = 0; start < (int)(cell.num_corners); ++start) {
-      for (int i = 0; i < ((int)(cell.num_corners)); ++i) {
-        int j = (((int)(cell.num_corners))+start+i*order)%
-                ((int)(cell.num_corners));
-        test_cell.coordinates_xyz[i][0] = cell.coordinates_xyz[j][0];
-        test_cell.coordinates_xyz[i][1] = cell.coordinates_xyz[j][1];
-        test_cell.coordinates_xyz[i][2] = cell.coordinates_xyz[j][2];
-        j = (((int)(cell.num_corners)) + j - (order < 0))%
-            ((int)(cell.num_corners));
-        test_cell.edge_type[i] = cell.edge_type[j];
-      }
+  for (int pole = 0; pole < 2; ++pole) {
+    for (int order = -1; order <= 1; order += 2) {
+      for (int start = 0; start < (int)(cell.num_corners); ++start) {
+        for (int i = 0; i < ((int)(cell.num_corners)); ++i) {
+          int j = (((int)(cell.num_corners))+start+i*order)%
+                  ((int)(cell.num_corners));
+          test_cell.coordinates_xyz[i][0] = cell.coordinates_xyz[j][0];
+          test_cell.coordinates_xyz[i][1] = cell.coordinates_xyz[j][1];
+          test_cell.coordinates_xyz[i][2] = cell.coordinates_xyz[j][2];
+          j = (((int)(cell.num_corners)) + j - (order < 0))%
+              ((int)(cell.num_corners));
+          test_cell.edge_type[i] = cell.edge_type[j];
+        }
 
-      for (int k = 0; k <= 1; ++k) {
-        double test_rad_lat_bounds[2] = {
-          rad_lat_bounds[k], rad_lat_bounds[k^1]};
-        yac_cell_lat_clipping(
-          1, &test_cell,test_rad_lat_bounds, &overlap_cell);
-        if (num_ref_cells == 0) {
-          if (overlap_cell.num_corners != 0)
-            PUT_ERR("ERROR: wrong clipping cell\n");
-        } else {
-          int match = 0;
-          for (int i = 0; i < (int)num_ref_cells; ++i)
-            match |= !compare_cells(overlap_cell, ref_cells[i]);
-          if (!match)
-            PUT_ERR("ERROR: wrong clipping cell\n");
+        for (int k = 0; k <= 1; ++k) {
+          double test_rad_lat_bounds[2] = {
+            rad_lat_bounds[k], rad_lat_bounds[k^1]};
+          yac_cell_lat_clipping(
+            1, &test_cell,test_rad_lat_bounds, &overlap_cell);
+          if (num_ref_cells == 0) {
+            if (overlap_cell.num_corners != 0)
+              PUT_ERR("ERROR: wrong clipping cell\n");
+          } else {
+            int match = 0;
+            for (int i = 0; i < (int)num_ref_cells; ++i)
+              match |= !compare_cells(overlap_cell, ref_cells[i]);
+            if (!match)
+              PUT_ERR("ERROR: wrong clipping cell\n");
+          }
         }
       }
     }
+
+    // switch to the other pole
+    for (int i = 0; i < (int)(cell.num_corners); ++i)
+      cell.coordinates_xyz[i][2] *= -1.0;
+    rad_lat_bounds[0] *= -1.0, rad_lat_bounds[1] *= -1.0;
+    for (unsigned i = 0; i < num_ref_cells; ++i)
+      for (int j = 0; j < (int)(ref_cells[i].num_corners); ++j)
+        ref_cells[i].coordinates_xyz[j][2] *= -1.0;
   }
 
   yac_free_grid_cell(&cell);

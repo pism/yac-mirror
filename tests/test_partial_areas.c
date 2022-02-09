@@ -1122,9 +1122,12 @@ int main (void) {
     SourceCell[4] =
       generate_cell_deg((double[]){-1.0,  0.0, 0.0, -1.0},
                         (double[]){-1.0, -1.0, 1.0,  1.0}, latlon_edges, 4);
+    SourceCell[5] =
+      generate_cell_deg((double[]){1.0, 2.0, 2.0, 1.0},
+                        (double[]){1.0, 1.0, 2.0, 2.0}, latlon_edges, 4);
 
-    double ref_barycenter[5][3];
-    double ref_area[5];
+    double ref_barycenter[6][3];
+    double ref_area[6];
     tri_barycenter(TargetCell, ref_barycenter[0]);
     tri_barycenter(SourceCell[1], ref_barycenter[1]);
     tri_barycenter(TargetCell, ref_barycenter[2]);
@@ -1162,6 +1165,64 @@ int main (void) {
         temp_barycenter[0], temp_barycenter[1], temp_barycenter[2],
         ref_barycenter[4]);
     }
+    ref_barycenter[5][0] = 0.0;
+    ref_barycenter[5][1] = 0.0;
+    ref_barycenter[5][2] = 0.0;
+
+    ref_area[0] = yac_huiliers_area(TargetCell);
+    ref_area[1] = yac_huiliers_area(SourceCell[1]);
+    ref_area[2] = yac_huiliers_area(TargetCell);
+    ref_area[3] = yac_huiliers_area(TargetCell) * 0.25;
+    ref_area[4] = yac_huiliers_area(TargetCell) * 0.75;
+    ref_area[5] = 0.0;
+
+    double overlap_areas[6];
+    double overlap_barycenters[6][3];
+    double target_cell_center[6];
+    LLtoXYZ_deg(-0.2, 0.2, target_cell_center);
+    yac_compute_concave_overlap_info(
+      6, SourceCell, TargetCell, target_cell_center,
+      overlap_areas, &overlap_barycenters[0]);
+
+    for (int i = 0; i < 6; ++i) {
+      if (compare_area(ref_area[i], overlap_areas[i]))
+        PUT_ERR("test 20.) error in yac_compute_concave_overlap_info");
+      if ((ref_area[i] > YAC_AREA_TOL) &&
+          (get_vector_angle(ref_barycenter[i], overlap_barycenters[i]) > 1e-6))
+        PUT_ERR("test 20.) error in yac_compute_concave_overlap_info");
+    }
+
+    for (size_t n = 0; n < 6; ++n) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 21.) ----------- \n");
+#endif
+  { // test the area returned by yac_compute_concave_overlap for a
+    // triangle target cell
+    TargetCell =
+      generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+                        (double[]){-0.5, 0.5,  0.5}, gc_edges, 3);
+
+    SourceCell[0] =
+      generate_cell_deg((double[]){-0.6, 0.7, -0.6},
+                        (double[]){-0.7, 0.6,  0.6}, gc_edges, 3);
+    SourceCell[1] =
+      generate_cell_deg((double[]){-0.4, 0.3, -0.4},
+                        (double[]){-0.3, 0.4,  0.4}, gc_edges, 3);
+    SourceCell[2] =
+      generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+                        (double[]){-0.5, 0.5,  0.5}, gc_edges, 3);
+    SourceCell[3] =
+      generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
+                        (double[]){0.0, 0.0, 1.0, 1.0}, latlon_edges, 4);
+    SourceCell[4] =
+      generate_cell_deg((double[]){-1.0,  0.0, 0.0, -1.0},
+                        (double[]){-1.0, -1.0, 1.0,  1.0}, latlon_edges, 4);
+
+    double ref_area[5];
+
     ref_area[0] = yac_huiliers_area(TargetCell);
     ref_area[1] = yac_huiliers_area(SourceCell[1]);
     ref_area[2] = yac_huiliers_area(TargetCell);
@@ -1169,19 +1230,62 @@ int main (void) {
     ref_area[4] = yac_huiliers_area(TargetCell) * 0.75;
 
     double overlap_areas[5];
-    double overlap_barycenters[5][3];
     double target_cell_center[5];
-    LLtoXYZ(-0.2, 0.2, target_cell_center);
-    yac_compute_concave_overlap_info(
-      5, SourceCell, TargetCell, target_cell_center,
-      overlap_areas, &overlap_barycenters[0]);
+    LLtoXYZ_deg(-0.2, 0.2, target_cell_center);
+    yac_compute_concave_overlap_areas(
+      5, SourceCell, TargetCell, target_cell_center, overlap_areas);
 
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 5; ++i)
       if (compare_area(ref_area[i], overlap_areas[i]))
-        PUT_ERR("test 20.) error in yac_compute_concave_overlap_info");
-      if(get_vector_angle(ref_barycenter[i], overlap_barycenters[i]) > 1e-6)
-        PUT_ERR("test 20.) error in yac_compute_concave_overlap_info");
-    }
+        PUT_ERR("test 21.) error in yac_compute_concave_overlap");
+
+    for (size_t n = 0; n < 5; ++n) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 22.) ----------- \n");
+#endif
+  { // test the area returned by yac_compute_concave_overlap for a
+    // triangle target cell (one vertex is duplicated to simulate a
+    // degenerated cell)
+    TargetCell =
+      generate_cell_deg((double[]){-0.5, 0.5, -0.5, -0.5},
+                        (double[]){-0.5, 0.5,  0.5,  0.5}, gc_edges, 4);
+
+    SourceCell[0] =
+      generate_cell_deg((double[]){-0.6, 0.7, -0.6},
+                        (double[]){-0.7, 0.6,  0.6}, gc_edges, 3);
+    SourceCell[1] =
+      generate_cell_deg((double[]){-0.4, 0.3, -0.4},
+                        (double[]){-0.3, 0.4,  0.4}, gc_edges, 3);
+    SourceCell[2] =
+      generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+                        (double[]){-0.5, 0.5,  0.5}, gc_edges, 3);
+    SourceCell[3] =
+      generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
+                        (double[]){0.0, 0.0, 1.0, 1.0}, latlon_edges, 4);
+    SourceCell[4] =
+      generate_cell_deg((double[]){-1.0,  0.0, 0.0, -1.0},
+                        (double[]){-1.0, -1.0, 1.0,  1.0}, latlon_edges, 4);
+
+    double ref_area[5];
+
+    ref_area[0] = yac_huiliers_area(TargetCell);
+    ref_area[1] = yac_huiliers_area(SourceCell[1]);
+    ref_area[2] = yac_huiliers_area(TargetCell);
+    ref_area[3] = yac_huiliers_area(TargetCell) * 0.25;
+    ref_area[4] = yac_huiliers_area(TargetCell) * 0.75;
+
+    double overlap_areas[5];
+    double target_cell_center[5];
+    LLtoXYZ_deg(-0.2, 0.2, target_cell_center);
+    yac_compute_concave_overlap_areas(
+      5, SourceCell, TargetCell, target_cell_center, overlap_areas);
+
+    for (int i = 0; i < 5; ++i)
+      if (compare_area(ref_area[i], overlap_areas[i]))
+        PUT_ERR("test 22.) error in yac_compute_concave_overlap");
 
     for (size_t n = 0; n < 5; ++n) yac_free_grid_cell(SourceCell + n);
     yac_free_grid_cell(&TargetCell);

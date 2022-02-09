@@ -44,6 +44,7 @@
 #include "tests.h"
 #include "clipping.h"
 #include "geometry.h"
+#include "area.h"
 #include "test_common.h"
 
 //#define VERBOSE
@@ -69,10 +70,10 @@ int main (void) {
            32.0 (lat)   32.0 (lat)
                   x--------x
                  /          \
-                /    10.5    \  
-               /     31.0     \  
+                /    10.5    \
+               /     31.0     \
    9.5 (lon)  /       x        \   11.5
-  30.0 (lat) x                  x  30.0 
+  30.0 (lat) x                  x  30.0
 
 
    with
@@ -180,6 +181,71 @@ int main (void) {
 
     yac_free_grid_cell(&Triangle);
     yac_free_grid_cell(&Square);
+  }
+
+  {
+    /* set the test cells (the target node is one of the corners of the
+                           concave polygon; the center of both shapes
+                           is the north pole)
+
+
+                   +------+
+                   |      |
+                   |  /\  |
+                   | /  \ |
+                   +/    \+
+
+   with
+
+                   +------+
+                   |      |
+                   |      |
+                   |      |
+                   +------+
+
+    */
+
+    struct grid_cell Pentagon =
+      generate_cell_deg((double[]){0,0,90,180,270},
+                        (double[]){90,88,88,88,88},
+                        gc_edges, 5);
+
+    struct grid_cell Square =
+      generate_cell_deg((double[]){0,90,180,270},
+                        (double[]){89,89,89,89},
+                        gc_edges, 4);
+
+    double target_node_xyz[3];
+    LLtoXYZ_deg(0, 90, target_node_xyz);
+
+    size_t N = 1;
+
+    // the reference solution for the area
+    {
+
+      struct grid_cell Triangle =
+        generate_cell_deg((double[]){0,0,90},
+                          (double[]){90,89,89},
+                          gc_edges, 3);
+
+      ref_area = yac_huiliers_area(Square) -
+                 yac_huiliers_area(Triangle);
+
+      yac_free_grid_cell(&Triangle);
+    }
+
+    yac_compute_concave_overlap_areas (
+      N, &Pentagon, Square, target_node_xyz, &area );
+    if ( fabs(ref_area-area) > area_tolerance )
+      PUT_ERR("error compute_concave_osverlap_areas, area difference is too large.\n");
+
+    yac_compute_concave_overlap_areas (
+      N, &Square, Pentagon, target_node_xyz, &area );
+    if ( fabs(ref_area-area) > area_tolerance )
+      PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
+
+    yac_free_grid_cell(&Square);
+    yac_free_grid_cell(&Pentagon);
   }
 
   return TEST_EXIT_CODE;
