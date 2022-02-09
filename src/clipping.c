@@ -763,61 +763,41 @@ static void circle_clipping(
 
                 } else {
 
-                  // compute the angle between the cell start edge vertex and
-                  // the two intersection points
-                  struct sin_cos_angle angle_a =
-                    get_vector_angle_2(cell_edge_coords[0], intersection[0]);
-                  struct sin_cos_angle angle_b =
-                    get_vector_angle_2(cell_edge_coords[0], intersection[1]);
-                  int compare_angles_ret_value = compare_angles(angle_a, angle_b);
+                  // if the first intersection point is further away from the
+                  // cell start edge vertex than the second one ->
+                  // switch them
+                  if (sq_len_diff_vec(cell_edge_coords[0], intersection[0]) >
+                      sq_len_diff_vec(cell_edge_coords[0], intersection[1])) {
 
-                  // if the two angles are identical, we assume that both points
-                  // are more or less identical to each other
-                  if (compare_angles_ret_value == 0) {
-
-                    num_edge_intersections = 1;
-
-                  } else {
-
-                    // if the first intersection point is further away from the
-                    // cell start edge vertex than the second one ->
-                    // switch them
-                    if (compare_angles_ret_value > 0) {
-
-                      double temp_intersection[3];
-                      temp_intersection[0] = intersection[1][0];
-                      temp_intersection[1] = intersection[1][1];
-                      temp_intersection[2] = intersection[1][2];
-                      intersection[1][0] = intersection[0][0];
-                      intersection[1][1] = intersection[0][1];
-                      intersection[1][2] = intersection[0][2];
-                      intersection[0][0] = temp_intersection[0];
-                      intersection[0][1] = temp_intersection[1];
-                      intersection[0][2] = temp_intersection[2];
-                    }
-
-                    num_edge_intersections = 2;
+                    double temp_intersection[3];
+                    temp_intersection[0] = intersection[1][0];
+                    temp_intersection[1] = intersection[1][1];
+                    temp_intersection[2] = intersection[1][2];
+                    intersection[1][0] = intersection[0][0];
+                    intersection[1][1] = intersection[0][1];
+                    intersection[1][2] = intersection[0][2];
+                    intersection[0][0] = temp_intersection[0];
+                    intersection[0][1] = temp_intersection[1];
+                    intersection[0][2] = temp_intersection[2];
                   }
+
+                  num_edge_intersections = 2;
                 }
 
-              // one of the two cell edge vertices is on the clipping edge
+              // one of the two cell edge vertices is on the clipping circle
               // => one of the two intersection points must be more or less
               //    identical to a vertex of the cell edge
               } else {
 
                 double * cell_edge_coord = cell_edge_coords[end_is_inside == 2];
-
-                struct sin_cos_angle angles[2] =
-                  {get_vector_angle_2(cell_edge_coord, intersection[0]),
-                  get_vector_angle_2(cell_edge_coord, intersection[1])};
-                int compare_angles_ret_value[2] =
-                  {compare_angles(angles[0], SIN_COS_TOL),
-                  compare_angles(angles[1], SIN_COS_TOL)};
+                double distances[2] = {
+                  sq_len_diff_vec(cell_edge_coord, intersection[0]),
+                  sq_len_diff_vec(cell_edge_coord, intersection[1])};
 
                 // if both intersection points are nearly identical to the cell
                 // edge vertex
-                if ((compare_angles_ret_value[0] <= 0) &&
-                    (compare_angles_ret_value[1] <= 0)) {
+                if ((distances[0] < yac_sq_angle_tol) &&
+                    (distances[1] < yac_sq_angle_tol)) {
 
                   num_edge_intersections = 0;
 
@@ -825,8 +805,8 @@ static void circle_clipping(
 
                   num_edge_intersections = 1;
 
-                  // if the second intersection points is closer than the first
-                  if (compare_angles(angles[0], angles[1]) < 0) {
+                  // if the fist intersection points is closer than the second
+                  if (distances[0] < distances[1]) {
                     intersection[0][0] = intersection[1][0];
                     intersection[0][1] = intersection[1][1];
                     intersection[0][2] = intersection[1][2];
