@@ -3,6 +3,8 @@ workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
       when: always
+    - if: '$CI_COMMIT_BRANCH == "to_be_checked"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
     - when: never
