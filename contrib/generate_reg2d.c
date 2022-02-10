@@ -39,8 +39,7 @@
 void generate_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs) {
 
   int flag = num_points[0] > num_points[1];
-  float ratio = (flag)?((float)(num_points[0]) / (float)(num_points[1])) :
-                ((float)(num_points[1]) / (float)(num_points[1]));
+  float ratio = (float)(num_points[flag^1]) / (float)(num_points[flag]);
 
   int prev_num_procs[2];
 
