@@ -1042,7 +1042,7 @@ int main(void) {
                   yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 
                 if (with_mask && !is_tgt) {
-                  int * mask = malloc(grid_data.num_vertices * sizeof(*mask));
+                  int * mask = xmalloc(grid_data.num_vertices * sizeof(*mask));
                   for (int i = 0; i < grid_data.num_vertices; ++i)
                     mask[i] =
                       src_cell_mask[src_reorder[order_x][order_y][i]];
@@ -1289,7 +1289,7 @@ int main(void) {
         yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 
       if (with_mask && !is_tgt) {
-        int * mask = malloc(grid_data.num_vertices * sizeof(*mask));
+        int * mask = xmalloc(grid_data.num_vertices * sizeof(*mask));
         for (int i = 0; i < grid_data.num_vertices; ++i)
           mask[i] = src_cell_mask[i];
         yac_basic_grid_add_mask_nocpy(grid, CORNER, mask);

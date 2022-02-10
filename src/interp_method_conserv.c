@@ -256,7 +256,7 @@ static int compute_1st_order_weights(
 
   if (partial_coverage) {
     for (size_t i = 0; i < num_valid_weights; ++i) weights[i] *= norm_factor;
-    return num_valid_weights > 0;
+    return 1;
   } else {
     double tgt_cell_area_diff = tgt_cell_area;
     double area_tol = tgt_cell_area * AREA_TOL_FACTOR;
@@ -716,19 +716,22 @@ static void compute_super_cells(
       }
     }
 
-    double norm_factor;
     double curr_tgt_cell_area = yac_huiliers_area(tgt_grid_cell);
-    if ((new_num_super_cells - j) > 0) {
+
+    // if there was an overlap
+    if (new_num_super_cells != j) {
+
+      double norm_factor;
       if (normalisation == CONSERV_DESTAREA) {
         norm_factor = 1.0 / curr_tgt_cell_area;
       } else {
         norm_factor = 1.0 / curr_tgt_cell_coverage;
       }
+      // compute normalised area
+      for (; j < new_num_super_cells; ++j)
+        super_cells[j].norm_area = super_cells[j].area * norm_factor;
     }
 
-    // compute normalised area
-    for (; j < new_num_super_cells; ++j)
-      super_cells[j].norm_area = super_cells[j].area * norm_factor;
 
     // for target cell that do not overlap with any source cell
     while ((tgt_idx < count) && (tgt_points[tgt_idx] < curr_tgt_cell))

@@ -1024,7 +1024,7 @@ static void circle_clipping(
             if (start_is_inside == 2) {
               // if the end cell edge vertex in on the outside
               if (end_is_inside == 0) {
-                cell_edge_start->edge_circle = cell_edge_circle;
+                // cell_edge_start->edge_circle = cell_edge_circle;
                 intersect_point->edge_circle = clipping_circle;
               } else {
                 cell_edge_start->edge_circle = clipping_circle;
@@ -1037,7 +1037,7 @@ static void circle_clipping(
                 cell_edge_start->edge_circle = clipping_circle;
                 intersect_point->edge_circle = cell_edge_circle;
               } else {
-                cell_edge_start->edge_circle = cell_edge_circle;
+                // cell_edge_start->edge_circle = cell_edge_circle;
                 intersect_point->edge_circle = clipping_circle;
               }
             }

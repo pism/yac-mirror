@@ -79,21 +79,18 @@ int main(void) {
 
 static void write_dummy_grid_file(char * file_name) {
 
-  int ncid, status;
+  int ncid;
 
   // create file
-  status = nc_create(file_name, NC_CLOBBER, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_create(file_name, NC_CLOBBER, &ncid));
 
   int dim_ncells_id;
   int dim_nv_id;
   int dim_ids[2];
 
   // define dimensions
-  status = nc_def_dim(ncid, "ncells", 8, &dim_ncells_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "nv", 9, &dim_nv_id);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_def_dim(ncid, "ncells", 8, &dim_ncells_id));
+  handle_error(nc_def_dim(ncid, "nv", 9, &dim_nv_id));
 
   dim_ids[0] = dim_ncells_id;
   dim_ids[1] = dim_nv_id;
@@ -101,17 +98,17 @@ static void write_dummy_grid_file(char * file_name) {
   int var_lon_id, var_lon_v_id, var_lat_id, var_lat_v_id;
 
   // define grid arrays
-  status = nc_def_var(ncid, "lon", NC_DOUBLE, 1, &dim_ncells_id, &var_lon_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "lon_vertices", NC_DOUBLE, 2, dim_ids, &var_lon_v_id);
-  status = nc_def_var(ncid, "lat", NC_DOUBLE, 1, &dim_ncells_id, &var_lat_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "lat_vertices", NC_DOUBLE, 2, dim_ids, &var_lat_v_id);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(
+    nc_def_var(ncid, "lon", NC_DOUBLE, 1, &dim_ncells_id, &var_lon_id));
+  handle_error(
+    nc_def_var(ncid, "lon_vertices", NC_DOUBLE, 2, dim_ids, &var_lon_v_id));
+  handle_error(
+    nc_def_var(ncid, "lat", NC_DOUBLE, 1, &dim_ncells_id, &var_lat_id));
+  handle_error(
+    nc_def_var(ncid, "lat_vertices", NC_DOUBLE, 2, dim_ids, &var_lat_v_id));
 
   // end definition
-  status = nc_enddef(ncid);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_enddef(ncid));
 
   // write grid data
 
@@ -134,17 +131,12 @@ static void write_dummy_grid_file(char * file_name) {
                               1,1,2,3,3,2,2,2,2,
                               0,1,1,1,1,1,1,1,1};
 
-  status = nc_put_var_double(ncid, var_lon_id, lon);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_double(ncid, var_lon_v_id, lon_vertices);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_double(ncid, var_lat_id, lat);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_double(ncid, var_lat_v_id, lat_vertices);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_put_var_double(ncid, var_lon_id, lon));
+  handle_error(nc_put_var_double(ncid, var_lon_v_id, lon_vertices));
+  handle_error(nc_put_var_double(ncid, var_lat_id, lat));
+  handle_error(nc_put_var_double(ncid, var_lat_v_id, lat_vertices));
 
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_close(ncid));
 }
 
 static void check_grid(struct basic_grid_data grid) {

@@ -553,7 +553,7 @@ int main (void) {
         yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
       coordinate_pointer cell_middle_points =
-        malloc(grid_data.num_cells * sizeof(*cell_middle_points));
+        xmalloc(grid_data.num_cells * sizeof(*cell_middle_points));
       for (size_t i = 0; i < grid_data.num_cells; ++i) {
         for (size_t j = 0; j < 3; ++j) cell_middle_points[i][j] = 0.0;
         for (size_t j = 0; j < grid_data.num_vertices_per_cell[i]; ++j)

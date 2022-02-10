@@ -1020,7 +1020,7 @@ static void point_search_NN(
           dot_stack[curr_tree_depth] = dot;
           node_stack[curr_tree_depth] = node;
           flags[curr_tree_depth] = 0;
-          skip_U = 0;
+          // skip_U = 0;
           skip_T = 0;
           continue;
         }
@@ -1055,7 +1055,7 @@ static void point_search_NN(
            node_stack[curr_tree_depth] = node;
            flags[curr_tree_depth] = 0;
            skip_U = 0;
-           skip_T = 0;
+           // skip_T = 0;
            continue;
         }
       }
@@ -1498,7 +1498,7 @@ static void point_search_NNN(
           dot_stack[curr_tree_depth] = dot;
           node_stack[curr_tree_depth] = node;
           flags[curr_tree_depth] = 0;
-          skip_U = 0;
+          // skip_U = 0;
           skip_T = 0;
           continue;
         }
@@ -1530,7 +1530,7 @@ static void point_search_NNN(
           node_stack[curr_tree_depth] = node;
           flags[curr_tree_depth] = 0;
           skip_U = 0;
-          skip_T = 0;
+          // skip_T = 0;
           continue;
         }
       }
@@ -1560,6 +1560,8 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       size_t * local_point_ids_array_size,
                                       size_t * num_local_point_ids) {
 
+  if (num_points == 0) return;
+
   if (cos_angles != NULL)
     ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size, num_points * n);
 
@@ -1579,7 +1581,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                         total_num_local_points);
 
       for (size_t i = num_points - 1, offset = total_num_local_points - 1;
-           i < num_points; i--) {
+           i != (size_t)-1; i--) {
 
         for (size_t j = 0; j < num_local_point_ids[i]; ++j, --offset)
           (*cos_angles)[offset] = (*cos_angles)[i];

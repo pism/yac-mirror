@@ -1261,8 +1261,10 @@ static void source_main(MPI_Comm global_comm,
       yac_dist_grid_pair_delete(grid_pair);
       yac_basic_grid_delete(grid);
 
-      if (my_source_rank == 0) unlink(file_name);
-      if (my_source_rank == 0) unlink(file_name_2);
+      if (my_source_rank == 0) {
+        unlink(file_name);
+        unlink(file_name_2);
+      }
     }
   }
 
@@ -1468,8 +1470,10 @@ static void source_main(MPI_Comm global_comm,
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grid);
 
-    if (my_source_rank == 0) unlink(file_name);
-    if (my_source_rank == 0) unlink(file_name_2);
+    if (my_source_rank == 0) {
+      unlink(file_name);
+      unlink(file_name_2);
+    }
   }
 }
 

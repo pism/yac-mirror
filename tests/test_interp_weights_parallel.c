@@ -120,13 +120,6 @@ int main(void) {
     //   of the target points
     int is_src = comm_rank < 3;
 
-    if (comm_size != 5) {
-      PUT_ERR("This test requires 5 processes\n");
-      xt_finalize();
-      MPI_Finalize();
-      return TEST_EXIT_CODE;
-    }
-
     int const src_proc_count = 3;
     int const tgt_proc_count = 2;
     size_t const global_size =

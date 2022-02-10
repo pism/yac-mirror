@@ -1744,18 +1744,9 @@ static void generate_derivative_data(
   for (size_t i = 0; i < num_vertices; ++i)
     memcpy(coords[i], vertex_data[i].coordinate_xyz, sizeof(*coords));
   for (size_t i = 0; i < num_edges; ++i)
-    memcpy(coords[i + num_vertices], edge_data[i].middle_d_data.coordinate_xyz,
-           sizeof(*coords));
-
-  // get coordinates of all unique vertices for the computation of
-  // the derivative data
-  for (size_t i = 0; i < num_vertices; ++i)
-    memcpy(coords[i], vertex_data[i].coordinate_xyz,
-           sizeof(*coords));
-  for (size_t i = 0; i < num_edges; ++i)
-    memcpy(coords[i + num_vertices],
-           edge_data[i].middle_d_data.coordinate_xyz,
-           sizeof(*coords));
+    memcpy(
+      coords[i + num_vertices], edge_data[i].middle_d_data.coordinate_xyz,
+      sizeof(*coords));
 
   size_t num_gauss_nnn_patches;
   double (*bnd_triangles)[3][3];

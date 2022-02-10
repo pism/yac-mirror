@@ -97,7 +97,7 @@ int main () {
     long fsize = ftell(f);
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
 
-    char *string = malloc(fsize + 1);
+    char *string = xmalloc(fsize + 1);
     size_t dummy = fread(string, 1, fsize, f);
     UNUSED(dummy);
     fclose(f);
@@ -110,7 +110,7 @@ int main () {
     long fsize = ftell(f);
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
 
-    char *string = malloc(fsize + 1);
+    char *string = xmalloc(fsize + 1);
     size_t dummy = fread(string, 1, fsize, f);
     UNUSED(dummy);
     fclose(f);

@@ -275,7 +275,7 @@ static inline size_t get_edge_reference_vertex(
   size_t * edge_vertices = &(grid->edge_to_vertex[edge_idx][0]);
   // get the edge corner with the smallest global id
   return edge_vertices[
-          vertex_ids[edge_vertices[0]] > vertex_ids[edge_vertices[1]]];
+          (vertex_ids[edge_vertices[0]] > vertex_ids[edge_vertices[1]])?1:0];
 }
 
 // determines the core mask for the edges in the distributed grid
@@ -744,7 +744,8 @@ static void generate_dist_grid_remote_point_infos(
                                dist_grid->vertex_ids[vertex_idxes[1]]};
       edge_reorder[j] = i;
       ++j;
-      coord_indices[offset] = vertex_idxes[vertex_ids[0] > vertex_ids[1]];
+      coord_indices[offset] =
+        vertex_idxes[(vertex_ids[0] > vertex_ids[1])?1:0];
       cve_reorder[offset] = offset;
       ++offset;
     }

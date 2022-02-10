@@ -294,19 +294,22 @@ static void write_test_grid_file(char const * file_name) {
                           &var_clat_id));
   handle_error(nc_def_var(ncid, "cell_sea_land_mask", NC_INT, 1, &dim_cell_id,
                           &var_mask_id));
-  int dim_ids[2];
-  dim_ids[0] = dim_nv_id, dim_ids[1] = dim_cell_id;
-  handle_error(nc_def_var(ncid, "vertex_of_cell", NC_INT, 2, dim_ids,
-                          &var_c2v_id));
-  dim_ids[0] = dim_nv_id, dim_ids[1] = dim_cell_id;
-  handle_error(nc_def_var(ncid, "edge_of_cell", NC_INT, 2, dim_ids,
-                          &var_c2e_id));
-  dim_ids[0] = dim_ne_id, dim_ids[1] = dim_vertex_id;
-  handle_error(nc_def_var(ncid, "cells_of_vertex", NC_INT, 2, dim_ids,
-                          &var_v2c_id));
-  dim_ids[0] = dim_nc_id, dim_ids[1] = dim_edge_id;
-  handle_error(nc_def_var(ncid, "edge_vertices", NC_INT, 2, dim_ids,
-                          &var_v2e_id));
+  handle_error(
+    nc_def_var(
+      ncid, "vertex_of_cell", NC_INT, 2, (int[]){dim_nv_id, dim_cell_id},
+      &var_c2v_id));
+  handle_error(
+    nc_def_var(
+      ncid, "edge_of_cell", NC_INT, 2, (int[]){dim_nv_id, dim_cell_id},
+      &var_c2e_id));
+  handle_error(
+    nc_def_var(
+      ncid, "cells_of_vertex", NC_INT, 2, (int[]){dim_ne_id, dim_vertex_id},
+      &var_v2c_id));
+  handle_error(
+    nc_def_var(
+      ncid, "edge_vertices", NC_INT, 2, (int[]){dim_nc_id, dim_edge_id},
+      &var_v2e_id));
 
   // end definition
   handle_error(nc_enddef(ncid));

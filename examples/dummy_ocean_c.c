@@ -272,21 +272,25 @@ int main () {
 
     // Ice thickness, concentration, T1 and T2
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 140.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 140.2;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 140.3;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 140.4;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[4*nbr_cells+i] = 140.5;
+    for ( i = 0; i < nbr_cells; ++i ) {
+      buffer[0*nbr_cells+i] = 140.1;
+      buffer[1*nbr_cells+i] = 140.2;
+      buffer[2*nbr_cells+i] = 140.3;
+      buffer[3*nbr_cells+i] = 140.4;
+      buffer[4*nbr_cells+i] = 140.5;
+    }
     point_set_data[0] = buffer;
 
     yac_cput ( field_id[9], 5, collection_data, &info, &ierror );
-    if ( info > 0 ) {
-      if ( info > 0 ) printf ( "ocean CPL ice 1 %f \n", buffer[0*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 2 %f \n", buffer[1*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 3 %f \n", buffer[2*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 4 %f \n", buffer[3*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 5 %f \n", buffer[4*nbr_cells+0]);
-    }
+    if ( info > 0 )
+      printf (
+        "ocean CPL ice 1 %f \n"
+        "ocean CPL ice 2 %f \n"
+        "ocean CPL ice 3 %f \n"
+        "ocean CPL ice 4 %f \n"
+        "ocean CPL ice 5 %f \n",
+        buffer[0*nbr_cells+0], buffer[1*nbr_cells+0], buffer[2*nbr_cells+0],
+        buffer[3*nbr_cells+0], buffer[4*nbr_cells+0]);
   }
 
   // Receive fields from atmosphere

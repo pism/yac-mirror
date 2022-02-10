@@ -61,11 +61,11 @@ typedef double(*coordinate_pointer)[3];
 typedef double const (* const const_coordinate_pointer)[3] ;
 
 #define YAC_ASSERT(exp, msg) \
-  {if(((exp)) == 0) yac_internal_abort_message(((msg)), __FILE__, __LINE__);}
+  {if(!((exp))) yac_internal_abort_message(((msg)), __FILE__, __LINE__);}
 
 #define YAC_ASSERT_F(exp, format, ...) \
   { \
-    if(((exp)) == 0) { \
+    if(!((exp))) { \
       char msg_buffer[1024]; \
       int ret = snprintf( \
         msg_buffer, sizeof(msg_buffer), ((format)), __VA_ARGS__); \

@@ -326,19 +326,22 @@ int main (int argc, char *argv[]) {
   tic=MPI_Wtime();
 
   {
-    double *point_set_data[1];
-    double **collection_data[1] = {point_set_data};
+    {
+      double *point_set_data[1] = {cell_out_point_data};
+      double **collection_data[1] = {point_set_data};
 
-    point_set_data[0] = cell_out_point_data;
-    yac_cput(field_ids[2], 1, collection_data, &info, &err);
-    point_set_data[0] = corner_out_point_data;
-    yac_cput(field_ids[6], 1, collection_data, &info, &err);
-    point_set_data[0] = cell_out_point_data;
-    yac_cput(field_ids[10], 1, collection_data, &info, &err);
-    point_set_data[0] = cell_out_point_data;
-    yac_cput(field_ids[14], 1, collection_data, &info, &err);
-    point_set_data[0] = cell_out_point_data;
-    yac_cput(field_ids[18], 1, collection_data, &info, &err);
+      yac_cput(field_ids[2], 1, collection_data, &info, &err);
+      yac_cput(field_ids[10], 1, collection_data, &info, &err);
+      yac_cput(field_ids[14], 1, collection_data, &info, &err);
+      yac_cput(field_ids[18], 1, collection_data, &info, &err);
+    }
+    {
+      double *point_set_data[1] = {corner_out_point_data};
+      double **collection_data[1] = {point_set_data};
+
+      point_set_data[0] = corner_out_point_data;
+      yac_cput(field_ids[6], 1, collection_data, &info, &err);
+    }
   }
 
   {

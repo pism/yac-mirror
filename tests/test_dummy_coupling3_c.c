@@ -164,16 +164,51 @@ int main (void) {
   // determine the local components
   char const * global_comp_names[] = {"comp_a", "comp_b", "comp_c", "dummy"};
   char const * local_comp_names[2];
-  int num_local_comps = 0;
-  int is_dummy = ((global_rank == 3) || (global_rank == 7));
-  if ((global_rank == 0) || (global_rank == 4) || (global_rank == 5))
-    local_comp_names[num_local_comps++] = global_comp_names[0];
-  if ((global_rank == 1) || (global_rank == 4) || (global_rank == 6))
-    local_comp_names[num_local_comps++] = global_comp_names[1];
-  if ((global_rank == 2) || (global_rank == 5) || (global_rank == 6))
-    local_comp_names[num_local_comps++] = global_comp_names[2];
-  if ((global_rank == 3) || (global_rank == 7))
-    local_comp_names[num_local_comps++] = global_comp_names[3];
+  int num_local_comps;
+  int is_dummy = 0;
+  switch (global_rank) {
+    default:
+    case(0): {
+      local_comp_names[0] = global_comp_names[0];
+      num_local_comps = 1;
+      break;
+    }
+    case(1): {
+      local_comp_names[0] = global_comp_names[1];
+      num_local_comps = 1;
+      break;
+    }
+    case(2): {
+      local_comp_names[0] = global_comp_names[2];
+      num_local_comps = 1;
+      break;
+    }
+    case(4): {
+      local_comp_names[0] = global_comp_names[0];
+      local_comp_names[1] = global_comp_names[1];
+      num_local_comps = 2;
+      break;
+    }
+    case(5): {
+      local_comp_names[0] = global_comp_names[0];
+      local_comp_names[1] = global_comp_names[2];
+      num_local_comps = 2;
+      break;
+    }
+    case(6): {
+      local_comp_names[0] = global_comp_names[1];
+      local_comp_names[1] = global_comp_names[2];
+      num_local_comps = 2;
+      break;
+    }
+    case(3):
+    case(7): {
+      local_comp_names[0] = global_comp_names[3];
+      num_local_comps = 1;
+      is_dummy = 1;
+      break;
+    }
+  }
 
   // initialise default YAC instance
   yac_cinit ("coupling_test3_default.xml", "coupling.xsd");

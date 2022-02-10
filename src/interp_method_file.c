@@ -332,7 +332,7 @@ static void read_weight_file(
       (size_t)(((long long)io_idx * (long long)num_links_in_file) /
                (long long)num_io_procs);
     size_t count =
-      (size_t)(((long long)(io_idx + 1) * (long long)num_links_in_file) /
+      (size_t)((((long long)io_idx + 1) * (long long)num_links_in_file) /
                (long long)num_io_procs) - offset;
 
     *num_links = count;
@@ -430,7 +430,7 @@ static void read_weight_file(
       (size_t)(((long long)io_idx * (long long)num_fixed_tgt) /
                (long long)num_io_procs);
     size_t count =
-      (size_t)(((long long)(io_idx + 1) * (long long)num_fixed_tgt) /
+      (size_t)((((long long)io_idx + 1) * (long long)num_fixed_tgt) /
                (long long)num_io_procs) - offset;
 
     *fixed = xmalloc(num_fixed_values * sizeof(**fixed));

@@ -81,10 +81,8 @@ static struct basic_grid_data yac_generate_basic_grid_data_reg_2d_(
         edge_type[k] = LAT_CIRCLE_EDGE;
         edge_type[k+1] = LON_CIRCLE_EDGE;
       }
-      if (!cyclic[0]) {
-        --k;
-        edge_type[k-1] = LON_CIRCLE_EDGE;
-      }
+      --k;
+      edge_type[k-1] = LON_CIRCLE_EDGE;
     }
   } else {
     for (size_t i = 1; i < num_edges; ++i)

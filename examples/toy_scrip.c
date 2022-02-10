@@ -80,7 +80,12 @@ int main (int argc, char *argv[]) {
      "nogt_icoh" : nogt, icoh grids, all the interpolations
      "icos_icoh" : icos, icoh grids, all the interpolations
   */
-  char *experiment = "noicoh";
+  enum experiment_type {
+    GEN_MASK,
+    NOICOH,
+    NOGT_ICOH,
+    ICOS_ICOH,
+  } experiment = NOICOH;
 
   // Initialisation of MPI
 
@@ -152,29 +157,43 @@ int main (int argc, char *argv[]) {
                    "n=\"2\" weighted=\"DISTANCE_WEIGHTED\"/>\n"
   };
 
-  if (strcmp(experiment,"gen_mask") == 0) {
-    write_weights = 0;
-    num_components = 6;
-    num_interpolations = 1;
-    component_names = component_names_full;
-  } else if (strcmp(experiment,"noicoh") == 0) {
-    write_weights = 1;
-    num_components = 5;
-    num_interpolations = 7;
-    component_names = component_names_full;
-  } else if (strcmp(experiment,"nogt_icoh") == 0) {
-    write_weights = 1;
-    num_components = 2;
-    num_interpolations = 7;
-    component_names = component_names_nogt_icoh;
-  } else if (strcmp(experiment,"icos_icoh") == 0) {
-    write_weights = 1;
-    num_components = 2;
-    num_interpolations = 7;
-    component_names = component_names_icos_icoh;
-  } else {
-    YAC_ABORT("invalid experiment name")
-  }
+  YAC_ASSERT(
+    (experiment == GEN_MASK) ||
+    (experiment == NOICOH) ||
+    (experiment == NOGT_ICOH) ||
+    (experiment == ICOS_ICOH), "invalid experiment name")
+
+  switch (experiment) {
+    default:
+    case(GEN_MASK): {
+      write_weights = 0;
+      num_components = 6;
+      num_interpolations = 1;
+      component_names = component_names_full;
+      break;
+    }
+    case(NOICOH): {
+      write_weights = 1;
+      num_components = 5;
+      num_interpolations = 7;
+      component_names = component_names_full;
+      break;
+    }
+    case(NOGT_ICOH): {
+      write_weights = 1;
+      num_components = 2;
+      num_interpolations = 7;
+      component_names = component_names_nogt_icoh;
+      break;
+    }
+    case(ICOS_ICOH): {
+      write_weights = 1;
+      num_components = 2;
+      num_interpolations = 7;
+      component_names = component_names_icos_icoh;
+      break;
+    }
+  };
 
   char * xml_config_filename = "coupling_scrip.xml";
 

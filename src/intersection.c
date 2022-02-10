@@ -461,13 +461,9 @@ static int yac_identical_circles_vec(
       compute_edge_middle_point_vec(edge_type, c, d, q);
       return p_on_a + q_on_b + circles_are_identical;
 
+    // both vertices of first edge overlap with the second edge or
     // edges are identical
     case (a_between_cd + b_between_cd + c_between_ab + d_between_ab):
-      p[0] = a[0], p[1] = a[1], p[2] = a[2];
-      q[0] = b[0], q[1] = b[1], q[2] = b[2];
-      break;
-
-    // both vertices of first edge overlap with the second edge
     case (a_between_cd + b_between_cd):
     case (a_between_cd + b_between_cd + c_between_ab):
     case (a_between_cd + b_between_cd + d_between_ab):

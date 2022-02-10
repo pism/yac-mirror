@@ -160,7 +160,7 @@ struct basic_grid_data yac_generate_basic_grid_data_reg2d_common(
       cell_to_edge[4*((i+1)*num_cells_2d[0]-2)+1]--;
     }
     for (size_t i = 0, * curr_cell_to_edge; i < num_cells_2d[1]; ++i) {
-      curr_cell_to_edge = cell_to_edge + 4*((i+1)*num_cells_2d[0]-1);
+      curr_cell_to_edge = &cell_to_edge[4*((i+1)*num_cells_2d[0]-1)];
       size_t edge_id = 1 + i * edge_id_offset;
       curr_cell_to_edge[0] = edge_id;
       curr_cell_to_edge[1] = edge_id + 1;

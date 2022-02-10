@@ -166,7 +166,8 @@ void yac_event_add ( struct event * event,
 
   // if the model time step and the coupling time step are identical, a time
   // operation does not make sense
-  if (!compareTimeDelta(event->model_time_step, event->coupling_time_step)) {
+  if (compareTimeDelta(event->model_time_step, event->coupling_time_step)
+      == equal_to) {
     event->time_operation = INSTANT;
   }
 

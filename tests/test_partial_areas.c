@@ -94,8 +94,6 @@ int main (void) {
   struct grid_cell *SourceCell = xmalloc(256 * sizeof(*SourceCell));
   struct grid_cell  TargetCell;
 
-  size_t nSourceCells = 4;
-
   enum yac_edge_type gc_edges[] = {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
                                    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
                                    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
@@ -122,10 +120,6 @@ int main (void) {
               0.0  [3]
              -0.5
   */
-  TargetCell =
-    generate_cell_deg((double[]){0.5, 0.0, -0.5,  0.0},
-                      (double[]){0.0, 0.7,  0.0, -0.5}, gc_edges, 4);
-
   /* source cell test data
 
          0.0          1.0 (lon)
@@ -144,45 +138,52 @@ int main (void) {
    ------------------  1.0
                       -0.6
   */
+  {
+    size_t nSourceCells = 4;
 
-  SourceCell[0] =
-    generate_cell_deg((double[]){1.0, 0.0, 0.0, 1.0},
-                      (double[]){1.8, 1.8, 0.6, 0.6}, gc_edges, 4);
-  SourceCell[1] =
-    generate_cell_deg((double[]){0.0, -1.0, -1.0, 0.0},
-                      (double[]){1.8,  1.8,  0.6, 0.6}, gc_edges, 4);
-  SourceCell[2] =
-    generate_cell_deg((double[]){0.0, -1.0, -1.0,  0.0},
-                      (double[]){0.6,  0.6, -0.6, -0.6}, gc_edges, 4);
-  SourceCell[3] =
-    generate_cell_deg((double[]){1.0, 0.0,  0.0,  1.0},
-                      (double[]){0.6, 0.6, -0.6, -0.6}, gc_edges, 4);
+    TargetCell =
+      generate_cell_deg((double[]){0.5, 0.0, -0.5,  0.0},
+                        (double[]){0.0, 0.7,  0.0, -0.5}, gc_edges, 4);
 
-  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    SourceCell[0] =
+      generate_cell_deg((double[]){1.0, 0.0, 0.0, 1.0},
+                        (double[]){1.8, 1.8, 0.6, 0.6}, gc_edges, 4);
+    SourceCell[1] =
+      generate_cell_deg((double[]){0.0, -1.0, -1.0, 0.0},
+                        (double[]){1.8,  1.8,  0.6, 0.6}, gc_edges, 4);
+    SourceCell[2] =
+      generate_cell_deg((double[]){0.0, -1.0, -1.0,  0.0},
+                        (double[]){0.6,  0.6, -0.6, -0.6}, gc_edges, 4);
+    SourceCell[3] =
+      generate_cell_deg((double[]){1.0, 0.0,  0.0,  1.0},
+                        (double[]){0.6, 0.6, -0.6, -0.6}, gc_edges, 4);
 
-  tgt_area = yac_huiliers_area(TargetCell);
-  for (size_t n = 0; n < nSourceCells; ++n)
-    weight[n] = area[n] / tgt_area;
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-  for (size_t n = 0; n < nSourceCells; ++n) yac_free_grid_cell(SourceCell + n);
-  yac_free_grid_cell(&TargetCell);
+    tgt_area = yac_huiliers_area(TargetCell);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      weight[n] = area[n] / tgt_area;
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    for (size_t n = 0; n < nSourceCells; ++n) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 1.) weight %lf\n", weight_sum );
-    PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
-  }
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  yac_correct_weights ( nSourceCells, weight );
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 1.) weight %lf\n", weight_sum );
+      PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
+    }
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    yac_correct_weights ( nSourceCells, weight );
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 1.) weight %lf\n", weight_sum );
-    PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 1.) weight %lf\n", weight_sum );
+      PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
+    }
   }
 
 #ifdef VERBOSE
@@ -213,218 +214,231 @@ int main (void) {
 
   */
 
-  TargetCell =
-    generate_cell_deg((double[]){ 0.0, 90.0, -180.0, -90.0},
-                      (double[]){89.5, 89.5,   89.5,  89.5}, gc_edges, 4);
+  {
+    size_t nSourceCells = 4;
 
-  SourceCell[0] =
-    generate_cell_deg((double[]){45.0, 90.0, -180.0,  0.0},
-                      (double[]){88.5, 89.0,   90.0, 89.0}, gc_edges, 4);
-  SourceCell[1] =
-    generate_cell_deg((double[]){90.0, 135.0, -180.0, -180.0},
-                      (double[]){89.0,  88.5,   89.0,   90.0}, gc_edges, 4);
-  SourceCell[2] =
-    generate_cell_deg((double[]){-180.0, -180.0, -135.0, -90.0},
-                      (double[]){  90.0,   89.0,   88.5,  89.0}, gc_edges, 4);
-  SourceCell[3] =
-    generate_cell_deg((double[]){ 0.0, -180.0, -90.0, -45.0},
-                      (double[]){89.0,   90.0,  89.0,  88.5}, gc_edges, 4);
+    TargetCell =
+      generate_cell_deg((double[]){ 0.0, 90.0, -180.0, -90.0},
+                        (double[]){89.5, 89.5,   89.5,  89.5}, gc_edges, 4);
 
-  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    SourceCell[0] =
+      generate_cell_deg((double[]){45.0, 90.0, -180.0,  0.0},
+                        (double[]){88.5, 89.0,   90.0, 89.0}, gc_edges, 4);
+    SourceCell[1] =
+      generate_cell_deg((double[]){90.0, 135.0, -180.0, -180.0},
+                        (double[]){89.0,  88.5,   89.0,   90.0}, gc_edges, 4);
+    SourceCell[2] =
+      generate_cell_deg((double[]){-180.0, -180.0, -135.0, -90.0},
+                        (double[]){  90.0,   89.0,   88.5,  89.0}, gc_edges, 4);
+    SourceCell[3] =
+      generate_cell_deg((double[]){ 0.0, -180.0, -90.0, -45.0},
+                        (double[]){89.0,   90.0,  89.0,  88.5}, gc_edges, 4);
 
-  tgt_area = yac_huiliers_area(TargetCell);
-  for (size_t n = 0; n < nSourceCells; ++n)
-    weight[n] = area[n] / tgt_area;
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-  for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
-  yac_free_grid_cell(&TargetCell);
+    tgt_area = yac_huiliers_area(TargetCell);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      weight[n] = area[n] / tgt_area;
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 2.) weight %lf\n", weight_sum );
-    PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
-  }
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  yac_correct_weights ( nSourceCells, weight );
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 2.) weight %lf\n", weight_sum );
+      PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
+    }
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    yac_correct_weights ( nSourceCells, weight );
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 2.) weight %lf\n", weight_sum );
-    PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 2.) weight %lf\n", weight_sum );
+      PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
+    }
   }
 
 #ifdef VERBOSE
   printf (" ---------- test 3.) ----------- \n");
 #endif
 
-  nSourceCells = 1;
+  {
+    size_t nSourceCells = 1;
 
-  TargetCell =
-    generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
-                      (double[]){ -90.0,  -90.0,  -60.0,  -60.0}, gc_edges, 4);
-  SourceCell[0] =
-    generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
-                      (double[]){ -90.0,  -90.0,  -60.0,  -60.0}, gc_edges, 4);
+    TargetCell =
+      generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
+                        (double[]){ -90.0,  -90.0,  -60.0,  -60.0}, gc_edges, 4);
+    SourceCell[0] =
+      generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
+                        (double[]){ -90.0,  -90.0,  -60.0,  -60.0}, gc_edges, 4);
 
-  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-  tgt_area = yac_huiliers_area(TargetCell);
-  for (size_t n = 0; n < nSourceCells; ++n)
-    weight[n] = area[n] / tgt_area;
+    tgt_area = yac_huiliers_area(TargetCell);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      weight[n] = area[n] / tgt_area;
 
-  for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
-  yac_free_grid_cell(&TargetCell);
+    for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 3.) weight %lf\n", weight_sum );
-    PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
-  }
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 3.) weight %lf\n", weight_sum );
+      PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
+    }
 
-  yac_correct_weights ( nSourceCells, weight );
+    yac_correct_weights ( nSourceCells, weight );
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 3.) weight %lf\n", weight_sum );
-    PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 3.) weight %lf\n", weight_sum );
+      PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
+    }
   }
 
 #ifdef VERBOSE
   printf (" ---------- test 4.) ----------- \n");
 #endif
 
-  TargetCell =
-    generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
-                      (double[]){  60.0,   60.0,   90.0,   90.0}, gc_edges, 4);
+  {
+    size_t nSourceCells = 1;
 
-  SourceCell[0] =
-    generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
-                      (double[]){  60.0,   60.0,   90.0,   90.0}, gc_edges, 4);
+    TargetCell =
+      generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
+                        (double[]){  60.0,   60.0,   90.0,   90.0}, gc_edges, 4);
 
-  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    SourceCell[0] =
+      generate_cell_deg((double[]){-180.0, -150.0, -150.0, -180.0},
+                        (double[]){  60.0,   60.0,   90.0,   90.0}, gc_edges, 4);
 
-  tgt_area = yac_huiliers_area(TargetCell);
-  for (size_t n = 0; n < nSourceCells; ++n)
-    weight[n] = area[n] / tgt_area;
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-  for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
-  yac_free_grid_cell(&TargetCell);
+    tgt_area = yac_huiliers_area(TargetCell);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      weight[n] = area[n] / tgt_area;
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 4.) weight %lf\n", weight_sum );
-    PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
-  }
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  yac_correct_weights ( nSourceCells, weight );
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 4.) weight %lf\n", weight_sum );
+      PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
+    }
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    yac_correct_weights ( nSourceCells, weight );
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 4.) weight %lf\n", weight_sum );
-    PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 4.) weight %lf\n", weight_sum );
+      PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
+    }
   }
 
 #ifdef VERBOSE
   printf (" ---------- test 5.) ----------- \n");
 #endif
 
-  nSourceCells = 3;
+  {
+    size_t nSourceCells = 3;
 
-  TargetCell =
-    generate_cell_deg((double[]){25.0, 30.0, 30.0, 25.0},
-                      (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
-  SourceCell[0] =
-    generate_cell_deg((double[]){30.0, 35.0, 35.0, 30.0},
-                      (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
-  SourceCell[1] =
-    generate_cell_deg((double[]){25.0, 30.0, 30.0, 25.0},
-                      (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
-  SourceCell[2] =
-    generate_cell_deg((double[]){20.0, 25.0, 25.0, 20.0},
-                      (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
+    TargetCell =
+      generate_cell_deg((double[]){25.0, 30.0, 30.0, 25.0},
+                        (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
+    SourceCell[0] =
+      generate_cell_deg((double[]){30.0, 35.0, 35.0, 30.0},
+                        (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
+    SourceCell[1] =
+      generate_cell_deg((double[]){25.0, 30.0, 30.0, 25.0},
+                        (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
+    SourceCell[2] =
+      generate_cell_deg((double[]){20.0, 25.0, 25.0, 20.0},
+                        (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4);
 
-  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-  tgt_area = yac_huiliers_area(TargetCell);
-  for (size_t n = 0; n < nSourceCells; ++n)
-    weight[n] = area[n] / tgt_area;
+    tgt_area = yac_huiliers_area(TargetCell);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      weight[n] = area[n] / tgt_area;
 
-  for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
-  yac_free_grid_cell(&TargetCell);
+    for (size_t n = 0; n < nSourceCells; n++) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 5.) weight %lf\n", weight_sum );
-    PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
-  }
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 5.) weight %lf\n", weight_sum );
+      PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
+    }
 
-  yac_correct_weights ( nSourceCells, weight );
+    yac_correct_weights ( nSourceCells, weight );
 
-  weight_sum = 0.0;
-  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+    weight_sum = 0.0;
+    for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
-  if ( fabs(weight_sum-1.0) > epsilon ) {
-    printf ("test 5.) weight %lf\n", weight_sum );
-    PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
+    if ( fabs(weight_sum-1.0) > epsilon ) {
+      printf ("test 5.) weight %lf\n", weight_sum );
+      PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
+    }
   }
 
 #ifdef VERBOSE
   printf (" ---------- test 6.) ----------- \n");
 #endif
+  {
+    size_t nSourceCells = 1;
 
-  nSourceCells = 1;
+    TargetCell =
+      generate_cell_rad((double[]){0.098707396293595859,
+                                   0.117826295355522680,
+                                   0.098174496441371703},
+                        (double[]){0.333033372840672190,
+                                   0.345484775276814930,
+                                   0.353335609258583650}, gc_edges, 3);
 
-  TargetCell =
-    generate_cell_rad((double[]){0.098707396293595859,
-                                 0.117826295355522680,
-                                 0.098174496441371703},
-                      (double[]){0.333033372840672190,
-                                 0.345484775276814930,
-                                 0.353335609258583650}, gc_edges, 3);
+    SourceCell[0] =
+      generate_cell_rad((double[]){0.073631077818510776,
+                                   0.098174770424681035,
+                                   0.098174770424681035,
+                                   0.073631077818510776},
+                        (double[]){0.343611696486383620,
+                                   0.343611696486383620,
+                                   0.368155389092553910,
+                                   0.368155389092553910}, gc_edges, 4);
 
-  SourceCell[0] =
-    generate_cell_rad((double[]){0.073631077818510776,
-                                 0.098174770424681035,
-                                 0.098174770424681035,
-                                 0.073631077818510776},
-                      (double[]){0.343611696486383620,
-                                 0.343611696486383620,
-                                 0.368155389092553910,
-                                 0.368155389092553910}, gc_edges, 4);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    tgt_area = yac_huiliers_area(TargetCell);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      weight[n] = area[n] / tgt_area;
 
-  tgt_area = yac_huiliers_area(TargetCell);
-  for (size_t n = 0; n < nSourceCells; ++n)
-    weight[n] = area[n] / tgt_area;
+    for (size_t n = 0; n < nSourceCells; ++n) yac_free_grid_cell(SourceCell + n);
+    yac_free_grid_cell(&TargetCell);
 
-  for (size_t n = 0; n < nSourceCells; ++n) yac_free_grid_cell(SourceCell + n);
-  yac_free_grid_cell(&TargetCell);
-
-  if ( weight[0] < 0 ) {
-    printf ("test 6.) weight is smaller than zero (%.2e)\n", weight[0] );
-    PUT_ERR("test 6.) weight deviates from expected value > 0.0!\n");
+    if ( weight[0] < 0 ) {
+      printf ("test 6.) weight is smaller than zero (%.2e)\n", weight[0] );
+      PUT_ERR("test 6.) weight deviates from expected value > 0.0!\n");
+    }
   }
 
 #ifdef VERBOSE
   printf (" ---------- test 7.) ----------- \n");
 #endif
   {
-    nSourceCells = 4;
+    size_t nSourceCells = 4;
 
     TargetCell =
       generate_cell_deg((double[]){-0.5,  0.5, 0.5, -0.5},
@@ -460,7 +474,7 @@ int main (void) {
   printf (" ---------- test 8.) ----------- \n");
 #endif
   {
-    nSourceCells = 1;
+    size_t nSourceCells = 1;
 
     TargetCell =
       generate_cell_deg((double[]){-0.5,  0.5, 0.0},
@@ -487,7 +501,7 @@ int main (void) {
   printf (" ---------- test 9.) ----------- \n");
 #endif
   {
-    nSourceCells = 1;
+    size_t nSourceCells = 1;
 
     TargetCell =
       generate_cell_deg((double[]){-1,  1, 1, -1},
@@ -514,7 +528,7 @@ int main (void) {
   printf (" ---------- test 10.) ----------- \n");
 #endif
   {
-    nSourceCells = 4;
+    size_t nSourceCells = 4;
 
     TargetCell =
       generate_cell_rad((double[]){2.5034566458293663,
@@ -573,7 +587,7 @@ int main (void) {
   printf (" ---------- test 11.) ----------- \n");
 #endif
   {
-    nSourceCells = 3;
+    size_t nSourceCells = 3;
 
     TargetCell =
       generate_cell_rad((double[]){0.6626797003665970,
@@ -625,7 +639,7 @@ int main (void) {
   printf (" ---------- test 12.) ----------- \n");
 #endif
   {
-    nSourceCells = 7;
+    size_t nSourceCells = 7;
 
     TargetCell =
       generate_cell_rad((double[]){-2.1798479726998332,
@@ -716,7 +730,7 @@ int main (void) {
   printf (" ---------- test 13.) ----------- \n");
 #endif
   {
-    nSourceCells = 4;
+    size_t nSourceCells = 4;
 
     TargetCell =
       generate_cell_rad((double[]){ 3.4361169648638361,
@@ -775,7 +789,7 @@ int main (void) {
   printf (" ---------- test 14.) ----------- \n");
 #endif
   {
-    nSourceCells = 3;
+    size_t nSourceCells = 3;
 
     TargetCell =
       generate_cell_rad((double[]){ 3.1170489609836229,
@@ -826,7 +840,7 @@ int main (void) {
   printf (" ---------- test 15.) ----------- \n");
 #endif
   {
-    nSourceCells = 198;
+    size_t nSourceCells = 198;
 
     TargetCell =
       generate_cell_deg((double[]){22.8313,
@@ -868,6 +882,8 @@ int main (void) {
   printf (" ---------- test 16.) ----------- \n");
 #endif
   {
+    size_t nSourceCells = 4;
+
     TargetCell =
       generate_cell_rad((double[]){ 5.0069132916587327,
                                     5.0130492148102759,
@@ -937,6 +953,8 @@ int main (void) {
   printf (" ---------- test 17.) ----------- \n");
 #endif
   {
+    size_t nSourceCells = 2;
+
     TargetCell =
       generate_cell_rad((double[]){-2.8460897445189417,
                                    -2.8659852121839959,
@@ -959,8 +977,6 @@ int main (void) {
                                    -0.1228534567110898,
                                    -0.0615856127966505}, gc_edges, 3);
 
-    nSourceCells = 2;
-
     double src_area[nSourceCells];
 
     yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, src_area );
@@ -981,6 +997,8 @@ int main (void) {
   printf (" ---------- test 18.) ----------- \n");
 #endif
   {
+    size_t nSourceCells = 6;
+
     TargetCell =
       generate_cell_rad((double[]){3.0127596408133406,
                                    2.9702182441873108,
@@ -1031,8 +1049,6 @@ int main (void) {
                                    0.5471403770103002,
                                    0.5519553785110132}, gc_edges, 3);
 
-    nSourceCells = 6;
-
     double src_area[nSourceCells];
 
     yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, src_area );
@@ -1054,6 +1070,8 @@ int main (void) {
 #endif
   { // test the barycenter returned by yac_compute_concave_overlap_info for a
     // target cell with more than 4 edges
+    size_t nSourceCells = 3;
+
     TargetCell =
       generate_cell_deg((double[]){-0.5,  0.5, 0.75, 0.5, -0.5, -0.75},
                         (double[]){-0.5, -0.5, 0.0 , 0.5,  0.5,  0.0},
@@ -1070,8 +1088,8 @@ int main (void) {
                         (double[]){-0.6, -0.6, 0.0, 0.6,  0.6,  0.0},
                         gc_edges, 6);
 
-    double ref_barycenter[3][3];
-    double ref_area[3];
+    double ref_barycenter[nSourceCells][3];
+    double ref_area[nSourceCells];
     tri_barycenter(SourceCell[0], ref_barycenter[0]);
     LLtoXYZ(0, 0, ref_barycenter[1]);
     LLtoXYZ(0, 0, ref_barycenter[2]);
@@ -1079,22 +1097,23 @@ int main (void) {
     ref_area[1] = yac_huiliers_area(SourceCell[1]);
     ref_area[2] = yac_huiliers_area(TargetCell);
 
-    double overlap_areas[3];
-    double overlap_barycenters[3][3];
+    double overlap_areas[nSourceCells];
+    double overlap_barycenters[nSourceCells][3];
     double target_cell_center[3];
     LLtoXYZ(0, 0, target_cell_center);
     yac_compute_concave_overlap_info(
-      3, SourceCell, TargetCell, target_cell_center,
+      nSourceCells, SourceCell, TargetCell, target_cell_center,
       overlap_areas, &overlap_barycenters[0]);
 
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < nSourceCells; ++i) {
       if (compare_area(ref_area[i], overlap_areas[i]))
         PUT_ERR("test 19.) error in yac_compute_concave_overlap_info");
       if(get_vector_angle(ref_barycenter[i], overlap_barycenters[i]) > 1e-6)
         PUT_ERR("test 19.) error in yac_compute_concave_overlap_info");
     }
 
-    for (size_t n = 0; n < 3; ++n) yac_free_grid_cell(SourceCell + n);
+    for (size_t n = 0; n < nSourceCells; ++n)
+      yac_free_grid_cell(SourceCell + n);
     yac_free_grid_cell(&TargetCell);
   }
 

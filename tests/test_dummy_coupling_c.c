@@ -399,15 +399,15 @@ static void dummy_atmosphere () {
 
     for (int i = 0; i < nbr_cells; ++i) {
       if ( info > 0 ) {
-        if (info > 0 && double_are_unequal(buffer[0*nbr_cells + i], 140.1 ))
+        if (double_are_unequal(buffer[0*nbr_cells + i], 140.1 ))
           PUT_ERR ( "wrong atmosphere CPL ice 1\n");
-        if (info > 0 && double_are_unequal(buffer[1*nbr_cells + i], 140.2 ))
+        if (double_are_unequal(buffer[1*nbr_cells + i], 140.2 ))
           PUT_ERR ( "wrong atmosphere CPL ice 2\n");
-        if (info > 0 && double_are_unequal(buffer[2*nbr_cells + i], 140.3 ))
+        if (double_are_unequal(buffer[2*nbr_cells + i], 140.3 ))
           PUT_ERR ( "wrong atmosphere CPL ice 3\n");
-        if (info > 0 && double_are_unequal(buffer[3*nbr_cells + i], 140.4 ))
+        if (double_are_unequal(buffer[3*nbr_cells + i], 140.4 ))
           PUT_ERR ( "wrong atmosphere CPL ice 4\n");
-        if (info > 0 && double_are_unequal(buffer[4*nbr_cells + i], 140.5 ))
+        if (double_are_unequal(buffer[4*nbr_cells + i], 140.5 ))
           PUT_ERR ( "wrong atmosphere CPL ice 5\n");
       }
     }

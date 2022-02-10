@@ -264,16 +264,20 @@ int main () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
 
     yac_cput ( field_id[0], 2, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
-    if ( info > 0 ) printf ( "atmosphere CPL TAUX 2 %f \n", buffer[1*nbr_cells+0]);
+    if ( info > 0 )
+      printf ( "atmosphere CPL TAUX 1 %f \n"
+               "atmosphere CPL TAUX 2 %f \n",
+               buffer[0*nbr_cells+0], buffer[1*nbr_cells+0]);
 
     // zonal  wind stress
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
 
     yac_cput ( field_id[1], 2, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
-    if ( info > 0 ) printf ( "atmosphere CPL TAUY 2 %f \n", buffer[1*nbr_cells+0]);
+    if ( info > 0 )
+      printf ( "atmosphere CPL TAUY 1 %f \n"
+               "atmosphere CPL TAUY 2 %f \n",
+               buffer[0*nbr_cells+0], buffer[1*nbr_cells+0]);
 
     // surface fresh water flux
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;

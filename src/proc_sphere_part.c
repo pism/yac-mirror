@@ -874,7 +874,7 @@ void yac_proc_sphere_part_get_neigh_ranks(
   int comm_rank, int comm_size) {
 
   uint64_t * inner_node_sizes =
-    calloc((size_t)comm_size, sizeof(*inner_node_sizes));
+    xcalloc((size_t)comm_size, sizeof(*inner_node_sizes));
 
   uint64_t * temp_inner_node_sizes = inner_node_sizes;
   determine_node_sizes(node, leaf_sizes, &temp_inner_node_sizes);

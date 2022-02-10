@@ -1175,9 +1175,8 @@ void yac_interpolation_execute_put(
 
       double ** src_send_buffer = interp->direct->src_send_buffer;
       size_t src_send_buffer_size = interp->direct->src_send_buffer_size;
-      if (interp->direct->is_source)
-        for (size_t i = 0; i < collection_size; ++i)
-          memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
+      for (size_t i = 0; i < collection_size; ++i)
+        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
 
       // if the local process is only source and not a target
       if (!interp->is_target) {
@@ -1213,11 +1212,10 @@ void yac_interpolation_execute_put(
       size_t * src_send_buffer_sizes =
         interp->direct_mf->src_send_buffer_sizes;
       size_t num_src_fields = interp->direct_mf->num_src_fields;
-      if (interp->direct_mf->is_source)
-        for (size_t i = 0; i < collection_size; ++i)
-          for (size_t j = 0; j < num_src_fields; ++j)
-            memcpy(src_send_buffer[i * num_src_fields + j],
-                   src_fields[i][j], src_send_buffer_sizes[j]);
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          memcpy(src_send_buffer[i * num_src_fields + j],
+                 src_fields[i][j], src_send_buffer_sizes[j]);
 
       // if the local process is only source and not a target
       if (!interp->is_target) {
