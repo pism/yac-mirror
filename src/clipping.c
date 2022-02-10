@@ -1569,7 +1569,7 @@ static size_t remove_points(struct point_list * list) {
     prev = curr;
     curr = curr->next;
 
-  } while (curr != start);
+  };
 
   if (list->start == list->start->next) {
 
