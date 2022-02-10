@@ -85,6 +85,9 @@ test_SCRIPTS_ =                                        \
         test_version.sh                                \
         test_weights2vtk.sh
 
+xfail_test_SCRIPTS_ =                                  \
+        test_mpi_error.sh
+
 # Build programs associated with test scripts:
 check_PROGRAMS +=                      \
         test_abort_c.x                 \
@@ -119,6 +122,7 @@ check_PROGRAMS +=                        \
         test_dummy_coupling.x            \
         test_dummy_coupling_c.x          \
         test_dummy_coupling4_c.x         \
+        test_mpi_error.x                 \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
