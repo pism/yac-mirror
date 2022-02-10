@@ -65,10 +65,12 @@ void read_part_icon_grid_information(
     x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local range
-  int local_start = ((unsigned long)(*nbr_cells) * (unsigned long)rank) /
-                    (unsigned long)size;
-  int num_local_cells = ((unsigned long)(*nbr_cells) * (unsigned long)(rank+1)) /
-                        (unsigned long)size - (unsigned long)local_start;
+  int local_start =
+    ((unsigned long)(*nbr_cells) * (unsigned long)rank) /
+    (unsigned long)size;
+  int num_local_cells =
+    ((unsigned long)(*nbr_cells) * ((unsigned long)rank+1)) /
+    (unsigned long)size - (unsigned long)local_start;
 
   // mask for required vertices and cells
   int * required_vertices = xcalloc(*nbr_vertices, sizeof(*required_vertices));
@@ -363,23 +365,26 @@ void read_icon_grid_information_parallel(
     {
       int * buffer = xmalloc(MAX(3*read_num_local_cells,
                                  6*read_num_local_vertices) * sizeof(*buffer));
-      size_t tmp_start[2], tmp_count[2];
-      tmp_start[0] = 0, tmp_start[1] = read_local_start_cell;
-      tmp_count[0] = 3, tmp_count[1] = read_num_local_cells;
-      handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
-      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-      for (size_t i = 0; i < read_num_local_cells; ++i)
-        for (int j = 0; j < 3; ++j)
-          read_dist_vertex_of_cell[i * 3 + j] =
-            buffer[i + j * read_num_local_cells];
-      tmp_start[0] = 0, tmp_start[1] = read_local_start_vertex;
-      tmp_count[0] = 6, tmp_count[1] = read_num_local_vertices;
-      handle_error(nc_inq_varid(ncid, "cells_of_vertex", &varid));
-      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-      for (size_t i = 0; i < read_num_local_vertices; ++i)
-        for (int j = 0; j < 6; ++j)
-          read_dist_cells_of_vertex[i * 6 + j] =
-            buffer[i + j * read_num_local_vertices];
+      {
+        size_t tmp_start[2] = {0, read_local_start_cell};
+        size_t tmp_count[2] = {3, read_num_local_cells};
+        handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+        handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+        for (size_t i = 0; i < read_num_local_cells; ++i)
+          for (int j = 0; j < 3; ++j)
+            read_dist_vertex_of_cell[i * 3 + j] =
+              buffer[i + j * read_num_local_cells];
+      }
+      {
+        size_t tmp_start[2] = {0, read_local_start_vertex};
+        size_t tmp_count[2] = {6, read_num_local_vertices};
+        handle_error(nc_inq_varid(ncid, "cells_of_vertex", &varid));
+        handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+        for (size_t i = 0; i < read_num_local_vertices; ++i)
+          for (int j = 0; j < 6; ++j)
+            read_dist_cells_of_vertex[i * 6 + j] =
+              buffer[i + j * read_num_local_vertices];
+      }
       free(buffer);
 
       // adjust for c indices
@@ -415,13 +420,13 @@ void read_icon_grid_information_parallel(
     ((unsigned long)ncells * (unsigned long)comm_rank) /
     (unsigned long)comm_size;
   size_t num_local_cells =
-    ((unsigned long)ncells * (unsigned long)(comm_rank+1)) /
+    ((unsigned long)ncells * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_cell;
   size_t local_start_vertex =
     ((unsigned long)nvertices * (unsigned long)comm_rank) /
     (unsigned long)comm_size;
   size_t num_local_vertices =
-    ((unsigned long)nvertices * (unsigned long)(comm_rank+1)) /
+    ((unsigned long)nvertices * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_vertex;
 
   // redistribute basic cell data (from io decomposition)
@@ -982,29 +987,32 @@ struct basic_grid_data read_icon_grid_information_parallel2(
         xmalloc(
           MAX(3*read_num_local_cells, 2*read_num_local_edges) *
           sizeof(*buffer));
-      size_t tmp_start[2], tmp_count[2];
-      tmp_start[0] = 0, tmp_start[1] = read_local_start_cell;
-      tmp_count[0] = 3, tmp_count[1] = read_num_local_cells;
-      handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
-      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-      for (size_t i = 0; i < read_num_local_cells; ++i)
-        for (int j = 0; j < 3; ++j)
-          read_dist_vertex_of_cell[i * 3 + j] =
-            buffer[i + j * read_num_local_cells];
-      handle_error(nc_inq_varid(ncid, "edge_of_cell", &varid));
-      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-      for (size_t i = 0; i < read_num_local_cells; ++i)
-        for (int j = 0; j < 3; ++j)
-          read_dist_edge_of_cell[i * 3 + j] =
-            buffer[i + j * read_num_local_cells];
-      tmp_start[0] = 0, tmp_start[1] = read_local_start_edge;
-      tmp_count[0] = 2, tmp_count[1] = read_num_local_edges;
-      handle_error(nc_inq_varid(ncid, "edge_vertices", &varid));
-      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-      for (size_t i = 0; i < read_num_local_edges; ++i)
-        for (int j = 0; j < 2; ++j)
-          read_dist_edge_vertices[i * 2 + j] =
-            buffer[i + j * read_num_local_edges];
+      {
+        size_t tmp_start[2] = {0, read_local_start_cell};
+        size_t tmp_count[2] = {3, read_num_local_cells};
+        handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+        handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+        for (size_t i = 0; i < read_num_local_cells; ++i)
+          for (int j = 0; j < 3; ++j)
+            read_dist_vertex_of_cell[i * 3 + j] =
+              buffer[i + j * read_num_local_cells];
+        handle_error(nc_inq_varid(ncid, "edge_of_cell", &varid));
+        handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+        for (size_t i = 0; i < read_num_local_cells; ++i)
+          for (int j = 0; j < 3; ++j)
+            read_dist_edge_of_cell[i * 3 + j] =
+              buffer[i + j * read_num_local_cells];
+      }
+      {
+        size_t tmp_start[2] = {0, read_local_start_edge};
+        size_t tmp_count[2] = {2, read_num_local_edges};
+        handle_error(nc_inq_varid(ncid, "edge_vertices", &varid));
+        handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+        for (size_t i = 0; i < read_num_local_edges; ++i)
+          for (int j = 0; j < 2; ++j)
+            read_dist_edge_vertices[i * 2 + j] =
+              buffer[i + j * read_num_local_edges];
+      }
       free(buffer);
 
       // adjust for c indices
@@ -1043,19 +1051,19 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     ((unsigned long)ncells * (unsigned long)comm_rank) /
     (unsigned long)comm_size;
   size_t num_local_cells =
-    ((unsigned long)ncells * (unsigned long)(comm_rank+1)) /
+    ((unsigned long)ncells * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_cell;
   size_t local_start_vertex =
     ((unsigned long)nvertices * (unsigned long)comm_rank) /
     (unsigned long)comm_size;
   size_t num_local_vertices =
-    ((unsigned long)nvertices * (unsigned long)(comm_rank+1)) /
+    ((unsigned long)nvertices * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_vertex;
   size_t local_start_edge =
     ((unsigned long)nedges * (unsigned long)comm_rank) /
     (unsigned long)comm_size;
   size_t num_local_edges =
-    ((unsigned long)nedges * (unsigned long)(comm_rank+1)) /
+    ((unsigned long)nedges * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_edge;
 
   // redistribute basic cell data (from io decomposition)
