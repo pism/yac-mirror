@@ -560,6 +560,7 @@ AC_CONFIG_FILES([
         tests/test_def_mask.sh
         tests/test_def_points.sh
         tests/test_dist_grid_pair_parallel.sh
+        tests/test_group_comm.sh
         tests/test_interp_grid_parallel.sh
         tests/test_interp_method_parallel.sh
         tests/test_interp_method_avg_parallel.sh

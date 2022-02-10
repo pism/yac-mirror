@@ -49,6 +49,7 @@ test_SCRIPTS_ =                                        \
         test_def_mask.sh                               \
         test_def_points.sh                             \
         test_dist_grid_pair_parallel.sh                \
+        test_group_comm.sh                             \
         test_interp_grid_parallel.sh                   \
         test_interp_method_parallel.sh                 \
         test_interp_method_avg_parallel.sh             \
@@ -113,6 +114,7 @@ endif
 if TEST_MPI
 check_PROGRAMS +=                        \
         test_component_config.x          \
+        test_group_comm.x                \
         test_interpolation_parallel1.x   \
         test_interpolation_parallel2.x   \
         test_interpolation_parallel6.x   \
@@ -450,6 +452,9 @@ test_interp_method_spmap_parallel_x_SOURCES = test_interp_method_spmap_parallel.
 
 test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_weights_parallel_x_SOURCES = test_interp_weights_parallel.c tests.c test_common.c test_common.h
+
+test_group_comm_x_LDADD = $(LDADD)
+test_group_comm_x_SOURCES = test_group_comm.c tests.c test_common.c test_common.h
 
 test_version_x_LDADD = $(FCLDADD)
 test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
