@@ -506,7 +506,7 @@ static void write_data_to_file(char const * filename,
   }
   if (tgt_grid.vertex_ids != NULL) {
     for (size_t i = 0; i < tgt_grid.num_vertices; ++i)
-      vertex_ids[src_grid.num_vertices + i] = (int)(src_grid.vertex_ids[i]);
+      vertex_ids[src_grid.num_vertices + i] = (int)(tgt_grid.vertex_ids[i]);
   } else {
     for (size_t i = 0; i < tgt_grid.num_vertices; ++i)
       vertex_ids[src_grid.num_vertices + i] = (int)i;
