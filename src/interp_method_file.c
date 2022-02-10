@@ -1165,7 +1165,7 @@ static void redist_weight_file_data(
   }
 
   // extract links from results
-  *links = realloc(recv_links, new_total_num_links * sizeof(**links));
+  *links = xrealloc(recv_links, new_total_num_links * sizeof(**links));
   for (size_t i = 0, offset = 0; i < new_num_links;
        offset += recv_results[i++].data.link.count)
     memcpy(*links + offset, recv_results[i].data.link.links,

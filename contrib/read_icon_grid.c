@@ -158,8 +158,8 @@ void read_part_icon_grid_information(
     }
   }
 
-  *x_vertices = realloc(*x_vertices, part_num_vertices * sizeof(**x_vertices));
-  *y_vertices = realloc(*y_vertices, part_num_vertices * sizeof(**y_vertices));
+  *x_vertices = xrealloc(*x_vertices, part_num_vertices * sizeof(**x_vertices));
+  *y_vertices = xrealloc(*y_vertices, part_num_vertices * sizeof(**y_vertices));
   *nbr_vertices = part_num_vertices;
   free(required_vertices);
 
@@ -189,14 +189,14 @@ void read_part_icon_grid_information(
     offset += (*num_vertices_per_cell)[i];
   }
 
-  *x_cells   = realloc(*x_cells, part_num_cells * sizeof(**x_cells));
-  *y_cells   = realloc(*y_cells, part_num_cells * sizeof(**y_cells));
-  *cell_mask = realloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
+  *x_cells   = xrealloc(*x_cells, part_num_cells * sizeof(**x_cells));
+  *y_cells   = xrealloc(*y_cells, part_num_cells * sizeof(**y_cells));
+  *cell_mask = xrealloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
 
-  *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
-                                   sizeof(**num_vertices_per_cell));
-  *cell_to_vertex = realloc(*cell_to_vertex, num_cell_vertex_dependencies *
-                            sizeof(**cell_to_vertex));
+  *num_vertices_per_cell = xrealloc(*num_vertices_per_cell, part_num_cells *
+                                    sizeof(**num_vertices_per_cell));
+  *cell_to_vertex = xrealloc(*cell_to_vertex, num_cell_vertex_dependencies *
+                             sizeof(**cell_to_vertex));
   *nbr_cells = part_num_cells;
   free(required_cells);
   free(global_to_local_vertex);
@@ -537,7 +537,7 @@ void read_icon_grid_information_parallel(
     yac_quicksort_index(core_vertices, (size_t)num_core_vertices, NULL);
     yac_remove_duplicates_int(core_vertices, &num_core_vertices);
     core_vertices =
-      realloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
+      xrealloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
   }
 
   // get cells_of_vertex for core vertices and compute dist_vertex_owner
@@ -643,14 +643,14 @@ void read_icon_grid_information_parallel(
   // determine all vertices and get coordinates of halo cells
   unsigned num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
   int * all_cell_to_vertex;
-  int * all_local_vertices = realloc(core_vertices, num_all_local_vertices *
-                                     sizeof(*all_local_vertices));
-  cell_lon = realloc(cell_lon, (num_local_cells + num_halo_cells) *
-                     sizeof(*cell_lon));
-  cell_lat = realloc(cell_lat, (num_local_cells + num_halo_cells) *
-                     sizeof(*cell_lat));
-  cell_mask = realloc(cell_mask, (num_local_cells + num_halo_cells) *
-                      sizeof(*cell_mask));
+  int * all_local_vertices = xrealloc(core_vertices, num_all_local_vertices *
+                                      sizeof(*all_local_vertices));
+  cell_lon = xrealloc(cell_lon, (num_local_cells + num_halo_cells) *
+                      sizeof(*cell_lon));
+  cell_lat = xrealloc(cell_lat, (num_local_cells + num_halo_cells) *
+                      sizeof(*cell_lat));
+  cell_mask = xrealloc(cell_mask, (num_local_cells + num_halo_cells) *
+                       sizeof(*cell_mask));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -721,8 +721,8 @@ void read_icon_grid_information_parallel(
     }
 
     all_cell_to_vertex =
-      realloc(dist_vertex_of_cell, (num_local_cells + num_halo_cells) * 3 *
-              sizeof(*all_cell_to_vertex));
+      xrealloc(dist_vertex_of_cell, (num_local_cells + num_halo_cells) * 3 *
+               sizeof(*all_cell_to_vertex));
 
     MPI_Alltoallv(send_halo_cell_vertices, recv_count, recv_displ, MPI_INT,
                   all_cell_to_vertex + num_local_cells * 3, send_count,
@@ -854,8 +854,8 @@ void read_icon_grid_information_parallel(
     (*global_cell_ids)[i] = local_start_cell + i;
   memcpy(*global_cell_ids + num_local_cells, halo_cells,
          num_halo_cells * sizeof(*halo_cells));
-  *global_vertex_ids = realloc(all_local_vertices, num_all_local_vertices *
-                               sizeof(*all_local_vertices));
+  *global_vertex_ids = xrealloc(all_local_vertices, num_all_local_vertices *
+                                sizeof(*all_local_vertices));
 
   *cell_owner =
     xmalloc((num_local_cells + num_halo_cells) * sizeof(**cell_owner));
@@ -1203,7 +1203,7 @@ struct basic_grid_data read_icon_grid_information_parallel2(
       permutation[i] /= 3;
     }
     core_vertices =
-      realloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
+      xrealloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
     num_cells_per_vertex =
       xrealloc(num_cells_per_vertex,
                num_core_vertices * sizeof(*num_cells_per_vertex));
@@ -1236,7 +1236,7 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     }
     free(permutation);
     core_edges =
-      realloc(core_edges, num_core_edges * sizeof(*core_edges));
+      xrealloc(core_edges, num_core_edges * sizeof(*core_edges));
     free(dist_edge_of_cell);
   }
 

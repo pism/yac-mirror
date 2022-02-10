@@ -184,9 +184,9 @@ static void vtk_write_cell_scalars(
 
    int scalar_index = vtk_file->num_scalars_cell_data++;
 
-   vtk_file->scalars_cell_data = realloc(vtk_file->scalars_cell_data,
-                                         vtk_file->num_scalars_cell_data *
-                                         sizeof(*(vtk_file->scalars_cell_data)));
+   vtk_file->scalars_cell_data = xrealloc(vtk_file->scalars_cell_data,
+                                          vtk_file->num_scalars_cell_data *
+                                          sizeof(*(vtk_file->scalars_cell_data)));
 
    size_t data_size = num_cells;
 
@@ -222,9 +222,9 @@ static void vtk_write_point_scalars(
 
    int scalar_index = vtk_file->num_scalars_point_data++;
 
-   vtk_file->scalars_point_data = realloc(vtk_file->scalars_point_data,
-                                          vtk_file->num_scalars_point_data *
-                                          sizeof(*(vtk_file->scalars_point_data)));
+   vtk_file->scalars_point_data = xrealloc(vtk_file->scalars_point_data,
+                                           vtk_file->num_scalars_point_data *
+                                           sizeof(*(vtk_file->scalars_point_data)));
 
    size_t data_size = num_points;
 

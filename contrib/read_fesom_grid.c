@@ -97,10 +97,10 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
 
       *nbr_vertices = temp_nbr_vertices;
 
-      *x_vertices = realloc(temp_vertex_lon,
-                            temp_nbr_vertices * sizeof(**x_vertices));
-      *y_vertices = realloc(temp_vertex_lat,
-                            temp_nbr_vertices * sizeof(**y_vertices));
+      *x_vertices = xrealloc(temp_vertex_lon,
+                             temp_nbr_vertices * sizeof(**x_vertices));
+      *y_vertices = xrealloc(temp_vertex_lat,
+                             temp_nbr_vertices * sizeof(**y_vertices));
 
       *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
       for (int i = 0; i < *nbr_cells; ++i)
@@ -129,8 +129,8 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
             (*num_vertices_per_cell)[i]--;
       }
 
-      *cell_to_vertex = realloc(*cell_to_vertex, new_size_cell_to_vertex *
-                                sizeof(**cell_to_vertex));
+      *cell_to_vertex = xrealloc(*cell_to_vertex, new_size_cell_to_vertex *
+                                 sizeof(**cell_to_vertex));
       
 
       free(old_to_new_id);

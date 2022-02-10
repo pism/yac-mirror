@@ -103,9 +103,9 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
     *nbr_vertices = temp_nbr_vertices;
 
     *x_vertices =
-      realloc(temp_vertex_lon, temp_nbr_vertices * sizeof(*temp_vertex_lon));
+      xrealloc(temp_vertex_lon, temp_nbr_vertices * sizeof(*temp_vertex_lon));
     *y_vertices =
-      realloc(temp_vertex_lat, temp_nbr_vertices * sizeof(*temp_vertex_lat));
+      xrealloc(temp_vertex_lat, temp_nbr_vertices * sizeof(*temp_vertex_lat));
 
     for (size_t i = 0; i < temp_nbr_vertices; ++i) {
       (*x_vertices)[i] *= YAC_RAD;
@@ -152,15 +152,15 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
     *nbr_cells = temp_nbr_cells;
 
-    *x_cells = realloc(temp_cell_lon, temp_nbr_cells * sizeof(**x_cells));
-    *y_cells = realloc(temp_cell_lat, temp_nbr_cells * sizeof(**y_cells));
+    *x_cells = xrealloc(temp_cell_lon, temp_nbr_cells * sizeof(**x_cells));
+    *y_cells = xrealloc(temp_cell_lat, temp_nbr_cells * sizeof(**y_cells));
 
     for (size_t i = 0; i < temp_nbr_cells; ++i) {
       (*x_cells)[i] *= YAC_RAD;
       (*y_cells)[i] *= YAC_RAD;
     }
 
-    *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
+    *cell_mask = xrealloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
     for (size_t i = 0; i < temp_nbr_cells; ++i)
       (*cell_mask)[i] = !(*cell_mask)[i];
 
@@ -273,8 +273,8 @@ void read_part_mpiom_grid_information(
     }
   }
 
-  *x_vertices = realloc(*x_vertices, part_num_vertices * sizeof(**x_vertices));
-  *y_vertices = realloc(*y_vertices, part_num_vertices * sizeof(**y_vertices));
+  *x_vertices = xrealloc(*x_vertices, part_num_vertices * sizeof(**x_vertices));
+  *y_vertices = xrealloc(*y_vertices, part_num_vertices * sizeof(**y_vertices));
   *num_vertices = part_num_vertices;
   free(required_vertices);
 
@@ -304,13 +304,13 @@ void read_part_mpiom_grid_information(
     offset += (*num_vertices_per_cell)[i];
   }
 
-  *x_cells = realloc(*x_cells, part_num_cells * sizeof(**x_cells));
-  *y_cells = realloc(*y_cells, part_num_cells * sizeof(**y_cells));
-  *cell_mask = realloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
+  *x_cells = xrealloc(*x_cells, part_num_cells * sizeof(**x_cells));
+  *y_cells = xrealloc(*y_cells, part_num_cells * sizeof(**y_cells));
+  *cell_mask = xrealloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
 
-  *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
-                                   sizeof(**num_vertices_per_cell));
-  *cell_to_vertex = realloc(*cell_to_vertex, num_cell_vertex_dependencies *
+  *num_vertices_per_cell = xrealloc(*num_vertices_per_cell, part_num_cells *
+                                    sizeof(**num_vertices_per_cell));
+  *cell_to_vertex = xrealloc(*cell_to_vertex, num_cell_vertex_dependencies *
                             sizeof(**cell_to_vertex));
   *num_cells = part_num_cells;
   free(required_cells);
