@@ -480,13 +480,13 @@ void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
   char const * start, char const * end) {
 
-  if ((start != NULL) || (strlen(start) > 0)) {
+  if ((start != NULL) && (strlen(start) > 0)) {
 
     free((void*)couple_config->start_datetime);
     couple_config->start_datetime = strdup(start);
   }
 
-  if ((end != NULL) || (strlen(end) > 0)) {
+  if ((end != NULL) && (strlen(end) > 0)) {
 
     free((void*)couple_config->end_datetime);
     couple_config->end_datetime = strdup(end);
