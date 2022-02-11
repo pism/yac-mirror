@@ -44,7 +44,7 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#define STACK_SIZE_INC (64)
+#define MAX_STACK_SIZE (64)
 
 /**
   * Non-recursive stack version of Quicksort
@@ -71,11 +71,9 @@ void YAC_QSORT_NAME(
 
   /*  Initialization */
 
-  size_t max_stack_size = STACK_SIZE_INC;
-
   struct {
     size_t l, r;
-  } * stack = xmalloc(max_stack_size * sizeof(*stack));
+  } stack[MAX_STACK_SIZE];
 
   size_t stack_size = 1;
   stack[0].l = 0;
@@ -132,15 +130,9 @@ void YAC_QSORT_NAME(
 
         if ( l < j ) {
 
-          if ( stack_size >= max_stack_size ) {
-            max_stack_size += STACK_SIZE_INC;
-            stack = xrealloc(stack, max_stack_size * sizeof(*stack));
-          }
-
           stack[stack_size].l = l;
           stack[stack_size].r = j;
           stack_size++;
-
         }
 
         l = i;
@@ -148,11 +140,6 @@ void YAC_QSORT_NAME(
       } else {
 
         if ( i < r ) {
-
-          if ( stack_size >= max_stack_size ) {
-            max_stack_size += STACK_SIZE_INC;
-            stack = xrealloc(stack, max_stack_size * sizeof(*stack));
-          }
 
           stack[stack_size].l = i;
           stack[stack_size].r = r;
@@ -163,7 +150,5 @@ void YAC_QSORT_NAME(
       }
     } /* ( l < r ) */
   } /* ( stack_size /= 0 ) */
-
-  free(stack);
 }
-#undef STACK_SIZE_INC
+#undef MAX_STACK_SIZE

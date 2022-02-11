@@ -48,40 +48,67 @@
 #include "utils.h"
 #include "tests.h"
 
-#define LEN 128
 
 int main (void) {
 
-   int a[LEN];
-   int idx[LEN];
-   int len;
+  { // descending order
+#define LEN 128
+    int a[LEN];
+    int idx[LEN];
 
-   int i;
 
-   len = LEN;
-
-   for (i = 0; i < len; ++i) {
-     a[i]   = len-i-1;
-     idx[i] = i;
-   }
+    for (int i = 0; i < LEN; ++i) {
+      a[i]   = LEN-i-1;
+      idx[i] = i;
+    }
 
 #ifdef VERBOSE
-   for (i = 0; i < len; ++i) {
-     printf ("Unsorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]); 
-   }
+    for (int i = 0; i < LEN; ++i) {
+      printf ("Unsorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
+    }
 #endif
 
-   yac_quicksort_index ( a, (size_t)len, idx );
+    yac_quicksort_index ( a, (size_t)LEN, idx );
 
-   for (i = 0; i < len; ++i) {
+    for (int i = 0; i < LEN; ++i) {
 
-     if ((i != a[i]) || (idx[i] != len-i-1)) INC_ERR;
+      if ((i != a[i]) || (idx[i] != LEN-i-1)) INC_ERR;
 
 #ifdef VERBOSE
-     printf ("Sorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
+      printf ("Sorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
 #endif
-   }
+    }
+#undef LEN
+  }
 
-   return TEST_EXIT_CODE;
+  { // ascending order
+#define LEN 128
+    int a[LEN];
+    int idx[LEN];
+
+    for (int i = 0; i < LEN; ++i) {
+      a[i] = i;
+      idx[i] = i;
+    }
+
+#ifdef VERBOSE
+    for (int i = 0; i < LEN; ++i) {
+      printf ("Unsorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
+    }
+#endif
+
+    yac_quicksort_index ( a, (size_t)LEN, idx );
+
+    for (int i = 0; i < LEN; ++i) {
+
+      if ((i != a[i]) || (idx[i] != i)) INC_ERR;
+
+#ifdef VERBOSE
+      printf ("Sorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
+#endif
+    }
+#undef LEN
+  }
+
+  return TEST_EXIT_CODE;
 }
-
