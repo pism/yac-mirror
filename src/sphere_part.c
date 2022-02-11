@@ -1128,7 +1128,7 @@ static int point_check_bnd_circle(
    return ret;
 }
 
-static inline int leaf_contains_matching_points(
+static inline int leaf_contains_matching_point(
   struct point_id_xyz * points, size_t num_points, double coordinate_xyz[3],
   size_t ** local_point_ids, size_t * local_point_ids_array_size,
   double (**result_coordinates_xyz)[3],
@@ -1138,57 +1138,19 @@ static inline int leaf_contains_matching_points(
   for (size_t i = 0; i < num_points; ++i) {
 
     // if the points are nearly identical
-    if ((fabs(points[i].coordinates_xyz[0] - coordinate_xyz[0]) < yac_angle_tol) &&
-        (fabs(points[i].coordinates_xyz[1] - coordinate_xyz[1]) < yac_angle_tol) &&
-        (fabs(points[i].coordinates_xyz[2] - coordinate_xyz[2]) < yac_angle_tol)) {
+    if (points_are_identically(points[i].coordinates_xyz, coordinate_xyz)) {
 
       ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
-                        total_num_local_point_ids + num_points - i);
-      size_t * local_point_ids_ =
-        (*local_point_ids) + total_num_local_point_ids;
-
-      double (*result_coordinates_xyz_)[3];
-
+                        total_num_local_point_ids + 1);
+      (*local_point_ids)[total_num_local_point_ids] = points[i].idx;
       if (result_coordinates_xyz != NULL) {
         ENSURE_ARRAY_SIZE(*result_coordinates_xyz,
                           *result_coordinates_xyz_array_size,
-                          total_num_local_point_ids + num_points - i);
-        result_coordinates_xyz_ =
-          (*result_coordinates_xyz) + total_num_local_point_ids;
-      } else {
-        result_coordinates_xyz_ = NULL;
+                          total_num_local_point_ids + 1);
+        memcpy((*result_coordinates_xyz) + total_num_local_point_ids,
+               points[i].coordinates_xyz, 3 * sizeof(double));
       }
-
-      local_point_ids_[0] = points[i].idx;
-      if (result_coordinates_xyz_ != NULL) {
-        result_coordinates_xyz_[0][0] = points[i].coordinates_xyz[0];
-        result_coordinates_xyz_[0][1] = points[i].coordinates_xyz[1];
-        result_coordinates_xyz_[0][2] = points[i].coordinates_xyz[2];
-      }
-
-      size_t num_local_point_ids_ = 1;
-
-      for (i += 1; i < num_points; ++i) {
-        // if the points are nearly identical
-        if ((fabs(points[i].coordinates_xyz[0] - coordinate_xyz[0]) < yac_angle_tol) &&
-            (fabs(points[i].coordinates_xyz[1] - coordinate_xyz[1]) < yac_angle_tol) &&
-            (fabs(points[i].coordinates_xyz[2] - coordinate_xyz[2]) < yac_angle_tol)) {
-
-          local_point_ids_[num_local_point_ids_] = points[i].idx;
-          if (result_coordinates_xyz_ != NULL) {
-            result_coordinates_xyz_[num_local_point_ids_][0] =
-              points[i].coordinates_xyz[0];
-            result_coordinates_xyz_[num_local_point_ids_][1] =
-              points[i].coordinates_xyz[1];
-            result_coordinates_xyz_[num_local_point_ids_][2] =
-              points[i].coordinates_xyz[2];
-          }
-          ++num_local_point_ids_;
-        }
-      }
-
-      *num_local_point_ids = num_local_point_ids_;
-
+      *num_local_point_ids = 1;
       return 1;
     }
   }
@@ -1289,7 +1251,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
     } while (1);
 
     // if we do not have to do a finer search
-    if (leaf_contains_matching_points(
+    if (leaf_contains_matching_point(
           points, curr_num_points, curr_coordinates_xyz, local_point_ids,
           local_point_ids_array_size, result_coordinates_xyz,
           result_coordinates_xyz_array_size, total_num_local_point_ids,
