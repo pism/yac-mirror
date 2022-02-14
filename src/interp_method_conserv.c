@@ -112,6 +112,18 @@ struct supermesh_cell {
   struct weight_vector_3d * src_cell_gradient;
 };
 
+static int get_max_num_vertices_per_cell(
+  struct const_basic_grid_data * basic_grid_data) {
+
+  int max_num_vertices_per_cell = 0;
+  for (size_t i = 0; i < basic_grid_data->num_cells; ++i)
+    if (basic_grid_data->num_vertices_per_cell[i] >
+        max_num_vertices_per_cell)
+      max_num_vertices_per_cell =
+        basic_grid_data->num_vertices_per_cell[i];
+  return max_num_vertices_per_cell;
+}
+
 static void get_cell_buffers(
   struct interp_grid * interp_grid, size_t max_num_src_per_tgt,
   struct grid_cell * tgt_grid_cell, struct grid_cell ** src_grid_cells) {
@@ -127,17 +139,9 @@ static void get_cell_buffers(
 
   // prepare source grid cell buffer
   {
-    int max_num_vertices_per_cell = 0;
-    for (size_t i = 0; i < src_basic_grid_data->num_cells; ++i)
-      if (src_basic_grid_data->num_vertices_per_cell[i] >
-          max_num_vertices_per_cell)
-        max_num_vertices_per_cell =
-          src_basic_grid_data->num_vertices_per_cell[i];
-    for (size_t i = 0; i < tgt_basic_grid_data->num_cells; ++i)
-      if (tgt_basic_grid_data->num_vertices_per_cell[i] >
-          max_num_vertices_per_cell)
-        max_num_vertices_per_cell =
-          tgt_basic_grid_data->num_vertices_per_cell[i];
+    int max_num_vertices_per_cell =
+      MAX(get_max_num_vertices_per_cell(src_basic_grid_data),
+          get_max_num_vertices_per_cell(tgt_basic_grid_data));
 
     edge_type_buffer =
       xmalloc((max_num_src_per_tgt + 1) * (size_t)max_num_vertices_per_cell *
@@ -168,17 +172,9 @@ static void get_cell_buffers_(
   struct const_basic_grid_data * tgt_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
-  int max_num_vertices_per_cell = 0;
-  for (size_t i = 0; i < src_basic_grid_data->num_cells; ++i)
-    if (src_basic_grid_data->num_vertices_per_cell[i] >
-        max_num_vertices_per_cell)
-      max_num_vertices_per_cell =
-        src_basic_grid_data->num_vertices_per_cell[i];
-  for (size_t i = 0; i < tgt_basic_grid_data->num_cells; ++i)
-    if (tgt_basic_grid_data->num_vertices_per_cell[i] >
-        max_num_vertices_per_cell)
-      max_num_vertices_per_cell =
-        tgt_basic_grid_data->num_vertices_per_cell[i];
+  int max_num_vertices_per_cell =
+    MAX(get_max_num_vertices_per_cell(src_basic_grid_data),
+        get_max_num_vertices_per_cell(tgt_basic_grid_data));
 
   enum yac_edge_type * edge_type_buffer =
     xmalloc(2 * (size_t)max_num_vertices_per_cell *
@@ -618,7 +614,7 @@ static void compute_super_cells(
     xrealloc(num_src_per_tgt, *num_src_cells * sizeof(*num_tgt_per_src));
 
   // for some required source cells we may have not all required supermesh cells
-  // in that case we have to finde the respective target cells and compute the
+  // in that case we have to find the respective target cells and compute the
   // missing supermesh cells from them
   size_t * tgt_cells = NULL;
   yac_interp_grid_do_cell_search_tgt(
@@ -722,10 +718,18 @@ static void compute_super_cells(
     if (new_num_super_cells != j) {
 
       double norm_factor;
-      if (normalisation == CONSERV_DESTAREA) {
-        norm_factor = 1.0 / curr_tgt_cell_area;
-      } else {
-        norm_factor = 1.0 / curr_tgt_cell_coverage;
+      YAC_ASSERT(
+        (normalisation == CONSERV_DESTAREA) ||
+        (normalisation == CONSERV_FRACAREA),
+        "ERROR(compute_super_cells): invalid normalisation")
+      switch (normalisation) {
+        default:
+        case (CONSERV_DESTAREA):
+          norm_factor = 1.0 / curr_tgt_cell_area;
+          break;
+        case (CONSERV_FRACAREA):
+          norm_factor = 1.0 / curr_tgt_cell_coverage;
+          break;
       }
       // compute normalised area
       for (; j < new_num_super_cells; ++j)
@@ -1190,14 +1194,15 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   // sort supermesh cells by local src id
   qsort(super_cells, num_super_cells, sizeof(*super_cells),
         compare_supermesh_cell_src_local_ids);
-  struct weight_vector_3d dummy_gradient = {.data = NULL, .n = 0};
   for (size_t i = 0, j = 0; i < num_src_cells; ++i) {
     size_t curr_src_cell = src_cells[i];
     struct weight_vector_3d * curr_src_cell_gradient = src_cell_gradients + i;
-    while ((j < num_super_cells) &&
-           (super_cells[j].src.local_id < curr_src_cell)) {
-      super_cells[j++].src_cell_gradient = &dummy_gradient;
-    }
+    // there should not be any supercell whose source cell is not in the list of
+    // required source cells
+    YAC_ASSERT(
+      (j >= num_super_cells) ||
+      (super_cells[j].src.local_id >= curr_src_cell),
+      "ERROR(do_search_conserv_2nd_order): internal error");
     while ((j < num_super_cells) &&
            (super_cells[j].src.local_id == curr_src_cell)) {
       super_cells[j++].src_cell_gradient = curr_src_cell_gradient;
