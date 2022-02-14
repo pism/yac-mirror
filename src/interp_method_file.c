@@ -279,32 +279,15 @@ static void read_weight_file(
       nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str));
 
     tmp_src_locations[i] = yac_str2loc(loc_str);
-  }
 
-  for (unsigned i = 0; i < num_src_fields; ++i) {
-
-    if (tmp_src_locations[i] != src_locations[i]) {
-
-      int collumn_width[2] = {MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN),
-                              MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN)};
-      if (io_idx == 0) {
-        fprintf(stderr, "source locations:\n"
-                        "%*s : %*s\n",
-                        collumn_width[0], "weight file",
-                        collumn_width[1], "interface");
-        for (unsigned j = 0; j < num_src_fields; ++j) {
-
-          char const * str_location_wgt = yac_loc2str(tmp_src_locations[j]);
-          char const * str_location_tgt = yac_loc2str(src_locations[j]);
-          fprintf(stderr, "%*s : %*s\n", collumn_width[0], str_location_wgt,
-                  collumn_width[1], str_location_tgt);
-        }
-      }
-
-      YAC_ABORT(
-        "ERROR(read_weight_file): source locations in file does not match with "
-        "the locations provided through the interface")
-    }
+    YAC_ASSERT_F(
+      tmp_src_locations[i] == src_locations[i],
+      "ERROR(read_weight_file): source locations in file does not match with "
+      "the locations provided through the interface\n"
+      "location index:          %d\n"
+      "location in weight file: %s\n"
+      "location from interface: %s",
+      (int)i, loc_str, yac_loc2str(src_locations[i]))
   }
 
   free(tmp_src_locations);
