@@ -1309,12 +1309,13 @@ static void generate_bnd_triangle(
 static int compare_bnd_triangles(void const * a, void const * b) {
 
   double const * tri_a = a,  * tri_b = b;
+  int ret = 0;
 
-  for (size_t i = 0; i < 9; ++i) {
+  for (size_t i = 0; (!ret) && (i < 9); ++i) {
     double a_ = tri_a[i], b_ = tri_b[i];
-    if (fabs(a_ - b_) > 1e-9) return (a_ > b_) - (a_ < b_);
+    if (fabs(a_ - b_) > 1e-9) ret = (a_ > b_) - (a_ < b_);
   }
-  return 0;
+  return ret;
 }
 
 static void generate_gauss_legendre_points(
@@ -1835,7 +1836,8 @@ static int check_polygon(
   yac_triangulate_cell_indices(
     vertices, num_vertices, vertex_start_idx, &(triangle_indices[0]));
 
-  for (size_t i = 0; i < num_triangles; ++i) {
+  int ret = 0;
+  for (size_t i = 0; (!ret) && (i < num_triangles); ++i) {
 
     triangle[0] = triangle_indices[i][0];
     triangle[1] = triangle_indices[i][1];
@@ -1859,12 +1861,12 @@ static int check_polygon(
     compute_sb_coords(sb_coords, 1, triangle_coords);
 
     // if the point is in the current triangle
-    if ((sb_coords[0] > -SB_COORD_TOL) &&
-        (sb_coords[1] > -SB_COORD_TOL) &&
-        (sb_coords[2] > -SB_COORD_TOL)) return 1;
+    ret = (sb_coords[0] > -SB_COORD_TOL) &&
+          (sb_coords[1] > -SB_COORD_TOL) &&
+          (sb_coords[2] > -SB_COORD_TOL);
   }
 
-  return 0;
+  return ret;
 }
 
 static int get_matching_vertex_triangle(
@@ -1884,7 +1886,7 @@ static int get_matching_vertex_triangle(
   size_t lowest_vertex_id_idx = 0;
   {
     yac_int lowest_vertex_id = vertex_ids[src_vertices[0]];
-    for (int i = 0; i < num_src_vertices; ++i) {
+    for (int i = 1; i < num_src_vertices; ++i) {
       if (vertex_ids[src_vertices[i]] < lowest_vertex_id) {
         lowest_vertex_id = vertex_ids[src_vertices[i]];
         lowest_vertex_id_idx = i;
@@ -1911,8 +1913,10 @@ static int get_matching_aux_cell_triangle(
     src_grid_data->cell_to_vertex_offsets[src_cell];
   yac_int const * cell_ids = src_grid_data->cell_ids;
 
+  int ret = 0;
+
   // for all auxiliary grid cells
-  for (size_t i = 0; i < num_vertices; ++i) {
+  for (size_t i = 0; (!ret) && (i < num_vertices); ++i) {
 
     size_t curr_vertex = curr_vertices[i];
 
@@ -1924,13 +1928,13 @@ static int get_matching_aux_cell_triangle(
 
     // the auxiliary grid cells are already constructed in a way that ensures
     // that they are decomposition independent => start index == 0
-    if (check_polygon(
-          tgt_coord, curr_num_src_cells, curr_src_cells, 0, cell_ids,
-          src_point_coords, src_triangle, sb_coords))
-      return 1;
+    ret =
+      check_polygon(
+        tgt_coord, curr_num_src_cells, curr_src_cells, 0, cell_ids,
+        src_point_coords, src_triangle, sb_coords);
   }
 
-  return 0;
+  return ret;
 }
 
 static struct tgt_point_search_data * init_tgt_point_data (
