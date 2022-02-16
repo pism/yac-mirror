@@ -120,8 +120,8 @@ static void delete_check(struct interp_method * method) {
 }
 
 enum callback_type {
-      CONSTRUCTOR,
-      DO_SEARCH,
+  CONSTRUCTOR,
+  DO_SEARCH,
 };
 typedef void (*func_dummy)(void);
 static struct {
@@ -140,18 +140,14 @@ static void interp_method_check_add_callback(
   char const * key) {
 
   // ensure that the lookup table does already contain an entry with the same
-  // key and type but different callback or user_data
-  for (size_t i = 0; i < callback_lookup_table_size; ++i) {
-    if ((!strcmp(callback_lookup_table[i].key, key)) &&
-        (callback_lookup_table[i].type == type)) {
-      YAC_ASSERT(
-        (callback_lookup_table[i].value.callback == callback) &&
-        (callback_lookup_table[i].value.user_data == user_data),
-        "ERROR(interp_method_check_add_do_search_callback): "
-        "identical key has been set before with different value(s)")
-      return;
-    }
-  }
+  // key and type
+  for (size_t i = 0; i < callback_lookup_table_size; ++i)
+    YAC_ASSERT_F(
+      strcmp(callback_lookup_table[i].key, key) ||
+      (callback_lookup_table[i].type != type),
+      "ERROR(interp_method_check_add_callback): "
+      "key \"%s\" has been set for the same callback type (%d)",
+      key, (int)type)
 
   ENSURE_ARRAY_SIZE(callback_lookup_table, callback_lookup_table_array_size,
                     callback_lookup_table_size + 1);
