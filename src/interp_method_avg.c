@@ -532,10 +532,6 @@ static int compute_weights_dist_no(
 
   UNUSED(cell_type);
 
-  // if there is a source mask, check if there are masked vertices
-  if (src_mask != NULL)
-    for (size_t i = 0; i < num_vertices; ++i) if(!src_mask[i]) return 0;
-
   for (size_t i = 0; i < num_vertices; ++i) {
 
     double distance =
@@ -543,6 +539,7 @@ static int compute_weights_dist_no(
 
     // if the target and source point are nearly identical
     if (distance < yac_angle_tol) {
+      if ((src_mask != NULL) && !src_mask[i]) return 0;
       for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
       weights[i] = 1.0;
       return 1;
@@ -550,6 +547,12 @@ static int compute_weights_dist_no(
 
     weights[i] = 1.0 / distance;
   }
+
+  // if there is a source mask, check if there are masked vertices
+  // (we do this here because there may be a matching source point
+  //  that is not masked)
+  if (src_mask != NULL)
+    for (size_t i = 0; i < num_vertices; ++i) if(!src_mask[i]) return 0;
 
   // compute scaling factor for the weights
   double inv_distance_sum = 0.0;
