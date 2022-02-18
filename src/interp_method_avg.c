@@ -97,6 +97,7 @@ static int check_src_field_cell(
         cell_buffer->edge_type, cell_size * sizeof(cell_buffer->edge_type));
     for (size_t i = 0; i < cell_size; ++i)
       cell_buffer->edge_type[i] = GREAT_CIRCLE_EDGE;
+    cell_buffer->array_size = cell_size;
   } else {
     coordinates_xyz = cell_buffer->coordinates_xyz;
   }
