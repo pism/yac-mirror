@@ -49,11 +49,16 @@
 #include "interp_method_avg.h"
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
+#include "clipping.h"
 #include "yac_mpi.h"
 
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
+
+enum interp_weights_reorder_type reorder_types[] =
+  {MAPPING_ON_SRC, MAPPING_ON_TGT};
+size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
 
 int main(void) {
 
@@ -148,13 +153,10 @@ int main(void) {
       struct interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-      for (size_t i = 0; i < 2; ++i) {
+      for (size_t i = 0; i < num_reorder_types; ++i) {
 
         struct interpolation * interpolation =
-          yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+          yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
         // check generated interpolation
         {
@@ -283,13 +285,10 @@ int main(void) {
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-    for (size_t i = 0; i < 2; ++i) {
+    for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
       // check generated interpolation
       {
@@ -440,13 +439,10 @@ int main(void) {
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-    for (size_t i = 0; i < 2; ++i) {
+    for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
       // check generated interpolation
       {
@@ -605,13 +601,10 @@ int main(void) {
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-    for (size_t i = 0; i < 2; ++i) {
+    for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
       // check generated interpolation
       {
@@ -747,13 +740,10 @@ int main(void) {
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-    for (size_t i = 0; i < 2; ++i) {
+    for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
       // check generated interpolation
       {
@@ -899,13 +889,10 @@ int main(void) {
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-    for (size_t i = 0; i < 2; ++i) {
+    for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
       // check generated interpolation
       {
@@ -1072,13 +1059,11 @@ int main(void) {
                 struct interp_weights * weights =
                   yac_interp_method_do_search(method_stack, interp_grid);
 
-                enum interp_weights_reorder_type reorder_type[2] =
-                  {MAPPING_ON_SRC, MAPPING_ON_TGT};
-
-                for (size_t i = 0; i < 2; ++i) {
+                for (size_t i = 0; i < num_reorder_types; ++i) {
 
                   struct interpolation * interpolation =
-                    yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+                    yac_interp_weights_get_interpolation(
+                      weights, reorder_types[i], 1);
 
                   // check generated interpolation
                   {
@@ -1313,122 +1298,398 @@ int main(void) {
         yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
                             num_src_fields, src_fields, tgt_field);
 
-      struct interp_method * method_stack[] =
-        {yac_interp_method_avg_new(BARY, 1),
-         yac_interp_method_fixed_new(-1.0), NULL};
+      for (int partial_coverage = 0; partial_coverage < 2; ++partial_coverage) {
 
-      struct interp_weights * weights =
-        yac_interp_method_do_search(method_stack, interp_grid);
+        struct interp_method * method_stack[] =
+          {yac_interp_method_avg_new(BARY, partial_coverage),
+           yac_interp_method_fixed_new(-1.0), NULL};
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+        struct interp_weights * weights =
+          yac_interp_method_do_search(method_stack, interp_grid);
 
-      for (size_t i = 0; i < 2; ++i) {
+        for (size_t i = 0; i < num_reorder_types; ++i) {
 
-        struct interpolation * interpolation =
-          yac_interp_weights_get_interpolation(weights, reorder_type[i], 1);
+          struct interpolation * interpolation =
+            yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
-        // check generated interpolation
-        {
-          double * src_field = NULL;
-          double ** src_fields = &src_field;
-          double * tgt_field = NULL;
-          double * ref_tgt_field = NULL;
-          double ref_global_tgt_field[25];
-          double ref_weights[2][25][4] =
-            {{{1.00, 0.00, 0.00, 0.00},
-              {0.75, 0.25, 0.00, 0.00},
-              {0.50, 0.50, 0.00, 0.00},
-              {0.25, 0.75, 0.00, 0.00},
-              {0.00, 1.00, 0.00, 0.00},
-              {0.75, 0.00, 0.25, 0.00},
-              {0.75, 0.00, 0.00, 0.25},
-              {0.50, 0.25, 0.00, 0.25},
-              {0.25, 0.50, 0.00, 0.25},
-              {0.00, 0.75, 0.00, 0.25},
-              {0.50, 0.00, 0.50, 0.00},
-              {0.50, 0.00, 0.25, 0.25},
-              {0.50, 0.00, 0.00, 0.50},
-              {0.25, 0.25, 0.00, 0.50},
-              {0.00, 0.50, 0.00, 0.50},
-              {0.25, 0.00, 0.75, 0.00},
-              {0.25, 0.00, 0.50, 0.25},
-              {0.25, 0.00, 0.25, 0.50},
-              {0.25, 0.00, 0.00, 0.75},
-              {0.00, 0.25, 0.00, 0.75},
-              {0.00, 0.00, 1.00, 0.00},
-              {0.00, 0.00, 0.75, 0.25},
-              {0.00, 0.00, 0.50, 0.50},
-              {0.00, 0.00, 0.25, 0.75},
-              {0.00, 0.00, 0.00, 1.00}},
-             {{1.00, 0.00, 0.00, 0.00},
-              {0.75, 0.25, 0.00, 0.00},
-              {0.50, 0.50, 0.00, 0.00},
-              {0.25, 0.75, 0.00, 0.00},
-              {0.00, 1.00, 0.00, 0.00},
-              {1.00, 0.00, 0.00, 0.00},//{0.75, 0.00, 0.25, 0.00}
-              {0.75, 0.00, 0.00, 0.25},
-              {0.50, 0.25, 0.00, 0.25},
-              {0.25, 0.50, 0.00, 0.25},
-              {0.00, 0.75, 0.00, 0.25},
-              {1.00, 0.00, 0.00, 0.00},//{0.50, 0.00, 0.50, 0.00}
-              {0.50/0.75, 0.00, 0.00, 0.25/0.75},//{0.50, 0.00, 0.25, 0.25}
-              {0.50, 0.00, 0.00, 0.50},
-              {0.25, 0.25, 0.00, 0.50},
-              {0.00, 0.50, 0.00, 0.50},
-              {1.00, 0.00, 0.00, 0.00},//{0.25, 0.00, 0.75, 0.00}
-              {0.50, 0.00, 0.00, 0.50},//{0.25, 0.00, 0.50, 0.25}
-              {0.25/0.75, 0.00, 0.00, 0.50/0.75},//{0.25, 0.00, 0.25, 0.50}
-              {0.25, 0.00, 0.00, 0.75},
-              {0.00, 0.25, 0.00, 0.75},
-              {0.00, 0.00, 0.00, 0.00},//{0.00, 0.00, 1.00, 0.00}
-              {0.00, 0.00, 0.00, 1.00},//{0.00, 0.00, 0.75, 0.25}
-              {0.00, 0.00, 0.00, 1.00},//{0.00, 0.00, 0.50, 0.50}
-              {0.00, 0.00, 0.00, 1.00},//{0.00, 0.00, 0.25, 0.75}
-              {0.00, 0.00, 0.00, 1.00}}};
+          // check generated interpolation
+          {
+            double * src_field = NULL;
+            double ** src_fields = &src_field;
+            double * tgt_field = NULL;
+            double * ref_tgt_field = NULL;
+            double ref_global_tgt_field[25];
+            double ref_weights[2][2][25][4] =
+             {{{{1.00, 0.00, 0.00, 0.00},
+                 {0.75, 0.25, 0.00, 0.00},
+                 {0.50, 0.50, 0.00, 0.00},
+                 {0.25, 0.75, 0.00, 0.00},
+                 {0.00, 1.00, 0.00, 0.00},
+                 {0.75, 0.00, 0.25, 0.00},
+                 {0.75, 0.00, 0.00, 0.25},
+                 {0.50, 0.25, 0.00, 0.25},
+                 {0.25, 0.50, 0.00, 0.25},
+                 {0.00, 0.75, 0.00, 0.25},
+                 {0.50, 0.00, 0.50, 0.00},
+                 {0.50, 0.00, 0.25, 0.25},
+                 {0.50, 0.00, 0.00, 0.50},
+                 {0.25, 0.25, 0.00, 0.50},
+                 {0.00, 0.50, 0.00, 0.50},
+                 {0.25, 0.00, 0.75, 0.00},
+                 {0.25, 0.00, 0.50, 0.25},
+                 {0.25, 0.00, 0.25, 0.50},
+                 {0.25, 0.00, 0.00, 0.75},
+                 {0.00, 0.25, 0.00, 0.75},
+                 {0.00, 0.00, 1.00, 0.00},
+                 {0.00, 0.00, 0.75, 0.25},
+                 {0.00, 0.00, 0.50, 0.50},
+                 {0.00, 0.00, 0.25, 0.75},
+                 {0.00, 0.00, 0.00, 1.00}},
+                {{1.00, 0.00, 0.00, 0.00},
+                 {0.75, 0.25, 0.00, 0.00},
+                 {0.50, 0.50, 0.00, 0.00},
+                 {0.25, 0.75, 0.00, 0.00},
+                 {0.00, 1.00, 0.00, 0.00},
+                 {0.00, 0.00, 0.00, 0.00},//{0.75, 0.00, 0.25, 0.00}
+                 {0.75, 0.00, 0.00, 0.25},
+                 {0.50, 0.25, 0.00, 0.25},
+                 {0.25, 0.50, 0.00, 0.25},
+                 {0.00, 0.75, 0.00, 0.25},
+                 {0.00, 0.00, 0.00, 0.00},//{0.50, 0.00, 0.50, 0.00}
+                 {0.00, 0.00, 0.00, 0.00},//{0.50, 0.00, 0.25, 0.25}
+                 {0.50, 0.00, 0.00, 0.50},
+                 {0.25, 0.25, 0.00, 0.50},
+                 {0.00, 0.50, 0.00, 0.50},
+                 {0.00, 0.00, 0.00, 0.00},//{0.25, 0.00, 0.75, 0.00}
+                 {0.00, 0.00, 0.00, 0.00},//{0.25, 0.00, 0.50, 0.25}
+                 {0.00, 0.00, 0.00, 0.00},//{0.25, 0.00, 0.25, 0.50}
+                 {0.25, 0.00, 0.00, 0.75},
+                 {0.00, 0.25, 0.00, 0.75},
+                 {0.00, 0.00, 0.00, 0.00},//{0.00, 0.00, 1.00, 0.00}
+                 {0.00, 0.00, 0.00, 0.00},//{0.00, 0.00, 0.75, 0.25}
+                 {0.00, 0.00, 0.00, 0.00},//{0.00, 0.00, 0.50, 0.50}
+                 {0.00, 0.00, 0.00, 0.00},//{0.00, 0.00, 0.25, 0.75}
+                 {0.00, 0.00, 0.00, 1.00}}},
+               {{{1.00, 0.00, 0.00, 0.00},
+                 {0.75, 0.25, 0.00, 0.00},
+                 {0.50, 0.50, 0.00, 0.00},
+                 {0.25, 0.75, 0.00, 0.00},
+                 {0.00, 1.00, 0.00, 0.00},
+                 {0.75, 0.00, 0.25, 0.00},
+                 {0.75, 0.00, 0.00, 0.25},
+                 {0.50, 0.25, 0.00, 0.25},
+                 {0.25, 0.50, 0.00, 0.25},
+                 {0.00, 0.75, 0.00, 0.25},
+                 {0.50, 0.00, 0.50, 0.00},
+                 {0.50, 0.00, 0.25, 0.25},
+                 {0.50, 0.00, 0.00, 0.50},
+                 {0.25, 0.25, 0.00, 0.50},
+                 {0.00, 0.50, 0.00, 0.50},
+                 {0.25, 0.00, 0.75, 0.00},
+                 {0.25, 0.00, 0.50, 0.25},
+                 {0.25, 0.00, 0.25, 0.50},
+                 {0.25, 0.00, 0.00, 0.75},
+                 {0.00, 0.25, 0.00, 0.75},
+                 {0.00, 0.00, 1.00, 0.00},
+                 {0.00, 0.00, 0.75, 0.25},
+                 {0.00, 0.00, 0.50, 0.50},
+                 {0.00, 0.00, 0.25, 0.75},
+                 {0.00, 0.00, 0.00, 1.00}},
+                {{1.00, 0.00, 0.00, 0.00},
+                 {0.75, 0.25, 0.00, 0.00},
+                 {0.50, 0.50, 0.00, 0.00},
+                 {0.25, 0.75, 0.00, 0.00},
+                 {0.00, 1.00, 0.00, 0.00},
+                 {1.00, 0.00, 0.00, 0.00},//{0.75, 0.00, 0.25, 0.00}
+                 {0.75, 0.00, 0.00, 0.25},
+                 {0.50, 0.25, 0.00, 0.25},
+                 {0.25, 0.50, 0.00, 0.25},
+                 {0.00, 0.75, 0.00, 0.25},
+                 {1.00, 0.00, 0.00, 0.00},//{0.50, 0.00, 0.50, 0.00}
+                 {0.50/0.75, 0.00, 0.00, 0.25/0.75},//{0.50, 0.00, 0.25, 0.25}
+                 {0.50, 0.00, 0.00, 0.50},
+                 {0.25, 0.25, 0.00, 0.50},
+                 {0.00, 0.50, 0.00, 0.50},
+                 {1.00, 0.00, 0.00, 0.00},//{0.25, 0.00, 0.75, 0.00}
+                 {0.50, 0.00, 0.00, 0.50},//{0.25, 0.00, 0.50, 0.25}
+                 {0.25/0.75, 0.00, 0.00, 0.50/0.75},//{0.25, 0.00, 0.25, 0.50}
+                 {0.25, 0.00, 0.00, 0.75},
+                 {0.00, 0.25, 0.00, 0.75},
+                 {0.00, 0.00, 0.00, 0.00},//{0.00, 0.00, 1.00, 0.00}
+                 {0.00, 0.00, 0.00, 1.00},//{0.00, 0.00, 0.75, 0.25}
+                 {0.00, 0.00, 0.00, 1.00},//{0.00, 0.00, 0.50, 0.50}
+                 {0.00, 0.00, 0.00, 1.00},//{0.00, 0.00, 0.25, 0.75}
+                 {0.00, 0.00, 0.00, 1.00}}}};
 
-          for (size_t j = 0; j < 25; ++j) {
-            ref_global_tgt_field[j] =
-              1.0 * ref_weights[with_mask][j][0] +
-              2.0 * ref_weights[with_mask][j][1] +
-              3.0 * ref_weights[with_mask][j][2] +
-              4.0 * ref_weights[with_mask][j][3];
-            if (ref_global_tgt_field[j] == 0.0)
-              ref_global_tgt_field[j] = -1.0;
+            for (size_t j = 0; j < 25; ++j) {
+              ref_global_tgt_field[j] =
+                1.0 * ref_weights[partial_coverage][with_mask][j][0] +
+                2.0 * ref_weights[partial_coverage][with_mask][j][1] +
+                3.0 * ref_weights[partial_coverage][with_mask][j][2] +
+                4.0 * ref_weights[partial_coverage][with_mask][j][3];
+              if (ref_global_tgt_field[j] == 0.0)
+                ref_global_tgt_field[j] = -1.0;
+            }
+
+            if (is_tgt) {
+              tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
+              ref_tgt_field = xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
+              for (size_t i = 0; i < grid_data.num_vertices; ++i)
+                ref_tgt_field[i] = ref_global_tgt_field[i];
+            } else {
+              src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
+              for (size_t i = 0; i < grid_data.num_vertices; ++i)
+                src_field[i] = (double)(i) + 1.0;
+            }
+
+            yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+            if (is_tgt)
+              for (size_t i = 0; i < grid_data.num_vertices; ++i)
+                if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-3)
+                  PUT_ERR("wrong interpolation result");
+
+            free(src_field);
+            free(tgt_field);
+            free(ref_tgt_field);
           }
 
-          if (is_tgt) {
-            tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
-            ref_tgt_field = xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-            for (size_t i = 0; i < grid_data.num_vertices; ++i)
-              ref_tgt_field[i] = ref_global_tgt_field[i];
-          } else {
-            src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
-            for (size_t i = 0; i < grid_data.num_vertices; ++i)
-              src_field[i] = (double)(i) + 1.0;
-          }
-
-          yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
-
-          if (is_tgt)
-            for (size_t i = 0; i < grid_data.num_vertices; ++i)
-              if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-3)
-                PUT_ERR("wrong interpolation result");
-
-          free(src_field);
-          free(tgt_field);
-          free(ref_tgt_field);
+          yac_interpolation_delete(interpolation);
         }
 
-        yac_interpolation_delete(interpolation);
-      }
-
-      yac_interp_weights_delete(weights);
-      yac_interp_method_delete(method_stack);
+        yac_interp_weights_delete(weights);
+        yac_interp_method_delete(method_stack);
+      } // partial_coverage
       yac_interp_grid_delete(interp_grid);
       yac_dist_grid_pair_delete(grid_pair);
       yac_basic_grid_delete(grid);
     }
+  }
+
+
+
+  {// Test 9
+   // simple interpolation test with various configuration options
+
+    // the global source grid:
+    //       06--10--07--11--08
+    //       |       |       |
+    //       06  02  08  03  09
+    //       |       |       |
+    //       03--05--04--07--05
+    //       |       |       |
+    //       01  00  03  01  04
+    //       |       |       |
+    //       00--00--01--02--02
+    //
+    //---------------
+    // setup
+    //---------------
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][7] = {{0.0,0.1,0.2}, {0.0,0.05,0.1,0.15,0.2}};
+    double coordinates_y[2][7] = {{0.0,0.1,0.2}, {0.0,0.05,0.1,0.15,0.2}};
+    size_t const num_cells[2][2] = {{2,2}, {4,4}};
+    size_t local_start[2][2][2] = {{{0,0},{0,1}}, {{0,0}}};
+    size_t local_count[2][2][2] = {{{2,1},{2,1}}, {{4,4}}};
+    int global_mask[2][5*5] = {{1,1,1,
+                                0,1,1,
+                                0,0,1},
+                               {1,1,1,1,1,
+                                1,1,1,1,0,
+                                1,1,1,0,0,
+                                1,1,0,0,0,
+                                1,0,0,0,0}};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+
+    struct basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+
+    int field_mask[5*5];
+    for (size_t i = 0; i < grid_data.num_vertices; ++i)
+      field_mask[i] = global_mask[is_tgt][grid_data.vertex_ids[i]];
+    yac_basic_grid_add_mask(
+      grid, CORNER, field_mask, grid_data.num_vertices);
+
+    int grid_id[2] = {0, 1};
+
+    struct dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(
+        grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
+
+    for (int with_src_mask = 0; with_src_mask < 2; ++with_src_mask) {
+      for (int with_tgt_mask = 0; with_tgt_mask < 2; ++with_tgt_mask) {
+
+        struct interp_field src_fields[] =
+          {{.location = CORNER,
+            .coordinates_idx = SIZE_MAX,
+            .masks_idx = (with_src_mask)?0:SIZE_MAX}};
+        size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+        struct interp_field tgt_field =
+          {.location = CORNER,
+           .coordinates_idx = SIZE_MAX,
+           .masks_idx = (with_tgt_mask)?0:SIZE_MAX};
+
+        struct interp_grid * interp_grid =
+          yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+                              num_src_fields, src_fields, tgt_field);
+
+        enum yac_interp_avg_weight_type weight_types[] =
+          {AVG, DIST, BARY};
+        size_t const num_weight_types =
+          sizeof(weight_types) / sizeof(weight_types[0]);
+
+        for (size_t weight_types_idx = 0; weight_types_idx < num_weight_types;
+             ++weight_types_idx) {
+          for (int partial_coverage = 0; partial_coverage < 2;
+               ++partial_coverage) {
+
+            struct interp_method * method_stack[] =
+              {yac_interp_method_avg_new(
+                 weight_types[weight_types_idx], partial_coverage),
+               yac_interp_method_fixed_new(-1.0), NULL};
+
+            struct interp_weights * weights =
+              yac_interp_method_do_search(method_stack, interp_grid);
+
+            for (size_t i = 0; i < num_reorder_types; ++i) {
+
+              struct interpolation * interpolation =
+                yac_interp_weights_get_interpolation(
+                  weights, reorder_types[i], 1);
+
+              // check generated interpolation
+              {
+                double src_field_data[3*3];
+                double * src_field = src_field_data;
+                double ** src_fields = &src_field;
+                double tgt_field_data[5*5] =
+                  {-2.0,-2.0,-2.0,-2.0,-2.0,
+                   -2.0,-2.0,-2.0,-2.0,-2.0,
+                   -2.0,-2.0,-2.0,-2.0,-2.0,
+                   -2.0,-2.0,-2.0,-2.0,-2.0,
+                   -2.0,-2.0,-2.0,-2.0,-2.0};
+                double * tgt_field = tgt_field_data;
+
+                if (!is_tgt)
+                  for (size_t i = 0; i < grid_data.num_vertices; ++i)
+                    src_field[i] = (double)(grid_data.vertex_ids[i]);
+
+                yac_interpolation_execute(
+                  interpolation, &src_fields, &tgt_field);
+
+                if (is_tgt) {
+                  size_t src_per_tgt[5*5][4] =
+                    {{0,1,3,4},{0,1,3,4},{0,1,3,4},{1,2,4,5},{1,2,4,5},
+                     {0,1,3,4},{0,1,3,4},{0,1,3,4},{1,2,4,5},{1,2,4,5},
+                     {0,1,3,4},{0,1,3,4},{0,1,3,4},{1,2,4,5},{1,2,4,5},
+                     {3,4,6,7},{3,4,6,7},{3,4,6,7},{4,5,7,8},{4,5,7,8},
+                     {3,4,6,7},{3,4,6,7},{3,4,6,7},{4,5,7,8},{4,5,7,8}};
+                  double A = 0.345491502812526;
+                  double B = 0.154508497187473;
+                  double C = 0.25;
+                  double D = 0.5;
+                  double weights[3][5*5][4] =
+                    {{{C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},
+                      {C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},
+                      {C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},
+                      {C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},
+                      {C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C},{C,C,C,C}},
+                     {{1,0,0,0},{A,A,B,B},{0,1,0,0},{A,A,B,B},{0,1,0,0},
+                      {A,B,A,B},{C,C,C,C},{B,A,B,A},{C,C,C,C},{B,A,B,A},
+                      {0,0,1,0},{B,B,A,A},{0,0,0,1},{B,B,A,A},{0,0,0,1},
+                      {A,B,A,B},{C,C,C,C},{B,A,B,A},{C,C,C,C},{B,A,B,A},
+                      {0,0,1,0},{B,B,A,A},{0,0,0,1},{B,B,A,A},{0,0,0,1}},
+                     {{1,0,0,0},{D,D,0,0},{0,1,0,0},{D,D,0,0},{0,1,0,0},
+                      {D,0,D,0},{D,0,0,D},{0,D,0,D},{D,0,0,D},{0,D,0,D},
+                      {0,0,1,0},{0,0,D,D},{0,0,0,1},{0,0,D,D},{0,0,0,1},
+                      {D,0,D,0},{D,0,0,D},{0,D,0,D},{D,0,0,D},{0,D,0,D},
+                      {0,0,1,0},{0,0,D,D},{0,0,0,1},{0,0,D,D},{0,0,0,1}}};
+
+                  for (size_t i = 0; i < grid_data.num_vertices; ++i) {
+
+                    size_t tgt_idx = grid_data.vertex_ids[i];
+                    double src_values[4];
+                    double w[4];
+
+                    double ref_tgt_value = 0.0;
+
+                    int contains_masked_src = 0;
+                    int contains_unmasked_src = 0;
+
+                    for (int j = 0; j < 4; ++j) {
+                      size_t src_idx = src_per_tgt[tgt_idx][j];
+                      w[j] = weights[weight_types_idx][tgt_idx][j];
+                      if (with_src_mask &&
+                          !global_mask[0][src_idx] &&
+                          (w[j] != 0.0)) {
+                        src_values[j] = -1.0;
+                        w[j] = 0.0;
+                        contains_masked_src = 1;
+                      } else {
+                        src_values[j] = (double)src_idx;
+                        contains_unmasked_src |= w[j] != 0.0;
+                      }
+                    }
+
+                    if (with_tgt_mask && !global_mask[1][tgt_idx]) {
+                      ref_tgt_value = -2.0;
+                    } else if (contains_masked_src) {
+                      if (partial_coverage && contains_unmasked_src) {
+                        yac_correct_weights(4, w);
+                        for (int j = 0; j < 4; ++j)
+                          ref_tgt_value += w[j] * src_values[j];
+                      } else {
+                        ref_tgt_value = -1.0;
+                      }
+                    } else {
+                      for (int j = 0; j < 4; ++j)
+                        ref_tgt_value += w[j] * src_values[j];
+                    }
+
+                    // some special cases
+                    if (with_src_mask && partial_coverage &&
+                        (weight_types[weight_types_idx] == DIST) &&
+                        (!with_tgt_mask || global_mask[1][tgt_idx])) {
+                      switch (tgt_idx) {
+                        case(10):
+                          ref_tgt_value = 1.73879612503;
+                          break;
+                        case(20):
+                        case(22):
+                          ref_tgt_value = 4.0;
+                        default:
+                          break;
+                      }
+                    }
+
+                    if (fabs(ref_tgt_value - tgt_field[i]) > 1e-3)
+                      PUT_ERR("wrong interpolation result");
+                  }
+                }
+              }
+
+              yac_interpolation_delete(interpolation);
+            } // reorder type
+            yac_interp_weights_delete(weights);
+            yac_interp_method_delete(method_stack);
+          } // partial coverage
+        } // weight type
+        yac_interp_grid_delete(interp_grid);
+      } // with tgt mask
+    } // with src mask
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grid);
   }
 
   yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
