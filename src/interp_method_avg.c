@@ -576,60 +576,51 @@ static void compute_barycentric_coords(
     "ERROR: internal error (could not solve linear 3x3 system)")
 }
 
+// returns 0 if edge_direction_vec points south; 1 otherwise
+static int inline get_lat_edge_ordering(double const * a, double const * b) {
+
+  return (a[0] * b[1] - a[1] * b[0]) < 0.0;
+}
+
 static void get_cell_lon_lat_bounds(
   const_coordinate_pointer coords,
   double lon[2], double lat[2], int reorder[4]) {
 
-  int cell_order = fabs(coords[0][2] - coords[1][2]) >
-                   fabs(coords[0][2] - coords[2][2]);
+  // determine whether the lat neighbour to vertex 0 is at position 1 or 3
+  int lat_neigh_offset =
+    (fabs(coords[0][2] - coords[1][2]) <
+     fabs(coords[0][2] - coords[3][2]))?1:3;
+  // get the index of the coord which is closes to the pole
+  // (the one with the lowest absolut z coordinate)
+  int closest_to_equator_idx =
+    (fabs(coords[0][2]) < fabs(coords[1][2]))?0:2;
+  int upper_edge_idx = ((coords[0][2]) > coords[2][2])?0:2;
+  int lower_edge_idx = upper_edge_idx^2;
+  int upper_edge_is_closer_to_pole =
+    closest_to_equator_idx == upper_edge_idx;
+  int closest_to_equator_edge_ordering =
+    get_lat_edge_ordering(
+      coords[closest_to_equator_idx],
+      coords[(closest_to_equator_idx+lat_neigh_offset)%4]);
+  int cell_ordering =
+    closest_to_equator_edge_ordering ^ upper_edge_is_closer_to_pole;
 
-  reorder[0] = 0;
-  reorder[2] = 2;
-  if (cell_order) {
-    reorder[1] = 3;
-    reorder[3] = 1;
-  } else {
-    reorder[1] = 1;
-    reorder[3] = 3;
-  }
+  XYZtoLL(
+    coords[closest_to_equator_idx], &lon[closest_to_equator_edge_ordering],
+    &lat[upper_edge_is_closer_to_pole]);
+  XYZtoLL(
+    coords[(closest_to_equator_idx + lat_neigh_offset)%4],
+    &lon[closest_to_equator_edge_ordering^1],
+    &lat[upper_edge_is_closer_to_pole]);
+  lat[!upper_edge_is_closer_to_pole] =
+    M_PI_2 - acos(coords[closest_to_equator_idx ^ 2][2]);
 
-  if (coords[0][2] > coords[2][2]) {
-    SWAP(reorder[0], reorder[3], int);
-    SWAP(reorder[1], reorder[2], int);
-  }
+  reorder[cell_ordering] = lower_edge_idx;
+  reorder[cell_ordering^1] = (lower_edge_idx+lat_neigh_offset)%4;
+  reorder[2+cell_ordering] = upper_edge_idx;
+  reorder[2+(cell_ordering^1)] = (upper_edge_idx+lat_neigh_offset)%4;
 
-  // if the lower edge is on the south pole
-  if ((fabs(coords[reorder[0]][2]) + 1.0) < yac_angle_tol) {
-
-    XYZtoLL((double*)(coords[reorder[3]]), &lon[0], &lat[1]);
-    XYZtoLL((double*)(coords[reorder[2]]), &lon[1], &lat[1]);
-    lat[0] = - M_PI_2;
-
-  // if the upper edge on the north pole
-  } else if (fabs(coords[reorder[2]][2] - 1.0) < yac_angle_tol) {
-
-    XYZtoLL((double*)(coords[reorder[0]]), &lon[0], &lat[0]);
-    XYZtoLL((double*)(coords[reorder[1]]), &lon[1], &lat[0]);
-    lat[1] = M_PI_2;
-
-  // no point is on a pole
-  } else {
-
-    XYZtoLL((double*)(coords[reorder[0]]), &lon[0], &lat[0]);
-    XYZtoLL((double*)(coords[reorder[2]]), &lon[1], &lat[1]);
-  }
-
-  if (lon[1] > lon[0]) {
-    while ((lon[1] - lon[0]) > M_PI) lon[0] += 2.0 * M_PI;
-  } else {
-    while ((lon[0] - lon[1]) > M_PI) lon[1] += 2.0 * M_PI;
-  }
-
-  if (lon[0] > lon[1]) {
-    SWAP(reorder[0], reorder[1], int);
-    SWAP(reorder[2], reorder[3], int);
-    SWAP(lon[0], lon[1], double);
-  }
+  if (lon[1] < lon[0]) lon[1] += 2.0 * M_PI;
 }
 
 static void get_point_lon_lat(

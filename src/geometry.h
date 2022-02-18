@@ -348,7 +348,7 @@ static inline void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
  * @param[out] lon  longitude coordinate in radian
  * @param[out] lat  latitude coordinate in radian
  */
-static inline void XYZtoLL (double p_in[], double * lon, double * lat) {
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
 
    *lon = atan2(p_in[1] , p_in[0]);
    *lat = M_PI_2 - acos(p_in[2]);
