@@ -75,7 +75,7 @@
 
 <xs:complexType name="components_type">
   <xs:sequence>
-    <xs:element name="component" minOccurs="2" maxOccurs="unbounded">
+    <xs:element name="component" minOccurs="1" maxOccurs="unbounded">
       <xs:complexType>
         <xs:sequence>
           <xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1" />
