@@ -166,14 +166,17 @@ int compare_comp_grid_config(const void * a, const void * b) {
 }
 
 static struct coupling_field * get_coupling_field(
-  int comp_id, const char * transient_name,
+  int comp_id, const char * transient_name, const char * grid_name,
   size_t num_fields, struct coupling_field ** coupling_fields) {
 
   for (size_t i = 0; i < num_fields; ++i) {
     struct coupling_field * curr_field = coupling_fields[i];
     if ((comp_id ==
          yac_get_coupling_field_global_comp_id(curr_field)) &&
-         !strcmp(transient_name, yac_get_coupling_field_name(curr_field)))
+         !strcmp(transient_name, yac_get_coupling_field_name(curr_field)) &&
+         !strcmp(grid_name,
+                 yac_basic_grid_get_name(
+                   yac_coupling_field_get_basic_grid(curr_field))))
       return curr_field;
   }
 
@@ -426,10 +429,12 @@ static void get_transient_configuration(
           couple_config, couple_idx, transient_couple_idx);
       struct coupling_field * src_field =
         get_coupling_field(
-          src_comp_id, transient_name, num_fields, coupling_fields);
+          src_comp_id, transient_name, src_config.grid_name,
+          num_fields, coupling_fields);
       struct coupling_field * tgt_field =
         get_coupling_field(
-          tgt_comp_id, transient_name, num_fields, coupling_fields);
+          tgt_comp_id, transient_name, tgt_config.grid_name,
+          num_fields, coupling_fields);
 
       size_t collection_size =
         yac_couple_config_get_transient_collection_size(
