@@ -1,0 +1,323 @@
+!
+! @file test_dummy_coupling5.f90
+!
+! @copyright Copyright  (C)  2022 DKRZ, MPI-M
+!
+! @author Moritz Hanke <hanke@dkrz.de>
+!         Rene Redler  <rene.redler@mpimet.mpg.de>
+!
+!
+!
+! Keywords:
+! Maintainer: Moritz Hanke <hanke@dkrz.de>
+!             Rene Redler <rene.redler@mpimet.mpg.de>
+! URL: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
+!
+! This file is part of YAC.
+!
+! Redistribution and use in source and binary forms, with or without
+! modification, are  permitted provided that the following conditions are
+! met:
+!
+! Redistributions of source code must retain the above copyright notice,
+! this list of conditions and the following disclaimer.
+!
+! Redistributions in binary form must reproduce the above copyright
+! notice, this list of conditions and the following disclaimer in the
+! documentation and/or other materials provided with the distribution.
+!
+! Neither the name of the DKRZ GmbH nor the names of its contributors
+! may be used to endorse or promote products derived from this software
+! without specific prior written permission.
+!
+! THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+! IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+! TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+! PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+! OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+! EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+! PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+! PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+! LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+! NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+!
+
+#include "test_macros.inc"
+
+PROGRAM main
+
+  USE utest
+  USE mo_yac_finterface
+  USE mpi
+
+  IMPLICIT NONE
+
+  INTEGER :: instance_id, comp_id, grid_ids(2), point_ids(2), field_ids(2)
+  INTEGER :: global_rank, global_size
+  LOGICAL :: is_target, is_source
+
+  DOUBLE PRECISION :: YAC_RAD , M_PI
+  DOUBLE PRECISION :: x_vertices(3,2)
+  DOUBLE PRECISION :: y_vertices(3)
+
+  INTEGER :: cell_global_index(4,2)
+  INTEGER :: corner_global_index(9,2)
+  INTEGER :: edge_global_index(12,2)
+  INTEGER :: cell_core_mask(4,2)
+  INTEGER :: corner_core_mask(9,2)
+  INTEGER :: edge_core_mask(12,2)
+
+  INTEGER, PARAMETER :: io_proc_step = 1
+  INTEGER io_proc_step_
+
+  DOUBLE PRECISION, TARGET :: source_data(9,2,10)
+  DOUBLE PRECISION :: ref_recv_field(9,2,7)
+  INTEGER :: ref_send_info(10)
+  INTEGER :: ref_recv_info(7)
+
+  INTEGER, PARAMETER :: source_period = 2
+  INTEGER, PARAMETER :: target_period = 3
+  INTEGER, PARAMETER :: test_time = 18
+  INTEGER, PARAMETER :: collection_size = 1
+
+  INTEGER :: t, ierror
+
+  LOGICAL :: is_source_timestep, is_target_timestep
+  TYPE(yac_r8_ptr) :: send_field(1, collection_size)
+  TYPE(yac_r8_ptr) :: recv_field(collection_size)
+  DOUBLE PRECISION, TARGET :: recv_field_data(9)
+  INTEGER :: send_info, recv_info
+
+  INTEGER :: put_idx, get_idx
+
+  ! ===================================================================
+
+  CALL start_test('dummy_coupling5')
+  CALL yac_finit_instance('coupling_test5.xml', 'coupling.xsd', instance_id)
+
+  CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
+  CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
+
+  M_PI    = 3.14159265358979323846264338327950288
+  YAC_RAD = (0.01745329251994329576923690768489) / M_PI / 180.0
+
+  IF (global_size /= 3) THEN
+    WRITE ( * , * ) "Wrong number of processes (should be 3)"
+    CALL error_exit
+  ENDIF
+
+  is_target = global_rank < 2
+  is_source = global_rank > 0
+
+  ! define local component
+  CALL yac_fdef_comp(instance_id, 'main_comp', comp_id)
+
+  x_vertices(:,1) = (/0.0, 1.0, 2.0/)
+  x_vertices(:,2) = (/1.0, 2.0, 3.0/)
+  y_vertices(:) =   (/0.0, 1.0, 2.0/)
+
+  x_vertices = x_vertices * YAC_RAD
+  y_vertices = y_vertices * YAC_RAD
+
+  ! define grid (both components use an identical grids)
+  IF (is_target) THEN
+    CALL yac_fdef_grid(                &
+      'target_grid', (/3,3/), (/0,0/), &
+      x_vertices(:,global_rank+1), y_vertices, grid_ids(1))
+  END IF
+  IF (is_source) THEN
+    CALL yac_fdef_grid(                &
+      'source_grid', (/3,3/), (/0,0/), &
+      x_vertices(:,global_rank), y_vertices, grid_ids(2))
+  END IF
+
+  cell_global_index = RESHAPE((/0,1,3,4, 1,2,4,5/), SHAPE(cell_global_index))
+  corner_global_index =                                &
+    RESHAPE(                                           &
+      (/0,1,2, 4,5,6, 8,9,10, 1,2,3, 5,6,7, 9,10,11/), &
+      SHAPE(corner_global_index))
+  edge_global_index =                                                     &
+    RESHAPE(                                                              &
+      (/0,1,2,3,5, 7,8,9,10,12, 14,15, 2,3,4,5,6, 9,10,11,12,13, 15,16/), &
+      SHAPE(edge_global_index))
+  cell_core_mask = RESHAPE((/1,1,1,0, 0,1,1,1/), SHAPE(cell_core_mask))
+  corner_core_mask = &
+    RESHAPE(         &
+      (/1,1,0, 1,1,0, 1,1,0, 0,1,1, 0,1,1, 0,1,1/), SHAPE(corner_core_mask))
+  edge_core_mask = &
+    RESHAPE(       &
+      (/1,1,1,1,0, 1,1,1,1,0, 1,0, 0,0,1,1,1, 0,0,1,1,1, 1,1/), &
+      SHAPE(edge_core_mask))
+
+  IF (is_target) THEN
+    CALL yac_fset_global_index( &
+      cell_global_index(:,global_rank+1), YAC_LOCATION_CELL, grid_ids(1))
+    CALL yac_fset_global_index( &
+      corner_global_index(:,global_rank+1), YAC_LOCATION_CORNER, grid_ids(1))
+    CALL yac_fset_global_index( &
+      edge_global_index(:,global_rank+1), YAC_LOCATION_EDGE, grid_ids(1))
+    CALL yac_fset_core_mask( &
+      cell_core_mask(:,global_rank+1), YAC_LOCATION_CELL, grid_ids(1))
+    CALL yac_fset_core_mask( &
+      corner_core_mask(:,global_rank+1), YAC_LOCATION_CORNER, grid_ids(1))
+    CALL yac_fset_core_mask( &
+      edge_core_mask(:,global_rank+1), YAC_LOCATION_EDGE, grid_ids(1))
+  END IF
+  IF (is_source) THEN
+    CALL yac_fset_global_index( &
+      cell_global_index(:,global_rank), YAC_LOCATION_CELL, grid_ids(2))
+    CALL yac_fset_global_index( &
+      corner_global_index(:,global_rank), YAC_LOCATION_CORNER, grid_ids(2))
+    CALL yac_fset_global_index( &
+      edge_global_index(:,global_rank), YAC_LOCATION_EDGE, grid_ids(2))
+    CALL yac_fset_core_mask( &
+      cell_core_mask(:,global_rank), YAC_LOCATION_CELL, grid_ids(2))
+    CALL yac_fset_core_mask( &
+      corner_core_mask(:,global_rank), YAC_LOCATION_CORNER, grid_ids(2))
+    CALL yac_fset_core_mask( &
+      edge_core_mask(:,global_rank), YAC_LOCATION_EDGE, grid_ids(2))
+  END IF
+
+  ! define points at the vertices of the grid
+  IF (is_target) THEN
+    CALL yac_fdef_points( &
+      grid_ids(1), (/3,3/), YAC_LOCATION_CORNER, &
+      x_vertices(:,global_rank+1), y_vertices, point_ids(1))
+  END IF
+  IF (is_source) THEN
+    CALL yac_fdef_points( &
+      grid_ids(2), (/3,3/), YAC_LOCATION_CORNER, &
+      x_vertices(:,global_rank), y_vertices, point_ids(2))
+  END IF
+
+  ! define fields
+  IF (is_target) THEN
+    CALL yac_fdef_field("field", comp_id, point_ids(1), 1, field_ids(1))
+  END IF
+  IF (is_source) THEN
+    CALL yac_fdef_field("field", comp_id, point_ids(2), 1, field_ids(2))
+  END IF
+
+  CALL yac_fset_comp_io_proc_step(comp_id, io_proc_step)
+  CALL yac_fget_comp_io_proc_step(comp_id, io_proc_step_)
+  CALL test ( io_proc_step == io_proc_step_ )
+
+  CALL yac_fsearch(instance_id, ierror)
+
+  source_data =                                                  &
+    RESHAPE(                                                     &
+      (/0, 1, 2, 4, 5, 6, 8, 9,10,  1, 2, 3, 5, 6, 7, 9,10,11,   &
+        1, 2, 3, 5, 6, 7, 9,10,11,  2, 3, 4, 6, 7, 8,10,11,12,   &
+        2, 3, 4, 6, 7, 8,10,11,12,  3, 4, 5, 7, 8, 9,11,12,13,   &
+        3, 4, 5, 7, 8, 9,11,12,13,  4, 5, 6, 8, 9,10,12,13,14,   &
+        4, 5, 6, 8, 9,10,12,13,14,  5, 6, 7, 9,10,11,13,14,15,   &
+        5, 6, 7, 9,10,11,13,14,15,  6, 7, 8,10,11,12,14,15,16,   &
+        6, 7, 8,10,11,12,14,15,16,  7, 8, 9,11,12,13,15,16,17,   &
+       -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+       -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+       -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1/), &
+      SHAPE(source_data))
+  ref_recv_field =                                                &
+    RESHAPE(                                                      &
+      (/ 0, 1,-1, 4, 5,-1, 8, 9,-1, -1, 2, 3,-1, 6, 7,-1,10,11,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+         6, 9,-1,18,21,-1,30,33,-1, -1,12,15,-1,24,27,-1,36,39,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+        15,18,-1,27,30,-1,39,42,-1, -1,21,24,-1,33,36,-1,45,48,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1/), &
+      SHAPE(ref_recv_field))
+
+  ref_send_info =      &
+    (/COUPLING,        &
+      NONE,            &
+      NONE,            &
+      COUPLING,        &
+      NONE,            &
+      NONE,            &
+      PUT_FOR_RESTART, &
+      OUT_OF_BOUND,    &
+      OUT_OF_BOUND,    &
+      OUT_OF_BOUND/)
+  ref_recv_info =      &
+    (/COUPLING,        &
+      NONE,            &
+      COUPLING,        &
+      NONE,            &
+      GET_FOR_RESTART, &
+      OUT_OF_BOUND,    &
+      OUT_OF_BOUND/)
+
+  put_idx = 1
+  get_idx = 1
+
+  ! do time steps
+  DO t = 1, test_time
+
+    is_source_timestep = is_source .AND. (MOD(t, source_period) == 0)
+    is_target_timestep = is_target .AND. (MOD(t, target_period) == 0)
+
+    IF (is_source_timestep) THEN
+      send_field(1,1)%p => source_data(:, global_rank, put_idx)
+    ELSE
+      send_field(1,1)%p => NULL()
+    END IF
+    recv_field_data = -1
+    IF (is_target_timestep) THEN
+      recv_field(1)%p => recv_field_data
+    ELSE
+      recv_field(1)%p => NULL()
+    END IF
+
+    IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
+      CALL yac_fput( &
+        field_ids(2), 1, collection_size, send_field, send_info, ierror)
+    ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
+      CALL yac_fget( &
+        field_ids(1), collection_size, recv_field, recv_info, ierror)
+    ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
+      CALL yac_fexchange(                               &
+        field_ids(2), field_ids(1), 1, collection_size, &
+        send_field, recv_field, send_info, recv_info, ierror)
+    END IF
+
+    CALL test(ierror == 0)
+    IF (is_source_timestep) THEN
+      CALL test(send_info == ref_send_info(put_idx))
+    END IF
+    IF (is_target_timestep) THEN
+      CALL test(recv_info == ref_recv_info(get_idx))
+      CALL test(ALL(recv_field_data == ref_recv_field(:,global_rank+1,get_idx)))
+    END IF
+
+    IF (is_source_timestep) THEN
+      put_idx = put_idx + 1
+    END IF
+    IF (is_target_timestep) THEN
+      get_idx = get_idx + 1
+    END IF
+  END DO
+
+  CALL yac_ffinalize(instance_id)
+
+  CALL stop_test
+  CALL exit_tests
+
+END PROGRAM main
+
+! ----------------------------------------------------------
+
+SUBROUTINE error_exit ()
+
+  USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
+  USE utest
+
+  INTEGER :: ierror
+
+  CALL test ( .FALSE. )
+  CALL stop_test
+  CALL exit_tests
+  CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
+
+END SUBROUTINE error_exit

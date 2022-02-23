@@ -146,10 +146,10 @@ static void * yac_unique_id_to_pointer(int id, char const * id_name) {
  */
 static int yac_lookup_pointer(void const * pointer) {
 
-  for (int i = 0; i < pointer_lookup_table_size; ++i)
-    if (pointer_lookup_table[i] == pointer)
-      return i;
-  return UINT_MAX;
+  int ret = UINT_MAX;
+  for (int i = 0; (ret == UINT_MAX) && (i < pointer_lookup_table_size); ++i)
+    if (pointer_lookup_table[i] == pointer) ret = i;
+  return ret;
 }
 
 /**
@@ -858,7 +858,7 @@ static struct interpolation * yac_cget_pre_processing(
       fprintf (stderr, "WARNING: yac get action is beyond end of run date!\n");
       fprintf (stdout, "WARNING: yac get action is beyond end of run date!\n");
 
-      *info = action;
+      *info = OUT_OF_BOUND;
       *ierr = 0;
 
       return  NULL;
@@ -1051,16 +1051,14 @@ static struct interpolation * yac_cput_pre_processing(
      If it is time for restart, set appropriate flags and continue
      ------------------------------------------------------------------ */
 
-  if ( action == RESTART ) {
-    *info = PUT_FOR_RESTART;
-  }
+  if ( action == RESTART ) *info = PUT_FOR_RESTART;
 
   /* ------------------------------------------------------------------
      First deal with instant sends
      ------------------------------------------------------------------ */
 
   if ( time_operation == INSTANT ) {
-    *info = COUPLING;
+    *info = MAX(COUPLING, *info);
     *send_field_acc_ = NULL;
     return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
   }
@@ -1127,7 +1125,7 @@ static struct interpolation * yac_cput_pre_processing(
    return interpolation
    -------------------------------------------------------------------- */
 
-  *info = COUPLING;
+  *info = MAX(COUPLING, *info);
   return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 }
 
@@ -1169,7 +1167,7 @@ void yac_cput ( int const field_id,
        return in case we are already beyond the end of the run
        ------------------------------------------------------------------ */
     if (curr_action == OUT_OF_BOUND) {
-      *info = curr_action;
+      *info = OUT_OF_BOUND;
       return;
     }
 
@@ -1181,7 +1179,7 @@ void yac_cput ( int const field_id,
     /* ------------------------------------------------------------------
        in case we are supposed to couple
        ------------------------------------------------------------------ */
-    if (curr_action == COUPLING) {
+    if ((*ierr == 0) && (interpolation != NULL)) {
       double *** send_field_ptr =
         (send_field_acc == NULL)?send_field:send_field_acc;
       yac_interpolation_execute_put(interpolation, send_field_ptr);
@@ -1195,7 +1193,6 @@ void yac_cput ( int const field_id,
         yac_set_coupling_field_put_op_time_accumulation_count(
           cpl_field, put_idx, 0);
       }
-      continue;
     }
   }
 }
@@ -1271,60 +1268,61 @@ void yac_cexchange ( int const send_field_id,
   *send_info = NONE;
   *ierr = -1;
 
-  struct coupling_field * cpl_field = yac_unique_id_to_pointer(send_field_id, "send_field_id");
+  struct coupling_field * send_cpl_field =
+    yac_unique_id_to_pointer(send_field_id, "send_field_id");
 
-  YAC_ASSERT(
-    collection_size == yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR: collection size does not match with xml.")
-
-  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE) {
+  if (yac_get_coupling_field_exchange_type(send_cpl_field) != SOURCE) {
     yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
     return;
   }
 
   YAC_ASSERT(
-    yac_get_coupling_field_num_puts(cpl_field) == 1,
-    "ERROR: more than one put per field is not supported for yac_cexchange.")
+    collection_size == yac_get_coupling_field_collection_size(send_cpl_field),
+    "ERROR(yac_cexchange): collection size does not match with xml.")
 
-  int curr_action;
-  int curr_ierr;
+  YAC_ASSERT(
+    yac_get_coupling_field_num_puts(send_cpl_field) == 1,
+    "ERROR(yac_cexchange): more than one put per field is not supported "
+    "for yac_cexchange.")
+
+  int send_action;
+  int send_ierr;
   double *** send_field_acc;
   struct interpolation * put_interpolation =
     yac_cput_pre_processing(
-      cpl_field, 0, collection_size, send_field,
-      &send_field_acc, &curr_action, &curr_ierr);
+      send_cpl_field, 0, collection_size, send_field,
+      &send_field_acc, &send_action, &send_ierr);
 
-  *send_info = MAX(*send_info, curr_action);
-  *ierr = MAX(*ierr, curr_ierr);
+  *send_info = MAX(*send_info, send_action);
+  *ierr = MAX(*ierr, send_ierr);
 
   /* ------------------------------------------------------------------
-     return in case we are already beyond the end of the run
+     return in case we are already beyond the end of the run for the puts
+     or there is nothing to be done for the current put
      ------------------------------------------------------------------ */
-  if (curr_action == OUT_OF_BOUND) {
-    *send_info = curr_action;
+  if ((send_action == OUT_OF_BOUND) || (send_action == NONE)) {
     yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
     return;
   }
 
   /* ------------------------------------------------------------------
-     in case there is nothing to be done for the current put
+     check the get
      ------------------------------------------------------------------ */
-  if (curr_action == NONE) {
-    yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
-    return;
-  }
+
+  struct interpolation * get_interpolation =
+    yac_cget_pre_processing(recv_field_id, collection_size, recv_info, ierr);
 
   /* ------------------------------------------------------------------
-     in case we are supposed to couple
+     do the required exchanges
      ------------------------------------------------------------------ */
-  if (curr_action == COUPLING) {
+
+  if (*ierr == 0) {
+
     double *** send_field_ptr =
       (send_field_acc == NULL)?send_field:send_field_acc;
 
-    struct interpolation * get_interpolation =
-      yac_cget_pre_processing(recv_field_id, collection_size, recv_info, ierr);
-
-    if ((*ierr == 0) && (get_interpolation != NULL)) {
+    // if the get is active
+    if (get_interpolation != NULL) {
 
       YAC_ASSERT(
         get_interpolation == put_interpolation,
@@ -1332,8 +1330,9 @@ void yac_cexchange ( int const send_field_id,
 
       yac_interpolation_execute(
         put_interpolation, send_field_ptr, recv_field);
-
     } else {
+
+      // just execute the put
       yac_interpolation_execute_put(put_interpolation, send_field_ptr);
     }
 
@@ -1342,9 +1341,9 @@ void yac_cexchange ( int const send_field_id,
       /* --------------------------------------------------------------------
          Initialise memory for the next accumulation
          -------------------------------------------------------------------- */
-      yac_init_coupling_field_put_op_send_field_acc(cpl_field, 0, 0.0);
+      yac_init_coupling_field_put_op_send_field_acc(send_cpl_field, 0, 0.0);
       yac_set_coupling_field_put_op_time_accumulation_count(
-        cpl_field, 0, 0);
+        send_cpl_field, 0, 0);
     }
   }
 }

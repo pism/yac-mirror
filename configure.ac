@@ -578,6 +578,8 @@ AC_CONFIG_FILES([
         tests/test_dummy_coupling3_c.sh
         tests/test_dummy_coupling2_c.sh
         tests/test_dummy_coupling4_c.sh
+        tests/test_dummy_coupling5.sh
+        tests/test_dummy_coupling5_c.sh
         tests/test_interpolation_parallel1.sh
         tests/test_interpolation_parallel2.sh
         tests/test_interpolation_parallel3.sh
@@ -630,6 +632,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_test3_comp_a_comp_c.xml
         coupling_test3_comp_b_comp_c.xml
         coupling_test4.xml
+        coupling_test5.xml
         coupling_toy.xml
         coupling_toy_multi.xml
         coupling_toy_runoff.xml

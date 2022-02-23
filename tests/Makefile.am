@@ -64,8 +64,11 @@ test_SCRIPTS_ =                                        \
         test_interp_weights_parallel.sh                \
         test_dummy_coupling.sh                         \
         test_dummy_coupling2_c.sh                      \
+        test_dummy_coupling3_c.sh                      \
         test_dummy_coupling3.sh                        \
         test_dummy_coupling4_c.sh                      \
+        test_dummy_coupling5_c.sh                      \
+        test_dummy_coupling5.sh                        \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
@@ -124,6 +127,8 @@ check_PROGRAMS +=                        \
         test_dummy_coupling.x            \
         test_dummy_coupling_c.x          \
         test_dummy_coupling4_c.x         \
+        test_dummy_coupling5.x           \
+        test_dummy_coupling5_c.x         \
         test_mpi_error.x                 \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
@@ -181,9 +186,12 @@ test_def_points.log: test_def_mask.log
 test_dist_grid_pair_parallel.log: test_def_points.log
 test_dummy_coupling.log: test_dist_grid_pair_parallel.log
 test_dummy_coupling2_c.log: test_dummy_coupling.log
-test_dummy_coupling3.log: test_dummy_coupling2_c.log
+test_dummy_coupling3_c.log: test_dummy_coupling2_c.log
+test_dummy_coupling3.log: test_dummy_coupling3_c.log
 test_dummy_coupling4_c.log: test_dummy_coupling3.log
-test_init_comm_final.log: test_dummy_coupling4_c.log
+test_dummy_coupling5_c.log: test_dummy_coupling4_c.log
+test_dummy_coupling5.log: test_dummy_coupling5_c.log
+test_init_comm_final.log: test_dummy_coupling5.log
 test_init_final.log: test_init_comm_final.log
 test_instance_parallel1.log: test_init_final.log
 test_instance_parallel2.log: test_instance_parallel1.log
@@ -258,6 +266,7 @@ test_def_mask.$(OBJEXT)        \
 test_def_points.$(OBJEXT)      \
 test_dummy_coupling.$(OBJEXT)  \
 test_dummy_coupling3.$(OBJEXT) \
+test_dummy_coupling5.$(OBJEXT) \
 test_init_final.$(OBJEXT)      \
 test_init_comm_final.$(OBJEXT) \
 test_redirstdout.$(OBJEXT)     \
@@ -316,11 +325,16 @@ test_dummy_coupling3_c_x_SOURCES = test_dummy_coupling3_c.c tests.c test_common.
 
 test_dummy_coupling4_c_x_SOURCES = test_dummy_coupling4_c.c tests.c test_common.c test_common.h
 
+test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.c test_common.h
+
 test_dummy_coupling_x_LDADD = $(FCLDADD)
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
 
 test_dummy_coupling3_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_x_SOURCES = test_dummy_coupling3.f90 utest.f90 test_macros.inc
+
+test_dummy_coupling5_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling5_x_SOURCES = test_dummy_coupling5.f90 utest.f90 test_macros.inc
 
 test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
 
