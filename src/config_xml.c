@@ -432,21 +432,6 @@ static enum yac_reduction_type get_reduction_type(
   return (enum yac_reduction_type)reduction_type;
 }
 
-static size_t get_component_transient_idx(
-  struct yac_couple_config_component * component, size_t transient_idx) {
-
-  size_t num_component_transients = component->num_component_transients;
-  struct yac_couple_config_component_transient * component_transients =
-    component->component_transients;
-  size_t component_transient_idx = SIZE_MAX;
-  for (size_t i = 0;
-       (i < num_component_transients) && (component_transient_idx == SIZE_MAX);
-       ++i)
-    if (component_transients[i].transient_idx == transient_idx)
-      component_transient_idx = i;
-  return component_transient_idx;
-}
-
 static enum yac_interpolation_list get_interpolation_method(
   xmlNodePtr interpolation_node) {
 
@@ -825,15 +810,19 @@ static void get_transient_couples(
         component_indices[source_component_ref - 1];
       int source_transient_grid_ref =
         get_node_attribute_int(source_node, "transient_grid_ref", __LINE__);
-      size_t source_component_transient_idx =
-        get_component_transient_idx(
-          components + source_component_idx, transient_idx);
-      YAC_ASSERT(
-        transient_grid_ref_ids
-          [source_component_idx][source_component_transient_idx] ==
-          source_transient_grid_ref,
-        "ERROR missmatch in transient_grid_ref of transient_couple and "
-        "transient_grid_refs")
+      size_t source_component_transient_idx = SIZE_MAX;
+      for (size_t i = 0;
+           (source_component_transient_idx == SIZE_MAX) &&
+           (i < components[source_component_idx].num_component_transients); ++i)
+        if (transient_grid_ref_ids[source_component_idx][i] ==
+            source_transient_grid_ref) source_component_transient_idx = i;
+      YAC_ASSERT_F(
+        source_component_transient_idx != SIZE_MAX,
+        "ERROR(get_transient_couples): could not find source "
+        "transient_grid_ref_id %d in list of transient_grid_refs of "
+        "source component %s (id %d)",
+        (int)source_transient_grid_ref, components[source_component_idx].name,
+        (int)(components[source_component_idx].id));
 
       xmlNodePtr target_node =
         get_node_by_name(transient_couple_node, "target", 0);
@@ -841,15 +830,19 @@ static void get_transient_couples(
         component_indices[(source_component_ref - 1) ^ 1];
       int target_transient_grid_ref =
         get_node_attribute_int(target_node, "transient_grid_ref", __LINE__);
-      size_t target_component_transient_idx =
-        get_component_transient_idx(
-          components + target_component_idx, transient_idx);
-      YAC_ASSERT(
-        transient_grid_ref_ids
-          [target_component_idx][target_component_transient_idx] ==
-          target_transient_grid_ref,
-        "ERROR missmatch in transient_grid_ref of transient_couple and "
-        "transient_grid_refs")
+      size_t target_component_transient_idx = SIZE_MAX;
+      for (size_t i = 0;
+           (target_component_transient_idx == SIZE_MAX) &&
+           (i < components[target_component_idx].num_component_transients); ++i)
+        if (transient_grid_ref_ids[target_component_idx][i] ==
+            target_transient_grid_ref) target_component_transient_idx = i;
+      YAC_ASSERT_F(
+        target_component_transient_idx != SIZE_MAX,
+        "ERROR(get_transient_couples): could not find target "
+        "transient_grid_ref_id %d in list of transient_grid_refs of "
+        "target component \"%s\" (id %d)",
+        (int)target_transient_grid_ref, components[target_component_idx].name,
+        (int)(components[target_component_idx].id));
 
       xmlNodePtr timestep_node =
         get_node_by_name(transient_couple_node, "timestep", 0);
