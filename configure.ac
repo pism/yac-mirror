@@ -579,7 +579,6 @@ AC_CONFIG_FILES([
         tests/test_dummy_coupling2_c.sh
         tests/test_dummy_coupling4_c.sh
         tests/test_dummy_coupling5.sh
-        tests/test_dummy_coupling5_c.sh
         tests/test_interpolation_parallel1.sh
         tests/test_interpolation_parallel2.sh
         tests/test_interpolation_parallel3.sh

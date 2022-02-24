@@ -1984,7 +1984,7 @@ subroutine yac_fget_r4_ptr ( field_id,         &
 
   do i = 1, collection_size
     allocate(recv_field_r8(i)%p(SIZE(recv_field(i)%p)))
-    recv_field_r8(i)%p = dble(recv_field(i)%p)
+    recv_field_r8(i)%p = DBLE(recv_field(i)%p)
   end do
 
   call yac_fget_r8_ptr ( field_id,         &
@@ -1994,6 +1994,7 @@ subroutine yac_fget_r4_ptr ( field_id,         &
      &                   ierror )
 
   do i = 1, collection_size
+    recv_field(i)%p = REAL(recv_field_r8(i)%p)
     deallocate(recv_field_r8(i)%p)
   end do
 
@@ -2211,6 +2212,7 @@ subroutine yac_fexchange_r4_ptr ( send_field_id,      &
      &                        ierror )
 
   do i = 1, collection_size
+    recv_field(i)%p = real(recv_field_r8(i)%p)
     deallocate(recv_field_r8(i)%p)
   end do
   do i = 1, collection_size

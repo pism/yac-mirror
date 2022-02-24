@@ -1,5 +1,5 @@
 !
-! @file test_dummy_coupling5.f90
+! @file test_dummy_coupling5_dble.f90
 !
 ! @copyright Copyright  (C)  2022 DKRZ, MPI-M
 !
