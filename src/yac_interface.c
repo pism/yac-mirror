@@ -125,7 +125,8 @@ static int yac_pointer_to_unique_id(void * pointer) {
 
 /**
  * gives the pointer that is associated to the given id
- * @param[in]  id unique index previously returned by pointer_to_unique_id
+ * @param[in] id      unique index previously returned by pointer_to_unique_id
+ * @param[in] id_name name of the id
  * @return pointer the is associated to the given id \n NULL if the id is invalid
  */
 static void * yac_unique_id_to_pointer(int id, char const * id_name) {
