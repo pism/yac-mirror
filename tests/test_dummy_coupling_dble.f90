@@ -1,5 +1,5 @@
 !!
-!! @file test_dummy_coupling.F90
+!! @file test_dummy_coupling_dble.f90
 !!
 !! @copyright Copyright  (C)  2013 DKRZ, MPI-M
 !!
@@ -42,17 +42,14 @@
 !
 
 
-MODULE mo_dummy_coupling
+MODULE mo_dummy_coupling_dble
 
   IMPLICIT NONE
 
   PUBLIC
 
-  INTEGER, PARAMETER :: pd =  12
-  INTEGER, PARAMETER :: rd = 307
-
-  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(pd,rd) !< double precision
-  INTEGER, PARAMETER :: wp = dp                        !< selected working precision
+  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
+  INTEGER, PARAMETER :: wp = dp                          !< selected working precision
 
   INTEGER, PARAMETER :: no_of_fields = 10
   INTEGER, PARAMETER :: nbr_cells = 2
@@ -88,7 +85,7 @@ MODULE mo_dummy_coupling
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-END MODULE mo_dummy_coupling
+END MODULE mo_dummy_coupling_dble
 
 ! ------------------------------------------------------------------------
 
@@ -104,7 +101,7 @@ PROGRAM dummy_coupling
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
 
-  USE mo_dummy_coupling
+  USE mo_dummy_coupling_dble
 
   IMPLICIT NONE
 
@@ -152,7 +149,7 @@ END PROGRAM dummy_coupling
 SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
-  USE mo_dummy_coupling
+  USE mo_dummy_coupling_dble
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
        &                       yac_fset_core_mask, yac_fset_mask,           &
@@ -526,7 +523,7 @@ END SUBROUTINE dummy_atmosphere
 SUBROUTINE dummy_ocean ( )
 
   USE mpi
-  USE mo_dummy_coupling
+  USE mo_dummy_coupling_dble
 
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
@@ -765,7 +762,7 @@ SUBROUTINE dummy_io ( )
 
   USE mo_yac_finterface, ONLY: yac_fget_localcomm
 
-  USE mo_dummy_coupling, ONLY: comp_name, comp_id
+  USE mo_dummy_coupling_dble, ONLY: comp_name, comp_id
 
   IMPLICIT NONE
 

@@ -574,9 +574,8 @@ AC_CONFIG_FILES([
         tests/test_interp_method_spmap_parallel.sh
         tests/test_interp_weights_parallel.sh
         tests/test_dummy_coupling.sh
-        tests/test_dummy_coupling3.sh
-        tests/test_dummy_coupling3_c.sh
         tests/test_dummy_coupling2_c.sh
+        tests/test_dummy_coupling3.sh
         tests/test_dummy_coupling4_c.sh
         tests/test_dummy_coupling5.sh
         tests/test_interpolation_parallel1.sh

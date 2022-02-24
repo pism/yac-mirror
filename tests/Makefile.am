@@ -64,7 +64,6 @@ test_SCRIPTS_ =                                        \
         test_interp_weights_parallel.sh                \
         test_dummy_coupling.sh                         \
         test_dummy_coupling2_c.sh                      \
-        test_dummy_coupling3_c.sh                      \
         test_dummy_coupling3.sh                        \
         test_dummy_coupling4_c.sh                      \
         test_dummy_coupling5.sh                        \
@@ -123,7 +122,8 @@ check_PROGRAMS +=                        \
         test_instance_parallel2.x        \
         test_instance_parallel3.x        \
         test_instance_parallel4.x        \
-        test_dummy_coupling.x            \
+        test_dummy_coupling_dble.x       \
+        test_dummy_coupling_real.x       \
         test_dummy_coupling_c.x          \
         test_dummy_coupling4_c.x         \
         test_dummy_coupling5_dble.x      \
@@ -160,8 +160,9 @@ check_PROGRAMS +=                             \
         test_interp_method_creep_parallel.x
 
 if TEST_YAXT_FC
-check_PROGRAMS +=              \
-        test_dummy_coupling3.x
+check_PROGRAMS +=                   \
+        test_dummy_coupling3_dble.x \
+        test_dummy_coupling3_real.x
 endif
 endif
 endif
@@ -186,8 +187,7 @@ test_def_points.log: test_def_mask.log
 test_dist_grid_pair_parallel.log: test_def_points.log
 test_dummy_coupling.log: test_dist_grid_pair_parallel.log
 test_dummy_coupling2_c.log: test_dummy_coupling.log
-test_dummy_coupling3_c.log: test_dummy_coupling2_c.log
-test_dummy_coupling3.log: test_dummy_coupling3_c.log
+test_dummy_coupling3.log: test_dummy_coupling2_c.log
 test_dummy_coupling4_c.log: test_dummy_coupling3.log
 test_dummy_coupling5.log: test_dummy_coupling4_c.log
 test_init_comm_final.log: test_dummy_coupling5.log
@@ -263,8 +263,10 @@ test_def_datetime.$(OBJEXT)         \
 test_def_grid.$(OBJEXT)             \
 test_def_mask.$(OBJEXT)             \
 test_def_points.$(OBJEXT)           \
-test_dummy_coupling.$(OBJEXT)       \
-test_dummy_coupling3.$(OBJEXT)      \
+test_dummy_coupling_dble.$(OBJEXT)  \
+test_dummy_coupling_real.$(OBJEXT)  \
+test_dummy_coupling3_dble.$(OBJEXT) \
+test_dummy_coupling3_real.$(OBJEXT) \
 test_dummy_coupling5_dble.$(OBJEXT) \
 test_dummy_coupling5_real.$(OBJEXT) \
 test_init_final.$(OBJEXT)           \
@@ -327,11 +329,17 @@ test_dummy_coupling4_c_x_SOURCES = test_dummy_coupling4_c.c tests.c test_common.
 
 test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.c test_common.h
 
-test_dummy_coupling_x_LDADD = $(FCLDADD)
-test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
+test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
+test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.f90 utest.f90 test_macros.inc
 
-test_dummy_coupling3_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling3_x_SOURCES = test_dummy_coupling3.f90 utest.f90 test_macros.inc
+test_dummy_coupling_real_x_LDADD = $(FCLDADD)
+test_dummy_coupling_real_x_SOURCES = test_dummy_coupling_real.f90 utest.f90 test_macros.inc
+
+test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.f90 utest.f90 test_macros.inc
+
+test_dummy_coupling3_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3_real.f90 utest.f90 test_macros.inc
 
 test_dummy_coupling5_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5_dble.f90 utest.f90 test_macros.inc
