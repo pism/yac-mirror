@@ -49,12 +49,25 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
-!> \example test_dummy_coupling.f90
+!> \example test_dummy_coupling_dble.f90
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
-!> \example test_dummy_coupling3.f90
-!! Fortran versio of \ref test_dummy_coupling3_c.c
+!> \example test_dummy_coupling_real.f90
+!! This example simulates a whole model setup with three components (ocean,
+!! atmosphere, io). It uses one process for each component.
+
+!> \example test_dummy_coupling3_dble.f90
+!! Fortran version of \ref test_dummy_coupling3_c.c
+
+!> \example test_dummy_coupling3_real.f90
+!! Fortran version of \ref test_dummy_coupling3_c.c
+
+!> \example test_dummy_coupling5_dble.f90
+!! Fortran version of \ref test_dummy_coupling5_c.c
+
+!> \example test_dummy_coupling5_real.f90
+!! Fortran version of \ref test_dummy_coupling5_c.c
 
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.

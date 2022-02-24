@@ -89,6 +89,12 @@ extern int const YAC_LOCATION_EDGE;
  * does not take part in any coupling. YAC instances are used.
  */
 
+/** \example test_dummy_coupling4_c.c
+ */
+
+/** \example test_dummy_coupling5_c.c
+ */
+
 /** \example test_restart.c
  * This example simulates a restart of a coupled configuration with a grid redefiniton.
  */
