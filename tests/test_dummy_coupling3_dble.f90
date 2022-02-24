@@ -492,7 +492,9 @@ PROGRAM main
 
       DO comp_idx = 1, num_local_comps
         id = default_out_field_ids(comp_idx)
-        CALL yac_fput ( id, 1, 1, out_field(comp_idx)%data, info, ierror )
+        CALL yac_fput(                               &
+          id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+          out_field(comp_idx)%data, info, ierror )
       END DO
 
       DO comp_idx = 1, num_local_comps
@@ -500,7 +502,9 @@ PROGRAM main
           id = default_in_field_ids(field_idx, comp_idx)
           in_field(comp_idx)%data(1:comp_grid_data(comp_idx)%nbr_cells,1) = &
             DUMMY_VALUE
-          CALL yac_fget ( id, 1, 1, in_field(comp_idx)%data, info, ierror )
+          CALL yac_fget(                               &
+            id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+            in_field(comp_idx)%data, info, ierror )
         END DO
       END DO
 
@@ -523,7 +527,7 @@ PROGRAM main
                     out_id,                             &
                     in_id,                              &
                     comp_grid_data(comp_idx)%nbr_cells, &
-                    comp_grid_data(comp_idx)%nbr_cells, &
+                    nbr_vertices_regional,              &
                     1,                                  &
                     in_field(comp_idx)%data,            &
                     regional_data,                      &
@@ -534,7 +538,9 @@ PROGRAM main
       ELSE
 
         id = yac_intra_infos(comp_idx)%out_field_id;
-        CALL yac_fput(id, 1, 1, in_field(comp_idx)%data, info, ierror )
+        CALL yac_fput( &
+          id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+          in_field(comp_idx)%data, info, ierror )
 
       END IF
 
@@ -575,13 +581,13 @@ PROGRAM main
           in_id = yac_comp_pair_infos(i)%in_field_ids(jj)
           out_id = yac_comp_pair_infos(i)%out_field_ids(j)
 
-          CALL yac_fexchange ( out_id,            &
-                               in_id,             &
-                               num_cells,         &
-                               num_cells,         &
-                               1,                 &
-                               out_field(j)%data, &
-                               in_field(jj)%data, &
+          CALL yac_fexchange ( out_id,                               &
+                               in_id,                                &
+                               yac_comp_pair_infos(i)%nbr_cells(j),  &
+                               yac_comp_pair_infos(i)%nbr_cells(jj), &
+                               1,                                    &
+                               out_field(j)%data,                    &
+                               in_field(jj)%data,                    &
                                out_info, in_info, ierror )
         END DO
 
@@ -604,14 +610,14 @@ PROGRAM main
         ALLOCATE(out_field_data(num_cells,1))
         out_field_data(1:num_cells,1) = 0.0
         id = yac_comp_pair_infos(i)%out_field_ids(flag)
-        CALL yac_fput ( id, 1, 1, out_field_data, info, ierror )
+        CALL yac_fput ( id, num_cells, 1, out_field_data, info, ierror )
         DEALLOCATE(out_field_data)
 
         ! receive data
         ALLOCATE(in_field_data(num_cells,1))
         id = yac_comp_pair_infos(i)%in_field_ids(flag)
         in_field_data(1:num_cells,1) = DUMMY_VALUE
-        CALL yac_fget ( id, 1, 1, in_field_data, info, ierror )
+        CALL yac_fget ( id, num_cells, 1, in_field_data, info, ierror )
         DEALLOCATE(in_field_data)
 
       END IF

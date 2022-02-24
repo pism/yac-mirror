@@ -58,21 +58,21 @@ MODULE mo_dummy_coupling3_real
 
     CHARACTER (LEN=128)       :: name
 
-    INTEGER                   :: nbr_vertices
-    INTEGER                   :: nbr_cells
-    INTEGER, POINTER          :: num_vertices_per_cell(:)
-    INTEGER, POINTER          :: cell_to_vertex(:)
+    INTEGER           :: nbr_vertices
+    INTEGER           :: nbr_cells
+    INTEGER, POINTER  :: num_vertices_per_cell(:)
+    INTEGER, POINTER  :: cell_to_vertex(:)
 
-    DOUBLE PRECISION, POINTER :: x_vertices(:)
-    DOUBLE PRECISION, POINTER :: y_vertices(:)
-    DOUBLE PRECISION, POINTER :: x_cells(:)
-    DOUBLE PRECISION, POINTER :: y_cells(:)
+    REAL, ALLOCATABLE :: x_vertices(:)
+    REAL, ALLOCATABLE :: y_vertices(:)
+    REAL, ALLOCATABLE :: x_cells(:)
+    REAL, ALLOCATABLE :: y_cells(:)
 
-    INTEGER, POINTER          :: cell_mask (:)
-    INTEGER, POINTER          :: global_cell_id (:)
-    INTEGER, POINTER          :: cell_core_mask (:)
-    INTEGER, POINTER          :: global_corner_id (:)
-    INTEGER, POINTER          :: corner_core_mask (:)
+    INTEGER, POINTER  :: cell_mask (:)
+    INTEGER, POINTER  :: global_cell_id (:)
+    INTEGER, POINTER  :: cell_core_mask (:)
+    INTEGER, POINTER  :: global_corner_id (:)
+    INTEGER, POINTER  :: corner_core_mask (:)
 
   END TYPE grid_data
 
@@ -304,8 +304,8 @@ PROGRAM main
            comp_grid_data(comp_idx)%nbr_cells,                  &
            SUM(comp_grid_data(comp_idx)%num_vertices_per_cell), &
            comp_grid_data(comp_idx)%num_vertices_per_cell,      &
-           REAL(comp_grid_data(comp_idx)%x_vertices),           &
-           REAL(comp_grid_data(comp_idx)%y_vertices),           &
+           comp_grid_data(comp_idx)%x_vertices,                 &
+           comp_grid_data(comp_idx)%y_vertices,                 &
            comp_grid_data(comp_idx)%cell_to_vertex,             &
            grid_id )
 
@@ -335,8 +335,8 @@ PROGRAM main
            grid_ids(comp_idx),                             &
            comp_grid_data(comp_idx)%nbr_cells,             &
            YAC_LOCATION_CELL,                              &
-           REAL(comp_grid_data(comp_idx)%x_cells),         &
-           REAL(comp_grid_data(comp_idx)%y_cells),         &
+           comp_grid_data(comp_idx)%x_cells,               &
+           comp_grid_data(comp_idx)%y_cells,               &
            cell_point_ids(comp_idx) )
 
       IF ( ASSOCIATED(comp_grid_data(comp_idx)%cell_mask) ) &
@@ -478,8 +478,8 @@ PROGRAM main
       DO i = 1, comp_grid_data(comp_idx)%nbr_cells
         IF ( comp_grid_data(comp_idx)%cell_core_mask(i) == 1 ) THEN
           out_field(comp_idx)%data(i,1) = &
-            test_harmonic(REAL(comp_grid_data(comp_idx)%x_cells(i)), &
-                          REAL(comp_grid_data(comp_idx)%y_cells(i)))
+            test_harmonic(comp_grid_data(comp_idx)%x_cells(i), &
+                          comp_grid_data(comp_idx)%y_cells(i))
         ELSE
           out_field(comp_idx)%data(i,1) = DUMMY_VALUE
         END IF
@@ -492,7 +492,9 @@ PROGRAM main
 
       DO comp_idx = 1, num_local_comps
         id = default_out_field_ids(comp_idx)
-        CALL yac_fput ( id, 1, 1, out_field(comp_idx)%data, info, ierror )
+        CALL yac_fput(                               &
+          id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+          out_field(comp_idx)%data, info, ierror )
       END DO
 
       DO comp_idx = 1, num_local_comps
@@ -500,7 +502,9 @@ PROGRAM main
           id = default_in_field_ids(field_idx, comp_idx)
           in_field(comp_idx)%data(1:comp_grid_data(comp_idx)%nbr_cells,1) = &
             DUMMY_VALUE
-          CALL yac_fget ( id, 1, 1, in_field(comp_idx)%data, info, ierror )
+          CALL yac_fget(                               &
+            id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+            in_field(comp_idx)%data, info, ierror )
         END DO
       END DO
 
@@ -523,7 +527,7 @@ PROGRAM main
                     out_id,                             &
                     in_id,                              &
                     comp_grid_data(comp_idx)%nbr_cells, &
-                    comp_grid_data(comp_idx)%nbr_cells, &
+                    nbr_vertices_regional,              &
                     1,                                  &
                     in_field(comp_idx)%data,            &
                     regional_data,                      &
@@ -534,7 +538,9 @@ PROGRAM main
       ELSE
 
         id = yac_intra_infos(comp_idx)%out_field_id;
-        CALL yac_fput(id, 1, 1, in_field(comp_idx)%data, info, ierror )
+        CALL yac_fput( &
+          id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+          in_field(comp_idx)%data, info, ierror )
 
       END IF
 
@@ -575,13 +581,13 @@ PROGRAM main
           in_id = yac_comp_pair_infos(i)%in_field_ids(jj)
           out_id = yac_comp_pair_infos(i)%out_field_ids(j)
 
-          CALL yac_fexchange ( out_id,            &
-                               in_id,             &
-                               num_cells,         &
-                               num_cells,         &
-                               1,                 &
-                               out_field(j)%data, &
-                               in_field(jj)%data, &
+          CALL yac_fexchange ( out_id,                               &
+                               in_id,                                &
+                               yac_comp_pair_infos(i)%nbr_cells(j),  &
+                               yac_comp_pair_infos(i)%nbr_cells(jj), &
+                               1,                                    &
+                               out_field(j)%data,                    &
+                               in_field(jj)%data,                    &
                                out_info, in_info, ierror )
         END DO
 
@@ -604,14 +610,14 @@ PROGRAM main
         ALLOCATE(out_field_data(num_cells,1))
         out_field_data(1:num_cells,1) = 0.0
         id = yac_comp_pair_infos(i)%out_field_ids(flag)
-        CALL yac_fput ( id, 1, 1, out_field_data, info, ierror )
+        CALL yac_fput ( id, num_cells, 1, out_field_data, info, ierror )
         DEALLOCATE(out_field_data)
 
         ! receive data
         ALLOCATE(in_field_data(num_cells,1))
         id = yac_comp_pair_infos(i)%in_field_ids(flag)
         in_field_data(1:num_cells,1) = DUMMY_VALUE
-        CALL yac_fget ( id, 1, 1, in_field_data, info, ierror )
+        CALL yac_fget ( id, num_cells, 1, in_field_data, info, ierror )
         DEALLOCATE(in_field_data)
 
       END IF
@@ -985,15 +991,10 @@ SUBROUTINE grid_data_free ( grid )
     CALL C_FREE(c_loc(grid%num_vertices_per_cell(1)))
   IF (ASSOCIATED(grid%cell_to_vertex)) &
     CALL C_FREE(c_loc(grid%cell_to_vertex(1)))
-  IF (ASSOCIATED(grid%x_vertices)) &
-    CALL C_FREE(c_loc(grid%x_vertices(1)))
-  IF (ASSOCIATED(grid%y_vertices)) &
-    CALL C_FREE(c_loc(grid%y_vertices(1)))
-  IF (ASSOCIATED(grid%x_cells)) &
-    CALL C_FREE(c_loc(grid%x_cells(1)))
-  IF (ASSOCIATED(grid%y_cells)) &
-    CALL C_FREE(c_loc(grid%y_cells(1)))
-
+  IF (ALLOCATED(grid%x_vertices)) DEALLOCATE(grid%x_vertices)
+  IF (ALLOCATED(grid%y_vertices)) DEALLOCATE(grid%y_vertices)
+  IF (ALLOCATED(grid%x_cells)) DEALLOCATE(grid%x_cells)
+  IF (ALLOCATED(grid%y_cells)) DEALLOCATE(grid%y_cells)
   IF (ASSOCIATED(grid%cell_mask)) &
     CALL C_FREE(c_loc(grid%cell_mask(1)))
   IF (ASSOCIATED(grid%global_cell_id)) &
@@ -1012,12 +1013,30 @@ END SUBROUTINE grid_data_free
 SUBROUTINE generate_icon_grid_data ( comm, grid )
 
   USE mo_dummy_coupling3_real, ONLY : grid_data
+  USE iso_c_binding, ONLY : c_loc
 
   INTEGER          :: comm
   TYPE (grid_data) :: grid
 
   INTEGER          :: comm_rank, comm_size, ierror
   INTEGER          :: i
+
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+
+  INTERFACE
+
+    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE C_FREE
+
+  END INTERFACE
 
   CALL MPI_Comm_rank( comm, comm_rank, ierror )
   CALL MPI_Comm_size( comm, comm_size, ierror )
@@ -1027,11 +1046,31 @@ SUBROUTINE generate_icon_grid_data ( comm, grid )
   CALL fread_part_icon_grid_information ( "icon_grid_R02B02.nc", &
     grid%nbr_vertices, grid%nbr_cells,                           &
     grid%num_vertices_per_cell, grid%cell_to_vertex,             &
-    grid%x_vertices, grid%y_vertices,                            &
-    grid%x_cells, grid%y_cells,                                  &
+    x_vertices, y_vertices, x_cells, y_cells,                    &
     grid%global_cell_id, grid%cell_mask,                         &
     grid%cell_core_mask, grid%global_corner_id,                  &
     grid%corner_core_mask, comm_rank, comm_size )
+
+  IF (ASSOCIATED(x_vertices)) THEN
+    ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
+    grid%x_vertices = REAL(x_vertices)
+    CALL C_FREE(c_loc(x_vertices(1)))
+  END IF
+  IF (ASSOCIATED(y_vertices)) THEN
+    ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
+    grid%y_vertices = REAL(y_vertices)
+    CALL C_FREE(c_loc(y_vertices(1)))
+  END IF
+  IF (ASSOCIATED(x_cells)) THEN
+    ALLOCATE(grid%x_cells(SIZE(x_cells)))
+    grid%x_cells = REAL(x_cells)
+    CALL C_FREE(c_loc(x_cells(1)))
+  END IF
+  IF (ASSOCIATED(y_cells)) THEN
+    ALLOCATE(grid%y_cells(SIZE(y_cells)))
+    grid%y_cells = REAL(y_cells)
+    CALL C_FREE(c_loc(y_cells(1)))
+  END IF
 
   DO i = 1, grid%nbr_cells
      IF ( grid%cell_mask(i) == 0 ) THEN
@@ -1170,12 +1209,30 @@ END SUBROUTINE generate_icon_grid_data
 SUBROUTINE generate_cube_grid_data ( comm, grid )
 
   USE mo_dummy_coupling3_real, ONLY : grid_data
+  USE iso_c_binding, ONLY : c_loc
 
   INTEGER          :: comm
   TYPE (grid_data) :: grid
 
   INTEGER          :: n = 50
   INTEGER          :: comm_rank, comm_size, ierror
+
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+
+  INTERFACE
+
+    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE C_FREE
+
+  END INTERFACE
 
   CALL MPI_Comm_rank( comm, comm_rank, ierror )
   CALL MPI_Comm_size( comm, comm_size, ierror )
@@ -1185,11 +1242,31 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
   CALL fgenerate_part_cube_grid_information ( n,     &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
-    grid%x_vertices, grid%y_vertices,                &
-    grid%x_cells, grid%y_cells,                      &
+    x_vertices, y_vertices, x_cells, y_cells,        &
     grid%global_cell_id,                             &
     grid%cell_core_mask, grid%global_corner_id,      &
     grid%corner_core_mask, comm_rank, comm_size )
+
+  IF (ASSOCIATED(x_vertices)) THEN
+    ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
+    grid%x_vertices = REAL(x_vertices)
+    CALL C_FREE(c_loc(x_vertices(1)))
+  END IF
+  IF (ASSOCIATED(y_vertices)) THEN
+    ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
+    grid%y_vertices = REAL(y_vertices)
+    CALL C_FREE(c_loc(y_vertices(1)))
+  END IF
+  IF (ASSOCIATED(x_cells)) THEN
+    ALLOCATE(grid%x_cells(SIZE(x_cells)))
+    grid%x_cells = REAL(x_cells)
+    CALL C_FREE(c_loc(x_cells(1)))
+  END IF
+  IF (ASSOCIATED(y_cells)) THEN
+    ALLOCATE(grid%y_cells(SIZE(y_cells)))
+    grid%y_cells = REAL(y_cells)
+    CALL C_FREE(c_loc(y_cells(1)))
+  END IF
 
   grid%cell_mask => NULL()
 
@@ -1317,12 +1394,30 @@ END SUBROUTINE generate_cube_grid_data
 SUBROUTINE generate_mpiom_grid_data ( comm, grid )
 
   USE mo_dummy_coupling3_real, ONLY : grid_data
+  USE iso_c_binding, ONLY : c_loc
 
   INTEGER          :: comm
   TYPE (grid_data) :: grid
 
   INTEGER          :: i
   INTEGER          :: comm_rank, comm_size, ierror
+
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+
+  INTERFACE
+
+    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE C_FREE
+
+  END INTERFACE
 
   CALL MPI_Comm_rank( comm, comm_rank, ierror )
   CALL MPI_Comm_size( comm, comm_size, ierror )
@@ -1332,11 +1427,31 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid )
   CALL fread_part_mpiom_grid_information ( "GR30_lsm.nc", &
     grid%nbr_vertices, grid%nbr_cells,                    &
     grid%num_vertices_per_cell, grid%cell_to_vertex,      &
-    grid%x_vertices, grid%y_vertices,                     &
-    grid%x_cells, grid%y_cells,                           &
+    x_vertices, y_vertices, x_cells, y_cells,             &
     grid%global_cell_id, grid%cell_mask,                  &
     grid%cell_core_mask, grid%global_corner_id,           &
     grid%corner_core_mask, comm_rank, comm_size )
+
+  IF (ASSOCIATED(x_vertices)) THEN
+    ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
+    grid%x_vertices = REAL(x_vertices)
+    CALL C_FREE(c_loc(x_vertices(1)))
+  END IF
+  IF (ASSOCIATED(y_vertices)) THEN
+    ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
+    grid%y_vertices = REAL(y_vertices)
+    CALL C_FREE(c_loc(y_vertices(1)))
+  END IF
+  IF (ASSOCIATED(x_cells)) THEN
+    ALLOCATE(grid%x_cells(SIZE(x_cells)))
+    grid%x_cells = REAL(x_cells)
+    CALL C_FREE(c_loc(x_cells(1)))
+  END IF
+  IF (ASSOCIATED(y_cells)) THEN
+    ALLOCATE(grid%y_cells(SIZE(y_cells)))
+    grid%y_cells = REAL(y_cells)
+    CALL C_FREE(c_loc(y_cells(1)))
+  END IF
 
   DO i = 1, grid%nbr_cells
     IF ( grid%cell_mask(i) == 0 ) THEN
