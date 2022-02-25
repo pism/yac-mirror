@@ -632,8 +632,8 @@ SUBROUTINE dummy_ocean ( )
        & grid_id,           &
        & nbr_cells,         &
        & YAC_LOCATION_CELL, &
-       & cell_mask,         &
-       cell_mask_ids(1) );
+       & cell_mask == 1,    &
+       & cell_mask_ids(1) );
 
   CALL yac_fset_mask ( &
        & cell_mask,    &

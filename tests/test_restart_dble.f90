@@ -263,9 +263,9 @@ SUBROUTINE generate_icon_grid(comm_rank, comm_size)
     num_vertices_per_cell, x_vertices, y_vertices, cell_to_vertex, grid_id)
 
   CALL yac_fset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id)
-  CALL yac_fset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id)
+  CALL yac_fset_core_mask(corner_core_mask == 1, YAC_LOCATION_CORNER, grid_id)
   CALL yac_fset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id)
-  CALL yac_fset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id)
+  CALL yac_fset_core_mask(cell_core_mask == 1, YAC_LOCATION_CELL, grid_id)
 
   CALL yac_fdef_points( &
     grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id)
@@ -480,9 +480,9 @@ SUBROUTINE generate_cube_grid(comm_rank, comm_size)
     num_vertices_per_cell, x_vertices, y_vertices, cell_to_vertex, grid_id)
 
   CALL yac_fset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id)
-  CALL yac_fset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id)
+  CALL yac_fset_core_mask(corner_core_mask == 1, YAC_LOCATION_CORNER, grid_id)
   CALL yac_fset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id)
-  CALL yac_fset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id)
+  CALL yac_fset_core_mask(cell_core_mask == 1, YAC_LOCATION_CELL, grid_id)
 
   CALL yac_fdef_points( &
     grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id)

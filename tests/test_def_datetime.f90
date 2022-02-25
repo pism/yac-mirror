@@ -44,41 +44,70 @@
 
 #include "test_macros.inc"
 
-program test_def_datetime
+PROGRAM test_def_datetime
 
-  use utest
-  use mo_yac_finterface, only : yac_finit, &
-                                yac_fdef_datetime, &
-                                yac_ffinalize, YAC_MAX_CHARLEN
-  implicit none
+  USE utest
+  USE mo_yac_finterface
 
-  character(len=YAC_MAX_CHARLEN) :: xml_name
-  character(len=YAC_MAX_CHARLEN) :: schema_name
-  character(len=YAC_MAX_CHARLEN) :: start_datetime
-  character(len=YAC_MAX_CHARLEN) :: end_datetime
+  IMPLICIT NONE
 
-  call start_test("yac_def_datetime")
+  INTEGER :: instance_id
 
-  xml_name    = 'coupling.xml'
-  schema_name = 'coupling.xsd'
+  CALL start_test("yac_def_datetime")
 
-  call yac_finit ( xml_name , schema_name )
+  ! test with default instance
 
-  start_datetime = '01-01-1850T00:00:00'
-  end_datetime = '31-12-1851T00:00:00'
-  call yac_fdef_datetime ( start_datetime = start_datetime, end_datetime = end_datetime )
+  CALL yac_finit('coupling.xml' , 'coupling.xsd')
 
-  start_datetime = '01-01-1852T00:00:00'
-  call yac_fdef_datetime ( start_datetime = start_datetime )
+  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
 
-  end_datetime   = '31-12-1853T00:00:00'
-  call yac_fdef_datetime ( end_datetime = end_datetime )
+  CALL yac_fdef_datetime(start_datetime = '2008-03-09T00:00:00')
+  CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
 
-  call yac_ffinalize ( )
+  CALL yac_fdef_datetime(end_datetime = '2008-03-10T00:00:00')
+  CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T00:00:00')
 
-  call stop_test
+  CALL yac_fdef_datetime( &
+    start_datetime = '2008-03-09T16:05:07', &
+    end_datetime = '2008-03-10T16:05:07')
+  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
 
-  call exit_tests
+  CALL yac_fcleanup()
 
-end program test_def_datetime
+  ! test with explicit instance
+
+  CALL yac_finit_instance('coupling.xml' , 'coupling.xsd', instance_id)
+
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
+
+  CALL yac_fdef_datetime_instance( &
+    instance_id, start_datetime = '2008-03-09T00:00:00')
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
+
+  CALL yac_fdef_datetime_instance( &
+    instance_id, end_datetime = '2008-03-10T00:00:00')
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T00:00:00')
+
+  CALL yac_fdef_datetime_instance(                        &
+    instance_id,  start_datetime = '2008-03-09T16:05:07', &
+    end_datetime = '2008-03-10T16:05:07')
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
+
+  CALL yac_fcleanup_instance(instance_id)
+
+  CALL yac_ffinalize()
+
+  CALL stop_test
+
+  CALL exit_tests
+
+END PROGRAM test_def_datetime
 
