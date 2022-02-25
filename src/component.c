@@ -317,8 +317,8 @@ MPI_Comm yac_component_config_get_pair_rootcomm(
 
   yac_mpi_call(
     MPI_Group_union(
-      comp_config->comp_groups[comp_idx1].group,
-      comp_config->comp_groups[comp_idx2].group,
+      comp_config->comp_groups[MIN(comp_idx1, comp_idx2)].group,
+      comp_config->comp_groups[MAX(comp_idx1, comp_idx2)].group,
       &root_group), comp_config->comm);
 
   MPI_Comm root_comm;
