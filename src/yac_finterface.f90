@@ -1376,11 +1376,7 @@ subroutine yac_fset_lmask ( is_valid,     &
   allocate(int_is_valid(count))
 
   do i = 1, count
-     if ( is_valid(i) ) then
-        int_is_valid(i) = 1
-     else
-        int_is_valid(i) = 0
-     endif
+    int_is_valid(i) = MERGE(1,0,is_valid(i))
   enddo
 
   call yac_fset_imask ( int_is_valid, points_id )
@@ -1444,11 +1440,7 @@ subroutine yac_fdef_lmask ( grid_id,    &
   allocate(int_is_valid(nbr_points))
 
   do i = 1, nbr_points
-     if ( is_valid(i) ) then
-        int_is_valid(i) = 1
-     else
-        int_is_valid(i) = 0
-     endif
+     int_is_valid(i) = MERGE(1,0,is_valid(i))
   enddo
 
   call yac_fdef_imask ( grid_id,      &
