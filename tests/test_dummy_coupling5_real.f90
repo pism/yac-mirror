@@ -57,7 +57,7 @@ PROGRAM main
   INTEGER :: global_rank, global_size
   LOGICAL :: is_target, is_source
 
-  REAL :: YAC_RAD , M_PI
+  REAL, PARAMETER :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
   REAL :: x_vertices(3,2)
   REAL :: y_vertices(3)
 
@@ -98,9 +98,6 @@ PROGRAM main
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
-
-  M_PI    = 3.14159265358979323846264338327950288
-  YAC_RAD = (0.01745329251994329576923690768489) / M_PI / 180.0
 
   IF (global_size /= 3) THEN
     WRITE ( * , * ) "Wrong number of processes (should be 3)"

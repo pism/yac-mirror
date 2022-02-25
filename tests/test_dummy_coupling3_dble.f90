@@ -182,7 +182,7 @@ PROGRAM main
   INTEGER                         :: grid_id, out_id, in_id
 
   LOGICAL                         :: is_dummy
-  DOUBLE PRECISION                :: YAC_RAD , M_PI
+  DOUBLE PRECISION, PARAMETER     :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
   DOUBLE PRECISION                :: regional_coord_x(21)
   DOUBLE PRECISION                :: regional_coord_y(21)
 
@@ -215,9 +215,6 @@ PROGRAM main
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
-
-  M_PI    = 3.14159265358979323846264338327950288
-  YAC_RAD = (0.01745329251994329576923690768489) / M_PI / 180.0
 
   IF (global_size /= 10) THEN
     WRITE ( * , * ) "Wrong number of processes (should be 10)"

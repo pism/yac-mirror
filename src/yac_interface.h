@@ -95,12 +95,14 @@ extern int const YAC_LOCATION_EDGE;
 /** \example test_dummy_coupling5_c.c
  */
 
-/** \example test_restart.c
- * This example simulates a restart of a coupled configuration with a grid redefiniton.
+/** \example test_restart_c.c
+ * This example simulates a restart of a
+ * coupled configuration with a grid redefiniton.
  */
 
 /** \example test_restart2.c
- * This example simulates a bit more complex restart of a coupled configuration with a grid redefiniton.
+ * This example simulates a bit more complex restart
+ * of a coupled configuration with a grid redefiniton.
  */
 
 /* -----------------------------------------------------------------------------

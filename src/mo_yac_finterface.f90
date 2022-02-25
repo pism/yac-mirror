@@ -69,6 +69,9 @@
 !> \example test_dummy_coupling5_real.f90
 !! Fortran version of \ref test_dummy_coupling5_c.c
 
+!> \example test_restart_dble.f90
+!! Fortran version of \ref test_restart_c.c
+
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"

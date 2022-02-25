@@ -1,5 +1,5 @@
 /**
- * @file test_restart.c
+ * @file test_restart_c.c
  *
  * @copyright Copyright  (C)  2021 DKRZ, MPI-M
  *
@@ -143,15 +143,11 @@ static void run_model_config(const char * xml_filename,
 
       for (size_t i = 0; i < field_data_size; ++i) {
         if (receives_data) {
-          if (fabs(field_in_data[i] - field_out_data[i]) > 1e-3) {
-            fputs("data missmatch\n", stderr);
-            exit(EXIT_FAILURE);
-          }
+          if (fabs(field_in_data[i] - field_out_data[i]) > 1e-3)
+            PUT_ERR("data missmatch");
         } else {
-          if (field_in_data[i] != DUMMY_VALUE) {
-            fputs("data missmatch\n", stderr);
-            exit(EXIT_FAILURE);
-          }
+          if (field_in_data[i] != DUMMY_VALUE)
+            PUT_ERR("data missmatch");
         }
       }
     }
@@ -162,7 +158,7 @@ static void run_model_config(const char * xml_filename,
 
 int main (void) {
 
-  // run the models twice to check whether yac can be restartet
+  // run the models multiple time to check whether yac can be restarted
   run_model_config("coupling_restart_1.xml", 1, 0); // coupling only in one direction
   run_model_config("coupling_restart_2.xml", 0, 0); // no coupling
   run_model_config("coupling_restart_3.xml", 1, 1); // coupling in both direction
@@ -172,6 +168,8 @@ int main (void) {
   free(field_in_data);
 
   yac_cfinalize();
+
+  return TEST_EXIT_CODE;
 }
 
 static void generate_icon_grid(int comm_rank, int comm_size) {
