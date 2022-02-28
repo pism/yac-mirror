@@ -1431,16 +1431,23 @@ void yac_cget_field_id_from_name_instance(
 
   for ( size_t i = 0; i < num_fields; ++i ) {
     if (!strcmp(yac_get_coupling_field_name(fields[i]),field_name)) {
+      YAC_ASSERT_F(
+        field_id_ == -1,
+        "ERROR(yac_cget_field_id_from_name_instance): "
+        "field \"%s\" define more than once, use "
+        "yac_cget_field_from_field_and_grid_name_instance to retrieve field_id",
+        field_name);
       int temp_field_id = yac_lookup_pointer(fields[i]);
       YAC_ASSERT(
         temp_field_id != UINT_MAX,
         "ERROR(yac_cget_field_id_from_name_instance): invalid field id")
       field_id_ = (int)temp_field_id;
-      break;
     }
   }
 
-  YAC_ASSERT(field_id_ != -1, "ERROR: no matching field name!")
+  YAC_ASSERT_F(
+    field_id_ != -1, "ERROR(yac_cget_field_id_from_name_instance): "
+    "no field define with name \"%s\"", field_name)
   *field_id = field_id_;
 }
 
