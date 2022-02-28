@@ -1421,8 +1421,6 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 void yac_cget_field_id_from_name_instance(
   int yac_instance_id, const char *field_name, int *field_id) {
 
-  check_default_instance_id("yac_cget_field_id_from_name_instance");
-
   struct coupling_field ** fields;
   size_t num_fields;
   yac_instance_get_fields(
