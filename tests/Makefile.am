@@ -67,6 +67,7 @@ test_SCRIPTS_ =                                        \
         test_dummy_coupling3.sh                        \
         test_dummy_coupling4_c.sh                      \
         test_dummy_coupling5.sh                        \
+        test_dummy_coupling6.sh                        \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
@@ -129,6 +130,9 @@ check_PROGRAMS +=                        \
         test_dummy_coupling5_dble.x      \
         test_dummy_coupling5_real.x      \
         test_dummy_coupling5_c.x         \
+        test_dummy_coupling6_dble.x      \
+        test_dummy_coupling6_real.x      \
+        test_dummy_coupling6_c.x         \
         test_mpi_error.x                 \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
@@ -191,7 +195,8 @@ test_dummy_coupling2_c.log: test_dummy_coupling.log
 test_dummy_coupling3.log: test_dummy_coupling2_c.log
 test_dummy_coupling4_c.log: test_dummy_coupling3.log
 test_dummy_coupling5.log: test_dummy_coupling4_c.log
-test_init_comm_final.log: test_dummy_coupling5.log
+test_dummy_coupling6.log: test_dummy_coupling5.log
+test_init_comm_final.log: test_dummy_coupling6.log
 test_init_final.log: test_init_comm_final.log
 test_instance_parallel1.log: test_init_final.log
 test_instance_parallel2.log: test_instance_parallel1.log
@@ -270,6 +275,8 @@ test_dummy_coupling3_dble.$(OBJEXT) \
 test_dummy_coupling3_real.$(OBJEXT) \
 test_dummy_coupling5_dble.$(OBJEXT) \
 test_dummy_coupling5_real.$(OBJEXT) \
+test_dummy_coupling6_dble.$(OBJEXT) \
+test_dummy_coupling6_real.$(OBJEXT) \
 test_restart_dble.$(OBJEXT)         \
 test_init_final.$(OBJEXT)           \
 test_init_comm_final.$(OBJEXT)      \
@@ -331,6 +338,8 @@ test_dummy_coupling4_c_x_SOURCES = test_dummy_coupling4_c.c tests.c test_common.
 
 test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.c test_common.h
 
+test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.c test_common.h
+
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.f90 utest.f90 test_macros.inc
 
@@ -348,6 +357,12 @@ test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5_dble.f90 utest.f90 te
 
 test_dummy_coupling5_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5_real.f90 utest.f90 test_macros.inc
+
+test_dummy_coupling6_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6_dble.f90 utest.f90 test_macros.inc
+
+test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6_real.f90 utest.f90 test_macros.inc
 
 test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
 

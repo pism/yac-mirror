@@ -69,6 +69,12 @@
 !> \example test_dummy_coupling5_real.f90
 !! Fortran version of \ref test_dummy_coupling5_c.c
 
+!> \example test_dummy_coupling6_dble.f90
+!! Fortran version of \ref test_dummy_coupling6_c.c
+
+!> \example test_dummy_coupling6_real.f90
+!! Fortran version of \ref test_dummy_coupling6_c.c
+
 !> \example test_restart_dble.f90
 !! Fortran version of \ref test_restart_c.c
 
