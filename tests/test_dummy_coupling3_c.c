@@ -380,18 +380,10 @@ int main (void) {
         default_out_field_ids[comp_idx], timestep_string);
       if (strcmp(timestep_string, "PT01.000S"))
         PUT_ERR("error in yac_cget_model_timestep_id");
-      yac_cget_model_timestep_name(
-        field_name, timestep_string);
-      if (strcmp(timestep_string, "PT01.000S"))
-        PUT_ERR("error in yac_cget_model_timestep_name");
       yac_cget_coupling_timestep_id(
         default_out_field_ids[comp_idx], timestep_string);
       if (strcmp(timestep_string, "PT01.000S"))
         PUT_ERR("error in yac_cget_coupling_timestep_id");
-      yac_cget_coupling_timestep_name(
-        field_name, timestep_string);
-      if (strcmp(timestep_string, "PT01.000S"))
-        PUT_ERR("error in yac_cget_coupling_timestep_name");
     }
 
     double * out_field_data[2];
@@ -627,17 +619,19 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   yac_cget_model_timestep_id(field_ids[0], timestep_string);
   if (strcmp(timestep_string, "PT01.000S"))
     PUT_ERR("error in yac_cget_model_timestep_id");
-  yac_cget_model_timestep_name_instance(
-    yac_id, "base_to_regional", timestep_string);
-  if (strcmp(timestep_string, "PT01.000S"))
-    PUT_ERR("error in yac_cget_model_timestep_name_instance");
   yac_cget_coupling_timestep_id(field_ids[0], timestep_string);
   if (strcmp(timestep_string, "PT01.000S"))
     PUT_ERR("error in yac_cget_coupling_timestep_id");
-  yac_cget_coupling_timestep_name_instance(
-    yac_id, "base_to_regional", timestep_string);
-  if (strcmp(timestep_string, "PT01.000S"))
-    PUT_ERR("error in yac_cget_coupling_timestep_name_instance");
+  if (regional_point_id == -1) {
+    yac_cget_model_timestep_name_instance(
+      yac_id, "base_to_regional", timestep_string);
+    if (strcmp(timestep_string, "PT01.000S"))
+      PUT_ERR("error in yac_cget_model_timestep_name_instance");
+    yac_cget_coupling_timestep_name_instance(
+      yac_id, "base_to_regional", timestep_string);
+    if (strcmp(timestep_string, "PT01.000S"))
+      PUT_ERR("error in yac_cget_coupling_timestep_name_instance");
+  }
 
   return yac_intra_info;
 }

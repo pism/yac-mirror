@@ -2960,6 +2960,90 @@ end subroutine yac_fget_role_of_field_by_name_instance
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fget_role_of_field_by_field_and_grid_name ( &
+   field_name, grid_name, role )
+
+   use mo_yac_finterface, &
+      dummy => yac_fget_role_of_field_by_field_and_grid_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+    subroutine yac_cget_role_of_field_by_field_and_grid_name ( &
+      field_name, grid_name, role )                            &
+      bind ( c, name='yac_cget_role_of_field_by_field_and_grid_name' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+      character ( kind=c_char), dimension(*) :: field_name
+      character ( kind=c_char), dimension(*) :: grid_name
+      integer ( kind=c_int)                  :: role
+
+    end subroutine yac_cget_role_of_field_by_field_and_grid_name
+
+   end interface
+
+   character (len=*), intent (in)    :: field_name !< [IN] field name
+   character (len=*), intent (in)    :: grid_name  !< [IN] grid name
+   integer, intent (out)             :: role       !< [OUT] role for this field\n
+                                                   !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+
+   call yac_check_strlength ( field_name )
+   call yac_check_strlength ( grid_name )
+
+   call yac_cget_role_of_field_by_field_and_grid_name ( &
+      TRIM(field_name) // c_null_char, &
+      TRIM(grid_name) // c_null_char, role )
+
+end subroutine yac_fget_role_of_field_by_field_and_grid_name
+
+subroutine yac_fget_role_of_field_by_field_and_grid_name_instance ( &
+   yac_instance_id, field_name, grid_name, role )
+
+   use mo_yac_finterface, &
+      dummy => yac_fget_role_of_field_by_field_and_grid_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+    subroutine yac_cget_role_of_field_by_field_and_grid_name_instance ( &
+      yac_instance_id, field_name, grid_name, role )                    &
+      bind ( c, name='yac_cget_role_of_field_by_field_and_grid_name_instance' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+      integer ( kind=c_int ), value          :: yac_instance_id
+      character ( kind=c_char), dimension(*) :: field_name
+      character ( kind=c_char), dimension(*) :: grid_name
+      integer ( kind=c_int)                  :: role
+
+    end subroutine yac_cget_role_of_field_by_field_and_grid_name_instance
+
+   end interface
+
+   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in) :: field_name      !< [IN]  field name
+   character (len=*), intent (in) :: grid_name       !< [IN]  grid name
+   integer, intent (out)          :: role            !< [OUT] role for this field\n
+                                                     !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+
+   call yac_check_strlength ( field_name )
+   call yac_check_strlength ( grid_name )
+
+   call yac_cget_role_of_field_by_field_and_grid_name_instance ( &
+      yac_instance_id,                                           &
+      TRIM(field_name) // c_null_char,                           &
+      TRIM(grid_name) // c_null_char,                            &
+      role )
+
+end subroutine yac_fget_role_of_field_by_field_and_grid_name_instance
+
+! ---------------------------------------------------------------------
+
 subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    use mo_yac_finterface, dummy => yac_fget_field_name_from_id
@@ -3069,6 +3153,88 @@ subroutine yac_fget_field_id_from_name_instance ( yac_instance_id, &
       field_id)
 
 end subroutine yac_fget_field_id_from_name_instance
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_field_id_from_field_and_grid_name ( &
+   field_name, grid_name, field_id )
+
+   use mo_yac_finterface, &
+      dummy => yac_fget_field_id_from_field_and_grid_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_field_id_from_field_and_grid_name ( &
+       field_name, grid_name, field_id ) &
+       bind ( c, name='yac_cget_field_id_from_field_and_grid_name' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char), dimension(*) :: field_name
+       character ( kind=c_char), dimension(*) :: grid_name
+       integer ( kind=c_int )                 :: field_id
+
+     end subroutine yac_cget_field_id_from_field_and_grid_name
+
+   end interface
+
+   character (len=*), intent (in) :: field_name !< [IN] field name
+   character (len=*), intent (in) :: grid_name  !< [IN] grid name
+   integer, intent (out)          :: field_id   !< [OUT]  field identifier
+
+   call yac_check_strlength ( field_name )
+   call yac_check_strlength ( grid_name )
+
+   call yac_cget_field_id_from_field_and_grid_name ( &
+      TRIM(field_name) // c_null_char, &
+      TRIM(grid_name) // c_null_char, field_id)
+
+end subroutine yac_fget_field_id_from_field_and_grid_name
+
+subroutine yac_fget_field_id_from_field_and_grid_name_instance ( &
+   yac_instance_id, field_name, grid_name, field_id )
+
+   use mo_yac_finterface, &
+      dummy => yac_fget_field_id_from_field_and_grid_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_field_id_from_field_and_grid_name_instance ( &
+       yac_instance_id, field_name, grid_name, field_id )             &
+       bind ( c, name='yac_cget_field_id_from_field_and_grid_name_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: field_name
+       character ( kind=c_char), dimension(*) :: grid_name
+       integer ( kind=c_int )                 :: field_id
+
+     end subroutine yac_cget_field_id_from_field_and_grid_name_instance
+
+   end interface
+
+   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in) :: field_name      !< [IN]  field name
+   character (len=*), intent (in) :: grid_name       !< [IN]  grid name
+   integer, intent (out)          :: field_id        !< [OUT] field identifier
+
+   call yac_check_strlength ( field_name )
+   call yac_check_strlength ( grid_name )
+
+   call yac_cget_field_id_from_field_and_grid_name_instance ( &
+      yac_instance_id,                         &
+      TRIM(field_name) // c_null_char,         &
+      TRIM(grid_name) // c_null_char,         &
+      field_id)
+
+end subroutine yac_fget_field_id_from_field_and_grid_name_instance
 
 ! ---------------------------------------------------------------------
 

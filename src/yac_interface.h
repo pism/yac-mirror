@@ -818,28 +818,64 @@ void yac_cget_field_ids_instance ( int yac_instance_id,
 
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get the field name for a given ID of the default YAC
+/** query routine to get the field ID for a given name of the default YAC
  *  instance
 
      @param[in] field_name field name that has been given to yac_cdef_field
      @param[in] field_id   ID as it has been provided by yac_cdef_field
+     @remark in case a field is define multiple times on the local processes
+             (for different grids) use
+             \ref yac_cget_field_id_from_field_and_grid_name
+             to get the field ID
 
 */
 
 void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
 
-/** query routine to get the field name for a given ID of the default YAC
+/** query routine to get the field ID for a given name of the default YAC
  *  instance
 
      @param[in] yac_instance_id id of the YAC instance
      @param[in] field_name      field name that has been given to yac_cdef_field
      @param[in] field_id        ID as it has been provided by yac_cdef_field
+     @remark in case a field is define multiple times on the local processes
+             (for different grids) use
+             \ref yac_cget_field_id_from_field_and_grid_name_instance
+             to get the field ID
 
 */
 
 void yac_cget_field_id_from_name_instance ( int yac_instance_id,
                                             const char *field_name,
                                             int *field_id );
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the field name for a given ID of the default YAC
+ *  instance
+
+     @param[in] field_name field name that has been given to yac_cdef_field
+     @param[in] grid_name  grid name for which the field has been defined
+     @param[in] field_id   ID as it has been provided by yac_cdef_field
+
+*/
+
+void yac_cget_field_id_from_field_and_grid_name(
+  const char *field_name, const char *grid_name, int *field_id);
+
+/** query routine to get the field name for a given ID of the default YAC
+ *  instance
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name that has been given to yac_cdef_field
+     @param[in] grid_name       grid name for which the field has been defined
+     @param[in] field_id        ID as it has been provided by yac_cdef_field
+
+*/
+
+void yac_cget_field_id_from_field_and_grid_name_instance(
+  int yac_instance_id, const char *field_name, const char *grid_name,
+  int *field_id );
 
 /* ---------------------------------------------------------------------- */
 
@@ -855,31 +891,71 @@ void yac_cget_field_name_from_id ( int field_id, char *field_name );
 
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get the requested send/recv operation for a given field ID
- *  of the default YAC instance
+/** query routine to get the requested send/recv operation for a given field
+ *  name of the default YAC instance
 
      @param[in] field_name field name as provided by yac_cdef_field
      @param[in] role       NOTHING (0) || 1 SOURCE (1) || TARGET (2)
      @remark the role is set by the call to \ref yac_csearch or
              \ref yac_csearch_instance
+     @remark in case a field is define multiple times on the local processes
+             (for different grids) use
+             \ref yac_cget_role_of_field_by_field_and_grid_name
+             to get the role
 
 */
 
 void yac_cget_role_of_field_by_name ( char const * field_name, int *role );
 
-/** query routine to get the requested send/recv operation for a given field ID
+/** query routine to get the requested send/recv operation for a given field
+  * name
 
      @param[in] yac_instance_id id of the YAC instance
      @param[in] field_name      field name as provided by yac_cdef_field
      @param[in] role            NOTHING (0) || 1 SOURCE (1) || TARGET (2)
      @remark the role is set by the call to \ref yac_csearch or
              \ref yac_csearch_instance
+     @remark in case a field is define multiple times on the local processes
+             (for different grids) use
+             \ref yac_cget_role_of_field_by_field_and_grid_name_instance
+             to get the role
 
 */
 
 void yac_cget_role_of_field_by_name_instance ( int yac_instance_id,
                                                char const * field_name,
                                                int *role );
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the requested send/recv operation for a given field ID
+ *  of the default YAC instance
+
+     @param[in] field_name field name as provided by yac_cdef_field
+     @param[in] grid_name  grid name for which the field has been defined
+     @param[in] role       NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @remark the role is set by the call to \ref yac_csearch or
+             \ref yac_csearch_instance
+
+*/
+
+void yac_cget_role_of_field_by_field_and_grid_name (
+  char const * field_name, char const * grid_name, int *role );
+
+/** query routine to get the requested send/recv operation for a given field ID
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name as provided by yac_cdef_field
+     @param[in] grid_name       grid name for which the field has been defined
+     @param[in] role            NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @remark the role is set by the call to \ref yac_csearch or
+             \ref yac_csearch_instance
+
+*/
+
+void yac_cget_role_of_field_by_field_and_grid_name_instance (
+  int yac_instance_id, char const * field_name, char const * grid_name,
+  int *role );
 
 /* ---------------------------------------------------------------------- */
 

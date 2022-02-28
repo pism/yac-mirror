@@ -457,14 +457,8 @@ PROGRAM main
       CALL yac_fget_model_timestep( &
         default_out_field_ids(comp_idx), timestep_string);
       CALL test(TRIM(timestep_string) == "PT01.000S")
-      CALL yac_fget_model_timestep( &
-        local_comp_names(comp_idx) // "_out", timestep_string);
-      CALL test(TRIM(timestep_string) == "PT01.000S")
       CALL yac_fget_coupling_timestep( &
         default_out_field_ids(comp_idx), timestep_string);
-      CALL test(TRIM(timestep_string) == "PT01.000S")
-      CALL yac_fget_coupling_timestep( &
-        local_comp_names(comp_idx) // "_out", timestep_string);
       CALL test(TRIM(timestep_string) == "PT01.000S")
 
     END DO
@@ -806,12 +800,14 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   CALL yac_fget_model_timestep(field_ids(1), timestep_string);
   CALL test(TRIM(timestep_string) == "PT01.000S")
-  CALL yac_fget_model_timestep(yac_id, "base_to_regional", timestep_string);
-  CALL test(TRIM(timestep_string) == "PT01.000S")
   CALL yac_fget_coupling_timestep(field_ids(1), timestep_string);
   CALL test(TRIM(timestep_string) == "PT01.000S")
-  CALL yac_fget_coupling_timestep(yac_id, "base_to_regional", timestep_string);
-  CALL test(TRIM(timestep_string) == "PT01.000S")
+  IF (regional_point_id == -1) THEN
+    CALL yac_fget_model_timestep(yac_id, "base_to_regional", timestep_string);
+    CALL test(TRIM(timestep_string) == "PT01.000S")
+    CALL yac_fget_coupling_timestep(yac_id, "base_to_regional", timestep_string);
+    CALL test(TRIM(timestep_string) == "PT01.000S")
+  END IF
 
 END FUNCTION setup_intra_comp_yac
 

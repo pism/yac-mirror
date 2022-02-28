@@ -1418,6 +1418,55 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cget_field_id_from_field_and_grid_name_instance(
+  int yac_instance_id, const char * field_name, const char * grid_name,
+  int *field_id) {
+
+  struct coupling_field ** fields;
+  size_t num_fields;
+  yac_instance_get_fields(
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
+    &fields, &num_fields);
+
+  int field_id_ = -1;
+
+  for ( size_t i = 0; i < num_fields; ++i ) {
+    if (!strcmp(yac_get_coupling_field_name(fields[i]),field_name) &&
+        !strcmp(
+          grid_name,
+          yac_basic_grid_get_name(
+            yac_coupling_field_get_basic_grid(fields[i])))) {
+      YAC_ASSERT_F(
+        field_id_ == -1,
+        "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
+        "field \"%s\" define more than once for grid \"%s\"",
+        field_name, grid_name);
+      int temp_field_id = yac_lookup_pointer(fields[i]);
+      YAC_ASSERT(
+        temp_field_id != UINT_MAX,
+        "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
+        "invalid field id")
+      field_id_ = (int)temp_field_id;
+    }
+  }
+
+  YAC_ASSERT_F(
+    field_id_ != -1,
+    "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
+    "no field define with name \"%s\" on grid \"%s\"", field_name, grid_name)
+  *field_id = field_id_;
+}
+
+void yac_cget_field_id_from_field_and_grid_name(
+  const char * field_name, const char * grid_name, int *field_id) {
+
+  check_default_instance_id("yac_cget_field_id_from_field_and_grid_name");
+  yac_cget_field_id_from_field_and_grid_name_instance(
+    default_instance_id, field_name, grid_name, field_id);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cget_field_id_from_name_instance(
   int yac_instance_id, const char *field_name, int *field_id) {
 
@@ -1503,6 +1552,29 @@ void yac_cget_role_of_field_by_name ( char const *field_name, int *role ) {
   check_default_instance_id("yac_cget_role_of_field_by_name");
   yac_cget_role_of_field_by_name_instance
     (default_instance_id, field_name, role);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_role_of_field_by_field_and_grid_name_instance(
+  int yac_instance_id, char const *field_name, char const *grid_name,
+  int *role) {
+
+  int field_id;
+  yac_cget_field_id_from_field_and_grid_name_instance(
+    yac_instance_id, field_name, grid_name, &field_id);
+
+  *role =
+    yac_get_coupling_field_exchange_type(
+      yac_unique_id_to_pointer(field_id, "field_id"));
+}
+
+void yac_cget_role_of_field_by_field_and_grid_name(
+  char const *field_name, char const *grid_name, int *role ) {
+
+  check_default_instance_id("yac_cget_role_of_field_by_field_and_grid_name");
+  yac_cget_role_of_field_by_field_and_grid_name_instance
+    (default_instance_id, field_name, grid_name, role);
 }
 
 /* ---------------------------------------------------------------------- */

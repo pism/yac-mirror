@@ -1339,6 +1339,31 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_field_id_from_field_and_grid_name
+
+     subroutine yac_fget_field_id_from_field_and_grid_name ( &
+       field_name, grid_name, field_id )
+
+       character(len=*), intent (in) :: field_name !< [IN]  field name
+       character(len=*), intent (in) :: grid_name  !< [IN]  grid name
+       integer, intent (out)         :: field_id   !< [OUT] field identifier
+
+     end subroutine yac_fget_field_id_from_field_and_grid_name
+
+     subroutine yac_fget_field_id_from_field_and_grid_name_instance ( &
+       yac_instance_id, field_name, grid_name, field_id )
+
+       integer, intent(in)           :: yac_instance_id !< [IN]  YAC instance identifier
+       character(len=*), intent (in) :: field_name      !< [IN]  field name
+       character(len=*), intent (in) :: grid_name       !< [IN]  grid name
+       integer, intent (out)         :: field_id        !< [OUT] field identifier
+
+     end subroutine yac_fget_field_id_from_field_and_grid_name_instance
+
+  end interface yac_fget_field_id_from_field_and_grid_name
+
+  ! ---------------------------------------------------------------------
+
   interface
 
      subroutine yac_fget_field_name_from_id ( field_id, field_name )
@@ -1380,6 +1405,28 @@ module mo_yac_finterface
                                                          !!       NOTHING (0) | SOURCE (1) | TARGET (2)
 
     end subroutine yac_fget_role_of_field_by_name_instance
+
+    ! ....................................................................
+
+    subroutine yac_fget_role_of_field_by_field_and_grid_name ( &
+      field_name, grid_name, role )
+
+      character (len=*), intent (in) :: field_name
+      character (len=*), intent (in) :: grid_name
+      integer, intent (out)          :: role
+
+    end subroutine yac_fget_role_of_field_by_field_and_grid_name
+
+    subroutine yac_fget_role_of_field_by_field_and_grid_name_instance ( &
+       yac_instance_id, field_name, grid_name, role )
+
+       integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
+       character (len=*), intent (in) :: field_name      !< [IN]  field name
+       character (len=*), intent (in) :: grid_name       !< [IN]  grid name
+       integer, intent (out)          :: role            !< [OUT] role for this field\n
+                                                         !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+
+    end subroutine yac_fget_role_of_field_by_field_and_grid_name_instance
 
   end interface yac_fget_role_of_field
 
