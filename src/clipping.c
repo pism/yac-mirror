@@ -533,7 +533,7 @@ static int point_is_inside_circle(
 
 // compares the distances of two points to a given circle
 static int compare_distances_to_circle(
-  double const a[0], double const b[2], struct yac_circle * circle) {
+  double const a[3], double const b[3], struct yac_circle * circle) {
 
   YAC_ASSERT(
     (circle->type == GREAT_CIRCLE) ||
