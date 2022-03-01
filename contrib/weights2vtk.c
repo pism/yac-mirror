@@ -162,11 +162,12 @@ int main(int argc, char ** argv) {
   return EXIT_SUCCESS;
 }
 
-void read_link_data(char const * weight_filename, int src_address_offset,
-                    int tgt_address_offset, struct link_data ** links,
-                    unsigned * num_links, enum yac_location ** src_locations,
-                    enum yac_location * tgt_location, unsigned * max_src_idx,
-                    unsigned * max_tgt_idx) {
+static void read_link_data(
+  char const * weight_filename, int src_address_offset,
+  int tgt_address_offset, struct link_data ** links,
+  unsigned * num_links, enum yac_location ** src_locations,
+  enum yac_location * tgt_location, unsigned * max_src_idx,
+  unsigned * max_tgt_idx) {
 
   int ncid, dimid, var_id;
   handle_error(nc_open(weight_filename, NC_NOWRITE, &ncid));
@@ -473,11 +474,14 @@ static void write_data_to_file(char const * filename,
   for (size_t i = 0; i < num_polygons[2]; ++i)
     polygon_type[num_polygons[0] + num_polygons[1] + i] = 2;
 
-  double * weights = xmalloc(total_num_polygons * sizeof(*weights));
-  for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
-    weights[i] = -1;
-  for (size_t i = 0; i < num_polygons[2]; ++i)
-   weights[i + num_polygons[0] + num_polygons[1]] = links[i].weight;
+  double * weights = NULL;
+  if (num_links > 0) {
+    weights = xmalloc(total_num_polygons * sizeof(*weights));
+    for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
+      weights[i] = -1;
+    for (size_t i = 0; i < num_polygons[2]; ++i)
+     weights[i + num_polygons[0] + num_polygons[1]] = links[i].weight;
+  }
 
   int * cell_ids = xmalloc(total_num_polygons * sizeof(*cell_ids));
   if (src_grid.cell_ids != NULL) {
@@ -524,7 +528,8 @@ static void write_data_to_file(char const * filename,
   vtk_write_cell_data(file, polygon_data, num_points_per_polygon, total_num_polygons);
   vtk_write_cell_scalars_int(file, cell_ids, total_num_polygons, "cell_ids");
   vtk_write_cell_scalars_uint(file, polygon_type, total_num_polygons, "polygon_type");
-  vtk_write_cell_scalars_double(file, weights, total_num_polygons, "weights");
+  if (num_links > 0)
+    vtk_write_cell_scalars_double(file, weights, total_num_polygons, "weights");
   vtk_write_point_scalars_int(file, vertex_ids, total_num_points, "vertex_ids");
   vtk_close(file);
 
