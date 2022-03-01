@@ -49,10 +49,7 @@ void generate_cubed_sphere_grid_information(
   double ** x_vertices, double ** y_vertices, double ** z_vertices,
   unsigned ** cell_to_vertex, unsigned ** face_id) {
 
-  if ((n < 1) || (n > 40000)) {
-    fputs("invalid number of linear subdivisions", stderr);
-    exit(EXIT_FAILURE);
-  }
+  YAC_ASSERT((n >= 1) && (n <= 40000), "invalid number of linear subdivisions")
 
   *num_cells = n * n * 6;
   *num_vertices = *num_cells + 2;
@@ -511,11 +508,22 @@ struct basic_grid_data generate_cubed_sphere_grid(unsigned n) {
     yac_generate_basic_grid_data_unstruct(
       (size_t)num_vertices, (size_t)num_cells, num_vertices_per_cell,
       x_vertices, y_vertices, (int *)cell_to_vertex);
+  grid_data.cell_ids =
+    xmalloc((size_t)num_cells * sizeof(*(grid_data.cell_ids)));
+  grid_data.vertex_ids =
+    xmalloc((size_t)num_vertices * sizeof(*(grid_data.vertex_ids)));
+  grid_data.edge_ids =
+    xmalloc(grid_data.num_edges * sizeof(*(grid_data.edge_ids)));
+  for (size_t i = 0; i < (size_t)num_cells; ++i)
+    grid_data.cell_ids[i] = (yac_int)i;
   for (size_t i = 0; i < (size_t)num_vertices; ++i) {
+    grid_data.vertex_ids[i] = (yac_int)i;
     grid_data.vertex_coordinates[i][0] = x_vertices[i];
     grid_data.vertex_coordinates[i][1] = y_vertices[i];
     grid_data.vertex_coordinates[i][2] = z_vertices[i];
   }
+  for (size_t i = 0; i < grid_data.num_edges; ++i)
+    grid_data.edge_ids[i] = (yac_int)i;
   free(num_vertices_per_cell);
   free(x_vertices);
   free(y_vertices);
