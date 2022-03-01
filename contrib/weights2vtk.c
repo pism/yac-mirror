@@ -62,6 +62,56 @@
 
 #define YAC_WEIGHT_FILE_VERSION_1_0_STRING "yac weight file 1.0"
 
+// redefine YAC assert macros
+#undef YAC_ASSERT
+#undef YAC_ASSERT_F
+
+static char const * cmd;
+#define STR_USAGE \
+  "Usage: %s -S src_grid_type -T tgt_grid_type " \
+  "-s src_filename -t tgt_filename -w weight_filename " \
+  "-o vtk_filename\n\n" \
+  "   grid_type can have the following values:\n" \
+  "      'c', 'C': cubed sphere grid (instead of a " \
+  "filename provide N, where\n" \
+  "                N = sqrt(n/6), with n being the " \
+  "total number of cells\n" \
+  "      'm', 'M': curvilinear grid\n" \
+  "      'i', 'I': unstructured grid\n" \
+  "      - a lower case grid type indicates, that the global ids\n" \
+  "        of the respective grid were \"0\"-based in the model\n" \
+  "        component that generated the weight file\n" \
+  "      - an upper case grid type indicates \"1\"-based global\n" \
+  "        ids\n" \
+  "\n" \
+  "Example:\n" \
+  "  Configuration:\n" \
+  "    source grid type: unstructured\n" \
+  "    source grid file: src_grid.nc\n" \
+  "    target grid type: cubed sphere\n" \
+  "    target grid file: 100 (N instead of filename)\n" \
+  "    weight file name: weight_file.nc\n" \
+  "    vtk file name:    weights.vtk\n" \
+  "  Command:\n" \
+  "     %s -S i -T c -s src_grid.nc -t 100 -w weight_file.nc " \
+  "-o weights.vtk\n"
+
+#define YAC_ASSERT(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, cmd, cmd); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+#define YAC_ASSERT_F(exp, format, ...) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: " format "\n" STR_USAGE, __VA_ARGS__, cmd, cmd); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
 /** \example test_weights2vtk.c
  * A test for weights2vtk utility program.
  */
@@ -112,6 +162,8 @@ static struct basic_grid_data create_grid(struct grid_config grid_config);
 
 int main(int argc, char ** argv) {
 
+  cmd = argv[0];
+
   struct grid_config src_grid_config, tgt_grid_config;
   char const * weight_filename, * vtk_filename;
 
@@ -141,7 +193,7 @@ int main(int argc, char ** argv) {
 
   YAC_ASSERT(
     (max_src_idx < src_grid.num_cells) && (max_tgt_idx < tgt_grid.num_cells),
-    "weight file does not match with source and target grid")
+     "weight file does not match with source and target grid")
 
   //---------------
   // write vtk file
@@ -182,7 +234,7 @@ static void read_link_data(
   YAC_ASSERT(
     (strlen(YAC_WEIGHT_FILE_VERSION_1_0_STRING) == version_len) &&
     !strncmp(version, YAC_WEIGHT_FILE_VERSION_1_0_STRING, version_len),
-    "ERROR(read_link_data): version string from weight file is not \""
+    "version string from weight file is not \""
     YAC_WEIGHT_FILE_VERSION_1_0_STRING "\"");
   free(version);
 
@@ -201,7 +253,7 @@ static void read_link_data(
     contains_links ||
     ((strlen("FALSE") == str_link_len) &&
     !strncmp("FALSE", str_link, str_link_len)),
-    "ERROR(read_link_data): invalid global attribute contains_links")
+    "invalid global attribute contains_links")
 
   if (!contains_links) {
     *links = NULL;
@@ -216,13 +268,13 @@ static void read_link_data(
   handle_error(nc_inq_dimid(ncid, "num_wgts", &dimid));
   handle_error(nc_inq_dimlen(ncid, dimid, &num_wgts));
   YAC_ASSERT(
-    num_wgts == 1, "ERROR(read_link_data): YAC only supports num_wgts == 1")
+    num_wgts == 1, "YAC only supports num_wgts == 1")
 
   // get number of links from file
   size_t num_links_in_file = 0;
   handle_error(nc_inq_dimid(ncid, "num_links", &dimid));
   handle_error(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
-  YAC_ASSERT(num_links_in_file > 0, "ERROR(read_link_data): no links defined")
+  YAC_ASSERT(num_links_in_file > 0, "no links defined")
   *num_links = num_links_in_file;
   *links = xmalloc(num_links_in_file * sizeof(**links));
 
@@ -230,7 +282,7 @@ static void read_link_data(
   size_t num_pointsets = 0;
   handle_error(nc_inq_dimid(ncid, "num_src_fields", &dimid));
   handle_error(nc_inq_dimlen(ncid, dimid, &num_pointsets));
-  YAC_ASSERT(num_pointsets > 0, "ERROR(read_link_data): no point sets in file")
+  YAC_ASSERT(num_pointsets > 0, "no point sets in file")
 
   // get max location string length from file
   size_t max_loc_str_len;
@@ -238,7 +290,7 @@ static void read_link_data(
   handle_error(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,
-    "ERROR(read_link_data): wrong max location string length in weight file")
+    "wrong max location string length in weight file")
 
   // get source locations
   *src_locations = xmalloc(num_pointsets * sizeof(**src_locations));
@@ -284,8 +336,7 @@ static void read_link_data(
   *max_src_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
     int idx = address[i] + src_address_offset;
-    YAC_ASSERT_F(
-      idx >= 0, "ERROR(read_link_data): invalid src index (%d)\n", idx);
+    YAC_ASSERT_F(idx >= 0, "invalid src index (%d)", idx);
     if ((unsigned)idx > *max_src_idx) *max_src_idx = (unsigned)idx;
     (*links)[i].src_idx = (unsigned)idx;
   }
@@ -295,7 +346,7 @@ static void read_link_data(
   *max_tgt_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
     int idx = address[i] + tgt_address_offset;
-    YAC_ASSERT_F(idx >= 0, "invalid tgt index (%d)\n", idx);
+    YAC_ASSERT_F(idx >= 0, "invalid tgt index (%d)", idx);
     if ((unsigned)idx > *max_tgt_idx) *max_tgt_idx = (unsigned)idx;
     (*links)[i].tgt_idx = (unsigned)idx;
   }
@@ -352,8 +403,7 @@ static void get_point_coordinates(
   YAC_ASSERT(
     (location == CELL) ||
     (location == CORNER) ||
-    (location == EDGE),
-    "ERROR(get_point_coordinates): unsupported point location")
+    (location == EDGE), "unsupported point location")
   switch (location) {
     case(CELL):
       get_cell_middle_point(grid, point_index, point);
@@ -546,20 +596,24 @@ static void write_data_to_file(char const * filename,
   free(points);
 }
 
-static int interpret_grid_arg(struct grid_config * grid_config, char * arg, char * str) {
+static void interpret_grid_arg(
+  struct grid_config * grid_config, char * arg, char * str) {
 
-  if (arg == NULL) {
-    fprintf(stderr, "-%c argument is missing\n", str[0]);
-    return 1;
-  }
+  YAC_ASSERT_F(arg != NULL, "-%c argument is missing", str[0])
+
+  YAC_ASSERT_F(
+    (grid_config->type == CUBE) ||
+    (grid_config->type == CURVE) ||
+    (grid_config->type == UNSTRUCT),
+    "invalid %s grid type\n", str);
 
   switch (grid_config->type) {
+    default:
     case CUBE:
       grid_config->config.cube.n = atoi(arg);
-      if (grid_config->config.cube.n == 0) {
-        fprintf(stderr, "invalid N for cubed sphere %s grid\n", str);
-        return 1;
-      }
+      YAC_ASSERT_F(
+        grid_config->config.cube.n > 0,
+        "invalid N for cubed sphere %s grid\n", str)
       break;
     case CURVE:
       grid_config->config.curve.filename = arg;
@@ -567,43 +621,7 @@ static int interpret_grid_arg(struct grid_config * grid_config, char * arg, char
     case UNSTRUCT:
       grid_config->config.unstruct.filename = arg;
       break;
-    case NONE:
-    default:
-      fprintf(stderr, "invalid %s grid type\n", str);
-      return 1;
   }
-
-  return 0;
-}
-
-static void print_help(char * command) {
-  fprintf(stderr, "Usage: %s -S src_grid_type -T tgt_grid_type "
-                  "-s src_filename -t tgt_filename -w weight_filename "
-                  "-o vtk_filename\n\n"
-                  "   grid_type can have the following values:\n"
-                  "      'c', 'C': cubed sphere grid (instead of a "
-                  "filename provide N, where\n"
-                  "                N = sqrt(n/6), with n being the "
-                  "total number of cells\n"
-                  "      'm', 'M': curvilinear grid\n"
-                  "      'i', 'I': unstructured grid\n"
-                  "      - a lower case grid type indicates, that the global ids\n"
-                  "        of the respective grid were \"0\"-based in the model\n"
-                  "        component that generated the weight file\n"
-                  "      - an upper case grid type indicates \"1\"-based global\n"
-                  "        ids\n"
-                  "\n"
-                  "Example:\n"
-                  "  Configuration:\n"
-                  "    source grid type: unstructured\n"
-                  "    source grid file: src_grid.nc\n"
-                  "    target grid type: cubed sphere\n"
-                  "    target grid file: 100 (N instead of filename)\n"
-                  "    weight file name: weight_file.nc\n"
-                  "    vtk file name:    weights.vtk\n"
-                  "  Command:\n"
-                  "     %s -S i -T c -s src_grid.nc -t 100 -w weight_file.nc "
-                  "-o weights.vtk\n", command, command);
 }
 
 void parse_arguments(int argc, char ** argv,
@@ -617,86 +635,67 @@ void parse_arguments(int argc, char ** argv,
   *weight_filename = NULL;
   *vtk_filename = NULL;
 
-  int error = 0;
-
   char * src_arg = NULL;
   char * tgt_arg = NULL;
 
   int opt;
-  while ((opt = getopt(argc, argv, "?S:T:s:t:w:o:")) != -1) {
+  while ((opt = getopt(argc, argv, "S:T:s:t:w:o:")) != -1) {
+    YAC_ASSERT(
+      (opt == 'S') ||
+      (opt == 'T') ||
+      (opt == 's') ||
+      (opt == 't') ||
+      (opt == 'w') ||
+      (opt == 'o'), "invalid command argument")
     switch (opt) {
-    case 'S':
-    case 'T':
-    {
-      struct grid_config * grid_config =
-        (opt == 'S')?src_grid_config:tgt_grid_config;
+      default:
+      case 'S':
+      case 'T':
+      {
+        struct grid_config * grid_config =
+          (opt == 'S')?src_grid_config:tgt_grid_config;
 
-      YAC_ASSERT_F(
-        strlen(optarg) == 1, "invalid grid type for argument %c\n", (char)opt);
+        YAC_ASSERT_F(
+          strlen(optarg) == 1, "invalid grid type for argument %c", (char)opt);
 
-      switch (optarg[0]) {
-        case 'c':
-        case 'C':
-          grid_config->type = CUBE;
-          break;
-        case 'm':
-        case 'M':
-          grid_config->type = CURVE;
-          break;
-        case 'i':
-        case 'I':
-          grid_config->type = UNSTRUCT;
-          break;
-      };
-      grid_config->address_offset = (optarg[0] < 'a')?-2:-1;
-      break;
-    }
-    case 's':
-      src_arg = optarg;
-      break;
-    case 't':
-      tgt_arg = optarg;
-      break;
-    case 'w':
-      *weight_filename = optarg;
-      break;
-    case 'o':
-      *vtk_filename = optarg;
-      break;
-    case '?':
-    default:
-      error = 1;
+        switch (optarg[0]) {
+          case 'c':
+          case 'C':
+            grid_config->type = CUBE;
+            break;
+          case 'm':
+          case 'M':
+            grid_config->type = CURVE;
+            break;
+          case 'i':
+          case 'I':
+            grid_config->type = UNSTRUCT;
+            break;
+        };
+        grid_config->address_offset = (optarg[0] < 'a')?-2:-1;
+        break;
+      }
+      case 's':
+        src_arg = optarg;
+        break;
+      case 't':
+        tgt_arg = optarg;
+        break;
+      case 'w':
+        *weight_filename = optarg;
+        break;
+      case 'o':
+        *vtk_filename = optarg;
+        break;
     }
   }
-  if (optind < argc) {
-    printf("non-option ARGV-elements: ");
-    while (optind < argc)
-        printf ("%s ", argv[optind++]);
-    printf("\n");
-    error = 1;
-  }
+  YAC_ASSERT_F(optind >= argc, "non-option ARGV-element: \"%s\"", argv[optind])
+  YAC_ASSERT(argc != 1, "too few arguments")
+  YAC_ASSERT(*weight_filename != NULL,  "weight_filename argument is missing")
+  YAC_ASSERT(*vtk_filename != NULL, "vtk_filename argument is missing")
 
-  if (argc == 1) error = 1;
-
-  if ((!error) && (*weight_filename == NULL)) {
-    fputs("weight_filename argument is missing\n", stderr);
-    error = 1;
-  }
-
-  if ((!error) && (*vtk_filename == NULL)) {
-    fputs("vtk_filename argument is missing\n", stderr);
-    error = 1;
-  }
-
-  if (!error)
-    error |= interpret_grid_arg(src_grid_config, src_arg, "source");
-  if (!error)
-    error |= interpret_grid_arg(tgt_grid_config, tgt_arg, "target");
-
-  if (error) {
-    print_help(argv[0]);
-    exit(EXIT_FAILURE);
-  }
+  interpret_grid_arg(src_grid_config, src_arg, "source");
+  interpret_grid_arg(tgt_grid_config, tgt_arg, "target");
 }
 
 static struct basic_grid_data create_grid(struct grid_config grid_config) {
@@ -704,21 +703,20 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
   YAC_ASSERT(
     (grid_config.type == CUBE) ||
     (grid_config.type == CURVE) ||
-    (grid_config.type == UNSTRUCT),
-    "ERROR(create_grid): invalid grid configuration\n")
+    (grid_config.type == UNSTRUCT), "invalid grid configuration")
   switch(grid_config.type) {
     case CUBE:
       return generate_cubed_sphere_grid(grid_config.config.cube.n);
     case CURVE:
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.curve.filename),
-        "File %s does not exist.\n", grid_config.config.curve.filename);
+        "File %s does not exist.", grid_config.config.curve.filename);
       return read_mpiom_grid((char*)(grid_config.config.curve.filename));
     default:
     case UNSTRUCT:
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.unstruct.filename),
-        "File %s does not exist.\n", grid_config.config.unstruct.filename);
+        "File %s does not exist.", grid_config.config.unstruct.filename);
       return read_icon_grid((char*)(grid_config.config.unstruct.filename));
   }
 }
