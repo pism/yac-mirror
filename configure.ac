@@ -594,6 +594,7 @@ AC_CONFIG_FILES([
         tests/test_read_icon_parallel.sh
         tests/test_read_mpiom.sh
         tests/test_read_scrip.sh
+        tests/test_read_woa_data.sh
         tests/test_restart.sh
         tests/test_restart2.sh
         tests/test_version.sh

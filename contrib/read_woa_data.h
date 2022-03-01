@@ -38,6 +38,10 @@
 
 #include <stdlib.h>
 
+/** \example test_read_woa_data.c
+ * This contains examples for \ref read_woa_data.
+ */
+
 #define FLOAT 0
 #define DOUBLE 1
 

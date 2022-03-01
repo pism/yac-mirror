@@ -82,6 +82,7 @@ test_SCRIPTS_ =                                        \
         test_read_icon_parallel.sh                     \
         test_read_mpiom.sh                             \
         test_read_scrip.sh                             \
+        test_read_woa_data.sh                          \
         test_redirstdout.sh                            \
         test_restart.sh                                \
         test_restart2.sh                               \
@@ -110,6 +111,7 @@ check_PROGRAMS +=                        \
         test_read_icon.x                 \
         test_read_scrip.x                \
         test_read_mpiom.x                \
+        test_read_woa_data.x             \
         test_weights2vtk.x
 endif
 
@@ -454,6 +456,9 @@ test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c test_common.c test_common.
 
 test_read_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_scrip_x_SOURCES = test_read_scrip.c tests.c test_common.c test_common.h
+
+test_read_woa_data_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_read_woa_data_x_SOURCES = test_read_woa_data.c tests.c test_common.c test_common.h
 
 test_weights2vtk_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_weights2vtk_x_SOURCES = test_weights2vtk.c tests.c test_common.c test_common.h \
