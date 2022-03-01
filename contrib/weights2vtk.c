@@ -200,7 +200,7 @@ static void read_link_data(
   YAC_ASSERT(
     contains_links ||
     ((strlen("FALSE") == str_link_len) &&
-     strncmp("FALSE", str_link, str_link_len)),
+    !strncmp("FALSE", str_link, str_link_len)),
     "ERROR(read_link_data): invalid global attribute contains_links")
 
   if (!contains_links) {
