@@ -79,8 +79,6 @@ int main(void) {
     read_woa_dimensions(woa_file, woa_field_name, &field_info);
 
     // check meta data
-    if (field_info.varType != FLOAT)
-      PUT_ERR("ERROR in meta data (varType)");
     if (field_info.nbrTimeSteps != TIME)
       PUT_ERR("ERROR in meta data (nbrTimeSteps)");
     if (field_info.nbrLevels != DEPTH)
@@ -90,8 +88,7 @@ int main(void) {
     if (field_info.nbrLonPoints != LON)
       PUT_ERR("ERROR in meta data (nbrLonPoints)");
 
-    void * global_salinity;
-    get_woa_memory(&global_salinity, field_info);
+    double * global_salinity = get_woa_memory(field_info);
 
     for (int time = 0; time < TIME; ++time) {
       for (int depth = 0; depth < DEPTH; ++depth) {
@@ -101,20 +98,17 @@ int main(void) {
 
         // check retrieved field data
         for (int i = 0; i < LON * LAT; ++i)
-          if (fabs(((float*)global_salinity)[i] -
-                   (float)(time * 100 + depth)) > 1e-6)
+          if (fabs(global_salinity[i] - (double)(time * 100 + depth)) > 1e-6)
             PUT_ERR("ERROR in field data");
       }
     }
 
     free_woa_memory(global_salinity);
-    free(field_info.start);
-    free(field_info.count);
 
     close_woa_output(woa_file);
   }
 
-  // unlink(test_data_file_name);
+  unlink(test_data_file_name);
 
   return TEST_EXIT_CODE;
 }

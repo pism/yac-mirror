@@ -48,11 +48,8 @@
 #include <stdlib.h>
 
 /** \example test_read_woa_data.c
- * This contains examples for \ref read_woa_data.
+ * This contains examples for read_woa_data.
  */
-
-#define FLOAT 0
-#define DOUBLE 1
 
 /** \file read_woa_data.h
   * \brief general routines for reading WOA output NetCDF files
@@ -74,24 +71,22 @@
 
 
 struct fieldMetadata {
-  int varType;          //!< NetCDF data type
   int varId;            //!< NetCDF variable ID
-  int nbrTimeSteps;     //!< number of timesteps contained in the NetCDF file
-  int nbrLevels;        //!< number of vertical levels/layers contained in the NetCDF file
-  int nbrLatPoints;     //!< number of latitude cells contained in the NetCDF file
-  int nbrLonPoints;     //!< number of longitude cells contained in the NetCDF file
-  int timeDim;          //!< dimension index from NetCDF containing the time 
-  int levelDim;         //!< dimension index from NetCDF containing the vertical 
-  int latDim;           //!< dimension index from NetCDF containing the latitude
-  int lonDim;           //!< dimension index from NetCDF containing the longitude
-  size_t *start, *count;  //!< arrays holding start and end indices for the array subsections that are to be extracted from the full NetCDF array
+  size_t nbrTimeSteps;  //!< number of timesteps contained in the NetCDF file
+  size_t nbrLevels;     //!< number of vertical levels/layers contained in the NetCDF file
+  size_t nbrLatPoints;  //!< number of latitude cells contained in the NetCDF file
+  size_t nbrLonPoints;  //!< number of longitude cells contained in the NetCDF file
+  int timeDimIdx;       //!< dimension index from NetCDF containing the time
+  int levelDimIdx;      //!< dimension index from NetCDF containing the vertical
+  int latDimIdx;        //!< dimension index from NetCDF containing the latitude
+  int lonDimIdx;        //!< dimension index from NetCDF containing the longitude
 };
 
 /**
  * To open a NetCDF file
  * @param[in] input_file file name of the NetCDF input file including the file extension
  * The function returns an integer value (the NetCDF ID) which has to be used by subsequent calls
- * when this file is accessed. 
+ * when this file is accessed.
  */
 int open_woa_output ( char const * input_file );
 
@@ -104,34 +99,37 @@ void close_woa_output ( int fileId );
 /**
  * To read in the dimensions for arrays stored in the file
  * @param[in]  fileId    NetCDF file ID as it was returned by open_woa_output
- * @param[in]  fieldName of the array that shall be read in
+ * @param[in]  fieldName name of the array that shall be read in
  * @param[out] fieldInfo metadata information for the array
  */
-void read_woa_dimensions ( int fileId, char * fieldName,
-                            struct fieldMetadata * fieldInfo );
+void read_woa_dimensions ( int fileId, char const * fieldName,
+                           struct fieldMetadata * fieldInfo );
 
 /**
- * To get the appropriate memory for the data to be read in (float or double)
- * @param[out] data      memory that is allocated based in information contained in fieldInfo 
+ * To get the appropriate memory for the data to be read in
  * @param[in]  fieldInfo metadata information for the array
+ * @return pointer to memory that is big enough to hold a single level of a
+ *         single time step of the field associated to fieldInfo
  */
-void get_woa_memory ( void ** data, struct fieldMetadata fieldInfo );
+double * get_woa_memory(struct fieldMetadata fieldInfo );
 
 /**
  * To release allocated memory
  * @param[in]  data memory for data from NetCDF file
  */
-void free_woa_memory ( void * data );
+void free_woa_memory(double * data);
 
 /**
  * To read in on timestep of one particular field
  * @param[in]  fileId    NetCDF file ID as it was returned by open_woa_output
  * @param[out] cell_data one level of the requested field
  * @param[out] fieldInfo metadata information for the array
- * @param[in]  timestep  to read from the NetCDF file
- * @param[in]  level     vertical level to read from the NetCDF file
+ * @param[in]  timestep  time step to be read from the NetCDF file
+ * @param[in]  level     vertical level to be read from the NetCDF file
  */
-void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timestep, int level );
+void read_woa_timestep_level(
+  int fileId, double * cell_data, struct fieldMetadata fieldInfo,
+  int timestep, int level);
 
 #endif // WOA_DATA_H
 

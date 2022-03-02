@@ -43,6 +43,7 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 #include <stdio.h>
+#include <string.h>
 #include <netcdf.h>
 
 #include "read_woa_data.h"
@@ -66,138 +67,133 @@ void close_woa_output(int ncid) {
 
 /* ------------------------------------------------ */
 
-void read_woa_dimensions ( int fileId, char * fieldName,
+void read_woa_dimensions ( int fileId, char const * fieldName,
                             struct fieldMetadata * fieldInfo ) {
 
-  int varNdims;
-  int varDimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-
-  int varId;
-  nc_type varType;
-  int timeId;
-  int depthId;
-  int latId, lonId;
-
-  handle_error(nc_inq_varid(fileId, fieldName, &varId));
-  handle_error(nc_inq_vartype(fileId, varId, &varType ));
-  handle_error(nc_inq_varndims(fileId, varId, &varNdims));
-  handle_error(nc_inq_vardimid(fileId, varId, varDimids));
-  handle_error(nc_inq_dimid(fileId, "time", &timeId));
-  handle_error(nc_inq_dimid(fileId, "depth", &depthId));
-  handle_error(nc_inq_dimid(fileId, "lon", &lonId));
-  handle_error(nc_inq_dimid(fileId, "lat", &latId));
-
-  fieldInfo->start = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
-  fieldInfo->count = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
-
-  switch(varType) {
-  case NC_FLOAT:
-    fieldInfo->varType = FLOAT;
-    break;
-  case NC_DOUBLE:
-    fieldInfo->varType = DOUBLE;
-    break;
-  default:
-    fprintf(stdout, "Datatype not supported %i %i %i \n", varType, NC_FLOAT, NC_DOUBLE);
-    exit(EXIT_FAILURE);
-  }
-
-  fieldInfo->varId   = varId;
-
-  /* set defaults */
-
+  // set defaults
   fieldInfo->nbrLevels    = 1;
   fieldInfo->nbrTimeSteps = 1;
   fieldInfo->nbrLatPoints = 1;
   fieldInfo->nbrLonPoints = 1;
-  fieldInfo->timeDim      = -1;
-  fieldInfo->latDim       = -1;
-  fieldInfo->lonDim       = -1;
-  fieldInfo->levelDim     = -1;
+  fieldInfo->timeDimIdx   = -1;
+  fieldInfo->latDimIdx    = -1;
+  fieldInfo->lonDimIdx    = -1;
+  fieldInfo->levelDimIdx  = -1;
 
-  for (int i = 0; i < varNdims; i++) {
+  // get id of variable
+  int varId;
+  handle_error(nc_inq_varid(fileId, fieldName, &varId));
+  fieldInfo->varId   = varId;
 
-    fieldInfo->start[i] = 0;
-    handle_error(nc_inq_dimlen( fileId, varDimids[i], &fieldInfo->count[i]));
-  }
+  // check type of variable
+  nc_type varType;
+  handle_error(nc_inq_vartype(fileId, varId, &varType));
+  YAC_ASSERT_F(
+    (varType == NC_FLOAT) || (varType == NC_DOUBLE),
+    "ERROR(read_woa_dimensions): unsupported datatype for variable \"%s\" "
+    "(has to be either NC_DOUBLE or NC_FLOAT)", fieldName)
 
-  for (int i = 0; i < varNdims; i++) {
-    if ( varDimids[i] == timeId  ) {
-      fieldInfo->nbrTimeSteps = fieldInfo->count[i];
-      fieldInfo->timeDim = i;
+  // get number of dimensions
+  int varNdims;
+  handle_error(nc_inq_varndims(fileId, varId, &varNdims));
+  YAC_ASSERT_F(
+    (varNdims > 0) && (varNdims <= 4),
+    "ERROR(read_woa_dimensions): invalid number of dimensions for "
+    "variable \"%s\" (has to be between 1 and 4)", fieldName)
+
+  // get dimensions of variable
+  int varDimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
+  handle_error(nc_inq_vardimid(fileId, varId, varDimids));
+
+  // check dimensions
+  for (int i = 0; i < varNdims; ++i) {
+
+    // get details of current dimension
+    char dim_name[NC_MAX_NAME + 1];
+    size_t dim_len;
+    handle_error(nc_inq_dim(fileId, varDimids[i], dim_name, &dim_len));
+
+    size_t * count = NULL;
+    int * idx = NULL;
+
+    if (!strcmp(dim_name, "time")) {
+      count = &(fieldInfo->nbrTimeSteps);
+      idx = &(fieldInfo->timeDimIdx);
+    } else if (!strcmp(dim_name, "depth")) {
+      count = &(fieldInfo->nbrLevels);
+      idx = &(fieldInfo->levelDimIdx);
+    } else if (!strcmp(dim_name, "lon")) {
+      count = &(fieldInfo->nbrLonPoints);
+      idx = &(fieldInfo->lonDimIdx);
+    } else if (!strcmp(dim_name, "lat")) {
+      count = &(fieldInfo->nbrLatPoints);
+      idx = &(fieldInfo->latDimIdx);
     }
-    if ( varDimids[i] == depthId ) {
-      fieldInfo->nbrLevels    = fieldInfo->count[i];
-      fieldInfo->levelDim = i;
-    }
-    if ( varDimids[i] == latId  ) {
-      fieldInfo->nbrLatPoints = fieldInfo->count[i];
-      fieldInfo->latDim = i;
-    }
-    if ( varDimids[i] == lonId  ) {
-      fieldInfo->nbrLonPoints = fieldInfo->count[i];
-      fieldInfo->lonDim = i;
-    }
+
+    YAC_ASSERT_F(
+      (count != NULL) && (idx != NULL),
+      "ERROR(read_woa_dimensions): "
+      "supported dimension \"%s\" of variable \"%s\"", dim_name, fieldName)
+
+    *count = dim_len;
+    *idx = i;
   }
 }
 
 /* ------------------------------------------------ */
 
-void get_woa_memory ( void ** cell_data, struct fieldMetadata fieldInfo ) {
+double * get_woa_memory(struct fieldMetadata fieldInfo) {
 
-  switch(fieldInfo.varType) {
-  case FLOAT:
-    *cell_data = xmalloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof( float ) );
-    break;
-  case DOUBLE:
-    *cell_data = xmalloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof ( double ) );
-    break;
-  default:
-    fprintf(stdout, "get_woa_memory: datatype not supported %i %i %i \n", fieldInfo.varType, FLOAT, DOUBLE);
-    exit(EXIT_FAILURE);
-  }
+  return
+    xmalloc(fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof(double));
 }
 
 /* ------------------------------------------------ */
 
-void free_woa_memory ( void * data ) {
+void free_woa_memory(double * data) {
   free(data);
 }
 
 /* ------------------------------------------------ */
 
-void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timeStep, int level ) {
+void read_woa_timestep_level(
+  int fileId, double * cell_data, struct fieldMetadata fieldInfo,
+  int timeStep, int level) {
+
+  size_t start[4] = {0,0,0,0};
+  size_t count[4] = {1,1,1,1};
 
   /* ... extract one level */
-
-  if ( fieldInfo.levelDim > -1 ) {
-    fieldInfo.start[fieldInfo.levelDim] = level-1;
-    fieldInfo.count[fieldInfo.levelDim] = 1;
-    if ( level > fieldInfo.nbrLevels ) {
-      printf ("A maximum of %i levels/layers is available for the selected field! \n",fieldInfo.nbrLevels);
-      exit(EXIT_FAILURE);
-    }
+  if ( fieldInfo.levelDimIdx > -1 ) {
+    YAC_ASSERT_F(
+      (level > 0) && (level <= fieldInfo.nbrLevels),
+      "ERROR(read_woa_timestep_level): "
+      "invalid level (has to be between 1 and %d)",
+      (int)(fieldInfo.nbrLevels));
+    start[fieldInfo.levelDimIdx] = level-1;
+    count[fieldInfo.levelDimIdx] = 1;
   }
 
   /* ... extract one timestep */
-
-  if ( fieldInfo.timeDim > -1 ) {
-    fieldInfo.start[fieldInfo.timeDim] = timeStep-1;
-    fieldInfo.count[fieldInfo.timeDim] = 1;
+  if ( fieldInfo.timeDimIdx > -1 ) {
+    YAC_ASSERT_F(
+      (timeStep > 0) && (timeStep <= fieldInfo.nbrTimeSteps),
+      "ERROR(read_woa_timestep_level): "
+      "invalid time step (has to be between 1 and %d)",
+      (int)(fieldInfo.nbrTimeSteps));
+    start[fieldInfo.timeDimIdx] = timeStep-1;
+    count[fieldInfo.timeDimIdx] = 1;
   }
 
   /* ... extract one horizontal data set */
+  if ( fieldInfo.latDimIdx > -1 ) {
+    count[fieldInfo.latDimIdx] = fieldInfo.nbrLatPoints;
+  }
+  if ( fieldInfo.lonDimIdx > -1 ) {
+    count[fieldInfo.lonDimIdx] = fieldInfo.nbrLonPoints;
+  }
 
-  if ( fieldInfo.latDim > -1 ) {
-    fieldInfo.start[fieldInfo.latDim] = 0 ;
-    fieldInfo.count[fieldInfo.latDim] = fieldInfo.nbrLatPoints ;
-  }
-  if ( fieldInfo.lonDim > -1 ) {
-    fieldInfo.start[fieldInfo.lonDim] = 0 ;
-    fieldInfo.count[fieldInfo.lonDim] = fieldInfo.nbrLonPoints ;
-  }
   /* ... get data from netcdf file */
-
-  handle_error(nc_get_vara(fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data));
+  handle_error(
+    nc_get_vara_double(fileId, fieldInfo.varId, start, count, cell_data));
 }
-

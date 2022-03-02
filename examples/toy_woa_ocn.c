@@ -119,7 +119,7 @@ int main (int argc, char *argv[]) {
   int ierror = 0;
 
   int point_id;
-  
+
   int field_ids[4];
   int grid_id;
 
@@ -196,20 +196,20 @@ int main (int argc, char *argv[]) {
 
   unsigned num_cells = (unsigned)(nbr_cells[0] * nbr_cells[1]);
 
-  void * global_temperature;
-  void * global_salinity;
+  double * global_temperature;
+  double * global_salinity;
 
   // salinity data
 
-  struct fieldMetadata fieldInfo;
 
   {
     char * fileName = "salinity_monthly_1deg.nc";
     char * woaFieldName = "s_an";
+    struct fieldMetadata fieldInfo;
 
     int woaFile = open_woa_output ( fileName );
     read_woa_dimensions ( woaFile, woaFieldName, &fieldInfo );
-    get_woa_memory ( &global_salinity, fieldInfo);
+    global_salinity = get_woa_memory ( fieldInfo);
     read_woa_timestep_level ( woaFile, global_salinity, fieldInfo, 1, 1 );
     close_woa_output ( woaFile );
   }
@@ -219,10 +219,11 @@ int main (int argc, char *argv[]) {
   {
     char * fileName = "temperature_monthly_1deg.nc";
     char * woaFieldName = "t_an";
+    struct fieldMetadata fieldInfo;
 
     int woaFile = open_woa_output ( fileName );
     read_woa_dimensions ( woaFile, woaFieldName, &fieldInfo );
-    get_woa_memory ( &global_temperature, fieldInfo);
+    global_temperature = get_woa_memory ( fieldInfo);
     read_woa_timestep_level ( woaFile, global_temperature, fieldInfo, 1, 1 );
     close_woa_output ( woaFile );
   }
@@ -238,16 +239,13 @@ int main (int argc, char *argv[]) {
   unsigned ioff = block_size[0] * block_pos[0];
   unsigned joff = block_size[1] * block_pos[1];
 
-  float *sbuffer = (float*) global_salinity;
-  float *tbuffer = (float*) global_temperature;
-
   int * cell_mask = xmalloc (num_cells * sizeof(*cell_mask));
 
   for ( int j = 0; j < nbr_cells[1]; ++j ) {
     for ( int i = 0; i < nbr_cells[0]; ++i ) {
       unsigned ii = ( joff + j ) * NUM_CELLS_X  + ioff + i;
-      salinity[iii] = (double) sbuffer[ii];
-      temperature[iii] = (double) tbuffer[ii];
+      salinity[iii] = global_salinity[ii];
+      temperature[iii] = global_temperature[ii];
 
       if ( temperature[iii] > 100.0 ) {
         cell_mask[iii] = 0;
@@ -443,14 +441,14 @@ int main (int argc, char *argv[]) {
       x_index = i - y_index * nbr_cells[0];
 
       if (!cyclic[0]) {
-      
+
         cell_corners[i*4+0] =  y_index      * (nbr_cells[0] + 1) + x_index;
         cell_corners[i*4+1] =  y_index      * (nbr_cells[0] + 1) + x_index + 1;
         cell_corners[i*4+2] = (y_index + 1) * (nbr_cells[0] + 1) + x_index + 1;
         cell_corners[i*4+3] = (y_index + 1) * (nbr_cells[0] + 1) + x_index;
 
       } else {
-      
+
         cell_corners[i*4+0] = y_index * nbr_cells[0] + x_index;
         if (x_index + 1 != nbr_cells[0]) {
           cell_corners[i*4+1] =  y_index      * nbr_cells[0] + x_index + 1;
