@@ -43,21 +43,17 @@
 
 /* ------------------------------------------------ */
 
-int open_woa_output ( char * input_file ) {
+int open_woa_output(char const * input_file) {
 
   int ncid;
-
-  int status = nc_open(input_file, NC_NOWRITE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
-
+  handle_error(nc_open(input_file, NC_NOWRITE, &ncid));
   return ncid;
 }
 
 /* ------------------------------------------------ */
 
-void close_woa_output ( int ncid ) {
-    int status = nc_close(ncid);
-    if (status != NC_NOERR) handle_error(status);
+void close_woa_output(int ncid) {
+  handle_error(nc_close(ncid));
 }
 
 /* ------------------------------------------------ */
@@ -74,33 +70,14 @@ void read_woa_dimensions ( int fileId, char * fieldName,
   int depthId;
   int latId, lonId;
 
-  int status;
-
-  int i;
-
-  status = nc_inq_varid ( fileId, fieldName, &varId);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_vartype ( fileId, varId, &varType );
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varndims ( fileId, varId, &varNdims);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_vardimid ( fileId, varId, varDimids);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_dimid ( fileId, "time", &timeId );
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_dimid ( fileId, "depth", &depthId );
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_dimid ( fileId, "lon", &lonId );
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_dimid ( fileId, "lat", &latId );
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_inq_varid(fileId, fieldName, &varId));
+  handle_error(nc_inq_vartype(fileId, varId, &varType ));
+  handle_error(nc_inq_varndims(fileId, varId, &varNdims));
+  handle_error(nc_inq_vardimid(fileId, varId, varDimids));
+  handle_error(nc_inq_dimid(fileId, "time", &timeId));
+  handle_error(nc_inq_dimid(fileId, "depth", &depthId));
+  handle_error(nc_inq_dimid(fileId, "lon", &lonId));
+  handle_error(nc_inq_dimid(fileId, "lat", &latId));
 
   fieldInfo->start = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
   fieldInfo->count = ( size_t * ) xmalloc ( varNdims * sizeof (size_t) );
@@ -130,16 +107,13 @@ void read_woa_dimensions ( int fileId, char * fieldName,
   fieldInfo->lonDim       = -1;
   fieldInfo->levelDim     = -1;
 
-  for ( i = 0; i < varNdims; i++ ) {
+  for (int i = 0; i < varNdims; i++) {
 
     fieldInfo->start[i] = 0;
-
-    status = nc_inq_dimlen( fileId, varDimids[i], &fieldInfo->count[i]);
-    if (status != NC_NOERR) handle_error(status);
-
+    handle_error(nc_inq_dimlen( fileId, varDimids[i], &fieldInfo->count[i]));
   }
 
-  for ( i = 0; i < varNdims; i++ ) {
+  for (int i = 0; i < varNdims; i++) {
     if ( varDimids[i] == timeId  ) {
       fieldInfo->nbrTimeSteps = fieldInfo->count[i];
       fieldInfo->timeDim = i;
@@ -249,8 +223,6 @@ void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
 #endif
   /* ... get data from netcdf file */
 
-  int status = nc_get_vara ( fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data);
-  if (status != NC_NOERR) handle_error(status);
-
+  handle_error(nc_get_vara(fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data));
 }
 

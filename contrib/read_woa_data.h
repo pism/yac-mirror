@@ -84,7 +84,7 @@ struct fieldMetadata {
  * The function returns an integer value (the NetCDF ID) which has to be used by subsequent calls
  * when this file is accessed. 
  */
-int open_woa_output ( char * input_file );
+int open_woa_output ( char const * input_file );
 
 /**
  * To close a NetCDF file
