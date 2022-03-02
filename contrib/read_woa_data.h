@@ -1,3 +1,12 @@
+/**
+ * @file read_woa_data.h
+ *
+ * @copyright Copyright  (C)  2022 DKRZ, MPI-M
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
 /*
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>

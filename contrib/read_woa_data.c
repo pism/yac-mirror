@@ -1,3 +1,12 @@
+/**
+ * @file read_woa_data.c
+ *
+ * @copyright Copyright  (C)  2022 DKRZ, MPI-M
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
 /*
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
@@ -33,7 +42,6 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-//#define VERBOSE
 #include <stdio.h>
 #include <netcdf.h>
 
@@ -117,30 +125,18 @@ void read_woa_dimensions ( int fileId, char * fieldName,
     if ( varDimids[i] == timeId  ) {
       fieldInfo->nbrTimeSteps = fieldInfo->count[i];
       fieldInfo->timeDim = i;
-#ifdef VERBOSE
-      printf ("number of time steps in file  %i \n",  fieldInfo->nbrTimeSteps);
-#endif
     }
     if ( varDimids[i] == depthId ) {
       fieldInfo->nbrLevels    = fieldInfo->count[i];
       fieldInfo->levelDim = i;
-#ifdef VERBOSE
-      printf ("number of levels for field    %i \n",  fieldInfo->nbrLevels);
-#endif
     }
     if ( varDimids[i] == latId  ) {
       fieldInfo->nbrLatPoints = fieldInfo->count[i];
       fieldInfo->latDim = i;
-#ifdef VERBOSE
-      printf ("number of horizontal lat data %i \n",  fieldInfo->nbrLatPoints);
-#endif
     }
     if ( varDimids[i] == lonId  ) {
       fieldInfo->nbrLonPoints = fieldInfo->count[i];
       fieldInfo->lonDim = i;
-#ifdef VERBOSE
-      printf ("number of horizontal lon data %i \n",  fieldInfo->nbrLonPoints);
-#endif
     }
   }
 }
@@ -152,15 +148,9 @@ void get_woa_memory ( void ** cell_data, struct fieldMetadata fieldInfo ) {
   switch(fieldInfo.varType) {
   case FLOAT:
     *cell_data = xmalloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof( float ) );
-#ifdef VERBOSE
-    printf ("Allocated %i elements with datatype NC_FLOAT.\n", fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints);
-#endif
     break;
   case DOUBLE:
     *cell_data = xmalloc ( fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof ( double ) );
-#ifdef VERBOSE
-    printf ("Allocated %i elements with datatype NC_DOUBLE.\n", fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints);
-#endif
     break;
   default:
     fprintf(stdout, "get_woa_memory: datatype not supported %i %i %i \n", fieldInfo.varType, FLOAT, DOUBLE);
@@ -183,9 +173,6 @@ void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   if ( fieldInfo.levelDim > -1 ) {
     fieldInfo.start[fieldInfo.levelDim] = level-1;
     fieldInfo.count[fieldInfo.levelDim] = 1;
-#ifdef VERBOSE
-    printf ("depth start and count %i %i \n", (int) fieldInfo.start[fieldInfo.levelDim], (int) fieldInfo.count[fieldInfo.levelDim]);
-#endif
     if ( level > fieldInfo.nbrLevels ) {
       printf ("A maximum of %i levels/layers is available for the selected field! \n",fieldInfo.nbrLevels);
       exit(EXIT_FAILURE);
@@ -197,9 +184,6 @@ void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   if ( fieldInfo.timeDim > -1 ) {
     fieldInfo.start[fieldInfo.timeDim] = timeStep-1;
     fieldInfo.count[fieldInfo.timeDim] = 1;
-#ifdef VERBOSE
-    printf ("time start and count %i %i \n", (int) fieldInfo.start[fieldInfo.timeDim], (int) fieldInfo.count[fieldInfo.timeDim]);
-#endif
   }
 
   /* ... extract one horizontal data set */
@@ -207,20 +191,11 @@ void read_woa_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   if ( fieldInfo.latDim > -1 ) {
     fieldInfo.start[fieldInfo.latDim] = 0 ;
     fieldInfo.count[fieldInfo.latDim] = fieldInfo.nbrLatPoints ;
-#ifdef VERBOSE
-    printf ("lat  start and count %i %i \n", (int) fieldInfo.start[fieldInfo.latDim], (int) fieldInfo.count[fieldInfo.latDim]);
-#endif
   }
   if ( fieldInfo.lonDim > -1 ) {
     fieldInfo.start[fieldInfo.lonDim] = 0 ;
     fieldInfo.count[fieldInfo.lonDim] = fieldInfo.nbrLonPoints ;
-  #ifdef VERBOSE
-    printf ("lon  start and count %i %i \n", (int) fieldInfo.start[fieldInfo.lonDim], (int) fieldInfo.count[fieldInfo.lonDim]);
-  #endif
   }
-#ifdef VERBOSE
-  printf (" -------------------- \n ");
-#endif
   /* ... get data from netcdf file */
 
   handle_error(nc_get_vara(fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data));
