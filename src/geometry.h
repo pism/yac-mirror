@@ -62,14 +62,18 @@
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
-#include <math.h>
-#include <float.h>
-
 #ifdef HAVE_CONFIG_H
 // We include 'config.h' in this header file (which is a bad practice)
 // because we need the definition of the 'restrict' keyword for the
 // inlined functions.
 #include "config.h"
+#endif
+
+#include <math.h>
+#include <float.h>
+
+#ifdef HAVE_GMP
+#include <gmp.h>
 #endif
 
 #include "grid.h"
@@ -132,7 +136,11 @@ struct yac_circle {
   union {
     struct {
       // the norm vector points into the inside direction
+#ifdef HAVE_GMP
+      mpf_t norm_vector[3];
+#else
       long double norm_vector[3];
+#endif
     } gc, lon;
     struct {
       int north_is_out;
@@ -354,6 +362,55 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
    *lat = M_PI_2 - acos(p_in[2]);
 }
 
+#ifdef HAVE_GMP
+#define YAC_MPF_PRECISION 128
+static void init_vec(mpf_t x[3]) {
+  for (int i = 0; i != 3; ++i) {
+    mpf_init2(x[i], YAC_MPF_PRECISION);
+  }
+}
+static void init_set_vec_d(mpf_t rop[3], double const op[3]) {
+  for (int i = 0; i != 3; ++i) {
+    mpf_init2(rop[i], YAC_MPF_PRECISION);
+    mpf_set_d(rop[i], op[i]);
+  }
+}
+static void clear_vec(mpf_t x[3]) {
+  mpf_clears(x[0], x[1], x[2], NULL);
+}
+static void crossproduct_ld (
+  double const a[], double const b[], double cross[]) {
+
+/* crossproduct in Cartesian coordinates */
+
+   mpf_t a_[3], b_[3], cross_[3];
+   init_set_vec_d(a_, a);
+   init_set_vec_d(b_, b);
+   init_vec(cross_);
+
+   mpf_mul(cross_[0], a_[1], b_[2]);
+   mpf_mul(cross_[1], a_[2], b_[0]);
+   mpf_mul(cross_[2], a_[0], b_[1]);
+
+   mpf_t buf;
+   mpf_init2(buf, YAC_MPF_PRECISION);
+
+   mpf_mul(buf, a_[2], b_[1]);
+   mpf_sub(cross_[0], cross_[0], buf);
+   mpf_mul(buf, a_[0], b_[2]);
+   mpf_sub(cross_[1], cross_[1], buf);
+   mpf_mul(buf, a_[1], b_[0]);
+   mpf_sub(cross_[2], cross_[2], buf);
+
+   cross[0] = mpf_get_d(cross_[0]);
+   cross[1] = mpf_get_d(cross_[1]);
+   cross[2] = mpf_get_d(cross_[2]);
+
+   clear_vec(a_);
+   clear_vec(b_);
+   clear_vec(cross_);
+}
+#else
 static inline void crossproduct_ld (
   double const a[], double const b[], double cross[]) {
 
@@ -366,6 +423,7 @@ static inline void crossproduct_ld (
    cross[1] = (double)(a_[2] * b_[0] - a_[0] * b_[2]);
    cross[2] = (double)(a_[0] * b_[1] - a_[1] * b_[0]);
 }
+#endif
 
 /**
  * for small angles <= 1e-?8? the crossproduct is inaccurate\n
