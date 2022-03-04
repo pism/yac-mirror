@@ -161,7 +161,9 @@ libyac_a_SOURCES =                              \
         yac_mpi.c				\
         yac_mpi.h
 
-AM_CFLAGS = $(LAPACK_CFLAGS) \
+AM_CFLAGS = \
+        $(LONG_DOUBLE_CFLAGS) \
+	$(LAPACK_CFLAGS) \
 	$(MTIME_CFLAGS) \
 	$(XML2_CFLAGS) \
 	$(NETCDF_CFLAGS) \

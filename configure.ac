@@ -33,10 +33,6 @@ AC_PROG_CC_C99
 AS_VAR_IF([ac_cv_prog_cc_c99], [no],
   [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept C99])])
 AC_C_RESTRICT
-AC_TYPE_LONG_DOUBLE_WIDER
-AS_VAR_IF([ac_cv_type_long_double_wider], [no],
-  [AC_MSG_WARN([C "long double" does not have higher precision and/or dnl
-greater range than "double"])])
 
 dnl Tests for the Fortran compiler:
 AC_PROG_FC
@@ -89,6 +85,18 @@ AM_SUBST_NOTMAKE([YAC_PKGCONF_CLIBS])
 
 dnl Declare --with-external-* arguments so they would be on the top of the
 dnl "Optional Packages" sections of the help message of the configure script:
+AC_ARG_WITH([external-long-double],
+[  --with-external-long-double
+                          specify the interface to be used for enabling long
+                          double arithmetic. The value is 'yes', 'auto' or a
+                          space-separated list of the following:
+                              'no' - use long double C type;
+                              'mpfr' - GNU MPFR;
+                              'gmp' - GNU MP.
+                          If set to 'auto', the preference will be given to
+                          the long double C type. @<:@default=auto@:>@], [],
+[with_external_long_double=auto])
+
 AC_ARG_WITH([external-lapack],
 [  --with-external-lapack  specify the interface to be used for enabling LAPACK
                           functions. The value of the argument is either 'yes',
@@ -135,6 +143,121 @@ dnl      is for PGI compiler.
 
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
+
+dnl Checks for long double arithmetic interface.
+dnl There are several options for enabling enabling long double arithmetic:
+dnl   1. Use long double C type.
+dnl   2. GNU MPFR.
+dnl   3. GNU MP.
+dnl Users can set the command line argument '--with-external-long-double' to
+dnl specify which of the options the configure script should consider. The value
+dnl of the argument is either one or a space-separated list of the following:
+dnl   mpfr - GNU MPFR;
+dnl   gmp - GNU MP.
+dnl If '--with-external-long-double=yes', the configure script goes through the
+dnl list of all possible values (in the mentioned order) and takes the first
+dnl usable option. If none of the options is usable, the configuration fails. If
+dnl '--with-external-long-double=no', the configure script checks whether the
+dnl long double C type provides more precision than the double type and fails if
+dnl that is not the case. If '--with-external-long-double' is set to a single
+dnl option, the configure script checks only that option and fails if the check
+dnl fails. If '--with-external-long-double' is set to a list of options, the
+dnl configure script goes through the list (respecting order) and enables the
+dnl first usable option. If none of the options is usable, the configure script
+dnl fails. By default, '--with-external-long-double=auto', which means the same
+dnl as '--with-external-long-double=yes' but first checks whether the long
+dnl double C type is usable.
+
+AH_VERBATIM([YAC_LONG_DOUBLE_INTERFACE_ID],
+  [/* Define to the ID of the long double arithmetic interface to be used:
+   1 - for long double type;
+   2 - GNU MPFR;
+   3 - GNU MP. */
+#undef YAC_LONG_DOUBLE_INTERFACE_ID])
+
+ACX_LANG_PACKAGE_INIT([MPFR], [-I], [-L])
+AM_SUBST_NOTMAKE([MPFR_CFLAGS])
+AM_SUBST_NOTMAKE([MPFR_CLIBS])
+ACX_LANG_PACKAGE_INIT([GMP], [-I], [-L])
+AM_SUBST_NOTMAKE([GMP_CFLAGS])
+AM_SUBST_NOTMAKE([GMP_CLIBS])
+
+AC_SUBST([LONG_DOUBLE_CFLAGS])
+AC_SUBST([LONG_DOUBLE_CLIBS])
+
+AS_CASE([$with_external_long_double],
+  [yes], [external_long_double_options='mpfr gmp'],
+  [auto], [external_long_double_options='no mpfr gmp'],
+  [no], [external_long_double_options='no'],
+  [external_long_double_options=$with_external_long_double])
+
+long_double_interface_found=no
+yac_save_CFLAGS=$CFLAGS
+for option in $external_long_double_options; do
+  AS_CASE([$option],
+
+    [no],
+    [AC_TYPE_LONG_DOUBLE_WIDER
+     AS_VAR_IF([ac_cv_type_long_double_wider], [yes],
+       [LONG_DOUBLE_CFLAGS=
+        LONG_DOUBLE_CLIBS=
+        AC_DEFINE([YAC_LONG_DOUBLE_INTERFACE_ID], [1])
+        AC_MSG_NOTICE([using long double C type])
+        long_double_interface_found=yes])],
+
+    [mpfr],
+    [MPFR_CFLAGS=${MPFR_CFLAGS-$acx_c_MPFR_inc_search_args}
+     CFLAGS="$MPFR_CFLAGS $CFLAGS"
+     AC_CHECK_HEADER([mpf2mpfr.h],
+       [ACX_LANG_LIB_SEARCH([GMP_CLIBS], [mpfr_init],
+       [ASX_PREPEND_LDFLAGS([$acx_c_MPFR_lib_search_args], [-lmpfr],
+          [-lmpfr -lgmp])],
+       [MPFR_CLIBS=$acx_cv_c_lib_func_mpfr_init
+        LONG_DOUBLE_CFLAGS=$MPFR_CFLAGS
+        LONG_DOUBLE_CLIBS=$MPFR_CLIBS
+        AC_DEFINE([YAC_LONG_DOUBLE_INTERFACE_ID], [2])
+        AC_MSG_NOTICE([using GNU MPFR])
+        long_double_interface_found=yes], [:])], [:], [[#include <gmp.h>
+#include <mpfr.h>]])],
+
+    [gmp],
+    [GMP_CFLAGS=${GMP_CFLAGS-$acx_c_GMP_inc_search_args}
+     CFLAGS="$GMP_CFLAGS $CFLAGS"
+     AC_CHECK_HEADER([gmp.h],
+       [ACX_LANG_LIB_SEARCH([GMP_CLIBS], [__gmpf_init],
+          [ASX_PREPEND_LDFLAGS([$acx_c_GMP_lib_search_args], [-lgmp])],
+          [GMP_CLIBS=$acx_cv_c_lib_func___gmpf_init
+           LONG_DOUBLE_CFLAGS=$GMP_CFLAGS
+           LONG_DOUBLE_CLIBS=$GMP_CLIBS
+           AC_DEFINE([YAC_LONG_DOUBLE_INTERFACE_ID], [3])
+           AC_MSG_NOTICE([using GNU MP])
+           long_double_interface_found=yes], [:])], [:], [//])],
+
+    [yes|auto],
+    [AC_MSG_ERROR(['yes' and 'auto' cannot be elements of the list provided dnl
+as a value of the argument --with-external-long-double; valid elements dnl
+are 'no', 'mpfr', and 'gmp'])],
+
+    [AC_MSG_ERROR([unexpected value of the argument dnl
+--with-external-long-double='$option'; valid values are either 'yes', dnl
+'auto' or a space-separated list of the following: 'no', 'mpfr', 'gmp'])])
+
+  CFLAGS=$yac_save_CFLAGS
+  AS_VAR_IF([long_double_interface_found], [yes], [break])
+done
+
+AS_VAR_IF([long_double_interface_found], [yes],
+  [AS_IF([test -n "$LONG_DOUBLE_CLIBS"],
+     [YAC_PKGCONF_CLIBS="$LONG_DOUBLE_CLIBS $YAC_PKGCONF_CLIBS"])],
+  [AS_CASE([$with_external_long_double],
+
+     [yes|no|auto],
+     [AC_MSG_FAILURE([none of the supported long double arithmetic dnl
+interfaces is available])],
+
+     [AC_MSG_FAILURE(
+        [none of the requested long double arithmetic interfaces is dnl
+available])])])
 
 dnl Checks for C MPI headers and libraries.
 ACX_LANG_PACKAGE_INIT([MPI], [-I], [-L])
