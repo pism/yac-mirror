@@ -31,20 +31,22 @@ endif
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
         $(LONG_DOUBLE_CFLAGS) \
-	$(XML2_CFLAGS) \
-	$(MTIME_CFLAGS) \
-	$(NETCDF_CFLAGS) \
-	$(MPI_CFLAGS) \
-	$(YAXT_CFLAGS)
+        $(MPI_CFLAGS) \
+        $(YAXT_CFLAGS) \
+        $(NETCDF_CFLAGS) \
+        $(XML2_CFLAGS) \
+        $(MTIME_CFLAGS)
+
 AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_FCFLAGS)
 
 LDADD_COMMON = $(top_builddir)/src/libyac.a \
-        $(LONG_DOUBLE_CLIBS) \
-	$(LAPACK_CLIBS) \
-	$(MTIME_CLIBS) \
-	$(XML2_CLIBS) \
-	$(NETCDF_CLIBS) \
-	$(YAXT_CLIBS)
+        $(LAPACK_CLIBS) \
+        $(MTIME_CLIBS) \
+        $(XML2_CLIBS) \
+        $(NETCDF_CLIBS) \
+        $(YAXT_CLIBS) \
+        $(LONG_DOUBLE_CLIBS)
+
 LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
 FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 

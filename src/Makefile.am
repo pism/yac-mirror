@@ -164,12 +164,12 @@ libyac_a_SOURCES = \
 
 AM_CFLAGS = \
         $(LONG_DOUBLE_CFLAGS) \
-	$(LAPACK_CFLAGS) \
-	$(MTIME_CFLAGS) \
-	$(XML2_CFLAGS) \
-	$(NETCDF_CFLAGS) \
-	$(MPI_CFLAGS) \
-	$(YAXT_CFLAGS)
+        $(MPI_CFLAGS) \
+        $(YAXT_CFLAGS) \
+        $(NETCDF_CFLAGS) \
+        $(XML2_CFLAGS) \
+        $(MTIME_CFLAGS) \
+        $(LAPACK_CFLAGS)
 
 AM_FCFLAGS = $(FCPPDEF)HAVE_CONFIG_H \
              $(FCPPINC)$(builddir)
