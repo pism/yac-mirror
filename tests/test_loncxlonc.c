@@ -45,11 +45,6 @@
 
 #include "test_cxc.h"
 
-// system that do not support "long double" having a higher precision than
-// "double" have problems with these tests (this includes for example Apples
-// M1 processor)
-#if HAVE_LONG_DOUBLE_WIDER
-
 static void test_loncxlonc(double lon_a, double lat_a, double lon_b, double lat_b,
                            double lon_c, double lat_c, double lon_d, double lat_d,
                            double lon_ref_p, double lat_ref_p,
@@ -427,12 +422,3 @@ static void test_loncxlonc(double lon_a, double lat_a, double lon_b, double lat_
            LON_CIRCLE_EDGE, LON_CIRCLE_EDGE,
            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
-
-#else // HAVE_LONG_DOUBLE_WIDER
-
-int main (void) {
-
-  return EXIT_SKIP_TEST;
-}
-
-#endif // HAVE_LONG_DOUBLE_WIDER
