@@ -173,12 +173,6 @@ static struct sphere_part_node * get_sphere_part_node() {
    return node;
 }
 
-static int compare_temp_partition_data(const void * a, const void * b) {
-
-  return ((const struct temp_partition_data *)a)->node_type -
-         ((const struct temp_partition_data *)b)->node_type;
-}
-
 // computes the norm vector for the plane the partitions the data in half
 // (more or less)
 static inline void compute_gc_norm_vector(
@@ -220,6 +214,73 @@ static inline void compute_gc_norm_vector(
      gc_norm_vector[1] = prev_gc_norm_vector[0];
      gc_norm_vector[2] = prev_gc_norm_vector[1];
   }
+}
+
+static void swap_partition_data(struct temp_partition_data *a, struct temp_partition_data *b) 
+{ 
+  struct temp_partition_data temp = *a; 
+  *a = *b; 
+  *b = temp; 
+}
+
+static size_t swap_node_type(struct temp_partition_data *part_data, size_t i, int node_type, size_t begin, size_t end)
+{
+  for (size_t j = begin; j < end; ++j)
+    {
+      if (part_data[j].node_type == node_type)
+        {
+          swap_partition_data(&part_data[i], &part_data[j]);
+          return j + 1;
+        }
+    }
+
+  return end + 1;
+}
+
+static void sort_partition_data(struct temp_partition_data *part_data, size_t I_FULL_size, size_t I_size, size_t U_size, size_t T_size)
+{
+   size_t I_begin = I_FULL_size;
+   size_t U_begin = I_FULL_size + I_size;
+   size_t T_begin = I_FULL_size + I_size + U_size;
+
+   size_t I_end = I_begin + I_size;
+   size_t U_end = U_begin + U_size;
+   size_t T_end = T_begin + T_size;
+
+   while (I_end > I_begin && part_data[I_end-1].node_type == I_NODE) I_end--;
+   while (U_end > U_begin && part_data[U_end-1].node_type == U_NODE) U_end--;
+   while (T_end > T_begin && part_data[T_end-1].node_type == T_NODE) T_end--;
+
+   for (size_t i = 0; i < I_FULL_size; ++i)
+     {
+       if (part_data[i].node_type != I_NODE_FULL)
+         {
+           I_begin = swap_node_type(part_data, i, I_NODE_FULL, I_begin, T_end);
+         }
+     }
+
+   I_begin = I_FULL_size;
+   for (size_t i = I_begin; i < I_end; ++i)
+     {
+       if (part_data[i].node_type != I_NODE)
+         {
+           U_begin = swap_node_type(part_data, i, I_NODE, U_begin, U_end);
+           if (U_begin > U_end)
+             {
+               T_begin = swap_node_type(part_data, i, I_NODE, T_begin, T_end);
+             }
+         }
+     }
+
+   U_begin = I_FULL_size + I_size;
+   T_begin = I_FULL_size + I_size + U_size;
+   for (size_t i = U_begin; i < U_end; ++i)
+     {
+       if (part_data[i].node_type != U_NODE)
+         {
+           T_begin = swap_node_type(part_data, i, U_NODE, T_begin, T_end);
+         }
+     }
 }
 
 static void partition_data (
@@ -301,8 +362,7 @@ static void partition_data (
       }
    }
 
-   qsort(
-      part_data, num_cell_ids, sizeof(*part_data), compare_temp_partition_data);
+   sort_partition_data(part_data, I_FULL_size, I_size, U_size, T_size);
 
    I_size += I_FULL_size;
    parent_node->I_size = I_size;
