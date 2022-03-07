@@ -36,7 +36,9 @@
 #ifdef USE_MPF
 
 #ifndef YAC_MPF_PRECISION
-#define YAC_MPF_PRECISION 128
+// This is what we usually get for the long double C type on systems that
+// support it:
+#define YAC_MPF_PRECISION 64
 #endif
 
 static void yac_mpf_init_vector(mpf_t x[3]) {
