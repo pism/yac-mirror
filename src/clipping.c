@@ -505,7 +505,8 @@ static void compute_norm_vector_ld(
 
    yac_mpf_clear_vector(a_);
    yac_mpf_clear_vector(b_);
-   mpf_clears(buf, scale, (mpf_ptr) NULL);
+   mpf_clear(buf);
+   mpf_clear(scale);
 }
 #endif
 

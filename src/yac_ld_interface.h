@@ -53,7 +53,9 @@ static void yac_mpf_set_vector_d(mpf_t rop[3], const double op[3]) {
 }
 
 static void yac_mpf_clear_vector(mpf_t x[3]) {
-  mpf_clears(x[0], x[1], x[2], (mpf_ptr) NULL);
+  mpf_clear(x[0]);
+  mpf_clear(x[1]);
+  mpf_clear(x[2]);
 }
 
 #endif // USE_MPF

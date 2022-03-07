@@ -167,7 +167,8 @@ static int gcxgc(
   }
 
   yac_mpf_clear_vector(temp_p);
-  mpf_clears(buf, sq_sin_plane_angle, (mpf_ptr) NULL);
+  mpf_clear(buf);
+  mpf_clear(sq_sin_plane_angle);
   return ret;
 }
 #endif
@@ -473,7 +474,12 @@ static int gcxlatc(
         p[2] = z;
         q[2] = z;
 
-        mpf_clears(a, b, a_n0, a_n1, b_n0, b_n1, (mpf_ptr) NULL);
+        mpf_clear(a);
+        mpf_clear(b);
+        mpf_clear(a_n0);
+        mpf_clear(a_n1);
+        mpf_clear(b_n0);
+        mpf_clear(b_n1);
         break;
       }
     }
@@ -481,7 +487,10 @@ static int gcxlatc(
     mpf_clear(buf);
   }
 
-  mpf_clears(sq_n0, sq_n1, max_sq_gc_z, sq_z, (mpf_ptr) NULL);
+  mpf_clear(sq_n0);
+  mpf_clear(sq_n1);
+  mpf_clear(max_sq_gc_z);
+  mpf_clear(sq_z);
 
   return num_intersections;
 }
@@ -543,7 +552,8 @@ static int loncxlonc(
     }
   }
 
-  mpf_clears(sq_plane_diff, buf, (mpf_ptr) NULL);
+  mpf_clear(sq_plane_diff);
+  mpf_clear(buf);
   return ret;
 }
 #endif
@@ -597,7 +607,8 @@ static int pxgc(
     ret = 1;
   }
 
-  mpf_clears(dot, buf, (mpf_ptr) NULL);
+  mpf_clear(dot);
+  mpf_clear(buf);
   return ret;
 }
 #endif
@@ -913,7 +924,8 @@ static void compute_norm_vector_ld(
 
   yac_mpf_clear_vector(a_);
   yac_mpf_clear_vector(b_);
-  mpf_clears(buf, scale, (mpf_ptr) NULL);
+  mpf_clear(buf);
+  mpf_clear(scale);
 }
 #endif
 
@@ -1069,7 +1081,8 @@ static void compute_lon_norm_vector_ld(
 
   yac_mpf_clear_vector(a_);
   yac_mpf_clear_vector(b_);
-  mpf_clears(buf, scale, (mpf_ptr) NULL);
+  mpf_clear(buf);
+  mpf_clear(scale);
 }
 #endif
 
