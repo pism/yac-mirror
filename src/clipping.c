@@ -537,7 +537,6 @@ static struct yac_circle
       case(GREAT_CIRCLE_EDGE):
         circle.type = GREAT_CIRCLE;
 #ifdef USE_MPF
-        // TODO: find the place where clear_circle should be called to avoid memory leak
         yac_mpf_init_vector(circle.data.gc.norm_vector);
 #endif
         compute_norm_vector_ld(a, b, circle.data.gc.norm_vector);
@@ -545,7 +544,6 @@ static struct yac_circle
       case(LON_CIRCLE_EDGE):
         circle.type = LON_CIRCLE;
 #ifdef USE_MPF
-        // TODO: find the place where clear_circle should be called to avoid memory leak
         yac_mpf_init_vector(circle.data.gc.norm_vector);
 #endif
         compute_norm_vector_ld(a, b, circle.data.gc.norm_vector);
@@ -573,15 +571,20 @@ static inline struct yac_circle
 }
 
 #ifndef USE_MPF
-#define clear_circle(circle)
+#define free_norm_vectors(circles, size)
 #else
-static void clear_circle(struct yac_circle * circle) {
-  switch (circle->type) {
-    default:
-    case(GREAT_CIRCLE):
-    case(LON_CIRCLE):
-      yac_mpf_clear_vector(circle->data.gc.norm_vector);
-      break;
+static void free_norm_vectors(struct yac_circle* circles, size_t size) {
+  for (size_t i = 0; i < size; ++i) {
+    switch (circles[i].type) {
+      case(GREAT_CIRCLE):
+        yac_mpf_clear_vector(circles[i].data.gc.norm_vector);
+        break;
+      case(LON_CIRCLE):
+        yac_mpf_clear_vector(circles[i].data.gc.norm_vector);
+        break;
+      default:
+        break;
+    }
   }
 }
 #endif
@@ -1343,7 +1346,11 @@ void yac_cell_clipping (size_t N,
     }
 
     generate_cell(overlap, overlap_buffer + n);
+
+    free_norm_vectors(src_circle_buffer, source_cell[n].num_corners);
   }
+
+  free_norm_vectors(circle_buffer, target_cell.num_corners);
 
   free(circle_buffer);
   free_point_list(&source_list);
@@ -1592,6 +1599,8 @@ void yac_cell_lat_clipping (size_t N,
       circle_clipping(&cell_list, num_corners, lat_circles, num_lat_circles);
 
       generate_cell(&cell_list, overlap_buffer + n);
+
+      free_norm_vectors(circle_buffer, cells[n].num_corners);
     }
   }
 
