@@ -89,12 +89,12 @@ LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.1/lib"
 
 
 
-\section macOS macOS 11.5.2 (Big Sur) (gcc 10.3.0, MPICH 3.4.1, netcdf 4.8.0)
+\section macOS macOS 12.3 (Monterey) Apple M1 (gcc 11.2.0, OpenMPI 4.1.2, netcdf 4.8.1)
 
 YAXT installation with
 
 \code
-./configure MPI_LAUNCH="/opt/local/bin/mpirun --map-by socket:OVERSUBSCRIBE" --prefix=<path_to_yaxt> --disable-shared
+./configure MPI_LAUNCH="/opt/homebrew/bin/mpirun --map-by socket:OVERSUBSCRIBE" --prefix=<path_to_yaxt> --disable-shared
 make -j 4
 make install
 \endcode
@@ -105,18 +105,20 @@ For YAC run
 autoreconf -i
 
 configure \
---with-netcdf-root=/opt/local \
---with-xml2-include=/opt/local/include/libxml2 \
---with-xml2-lib=/opt/local/lib \
+--with-netcdf-root=/opt/homebrew \
+--with-xml2-include=/opt/homebrew/opt/libxml2/include \
+--with-xml2-lib=/opt/homebrew/opt/libxml2/lib \
 --with-yaxt-root=<path_to_yaxt> \
 --disable-lib-only \
 --without-external-mtime \
+--with-external-long-double \
+--with-gmp-root=/opt/homebrew \
 --enable-silent-rules \
-CC=/opt/local/bin/mpicc \
-FC=/opt/local/bin/mpif90 \
+CC=/opt/homebrew/bin/mpicc \
+FC=/opt/homebrew/bin/mpif90 \
 CFLAGS="-g -Wall" \
 FCFLAGS="-g -Wall -fimplicit-none" \
-MPI_LAUNCH="$(which mpirun)"
+MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
 \endcode
 
 */
