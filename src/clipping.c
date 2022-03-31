@@ -544,9 +544,9 @@ static struct yac_circle
       case(LON_CIRCLE_EDGE):
         circle.type = LON_CIRCLE;
 #ifdef USE_MPF
-        yac_mpf_init_vector(circle.data.gc.norm_vector);
+        yac_mpf_init_vector(circle.data.lon.norm_vector);
 #endif
-        compute_norm_vector_ld(a, b, circle.data.gc.norm_vector);
+        compute_norm_vector_ld(a, b, circle.data.lon.norm_vector);
         break;
       case(LAT_CIRCLE_EDGE):
         circle.type = LAT_CIRCLE;
@@ -580,7 +580,7 @@ static void free_norm_vectors(struct yac_circle* circles, size_t size) {
         yac_mpf_clear_vector(circles[i].data.gc.norm_vector);
         break;
       case(LON_CIRCLE):
-        yac_mpf_clear_vector(circles[i].data.gc.norm_vector);
+        yac_mpf_clear_vector(circles[i].data.lon.norm_vector);
         break;
       default:
         break;
