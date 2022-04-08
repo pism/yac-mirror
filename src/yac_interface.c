@@ -1710,7 +1710,7 @@ void yac_cdef_grid_unstruct(
 /* ---------------------------------------------------------------------- */
 
 void yac_cset_global_index(
-  yac_int const * global_index, int location, int grid_id) {
+  int const * global_index, int location, int grid_id) {
 
   struct basic_grid_data * grid_data =
     yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, "grid_id"));
@@ -1742,7 +1742,8 @@ void yac_cset_global_index(
 
   size_t global_ids_size = count * sizeof(**grid_global_ids);
   if (*grid_global_ids == NULL) *grid_global_ids = xmalloc(global_ids_size);
-  memcpy(*grid_global_ids, global_index, global_ids_size);
+  for (size_t i = 0; i < count; ++i)
+    (*grid_global_ids)[i] = (yac_int)(global_index[i]);
 }
 
 /* ---------------------------------------------------------------------- */
