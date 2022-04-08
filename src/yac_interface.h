@@ -356,8 +356,8 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Elementary definition of the component for the default YAC instance
 
-     @param[in] comp_name name of the component
-     @param[in] comp_id   component Id
+     @param[in]  comp_name name of the component
+     @param[out] comp_id   component Id
      @remark this call is collective for all processes that initialised the
              default YAC instance
      @remark components can only be defined once in the initialisation phase of
@@ -369,9 +369,9 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Elementary definition of the component.
 
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] comp_name name of the component
-     @param[in] comp_id   component Id
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  comp_name name of the component
+     @param[out] comp_id   component Id
      @remark this call is collective for all processes that initialised the
              provided YAC instance
      @remark components can only be defined once in the initialisation phase of
@@ -386,9 +386,9 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Elementary definition of the components for the default YAC instance
 
-     @param[in] comp_names names of the components
-     @param[in] num_comps  number of components
-     @param[in] comp_ids   component Id's
+     @param[in]  comp_names names of the components
+     @param[in]  num_comps  number of components
+     @param[out] comp_ids   component Id's
      @remark this call is collective for all processes that initialised the
              default YAC instance
      @remark components can only be defined once in the initialisation phase of
@@ -401,10 +401,10 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Elementary definition of the components.
 
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] comp_names names of the components
-     @param[in] num_comps  number of components
-     @param[in] comp_ids   component Id's
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  comp_names names of the components
+     @param[in]  num_comps  number of components
+     @param[out] comp_ids   component Id's
      @remark this call is collective for all processes that initialised the
              provided YAC instance
      @remark components can only be defined once in the initialisation phase of
@@ -444,8 +444,8 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Providing the local MPI communicator
 
-     @param[in] comp_id            - local component ID (from yac_cdef_comp), handle to the component struct
-     @param[in] local_communicator - returned local communicator
+     @param[in]  comp_id            - local component ID (from yac_cdef_comp), handle to the component struct
+     @param[out] local_communicator - returned local communicator
 
 */
      void yac_cget_localcomm ( MPI_Comm *local_communicator,
@@ -456,9 +456,9 @@ extern int const YAC_LOCATION_EDGE;
 /** Providing a MPI communicator for communication between the component
  *  root processes
 
-     @param[in] local_communicator returned local communicator
-     @param[in] comp_name1         name of the first component
-     @param[in] comp_name2         name of the second component
+     @param[out] local_communicator returned local communicator
+     @param[in]  comp_name1         name of the first component
+     @param[in]  comp_name2         name of the second component
      @remark the components have to defined in the default YAC instance
 */
      void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
@@ -468,10 +468,10 @@ extern int const YAC_LOCATION_EDGE;
 /** Providing a MPI communicator for communication between the component
  *  root processes
 
-     @param[in] yac_instance_id    id of the YAC instance
-     @param[in] local_communicator returned local communicator
-     @param[in] comp_name1         name of the first component
-     @param[in] comp_name2         name of the second component
+     @param[in]  yac_instance_id    id of the YAC instance
+     @param[out] local_communicator returned local communicator
+     @param[in]  comp_name1         name of the first component
+     @param[in]  comp_name2         name of the second component
 */
      void yac_cget_pair_rootcomm_instance ( int yac_instance_id,
                                             MPI_Comm *local_communicator,
@@ -482,12 +482,12 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of a set of points for 2D regular grids.
 
-     @param[in] grid_id    handle to the grid struct (returned from yac_cdef_grid)
-     @param[in] nbr_points number of points
-     @param[in] location   location of points [edge|vertex|center]
-     @param[in] x_points   array of point longitudes
-     @param[in] y_points   array of point latitudes
-     @param[in] point_id   returned handle to the points struct
+     @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points [edge|vertex|center]
+     @param[in]  x_points   array of point longitudes
+     @param[in]  y_points   array of point latitudes
+     @param[out] point_id   returned handle to the points struct
 */
 
      void yac_cdef_points_reg2d ( int const grid_id,
@@ -501,12 +501,12 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of a set of points for 2D unstructured grids.
 
-     @param[in] grid_id    handle to the grid struct (returned from yac_cdef_grid)
-     @param[in] nbr_points number of points
-     @param[in] location   location of points [edge|vertex|center]
-     @param[in] x_points   array of point longitudes
-     @param[in] y_points   array of point latitudes
-     @param[in] point_id   returned handle to the points struct
+     @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points [edge|vertex|center]
+     @param[in]  x_points   array of point longitudes
+     @param[in]  y_points   array of point latitudes
+     @param[out] point_id   returned handle to the points struct
 */
 
      void yac_cdef_points_unstruct ( int const grid_id,
@@ -609,11 +609,11 @@ extern int const YAC_LOCATION_EDGE;
 
 /** define a mask for a grid
 
-     @param[in] grid_id    grid ID
-     @param[in] nbr_points number of points
-     @param[in] location   cell/vertex/edge
-     @param[in] is_valid   0 for points that are masked out, 1 for valid points
-     @param[in] mask_id    returned handle to the mask struct
+     @param[in]  grid_id    grid ID
+     @param[in]  nbr_points number of points
+     @param[in]  location   cell/vertex/edge
+     @param[in]  is_valid   0 for points that are masked out, 1 for valid points
+     @param[out] mask_id    returned handle to the mask struct
 */
 
      void yac_cdef_mask ( int const grid_id,
@@ -626,12 +626,12 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of the coupling field (using default mask, if defined)
 
-     @param[in] field_name               - character string providing the name of the coupling field
-     @param[in] component_id             - component ID
-     @param[in] point_ids                - point IDs
-     @param[in] num_pointsets            - number of pointsets per grid
-     @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
-                                       in yac_cput and yac_cget.
+     @param[in]  field_name               - character string providing the name of the coupling field
+     @param[in]  component_id             - component ID
+     @param[in]  point_ids                - point IDs
+     @param[in]  num_pointsets            - number of pointsets per grid
+     @param[out] field_id                 - returned field_id which has to be used to identify coupling fields
+                                            in yac_cput and yac_cget.
 */
 
        void yac_cdef_field ( char const * field_name,
@@ -644,13 +644,13 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Definition of the coupling field
 
-     @param[in] field_name               - character string providing the name of the coupling field
-     @param[in] component_id             - component ID
-     @param[in] point_ids                - point IDs
-     @param[in] mask_ids                 - mask IDs
-     @param[in] num_pointsets            - number of pointsets per grid
-     @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
-                                       in yac_cput and yac_cget.
+     @param[in]  field_name               - character string providing the name of the coupling field
+     @param[in]  component_id             - component ID
+     @param[in]  point_ids                - point IDs
+     @param[in]  mask_ids                 - mask IDs
+     @param[in]  num_pointsets            - number of pointsets per grid
+     @param[out] field_id                 - returned field_id which has to be used to identify coupling fields
+                                            in yac_cput and yac_cget.
 */
 
        void yac_cdef_field_mask ( char const * field_name,
@@ -664,13 +664,13 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Receiving of the coupling fields
 
-     @param[in] field_id           -
-     @param[in] collection_size    -
-     @param[in] recv_field         - receive buffer (all data is stored in one
-                                                     contiguous part of the memory)
-                                     dimensions: recv_field[collection_size][nbr_points]
-     @param[in] info               - returned info argument indicating the action performed
-     @param[in] ierror             - returned error
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  recv_field         - receive buffer (all data is stored in one
+                                                      contiguous part of the memory)
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[in]  info               - returned info argument indicating the action performed
+     @param[out] ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
                       int const collection_size,
@@ -680,12 +680,12 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Receiving of the coupling fields
 
-     @param[in] field_id           -
-     @param[in] collection_size    -
-     @param[in] recv_field         - receive buffer
-                                     dimensions: recv_field[collection_size][nbr_points]
-     @param[in] info               - returned info argument indicating the action performed
-     @param[in] ierror             - returned error
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  recv_field         - receive buffer
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] info               - returned info argument indicating the action performed
+     @param[out] ierror             - returned error
 */
      void yac_cget ( int const field_id,
                      int const collection_size,
@@ -697,15 +697,15 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Sending of the coupling fields
 
-     @param[in] field_id           -
-     @param[in] collection_size    -
-     @param[in] send_field         - send buffer (all data is stored in one
-                                                  contiguous part of the memory)
-                                     dimensions send_field[collection_size]
-                                                          [nbr_fields]
-                                                          [nbr_points]
-     @param[in] info               - returned info
-     @param[in] ierror             - returned error
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer (all data is stored in one
+                                                   contiguous part of the memory)
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[out] info               - returned info
+     @param[out] ierror             - returned error
 */
 
      void yac_cput_ ( int const field_id,
@@ -716,14 +716,14 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Sending of the coupling fields
 
-     @param[in] field_id           -
-     @param[in] collection_size    -
-     @param[in] send_field         - send buffer
-                                     dimensions send_field[collection_size]
-                                                          [nbr_fields]
-                                                          [nbr_points]
-     @param[in] info               - returned info
-     @param[in] ierror             - returned error
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[out] info               - returned info
+     @param[out] ierror             - returned error
 */
 
      void yac_cput ( int const field_id,
@@ -736,13 +736,13 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Sending of the coupling fields
 
-     @param[in] field_id           -
-     @param[in] collection_size    -
-     @param[in] send_field         - send buffer
-                                     dimensions send_field[collection_size * nbr_fields]
-                                                          [nbr_points]
-     @param[in] info               - returned info
-     @param[in] ierror             - returned error
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size * nbr_fields]
+                                                           [nbr_points]
+     @param[out] info               - returned info
+     @param[out] ierror             - returned error
 */
 
      void yac_cput_ptr_ ( int const field_id,
@@ -755,20 +755,20 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Exchange of the coupling fields
 
-     @param[in] send_field_id      -
-     @param[in] recv_field_id      -
-     @param[in] collection_size    -
-     @param[in] send_field         - send buffer (all data is stored in one
-                                                  contiguous part of the memory)
-                                     dimensions send_field[collection_size]
-                                                          [nbr_fields]
-                                                          [nbr_points]
-     @param[in] recv_field         - receive buffer (all data is stored in one
-                                                     contiguous part of the memory)
-                                     dimensions: recv_field[collection_size][nbr_points]
-     @param[in] send_info          - returned send info
-     @param[in] recv_info          - returned recv info
-     @param[in] ierror             - returned error
+     @param[in]  send_field_id      -
+     @param[in]  recv_field_id      -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer (all data is stored in one
+                                                   contiguous part of the memory)
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  recv_field         - receive buffer (all data is stored in one
+                                                      contiguous part of the memory)
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info          - returned send info
+     @param[out] recv_info          - returned recv info
+     @param[out] ierror             - returned error
 */
 
      void yac_cexchange_ ( int const send_field_id,
@@ -783,18 +783,18 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Exchange of the coupling fields
 
-     @param[in] send_field_id      -
-     @param[in] recv_field_id      -
-     @param[in] collection_size    -
-     @param[in] send_field         - send buffer
-                                     dimensions send_field[collection_size]
-                                                          [nbr_fields]
-                                                          [nbr_points]
-     @param[in] recv_field         - receive buffer
-                                     dimensions: recv_field[collection_size][nbr_points]
-     @param[in] send_info          - returned send info
-     @param[in] recv_info          - returned recv info
-     @param[in] ierror             - returned error
+     @param[in]  send_field_id      -
+     @param[in]  recv_field_id      -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  recv_field         - receive buffer
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info          - returned send info
+     @param[out] recv_info          - returned recv info
+     @param[out] ierror             - returned error
 */
 
      void yac_cexchange ( int const send_field_id,
@@ -810,17 +810,17 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Sending of the coupling fields
 
-     @param[in] send_field_id      -
-     @param[in] recv_field_id      -
-     @param[in] collection_size    -
-     @param[in] send_field         - send buffer
-                                     dimensions send_field[collection_size * nbr_fields]
-                                                          [nbr_points]
-     @param[in] recv_field         - receive buffer
-                                     dimensions: recv_field[collection_size][nbr_points]
-     @param[in] send_info          - returned send info
-     @param[in] recv_info          - returned recv info
-     @param[in] ierror             - returned error
+     @param[in]  send_field_id      -
+     @param[in]  recv_field_id      -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size * nbr_fields]
+                                                           [nbr_points]
+     @param[in]  recv_field         - receive buffer
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info          - returned send info
+     @param[out] recv_info          - returned recv info
+     @param[out] ierror             - returned error
 */
 
      void yac_cexchange_ptr_ ( int const send_field_id,
