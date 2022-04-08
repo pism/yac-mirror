@@ -510,18 +510,15 @@ static void compute_norm_vector_ld(
 }
 #endif
 
-static struct yac_circle
-  generate_circle(
-    double const * a, double const * b, enum yac_edge_type type,
-    int edge_ordering) {
-
-  struct yac_circle circle;
+static void generate_circle(
+  double const * a, double const * b, enum yac_edge_type type,
+  int edge_ordering, struct yac_circle * circle) {
 
   if (points_are_identically(a, b)) {
-    circle.type = POINT;
-    circle.data.p.vec[0] = a[0];
-    circle.data.p.vec[1] = a[1];
-    circle.data.p.vec[2] = a[2];
+    circle->type = POINT;
+    circle->data.p.vec[0] = a[0];
+    circle->data.p.vec[1] = a[1];
+    circle->data.p.vec[2] = a[2];
   } else {
 
     // switch edges to ensure that "inside/outside" of the circle is computed
@@ -532,31 +529,36 @@ static struct yac_circle
       b = temp;
     }
 
+    YAC_ASSERT(
+      (type == GREAT_CIRCLE_EDGE) ||
+      (type == LON_CIRCLE_EDGE) ||
+      (type == LAT_CIRCLE_EDGE),
+      "ERROR(generate_circle): invalid edge type")
+
     switch (type) {
       default:
       case(GREAT_CIRCLE_EDGE):
-        circle.type = GREAT_CIRCLE;
+        circle->type = GREAT_CIRCLE;
 #ifdef USE_MPF
-        yac_mpf_init_vector(circle.data.gc.norm_vector);
+        yac_mpf_init_vector(circle->data.gc.norm_vector);
 #endif
-        compute_norm_vector_ld(a, b, circle.data.gc.norm_vector);
+        compute_norm_vector_ld(a, b, circle->data.gc.norm_vector);
         break;
       case(LON_CIRCLE_EDGE):
-        circle.type = LON_CIRCLE;
+        circle->type = LON_CIRCLE;
 #ifdef USE_MPF
-        yac_mpf_init_vector(circle.data.lon.norm_vector);
+        yac_mpf_init_vector(circle->data.lon.norm_vector);
 #endif
-        compute_norm_vector_ld(a, b, circle.data.lon.norm_vector);
+        compute_norm_vector_ld(a, b, circle->data.lon.norm_vector);
         break;
       case(LAT_CIRCLE_EDGE):
-        circle.type = LAT_CIRCLE;
-        circle.data.lat.north_is_out = (a[0] * b[1] - a[1] * b[0]) < 0.0;
-        circle.data.lat.z = a[2];
+        circle->type = LAT_CIRCLE;
+        circle->data.lat.north_is_out = (a[0] * b[1] - a[1] * b[0]) < 0.0;
+        if (circle->data.lat.north_is_out == 1337) exit(EXIT_FAILURE);
+        circle->data.lat.z = a[2];
         break;
     }
   }
-
-  return circle;
 }
 
 static inline struct yac_circle
@@ -1785,11 +1787,10 @@ static size_t generate_point_list(
     curr->vec_coords[0] = cell.coordinates_xyz[i][0];
     curr->vec_coords[1] = cell.coordinates_xyz[i][1];
     curr->vec_coords[2] = cell.coordinates_xyz[i][2];
-    curr->edge_circle = circle_buffer + i;
-    *(curr->edge_circle) =
-      generate_circle(
-        cell.coordinates_xyz[i], cell.coordinates_xyz[(i+1)%(cell.num_corners)],
-        cell.edge_type[i], cell_ordering);
+    generate_circle(
+      cell.coordinates_xyz[i], cell.coordinates_xyz[(i+1)%(cell.num_corners)],
+      cell.edge_type[i], cell_ordering,
+      ((curr->edge_circle = circle_buffer + i)));
     curr->next =
       ((i + 1) == cell.num_corners)?
         (list->start):get_free_point_list_element(list);
