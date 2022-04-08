@@ -716,18 +716,24 @@ static int compare_distances_to_circle(
 static int circle_contains_north_pole(struct yac_circle * circle) {
 
   YAC_ASSERT(
-    (circle->type == GREAT_CIRCLE) || (circle->type == LAT_CIRCLE),
+    (circle->type == GREAT_CIRCLE) ||
+    (circle->type == LAT_CIRCLE) ||
+    (circle->type == LON_CIRCLE),
     "ERROR(circle_contains_north_pole): circle type has to be either "
     "GREAT_CIRCLE or LAT_CIRCLE")
 
-  if (circle->type == GREAT_CIRCLE) {
+  switch (circle->type) {
+    default:
+    case (GREAT_CIRCLE):
 #ifndef USE_MPF
-    return circle->data.gc.norm_vector[2] > 0.0;
+      return circle->data.gc.norm_vector[2] > 0.0;
 #else
-    return mpf_sgn(circle->data.gc.norm_vector[2]) > 0;
+      return mpf_sgn(circle->data.gc.norm_vector[2]) > 0;
 #endif
-  } else {
-    return !circle->data.lat.north_is_out;
+    case (LAT_CIRCLE):
+      return !circle->data.lat.north_is_out;
+    case (LON_CIRCLE):
+      return 0;
   }
 }
 
