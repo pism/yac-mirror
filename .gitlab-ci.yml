@@ -289,6 +289,38 @@ run_test_gcc_long_double_64:
       - make.err
     expire_in: 30min
 
+run_test_gcc_O3:
+  stage: tests
+  needs:
+    - build_externals_gcc
+  extends: .init_build_gcc
+  script:
+    - export OMPI_MCA_btl_sm_use_knem=0
+    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - autoreconf -i
+    - >
+      ./configure
+      FCFLAGS="-O3 -g -cpp"
+      CFLAGS="-O3 -g -Wall"
+      CC=mpicc FC=mpif90
+      LDFLAGS="-lm -L/sw/rhel6-x64/gcc/gcc-6.4.0/lib/../lib64/"
+      --with-xml2-include=/usr/include/libxml2
+      --with-xml2-lib=/usr/lib64/
+      --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.4.0-gcc48
+      --with-atlas-root=/sw/rhel6-x64/numerics/atlas_lapack-3.10.2-gcc48
+      --with-external-mtime=yes
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-gmp-root=/sw/rhel6-x64/gcc/gmp-6.1.1-gccsys
+# build YAC and unit tests without running tests
+    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+# run tests
+    - make check
+  artifacts:
+    paths:
+      - make.err
+    expire_in: 30min
+
 gen_doxy_html:
   stage: documentation
   needs:
@@ -375,6 +407,14 @@ check_warning_gcc_long_double_64:
     OUTPUT_FILE: make.err
   needs:
     - run_test_gcc_long_double_64
+
+check_warning_gcc_O3:
+  stage: tests
+  extends: .check_warning
+  variables:
+    OUTPUT_FILE: make.err
+  needs:
+    - run_test_gcc_O3
 
 check_warning_doxy:
   stage: documentation
