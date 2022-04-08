@@ -1604,7 +1604,7 @@ void yac_cget_coupling_timestep_id ( int field_id,
 
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  struct event * event;
+  struct event * event = NULL;
 
   YAC_ASSERT(field != NULL, "ERROR: field ID not defined!")
 
@@ -1617,6 +1617,8 @@ void yac_cget_coupling_timestep_id ( int field_id,
 
   else if ( role == TARGET )
     event = yac_get_coupling_field_get_op_event(field);
+
+  YAC_ASSERT(event != NULL, "ERROR: event not defined!")
 
   char my_string[MAX_TIMEDELTA_STR_LEN];
 
@@ -1651,7 +1653,7 @@ void yac_cget_model_timestep_id ( int field_id,
 
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  struct event * event;
+  struct event * event = NULL;
 
   YAC_ASSERT(field != NULL, "ERROR: field ID not defined!")
 
@@ -1668,6 +1670,8 @@ void yac_cget_model_timestep_id ( int field_id,
 
   else
     event = yac_get_coupling_field_get_op_event(field);
+
+  YAC_ASSERT(event != NULL, "ERROR: event not defined!")
 
   char my_string[MAX_TIMEDELTA_STR_LEN];
   strcpy(timestep_string,yac_get_event_model_timestep(event, my_string));

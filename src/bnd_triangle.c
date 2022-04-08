@@ -173,7 +173,8 @@ void yac_compute_bnd_triangle(
   // x_middle and the vector to the middle of the edge of the triangle
 
   double min_cos_angle = -2.0; // is an invalid value
-  double best_x_t[3][3], best_a[2];
+  double best_x_t[3][3] = {{0.0,0.0,0.0},{0.0,0.0,0.0},{0.0,0.0,0.0}};
+  double best_a[2] = {0.0, 0.0};
 
   double * a = xmalloc(3 * num_vertices * 3 * sizeof(*a));
 

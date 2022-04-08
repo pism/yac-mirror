@@ -135,9 +135,17 @@ void yac_event_add ( struct event * event,
 
   /* model time step and coupling time step need to be converted */
 
+  YAC_ASSERT(
+    (time_unit == C_MILLISECOND) ||
+    (time_unit == C_SECOND) ||
+    (time_unit == C_MINUTE) ||
+    (time_unit == C_HOUR) ||
+    (time_unit == C_ISO_FORMAT),
+    "ERROR in event definition: unsupported time unit")
   char * (*getPTString)(void * time, char * PTstr);
   switch (time_unit) {
 
+    default:
     case (C_MILLISECOND):
       getPTString = getPTStringFromMS_;
       break;
@@ -153,8 +161,6 @@ void yac_event_add ( struct event * event,
     case (C_ISO_FORMAT):
       getPTString = getPTStringFromISO;
       break;
-    default:
-       YAC_ABORT("ERROR in event definition: unsupported time unit")
   };
 
   YAC_ASSERT(

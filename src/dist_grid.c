@@ -2216,9 +2216,7 @@ static void compute_basic_ve_data(
     xmalloc(total_num_cell_ve * sizeof(*cell_to_ve_));
   struct remote_point_info * ve_point_info =
     xmalloc(total_num_cell_ve * sizeof(*ve_point_info));
-  yac_int prev_global_id;
-  if ((max_num_cell_ve > 0) && (num_total_ve > 0))
-    prev_global_id = cell_ve_point_data[0].data.global_id - 1;
+  yac_int prev_global_id = XT_INT_MAX;
   for (size_t i = 0; i < num_total_ve; ++i) {
     yac_int curr_global_id = cell_ve_point_data[i].data.global_id;
     size_t curr_reorder_idx = cell_ve_point_data[i].reorder_idx;

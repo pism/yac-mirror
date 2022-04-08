@@ -85,7 +85,7 @@ static int lists_overlap(
   if ((count_a == 0) || (count_b == 0)) return 0;
 
   size_t i = 0, j = 0;
-  size_t curr_a, curr_b = list_b[0];
+  size_t curr_a = SIZE_MAX, curr_b = list_b[0];
 
   do {
     while ((i < count_a) && (((curr_a = list_a[i++])) < curr_b));

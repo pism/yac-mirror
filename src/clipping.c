@@ -1646,7 +1646,7 @@ static int get_cell_points_ordering(struct grid_cell cell) {
 
   // find first non-zero length edge
   size_t i = 0;
-  double norm_vec[3];
+  double norm_vec[3] = {1.0, 0.0, 0.0};
   for (i = 0; i < cell.num_corners; ++i) {
     if (!points_are_identically(
            cell.coordinates_xyz[i],
