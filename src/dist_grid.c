@@ -1666,7 +1666,7 @@ static void generate_global_ids(
 
 static size_t_2_pointer generate_edge_to_cell(
   const_size_t_pointer cell_to_edge, const_int_pointer num_edges_per_cell,
-  size_t num_cells, size_t num_edges) {
+  int * core_cell_mask, size_t num_cells, size_t num_edges) {
 
   if (num_cells == 0) return NULL;
 
@@ -1683,16 +1683,19 @@ static size_t_2_pointer generate_edge_to_cell(
     const_size_t_pointer curr_cell_to_edge = cell_to_edge + offset;
     offset += curr_num_edges;
 
-    for (size_t j = 0; j < curr_num_edges; ++j) {
+    if ((core_cell_mask == NULL) || core_cell_mask[i]) {
 
-      size_t curr_edge = curr_cell_to_edge[j];
-      size_t * curr_edge_to_cell = edge_to_cell[curr_edge];
-      curr_edge_to_cell += *curr_edge_to_cell != SIZE_MAX;
-      YAC_ASSERT(
-        *curr_edge_to_cell == SIZE_MAX,
-        "ERROR(generate_edge_to_cell): "
-        "more than two cells point to a single edge")
-      *curr_edge_to_cell = i;
+      for (size_t j = 0; j < curr_num_edges; ++j) {
+
+        size_t curr_edge = curr_cell_to_edge[j];
+        size_t * curr_edge_to_cell = edge_to_cell[curr_edge];
+        curr_edge_to_cell += *curr_edge_to_cell != SIZE_MAX;
+        YAC_ASSERT(
+          *curr_edge_to_cell == SIZE_MAX,
+          "ERROR(generate_edge_to_cell): "
+          "more than two cells point to a single edge")
+        *curr_edge_to_cell = i;
+      }
     }
   }
 
@@ -1765,7 +1768,7 @@ static void generate_dist_remote_points(
   size_t_2_pointer edge_to_cell =
     generate_edge_to_cell(
       grid->cell_to_edge, grid->num_vertices_per_cell,
-      grid->num_cells, grid->num_edges);
+      grid->core_cell_mask, grid->num_cells, grid->num_edges);
 
   for (size_t i = 0; i < grid->num_edges; ++i) {
     if (grid->core_edge_mask[i]) {
@@ -5394,7 +5397,7 @@ static void yac_dist_grid_get_cell_neighbours(
   size_t_2_pointer edge_to_cell =
     generate_edge_to_cell(
       grid->cell_to_edge, grid->num_vertices_per_cell,
-      grid->num_total_cells, grid->num_total_edges);
+      NULL, grid->num_total_cells, grid->num_total_edges);
 
   // get maximum number of edges per cell
   size_t max_num_edges_per_cell = 0;
