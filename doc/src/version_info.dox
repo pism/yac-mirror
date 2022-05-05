@@ -1,6 +1,20 @@
 /**
  * \page version_info Condensed release information
 
+\section version_243 Version 2.4.3
+
+- multiple source fields per target field are now supported in YAC2
+- rework of intersection computation and clipping for better and more
+  consistent results
+- new query routines field:
+  (\ref yac_cget_field_id_from_field_and_grid_name,
+   \ref yac_cget_field_id_from_field_and_grid_name_instance,
+   \ref yac_cget_role_of_field_by_field_and_grid_name, and
+   \ref yac_cget_role_of_field_by_field_and_grid_name_instance)
+- added support for multi precision library in case the hardware does
+  not support a double precision data type with more than 64 Bit
+- significant improvment of test coverage and as a result a lot of fixes
+
 \section version_242 Version 2.4.2
 
 - fixes bug which cause a segmentation fault in case the configuration
