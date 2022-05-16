@@ -108,6 +108,9 @@ extern int const YAC_LOCATION_EDGE;
  * of a coupled configuration with a grid redefiniton.
  */
 
+/** \example test_init_group_c.c
+ */
+
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API
@@ -128,6 +131,24 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Elementary initialisation of the whole system
 
+     @param[in] xml_filename    coupling xml configuration
+     @param[in] schema_filename corresponding ml schema file
+     @param[in] group_name      name of a group of processes
+                                (NULL is a valid argument)
+     @remark this call initialises the default YAC instance
+     @remark this call is collective for all processes in MPI_COMM_WORLD
+     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
+             YAC, it can call \ref yac_cinit_dummy instead.
+     @remark YAC will generate a communicator for all processes in comm that
+             provid the same non-NULL group name. This communicator can be
+             retrieved by \ref yac_cget_groupcomm.
+*/
+    void yac_cinit_group ( const char * xml_filename,
+                           const char * schema_filename,
+                           const char * group_name );
+
+/** Elementary initialisation of the whole system
+
      @param[in]  xml_filename    coupling xml configuration
      @param[in]  schema_filename corresponding ml schema file
      @param[out] yac_instance_id id of the YAC instance initialised by
@@ -139,6 +160,26 @@ extern int const YAC_LOCATION_EDGE;
     void yac_cinit_instance ( const char * xml_filename,
                               const char * schema_filename,
                               int * yac_instance_id );
+
+/** Elementary initialisation of the whole system
+
+     @param[in]  xml_filename    coupling xml configuration
+     @param[in]  schema_filename corresponding ml schema file
+     @param[in]  group_name      name of a group of processes
+                                 (NULL is a valid argument)
+     @param[out] yac_instance_id id of the YAC instance initialised by
+                                 this call
+     @remark this call is collective for all processes in MPI_COMM_WORLD
+     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
+             YAC, it can call \ref yac_cinit_dummy instead.
+     @remark YAC will generate a communicator for all processes in comm that
+             provid the same non-NULL group name. This communicator can be
+             retrieved by \ref yac_cget_groupcomm_instance.
+*/
+    void yac_cinit_group_instance ( const char * xml_filename,
+                                    const char * schema_filename,
+                                    const char * group_name,
+                                    int * yac_instance_id );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
@@ -160,6 +201,29 @@ extern int const YAC_LOCATION_EDGE;
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
 
+     @param[in] xml_filename    coupling xml configuration
+     @param[in] schema_filename corresponding ml schema file
+     @param[in] comm            MPI communicator
+     @param[in] group_name      name of a group of processes
+                                (NULL is a valid argument)
+     @remark this call initialises the default YAC instance
+     @remark the MPI communicator provided to this routine has to contain
+             all processes that will take part in the coupling
+     @remark this call is collective for all processes in comm
+     @remark In case a process in comm does not wish to initialise
+             YAC, it can call \ref yac_cinit_comm_dummy instead.
+     @remark YAC will generate a communicator for all processes in comm that
+             provid the same non-NULL group name. This communicator can be
+             retrieved by \ref yac_cget_groupcomm.
+*/
+    void yac_cinit_comm_group ( const char * xml_filename,
+                                const char * schema_filename,
+                                MPI_Comm comm,
+                                const char * group_name );
+
+/** Elementary initialisation of the whole system using a user-provided
+ *  MPI communicator
+
      @param[in]  xml_filename    coupling xml configuration
      @param[in]  schema_filename corresponding ml schema file
      @param[in]  comm            MPI communicator
@@ -173,6 +237,28 @@ extern int const YAC_LOCATION_EDGE;
     void yac_cinit_comm_instance ( const char * xml_filename,
                                    const char * schema_filename,
                                    MPI_Comm comm, int * yac_instance_id );
+
+/** Elementary initialisation of the whole system using a user-provided
+ *  MPI communicator
+
+     @param[in]  xml_filename    coupling xml configuration
+     @param[in]  schema_filename corresponding ml schema file
+     @param[in]  comm            MPI communicator
+     @param[in]  group_name      name of a group of processes
+                                 (NULL is a valid argument)
+     @param[out] yac_instance_id id of the YAC instance initialised by
+                                 this call
+     @remark In case the user has multiple YAC instances in parallel, he has
+             to initialise YAXT himself.
+     @remark In case a process in comm does not wish to initialise
+             YAC, it can call \ref yac_cinit_comm_dummy instead.
+     @remark YAC will generate a communicator for all processes in comm that
+             provid the same non-NULL group name. This communicator can be
+             retrieved by \ref yac_cget_groupcomm_instance.
+*/
+    void yac_cinit_comm_group_instance (
+      const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+      const char * group_name, int * yac_instance_id);
 
 /* -------------------------------------------------------------------------------- */
 
@@ -243,6 +329,28 @@ extern int const YAC_LOCATION_EDGE;
      void yac_cdef_datetime_instance ( int yac_instance_id,
                                        const char * start_datetime,
                                        const char * end_datetime );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Providing a group communicator for the default YAC instance
+
+     @param[out] group_comm communicator containing all processes that
+                            passed the same group name to the init-routine
+                            or MPI_COMM_NULL if not group name was provided.
+ */
+
+     void yac_cget_groupcomm( MPI_Comm * group_comm );
+
+/** Providing a group communicator
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[out] group_comm communicator containing all processes that
+                            passed the same group name to the init-routine
+                            or MPI_COMM_NULL if not group name was provided.
+ */
+
+     void yac_cget_groupcomm_instance( int yac_instance_id,
+                                       MPI_Comm * group_comm );
 
 /* -------------------------------------------------------------------------------- */
 

@@ -5,11 +5,17 @@
 Initialisation
 
 - \ref yac_cinit
+- \ref yac_cinit_group
 - \ref yac_cinit_instance
+- \ref yac_cinit_group_instance
 - \ref yac_cinit_dummy
 - \ref yac_cinit_comm
+- \ref yac_cinit_comm_group
 - \ref yac_cinit_comm_instance
+- \ref yac_cinit_comm_group_instance
 - \ref yac_cinit_comm_dummy
+- \ref yac_cget_groupcomm
+- \ref yac_cget_groupcomm_instance
 - \ref yac_cget_localcomm
 - \ref yac_cget_pair_rootcomm
 - \ref yac_cget_pair_rootcomm_instance
@@ -107,10 +113,19 @@ Auxillary routines
   yac_cinit_comm ( xml_filename, xsd_filename, world_comm );
 \endcode
 
+\code
+  char * xml_filename = "coupling_aquaplanet.xml";
+  char * xsd_filename = "coupling.xsd";
+  MPI_Comm world_comm = MPI_COMM_WORLD;
+  char * group_name = "ICON"
+
+  yac_cinit_comm_group ( xml_filename, xsd_filename, world_comm, group_name );
+\endcode
+
 After the initialisation we have the possibility to overwrite
 (or reinitialise) the job start- and end date by calling
 yac_fdef_datetime. This reinitialisation has to happen before
-any call to yac_fdef_fields.
+any call to \ref yac_cdef_field.
 
 Otherwise it will not have any impact!
 
@@ -122,6 +137,23 @@ Both arguments are optional (can be NULL):
 
   yac_cdef_datetime ( start_datetime, end_datetime );
 \endcode
+
+A coupled run configuration may consist of multiple executables or programs,
+e.g. prog_a.x and prog_b.x. If the processes of a single excutable have to
+register multiple components, these processes may required their own
+individual communicator that contain only the processes of their respective
+executable in order to be able to determine the component associated to
+each process. You can generate such a communicator through the
+\ref yac_cget_groupcomm or \ref yac_cget_groupcomm_instance interface.
+It returns a communicator that contains all processes that passed the
+same group name to the initialisation routine, if no group name was
+provided MPI_COMM_NULL is returned.
+
+\code
+  MPI_Comm icon_all_comm;
+  yac_cget_groupcomm(&icon_all_comm);
+\endcode
+
 
 \subsection CDefComp Component Definition
 

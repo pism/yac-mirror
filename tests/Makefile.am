@@ -62,6 +62,7 @@ test_SCRIPTS_ =                                        \
         test_interp_method_hcsbb_parallel.sh           \
         test_interp_method_spmap_parallel.sh           \
         test_interp_weights_parallel.sh                \
+        test_init_group.sh                             \
         test_dummy_coupling.sh                         \
         test_dummy_coupling2_c.sh                      \
         test_dummy_coupling3.sh                        \
@@ -119,6 +120,8 @@ if TEST_MPI
 check_PROGRAMS +=                        \
         test_component_config.x          \
         test_group_comm.x                \
+        test_init_group_c.x              \
+        test_init_group.x                \
         test_interpolation_parallel1.x   \
         test_interpolation_parallel2.x   \
         test_interpolation_parallel6.x   \
@@ -199,7 +202,8 @@ test_dummy_coupling4_c.log: test_dummy_coupling3.log
 test_dummy_coupling5.log: test_dummy_coupling4_c.log
 test_dummy_coupling6.log: test_dummy_coupling5.log
 test_init_comm_final.log: test_dummy_coupling6.log
-test_init_final.log: test_init_comm_final.log
+test_init_group.log: test_init_comm_final.log
+test_init_final.log: test_init_group.log
 test_instance_parallel1.log: test_init_final.log
 test_instance_parallel2.log: test_instance_parallel1.log
 test_instance_parallel3.log: test_instance_parallel2.log
@@ -284,6 +288,7 @@ test_dummy_coupling6_dble.$(OBJEXT) \
 test_dummy_coupling6_real.$(OBJEXT) \
 test_restart_dble.$(OBJEXT)         \
 test_init_final.$(OBJEXT)           \
+test_init_group.$(OBJEXT)           \
 test_init_comm_final.$(OBJEXT)      \
 test_redirstdout.$(OBJEXT)          \
 test_version.$(OBJEXT) : $(utest_mod) test_macros.inc
@@ -384,6 +389,11 @@ test_restart2_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart2_x_SOURCES = test_restart2.c tests.c test_common.c test_common.h test_restart2_xml_string.h
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
+
+test_init_group_c_x_SOURCES = test_init_group_c.c tests.c
+
+test_init_group_x_LDADD = $(FCLDADD)
+test_init_group_x_SOURCES = test_init_group.f90 utest.f90 test_macros.inc
 
 test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.c tests.c test_common.c test_common.h
 

@@ -81,13 +81,19 @@ struct yac_instance;
  * @param[in] comm            MPI communicator that contains the processes of
  *                            all components that will be registered with this
  *                            yac instance
+ * @param[in] group_name      name of a group of processes
+ *                            (NULL is a valid argument)
  * @return yac instance
  * @remark This is collectiv for all processes in comm. Processes that are in
  *         comm, but do not wish to initialise a YAC instance can call
  *         \ref yac_instance_dummy_new instead.
+ * @remark The YAC instance will generate a communicator for all processes
+ *         that passed the same non-NULL group_name. This communicator can
+ *         be retrived using \ref yac_instance_get_group_comm.
  */
 struct yac_instance * yac_instance_new(
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm);
+  const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+  char const * group_name);
 
 /**
  * Dummy constructor, which can be called instead of \ref yac_instance_new.
@@ -100,6 +106,16 @@ void yac_instance_dummy_new(MPI_Comm comm);
  * @param[in] instance yac instance to be deleted
  */
 void yac_instance_delete(struct yac_instance * instance);
+
+/**
+ * geturns a group communicator
+ * @param[in] instance yac instance
+ * @return group communicator
+ * @remark The group communicator contains all processes that provided the same
+ *         non-NULL group name to \ref yac_instance_new. In case NULL was
+ *         provided as a group name, this routine will return MPI_COMM_NULL.
+ */
+MPI_Comm yac_instance_get_group_comm(struct yac_instance * instance);
 
 /**
  * Definition of job start and end datetime

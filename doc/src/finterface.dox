@@ -6,6 +6,7 @@ Initialisation
 
 - \ref mo_yac_finterface::yac_finit "yac_finit (*)"
 - \ref mo_yac_finterface::yac_finit_comm "yac_finit_comm (*)"
+- \ref mo_yac_finterface::yac_fget_groupcomm "yac_fget_groupcomm (*)"
 - \ref yac_fget_localcomm
 - \ref mo_yac_finterface::yac_fget_pair_rootcomm "yac_fget_pair_rootcomm (*)"
 
@@ -106,6 +107,23 @@ Both arguments are optional:
   end_datetime = '31-12-1851T00:00:00'
 
   call yac_fdef_datetime ( start_datetime = start_datetime, end_datetime = end_datetime )
+\endcode
+
+A coupled run configuration may consist of multiple executables or programs,
+e.g. prog_a.x and prog_b.x. If the processes of a single excutable have to
+register multiple components, these processes may required their own
+individual communicator that contain only the processes of their respective
+executable in order to be able to determine the component associated to
+each process. You can generate such a communicator through the
+\ref yac_fget_groupcomm interface.
+It returns a communicator that contains all processes that passed the
+same group name to the initialisation routine, if no group name was
+provided MPI_COMM_NULL is returned.
+
+\code
+  INTEGER :: icon_all_comm
+  ...
+  CALL yac_fget_groupcomm(icon_all_comm)
 \endcode
 
 

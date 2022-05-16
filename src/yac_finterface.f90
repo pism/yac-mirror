@@ -85,9 +85,9 @@ subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
 
   end interface
 
-  character(len=*), intent(in)  :: xml_filename    !< [IN] name of xml configuration file
-  character(len=*), intent(in)  :: schema_filename !< [IN] corresponding xsd file
-  integer, intent(in) :: world_comm                !< [IN] MPI world communicator (optional)
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  integer, intent(in)          :: world_comm      !< [IN] MPI world communicator (optional)
 
   call yac_check_strlength ( xml_filename )
   call yac_check_strlength ( schema_filename )
@@ -97,6 +97,50 @@ subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
                         world_comm )
 
 end subroutine yac_finit_comm
+
+subroutine yac_finit_comm_group ( xml_filename,    &
+                                  schema_filename, &
+                                  world_comm,      &
+                                  group_name )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_comm_group
+
+  implicit none
+
+  interface
+
+      subroutine yac_cinit_comm_group ( &
+        xml_filename, schema_filename, world_comm, group_name ) &
+        bind ( c, name='yac_cinit_comm_group_f2c' )
+
+        use, intrinsic :: iso_c_binding, only : c_char
+        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+        character ( kind=c_char), dimension(*)    :: xml_filename
+        character ( kind=c_char), dimension(*)    :: schema_filename
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+        character ( kind=c_char), dimension(*)    :: group_name
+
+      end subroutine yac_cinit_comm_group
+
+  end interface
+
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  integer, intent(in)          :: world_comm      !< [IN] MPI world communicator (optional)
+  character(len=*), intent(in) :: group_name      !< [IN] group name
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+  call yac_check_strlength ( group_name )
+
+  call yac_cinit_comm_group ( TRIM(xml_filename)    // c_null_char, &
+                              TRIM(schema_filename) // c_null_char, &
+                              world_comm, &
+                              TRIM(group_name)      // c_null_char )
+
+end subroutine yac_finit_comm_group
 
 subroutine yac_finit_comm_dummy ( world_comm )
 
@@ -168,6 +212,57 @@ subroutine yac_finit_comm_instance( xml_filename,    &
 
 end subroutine yac_finit_comm_instance
 
+subroutine yac_finit_comm_group_instance( xml_filename,    &
+                                          schema_filename, &
+                                          world_comm,      &
+                                          group_name,      &
+                                          yac_instance_id)
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_comm_group_instance
+
+  implicit none
+
+  interface
+
+      subroutine yac_cinit_comm_group_instance ( xml_filename,    &
+                                                 schema_filename, &
+                                                 world_comm,      &
+                                                 group_name,      &
+                                                 yac_instance_id) &
+        bind ( c, name='yac_cinit_comm_group_instance_f2c' )
+
+        use, intrinsic :: iso_c_binding, only : c_char, c_int
+        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+        character ( kind=c_char), dimension(*)    :: xml_filename
+        character ( kind=c_char), dimension(*)    :: schema_filename
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+        character ( kind=c_char), dimension(*)    :: group_name
+        integer (kind=c_int)                      :: yac_instance_id
+
+      end subroutine yac_cinit_comm_group_instance
+
+  end interface
+
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  integer, intent(in)          :: world_comm      !< [IN] MPI world communicator (optional)
+  character(len=*), intent(in) :: group_name      !< [IN] group name
+  integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+  call yac_check_strlength ( group_name )
+
+  call yac_cinit_comm_group_instance ( TRIM(xml_filename)    // c_null_char, &
+                                       TRIM(schema_filename) // c_null_char, &
+                                       world_comm,                           &
+                                       TRIM(group_name)      // c_null_char, &
+                                       yac_instance_id )
+
+end subroutine yac_finit_comm_group_instance
+
 subroutine yac_finit ( xml_filename, schema_filename )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -177,15 +272,15 @@ subroutine yac_finit ( xml_filename, schema_filename )
 
   interface
 
-      subroutine yac_cinit ( xml_filename, schema_filename ) &
-        bind ( c, name='yac_cinit' )
+    subroutine yac_cinit ( xml_filename, schema_filename ) &
+      bind ( c, name='yac_cinit' )
 
-        use, intrinsic :: iso_c_binding, only : c_char
+      use, intrinsic :: iso_c_binding, only : c_char
 
-        character (kind=c_char), dimension(*) :: xml_filename
-        character (kind=c_char), dimension(*) :: schema_filename
+      character (kind=c_char), dimension(*) :: xml_filename
+      character (kind=c_char), dimension(*) :: schema_filename
 
-      end subroutine yac_cinit
+    end subroutine yac_cinit
 
   end interface
 
@@ -196,9 +291,45 @@ subroutine yac_finit ( xml_filename, schema_filename )
   call yac_check_strlength ( schema_filename )
 
   call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
-                   TRIM(schema_filename) // c_null_char)
+                   TRIM(schema_filename) // c_null_char )
 
 end subroutine yac_finit
+
+subroutine yac_finit_group ( xml_filename, schema_filename, group_name )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_group
+
+  implicit none
+
+  interface
+
+    subroutine yac_cinit_group ( xml_filename, schema_filename, group_name ) &
+      bind ( c, name='yac_cinit_group' )
+
+      use, intrinsic :: iso_c_binding, only : c_char
+
+      character (kind=c_char), dimension(*) :: xml_filename
+      character (kind=c_char), dimension(*) :: schema_filename
+      character (kind=c_char), dimension(*) :: group_name
+
+    end subroutine yac_cinit_group
+
+  end interface
+
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  character(len=*), intent(in) :: group_name      !< [IN] group name
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+  call yac_check_strlength ( group_name )
+
+  call yac_cinit_group ( TRIM(xml_filename)    // c_null_char, &
+                         TRIM(schema_filename) // c_null_char, &
+                         TRIM(group_name)      // c_null_char )
+
+end subroutine yac_finit_group
 
 subroutine yac_finit_dummy ( )
 
@@ -255,6 +386,51 @@ subroutine yac_finit_instance ( xml_filename, schema_filename, yac_instance_id )
                             yac_instance_id )
 
 end subroutine yac_finit_instance
+
+subroutine yac_finit_group_instance ( xml_filename,    &
+                                      schema_filename, &
+                                      group_name,      &
+                                      yac_instance_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_finit_group_instance
+
+  implicit none
+
+  interface
+
+    subroutine yac_cinit_group_instance ( xml_filename,     &
+                                          schema_filename,  &
+                                          group_name,       &
+                                          yac_instance_id ) &
+      bind ( c, name='yac_cinit_group_instance' )
+
+      use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+      character (kind=c_char), dimension(*) :: xml_filename
+      character (kind=c_char), dimension(*) :: schema_filename
+      character (kind=c_char), dimension(*) :: group_name
+      integer (kind=c_int)                  :: yac_instance_id
+
+    end subroutine yac_cinit_group_instance
+
+  end interface
+
+  character(len=*), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=*), intent(in) :: schema_filename !< [IN] corresponding xsd file
+  character(len=*), intent(in) :: group_name      !< [IN] group name
+  integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+
+  call yac_check_strlength ( xml_filename )
+  call yac_check_strlength ( schema_filename )
+  call yac_check_strlength ( group_name )
+
+  call yac_cinit_group_instance ( TRIM(xml_filename)    // c_null_char, &
+                                  TRIM(schema_filename) // c_null_char, &
+                                  TRIM(group_name)      // c_null_char, &
+                                  yac_instance_id )
+
+end subroutine yac_finit_group_instance
 
 ! -------------------------- cleanup -----------------------------------
 
@@ -493,6 +669,63 @@ subroutine yac_fdef_datetime_instance ( &
     end select
 
 end subroutine yac_fdef_datetime_instance
+
+! ------------------------ get_groupcomm -------------------------------
+
+subroutine yac_fget_groupcomm ( group_communicator )
+
+   use mo_yac_finterface, dummy => yac_fget_groupcomm
+
+   implicit none
+
+   interface
+
+     subroutine yac_get_groupcomm ( group_communicator ) &
+       bind ( c, name='yac_cget_groupcomm_c2f' )
+
+       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+       integer ( kind=YAC_MPI_FINT_KIND ) :: group_communicator
+
+     end subroutine yac_get_groupcomm
+
+   end interface
+
+   integer, intent (out) :: group_communicator !< [OUT] group MPI communicator
+
+
+   call yac_get_groupcomm ( group_communicator )
+
+end subroutine yac_fget_groupcomm
+
+subroutine yac_fget_groupcomm_instance ( yac_instance_id, group_communicator )
+
+   use mo_yac_finterface, dummy => yac_fget_groupcomm_instance
+
+   implicit none
+
+   interface
+
+     subroutine yac_get_groupcomm_instance ( yac_instance_id, &
+                                             group_communicator ) &
+       bind ( c, name='yac_cget_groupcomm_instance_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+       integer ( kind=c_int ), value      :: yac_instance_id
+       integer ( kind=YAC_MPI_FINT_KIND ) :: group_communicator
+
+     end subroutine yac_get_groupcomm_instance
+
+   end interface
+
+   integer, intent (in)  :: yac_instance_id    !< [IN]  YAC instance identifier
+   integer, intent (out) :: group_communicator !< [OUT] group MPI communicator
+
+   call yac_get_groupcomm_instance ( yac_instance_id, group_communicator )
+
+end subroutine yac_fget_groupcomm_instance
 
 ! ------------------------ def_comp ------------------------------------
 

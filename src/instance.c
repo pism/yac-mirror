@@ -77,6 +77,7 @@ struct yac_instance {
   size_t num_cpl_fields;
 
   MPI_Comm comm;
+  MPI_Comm group_comm;
 };
 
 enum transient_type {
@@ -898,8 +899,48 @@ void yac_instance_dummy_new(MPI_Comm comm) {
   yac_mpi_call(MPI_Comm_split(comm, MPI_UNDEFINED, 0, &dummy_comm), comm);
 }
 
+static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
+
+  YAC_ASSERT_F(
+    (group_name == NULL) || (strlen(group_name) <= YAC_MAX_CHARLEN),
+    "ERROR(generate_group_comm): group name \"%s\" is too long "
+    "(maximum is YAC_MAX_CHARLEN)", group_name)
+
+  int rank, color = MPI_UNDEFINED;
+  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+
+  while (1) {
+
+    int root = ((group_name != NULL) &&
+                (group_name[0] != '\0') &&
+                (color == MPI_UNDEFINED))?rank:INT_MAX;
+
+    yac_mpi_call(
+      MPI_Allreduce(MPI_IN_PLACE, &root, 1, MPI_INT, MPI_MIN, comm), comm);
+
+    if (root == INT_MAX) break;
+
+    char group_name_buffer[YAC_MAX_CHARLEN];
+    if (root == rank) strncpy(group_name_buffer, group_name, YAC_MAX_CHARLEN);
+
+    yac_mpi_call(
+      MPI_Bcast(group_name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, root, comm),
+      comm);
+
+    if ((group_name != NULL) &&
+        (!strncmp(group_name_buffer, group_name, YAC_MAX_CHARLEN)))
+      color = root;
+  }
+
+  MPI_Comm group_comm;
+  yac_mpi_call(MPI_Comm_split(comm, color, 0, &group_comm), comm);
+
+  return group_comm;
+}
+
 struct yac_instance * yac_instance_new(
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm) {
+  const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+  char const * group_name) {
 
   struct yac_instance * instance = xmalloc(1 * sizeof(*instance));
 
@@ -912,6 +953,8 @@ struct yac_instance * yac_instance_new(
   instance->num_cpl_fields = 0;
 
   yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(instance->comm)), comm);
+
+  instance->group_comm = generate_group_comm(instance->comm, group_name);
 
   return instance;
 }
@@ -928,9 +971,16 @@ void yac_instance_delete(struct yac_instance * instance) {
 
   yac_couple_config_delete(instance->couple_config);
 
+  if (instance->group_comm != MPI_COMM_NULL)
+    yac_mpi_call(MPI_Comm_free(&(instance->group_comm)), instance->comm);
   yac_mpi_call(MPI_Comm_free(&(instance->comm)), MPI_COMM_WORLD);
 
   free(instance);
+}
+
+MPI_Comm yac_instance_get_group_comm(struct yac_instance * instance) {
+
+  return instance->group_comm;
 }
 
 struct yac_couple_config * yac_instance_get_couple_config(
