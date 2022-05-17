@@ -145,7 +145,7 @@ int main (void) {
   }
 
   // testing of yac_cinit_comm_group and yac_cinit_comm_group_instance
-  while (0) {
+  do {
 
     // generate a new "world" communicator
     MPI_Comm world_comm;
@@ -155,8 +155,11 @@ int main (void) {
     if (global_rank == 3) break;
 
     int yac_instance_id;
+    int world_rank;
 
-    switch (global_rank) {
+    MPI_Comm_rank(world_comm, &world_rank);
+
+    switch (world_rank) {
       default:
       case (0):
       case (1):
@@ -185,7 +188,7 @@ int main (void) {
     }
 
     MPI_Comm ref_group_comm;
-    MPI_Comm_split(MPI_COMM_WORLD, color, 0, &ref_group_comm);
+    MPI_Comm_split(world_comm, color, 0, &ref_group_comm);
 
     MPI_Comm group_comm, group_comm_instance;
     yac_cget_groupcomm(&group_comm);
@@ -207,13 +210,13 @@ int main (void) {
 
     } else if (group_comm != MPI_COMM_NULL) {
       PUT_ERR("ERROR in yac_cinit_comm_group");
-    } if (group_comm_instance != MPI_COMM_NULL) {
+    } else if (group_comm_instance != MPI_COMM_NULL) {
       PUT_ERR("ERROR in yac_cinit_comm_group_instance");
     }
 
     yac_cfinalize_instance(yac_instance_id);
     yac_cfinalize();
-  }
+  } while (0);
 
   // int yac_instance_id = -1;
   // yac_cinit_group_instance("dummy_coupling.xml", "coupling.xsd", "group a", yac_instance_id);
