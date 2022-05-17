@@ -2247,7 +2247,7 @@ static void unpack_stencils(
   }
 }
 
-static struct interp_weight_stencil * exchange_stenciles(
+static struct interp_weight_stencil * exchange_stencils(
   MPI_Comm comm, struct interp_weight_stencil * stencils,
   size_t * stencil_indices,
   int * stencil_sendcounts, int * stencil_recvcounts) {
@@ -2258,7 +2258,7 @@ static struct interp_weight_stencil * exchange_stenciles(
 
   YAC_ASSERT(
     stencil_sendcounts[comm_rank] == stencil_recvcounts[comm_rank],
-    "ERROR(exchange_stenciles): error in arguments")
+    "ERROR(exchange_stencils): error in arguments")
 
   size_t send_count = 0, recv_count = 0;
   size_t local_send_offset = 0;
@@ -2309,7 +2309,7 @@ static struct interp_weight_stencil * exchange_stenciles(
     for (int j = 0; j < curr_num_stencils; ++j, ++send_count)
       sendcount += (size_t)(pack_sizes[send_count]);
     YAC_ASSERT(
-      sendcount <= INT_MAX, "ERROR(exchange_stenciles): pack size to big")
+      sendcount <= INT_MAX, "ERROR(exchange_stencils): pack size to big")
     sendcounts[rank] = (int)sendcount;
   }
   free(pack_sizes);
@@ -2393,8 +2393,8 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
   }
   free(uint64_t_buffer);
   struct interp_weight_stencil * stencils =
-    exchange_stenciles(comm, weights->stencils, exchange_stencil_indices,
-                       recvcounts, sendcounts);
+    exchange_stencils(comm, weights->stencils, exchange_stencil_indices,
+                      recvcounts, sendcounts);
   free(exchange_stencil_indices);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
@@ -2518,10 +2518,10 @@ static void yac_interp_weights_redist_stencils(
   // sort the stencil indices by owner rank
   yac_quicksort_index_int_size_t(owner_ranks, count, stencil_indices);
 
-  *new_stencils =
-    exchange_stenciles(comm, stencils, stencil_indices, sendcounts, recvcounts);
   *new_count = (size_t)(recvcounts[comm_size - 1]) +
                (size_t)(rdispls[comm_size - 1]);
+  *new_stencils =
+    exchange_stencils(comm, stencils, stencil_indices, sendcounts, recvcounts);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(stencil_indices);
 }
