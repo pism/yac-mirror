@@ -1,6 +1,27 @@
 /**
  * \page version_info Condensed release information
 
+\section version_250 Version 2.5.0
+
+- adds new YAC initialisation interface that allows an early splitting of
+  of the MPI_COMM_WORLD before the definition of components
+  (\ref yac_cinit_group, \ref yac_cinit_group_instance,
+   \ref yac_cinit_comm_group, \ref yac_cinit_comm_group_instance,
+   \ref yac_cget_groupcomm, \ref yac_cget_groupcomm_instance,
+   \ref yac_finit_group, \ref yac_finit_group_instance,
+   \ref yac_finit_comm_group, \ref yac_finit_comm_group_instance,
+   \ref yac_fget_groupcomm, and \ref yac_fget_groupcomm_instance)
+- adds new query routines for coupling configuration
+  (\ref yac_get_transients_count, \ref yac_get_transient_ids,
+   \ref yac_is_transient_source, \ref yac_is_transient_target,
+   \ref yac_get_transient_collection_size, \ref yac_get_transient_coupling_period,
+   \ref yac_get_transient_source_grid_name, \ref yac_get_transient_source_grid_name,
+   \ref yac_get_transient_source_grid_name, \ref yac_fget_transients_count,
+   \ref yac_fget_transient_ids, \ref yac_fis_transient_source,
+   \ref yac_fis_transient_target, \ref yac_fget_transient_collection_size,
+   \ref yac_fget_transient_coupling_period, \ref yac_fget_transient_source_grid_name,
+   \ref yac_fget_transient_target_grid_name, and \ref yac_fget_transient_name)
+
 \section version_243 Version 2.4.3
 
 - multiple source fields per target field are now supported in YAC2
