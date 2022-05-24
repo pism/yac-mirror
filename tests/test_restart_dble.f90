@@ -69,17 +69,18 @@
 !
 
 MODULE field_data
-  DOUBLE PRECISION, ALLOCATABLE :: field_out_data(:,:)
-  DOUBLE PRECISION, ALLOCATABLE :: field_in_data(:,:)
-  INTEGER :: field_data_size
-  INTEGER :: point_id
+  IMPLICIT NONE
+  DOUBLE PRECISION, ALLOCATABLE, PUBLIC :: field_out_data(:,:)
+  DOUBLE PRECISION, ALLOCATABLE, PUBLIC :: field_in_data(:,:)
+  INTEGER, PUBLIC :: field_data_size
+  INTEGER, PUBLIC :: point_id = HUGE(0)
 END MODULE
 
 PROGRAM main
 
   USE utest
   USE mo_yac_finterface
-  USE field_data
+  USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
 
   IMPLICIT NONE
 
@@ -87,8 +88,6 @@ PROGRAM main
   ! ===================================================================
 
   CALL start_test('dummy_restart_dble')
-
-  point_id = HUGE(point_id)
 
   ! run the models multiple time to check whether yac can be restarted
 
@@ -210,7 +209,7 @@ END PROGRAM
 SUBROUTINE generate_icon_grid(comm_rank, comm_size)
 
   USE mo_yac_finterface
-  USE field_data
+  USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
   USE, INTRINSIC :: iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
@@ -431,7 +430,7 @@ END SUBROUTINE generate_icon_grid
 SUBROUTINE generate_cube_grid(comm_rank, comm_size)
 
   USE mo_yac_finterface
-  USE field_data
+  USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
   USE, INTRINSIC :: iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE

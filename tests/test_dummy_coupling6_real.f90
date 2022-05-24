@@ -226,7 +226,6 @@ CONTAINS
     INTEGER, DIMENSION(2), PARAMETER :: nbr_vertices = (/2,3/)
     INTEGER, DIMENSION(2), PARAMETER :: cyclic = (/0,0/)
     INTEGER, DIMENSION(2), PARAMETER :: nbr_cells = (/1,2/)
-    INTEGER, DIMENSION(2), PARAMETER :: nbr_vertices_per_cell = (/3,3/)
     REAL(wp), DIMENSION(2), PARAMETER :: &
       x_vertices = (/-0.5 * YAC_RAD, 0.5 * YAC_RAD/)
     REAL(wp), DIMENSION(3), PARAMETER :: &
