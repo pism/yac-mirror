@@ -397,14 +397,14 @@ static void run_comp_b() {
     double * send_field_[1] = {&recv_field_data[0]};
     double ** send_field[1] = {&send_field_[0]};
     double recv_field_data_C[6] = {-1.0, -1.0, -1.0, -1.0, -1.0, -1.0};
-    double * recv_field[1] = {&recv_field_data[0]};
+    double * recv_field[1] = {&recv_field_data_C[0]};
     yac_cexchange(
       field_id_src, field_id_tgt, collection_size, send_field, recv_field,
       &send_info, &recv_info, &ierror);
 
     double ref_recv_field_data_C[6] = {3.0, 3.0, 3.0, 3.0, 4.0, 4.0};
     for (int i = 0; i < 6; ++i)
-      if (fabs(recv_field_data_C[i] - ref_recv_field_data_C[i]) < 1e-6)
+      if (recv_field_data_C[i] == ref_recv_field_data_C[i])
         PUT_ERR("data missmatch");
 
     yac_ccleanup_instance(internal_instance_id);
