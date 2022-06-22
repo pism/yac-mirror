@@ -211,6 +211,7 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(top_srcdir)/config/compile \
 	$(top_srcdir)/input/cube_10x10.csv \
 	$(top_srcdir)/input/dummy_coupling.xml \
 	$(top_srcdir)/input/instance_test_1_1.xml \
+	$(top_srcdir)/input/instance_test_1_10.xml \
 	$(top_srcdir)/input/instance_test_1_2.xml \
 	$(top_srcdir)/input/instance_test_1_3.xml \
 	$(top_srcdir)/input/instance_test_1_4.xml \

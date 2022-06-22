@@ -130,11 +130,11 @@ CONFIG_CLEAN_FILES = OASIS3_MCT_example.sh toy_coupling.sh \
 	instance_test_1_3.xml instance_test_1_4.xml \
 	instance_test_1_5.xml instance_test_1_6.xml \
 	instance_test_1_7.xml instance_test_1_8.xml \
-	instance_test_1_9.xml instance_test_4.xml config_xml_test.xml \
-	coupling.xml coupling.xsd coupling_OASIS3_MCT.xml \
-	coupling_grid.xml coupling_restart_1.xml \
-	coupling_restart_2.xml coupling_restart_3.xml \
-	coupling_test.xml coupling_test2.xml \
+	instance_test_1_9.xml instance_test_1_10.xml \
+	instance_test_4.xml config_xml_test.xml coupling.xml \
+	coupling.xsd coupling_OASIS3_MCT.xml coupling_grid.xml \
+	coupling_restart_1.xml coupling_restart_2.xml \
+	coupling_restart_3.xml coupling_test.xml coupling_test2.xml \
 	coupling_test3_default.xml coupling_test3_comp_a_intra.xml \
 	coupling_test3_comp_b_intra.xml \
 	coupling_test3_comp_c_intra.xml \

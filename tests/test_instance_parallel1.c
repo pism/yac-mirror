@@ -644,6 +644,65 @@ int main (void) {
     }
   }
 
+  { // tests with instance_test_1_10.xml
+
+    { // first two process define component comp_1 and last defines comp_2
+      // configuration file contains a coupling, however only source field
+      // is defined
+
+      size_t num_vertices[2] = {2,2};
+      int cyclic[2] = {0,0};
+      double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
+      double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
+      yac_int global_cell_ids [3][1] = {{0},{1},{0}};
+      yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
+      int cell_core_mask[1] = {1};
+      int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
+
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
+
+      char * grid_name[2] = {"grid1", "grid2"};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new(grid_name[rank>>1], grid_data);
+
+      // define transient only on source/target component
+      for (int i = 0; i < 2; ++i) {
+
+        struct yac_instance * instance =
+          yac_instance_new(
+            yac_couple_config_xml_new(
+              "instance_test_1_10.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
+
+        char const * component_names[2] = {"comp_1", "comp_2"};
+        yac_instance_def_components(
+          instance, &(component_names[rank >> 1]), 1);
+
+        if ((rank >> 1) == i) {
+
+          struct interp_field interp_fields[1];
+          interp_fields[0].location = CORNER;
+          interp_fields[0].coordinates_idx = SIZE_MAX;
+          interp_fields[0].masks_idx = SIZE_MAX;
+
+          yac_instance_add_field(
+            instance, "transient", 0, grid, interp_fields, 1);
+        }
+
+        yac_setup_instance(instance);
+
+        yac_instance_delete(instance);
+      }
+
+      yac_basic_grid_delete(grid);
+    }
+  }
+
   xt_finalize();
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
