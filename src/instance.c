@@ -671,6 +671,7 @@ static void generate_interpolations(struct yac_instance * instance) {
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
   MPI_Comm comp_pair_comm = MPI_COMM_NULL;
   int is_active = 0;
+  int field_flag = 0;
 
   // loop over all transients to build interpolations
   for (size_t i = 0; i < transient_count; ++i) {
@@ -781,17 +782,33 @@ static void generate_interpolations(struct yac_instance * instance) {
           couple_config,
           curr_comp_grid_pair->config[src_comp_idx^1].grid_name);
 
-      if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
+      // check whether source and target field are actually defined
+      field_flag = 1;
+      for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
+           ++src_field_idx)
+        field_flag &=
+          src_fields[src_field_idx].location != LOC_UNDEFINED;
+      field_flag &= tgt_field.location != LOC_UNDEFINED;
 
-      // generate interp grid
-      interp_grid = yac_interp_grid_new(
-        dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
-        src_fields, tgt_field);
+      yac_mpi_call(
+        MPI_Allreduce(
+          MPI_IN_PLACE, &field_flag, 1, MPI_INT, MPI_LAND,
+          comp_pair_comm), comp_pair_comm);
+
+      // if source and target field are available, generate interp grid
+      if (field_flag) {
+
+        if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
+
+        interp_grid = yac_interp_grid_new(
+          dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
+          src_fields, tgt_field);
+      }
     }
 
     // if the current interpolation method stack differes from the previous
     // configuration
-    if (is_active &&
+    if (is_active && field_flag &&
         (build_flag ||
          compare_transient_config_interp_method(
            curr_transient_config - 1, curr_transient_config))) {
@@ -805,7 +822,7 @@ static void generate_interpolations(struct yac_instance * instance) {
         curr_transient_config->src_interp_config, interp_grid);
     }
 
-    if (is_active &&
+    if (is_active && field_flag &&
         (curr_transient_config->src_interp_config.weight_file_name != NULL)) {
 
       int src_comp_idx = transient_configs[i].src_comp_idx;
@@ -819,7 +836,7 @@ static void generate_interpolations(struct yac_instance * instance) {
 
     // if the current weight reorder method differs from the previous
     // configuration
-    if (is_active &&
+    if (is_active && field_flag &&
         (build_flag ||
          (curr_transient_config[-1].reorder_type !=
           curr_transient_config->reorder_type) ||
@@ -835,7 +852,7 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_transient_config->collection_size);
     }
 
-    if (is_active) {
+    if (is_active && field_flag) {
 
       int is_source = curr_transient_config->src_interp_config.field != NULL;
       int is_target = curr_transient_config->tgt_interp_config.field != NULL;
