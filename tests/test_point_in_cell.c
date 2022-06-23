@@ -350,7 +350,7 @@ int main (void) {
                                              -0.18306560064960375}},
                                gc_edges, 6);
 
-      if (!yac_point_in_cell((double[]){-0.98437791422272558, 
+      if (!yac_point_in_cell((double[]){-0.98437791422272558,
                                         -1.2055152618042087e-16,
                                         -0.17606851504603632}, cell))
             PUT_ERR("error in point_in_cell\n");
@@ -440,6 +440,29 @@ int main (void) {
           yac_free_grid_cell(&cell);
         }
       }
+   }
+
+   { // example from HD
+
+      cell = generate_cell_3d((double[][3]){{0.39177807766083478,
+                                             0.48669359266172357,
+                                             0.78079400915120067},
+                                            {0.39106981008544894,
+                                             0.48726288480996138,
+                                             0.78079400915120067},
+                                            {0.39178019297633498,
+                                             0.48814800354785914,
+                                             0.77988448312789571},
+                                            {0.39248974712806789,
+                                             0.48757767727376555,
+                                             0.77988448312789571}},
+                               latlon_edges, 4);
+
+      if (!yac_point_in_cell((double[]){0.39178019303094858,
+                                        0.48814800355996663,
+                                        0.77988448309288172}, cell))
+            PUT_ERR("error in point_in_cell\n");
+      yac_free_grid_cell(&cell);
    }
 
    return TEST_EXIT_CODE;
