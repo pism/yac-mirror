@@ -516,6 +516,11 @@ int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
    if (!yac_point_in_bounding_circle_vec(point_coords, &bnd_circle))
       return 1 == 0;
 
+   // check if the point matches any of cell corners
+   for (size_t i = 0; i < cell.num_corners; ++i)
+     if (points_are_identically(point_coords, cell.coordinates_xyz[i]))
+       return 1;
+
    if ((cell.num_corners == 3) &&
        (cell.edge_type[0] == GREAT_CIRCLE_EDGE) &&
        (cell.edge_type[1] == GREAT_CIRCLE_EDGE) &&
