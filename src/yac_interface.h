@@ -305,8 +305,9 @@ extern int const YAC_LOCATION_EDGE;
 
 /** Cleans up provided YAC instance and finales MPI,
  *  if it was initialised by YAC
+     @param[in] yac_instance_id id of the YAC instance to be finalised
 */
-     void yac_cfinalize_instance ();
+     void yac_cfinalize_instance (int yac_instance_id);
 
 /* -------------------------------------------------------------------------------- */
 
