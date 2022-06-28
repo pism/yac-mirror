@@ -78,6 +78,12 @@ static char const * cmd;
   "total number of cells\n" \
   "      'm', 'M': curvilinear grid\n" \
   "      'i', 'I': unstructured grid\n" \
+  "      'g', 'G': gaussian grid (instead of a filename provide the grid\n" \
+  "                configuration \"x1,y1,x2,y2,nx,ny\", where:\n"\
+  "                x1,y1: are the coordinates of the first grid corner\n"\
+  "                x2,y2: are the coordinates of the last grid corner\n"\
+  "                nx,ny: are the number of cells in each direction\n"\
+  "                example: 0.0,-90.0,360.0,90.0,360,180)\n"\
   "      - a lower case grid type indicates, that the global ids\n" \
   "        of the respective grid were \"0\"-based in the model\n" \
   "        component that generated the weight file\n" \
@@ -126,6 +132,7 @@ enum grid_type {
   CUBE,
   CURVE,
   UNSTRUCT,
+  GAUSS,
 };
 
 struct grid_config {
@@ -136,6 +143,10 @@ struct grid_config {
     struct {
       char const * filename;
     } curve, unstruct;
+    struct {
+      double corners[2][2];
+      size_t num_cells[2];
+    } gauss;
   } config;
   int address_offset;
   enum grid_type type;
@@ -604,7 +615,8 @@ static void interpret_grid_arg(
   YAC_ASSERT_F(
     (grid_config->type == CUBE) ||
     (grid_config->type == CURVE) ||
-    (grid_config->type == UNSTRUCT),
+    (grid_config->type == UNSTRUCT) ||
+    (grid_config->type == GAUSS),
     "invalid %s grid type\n", str);
 
   switch (grid_config->type) {
@@ -620,6 +632,23 @@ static void interpret_grid_arg(
       break;
     case UNSTRUCT:
       grid_config->config.unstruct.filename = arg;
+      break;
+    case GAUSS:
+      YAC_ASSERT_F(
+        sscanf(
+          arg, "%lf,%lf,%lf,%lf,%zu,%zu",
+          &grid_config->config.gauss.corners[0][0],
+          &grid_config->config.gauss.corners[0][1],
+          &grid_config->config.gauss.corners[1][0],
+          &grid_config->config.gauss.corners[1][1],
+          &grid_config->config.gauss.num_cells[0],
+          &grid_config->config.gauss.num_cells[1]) == 6,
+        "invalid %s grid configuration (gauss grid)", str);
+      YAC_ASSERT_F(
+        (grid_config->config.gauss.num_cells[0] > 0) &&
+        (grid_config->config.gauss.num_cells[1] > 0),
+        "invalid %s grid configuration "
+        "(gauss grid has invalid number of cells)", str)
       break;
   }
 }
@@ -671,6 +700,10 @@ void parse_arguments(int argc, char ** argv,
           case 'I':
             grid_config->type = UNSTRUCT;
             break;
+          case 'g':
+          case 'G':
+            grid_config->type = GAUSS;
+            break;
         };
         grid_config->address_offset = (optarg[0] < 'a')?-2:-1;
         break;
@@ -698,13 +731,46 @@ void parse_arguments(int argc, char ** argv,
   interpret_grid_arg(tgt_grid_config, tgt_arg, "target");
 }
 
+static double * generate_vertices(double start, double end, size_t count) {
+
+  double * vertices = xmalloc(count * sizeof(*vertices));
+
+  double d = (end - start) / (double)(count - 1);
+
+  for (size_t i = 0; i < count; ++i)
+    vertices[i] = start + d * (double)i;
+  vertices[count - 1] = end;
+}
+
+static struct basic_grid_data generate_gauss_grid(
+  double * first_corner, double * last_corner, size_t * num_cells) {
+
+  size_t num_vertices[2] = {num_cells[0] + 1, num_cells[1] + 1};
+  int cyclic[2] = {0, 0};
+  double * lon_vertices =
+    generate_vertices(first_corner[0], last_corner[0], num_vertices[0]);
+  double * lat_vertices =
+    generate_vertices(first_corner[1], last_corner[1], num_vertices[1]);
+
+  struct basic_grid_data grid_data =
+    yac_generate_basic_grid_data_reg_2d_deg(
+      num_vertices, cyclic, lon_vertices, lat_vertices);
+
+  free(lon_vertices);
+  free(lat_vertices);
+
+  return grid_data;
+}
+
 static struct basic_grid_data create_grid(struct grid_config grid_config) {
 
   YAC_ASSERT(
     (grid_config.type == CUBE) ||
     (grid_config.type == CURVE) ||
-    (grid_config.type == UNSTRUCT), "invalid grid configuration")
+    (grid_config.type == UNSTRUCT) ||
+    (grid_config.type == GAUSS), "invalid grid configuration")
   switch(grid_config.type) {
+    default:
     case CUBE:
       return generate_cubed_sphere_grid(grid_config.config.cube.n);
     case CURVE:
@@ -712,12 +778,17 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
         yac_file_exists(grid_config.config.curve.filename),
         "File %s does not exist.", grid_config.config.curve.filename);
       return read_mpiom_grid((char*)(grid_config.config.curve.filename));
-    default:
     case UNSTRUCT:
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.unstruct.filename),
         "File %s does not exist.", grid_config.config.unstruct.filename);
       return read_icon_grid((char*)(grid_config.config.unstruct.filename));
+    case GAUSS:
+      return
+        generate_gauss_grid(
+          grid_config.config.gauss.corners[0],
+          grid_config.config.gauss.corners[1],
+          grid_config.config.gauss.num_cells);
   }
 }
 
