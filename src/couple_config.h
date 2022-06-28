@@ -118,6 +118,7 @@ union yac_interp_stack_config_entry {
   struct {
     enum yac_interpolation_list type;
     double spread_distance;
+    double max_search_distance;
     enum yac_interp_spmap_weight_type weight_type;
   } spmap;
   struct {

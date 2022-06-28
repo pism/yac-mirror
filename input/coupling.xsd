@@ -278,6 +278,7 @@
         <xs:attribute name="do_search_key" type="xs:string" use="optional" />
         <xs:attribute name="filename" type="xs:string" use="optional" />
         <xs:attribute name="spread_distance" type="xs:double" use="optional" />
+        <xs:attribute name="max_search_distance" type="xs:double" use="optional" />
         <xs:attribute name="creep_distance" type="xs:integer" use="optional" />
       </xs:complexType>
     </xs:element>

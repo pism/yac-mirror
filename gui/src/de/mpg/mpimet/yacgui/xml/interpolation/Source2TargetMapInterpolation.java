@@ -44,11 +44,13 @@ public class Source2TargetMapInterpolation extends Interpolation {
 
         private Weighted weighted;
         private double spreadDistance;
+        private double maxSearchDistance;
 
-        public Source2TargetMapInterpolation ( double spreadDistance , Weighted weighted ) {
-                attributesNumber = 2;
+        public Source2TargetMapInterpolation ( double spreadDistance , double maxSearchDistance , Weighted weighted ) {
+                attributesNumber = 3;
 		method = InterpolationMethod.SOURCE2TARGET_MAP;
                 this.spreadDistance = spreadDistance;
+                this.maxSearchDistance = maxSearchDistance;
                 this.weighted = weighted;
         }
 
@@ -69,15 +71,25 @@ public class Source2TargetMapInterpolation extends Interpolation {
         }
 
         /**
+         *
+         * @return object of {@link double} indicating value of maximum search distance
+         */
+        public double getMaxSearchDistance() {
+                return maxSearchDistance;
+        }
+
+        /**
          * get attribute name by the order of index
          * @param index the order of attributes on the panel
          * @return  the name of attribute
-         *                              if 0 return SPREAD_DISTANCE, if 1 return WEIGHTED
+         *                              if 0 return SPREAD_DISTANCE, if 1 return MAX_SEARCH_DISTANCE, if 2 return WEIGHTED
          */
         public String getAttributeName(int index) {
                 if (index == 0) {
                         return Dom.Attribute.SPREAD_DISTANCE;
                 } else if (index == 1) {
+                        return Dom.Attribute.MAX_SEARCH_DISTANCE;
+                } else if (index == 2) {
                         return Dom.Attribute.WEIGHTED;
                 }
                 return null;
@@ -87,12 +99,14 @@ public class Source2TargetMapInterpolation extends Interpolation {
          * get attribute value by the order of index
          * @param index the order of attributes on the panel
          * @return the value of attribute as String
-         *                              if 0 return spreadDistance, if 1 return weighted
+         *                              if 0 return spreadDistance, if 1 return maxSearchDistance , if 2 return weighted
          */
         public String getAttributeValue(int index) {
                 if (index == 0) {
                         return String.valueOf(spreadDistance);
                 } else if (index == 1) {
+                        return String.valueOf(maxSearchDistance);
+                } else if (index == 2) {
                         return weighted.toString();
                 }
                 return null;

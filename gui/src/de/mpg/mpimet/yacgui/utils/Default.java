@@ -90,9 +90,10 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_CORNER_WEIGHT = "1";
 
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
-        public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "0.0";
+	public static final String INTERPOLATION_ATTR_SPREAD_DISTANCE = "0.0";
+	public static final String INTERPOLATION_ATTR_MAX_SEARCH_DISTANCE = "0.0";
 
-        public static final String INTERPOLATION_ATTR_CREEP_DISTANCE = "-1";
+	public static final String INTERPOLATION_ATTR_CREEP_DISTANCE = "-1";
 
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
@@ -154,6 +155,7 @@ public class Default {
 		case SOURCE2TARGET_MAP:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.SPREAD_DISTANCE, INTERPOLATION_ATTR_SPREAD_DISTANCE});
+			attributes.add(new String[] {Dom.Attribute.MAX_SEARCH_DISTANCE, INTERPOLATION_ATTR_MAX_SEARCH_DISTANCE});
 			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;
 		default:

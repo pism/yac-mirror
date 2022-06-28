@@ -644,9 +644,19 @@ static struct yac_interp_stack_config get_interp_stack(
               YAC_DEFAULT_SPREAD_DISTANCE);
 
           YAC_ASSERT(
-            (spread_distance >= 0.0) && (spread_distance <= 90.0),
+            (spread_distance >= 0.0) && (spread_distance < 90.0),
             "ERROR(get_interp_stack): invalid spread_distance "
-            "(has to be >= 0 and <= 90)")
+            "(has to be >= 0 and < 90)")
+
+          double max_search_distance =
+            get_interpolation_parameter_value_double(
+              interpolation_node, "max_search_distance",
+              YAC_DEFAULT_MAX_SEARCH_DISTANCE);
+
+          YAC_ASSERT(
+            (max_search_distance >= 0.0) && (max_search_distance < 180.0),
+            "ERROR(get_interp_stack): invalid max_search_distance "
+            "(has to be >= 0 and < 180)")
 
           enum yac_interp_spmap_weight_type weight_type =
             (enum yac_interp_spmap_weight_type)
@@ -658,6 +668,7 @@ static struct yac_interp_stack_config get_interp_stack(
                 2, "get_interp_stack", SOURCE_TO_TARGET_MAP);
 
           config->spmap.spread_distance = spread_distance * YAC_RAD;
+          config->spmap.max_search_distance = max_search_distance * YAC_RAD;
           config->spmap.weight_type = weight_type;
           break;
         }

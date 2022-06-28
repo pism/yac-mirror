@@ -319,7 +319,8 @@ int main(void) {
                                                     .n_nearest_neighbor.config.n = 8,
                                                     .n_nearest_neighbor.config.data.gauss_scale = 0.2},
               (union yac_interp_stack_config_entry){.spmap.type = SOURCE_TO_TARGET_MAP,
-                                                    .spmap.spread_distance = 0.0,
+                                                    .spmap.spread_distance = YAC_DEFAULT_SPREAD_DISTANCE,
+                                                    .spmap.max_search_distance = YAC_DEFAULT_MAX_SEARCH_DISTANCE,
                                                     .spmap.weight_type = SPMAP_DIST}},
          .size = 2},
       (struct yac_interp_stack_config){

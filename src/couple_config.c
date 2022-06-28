@@ -725,6 +725,12 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
                 b->spmap.spread_distance) -
                (a->spmap.spread_distance <
                 b->spmap.spread_distance);
+      if (a->spmap.max_search_distance !=
+          b->spmap.max_search_distance)
+        return (a->spmap.max_search_distance >
+                b->spmap.max_search_distance) -
+               (a->spmap.max_search_distance <
+                b->spmap.max_search_distance);
       return (a->spmap.weight_type >
               b->spmap.weight_type) -
              (a->spmap.weight_type <
@@ -882,6 +888,7 @@ struct interp_method ** yac_interp_stack_config_generate(
         method_stack[i] =
           yac_interp_method_spmap_new(
             interp_stack.config[i].spmap.spread_distance,
+            interp_stack.config[i].spmap.max_search_distance,
             interp_stack.config[i].spmap.weight_type);
         break;
       }

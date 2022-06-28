@@ -455,6 +455,7 @@ This method supports source fields that are defined on points at the
 grid corners, cells, or edges.
 
 For each source point this method searches for the nearest target point.
+It is possible to limit the search radius for the target points.
 Around the target point a bounding circle is then generated. The field
 value of the source point will then be distributed among all non-masked
 target points within this circle. Weights for each source point are
@@ -484,6 +485,12 @@ and not to loose any water from the donor cells.
 
   A radius of 0.0 results in the source field values being assigned
   to the single closest target point.
+
+- Maximum search radius in degree (default max_search_distance="0.0")
+
+  Valid range: 0.0 <= max_search_distance < 180.0
+
+  A radius of 0.0 results in the search radius not being limited.
 
 - Weighting type (default weighted="ARITHMETIC_AVERAGE")
 
@@ -548,7 +555,8 @@ and not to loose any water from the donor cells.
 \code{.xml}
 <interpolation method="source_to_target_map"
                weighted="ARITHMETIC_AVERAGE"
-               spread_distance="0.5"/>
+               spread_distance="0.5"
+               max_search_distance="3.6"/>
 \endcode
 
  */

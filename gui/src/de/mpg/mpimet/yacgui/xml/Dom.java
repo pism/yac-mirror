@@ -111,6 +111,7 @@ public class Dom {
 		public static final String NORMALISATION = "normalisation";
 		
 		public static final String SPREAD_DISTANCE = "spread_distance";
+		public static final String MAX_SEARCH_DISTANCE = "max_search_distance";
 
 		public static final String CREEP_DISTANCE = "creep_distance";
 

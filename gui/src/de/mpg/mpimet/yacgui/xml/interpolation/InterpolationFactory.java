@@ -330,27 +330,34 @@ public class InterpolationFactory {
 	 */
 	private static Source2TargetMapInterpolation createSource2TargetMap(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 2);
+			checkAttributesSize(attributes, 3);
 
 			String[] attribute= attributes.get(0);
 			checkAttributeLength(attribute);
 			checkAttributeName(attribute, Dom.Attribute.SPREAD_DISTANCE);
 			double spreadDistance = Double.parseDouble(attribute[1]);
-			if (spreadDistance < 0.0 || spreadDistance > 90.0 ) {
+			if (spreadDistance < 0.0 || spreadDistance >= 90.0 ) {
 				throw new IllegalArgumentException("spread distance must be between 0 and 90");
 			}
 
-			String[] attribute2 = attributes.get(1);
+			String[] attribute2= attributes.get(1);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.WEIGHTED);
+			checkAttributeName(attribute2, Dom.Attribute.MAX_SEARCH_DISTANCE);
+			double maxSearchDistance = Double.parseDouble(attribute2[1]);
+			if (maxSearchDistance < 0.0 || maxSearchDistance >= 180.0 ) {
+				throw new IllegalArgumentException("maximum search distance must be between 0 and 180");
+			}
+
+			String[] attribute3 = attributes.get(2);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.WEIGHTED);
 			
-			boolean partialCoverage = Boolean.parseBoolean(attribute2[1]);
-			if (!Weighted.isValidString(attribute2[1])) {
+			if (!Weighted.isValidString(attribute3[1])) {
 				throw new IllegalArgumentException("Weighted String invalid");
 			}
-			Weighted weighted = Weighted.objectFromString(attribute2[1]);
+			Weighted weighted = Weighted.objectFromString(attribute3[1]);
 			
-			return new Source2TargetMapInterpolation(spreadDistance, weighted);
+			return new Source2TargetMapInterpolation(spreadDistance, maxSearchDistance, weighted);
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;

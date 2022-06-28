@@ -93,19 +93,20 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_GAUSSCALE = "Gauss Scale Factor: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 
-        //for source2target mapping
-        private static final String LABEL_SPREAD_DISTANCE = "Spread Distance: ";
+	//for source2target mapping
+	private static final String LABEL_SPREAD_DISTANCE = "Spread Distance: ";
+	private static final String LABEL_MAX_SEARCH_DISTANCE = "Max Search Distance: ";
 
-        //for rbf
-        private static final String LABEL_RBFKERNEL = "RBF Kernel: ";
-        private static final String LABEL_RBFSCALE = "RBF Scale Factor: ";
+	//for rbf
+	private static final String LABEL_RBFKERNEL = "RBF Kernel: ";
+	private static final String LABEL_RBFSCALE = "RBF Scale Factor: ";
 
-        //for conservative and average
+	//for conservative and average
 	private static final String LABEL_CONSERVATIVE_ORDER = "Order: ";
 	private static final String LABEL_ENFORCED_CONSERVATION = "Enforced conservation";
 	private static final String LABEL_PARTIAL_COVERAGE = "Partial Coverage";
 	private static final String LABEL_NORMALISATION = "Normalisation: ";
-        private static final String LABEL_BARYCENTRIC_COORDINATE = "Barycentric coordinate";
+	private static final String LABEL_BARYCENTRIC_COORDINATE = "Barycentric coordinate";
 
 	//for creep
 	private static final String LABEL_CREEP_DISTANCE = "Creep Distance: ";
@@ -562,6 +563,35 @@ public class InterpolationPanel extends JPanel {
 			spreadDistancePanel.add(spreadDistanceInputField);
 			parameterComponents.put(LABEL_SPREAD_DISTANCE, spreadDistanceInputField);
 			parametersPanel.add(spreadDistancePanel);
+			
+			// max search distance parameter
+			JPanel maxSearchDistancePanel = new JPanel();
+			maxSearchDistancePanel.add(new JLabel(LABEL_MAX_SEARCH_DISTANCE));
+			JFormattedTextField maxSearchDistanceInputField = new JFormattedTextField();
+			maxSearchDistanceInputField.setColumns(21);
+			maxSearchDistanceInputField.setValue(Double.valueOf(Default.INTERPOLATION_ATTR_MAX_SEARCH_DISTANCE));
+			maxSearchDistanceInputField.setHorizontalAlignment(JTextField.CENTER);
+
+			maxSearchDistanceInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				// set number symbols using US symbols
+				NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+				DecimalFormat format = (DecimalFormat)nf;
+				format.setMaximumIntegerDigits(10);
+				format.setMaximumFractionDigits(10);
+				// deactivate grouping, 123456.123 but not 123,456.123 
+				format.setGroupingUsed(false);
+				InternationalFormatter formatter = new InternationalFormatter(format);
+				formatter.setAllowsInvalid(true);
+				return formatter;
+				}
+			});
+
+			maxSearchDistancePanel.add(maxSearchDistanceInputField);
+			parameterComponents.put(LABEL_MAX_SEARCH_DISTANCE, maxSearchDistanceInputField);
+			parametersPanel.add(maxSearchDistancePanel);
 
 			// Weighted parameter
 			JPanel spreadWeightedPanel = new JPanel();
@@ -678,8 +708,12 @@ public class InterpolationPanel extends JPanel {
 
 		case SOURCE2TARGET_MAP:
 			Source2TargetMapInterpolation source2TargetMap = (Source2TargetMapInterpolation) interpolation;
+
 			JFormattedTextField spreadWeightInputField = (JFormattedTextField) parameterComponents.get(LABEL_SPREAD_DISTANCE);
 			spreadWeightInputField.setText(String.valueOf(source2TargetMap.getSpreadDistance()));
+
+			JFormattedTextField maxSearchDistanceInputField = (JFormattedTextField) parameterComponents.get(LABEL_MAX_SEARCH_DISTANCE);
+			maxSearchDistanceInputField.setText(String.valueOf(source2TargetMap.getMaxSearchDistance()));
 
 			@SuppressWarnings("unchecked")
 			JComboBox<String> spreadWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
@@ -787,14 +821,19 @@ public class InterpolationPanel extends JPanel {
 			break;
 
 		case SOURCE2TARGET_MAP:
-			JFormattedTextField source2TargetMapInputField = (JFormattedTextField) parameterComponents.get(LABEL_SPREAD_DISTANCE);
-			String spreadDistanceValue = source2TargetMapInputField.getText();
+			JFormattedTextField spreadDistanceInputField = (JFormattedTextField) parameterComponents.get(LABEL_SPREAD_DISTANCE);
+			String spreadDistanceValue = spreadDistanceInputField.getText();
+
+			JFormattedTextField maxSearchDistanceInputField = (JFormattedTextField) parameterComponents.get(LABEL_MAX_SEARCH_DISTANCE);
+			String maxSearchDistanceValue = maxSearchDistanceInputField.getText();
 
 			@SuppressWarnings("unchecked")
 			JComboBox<String> spreadWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			String spreadWeightedValue = (String) spreadWeightedComboBox.getSelectedItem();
 
-			interpolation = new Source2TargetMapInterpolation(Double.valueOf(spreadDistanceValue), 
+			interpolation = new Source2TargetMapInterpolation(
+          Double.valueOf(spreadDistanceValue), 
+          Double.valueOf(maxSearchDistanceValue), 
 					Weighted.objectFromString(spreadWeightedValue));
 
 			break;
