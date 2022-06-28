@@ -3,7 +3,7 @@
 set -e
 
 @TEST_MPI_FALSE@exit 77
+@TEST_YAXT_FC_FALSE@exit 77
 
-@MPI_LAUNCH@ -n 6 ./test_init_group_c.x
 @MPI_LAUNCH@ -n 6 ./test_init_group.x
 

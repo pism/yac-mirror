@@ -8,5 +8,4 @@ set -e
 
 @MPI_LAUNCH@ -n 10 ./test_dummy_coupling3_dble.x
 @MPI_LAUNCH@ -n 10 ./test_dummy_coupling3_real.x
-@MPI_LAUNCH@ -n 10 ./test_dummy_coupling3_c.x
 

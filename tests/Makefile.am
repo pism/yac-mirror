@@ -64,12 +64,15 @@ test_SCRIPTS_ =                                        \
         test_interp_method_spmap_parallel.sh           \
         test_interp_weights_parallel.sh                \
         test_init_group.sh                             \
+        test_init_group_c.sh                           \
         test_dummy_coupling.sh                         \
         test_dummy_coupling2_c.sh                      \
         test_dummy_coupling3.sh                        \
+        test_dummy_coupling3_c.sh                      \
         test_dummy_coupling4_c.sh                      \
         test_dummy_coupling5.sh                        \
         test_dummy_coupling6.sh                        \
+        test_dummy_coupling6_c.sh                      \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
@@ -123,7 +126,6 @@ check_PROGRAMS +=                        \
         test_component_config.x          \
         test_group_comm.x                \
         test_init_group_c.x              \
-        test_init_group.x                \
         test_interpolation_parallel1.x   \
         test_interpolation_parallel2.x   \
         test_interpolation_parallel6.x   \
@@ -137,8 +139,6 @@ check_PROGRAMS +=                        \
         test_dummy_coupling5_dble.x      \
         test_dummy_coupling5_real.x      \
         test_dummy_coupling5_c.x         \
-        test_dummy_coupling6_dble.x      \
-        test_dummy_coupling6_real.x      \
         test_dummy_coupling6_c.x         \
         test_mpi_error.x                 \
         test_proc_sphere_part_parallel.x \
@@ -174,7 +174,10 @@ check_PROGRAMS +=                             \
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
         test_dummy_coupling3_dble.x \
-        test_dummy_coupling3_real.x
+        test_dummy_coupling3_real.x \
+        test_dummy_coupling6_dble.x \
+        test_dummy_coupling6_real.x \
+        test_init_group.x
 endif
 endif
 endif
@@ -200,13 +203,16 @@ test_dist_grid_pair_parallel.log: test_def_points.log
 test_dummy_coupling.log: test_dist_grid_pair_parallel.log
 test_dummy_coupling2_c.log: test_dummy_coupling.log
 test_dummy_coupling3.log: test_dummy_coupling2_c.log
-test_dummy_coupling4_c.log: test_dummy_coupling3.log
+test_dummy_coupling3_c.log: test_dummy_coupling3.log
+test_dummy_coupling4_c.log: test_dummy_coupling3_c.log
 test_dummy_coupling5.log: test_dummy_coupling4_c.log
 test_dummy_coupling6.log: test_dummy_coupling5.log
-test_init_comm_final.log: test_dummy_coupling6.log
-test_init_group.log: test_init_comm_final.log
-test_init_final.log: test_init_group.log
-test_instance_parallel1.log: test_init_final.log
+test_dummy_coupling6_c.log: test_dummy_coupling6.log
+test_init_comm_final.log: test_dummy_coupling6_c.log
+test_init_final.log: test_init_comm_final.log
+test_init_group.log: test_init_final.log
+test_init_group_c.log: test_init_group.log
+test_instance_parallel1.log: test_init_group_c.log
 test_instance_parallel2.log: test_instance_parallel1.log
 test_instance_parallel3.log: test_instance_parallel2.log
 test_instance_parallel4.log: test_instance_parallel3.log
