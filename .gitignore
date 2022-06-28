@@ -73,3 +73,6 @@ Makefile
 
 # Dist stage files
 /yac-*.tar.gz
+
+/python/yac.c
+/python/yac.egg-info
