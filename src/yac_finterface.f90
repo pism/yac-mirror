@@ -3723,6 +3723,105 @@ end subroutine yac_fget_coupling_timestep_name_instance
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fget_collection_size_id ( field_id, collection_size )
+
+   use mo_yac_finterface, dummy => yac_fget_collection_size_id
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_collection_size_id ( field_id, collection_size ) &
+    &      bind ( c, name='yac_cget_collection_size_id' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int )        :: collection_size
+
+     end subroutine yac_cget_collection_size_id
+
+   end interface
+
+   integer, intent (in)  :: field_id        !< [IN]  field identifier
+   integer, intent (out) :: collection_size !< [OUT] collection size
+
+   call yac_cget_collection_size_id ( field_id, collection_size )
+
+end subroutine yac_fget_collection_size_id
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_collection_size_name ( field_name, collection_size )
+
+   use mo_yac_finterface, dummy => yac_fget_collection_size_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_collection_size_name ( field_name, collection_size ) &
+    &      bind ( c, name='yac_cget_collection_size_name' )
+
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+       character ( kind=c_char), dimension(*) :: field_name
+       integer ( kind=c_int)                  :: collection_size
+
+     end subroutine yac_cget_collection_size_name
+
+   end interface
+
+   character (len=*), intent (in) :: field_name      !< [IN] field name
+   integer, intent (out)          :: collection_size !< [OUT] collection size
+
+   call yac_check_strlength ( field_name )
+
+   call yac_cget_collection_size_name ( TRIM(field_name) // c_null_char, &
+                                        collection_size )
+
+end subroutine yac_fget_collection_size_name
+
+subroutine yac_fget_collection_size_name_instance ( yac_instance_id, &
+                                                    field_name,      &
+                                                    collection_size )
+
+   use mo_yac_finterface, dummy => yac_fget_collection_size_name_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_collection_size_name_instance ( yac_instance_id,  &
+                                                         field_name,       &
+                                                         collection_size ) &
+       bind ( c, name='yac_cget_collection_size_name_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+       integer ( kind=c_int ), value          :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: field_name
+       integer ( kind=c_int )                 :: collection_size
+
+     end subroutine yac_cget_collection_size_name_instance
+
+   end interface
+
+   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
+   character (len=*), intent (in) :: field_name      !< [IN]  field name
+   integer, intent (out)          :: collection_size !< [OUT] collection size
+
+   call yac_cget_collection_size_name_instance ( &
+      yac_instance_id,                           &
+      TRIM(field_name) // c_null_char,           &
+      collection_size )
+
+end subroutine yac_fget_collection_size_name_instance
+
+! ---------------------------------------------------------------------
+
 function yac_fget_start_datetime () result (start_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer

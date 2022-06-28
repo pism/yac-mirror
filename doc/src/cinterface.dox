@@ -77,6 +77,9 @@ Query routines
 - \ref yac_cget_coupling_timestep_id
 - \ref yac_cget_coupling_timestep_name
 - \ref yac_cget_coupling_timestep_name_instance
+- \ref yac_cget_collection_size_id
+- \ref yac_cget_collection_size_name
+- \ref yac_cget_collection_size_name_instance
 - \ref yac_cget_model_timestep_id
 - \ref yac_cget_model_timestep_name
 - \ref yac_cget_model_timestep_name_instance

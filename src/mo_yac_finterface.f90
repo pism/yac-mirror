@@ -1579,6 +1579,40 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_collection_size
+
+     subroutine yac_fget_collection_size_id ( field_id, collection_size )
+
+       integer, intent (in)  :: field_id        !< [IN]  field identifier
+       integer, intent (out) :: collection_size !< [OUT] collection size
+
+     end subroutine yac_fget_collection_size_id
+
+     ! ..................................................................
+
+     subroutine yac_fget_collection_size_name ( field_name, collection_size )
+
+       character(len=*), intent (in) :: field_name      !< [IN] field name
+       integer, intent (out)         :: collection_size !< [OUT] collection size
+
+     end subroutine yac_fget_collection_size_name
+
+     ! ..................................................................
+
+     subroutine yac_fget_collection_size_name_instance ( yac_instance_id, &
+                                                         field_name,      &
+                                                         collection_size )
+
+       integer, intent(in)           :: yac_instance_id !< [IN]  YAC instance identifier
+       character(len=*), intent (in) :: field_name      !< [IN] field name
+       integer, intent (out)         :: collection_size !< [OUT] collection size
+
+     end subroutine yac_fget_collection_size_name_instance
+
+  end interface yac_fget_collection_size
+
+  ! ---------------------------------------------------------------------
+
   interface yac_redirstdout
 
      subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )

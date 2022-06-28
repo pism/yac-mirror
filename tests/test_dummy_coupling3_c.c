@@ -374,6 +374,7 @@ int main (void) {
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
 
       char timestep_string[132];
+      int collection_size;
       char field_name[64];
       sprintf(field_name, "%s_out", local_comp_names[comp_idx]);
       yac_cget_model_timestep_id(
@@ -384,6 +385,10 @@ int main (void) {
         default_out_field_ids[comp_idx], timestep_string);
       if (strcmp(timestep_string, "PT01.000S"))
         PUT_ERR("error in yac_cget_coupling_timestep_id");
+      yac_cget_collection_size_id(
+        default_out_field_ids[comp_idx], &collection_size);
+      if (collection_size != 1)
+        PUT_ERR("error in yac_cget_collection_size_id");
     }
 
     double * out_field_data[2];
@@ -616,12 +621,16 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   yac_intra_info.in_field_id = field_ids[1];
 
   char timestep_string[132];
+  int collection_size;
   yac_cget_model_timestep_id(field_ids[0], timestep_string);
   if (strcmp(timestep_string, "PT01.000S"))
     PUT_ERR("error in yac_cget_model_timestep_id");
   yac_cget_coupling_timestep_id(field_ids[0], timestep_string);
   if (strcmp(timestep_string, "PT01.000S"))
     PUT_ERR("error in yac_cget_coupling_timestep_id");
+  yac_cget_collection_size_id(field_ids[0], &collection_size);
+  if (collection_size != 1)
+    PUT_ERR("error in yac_cget_collection_size_id");
   if (regional_point_id == -1) {
     yac_cget_model_timestep_name_instance(
       yac_id, "base_to_regional", timestep_string);
@@ -631,6 +640,10 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
       yac_id, "base_to_regional", timestep_string);
     if (strcmp(timestep_string, "PT01.000S"))
       PUT_ERR("error in yac_cget_coupling_timestep_name_instance");
+    yac_cget_collection_size_name_instance(
+      yac_id, "base_to_regional", &collection_size);
+    if (collection_size != 1)
+      PUT_ERR("error in yac_cget_collection_size_name_instance");
   }
 
   return yac_intra_info;

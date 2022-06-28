@@ -1117,6 +1117,43 @@ void yac_cget_coupling_timestep_name_instance ( int yac_instance_id,
 void yac_cget_coupling_timestep_id ( const int field_id,
                                      char *timestep_string );
 
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get collection size for a given field name of the default
+ *  YAC instance
+
+     @param[in] field_name      field name as set in yac_cdef_field
+     @param[in] collection_size collection size
+
+*/
+
+void yac_cget_collection_size_name ( const char * field_name,
+                                     int * collection_size );
+
+/** query routine to get collection size for a given field name
+
+     @param[in] yac_instance_id id of the YAC instance
+     @param[in] field_name      field name as set in yac_cdef_field
+     @param[in] collection_size collection size
+
+*/
+
+void yac_cget_collection_size_name_instance ( int yac_instance_id,
+                                              const char * field_name,
+                                              int * collection_size );
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get collection size for a given field id
+
+     @param[in] field_id        field ID (as representative for a field name)
+     @param[in] collection_size collection size
+
+*/
+
+void yac_cget_collection_size_id ( const int field_id,
+                                   int * collection_size );
+
 /* -------------------------------------------------------------------------------- */
 
 /** query routine to get model time step for a given field name of the default

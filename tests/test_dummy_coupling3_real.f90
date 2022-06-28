@@ -123,23 +123,24 @@ PROGRAM main
 
   USE mo_dummy_coupling3_real
 
-  USE mo_yac_finterface, ONLY : yac_fdef_comps,          &
-                                yac_fdef_grid,           &
-                                yac_fdef_points,         &
-                                yac_fset_mask,           &
-                                yac_fget_localcomm,      &
-                                yac_fset_global_index,   &
-                                yac_fset_core_mask,      &
-                                yac_fset_global_index,   &
-                                yac_fexchange,           &
-                                yac_fget,                &
-                                yac_fput,                &
-                                yac_fget_start_datetime, &
-                                yac_fget_end_datetime,   &
-                                YAC_LOCATION_CELL,       &
-                                YAC_LOCATION_CORNER,     &
-                                yac_fget_model_timestep, &
-                                yac_fget_coupling_timestep
+  USE mo_yac_finterface, ONLY : yac_fdef_comps,             &
+                                yac_fdef_grid,              &
+                                yac_fdef_points,            &
+                                yac_fset_mask,              &
+                                yac_fget_localcomm,         &
+                                yac_fset_global_index,      &
+                                yac_fset_core_mask,         &
+                                yac_fset_global_index,      &
+                                yac_fexchange,              &
+                                yac_fget,                   &
+                                yac_fput,                   &
+                                yac_fget_start_datetime,    &
+                                yac_fget_end_datetime,      &
+                                YAC_LOCATION_CELL,          &
+                                YAC_LOCATION_CORNER,        &
+                                yac_fget_model_timestep,    &
+                                yac_fget_coupling_timestep, &
+                                yac_fget_collection_size
 
   USE yaxt
 
@@ -147,6 +148,7 @@ PROGRAM main
   CHARACTER (LEN=6)               :: local_comp_names(2)
   CHARACTER (LEN=128)             :: comp_pair_names(2)
   CHARACTER (LEN=128)             :: timestep_string
+  INTEGER                         :: collection_size
 
   INTEGER                         :: i, j, jj, k, t
   INTEGER                         :: ierror
@@ -463,6 +465,9 @@ PROGRAM main
       CALL yac_fget_coupling_timestep( &
         default_out_field_ids(comp_idx), timestep_string);
       CALL test(TRIM(timestep_string) == "PT01.000S")
+      CALL yac_fget_collection_size( &
+        default_out_field_ids(comp_idx), collection_size);
+      CALL test(collection_size == 1)
 
     END DO
 
@@ -724,14 +729,15 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                 base_point_id,     &
                                 regional_point_id ) RESULT ( yac_intra_info )
 
-  USE mo_yac_finterface, ONLY  : yac_finit_comm_instance, &
-                                 yac_fdef_comps_instance, &
-                                 yac_fdef_field,          &
-                                 yac_fget_start_datetime, &
-                                 yac_fget_end_datetime,   &
-                                 yac_fsearch_instance,    &
-                                 yac_fget_model_timestep, &
-                                 yac_fget_coupling_timestep
+  USE mo_yac_finterface, ONLY  : yac_finit_comm_instance,    &
+                                 yac_fdef_comps_instance,    &
+                                 yac_fdef_field,             &
+                                 yac_fget_start_datetime,    &
+                                 yac_fget_end_datetime,      &
+                                 yac_fsearch_instance,       &
+                                 yac_fget_model_timestep,    &
+                                 yac_fget_coupling_timestep, &
+                                 yac_fget_collection_size
 
   USE mo_dummy_coupling3_real, ONLY : intra_comp_yac_info
   USE utest
@@ -749,6 +755,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   CHARACTER (LEN=128) :: xml_file_name
   CHARACTER (LEN=128) :: comp_names(2)
   CHARACTER (LEN=128) :: timestep_string
+  INTEGER             :: collection_size
   INTEGER             :: comp_ids(2)
   INTEGER             :: field_ids(2)
 
@@ -805,11 +812,15 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   CALL test(TRIM(timestep_string) == "PT01.000S")
   CALL yac_fget_coupling_timestep(field_ids(1), timestep_string);
   CALL test(TRIM(timestep_string) == "PT01.000S")
+  CALL yac_fget_collection_size(field_ids(1), collection_size);
+  CALL test(collection_size == 1)
   IF (regional_point_id == -1) THEN
     CALL yac_fget_model_timestep(yac_id, "base_to_regional", timestep_string);
     CALL test(TRIM(timestep_string) == "PT01.000S")
     CALL yac_fget_coupling_timestep(yac_id, "base_to_regional", timestep_string);
     CALL test(TRIM(timestep_string) == "PT01.000S")
+    CALL yac_fget_collection_size(yac_id, "base_to_regional", collection_size);
+    CALL test(collection_size == 1)
   END IF
 
 END FUNCTION setup_intra_comp_yac

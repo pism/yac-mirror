@@ -71,7 +71,7 @@ const char * fieldName[] = { "TAUX",    // bundled field containing two componen
 char * xml_filename = "coupling_test.xml";
 char * xsd_filename = "coupling.xsd";
 
-const int no_of_fields = 10;
+enum {no_of_fields = 10};
 
 const int nbr_cells = NBR_CELLS;
 const int nbr_vertices = NBR_VERTICES;
@@ -272,6 +272,15 @@ static void dummy_atmosphere () {
     if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
     yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
     if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
+
+    int collection_size;
+    int const ref_collection_size[no_of_fields] = {2,2,3,1,4,4,1,1,1,5};
+    yac_cget_collection_size_id( field_id[i], &collection_size );
+    if (collection_size != ref_collection_size[i])
+      PUT_ERR ( "wrong collection size\n");
+    yac_cget_collection_size_name ( fieldName[i], &collection_size );
+    if (collection_size != ref_collection_size[i])
+      PUT_ERR ( "wrong collection size\n");
 
     int id;
     yac_cget_field_id_from_name(fieldName[i], &id);

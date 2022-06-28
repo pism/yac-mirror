@@ -1744,6 +1744,37 @@ void yac_cget_coupling_timestep_id ( int field_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cget_collection_size_name_instance ( int yac_instance_id,
+                                              const char * field_name,
+                                              int *collection_size ) {
+
+  int field_id;
+  yac_cget_field_id_from_name_instance(
+    yac_instance_id, field_name, &field_id);
+  yac_cget_collection_size_id(field_id, collection_size);
+}
+
+void yac_cget_collection_size_name ( const char * field_name,
+                                     int *collection_size ) {
+
+  check_default_instance_id("yac_cget_collection_size_name");
+  yac_cget_collection_size_name_instance(
+    default_instance_id, field_name, collection_size);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_collection_size_id ( int field_id,
+                                   int *collection_size ) {
+
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  *collection_size = (int)yac_get_coupling_field_collection_size(field);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cget_model_timestep_name_instance ( int yac_instance_id,
                                              const char * field_name,
                                              char *timestep_string ) {

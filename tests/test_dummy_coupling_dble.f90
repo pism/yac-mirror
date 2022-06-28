@@ -64,6 +64,8 @@ MODULE mo_dummy_coupling_dble
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
   CHARACTER(LEN=max_char_length) :: timestep_string
+  INTEGER                        :: collection_size
+  INTEGER                        :: ref_collection_size(no_of_fields)
 
   INTEGER :: info
   INTEGER :: comp_id
@@ -158,6 +160,7 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
        &                       yac_fget_field_ids, yac_fget_model_timestep, &
        &                       yac_fget_coupling_timestep,                  &
+       &                       yac_fget_collection_size,                    &
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name, YAC_LOCATION_CELL
@@ -272,16 +275,27 @@ SUBROUTINE dummy_atmosphere ( )
 
   DEALLOCATE (cell_mask)
 
-  field_name(1) =  "TAUX"   ! bundled field containing two components
-  field_name(2) =  "TAUY"   ! bundled field containing two components
-  field_name(3) =  "SFWFLX" ! bundled field containing three components
-  field_name(4) =  "SFTEMP"
-  field_name(5) =  "THFLX"  ! bundled field containing four components
-  field_name(6) =  "ICEATM" ! bundled field containing four components
-  field_name(7) =  "SST"
-  field_name(8) =  "OCEANU"
-  field_name(9) =  "OCEANV"
+  field_name( 1) = "TAUX"   ! bundled field containing two components
+  field_name( 2) = "TAUY"   ! bundled field containing two components
+  field_name( 3) = "SFWFLX" ! bundled field containing three components
+  field_name( 4) = "SFTEMP"
+  field_name( 5) = "THFLX"  ! bundled field containing four components
+  field_name( 6) = "ICEATM" ! bundled field containing four components
+  field_name( 7) = "SST"
+  field_name( 8) = "OCEANU"
+  field_name( 9) = "OCEANV"
   field_name(10) = "ICEOCE" ! bundled field containing four components
+
+  ref_collection_size( 1) = 2
+  ref_collection_size( 2) = 2
+  ref_collection_size( 3) = 3
+  ref_collection_size( 4) = 1
+  ref_collection_size( 5) = 4
+  ref_collection_size( 6) = 4
+  ref_collection_size( 7) = 1
+  ref_collection_size( 8) = 1
+  ref_collection_size( 9) = 1
+  ref_collection_size(10) = 5
 
   ALLOCATE(field_id(no_of_fields))
 
@@ -346,6 +360,22 @@ SUBROUTINE dummy_atmosphere ( )
     CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
     IF ( TRIM(timestep_string) .NE. "PT01H" ) THEN
        WRITE ( 6 , * ) "Wrong coupling step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+       CALL test (.FALSE. )
+    ENDIF
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_collection_size ( field_id(i), collection_size )
+    IF ( collection_size .NE. ref_collection_size(i) ) THEN
+       WRITE ( 6 , * ) "Wrong collection size ", TRIM(field_name(i)), " ", collection_size
+       CALL test (.FALSE. )
+    ENDIF
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_collection_size ( field_name(i), collection_size )
+    IF ( collection_size .NE. ref_collection_size(i) ) THEN
+       WRITE ( 6 , * ) "Wrong collection size ", TRIM(field_name(i)), " ", collection_size
        CALL test (.FALSE. )
     ENDIF
   ENDDO
