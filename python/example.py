@@ -36,8 +36,7 @@ if rank == 0:
     print(f"Putting {field.name}...")
     field.put(buf.reshape((1,-1)))
 else:
-    buf = np.zeros((1,len(x)*len(y)))
     print(f"Getting {field.name}...")
-    field.get(buf)
+    buf, info = field.get()
     plt.imshow(buf.reshape((len(y),len(x))))
     plt.show()

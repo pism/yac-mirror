@@ -78,6 +78,8 @@ cdef extern from "yac_interface.h":
   void yac_cget_model_timestep_id ( int field_id, char *timestep_string )
   size_t yac_get_grid_size ( int location, int grid_id )
   size_t yac_get_points_size ( int points_id  )
+  void yac_cget_collection_size_id ( const int field_id,
+                                   int * collection_size )
 
 class Location(Enum):
     CELL = _CELL
@@ -224,8 +226,9 @@ class UnstructuredGrid(Grid):
         return Points(points_id)
 
 class Field:
-    def __init__(self, field_id):
+    def __init__(self, field_id, size=None):
         self.field_id = field_id
+        self._size = size
 
     @classmethod
     def create(cls, field_name : str, comp : Component, points):
@@ -233,17 +236,17 @@ class Field:
         if not isinstance(points, Iterable):
             points = [points]
         cdef int[:] point_ids_array = np.array([p.points_id for p in points], dtype=np.intc)
+        size = points[0].size
         yac_cdef_field(field_name.encode(), comp.comp_id,
                        &point_ids_array[0], len(point_ids_array), &field_id)
-        return Field(field_id)
+        return Field(field_id, size)
 
-    ## TODO replace buf here if a function is available to get the number of points from field_id
     def get(self, buf = None):
         cdef int info
         cdef int ierror
         if buf is None:
-            raise RuntimeError("Please pass a buffer with the correct size to get. The automatic buffer allocation with the None keyword will be supported in future versions.")
-        buf = np.ascontiguousarray(buf, dtype=np.double)
+            buf = np.empty((self.collection_size, self.size), dtype=np.double)
+        buf = np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=np.double)
         cdef double[:,::1] buf_view = buf
         yac_cget_(self.field_id, buf_view.shape[0], &buf_view[0,0], &info, &ierror)
         if ierror != 0:
@@ -253,8 +256,8 @@ class Field:
     def put(self, buf):
         cdef int info
         cdef int ierror
-        cdef double[:,::1] buf_view = np.ascontiguousarray(buf, dtype=np.double)
-        yac_cput_(self.field_id, buf.shape[0], &buf_view[0,0], &info, &ierror)
+        cdef double[:,:,::1] buf_view = np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=np.double)
+        yac_cput_(self.field_id, buf_view.shape[1], &buf_view[0,0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         return info
@@ -282,6 +285,16 @@ class Field:
         cdef char[32] buf
         yac_cget_model_timestep_id ( self.field_id, &buf[0] )
         return parse_duration(bytes.decode(buf))
+
+    @property
+    def collection_size(self):
+        cdef int collection_size
+        yac_cget_collection_size_id(self.field_id, &collection_size)
+        return collection_size
+
+    @property
+    def size(self):
+        return self._size
         
 
 def version():
