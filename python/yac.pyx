@@ -154,8 +154,8 @@ class Grid:
         self.grid_id = grid_id
 
     def set_global_index(self, global_index, location : Location):
-        if(type(global_index) is not np.array or global_index.dtype is not np.int32):
-            global_index = np.array(global_index, dtype=np.int32)
+        if(type(global_index) is not np.array or global_index.dtype is not np.intc):
+            global_index = np.array(global_index, dtype=np.intc)
         cdef int[:] global_index_view = global_index
         yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
 
@@ -232,7 +232,7 @@ class Field:
         cdef int field_id
         if not isinstance(points, Iterable):
             points = [points]
-        cdef int[:] point_ids_array = np.array([p.points_id for p in points], dtype=np.int32)
+        cdef int[:] point_ids_array = np.array([p.points_id for p in points], dtype=np.intc)
         yac_cdef_field(field_name.encode(), comp.comp_id,
                        &point_ids_array[0], len(point_ids_array), &field_id)
         return Field(field_id)
