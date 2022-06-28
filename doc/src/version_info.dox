@@ -1,6 +1,17 @@
 /**
  * \page version_info Condensed release information
 
+\section version_251 Version 2.5.1
+
+- adds new query routine for fields
+  (\ref yac_cget_collection_size_id,
+   \ref yac_cget_collection_size_name,
+   \ref yac_cget_collection_size_name_instance)
+- adds optional maximum search distance to interpolation method 
+  \ref interp_method_spmap
+- adds support for regular gaussian grids to weights2vtk tool
+- some bug fixes
+
 \section version_250 Version 2.5.0
 
 - adds new YAC initialisation interface that allows an early splitting of
@@ -27,7 +38,7 @@
 - multiple source fields per target field are now supported in YAC2
 - rework of intersection computation and clipping for better and more
   consistent results
-- new query routines field:
+- new query routines for fields
   (\ref yac_cget_field_id_from_field_and_grid_name,
    \ref yac_cget_field_id_from_field_and_grid_name_instance,
    \ref yac_cget_role_of_field_by_field_and_grid_name, and
