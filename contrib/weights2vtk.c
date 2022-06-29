@@ -740,6 +740,8 @@ static double * generate_vertices(double start, double end, size_t count) {
   for (size_t i = 0; i < count; ++i)
     vertices[i] = start + d * (double)i;
   vertices[count - 1] = end;
+
+  return vertices;
 }
 
 static struct basic_grid_data generate_gauss_grid(
