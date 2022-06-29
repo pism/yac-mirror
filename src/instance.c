@@ -996,7 +996,13 @@ void yac_instance_delete(struct yac_instance * instance) {
 
 MPI_Comm yac_instance_get_group_comm(struct yac_instance * instance) {
 
-  return instance->group_comm;
+  if (instance->group_comm == MPI_COMM_NULL) return MPI_COMM_NULL;
+
+  MPI_Comm group_comm;
+
+  yac_mpi_call(
+    MPI_Comm_dup(instance->group_comm, &group_comm), instance->group_comm);
+  return group_comm;
 }
 
 struct yac_couple_config * yac_instance_get_couple_config(
