@@ -51,8 +51,16 @@
 
 int main (int argc, char* argv[]) {
 
-  char const * weights2vtk_exec_prefix = dirname(argv[0]);
+  // create copy of argv[0]
+  char * argv0 = xmalloc(strlen(argv[0]) + 1);
+  strcpy(argv0, argv[0]);
+
   char const * weights2vtk_exec_suffix = "/../contrib/weights2vtk.x";
+  char * weights2vtk_exec = xmalloc(
+    strlen(argv0) + strlen(weights2vtk_exec_suffix) + 1);
+  strcpy(weights2vtk_exec, dirname(argv0));
+  strcat(weights2vtk_exec, weights2vtk_exec_suffix);
+  free(argv0);
 
   char const * src_grid_name = "test_weights2vtk_src_grid_name";
   char const * tgt_grid_name = "test_weights2vtk_tgt_grid_name";
@@ -88,9 +96,8 @@ int main (int argc, char* argv[]) {
     {
       char cmd[1024];
       sprintf(
-        cmd, "%s%s -S C -T C -s 20 -t 15 -w %s -o %s",
-        weights2vtk_exec_prefix, weights2vtk_exec_suffix,
-        weight_file_name, vtk_file_name);
+        cmd, "%s -S C -T C -s 20 -t 15 -w %s -o %s",
+        weights2vtk_exec, weight_file_name, vtk_file_name);
       if (system(cmd)) PUT_ERR("failed to execute");
       unlink(weight_file_name);
       unlink(vtk_file_name);
@@ -125,9 +132,8 @@ int main (int argc, char* argv[]) {
     {
       char cmd[1024];
       sprintf(
-        cmd, "%s%s -S m -T i -s GR30_lsm.nc -t icon_grid_R02B02.nc -w %s -o %s",
-        weights2vtk_exec_prefix, weights2vtk_exec_suffix,
-        weight_file_name, vtk_file_name);
+        cmd, "%s -S m -T i -s GR30_lsm.nc -t icon_grid_R02B02.nc -w %s -o %s",
+        weights2vtk_exec, weight_file_name, vtk_file_name);
       if (system(cmd)) PUT_ERR("failed to execute");
       unlink(weight_file_name);
       unlink(vtk_file_name);
@@ -162,9 +168,8 @@ int main (int argc, char* argv[]) {
     {
       char cmd[1024];
       sprintf(
-        cmd, "%s%s -S c -T c -s 5 -t 5 -w %s -o %s",
-        weights2vtk_exec_prefix, weights2vtk_exec_suffix,
-        weight_file_name, vtk_file_name);
+        cmd, "%s -S c -T c -s 5 -t 5 -w %s -o %s",
+        weights2vtk_exec, weight_file_name, vtk_file_name);
       if (system(cmd)) PUT_ERR("failed to execute");
       unlink(weight_file_name);
       unlink(vtk_file_name);
@@ -201,14 +206,15 @@ int main (int argc, char* argv[]) {
     {
       char cmd[1024];
       sprintf(
-        cmd, "%s%s -S g -T g -s -2.75,-1.25,1.25,2.75,4,4 -t -1.25,-2.75,2.75,1.25,4,4 -w %s -o %s",
-        weights2vtk_exec_prefix, weights2vtk_exec_suffix,
-        weight_file_name, vtk_file_name);
+        cmd, "%s -S g -T g -s -2.75,-1.25,1.25,2.75,4,4 -t -1.25,-2.75,2.75,1.25,4,4 -w %s -o %s",
+        weights2vtk_exec, weight_file_name, vtk_file_name);
       if (system(cmd)) PUT_ERR("failed to execute");
       unlink(weight_file_name);
       unlink(vtk_file_name);
     }
   }
+
+  free(weights2vtk_exec);
 
   return TEST_EXIT_CODE;
 }
