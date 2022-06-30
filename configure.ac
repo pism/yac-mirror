@@ -849,6 +849,7 @@ AC_CONFIG_FILES([
         src/Makefile
         src/pkgconfig/yac.pc
         tests/Makefile
+	python/setup.py
 ])
 
 AC_CONFIG_LINKS([
@@ -859,6 +860,7 @@ AC_CONFIG_LINKS([
         tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc
         tests/icon_grid_R02B02.nc:grids/icon_grid_R02B02.nc
         tests/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
+	python/yac.pyx:python/yac.pyx
 ])
 
 AC_OUTPUT
