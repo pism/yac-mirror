@@ -20,7 +20,8 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
 - @ref version_info
 - @ref overview "User Interface"
   - @ref cinterface 
-  - @ref finterface 
+  - @ref finterface
+  - @ref pythonbindings
 - <b>Configuration</b>
   - @ref configuration
   - @ref gui_doc

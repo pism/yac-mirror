@@ -23,6 +23,7 @@ the ISO-C standard.</p>
 
 A detailed description of the Fortran and C interfaces can be found
 \subpage finterface "here" and \subpage cinterface "here" respectively.
+The python bindings are documented \subpage pythonbindings "here".
 
 The GUI comes with its own documentation available in the local distribution or
 repository under gui/doc/index.html.

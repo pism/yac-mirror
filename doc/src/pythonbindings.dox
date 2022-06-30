@@ -1,0 +1,24 @@
+/**
+ * \page pythonbindings The Python bindings (yac.pyx)
+   \tableofcontents
+
+For a module reference see @ref yac.
+
+This package provides python bindings for the YAC coupler.
+They are generated using cython and can be installed by executing
+```
+pip install .
+```
+in the python subdirectory of the build folder.
+
+The bindings are designed to build a thin layer between python and
+yac. I.e. methods are directly forwarded to the corresponding yac
+functions with a few exceptions: 
+
+- For all data structured, for that yac returns an id we created a
+class that holds this id and provides member functions that use this id.
+- Whenever a c-pointer to memory is expected by the yac function the argument of the python function is converted to a contiguous numpy array using `ascontiguousarray` (involving a copy if it is not already contiguous) and converted to a cython memory view to extract the size and pointer.
+- For convinience, iso8601 strings are converted into python `datetime.datetime` and `datetime.duration`objects and vice-versa.
+- MPI communicators are coneverted into `mpi4py.MPI.Comm` and vice-versa.
+
+ */

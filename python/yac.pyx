@@ -80,29 +80,53 @@ cdef extern from "yac_interface.h":
   size_t yac_get_points_size ( int points_id  )
   void yac_cget_collection_size_id ( const int field_id,
                                    int * collection_size )
-
 class Location(Enum):
+    """
+    Location for points
+
+    Refers to @ref YAC_LOCATION_CELL, @ref YAC_LOCATION_CORNER and @ref YAC_LOCATION_EDGE
+    """
     CELL = _CELL
     CORNER = _CORNER
     EDGE = _EDGE
 
 class Role(Enum):
+    """
+    Role for fields in a coupling
+    """
     NOTHING = 0
     SOURCE = 1
     TARGET = 2
 
 class YAC:
+    """
+    Initializies a YAC instance and provides further functionality
+
+    The destructor finalizes the YAC instance by calling yac_cfinalize_instance
+    """
     def __init__(self, xml_filename : str, schema_filename : str):
+        """
+        see @ref yac_cinit_instance
+        """
         cdef int instance_id
         yac_cinit_instance(xml_filename.encode(), schema_filename.encode(), &instance_id)
         self.instance_id = instance_id
 
     def def_comp(self, comp_name : str):
+        """
+        see @ref yac_cdef_comp_instance
+        """
         cdef int comp_id
         yac_cdef_comp_instance(self.instance_id, comp_name.encode(), &comp_id)
         return Component(comp_id)
 
     def def_datetime(self, start_datetime, end_datetime):
+        """
+        see @ref yac_cdef_datetime_instance
+
+        The parameters can be given either as a string in iso8601
+        format or as datetime objects
+        """
         if(type(start_datetime) is datetime.datetime):
             start_datetime = start_datetime.isoformat()
         if(type(end_datetime) is datetime.datetime):
@@ -113,29 +137,47 @@ class YAC:
 
     @property
     def start_datetime(self):
+        """
+        @see yac_cget_start_datetime_instance (`datetime.datetime`, read-only).
+        """
         start = yac_cget_start_datetime_instance(self.instance_id)
         return parse_datetime(bytes.decode(start))
 
     @property
     def end_datetime(self):
+        """
+        @see yac_cget_end_datetime_instance (`datetime.datetime`, read-only).
+        """
         end = yac_cget_end_datetime_instance(self.instance_id)
         return parse_datetime(bytes.decode(end))
 
     def search(self):
+        """
+        @see yac_csearch_instance (`datetime.datetime`, read-only).
+        """
         cdef int ierror
         yac_csearch_instance(self.instance_id, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_csearch returned error number " + ierror)
 
     def __del__(self):
+        """
+        @see yac_cfinalize_instance
+        """
         yac_cfinalize_instance(self.instance_id)
 
 class Component:
+    """
+    Stores the component_id and provides further functionality
+    """
     def __init__(self, comp_id):
         self.comp_id = comp_id
 
     @property
     def localcomm(self):
+        """
+        see @ref yac_cget_localcomm (`MPI.Comm`, read-only)
+        """
         cdef libmpi.MPI_Comm comm
         yac_cget_localcomm(&comm, self.comp_id)
         # convert to mpi4py communicator
@@ -144,6 +186,9 @@ class Component:
         return pycomm
 
 def get_pair_rootcomm(comp_name1 : str, comp_name2 : str):
+    """
+    see @ref yac_cget_pair_rootcomm
+    """
     cdef libmpi.MPI_Comm comm
     yac_cget_pair_rootcomm(&comm, comp_name1.encode(), comp_name2.encode())
     # convert to mpi4py communicator
@@ -152,10 +197,18 @@ def get_pair_rootcomm(comp_name1 : str, comp_name2 : str):
     return pycomm
 
 class Grid:
+    """
+    Stores the grid_id and provides further functionality
+
+    Base class for Reg2dGrid and UnstructuredGrid
+    """
     def __init__(self, grid_id):
         self.grid_id = grid_id
 
     def set_global_index(self, global_index, location : Location):
+        """
+        see @ref yac_cset_global_index
+        """
         if(type(global_index) is not np.array or global_index.dtype is not np.intc):
             global_index = np.array(global_index, dtype=np.intc)
         cdef int[:] global_index_view = global_index
@@ -163,27 +216,48 @@ class Grid:
 
     @property
     def nbr_cells(self):
+        """
+        see @ref yac_get_grid_size (`int`, read-only)
+        """
         return yac_get_grid_size ( Location.CELL.value, self.grid_id )
 
     @property
     def nbr_corners(self):
+        """
+        see @ref yac_get_grid_size (`int`, read-only)
+        """
         return yac_get_grid_size ( Location.CORNER.value, self.grid_id )
 
     @property
     def nbr_edges(self):
+        """
+        see @ref yac_get_grid_size (`int`, read-only)
+        """
         return yac_get_grid_size ( Location.EDGE.value, self.grid_id )
 
 class Points:
+    """
+    Stores the points_id and provides further functionality
+    """
     def __init__(self, points_id):
         self.points_id = points_id
 
     @property
     def size(self):
+        """
+        see @ref yac_get_points_size (`int`, read-only)
+        """
         return yac_get_points_size ( self.points_id )
 
 class Reg2dGrid(Grid):
+    """
+    A stuctured 2d Grid
+    """
     def __init__(self, grid_name : str, x_vertices, y_vertices,
                  cyclic = [False, False]):
+        """
+        see @ref yac_cdef_grid_reg2d
+        """
         cdef int grid_id
         cdef double[::1] x = np.ascontiguousarray(x_vertices, dtype=np.double)
         cdef double[::1] y = np.ascontiguousarray(y_vertices, dtype=np.double)
@@ -194,6 +268,9 @@ class Reg2dGrid(Grid):
 
     def def_points(self, location : Location,
                    x_vertices, y_vertices):
+        """
+        see @ref yac_cdef_points_reg2d
+        """
         cdef int points_id
         cdef double[::1] x = np.ascontiguousarray(x_vertices, dtype=np.double)
         cdef double[::1] y = np.ascontiguousarray(y_vertices, dtype=np.double)
@@ -202,8 +279,14 @@ class Reg2dGrid(Grid):
         return Points(points_id)
 
 class UnstructuredGrid(Grid):
+    """
+    An unstuctured 2d Grid
+    """
     def __init__(self, grid_name : str, num_vertices_per_cell,
                  x_vertices, y_vertices, cell_to_vertex):
+        """
+        see @ref yac_cdef_grid_unstruct
+        """
         cdef int grid_id
         cdef int[::1] num_vertices_per_cell_view = np.ascontiguousarray(num_vertices_per_cell, dtype=np.intc)
         cdef double[::1] x_vertices_view = np.ascontiguousarray(x_vertices, dtype=np.double)
@@ -218,6 +301,9 @@ class UnstructuredGrid(Grid):
 
     def def_points(self, location : Location,
                    x_points, y_points):
+        """
+        see @ref yac_cdef_points_unstruct
+        """
         cdef int points_id
         cdef double[::1] x_points_view = np.ascontiguousarray(x_points, dtype=np.double)
         cdef double[::1] y_points_view = np.ascontiguousarray(y_points, dtype=np.double)
@@ -226,12 +312,18 @@ class UnstructuredGrid(Grid):
         return Points(points_id)
 
 class Field:
+    """
+    Stored the field_id
+    """
     def __init__(self, field_id, size=None):
         self.field_id = field_id
         self._size = size
 
     @classmethod
     def create(cls, field_name : str, comp : Component, points):
+        """
+        see @ref yac_cdef_field
+        """
         cdef int field_id
         if not isinstance(points, Iterable):
             points = [points]
@@ -242,6 +334,11 @@ class Field:
         return Field(field_id, size)
 
     def get(self, buf = None):
+        """
+        see @ref yac_cget_
+
+        @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
+        """
         cdef int info
         cdef int ierror
         if buf is None:
@@ -254,6 +351,9 @@ class Field:
         return buf, info
 
     def put(self, buf):
+        """
+        see @ref yac_cput_
+        """
         cdef int info
         cdef int ierror
         cdef double[:,:,::1] buf_view = np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=np.double)
@@ -264,38 +364,59 @@ class Field:
 
     @property
     def name(self):
+        """
+        see @ref yac_cget_field_name_from_id
+        """
         cdef char[64] buf
         yac_cget_field_name_from_id ( self.field_id, &buf[0] )
         return bytes.decode(buf)
 
     @property
     def role(self):
+        """
+        see @ref yac_cget_role_of_field_by_id
+        """
         cdef int role
         yac_cget_role_of_field_by_id ( self.field_id, &role )
         return Role(role)
 
     @property
     def coupling_timestep(self):
+        """
+        see @ref yac_cget_coupling_timestep_id
+        """
         cdef char[32] buf
         yac_cget_coupling_timestep_id ( self.field_id, &buf[0] )
         return parse_duration(bytes.decode(buf))
 
     @property
     def model_timestep(self):
+        """
+        see @ref yac_cget_model_timestep_id
+        """
         cdef char[32] buf
         yac_cget_model_timestep_id ( self.field_id, &buf[0] )
         return parse_duration(bytes.decode(buf))
 
     @property
     def collection_size(self):
+        """
+        see @ref yac_cget_collection_size_id
+        """
         cdef int collection_size
         yac_cget_collection_size_id(self.field_id, &collection_size)
         return collection_size
 
     @property
     def size(self):
+        """
+        The size of the corresponding points object
+        """
         return self._size
         
 
 def version():
+    """
+    see @ref yac_cget_version
+    """
     return bytes.decode(yac_cget_version())
