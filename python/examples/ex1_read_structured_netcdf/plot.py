@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 from yac import *
 import numpy as np
 from mpi4py import MPI
@@ -20,9 +22,11 @@ field = Field.create("example_field", comp, points)
 yac.search()
 
 buf = np.zeros((1,points.size))
+time = yac.start_datetime
 while True:
     buf, info = field.get(buf)
     plt.imshow(buf.reshape((len(y),len(x)))[::-1,::-1])
-    plt.show()
+    plt.savefig(f"plot_{time}.png")
+    time += field.model_timestep
     if info > 2:
         break

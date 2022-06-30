@@ -7,7 +7,7 @@ import numpy as np
 yac = YAC("coupling.xml", "coupling.xsd")
 comp = yac.def_comp(f"C0")
 
-f = xr.open_dataset("~/data/tsurf.nc")
+f = xr.open_dataset("tsurf.nc")
 deg2rad = np.pi/180
 lon = deg2rad*f["lon"]
 lat = deg2rad*f["lat"]

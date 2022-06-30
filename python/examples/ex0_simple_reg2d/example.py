@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from yac import *
 import numpy as np
 from mpi4py import MPI
@@ -21,7 +22,7 @@ print(f"The grid has {grid.nbr_corners} corners, {grid.nbr_edges} edges and {gri
 points = grid.def_points(Location.CORNER, x, y)
 print(f"The points have size {points.size}")
 
-grid.set_global_index(range(len(x)*len(x)), Location.CORNER)
+grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 
 field = Field.create("example_field", comp, points)
 
@@ -39,4 +40,4 @@ else:
     print(f"Getting {field.name}...")
     buf, info = field.get()
     plt.imshow(buf.reshape((len(y),len(x))))
-    plt.show()
+    plt.savefig("example.png")
