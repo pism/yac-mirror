@@ -146,6 +146,13 @@ check_PROGRAMS +=                        \
         test_redirstdout_c.x             \
         test_restart2.x
 
+if TEST_YAXT_FC
+check_PROGRAMS +=                   \
+        test_dummy_coupling6_dble.x \
+        test_dummy_coupling6_real.x \
+        test_init_group.x
+endif
+
 if TEST_NETCDF
 check_PROGRAMS +=                             \
         test_instance_parallel1.x             \
@@ -174,10 +181,7 @@ check_PROGRAMS +=                             \
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
         test_dummy_coupling3_dble.x \
-        test_dummy_coupling3_real.x \
-        test_dummy_coupling6_dble.x \
-        test_dummy_coupling6_real.x \
-        test_init_group.x
+        test_dummy_coupling3_real.x
 endif
 endif
 endif
