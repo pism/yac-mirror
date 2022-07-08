@@ -32,9 +32,20 @@ dnl Tests for the C compiler:
 dnl   Make sure conftest.dSYM is removed when configured on MacOS with CFLAGS='-g':
 m4_pushdef([_AM_PROG_CC_C_O], m4_bpatsubst(m4_dquote(m4_defn([_AM_PROG_CC_C_O])),
   [rm -f\(.* conftest\*.*\)], [rm -rf\1]))dnl
-AC_PROG_CC_C99
-AS_VAR_IF([ac_cv_prog_cc_c99], [no],
-  [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept C99])])
+AC_PROG_CC
+dnl   Check for ISO C99 support
+dnl   (Autoconf 2.69, 2.70 and 2.71 have different documented ways for this):
+m4_case(m4_version_compare(AC_AUTOCONF_VERSION,[2.70]),
+  [-1],
+  [AC_PROG_CC_C99
+   AS_VAR_IF([ac_cv_prog_cc_c99], [no],
+     [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])],
+  [0],
+  [AS_IF([test "x$ac_cv_prog_cc_c11" = xno && test "x$ac_cv_prog_cc_c99" = xno],
+     [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])],
+  [1],
+  [AS_CASE([$ac_prog_cc_stdc], [c11|c99], [],
+     [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])])dnl
 m4_popdef([AC_PROG_CC_C_O])dnl
 AC_C_RESTRICT
 
@@ -71,13 +82,13 @@ AC_PROG_RANLIB
 AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
 
 AC_ARG_ENABLE([lib-only],
-  [AC_HELP_STRING([--enable-lib-only],
+  [AS_HELP_STRING([--enable-lib-only],
      [omit building examples and utility programs @<:@default=no@:>@])], [],
   [enable_lib_only=no])
 AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
 
 AC_ARG_ENABLE([concurrent-mpi-tests],
-  [AC_HELP_STRING([--enable-concurrent-mpi-tests],
+  [AS_HELP_STRING([--enable-concurrent-mpi-tests],
      [allow for simultaneous runs of MPI tests @<:@default:=no@:>@])], [],
   [enable_concurrent_mpi_tests=no])
 AM_CONDITIONAL([ENABLE_CONCURRENT_MPI_TESTS],
@@ -116,7 +127,7 @@ AC_ARG_WITH([external-lapack],
 [with_external_lapack=auto])
 
 AC_ARG_WITH([external-mtime],
-  [AC_HELP_STRING([--with-external-mtime],
+  [AS_HELP_STRING([--with-external-mtime],
      [use external mtime instead of the bundled one @<:@default=no@:>@])], [],
   [with_external_mtime=no])
 
@@ -380,7 +391,7 @@ AM_CONDITIONAL([TEST_YAXT_FC], [test x"$yac_have_yaxt_fc" = xyes])
 dnl Checks for NetCDF library.
 
 AC_ARG_ENABLE([netcdf],
-  [AC_HELP_STRING([--enable-netcdf],
+  [AS_HELP_STRING([--enable-netcdf],
      [enable NetCDF support @<:@default=auto@:>@])], [],
   [enable_netcdf=auto])
 

@@ -9,6 +9,7 @@
 /config/missing
 /config/test-driver
 /configure
+/configure~
 /src/config.h.in
 /src/config.h.in~
 Makefile.in
