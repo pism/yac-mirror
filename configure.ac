@@ -29,9 +29,13 @@ m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
 AM_MAINTAINER_MODE
 
 dnl Tests for the C compiler:
+dnl   Make sure conftest.dSYM is removed when configured on MacOS with CFLAGS='-g':
+m4_pushdef([_AM_PROG_CC_C_O], m4_bpatsubst(m4_dquote(m4_defn([_AM_PROG_CC_C_O])),
+  [rm -f\(.* conftest\*.*\)], [rm -rf\1]))dnl
 AC_PROG_CC_C99
 AS_VAR_IF([ac_cv_prog_cc_c99], [no],
   [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept C99])])
+m4_popdef([AC_PROG_CC_C_O])dnl
 AC_C_RESTRICT
 
 dnl Tests for the Fortran compiler:
