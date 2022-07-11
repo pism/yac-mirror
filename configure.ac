@@ -32,6 +32,11 @@ dnl Tests for the C compiler:
 dnl   Make sure conftest.dSYM is removed when configured on MacOS with CFLAGS='-g':
 m4_pushdef([_AM_PROG_CC_C_O], m4_bpatsubst(m4_dquote(m4_defn([_AM_PROG_CC_C_O])),
   [rm -f\(.* conftest\*.*\)], [rm -rf\1]))dnl
+dnl   Fix a bug in Autoconf 2.70 (see https://savannah.gnu.org/support/?110396):
+m4_if(m4_version_compare(m4_defn([AC_AUTOCONF_VERSION]), [2.70]), [0],
+  [m4_pushdef([_AC_PROG_CC_C99],
+     m4_bpatsubst(m4_dquote(m4_defn([_AC_PROG_CC_C99])),
+     [\[ac_c_conftest_c89_program\]], [[ac_c_conftest_c99_program]]))])dnl
 AC_PROG_CC
 dnl   Check for ISO C99 support
 dnl   (Autoconf 2.69, 2.70 and 2.71 have different documented ways for this):
@@ -41,7 +46,8 @@ m4_case(m4_version_compare(AC_AUTOCONF_VERSION,[2.70]),
    AS_VAR_IF([ac_cv_prog_cc_c99], [no],
      [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])],
   [0],
-  [AS_IF([test "x$ac_cv_prog_cc_c11" = xno && test "x$ac_cv_prog_cc_c99" = xno],
+  [m4_popdef([_AC_PROG_CC_C99])dnl
+   AS_IF([test "x$ac_cv_prog_cc_c11" = xno && test "x$ac_cv_prog_cc_c99" = xno],
      [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])],
   [1],
   [AS_CASE([$ac_prog_cc_stdc], [c11|c99], [],
