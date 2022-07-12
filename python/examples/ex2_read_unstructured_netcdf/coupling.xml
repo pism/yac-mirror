@@ -37,11 +37,11 @@
 	</grids>
 
 	<dates>
-          <start_date>2008-03-09T16:05:07</start_date>
-          <end_date>2008-03-09T16:05:13</end_date>
+          <start_date>1978-01-02T00:00:00</start_date>
+          <end_date>1978-01-31T12:00:00</end_date>
           <calendar>proleptic-gregorian</calendar>
         </dates>
-        <timestep_unit>second</timestep_unit>
+        <timestep_unit>hour</timestep_unit>
 
 	<couples>
 	  <couple>
@@ -52,9 +52,9 @@
               <source component_ref="1" transient_grid_ref="1" />
               <target                   transient_grid_ref="1" />
               <timestep>
-                <source>1</source>
-                <target>1</target>
-                <coupling_period operation="average">1</coupling_period>
+                <source>12</source>
+                <target>12</target>
+                <coupling_period operation="average">12</coupling_period>
                 <source_timelag>0</source_timelag>
                 <target_timelag>0</target_timelag>
               </timestep>

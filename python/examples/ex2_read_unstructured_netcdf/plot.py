@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 
+### install pyximport to make this file runable without installing the yac module (needed for the tests)
+import pyximport
+pyximport.install(language_level=3)
+
 from yac import *
 import numpy as np
 from mpi4py import MPI
@@ -12,21 +16,25 @@ yac = YAC("coupling.xml", "coupling.xsd")
 
 comp = yac.def_comp(f"C1")
 
-x = np.linspace(0,2*np.pi,100)
-y = np.linspace(-0.5*np.pi,0.5*np.pi,50)
-grid = Reg2dGrid(f"grid1", x, y)
-points = grid.def_points(Location.CORNER, x, y)
+rad2deg = 2*np.pi/180
+HH = (rad2deg*53.56684, rad2deg*9.9765)
+
+grid = UnstructuredGrid(f"grid1", 1, *HH, [0])
+points = grid.def_points(Location.CORNER, *HH)
 
 field = Field.create("example_field", comp, points)
 
 yac.search()
 
-buf = np.zeros((1,points.size))
 time = yac.start_datetime
+data = []
+x = []
 while True:
-    buf, info = field.get(buf)
-    plt.imshow(buf.reshape((len(y),len(x)))[::-1,::-1])
-    plt.savefig(f"plot_{time}.png")
+    d, info = field.get()
+    data.append(d[0])
     time += field.model_timestep
+    x.append(time)
     if info > 2:
         break
+plt.plot(x,data)
+plt.savefig("tsurf_HH.png")

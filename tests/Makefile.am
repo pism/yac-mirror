@@ -94,7 +94,8 @@ test_SCRIPTS_ =                                        \
         test_restart.sh                                \
         test_restart2.sh                               \
         test_version.sh                                \
-        test_weights2vtk.sh
+        test_weights2vtk.sh                            \
+        test_python_examples.sh
 
 xfail_test_SCRIPTS_ =                                  \
         test_mpi_error.sh

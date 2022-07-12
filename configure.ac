@@ -508,6 +508,31 @@ bundled mtime library by re-configuring with the argument dnl
    YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
+dnl Check for python (optional)
+AM_PATH_PYTHON([3.9],, [:])
+dnl We need some additional Python modules for the tests:
+AS_IF([test "$PYTHON" != :],
+  [set 'numpy'                'import numpy' \
+       'mpi4py'               'import mpi4py' \
+       'xarray'               'import xarray' \
+       'matplotlib.pyplot'     'import matplotlib.pyplot'
+   while test $[]@%:@ -gt 1; do
+     AC_MSG_CHECKING([whether Python module '$[]1' is available])
+     acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
+     _AC_DO_VAR([acx_python_try])
+     AS_IF([test $? -eq 0],
+       [AC_MSG_RESULT([yes])],
+       [AC_MSG_RESULT([no])
+       DISABLE_PYTHON_TESTS=1
+       break])
+       shift; shift
+       done
+       ])
+
+AM_CONDITIONAL([TEST_PYTHON], [test "$PYTHON" != : -a "x$DISABLE_PYTHON_TESTS" != x1])
+AM_COND_IF([TEST_PYTHON],,
+           [AC_WARN([Disabling python tests])])
+
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
 dnl There are several options for enabling LAPACK functions:
 dnl   1. Intel MKL LAPACKE interface.
@@ -788,6 +813,7 @@ AC_CONFIG_FILES([
         tests/test_version.sh
         tests/test_weights2vtk.sh
         tests/test_redirstdout.sh
+	tests/test_python_examples.sh
 ],
 [chmod a+x "$ac_file"])
 
@@ -850,6 +876,7 @@ AC_CONFIG_FILES([
         src/pkgconfig/yac.pc
         tests/Makefile
 	python/setup.py
+	python/yac.pyxbld
 ])
 
 AC_CONFIG_LINKS([

@@ -8,8 +8,8 @@ from setuptools.command.build_ext import build_ext
 yac_extension = Extension(
     name="yac",
     sources=["yac.pyx"],
-    libraries=["@YAC_PKGCONF_CLIBS@"],
-    library_dirs=["../src"],
+    libraries="@YAC_PKGCONF_CLIBS@".split(),
+    library_dirs=["../src", "../mtime"],
     include_dirs=["@top_srcdir@/src"],
 )
 
