@@ -108,9 +108,11 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  integer, parameter :: YAC_LOCATION_CELL = 0
-  integer, parameter :: YAC_LOCATION_CORNER = 1
-  integer, parameter :: YAC_LOCATION_EDGE = 2
+  enum, bind(c)
+   enumerator :: YAC_LOCATION_CELL   = 0
+   enumerator :: YAC_LOCATION_CORNER = 1
+   enumerator :: YAC_LOCATION_EDGE   = 2
+  end enum
 
   !----------------------------------------------------------------------
   !>
@@ -119,14 +121,11 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
   enum, bind(c)
-   enumerator :: NONE               = 0
-   enumerator :: COUPLING           = 1
-   enumerator :: RESTART            = 2
-   enumerator :: GET_FOR_RESTART    = 3
-   enumerator :: PUT_FOR_RESTART    = 4
-   enumerator :: GET_FOR_CHECKPOINT = 5
-   enumerator :: PUT_FOR_CHECKPOINT = 6
-   enumerator :: OUT_OF_BOUND       = 7
+   enumerator :: YAC_ACTION_NONE               = 0
+   enumerator :: YAC_ACTION_COUPLING           = 1
+   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 3
+   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 4
+   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 7
   end enum
 
   !----------------------------------------------------------------------

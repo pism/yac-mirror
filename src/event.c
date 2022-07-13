@@ -248,7 +248,7 @@ void yac_event_update ( struct event * event ) {
 
 /* ---------------------------------------------------------------------- */
 
-int yac_event_check ( struct event * event ) {
+enum yac_action_type yac_event_check ( struct event * event ) {
 
   /* Return value action:
      --------------------

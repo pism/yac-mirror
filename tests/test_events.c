@@ -54,8 +54,11 @@ int main (void) {
 
   struct event * events[2];
 
-  int ref_action[2][12] = {{ 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2},
-                           { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2}};
+  enum yac_action_type ref_action[2][12] =
+    {{ NONE, NONE, COUPLING, NONE, NONE, COUPLING,
+       NONE, NONE, COUPLING, NONE, NONE, RESTART},
+     { NONE, COUPLING, NONE, COUPLING, NONE, COUPLING,
+       NONE, COUPLING, NONE, COUPLING, NONE, RESTART}};
 
   calendarType set_calendar = getCalendarType ();
   calendarType my_calendar  = PROLEPTIC_GREGORIAN;
@@ -122,7 +125,7 @@ int main (void) {
 
   for ( int i = 0; i < 12; i++ ) {
      yac_event_update ( events[0] );
-     int curr_action = yac_event_check ( events[0] );
+     enum yac_action_type curr_action = yac_event_check ( events[0] );
 #ifdef VERBOSE
      if ( curr_action == COUPLING )
        printf ("event check: time for coupling for event 0 \n");
@@ -140,7 +143,7 @@ int main (void) {
 
   for ( int i = 0; i < 12; i++ ) {
      yac_event_update ( events[1] );
-     int curr_action = yac_event_check ( events[1] );
+     enum yac_action_type curr_action = yac_event_check ( events[1] );
 #ifdef VERBOSE
      if ( curr_action == COUPLING )
        printf ("event check: time for coupling for event 1 \n");

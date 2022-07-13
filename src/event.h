@@ -112,7 +112,7 @@ void yac_event_delete ( struct event * event );
  * Check for an event
  * @param[in] event event
  */
-int yac_event_check ( struct event * event );
+enum yac_action_type yac_event_check ( struct event * event );
 
 /**
  * Add delta time to an event

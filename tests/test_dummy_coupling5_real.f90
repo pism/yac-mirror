@@ -227,24 +227,24 @@ PROGRAM main
       SHAPE(ref_recv_field))
 
   ref_send_info =      &
-    (/COUPLING,        &
-      NONE,            &
-      NONE,            &
-      COUPLING,        &
-      NONE,            &
-      NONE,            &
-      PUT_FOR_RESTART, &
-      OUT_OF_BOUND,    &
-      OUT_OF_BOUND,    &
-      OUT_OF_BOUND/)
+    (/YAC_ACTION_COUPLING,        &
+      YAC_ACTION_NONE,            &
+      YAC_ACTION_NONE,            &
+      YAC_ACTION_COUPLING,        &
+      YAC_ACTION_NONE,            &
+      YAC_ACTION_NONE,            &
+      YAC_ACTION_PUT_FOR_RESTART, &
+      YAC_ACTION_OUT_OF_BOUND,    &
+      YAC_ACTION_OUT_OF_BOUND,    &
+      YAC_ACTION_OUT_OF_BOUND/)
   ref_recv_info =      &
-    (/COUPLING,        &
-      NONE,            &
-      COUPLING,        &
-      NONE,            &
-      GET_FOR_RESTART, &
-      OUT_OF_BOUND,    &
-      OUT_OF_BOUND/)
+    (/YAC_ACTION_COUPLING,        &
+      YAC_ACTION_NONE,            &
+      YAC_ACTION_COUPLING,        &
+      YAC_ACTION_NONE,            &
+      YAC_ACTION_GET_FOR_RESTART, &
+      YAC_ACTION_OUT_OF_BOUND,    &
+      YAC_ACTION_OUT_OF_BOUND/)
 
   put_idx = 1
   get_idx = 1

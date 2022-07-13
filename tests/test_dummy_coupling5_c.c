@@ -52,7 +52,8 @@
 #include "tests.h"
 #include "test_common.h"
 #include "yac_interface.h"
-#include "event.h"
+
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main (void) {
 
@@ -176,24 +177,24 @@ int main (void) {
      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}};// t = 18
 
   int ref_send_info[10] =
-    {COUPLING,        // t =  0
-     NONE,            // t =  2
-     NONE,            // t =  4
-     COUPLING,        // t =  6
-     NONE,            // t =  8
-     NONE,            // t = 10
-     PUT_FOR_RESTART, // t = 12
-     OUT_OF_BOUND,    // t = 14
-     OUT_OF_BOUND,    // t = 16
-     OUT_OF_BOUND};   // t = 18
+    {YAC_ACTION_COUPLING,        // t =  0
+     YAC_ACTION_NONE,            // t =  2
+     YAC_ACTION_NONE,            // t =  4
+     YAC_ACTION_COUPLING,        // t =  6
+     YAC_ACTION_NONE,            // t =  8
+     YAC_ACTION_NONE,            // t = 10
+     YAC_ACTION_PUT_FOR_RESTART, // t = 12
+     YAC_ACTION_OUT_OF_BOUND,    // t = 14
+     YAC_ACTION_OUT_OF_BOUND,    // t = 16
+     YAC_ACTION_OUT_OF_BOUND};   // t = 18
   int ref_recv_info[7] =
-    {COUPLING,        // t =  0
-     NONE,            // t =  3
-     COUPLING,        // t =  6
-     NONE,            // t =  9
-     GET_FOR_RESTART, // t = 12
-     OUT_OF_BOUND,    // t = 15
-     OUT_OF_BOUND};   // t = 18
+    {YAC_ACTION_COUPLING,        // t =  0
+     YAC_ACTION_NONE,            // t =  3
+     YAC_ACTION_COUPLING,        // t =  6
+     YAC_ACTION_NONE,            // t =  9
+     YAC_ACTION_GET_FOR_RESTART, // t = 12
+     YAC_ACTION_OUT_OF_BOUND,    // t = 15
+     YAC_ACTION_OUT_OF_BOUND};   // t = 18
 
   int const source_period = 2;
   int const target_period = 3;
@@ -215,8 +216,8 @@ int main (void) {
       (is_target_timestep)?recv_field_data:NULL;
     double * recv_field_collection_data[1] = {recv_field_vertex};
 
-    int send_info = NONE;
-    int recv_info = NONE;
+    int send_info = YAC_ACTION_NONE;
+    int recv_info = YAC_ACTION_NONE;
     int ierr;
     if (is_source_timestep && !is_target_timestep)
       yac_cput(

@@ -65,9 +65,22 @@
 #include "couple_config.h"
 #include "config_xml.h"
 
-int const YAC_LOCATION_CELL = CELL;
+int const YAC_LOCATION_CELL   = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
-int const YAC_LOCATION_EDGE = EDGE;
+int const YAC_LOCATION_EDGE   = EDGE;
+
+int const YAC_ACTION_NONE               = NONE;
+int const YAC_ACTION_COUPLING           = COUPLING;
+int const YAC_ACTION_RESTART            = RESTART;
+int const YAC_ACTION_GET_FOR_RESTART    = GET_FOR_RESTART;
+int const YAC_ACTION_PUT_FOR_RESTART    = PUT_FOR_RESTART;
+int const YAC_ACTION_GET_FOR_CHECKPOINT = GET_FOR_CHECKPOINT;
+int const YAC_ACTION_PUT_FOR_CHECKPOINT = PUT_FOR_CHECKPOINT;
+int const YAC_ACTION_OUT_OF_BOUND       = OUT_OF_BOUND;
+
+int const YAC_REDUCTION_INSTANT      = INSTANT;
+int const YAC_REDUCTION_ACCUMULATE   = ACCUMULATE;
+int const YAC_REDUCTION_TIME_AVERAGE = TIME_AVERAGE;
 
 struct user_input_data_component {
   struct yac_instance * instance;
@@ -943,8 +956,8 @@ void yac_cget_ ( int const field_id,
 static struct interpolation * yac_cget_pre_processing(
   int const field_id, int collection_size, int *info, int *ierr) {
 
-  *ierr = -1;
-  *info = NONE;
+  *info = (int)NONE;
+  *ierr = 0;
 
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
@@ -957,8 +970,8 @@ static struct interpolation * yac_cget_pre_processing(
      -------------------------------------------------------------------- */
 
   struct event * event = yac_get_coupling_field_get_op_event(cpl_field);
-
-  int action = yac_event_check ( event );
+  enum yac_action_type action = yac_event_check(event);
+  *info = (int)((action == RESTART)?GET_FOR_RESTART:action);
 
   /* --------------------------------------------------------------------
      add one model time step (as provided in coupling.xml) to the current event date
@@ -972,11 +985,8 @@ static struct interpolation * yac_cget_pre_processing(
 
   if ( action == OUT_OF_BOUND ) {
 
-      fprintf (stderr, "WARNING: yac get action is beyond end of run date!\n");
-      fprintf (stdout, "WARNING: yac get action is beyond end of run date!\n");
-
-      *info = OUT_OF_BOUND;
-      *ierr = 0;
+      fputs("WARNING: yac get action is beyond end of run date!\n", stderr);
+      fputs("WARNING: yac get action is beyond end of run date!\n", stdout);
 
       return  NULL;
   }
@@ -985,21 +995,11 @@ static struct interpolation * yac_cget_pre_processing(
      start actions
      -------------------------------------------------------------------- */
 
-  if ( action == NONE ) {
-    *info = action;
-    *ierr = 0;
-
-    return NULL;
-  }
+  if ( action == NONE ) return NULL;
 
   YAC_ASSERT(
     collection_size == yac_get_coupling_field_collection_size(cpl_field),
     "ERROR: collection size does not match with xml.")
-
-  if ( action == RESTART ) action = GET_FOR_RESTART;
-
-  *info = action;
-  *ierr = 0;
 
   return yac_get_coupling_field_get_op_interpolation(cpl_field);
 }
@@ -1138,22 +1138,26 @@ static struct interpolation * yac_cput_pre_processing(
   /* ------------------------------------------------------------------
      Check for restart and coupling events
      ------------------------------------------------------------------ */
+
   struct event * event = yac_get_coupling_field_put_op_event(cpl_field, put_idx);
-  int action = yac_event_check(event);
-  *info = action;
+  enum yac_action_type action = yac_event_check(event);
+  *info = (int)((action == RESTART)?PUT_FOR_RESTART:action);
 
   /* ------------------------------------------------------------------
      add one model time step (as provided in coupling.xml) to the current event date
      ------------------------------------------------------------------ */
+
   yac_event_update(event);
 
   /* ------------------------------------------------------------------
      return in case we are already beyond the end of the run
      ------------------------------------------------------------------ */
+
   if (action == OUT_OF_BOUND) {
 
-    fprintf(stderr, "WARNING: yac put action is beyond end of run date!\n");
-    fprintf(stdout, "WARNING: yac put action is beyond end of run date!\n");
+    fputs("WARNING: yac put action is beyond end of run date!\n", stderr);
+    fputs("WARNING: yac put action is beyond end of run date!\n", stdout);
+
     *send_field_acc_ = NULL;
     return NULL;
   }
@@ -1161,6 +1165,7 @@ static struct interpolation * yac_cput_pre_processing(
   /* ------------------------------------------------------------------
      start actions
      ------------------------------------------------------------------ */
+
   int time_operation = yac_get_event_time_operation(event);
   if ( action == NONE && time_operation == INSTANT ) return NULL;
 
@@ -1168,14 +1173,12 @@ static struct interpolation * yac_cput_pre_processing(
      If it is time for restart, set appropriate flags and continue
      ------------------------------------------------------------------ */
 
-  if ( action == RESTART ) *info = PUT_FOR_RESTART;
-
   /* ------------------------------------------------------------------
      First deal with instant sends
      ------------------------------------------------------------------ */
 
   if ( time_operation == INSTANT ) {
-    *info = MAX(COUPLING, *info);
+    *info = MAX((int)COUPLING, *info);
     *send_field_acc_ = NULL;
     return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
   }
@@ -1242,7 +1245,7 @@ static struct interpolation * yac_cput_pre_processing(
    return interpolation
    -------------------------------------------------------------------- */
 
-  *info = MAX(COUPLING, *info);
+  *info = MAX((int)COUPLING, *info);
   return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 }
 

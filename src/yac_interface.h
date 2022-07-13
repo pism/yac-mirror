@@ -71,6 +71,17 @@
 extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
 extern int const YAC_LOCATION_EDGE;
+
+extern int const YAC_ACTION_NONE;
+extern int const YAC_ACTION_COUPLING;
+extern int const YAC_ACTION_GET_FOR_RESTART;
+extern int const YAC_ACTION_PUT_FOR_RESTART;
+extern int const YAC_ACTION_OUT_OF_BOUND;
+
+extern int const YAC_REDUCTION_INSTANT;
+extern int const YAC_REDUCTION_ACCUMULATE;
+extern int const YAC_REDUCTION_TIME_AVERAGE;
+
 #define YAC_MAX_CHARLEN (132)
 
 /** \example test_dummy_coupling_c.c
