@@ -274,11 +274,38 @@ static void check_default_instance_id(char const * routine_name) {
 
 /* ---------------------------------------------------------------------- */
 
+static void yac_check_version(MPI_Comm comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  char recv_version[64];
+
+  size_t yac_version_len = strlen(yac_version) + 1;
+
+  YAC_ASSERT_F(
+    yac_version_len <= sizeof(recv_version),
+    "ERROR(yac_check_version): "
+    "version string \"%s\" is too long (has to be shorter than %zu)",
+    yac_version, sizeof(recv_version))
+
+  if (comm_rank == 0) strcpy(recv_version, yac_version);
+
+  yac_mpi_call(
+    MPI_Bcast(recv_version, (int)yac_version_len, MPI_CHAR, 0, comm), comm);
+
+  YAC_ASSERT_F(
+    !strcmp(recv_version, yac_version),
+    "ERROR(yac_check_version): inconsistent yac versions between processes "
+    "(on local process \"%s\"; on root \"%s\")", yac_version, recv_version)
+}
+
 void yac_cinit_comm_group_instance (
   const char * xml_filename, const char * schema_filename, MPI_Comm comm,
   const char * group_name, int * yac_instance_id) {
 
   yac_mpi_init(comm);
+  yac_check_version(comm);
 
   *yac_instance_id =
     yac_pointer_to_unique_id(
