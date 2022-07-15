@@ -65,6 +65,7 @@ static int * comm_buffer = NULL;
 static size_t comm_buffer_array_size = 0;
 static int comm_buffer_in_use = 0;
 static int init_count = 0;
+static int yaxt_init_count = 0;
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 void yac_mpi_error(int error_code, MPI_Comm comm) {
@@ -567,30 +568,50 @@ void yac_free_comm_buffers(
   else comm_buffer_in_use = 0;
 }
 
-void yac_mpi_init(MPI_Comm comm) {
+int yac_mpi_is_initialised() {
 
-  if (init_count == 0) {
-    int mpi_initialized;
-    MPI_Initialized(&mpi_initialized);
+  int mpi_initialized;
+  MPI_Initialized(&mpi_initialized);
 
-    if (!mpi_initialized) {
-      MPI_Init(NULL, NULL);
-      mpi_initialised_by_yac = 1;
-    }
+  return mpi_initialized;
+}
 
-    if (!xt_initialized() || xt_finalized()) {
-      xt_initialize(comm);
-      yaxt_initialised_by_yac = 1;
-    }
-  } else {
+void yac_yaxt_init(MPI_Comm comm) {
 
-    YAC_ASSERT(
-      !yaxt_initialised_by_yac,
-      "ERROR(yac_mpi_init): YAXT was initialised by YAC. \n"
-      "In case there are multiple instances of YAC in parallel, the user has "
-      "to initialise YAXT such that it is available on all processes that "
-      "use YAC.")
+  YAC_ASSERT(
+    yac_mpi_is_initialised(),
+    "ERROR(yac_yaxt_init): MPI has not yet been initialised");
+
+  YAC_ASSERT(
+    (yaxt_init_count == 0) || !yaxt_initialised_by_yac,
+    "ERROR(yac_yaxt_init): YAXT was initialised by YAC. \n"
+    "In case there are multiple instances of YAC in parallel, the user has "
+    "to initialise YAXT such that it is available on all processes that "
+    "use YAC.")
+
+  if ((yaxt_init_count == 0) && (!xt_initialized() || xt_finalized())) {
+    xt_initialize(comm);
+    yaxt_initialised_by_yac = 1;
   }
+  yaxt_init_count++;
+}
+
+static void yac_yaxt_cleanup() {
+
+  if ((yaxt_init_count == 1) && yaxt_initialised_by_yac) {
+    xt_finalize();
+    yaxt_initialised_by_yac = 0;
+  }
+  yaxt_init_count--;
+}
+
+void yac_mpi_init() {
+
+  if ((init_count == 0) && (!yac_mpi_is_initialised())) {
+    MPI_Init(NULL, NULL);
+    mpi_initialised_by_yac = 1;
+  }
+
   init_count++;
 }
 
@@ -602,12 +623,9 @@ void yac_mpi_cleanup() {
     free(comm_buffer);
     comm_buffer = NULL;
     comm_buffer_array_size = 0;
-    if (yaxt_initialised_by_yac) {
-      xt_finalize();
-      yaxt_initialised_by_yac = 0;
-    }
   }
   init_count--;
+  yac_yaxt_cleanup();
 }
 
 void yac_mpi_finalize() {

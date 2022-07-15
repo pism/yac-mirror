@@ -138,7 +138,9 @@ void yac_get_comm_buffers(
 void yac_free_comm_buffers(
   int * sendcounts, int * recvcounts, int * sdispls, int * rdispls);
 
-void yac_mpi_init(MPI_Comm comm);
+void yac_yaxt_init(MPI_Comm comm);
+int yac_mpi_is_initialised();
+void yac_mpi_init();
 void yac_mpi_cleanup();
 void yac_mpi_finalize();
 

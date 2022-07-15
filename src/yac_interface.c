@@ -300,11 +300,23 @@ static void yac_check_version(MPI_Comm comm) {
     "(on local process \"%s\"; on root \"%s\")", yac_version, recv_version)
 }
 
+void check_mpi_initialised(char const * routine_name) {
+
+  YAC_ASSERT_F(
+    yac_mpi_is_initialised(),
+    "ERROR(%s): "
+    "MPI has not yet been initialised, but this call got a "
+    "communicator which is not allowed by the MPI standard "
+    "(MPI_COMM_WORLD is not to be used before the call to "
+    "MPI_Init or MPI_Init_thread)", routine_name);
+}
+
 void yac_cinit_comm_group_instance (
   const char * xml_filename, const char * schema_filename, MPI_Comm comm,
   const char * group_name, int * yac_instance_id) {
 
-  yac_mpi_init(comm);
+  check_mpi_initialised("yac_cinit_comm_group_instance");
+  yac_yaxt_init(comm);
   yac_check_version(comm);
 
   *yac_instance_id =
@@ -319,6 +331,7 @@ void yac_cinit_comm_instance (
   const char * xml_filename, const char * schema_filename, MPI_Comm comm,
   int * yac_instance_id) {
 
+  check_mpi_initialised("yac_cinit_comm_instance");
   yac_cinit_comm_group_instance (
     xml_filename, schema_filename, comm, NULL, yac_instance_id);
 }
@@ -327,6 +340,7 @@ void yac_cinit_comm_group_instance_f2c (
   const char * xml_filename, const char * schema_filename, MPI_Fint comm,
   char const * group_name, int * yac_instance_id) {
 
+  check_mpi_initialised("yac_cinit_comm_group_instance_f2c");
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, MPI_Comm_f2c(comm), group_name,
     yac_instance_id);
@@ -336,6 +350,7 @@ void yac_cinit_comm_instance_f2c (
   const char * xml_filename, const char * schema_filename, MPI_Fint comm,
   int * yac_instance_id) {
 
+  check_mpi_initialised("yac_cinit_comm_instance_f2c");
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, MPI_Comm_f2c(comm), NULL, yac_instance_id);
 }
@@ -349,6 +364,7 @@ void yac_cinit_comm_group ( const char * xml_filename,
     default_instance_id == INT_MAX,
     "ERROR(yac_cinit_comm_group): default yac instance already defined")
 
+  check_mpi_initialised("yac_cinit_comm_group");
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, comm, group_name, &default_instance_id);
 }
@@ -360,6 +376,7 @@ void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
     default_instance_id == INT_MAX,
     "ERROR(yac_cinit_comm): default yac instance already defined")
 
+  check_mpi_initialised("yac_cinit_comm");
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, comm, NULL, &default_instance_id);
 }
@@ -367,6 +384,7 @@ void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
 void yac_cinit_comm_f2c ( const char * xml_filename, const char * schema_filename,
                           MPI_Fint comm_f ) {
 
+  check_mpi_initialised("yac_cinit_comm_f2c");
   yac_cinit_comm(xml_filename, schema_filename, MPI_Comm_f2c(comm_f));
 
   return;
@@ -377,6 +395,7 @@ void yac_cinit_comm_group_f2c ( const char * xml_filename,
                                 MPI_Fint comm_f,
                                 const char * group_name ) {
 
+  check_mpi_initialised("yac_cinit_comm_group_f2c");
   yac_cinit_comm_group(
     xml_filename, schema_filename, MPI_Comm_f2c(comm_f), group_name);
 
@@ -387,6 +406,8 @@ void yac_cinit_group_instance(
   const char * xml_filename, const char * schema_filename,
   const char * group_name, int * yac_instance_id) {
 
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, MPI_COMM_WORLD, group_name, yac_instance_id);
 }
@@ -395,6 +416,8 @@ void yac_cinit_instance(
   const char * xml_filename, const char * schema_filename,
   int * yac_instance_id) {
 
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, MPI_COMM_WORLD, NULL, yac_instance_id);
 }
@@ -403,29 +426,39 @@ void yac_cinit_group ( const char * xml_filename,
                        const char * schema_filename,
                        const char * group_name ) {
 
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
   yac_cinit_comm_group(
     xml_filename, schema_filename, MPI_COMM_WORLD, group_name);
 }
 
 void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
   yac_cinit_comm_group(xml_filename, schema_filename, MPI_COMM_WORLD, NULL);
 }
 
 void yac_cinit_comm_dummy ( MPI_Comm comm ) {
 
-  yac_mpi_init(comm);
+
+  check_mpi_initialised("yac_cinit_comm_dummy");
+  yac_yaxt_init(comm);
+  yac_check_version(comm);
 
   yac_instance_dummy_new(comm);
 }
 
 void yac_cinit_comm_dummy_f2c ( MPI_Fint comm_f ) {
 
+  check_mpi_initialised("yac_cinit_comm_dummy_f2c");
   yac_cinit_comm_dummy(MPI_Comm_f2c(comm_f));
 }
 
 void yac_cinit_dummy() {
 
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
   yac_cinit_comm_dummy(MPI_COMM_WORLD);
 }
 
