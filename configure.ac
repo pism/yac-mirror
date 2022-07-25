@@ -509,7 +509,7 @@ bundled mtime library by re-configuring with the argument dnl
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
 dnl Check for python (optional)
-AM_PATH_PYTHON([3.9],, [:])
+AM_PATH_PYTHON([3.6],, [:])
 dnl We need some additional Python modules for the tests:
 AS_IF([test "$PYTHON" != :],
   [set 'numpy'                'import numpy' \
