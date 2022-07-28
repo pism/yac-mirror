@@ -1,10 +1,7 @@
 from mpi4py cimport MPI, libmpi
 from enum import Enum
-from collections.abc import Iterable
 cimport numpy as np
 import numpy as np
-import datetime
-from isodate import parse_duration, parse_datetime
 
 cdef extern from "yac_interface.h":
   cdef const int _CELL "YAC_LOCATION_CELL"
@@ -104,7 +101,7 @@ class YAC:
 
     The destructor finalizes the YAC instance by calling yac_cfinalize_instance
     """
-    def __init__(self, xml_filename : str, schema_filename : str):
+    def __init__(self, xml_filename : str = "coupling.xml", schema_filename : str = "coupling.xsd"):
         """
         see @ref yac_cinit_instance
         """
@@ -127,6 +124,7 @@ class YAC:
         The parameters can be given either as a string in iso8601
         format or as datetime objects
         """
+        import datetime
         if(type(start_datetime) is datetime.datetime):
             start_datetime = start_datetime.isoformat()
         if(type(end_datetime) is datetime.datetime):
@@ -140,6 +138,7 @@ class YAC:
         """
         @see yac_cget_start_datetime_instance (`datetime.datetime`, read-only).
         """
+        from isodate import parse_datetime
         start = yac_cget_start_datetime_instance(self.instance_id)
         return parse_datetime(bytes.decode(start))
 
@@ -148,6 +147,7 @@ class YAC:
         """
         @see yac_cget_end_datetime_instance (`datetime.datetime`, read-only).
         """
+        from isodate import parse_datetime
         end = yac_cget_end_datetime_instance(self.instance_id)
         return parse_datetime(bytes.decode(end))
 
@@ -324,6 +324,7 @@ class Field:
         """
         see @ref yac_cdef_field
         """
+        from collections.abc import Iterable
         cdef int field_id
         if not isinstance(points, Iterable):
             points = [points]
@@ -385,6 +386,7 @@ class Field:
         """
         see @ref yac_cget_coupling_timestep_id
         """
+        from isodate import parse_duration
         cdef char[32] buf
         yac_cget_coupling_timestep_id ( self.field_id, &buf[0] )
         return parse_duration(bytes.decode(buf))
@@ -394,6 +396,7 @@ class Field:
         """
         see @ref yac_cget_model_timestep_id
         """
+        from isodate import parse_duration
         cdef char[32] buf
         yac_cget_model_timestep_id ( self.field_id, &buf[0] )
         return parse_duration(bytes.decode(buf))
