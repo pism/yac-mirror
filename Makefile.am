@@ -16,4 +16,6 @@ endif
 
 SUBDIRS += tests
 
+SUBDIRS += python
+
 EXTRA_DIST = config/checksrc config/checkdoc

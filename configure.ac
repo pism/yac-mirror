@@ -508,30 +508,37 @@ bundled mtime library by re-configuring with the argument dnl
    YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
-dnl Check for python (optional)
-AM_PATH_PYTHON([3.6],, [:])
-dnl We need some additional Python modules for the tests:
-AS_IF([test "$PYTHON" != :],
-  [set 'numpy'                'import numpy' \
-       'mpi4py'               'import mpi4py' \
-       'xarray'               'import xarray' \
-       'matplotlib.pyplot'     'import matplotlib.pyplot'
-   while test $[]@%:@ -gt 1; do
-     AC_MSG_CHECKING([whether Python module '$[]1' is available])
-     acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
-     _AC_DO_VAR([acx_python_try])
-     AS_IF([test $? -eq 0],
-       [AC_MSG_RESULT([yes])],
-       [AC_MSG_RESULT([no])
-       DISABLE_PYTHON_TESTS=1
-       break])
-       shift; shift
-       done
-       ])
+dnl Python bindings
 
-AM_CONDITIONAL([TEST_PYTHON], [test "$PYTHON" != : -a "x$DISABLE_PYTHON_TESTS" != x1])
-AM_COND_IF([TEST_PYTHON],,
-           [AC_WARN([Disabling python tests])])
+AC_ARG_ENABLE([python-bindings],
+  [AS_HELP_STRING([--enable-python-bindings],
+     [enable python-bindings @<:@default=no@:>@])],
+     [],
+     [enable_python_bindings=no])
+
+AS_IF([test x"$enable_python_bindings" = xyes],
+      [AM_PATH_PYTHON([3.6])]
+ AS_IF([test "$PYTHON" != :],
+   [set 'numpy'                'import numpy' \
+        'mpi4py'               'import mpi4py' \
+        'xarray'               'import xarray' \
+        'matplotlib.pyplot'     'import matplotlib.pyplot'
+    while test $[]@%:@ -gt 1; do
+      AC_MSG_CHECKING([whether Python module '$[]1' is available])
+      acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
+      _AC_DO_VAR([acx_python_try])
+      AS_IF([test $? -eq 0],
+        [AC_MSG_RESULT([yes])],
+        [AC_MSG_RESULT([no])
+          AC_MSG_ERROR([could not find all necessary python packages])
+        ])
+        shift; shift
+      done
+    ])
+   )
+
+AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
+   [test x"$enable_python_bindings" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
 dnl There are several options for enabling LAPACK functions:
@@ -813,7 +820,9 @@ AC_CONFIG_FILES([
         tests/test_version.sh
         tests/test_weights2vtk.sh
         tests/test_redirstdout.sh
-	tests/test_python_examples.sh
+	python/examples/ex0_simple_reg2d/run.sh
+	python/examples/ex1_read_structured_netcdf/run.sh
+	python/examples/ex2_read_unstructured_netcdf/run.sh
 ],
 [chmod a+x "$ac_file"])
 
@@ -873,6 +882,7 @@ AC_CONFIG_FILES([
         examples/Makefile
         mtime/Makefile
         src/Makefile
+        python/Makefile
         src/pkgconfig/yac.pc
         tests/Makefile
 	python/setup.py

@@ -76,3 +76,4 @@ Makefile
 
 /python/yac.c
 /python/yac.egg-info
+/python/examples/*/*.png
