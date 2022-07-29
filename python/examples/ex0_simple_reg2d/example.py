@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 
-### install pyximport to make this file runable without installing the yac module (needed for the tests)
-import pyximport
-pyximport.install(language_level=3)
-
 from yac import *
 import numpy as np
 from mpi4py import MPI

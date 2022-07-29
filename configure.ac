@@ -886,7 +886,6 @@ AC_CONFIG_FILES([
         src/pkgconfig/yac.pc
         tests/Makefile
 	python/setup.py
-	python/yac.pyxbld
 ])
 
 AC_CONFIG_LINKS([
