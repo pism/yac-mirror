@@ -3,7 +3,10 @@
 from yac import *
 import numpy as np
 from mpi4py import MPI
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except:
+    pass
 
 rank = MPI.COMM_WORLD.rank
 version = version()
@@ -40,5 +43,8 @@ if rank == 0:
 else:
     print(f"Getting {field.name}...")
     buf, info = field.get()
-    plt.imshow(buf.reshape((len(y),len(x))))
-    plt.savefig("example.png")
+    try:
+        plt.imshow(buf.reshape((len(y),len(x))))
+        plt.savefig("example.png")
+    except:
+        pass

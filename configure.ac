@@ -519,10 +519,10 @@ AC_ARG_ENABLE([python-bindings],
 AS_IF([test x"$enable_python_bindings" = xyes],
       [AM_PATH_PYTHON([3.6])]
  AS_IF([test "$PYTHON" != :],
-   [set 'numpy'                'import numpy' \
+   [set 'cython'               'from Cython.Build import cythonize' \
+        'numpy'                'import numpy' \
         'mpi4py'               'import mpi4py' \
-        'xarray'               'import xarray' \
-        'matplotlib.pyplot'     'import matplotlib.pyplot'
+        'isodate'              'import isodate'
     while test $[]@%:@ -gt 1; do
       AC_MSG_CHECKING([whether Python module '$[]1' is available])
       acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"

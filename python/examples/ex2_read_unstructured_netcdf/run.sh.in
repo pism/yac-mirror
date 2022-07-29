@@ -4,4 +4,6 @@ export PYTHONPATH=@abs_top_builddir@/python:$PYTHONPATH
 
 cd @abs_srcdir@
 
-@MPI_LAUNCH@ -n 1 netcdf2yac.py : -n 1 plot.py
+@PYTHON@ -c "import xarray" || exit 77
+
+@MPI_LAUNCH@ -n 1 @PYTHON@ netcdf2yac.py : -n 1 @PYTHON@ plot.py

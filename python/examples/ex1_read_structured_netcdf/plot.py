@@ -3,7 +3,10 @@
 from yac import *
 import numpy as np
 from mpi4py import MPI
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except:
+    pass
 
 rank = MPI.COMM_WORLD.rank
 print(f"Moin from rank {rank}! I'm using YAC version {version()}")
@@ -25,8 +28,11 @@ buf = np.zeros((1,points.size))
 time = yac.start_datetime
 while True:
     buf, info = field.get(buf)
-    plt.imshow(buf.reshape((len(y),len(x)))[::-1,::-1])
-    plt.savefig(f"plot_{time}.png")
+    try:
+        plt.imshow(buf.reshape((len(y),len(x)))[::-1,::-1])
+        plt.savefig(f"plot_{time}.png")
+    except:
+        pass
     time += field.model_timestep
     if info > 2:
         break

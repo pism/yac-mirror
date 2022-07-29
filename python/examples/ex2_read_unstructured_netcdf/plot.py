@@ -3,7 +3,10 @@
 from yac import *
 import numpy as np
 from mpi4py import MPI
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except:
+    pass
 
 rank = MPI.COMM_WORLD.rank
 print(f"Moin from rank {rank}! I'm using YAC version {version()}")
@@ -32,5 +35,8 @@ while True:
     x.append(time)
     if info > 2:
         break
-plt.plot(x,data)
-plt.savefig("tsurf_HH.png")
+try:
+    plt.plot(x,data)
+    plt.savefig("tsurf_HH.png")
+except:
+    pass
