@@ -7,7 +7,7 @@ For a module reference see @ref yac.
 This package provides python bindings for the YAC coupler.  They are
 generated using cython and can be enabled with the
 `--enable-python-bindings` configure flag.  This enables the configure checks, the
-compilation of the python extention module (.so file) and the
+compilation of the python extension module (.so file) and the
 corresponding tests.
 Hard dependencies for the python bindings are the packages
 - `cython`
@@ -15,13 +15,13 @@ Hard dependencies for the python bindings are the packages
 - `mpi4py`
 - `isodate`
 For the test suite also `xarray` and `matplotlib` are recommended.
-All packages can by installed by `pip`.
+All packages can be installed by `pip`.
 
 To use the python bindings in a python program,
 add the path containing the python extension module file to the
-`PYTHONPATH` environment variable.  Alternativly, you can install the
+`PYTHONPATH` environment variable.  Alternatively, you can install the
 extension module by executing `python setup.py install` in the python
-subdirectory of your build directory.
+sub-directory of your build directory.
 
 The bindings are designed to build a thin layer between python and
 yac. I.e. methods are directly forwarded to the corresponding yac
@@ -35,7 +35,7 @@ the argument of the python function is converted to a contiguous numpy
 array using `numpy.ascontiguousarray` (involving a copy if it is not already
 contiguous) and converted to a cython memory view to extract the size
 and pointer.
-- For convinience, iso8601 strings are converted into
+- For convenience, iso8601 strings are converted into
 python `datetime.datetime` and `datetime.duration`objects and
 vice-versa.
 - MPI communicators are converted into `mpi4py.MPI.Comm` and vice-versa.
