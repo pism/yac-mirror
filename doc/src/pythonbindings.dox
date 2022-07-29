@@ -4,21 +4,31 @@
 
 For a module reference see @ref yac.
 
-This package provides python bindings for the YAC coupler.
-They are generated using cython and can be installed by executing
-```
-pip install .
-```
-in the python subdirectory of the build folder.
+This package provides python bindings for the YAC coupler.  They are
+generated using cython and can be enabled with the
+`--enable-python-bindings` configure flag.  This enables the
+compilation of the python extention module (.so file) and the
+corresponding tests.  To use the python bindings in a python program,
+add the path containing the python extension module file to the
+`PYTHONPATH` environment variable.  Alternativly, you can install the
+extension module by executing `python setup.py install` in the python
+subdirectory of your build directory.
 
 The bindings are designed to build a thin layer between python and
 yac. I.e. methods are directly forwarded to the corresponding yac
 functions with a few exceptions: 
 
-- For all data structured, for that yac returns an id we created a
-class that holds this id and provides member functions that use this id.
-- Whenever a c-pointer to memory is expected by the yac function the argument of the python function is converted to a contiguous numpy array using `ascontiguousarray` (involving a copy if it is not already contiguous) and converted to a cython memory view to extract the size and pointer.
-- For convinience, iso8601 strings are converted into python `datetime.datetime` and `datetime.duration`objects and vice-versa.
-- MPI communicators are coneverted into `mpi4py.MPI.Comm` and vice-versa.
+- For all data structures for that yac returns an id, python creates an
+object that holds this id and provides member functions that use this
+id.
+- Whenever a c-pointer to memory is expected by the yac function,
+the argument of the python function is converted to a contiguous numpy
+array using `numpy.ascontiguousarray` (involving a copy if it is not already
+contiguous) and converted to a cython memory view to extract the size
+and pointer.
+- For convinience, iso8601 strings are converted into
+python `datetime.datetime` and `datetime.duration`objects and
+vice-versa.
+- MPI communicators are converted into `mpi4py.MPI.Comm` and vice-versa.
 
  */
