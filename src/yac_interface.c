@@ -798,6 +798,32 @@ void yac_cdef_points_reg2d ( int const grid_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cdef_points_curve2d ( int const grid_id,
+                               int const *nbr_points,
+                               int const located,
+                               double const *x_points,
+                               double const *y_points,
+                               int *point_id ) {
+
+  enum yac_location location = yac_get_location(located);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+
+  size_t num_points = yac_basic_grid_get_data_size(grid, location);
+  YAC_ASSERT(
+    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
+    "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid")
+
+  coordinate_pointer coordinates =
+    xmalloc(num_points * sizeof(*coordinates));
+  for (int i = 0, k = 0; i < nbr_points[1]; ++i)
+    for (int j = 0; j < nbr_points[0]; ++j, ++k)
+      LLtoXYZ(x_points[k], y_points[k], coordinates[k]);
+
+  *point_id = user_input_data_add_points(grid, location, coordinates);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cdef_points_unstruct ( int const grid_id,
                                 int const nbr_points,
                                 int const located,
@@ -1899,6 +1925,21 @@ void yac_cdef_grid_reg2d(
   *grid_id =
     yac_add_grid(
       grid_name, yac_generate_basic_grid_data_reg_2d(
+                   nbr_vertices_size_t, cyclic, x_vertices, y_vertices));
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cdef_grid_curve2d(
+  const char * grid_name, int nbr_vertices[2], int cyclic[2],
+  double *x_vertices, double *y_vertices, int *grid_id) {
+
+  size_t nbr_vertices_size_t[2] =
+    {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
+
+  *grid_id =
+    yac_add_grid(
+      grid_name, yac_generate_basic_grid_data_curve_2d(
                    nbr_vertices_size_t, cyclic, x_vertices, y_vertices));
 }
 

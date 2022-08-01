@@ -511,6 +511,25 @@ extern int const YAC_REDUCTION_TIME_AVERAGE;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of a set of points for 2D curvilinear grids.
+
+     @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points [edge|vertex|center]
+     @param[in]  x_points   array of point longitudes
+     @param[in]  y_points   array of point latitudes
+     @param[out] point_id   returned handle to the points struct
+*/
+
+     void yac_cdef_points_curve2d ( int const grid_id,
+                                    int const *nbr_points,
+                                    int const location,
+                                    double const *x_points,
+                                    double const *y_points,
+                                    int *point_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of a set of points for 2D unstructured grids.
 
      @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
@@ -549,6 +568,28 @@ extern int const YAC_REDUCTION_TIME_AVERAGE;
                                 double *x_vertices,
                                 double *y_vertices,
                                 int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of a 2d curvilinear grid
+
+     @param[in]  grid_name    name of the grid
+     @param[in]  nbr_vertices 2d array containing the number of vertices in each dimension
+     @param[in]  cyclic       2d array containing information about cyclic behaviour in each dimension
+     @param[in]  x_vertices   array of vertex longitudes
+     @param[in]  y_vertices   array of vertex latitudes
+     @param[out] grid_id      id of generated grid
+     @remark on the local order of edges:
+             generate for each edge a tuple containing the local indices of the
+             adjacent vertices (lowest index first) and sort this list by the
+             vertex indices; this gives the the local order of edges
+*/
+     void yac_cdef_grid_curve2d ( const char * grid_name,
+                                  int nbr_vertices[2],
+                                  int cyclic[2],
+                                  double *x_vertices,
+                                  double *y_vertices,
+                                  int *grid_id);
 
 /* -------------------------------------------------------------------------------- */
 

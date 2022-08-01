@@ -555,6 +555,42 @@ module mo_yac_finterface
 
      end subroutine yac_fdef_grid_unstruct_r8
 
+     subroutine yac_fdef_grid_curve2d_r4 ( grid_name,             &
+                                           nbr_vertices,          &
+                                           cyclic,                &
+                                           x_vertices,            &
+                                           y_vertices,            &
+                                           grid_id)
+
+       character(len=*), intent(in) :: grid_name       !< [IN]  grid name
+       integer, intent(in)          :: nbr_vertices(2) !< [IN]  number of cells in each dimension
+       integer, intent(in)          :: cyclic(2)       !< [IN]  cyclic behavior of cells in each dimension
+       real, intent(in)             :: &
+         x_vertices(nbr_vertices(1),nbr_vertices(2))   !< [IN]  longitudes of vertices
+       real, intent(in)             :: &
+         y_vertices(nbr_vertices(1),nbr_vertices(2))   !< [IN]  latitudes of vertices
+       integer, intent(out)         :: grid_id         !< [OUT] grid ID
+
+     end subroutine yac_fdef_grid_curve2d_r4
+
+     subroutine yac_fdef_grid_curve2d_r8 ( grid_name,             &
+                                           nbr_vertices,          &
+                                           cyclic,                &
+                                           x_vertices,            &
+                                           y_vertices,            &
+                                           grid_id)
+
+       character(len=*), intent(in) :: grid_name       !< [IN]  grid name
+       integer, intent(in)          :: nbr_vertices(2) !< [IN]  number of cells in each dimension
+       integer, intent(in)          :: cyclic(2)       !< [IN]  cyclic behavior of cells in each dimension
+       double precision, intent(in) :: &
+         x_vertices(nbr_vertices(1),nbr_vertices(2))   !< [IN]  longitudes of vertices
+       double precision, intent(in) :: &
+         y_vertices(nbr_vertices(1),nbr_vertices(2))   !< [IN]  latitudes of vertices
+       integer, intent(out)         :: grid_id         !< [OUT] grid ID
+
+     end subroutine yac_fdef_grid_curve2d_r8
+
      subroutine yac_fdef_grid_reg2d_r4 ( grid_name,             &
                                          nbr_vertices,          &
                                          cyclic,                &
@@ -631,6 +667,42 @@ module mo_yac_finterface
        integer, intent(out) :: point_id                        !< [OUT] point identifier
 
      end subroutine yac_fdef_points_reg2d_r8
+
+     subroutine yac_fdef_points_curve2d_r4 ( grid_id,       &
+                                             nbr_points,    &
+                                             location,      &
+                                             x_points_real, &
+                                             y_points_real, &
+                                             point_id )
+
+       integer, intent(in)  :: grid_id              !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)        !< [IN]  number of points
+       integer, intent(in)  :: location             !< [IN]  location, one of center/edge/vertex
+       real, intent(in)     :: &
+         x_points_real(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points
+       real, intent(in)     :: &
+         y_points_real(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points
+       integer, intent(out) :: point_id             !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_curve2d_r4
+
+     subroutine yac_fdef_points_curve2d_r8 ( grid_id,       &
+                                             nbr_points,    &
+                                             location,      &
+                                             x_points,      &
+                                             y_points,      &
+                                             point_id )
+
+       integer, intent(in)  :: grid_id         !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)   !< [IN]  number of points
+       integer, intent(in)  :: location        !< [IN]  location, one of center/edge/vertex
+       double precision, intent(in) :: &
+         x_points(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points
+       double precision, intent(in) :: &
+         y_points(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points
+       integer, intent(out) :: point_id        !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_curve2d_r8
 
      subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
                                               nbr_points,    &

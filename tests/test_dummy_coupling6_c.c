@@ -325,8 +325,12 @@ static void run_comp_b() {
 
     int nbr_vertices[2] = {2,3};
     int cyclic[2] = {0,0};
-    double x_vertices[2] = {-0.4 * YAC_RAD, 0.4 * YAC_RAD};
-    double y_vertices[3] = {-0.7 * YAC_RAD, 0.0 * YAC_RAD, 0.8 * YAC_RAD};
+    double x_vertices[2*3] = {-0.4 * YAC_RAD, 0.4 * YAC_RAD,
+                              -0.4 * YAC_RAD, 0.4 * YAC_RAD,
+                              -0.4 * YAC_RAD, 0.4 * YAC_RAD};
+    double y_vertices[2*3] = {-0.7 * YAC_RAD, -0.7 * YAC_RAD,
+                               0.0 * YAC_RAD,  0.0 * YAC_RAD,
+                               0.8 * YAC_RAD,  0.8 * YAC_RAD};
 
     /* define local grid
 
@@ -342,12 +346,12 @@ static void run_comp_b() {
 
     */
     int grid_id_C;
-    yac_cdef_grid_reg2d(
+    yac_cdef_grid_curve2d(
       "grid_C", nbr_vertices, cyclic, x_vertices, y_vertices, &grid_id_C);
 
     // vertices points (needed e.g. for nearest neighbour)
     int point_id_C;
-    yac_cdef_points_reg2d(
+    yac_cdef_points_curve2d(
       grid_id_C, nbr_vertices, YAC_LOCATION_CORNER,
       x_vertices, y_vertices, &point_id_C);
 

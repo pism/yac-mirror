@@ -986,6 +986,96 @@ subroutine yac_fdef_points_reg2d_r8 ( grid_id,    &
 
 end subroutine yac_fdef_points_reg2d_r8
 
+subroutine yac_fdef_points_curve2d_r4 ( grid_id,       &
+                                        nbr_points,    &
+                                        location,      &
+                                        x_points_real, &
+                                        y_points_real, &
+                                        point_id )
+
+  use mo_yac_finterface, dummy => yac_fdef_points_curve2d_r4
+
+  implicit none
+
+  integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+  integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points in x and y
+  integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+  real, intent(in)     :: &
+    x_points_real(nbr_points(1),nbr_points(2))         !< [IN]  longitudes of points
+  real, intent(in)     :: &
+    y_points_real(nbr_points(1),nbr_points(2))         !< [IN]  latitudes of points
+  integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+  double precision    ::  x_points(nbr_points(1),nbr_points(2))
+  double precision    ::  y_points(nbr_points(1),nbr_points(2))
+
+  x_points(:,:) = dble(x_points_real(:,:))
+  y_points(:,:) = dble(y_points_real(:,:))
+
+  call yac_fdef_points_curve2d_r8 ( grid_id,    &
+                                    nbr_points, &
+                                    location,   &
+                                    x_points,   &
+                                    y_points,   &
+                                    point_id )
+
+end subroutine yac_fdef_points_curve2d_r4
+
+subroutine yac_fdef_points_curve2d_r8 ( grid_id,    &
+                                        nbr_points, &
+                                        location,   &
+                                        x_points,   &
+                                        y_points,   &
+                                        point_id )
+
+  use mo_yac_finterface, dummy => yac_fdef_points_curve2d_r8
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_points_curve2d ( grid_id,      &
+                                        nbr_points,   &
+                                        location,     &
+                                        x_points,     &
+                                        y_points,     &
+                                        point_id )    &
+    &      bind ( c, name='yac_cdef_points_curve2d' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int )        :: nbr_points(2)
+       integer ( kind=c_int ), value :: location
+
+       real    ( kind=c_double )     :: x_points(nbr_points(1),nbr_points(2))
+       real    ( kind=c_double )     :: y_points(nbr_points(1),nbr_points(2))
+
+       integer ( kind=c_int )        :: point_id
+
+     end subroutine yac_cdef_points_curve2d
+
+  end interface
+
+  integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
+  integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points in x and y
+  integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
+
+  double precision, intent(in) :: &
+    x_points(nbr_points(1),nbr_points(2))                 !< [IN]  longitudes of points
+  double precision, intent(in) :: &
+    y_points(nbr_points(1),nbr_points(2))                 !< [IN]  latitudes of points
+
+  integer, intent(out) :: point_id                        !< [OUT] point identifier
+
+  call yac_cdef_points_curve2d ( grid_id,    &
+                                 nbr_points, &
+                                 location,   &
+                                 x_points,   &
+                                 y_points,   &
+                                 point_id )
+
+end subroutine yac_fdef_points_curve2d_r8
 
 subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
                                          nbr_points,    &
@@ -1354,6 +1444,98 @@ subroutine yac_fdef_grid_unstruct_r8 ( grid_name,                &
                                  grid_id )
 
 end subroutine yac_fdef_grid_unstruct_r8
+
+subroutine yac_fdef_grid_curve2d_r4 ( grid_name,       &
+                                      nbr_vertices,    &
+                                      cyclic,          &
+                                      x_vertices_real, &
+                                      y_vertices_real, &
+                                      grid_id )
+
+  use mo_yac_finterface, dummy => yac_fdef_grid_curve2d_r4
+
+  implicit none
+
+  character(len=*), intent(in) :: grid_name          !< [IN]  grid name
+  integer, intent(in)  :: nbr_vertices(2)            !< [IN]  number of cells in each dimension
+  integer, intent(in)  :: cyclic(2)                  !< [IN]  cyclic behavior of cells in each dimension
+
+  real, intent(in)     :: &
+    x_vertices_real(nbr_vertices(1),nbr_vertices(2)) !< [IN]  longitudes of vertices
+  real, intent(in)     :: &
+    y_vertices_real(nbr_vertices(1),nbr_vertices(2)) !< [IN]  latitudes of vertices
+
+  integer, intent(out) :: grid_id                    !< [OUT] grid identifier
+
+  double precision     ::  x_vertices(nbr_vertices(1),nbr_vertices(2))
+  double precision     ::  y_vertices(nbr_vertices(1),nbr_vertices(2))
+
+  x_vertices(:,:) = dble(x_vertices_real(:,:))
+  y_vertices(:,:) = dble(y_vertices_real(:,:))
+
+  call yac_fdef_grid_curve2d_r8 ( grid_name,    &
+                                  nbr_vertices, &
+                                  cyclic,       &
+                                  x_vertices,   &
+                                  y_vertices,   &
+                                  grid_id )
+
+end subroutine yac_fdef_grid_curve2d_r4
+
+subroutine yac_fdef_grid_curve2d_r8 ( grid_name,    &
+                                    nbr_vertices, &
+                                    cyclic,       &
+                                    x_vertices,   &
+                                    y_vertices,   &
+                                    grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_grid_curve2d_r8
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_curve2d ( grid_name,    &
+                                        nbr_vertices, &
+                                        cyclic,       &
+                                        x_vertices,   &
+                                        y_vertices,   &
+                                        grid_id )     &
+    &      bind ( c, name='yac_cdef_grid_curve2d' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    )               :: nbr_vertices(2)
+       integer ( kind=c_int    )               :: cyclic(2)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices(1),nbr_vertices(2))
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices(1),nbr_vertices(2))
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_curve2d
+
+  end interface
+
+  character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
+  integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
+  integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
+
+  double precision, intent(in) :: &
+    x_vertices(nbr_vertices(1),nbr_vertices(2))               !< [IN]  longitudes of vertices
+  double precision, intent(in) :: &
+    y_vertices(nbr_vertices(1),nbr_vertices(2))               !< [IN]  latitudes of vertices
+
+  integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
+
+  call yac_cdef_grid_curve2d ( TRIM(grid_name) // c_null_char, &
+                               nbr_vertices,                   &
+                               cyclic,                         &
+                               x_vertices,                     &
+                               y_vertices,                     &
+                               grid_id )
+
+end subroutine yac_fdef_grid_curve2d_r8
 
 subroutine yac_fdef_grid_reg2d_r4 ( grid_name,       &
                                     nbr_vertices,    &

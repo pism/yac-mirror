@@ -235,10 +235,16 @@ CONTAINS
     REAL(wp), DIMENSION(2), PARAMETER :: &
       y_cells = (/-0.5 * YAC_RAD, 0.5 * YAC_RAD/)
 
-    REAL(wp), DIMENSION(2), PARAMETER :: &
-      internal_x_vertices = (/-0.4 * YAC_RAD, 0.4 * YAC_RAD/)
-    REAL(wp), DIMENSION(3), PARAMETER :: &
-      internal_y_vertices = (/-0.7 * YAC_RAD, 0.0 * YAC_RAD, 0.8 * YAC_RAD/)
+    REAL(wp), DIMENSION(2,3), PARAMETER :: &
+      internal_x_vertices = &
+        RESHAPE((/-0.4 * YAC_RAD, 0.4 * YAC_RAD, &
+                  -0.4 * YAC_RAD, 0.4 * YAC_RAD, &
+                  -0.4 * YAC_RAD, 0.4 * YAC_RAD/), (/2,3/))
+    REAL(wp), DIMENSION(2,3), PARAMETER :: &
+      internal_y_vertices = &
+        RESHAPE((/-0.7 * YAC_RAD, -0.7 * YAC_RAD, &
+                   0.0 * YAC_RAD,  0.0 * YAC_RAD, &
+                   0.8 * YAC_RAD,  0.8 * YAC_RAD/), (/2,3/))
 
     INTEGER :: nbr_fields
     INTEGER, DIMENSION(2) :: field_ids

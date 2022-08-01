@@ -29,8 +29,10 @@ Definition
 - \ref yac_cdef_datetime
 - \ref yac_cdef_datetime_instance
 - \ref yac_cdef_grid_reg2d
+- \ref yac_cdef_grid_curve2d
 - \ref yac_cdef_grid_unstruct
 - \ref yac_cdef_points_reg2d
+- \ref yac_cdef_points_curve2d
 - \ref yac_cdef_points_unstruct
 - \ref yac_cset_mask
 - \ref yac_cset_core_mask
