@@ -6,9 +6,10 @@ import numpy
 yac_extension = Extension(
     name="yac",
     sources=["yac.pyx"],
-    libraries=["yac", "lapack", "yac_mtime", "xml2", "netcdf", "yaxt_c", "m"],
-    library_dirs=["@abs_top_builddir@/src", "@abs_top_builddir@/mtime", "@abs_top_builddir@/clapack"],
+    extra_link_args=("@YAC_PKGCONF_CLIBS@").split(),
+    library_dirs=["@top_builddir@/src", "@top_builddir@/mtime", "@top_builddir@/lapack"],
     include_dirs=["@abs_top_srcdir@/src", numpy.get_include()],
+    version="@VERSION@"
 )
 
 os.environ['CC']='@CC@'
