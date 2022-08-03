@@ -9,16 +9,18 @@ except:
     pass
 
 version = version()
-print(f"Moin! I'm using YAC version {version}")
+rank = int(sys.argv[1])
+print(f"Moin im rank {rank}! I'm using YAC version {version}")
 
 yac = YAC("coupling.xml", "coupling.xsd")
 
 print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
 
-comp = yac.def_comp(f"C{sys.argv[1]}")
+comp = yac.def_comp(f"C{rank}")
 
 x = np.linspace(-np.pi,np.pi,100)
 y = np.linspace(-0.5*np.pi,0.5*np.pi,50)
+
 grid = Reg2dGrid(f"grid{rank}", x, y)
 print(f"The grid has {grid.nbr_corners} corners, {grid.nbr_edges} edges and {grid.nbr_cells} cells")
 
