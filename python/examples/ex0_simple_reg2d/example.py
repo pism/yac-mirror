@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 
 from yac import *
+import sys
 import numpy as np
-from mpi4py import MPI
 try:
     import matplotlib.pyplot as plt
 except:
     pass
 
-rank = MPI.COMM_WORLD.rank
 version = version()
-print(f"Moin from rank {rank}! I'm using YAC version {version}")
+print(f"Moin! I'm using YAC version {version}")
 
 yac = YAC("coupling.xml", "coupling.xsd")
 
 print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
 
-comp = yac.def_comp(f"C{rank}")
+comp = yac.def_comp(f"C{sys.argv[1]}")
 
 x = np.linspace(-np.pi,np.pi,100)
 y = np.linspace(-0.5*np.pi,0.5*np.pi,50)

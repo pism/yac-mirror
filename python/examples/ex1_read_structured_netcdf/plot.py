@@ -2,14 +2,12 @@
 
 from yac import *
 import numpy as np
-from mpi4py import MPI
 try:
     import matplotlib.pyplot as plt
 except:
     pass
 
-rank = MPI.COMM_WORLD.rank
-print(f"Moin from rank {rank}! I'm using YAC version {version()}")
+print(f"Moin! I'm using YAC version {version()}")
 
 yac = YAC("coupling.xml", "coupling.xsd")
 

@@ -1,7 +1,11 @@
-from mpi4py cimport MPI, libmpi
 from enum import Enum
 cimport numpy as np
 import numpy as np
+
+cdef import from "<mpi.h>" nogil:
+  ctypedef struct _mpi_comm_t
+  ctypedef _mpi_comm_t* MPI_Comm
+  int MPI_Comm_c2f(MPI_Comm)
 
 cdef extern from "yac_interface.h":
   cdef const int _CELL "YAC_LOCATION_CELL"
@@ -14,11 +18,11 @@ cdef extern from "yac_interface.h":
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
                                 int * comp_id )
-  void yac_cget_localcomm ( libmpi.MPI_Comm *local_communicator, int comp_id )
+  void yac_cget_localcomm ( MPI_Comm* local_communicator, int comp_id )
   void yac_cdef_datetime_instance ( int yac_instance_id,
                                        const char * start_datetime,
                                        const char * end_datetime )
-  void yac_cget_pair_rootcomm ( libmpi.MPI_Comm *local_communicator,
+  void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
                                 const char * comp_name1,
                                 const char * comp_name2 )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
@@ -178,23 +182,21 @@ class Component:
         """
         see @ref yac_cget_localcomm (`MPI.Comm`, read-only)
         """
-        cdef libmpi.MPI_Comm comm
+        from mpi4py import MPI
+        cdef MPI_Comm comm
         yac_cget_localcomm(&comm, self.comp_id)
         # convert to mpi4py communicator
-        cdef MPI.Comm pycomm = MPI.Comm()
-        pycomm.ob_mpi = comm
-        return pycomm
+        return MPI.Comm.f2py(MPI_Comm_c2f(comm))
 
 def get_pair_rootcomm(comp_name1 : str, comp_name2 : str):
     """
     see @ref yac_cget_pair_rootcomm
     """
-    cdef libmpi.MPI_Comm comm
+    from mpi4py import MPI
+    cdef MPI_Comm comm
     yac_cget_pair_rootcomm(&comm, comp_name1.encode(), comp_name2.encode())
     # convert to mpi4py communicator
-    cdef MPI.Comm pycomm = MPI.Comm()
-    pycomm.ob_mpi = comm
-    return pycomm
+    return MPI.Comm.f2py(MPI_Comm_c2f(comm))
 
 class Grid:
     """

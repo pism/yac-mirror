@@ -12,9 +12,10 @@ corresponding tests.
 Hard dependencies for the python bindings are the packages
 - `cython`
 - `numpy`
-- `mpi4py`
 - `isodate`
 For the test suite also `xarray` and `matplotlib` are recommended.
+For the function `Component.localcomm` and `get_pair_rootcomm` the module `mpi4py` is required.
+`mpi4py`must be compiled with the same MPI version as YAC to function properly.
 All packages can be installed by `pip`.
 
 To use the python bindings in a python program,

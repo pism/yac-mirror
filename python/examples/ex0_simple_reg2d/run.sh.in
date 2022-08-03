@@ -4,4 +4,4 @@ export PYTHONPATH=@abs_top_builddir@/python:$PYTHONPATH
 
 cd @abs_srcdir@
 
-@MPI_LAUNCH@ -n 2 @PYTHON@ example.py
+@MPI_LAUNCH@ -n 1 @PYTHON@ example.py 0 : -n 1 @PYTHON@ example.py 1

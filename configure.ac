@@ -521,7 +521,6 @@ AS_IF([test x"$enable_python_bindings" = xyes],
  AS_IF([test "$PYTHON" != :],
    [set 'cython'               'from Cython.Build import cythonize' \
         'numpy'                'import numpy' \
-        'mpi4py'               'import mpi4py' \
         'isodate'              'import isodate'
     while test $[]@%:@ -gt 1; do
       AC_MSG_CHECKING([whether Python module '$[]1' is available])
