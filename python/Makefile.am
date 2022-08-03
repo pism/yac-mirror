@@ -1,5 +1,6 @@
-
 if ENABLE_PYTHON_BINDINGS
+
+AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT)
 
 all-local:
 	$(PYTHON) setup.py build_ext --inplace
