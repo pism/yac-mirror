@@ -8,14 +8,15 @@ yac_extension = Extension(
     sources=["yac.pyx"],
     extra_link_args=("@YAC_PKGCONF_CLIBS@").split(),
     library_dirs=["@top_builddir@/src", "@top_builddir@/mtime", "@top_builddir@/lapack"],
-    include_dirs=["@abs_top_srcdir@/src", numpy.get_include()]
+    include_dirs=["@abs_top_srcdir@/src", numpy.get_include()],
+    define_macros = [('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')]
 )
 
 os.environ['CC']='@CC@'
 
 setup(
     name="yac",
-    ext_modules=cythonize([yac_extension]),
+    ext_modules=cythonize([yac_extension], language_level=3),
     zip_safe=False,
-    install_requires =["mpi4py", "numpy", "isodate"]
+    install_requires =["numpy", "isodate"]
 )
