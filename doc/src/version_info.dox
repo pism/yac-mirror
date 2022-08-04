@@ -1,6 +1,34 @@
 /**
  * \page version_info Condensed release information
 
+\section version_260 Version 2.6.0
+
+- adds constants returned via info argument by \ref yac_cput
+  and \ref yac_cget to interface
+  (\ref YAC_ACTION_NONE, \ref YAC_ACTION_COUPLING,
+   \ref YAC_ACTION_GET_FOR_RESTART, \ref YAC_ACTION_PUT_FOR_RESTART,
+   and \ref YAC_ACTION_OUT_OF_BOUND)
+- adds constants for time operation types to interface
+  (\ref YAC_REDUCTION_INSTANT, \ref YAC_REDUCTION_ACCUMULATE,
+   and \ref YAC_REDUCTION_TIME_AVERAGE)
+- adds check to YAC initialisation, which check whether all
+  components in a run have been compiled with the same YAC
+  version
+- adds new interface for curvilinear grids
+  (\ref yac_cdef_grid_curve2d and \ref yac_cdef_points_curve2d)
+- adds new interfaces for generating a coupling configuration
+  at runtime
+- adds new YAC initialisation interfaces that accept a coupling
+  configuration instead of an XML file
+  (\ref yac_cinit_couple_config, \ref yac_cinit_couple_config_group,
+   \ref yac_cinit_couple_config_instance,
+   \ref yac_cinit_couple_config_group_instance,
+   \ref yac_cinit_couple_config_comm,
+   \ref yac_cinit_couple_config_comm_group,
+   \ref yac_cinit_couple_config_comm_instance, and
+   \ref yac_cinit_couple_config_comm_group_instance)
+- adds new interpolation \ref interp_method_callback
+
 \section version_252 Version 2.5.2
 
 - some fixes
