@@ -2992,7 +2992,9 @@ struct yac_couple_config * yac_couple_config_bcast(
 
   yac_mpi_call(MPI_Bcast(buffer, buffer_size, MPI_PACKED, root, comm), comm);
 
-  if (rank != root)
+  if (rank == root)
+    couple_config = yac_couple_config_copy(couple_config);
+  else
     couple_config = yac_couple_config_unpack(buffer, buffer_size, comm);
   free(buffer);
 

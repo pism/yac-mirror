@@ -298,11 +298,12 @@ static void master_component() {
 
     yac_free_interp_stack_config(conserv_interp_stack_id);
     yac_free_interp_stack_config(nnn_interp_stack_id);
+  } else {
+    couple_config_id = COUPLE_CONFIG_DUMMY_ID;
   }
 
   // init YAC with coupling configuration from rank 0
-  int root = 0;
-  yac_cinit_couple_config(root, couple_config_id);
+  yac_cinit_couple_config(couple_config_id);
 
   // register "ICON" component
   int comp_id;
@@ -645,8 +646,7 @@ static void register_fields(
 static void slave_component() {
 
   // init YAC with coupling configuration from rank 0
-  int root = 0;
-  yac_cinit_couple_config(root, -1);
+  yac_cinit_couple_config(COUPLE_CONFIG_DUMMY_ID);
 
   // register "out_comp" component
   int comp_id;

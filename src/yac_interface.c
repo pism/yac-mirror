@@ -116,6 +116,8 @@ int const YAC_CONSERV_FRACAREA = CONSERV_FRACAREA;
 int const YAC_SPMAP_AVG = SPMAP_AVG;
 int const YAC_SPMAP_DIST = SPMAP_DIST;
 
+int const COUPLE_CONFIG_DUMMY_ID = INT_MAX;
+
 struct user_input_data_component {
   struct yac_instance * instance;
   size_t component_index;
@@ -378,36 +380,57 @@ void check_mpi_initialised(char const * routine_name) {
     "MPI_Init or MPI_Init_thread)", routine_name);
 }
 
-static int yac_init(struct yac_couple_config * couple_config, MPI_Comm comm,
-                    const char * group_name) {
+static int yac_init(struct yac_couple_config * couple_config, int root,
+                    MPI_Comm comm, const char * group_name) {
 
   check_mpi_initialised("yac_cinit_comm_group_instance");
   yac_yaxt_init(comm);
   yac_check_version(comm);
 
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  YAC_ASSERT_F(
+    (root >= 0) && (root < comm_size),
+    "ERROR(yac_init): root %d is not valid (comm_size %d)", root, comm_size)
+  YAC_ASSERT_F(
+    (comm_rank != root) || (couple_config != NULL),
+    "ERROR(yac_init): root process (rank: %d) did not provide a "
+    "coupling configuration", root)
+
+  // root rank broadcasts coupling configuration to all ranks
   yac_instance_count++;
   return
     yac_pointer_to_unique_id(
-      yac_instance_new(couple_config, comm, group_name));
+      yac_instance_new(
+        yac_couple_config_bcast(
+          couple_config, root, comm), comm, group_name));
 }
 
 void yac_cinit_comm_group_instance (
   const char * xml_filename, const char * schema_filename, MPI_Comm comm,
   const char * group_name, int * yac_instance_id) {
 
-  *yac_instance_id =
-    yac_init(
-      yac_couple_config_xml_new(xml_filename, schema_filename),
-      comm, group_name);
-}
+  check_mpi_initialised("yac_cinit_comm_group_instance");
 
-void yac_cinit_comm_instance (
-  const char * xml_filename, const char * schema_filename, MPI_Comm comm,
-  int * yac_instance_id) {
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
-  check_mpi_initialised("yac_cinit_comm_instance");
-  yac_cinit_comm_group_instance (
-    xml_filename, schema_filename, comm, NULL, yac_instance_id);
+  // determine root process
+  // (lowest rank, that has a coupling configuration wins)
+  int root = comm_rank;
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, &root, 1, MPI_INT, MPI_MIN, comm), comm);
+
+  // the root process reads in the XML configuration file
+  struct yac_couple_config * couple_config =
+    (comm_rank == root)?
+      (yac_couple_config_xml_new(xml_filename, schema_filename)):(NULL);
+
+  *yac_instance_id = yac_init(couple_config, root, comm, group_name);
+
+  if (comm_rank == root) yac_couple_config_delete(couple_config);
 }
 
 void yac_cinit_comm_group_instance_f2c (
@@ -418,6 +441,15 @@ void yac_cinit_comm_group_instance_f2c (
   yac_cinit_comm_group_instance(
     xml_filename, schema_filename, MPI_Comm_f2c(comm), group_name,
     yac_instance_id);
+}
+
+void yac_cinit_comm_instance (
+  const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+  int * yac_instance_id) {
+
+  check_mpi_initialised("yac_cinit_comm_instance");
+  yac_cinit_comm_group_instance (
+    xml_filename, schema_filename, comm, NULL, yac_instance_id);
 }
 
 void yac_cinit_comm_instance_f2c (
@@ -443,6 +475,18 @@ void yac_cinit_comm_group ( const char * xml_filename,
     xml_filename, schema_filename, comm, group_name, &default_instance_id);
 }
 
+void yac_cinit_comm_group_f2c ( const char * xml_filename,
+                                const char * schema_filename,
+                                MPI_Fint comm_f,
+                                const char * group_name ) {
+
+  check_mpi_initialised("yac_cinit_comm_group_f2c");
+  yac_cinit_comm_group(
+    xml_filename, schema_filename, MPI_Comm_f2c(comm_f), group_name);
+
+  return;
+}
+
 void yac_cinit_comm ( const char * xml_filename, const char * schema_filename,
                       MPI_Comm comm ) {
 
@@ -460,18 +504,6 @@ void yac_cinit_comm_f2c ( const char * xml_filename, const char * schema_filenam
 
   check_mpi_initialised("yac_cinit_comm_f2c");
   yac_cinit_comm(xml_filename, schema_filename, MPI_Comm_f2c(comm_f));
-
-  return;
-}
-
-void yac_cinit_comm_group_f2c ( const char * xml_filename,
-                                const char * schema_filename,
-                                MPI_Fint comm_f,
-                                const char * group_name ) {
-
-  check_mpi_initialised("yac_cinit_comm_group_f2c");
-  yac_cinit_comm_group(
-    xml_filename, schema_filename, MPI_Comm_f2c(comm_f), group_name);
 
   return;
 }
@@ -515,10 +547,20 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
 
 void yac_cinit_comm_dummy ( MPI_Comm comm ) {
 
-
   check_mpi_initialised("yac_cinit_comm_dummy");
+
+  // get root rank for the distribution of the coupling configuration
+  int root = INT_MAX;
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, &root, 1, MPI_INT, MPI_MIN, comm), comm);
+
   yac_yaxt_init(comm);
   yac_check_version(comm);
+
+  // get coupling configuration from root (since this is a collective
+  // operation, all processes including the once not involved in the
+  // coupling have to do this)
+  yac_couple_config_delete(yac_couple_config_bcast(NULL, root, comm));
 
   yac_instance_dummy_new(comm);
 }
@@ -536,30 +578,117 @@ void yac_cinit_dummy() {
   yac_cinit_comm_dummy(MPI_COMM_WORLD);
 }
 
-void yac_cinit_comm_couple_config( int root, MPI_Comm comm,
-                                   int couple_config_id ) {
+void yac_cinit_couple_config_comm_group_instance( int couple_config_id,
+                                                  MPI_Comm comm,
+                                                  const char * group_name,
+                                                  int * yac_instance_id ) {
 
-  int rank;
-  MPI_Comm_rank(comm, &rank);
+  check_mpi_initialised("yac_cinit_couple_config_comm_group_instance");
+
+  int comm_rank;
+  MPI_Comm_rank(comm, &comm_rank);
+
+  // determine root process
+  // (lowest rank, that has a coupling configuration wins)
+  int root = (couple_config_id != COUPLE_CONFIG_DUMMY_ID)?comm_rank:INT_MAX;
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, &root, 1, MPI_INT, MPI_MIN, comm), comm);
 
   struct yac_couple_config * couple_config =
-    yac_couple_config_bcast(
-      (rank == root)?
-        (yac_couple_config_copy(
-           yac_unique_id_to_pointer(couple_config_id, "couple_config_id"))):
-        (NULL), root, comm);
+    (comm_rank == root)?
+      (yac_unique_id_to_pointer(couple_config_id, "couple_config_id")):(NULL);
+
+  *yac_instance_id =
+    yac_init(
+      couple_config, root, comm, group_name);
+}
+
+void yac_cinit_couple_config_comm_instance( int couple_config_id,
+                                            MPI_Comm comm,
+                                            int * yac_instance_id ) {
+
+  check_mpi_initialised("yac_cinit_couple_config_comm_instance");
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, comm, NULL, yac_instance_id);
+}
+
+void yac_cinit_couple_config_comm_group( int couple_config_id,
+                                         MPI_Comm comm,
+                                         const char * group_name ) {
+
+  check_mpi_initialised("yac_cinit_couple_config_comm_group");
 
   YAC_ASSERT(
     default_instance_id == INT_MAX,
-    "ERROR(yac_cinit_comm_couple_config): "
+    "ERROR(yac_cinit_couple_config_comm_group): "
     "default yac instance already defined")
 
-  default_instance_id = yac_init(couple_config, comm, "");
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, comm, group_name, &default_instance_id);  
 }
 
-void yac_cinit_couple_config( int root, int couple_config_id ) {
+void yac_cinit_couple_config_comm( int couple_config_id,
+                                   MPI_Comm comm ) {
 
-  yac_cinit_comm_couple_config(root, MPI_COMM_WORLD, couple_config_id);
+  check_mpi_initialised("yac_cinit_couple_config_comm");
+
+  YAC_ASSERT(
+    default_instance_id == INT_MAX,
+    "ERROR(yac_cinit_couple_config_comm): "
+    "default yac instance already defined")
+
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, comm, NULL, &default_instance_id);
+}
+
+void yac_cinit_couple_config_group_instance( int couple_config_id,
+                                             const char * group_name,
+                                             int * yac_instance_id ) {
+
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
+
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, MPI_COMM_WORLD, group_name, yac_instance_id);
+}
+
+void yac_cinit_couple_config_instance( int couple_config_id,
+                                       int * yac_instance_id ) {
+
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
+
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, MPI_COMM_WORLD, NULL, yac_instance_id);
+}
+
+void yac_cinit_couple_config_group( int couple_config_id,
+                                    const char * group_name ) {
+
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
+
+  YAC_ASSERT(
+    default_instance_id == INT_MAX,
+    "ERROR(yac_cinit_couple_config_group): "
+    "default yac instance already defined")
+
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, MPI_COMM_WORLD, group_name, &default_instance_id);
+}
+
+void yac_cinit_couple_config( int couple_config_id ) {
+
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
+
+  YAC_ASSERT(
+    default_instance_id == INT_MAX,
+    "ERROR(yac_cinit_couple_config_group): "
+    "default yac instance already defined")
+
+  yac_cinit_couple_config_comm_group_instance(
+    couple_config_id, MPI_COMM_WORLD, NULL, &default_instance_id);
 }
 
 /* ---------------------------------------------------------------------- */
