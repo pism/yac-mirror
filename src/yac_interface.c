@@ -168,12 +168,12 @@ static void * yac_unique_id_to_pointer(int id, char const * id_name) {
  * @return unique value associated to pointer
  * @remark the pointer has to have been registers using
  *         \ref yac_pointer_to_unique_id, otherwise this routine returns
- *         UINT_MAX
+ *         INT_MAX
  */
 static int yac_lookup_pointer(void const * pointer) {
 
-  int ret = UINT_MAX;
-  for (int i = 0; (ret == UINT_MAX) && (i < pointer_lookup_table_size); ++i)
+  int ret = INT_MAX;
+  for (int i = 0; (ret == INT_MAX) && (i < pointer_lookup_table_size); ++i)
     if (pointer_lookup_table[i] == pointer) ret = i;
   return ret;
 }
@@ -1609,7 +1609,7 @@ void yac_cget_field_ids_instance(
   for ( size_t i = 0; i < num_fields; ++i ) {
     int temp_field_id = yac_lookup_pointer(fields[i]);
     YAC_ASSERT(
-      temp_field_id != UINT_MAX,
+      temp_field_id != INT_MAX,
       "ERROR(yac_cget_field_ids_instance): invalid field id")
     field_ids[i] = (int)temp_field_id;
   }
@@ -1648,7 +1648,7 @@ void yac_cget_field_id_from_field_and_grid_name_instance(
         field_name, grid_name);
       int temp_field_id = yac_lookup_pointer(fields[i]);
       YAC_ASSERT(
-        temp_field_id != UINT_MAX,
+        temp_field_id != INT_MAX,
         "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
         "invalid field id")
       field_id_ = (int)temp_field_id;
@@ -1693,7 +1693,7 @@ void yac_cget_field_id_from_name_instance(
         field_name);
       int temp_field_id = yac_lookup_pointer(fields[i]);
       YAC_ASSERT(
-        temp_field_id != UINT_MAX,
+        temp_field_id != INT_MAX,
         "ERROR(yac_cget_field_id_from_name_instance): invalid field id")
       field_id_ = (int)temp_field_id;
     }
