@@ -512,32 +512,26 @@ dnl Python bindings
 
 AC_ARG_ENABLE([python-bindings],
   [AS_HELP_STRING([--enable-python-bindings],
-     [enable python-bindings @<:@default=no@:>@])],
-     [],
-     [enable_python_bindings=no])
+     [enable python-bindings @<:@default=no@:>@])], [],
+  [enable_python_bindings=no])
 
 AS_IF([test x"$enable_python_bindings" = xyes],
-      [AM_PATH_PYTHON([3.6])]
- AS_IF([test "$PYTHON" != :],
-   [set 'cython'               'from Cython.Build import cythonize' \
-        'numpy'                'import numpy' \
-        'isodate'              'import isodate'
-    while test $[]@%:@ -gt 1; do
-      AC_MSG_CHECKING([whether Python module '$[]1' is available])
-      acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
-      _AC_DO_VAR([acx_python_try])
-      AS_IF([test $? -eq 0],
+  [AM_PATH_PYTHON([3.6])
+   set 'cython'  'from Cython.Build import cythonize' \
+       'numpy'   'import numpy' \
+       'isodate' 'import isodate'
+   while test $[]@%:@ -gt 1; do
+     AC_MSG_CHECKING([whether Python module '$[]1' is available])
+     acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
+     _AC_DO_VAR([acx_python_try])
+     AS_IF([test $? -eq 0],
         [AC_MSG_RESULT([yes])],
         [AC_MSG_RESULT([no])
-          AC_MSG_ERROR([could not find all necessary python packages])
-        ])
-        shift; shift
-      done
-    ])
-   )
-
+         AC_MSG_ERROR([could not find all necessary python packages])])
+     shift; shift
+   done])
 AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
-   [test x"$enable_python_bindings" = xyes])
+  [test x"$enable_python_bindings" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
 dnl There are several options for enabling LAPACK functions:
