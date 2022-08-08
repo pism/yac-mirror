@@ -330,8 +330,6 @@ TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
      [short], [YAC_MPI_FINT_MAX=SHRT_MAX; YAC_MPI_FINT_FC_KIND=c_short],
      [AC_MSG_ERROR(
         [unexpected matching typedef '$tj_cv_c_type_MPI_Fint' for MPI_Fint])])
-   AC_DEFINE_UNQUOTED([YAC_MPI_FINT_MAX], [$YAC_MPI_FINT_MAX],
-     [Maximum value of MPI_Fint])
    AC_DEFINE_UNQUOTED([YAC_MPI_FINT_FC_KIND], [$YAC_MPI_FINT_FC_KIND],
      [Fortran kind type parameter for MPI_Fint])],
   [AC_MSG_FAILURE([unable to find a matching typedef for MPI_Fint])])
