@@ -439,20 +439,16 @@ yac_save_CFLAGS=$CFLAGS
 XML2_CFLAGS=${XML2_CFLAGS-$acx_c_xml2_inc_search_args}
 CFLAGS="$XML2_CFLAGS $CFLAGS"
 AC_CHECK_HEADER([libxml/xmlversion.h],
-  [AC_COMPUTE_INT([acx_xml2_version],
-     [LIBXML_VERSION], [#include <libxml/xmlversion.h>],
-     [acx_xml2_version=unknown])
-   AS_IF(
-     [test x"$acx_xml2_version" = xunknown],
-     [AC_MSG_WARN([cannot detect the version of the libxml2 library: it dnl
-might suffer known issues])],
-     [test $acx_xml2_version -ge 20911 2>/dev/null && dnl
-test $acx_xml2_version -le 20914],
+  [AC_COMPILE_IFELSE(
+     [AC_LANG_PROGRAM([#include <libxml/xmlversion.h>], [
+#if defined(LIBXML_VERSION) && LIBXML_VERSION >= 20911 && LIBXML_VERSION <= 20914
+choke me
+#endif])], [],
      [AC_MSG_WARN([
-The version of your libxml2 library ($acx_xml2_version) is known to raise the
-Invalid Operation floating-point exception, which might affect the runtime of
-the user application. This is valid for versions from 20911 (2.9.11) through
-20914 (2.9.14) (see https://gitlab.gnome.org/GNOME/libxml2/-/merge_requests/186)
+The version of your libxml2 library is known to raise the Invalid Operation
+floating-point exception, which might affect the runtime of the user
+application. This is valid for versions from 2.9.11 through 2.9.14
+(see https://gitlab.gnome.org/GNOME/libxml2/-/merge_requests/186)
 ])
       sleep 1])
    ACX_LANG_LIB_SEARCH([XML2_CLIBS], [xmlReadFile],
