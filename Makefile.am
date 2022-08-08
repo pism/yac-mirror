@@ -15,3 +15,5 @@ SUBDIRS += examples
 endif
 
 SUBDIRS += tests
+
+EXTRA_DIST = config/checksrc config/checkdoc

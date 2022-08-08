@@ -280,6 +280,13 @@ interfaces is available])],
         [none of the requested long double arithmetic interfaces is dnl
 available])])])
 
+dnl Checks for MPI libraries.
+AC_ARG_ENABLE([mpi-checks],
+  [AC_HELP_STRING([--enable-mpi-checks],
+     [enable configure-time checks of MPI library for known defects ]dnl
+[@<:@default=yes@:>@])], [],
+  [enable_mpi_checks=yes])
+
 dnl Checks for C MPI headers and libraries.
 ACX_LANG_PACKAGE_INIT([MPI], [-I], [-L])
 
@@ -296,6 +303,24 @@ AC_CHECK_HEADER([mpi.h],
      [AC_MSG_FAILURE([cannot link to MPI C library])])],
   [AC_MSG_FAILURE([mpi.h not found])], [//])
 
+dnl Check for MPI_LAUNCH command.
+ACX_PROG_MPIRUN([MPI_LAUNCH],
+  [MPI_LAUNCH=$acx_cv_prog_mpirun],
+  [AS_VAR_IF([enable_mpi_checks], [yes],
+     [AC_MSG_FAILURE([unable to find a valid MPI launch program, which dnl
+is required for the MPI checks (see --enable-mpi-checks)])])
+   MPI_LAUNCH=])
+AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
+
+dnl Checks for MPI defects.
+AS_VAR_IF([enable_mpi_checks], [yes],
+  [ACX_LANG_MPI_CHECK([$MPI_LAUNCH],
+     [config/checksrc], [],
+     [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
+        [$acx_prog_mpi_test_file], [config/checkdoc])
+      AC_MSG_FAILURE([$yac_mpi_error])])],
+  [AC_MSG_NOTICE([skipping MPI checks])])
+
 TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
   [AS_CASE([$tj_cv_c_type_MPI_Fint],
      [int], [YAC_MPI_FINT_MAX=INT_MAX; YAC_MPI_FINT_FC_KIND=c_int],
@@ -310,10 +335,6 @@ TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
    AC_DEFINE_UNQUOTED([YAC_MPI_FINT_FC_KIND], [$YAC_MPI_FINT_FC_KIND],
      [Fortran kind type parameter for MPI_Fint])],
   [AC_MSG_FAILURE([unable to find a matching typedef for MPI_Fint])])
-
-dnl Check for MPI_LAUNCH command.
-ACX_PROG_MPIRUN([MPI_LAUNCH], [MPI_LAUNCH=$acx_cv_prog_mpirun], [MPI_LAUNCH=])
-AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
 
 CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
 
