@@ -93,13 +93,6 @@ AC_ARG_ENABLE([lib-only],
   [enable_lib_only=no])
 AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
 
-AC_ARG_ENABLE([concurrent-mpi-tests],
-  [AS_HELP_STRING([--enable-concurrent-mpi-tests],
-     [allow for simultaneous runs of MPI tests @<:@default:=no@:>@])], [],
-  [enable_concurrent_mpi_tests=no])
-AM_CONDITIONAL([ENABLE_CONCURRENT_MPI_TESTS],
-  [test x"$enable_concurrent_mpi_tests" = xyes])
-
 dnl Variables for pkg-config file generation:
 AC_SUBST([YAC_PKGCONF_CLIBS], [''])
 AM_SUBST_NOTMAKE([YAC_PKGCONF_CLIBS])
@@ -288,6 +281,7 @@ AC_ARG_ENABLE([mpi-checks],
   [enable_mpi_checks=yes])
 
 dnl Checks for C MPI headers and libraries.
+
 ACX_LANG_PACKAGE_INIT([MPI], [-I], [-L])
 
 yac_save_CFLAGS=$CFLAGS; yac_save_LIBS=$LIBS
@@ -312,7 +306,8 @@ is required for the MPI checks (see --enable-mpi-checks)])])
    MPI_LAUNCH=])
 AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
 
-dnl Checks for MPI defects.
+dnl Checks for MPI defects and features.
+
 AS_VAR_IF([enable_mpi_checks], [yes],
   [ACX_LANG_MPI_CHECK([$MPI_LAUNCH],
      [config/checksrc], [],
@@ -337,6 +332,7 @@ TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
 CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
 
 dnl Checks for Fortran MPI headers, modules and libraries.
+
 AC_LANG_PUSH([Fortran])
 ACX_LANG_PACKAGE_INIT([MPI], ["$FCMODINC"], [-L])
 
@@ -365,6 +361,13 @@ CFLAGS=$yac_save_CFLAGS; MPI_LAUNCH=$yac_save_MPI_LAUNCH
 
 FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
 AC_LANG_POP([Fortran])
+
+AC_ARG_ENABLE([concurrent-mpi-tests],
+  [AS_HELP_STRING([--enable-concurrent-mpi-tests],
+     [allow for simultaneous runs of MPI tests @<:@default=no@:>@])], [],
+  [enable_concurrent_mpi_tests=no])
+AM_CONDITIONAL([ENABLE_CONCURRENT_MPI_TESTS],
+  [test x"$enable_concurrent_mpi_tests" = xyes])
 
 dnl Checks for YAXT library.
 
