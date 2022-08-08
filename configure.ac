@@ -515,20 +515,23 @@ AC_ARG_ENABLE([python-bindings],
      [enable python-bindings @<:@default=no@:>@])], [],
   [enable_python_bindings=no])
 
-AS_IF([test x"$enable_python_bindings" = xyes],
+AS_VAR_IF([enable_python_bindings], [yes],
   [AM_PATH_PYTHON([3.6])
    set 'cython'  'from Cython.Build import cythonize' \
        'numpy'   'import numpy' \
        'isodate' 'import isodate'
    while test $[]@%:@ -gt 1; do
-     AC_MSG_CHECKING([whether Python module '$[]1' is available])
-     acx_python_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
-     _AC_DO_VAR([acx_python_try])
-     AS_IF([test $? -eq 0],
-        [AC_MSG_RESULT([yes])],
-        [AC_MSG_RESULT([no])
-         AC_MSG_ERROR([could not find all necessary python packages])])
+     m4_pushdef([acx_cache_var], [acx_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
+     AC_CACHE_CHECK([whether Python module '$[]1' is available],
+       [acx_cache_var],
+       [AS_VAR_SET([acx_cache_var], [no])
+        acx_pymodule_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
+        _AC_DO_VAR([acx_pymodule_try])
+        AS_IF([test $? -eq 0], [AS_VAR_SET([acx_cache_var], [yes])])])
+     AS_VAR_IF([acx_cache_var], [no],
+       [AC_MSG_FAILURE([Python module '$[]1' is not available])])
      shift; shift
+     m4_popdef([acx_cache_var])dnl
    done])
 AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
   [test x"$enable_python_bindings" = xyes])
