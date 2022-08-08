@@ -16,6 +16,7 @@ Makefile.in
 
 # Configure stage files
 .deps
+/config.cache
 /config.log
 /config.status
 /examples/*.csv
@@ -26,6 +27,8 @@ Makefile.in
 /examples/*.xsd
 /examples/mesh_compA_convex.txt
 /examples/mesh_compA_exact.txt
+/python/examples/**/run.sh
+/python/setup.py
 /src/config.h
 /src/pkgconfig/yac.pc
 /src/stamp-h1
@@ -45,14 +48,22 @@ Makefile
 *.i
 *.mod
 *.o
+*.so
 *.x
 .dirstamp
 /clapack/sysdep1.h
+/python/yac.c
 
 # Test stage files
 /examples/*.0
 /examples/*.vtk
+/python/examples/**/*.log
+/python/examples/**/*.png
+/python/examples/**/*.trs
+/python/test-suite.log
 /tests/*.0
+/tests/*.1
+/tests/*.2
 /tests/*.log
 /tests/*.trs
 /tests/*.vtk
@@ -67,13 +78,24 @@ Makefile
 /gui/manual/*.out
 /gui/manual/*.pdf
 
+# VIM files:
+.*.swp
+Session.vim
+tags
+
+# Core dump files
+core
+core.[0-9]
+core.[0-9][0-9]
+core.[0-9][0-9][0-9]
+core.[0-9][0-9][0-9][0-9]
+core.[0-9][0-9][0-9][0-9][0-9]
+core.[0-9][0-9][0-9][0-9][0-9][0-9]
+core.[0-9][0-9][0-9][0-9][0-9][0-9][0-9]
+
 # Mac OS generated files
 *.x.dSYM
 .DS_Store
 
 # Dist stage files
 /yac-*.tar.gz
-
-/python/yac.c
-/python/yac.egg-info
-/python/examples/*/*.png
