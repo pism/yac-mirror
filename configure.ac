@@ -282,11 +282,12 @@ AC_ARG_ENABLE([mpi-checks],
 
 dnl Checks for C MPI headers and libraries.
 
-ACX_LANG_PACKAGE_INIT([MPI], [-I], [-L])
+AC_ARG_VAR([MPI_CFLAGS], [exact C compiler flags enabling MPI])
+AC_ARG_VAR([MPI_CLIBS],
+  [exact linker flags enabling MPI when linking with C compiler])
 
 yac_save_CFLAGS=$CFLAGS; yac_save_LIBS=$LIBS
 
-MPI_CFLAGS=${MPI_CFLAGS-$acx_c_MPI_inc_search_args}
 CFLAGS="$MPI_CFLAGS $CFLAGS"
 AC_CHECK_HEADER([mpi.h],
   [ACX_LANG_LIB_SEARCH([MPI_CLIBS], [MPI_Init], [],
@@ -334,11 +335,12 @@ CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
 dnl Checks for Fortran MPI headers, modules and libraries.
 
 AC_LANG_PUSH([Fortran])
-ACX_LANG_PACKAGE_INIT([MPI], ["$FCMODINC"], [-L])
+AC_ARG_VAR([MPI_FCFLAGS], [exact Fortran compiler flags enabling MPI])
+AC_ARG_VAR([MPI_FCLIBS],
+  [exact linker flags enabling MPI when linking with Fortran compiler])
 
 yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
 
-MPI_FCFLAGS=${MPI_FCFLAGS-$acx_fc_MPI_inc_search_args}
 FCFLAGS="$MPI_FCFLAGS $FCFLAGS"
 ACX_FC_MODULE_CHECK([MPI],
   [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_init], [],
