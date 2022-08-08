@@ -49,6 +49,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <float.h>
 #include "tests.h"
 #include "test_common.h"
 #include "yac_interface.h"
@@ -85,35 +86,52 @@ int main (void) {
     (double[]){0,1,2}, (double[]){0,1,2}, &point_id);
 
   // define fields
-  int field_ids[3];
-  const char * fieldName[3] =
-    {"time_op_accu_field", "time_op_avg_field", "time_op_none_field"};
-  for (int i = 0; i < 3; ++i )
+  enum {
+    NUM_FIELDS = 5,
+    COLLECTION_SIZE = 3,
+    NUM_POINTSETS = 1,
+    NUM_POINTS = 9
+  };
+  int field_ids[NUM_FIELDS];
+  const char * fieldName[NUM_FIELDS] =
+    {"time_op_accu_field",
+     "time_op_avg_field",
+     "time_op_none_field",
+     "time_op_min_field",
+     "time_op_max_field"};
+  for (int i = 0; i < NUM_FIELDS; ++i )
     yac_cdef_field(
       fieldName[i], comp_id, &point_id, 1, &field_ids[i]);
 
   int ierror;
   yac_csearch ( &ierror );
 
-  double send_field[3][1][9] =
+  double send_field[COLLECTION_SIZE][NUM_POINTSETS][NUM_POINTS] =
     {{{ 1, 2, 3, 4, 5, 6, 7, 8, 9}},
      {{10,11,12,13,14,15,16,17,18}},
      {{19,20,21,22,23,24,25,26,27}}};
-  double ref_recv_field[3][3][9];
+  double ref_recv_field[NUM_FIELDS][COLLECTION_SIZE][NUM_POINTS];
   for (int i = 0; i < 3; ++i)
-    for (int j = 0; j < 3; ++j)
-      for (int k = 0; k < 9; ++k)
+    for (int j = 0; j < COLLECTION_SIZE; ++j)
+      for (int k = 0; k < NUM_POINTS; ++k)
         ref_recv_field[i][j][k] = 0.0;
+  for (int j = 0; j < COLLECTION_SIZE; ++j) {
+    for (int k = 0; k < NUM_POINTS; ++k) {
+      ref_recv_field[3][j][k] = DBL_MAX;
+      ref_recv_field[4][j][k] = DBL_MIN;
+    }
+  }
 
   // do time steps
   for (int t = 0; t < 32; ++t) {
 
     if (!is_target) {
 
-      for (int i = 0; i < 3; ++i) {
+      for (int i = 0; i < NUM_FIELDS; ++i) {
 
         int info, ierror;
-        yac_cput_(field_ids[i], 3, &send_field[0][0][0], &info, &ierror);
+        yac_cput_(
+          field_ids[i], COLLECTION_SIZE, &send_field[0][0][0], &info, &ierror);
 
         int ref_send_info = (t%4)?0:1;
         if (info != ref_send_info) PUT_ERR("error in yac_cput_: wrong info");
@@ -121,49 +139,56 @@ int main (void) {
       }
     }
 
-    // update ref_recv_field (accu)
-    for (int i = 0; i < 3; ++i)
-      for (int j = 0; j < 9; ++j)
+    double scale = ((t == 0)?1.0:0.25);
+    for (int i = 0; i < COLLECTION_SIZE; ++i)
+      for (int j = 0; j < NUM_POINTS; ++j) {
+
+        // update ref_recv_field (accu)
         ref_recv_field[0][i][j] += send_field[i][0][j];
 
-    // update ref_recv_field (avg)
-    double scale = ((t == 0)?1.0:0.25);
-    for (int i = 0; i < 3; ++i)
-      for (int j = 0; j < 9; ++j)
+        // update ref_recv_field (avg)
         ref_recv_field[1][i][j] += send_field[i][0][j] * scale;
 
-    // update ref_recv_field (none)
-    for (int i = 0; i < 3; ++i)
-      for (int j = 0; j < 9; ++j)
+        // update ref_recv_field (none)
         ref_recv_field[2][i][j] = send_field[i][0][j];
+
+        // update ref_recv_field (minimum)
+        ref_recv_field[3][i][j] =
+          MIN(ref_recv_field[3][i][j], send_field[i][0][j]);
+
+        // update ref_recv_field (maximum)
+        ref_recv_field[4][i][j] =
+          MAX(ref_recv_field[4][i][j], send_field[i][0][j]);
+    }
 
     if (is_target) {
 
       // target calls get every second timestep
       if ((t % 2) == 0) {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < NUM_FIELDS; ++i) {
 
           // initialise recv_field
-          double recv_field[3][9];
-          for (int j = 0; j < 3; ++j)
-            for (int k = 0; k < 9; ++k)
+          double recv_field[COLLECTION_SIZE][NUM_POINTS];
+          for (int j = 0; j < COLLECTION_SIZE; ++j)
+            for (int k = 0; k < NUM_POINTS; ++k)
               recv_field[j][k] = -1;
 
           int info, ierror;
-          yac_cget_(field_ids[i], 3, &recv_field[0][0], &info, &ierror);
+          yac_cget_(
+            field_ids[i], COLLECTION_SIZE, &recv_field[0][0], &info, &ierror);
 
           int ref_recv_info = (t%4)?0:1;
           if (info != ref_recv_info) PUT_ERR("error in yac_cget_: wrong info");
           if (ierror) PUT_ERR("error in yac_cget_: wrong ierror");
 
           if (info == 1) {
-            for (int j = 0; j < 3; ++j)
-              for (int k = 0; k < 9; ++k)
+            for (int j = 0; j < COLLECTION_SIZE; ++j)
+              for (int k = 0; k < NUM_POINTS; ++k)
                 if (fabs(recv_field[j][k] - ref_recv_field[i][j][k]) > 1e-6)
                   PUT_ERR("error in yac_cget_: wrong recv_field");
           } else {
-            for (int j = 0; j < 3; ++j)
-              for (int k = 0; k < 9; ++k)
+            for (int j = 0; j < COLLECTION_SIZE; ++j)
+              for (int k = 0; k < NUM_POINTS; ++k)
                 if (recv_field[j][k] != -1)
                   PUT_ERR("error in yac_cget_: wrong recv_field");
           }
@@ -173,15 +198,22 @@ int main (void) {
 
     // update send_field
     for (int i = 0; i < 3; ++i)
-      for (int j = 0; j < 9; ++j)
+      for (int j = 0; j < NUM_POINTS; ++j)
         send_field[i][0][j] += 1;
 
     // clean ref_recv_field at every coupling timestep
-    if ((t % 4) == 0)
+    if ((t % 4) == 0) {
       for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j)
-          for (int k = 0; k < 9; ++k)
+          for (int k = 0; k < NUM_POINTS; ++k)
             ref_recv_field[i][j][k] = 0.0;
+      for (int j = 0; j < 3; ++j) {
+        for (int k = 0; k < NUM_POINTS; ++k) {
+          ref_recv_field[3][j][k] = DBL_MAX;
+          ref_recv_field[4][j][k] = DBL_MIN;
+        }
+      }
+    }
   }
 
   yac_cfinalize ();

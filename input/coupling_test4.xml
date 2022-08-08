@@ -16,6 +16,8 @@
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="3"/>
                                 <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="3"/>
                                 <transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="3"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" collection_size="3"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="1" collection_size="3"/>
                         </transient_grid_refs>
                 </component>
                 <component id="2">
@@ -26,6 +28,8 @@
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="3"/>
                                 <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="3"/>
                                 <transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="3"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" collection_size="3"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="2" collection_size="3"/>
                         </transient_grid_refs>
                 </component>
         </components>
@@ -33,6 +37,8 @@
                 <transient id="1"  transient_standard_name="time_op_accu_field" />
                 <transient id="2"  transient_standard_name="time_op_avg_field" />
                 <transient id="3"  transient_standard_name="time_op_none_field" />
+                <transient id="4"  transient_standard_name="time_op_min_field" />
+                <transient id="5"  transient_standard_name="time_op_max_field" />
         </transients>
         <grids>
                 <grid id="1" alias_name="source_grid" />
@@ -94,6 +100,42 @@
                                         <source>1</source>
                                         <target>2</target>
                                         <coupling_period operation="none">4</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements>
+                                        <interpolation method="n-nearest_neighbor" n="1"/>
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <!-- time_op_min_field-->
+
+                        <transient_couple transient_id="4">
+                                <source component_ref="1" transient_grid_ref="4" />
+                                <target                   transient_grid_ref="4" />
+                                <timestep>
+                                        <source>1</source>
+                                        <target>2</target>
+                                        <coupling_period operation="minimum">4</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements>
+                                        <interpolation method="n-nearest_neighbor" n="1"/>
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <!-- time_op_max_field-->
+
+                        <transient_couple transient_id="5">
+                                <source component_ref="1" transient_grid_ref="5" />
+                                <target                   transient_grid_ref="5" />
+                                <timestep>
+                                        <source>1</source>
+                                        <target>2</target>
+                                        <coupling_period operation="maximum">4</coupling_period>
                                         <source_timelag>0</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>

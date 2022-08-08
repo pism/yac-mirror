@@ -197,7 +197,8 @@ and fields than defined by the user.
           \c "operation" gives the user the option to define how YAC is
           supposed to handle the source data provided by put that do not
           match the coupling_period due to a higher frequency.\n
-          Possible options are: \c "accumulate", \c "average", and \c "none"
+          Possible options are: \c "accumulate", \c "average", \c "minimum",
+          \c "maximum", and \c "none"
 
         - \c &lsaquo;source_timelag&rsaquo;
 

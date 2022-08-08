@@ -101,6 +101,8 @@ static const int num_timestep_units =
 static const struct name_type_pair time_operations[] =
   {{.name = "accumulate", .type = ACCUMULATE},
    {.name = "average", .type = TIME_AVERAGE},
+   {.name = "minimum", .type = TIME_MINIMUM},
+   {.name = "maximum", .type = TIME_MAXIMUM},
   {.name = "none", .type = INSTANT}};
 static const int num_time_operations =
   sizeof(time_operations)/sizeof(time_operations[0]);

@@ -282,7 +282,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   int ref_mapping_on_source[1][5] = {{1,1,0,0,1}};
   int ref_coupling_period[1][5] = {{10,20,30,40,50}};
   enum yac_reduction_type ref_coupling_period_operation[1][5] =
-    {{INSTANT, ACCUMULATE, TIME_AVERAGE, ACCUMULATE, INSTANT}};
+    {{INSTANT, ACCUMULATE, TIME_AVERAGE, TIME_MINIMUM, TIME_MAXIMUM}};
   int ref_timestep[1][5][2] = {{{1,10},{2,20},{3,30},{4,40},{5,50}}};
   int ref_lag[1][5][2] = {{{0,4},{1,3},{2,2},{3,1},{4,0}}};
   int ref_enforce_write_weight_file[1][5] = {{1,0,1,0,1}};
@@ -608,7 +608,7 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
 
   yac_couple_config_add_transient_couple(
     couple_config, 4, 2, 3, "4", 3, 1, 2, "40", 1,
-    0, interp_stack, ACCUMULATE, "40", 0, "weights4.nc");
+    0, interp_stack, TIME_MINIMUM, "40", 0, "weights4.nc");
 
   yac_interp_stack_config_delete(interp_stack);
 
@@ -619,7 +619,7 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
 
   yac_couple_config_add_transient_couple(
     couple_config, 5, 1, 2, "5", 4, 2, 3, "50", 0,
-    1, interp_stack, INSTANT, "50", 1, "weights5.nc");
+    1, interp_stack, TIME_MAXIMUM, "50", 1, "weights5.nc");
 
   yac_interp_stack_config_delete(interp_stack);
 

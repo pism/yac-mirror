@@ -138,6 +138,8 @@ module mo_yac_finterface
    enumerator :: INSTANT      = 0
    enumerator :: ACCUMULATE   = 1
    enumerator :: TIME_AVERAGE = 2
+   enumerator :: TIME_MINIMUM = 3
+   enumerator :: TIME_MAXIMUM = 4
   end enum
 
   !----------------------------------------------------------------------

@@ -161,7 +161,7 @@
                                 <timestep>
                                         <source>4</source>
                                         <target>40</target>
-                                        <coupling_period operation="accumulate">40</coupling_period>
+                                        <coupling_period operation="minimum">40</coupling_period>
                                         <source_timelag>3</source_timelag>
                                         <target_timelag>1</target_timelag>
                                 </timestep>
@@ -184,7 +184,7 @@
                                 <timestep>
                                         <source>5</source>
                                         <target>50</target>
-                                        <coupling_period operation="none">50</coupling_period>
+                                        <coupling_period operation="maximum">50</coupling_period>
                                         <source_timelag>4</source_timelag>
                                         <target_timelag>0</target_timelag>
                                 </timestep>

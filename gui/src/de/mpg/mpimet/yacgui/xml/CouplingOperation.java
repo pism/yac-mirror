@@ -35,6 +35,8 @@ public enum CouplingOperation {
 	
 	ACCUMULATE("accumulate"), 
 	AVERAGE("average"), 
+	MINIMUM("minimum"),
+	MAXIMUM("maximum"),
 	NONE("none");
 	
 	private final String name;
@@ -51,11 +53,13 @@ public enum CouplingOperation {
 		if (name == null) return null;
 		if (name.equals(ACCUMULATE.name)) return ACCUMULATE;
 		else if (name.equals(AVERAGE.name)) return AVERAGE;
+		else if (name.equals(MINIMUM.name)) return MINIMUM;
+		else if (name.equals(MAXIMUM.name)) return MAXIMUM;
 		else return NONE;
 	}
 	
 	public static String[] toStringArray() {
-		return new String[] { ACCUMULATE.name, AVERAGE.name, NONE.name };
+		return new String[] { ACCUMULATE.name, AVERAGE.name, MINIMUM.name, MAXIMUM.name, NONE.name };
 	}
 	
 	/**

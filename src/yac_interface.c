@@ -82,6 +82,8 @@ int const YAC_ACTION_OUT_OF_BOUND       = OUT_OF_BOUND;
 int const YAC_REDUCTION_INSTANT      = INSTANT;
 int const YAC_REDUCTION_ACCUMULATE   = ACCUMULATE;
 int const YAC_REDUCTION_TIME_AVERAGE = TIME_AVERAGE;
+int const YAC_REDUCTION_TIME_MINIMUM = TIME_MINIMUM;
+int const YAC_REDUCTION_TIME_MAXIMUM = TIME_MAXIMUM;
 
 int const YAC_TIME_UNIT_MILLISECOND = C_MILLISECOND;
 int const YAC_TIME_UNIT_SECOND = C_SECOND;
@@ -96,10 +98,6 @@ int const YAC_CALENDAR_NOT_SET = CALENDAR_NOT_SET;
 int const YAC_PROLEPTIC_GREGORIAN = PROLEPTIC_GREGORIAN;
 int const YAC_YEAR_OF_365_DAYS = YEAR_OF_365_DAYS;
 int const YAC_YEAR_OF_360_DAYS = YEAR_OF_360_DAYS;
-
-int const YAC_INSTANT = INSTANT;
-int const YAC_ACCUMULATE = ACCUMULATE;
-int const YAC_TIME_AVERAGE = TIME_AVERAGE;
 
 int const YAC_AVG = AVG;
 int const YAC_DIST = DIST;
@@ -1510,21 +1508,76 @@ static struct interpolation * yac_cput_pre_processing(
     yac_get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
   *send_field_acc_ = send_field_acc;
 
-  int time_accumulation_count =
-    yac_get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
-  time_accumulation_count++;
-
   size_t num_interp_fields =
     yac_coupling_field_get_num_interp_fields(cpl_field);
+  int time_accumulation_count =
+    yac_get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
 
-  for (int h = 0; h < collection_size; h++) {
-    for (size_t i = 0; i < num_interp_fields; i++) {
-      size_t num_points =
-        yac_coupling_field_get_data_size(
-          cpl_field,
-          yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-      for (size_t j = 0; j < num_points; ++j)
-        send_field_acc[h][i][j] += send_field[h][i][j];
+  time_accumulation_count++;
+  if (time_accumulation_count == 1) {
+    for (int h = 0; h < collection_size; h++) {
+      for (size_t i = 0; i < num_interp_fields; i++) {
+        size_t num_points =
+          yac_coupling_field_get_data_size(
+            cpl_field,
+            yac_coupling_field_get_interp_fields(cpl_field)[i].location);
+        for (size_t j = 0; j < num_points; ++j)
+          send_field_acc[h][i][j] = send_field[h][i][j];
+      }
+    }
+  } else {
+
+    YAC_ASSERT(
+      (time_operation == ACCUMULATE) ||
+      (time_operation == TIME_AVERAGE) ||
+      (time_operation == TIME_MINIMUM) ||
+      (time_operation == TIME_MAXIMUM),
+      "ERROR(yac_cput_pre_processing): invalid time operation type")
+
+    switch (time_operation) {
+      default:
+      case(ACCUMULATE):
+      case(TIME_AVERAGE): {
+        for (int h = 0; h < collection_size; h++) {
+          for (size_t i = 0; i < num_interp_fields; i++) {
+            size_t num_points =
+              yac_coupling_field_get_data_size(
+                cpl_field,
+                yac_coupling_field_get_interp_fields(cpl_field)[i].location);
+            for (size_t j = 0; j < num_points; ++j)
+              send_field_acc[h][i][j] += send_field[h][i][j];
+          }
+        }
+        break;
+      }
+      case(TIME_MINIMUM): {
+        for (int h = 0; h < collection_size; h++) {
+          for (size_t i = 0; i < num_interp_fields; i++) {
+            size_t num_points =
+              yac_coupling_field_get_data_size(
+                cpl_field,
+                yac_coupling_field_get_interp_fields(cpl_field)[i].location);
+            for (size_t j = 0; j < num_points; ++j)
+              if (send_field_acc[h][i][j] > send_field[h][i][j])
+                send_field_acc[h][i][j] = send_field[h][i][j];
+          }
+        }
+        break;
+      }
+      case(TIME_MAXIMUM): {
+        for (int h = 0; h < collection_size; h++) {
+          for (size_t i = 0; i < num_interp_fields; i++) {
+            size_t num_points =
+              yac_coupling_field_get_data_size(
+                cpl_field,
+                yac_coupling_field_get_interp_fields(cpl_field)[i].location);
+            for (size_t j = 0; j < num_points; ++j)
+              if (send_field_acc[h][i][j] < send_field[h][i][j])
+                send_field_acc[h][i][j] = send_field[h][i][j];
+          }
+        }
+        break;
+      }
     }
   }
 
@@ -2621,7 +2674,9 @@ void yac_add_couple_config_transient_couple(
   YAC_ASSERT(
     (coupling_period_operation == INSTANT) ||
     (coupling_period_operation == ACCUMULATE) ||
-    (coupling_period_operation == TIME_AVERAGE),
+    (coupling_period_operation == TIME_AVERAGE) ||
+    (coupling_period_operation == TIME_MINIMUM) ||
+    (coupling_period_operation == TIME_MAXIMUM),
     "ERROR(yac_set_couple_config_calendar): invalid calendar type")
 
   yac_couple_config_add_transient_couple(

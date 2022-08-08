@@ -81,6 +81,8 @@ extern int const YAC_ACTION_OUT_OF_BOUND;
 extern int const YAC_REDUCTION_INSTANT;
 extern int const YAC_REDUCTION_ACCUMULATE;
 extern int const YAC_REDUCTION_TIME_AVERAGE;
+extern int const YAC_REDUCTION_TIME_MINIMUM;
+extern int const YAC_REDUCTION_TIME_MAXIMUM;
 
 extern int const YAC_TIME_UNIT_MILLISECOND;
 extern int const YAC_TIME_UNIT_SECOND;
@@ -95,10 +97,6 @@ extern int const YAC_CALENDAR_NOT_SET;
 extern int const YAC_PROLEPTIC_GREGORIAN;
 extern int const YAC_YEAR_OF_365_DAYS;
 extern int const YAC_YEAR_OF_360_DAYS;
-
-extern int const YAC_INSTANT;
-extern int const YAC_ACCUMULATE;
-extern int const YAC_TIME_AVERAGE;
 
 extern int const YAC_AVG;
 extern int const YAC_DIST;
