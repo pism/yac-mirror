@@ -23,7 +23,7 @@ yac_extension = Extension(
     sources=["yac.pyx"],
     extra_link_args=ldadd,
     include_dirs=["@abs_top_srcdir@/src", numpy.get_include()],
-    define_macros = [('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')]
+    define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')]
 )
 
 # We need to compile and link the extension with the same command that is used
@@ -74,5 +74,5 @@ setup(
     version="@VERSION@",
     ext_modules=cythonize([yac_extension], language_level=3),
     zip_safe=False,
-    install_requires =["numpy", "isodate"]
+    install_requires=["numpy", "isodate"]
 )
