@@ -156,6 +156,11 @@ dnl      that does not have the NEEDED and RPATH entries for Fortran intrinsic
 dnl      and runtime Fortran libraries. The only exception implemented so far
 dnl      is for PGI compiler.
 
+dnl Get absolute paths to the source and build directories:
+_AC_SRCDIRS([.])
+acx_abs_top_srcdir=$ac_abs_top_srcdir
+acx_abs_top_builddir=$ac_abs_top_builddir
+
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
 
@@ -504,8 +509,8 @@ AS_VAR_IF([with_external_mtime], [yes],
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
    CFLAGS=$yac_save_CFLAGS],
-  [MTIME_CFLAGS="-I\$(top_srcdir)/mtime/include"
-   MTIME_CLIBS="\$(top_builddir)/mtime/libyac_mtime.a"
+  [MTIME_CFLAGS="-I$acx_abs_top_srcdir/mtime/include"
+   MTIME_CLIBS="$acx_abs_top_builddir/mtime/libyac_mtime.a"
    YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
@@ -709,8 +714,8 @@ AS_VAR_IF([lapack_interface_found], [yes],
      [AC_MSG_FAILURE([none of the supported LAPACK interfaces is available])],
 
      [no|auto],
-     [LAPACK_CFLAGS="-I\$(top_srcdir)/clapack/INCLUDE"
-      LAPACK_CLIBS="\$(top_builddir)/clapack/libyac_clapack.a"
+     [LAPACK_CFLAGS="-I$acx_abs_top_srcdir/clapack/INCLUDE"
+      LAPACK_CLIBS="$acx_abs_top_builddir/clapack/libyac_clapack.a"
       YAC_PKGCONF_CLIBS="-lyac_clapack $YAC_PKGCONF_CLIBS"
       AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [4])
       AC_MSG_NOTICE([using bundled Netlib CLAPACK])
