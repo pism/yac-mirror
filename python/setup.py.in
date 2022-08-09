@@ -1,4 +1,6 @@
 import os
+from sysconfig import get_config_vars
+
 from setuptools import setup, Extension
 from Cython.Build import cythonize
 import numpy
@@ -12,7 +14,48 @@ yac_extension = Extension(
     define_macros = [('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')]
 )
 
-os.environ['CC']='@CC@'
+# We need to compile and link the extension with the same command that is used
+# for the building of YAC, which might be an MPI wrapper. By default, the
+# commands for the compilation and linking of the Python extensions are taken
+# from the sysconfigdata but can be overridden with environment variables.
+#
+# The first variable, CC, which is used for compilation, is set to the value
+# detected by the configure script. That is not 100% correct because the value
+# for CC in the sysconfigdata file often contains additional compiler flags
+# (e.g. -pthread), which we lose in this case. Moreover, the user might try to
+# build an extension with a compiler that is different from the one that was
+# used to build Python itself, which might have unexpected side effects.
+# However, the experience shows that none of that is a real issue and we will
+# try not to make things too complicated:
+compile_cmd = "@CC@"
+os.environ["CC"] = compile_cmd
+
+# We now need to modify LDSHARED, the second variable, which is used for
+# linking, in a consistent manner. First, we get the values from the
+# sysconfigdata:
+config = get_config_vars()
+config_compile_cmd = config["CC"]
+config_link_cmd = config["LDSHARED"]
+
+# Normally, the link command starts with the compilation command:
+if config_link_cmd.startswith(config_compile_cmd):
+    link_cmd = compile_cmd + config_link_cmd[len(config_compile_cmd):]
+else:
+    # Otherwise, we try to replace the compiler command if it appears "in the
+    # middle" of the link command; to avoid mistaking some substring of a path
+    # for the compiler (e.g. to avoid replacing "gcc" in "-L/path/to/gcc/"), we
+    # require that the compiler command be surrounded by spaces. Note this may
+    # leave "config_link_cmd" unchanged if the compilation command does not
+    # appear in the link command at all, for example, if "ld" is invoked
+    # directly (no change would be required in that case):
+    link_cmd = config_link_cmd.replace(" {0} ".format(config_compile_cmd),
+                                       " {0} ".format(compile_cmd))
+
+# There is logic in the sysconfig module that is sensitive to the fact that
+# LDSHARED is set in the environment, therefore we export the variable only if
+# the new value is different from what we got from the sysconfigdata file:
+if config_link_cmd != link_cmd:
+    os.environ["LDSHARED"] = link_cmd
 
 setup(
     name="yac",
