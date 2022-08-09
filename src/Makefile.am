@@ -165,6 +165,7 @@ libyac_a_SOURCES = \
         yac_redirstdout.c
 
 AM_CFLAGS = \
+        $(PIC_CFLAGS) \
         $(LONG_DOUBLE_CFLAGS) \
         $(MPI_CFLAGS) \
         $(YAXT_CFLAGS) \

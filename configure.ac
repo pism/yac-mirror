@@ -53,6 +53,7 @@ m4_case(m4_version_compare(AC_AUTOCONF_VERSION,[2.70]),
   [AS_CASE([$ac_prog_cc_stdc], [c11|c99], [],
      [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])])dnl
 m4_popdef([AC_PROG_CC_C_O])dnl
+ACX_COMPILER_CC_VENDOR
 AC_C_RESTRICT
 
 dnl Tests for the Fortran compiler:
@@ -516,7 +517,10 @@ AC_ARG_ENABLE([python-bindings],
   [enable_python_bindings=no])
 
 AS_VAR_IF([enable_python_bindings], [yes],
-  [AM_PATH_PYTHON([3.6])
+  [ACX_SHLIB_CC_PIC_FLAG
+   AC_SUBST([PIC_CFLAGS], [$acx_cv_c_pic_flag])
+   ACX_SHLIB_PIC_FLAGS_CHECK([$PIC_CFLAGS], [], [PIC_CFLAGS=])
+   AM_PATH_PYTHON([3.6])
    set 'cython'  'from Cython.Build import cythonize' \
        'numpy'   'import numpy' \
        'isodate' 'import isodate'

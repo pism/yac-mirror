@@ -81,3 +81,4 @@ libyac_mtime_a_SOURCES =                  \
         src/mtime_timedelta.c
 
 AM_CPPFLAGS = -I$(top_srcdir)/mtime/include
+AM_CFLAGS = $(PIC_CFLAGS)

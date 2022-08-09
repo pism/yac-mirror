@@ -8,6 +8,7 @@ sysdep1.h: F2CLIBS/libf2c/sysdep1.h0
 	$(AM_V_GEN)cp $< $@
 
 AM_CPPFLAGS = -I$(srcdir)/INCLUDE
+AM_CFLAGS = $(PIC_CFLAGS)
 
 libyac_clapack_a_SOURCES =        \
         BLAS/SRC/dcopy.c          \
