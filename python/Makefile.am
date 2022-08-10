@@ -3,8 +3,8 @@ AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT)
 all-local: python-bindings
 
 .PHONY: python-bindings
-python-bindings:
-	$(AM_V_GEN)$(PYTHON) setup.py `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build_ext --inplace
+python-bindings: setup.py
+	$(AM_V_GEN)$(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build_ext --inplace
 
 pip_install_args = \
   --disable-pip-version-check \
