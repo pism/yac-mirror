@@ -20,8 +20,14 @@ pip_install_args = \
 install-exec-local:
 	$(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(prefix)'
 
+mostlyclean-local:
+	-rm -f yac.c
+
 clean-local:
-	-rm -f *.so
+	-rm -f examples/ex0_simple_reg2d/*.png
+	-rm -f examples/ex1_read_structured_netcdf/*.png
+	-rm -f examples/ex2_read_unstructured_netcdf/*.png
+	-rm -rf build yac.egg-info yac*.so
 
 TEST_EXTENSIONS = .sh
 
