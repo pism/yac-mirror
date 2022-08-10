@@ -6,6 +6,20 @@ all-local: python-bindings
 python-bindings:
 	$(AM_V_GEN)$(PYTHON) setup.py `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build_ext --inplace
 
+pip_install_args = \
+  --disable-pip-version-check \
+  --no-cache-dir \
+  --no-input \
+  install \
+  --ignore-installed \
+  --no-build-isolation \
+  --no-deps \
+  --no-index \
+  --no-warn-script-location
+
+install-exec-local:
+	$(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(prefix)'
+
 clean-local:
 	-rm -f *.so
 

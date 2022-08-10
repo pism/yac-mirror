@@ -68,6 +68,9 @@ Makefile
 /tests/*.trs
 /tests/*.vtk
 
+# Install stage files
+/python/yac.egg-info
+
 # Files of additional manual stages
 /doc/doxygen_sqlite3.db
 /doc/html
