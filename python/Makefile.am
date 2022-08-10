@@ -1,7 +1,10 @@
 AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT)
 
-all-local:
-	$(PYTHON) setup.py build_ext --inplace
+all-local: python-bindings
+
+.PHONY: python-bindings
+python-bindings:
+	$(AM_V_GEN)$(PYTHON) setup.py `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build_ext --inplace
 
 clean-local:
 	-rm -f *.so
