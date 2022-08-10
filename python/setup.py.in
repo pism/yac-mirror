@@ -81,6 +81,9 @@ else:
 if config_link_cmd != link_cmd:
     os.environ["LDSHARED"] = link_cmd
 
+# Override the default compiler flags:
+os.environ["CFLAGS"] = "@CFLAGS@"
+
 setup(
     name="yac",
     version="@VERSION@",
