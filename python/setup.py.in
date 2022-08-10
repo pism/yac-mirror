@@ -29,13 +29,20 @@ extra_link_args.extend(
     "@MPI_CLIBS@ "
     "@LIBS@".split())
 
+# The extension depends on all static libraries of the project:
+depends = [
+    link_arg for link_arg in extra_link_args
+    if (os.path.isfile(link_arg) and
+        os.path.abspath(link_arg).startswith("@abs_top_builddir@/"))]
+
 yac_extension = Extension(
     name="yac",
     sources=["yac.pyx"],
     extra_compile_args=extra_compile_args,
     extra_link_args=extra_link_args,
     include_dirs=["@abs_top_srcdir@/src", numpy.get_include()],
-    define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')]
+    define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')],
+    depends=depends
 )
 
 # We need to compile and link the extension with the same command that is used
