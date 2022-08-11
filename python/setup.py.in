@@ -113,5 +113,8 @@ setup(
     version="@VERSION@",
     ext_modules=cythonize([yac_extension], language_level=3),
     zip_safe=False,
-    install_requires=["numpy", "isodate"]
+    install_requires=["numpy", "isodate"],
+    extras_require={
+        "full": ["mpi4py"]
+    }
 )
