@@ -700,6 +700,9 @@ AC_ARG_ENABLE([python-bindings],
   [AS_HELP_STRING([--enable-python-bindings],
      [enable Python bindings @<:@default=no@:>@])], [],
   [enable_python_bindings=no])
+AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
+  [test x"$enable_python_bindings" = xyes])
+yac_have_py_runtime_deps=$enable_python_bindings
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [ACX_SHLIB_CC_PIC_FLAG
@@ -715,9 +718,17 @@ dnl
      [PYTHON=$acx_cv_prog_PYTHON],
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
-   set 'cython'  'from Cython.Build import cythonize' \
-       'numpy'   'import numpy' \
-       'isodate' 'import isodate'
+   yac_have_py_runtime_deps=yes
+   set 'setuptools' 'from setuptools import setup'       'build'     \
+       'pip'        'import pip'                         'build'     \
+       'cython'     'from Cython.Build import cythonize' 'build'     \
+       'numpy'      'import numpy'                       'build'     \
+       'isodate'    'import isodate'                     'run'       \
+       'mpi4py'     'import mpi4py'                      'run-extra' \
+       'xarray'     'import xarray'                      'test'      \
+       'netCDF4'    'import netCDF4'                     'test'      \
+       'scipy'      'import scipy'                       'test'      \
+       'matplotlib' 'import matplotlib.pyplot as plt'    'test-extra'
    while test $[]@%:@ -gt 1; do
      m4_pushdef([acx_cache_var], [acx_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
      AC_CACHE_CHECK([whether Python module '$[]1' is available],
@@ -727,12 +738,32 @@ dnl
         _AC_DO_VAR([acx_pymodule_try])
         AS_IF([test $? -eq 0], [AS_VAR_SET([acx_cache_var], [yes])])])
      AS_VAR_IF([acx_cache_var], [no],
-       [AC_MSG_FAILURE([Python module '$[]1' is not available])])
-     shift; shift
+       [AS_CASE([$[]3],
+          [build],
+          [AC_MSG_FAILURE(
+             [Python module '$[]1' needed to build the Python bindings is dnl
+not available])],
+          [run],
+          [AC_MSG_WARN([Python module '$[]1' needed to run the Python dnl
+bindings is not available, all Python tests will be skipped])
+           yac_have_py_runtime_deps=no
+           break],
+          [run-extra],
+          [AC_MSG_WARN([Python module '$[]1' needed to enable extra features dnl
+of the Python bindings is not available, consider installing it])],
+          [test],
+          [AC_MSG_WARN([Python module '$[]1' needed to test certain features dnl
+of the Python bindings is not available, the respective tests will be dnl
+skipped])],
+          [test-extra],
+          [AC_MSG_WARN([Python module '$[]1' needed to test certain features dnl
+of the Python bindings is not available, some tests might be incomplete])])])
+     shift; shift; shift
      m4_popdef([acx_cache_var])dnl
-   done])
-AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
-  [test x"$enable_python_bindings" = xyes])
+   done
+   set dummy; shift])
+AM_CONDITIONAL([TEST_PYTHON_BINDINGS],
+  [test x"$yac_have_py_runtime_deps" = xyes])
 
 dnl Extract all paths provided with -L flag and prepend them to the
 dnl LD_LIBRARY_PATH (or its analogue) environment variable when running tests

@@ -1,5 +1,6 @@
 #!@SHELL@
 
+@TEST_PYTHON_BINDINGS_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
 
 export PYTHONPATH=@abs_top_builddir@/python:$PYTHONPATH
