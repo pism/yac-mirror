@@ -748,16 +748,9 @@ not available])],
 bindings is not available, all Python tests will be skipped])
            yac_have_py_runtime_deps=no
            break],
-          [run-extra],
-          [AC_MSG_WARN([Python module '$[]1' needed to enable extra features dnl
-of the Python bindings is not available, consider installing it])],
-          [test],
-          [AC_MSG_WARN([Python module '$[]1' needed to test certain features dnl
-of the Python bindings is not available, the respective tests will be dnl
-skipped])],
-          [test-extra],
-          [AC_MSG_WARN([Python module '$[]1' needed to test certain features dnl
-of the Python bindings is not available, some tests might be incomplete])])])
+          [run-extra], [],
+          [test], [],
+          [test-extra], [])])
      shift; shift; shift
      m4_popdef([acx_cache_var])dnl
    done
