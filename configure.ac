@@ -705,7 +705,16 @@ AS_VAR_IF([enable_python_bindings], [yes],
   [ACX_SHLIB_CC_PIC_FLAG
    AC_SUBST([PIC_CFLAGS], [$acx_cv_c_pic_flag])
    ACX_SHLIB_PIC_FLAGS_CHECK([$PIC_CFLAGS], [], [PIC_CFLAGS=])
-   AM_PATH_PYTHON([3.6])
+dnl
+   AC_ARG_VAR([PYTHON], [Python interpreter command])dnl
+   ACX_PROG_SEARCH([PYTHON], [python3 python],
+     [acx_python_try=dnl
+"$acx_candidate -c 'import sys; exit(sys.version_info@<:@0:2@:>@ < (3, 6))' dnl
+>&AS_MESSAGE_LOG_FD"
+      _AC_DO_VAR([acx_python_try])],
+     [PYTHON=$acx_cv_prog_PYTHON],
+     [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
+dnl
    set 'cython'  'from Cython.Build import cythonize' \
        'numpy'   'import numpy' \
        'isodate' 'import isodate'
