@@ -22,10 +22,10 @@ AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
 
 AC_CANONICAL_HOST
 
-AM_INIT_AUTOMAKE([1.16.1 foreign subdir-objects])
 dnl Enable silent rules by default with a workaround for the case when the
 dnl version constraint above is relaxed:
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
+AM_INIT_AUTOMAKE([1.16.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
 
 dnl Tests for the C compiler:
