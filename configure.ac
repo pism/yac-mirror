@@ -158,8 +158,8 @@ dnl      is for PGI compiler.
 
 dnl Get absolute paths to the source and build directories:
 _AC_SRCDIRS([.])
-acx_abs_top_srcdir=$ac_abs_top_srcdir
-acx_abs_top_builddir=$ac_abs_top_builddir
+yac_abs_top_srcdir=$ac_abs_top_srcdir
+yac_abs_top_builddir=$ac_abs_top_builddir
 
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
@@ -509,8 +509,8 @@ AS_VAR_IF([with_external_mtime], [yes],
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
    CFLAGS=$yac_save_CFLAGS],
-  [MTIME_CFLAGS="-I$acx_abs_top_srcdir/mtime/include"
-   MTIME_CLIBS="$acx_abs_top_builddir/mtime/libyac_mtime.a"
+  [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
+   MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
    YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
@@ -683,8 +683,8 @@ AS_VAR_IF([lapack_interface_found], [yes],
      [AC_MSG_FAILURE([none of the supported LAPACK interfaces is available])],
 
      [no|auto],
-     [LAPACK_CFLAGS="-I$acx_abs_top_srcdir/clapack/INCLUDE"
-      LAPACK_CLIBS="$acx_abs_top_builddir/clapack/libyac_clapack.a"
+     [LAPACK_CFLAGS="-I$yac_abs_top_srcdir/clapack/INCLUDE"
+      LAPACK_CLIBS="$yac_abs_top_builddir/clapack/libyac_clapack.a"
       YAC_PKGCONF_CLIBS="-lyac_clapack $YAC_PKGCONF_CLIBS"
       AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [4])
       AC_MSG_NOTICE([using bundled Netlib CLAPACK])
@@ -711,10 +711,10 @@ AS_VAR_IF([enable_python_bindings], [yes],
 dnl
    AC_ARG_VAR([PYTHON], [Python interpreter command])dnl
    ACX_PROG_SEARCH([PYTHON], [python3 python],
-     [acx_python_try=dnl
+     [yac_python_try=dnl
 "$acx_candidate -c 'import sys; exit(sys.version_info@<:@0:2@:>@ < (3, 6))' dnl
 >&AS_MESSAGE_LOG_FD"
-      _AC_DO_VAR([acx_python_try])],
+      _AC_DO_VAR([yac_python_try])],
      [PYTHON=$acx_cv_prog_PYTHON],
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
@@ -730,14 +730,14 @@ dnl
        'scipy'      'import scipy'                       'test'      \
        'matplotlib' 'import matplotlib.pyplot as plt'    'test-extra'
    while test $[]@%:@ -gt 1; do
-     m4_pushdef([acx_cache_var], [acx_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
+     m4_pushdef([yac_cache_var], [yac_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
      AC_CACHE_CHECK([whether Python module '$[]1' is available],
-       [acx_cache_var],
-       [AS_VAR_SET([acx_cache_var], [no])
-        acx_pymodule_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
-        _AC_DO_VAR([acx_pymodule_try])
-        AS_IF([test $? -eq 0], [AS_VAR_SET([acx_cache_var], [yes])])])
-     AS_VAR_IF([acx_cache_var], [no],
+       [yac_cache_var],
+       [AS_VAR_SET([yac_cache_var], [no])
+        yac_pymodule_try="$PYTHON -c '$[]2' >&AS_MESSAGE_LOG_FD"
+        _AC_DO_VAR([yac_pymodule_try])
+        AS_IF([test $? -eq 0], [AS_VAR_SET([yac_cache_var], [yes])])])
+     AS_VAR_IF([yac_cache_var], [no],
        [AS_CASE([$[]3],
           [build],
           [AC_MSG_FAILURE(
@@ -752,7 +752,7 @@ bindings is not available, all Python tests will be skipped])
           [test], [],
           [test-extra], [])])
      shift; shift; shift
-     m4_popdef([acx_cache_var])dnl
+     m4_popdef([yac_cache_var])dnl
    done
    set dummy; shift])
 AM_CONDITIONAL([TEST_PYTHON_BINDINGS],
