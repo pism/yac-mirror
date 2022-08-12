@@ -56,3 +56,16 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 examples/ex1_read_structured_netcdf/run.log: examples/ex0_simple_reg2d/run.log
 examples/ex2_read_unstructured_netcdf/run.log: examples/ex1_read_structured_netcdf/run.log
 endif
+
+# The test script reside in subdirectories that do not have their own makefiles
+# and Automake generates the update rules for them in the root Makefile.
+# However, the root Makefile does not know that we need the files for the
+# testing and does not update them before running. Therefore, we have to
+# duplicate the rules here (with some modifications, see the automatically
+# generated rules in $(top_srcdir)/tests/Makefile.in):
+examples/ex0_simple_reg2d/run.sh: $(top_builddir)/config.status $(srcdir)/examples/ex0_simple_reg2d/run.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+examples/ex1_read_structured_netcdf/run.sh: $(top_builddir)/config.status $(srcdir)/examples/ex1_read_structured_netcdf/run.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+examples/ex2_read_unstructured_netcdf/run.sh: $(top_builddir)/config.status $(srcdir)/examples/ex2_read_unstructured_netcdf/run.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
