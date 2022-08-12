@@ -1,5 +1,3 @@
-AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT)
-
 AM_CFLAGS = -I$(top_srcdir)/src $(MPI_CFLAGS)
 LDADD = $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \

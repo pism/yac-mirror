@@ -759,9 +759,13 @@ AM_CONDITIONAL([TEST_PYTHON_BINDINGS],
   [test x"$yac_have_py_runtime_deps" = xyes])
 
 dnl Extract all paths provided with -L flag and prepend them to the
-dnl LD_LIBRARY_PATH (or its analogue) environment variable when running tests
-dnl (see Automake docs for the description of the TESTS_ENVIRONMENT variable):
-AC_SUBST([SHLIB_ENVIRONMENT], [''])
+dnl LD_LIBRARY_PATH (or its analogue) environment variable when running tests:
+dnl   variable for the shell scripts
+AC_SUBST([SHLIB_ENVIRONMENT_SHELL], [''])
+AM_SUBST_NOTMAKE([SHLIB_ENVIRONMENT_SHELL])
+dnl   variable for the makefiles (see also Automake docs for the description of
+dnl   the TESTS_ENVIRONMENT variable)
+AC_SUBST([SHLIB_ENVIRONMENT_MAKE], [''])
 AS_CASE([$host_os],
   [darwin*],
   [dnl
@@ -783,9 +787,11 @@ dnl      see https://trac.macports.org/ticket/57821).
    done
    AS_IF([test -n "$yac_libdirs"],
      [ACX_SHLIB_PATH_VAR
-      AS_VAR_SET([SHLIB_ENVIRONMENT],
+      AS_VAR_SET([SHLIB_ENVIRONMENT_SHELL],
         ["$acx_cv_shlib_path_var=dnl
-\"$yac_libdirs:\$\$$acx_cv_shlib_path_var\"; export $acx_cv_shlib_path_var;"])])])
+\"$yac_libdirs:\$$acx_cv_shlib_path_var\"; export $acx_cv_shlib_path_var;"])
+      AS_VAR_SET([SHLIB_ENVIRONMENT_MAKE],
+        [`echo "$SHLIB_ENVIRONMENT_SHELL" | sed 's/\\$/$$/g'`])])])
 
 AS_IF([test -n "$LDFLAGS"], [YAC_PKGCONF_CLIBS="$LDFLAGS $YAC_PKGCONF_CLIBS"])
 AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])
