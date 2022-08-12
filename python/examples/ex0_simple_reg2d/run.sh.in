@@ -6,6 +6,6 @@
 @SHLIB_ENVIRONMENT_SHELL@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"; export PYTHONPATH;
 
-cd @abs_srcdir@
+cd '@abs_builddir@'
 
-@MPI_LAUNCH@ -n 1 @PYTHON@ example.py 0 : -n 1 @PYTHON@ example.py 1
+@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/example.py' 0 : -n 1 @PYTHON@ '@srcdir@/example.py' 1

@@ -870,6 +870,19 @@ AC_CONFIG_FILES([
 ],
 [chmod a+x "$ac_file"])
 
+AC_CONFIG_FILES([
+        Makefile
+        clapack/Makefile
+        contrib/Makefile
+        examples/Makefile
+        mtime/Makefile
+        python/Makefile
+        python/setup.py
+        src/Makefile
+        src/pkgconfig/yac.pc
+        tests/Makefile
+])
+
 AC_CONFIG_LINKS(m4_foreach_w([file],
         couple_config_test.xml
         coupling.xml
@@ -919,23 +932,18 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         toy_callback.xml
 , [examples/file:input/file tests/file:input/file ]))
 
-AC_CONFIG_FILES([
-        Makefile
-        clapack/Makefile
-        contrib/Makefile
-        examples/Makefile
-        mtime/Makefile
-        python/Makefile
-        python/setup.py
-        src/Makefile
-        src/pkgconfig/yac.pc
-        tests/Makefile
-])
+AC_CONFIG_LINKS(m4_foreach_w([dir],
+        python/examples/ex0_simple_reg2d
+        python/examples/ex1_read_structured_netcdf
+        python/examples/ex2_read_unstructured_netcdf
+, [dir/coupling.xml:dir/coupling.xml dir/coupling.xsd:dir/coupling.xsd ]))
 
 AC_CONFIG_LINKS([
         examples/GR30_lsm.nc:grids/GR30_lsm.nc
         examples/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
         examples/icon_grid_R02B03_O.nc:grids/icon_grid_R02B03_O.nc
+        python/examples/ex1_read_structured_netcdf/tsurf.nc:python/examples/ex1_read_structured_netcdf/tsurf.nc
+        python/examples/ex2_read_unstructured_netcdf/tsurf_unstruct.nc:python/examples/ex2_read_unstructured_netcdf/tsurf_unstruct.nc
         python/yac.pyx:python/yac.pyx
         tests/GR30_lsm.nc:grids/GR30_lsm.nc
         tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc

@@ -13,6 +13,6 @@ except:
 @SHLIB_ENVIRONMENT_SHELL@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"; export PYTHONPATH;
 
-cd @abs_srcdir@
+cd "@abs_builddir@"
 
-@MPI_LAUNCH@ -n 1 @PYTHON@ netcdf2yac.py : -n 1 @PYTHON@ plot.py
+@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/netcdf2yac.py' : -n 1 @PYTHON@ '@srcdir@/plot.py'
