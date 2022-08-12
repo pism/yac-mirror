@@ -804,36 +804,18 @@ AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh
         examples/toy_coupling.sh
         examples/toy_multi.sh
+        python/examples/ex0_simple_reg2d/run.sh
+        python/examples/ex1_read_structured_netcdf/run.sh
+        python/examples/ex2_read_unstructured_netcdf/run.sh
         tests/test_abort.sh
         tests/test_component_config.sh
         tests/test_couple_config.sh
-        tests/test_instance_parallel1.sh
-        tests/test_instance_parallel2.sh
-        tests/test_instance_parallel3.sh
-        tests/test_instance_parallel4.sh
-        tests/test_get_transients.sh
         tests/test_def_comps.sh
         tests/test_def_datetime.sh
         tests/test_def_grid.sh
         tests/test_def_mask.sh
         tests/test_def_points.sh
         tests/test_dist_grid_pair_parallel.sh
-        tests/test_group_comm.sh
-        tests/test_interp_grid_parallel.sh
-        tests/test_interp_method_parallel.sh
-        tests/test_interp_method_avg_parallel.sh
-        tests/test_interp_method_conserv_parallel.sh
-        tests/test_interp_method_creep_parallel.sh
-        tests/test_interp_method_nnn_parallel.sh
-        tests/test_interp_method_nnn_parallel2.sh
-        tests/test_interp_method_rbf_parallel.sh
-        tests/test_interp_method_callback_parallel.sh
-        tests/test_interp_method_file_parallel.sh
-        tests/test_interp_method_hcsbb_parallel.sh
-        tests/test_interp_method_spmap_parallel.sh
-        tests/test_interp_weights_parallel.sh
-        tests/test_init_group.sh
-        tests/test_init_group_c.sh
         tests/test_dummy_coupling.sh
         tests/test_dummy_coupling2_c.sh
         tests/test_dummy_coupling3.sh
@@ -843,14 +825,35 @@ AC_CONFIG_FILES([
         tests/test_dummy_coupling6.sh
         tests/test_dummy_coupling6_c.sh
         tests/test_dummy_coupling7_c.sh
+        tests/test_get_transients.sh
+        tests/test_group_comm.sh
+        tests/test_init_comm_final.sh
+        tests/test_init_final.sh
+        tests/test_init_group.sh
+        tests/test_init_group_c.sh
+        tests/test_instance_parallel1.sh
+        tests/test_instance_parallel2.sh
+        tests/test_instance_parallel3.sh
+        tests/test_instance_parallel4.sh
+        tests/test_interp_grid_parallel.sh
+        tests/test_interp_method_avg_parallel.sh
+        tests/test_interp_method_callback_parallel.sh
+        tests/test_interp_method_conserv_parallel.sh
+        tests/test_interp_method_creep_parallel.sh
+        tests/test_interp_method_file_parallel.sh
+        tests/test_interp_method_hcsbb_parallel.sh
+        tests/test_interp_method_nnn_parallel.sh
+        tests/test_interp_method_nnn_parallel2.sh
+        tests/test_interp_method_parallel.sh
+        tests/test_interp_method_rbf_parallel.sh
+        tests/test_interp_method_spmap_parallel.sh
+        tests/test_interp_weights_parallel.sh
         tests/test_interpolation_parallel1.sh
         tests/test_interpolation_parallel2.sh
         tests/test_interpolation_parallel3.sh
         tests/test_interpolation_parallel4.sh
         tests/test_interpolation_parallel5.sh
         tests/test_interpolation_parallel6.sh
-        tests/test_init_final.sh
-        tests/test_init_comm_final.sh
         tests/test_mpi_error.sh
         tests/test_proc_sphere_part_parallel.sh
         tests/test_read_fesom.sh
@@ -859,29 +862,15 @@ AC_CONFIG_FILES([
         tests/test_read_mpiom.sh
         tests/test_read_scrip.sh
         tests/test_read_woa_data.sh
+        tests/test_redirstdout.sh
         tests/test_restart.sh
         tests/test_restart2.sh
         tests/test_version.sh
         tests/test_weights2vtk.sh
-        tests/test_redirstdout.sh
-	python/examples/ex0_simple_reg2d/run.sh
-	python/examples/ex1_read_structured_netcdf/run.sh
-	python/examples/ex2_read_unstructured_netcdf/run.sh
 ],
 [chmod a+x "$ac_file"])
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
-        instance_test_1_1.xml
-        instance_test_1_2.xml
-        instance_test_1_3.xml
-        instance_test_1_4.xml
-        instance_test_1_5.xml
-        instance_test_1_6.xml
-        instance_test_1_7.xml
-        instance_test_1_8.xml
-        instance_test_1_9.xml
-        instance_test_1_10.xml
-        instance_test_4.xml
         couple_config_test.xml
         coupling.xml
         coupling.xsd
@@ -892,13 +881,13 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_restart_3.xml
         coupling_test.xml
         coupling_test2.xml
-        coupling_test3_default.xml
-        coupling_test3_comp_a_intra.xml
-        coupling_test3_comp_b_intra.xml
-        coupling_test3_comp_c_intra.xml
         coupling_test3_comp_a_comp_b.xml
         coupling_test3_comp_a_comp_c.xml
+        coupling_test3_comp_a_intra.xml
         coupling_test3_comp_b_comp_c.xml
+        coupling_test3_comp_b_intra.xml
+        coupling_test3_comp_c_intra.xml
+        coupling_test3_default.xml
         coupling_test4.xml
         coupling_test5.xml
         coupling_test6.xml
@@ -912,6 +901,17 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_woa_step3.xml
         cube_10x10.csv
         dummy_coupling.xml
+        instance_test_1_1.xml
+        instance_test_1_10.xml
+        instance_test_1_2.xml
+        instance_test_1_3.xml
+        instance_test_1_4.xml
+        instance_test_1_5.xml
+        instance_test_1_6.xml
+        instance_test_1_7.xml
+        instance_test_1_8.xml
+        instance_test_1_9.xml
+        instance_test_4.xml
         mesh_compA_convex.txt
         mesh_compA_exact.txt
         perf_toy.xml
@@ -925,22 +925,22 @@ AC_CONFIG_FILES([
         contrib/Makefile
         examples/Makefile
         mtime/Makefile
-        src/Makefile
         python/Makefile
+        python/setup.py
+        src/Makefile
         src/pkgconfig/yac.pc
         tests/Makefile
-	python/setup.py
 ])
 
 AC_CONFIG_LINKS([
         examples/GR30_lsm.nc:grids/GR30_lsm.nc
         examples/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
         examples/icon_grid_R02B03_O.nc:grids/icon_grid_R02B03_O.nc
+        python/yac.pyx:python/yac.pyx
         tests/GR30_lsm.nc:grids/GR30_lsm.nc
         tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc
         tests/icon_grid_R02B02.nc:grids/icon_grid_R02B02.nc
         tests/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
-	python/yac.pyx:python/yac.pyx
 ])
 
 AC_OUTPUT
