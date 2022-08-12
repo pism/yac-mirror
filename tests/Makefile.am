@@ -555,8 +555,10 @@ test_abort_x_SOURCES = test_abort.f90
 
 AUTOMAKE_OPTIONS = color-tests
 
+CLEANFILES = weights_additiona_b.nc
+
 clean-local:
-	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0 *.i
+	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0 *.1 *.2 *.i
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT)
