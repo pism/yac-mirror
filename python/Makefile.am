@@ -47,8 +47,18 @@ clean-local:
 
 TEST_EXTENSIONS = .sh
 
-TESTS = examples/ex0_simple_reg2d/run.sh             \
-        examples/ex1_read_structured_netcdf/run.sh   \
+# The rest of the files are added automatically because we create symlinks to
+# them at the configure time:
+EXTRA_DIST = \
+        examples/ex0_simple_reg2d/example.py \
+        examples/ex1_read_structured_netcdf/netcdf2yac.py \
+        examples/ex1_read_structured_netcdf/plot.py \
+        examples/ex2_read_unstructured_netcdf/netcdf2yac.py \
+        examples/ex2_read_unstructured_netcdf/plot.py
+
+TESTS = \
+        examples/ex0_simple_reg2d/run.sh \
+        examples/ex1_read_structured_netcdf/run.sh \
         examples/ex2_read_unstructured_netcdf/run.sh
 
 if !ENABLE_CONCURRENT_MPI_TESTS
