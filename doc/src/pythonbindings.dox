@@ -12,11 +12,12 @@ corresponding tests.
 Hard dependencies for the python bindings are the packages
 - `cython`
 - `numpy`
-- `isodate`
 For the test suite also `xarray` and `matplotlib` are recommended.
 For the function `Component.localcomm` and `get_pair_rootcomm` the module `mpi4py` is required.
-`mpi4py`must be compiled with the same MPI version as YAC to function properly.
-All packages can be installed by `pip`.
+`mpi4py` must be compiled with the same MPI version as YAC to function properly.
+To convert the iso8601 date/time strings returned by YAC functions, e.g. `YAC.start_datetime` to a python datetime format we recommend
+[https://github.com/gweis/isodate/](isodate) or the pythonbindings of [https://gitlab.dkrz.de/icon-libraries/libmtime](mtime).
+All packages (except for mtime) can be installed by `pip`.
 
 To use the python bindings in a python program,
 add the path containing the python extension module file to the

@@ -142,18 +142,16 @@ class YAC:
         """
         @see yac_cget_start_datetime_instance (`datetime.datetime`, read-only).
         """
-        from isodate import parse_datetime
         start = yac_cget_start_datetime_instance(self.instance_id)
-        return parse_datetime(bytes.decode(start))
+        return bytes.decode(start)
 
     @property
     def end_datetime(self):
         """
         @see yac_cget_end_datetime_instance (`datetime.datetime`, read-only).
         """
-        from isodate import parse_datetime
         end = yac_cget_end_datetime_instance(self.instance_id)
-        return parse_datetime(bytes.decode(end))
+        return bytes.decode(end)
 
     def search(self):
         """
@@ -388,20 +386,18 @@ class Field:
         """
         see @ref yac_cget_coupling_timestep_id
         """
-        from isodate import parse_duration
         cdef char[32] buf
         yac_cget_coupling_timestep_id ( self.field_id, &buf[0] )
-        return parse_duration(bytes.decode(buf))
+        return bytes.decode(buf)
 
     @property
     def model_timestep(self):
         """
         see @ref yac_cget_model_timestep_id
         """
-        from isodate import parse_duration
         cdef char[32] buf
         yac_cget_model_timestep_id ( self.field_id, &buf[0] )
-        return parse_duration(bytes.decode(buf))
+        return bytes.decode(buf)
 
     @property
     def collection_size(self):

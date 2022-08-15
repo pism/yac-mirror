@@ -723,7 +723,6 @@ dnl
        'pip'        'import pip'                         'build'     \
        'cython'     'from Cython.Build import cythonize' 'build'     \
        'numpy'      'import numpy'                       'build'     \
-       'isodate'    'import isodate'                     'run'       \
        'mpi4py'     'import mpi4py'                      'run-extra' \
        'xarray'     'import xarray'                      'test'      \
        'netCDF4'    'import netCDF4'                     'test'      \
