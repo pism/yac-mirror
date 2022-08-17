@@ -16,7 +16,7 @@ For the test suite also `xarray` and `matplotlib` are recommended.
 For the function `Component.localcomm` and `get_pair_rootcomm` the module `mpi4py` is required.
 `mpi4py` must be compiled with the same MPI version as YAC to function properly.
 To convert the iso8601 date/time strings returned by YAC functions, e.g. `YAC.start_datetime` to a python datetime format we recommend
-[https://github.com/gweis/isodate/](isodate) or the pythonbindings of [https://gitlab.dkrz.de/icon-libraries/libmtime](mtime).
+[isodate](https://github.com/gweis/isodate/) or the pythonbindings of [mtime](https://gitlab.dkrz.de/icon-libraries/libmtime).
 All packages (except for mtime) can be installed by `pip`.
 
 To use the python bindings in a python program,
@@ -42,4 +42,43 @@ python `datetime.datetime` and `datetime.duration`objects and
 vice-versa.
 - MPI communicators are converted into `mpi4py.MPI.Comm` and vice-versa.
 
- */
+\section python_examples Python Examples
+- `ex0_simple_reg2d`: Simple example
+  - \ref ex0_simple_reg2d/example.py
+- `ex1_read_structured_netcdf`: Reading a netcdf file with a structured grid, receiving it and plot it with `matplitlib`
+  - \ref ex1_read_structured_netcdf/netcdf2yac.py
+  - \ref ex1_read_structured_netcdf/plot.py
+- `ex2_read_unstructured_netcdf`: Reading a netcdf file with an unstructured grid, evaluate the field at one point, tracking the time series and plot it using `matplotlib`
+  - \ref ex2_read_unstructured_netcdf/netcdf2yac.py
+  - \ref ex2_read_unstructured_netcdf/plot.py
+
+\example ex0_simple_reg2d/example.py
+Simple example unsing the yac python bindings. Rank 0 sends a field to rank 1.
+
+\example ex1_read_structured_netcdf/netcdf2yac.py
+This example reads a NetCDF file "tsurf.nc" and registers the
+defined grid to yac using the `Reg2dGrid` function. The data field is
+registered to yac. In the time loop the field is read and send to
+the other component via the `Field.put` function.
+
+\example ex1_read_structured_netcdf/plot.py
+This example registers a field on a structured grid using the
+`Reg2dGrid` function. In the time loop it receives the data using
+`Field.get` function and generates a png image using matplotlib.
+
+\example ex2_read_unstructured_netcdf/netcdf2yac.py
+This example reads a NetCDF file "tsurf_unstruct.nc" and registers
+the defined grid to yac using the `UnstructuredGrid` function. For
+that the cell vertices and connectivity-array are computed using the
+`numpy.unique` function. The data field is registered to yac. In the
+time loop the field is read and send to the other component via the
+`Field.put` function.
+
+\example ex2_read_unstructured_netcdf/plot.py
+This example registers a field on an one-point unstructured grid
+using the `UnstructuredGrid` function. In the time loop it receives
+the data using `Field.get` function and stores its value in a time
+series. Finally a plot is generates over the time sereies using
+matplotlib.
+
+*/
