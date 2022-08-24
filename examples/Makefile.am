@@ -6,6 +6,7 @@ noinst_PROGRAMS =              \
         dummy_io_c.x           \
         dummy_ocean.x          \
         dummy_ocean_c.x        \
+        dynamic_config.x       \
         perf_toy_cube.x        \
         perf_toy_icon.x        \
         toy_coupling.x         \
@@ -65,6 +66,8 @@ dummy_io_x_SOURCES = dummy_io.f90
 
 dummy_ocean_x_LDADD = $(FCLDADD)
 dummy_ocean_x_SOURCES = dummy_ocean.f90
+
+dynamic_config_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_cube_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 

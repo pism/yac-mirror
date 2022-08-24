@@ -109,11 +109,34 @@ struct yac_component_config * yac_component_config_new(
   struct yac_couple_config * couple_config, char const ** names,
   size_t num_names, MPI_Comm comm) {
 
-  for (size_t i = 0; i < num_names; ++i)
-    YAC_ASSERT_F(
-      yac_couple_config_component_name_is_valid(couple_config, names[i]),
-      "ERROR(yac_component_config_new): "
-      "component \"%s\" not in coupling configuration", names[i])
+  // add components that are not yet in the couple_config
+  int me;
+  yac_mpi_call(MPI_Comm_rank(comm, &me), comm);
+  while(1){
+    int broadcasting_rank = INT_MAX;
+    const char* name = NULL;
+    // check if this rank has a component that is not yet in the couple config
+    for (size_t i = 0; i < num_names; ++i){
+      // check if the name is valid (abort otherwise) and check if the component is already in the couple_config (return 0 or 1)
+      if(!yac_couple_config_component_name_is_valid(couple_config, names[i])){
+	broadcasting_rank = me;
+	name = names[i];
+	break;
+      }
+    }
+    // determine the rank with the smallest number that has a new component
+    yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &broadcasting_rank, 1, MPI_INT, MPI_MIN, comm), comm);
+    if (broadcasting_rank == INT_MAX) break;
+    
+    // broadcast the name of the new component and add it to the couple_config
+    char name_buffer[YAC_MAX_CHARLEN];
+    if (broadcasting_rank == me)
+      strncpy(name_buffer, name, YAC_MAX_CHARLEN);
+    yac_mpi_call(MPI_Bcast(name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, broadcasting_rank, comm), comm);
+    // determine a free id for the component
+    int id = yac_couple_config_get_free_component_id(couple_config);
+    yac_couple_config_add_component(couple_config, name_buffer, id);
+  }
 
   struct yac_component_config * comp_config = xmalloc(1 * sizeof(*comp_config));
 
