@@ -129,7 +129,7 @@ struct yac_component_config * yac_component_config_new(
 
   void *attr;
   int flag;
-  xt_mpi_call(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr, &flag),
+  yac_mpi_call(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr, &flag),
               MPI_COMM_WORLD);
   YAC_ASSERT(
     flag,
