@@ -197,7 +197,8 @@ static int yac_pointer_to_unique_id(void * pointer) {
 static void * yac_unique_id_to_pointer(int id, char const * id_name) {
 
   YAC_ASSERT_F(
-    id < pointer_lookup_table_size,
+    id < pointer_lookup_table_size &&
+    id >= 0,
     "ERROR(yac_unique_id_to_pointer): invalid %s", id_name)
   return pointer_lookup_table[id];
 }
