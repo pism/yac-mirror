@@ -43,6 +43,8 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
+#define DUMMY_VALUE (-1337.0)
+
 #include "test_macros.inc"
 
 PROGRAM main
@@ -316,6 +318,7 @@ CONTAINS
     !-----------------------------------------------------
 
     ! move data from comp_A to comp_B
+    recv_field_B = DUMMY_VALUE
     CALL yac_fget( &
       field_id, nbr_hor_points, collection_size, recv_field_B, info, ierror)
 
@@ -384,6 +387,7 @@ CONTAINS
       !-----------------------------------------------------
 
       ! move data from grid B to grid C
+      recv_field_C = DUMMY_VALUE
       CALL yac_fexchange( &
         field_id_src, field_id_tgt, nbr_hor_points, nbr_pointsets, 6,        &
         collection_size,                                                  &

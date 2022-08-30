@@ -2177,6 +2177,8 @@ subroutine yac_fget_r4 ( field_id,         &
 
   double precision :: recv_buffer(nbr_hor_points, collection_size)
 
+  recv_buffer = DBLE(recv_field)
+
   call yac_fget_r8 ( field_id,        &
                      nbr_hor_points,  &
                      collection_size, &
@@ -2366,6 +2368,7 @@ subroutine yac_fexchange_r4 ( send_field_id,       &
                                   collection_size)
 
   send_buffer = DBLE(send_field)
+  recv_buffer = DBLE(recv_field)
 
   call yac_fexchange_r8 ( send_field_id,       &
                           recv_field_id,       &
@@ -2482,6 +2485,7 @@ subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
   double precision :: recv_buffer(recv_nbr_hor_points, collection_size)
 
   send_buffer = DBLE(send_field)
+  recv_buffer = DBLE(recv_field)
 
   call yac_fexchange_single_pointset_r8 ( send_field_id,       &
                                           recv_field_id,       &
