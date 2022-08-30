@@ -2359,6 +2359,8 @@ subroutine yac_fget_r4 ( field_id,         &
 
   double precision :: recv_buffer(nbr_hor_points, collection_size)
 
+  recv_buffer = DBLE(recv_field)
+
   call yac_fget_r8 ( field_id,        &
                      nbr_hor_points,  &
                      collection_size, &
@@ -2548,6 +2550,7 @@ subroutine yac_fexchange_r4 ( send_field_id,       &
                                   collection_size)
 
   send_buffer = DBLE(send_field)
+  recv_buffer = DBLE(recv_field)
 
   call yac_fexchange_r8 ( send_field_id,       &
                           recv_field_id,       &
@@ -2664,6 +2667,7 @@ subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
   double precision :: recv_buffer(recv_nbr_hor_points, collection_size)
 
   send_buffer = DBLE(send_field)
+  recv_buffer = DBLE(recv_field)
 
   call yac_fexchange_single_pointset_r8 ( send_field_id,       &
                                           recv_field_id,       &
@@ -3916,7 +3920,7 @@ subroutine yac_fget_collection_size_id ( field_id, collection_size )
      subroutine yac_cget_collection_size_id ( field_id, collection_size ) &
     &      bind ( c, name='yac_cget_collection_size_id' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: field_id
        integer ( kind=c_int )        :: collection_size
