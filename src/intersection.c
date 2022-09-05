@@ -502,14 +502,17 @@ static int loncxlonc(
   double p[3], double q[3]) {
 
   long double sq_plane_diff =
-    (norm_vector_a[0] - norm_vector_b[0]) *
-    (norm_vector_a[0] - norm_vector_b[0]) +
-    (norm_vector_a[1] - norm_vector_b[1]) *
-    (norm_vector_a[1] - norm_vector_b[1]);
+    MIN((norm_vector_a[0] - norm_vector_b[0]) *
+        (norm_vector_a[0] - norm_vector_b[0]) +
+        (norm_vector_a[1] - norm_vector_b[1]) *
+        (norm_vector_a[1] - norm_vector_b[1]),
+        (norm_vector_a[0] + norm_vector_b[0]) *
+        (norm_vector_a[0] + norm_vector_b[0]) +
+        (norm_vector_a[1] + norm_vector_b[1]) *
+        (norm_vector_a[1] + norm_vector_b[1]));
 
   // if both circles are on the same circle of longitude
-  if ((sq_plane_diff < yac_sq_angle_tol) ||
-      ((4.0 - sq_plane_diff) < yac_sq_angle_tol)) return -1;
+  if (sq_plane_diff < yac_sq_angle_tol) return -1;
 
   // the intersection points of the two circles of longitude are the poles
   p[0] = 0, p[1] = 0; p[2] = 1;
