@@ -1,7 +1,17 @@
 /**
  * \page version_info Condensed release information
 
-\section version_260 Version 2.6.0
+\section version_261 Version 2.6.1 (Sep 2022)
+
+- adds \ref pythonbindings "Python bindings"
+- adds new time operation \ref YAC_REDUCTION_TIME_MINIMUM and
+  \ref YAC_REDUCTION_TIME_MAXIMUM
+- various improvements in configure environment
+- adds configure-time check for faulty MPICH versions
+  (<a href="https://github.com/pmodels/mpich/issues/6083">#6083</a>)
+- some minor fixes
+
+\section version_260 Version 2.6.0 (Aug 2022)
 
 - adds constants returned via info argument by \ref yac_cput
   and \ref yac_cget to interface
@@ -29,11 +39,11 @@
    \ref yac_cinit_couple_config_comm_group_instance)
 - adds new interpolation \ref interp_method_callback
 
-\section version_252 Version 2.5.2
+\section version_252 Version 2.5.2 (Jun 2022)
 
 - some fixes
 
-\section version_251 Version 2.5.1
+\section version_251 Version 2.5.1 (Jun 2022)
 
 - adds new query routine for fields
   (\ref yac_cget_collection_size_id,
@@ -44,7 +54,7 @@
 - adds support for regular gaussian grids to weights2vtk tool
 - some bug fixes
 
-\section version_250 Version 2.5.0
+\section version_250 Version 2.5.0 (May 2022)
 
 - adds new YAC initialisation interface that allows an early splitting of
   of the MPI_COMM_WORLD before the definition of components
@@ -65,7 +75,7 @@
    \ref yac_fget_transient_coupling_period, \ref yac_fget_transient_source_grid_name,
    \ref yac_fget_transient_target_grid_name, and \ref yac_fget_transient_name)
 
-\section version_243 Version 2.4.3
+\section version_243 Version 2.4.3 (May 2022)
 
 - multiple source fields per target field are now supported in YAC2
 - rework of intersection computation and clipping for better and more
@@ -79,7 +89,7 @@
   not support a double precision data type with more than 64 Bit
 - significant improvment of test coverage and as a result a lot of fixes
 
-\section version_242 Version 2.4.2
+\section version_242 Version 2.4.2 (Dec 2021)
 
 - fixes bug which cause a segmentation fault in case the configuration
   XML file did not contain a transient_grid_refs section for a component
@@ -91,11 +101,11 @@
   component
 - additional code cleanup and improved testing
 
-\section version_241 Version 2.4.1
+\section version_241 Version 2.4.1 (Dec 2021)
 
 - some change to configure to avoid issues caused by ICON build process
 
-\section version_240 Version 2.4.0
+\section version_240 Version 2.4.0 (Nov 2021)
 
 - rework of internal handling of coupling configurations
 - new dummy initialisation routines for YAC
@@ -111,18 +121,18 @@
 - fixes broken accumulation time opertion of put
 - some additional minor fixes
 
-\section version_232 Version 2.3.2
+\section version_232 Version 2.3.2 (Sep 2021)
 
 - adds some workaround for NEC compiler
 - grids and points are now independent of YAC instances
   (a grid defined once can be used by multiple YAC instances)
 - some bug fixes
 
-\section version_231 Version 2.3.1
+\section version_231 Version 2.3.1 (Sep 2021)
 
 - some bug fixes
 
-\section version_230 Version 2.3.0
+\section version_230 Version 2.3.0 (Aug 2021)
 
 - improved doxygen documentation (\ref interp_main, \ref xml_file)
 - new interpolation: creep fill (\ref interp_method_creep)
@@ -152,33 +162,33 @@
 - various bug fixes
 
 
-\section version_220 Version 2.2.0
+\section version_220 Version 2.2.0 (May 2021)
 
 - put/get now work on processes that are both source an target
 - adds new interface \ref yac_cexchange
   (\ref mo_yac_finterface::yac_fexchange "yac_fexchange")
 
-\section version_212 Version 2.1.2
+\section version_212 Version 2.1.2 (Apr 2021)
 
 - interpolation method "Source Point Mapping" now has the option to distribute the source data to multiple target cell within a spread distance, which can be set by the user
 - interpolation method "Average" now has a new barycentric coordiante based weighting option
 - fixes issue that occured, when creating distributed grids on a single process
 
-\section version_211 Version 2.1.1
+\section version_211 Version 2.1.1 (Mar 2021)
 
 - a lot of cleanup and refactoring 
 - small bug fixes
 
-\section version_210 Version 2.1.0
+\section version_210 Version 2.1.0 (Feb 2021)
 
 - new interface for mask handling (\ref yac_cdef_mask and \ref yac_cdef_field_mask)
 - fixes in dist_grid and conservative interpolation
 
-\section version_201 Version 2.0.1
+\section version_201 Version 2.0.1 (Jan 2021)
 
 - Support for user file interpolation
 
-\section version_200 Version 2.0.0
+\section version_200 Version 2.0.0 (Jan 2021)
 
 - Internal rewrite
 - Clean-up of coupling xml and GUI
