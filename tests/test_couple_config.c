@@ -262,7 +262,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
 
   size_t num_couples = yac_couple_config_get_num_couples(couple_config);
-  if (num_couples != 1)
+  if (num_couples != 2)
     PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
 
   char const * ref_transient_grid_names[1][5][2] =
@@ -620,6 +620,12 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
   yac_couple_config_add_transient_couple(
     couple_config, 5, 1, 2, "5", 4, 2, 3, "50", 0,
     1, interp_stack, TIME_MAXIMUM, "50", 1, "weights5.nc");
+
+  yac_couple_config_add_transient_couple(
+    couple_config, 5,
+    1, 2, "5", 4, // same source
+    3, 4, "50", 0, // different target
+    1, interp_stack, TIME_MAXIMUM, "50", 1, "weights6.nc");
 
   yac_interp_stack_config_delete(interp_stack);
 

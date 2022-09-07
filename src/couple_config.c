@@ -481,14 +481,18 @@ void yac_couple_config_set_transient_collection_size(
 
 static size_t yac_couple_config_component_add_transient(
   struct yac_couple_config_component * component,
-  size_t transient_idx, size_t grid_idx) {
+  size_t transient_idx, size_t grid_idx, int is_source) {
 
-  for (size_t i = 0; i < component->num_component_transients; i++)
-    YAC_ASSERT(
-      (component->component_transients[i].transient_idx != transient_idx) ||
-      (component->component_transients[i].grid_idx != grid_idx),
-      "ERROR(yac_couple_config_component_add_transient): "
-      "duplicated component transient configuration")
+  for (size_t i = 0; i < component->num_component_transients; i++) {
+    if ((component->component_transients[i].transient_idx == transient_idx) &&
+        (component->component_transients[i].grid_idx == grid_idx)) {
+          YAC_ASSERT(
+            is_source,
+            "ERROR(yac_couple_config_component_add_transient): "
+            "duplicated component transient configuration");
+          return i;
+    }
+  }
 
   size_t component_transient_idx = component->num_component_transients;
   component->num_component_transients++;
@@ -518,10 +522,11 @@ static void yac_couple_config_transient_couple_init(
 
   size_t src_component_transient_idx =
     yac_couple_config_component_add_transient(
-      components + src_component_idx, transient_idx, src_grid_idx);
+      components + src_component_idx, transient_idx, src_grid_idx, 1);
+
   size_t tgt_component_transient_idx =
     yac_couple_config_component_add_transient(
-      components + tgt_component_idx, transient_idx, tgt_grid_idx);
+      components + tgt_component_idx, transient_idx, tgt_grid_idx, 0);
 
   transient_couple->source.component_idx = src_component_idx;
   transient_couple->source.component_transient_idx =
