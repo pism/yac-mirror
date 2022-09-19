@@ -72,6 +72,10 @@ extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
 extern int const YAC_LOCATION_EDGE;
 
+extern int const YAC_EXCHANGE_TYPE_NONE;
+extern int const YAC_EXCHANGE_TYPE_SOURCE;
+extern int const YAC_EXCHANGE_TYPE_TARGET;
+
 extern int const YAC_ACTION_NONE;
 extern int const YAC_ACTION_COUPLING;
 extern int const YAC_ACTION_GET_FOR_RESTART;
@@ -1309,7 +1313,10 @@ void yac_cget_field_name_from_id ( int field_id, char *field_name );
  *  name of the default YAC instance
 
      @param[in] field_name field name as provided by yac_cdef_field
-     @param[in] role       NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] role       exchange type of the field\n
+                           (\ref YAC_EXCHANGE_TYPE_NONE,
+                            \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                            \ref YAC_EXCHANGE_TYPE_TARGET)
      @remark the role is set by the call to \ref yac_csearch or
              \ref yac_csearch_instance
      @remark in case a field is define multiple times on the local processes
@@ -1326,7 +1333,11 @@ void yac_cget_role_of_field_by_name ( char const * field_name, int *role );
 
      @param[in] yac_instance_id id of the YAC instance
      @param[in] field_name      field name as provided by yac_cdef_field
-     @param[in] role            NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] role            exchange type of the field\n
+                                (\ref YAC_EXCHANGE_TYPE_NONE,
+                                 \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                 \ref YAC_EXCHANGE_TYPE_TARGET)
+
      @remark the role is set by the call to \ref yac_csearch or
              \ref yac_csearch_instance
      @remark in case a field is define multiple times on the local processes
@@ -1347,7 +1358,10 @@ void yac_cget_role_of_field_by_name_instance ( int yac_instance_id,
 
      @param[in] field_name field name as provided by yac_cdef_field
      @param[in] grid_name  grid name for which the field has been defined
-     @param[in] role       NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] role       exchange type of the field\n
+                           (\ref YAC_EXCHANGE_TYPE_NONE,
+                            \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                            \ref YAC_EXCHANGE_TYPE_TARGET)
      @remark the role is set by the call to \ref yac_csearch or
              \ref yac_csearch_instance
 
@@ -1361,7 +1375,10 @@ void yac_cget_role_of_field_by_field_and_grid_name (
      @param[in] yac_instance_id id of the YAC instance
      @param[in] field_name      field name as provided by yac_cdef_field
      @param[in] grid_name       grid name for which the field has been defined
-     @param[in] role            NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] role            exchange type of the field\n
+                                (\ref YAC_EXCHANGE_TYPE_NONE,
+                                 \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                 \ref YAC_EXCHANGE_TYPE_TARGET)
      @remark the role is set by the call to \ref yac_csearch or
              \ref yac_csearch_instance
 
@@ -1375,8 +1392,11 @@ void yac_cget_role_of_field_by_field_and_grid_name_instance (
 
 /** query routine to get the requested send/recv operation for a given field ID
 
-     @param[in] field_id           - ID as provided by yac_cdef_field
-     @param[in] role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] field_id ID as provided by yac_cdef_field
+     @param[in] role     exchange type of the field\n
+                         (\ref YAC_EXCHANGE_TYPE_NONE,
+                          \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                          \ref YAC_EXCHANGE_TYPE_TARGET)
 
 */
 

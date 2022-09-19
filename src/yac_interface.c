@@ -70,6 +70,10 @@ int const YAC_LOCATION_CELL   = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
 int const YAC_LOCATION_EDGE   = EDGE;
 
+int const YAC_EXCHANGE_TYPE_NONE   = NOTHING;
+int const YAC_EXCHANGE_TYPE_SOURCE = SOURCE;
+int const YAC_EXCHANGE_TYPE_TARGET = TARGET;
+
 int const YAC_ACTION_NONE               = NONE;
 int const YAC_ACTION_COUPLING           = COUPLING;
 int const YAC_ACTION_RESTART            = RESTART;

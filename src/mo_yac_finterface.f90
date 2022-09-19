@@ -116,6 +116,18 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Exchange types
+  !!
+  !----------------------------------------------------------------------
+
+  enum, bind(c)
+   enumerator :: YAC_EXCHANGE_TYPE_NONE   = 0
+   enumerator :: YAC_EXCHANGE_TYPE_SOURCE = 1
+   enumerator :: YAC_EXCHANGE_TYPE_TARGET = 2
+  end enum
+
+  !----------------------------------------------------------------------
+  !>
   !!   Action types (see also event.h)
   !!
   !----------------------------------------------------------------------
@@ -1533,8 +1545,11 @@ module mo_yac_finterface
 
     subroutine yac_fget_role_of_field_by_id ( field_id, role )
 
-      integer, intent (in)  :: field_id
-      integer, intent (out) :: role
+      integer, intent (in)  :: field_id !< [IN]  field identifier
+      integer, intent (out) :: role     !< [OUT] role for this field\n
+                                        !!       (\ref YAC_EXCHANGE_TYPE_NONE,
+                                        !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                        !!        \ref YAC_EXCHANGE_TYPE_TARGET)
 
     end subroutine yac_fget_role_of_field_by_id
 
@@ -1542,8 +1557,11 @@ module mo_yac_finterface
 
     subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
-      character (len=*), intent (in) :: field_name
-      integer, intent (out)          :: role
+      character (len=*), intent (in) :: field_name !< [IN]  field name
+      integer, intent (out)          :: role       !< [OUT] role for this field\n
+                                                   !!       (\ref YAC_EXCHANGE_TYPE_NONE,
+                                                   !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                                   !!        \ref YAC_EXCHANGE_TYPE_TARGET)
 
     end subroutine yac_fget_role_of_field_by_name
 
@@ -1554,7 +1572,9 @@ module mo_yac_finterface
        integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
        character (len=*), intent (in) :: field_name      !< [IN]  field name
        integer, intent (out)          :: role            !< [OUT] role for this field\n
-                                                         !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+                                                         !!       (\ref YAC_EXCHANGE_TYPE_NONE,
+                                                         !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                                         !!        \ref YAC_EXCHANGE_TYPE_TARGET)
 
     end subroutine yac_fget_role_of_field_by_name_instance
 
@@ -1563,9 +1583,12 @@ module mo_yac_finterface
     subroutine yac_fget_role_of_field_by_field_and_grid_name ( &
       field_name, grid_name, role )
 
-      character (len=*), intent (in) :: field_name
-      character (len=*), intent (in) :: grid_name
-      integer, intent (out)          :: role
+      character (len=*), intent (in) :: field_name !< [IN]  field name
+      character (len=*), intent (in) :: grid_name  !< [IN]  grid name
+      integer, intent (out)          :: role       !< [OUT] role for this field\n
+                                                   !!       (\ref YAC_EXCHANGE_TYPE_NONE,
+                                                   !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                                   !!        \ref YAC_EXCHANGE_TYPE_TARGET)
 
     end subroutine yac_fget_role_of_field_by_field_and_grid_name
 
@@ -1576,7 +1599,9 @@ module mo_yac_finterface
        character (len=*), intent (in) :: field_name      !< [IN]  field name
        character (len=*), intent (in) :: grid_name       !< [IN]  grid name
        integer, intent (out)          :: role            !< [OUT] role for this field\n
-                                                         !!       NOTHING (0) | SOURCE (1) | TARGET (2)
+                                                         !!       (\ref YAC_EXCHANGE_TYPE_NONE,
+                                                         !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                                                         !!        \ref YAC_EXCHANGE_TYPE_TARGET)
 
     end subroutine yac_fget_role_of_field_by_field_and_grid_name_instance
 
