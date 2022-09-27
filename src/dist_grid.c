@@ -6675,7 +6675,7 @@ void yac_dist_grid_pair_determine_orig_owner(
     if (curr_count == 1) {
       min_rank = curr_orig_owner->data.single.rank;
     } else {
-      int min_rank = curr_orig_owner->data.multi[0].rank;
+      min_rank = curr_orig_owner->data.multi[0].rank;
       for (int j = 1; j < curr_count; ++j) {
         int curr_rank = curr_orig_owner->data.multi[j].rank;
         if (min_rank > curr_rank) min_rank = curr_rank;
