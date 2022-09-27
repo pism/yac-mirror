@@ -188,20 +188,20 @@ static struct src_transient_config get_src_interp_config(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx) {
 
-  struct src_transient_config src_config;
-
-  src_config.interp_stack =
-    yac_couple_config_get_interp_stack(
-      couple_config, couple_idx, transient_couple_idx);
-
-  // default is 1
-  src_config.weight_file_name =
-    (yac_couple_config_enforce_write_weight_file(
-       couple_config, couple_idx, transient_couple_idx))?
-      yac_couple_config_get_weight_file_name(
-        couple_config, couple_idx, transient_couple_idx):NULL;
-
-  return src_config;
+  return
+    (struct src_transient_config) {
+    .field = NULL,
+    .id = INT_MAX,
+    .interp_stack =
+      yac_couple_config_get_interp_stack(
+        couple_config, couple_idx, transient_couple_idx),
+    .weight_file_name =
+      (yac_couple_config_enforce_write_weight_file(
+         couple_config, couple_idx, transient_couple_idx))?
+        yac_couple_config_get_weight_file_name(
+          couple_config, couple_idx, transient_couple_idx):NULL,
+    .event = NULL,
+  };
 }
 
 static int compare_transient_config_fields(const void * a, const void * b) {
