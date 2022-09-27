@@ -87,7 +87,7 @@ static void get_orig_data(
   struct remote_point const * remote_point,
   int * owner_rank, size_t * orig_pos) {
 
-  struct remote_point_info const * point_infos;
+  struct remote_point_info const * point_infos = NULL;
 
   if (remote_point->data.count == 1) {
     point_infos = &(remote_point->data.data.single);
@@ -101,6 +101,9 @@ static void get_orig_data(
       }
     }
   }
+
+  YAC_ASSERT(point_infos != NULL, "ERROR(get_orig_data): internal error")
+
   *owner_rank = point_infos->rank;
   *orig_pos = point_infos->orig_pos;
 }
