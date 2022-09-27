@@ -992,15 +992,17 @@ static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
 
     if (root == INT_MAX) break;
 
-    char group_name_buffer[YAC_MAX_CHARLEN];
-    if (root == rank) strncpy(group_name_buffer, group_name, YAC_MAX_CHARLEN);
+    char group_name_buffer[YAC_MAX_CHARLEN+1];
+    if (root == rank)
+      strncpy(group_name_buffer, group_name, sizeof(group_name_buffer) - 1);
 
     yac_mpi_call(
-      MPI_Bcast(group_name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, root, comm),
-      comm);
+      MPI_Bcast(
+        group_name_buffer, (int)sizeof(group_name_buffer),
+        MPI_CHAR, root, comm), comm);
 
     if ((group_name != NULL) &&
-        (!strncmp(group_name_buffer, group_name, YAC_MAX_CHARLEN)))
+        (!strncmp(group_name_buffer, group_name, sizeof(group_name_buffer))))
       color = root;
   }
 
