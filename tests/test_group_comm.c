@@ -117,9 +117,12 @@ int main (void) {
                                 11+14+17+20+23+26,
                                 12+15+18+21+24+27}};
 
-  yac_allreduce_sum_dble(dble_proc_data[comm_rank], 3, local_group_comm);
+  double local_dble_proc_data[3];
   for (int i = 0; i < 3; ++i)
-    if (fabs(dble_proc_data[comm_rank][i] - ref_dble_sum[group_idx][i]) > 1e-9)
+    local_dble_proc_data[i] = dble_proc_data[comm_rank][i];
+  yac_allreduce_sum_dble(local_dble_proc_data, 3, local_group_comm);
+  for (int i = 0; i < 3; ++i)
+    if (fabs(local_dble_proc_data[i] - ref_dble_sum[group_idx][i]) > 1e-9)
       PUT_ERR("ERROR in yac_allreduce_sum_dble");
 
   uint64_t uint64_proc_data[9][2] = {{1,2},
@@ -161,7 +164,7 @@ int main (void) {
       double bcast_data[3];
       yac_bcast_group(bcast_data, 3, MPI_DOUBLE, i, local_group_comm);
       for (int j = 0; j < 3; ++j)
-        if (fabs(bcast_data[j] - dble_proc_data[group_idx][j]) > 1e-9)
+        if (fabs(bcast_data[j] - dble_proc_data[i][j]) > 1e-9)
           PUT_ERR("ERROR in yac_bcast_group");
     }
   }
@@ -170,5 +173,5 @@ int main (void) {
 
   MPI_Finalize();
 
-  return EXIT_SUCCESS;
+  return TEST_EXIT_CODE;
 }
