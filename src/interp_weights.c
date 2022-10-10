@@ -3854,9 +3854,17 @@ static void create_weight_file(
   // define dimensions
   if (num_links > 0) {
     handle_error(nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]));
+    YAC_ASSERT_F(
+      num_weights_per_link > 0,
+      "ERROR(create_weight_file): number of links is %zu but number of "
+      "weights per link is zero for weight file %s", num_links, filename)
     handle_error(
       nc_def_dim(ncid, "num_wgts", num_weights_per_link, &dim_weight_id[1]));
   }
+  YAC_ASSERT_F(
+    num_src_fields > 0,
+    "ERROR(create_weight_file): number of source fields is zero for "
+    "weight file %s", filename)
   handle_error(
     nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]));
   handle_error(
@@ -3870,6 +3878,11 @@ static void create_weight_file(
     size_t num_fixed_dst = 0;
     for (size_t i = 0; i < num_fixed_values; ++i)
       num_fixed_dst += num_tgt_per_fixed_value[i];
+    YAC_ASSERT_F(
+      num_fixed_dst > 0,
+      "ERROR(create_weight_file): number of fixed values is %zu but number "
+      "of fixed destination points is zero for weight file %s",
+      num_fixed_dst, filename)
     handle_error(
       nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]));
   }
