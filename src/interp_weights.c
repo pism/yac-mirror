@@ -4043,7 +4043,8 @@ static void determine_stencils_io_owner(
   int io_proc_step, int num_io_procs_int, int * io_owner) {
 
   long long num_io_procs = (long long)num_io_procs_int;
-  long long id_range = (long long)(max_tgt_global_id - min_tgt_global_id);
+  long long id_range =
+    MAX((long long)(max_tgt_global_id - min_tgt_global_id),1);
 
   for (size_t i = 0; i < stencils_size; ++i)
     io_owner[i] =

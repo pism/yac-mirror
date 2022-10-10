@@ -1921,6 +1921,184 @@ int main(void) {
     yac_interp_weights_delete(weights);
   }
 
+  { // test writing empty stencil data to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    struct remote_points tgts = {
+      .data = NULL,
+      .count = 0,
+    };
+    yac_interp_weights_add_fixed(weights, &tgts, -1.0);
+
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_empty.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) unlink(weight_file_name);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test writing empty stencil data to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    struct remote_points tgts = {
+      .data = NULL,
+      .count = 0,
+    };
+    yac_interp_weights_add_direct(weights, &tgts, NULL);
+
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_empty.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) unlink(weight_file_name);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test writing empty stencil data to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    struct remote_points tgts = {
+      .data = NULL,
+      .count = 0,
+    };
+    size_t num_src_per_tgt[] = {0};
+    yac_interp_weights_add_sum(weights, &tgts, num_src_per_tgt, NULL);
+
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_empty.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) unlink(weight_file_name);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test writing empty stencil data to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    struct remote_point remote_tgt_points[] =
+      {{.global_id = 0,
+        .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}}};
+    struct remote_points tgts = {
+      .data = remote_tgt_points,
+      .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+    };
+    size_t num_src_per_tgt[] = {0};
+    yac_interp_weights_add_sum(weights, &tgts, num_src_per_tgt, NULL);
+
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_empty.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) unlink(weight_file_name);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test writing empty stencil data to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    struct remote_point remote_tgt_points[] =
+      {{.global_id = 0,
+        .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}}};
+    struct remote_points tgts = {
+      .data = remote_tgt_points,
+      .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+    };
+    size_t num_src_per_tgt[] = {0};
+    yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, NULL, NULL);
+
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_empty.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) unlink(weight_file_name);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
+  { // test writing empty stencil data to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+
+    struct remote_points tgts = {
+      .data = NULL,
+      .count = 0,
+    };
+    size_t num_src_per_tgt[] = {0};
+    yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, NULL, NULL);
+
+    // check writing and reading
+    {
+      char const * weight_file_name =
+        "test_interp_weights_parallel_empty.nc";
+      // write weights to file
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, "src_grid", "dst_grid", -1);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) unlink(weight_file_name);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
   xt_finalize();
 
   MPI_Finalize();
