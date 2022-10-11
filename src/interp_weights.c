@@ -50,6 +50,8 @@
 
 #include <string.h>
 
+#define WEIGHT_TOL (1e-9)
+
 #include "yac_mpi.h"
 #include "interp_weights.h"
 #include "ensure_array_size.h"
@@ -299,6 +301,45 @@ void yac_interp_weights_add_wsum(
 
   if (tgts->count == 0) return;
 
+  // determine whether there are zero-weights
+  int pack_flag = 0;
+  for (size_t i = 0, k = 0; (i < tgts->count) && !pack_flag; ++i)
+    for (size_t j = 0; (j < num_src_per_tgt[i]) && !pack_flag; ++j, ++k)
+      pack_flag = (fabs(w[k]) <= WEIGHT_TOL);
+
+  if (pack_flag) {
+
+    for (size_t i = 0, k = 0, l = 0;
+         i < tgts->count; i++) {
+
+      size_t curr_count = num_src_per_tgt[i];
+
+      for (size_t j = 0; j < curr_count; j++, k++) {
+
+        if (fabs(w[k]) < WEIGHT_TOL) {
+          num_src_per_tgt[i]--;
+        } else {
+          if (l != k) {
+            srcs[l] = srcs[k];
+            w[l] = w[k];
+          }
+          ++l;
+        }
+      }
+
+      // if all weights were zero
+      if ((curr_count != 0) && (num_src_per_tgt[i] == 0)) {
+
+        if (l != k) {
+          srcs[l] = srcs[k - curr_count];
+          w[l] = 0.0;
+        }
+        num_src_per_tgt[i] = 1;
+        ++l;
+      }
+    }
+  }
+
   // check whether all weights are 1.0 and whether the number of source
   // points per target is one for all targets
   int flag_weight_one = 1;
@@ -310,7 +351,7 @@ void yac_interp_weights_add_wsum(
     flag_count_one &= curr_count == 1;
 
     for (size_t k = 0; (k < curr_count) && flag_weight_one; ++k, ++j)
-      flag_weight_one &= fabs(w[j] - 1.0) < 1e-12;
+      flag_weight_one &= fabs(w[j] - 1.0) < WEIGHT_TOL;
   }
 
   // if all weights are 1.0 -> use more optimised weight type
@@ -333,6 +374,13 @@ void yac_interp_weights_add_wsum(
     for (size_t i = 0; i < tgts->count; ++i, ++stencils_size) {
 
       size_t curr_num_src = num_src_per_tgt[i];
+
+      // remove target for which no weights were provided
+      if (curr_num_src == 0) {
+        --stencils_size;
+        continue;
+      }
+
       double * curr_weights =
         xmalloc(curr_num_src * sizeof(*curr_weights));
 
