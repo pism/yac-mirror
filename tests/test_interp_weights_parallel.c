@@ -2099,6 +2099,69 @@ int main(void) {
     yac_interp_weights_delete(weights);
   }
 
+  { // checking for a bug that occured then writing weights to file
+
+    struct interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL, CORNER}, 2);
+
+    if (comm_rank == 0) {
+
+      {
+        struct remote_point tgt_points[] =
+          {{.global_id = 4,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 4}}},
+           {.global_id = 5,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 5}}}};
+        struct remote_points tgts = {
+          .data = tgt_points,
+          .count = sizeof(tgt_points) / sizeof(tgt_points[0]),
+        };
+        struct remote_point srcs[] =
+          {{.global_id = 4,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 4}}},
+           {.global_id = 5,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 5}}}};
+        yac_interp_weights_add_direct(weights, &tgts, srcs);
+      }
+
+      {
+        struct remote_point tgt_points[] =
+          {{.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+           {.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+           {.global_id = 2,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+           {.global_id = 3,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}},
+           {.global_id = 6,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 6}}},
+           {.global_id = 7,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 7}}},
+           {.global_id = 8,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 8}}},
+           {.global_id = 9,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 9}}}};
+        struct remote_points tgts = {
+          .data = tgt_points,
+          .count = sizeof(tgt_points) / sizeof(tgt_points[0]),
+        };
+        yac_interp_weights_add_fixed(weights, &tgts, -1.0);
+      }
+    }
+
+    char const * weight_file_name =
+      "test_interp_weights_parallel_bug_check.nc";
+    // write weights to file
+    yac_interp_weights_write_to_file(
+      weights, weight_file_name, "src_grid", "dst_grid", -1);
+    MPI_Barrier(MPI_COMM_WORLD);
+    if (comm_rank == 0) unlink(weight_file_name);
+
+    yac_interp_weights_delete(weights);
+  }
+
   xt_finalize();
 
   MPI_Finalize();
