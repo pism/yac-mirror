@@ -4126,12 +4126,20 @@ size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
 }
 
 static size_t stencil_get_num_weights_per_tgt(
-  struct interp_weight_stencil * stencils, size_t stencil_count) {
+  struct interp_weight_stencil * stencils, size_t stencil_count,
+  MPI_Comm comm) {
 
   size_t num_weights_per_link = 0;
   for (size_t i = 0; i < stencil_count; ++i)
     num_weights_per_link =
       MAX(num_weights_per_link, get_num_weights_per_link(stencils + i));
+
+  uint64_t num_weights_per_link_64_t = (uint64_t)num_weights_per_link;
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &num_weights_per_link_64_t, 1, MPI_UINT64_T,
+      MPI_MAX, comm), comm);
+  num_weights_per_link = (size_t)num_weights_per_link_64_t;
 
   return num_weights_per_link;
 }
@@ -4453,7 +4461,7 @@ void yac_interp_weights_write_to_file(
     io_stencils, io_stencil_count, &fixed_values, &num_fixed_values, io_comm);
   size_t num_src_fields = weights->num_src_fields;
   size_t num_weights_per_link =
-    stencil_get_num_weights_per_tgt(io_stencils, io_stencil_count);
+    stencil_get_num_weights_per_tgt(io_stencils, io_stencil_count, io_comm);
 
   size_t * size_t_buffer =
     xmalloc(2 * (num_fixed_values + num_src_fields) * sizeof(*size_t_buffer));
