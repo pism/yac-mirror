@@ -99,11 +99,19 @@ int main(void) {
       for (int j = 0; j < 3; ++j)
         cells[i].coord[j] = coords[comm_rank][i][j];
 
-
     struct proc_sphere_part_node * proc_sphere_part =
       yac_redistribute_cells(&cells, &num_cells[comm_rank], MPI_COMM_WORLD);
 
     free(cells);
+
+    yac_proc_sphere_part_node_delete(proc_sphere_part);
+  }
+
+  {
+    size_t num_cells = 0;
+
+    struct proc_sphere_part_node * proc_sphere_part =
+      yac_redistribute_cells(NULL, &num_cells, MPI_COMM_WORLD);
 
     yac_proc_sphere_part_node_delete(proc_sphere_part);
   }

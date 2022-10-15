@@ -636,10 +636,14 @@ struct proc_sphere_part_node * yac_redistribute_cells(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
+  uint64_t global_num_cells = (uint64_t)*num_cells;
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &global_num_cells, 1, MPI_UINT64_T, MPI_SUM, comm), comm);
 
   struct proc_sphere_part_node * proc_sphere_part;
 
-  if (comm_size > 1) {
+  if ((comm_size > 1) && (global_num_cells > 0)) {
 
     MPI_Datatype dist_cell_dt = yac_get_dist_cell_mpi_datatype(comm);
     struct yac_group_comm group_comm = yac_group_comm_new(comm);
