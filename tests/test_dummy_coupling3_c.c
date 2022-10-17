@@ -515,36 +515,41 @@ int main (void) {
 
       } else {
 
-        int flag = yac_comp_pair_infos[i].nbr_cells[1] > 0;
-        int nbr_cells = yac_comp_pair_infos[i].nbr_cells[flag];
+        for (int j = 0; j < 2; ++j) {
 
-        {
+          // if the source component is available locally
+          if (yac_comp_pair_infos[i].nbr_cells[j] > 0) {
 
-          double * out_field_data = xmalloc(nbr_cells * sizeof(double));
-          // just some dummy data
-          for (int j = 0; j < nbr_cells; ++j) out_field_data[j] = 0.0;
+            int nbr_cells = yac_comp_pair_infos[i].nbr_cells[j];
 
-          int info, err;
-          int id = yac_comp_pair_infos[i].out_field_ids[flag];
-          double *point_set_data[1];
-          double **collection_data[1] = {point_set_data};
-          point_set_data[0] = out_field_data;
-          yac_cput(id, 1, collection_data, &info, &err);
+            double * out_field_data = xmalloc(nbr_cells * sizeof(double));
+            // just some dummy data
+            for (int j = 0; j < nbr_cells; ++j) out_field_data[j] = 0.0;
 
-          free(out_field_data);
-        }
-        {
+            int info, err;
+            int id = yac_comp_pair_infos[i].out_field_ids[j];
+            double *point_set_data[1];
+            double **collection_data[1] = {point_set_data};
+            point_set_data[0] = out_field_data;
+            yac_cput(id, 1, collection_data, &info, &err);
 
-          double * in_field_data = xmalloc(nbr_cells * sizeof(double));
+            free(out_field_data);
 
-          int info, err;
-          int id = yac_comp_pair_infos[i].in_field_ids[flag];
-          double *collection_data[1] = {in_field_data};
+          } else {
 
-          for (int j = 0; j < nbr_cells; ++j) in_field_data[j] = DUMMY_VALUE;
-          yac_cget(id, 1, collection_data, &info, &err);
+            int nbr_cells = yac_comp_pair_infos[i].nbr_cells[j^1];
 
-          free(in_field_data);
+            double * in_field_data = xmalloc(nbr_cells * sizeof(double));
+
+            int info, err;
+            int id = yac_comp_pair_infos[i].in_field_ids[j^1];
+            double *collection_data[1] = {in_field_data};
+
+            for (int j = 0; j < nbr_cells; ++j) in_field_data[j] = DUMMY_VALUE;
+            yac_cget(id, 1, collection_data, &info, &err);
+
+            free(in_field_data);
+          }
         }
       }
     }

@@ -179,7 +179,6 @@ PROGRAM main
   INTEGER                         :: local_comp_idx(2)
   INTEGER                         :: nbr_cells(2)
   INTEGER                         :: id
-  INTEGER                         :: flag
   INTEGER                         :: num_cells
   INTEGER                         :: grid_id, out_id, in_id
 
@@ -597,27 +596,34 @@ PROGRAM main
 
       ELSE
 
-        IF ( yac_comp_pair_infos(i)%nbr_cells(2) > 0 ) THEN
-          flag = 2
-        ELSE
-          flag = 1
-        ENDIF
+        DO j = 1, 2
 
-        num_cells = yac_comp_pair_infos(i)%nbr_cells(flag)
+          ! if the source component is available locally
+          IF (yac_comp_pair_infos(i)%nbr_cells(j) > 0) THEN
 
-        ! send some dummy data
-        ALLOCATE(out_field_data(num_cells,1))
-        out_field_data(1:num_cells,1) = 0.0
-        id = yac_comp_pair_infos(i)%out_field_ids(flag)
-        CALL yac_fput ( id, num_cells, 1, out_field_data, info, ierror )
-        DEALLOCATE(out_field_data)
+            num_cells = yac_comp_pair_infos(i)%nbr_cells(j)
 
-        ! receive data
-        ALLOCATE(in_field_data(num_cells,1))
-        id = yac_comp_pair_infos(i)%in_field_ids(flag)
-        in_field_data(1:num_cells,1) = DUMMY_VALUE
-        CALL yac_fget ( id, num_cells, 1, in_field_data, info, ierror )
-        DEALLOCATE(in_field_data)
+            ! send some dummy data
+            ALLOCATE(out_field_data(num_cells,1))
+            out_field_data(1:num_cells,1) = 0.0
+            id = yac_comp_pair_infos(i)%out_field_ids(j)
+            CALL yac_fput ( id, num_cells, 1, out_field_data, info, ierror )
+            DEALLOCATE(out_field_data)
+
+          ELSE
+
+            num_cells = yac_comp_pair_infos(i)%nbr_cells(MERGE(1, 2, j == 2))
+
+            ! receive data
+            ALLOCATE(in_field_data(num_cells,1))
+            id = yac_comp_pair_infos(i)%in_field_ids(MERGE(1, 2, j == 2))
+            in_field_data(1:num_cells,1) = DUMMY_VALUE
+            CALL yac_fget ( id, num_cells, 1, in_field_data, info, ierror )
+            DEALLOCATE(in_field_data)
+
+          END IF
+
+        END DO
 
       END IF
 
