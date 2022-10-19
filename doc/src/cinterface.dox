@@ -99,6 +99,7 @@ Data exchange
 - \ref yac_cexchange_
 - \ref yac_cexchange_ptr_
 - \ref yac_cget_action
+- \ref yac_cupdate
 
 Finalisation
 

@@ -1274,6 +1274,56 @@ void yac_cget_action(int field_id, int * action) {
 
 /* ---------------------------------------------------------------------- */
 
+static void inline yac_cupdate_(
+  struct coupling_field * cpl_field, struct event * event, int is_source) {
+
+  YAC_ASSERT_F(
+    yac_event_check(event) == NONE,
+    "ERROR(yac_cupdate): current action of %s field \"%s\" of "
+    "componente \"%s\" is not YAC_ACTION_NONE",
+    ((is_source)?"source":"target"), yac_get_coupling_field_name(cpl_field),
+    yac_component_get_name(yac_get_coupling_field_component(cpl_field)))
+  yac_event_update(event);
+}
+
+void yac_cupdate(int field_id) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  enum yac_field_exchange_type exchange_type =
+    yac_get_coupling_field_exchange_type(cpl_field);
+
+  YAC_ASSERT(
+    (exchange_type == NOTHING) ||
+    (exchange_type == SOURCE) ||
+    (exchange_type == TARGET),
+    "ERROR(yac_cupdate): invalid field exchange type")
+
+  switch(exchange_type) {
+    default:
+    case(NOTHING): {
+      break;
+    }
+    case(TARGET): {
+
+      yac_cupdate_(
+        cpl_field, yac_get_coupling_field_get_op_event(cpl_field), 0);
+      break;
+    }
+    case(SOURCE): {
+
+      unsigned num_puts = yac_get_coupling_field_num_puts(cpl_field);
+      for (unsigned put_idx = 0; put_idx < num_puts; ++put_idx)
+        yac_cupdate_(
+          cpl_field,
+          yac_get_coupling_field_put_op_event(cpl_field, put_idx), 1);
+      break;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+
 static double ** get_recv_field_pointers(
   int const field_id,
   int const collection_size,

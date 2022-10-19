@@ -270,12 +270,24 @@ PROGRAM main
 
     IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
       CALL yac_fget_action(field_ids(2), send_action)
-      CALL yac_fput( &
-        field_ids(2), 1, collection_size, send_field, send_info, ierror)
+      !! test_dummy_coupling5_dble will test yac_fupdate
+      ! IF (send_action == YAC_ACTION_NONE) THEN
+        ! CALL yac_fupdate(field_ids(2))
+        ! send_info = YAC_ACTION_NONE
+      ! ELSE
+        CALL yac_fput( &
+          field_ids(2), 1, collection_size, send_field, send_info, ierror)
+      ! END IF
     ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
       CALL yac_fget_action(field_ids(1), recv_action)
-      CALL yac_fget( &
-        field_ids(1), collection_size, recv_field, recv_info, ierror)
+      !! test_dummy_coupling5_dble will test yac_fupdate
+      ! IF (recv_action == YAC_ACTION_NONE) THEN
+        ! CALL yac_fupdate(field_ids(1))
+        ! recv_info = YAC_ACTION_NONE
+      ! ELSE
+        CALL yac_fget( &
+          field_ids(1), collection_size, recv_field, recv_info, ierror)
+      ! END IF
     ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
       CALL yac_fget_action(field_ids(2), send_action)
       CALL yac_fget_action(field_ids(1), recv_action)

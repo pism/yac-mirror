@@ -3505,6 +3505,35 @@ subroutine yac_fget_action ( field_id, action )
 
 end subroutine yac_fget_action
 
+! ---------------------------------------------------------------------
+
+subroutine yac_fupdate ( field_id )
+
+   use mo_yac_finterface, dummy => yac_fupdate
+
+   implicit none
+
+   interface
+
+    subroutine yac_cupdate ( field_id ) &
+      bind ( c, name='yac_cupdate' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      integer ( kind=c_int ), value :: field_id
+
+    end subroutine yac_cupdate
+
+   end interface
+
+  integer, intent (in)  :: field_id !< [IN]  field identifier
+
+  call yac_cupdate(field_id)
+
+end subroutine yac_fupdate
+
+! ---------------------------------------------------------------------
+
 subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    use mo_yac_finterface, dummy => yac_fget_field_name_from_id

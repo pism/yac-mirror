@@ -1626,6 +1626,18 @@ module mo_yac_finterface
 
   end interface
 
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    subroutine yac_fupdate ( field_id )
+
+      integer, intent (in)  :: field_id !< [IN]  field identifier
+
+    end subroutine yac_fupdate
+
+  end interface
+
 ! ---------------------------------------------------------------------
 
   interface yac_fget_model_timestep

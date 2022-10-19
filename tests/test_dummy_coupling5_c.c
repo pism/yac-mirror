@@ -223,14 +223,22 @@ int main (void) {
     int ierr;
     if (is_source_timestep && !is_target_timestep) {
       yac_cget_action(field_ids[1], &send_action);
-      yac_cput(
-        field_ids[1], collection_size, send_field_collection_data,
-        &send_info, &ierr);
+      if (send_action == YAC_ACTION_NONE) {
+        yac_cupdate(field_ids[1]);
+      } else {
+        yac_cput(
+          field_ids[1], collection_size, send_field_collection_data,
+          &send_info, &ierr);
+      }
     } else if (!is_source_timestep && is_target_timestep) {
       yac_cget_action(field_ids[0], &recv_action);
-      yac_cget(
-        field_ids[0], collection_size, recv_field_collection_data,
-        &recv_info, &ierr);
+      if (recv_action == YAC_ACTION_NONE) {
+        yac_cupdate(field_ids[0]);
+      } else {
+        yac_cget(
+          field_ids[0], collection_size, recv_field_collection_data,
+          &recv_info, &ierr);
+      }
     } else if (is_source_timestep && is_target_timestep) {
       yac_cget_action(field_ids[1], &send_action);
       yac_cget_action(field_ids[0], &recv_action);

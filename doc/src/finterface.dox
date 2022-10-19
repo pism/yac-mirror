@@ -34,6 +34,7 @@ Data exchange
 - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
 - \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
 - \ref yac_fget_action
+- \ref yac_fupdate
 
 Finalisation
 

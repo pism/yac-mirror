@@ -990,6 +990,21 @@ void yac_cget_action(int field_id, int * action);
 
 /* -------------------------------------------------------------------------- */
 
+/** If the action for the current timestep is \ref YAC_ACTION_NONE,
+    this routine will advance the internal clock to next timestep.
+
+@param[in]  field_id field id returned by \ref yac_cdef_field
+@remark If this routine is called before \ref yac_csearch, the behaviour
+        is undefined.
+@remark This routine can be called instead of \ref yac_cput or \ref yac_cget,
+        if these routines would not have taken any action for the current
+        timestep, in order to advance the internal clock.
+*/
+
+void yac_cupdate(int field_id);
+
+/* -------------------------------------------------------------------------- */
+
 /** Receiving of the coupling fields
 
      @param[in]  field_id           -
