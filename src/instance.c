@@ -341,9 +341,12 @@ struct event * get_event_info(
   if ( transient_type == SRC )
     yac_couple_config_get_source_timestep(
       couple_config, couple_idx, transient_couple_idx, &timestep, &timelag);
-  else
+  else {
+    // reduction operations are performed at the source
+    reduction_operation = INSTANT;
     yac_couple_config_get_target_timestep(
       couple_config, couple_idx, transient_couple_idx, &timestep, &timelag);
+  }
 
   if ( timestep_unit == C_ISO_FORMAT) {
 

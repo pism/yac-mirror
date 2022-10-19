@@ -52,109 +52,115 @@
 
 int main (void) {
 
-  struct event * events[2];
-
-  enum yac_action_type ref_action[2][12] =
-    {{ NONE, NONE, COUPLING, NONE, NONE, COUPLING,
-       NONE, NONE, COUPLING, NONE, NONE, RESTART},
-     { NONE, COUPLING, NONE, COUPLING, NONE, COUPLING,
-       NONE, COUPLING, NONE, COUPLING, NONE, RESTART}};
-
-  calendarType set_calendar = getCalendarType ();
-  calendarType my_calendar  = PROLEPTIC_GREGORIAN;
-
-  initCalendar(my_calendar);
-
-  if ( set_calendar == CALENDAR_NOT_SET )
-     initCalendar(my_calendar);
-  else {
-    YAC_ASSERT(
-      set_calendar == my_calendar,
-      "ERROR: different calendars in use! Reconfigure model setup.")
-  }
-
-  /* --------------- First event ------------------ */
-
-  events[0] = yac_event_new ();
+  // basic setup
+  initCalendar(PROLEPTIC_GREGORIAN);
 
   {
+    struct event * event = yac_event_new ();
 
-    int model_time_step    = 5000;
-    int coupling_time_step = 15000;
-    void * model_time_step_Ptr = &model_time_step;
-    void * coupling_time_step_Ptr = &coupling_time_step;
+    int model_time_step    = 5000;  // 5s per time step
+    int coupling_time_step = 15000; // 15s per coupling time step
 
+    enum yac_time_unit_type time_unit = C_MILLISECOND;
     int lag = 0;
     enum yac_reduction_type time_operation = TIME_AVERAGE;
-    enum yac_time_unit_type time_unit = C_MILLISECOND;
 
-    yac_event_add ( events[0], model_time_step_Ptr, coupling_time_step_Ptr,
-        time_unit, lag, time_operation,
-                    "1850-01-01T00:00:00",
-                    "1850-01-01T00:01:00");
+    // 60s runtime
+    char const * start_date = "1850-01-01T00:00:00";
+    char const * stop_date =  "1850-01-01T00:01:00";
+
+    yac_event_add(
+      event, (void*)&model_time_step, (void*)&coupling_time_step,
+        time_unit, lag, time_operation, start_date, stop_date);
+
+    enum {NUM_TIME_STEPS = 15};
+
+    enum yac_action_type ref_action[NUM_TIME_STEPS] =
+      {COUPLING, REDUCTION, REDUCTION,
+       COUPLING, REDUCTION, REDUCTION,
+       COUPLING, REDUCTION, REDUCTION,
+       COUPLING, REDUCTION, REDUCTION,
+       RESTART, OUT_OF_BOUND, OUT_OF_BOUND};
+
+    for (int t = 0; t < NUM_TIME_STEPS; ++t) {
+
+      if (yac_event_check(event) != ref_action[t]) PUT_ERR("wrong action\n");
+      yac_event_update(event);
+    }
+
+    yac_event_delete(event);
   }
 
-  /* --------------- Second event ----------------- */
+  {
+    struct event * event = yac_event_new ();
 
-  events[1] = yac_event_new ();
+    int model_time_step    = 5000;  // 5s per time step
+    int coupling_time_step = 15000; // 15s per coupling time step
+
+    enum yac_time_unit_type time_unit = C_MILLISECOND;
+    int lag = 0;
+    enum yac_reduction_type time_operation = INSTANT;
+
+    // 60s runtime
+    char const * start_date = "1850-01-01T00:00:00";
+    char const * stop_date =  "1850-01-01T00:01:00";
+
+    yac_event_add(
+      event, (void*)&model_time_step, (void*)&coupling_time_step,
+        time_unit, lag, time_operation, start_date, stop_date);
+
+    enum {NUM_TIME_STEPS = 15};
+
+    enum yac_action_type ref_action[NUM_TIME_STEPS] =
+      {COUPLING, NONE, NONE,
+       COUPLING, NONE, NONE,
+       COUPLING, NONE, NONE,
+       COUPLING, NONE, NONE,
+       RESTART, OUT_OF_BOUND, OUT_OF_BOUND};
+
+    for (int t = 0; t < NUM_TIME_STEPS; ++t) {
+
+      if (yac_event_check(event) != ref_action[t]) PUT_ERR("wrong action\n");
+      yac_event_update(event);
+    }
+
+    yac_event_delete(event);
+  }
 
   {
+    struct event * event = yac_event_new ();
+
     char * model_time_step_iso = "PT30M";
     char * coupling_time_step_iso = "PT60M";
 
-    void * model_time_step_Ptr = model_time_step_iso;
-    void * coupling_time_step_Ptr = coupling_time_step_iso;
-
+    enum yac_time_unit_type time_unit = C_ISO_FORMAT;
     int lag = 0;
     enum yac_reduction_type time_operation = TIME_AVERAGE;
-    enum yac_time_unit_type time_unit = C_ISO_FORMAT;
 
-    yac_event_add ( events[1], model_time_step_Ptr, coupling_time_step_Ptr,
-                   time_unit, lag, time_operation,
-                   "1850-01-01T00:00:00",
-                   "1850-01-01T06:00:00");
+    // 60s runtime
+    char const * start_date = "1850-01-01T00:00:00";
+    char const * stop_date =  "1850-01-01T06:00:00";
+
+    yac_event_add(
+      event, (void*)model_time_step_iso, (void*)coupling_time_step_iso,
+        time_unit, lag, time_operation, start_date, stop_date);
+
+    enum {NUM_TIME_STEPS = 16};
+
+    enum yac_action_type ref_action[NUM_TIME_STEPS] =
+      {COUPLING, REDUCTION, COUPLING, REDUCTION,
+       COUPLING, REDUCTION, COUPLING, REDUCTION,
+       COUPLING, REDUCTION, COUPLING, REDUCTION,
+       RESTART, OUT_OF_BOUND, OUT_OF_BOUND, OUT_OF_BOUND};
+
+    for (int t = 0; t < NUM_TIME_STEPS; ++t) {
+
+      if (yac_event_check(event) != ref_action[t]) PUT_ERR("wrong action\n");
+      yac_event_update(event);
+    }
+
+    yac_event_delete(event);
   }
-
-  /* --------------- Check what's inside ---------- */
-
-#ifdef VERBOSE
-  printf ( " ------------------------------------------------------ \n" );
-#endif
-
-  /* Event 0 : 60 seconds run time, 5 seconds per time step -> 12 time steps*/
-
-  for ( int i = 0; i < 12; i++ ) {
-     yac_event_update ( events[0] );
-     enum yac_action_type curr_action = yac_event_check ( events[0] );
-#ifdef VERBOSE
-     if ( curr_action == COUPLING )
-       printf ("event check: time for coupling for event 0 \n");
-     if ( curr_action == RESTART )
-       printf ("event check: time for restart for event  0 \n");
-#endif
-     if ( curr_action != ref_action[0][i] ) PUT_ERR("wrong action\n");
-  }
-
-  /* Event 1 : 6 hours run time, 1800 seconds per time step -> 12 time steps*/
-
-#ifdef VERBOSE
-  printf ( " ------------------------------------------------------ \n" );
-#endif
-
-  for ( int i = 0; i < 12; i++ ) {
-     yac_event_update ( events[1] );
-     enum yac_action_type curr_action = yac_event_check ( events[1] );
-#ifdef VERBOSE
-     if ( curr_action == COUPLING )
-       printf ("event check: time for coupling for event 1 \n");
-     if ( curr_action == RESTART )
-       printf ("event check: time for restart for event  1 \n");
-#endif
-     if ( curr_action != ref_action[1][i] ) PUT_ERR("wrong action\n");
-  }
-
-  for ( int i = 0; i < 2; i++ )
-     yac_event_delete ( events[i] );
 
   freeCalendar();
 

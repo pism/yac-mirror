@@ -75,6 +75,7 @@ int const YAC_EXCHANGE_TYPE_SOURCE = SOURCE;
 int const YAC_EXCHANGE_TYPE_TARGET = TARGET;
 
 int const YAC_ACTION_NONE               = NONE;
+int const YAC_ACTION_REDUCTION          = REDUCTION;
 int const YAC_ACTION_COUPLING           = COUPLING;
 int const YAC_ACTION_RESTART            = RESTART;
 int const YAC_ACTION_GET_FOR_RESTART    = GET_FOR_RESTART;
@@ -627,7 +628,7 @@ void yac_cinit_couple_config_comm_group( int couple_config_id,
     "default yac instance already defined")
 
   yac_cinit_couple_config_comm_group_instance(
-    couple_config_id, comm, group_name, &default_instance_id);  
+    couple_config_id, comm, group_name, &default_instance_id);
 }
 
 void yac_cinit_couple_config_comm( int couple_config_id,
@@ -1486,8 +1487,7 @@ static struct interpolation * yac_cput_pre_processing(
      start actions
      ------------------------------------------------------------------ */
 
-  int time_operation = yac_get_event_time_operation(event);
-  if ( action == NONE && time_operation == INSTANT ) return NULL;
+  if ( action == NONE ) return NULL;
 
   /* ------------------------------------------------------------------
      If it is time for restart, set appropriate flags and continue
@@ -1497,6 +1497,7 @@ static struct interpolation * yac_cput_pre_processing(
      First deal with instant sends
      ------------------------------------------------------------------ */
 
+  int time_operation = yac_get_event_time_operation(event);
   if ( time_operation == INSTANT ) {
     *info = MAX((int)COUPLING, *info);
     *send_field_acc_ = NULL;
@@ -1590,7 +1591,7 @@ static struct interpolation * yac_cput_pre_processing(
    Check whether we have to perform the coupling in this call
    -------------------------------------------------------------------- */
 
-  if (action == NONE) {
+  if (action == REDUCTION) {
     yac_set_coupling_field_put_op_time_accumulation_count(
       cpl_field, put_idx, time_accumulation_count);
     return NULL;
@@ -1669,7 +1670,7 @@ void yac_cput ( int const field_id,
     /* ------------------------------------------------------------------
        in case there is nothing to be done for the current put
        ------------------------------------------------------------------ */
-    if (curr_action == NONE) continue;
+    if ((curr_action == NONE) || (curr_action == REDUCTION)) continue;
 
     /* ------------------------------------------------------------------
        in case we are supposed to couple
@@ -1795,7 +1796,9 @@ void yac_cexchange ( int const send_field_id,
      return in case we are already beyond the end of the run for the puts
      or there is nothing to be done for the current put
      ------------------------------------------------------------------ */
-  if ((send_action == OUT_OF_BOUND) || (send_action == NONE)) {
+  if ((send_action == OUT_OF_BOUND) ||
+      (send_action == NONE) ||
+      (send_action == REDUCTION)) {
     yac_cget(recv_field_id, collection_size, recv_field, recv_info, ierr);
     return;
   }

@@ -228,11 +228,11 @@ PROGRAM main
 
   ref_send_info =      &
     (/YAC_ACTION_COUPLING,        &
-      YAC_ACTION_NONE,            &
-      YAC_ACTION_NONE,            &
+      YAC_ACTION_REDUCTION,       &
+      YAC_ACTION_REDUCTION,       &
       YAC_ACTION_COUPLING,        &
-      YAC_ACTION_NONE,            &
-      YAC_ACTION_NONE,            &
+      YAC_ACTION_REDUCTION,       &
+      YAC_ACTION_REDUCTION,       &
       YAC_ACTION_PUT_FOR_RESTART, &
       YAC_ACTION_OUT_OF_BOUND,    &
       YAC_ACTION_OUT_OF_BOUND,    &

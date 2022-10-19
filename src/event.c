@@ -254,10 +254,11 @@ enum yac_action_type yac_event_check ( struct event * event ) {
      --------------------
 
      action = 0  : no action to be performed
-     action = 1  : coupling action required
-     action = 2  : restart file needs to be written
-     action = 3-6: last put/get for restart
-     action = 7  : date is out of bound, beyond restart
+     action = 1  : time operation required (only put)
+     action = 2  : coupling action required
+     action = 3  : restart file needs to be written
+     action = 4-7: last put/get for restart
+     action = 8  : date is out of bound, beyond restart
 
      -------------------------------------------------------------------- */
 
@@ -269,49 +270,75 @@ enum yac_action_type yac_event_check ( struct event * event ) {
           datetimeToString(event->stopdate,datetime_str) );
 #endif
 
-  event->action = NONE;
+  compare_return_val check_stopdate =
+    compareDatetime(event->currentdate,event->stopdate);
 
-  /* Detect a restart event */
+  YAC_ASSERT(
+    (check_stopdate == less_than) ||
+    (check_stopdate == equal_to) ||
+    (check_stopdate == greater_than),
+    "ERROR(yac_event_check): compareDatetime(currentdate,stopdate) failed")
 
-  if ( compareDatetime(event->currentdate,event->stopdate) == 0 ) {
-     /* RESTART action only if we hit the last coupling time step */
-     if ( isCurrentEventActive ( event->coupling,
-                                 event->currentdate,
-                                 event->dummy_time_step,
-                                 event->dummy_time_step ) != 0 ) {
-#ifdef YAC_VERBOSE_EVENT
-        printf ("event check for event ID %d delivers RESTART\n", event_id );
-#endif
-        event->action = RESTART;
-        return RESTART;
-     }
+  enum yac_action_type action;
 
-  } else if ( compareDatetime(event->currentdate,event->stopdate) > 0 ) {
+  /* Detect out of bound */
+  if (check_stopdate == greater_than) {
+
 #ifdef YAC_VERBOSE_EVENT
      printf ("event check for event ID %d delivers OUT_OF_BOUND\n", event_id );
 #endif
-     event->action = OUT_OF_BOUND;
-     return OUT_OF_BOUND;
-  }
+     action = OUT_OF_BOUND;
 
-  /* Detect a plain coupling event */
+  } else {
 
-  if ( isCurrentEventActive ( event->coupling,
-                              event->currentdate,
-                              event->dummy_time_step,
-                              event->dummy_time_step ) != 0 ) {
+    compare_return_val  check_startdate =
+      compareDatetime(event->currentdate,event->startdate);
+    YAC_ASSERT(
+      (check_startdate == less_than) ||
+      (check_startdate == equal_to) ||
+      (check_startdate == greater_than),
+      "ERROR(yac_event_check): compareDatetime(currentdate,startdate) failed")
+
+    /* Detect too early call */
+    if (check_startdate == less_than) {
 
 #ifdef YAC_VERBOSE_EVENT
-     printf ("event check for event ID %d delivers COUPLING\n", event_id );
+      printf ("event check for event ID %d delivers NONE (before start date)\n", event_id );
 #endif
-     event->action = COUPLING;
-     return COUPLING;
+      action = NONE;
+
+    } else {
+
+      /* Detect active event */
+      if (isCurrentEventActive(event->coupling,
+                               event->currentdate,
+                               event->dummy_time_step,
+                               event->dummy_time_step)) {
+
+        /* Detect restart event */
+        if (check_stopdate == equal_to) {
+
+#ifdef YAC_VERBOSE_EVENT
+          printf ("event check for event ID %d delivers RESTART\n", event_id );
+#endif
+          action = RESTART;
+
+        } else {
+
+#ifdef YAC_VERBOSE_EVENT
+          printf ("event check for event ID %d delivers COUPLING\n", event_id );
+#endif
+          action = COUPLING;
+        }
+      } else {
+
+        action = (event->time_operation == INSTANT)?NONE:REDUCTION;
+      }
+    }
   }
 
-  // event->action = CHECKPOINT;
-  // return CHECKPOINT;
-
-  return NONE;
+  event->action = action;
+  return action;
 }
 
 /* ---------------------------------------------------------------------- */

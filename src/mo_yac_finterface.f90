@@ -134,10 +134,11 @@ module mo_yac_finterface
 
   enum, bind(c)
    enumerator :: YAC_ACTION_NONE               = 0
-   enumerator :: YAC_ACTION_COUPLING           = 1
-   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 3
-   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 4
-   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 7
+   enumerator :: YAC_ACTION_REDUCTION          = 1
+   enumerator :: YAC_ACTION_COUPLING           = 2
+   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 4
+   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 5
+   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 8
   end enum
 
   !----------------------------------------------------------------------

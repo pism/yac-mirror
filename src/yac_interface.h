@@ -77,6 +77,7 @@ extern int const YAC_EXCHANGE_TYPE_SOURCE;
 extern int const YAC_EXCHANGE_TYPE_TARGET;
 
 extern int const YAC_ACTION_NONE;
+extern int const YAC_ACTION_REDUCTION;
 extern int const YAC_ACTION_COUPLING;
 extern int const YAC_ACTION_GET_FOR_RESTART;
 extern int const YAC_ACTION_PUT_FOR_RESTART;

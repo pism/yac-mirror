@@ -133,7 +133,10 @@ int main (void) {
         yac_cput_(
           field_ids[i], COLLECTION_SIZE, &send_field[0][0][0], &info, &ierror);
 
-        int ref_send_info = (t%4)?0:1;
+        int ref_send_info =
+          (t%4)?
+            ((i == 2)?YAC_ACTION_NONE:YAC_ACTION_REDUCTION):
+            YAC_ACTION_COUPLING;
         if (info != ref_send_info) PUT_ERR("error in yac_cput_: wrong info");
         if (ierror) PUT_ERR("error in yac_cput_: wrong ierror");
       }
@@ -177,11 +180,11 @@ int main (void) {
           yac_cget_(
             field_ids[i], COLLECTION_SIZE, &recv_field[0][0], &info, &ierror);
 
-          int ref_recv_info = (t%4)?0:1;
+          int ref_recv_info = (t%4)?YAC_ACTION_NONE:YAC_ACTION_COUPLING;
           if (info != ref_recv_info) PUT_ERR("error in yac_cget_: wrong info");
           if (ierror) PUT_ERR("error in yac_cget_: wrong ierror");
 
-          if (info == 1) {
+          if (info == YAC_ACTION_COUPLING) {
             for (int j = 0; j < COLLECTION_SIZE; ++j)
               for (int k = 0; k < NUM_POINTS; ++k)
                 if (fabs(recv_field[j][k] - ref_recv_field[i][j][k]) > 1e-6)

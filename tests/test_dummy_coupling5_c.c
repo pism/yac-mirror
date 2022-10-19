@@ -178,11 +178,11 @@ int main (void) {
 
   int ref_send_info[10] =
     {YAC_ACTION_COUPLING,        // t =  0
-     YAC_ACTION_NONE,            // t =  2
-     YAC_ACTION_NONE,            // t =  4
+     YAC_ACTION_REDUCTION,       // t =  2
+     YAC_ACTION_REDUCTION,       // t =  4
      YAC_ACTION_COUPLING,        // t =  6
-     YAC_ACTION_NONE,            // t =  8
-     YAC_ACTION_NONE,            // t = 10
+     YAC_ACTION_REDUCTION,       // t =  8
+     YAC_ACTION_REDUCTION,       // t = 10
      YAC_ACTION_PUT_FOR_RESTART, // t = 12
      YAC_ACTION_OUT_OF_BOUND,    // t = 14
      YAC_ACTION_OUT_OF_BOUND,    // t = 16

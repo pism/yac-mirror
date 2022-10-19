@@ -63,13 +63,14 @@
 
 enum yac_action_type {
   NONE               = 0,
-  COUPLING           = 1,
-  RESTART            = 2,
-  GET_FOR_RESTART    = 3,
-  PUT_FOR_RESTART    = 4,
-  GET_FOR_CHECKPOINT = 5,
-  PUT_FOR_CHECKPOINT = 6,
-  OUT_OF_BOUND       = 7,
+  REDUCTION          = 1,
+  COUPLING           = 2,
+  RESTART            = 3,
+  GET_FOR_RESTART    = 4,
+  PUT_FOR_RESTART    = 5,
+  GET_FOR_CHECKPOINT = 6,
+  PUT_FOR_CHECKPOINT = 7,
+  OUT_OF_BOUND       = 8,
 };
 
 extern int yac_number_of_events;
@@ -89,7 +90,7 @@ struct event * yac_event_new();
   * @param[in]  time_unit          unit of coupling period and model time step
   * @param[in]  lag                time lag (in model time steps)
   * @param[in]  time_operation     online processing of coupling fields
-  *                                /average/accumulate/instant
+  *                                /average/minimum/maximum/accumulate/instant
   * @param[in]  start_date         start date of the job
   * @param[in]  stop_date          end date of the job
   */
