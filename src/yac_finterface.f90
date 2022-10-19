@@ -3473,6 +3473,38 @@ end subroutine yac_fget_role_of_field_by_field_and_grid_name_instance
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fget_action ( field_id, action )
+
+   use mo_yac_finterface, dummy => yac_fget_action
+
+   implicit none
+
+   interface
+
+    subroutine yac_cget_action ( field_id, action ) &
+      bind ( c, name='yac_cget_action' )
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      integer ( kind=c_int ), value          :: field_id
+      integer ( kind=c_int)                  :: action
+
+    end subroutine yac_cget_action
+
+   end interface
+
+  integer, intent (in)  :: field_id !< [IN]  field identifier
+  integer, intent (out) :: action   !< [OUT] action for the current timestep\n
+                                    !!       (\ref YAC_ACTION_NONE,
+                                    !!        \ref YAC_ACTION_COUPLING,
+                                    !!        \ref YAC_ACTION_GET_FOR_RESTART,
+                                    !!        \ref YAC_ACTION_PUT_FOR_RESTART, or
+                                    !!        \ref YAC_ACTION_OUT_OF_BOUND)
+
+  call yac_cget_action(field_id, action)
+
+end subroutine yac_fget_action
+
 subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    use mo_yac_finterface, dummy => yac_fget_field_name_from_id

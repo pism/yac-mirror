@@ -1229,6 +1229,51 @@ void yac_cdef_field ( char const * name,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cget_action(int field_id, int * action) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  enum yac_field_exchange_type exchange_type =
+    yac_get_coupling_field_exchange_type(cpl_field);
+
+  YAC_ASSERT(
+    (exchange_type == NOTHING) ||
+    (exchange_type == SOURCE) ||
+    (exchange_type == TARGET),
+    "ERROR(yac_cget_action): invalid field exchange type")
+
+  switch(exchange_type) {
+    default:
+    case(NOTHING): {
+
+      *action =  YAC_ACTION_NONE;
+      break;
+    }
+    case(TARGET): {
+
+      enum yac_action_type event_action =
+        yac_event_check(yac_get_coupling_field_get_op_event(cpl_field));
+      *action = (int)((event_action == RESTART)?GET_FOR_RESTART:event_action);
+      break;
+    }
+    case(SOURCE): {
+
+      enum yac_action_type event_action = NONE;
+      unsigned num_puts = yac_get_coupling_field_num_puts(cpl_field);
+      for (unsigned put_idx = 0; put_idx < num_puts; ++put_idx)
+        event_action =
+          MAX(
+            event_action,
+            yac_event_check(
+              yac_get_coupling_field_put_op_event(cpl_field, put_idx)));
+      *action = (int)((event_action == RESTART)?PUT_FOR_RESTART:event_action);
+      break;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+
 static double ** get_recv_field_pointers(
   int const field_id,
   int const collection_size,

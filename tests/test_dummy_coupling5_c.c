@@ -218,28 +218,40 @@ int main (void) {
 
     int send_info = YAC_ACTION_NONE;
     int recv_info = YAC_ACTION_NONE;
+    int send_action, recv_action;
+
     int ierr;
-    if (is_source_timestep && !is_target_timestep)
+    if (is_source_timestep && !is_target_timestep) {
+      yac_cget_action(field_ids[1], &send_action);
       yac_cput(
         field_ids[1], collection_size, send_field_collection_data,
         &send_info, &ierr);
-    else if (!is_source_timestep && is_target_timestep)
+    } else if (!is_source_timestep && is_target_timestep) {
+      yac_cget_action(field_ids[0], &recv_action);
       yac_cget(
         field_ids[0], collection_size, recv_field_collection_data,
         &recv_info, &ierr);
-    else if (is_source_timestep && is_target_timestep)
+    } else if (is_source_timestep && is_target_timestep) {
+      yac_cget_action(field_ids[1], &send_action);
+      yac_cget_action(field_ids[0], &recv_action);
       yac_cexchange(
         field_ids[1], field_ids[0], collection_size,
         send_field_collection_data, recv_field_collection_data,
         &send_info, &recv_info, &ierr);
+    }
 
     if (ierr != 0) PUT_ERR("ERROR in ierr");
-    if (is_source_timestep)
+    if (is_source_timestep) {
       if (send_info != ref_send_info[put_idx])
         PUT_ERR("ERROR in send_info");
+      if (send_action != ref_send_info[put_idx])
+        PUT_ERR("ERROR in send_action");
+    }
     if (is_target_timestep) {
       if (recv_info != ref_recv_info[get_idx])
         PUT_ERR("ERROR in recv_info");
+      if (recv_action != ref_recv_info[get_idx])
+        PUT_ERR("ERROR in recv_action");
       for (int i = 0; i < 9; ++i)
         if (fabs(recv_field_data[i] - ref_recv_field[get_idx][rank][i]) > 1e-9)
           PUT_ERR("ERROR in recv_field_data");

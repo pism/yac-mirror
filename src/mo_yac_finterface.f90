@@ -1608,6 +1608,24 @@ module mo_yac_finterface
 
   end interface yac_fget_role_of_field
 
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    subroutine yac_fget_action ( field_id, action )
+
+      integer, intent (in)  :: field_id !< [IN]  field identifier
+      integer, intent (out) :: action   !< [OUT] action for the current timestep\n
+                                        !!       (\ref YAC_ACTION_NONE,
+                                        !!        \ref YAC_ACTION_COUPLING,
+                                        !!        \ref YAC_ACTION_GET_FOR_RESTART,
+                                        !!        \ref YAC_ACTION_PUT_FOR_RESTART, or
+                                        !!        \ref YAC_ACTION_OUT_OF_BOUND)
+
+    end subroutine yac_fget_action
+
+  end interface
+
 ! ---------------------------------------------------------------------
 
   interface yac_fget_model_timestep

@@ -968,7 +968,27 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
                                   int const num_pointsets,
                                   int * field_id );
 
-/* -------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+
+/** Returns the action a put/get would return for the current timestep
+
+@param[in]  field_id field id returned by \ref yac_cdef_field
+@param[out] action   action for the current timestep
+                          (\ref YAC_ACTION_NONE,
+                           \ref YAC_ACTION_REDUCTION,
+                           \ref YAC_ACTION_COUPLING,
+                           \ref YAC_ACTION_GET_FOR_RESTART,
+                           \ref YAC_ACTION_PUT_FOR_RESTART, or
+                           \ref YAC_ACTION_OUT_OF_BOUND)
+@remark If the exchange type of the field is \ref YAC_EXCHANGE_TYPE_NONE,
+        this routine will return \ref YAC_ACTION_NONE.
+@remark If this routine is called before \ref yac_csearch, the behaviour
+        is undefined.
+*/
+
+void yac_cget_action(int field_id, int * action);
+
+/* -------------------------------------------------------------------------- */
 
 /** Receiving of the coupling fields
 

@@ -88,6 +88,7 @@ PROGRAM main
   TYPE(yac_r4_ptr) :: recv_field(collection_size)
   REAL, TARGET :: recv_field_data(9)
   INTEGER :: send_info, recv_info
+  INTEGER :: send_action, recv_action
 
   INTEGER :: put_idx, get_idx
 
@@ -268,12 +269,16 @@ PROGRAM main
     END IF
 
     IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
+      CALL yac_fget_action(field_ids(2), send_action)
       CALL yac_fput( &
         field_ids(2), 1, collection_size, send_field, send_info, ierror)
     ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
+      CALL yac_fget_action(field_ids(1), recv_action)
       CALL yac_fget( &
         field_ids(1), collection_size, recv_field, recv_info, ierror)
     ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
+      CALL yac_fget_action(field_ids(2), send_action)
+      CALL yac_fget_action(field_ids(1), recv_action)
       CALL yac_fexchange(                               &
         field_ids(2), field_ids(1), 1, collection_size, &
         send_field, recv_field, send_info, recv_info, ierror)
@@ -282,9 +287,11 @@ PROGRAM main
     CALL test(ierror == 0)
     IF (is_source_timestep) THEN
       CALL test(send_info == ref_send_info(put_idx))
+      CALL test(send_action == ref_send_info(put_idx))
     END IF
     IF (is_target_timestep) THEN
       CALL test(recv_info == ref_recv_info(get_idx))
+      CALL test(recv_action == ref_recv_info(get_idx))
       CALL test(ALL(recv_field_data == ref_recv_field(:,global_rank+1,get_idx)))
     END IF
 
