@@ -223,7 +223,7 @@ static double tri_area(double u[3], double v[3], double w[3]) {
   double t = (t_angle[0].sin*t_angle[1].sin*t_angle[2].sin*t_angle[3].sin) /
              (t_angle[0].cos*t_angle[1].cos*t_angle[2].cos*t_angle[3].cos);
 
-  return fabs(4.0 * atan(sqrt(fabs(t))));
+  return 4.0 * atan(sqrt(fabs(t)));
 }
 
 /* ----------------------------------- */
@@ -442,9 +442,9 @@ double yac_huiliers_area (struct grid_cell cell) {
     lat_flag |= cell.edge_type[i] == LAT_CIRCLE_EDGE;
 
   if (M == 3 && !lat_flag)
-    return fabs(tri_area(cell.coordinates_xyz[0],
-                         cell.coordinates_xyz[1],
-                         cell.coordinates_xyz[2]));
+    return tri_area(cell.coordinates_xyz[0],
+                    cell.coordinates_xyz[1],
+                    cell.coordinates_xyz[2]);
 
   // sum areas around cell
   double area = 0.0;
