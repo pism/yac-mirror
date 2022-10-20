@@ -195,8 +195,7 @@ static void get_cell_buffers_(
 }
 
 static int compute_1st_order_weights(
-  struct const_basic_grid_data * tgt_basic_grid_data,
-  const_coordinate_pointer tgt_field_coords, size_t tgt_cell,
+  struct const_basic_grid_data * tgt_basic_grid_data, size_t tgt_cell,
   struct const_basic_grid_data * src_basic_grid_data, size_t src_count,
   size_t * src_cells, struct grid_cell tgt_grid_cell_buffer,
   struct grid_cell * src_grid_cell_buffer,
@@ -212,9 +211,7 @@ static int compute_1st_order_weights(
 
   double * area = weights;
   yac_compute_concave_overlap_areas(
-    src_count, src_grid_cell_buffer, tgt_grid_cell_buffer,
-    (tgt_field_coords!=NULL)?(double*)(tgt_field_coords[tgt_cell]):NULL,
-    area);
+    src_count, src_grid_cell_buffer, tgt_grid_cell_buffer, area);
 
   size_t num_valid_weights = 0;
   for (size_t i = 0; i < src_count; ++i) {
@@ -302,8 +299,6 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
   struct const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  const_coordinate_pointer tgt_field_coords =
-    yac_interp_grid_get_tgt_field_coords(interp_grid);
 
   size_t total_num_weights = 0;
   size_t max_num_src_per_tgt = 0;
@@ -361,7 +356,7 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
 
     // if weight computation was successful
     if (compute_1st_order_weights(
-          tgt_basic_grid_data, tgt_field_coords, curr_tgt_point,
+          tgt_basic_grid_data, curr_tgt_point,
           src_basic_grid_data, curr_src_count, src_cells + offset,
           tgt_grid_cell, src_grid_cells, w + result_offset, &num_weights,
           partial_coverage, normalisation, enforced_conserv)) {
@@ -665,9 +660,6 @@ static void compute_super_cells(
   src_basic_grid_data = yac_interp_grid_get_basic_grid_data_src(interp_grid);
   tgt_basic_grid_data = yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
-  const_coordinate_pointer tgt_field_coords =
-    yac_interp_grid_get_tgt_field_coords(interp_grid);
-
   // For all supermesh cells compute the area and normalised area.
   // Additionally, remove all empty supermesh cells.
   size_t new_num_super_cells = 0;
@@ -692,10 +684,7 @@ static void compute_super_cells(
       double super_cell_area;
       double barycenter[3];
       yac_compute_concave_overlap_info(
-        1, &src_grid_cell, tgt_grid_cell,
-        (tgt_field_coords!=NULL)?
-          (double*)(tgt_field_coords[curr_tgt_cell]):NULL, &super_cell_area,
-        &barycenter);
+        1, &src_grid_cell, tgt_grid_cell, &super_cell_area, &barycenter);
 
       // if there is an overlap between the current source and target cell
       if (super_cell_area > 0.0) {

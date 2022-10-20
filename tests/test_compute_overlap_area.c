@@ -100,24 +100,18 @@ int main (void) {
                         (double[]) {31.5, 29.5, 29.5},
                         gc_edges, 3);
 
-    double Pentagon_node_xyz[3];
-    double Triangle_node_xyz[3];
-
-    LLtoXYZ_deg(10.5, 31.5, Pentagon_node_xyz);
-    LLtoXYZ_deg(10.5, 30.0, Triangle_node_xyz);
-
     size_t N = 1;
 
     // the reference solution for the area
     yac_compute_overlap_areas( N, &Pentagon, Triangle, &ref_area );
 
     // this should give a bit identical results as we do not perform any triangulation
-    yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, Triangle_node_xyz, &area );
+    yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, &area );
     if ((ref_area > area) != (ref_area < area))
       PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the pentagon the result should not differ that much
-    yac_compute_concave_overlap_areas ( N, &Triangle, Pentagon, Pentagon_node_xyz, &area );
+    yac_compute_concave_overlap_areas ( N, &Triangle, Pentagon, &area );
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 
@@ -158,24 +152,18 @@ int main (void) {
                         (double[]) {-4.0, 6.0, -4.0},
                         gc_edges, 3);
 
-    double Square_node_xyz[3];
-    double Triangle_node_xyz[3];
-
-    LLtoXYZ_deg(0.0, 0.0, Square_node_xyz);
-    LLtoXYZ_deg(0.0, 0.0, Triangle_node_xyz);
-
     size_t N = 1;
 
     // the reference solution for the area
     yac_compute_overlap_areas( N, &Square, Triangle, &ref_area );
 
     // this should give a bit identical results as we do not perform any triangulation
-    yac_compute_concave_overlap_areas ( N, &Square, Triangle, Triangle_node_xyz, &area );
+    yac_compute_concave_overlap_areas ( N, &Square, Triangle, &area );
     if ((ref_area > area) != (ref_area < area))
       PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the square the result should not differ that much
-    yac_compute_concave_overlap_areas ( N, &Triangle, Square, Square_node_xyz, &area );
+    yac_compute_concave_overlap_areas ( N, &Triangle, Square, &area );
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 
@@ -215,9 +203,6 @@ int main (void) {
                         (double[]){89,89,89,89},
                         gc_edges, 4);
 
-    double target_node_xyz[3];
-    LLtoXYZ_deg(0, 90, target_node_xyz);
-
     size_t N = 1;
 
     // the reference solution for the area
@@ -234,13 +219,11 @@ int main (void) {
       yac_free_grid_cell(&Triangle);
     }
 
-    yac_compute_concave_overlap_areas (
-      N, &Pentagon, Square, target_node_xyz, &area );
+    yac_compute_concave_overlap_areas ( N, &Pentagon, Square, &area );
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_osverlap_areas, area difference is too large.\n");
 
-    yac_compute_concave_overlap_areas (
-      N, &Square, Pentagon, target_node_xyz, &area );
+    yac_compute_concave_overlap_areas ( N, &Square, Pentagon, &area );
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 

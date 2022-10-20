@@ -1099,10 +1099,8 @@ int main (void) {
 
     double overlap_areas[nSourceCells];
     double overlap_barycenters[nSourceCells][3];
-    double target_cell_center[3];
-    LLtoXYZ(0, 0, target_cell_center);
     yac_compute_concave_overlap_info(
-      nSourceCells, SourceCell, TargetCell, target_cell_center,
+      nSourceCells, SourceCell, TargetCell,
       overlap_areas, &overlap_barycenters[0]);
 
     for (int i = 0; i < nSourceCells; ++i) {
@@ -1197,11 +1195,8 @@ int main (void) {
 
     double overlap_areas[6];
     double overlap_barycenters[6][3];
-    double target_cell_center[6];
-    LLtoXYZ_deg(-0.2, 0.2, target_cell_center);
     yac_compute_concave_overlap_info(
-      6, SourceCell, TargetCell, target_cell_center,
-      overlap_areas, &overlap_barycenters[0]);
+      6, SourceCell, TargetCell, overlap_areas, &overlap_barycenters[0]);
 
     for (int i = 0; i < 6; ++i) {
       if (compare_area(ref_area[i], overlap_areas[i]))
@@ -1249,10 +1244,8 @@ int main (void) {
     ref_area[4] = yac_huiliers_area(TargetCell) * 0.75;
 
     double overlap_areas[5];
-    double target_cell_center[5];
-    LLtoXYZ_deg(-0.2, 0.2, target_cell_center);
     yac_compute_concave_overlap_areas(
-      5, SourceCell, TargetCell, target_cell_center, overlap_areas);
+      5, SourceCell, TargetCell, overlap_areas);
 
     for (int i = 0; i < 5; ++i)
       if (compare_area(ref_area[i], overlap_areas[i]))
@@ -1297,10 +1290,8 @@ int main (void) {
     ref_area[4] = yac_huiliers_area(TargetCell) * 0.75;
 
     double overlap_areas[5];
-    double target_cell_center[5];
-    LLtoXYZ_deg(-0.2, 0.2, target_cell_center);
     yac_compute_concave_overlap_areas(
-      5, SourceCell, TargetCell, target_cell_center, overlap_areas);
+      5, SourceCell, TargetCell, overlap_areas);
 
     for (int i = 0; i < 5; ++i)
       if (compare_area(ref_area[i], overlap_areas[i]))

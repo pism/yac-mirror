@@ -175,18 +175,13 @@ void yac_compute_overlap_areas (size_t N,
   * @param[in]  N               number of source cells
   * @param[in]  source_cell     list of source cells
   * @param[in]  target_cell     target cell
-  * @param[in]  target_node_xyz cartesian coordinate of target cell node or
-  *                             center point
   * @param[out] partial_areas   list of N partial weights, one weight for each
   *                             source-target intersection
-  *
-  * \remark source and target cell have to be convex
   *
  **/
 void yac_compute_concave_overlap_areas (size_t N,
                                         struct grid_cell * source_cell,
                                         struct grid_cell target_cell,
-                                        double target_node_xyz[3],
                                         double * partial_areas);
 
 /**
@@ -209,20 +204,15 @@ void yac_compute_concave_overlap_areas (size_t N,
   * @param[in]  N                   number of source cells
   * @param[in]  source_cell         list of source cells
   * @param[in]  target_cell         target cell
-  * @param[in]  target_node_xyz     cartesian coordinate of target cell node or
-  *                                 center point
   * @param[out] overlap_areas       list of N partial weights, one weight for
   *                                 each source-target intersection
   * @param[out] overlap_barycenters coordinates of the barycenters of the
   *                                 overlap cell
   *
-  * \remark source and target cell have to be convex
-  *
  **/
 void yac_compute_concave_overlap_info (size_t N,
                                        struct grid_cell * source_cell,
                                        struct grid_cell target_cell,
-                                       double target_node_xyz[3],
                                        double * overlap_areas,
                                        double (*overlap_barycenters)[3]);
 /**
