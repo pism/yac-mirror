@@ -153,6 +153,26 @@ void yac_compute_overlap_areas (size_t N,
 
 /* ------------------------- */
 
+static double get_edge_direction(
+  double * ref_corner, double * corner_a, double * corner_b) {
+
+  double edge_norm[3];
+  crossproduct_ld(corner_a, corner_b, edge_norm);
+  normalise_vector(edge_norm);
+
+  // sine of the angle between the edge and the reference corner
+  double angle =
+    edge_norm[0] * ref_corner[0] +
+    edge_norm[1] * ref_corner[1] +
+    edge_norm[2] * ref_corner[2];
+
+  // if the reference corner is directly on the edge
+  // (for small angles sin(x)==x)
+  if (fabs(angle) < yac_angle_tol) return 0.0;
+
+  return copysign(1.0, angle);
+}
+
 void yac_compute_concave_overlap_info (size_t N,
                                        struct grid_cell * source_cell,
                                        struct grid_cell target_cell,
@@ -167,14 +187,18 @@ void yac_compute_concave_overlap_info (size_t N,
   struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
   enum yac_cell_type target_cell_type;
 
+  // initialise barycenter coordinates if available
   if (overlap_barycenters != NULL)
     for (size_t i = 0; i < N; ++i)
       for (int j = 0; j < 3; ++j)
         overlap_barycenters[i][j] = 0.0;
 
+  // if the target is not a triangle
   if ( target_cell.num_corners > 3 )
     target_cell_type = get_cell_type (target_cell);
 
+  // special case: target is a triangle or a lon-lat cell -> no triangulation
+  // of the target is required
   if ( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) {
     yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
     for (size_t i = 0; i < N; ++i) {
@@ -183,8 +207,15 @@ void yac_compute_concave_overlap_info (size_t N,
           overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
         else {
           overlap_areas[i] =
-            yac_huiliers_area_info(overlap_buffer[i], overlap_barycenters[i]);
+            yac_huiliers_area_info(
+              overlap_buffer[i], overlap_barycenters[i], 1.0);
           normalise_vector(overlap_barycenters[i]);
+          if (overlap_areas[i] < 0.0) {
+            overlap_areas[i] = -overlap_areas[i];
+            overlap_barycenters[i][0] = -overlap_barycenters[i][0];
+            overlap_barycenters[i][1] = -overlap_barycenters[i][1];
+            overlap_barycenters[i][2] = -overlap_barycenters[i][2];
+          }
         }
       } else {
         overlap_areas[i] = 0.0;
@@ -193,71 +224,85 @@ void yac_compute_concave_overlap_info (size_t N,
     return;
   }
 
+  // the triangulation algorithm only works for cells that only have great
+  // circle edges
+  // in order to also support other edge types, additional work would be
+  // required
   YAC_ASSERT(
     target_cell_type == GREAT_CIRCLE_CELL,
     "ERROR(yac_compute_concave_overlap_info): invalid target cell type")
 
+  // data structure to hold the triangles of the target cell
   struct grid_cell target_partial_cell =
     {.coordinates_xyz = (double[3][3]){{-1}},
      .edge_type       = (enum yac_edge_type[3]){GREAT_CIRCLE_EDGE,
                                                 GREAT_CIRCLE_EDGE,
                                                 GREAT_CIRCLE_EDGE},
      .num_corners     = 3};
+  // common node point to all partial target cells
+  double * base_corner = target_cell.coordinates_xyz[0];
+  target_partial_cell.coordinates_xyz[0][0] = base_corner[0];
+  target_partial_cell.coordinates_xyz[0][1] = base_corner[1];
+  target_partial_cell.coordinates_xyz[0][2] = base_corner[2];
 
-  /* Do the clipping and get the cell for the overlapping area */
-
+  // initialise overlap areas
   for ( size_t n = 0; n < N; n++) overlap_areas[n] = 0.0;
 
-  // common node point to all partial target cells
-  target_partial_cell.coordinates_xyz[0][0] = target_cell.coordinates_xyz[0][0];
-  target_partial_cell.coordinates_xyz[0][1] = target_cell.coordinates_xyz[0][1];
-  target_partial_cell.coordinates_xyz[0][2] = target_cell.coordinates_xyz[0][2];
-
+  // for all triangles of the target cell
+  // (triangles a formed by first corner of the target cells and each edge of
+  //  the cell; the first and last edge of the cell already, contain the
+  //  first corner, therefore we can skip them)
   for ( size_t corner_idx = 1;
         corner_idx < target_cell.num_corners - 1; ++corner_idx ) {
 
-    // skip clipping and area calculation for degenerated triangles
-    //
-    // If this is not sufficient, instead we can try something like:
-    //
-    //     struct point_list target_list
-    //     init_point_list(&target_list);
-    //     generate_point_list(&target_list, target_cell);
-    //     struct grid_cell temp_target_cell;
-    //     generate_cell(target_list, temp_target_cell);
-    //     free_point_list(&target_list);
-    //
-    // and use temp_target_cell for triangulation.
-    //
-    // Compared to the if statement below the alternative seems
-    // to be quite costly.
+    double * corner_a = target_cell.coordinates_xyz[corner_idx];
+    double * corner_b = target_cell.coordinates_xyz[corner_idx+1];
 
-    if (points_are_identically(target_cell.coordinates_xyz[corner_idx],
-                               target_cell.coordinates_xyz[corner_idx+1]))
-       continue;
+    // if the current edge has a length of zero
+    if (points_are_identically(corner_a, corner_b)) continue;
 
-    target_partial_cell.coordinates_xyz[1][0] = target_cell.coordinates_xyz[corner_idx][0];
-    target_partial_cell.coordinates_xyz[1][1] = target_cell.coordinates_xyz[corner_idx][1];
-    target_partial_cell.coordinates_xyz[1][2] = target_cell.coordinates_xyz[corner_idx][2];
-    target_partial_cell.coordinates_xyz[2][0] = target_cell.coordinates_xyz[corner_idx+1][0];
-    target_partial_cell.coordinates_xyz[2][1] = target_cell.coordinates_xyz[corner_idx+1][1];
-    target_partial_cell.coordinates_xyz[2][2] = target_cell.coordinates_xyz[corner_idx+1][2];
+    double edge_direction =
+      get_edge_direction(base_corner, corner_a, corner_b);
 
-    yac_cell_clipping ( N, source_cell, target_partial_cell, overlap_buffer);
+    target_partial_cell.coordinates_xyz[1][0] = corner_a[0];
+    target_partial_cell.coordinates_xyz[1][1] = corner_a[1];
+    target_partial_cell.coordinates_xyz[1][2] = corner_a[2];
+    target_partial_cell.coordinates_xyz[2][0] = corner_b[0];
+    target_partial_cell.coordinates_xyz[2][1] = corner_b[1];
+    target_partial_cell.coordinates_xyz[2][2] = corner_b[2];
 
-    /* Get the partial areas for the overlapping regions as sum over the partial target cells. */
+    // clip the current target cell triangle with all source cells
+    yac_cell_clipping(N, source_cell, target_partial_cell, overlap_buffer);
 
+    // for all source cells
     for (size_t n = 0; n < N; n++) {
 
       if (overlap_buffer[n].num_corners == 0) continue;
 
       if (overlap_barycenters == NULL)
-        overlap_areas[n] += yac_huiliers_area (overlap_buffer[n]);
+        overlap_areas[n] +=
+          yac_huiliers_area(overlap_buffer[n]) * edge_direction;
       else
         overlap_areas[n] +=
-          yac_huiliers_area_info (overlap_buffer[n], overlap_barycenters[n]);
+          yac_huiliers_area_info(
+            overlap_buffer[n], overlap_barycenters[n], edge_direction);
     }
   }
+
+  for (size_t n = 0; n < N; n++) {
+
+    if (overlap_areas[n] < 0.0) {
+
+      overlap_areas[n] = -overlap_areas[n];
+
+      if (overlap_barycenters != NULL) {
+        overlap_barycenters[n][0] = -overlap_barycenters[n][0];
+        overlap_barycenters[n][1] = -overlap_barycenters[n][1];
+        overlap_barycenters[n][2] = -overlap_barycenters[n][2];
+      }
+    }
+  }
+
   if (overlap_barycenters != NULL)
     for (size_t n = 0; n < N; n++)
       if (overlap_areas[n] > 0.0)
@@ -286,17 +331,6 @@ void yac_compute_concave_overlap_areas (size_t N,
 }
 
 /* ------------------------- */
-
-static void compute_norm_vector(double a[], double b[], double norm[]) {
-
-  crossproduct_ld(a, b, norm);
-
-  YAC_ASSERT(
-    (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),
-    "ERROR: a and b are identical -> no norm vector")
-
-  normalise_vector(norm);
-}
 
 static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
 
@@ -521,7 +555,7 @@ static void generate_circle(
 
     // switch edges to ensure that "inside/outside" of the circle is computed
     // correctly
-    if (!edge_ordering) {
+    if (edge_ordering < 0) {
       double const * temp = a;
       a = b;
       b = temp;
@@ -1273,7 +1307,7 @@ void yac_cell_clipping (size_t N,
   // determine ordering of target cell corners
   int target_ordering = get_cell_points_ordering(target_cell);
   // if all corners of the target cell are on the same great circle
-  if (target_ordering == -1) {
+  if (!target_ordering) {
     for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
     return;
   }
@@ -1318,7 +1352,7 @@ void yac_cell_clipping (size_t N,
     int source_ordering = get_cell_points_ordering(source_cell[n]);
 
     // if all corners of the source cell are on the same great circle
-    if (source_ordering == -1) continue;
+    if (!source_ordering) continue;
 
     // generate point list for current source list
     size_t ncs =
@@ -1642,26 +1676,25 @@ static int get_cell_points_ordering(struct grid_cell cell) {
   YAC_ASSERT(
     cell.num_corners > 1, "ERROR(get_cell_points_ordering): invalid cell")
 
-  // find first non-zero length edge
-  size_t i = 0;
-  double norm_vec[3] = {1.0, 0.0, 0.0};
-  for (i = 0; i < cell.num_corners; ++i) {
+  double cell_direction = 0.0;
+  size_t start_idx = 1;
+  while (
+    points_are_identically(
+      cell.coordinates_xyz[0],
+      cell.coordinates_xyz[start_idx]) &&
+    (start_idx < cell.num_corners - 1)) ++start_idx;
+
+  for (; start_idx < cell.num_corners - 1; ++start_idx) {
     if (!points_are_identically(
-           cell.coordinates_xyz[i],
-           cell.coordinates_xyz[(i+1)%(cell.num_corners)])) {
-      compute_norm_vector(
-        cell.coordinates_xyz[i],
-        cell.coordinates_xyz[(i+1)%(cell.num_corners)], norm_vec);
-      break;
-    }
+           cell.coordinates_xyz[start_idx],
+           cell.coordinates_xyz[start_idx+1]))
+      cell_direction +=
+        get_edge_direction(
+          cell.coordinates_xyz[0], cell.coordinates_xyz[start_idx],
+          cell.coordinates_xyz[start_idx+1]);
   }
 
-  int ret = -1;
-  for (i = i + 1; (ret == -1) && (i < cell.num_corners); ++i) {
-    double dot = dotproduct(cell.coordinates_xyz[i], norm_vec);
-    if (fabs(dot) > tol) ret = dot > 0;
-  }
-  return ret;
+  return (cell_direction > 0.0) - (cell_direction < 0.0);
 }
 
 static void init_point_list(struct point_list * list) {
@@ -1846,6 +1879,17 @@ static void free_point_list(struct point_list * list) {
 
   list->start = NULL;
   list->free_elements = NULL;
+}
+
+static void compute_norm_vector(double a[], double b[], double norm[]) {
+
+  crossproduct_ld(a, b, norm);
+
+  YAC_ASSERT(
+    (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),
+    "ERROR: a and b are identical -> no norm vector")
+
+  normalise_vector(norm);
 }
 
 static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {

@@ -67,8 +67,7 @@
   * called for each new target cell intersection calculation
   *
   * The vertices of source and target cells can be either provided in a clockwise
-  * or anticlockwise sense. However, the same sense must be used for source and
-  * target cells.
+  * or anticlockwise sense.
   *
   * @param[in] N              number of source cells
   * @param[in] source_cell    list of source cells
@@ -76,8 +75,9 @@
   * @param[in] overlap_buffer buffer for the overlaps between the target and
   *                           the source cells
   *
-  * \remark source and target cells have to be convex
-  * \remark cells in overlap_buffer can be concave
+  * \remark source cells can be either convex or concave
+  * \remark target cell has to be convex
+  * \remark cells in overlap_buffer can be concave (even if source cell was convex)
   * \remark overlap_buffer must contain valid grid_cells (have to be initialised
   *         using \ref yac_init_grid_cell; initialisation have to be done only once,
   *         in consecutive calls, the cells can be reused with have to be

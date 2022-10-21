@@ -171,7 +171,8 @@ double yac_planar_3dcell_area (struct grid_cell cell);
   * to our implementation of Huilier's algorithm for edge lengths of up to 1 km.
   */
 double yac_huiliers_area(struct grid_cell cell);
-double yac_huiliers_area_info (struct grid_cell cell, double * barycenter);
+double yac_huiliers_area_info(
+  struct grid_cell cell, double * barycenter, double sign);
 
 #endif // AREA_H
 

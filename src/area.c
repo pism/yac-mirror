@@ -486,17 +486,24 @@ double yac_huiliers_area (struct grid_cell cell) {
 }
 
 static double tri_area_info(
-  double u[3], double v[3], double w[3],
-  double area_factor, double * barycenter) {
+  double ref[3], double a[3], double b[3],
+  double * barycenter, double sign) {
 
-  double area = tri_area(u, v, w) * area_factor;
-  barycenter[0] += area * (u[0] + v[0] + w[0]);
-  barycenter[1] += area * (u[1] + v[1] + w[1]);
-  barycenter[2] += area * (u[2] + v[2] + w[2]);
+  double norm[3];
+  if (compute_norm_vector(a, b, norm)) return 0.0;
+
+  double area =
+    copysign(
+      tri_area(ref, a, b), scalar_product(norm, ref) * sign);
+
+  barycenter[0] += area * (ref[0] + a[0] + b[0]);
+  barycenter[1] += area * (ref[1] + a[1] + b[1]);
+  barycenter[2] += area * (ref[2] + a[2] + b[2]);
   return area;
 }
 
-double yac_huiliers_area_info (struct grid_cell cell, double * barycenter) {
+double yac_huiliers_area_info(
+  struct grid_cell cell, double * barycenter, double sign) {
 
   size_t M = cell.num_corners;
 
@@ -511,23 +518,22 @@ double yac_huiliers_area_info (struct grid_cell cell, double * barycenter) {
     return tri_area_info(cell.coordinates_xyz[0],
                          cell.coordinates_xyz[1],
                          cell.coordinates_xyz[2],
-                         1.0, barycenter);
+                         barycenter, sign);
+
+  YAC_ASSERT(
+    !lat_flag || (sign >= 0.0),
+    "ERROR(yac_huiliers_area_info): lat edges are not support for sign < 0.0")
 
   // sum areas around cell
   double area = 0.0;
 
   for (size_t i = 2; i < M; ++i) {
-
-    double norm[3];
-    if (compute_norm_vector(cell.coordinates_xyz[i-1],
-                            cell.coordinates_xyz[i], norm)) continue;
     area +=
       tri_area_info(
         cell.coordinates_xyz[0],
         cell.coordinates_xyz[i-1],
         cell.coordinates_xyz[i],
-        (scalar_product(norm, cell.coordinates_xyz[0]) > 0)?1.0:-1.0,
-        barycenter);
+        barycenter, sign);
   }
 
   // if there is at least one latitude circle edge
@@ -546,7 +552,7 @@ double yac_huiliers_area_info (struct grid_cell cell, double * barycenter) {
     }
   }
 
-  return fabs(area);
+  return area;
 }
 
 /* ----------------------------------- */

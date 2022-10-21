@@ -47,12 +47,25 @@
 #include "area.h"
 #include "test_common.h"
 
+static enum yac_edge_type gc_edges[] =
+  {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
+   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
+
+static void check_overlap(
+  double * lon_a, double * lat_a, int count_a,
+  double * lon_b, double * lat_b, int count_b, double ref_area,
+  double const * ref_barycenter);
+
 //#define VERBOSE
 
 int main (void) {
-
-  enum yac_edge_type gc_edges[5] =
-    {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
 
   double ref_area, area;
 
@@ -108,12 +121,12 @@ int main (void) {
     // this should give a bit identical results as we do not perform any triangulation
     yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, &area );
     if ((ref_area > area) != (ref_area < area))
-      PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
+      PUT_ERR("error yac_compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the pentagon the result should not differ that much
     yac_compute_concave_overlap_areas ( N, &Triangle, Pentagon, &area );
     if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
+      PUT_ERR("error yac_compute_concave_overlap_areas, area difference is too large.\n");
 
     yac_free_grid_cell(&Triangle);
     yac_free_grid_cell(&Pentagon);
@@ -160,12 +173,12 @@ int main (void) {
     // this should give a bit identical results as we do not perform any triangulation
     yac_compute_concave_overlap_areas ( N, &Square, Triangle, &area );
     if ((ref_area > area) != (ref_area < area))
-      PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
+      PUT_ERR("error yac_compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the square the result should not differ that much
     yac_compute_concave_overlap_areas ( N, &Triangle, Square, &area );
     if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
+      PUT_ERR("error yac_compute_concave_overlap_areas, area difference is too large.\n");
 
     yac_free_grid_cell(&Triangle);
     yac_free_grid_cell(&Square);
@@ -193,44 +206,385 @@ int main (void) {
 
     */
 
-    struct grid_cell Pentagon =
-      generate_cell_deg((double[]){0,0,90,180,270},
-                        (double[]){90,88,88,88,88},
-                        gc_edges, 5);
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[] = {0.0, 0.0, 0.0};
+    for (int i = 0; i < 3; ++i) {
+      double tri_lon[3][3] = {{0,0,90},{90,90,180},{180,180,270}};
+      double tri_lat[3] = {90,89,89};
+      struct grid_cell Tri =
+        generate_cell_deg(tri_lon[i], tri_lat, gc_edges, 3);
+      ref_area += yac_huiliers_area_info(Tri, ref_barycenter, 1.0);
+      yac_free_grid_cell(&Tri);
+    }
+    normalise_vector(ref_barycenter);
 
-    struct grid_cell Square =
-      generate_cell_deg((double[]){0,90,180,270},
-                        (double[]){89,89,89,89},
-                        gc_edges, 4);
+    check_overlap(
+      (double[]){0,0,90,180,270}, (double[]){90,88,88,88,88}, 5,
+      (double[]){0,90,180,270}, (double[]){89,89,89,89}, 4,
+      ref_area, ref_barycenter);
+  }
 
-    size_t N = 1;
+  {
+    /*
 
-    // the reference solution for the area
+      +---+        +---+
+      |   |        |   |
+      |   |  +--+  |   |
+      |   |  |  |  |   |
+      |   |  +--+  |   |
+      |   |        |   |
+      |   +--------+   |
+      |                |
+      +----------------+
+
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double * ref_barycenter = NULL;
+
+    check_overlap(
+      (double[]){2,3,3,-3,-3,-2,-2,2}, (double[]){3,3,-3,-3,3,3,-2,-2}, 8,
+      (double[]){1,1,-1,-1}, (double[]){1,-1,-1,1}, 4,
+      ref_area, ref_barycenter);
+  }
+
+  {
+    /*
+
+    +------+------+
+    |......|......|
+    |..+---+---+..|
+    |..|       |..|
+    |..| +---+ |..|
+    |..| |...| |..|
+    |..| +---+ |..|
+    |..|       |..|
+    |..+-------+..|
+    |.............|
+    +-------------+
+
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double * ref_barycenter = NULL;
+
+    check_overlap(
+      (double[]){0,3,3,-3,-3,0,0,-2,-2,2,2,0},
+      (double[]){3,3,-3,-3,3,3,2,2,-2,-2,2,2}, 12,
+      (double[]){1,1,-1,-1}, (double[]){1,-1,-1,1}, 4,
+      ref_area, ref_barycenter);
+  }
+
+  {
+  }
+
+  {
+    /*
+
+    +                   +
+    |\                 /|
+    |..\             /..|
+    |....\         /....|
+    |.....+       +.....|
+    |.....|       |.....|
+    |.....|   +   |.....|
+    |.....| /   \ |.....|
+    |...../-------\.....|
+    |.../...........\...|
+    |..+-------------+..|
+    |...................|
+    +-------------------+
+
+    */
+
+    // the reference area and barycenter
+    double ref_area;
+    double ref_barycenter[3] = {0.0, 0.0, 0.0};
     {
-
-      struct grid_cell Triangle =
-        generate_cell_deg((double[]){0,0,90},
-                          (double[]){90,89,89},
-                          gc_edges, 3);
-
-      ref_area = yac_huiliers_area(Square) -
-                 yac_huiliers_area(Triangle);
-
-      yac_free_grid_cell(&Triangle);
+      struct grid_cell Tri_a =
+        generate_cell_deg(
+          (double[]){90,180,90},
+          (double[]){90,87.5,87.5}, gc_edges, 3);
+      struct grid_cell Tri_b =
+        generate_cell_deg(
+          (double[]){90,180,90},
+          (double[]){90,88,88}, gc_edges, 3);
+      ref_area = yac_huiliers_area_info(Tri_a, ref_barycenter, 1.0) +
+                 yac_huiliers_area_info(Tri_b, ref_barycenter, -1.0);
+      if (ref_area < 0.0) {
+        ref_area = -ref_area;
+        ref_barycenter[0] = -ref_barycenter[0];
+        ref_barycenter[1] = -ref_barycenter[1];
+        ref_barycenter[2] = -ref_barycenter[2];
+      }
+      normalise_vector(ref_barycenter);
+      yac_free_grid_cell(&Tri_b);
+      yac_free_grid_cell(&Tri_a);
     }
 
-    yac_compute_concave_overlap_areas ( N, &Pentagon, Square, &area );
-    if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error compute_concave_osverlap_areas, area difference is too large.\n");
+    check_overlap(
+      (double[]){0,90,180,270,270,180,90,0},
+      (double[]){88,88,88,88,87,87,87,87}, 8,
+      (double[]){90,180,90},
+      (double[]){90,87.5,87.5}, 3,
+      ref_area, ref_barycenter);
+  }
 
-    yac_compute_concave_overlap_areas ( N, &Square, Pentagon, &area );
-    if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
+  {
+    /*
 
-    yac_free_grid_cell(&Square);
-    yac_free_grid_cell(&Pentagon);
+    +---------+---------+
+    |.........|.........|
+    |.........|.........|
+    |.........|.........|
+    |.....+---+---+.....|
+    |.....|       |.....|
+    |.....|   +   |.....|
+    |.....| /   \ |.....|
+    |...../-------\.....|
+    |.../...........\...|
+    |..+-------------+..|
+    |...................|
+    +-------------------+
+
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[3] = {0.0, 0.0, 0.0};
+    {
+      struct grid_cell Quad =
+        generate_cell_deg(
+          (double[]){90,180,180,90},
+          (double[]){87.5,87.5,89,89}, gc_edges, 4);
+      ref_area = yac_huiliers_area_info(Quad, ref_barycenter, 1.0);
+      normalise_vector(ref_barycenter);
+      yac_free_grid_cell(&Quad);
+    }
+
+    check_overlap(
+      (double[]){315,270,180,90,0,315,
+                 315,0,90,180,270,315},
+      (double[]){89,89,89,89,89,89,
+                 86,86,86,86,86,86}, 12,
+      (double[]){90,90,180},
+      (double[]){90,87.5,87.5}, 3,
+      ref_area, ref_barycenter);
+  }
+
+  {
+    /*
+
+    +---------+---------+
+    |.........|.........|
+    |.........|......+..|
+    |.........|...../|..|
+    |.....+---+---/..|..|
+    |.....|     / |..|..|
+    +.....+   /   +..|..+
+    |.....| /     |..|..|
+    |...../---+---+..|..|
+    |.../............|..|
+    |..+-------------+..|
+    |...................|
+    +---------+---------+
+
+    */
+
+    // the reference area and barycenter
+    for (int i = 0; i < 4; ++i) {
+
+      double tri_rotation = (double)i * 90.0;
+
+      double ref_area = 0.0;
+      double ref_barycenter[3] = {0.0, 0.0, 0.0};
+      {
+        struct grid_cell Poly =
+          generate_cell_deg(
+            (double[]){0+tri_rotation,90+tri_rotation,180+tri_rotation,
+                       180+tri_rotation,135+tri_rotation,90+tri_rotation,
+                       45+tri_rotation,0+tri_rotation},
+            (double[]){87.5,87.5,87.5,89,89,89,89,89}, gc_edges, 8);
+        ref_area = yac_huiliers_area_info(Poly, ref_barycenter, 1.0);
+        normalise_vector(ref_barycenter);
+        yac_free_grid_cell(&Poly);
+      }
+
+      check_overlap(
+        (double[]){315,270,225,180,135,90,45,0,315,
+                   315,0,45,90,135,180,225,270,315},
+        (double[]){89,89,89,89,89,89,89,89,89,
+                   86,86,86,86,86,86,86,86,86}, 18,
+        (double[]){0+tri_rotation,90+tri_rotation,180+tri_rotation},
+        (double[]){87.5,87.5,87.5}, 3,
+        ref_area, ref_barycenter);
+    }
+  }
+
+  {
+    /*
+
+    +---------+---------+
+    |.........|.........|
+    |..+------|------+..|
+    |..|......|......|..|
+    |..|..+---+---+..|..|
+    |..|..|       |..|..|
+    +..|..+       +..|..+
+    |..|..|       |..|..|
+    |..|..+---+---+..|..|
+    |..|.............|..|
+    |..+-------------+..|
+    |...................|
+    +---------+---------+
+
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[3];
+    {
+      struct grid_cell Square =
+        generate_cell_deg(
+          (double[]){0,90,180,270},
+          (double[]){87.5,87.5,87.5,87.5}, gc_edges, 4);
+      struct grid_cell Polygon =
+        generate_cell_deg(
+          (double[]){0,45,90,135,180,225,270,315},
+          (double[]){89,89,89,89,89,89,89,89}, gc_edges, 8);
+      ref_area = yac_huiliers_area(Square) - yac_huiliers_area(Polygon);
+      yac_free_grid_cell(&Polygon);
+      yac_free_grid_cell(&Square);
+      LLtoXYZ_deg(90, 90, ref_barycenter);
+    }
+
+    check_overlap(
+      (double[]){315,270,225,180,135,90,45,0,315,
+                 315,0,45,90,135,180,225,270,315},
+      (double[]){89,89,89,89,89,89,89,89,89,
+                 86,86,86,86,86,86,86,86,86}, 18,
+      (double[]){0,90,180,270},
+      (double[]){87.5,87.5,87.5,87.5}, 4,
+      ref_area, ref_barycenter);
+  }
+
+  {
+    /*
+
+    +---------+---------+
+    |.........|.........|
+    |.........|.........|
+    |.........|.........|
+    |.....+---+---+.....|
+    |.....|       |.....|
+    +.....+       +.....+
+    |.....|       |.....|
+    |.....+---+---+.....|
+    |...................|
+    |...................|
+    |...................|
+    +---------+---------+
+
+       +------+------+
+       |.............|
+       |.............|
+       |.....+++.....|
+       +.....+ +.....+
+       |.....+++.....|
+       |......|......|
+       |......|......|
+       +------+------+
+
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[3];
+    {
+      struct grid_cell Polygon =
+        generate_cell_deg(
+          (double[]){315,270,225,180,135,90,45,0,315,
+                     315,0,45,90,135,180,225,270,315},
+          (double[]){88,88,88,88,88,88,88,88,88,
+                     87,87,87,87,87,87,87,87,87}, gc_edges, 18);
+      ref_area = yac_huiliers_area(Polygon);
+      yac_free_grid_cell(&Polygon);
+      LLtoXYZ_deg(90, 90, ref_barycenter);
+    }
+
+    check_overlap(
+      (double[]){135,90,45,0,315,270,225,180,135,
+                 135,180,225,270,315,0,45,90,135},
+      (double[]){88,88,88,88,88,88,88,88,88,
+                 86,86,86,86,86,86,86,86,86}, 18,
+      (double[]){315,270,225,180,135,90,45,0,315,
+                 315,0,45,90,135,180,225,270,315},
+      (double[]){89,89,89,89,89,89,89,89,89,
+                 87,87,87,87,87,87,87,87,87}, 18,
+      ref_area, ref_barycenter);
   }
 
   return TEST_EXIT_CODE;
 }
 
+static void check_overlap(
+  double * lon_a, double * lat_a, int count_a,
+  double * lon_b, double * lat_b, int count_b, double ref_area,
+  double const * ref_barycenter) {
+
+  double area_tolerance = MAX(ref_area * 1e-6, 1e-10);
+
+  for (int order_a = -1; order_a <=1; order_a += 2) {
+    for (int order_b = -1; order_b <=1; order_b += 2) {
+      for (int start_idx_a = 0; start_idx_a < count_a; ++start_idx_a) {
+        for (int start_idx_b = 0; start_idx_b < count_b; ++start_idx_b) {
+
+          double curr_lon_a[count_a], curr_lat_a[count_a];
+          double curr_lon_b[count_b], curr_lat_b[count_b];
+
+          for (int i = 0; i < count_a; ++i) {
+            int idx = (start_idx_a + order_a * i + count_a) % count_a;
+            curr_lon_a[i] = lon_a[idx];
+            curr_lat_a[i] = lat_a[idx];
+          }
+          for (int i = 0; i < count_b; ++i) {
+            int idx = (start_idx_b + order_b * i + count_b) % count_b;
+            curr_lon_b[i] = lon_b[idx];
+            curr_lat_b[i] = lat_b[idx];
+          }
+
+          struct grid_cell Polygons[2] = {
+            generate_cell_deg(curr_lon_a, curr_lat_a, gc_edges, count_a),
+            generate_cell_deg(curr_lon_b, curr_lat_b, gc_edges, count_b)};
+
+          for (int test_order = 0; test_order < 2; ++test_order) {
+            double area;
+            if (ref_barycenter) {
+              double barycenter[3] = {0.0,0.0,0.0};
+              yac_compute_concave_overlap_info(
+                1, &Polygons[test_order], Polygons[test_order^1],
+                &area, &barycenter);
+              if (fabs(ref_area-area) > area_tolerance)
+                PUT_ERR("error in yac_compute_concave_overlap_info "
+                        "area difference is too large.\n");
+              double angle_diff = get_vector_angle(ref_barycenter, barycenter);
+              if (fabs(angle_diff) > 1e-9)
+                PUT_ERR("error in yac_compute_concave_overlap_info "
+                        "barycenter difference is too large.\n");
+            }
+            yac_compute_concave_overlap_areas(
+              1, &Polygons[test_order], Polygons[test_order^1], &area);
+            if (fabs(ref_area-area) > area_tolerance)
+              PUT_ERR("error in yac_compute_concave_overlap_areas "
+                      "area difference is too large.\n");
+          }
+
+          for (int i = 0; i < 2; ++i) yac_free_grid_cell(&Polygons[i]);
+        }
+      }
+    }
+  }
+}
