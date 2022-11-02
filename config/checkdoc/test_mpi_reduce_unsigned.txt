@@ -1,7 +1,0 @@
-
-Your MPI library does not correctly perform the reduce operations for unsigned
-integers (see https://github.com/pmodels/mpich/issues/6083). It is strongly
-recommended to switch to a version of MPI that is not affected with the issue.
-
-Alternatively, you can disable this test with the configure argument
-"--disable-mpi-checks" but this might result into a non-working YAC build.

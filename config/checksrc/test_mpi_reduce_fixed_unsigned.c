@@ -24,20 +24,6 @@ int main(int argc, char **argv) {
   if (comm_rank == 0) {
 
     {
-      unsigned long send_data[2] = {0, ULONG_MAX};
-      unsigned long recv_data[2] = {13, 13};
-      MPI_Reduce(
-        send_data, recv_data, 2, MPI_UNSIGNED_LONG, MPI_MIN, 0, MPI_COMM_WORLD);
-
-      if ((recv_data[0] != 0) || (recv_data[1] != 0)) {
-        fprintf(
-          stderr, "ERROR in MPI_Reduce (MPI_UNSIGNED_LONG): "
-          "recv_data = [%lu; %lu] (expected [0,0])\n",
-          recv_data[0], recv_data[1]);
-        MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
-      }
-    }
-    {
       uint8_t send_data[2] = {0, UINT8_MAX};
       uint8_t recv_data[2] = {13, 13};
       MPI_Reduce(
@@ -83,12 +69,6 @@ int main(int argc, char **argv) {
   } else {
 
     {
-      unsigned long send_data[2] = {ULONG_MAX, 0};
-      unsigned long recv_data[2] = {13, 13};
-      MPI_Reduce(
-        send_data, recv_data, 2, MPI_UNSIGNED_LONG, MPI_MIN, 0, MPI_COMM_WORLD);
-    }
-    {
       uint8_t send_data[2] = {UINT8_MAX, 0};
       uint8_t recv_data[2] = {13, 13};
       MPI_Reduce(
@@ -106,6 +86,7 @@ int main(int argc, char **argv) {
       MPI_Reduce(
         send_data, recv_data, 2, MPI_UINT64_T, MPI_MIN, 0, MPI_COMM_WORLD);
     }
+
   }
 
   // finalise mpi
