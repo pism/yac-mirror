@@ -320,13 +320,7 @@ AS_VAR_IF([enable_mpi_checks], [yes],
      [config/checksrc], [],
      [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
         [$acx_prog_mpi_test_file], [config/checkdoc])
-      AS_CASE([$acx_prog_mpi_test_file],
-        [*test_mpi_reduce_basic_unsigned*],
-        [AC_MSG_WARN([$yac_mpi_error
-])
-         sleep 1],
-        [AC_MSG_FAILURE([$yac_mpi_error
-])])])],
+      AC_MSG_FAILURE([$yac_mpi_error])])],
   [AC_MSG_NOTICE([skipping MPI checks])])
 
 TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],

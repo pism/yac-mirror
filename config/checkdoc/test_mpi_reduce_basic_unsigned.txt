@@ -1,4 +1,0 @@
-
-Your MPI library does not correctly perform the reduce operations for the basic
-unsigned integers (see https://github.com/pmodels/mpich/issues/6083). It is
-recommended to switch to a version of MPI that is not affected with the issue.
