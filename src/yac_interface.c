@@ -1143,6 +1143,9 @@ void yac_cdef_field_mask ( char const * name,
                            int const * point_ids,
                            int const * mask_ids,
                            int const num_pointsets,
+                           int collection_size,
+                           const char* timestep,
+                           int timelag,
                            int * field_id ) {
 
   YAC_ASSERT(
@@ -1193,11 +1196,26 @@ void yac_cdef_field_mask ( char const * name,
   struct user_input_data_component * comp_info =
     yac_unique_id_to_pointer(comp_id, "comp_id");
 
+  struct yac_instance * instance = comp_info->instance;
+  struct yac_couple_config * couple_config = yac_instance_get_couple_config(instance);
+  char const * gridname = yac_basic_grid_get_name(grid);
+  if(yac_couple_config_get_grid_id_by_name(couple_config, gridname) == INT_MAX){
+    yac_couple_config_add_grid(couple_config, gridname, INT_MAX);
+  }
+
+  if(yac_couple_config_get_transient_id_by_name(couple_config, name) == INT_MAX){
+    yac_couple_config_add_transient(couple_config, name, INT_MAX, collection_size);
+  }
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, comp_info->component_index, gridname, name);
+
   *field_id =
     yac_pointer_to_unique_id(
       yac_instance_add_field(
         comp_info->instance, name, comp_info->component_index,
-        grid, interp_fields, num_pointsets));
+          grid, interp_fields, num_pointsets,
+          collection_size, timestep, timelag));
 
   free(interp_fields);
 }
@@ -1206,6 +1224,9 @@ void yac_cdef_field ( char const * name,
                       int const comp_id,
                       int const * point_ids,
                       int const num_pointsets,
+                      int collection_size,
+                      const char* timestep,
+                      int timelag,
                       int * field_id ) {
 
   YAC_ASSERT(
@@ -1222,7 +1243,8 @@ void yac_cdef_field ( char const * name,
            default_mask_id;
 
   yac_cdef_field_mask (
-    name, comp_id, point_ids, mask_ids, num_pointsets, field_id );
+    name, comp_id, point_ids, mask_ids, num_pointsets, collection_size,
+      timestep, timelag, field_id );
 
   free(mask_ids);
 }
@@ -1940,6 +1962,18 @@ void yac_cexchange ( int const send_field_id,
     }
   }
 }
+
+/* ---------------------------------------------------------------------- */
+
+void yac_csync_instance ( int yac_instance_id ){
+  yac_sync_instance(yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+}
+
+void yac_csync (  ){
+  check_default_instance_id("yac_csync");
+  yac_csync_instance(default_instance_id);
+}
+
 
 /* ---------------------------------------------------------------------- */
 

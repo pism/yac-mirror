@@ -946,6 +946,9 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
                              int const component_id,
                              int const * point_ids,
                              int const num_pointsets,
+                             int collection_size,
+                             const char* timestep,
+                             int timelag,
                              int * field_id );
 
 /* -------------------------------------------------------------------------------- */
@@ -966,6 +969,9 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
                                   int const * point_ids,
                                   int const * mask_ids,
                                   int const num_pointsets,
+                                  int collection_size,
+                                  const char* timestep,
+                                  int timelag,
                                   int * field_id );
 
 /* -------------------------------------------------------------------------- */
@@ -1176,6 +1182,15 @@ void yac_cupdate(int field_id);
                                int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
+
+/** synchronize grids and fields of the default instance
+*/
+void yac_csync (  );
+
+/** synchronize grids and fields
+    @param[in]  yac_instance_id id of the YAC instance
+*/
+void yac_csync_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
  *  invocation of the search

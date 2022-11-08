@@ -59,7 +59,10 @@ int main () {
   printf (". main: calling yac_cinit\n");
 #endif
 
-  yac_cinit ("coupling.xml", "coupling.xsd");
+  // start with an empty config
+  int couple_config_id;
+  yac_get_couple_config_empty(&couple_config_id);
+  yac_cinit_couple_config (couple_config_id);
 
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD,&global_rank);
@@ -103,6 +106,37 @@ int main () {
 #endif
 
   MPI_Comm_free(&localcomm);
+
+  // register grids (for simplicity one grid per comp)
+  int num_vert[2] = {3,3};
+  int cyclic[2] = {0,0};
+  double vertices[3] = {0, 1., 2.};
+  int grid_id;
+  yac_cdef_grid_reg2d(comp_name, num_vert, cyclic,
+    vertices, vertices, &grid_id);
+
+  int point_id;
+  yac_cdef_points_reg2d(grid_id,
+    num_vert,
+    YAC_LOCATION_CORNER,
+    vertices,
+    vertices,
+    &point_id);
+
+  int field_id;
+  yac_cdef_field("t",
+    comp_id,
+    &point_id,
+    1,
+    1,
+    "PT15M",
+    0,
+    &field_id);
+
+  yac_csync();
+
+  int ierr;
+  yac_csearch(&ierr);
 
   yac_cfinalize();
 

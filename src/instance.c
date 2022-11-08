@@ -965,6 +965,14 @@ static void generate_interpolations(struct yac_instance * instance) {
   free(transient_configs);
 }
 
+void yac_sync_instance(struct yac_instance * instance) {
+  YAC_ASSERT(
+    instance->comp_config != NULL,
+      "ERROR(yac_setup_instance): no components have been defined");
+  MPI_Comm comm = instance->comm;
+  yac_couple_config_sync(instance->couple_config, comm);
+}
+
 void yac_setup_instance(struct yac_instance * instance) {
 
   YAC_ASSERT(
@@ -1144,15 +1152,16 @@ struct component * yac_instance_get_component(
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
+  int collection_size, char const * timestep, int timelag,
   struct interp_field * interp_fields, size_t num_interp_fields) {
 
   struct yac_couple_config * couple_config = instance->couple_config;
 
-  YAC_ASSERT_F(
-    yac_couple_config_contains_grid_name(
-      couple_config, yac_basic_grid_get_name(grid)),
-    "ERROR(yac_instance_add_field): grid \"%s\" not in coupling configuration",
-    yac_basic_grid_get_name(grid))
+  /* YAC_ASSERT_F( */
+  /*   yac_couple_config_contains_grid_name( */
+  /*     couple_config, yac_basic_grid_get_name(grid)), */
+  /*   "ERROR(yac_instance_add_field): grid \"%s\" not in coupling configuration", */
+  /*   yac_basic_grid_get_name(grid)) */
 
   YAC_ASSERT(
     strlen(field_name) <= YAC_MAX_CHARLEN,
@@ -1161,25 +1170,26 @@ struct coupling_field * yac_instance_add_field(
   struct component * component =
     yac_instance_get_component(instance, component_index);
 
-  int global_transient_id =
-    yac_couple_config_get_transient_id_by_name(
-      couple_config, field_name);
+  /* int global_transient_id = */
+  /*   yac_couple_config_get_transient_id_by_name( */
+  /*     couple_config, field_name); */
 
-  YAC_ASSERT_F(
-    global_transient_id != -1,
-    "ERROR(yac_instance_add_field): field \"%s\" not in coupling configuration",
-    field_name)
-  YAC_ASSERT_F(
-    yac_couple_config_transient_config_is_valid(
-      couple_config,
-      yac_component_get_global_id(component),
-      yac_couple_config_get_grid_id_by_name(
-        couple_config, yac_basic_grid_get_name(grid)),
-      global_transient_id),
-    "ERROR(yac_instance_add_field): the component-grid-field combination "
-    "\"%s\"-\"%s\"-\"%s\" not in coupling configuration",
-    yac_component_get_name(component),
-    yac_basic_grid_get_name(grid), field_name)
+  /* YAC_ASSERT_F( */
+  /*   global_transient_id != -1, */
+  /*   "ERROR(yac_instance_add_field): field \"%s\" not in coupling configuration", */
+  /*   field_name) */
+
+  /* YAC_ASSERT_F( */
+  /*   yac_couple_config_transient_config_is_valid( */
+  /*     couple_config, */
+  /*     yac_component_get_global_id(component), */
+  /*     yac_couple_config_get_grid_id_by_name( */
+  /*       couple_config, yac_basic_grid_get_name(grid)), */
+  /*     global_transient_id), */
+  /*   "ERROR(yac_instance_add_field): the component-grid-field combination " */
+  /*   "\"%s\"-\"%s\"-\"%s\" not in coupling configuration", */
+  /*   yac_component_get_name(component), */
+  /*   yac_basic_grid_get_name(grid), field_name) */
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
