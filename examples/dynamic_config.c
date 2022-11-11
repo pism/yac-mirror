@@ -63,15 +63,11 @@ int main () {
   int couple_config_id;
   yac_get_couple_config_empty(&couple_config_id);
   yac_cinit_couple_config (couple_config_id);
+  yac_cdef_datetime("2022-11-11T13:18:00", "2022-11-12T13:18:00");
 
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD,&global_rank);
   MPI_Comm_size(MPI_COMM_WORLD,&global_size);
-
-  if (global_size < 3) {
-    fprintf(stderr, "Wrong number of processes (should be at least 3)\n");
-    exit(EXIT_FAILURE);
-  }
 
   /* Dynamic component definition. ICON-atmosphere and ICON-ocean are configured in
      the xml file. The third and fourth component OUTPUT and VIZ are configured
@@ -117,26 +113,69 @@ int main () {
 
   int point_id;
   yac_cdef_points_reg2d(grid_id,
-    num_vert,
-    YAC_LOCATION_CORNER,
-    vertices,
-    vertices,
-    &point_id);
+    num_vert,YAC_LOCATION_CORNER, vertices, vertices, &point_id);
 
-  int field_id;
-  yac_cdef_field("t",
-    comp_id,
-    &point_id,
-    1,
-    1,
-    "PT15M",
-    0,
-    &field_id);
+  int t_id, t2_id, s_id;
+  yac_cdef_field("t", comp_id, &point_id, 1, 1, "1", 0, &t_id);
+  yac_cdef_field("t2", comp_id, &point_id, 1, 1, "1", 0, &t2_id);
+  if(global_rank < 2)
+    yac_cdef_field("s", comp_id, &point_id, 1, 1, "1", 0, &s_id);
 
   yac_csync();
+  printf("synced!\n");
+
+  if(global_rank == 0){
+    int interp_stack_config_id;
+    yac_get_interp_stack_config(&interp_stack_config_id);
+    yac_add_interp_stack_config_nnn(interp_stack_config_id,
+		YAC_NNN_AVG, 1,1.);
+    if(global_size > 1){
+      yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
+        "ICON-ocean", "ICON-ocean", "t", // target (comp, grid, field)
+        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 1);
+      yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t2", // source (comp, grid, field)
+        "ICON-ocean", "ICON-ocean", "t2", // target (comp, grid, field)
+        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 1);
+      yac_cdef_coupling("ICON-ocean", "ICON-ocean", "s", // source (comp, grid, field)
+        "ICON-atmosphere", "ICON-atmosphere", "s", // target (comp, grid, field)
+        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 1);
+      yac_free_interp_stack_config(interp_stack_config_id);
+    }
+  }else if (global_rank == 2){
+    int interp_stack_config_id;
+    yac_get_interp_stack_config(&interp_stack_config_id);
+    yac_add_interp_stack_config_nnn(interp_stack_config_id,
+		YAC_NNN_AVG, 1,1.);
+    yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
+      "VIZ", "VIZ", "t", // target (comp, grid, field)
+      "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 1);
+    if(global_size > 3) // add coupling for two other components
+      yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
+        "OUTPUT", "OUTPUT", "t", // target (comp, grid, field)
+        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 1);
+    yac_free_interp_stack_config(interp_stack_config_id);
+  }
 
   int ierr;
   yac_csearch(&ierr);
+  printf("search err: %d\n", ierr);
+
+  double * data = malloc(sizeof(double) * num_vert[0]*num_vert[1]);
+  int info;
+  if(global_rank == 0){
+    for(size_t i = 0; i < num_vert[0]*num_vert[1]; ++i)
+      data[i] = 42.+i;
+    double ** data_ptr = &data;
+    yac_cput(t_id, 1, &data_ptr, &info, &ierr);
+    for(size_t i = 0; i < num_vert[0]*num_vert[1]; ++i)
+      data[i] = -42.+i;
+    yac_cput(t2_id, 1, &data_ptr, &info, &ierr);
+  }else{
+    yac_cget(t2_id, 1, &data, &info, &ierr);
+    printf("info: %d\nerr: %d\n%f\n", info, ierr, data[2]);
+    yac_cget(t_id, 1, &data, &info, &ierr);
+    printf("info: %d\nerr: %d\n%f\n", info, ierr, data[2]);
+  }
 
   yac_cfinalize();
 

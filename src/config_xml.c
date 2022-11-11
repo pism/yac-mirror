@@ -949,13 +949,9 @@ static void get_transient_couples(
       transient_couples->source.component_idx = source_component_idx;
       transient_couples->source.component_transient_idx =
         source_component_transient_idx;
-      transient_couples->source.timestep = source_timestep;
-      transient_couples->source.lag = source_lag;
       transient_couples->target.component_idx = target_component_idx;
       transient_couples->target.component_transient_idx =
         target_component_transient_idx;
-      transient_couples->target.timestep = target_timestep;
-      transient_couples->target.lag = target_lag;
       transient_couples->mapping_on_source = mapping_on_source;
       transient_couples->interp_stack = interp_stack;
       transient_couples->coupling_period_operation = coupling_period_operation;

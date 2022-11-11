@@ -1197,23 +1197,30 @@ void yac_cdef_field_mask ( char const * name,
     yac_unique_id_to_pointer(comp_id, "comp_id");
 
   struct yac_instance * instance = comp_info->instance;
+  struct component * comp = yac_instance_get_component(instance, comp_info->component_index);
+
   struct yac_couple_config * couple_config = yac_instance_get_couple_config(instance);
+  size_t comp_idx = 0;
+  for(;comp_idx < couple_config->num_components; ++comp_idx)
+    if(strcmp(yac_component_get_name(comp), couple_config->components[comp_idx].name) == 0)
+      break;
+
   char const * gridname = yac_basic_grid_get_name(grid);
   if(yac_couple_config_get_grid_id_by_name(couple_config, gridname) == INT_MAX){
-    yac_couple_config_add_grid(couple_config, gridname, INT_MAX);
+    yac_couple_config_add_grid(couple_config, gridname, 0);
   }
 
   if(yac_couple_config_get_transient_id_by_name(couple_config, name) == INT_MAX){
-    yac_couple_config_add_transient(couple_config, name, INT_MAX, collection_size);
+    yac_couple_config_add_transient(couple_config, name, 0, collection_size);
   }
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, comp_info->component_index, gridname, name);
+    couple_config, comp_idx, gridname, name, timestep, timelag);
 
   *field_id =
     yac_pointer_to_unique_id(
       yac_instance_add_field(
-        comp_info->instance, name, comp_info->component_index,
+        instance, name, comp_info->component_index,
           grid, interp_fields, num_pointsets,
           collection_size, timestep, timelag));
 
@@ -1247,6 +1254,39 @@ void yac_cdef_field ( char const * name,
       timestep, timelag, field_id );
 
   free(mask_ids);
+}
+
+void yac_cdef_coupling_instance(
+  int yac_instance_id,
+    char const * src_comp, char const * src_grid, char const * src_field,
+    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+    char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
+    int mapping_on_source){
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_unique_id_to_pointer(
+      interp_stack_config_id, "interp_stack_config_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  yac_couple_config_def_coupling(couple_config,
+    src_comp, src_grid, src_field,
+    tgt_comp, tgt_grid, tgt_field,
+    coupling_timestep, time_reduction, *interp_stack_config, NULL,
+    mapping_on_source);
+}
+
+void yac_cdef_coupling(
+  char const * src_comp, char const * src_grid, char const * src_field,
+    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+    char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
+    int mapping_on_source){
+  check_default_instance_id("yac_cdef_coupling");
+  yac_cdef_coupling_instance(default_instance_id,
+    src_comp, src_grid, src_field,
+    tgt_comp, tgt_grid, tgt_field,
+    coupling_timestep, time_reduction,  interp_stack_config_id,
+    mapping_on_source);
 }
 
 /* ---------------------------------------------------------------------- */

@@ -1011,6 +1011,21 @@ void yac_cupdate(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
+void yac_cdef_coupling_interface(
+  int instance_id,
+  char const * src_comp, char const * src_grid, char const * src_field,
+    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+    char const * coupling_timestep, int time_reduction, int interp_stack_config_id);
+
+void yac_cdef_coupling(
+  char const * src_comp, char const * src_grid, char const * src_field,
+    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+    char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
+    int mapping_on_source);
+
+
+/* -------------------------------------------------------------------------------- */
+
 /** Receiving of the coupling fields
 
      @param[in]  field_id           -

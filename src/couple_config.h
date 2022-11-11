@@ -176,6 +176,8 @@ struct yac_couple_config_transient {
 struct yac_couple_config_component_transient {
   size_t transient_idx;
   size_t grid_idx;
+  char const * timestep;
+  int lag;
   int synced; // helper field for yac_couple_config_sync_component_transients
 };
 
@@ -193,9 +195,6 @@ struct yac_couple_config_transient_couple {
   struct {
     size_t component_idx;
     size_t component_transient_idx;
-
-    char const * timestep;
-    int lag;
   } source, target;
 
   int mapping_on_source;
@@ -207,6 +206,8 @@ struct yac_couple_config_transient_couple {
 
   int enforce_write_weight_file;
   char const * weight_file_name;
+
+  int synced; // helper field for yac_couple_config_sync_couplings
 };
 
 struct yac_couple_config_couple {
@@ -342,7 +343,8 @@ void yac_couple_config_component_add_transient_by_name(
   struct yac_couple_config * couple_config,
     int comp_idx,
     const char * grid_name,
-    const char * transient_name);
+    const char * transient_name,
+    char const * timestep, int lag);
 void yac_couple_config_add_transient_couple(
   struct yac_couple_config * couple_config, int transient_id,
   int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,
@@ -406,10 +408,21 @@ int yac_interp_stack_config_compare(void const * a, void const * b);
 struct interp_method ** yac_interp_stack_config_generate(
   struct yac_interp_stack_config interp_stack);
 
+void yac_couple_config_def_coupling(
+  struct yac_couple_config * couple_config,
+    char const * src_comp, char const * src_grid, char const * src_field,
+    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+    char const * coupling_timestep, int time_reduction,
+    struct yac_interp_stack_config interp_stack,
+    char const * weight_file_name, int mapping_on_source);
+
 /**
  * synchronize grids and fields
  * @param[in] couple_config
  */
 void yac_couple_config_sync(struct yac_couple_config * couple_config, MPI_Comm comm);
+
+void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
+  MPI_Comm);
 
 #endif // COUPLE_CONFIG_H

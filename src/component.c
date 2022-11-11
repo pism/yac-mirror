@@ -127,7 +127,7 @@ struct yac_component_config * yac_component_config_new(
     // determine the rank with the smallest number that has a new component
     yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &broadcasting_rank, 1, MPI_INT, MPI_MIN, comm), comm);
     if (broadcasting_rank == INT_MAX) break;
-    
+
     // broadcast the name of the new component and add it to the couple_config
     char name_buffer[YAC_MAX_CHARLEN];
     if (broadcasting_rank == me)
