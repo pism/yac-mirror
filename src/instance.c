@@ -1040,13 +1040,12 @@ static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
   return group_comm;
 }
 
-struct yac_instance * yac_instance_new(
-  struct yac_couple_config * couple_config, MPI_Comm comm,
+struct yac_instance * yac_instance_new(MPI_Comm comm,
   char const * group_name) {
 
   struct yac_instance * instance = xmalloc(1 * sizeof(*instance));
 
-  instance->couple_config = couple_config;
+  instance->couple_config = yac_couple_config_new();
 
   instance->comp_config = NULL;
 

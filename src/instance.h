@@ -90,8 +90,7 @@ struct yac_instance;
  *         that passed the same non-NULL group_name. This communicator can
  *         be retrived using \ref yac_instance_get_group_comm.
  */
-struct yac_instance * yac_instance_new(
-  struct yac_couple_config * couple_config, MPI_Comm comm,
+struct yac_instance * yac_instance_new(MPI_Comm comm,
   char const * group_name);
 
 /**

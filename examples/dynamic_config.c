@@ -61,8 +61,7 @@ int main () {
 
   // start with an empty config
   int couple_config_id;
-  yac_get_couple_config_empty(&couple_config_id);
-  yac_cinit_couple_config (couple_config_id);
+  yac_cinit ();
   yac_cdef_datetime("2022-11-11T13:18:00", "2022-11-12T13:18:00");
 
   int global_rank, global_size;
