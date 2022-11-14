@@ -106,7 +106,18 @@ cdef extern from "yac_interface.h":
                         const int component_id,
                         const int * point_ids,
                         const int num_pointsets,
+                        int collection_size,
+                        const char* timestep,
                         int * field_id )
+  void yac_csync_defs_instance ( int yac_instance_id )
+  void yac_cdef_coupling_instance( int instance_id,
+                                   const char * src_comp, const char * src_grid,
+                                   const char * src_field, const char * tgt_comp,
+                                   const char * tgt_grid, const char * tgt_field,
+                                   const char * coupling_timestep,
+                                   int time_reduction, int interp_stack_config_id,
+                                   int src_lag, int tgt_lag,
+                                   const char * weight_file, int mapping_on_source)
   void yac_cget_ ( const int field_id,
                    const int collection_size,
                    double *recv_field,
@@ -125,6 +136,10 @@ cdef extern from "yac_interface.h":
   size_t yac_get_points_size ( int points_id  )
   void yac_cget_collection_size_id ( const int field_id,
                                    int * collection_size )
+  void yac_get_interp_stack_config(int * interp_stack_config_id)
+  void yac_free_interp_stack_config(int interp_stack_config_id)
+  void yac_add_interp_stack_config_nnn(int interp_stack_config_id, int type,
+                                       unsigned int n, double scale)
 class Location(Enum):
     """
     Location for points
@@ -149,12 +164,12 @@ class YAC:
 
     The destructor finalizes the YAC instance by calling yac_cfinalize_instance
     """
-    def __init__(self, xml_filename : str = "coupling.xml", schema_filename : str = "coupling.xsd"):
+    def __init__(self):
         """
         see @ref yac_cinit_instance
         """
         cdef int instance_id
-        yac_cinit_instance(xml_filename.encode(), schema_filename.encode(), &instance_id)
+        yac_cinit_instance(&instance_id)
         self.instance_id = instance_id
 
     def def_comp(self, comp_name : str):
@@ -196,6 +211,28 @@ class YAC:
         """
         end = yac_cget_end_datetime_instance(self.instance_id)
         return bytes.decode(end)
+
+    def sync_defs(self):
+        yac_csync_defs_instance(self.instance_id)
+
+    def def_coupling(self,
+                     src_comp : str, src_grid : str, src_field,
+                     tgt_comp : str, tgt_grid : str, tgt_field,
+                     coupling_timestep : str, time_reduction,
+                     interp_stack, src_lag = 0, tgt_lag = 0,
+                     weight_file = None, mapping_on_source = 1):
+        cdef char * weight_file_ptr
+        if weight_file is None:
+            weight_file_ptr = NULL
+        else:
+            weight_file_bytes = weight_file.encode()
+            weight_file_ptr = weight_file_bytes
+        yac_cdef_coupling_instance(self.instance_id,
+                                   src_comp.encode(), src_grid.encode(), src_field.encode(),
+                                   tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
+                                   coupling_timestep.encode(), time_reduction,
+                                   interp_stack.interp_stack_id, src_lag, tgt_lag,
+                                   weight_file_ptr, mapping_on_source)
 
     def search(self):
         """
@@ -364,7 +401,8 @@ class Field:
         self._size = size
 
     @classmethod
-    def create(cls, field_name : str, comp : Component, points):
+    def create(cls, field_name : str, comp : Component, points, collection_size,
+               timestep : str):
         """
         see @ref yac_cdef_field
         """
@@ -375,7 +413,8 @@ class Field:
         cdef int[:] point_ids_array = np.array([p.points_id for p in points], dtype=np.intc)
         size = points[0].size
         yac_cdef_field(field_name.encode(), comp.comp_id,
-                       &point_ids_array[0], len(point_ids_array), &field_id)
+                       &point_ids_array[0], len(point_ids_array),
+                       collection_size, timestep.encode(), &field_id)
         return Field(field_id, size)
 
     def get(self, buf = None):
@@ -458,7 +497,19 @@ class Field:
         The size of the corresponding points object
         """
         return self._size
-        
+
+class InterpolationStack:
+    def __init__(self):
+        cdef int interp_stack_config_id
+        yac_get_interp_stack_config(&interp_stack_config_id)
+        self.interp_stack_id = interp_stack_config_id
+
+    def add_nnn(self, reduction_type, n, scale):
+        yac_add_interp_stack_config_nnn(self.interp_stack_id,
+                                        reduction_type, n, scale)
+
+    def __del__(self):
+        yac_free_interp_stack_config(self.interp_stack_id)
 
 def version():
     """

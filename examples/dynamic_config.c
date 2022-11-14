@@ -120,7 +120,8 @@ int main () {
   if(global_rank < 2)
     yac_cdef_field("s", comp_id, &point_id, 1, 1, "1", &s_id);
 
-  yac_csync_defs();
+  if(global_rank != 1)
+    yac_csync_defs();
   printf("synced!\n");
 
   if(global_rank == 0){

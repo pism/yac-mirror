@@ -56,7 +56,9 @@ version = version()
 rank = int(sys.argv[1])
 print(f"Moin im rank {rank}! I'm using YAC version {version}")
 
-yac = YAC("coupling.xml", "coupling.xsd")
+yac = YAC()
+
+yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
 
 print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
 
@@ -73,8 +75,17 @@ print(f"The points have size {points.size}")
 
 grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 
-field = Field.create("example_field", comp, points)
+field = Field.create("example_field", comp, points, 1, "1")
 
+yac.sync_defs()
+
+nnn = InterpolationStack()
+nnn.add_nnn(0,1, 1.)
+print("synced")
+yac.def_coupling("C0", "grid0", "example_field",
+                 "C1", "grid1", "example_field",
+                 "1", 0, nnn)
+del nnn
 yac.search()
 
 print(f"The role of field is {field.role}")
