@@ -811,8 +811,8 @@ void yac_cdef_coupling_instance(
     char const * weight_file, int mapping_side);
 
 void yac_cdef_coupling(
-  char const * src_comp, char const * src_grid, char const * src_field,
-    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+    char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
     int src_lag, int tgt_lag,
     char const * weight_file, int mapping_side);

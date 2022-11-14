@@ -3144,8 +3144,8 @@ void yac_interp_stack_config_add_user_callback(
 
 void yac_couple_config_def_coupling(
   struct yac_couple_config * couple_config,
-  char const * src_comp, char const * src_grid, char const * src_field,
-  char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config interp_stack,
   int src_lag, int tgt_lag,
@@ -3153,12 +3153,12 @@ void yac_couple_config_def_coupling(
   // search component idx
   size_t src_comp_idx = 0, tgt_comp_idx = 0;
   for(; src_comp_idx < couple_config->num_components; ++src_comp_idx)
-    if(strcmp(src_comp, couple_config->components[src_comp_idx].name) == 0)
+    if(strcmp(src_comp_name, couple_config->components[src_comp_idx].name) == 0)
       break;
   YAC_ASSERT(src_comp_idx < couple_config->num_components,
     "Source component not found");
   for(; tgt_comp_idx < couple_config->num_components; ++tgt_comp_idx)
-    if(strcmp(tgt_comp, couple_config->components[tgt_comp_idx].name) == 0)
+    if(strcmp(tgt_comp_name, couple_config->components[tgt_comp_idx].name) == 0)
       break;
   YAC_ASSERT(tgt_comp_idx < couple_config->num_components,
     "Target component not found");
@@ -3197,9 +3197,9 @@ void yac_couple_config_def_coupling(
   struct yac_couple_config_component * src_component = couple_config->components + src_comp_idx;
   for(;src_comptrans_idx < src_component->num_component_transients;
       ++src_comptrans_idx)
-    if(strcmp(src_grid,
+    if(strcmp(src_grid_name,
         couple_config->grids[src_component->component_transients[src_comptrans_idx].grid_idx].name) == 0 &&
-       strcmp(src_field,
+       strcmp(src_field_name,
         couple_config->transients[src_component->component_transients[src_comptrans_idx].transient_idx].name) == 0)
       break;
   YAC_ASSERT(src_comptrans_idx < src_component->num_component_transients,
@@ -3209,9 +3209,9 @@ void yac_couple_config_def_coupling(
   struct yac_couple_config_component * tgt_component = couple_config->components + tgt_comp_idx;
   for(;tgt_comptrans_idx < tgt_component->num_component_transients;
       ++tgt_comptrans_idx)
-    if(strcmp(tgt_grid,
+    if(strcmp(tgt_grid_name,
         couple_config->grids[tgt_component->component_transients[tgt_comptrans_idx].grid_idx].name) == 0 &&
-       strcmp(tgt_field,
+       strcmp(tgt_field_name,
         couple_config->transients[tgt_component->component_transients[tgt_comptrans_idx].transient_idx].name) == 0)
       break;
   YAC_ASSERT(tgt_comptrans_idx < tgt_component->num_component_transients,

@@ -1111,8 +1111,8 @@ void yac_cdef_field ( char const * name,
 
 void yac_cdef_coupling_instance(
   int yac_instance_id,
-    char const * src_comp, char const * src_grid, char const * src_field,
-    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+    char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+    char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
     int src_lag, int tgt_lag, char const * weight_file, int mapping_on_source){
   struct yac_instance * instance =
@@ -1123,23 +1123,23 @@ void yac_cdef_coupling_instance(
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
   yac_couple_config_def_coupling(couple_config,
-    src_comp, src_grid, src_field,
-    tgt_comp, tgt_grid, tgt_field,
+    src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep, time_reduction, *interp_stack_config,
     src_lag, tgt_lag,
     weight_file, mapping_on_source);
 }
 
 void yac_cdef_coupling(
-  char const * src_comp, char const * src_grid, char const * src_field,
-    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+    char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
     int src_lag, int tgt_lag,
     char const * weight_file, int mapping_on_source){
   check_default_instance_id("yac_cdef_coupling");
   yac_cdef_coupling_instance(default_instance_id,
-    src_comp, src_grid, src_field,
-    tgt_comp, tgt_grid, tgt_field,
+    src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep, time_reduction,  interp_stack_config_id,
     src_lag, tgt_lag,
     weight_file, mapping_on_source);

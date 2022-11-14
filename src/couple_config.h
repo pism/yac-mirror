@@ -410,12 +410,12 @@ struct interp_method ** yac_interp_stack_config_generate(
 
 void yac_couple_config_def_coupling(
   struct yac_couple_config * couple_config,
-    char const * src_comp, char const * src_grid, char const * src_field,
-    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
-    char const * coupling_timestep, int time_reduction,
-    struct yac_interp_stack_config interp_stack,
-    int src_lag, int tgt_lag,
-    char const * weight_file_name, int mapping_on_source);
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_reduction,
+  struct yac_interp_stack_config interp_stack,
+  int src_lag, int tgt_lag,
+  char const * weight_file_name, int mapping_on_source);
 
 /**
  * synchronize grids and fields
