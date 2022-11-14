@@ -168,8 +168,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
 
 /** Elementary initialisation of the whole system
 
-     @param[in] xml_filename    coupling xml configuration
-     @param[in] schema_filename corresponding ml schema file
      @remark this call initialises the default YAC instance
      @remark this call is collective for all processes in MPI_COMM_WORLD
      @remark In case a process in MPI_COMM_WORLD does not wish to initialise
@@ -180,13 +178,10 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in MPI_COMM_WORLD will read and distribute
              the coupling configuration.
 */
-    void yac_cinit ( const char * xml_filename,
-                     const char * schema_filename );
+    void yac_cinit ();
 
 /** Elementary initialisation of the whole system
 
-     @param[in] xml_filename    coupling xml configuration
-     @param[in] schema_filename corresponding ml schema file
      @param[in] group_name      name of a group of processes
                                 (NULL is a valid argument)
      @remark this call initialises the default YAC instance
@@ -202,14 +197,10 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in MPI_COMM_WORLD will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_group ( const char * xml_filename,
-                           const char * schema_filename,
-                           const char * group_name );
+    void yac_cinit_group ( const char * group_name );
 
 /** Elementary initialisation of the whole system
 
-     @param[in]  xml_filename    coupling xml configuration
-     @param[in]  schema_filename corresponding ml schema file
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
      @remark this call is collective for all processes in MPI_COMM_WORLD
@@ -221,14 +212,10 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in MPI_COMM_WORLD will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_instance ( const char * xml_filename,
-                              const char * schema_filename,
-                              int * yac_instance_id );
+    void yac_cinit_instance ( int * yac_instance_id );
 
 /** Elementary initialisation of the whole system
 
-     @param[in]  xml_filename    coupling xml configuration
-     @param[in]  schema_filename corresponding ml schema file
      @param[in]  group_name      name of a group of processes
                                  (NULL is a valid argument)
      @param[out] yac_instance_id id of the YAC instance initialised by
@@ -245,16 +232,12 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in MPI_COMM_WORLD will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_group_instance ( const char * xml_filename,
-                                    const char * schema_filename,
-                                    const char * group_name,
+    void yac_cinit_group_instance ( const char * group_name,
                                     int * yac_instance_id );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
 
-     @param[in] xml_filename    coupling xml configuration
-     @param[in] schema_filename corresponding ml schema file
      @param[in] comm            MPI communicator
      @remark this call initialises the default YAC instance
      @remark the MPI communicator provided to this routine has to contain
@@ -268,15 +251,11 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in MPI_COMM_WORLD will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_comm ( const char * xml_filename,
-                          const char * schema_filename,
-                          MPI_Comm comm );
+    void yac_cinit_comm ( MPI_Comm comm );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
 
-     @param[in] xml_filename    coupling xml configuration
-     @param[in] schema_filename corresponding ml schema file
      @param[in] comm            MPI communicator
      @param[in] group_name      name of a group of processes
                                 (NULL is a valid argument)
@@ -295,16 +274,12 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in comm will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_comm_group ( const char * xml_filename,
-                                const char * schema_filename,
-                                MPI_Comm comm,
+    void yac_cinit_comm_group ( MPI_Comm comm,
                                 const char * group_name );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
 
-     @param[in]  xml_filename    coupling xml configuration
-     @param[in]  schema_filename corresponding ml schema file
      @param[in]  comm            MPI communicator
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
@@ -318,15 +293,11 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in comm will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_comm_instance ( const char * xml_filename,
-                                   const char * schema_filename,
-                                   MPI_Comm comm, int * yac_instance_id );
+    void yac_cinit_comm_instance ( MPI_Comm comm, int * yac_instance_id );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
 
-     @param[in]  xml_filename    coupling xml configuration
-     @param[in]  schema_filename corresponding ml schema file
      @param[in]  comm            MPI communicator
      @param[in]  group_name      name of a group of processes
                                  (NULL is a valid argument)
@@ -345,186 +316,8 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              with the lowest rank in comm will read and distribute
              the coupling configuration.
 */
-    void yac_cinit_comm_group_instance (
-      const char * xml_filename, const char * schema_filename, MPI_Comm comm,
+    void yac_cinit_comm_group_instance (MPI_Comm comm,
       const char * group_name, int * yac_instance_id);
-
-/** Elementary initialisation of the whole system
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config( int couple_config_id );
-
-/** Elementary initialisation of the whole system
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[in]  group_name      name of a group of processes
-                                 (NULL is a valid argument)
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
-     @remark YAC will generate a communicator for all processes in
-             MPI_COMM_WORLD that provid the same non-NULL group name.
-             This communicator can be retrieved by
-             \ref yac_cget_groupcomm_instance.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_group( int couple_config_id,
-                                        const char * group_name );
-
-/** Elementary initialisation of the whole system
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[out] yac_instance_id id of the YAC instance initialised by
-                                 this call
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_instance( int couple_config_id,
-                                           int * yac_instance_id );
-
-/** Elementary initialisation of the whole system
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[in]  group_name      name of a group of processes
-                                 (NULL is a valid argument)
-     @param[out] yac_instance_id id of the YAC instance initialised by
-                                 this call
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
-     @remark YAC will generate a communicator for all processes in
-             MPI_COMM_WORLD that provid the same non-NULL group name.
-             This communicator can be retrieved by
-             \ref yac_cget_groupcomm_instance.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_group_instance( int couple_config_id,
-                                                 const char * group_name,
-                                                 int * yac_instance_id );
-
-/** Elementary initialisation of the whole system using a user-provided
- *  MPI communicator
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[in]  comm            MPI communicator
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_comm( int couple_config_id, MPI_Comm comm );
-
-/** Elementary initialisation of the whole system using a user-provided
- *  MPI communicator
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[in]  comm            MPI communicator
-     @param[in]  group_name      name of a group of processes
-                                 (NULL is a valid argument)
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark YAC will generate a communicator for all processes in comm that
-             provid the same non-NULL group name. This communicator can be
-             retrieved by \ref yac_cget_groupcomm_instance.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_comm_group( int couple_config_id,
-                                             MPI_Comm comm,
-                                             const char * group_name );
-
-/** Elementary initialisation of the whole system using a user-provided
- *  MPI communicator
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[in]  comm            MPI communicator
-     @param[out] yac_instance_id id of the YAC instance initialised by
-                                 this call
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_comm_instance( int couple_config_id,
-                                                MPI_Comm comm,
-                                                int * yac_instance_id );
-
-/** Elementary initialisation of the whole system using a user-provided
- *  MPI communicator
-
-     @param[in]  couple_config_id id of a coupling configuration
-     @param[in]  comm            MPI communicator
-     @param[in]  group_name      name of a group of processes
-                                 (NULL is a valid argument)
-     @param[out] yac_instance_id id of the YAC instance initialised by
-                                 this call
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark YAC will generate a communicator for all processes in comm that
-             provid the same non-NULL group name. This communicator can be
-             retrieved by \ref yac_cget_groupcomm_instance.
-     @remark At least one process has to provide valid id for
-             couple_config_id. All other processes can provide
-             \ref COUPLE_CONFIG_DUMMY_ID instead. If multiple ranks
-             provide valid coupling configuration, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
-*/
-    void yac_cinit_couple_config_comm_group_instance( int couple_config_id,
-                                                      MPI_Comm comm,
-                                                      const char * group_name,
-                                                      int * yac_instance_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1013,16 +806,18 @@ void yac_cupdate(int field_id);
 
 void yac_cdef_coupling_instance(
   int instance_id,
-  char const * src_comp, char const * src_grid, char const * src_field,
-    char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
-    char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
-    char const * weight_file, int mapping_on_source);
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+    char const * coupling_timestep, int reduction_type, int interp_stack_config_id,
+    int src_lag, int tgt_lag,
+    char const * weight_file, int mapping_side);
 
 void yac_cdef_coupling(
   char const * src_comp, char const * src_grid, char const * src_field,
     char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
-    char const * weight_file, int mapping_on_source);
+    int src_lag, int tgt_lag,
+    char const * weight_file, int mapping_side);
 
 
 /* -------------------------------------------------------------------------------- */

@@ -177,7 +177,6 @@ struct yac_couple_config_component_transient {
   size_t transient_idx;
   size_t grid_idx;
   char const * timestep;
-  int lag;
   int synced; // helper field for yac_couple_config_sync_component_transients
 };
 
@@ -195,6 +194,7 @@ struct yac_couple_config_transient_couple {
   struct {
     size_t component_idx;
     size_t component_transient_idx;
+    int lag;
   } source, target;
 
   int mapping_on_source;
@@ -286,10 +286,10 @@ char const * yac_couple_config_get_coupling_period(
   size_t couple_idx, size_t transient_couple_idx);
 void yac_couple_config_get_source_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx, char const ** timestep, int * lag);
+  size_t couple_idx, size_t transient_couple_idx, char const ** timestep);
 void yac_couple_config_get_target_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx, char const ** timestep, int * lag);
+  size_t couple_idx, size_t transient_couple_idx, char const ** timestep);
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
@@ -344,7 +344,7 @@ void yac_couple_config_component_add_transient_by_name(
     int comp_idx,
     const char * grid_name,
     const char * transient_name,
-    char const * timestep, int lag);
+    char const * timestep);
 void yac_couple_config_add_transient_couple(
   struct yac_couple_config * couple_config, int transient_id,
   int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,
@@ -414,6 +414,7 @@ void yac_couple_config_def_coupling(
     char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
     char const * coupling_timestep, int time_reduction,
     struct yac_interp_stack_config interp_stack,
+    int src_lag, int tgt_lag,
     char const * weight_file_name, int mapping_on_source);
 
 /**
