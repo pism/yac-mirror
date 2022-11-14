@@ -1261,7 +1261,7 @@ void yac_cdef_coupling_instance(
     char const * src_comp, char const * src_grid, char const * src_field,
     char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
-    int mapping_on_source){
+    char const * weight_file, int mapping_on_source){
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_interp_stack_config * interp_stack_config =
@@ -1272,21 +1272,21 @@ void yac_cdef_coupling_instance(
   yac_couple_config_def_coupling(couple_config,
     src_comp, src_grid, src_field,
     tgt_comp, tgt_grid, tgt_field,
-    coupling_timestep, time_reduction, *interp_stack_config, NULL,
-    mapping_on_source);
+    coupling_timestep, time_reduction, *interp_stack_config,
+    weight_file, mapping_on_source);
 }
 
 void yac_cdef_coupling(
   char const * src_comp, char const * src_grid, char const * src_field,
     char const * tgt_comp, char const * tgt_grid, char const * tgt_field,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
-    int mapping_on_source){
+    char const * weight_file, int mapping_on_source){
   check_default_instance_id("yac_cdef_coupling");
   yac_cdef_coupling_instance(default_instance_id,
     src_comp, src_grid, src_field,
     tgt_comp, tgt_grid, tgt_field,
     coupling_timestep, time_reduction,  interp_stack_config_id,
-    mapping_on_source);
+    weight_file, mapping_on_source);
 }
 
 /* ---------------------------------------------------------------------- */
