@@ -78,6 +78,8 @@ struct yac_instance {
 
   MPI_Comm comm;
   MPI_Comm group_comm;
+
+  int sync_stage;
 };
 
 enum transient_type {
@@ -966,15 +968,22 @@ static void generate_interpolations(struct yac_instance * instance) {
 }
 
 void yac_sync_defs_instance(struct yac_instance * instance) {
+  YAC_ASSERT_F(instance->sync_stage == 1,
+    "Invalid sync stage (%d)", instance->sync_stage);
   YAC_ASSERT(
     instance->comp_config != NULL,
       "ERROR(yac_setup_instance): no components have been defined");
   MPI_Comm comm = instance->comm;
   yac_couple_config_sync(instance->couple_config, comm);
+  instance->sync_stage = 2;
 }
 
 void yac_setup_instance(struct yac_instance * instance) {
+  YAC_ASSERT_F(instance->sync_stage == 2 || instance->sync_stage == 1,
+    "Invalid sync stage (%d)", instance->sync_stage);
 
+  if (instance->sync_stage == 1)
+    yac_sync_defs_instance(instance);
   YAC_ASSERT(
     instance->comp_config != NULL,
       "ERROR(yac_setup_instance): no components have been defined");
@@ -982,11 +991,14 @@ void yac_setup_instance(struct yac_instance * instance) {
   yac_couple_config_sync_couplings(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
+  instance->sync_stage = 3;
 }
 
 MPI_Comm yac_instance_get_pair_rootcomm(
   struct yac_instance * instance,
   char const * comp_name1, char const * comp_name2) {
+  YAC_ASSERT_F(instance->sync_stage > 0,
+    "Invalid sync stage (%d)", instance->sync_stage);
 
   return
     yac_component_config_get_pair_rootcomm(
@@ -1055,6 +1067,7 @@ struct yac_instance * yac_instance_new(MPI_Comm comm,
   yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(instance->comm)), comm);
 
   instance->group_comm = generate_group_comm(instance->comm, group_name);
+  instance->sync_stage = 0;
 
   return instance;
 }
@@ -1114,6 +1127,8 @@ char * yac_instance_get_end_datetime(struct yac_instance * instance) {
 void yac_instance_def_components(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
+  YAC_ASSERT_F(instance->sync_stage == 0,
+    "Invalid sync stage (%d)", instance->sync_stage);
 
   YAC_ASSERT(
     instance->comp_config == NULL,
@@ -1135,11 +1150,13 @@ void yac_instance_def_components(
     int redirect_only_root = (redirect != 1);
     yac_redirstdout(comp_names[0], redirect_only_root, rank, size);
   }
+  instance->sync_stage = 1;
 }
 
 struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
-
+  YAC_ASSERT_F(instance->sync_stage > 0,
+    "Invalid sync stage (%d)", instance->sync_stage);
   YAC_ASSERT(
     (component_index >= 0) &&
     (yac_component_config_get_num_components(instance->comp_config) >
@@ -1155,14 +1172,10 @@ struct coupling_field * yac_instance_add_field(
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep, int timelag) {
+  YAC_ASSERT_F(instance->sync_stage == 1,
+    "Invalid sync stage (%d)", instance->sync_stage);
 
   struct yac_couple_config * couple_config = instance->couple_config;
-
-  /* YAC_ASSERT_F( */
-  /*   yac_couple_config_contains_grid_name( */
-  /*     couple_config, yac_basic_grid_get_name(grid)), */
-  /*   "ERROR(yac_instance_add_field): grid \"%s\" not in coupling configuration", */
-  /*   yac_basic_grid_get_name(grid)) */
 
   YAC_ASSERT(
     strlen(field_name) <= YAC_MAX_CHARLEN,
@@ -1170,27 +1183,6 @@ struct coupling_field * yac_instance_add_field(
     "(maximum is YAC_MAX_CHARLEN)")
   struct component * component =
     yac_instance_get_component(instance, component_index);
-
-  /* int global_transient_id = */
-  /*   yac_couple_config_get_transient_id_by_name( */
-  /*     couple_config, field_name); */
-
-  /* YAC_ASSERT_F( */
-  /*   global_transient_id != -1, */
-  /*   "ERROR(yac_instance_add_field): field \"%s\" not in coupling configuration", */
-  /*   field_name) */
-
-  /* YAC_ASSERT_F( */
-  /*   yac_couple_config_transient_config_is_valid( */
-  /*     couple_config, */
-  /*     yac_component_get_global_id(component), */
-  /*     yac_couple_config_get_grid_id_by_name( */
-  /*       couple_config, yac_basic_grid_get_name(grid)), */
-  /*     global_transient_id), */
-  /*   "ERROR(yac_instance_add_field): the component-grid-field combination " */
-  /*   "\"%s\"-\"%s\"-\"%s\" not in coupling configuration", */
-  /*   yac_component_get_name(component), */
-  /*   yac_basic_grid_get_name(grid), field_name) */
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
@@ -1213,4 +1205,3 @@ void yac_instance_get_fields(
   *fields = instance->cpl_fields;
   *num_fields = instance->num_cpl_fields;
 }
-
