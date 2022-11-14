@@ -965,7 +965,7 @@ static void generate_interpolations(struct yac_instance * instance) {
   free(transient_configs);
 }
 
-void yac_sync_instance(struct yac_instance * instance) {
+void yac_sync_defs_instance(struct yac_instance * instance) {
   YAC_ASSERT(
     instance->comp_config != NULL,
       "ERROR(yac_setup_instance): no components have been defined");

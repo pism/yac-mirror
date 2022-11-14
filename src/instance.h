@@ -170,7 +170,7 @@ struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
-    int collection_size, char const * timestep, int timelag);
+    int collection_size, char const * timestep);
 
 /**
  * Gets a component defined in a yac instance
@@ -192,10 +192,10 @@ void yac_instance_get_fields(
   struct coupling_field *** fields, size_t * num_fields);
 
 /**
- * synchronizes the couple configuration
+ * synchronizes the grid and field definitions
  @param[in] instance yac instance
 */
-void yac_sync_instance(struct yac_instance * instance);
+void yac_sync_defs_instance(struct yac_instance * instance);
 
 /**
  * reads initiates the generation of all data structures required for

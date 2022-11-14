@@ -1000,7 +1000,6 @@ void yac_cdef_field_mask ( char const * name,
                            int const num_pointsets,
                            int collection_size,
                            const char* timestep,
-                           int timelag,
                            int * field_id ) {
 
   YAC_ASSERT(
@@ -1077,7 +1076,7 @@ void yac_cdef_field_mask ( char const * name,
       yac_instance_add_field(
         instance, name, comp_info->component_index,
           grid, interp_fields, num_pointsets,
-          collection_size, timestep, timelag));
+          collection_size, timestep));
 
   free(interp_fields);
 }
@@ -1088,7 +1087,6 @@ void yac_cdef_field ( char const * name,
                       int const num_pointsets,
                       int collection_size,
                       const char* timestep,
-                      int timelag,
                       int * field_id ) {
 
   YAC_ASSERT(
@@ -1106,7 +1104,7 @@ void yac_cdef_field ( char const * name,
 
   yac_cdef_field_mask (
     name, comp_id, point_ids, mask_ids, num_pointsets, collection_size,
-      timestep, timelag, field_id );
+      timestep, field_id );
 
   free(mask_ids);
 }
@@ -1863,13 +1861,13 @@ void yac_cexchange ( int const send_field_id,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_csync_instance ( int yac_instance_id ){
-  yac_sync_instance(yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+void yac_csync_defs_instance ( int yac_instance_id ){
+  yac_sync_defs_instance(yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
 }
 
-void yac_csync (  ){
+void yac_csync_defs (  ){
   check_default_instance_id("yac_csync");
-  yac_csync_instance(default_instance_id);
+  yac_csync_defs_instance(default_instance_id);
 }
 
 

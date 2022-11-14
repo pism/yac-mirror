@@ -741,7 +741,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
                              int const num_pointsets,
                              int collection_size,
                              const char* timestep,
-                             int timelag,
                              int * field_id );
 
 /* -------------------------------------------------------------------------------- */
@@ -764,7 +763,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
                                   int const num_pointsets,
                                   int collection_size,
                                   const char* timestep,
-                                  int timelag,
                                   int * field_id );
 
 /* -------------------------------------------------------------------------- */
@@ -996,12 +994,12 @@ void yac_cdef_coupling(
 
 /** synchronize grids and fields of the default instance
 */
-void yac_csync (  );
+void yac_csync_defs (  );
 
 /** synchronize grids and fields
     @param[in]  yac_instance_id id of the YAC instance
 */
-void yac_csync_instance ( int yac_instance_id );
+void yac_csync_defs_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
  *  invocation of the search

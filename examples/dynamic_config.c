@@ -115,12 +115,12 @@ int main () {
     num_vert,YAC_LOCATION_CORNER, vertices, vertices, &point_id);
 
   int t_id, t2_id, s_id;
-  yac_cdef_field("t", comp_id, &point_id, 1, 1, "1", 0, &t_id);
-  yac_cdef_field("t2", comp_id, &point_id, 1, 1, "1", 0, &t2_id);
+  yac_cdef_field("t", comp_id, &point_id, 1, 1, "1", &t_id);
+  yac_cdef_field("t2", comp_id, &point_id, 1, 1, "1", &t2_id);
   if(global_rank < 2)
-    yac_cdef_field("s", comp_id, &point_id, 1, 1, "1", 0, &s_id);
+    yac_cdef_field("s", comp_id, &point_id, 1, 1, "1", &s_id);
 
-  yac_csync();
+  yac_csync_defs();
   printf("synced!\n");
 
   if(global_rank == 0){

@@ -57,9 +57,7 @@ cdef extern from "yac_interface.h":
   cdef const int _CELL "YAC_LOCATION_CELL"
   cdef const int _CORNER "YAC_LOCATION_CORNER"
   cdef const int _EDGE "YAC_LOCATION_EDGE"
-  void yac_cinit_instance ( const char * xml_filename,
-                            const char * schema_filename,
-                            int * yac_instance_id )
+  void yac_cinit_instance ( int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
