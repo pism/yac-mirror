@@ -339,14 +339,14 @@ struct event * get_event_info(
       couple_config, couple_idx, transient_couple_idx);
   char const * timestep;
   int timelag;
-  if ( transient_type == SRC )
+  if ( transient_type == SRC ){
     yac_couple_config_get_source_timestep(
-      couple_config, couple_idx, transient_couple_idx, &timestep, &timelag);
-  else {
-    // reduction operations are performed at the source
-    reduction_operation = INSTANT;
+      couple_config, couple_idx, transient_couple_idx, &timestep);
+    timelag = couple_config->couples[couple_idx].transient_couples[transient_couple_idx].source.lag;
+  }else{
     yac_couple_config_get_target_timestep(
-      couple_config, couple_idx, transient_couple_idx, &timestep, &timelag);
+      couple_config, couple_idx, transient_couple_idx, &timestep);
+    timelag = couple_config->couples[couple_idx].transient_couples[transient_couple_idx].target.lag;
   }
 
   if ( timestep_unit == C_ISO_FORMAT) {
