@@ -3383,8 +3383,8 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
   while(1){
     struct yac_couple_config_couple * curr_couple = NULL;
     for(size_t i = 0; i<num_couples;++i){
-      if(!(couples[i].component_indices[0] == 0 &&
-          couples[i].component_indices[1] == 0)){
+      if(!(couples[i].component_indices[0] == SIZE_MAX &&
+          couples[i].component_indices[1] == SIZE_MAX)){
         curr_couple = couples +i;
         break;
       }
@@ -3413,8 +3413,8 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
         couples[i].component_indices[1] == component_indices[1]){
         transcouples = couples[i].transient_couples;
         num_transcouples = couples[i].num_transient_couples;
-        couples[i].component_indices[0] = 0;
-        couples[i].component_indices[1] = 0;
+        couples[i].component_indices[0] = SIZE_MAX;
+        couples[i].component_indices[1] = SIZE_MAX;
       }
     }
     // add new couple

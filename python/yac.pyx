@@ -137,7 +137,6 @@ cdef extern from "yac_interface.h":
   void yac_cget_collection_size_id ( const int field_id,
                                    int * collection_size )
   void yac_get_interp_stack_config(int * interp_stack_config_id)
-  void yac_free_interp_stack_config(int interp_stack_config_id)
   void yac_add_interp_stack_config_nnn(int interp_stack_config_id, int type,
                                        unsigned int n, double scale)
 class Location(Enum):
@@ -507,9 +506,6 @@ class InterpolationStack:
     def add_nnn(self, reduction_type, n, scale):
         yac_add_interp_stack_config_nnn(self.interp_stack_id,
                                         reduction_type, n, scale)
-
-    def __del__(self):
-        yac_free_interp_stack_config(self.interp_stack_id)
 
 def version():
     """
