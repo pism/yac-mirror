@@ -177,7 +177,6 @@ struct yac_couple_config_component_transient {
   size_t transient_idx;
   size_t grid_idx;
   char const * timestep;
-  int synced; // helper field for yac_couple_config_sync_component_transients
 };
 
 struct yac_couple_config_component {
@@ -206,8 +205,6 @@ struct yac_couple_config_transient_couple {
 
   int enforce_write_weight_file;
   char const * weight_file_name;
-
-  int synced; // helper field for yac_couple_config_sync_couplings
 };
 
 struct yac_couple_config_couple {
