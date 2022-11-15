@@ -173,11 +173,10 @@ tri_area_quarter_angle(struct sin_cos_angle angle) {
   *
   * \remark all edges are on great circle
   */
-static double tri_area(double u[3], double v[3], double w[3]) {
-
-  struct sin_cos_angle angle_a = get_vector_angle_2(u,v);
-  struct sin_cos_angle angle_b = get_vector_angle_2(u,w);
-  struct sin_cos_angle angle_c = get_vector_angle_2(w,v);
+static double tri_area_(
+  struct sin_cos_angle angle_a,
+  struct sin_cos_angle angle_b,
+  struct sin_cos_angle angle_c) {
 
   if (compare_angles(angle_a, SIN_COS_LOW_TOL) < 0) return 0.0;
   if (compare_angles(angle_b, SIN_COS_LOW_TOL) < 0) return 0.0;
@@ -224,6 +223,14 @@ static double tri_area(double u[3], double v[3], double w[3]) {
              (t_angle[0].cos*t_angle[1].cos*t_angle[2].cos*t_angle[3].cos);
 
   return 4.0 * atan(sqrt(fabs(t)));
+}
+
+static double tri_area(double u[3], double v[3], double w[3]) {
+
+  return
+    tri_area_(get_vector_angle_2(u,v),
+              get_vector_angle_2(u,w),
+              get_vector_angle_2(w,v));
 }
 
 /* ----------------------------------- */
@@ -489,17 +496,33 @@ static double tri_area_info(
   double ref[3], double a[3], double b[3],
   double * barycenter, double sign) {
 
-  double norm[3];
-  if (compute_norm_vector(a, b, norm)) return 0.0;
+  double * corners[3] = {b, ref, a};
+  double cross[3][3];
+  struct sin_cos_angle angles[3];
+  for (int i = 0, j = 2; i < 3; j = i++) {
+    crossproduct_ld(corners[j], corners[i], cross[i]);
+    angles[i] =
+      sin_cos_angle_new(sqrt(cross[i][0]*cross[i][0] +
+                             cross[i][1]*cross[i][1] +
+                             cross[i][2]*cross[i][2]),
+                       scalar_product(corners[j], corners[i]));
+  }
 
-  double area =
-    copysign(
-      tri_area(ref, a, b), scalar_product(norm, ref) * sign);
+  double area = tri_area_(angles[0], angles[1], angles[2]);
 
-  barycenter[0] += area * (ref[0] + a[0] + b[0]);
-  barycenter[1] += area * (ref[1] + a[1] + b[1]);
-  barycenter[2] += area * (ref[2] + a[2] + b[2]);
-  return area;
+  if (area < 1e-10) return 0.0;
+
+  // the barycenter of the triangle is given by the sum edge norm vector
+  // scaled by half of the associated edge length
+  for (int i = 0; i < 3; ++i) {
+    double scale = 0.5 * compute_angle(angles[i]) / angles[i].sin * sign;
+    for (int j = 0; j < 3; ++j)
+      barycenter[j] += cross[i][j] * scale;
+  }
+
+  if (scalar_product(ref, cross[0]) < 0.0) area = -area;
+
+  return area * sign;
 }
 
 double yac_huiliers_area_info(
