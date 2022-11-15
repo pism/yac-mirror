@@ -313,16 +313,6 @@ is required for the MPI checks (see --enable-mpi-checks)])])
    MPI_LAUNCH=])
 AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
 
-dnl Checks for MPI defects and features.
-
-AS_VAR_IF([enable_mpi_checks], [yes],
-  [ACX_LANG_MPI_CHECK([$MPI_LAUNCH],
-     [config/checksrc], [],
-     [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
-        [$acx_prog_mpi_test_file], [config/checkdoc])
-      AC_MSG_FAILURE([$yac_mpi_error])])],
-  [AC_MSG_NOTICE([skipping MPI checks])])
-
 TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
   [AS_CASE([$tj_cv_c_type_MPI_Fint],
      [int], [YAC_MPI_FINT_MAX=INT_MAX; YAC_MPI_FINT_FC_KIND=c_int],
@@ -423,6 +413,20 @@ FCFLAGS=$yac_save_FCFLAGS
 AC_LANG_POP([Fortran])
 AS_VAR_IF([yac_have_yaxt_fc], [no], [YAXT_FCLIBS=;YAXT_FCFLAGS=])
 AM_CONDITIONAL([TEST_YAXT_FC], [test x"$yac_have_yaxt_fc" = xyes])
+
+dnl Checks for MPI defects and features.
+
+AS_VAR_IF([enable_mpi_checks], [yes],
+  [yac_save_CFLAGS=$CFLAGS; yac_save_LIBS=$LIBS
+   CFLAGS="$MPI_CFLAGS $YAXT_CFLAGS $CFLAGS"
+   LIBS="$MPI_CLIBS $LIBS"
+   ACX_LANG_MPI_CHECK([$MPI_LAUNCH],
+     [config/checksrc], [],
+     [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
+        [$acx_prog_mpi_test_file], [config/checkdoc])
+      AC_MSG_FAILURE([$yac_mpi_error])])
+   CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS],
+  [AC_MSG_NOTICE([skipping MPI checks])])
 
 dnl Checks for NetCDF library.
 
