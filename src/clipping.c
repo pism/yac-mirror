@@ -1677,24 +1677,20 @@ static int get_cell_points_ordering(struct grid_cell cell) {
     cell.num_corners > 1, "ERROR(get_cell_points_ordering): invalid cell")
 
   double cell_direction = 0.0;
-  size_t start_idx = 1;
-  while (
-    points_are_identically(
-      cell.coordinates_xyz[0],
-      cell.coordinates_xyz[start_idx]) &&
-    (start_idx < cell.num_corners - 1)) ++start_idx;
-
-  for (; start_idx < cell.num_corners - 1; ++start_idx) {
-    if (!points_are_identically(
-           cell.coordinates_xyz[start_idx],
-           cell.coordinates_xyz[start_idx+1]))
-      cell_direction +=
+  for (size_t i = 0, j = cell.num_corners-1, k = cell.num_corners-2;
+       i < cell.num_corners; ++i) {
+    if (points_are_identically(
+          cell.coordinates_xyz[i],
+          cell.coordinates_xyz[j])) continue;
+    cell_direction +=
         get_edge_direction(
-          cell.coordinates_xyz[0], cell.coordinates_xyz[start_idx],
-          cell.coordinates_xyz[start_idx+1]);
+          cell.coordinates_xyz[k], cell.coordinates_xyz[i],
+          cell.coordinates_xyz[j]);
+    k = j;
+    j = i;
   }
 
-  return (cell_direction > 0.0) - (cell_direction < 0.0);
+  return (cell_direction < 0.0) - (cell_direction > 0.0);
 }
 
 static void init_point_list(struct point_list * list) {
