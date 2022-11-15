@@ -1,7 +1,5 @@
 
-Your MPI library does not correctly perform the reduce operations for the fixed
-width unsigned long integers (a.k.a uint64_t, a.k.a MPI_UINT64_T).
-See https://github.com/pmodels/mpich/issues/6083.
+Your MPI library does not correctly perform the reduce operations.
 
 It is strongly recommended to switch to a version of MPI that is not affected
 with the issue.
