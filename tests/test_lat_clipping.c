@@ -698,6 +698,8 @@ static void test_lat_clipping(struct grid_cell cell,
                               struct grid_cell * ref_cells,
                               unsigned num_ref_cells) {
 
+  double const area_tol = 1e-8 * yac_huiliers_area(cell);
+
   double rad_lat_bounds[2] =
     {deg_lat_bounds[0] * YAC_RAD, deg_lat_bounds[1] * YAC_RAD};
 
@@ -725,20 +727,28 @@ static void test_lat_clipping(struct grid_cell cell,
           test_cell.edge_type[i] = cell.edge_type[j];
         }
 
-        for (int k = 0; k <= 1; ++k) {
-          double test_rad_lat_bounds[2] = {
-            rad_lat_bounds[k], rad_lat_bounds[k^1]};
-          yac_cell_lat_clipping(
-            1, &test_cell,test_rad_lat_bounds, &overlap_cell);
-          if (num_ref_cells == 0) {
-            if (overlap_cell.num_corners != 0)
-              PUT_ERR("ERROR: wrong clipping cell\n");
-          } else {
-            int match = 0;
-            for (int i = 0; i < (int)num_ref_cells; ++i)
-              match |= !compare_cells(overlap_cell, ref_cells[i]);
-            if (!match)
-              PUT_ERR("ERROR: wrong clipping cell\n");
+        for (int bound_tol_a = -1; bound_tol_a <= 1; ++bound_tol_a) {
+          for (int bound_tol_b = -1; bound_tol_b <= 1; ++bound_tol_b) {
+            for (int bound_order = 0; bound_order <= 1; ++bound_order) {
+              double test_rad_lat_bounds[2] = {
+                rad_lat_bounds[bound_order] +
+                (double)bound_tol_a * yac_angle_low_tol,
+                rad_lat_bounds[bound_order^1] +
+                (double)bound_tol_b * yac_angle_low_tol};
+              yac_cell_lat_clipping(
+                1, &test_cell,test_rad_lat_bounds, &overlap_cell);
+              if (num_ref_cells == 0) {
+                if ((overlap_cell.num_corners != 0) &&
+                    (yac_huiliers_area(overlap_cell) > area_tol))
+                  PUT_ERR("ERROR: wrong clipping cell\n");
+              } else {
+                int match = 0;
+                for (int i = 0; i < (int)num_ref_cells; ++i)
+                  match |= !compare_cells(overlap_cell, ref_cells[i]);
+                if (!match)
+                  PUT_ERR("ERROR: wrong clipping cell\n");
+              }
+            }
           }
         }
       }
