@@ -220,7 +220,7 @@ int main (void) {
     int recv_info = YAC_ACTION_NONE;
     int send_action, recv_action;
 
-    int ierr;
+    int ierr = 0;
     if (is_source_timestep && !is_target_timestep) {
       yac_cget_action(field_ids[1], &send_action);
       if (send_action == YAC_ACTION_NONE) {

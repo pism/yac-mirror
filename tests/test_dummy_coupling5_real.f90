@@ -268,6 +268,7 @@ PROGRAM main
       recv_field(1)%p => NULL()
     END IF
 
+    ierror = 0
     IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
       CALL yac_fget_action(field_ids(2), send_action)
       !! test_dummy_coupling5_dble will test yac_fupdate
