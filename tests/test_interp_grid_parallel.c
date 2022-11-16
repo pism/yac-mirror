@@ -190,8 +190,8 @@ int main(void) {
           PUT_ERR("error in yac_interp_grid_get_tgt_points");
 
         yac_int all_tgt_global_ids[12];
-        yac_mpi_call(MPI_Gatherv(tgt_global_ids, count_, Xt_int_dt,
-                                 all_tgt_global_ids, counts, displs, Xt_int_dt,
+        yac_mpi_call(MPI_Gatherv(tgt_global_ids, count_, yac_int_dt,
+                                 all_tgt_global_ids, counts, displs, yac_int_dt,
                                  0, comm), comm);
         double all_tgt_coordinates[12][3];
         for (int i = 0; i < comm_size; ++i) counts[i] *= 3;
@@ -381,8 +381,8 @@ static int check_global_ids(
       xmalloc((size_t)global_count * sizeof(*all_global_ids)):
       NULL;
   yac_mpi_call(
-    MPI_Gatherv(global_ids, count, Xt_int_dt, all_global_ids,
-                counts, displs, Xt_int_dt, 0, comm), comm);
+    MPI_Gatherv(global_ids, count, yac_int_dt, all_global_ids,
+                counts, displs, yac_int_dt, 0, comm), comm);
 
   if (comm_rank == 0) {
     int * flag = xcalloc((size_t)ref_global_count, sizeof(*flag));

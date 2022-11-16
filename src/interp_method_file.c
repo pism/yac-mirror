@@ -494,7 +494,7 @@ compute_bucket(yac_int value, int comm_size) {
 static int get_tgt_pack_size(MPI_Comm comm) {
 
   int tgt_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, Xt_int_dt, comm, &tgt_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &tgt_pack_size), comm);
   return tgt_pack_size;
 }
 
@@ -505,7 +505,7 @@ static int get_link_pack_size(MPI_Comm comm) {
   int src_field_idx_pack_size;
 
   yac_mpi_call(
-    MPI_Pack_size(1, Xt_int_dt, comm, &global_id_pack_size), comm);
+    MPI_Pack_size(1, yac_int_dt, comm, &global_id_pack_size), comm);
   yac_mpi_call(
     MPI_Pack_size(1, MPI_DOUBLE, comm, &weight_pack_size), comm);
   yac_mpi_call(
@@ -524,7 +524,7 @@ static int get_fixed_pack_size(MPI_Comm comm) {
   yac_mpi_call(
     MPI_Pack_size(1, MPI_DOUBLE, comm, &value_pack_size), comm);
   yac_mpi_call(
-    MPI_Pack_size(1, Xt_int_dt, comm, &global_id_pack_size), comm);
+    MPI_Pack_size(1, yac_int_dt, comm, &global_id_pack_size), comm);
   yac_mpi_call(
     MPI_Pack_size(1, MPI_UINT64_T, comm, &count_pack_size), comm);
 
@@ -536,7 +536,7 @@ static void pack_tgt(
 
   int position = 0;
   yac_mpi_call(
-      MPI_Pack(&global_tgt_id, 1, Xt_int_dt, buffer,
+      MPI_Pack(&global_tgt_id, 1, yac_int_dt, buffer,
                buffer_size, &position, comm), comm);
 }
 
@@ -545,10 +545,10 @@ static void pack_link(
 
   int position = 0;
   yac_mpi_call(
-      MPI_Pack(&(link->src.global_id), 1, Xt_int_dt, buffer,
+      MPI_Pack(&(link->src.global_id), 1, yac_int_dt, buffer,
                buffer_size, &position, comm), comm);
   yac_mpi_call(
-      MPI_Pack(&(link->tgt.global_id), 1, Xt_int_dt, buffer,
+      MPI_Pack(&(link->tgt.global_id), 1, yac_int_dt, buffer,
                buffer_size, &position, comm), comm);
   yac_mpi_call(
       MPI_Pack(&(link->weight), 1, MPI_DOUBLE, buffer,
@@ -569,7 +569,7 @@ static void pack_fixed(
       MPI_Pack(&fixed_value, 1, MPI_DOUBLE, buffer,
                buffer_size, &position, comm), comm);
   yac_mpi_call(
-      MPI_Pack(&global_tgt_id, 1, Xt_int_dt, buffer,
+      MPI_Pack(&global_tgt_id, 1, yac_int_dt, buffer,
                buffer_size, &position, comm), comm);
 }
 
@@ -579,7 +579,7 @@ static void unpack_tgt(
   int position = 0;
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position, global_tgt_id, 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
 }
 
 static void unpack_link(
@@ -588,10 +588,10 @@ static void unpack_link(
   int position = 0;
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position, &(link->src.global_id), 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position, &(link->tgt.global_id), 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position, &(link->weight), 1,
                MPI_DOUBLE, comm), comm);
@@ -612,7 +612,7 @@ static void unpack_fixed(
                MPI_DOUBLE, comm), comm);
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position, &(fixed->tgt.global_id), 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
 }
 
 static int compare_temp_result_tgt (void const * a, void const * b) {
@@ -707,7 +707,7 @@ int get_temp_result_pack_size(struct temp_result * result, MPI_Comm comm) {
   };
   int tgt_global_id_pack_size;
   yac_mpi_call(
-    MPI_Pack_size(1, Xt_int_dt, comm, &tgt_global_id_pack_size), comm);
+    MPI_Pack_size(1, yac_int_dt, comm, &tgt_global_id_pack_size), comm);
   yac_mpi_call(
     MPI_Pack_size(1, MPI_INT, comm, &owner_pack_size), comm);
 
@@ -737,10 +737,10 @@ static void pack_temp_result(
       for (uint64_t i = 0; i < temp_count; ++i) {
         yac_mpi_call(
             MPI_Pack(&(result->data.link.links[i].src.global_id), 1,
-                     Xt_int_dt, buffer, buffer_size, &position, comm), comm);
+                     yac_int_dt, buffer, buffer_size, &position, comm), comm);
         yac_mpi_call(
             MPI_Pack(&(result->data.link.links[i].tgt.global_id), 1,
-                     Xt_int_dt, buffer, buffer_size, &position, comm), comm);
+                     yac_int_dt, buffer, buffer_size, &position, comm), comm);
         yac_mpi_call(
             MPI_Pack(&(result->data.link.links[i].weight), 1,
                      MPI_DOUBLE, buffer, buffer_size, &position, comm), comm);
@@ -765,7 +765,7 @@ static void pack_temp_result(
   };
   yac_mpi_call(
       MPI_Pack(&(result->tgt.global_id), 1,
-               Xt_int_dt, buffer, buffer_size, &position, comm), comm);
+               yac_int_dt, buffer, buffer_size, &position, comm), comm);
   yac_mpi_call(
       MPI_Pack(&(result->owner), 1, MPI_INT,
                buffer, buffer_size, &position, comm), comm);
@@ -799,11 +799,11 @@ static void unpack_temp_result(
         yac_mpi_call(
           MPI_Unpack(buffer, buffer_size, &position,
                      &(result->data.link.links[i].src.global_id), 1,
-                     Xt_int_dt, comm), comm);
+                     yac_int_dt, comm), comm);
         yac_mpi_call(
           MPI_Unpack(buffer, buffer_size, &position,
                      &(result->data.link.links[i].tgt.global_id), 1,
-                     Xt_int_dt, comm), comm);
+                     yac_int_dt, comm), comm);
         yac_mpi_call(
           MPI_Unpack(buffer, buffer_size, &position,
                      &(result->data.link.links[i].weight), 1,
@@ -831,7 +831,7 @@ static void unpack_temp_result(
   };
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position,
-               &(result->tgt.global_id), 1, Xt_int_dt, comm), comm);
+               &(result->tgt.global_id), 1, yac_int_dt, comm), comm);
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, &position,
                &(result->owner), 1, MPI_INT, comm), comm);

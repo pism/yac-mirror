@@ -150,7 +150,7 @@ void yac_alltoallv_yac_int_p2p(
   yac_alltoallv_p2p(
     (void const *)send_buffer, sendcounts, sdispls,
     (void *)recv_buffer, recvcounts, rdispls,
-    sizeof(yac_int), Xt_int_dt, comm);
+    sizeof(yac_int), yac_int_dt, comm);
 }
 
 void yac_alltoallv_uint64_p2p(

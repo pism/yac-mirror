@@ -306,7 +306,7 @@ static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
      (MPI_Aint)((void*)&(dummy.data.rank) - (void*)&dummy),
      (MPI_Aint)((void*)&(dummy.data.orig_pos) - (void*)&dummy)};
   const MPI_Datatype array_of_types[] =
-    {Xt_int_dt, MPI_INT, MPI_UINT64_T};
+    {yac_int_dt, MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
                            array_of_types, &single_id_owner_dt), comm);
@@ -354,7 +354,7 @@ static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
      (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
-  const MPI_Datatype array_of_types[] = {Xt_int_dt, MPI_UINT64_T};
+  const MPI_Datatype array_of_types[] = {yac_int_dt, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(
       2, array_of_blocklengths, array_of_displacements,
@@ -551,7 +551,7 @@ int yac_remote_point_get_pack_size(
   int pack_size_id,
       pack_size_remote_point_infos;
 
-  yac_mpi_call(MPI_Pack_size(1, Xt_int_dt, comm, &pack_size_id), comm);
+  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
   pack_size_remote_point_infos =
     yac_remote_point_infos_get_pack_size(&(point->data), point_info_dt, comm);
 
@@ -579,7 +579,7 @@ void yac_remote_point_pack(
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   yac_mpi_call(
-      MPI_Pack(&(point->global_id), 1, Xt_int_dt, buffer,
+      MPI_Pack(&(point->global_id), 1, yac_int_dt, buffer,
                buffer_size, position, comm), comm);
 
   yac_remote_point_infos_pack_single(
@@ -592,7 +592,7 @@ void yac_remote_point_unpack(
 
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, &(point->global_id), 1, Xt_int_dt, comm),
+      buffer, buffer_size, position, &(point->global_id), 1, yac_int_dt, comm),
     comm);
   yac_remote_point_infos_unpack(
     buffer, buffer_size, position, &(point->data), point_info_dt, comm);
@@ -605,7 +605,7 @@ void yac_remote_point_unpack_info_buffer(
 
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, &(point->global_id), 1, Xt_int_dt, comm),
+      buffer, buffer_size, position, &(point->global_id), 1, yac_int_dt, comm),
     comm);
   yac_remote_point_infos_unpack_info_buffer(
     buffer, buffer_size, position, info_buffer, info_buffer_position,
@@ -1174,7 +1174,7 @@ static MPI_Datatype yac_get_id_reorder_coord_id_mpi_datatype(MPI_Comm comm) {
   int array_of_blocklengths[] = {1};
   const MPI_Aint array_of_displacements[] =
     {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy)};
-  const MPI_Datatype array_of_types[] = {Xt_int_dt};
+  const MPI_Datatype array_of_types[] = {yac_int_dt};
   yac_mpi_call(
     MPI_Type_create_struct(1, array_of_blocklengths, array_of_displacements,
                            array_of_types, &global_id_dt), comm);
@@ -1308,7 +1308,7 @@ static int * generate_vertex_ids(
 
   // determine exclusive scan of sum of numbers of unique
   // coordinates on all ranks
-  yac_mpi_call(MPI_Exscan(&yac_int_unique_count, &id_offset, 1, Xt_int_dt,
+  yac_mpi_call(MPI_Exscan(&yac_int_unique_count, &id_offset, 1, yac_int_dt,
                           MPI_SUM, comm), comm);
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -1536,7 +1536,7 @@ static void generate_ce_ids(
   yac_alltoallv_p2p(
     send_buffer, total_sendcounts, total_sdispls,
     recv_buffer, total_recvcounts, total_rdispls,
-    sizeof(*send_buffer), Xt_int_dt, comm);
+    sizeof(*send_buffer), yac_int_dt, comm);
 
   struct n_ids_reorder * n_ids_reorder_buffer =
     xmalloc((recv_counts[0] + recv_counts[1]) * sizeof(*n_ids_reorder_buffer));
@@ -1587,7 +1587,7 @@ static void generate_ce_ids(
     yac_int id_offset;
 
     // determine exclusive scan of sum of numbers of unique ids on all ranks
-    yac_mpi_call(MPI_Exscan(&yac_int_unique_count, &id_offset, 1, Xt_int_dt,
+    yac_mpi_call(MPI_Exscan(&yac_int_unique_count, &id_offset, 1, yac_int_dt,
                             MPI_SUM, comm), comm);
     if (comm_rank == 0) id_offset = 0;
 
@@ -1631,7 +1631,7 @@ static void generate_ce_ids(
   yac_alltoallv_p2p(
     send_global_ids, total_sendcounts, total_sdispls,
     recv_global_ids, total_recvcounts, total_rdispls,
-    sizeof(*send_global_ids), Xt_int_dt, comm);
+    sizeof(*send_global_ids), yac_int_dt, comm);
 
   if ((!ids_available_global[0]) && (grid->num_cells > 0))
     grid->cell_ids = xmalloc(grid->num_cells * sizeof(*grid->cell_ids));
@@ -2363,7 +2363,7 @@ static void generate_dist_grid(
             redist_cell_int,
             redist_cell_corner_point_data,
             redist_cell_coords;
-  redist_cell_yac_int = xt_redist_p2p_new(xmap_cell_orig_to_dist, Xt_int_dt);
+  redist_cell_yac_int = xt_redist_p2p_new(xmap_cell_orig_to_dist, yac_int_dt);
   redist_cell_int = xt_redist_p2p_new(xmap_cell_orig_to_dist, MPI_INT);
   redist_cell_corner_point_data =
     xt_redist_p2p_new(xmap_cell_orig_to_dist, dt_single_remote_point);
@@ -2483,7 +2483,7 @@ static void generate_dist_grid(
   { // generate redists for redistribution of edge data
 
     MPI_Datatype dt_2yac_int;
-    yac_mpi_call(MPI_Type_contiguous(2, Xt_int_dt, &dt_2yac_int), comm);
+    yac_mpi_call(MPI_Type_contiguous(2, yac_int_dt, &dt_2yac_int), comm);
     yac_mpi_call(MPI_Type_commit(&dt_2yac_int), comm);
 
     redist_edge_int = xt_redist_p2p_new(xmap_edge_orig_to_dist, MPI_INT);
@@ -3195,7 +3195,7 @@ static int get_pack_size_base_cell(
       pack_size_bnd_circle;
 
   // id
-  yac_mpi_call(MPI_Pack_size(1, Xt_int_dt, comm, &pack_size_id), comm);
+  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
   // num_vertices
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_num_vertices), comm);
   // bounding circle
@@ -3212,7 +3212,7 @@ static int get_pack_size_base_vertex(
   int pack_size_id,
       pack_size_vertex_coords;
   // id
-  yac_mpi_call(MPI_Pack_size(1, Xt_int_dt, comm, &pack_size_id), comm);
+  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
   // vertex coordinates
   yac_mpi_call(
     MPI_Pack_size(3, MPI_DOUBLE, comm, &pack_size_vertex_coords), comm);
@@ -3228,12 +3228,12 @@ static int get_pack_size_base_edge(
       pack_size_edge_to_vertex,
       pack_size_edge_type;
   // id
-  yac_mpi_call(MPI_Pack_size(1, Xt_int_dt, comm, &pack_size_id), comm);
+  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
   // edge type
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_edge_type), comm);
   // edge vertex ids
   yac_mpi_call(
-    MPI_Pack_size(2, Xt_int_dt, comm, &pack_size_edge_to_vertex), comm);
+    MPI_Pack_size(2, yac_int_dt, comm, &pack_size_edge_to_vertex), comm);
 
   return pack_size_id + pack_size_edge_type + pack_size_edge_to_vertex +
          get_pack_size_field_data(edge_field_data, comm);
@@ -3360,7 +3360,7 @@ static void pack_grid_data_vertex(
 
   // id
   yac_mpi_call(
-    MPI_Pack(grid->vertex_ids + idx, 1, Xt_int_dt, buffer, buffer_size,
+    MPI_Pack(grid->vertex_ids + idx, 1, yac_int_dt, buffer, buffer_size,
              position, comm), comm);
   // vertex coordinates
   yac_mpi_call(
@@ -3386,8 +3386,9 @@ static void pack_grid_data_edge_(
 
   // id
   yac_mpi_call(
-    MPI_Pack(grid->edge_ids + idx, 1, Xt_int_dt, buffer, buffer_size, position,
-             comm), comm);
+    MPI_Pack(
+      grid->edge_ids + idx, 1, yac_int_dt, buffer, buffer_size, position,
+      comm), comm);
   // edge type
   yac_mpi_call(
     MPI_Pack(
@@ -3398,7 +3399,8 @@ static void pack_grid_data_edge_(
     grid->vertex_ids[grid->edge_to_vertex[idx][1]]};
   yac_mpi_call(
     MPI_Pack(
-      edge_to_vertex, 2, Xt_int_dt, buffer, buffer_size, position, comm), comm);
+      edge_to_vertex, 2, yac_int_dt, buffer, buffer_size, position, comm),
+    comm);
   // edge owner
   yac_remote_point_infos_pack_single(
     grid->edge_owners + idx, buffer, buffer_size, position,
@@ -3433,8 +3435,9 @@ static void pack_grid_data_cell(
 
   // id
   yac_mpi_call(
-    MPI_Pack(grid->cell_ids + idx, 1, Xt_int_dt, buffer, buffer_size, position,
-             comm), comm);
+    MPI_Pack(
+      grid->cell_ids + idx, 1, yac_int_dt, buffer, buffer_size, position,
+      comm), comm);
   // pack field data
   pack_field_data(
     idx, buffer, buffer_size, position, grid->field_data.cell, comm);
@@ -3532,7 +3535,7 @@ static void unpack_grid_data_vertex(
   // id
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &(vertex[idx].global_id), 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
   // vertex coordinates
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &(vertex[idx].coord[0]), 3,
@@ -3556,7 +3559,7 @@ static void unpack_grid_data_edge(
   // id
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &(edge[idx].global_id), 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
   // edge type
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &edge_type, 1,
@@ -3565,7 +3568,7 @@ static void unpack_grid_data_edge(
   // edge to vertex
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, edge[idx].edge_to_vertex, 2,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
   // edge owners
   yac_remote_point_infos_unpack(buffer, buffer_size, position,
                                 &(edge[idx].owners), point_info_dt, comm);
@@ -4095,7 +4098,7 @@ static void unpack_grid_data_cells(
     // cell id
     yac_mpi_call(
       MPI_Unpack(curr_buffer, buffer_size, &position, cell_ids + i, 1,
-                 Xt_int_dt, comm), comm);
+                 yac_int_dt, comm), comm);
     // unpack field data
     unpack_field_data(
       curr_buffer, buffer_size, &position, i, temp_cell_field_data, comm);
@@ -5568,7 +5571,7 @@ static void yac_dist_grid_get_cell_neighbours(
     yac_alltoallv_p2p(
       send_buffer, sendcounts, sdispls,
       recv_buffer, recvcounts, rdispls,
-      sizeof(*send_buffer), Xt_int_dt, comm);
+      sizeof(*send_buffer), yac_int_dt, comm);
 
     yac_int * request_edge_ids =
       xmalloc(recv_count * sizeof(*request_edge_ids));
@@ -5770,7 +5773,7 @@ static int get_global_id_pack_size(MPI_Comm comm) {
   int global_id_pack_size;
 
   yac_mpi_call(
-    MPI_Pack_size(1, Xt_int_dt, comm, &global_id_pack_size), comm);
+    MPI_Pack_size(1, yac_int_dt, comm, &global_id_pack_size), comm);
 
   return global_id_pack_size;
 }
@@ -5780,7 +5783,7 @@ static void pack_global_id(
   MPI_Comm comm) {
 
   yac_mpi_call(
-      MPI_Pack(&global_id, 1, Xt_int_dt, buffer,
+      MPI_Pack(&global_id, 1, yac_int_dt, buffer,
                buffer_size, position, comm), comm);
 }
 
@@ -5790,7 +5793,7 @@ static void unpack_global_id(
 
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, global_id, 1,
-               Xt_int_dt, comm), comm);
+               yac_int_dt, comm), comm);
 }
 
 static int get_single_remote_point_pack_size(

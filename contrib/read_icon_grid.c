@@ -1283,8 +1283,9 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     yac_int * remote_vertex_buffer =
       xmalloc(num_all_local_vertices_remote * sizeof(*remote_vertex_buffer));
 
-    MPI_Alltoallv(core_vertices, send_count, send_displ, Xt_int_dt,
-                  remote_vertex_buffer, recv_count, recv_displ, Xt_int_dt, comm);
+    MPI_Alltoallv(
+      core_vertices, send_count, send_displ, yac_int_dt,
+      remote_vertex_buffer, recv_count, recv_displ, yac_int_dt, comm);
 
     double * send_vertex_lon =
       xmalloc(num_all_local_vertices_remote * sizeof(*send_vertex_lon));
@@ -1355,8 +1356,9 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     yac_int * remote_edge_buffer =
       xmalloc(num_all_local_edges_remote * sizeof(*remote_edge_buffer));
 
-    MPI_Alltoallv(core_edges, send_count, send_displ, Xt_int_dt,
-                  remote_edge_buffer, recv_count, recv_displ, Xt_int_dt, comm);
+    MPI_Alltoallv(
+      core_edges, send_count, send_displ, yac_int_dt,
+      remote_edge_buffer, recv_count, recv_displ, yac_int_dt, comm);
 
     int * send_edge_vertices =
       xmalloc(2 * num_all_local_edges_remote * sizeof(*send_edge_vertices));

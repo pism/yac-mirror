@@ -142,7 +142,7 @@ static void get_result_stencil_pack_sizes(
   int * pack_sizes, MPI_Datatype stencil_info_dt, MPI_Comm comm) {
 
   int pack_size_global_id, pack_size_count;
-  yac_mpi_call(MPI_Pack_size(1, Xt_int_dt, comm, &pack_size_global_id), comm);
+  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_global_id), comm);
   yac_mpi_call(MPI_Pack_size(1, MPI_UINT64_T, comm, &pack_size_count), comm);
 
   for (size_t i = 0; i < result_count; ++i) {
@@ -167,7 +167,7 @@ static void pack_result_stencil(
 
   // global_id
   yac_mpi_call(
-    MPI_Pack(&(stencil->global_id), 1, Xt_int_dt,
+    MPI_Pack(&(stencil->global_id), 1, yac_int_dt,
             buffer, buffer_size, position, comm), comm);
 
   // count
@@ -235,7 +235,7 @@ static void unpack_result_stencil(
   // global_id
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position,
-               &(stencil->global_id), 1, Xt_int_dt, comm), comm);
+               &(stencil->global_id), 1, yac_int_dt, comm), comm);
 
   // count
   uint64_t count_uint64_t;

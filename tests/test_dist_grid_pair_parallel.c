@@ -663,7 +663,7 @@ static void check_indices(
   Xt_idxlist src_idxlist = xt_idxvec_new(src_global_ids, (int)count);
   Xt_idxlist dst_idxlist = xt_idxstripes_new(&dst_stripe, 1);
   Xt_xmap xmap = xt_xmap_dist_dir_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
-  Xt_redist redist = xt_redist_p2p_new(xmap, Xt_int_dt);
+  Xt_redist redist = xt_redist_p2p_new(xmap, yac_int_dt);
 
   Xt_int * collected_ids = xmalloc(local_size * sizeof(*collected_ids));
 

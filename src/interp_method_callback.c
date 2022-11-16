@@ -118,7 +118,7 @@ static MPI_Datatype yac_get_request_data_mpi_datatype(MPI_Comm comm) {
      (MPI_Aint)((void*)&(dummy.src_global_id) - (void*)&dummy),
      (MPI_Aint)((void*)&(dummy.tgt_coord[0]) - (void*)&dummy)};
   const MPI_Datatype array_of_types[] =
-    {MPI_UINT64_T, Xt_int_dt, MPI_DOUBLE};
+    {MPI_UINT64_T, yac_int_dt, MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
                            array_of_types, &tgt_request_data_dt), comm);

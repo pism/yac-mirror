@@ -4092,7 +4092,8 @@ static void stencil_determine_tgt_global_id_range(
   min_max[0] = XT_INT_MAX - min_max[0];
 
   yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, min_max, 2, Xt_int_dt, MPI_MAX, comm), comm);
+    MPI_Allreduce(
+      MPI_IN_PLACE, min_max, 2, yac_int_dt, MPI_MAX, comm), comm);
 
   *min_tgt_global_id = XT_INT_MAX - min_max[0];
   *max_tgt_global_id = min_max[1];
