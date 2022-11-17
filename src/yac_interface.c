@@ -529,11 +529,6 @@ void yac_cinit_comm_dummy ( MPI_Comm comm ) {
   yac_yaxt_init(comm);
   yac_check_version(comm);
 
-  // get coupling configuration from root (since this is a collective
-  // operation, all processes including the once not involved in the
-  // coupling have to do this)
-  yac_couple_config_delete(yac_couple_config_bcast(NULL, root, comm));
-
   yac_instance_dummy_new(comm);
 }
 
