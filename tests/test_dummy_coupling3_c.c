@@ -211,7 +211,8 @@ int main (void) {
   }
 
   // initialise default YAC instance
-  yac_cinit ("coupling_test3_default.xml", "coupling.xsd");
+  yac_cinit ();
+  yac_cread_config_xml("coupling_test3_default.xml", "coupling.xsd");
 
   // register local components in default YAC instance
   int default_comp_ids[2];
@@ -587,7 +588,8 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   int yac_id;
   char xml_file_name[128];
   sprintf(xml_file_name, "coupling_test3_%s_intra.xml", comp_name);
-  yac_cinit_comm_instance(xml_file_name, "coupling.xsd", comp_comm, &yac_id);
+  yac_cinit_comm_instance(comp_comm, &yac_id);
+  yac_cread_config_xml(xml_file_name, "coupling.xsd");
 
   // register component(s) (all processes are part of the base component
   //                        process 0 has an additional component)
@@ -602,10 +604,10 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   // register field (from base component to regional one)
   int field_ids[2];
   yac_cdef_field(
-    "base_to_regional", comp_ids[0], &base_point_id, 1, &(field_ids[0]));
+    "base_to_regional", comp_ids[0], &base_point_id, 1, 1, "1", &(field_ids[0]));
   if (regional_point_id != -1)
     yac_cdef_field(
-      "base_to_regional", comp_ids[1], &regional_point_id, 1, &(field_ids[1]));
+      "base_to_regional", comp_ids[1], &regional_point_id, 1, 1, "1", &(field_ids[1]));
 
   if (strcmp(yac_cget_start_datetime_instance(yac_id),
             "+1800-01-01T00:00:00.000"))
@@ -673,8 +675,8 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
 
   // initialise component pair YAC instance
   int yac_id;
-  yac_cinit_comm_instance(
-    xml_file_name, "coupling.xsd", comp_pair_comm, &yac_id);
+  yac_cinit_comm_instance(comp_pair_comm, &yac_id);
+  yac_cread_config_xml_instance(yac_id, xml_file_name, "coupling.xsd");
 
   // register component(s) the local process can have one or two components
   // associated to the YAC instance
@@ -697,7 +699,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
       char field_name[16];
       sprintf(field_name, "comp_%c_out", comp_pair_names[j][5]);
       yac_cdef_field(
-        field_name, comp_ids[k], &(point_ids[comp_idx]), 1, &(field_ids[i][j]));
+        field_name, comp_ids[k], &(point_ids[comp_idx]), 1, 1, "1", &(field_ids[i][j]));
     }
     ++k;
   }
@@ -752,7 +754,7 @@ static void def_default_fields(
     char const * field_names[3] = {"comp_a_out", "comp_b_out", "comp_c_out"};
     int field_id;
     char const * curr_field_name = field_names[i];
-    yac_cdef_field(curr_field_name, comp_id, &cell_point_id, 1, &field_id);
+    yac_cdef_field(curr_field_name, comp_id, &cell_point_id, 1, 1, "1", &field_id);
 
     if (comp_name[5] == curr_field_name[5])
       *out_field_id = field_id;

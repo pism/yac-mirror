@@ -116,7 +116,8 @@ int main (void) {
 
   setup_process_config();
 
-  yac_cinit ("coupling_OASIS3_MCT.xml", "coupling.xsd");
+  yac_cinit ();
+  yac_cread_config_xml("coupling_OASIS3_MCT.xml", "coupling.xsd");
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
@@ -210,7 +211,7 @@ int main (void) {
       yac_cdef_field(
         grid_config[
           config_per_global_rank[global_rank].grid_idx[i]].field_names[j],
-        component_ids[i], &cell_point_id, 1, &field_ids[num_fields]);
+          component_ids[i], &cell_point_id, 1, 1, "1", &field_ids[num_fields]);
 
       field_data[i][j] = xmalloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (int k = 0; k < nbr_cells; ++k)

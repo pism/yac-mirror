@@ -471,7 +471,7 @@ int set_fields ( int comp_id, int point_id ) {
     if (is_target) {
 
       int dummy;
-      yac_cdef_field(transient_name, comp_id, &point_id, 1, &dummy);
+      yac_cdef_field(transient_name, comp_id, &point_id, 1, 1, "2", &dummy);
       fprintf(
         stderr, "defined field with standard name %s\n", transient_name);
     }

@@ -340,6 +340,13 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
 
 /* -------------------------------------------------------------------------------- */
 
+void yac_cread_config_xml_instance( int yac_instance_id,
+  const char * xml_file, const char * xsd_file);
+
+void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
+
+/* -------------------------------------------------------------------------------- */
+
 /** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see \ref CRestart)
      @remark In case the user initialised yaxt himself, he has to finalise it after
              yac_ccleanup in order to be able to call yac_cinit again.

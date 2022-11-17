@@ -88,7 +88,8 @@ int main (void) {
 static void run_comp_a() {
 
   // initialise YAC default instance
-  yac_cinit("coupling_test6.xml", "coupling.xsd");
+  yac_cinit();
+  yac_cread_config_xml("coupling_test6.xml", "coupling.xsd");
 
   // define local component
   int comp_id;
@@ -146,7 +147,7 @@ static void run_comp_a() {
 
   // define field
   int field_id;
-  yac_cdef_field("A_to_B", comp_id, &point_id, 1, &field_id);
+  yac_cdef_field("A_to_B", comp_id, &point_id, 1, 1, "1", &field_id);
 
   // generate coupling
   int ierror;
@@ -201,8 +202,8 @@ static void run_comp_b() {
 
   // initialise YAC default instance
   int default_instance_id;
-  yac_cinit_instance(
-    "coupling_test6.xml", "coupling.xsd", &default_instance_id);
+  yac_cinit_instance(&default_instance_id);
+  yac_cread_config_xml_instance(default_instance_id, "coupling_test6.xml", "coupling.xsd");
 
   // define local component
   int comp_id;
@@ -256,7 +257,7 @@ static void run_comp_b() {
 
   // define field
   int field_id;
-  yac_cdef_field("A_to_B", comp_id, &point_id_B, 1, &field_id);
+  yac_cdef_field("A_to_B", comp_id, &point_id_B, 1, 1, "1", &field_id);
 
   // generate coupling
   int ierror;
@@ -315,9 +316,9 @@ static void run_comp_b() {
 
     // initialise internal YAC instance
     int internal_instance_id;
-    yac_cinit_comm_instance(
-      "coupling_test6_local.xml", "coupling.xsd",
-      internal_comm, &internal_instance_id);
+    yac_cinit_comm_instance(internal_comm, &internal_instance_id);
+    yac_cread_config_xml_instance(internal_instance_id,
+      "coupling_test6_local.xml", "coupling.xsd");
 
     // define internal component
     int internal_comp_id;
@@ -357,8 +358,8 @@ static void run_comp_b() {
 
     // define field
     int field_id_src, field_id_tgt;
-    yac_cdef_field("B_to_C", internal_comp_id, &point_id_B, 1, &field_id_src);
-    yac_cdef_field("B_to_C", internal_comp_id, &point_id_C, 1, &field_id_tgt);
+    yac_cdef_field("B_to_C", internal_comp_id, &point_id_B, 1, 1, "1", &field_id_src);
+    yac_cdef_field("B_to_C", internal_comp_id, &point_id_C, 1, 1, "1", &field_id_tgt);
 
     // generate internal coupling
     int ierror;

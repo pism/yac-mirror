@@ -198,8 +198,8 @@ int main () {
 
   /* Field definition for the first component (toy-icon-atmosphere) */
 
-  yac_cdef_field ( fieldName[0], comp_id, &point_id, 1, &field_ids[0] );
-  yac_cdef_field ( fieldName[1], comp_id, &point_id, 1, &field_ids[1] );
+  yac_cdef_field ( fieldName[0], comp_id, &point_id, 1, 1, "2", &field_ids[0] );
+  yac_cdef_field ( fieldName[1], comp_id, &point_id, 1, 1, "2", &field_ids[1] );
 
   toc=MPI_Wtime();
   time = toc-tic;

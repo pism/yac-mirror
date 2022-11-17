@@ -73,7 +73,8 @@ static void generate_cube_grid(int comm_rank, int comm_size);
 static void run_model_config(const char * xml_filename,
                              int icon_to_cube, int cube_to_icon) {
 
-  yac_cinit (xml_filename, "coupling.xsd");
+  yac_cinit ();
+  yac_cread_config_xml(xml_filename, "coupling.xsd");
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
@@ -108,15 +109,15 @@ static void run_model_config(const char * xml_filename,
   if (is_icon) {
     receives_data = cube_to_icon;
     yac_cdef_field(
-      "icon_to_cube", comp_id, &point_id, 1, &field_out_id);
+      "icon_to_cube", comp_id, &point_id, 1, 1, "1", &field_out_id);
     yac_cdef_field(
-      "cube_to_icon", comp_id, &point_id, 1, &field_in_id);
+      "cube_to_icon", comp_id, &point_id, 1, 1, "1", &field_in_id);
   } else {
     receives_data = icon_to_cube;
     yac_cdef_field(
-      "cube_to_icon", comp_id, &point_id, 1, &field_out_id);
+      "cube_to_icon", comp_id, &point_id, 1, 1, "1", &field_out_id);
     yac_cdef_field(
-      "icon_to_cube", comp_id, &point_id, 1, &field_in_id);
+      "icon_to_cube", comp_id, &point_id, 1, 1, "1", &field_in_id);
   }
 
   int ierror;

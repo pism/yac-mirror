@@ -552,6 +552,21 @@ void yac_cinit_dummy() {
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cread_config_xml_instance( int yac_instance_id,
+  const char * xml_filename, const char * schema_filename){
+  struct yac_instance * instance
+    = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * cc = yac_couple_config_xml_new(xml_filename, schema_filename);
+  yac_instance_set_couple_config(instance, cc);
+}
+
+void yac_cread_config_xml( const char * xml_filename, const char * schema_filename){
+  check_default_instance_id("read_config_xml");
+  yac_cread_config_xml_instance(default_instance_id, xml_filename, schema_filename);
+}
+
+/* ---------------------------------------------------------------------- */
+
 static void yac_ccleanup_instance_(int yac_instance_id) {
 
   /* free memory */

@@ -367,7 +367,8 @@ static void dummy_compA () {
   char * grid_name = "dummy_compA_grid";
 
   // Initialise the coupler
-  yac_cinit ( xml_filename, xsd_filename );
+  yac_cinit (  );
+  yac_cread_config_xml(xml_filename, xsd_filename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -422,7 +423,7 @@ static void dummy_compA () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      &cell_point_id,
-                     1,
+                     1,1,"600",
                      &field_id[i] );
 
   // Invoke the search
@@ -622,7 +623,7 @@ static void dummy_compB () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      &cell_point_id,
-                     1,
+                     1,1,"3600",
                      &field_id[i] );
 
   // Invoke the search

@@ -58,7 +58,8 @@
 int main (void) {
 
   int instance_id;
-  yac_cinit_instance("coupling_test5.xml", "coupling.xsd", &instance_id);
+  yac_cinit_instance(&instance_id);
+  yac_cread_config_xml_instance(instance_id, "coupling_test5.xml", "coupling.xsd");
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -144,9 +145,9 @@ int main (void) {
   // define fields
   int field_ids[2];
   if (is_target)
-    yac_cdef_field("field", comp_id, &point_ids[0], 1, &field_ids[0]);
+    yac_cdef_field("field", comp_id, &point_ids[0], 1, 1, "3", &field_ids[0]);
   if (is_source)
-    yac_cdef_field("field", comp_id, &point_ids[1], 1, &field_ids[1]);
+    yac_cdef_field("field", comp_id, &point_ids[1], 1, 1, "2", &field_ids[1]);
 
   int io_proc_step = 1;
   yac_cset_comp_io_proc_step(comp_id, io_proc_step);

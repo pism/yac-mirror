@@ -57,7 +57,8 @@ PROGRAM test_def_datetime
 
   ! test with default instance
 
-  CALL yac_finit('coupling.xml' , 'coupling.xsd')
+  CALL yac_finit()
+  CALL yac_fread_config_xml('coupling.xml' , 'coupling.xsd')
 
   CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
@@ -80,7 +81,8 @@ PROGRAM test_def_datetime
 
   ! test with explicit instance
 
-  CALL yac_finit_instance('coupling.xml' , 'coupling.xsd', instance_id)
+  CALL yac_finit_instance(instance_id)
+  CALL yac_fread_config_xml(instance_id, 'coupling.xml' , 'coupling.xsd')
 
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')

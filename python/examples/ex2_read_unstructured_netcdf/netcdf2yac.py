@@ -49,7 +49,9 @@ from yac import *
 import xarray as xr
 import numpy as np
 
-yac = YAC("coupling.xml", "coupling.xsd")
+yac = YAC()
+yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
+
 comp = yac.def_comp(f"C0")
 
 f = xr.open_dataset("tsurf_unstruct.nc")
@@ -66,7 +68,7 @@ grid = UnstructuredGrid("grid0", np.ones(nbr_cells)*vertices_per_cell,
 
 points = grid.def_points(Location.CELL, f["clon"], f["clat"])
 
-field = Field.create("example_field", comp, points)
+field = Field.create("example_field", comp, points, 1, "1")
 
 yac.search()
 

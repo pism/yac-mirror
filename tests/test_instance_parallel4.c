@@ -81,9 +81,7 @@ int main (void) {
 
   { // three component, defined on disjoint sets of processes
     struct yac_instance * instance =
-      yac_instance_new(
-        yac_couple_config_xml_new(
-          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
+      yac_instance_new(MPI_COMM_WORLD, NULL);
 
     yac_instance_def_components(
       instance, &(component_names[rank / 3]), 1);
@@ -102,9 +100,7 @@ int main (void) {
 
   { // two components sharing all processes
     struct yac_instance * instance =
-      yac_instance_new(
-        yac_couple_config_xml_new(
-          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
+      yac_instance_new(MPI_COMM_WORLD, NULL);
 
     char const * comp_names[2] = {component_names[0], component_names[1]};
     yac_instance_def_components(instance, comp_names, 2);
@@ -117,9 +113,7 @@ int main (void) {
   { // three components one is defined on all processes, the other two are
     // a subset
     struct yac_instance * instance =
-      yac_instance_new(
-        yac_couple_config_xml_new(
-          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
+      yac_instance_new(MPI_COMM_WORLD, NULL);
 
     int num_comps;
     char const * comp_names[2];
@@ -152,9 +146,7 @@ int main (void) {
   { // three components, one having its one processes, the other two sharing
     // some
     struct yac_instance * instance =
-      yac_instance_new(
-        yac_couple_config_xml_new(
-          "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
+      yac_instance_new(MPI_COMM_WORLD, NULL);
 
     int num_comps = 0;
     char const * comp_names[2];
@@ -186,9 +178,7 @@ int main (void) {
     } else {
 
       struct yac_instance * instance =
-        yac_instance_new(
-          yac_couple_config_xml_new(
-            "instance_test_4.xml", "coupling.xsd"), MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD, NULL);
 
       char const * comp_names[] = {component_names[(rank & 1)]};
 

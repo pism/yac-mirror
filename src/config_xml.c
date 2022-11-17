@@ -944,14 +944,23 @@ static void get_transient_couples(
             enforce_write_weight_file_node, (const xmlChar *)"filename"):NULL;
       YAC_ASSERT(
         !enforce_write_weight_file || (weight_file_name != NULL),
-        "Attribute \"filename\" not found.")
+          "Attribute \"filename\" not found.");
+
+      // the source and target timesteps are now stored in the
+      // component_transients.
+      components[source_component_idx]
+        .component_transients[source_component_transient_idx].timestep = source_timestep;
+      components[target_component_idx]
+        .component_transients[target_component_transient_idx].timestep = target_timestep;
 
       transient_couples->source.component_idx = source_component_idx;
       transient_couples->source.component_transient_idx =
         source_component_transient_idx;
+      transient_couples->source.lag = source_lag;
       transient_couples->target.component_idx = target_component_idx;
       transient_couples->target.component_transient_idx =
         target_component_transient_idx;
+      transient_couples->target.lag = target_lag;
       transient_couples->mapping_on_source = mapping_on_source;
       transient_couples->interp_stack = interp_stack;
       transient_couples->coupling_period_operation = coupling_period_operation;

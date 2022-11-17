@@ -53,7 +53,7 @@ except:
 
 print(f"Moin! I'm using YAC version {version()}")
 
-yac = YAC("coupling.xml", "coupling.xsd")
+yac = YAC()
 
 comp = yac.def_comp(f"C1")
 
@@ -63,7 +63,17 @@ HH = (rad2deg*53.56684, rad2deg*9.9765)
 grid = UnstructuredGrid(f"grid1", 1, *HH, [0])
 points = grid.def_points(Location.CORNER, *HH)
 
-field = Field.create("example_field", comp, points)
+field = Field.create("example_field", comp, points, 1, "1")
+
+yac.sync_defs()
+
+nnn = InterpolationStack()
+nnn.add_nnn(0,1, 1.)
+
+yac.def_coupling("C0", "grid0", "example_field",
+                 "C1", "grid1", "example_field",
+                 "1", 0, nnn)
+
 
 yac.search()
 

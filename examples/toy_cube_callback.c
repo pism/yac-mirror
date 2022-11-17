@@ -141,7 +141,7 @@ int main () {
 
   /* Field definition for the component */
   yac_cdef_field(
-    fieldName, comp_id, &corner_point_id, 1, &field_id);
+    fieldName, comp_id, &corner_point_id, 1, 1, "2", &field_id);
 
   /* Search. */
   yac_csearch(&ierror);

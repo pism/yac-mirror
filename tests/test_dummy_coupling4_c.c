@@ -56,7 +56,8 @@
 
 int main (void) {
 
-  yac_cinit("coupling_test4.xml", "coupling.xsd");
+  yac_cinit();
+  yac_cread_config_xml("coupling_test4.xml", "coupling.xsd");
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -101,7 +102,7 @@ int main (void) {
      "time_op_max_field"};
   for (int i = 0; i < NUM_FIELDS; ++i )
     yac_cdef_field(
-      fieldName[i], comp_id, &point_id, 1, &field_ids[i]);
+      fieldName[i], comp_id, &point_id, 1, 3, "1", &field_ids[i]);
 
   int ierror;
   yac_csearch ( &ierror );

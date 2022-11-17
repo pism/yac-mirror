@@ -104,7 +104,8 @@ static void dummy_io ();
 
 int main (void) {
 
-  yac_cinit(xml_filename, xsd_filename);
+  yac_cinit();
+  yac_cread_config_xml(xml_filename, xsd_filename);
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -231,7 +232,7 @@ static void dummy_atmosphere () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      cell_point_ids,
-                     1,
+                     1, 1, "1",
                      &field_id[i] );
 
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
@@ -239,7 +240,7 @@ static void dummy_atmosphere () {
                           comp_id,
                           cell_point_ids,
                           cell_mask_ids,
-                          1,
+                          1,1,"1",
                           &field_id[i] );
 
   yac_csearch ( &ierror );
@@ -523,7 +524,7 @@ static void dummy_ocean () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      cell_point_ids,
-                     1,
+                     1, 3+i/2, "1",
                      &field_id[i] );
 
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
@@ -531,7 +532,7 @@ static void dummy_ocean () {
                           comp_id,
                           cell_point_ids,
                           cell_mask_ids,
-                          1,
+                          1, 3+i/2, "1",
                           &field_id[i] );
 
   yac_csearch ( &ierror );

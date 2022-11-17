@@ -101,7 +101,8 @@ int main () {
   MPI_Init (0, NULL);
 
   // Initialise the coupler
-  yac_cinit ( xml_filename, xsd_filename );
+  yac_cinit (  );
+  yac_cread_config_xml(xml_filename, xsd_filename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -199,6 +200,7 @@ int main () {
                      comp_id,
                      cell_point_ids,
                      1,
+                     1, "1",
                      &field_id[i] );
 
   yac_csearch ( &ierror );

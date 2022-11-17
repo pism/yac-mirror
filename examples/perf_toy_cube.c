@@ -115,7 +115,8 @@ int main () {
     free(string);
   }
 
-  yac_cinit ("perf_toy.xml", "coupling.xsd");
+  yac_cinit ();
+  yac_cread_config_xml("perf_toy.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the
      same process */
@@ -209,9 +210,9 @@ int main () {
   /* Field definition for the component */
 
   yac_cdef_field(
-    fieldName[0], comp_id, &cell_point_id, 1, &field_ids[0]);
+    fieldName[0], comp_id, &cell_point_id, 1, 1, "2", &field_ids[0]);
   yac_cdef_field(
-    fieldName[1], comp_id, &cell_point_id, 1, &field_ids[1]);
+    fieldName[1], comp_id, &cell_point_id, 1, 1, "2", &field_ids[1]);
   
   toc=MPI_Wtime();
   time = toc-tic;

@@ -93,9 +93,7 @@ int main (void) {
     MPI_Barrier(MPI_COMM_WORLD);
 
     struct yac_instance * instance =
-      yac_instance_new(
-        yac_couple_config_xml_new(
-          xml_config_filename, "coupling.xsd"), MPI_COMM_WORLD, NULL);
+      yac_instance_new(MPI_COMM_WORLD, NULL);
 
     char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
     char const * local_component_names[2];
@@ -182,7 +180,7 @@ int main (void) {
         for (unsigned k = 0; k < 2; ++k)
           yac_instance_add_field(
             instance, field_name[i][j][k], (size_t)i,
-            grid[i], &interp_fields[i], 1);
+              grid[i], &interp_fields[i], 1, 1, "10");
 
     yac_setup_instance(instance);
 

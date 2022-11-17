@@ -147,6 +147,10 @@ char * yac_instance_get_end_datetime(struct yac_instance * instance);
 struct yac_couple_config * yac_instance_get_couple_config(
   struct yac_instance * instance);
 
+void yac_instance_set_couple_config(
+  struct yac_instance * instance,
+    struct yac_couple_config * couple_config);
+
 /**
  * Defines the components for a yac instance
  * @param[in] instance   yac instance

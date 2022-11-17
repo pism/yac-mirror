@@ -208,7 +208,8 @@ static void run_component(
   MPI_Barrier(comm);
 
   // init YAC
-  yac_cinit_comm(xml_file_name, "coupling.xsd", comm);
+  yac_cinit_comm(comm);
+  yac_cread_config_xml(xml_file_name, "coupling.xsd");
 
   // define component
   char comp_name[16];
@@ -240,9 +241,9 @@ static void run_component(
   sprintf(field_out_name, "field_%c_to_%c", local_comp_name, remote_comp_name);
   sprintf(field_in_name, "field_%c_to_%c", remote_comp_name, local_comp_name);
   yac_cdef_field(
-    field_out_name, comp_id, &cell_point_id, 1, &field_out_id);
+    field_out_name, comp_id, &cell_point_id, 1, 1, "1", &field_out_id);
   yac_cdef_field(
-    field_in_name, comp_id, &cell_point_id, 1, &field_in_id);
+    field_in_name, comp_id, &cell_point_id, 1, 1, "1", &field_in_id);
 
   int ierror;
   yac_csearch(&ierror);

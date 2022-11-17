@@ -81,24 +81,22 @@ int main (void) {
       case (0):
       case (1):
         // first two ranks are part of group A
-        yac_cinit_group(xml_filename, xsd_filename, "group a");
+        yac_cinit_group("group a");
         yac_cinit_group_instance(
-          xml_filename, xsd_filename, "group a", &yac_instance_id);
+          "group a", &yac_instance_id);
         color = 0;
         break;
       case (2):
       case (3):
         // next two ranks are part of group B
-        yac_cinit_group(xml_filename, xsd_filename, "group b");
-        yac_cinit_group_instance(
-          xml_filename, xsd_filename, "group b", &yac_instance_id);
+        yac_cinit_group("group b");
+        yac_cinit_group_instance("group b", &yac_instance_id);
         color = 1;
         break;
       case (4):
         // rank four does not provide a group
-        yac_cinit_group(xml_filename, xsd_filename, NULL);
-        yac_cinit_group_instance(
-          xml_filename, xsd_filename, NULL, &yac_instance_id);
+        yac_cinit_group(NULL);
+        yac_cinit_group_instance(NULL, &yac_instance_id);
         break;
       case (5):
         // rank five does a dummy initialisation
@@ -164,24 +162,21 @@ int main (void) {
       case (0):
       case (1):
         // first two ranks are part of group A
-        yac_cinit_comm_group(xml_filename, xsd_filename, world_comm, "group a");
-        yac_cinit_comm_group_instance(
-          xml_filename, xsd_filename, world_comm, "group a", &yac_instance_id);
+        yac_cinit_comm_group(world_comm, "group a");
+        yac_cinit_comm_group_instance(world_comm, "group a", &yac_instance_id);
         color = 0;
         break;
       case (2):
       case (3):
         // next two ranks are part of group B
-        yac_cinit_comm_group(xml_filename, xsd_filename, world_comm, "group b");
-        yac_cinit_comm_group_instance(
-          xml_filename, xsd_filename, world_comm, "group b", &yac_instance_id);
+        yac_cinit_comm_group(world_comm, "group b");
+        yac_cinit_comm_group_instance(world_comm, "group b", &yac_instance_id);
         color = 1;
         break;
       case (4):
         // rank four does not provide a group
-        yac_cinit_comm(xml_filename, xsd_filename, world_comm);
-        yac_cinit_comm_instance(
-          xml_filename, xsd_filename, world_comm, &yac_instance_id);
+        yac_cinit_comm(world_comm);
+        yac_cinit_comm_instance(world_comm, &yac_instance_id);
         color = MPI_UNDEFINED;
         break;
       break;

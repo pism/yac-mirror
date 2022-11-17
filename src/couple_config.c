@@ -125,6 +125,8 @@ static struct yac_couple_config_component_transient *
       component_transients[i].transient_idx;
     component_transients_copy[i].grid_idx =
       component_transients[i].grid_idx;
+    component_transients_copy[i].timestep =
+      strdup(component_transients[i].timestep);
   }
 
   return component_transients_copy;
@@ -193,11 +195,15 @@ static struct yac_couple_config_transient_couple *
       transient_couples[i].source.component_idx;
     transient_couples_copy[i].source.component_transient_idx =
       transient_couples[i].source.component_transient_idx;
+    transient_couples_copy[i].source.lag =
+      transient_couples[i].source.lag;
 
     transient_couples_copy[i].target.component_idx =
       transient_couples[i].target.component_idx;
     transient_couples_copy[i].target.component_transient_idx =
       transient_couples[i].target.component_transient_idx;
+    transient_couples_copy[i].target.lag =
+      transient_couples[i].target.lag;
 
     transient_couples_copy[i].mapping_on_source =
       transient_couples[i].mapping_on_source;
@@ -525,15 +531,17 @@ static void yac_couple_config_transient_couple_init(
       components + src_component_idx, transient_idx, src_grid_idx, src_timestep);
   size_t tgt_component_transient_idx =
     yac_couple_config_component_add_transient(
-      components + tgt_component_idx, transient_idx, tgt_grid_idx, src_timestep);
+      components + tgt_component_idx, transient_idx, tgt_grid_idx, tgt_timestep);
 
   transient_couple->source.component_idx = src_component_idx;
   transient_couple->source.component_transient_idx =
     src_component_transient_idx;
+  transient_couple->source.lag = src_lag;
 
   transient_couple->target.component_idx = tgt_component_idx;
   transient_couple->target.component_transient_idx =
     tgt_component_transient_idx;
+  transient_couple->target.lag = tgt_lag;
 
   transient_couple->mapping_on_source = mapping_on_source;
 
@@ -1625,8 +1633,10 @@ static size_t yac_couple_config_get_component_transient_pack_size(
 
   int indices_pack_size;
   yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &indices_pack_size), comm);
+  size_t timestep_pack_size = yac_couple_config_get_string_pack_size(
+    component_transient->timestep, comm);
 
-  return (size_t)indices_pack_size;
+  return (size_t)indices_pack_size + timestep_pack_size;
 }
 
 static size_t yac_couple_config_get_component_transients_pack_size(
@@ -1957,6 +1967,8 @@ static void yac_couple_config_pack_component_transient(
   yac_mpi_call(
     MPI_Pack(
       indices, 2, MPI_INT, buffer, buffer_size, position, comm), comm);
+  yac_couple_config_pack_string(component_transient->timestep, buffer,
+    buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_component_transients(
@@ -2448,6 +2460,8 @@ static void yac_couple_config_unpack_component_transient(
 
   component_transient->transient_idx = (size_t)(indices[0]);
   component_transient->grid_idx = (size_t)(indices[1]);
+  component_transient->timestep = yac_couple_config_unpack_string(buffer,
+    buffer_size, position, comm);
 }
 
 static void yac_couple_config_unpack_component_transients(
@@ -2781,21 +2795,29 @@ static void yac_couple_config_unpack_transient_couple(
   YAC_ASSERT(
     ints[2] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
-    "target.component_idx bigger than INT_MAX")
+    "source.lag bigger than INT_MAX")
   YAC_ASSERT(
     ints[3] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
-    "invalid target.component_transient_idx")
+    "target.component_idx bigger than INT_MAX")
   YAC_ASSERT(
     ints[4] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
-    "invalid mapping_on_source")
+    "invalid target.component_transient_idx")
   YAC_ASSERT(
     ints[5] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
-    "invalid coupling_period_operation")
+    "target.lag bigger than INT_MAX")
   YAC_ASSERT(
     ints[6] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid mapping_on_source")
+  YAC_ASSERT(
+    ints[7] >= 0,
+    "ERROR(yac_couple_config_unpack_transient_couple): "
+    "invalid coupling_period_operation")
+  YAC_ASSERT(
+    ints[8] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
     "invalid enforce_write_weight_file")
 
@@ -3252,6 +3274,79 @@ void yac_couple_config_def_coupling(
   couple->transient_couples[transient_couple_idx].enforce_write_weight_file = weight_file_name != NULL;
 }
 
+static void couple_config_sync_time(
+  struct yac_couple_config * couple_config,
+  MPI_Comm comm){
+  int rank, size;
+  MPI_Comm_rank(comm, &rank);
+  MPI_Comm_size(comm, &size);
+  int broadcaster = couple_config->start_datetime != NULL ? rank : size;
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, &broadcaster,1, MPI_INT, MPI_MIN, comm),
+      comm);
+  YAC_ASSERT(broadcaster != size, "start_datetime not defined on any process");
+  int bufsize;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &bufsize), comm);
+  bufsize *= 2;
+  bufsize += yac_couple_config_get_string_pack_size(couple_config->start_datetime, comm);
+  bufsize += yac_couple_config_get_string_pack_size(couple_config->end_datetime, comm);
+  yac_mpi_call(
+    MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm),
+      comm);
+  char * buffer = xmalloc(bufsize);
+  if(rank == broadcaster){
+    int position = 0;
+    yac_mpi_call(
+      MPI_Pack(
+        (int*)&couple_config->timestep_unit, 1, MPI_INT, buffer,
+          bufsize, &position, comm), comm);
+    yac_mpi_call(
+      MPI_Pack(
+        (int*)&couple_config->calendar, 1, MPI_INT, buffer,
+          bufsize, &position, comm), comm);
+    yac_couple_config_pack_string(couple_config->start_datetime,
+          buffer, bufsize, &position, comm);
+    yac_couple_config_pack_string(couple_config->end_datetime,
+      buffer, bufsize, &position, comm);
+  }
+  yac_mpi_call(
+    MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm),
+      comm);
+
+  int position = 0;
+  int timestep_unit;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, bufsize, &position, &timestep_unit, 1,
+        MPI_INT, comm), comm);
+
+  int calendar;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, bufsize, &position, &calendar, 1,
+        MPI_INT, comm), comm);
+  YAC_ASSERT(calendar == CALENDAR_NOT_SET ||
+    calendar == couple_config->calendar,
+    "Calendar not consistently defined");
+  couple_config->calendar = calendar;
+
+  const char * start_datetime =
+    yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
+  YAC_ASSERT(couple_config->start_datetime == NULL ||
+    strcmp(couple_config->start_datetime, start_datetime) == 0,
+    "start_datetime not consistently defined");
+  couple_config->start_datetime = strdup(start_datetime);
+  free(start_datetime);
+
+  const char * end_datetime =
+    yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
+  YAC_ASSERT(couple_config->end_datetime == NULL ||
+    strcmp(couple_config->end_datetime, end_datetime) == 0,
+    "end_datetime not consistently defined");
+  couple_config->end_datetime = strdup(end_datetime);
+  free(end_datetime);
+  free(buffer);
+}
 
 static void couple_config_sync_component_transients(
   struct yac_couple_config * couple_config,
@@ -3365,8 +3460,7 @@ static void couple_config_sync_component_transients(
 
 void yac_couple_config_sync(struct yac_couple_config * couple_config,
   MPI_Comm comm){
-  //couple_config_sync_grids(couple_config, comm);
-  //couple_config_sync_transients(couple_config, comm);
+  couple_config_sync_time(couple_config, comm);
   couple_config_sync_component_transients(couple_config, comm);
 }
 

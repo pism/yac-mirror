@@ -1108,6 +1108,13 @@ struct yac_couple_config * yac_instance_get_couple_config(
   return instance->couple_config;
 }
 
+void yac_instance_set_couple_config(
+  struct yac_instance * instance,
+    struct yac_couple_config * couple_config) {
+  yac_couple_config_delete(instance->couple_config);
+  instance->couple_config = couple_config;
+}
+
 void yac_instance_def_datetime(
   struct yac_instance * instance, const char * start_datetime,
   const char * end_datetime ) {
@@ -1171,7 +1178,7 @@ struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
-    int collection_size, char const * timestep, int timelag) {
+    int collection_size, char const * timestep) {
   YAC_ASSERT_F(instance->sync_stage == 1,
     "Invalid sync stage (%d)", instance->sync_stage);
 

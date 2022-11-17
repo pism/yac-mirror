@@ -189,103 +189,78 @@ module mo_yac_finterface
 
   interface yac_finit_comm
 
-     subroutine yac_finit_comm ( xml_filename, schema_filename, world_comm )
+     subroutine yac_finit_comm ( world_comm )
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        integer, intent(in)          :: world_comm      !< [IN] MPI world comm
 
      end subroutine yac_finit_comm
 
-     subroutine yac_finit_comm_group ( xml_filename,    &
-                                       schema_filename, &
-                                       world_comm,      &
+     subroutine yac_finit_comm_group ( world_comm,      &
                                        group_name )
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        integer, intent(in)          :: world_comm      !< [IN] MPI world comm
        character(len=*), intent(in) :: group_name      !< [IN] group name
 
      end subroutine yac_finit_comm_group
 
-     subroutine yac_finit_comm_instance ( xml_filename,    &
-                                          schema_filename, &
-                                          world_comm,      &
+     subroutine yac_finit_comm_instance ( world_comm,      &
                                           yac_instance_id )
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        integer, intent(in)          :: world_comm      !< [IN] MPI world comm
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_comm_instance
 
-     subroutine yac_finit_comm_group_instance ( xml_filename,    &
-                                                schema_filename, &
-                                                world_comm,      &
+     subroutine yac_finit_comm_group_instance ( world_comm,      &
                                                 group_name,      &
                                                 yac_instance_id )
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        integer, intent(in)          :: world_comm      !< [IN] MPI world comm
        character(len=*), intent(in) :: group_name      !< [IN] group name
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_comm_group_instance
 
-     subroutine yac_finit_comm_dummy ( world_comm )
-
-       integer, intent(in) :: world_comm !< [IN] MPI world comm
-
-     end subroutine yac_finit_comm_dummy
-
   end interface yac_finit_comm
 
   interface yac_finit
 
-     subroutine yac_finit ( xml_filename, schema_filename )
-
-       character(len=*), intent(in)  :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in)  :: schema_filename !< [IN] xml schema
+     subroutine yac_finit ( )
 
      end subroutine yac_finit
 
-     subroutine yac_finit_group ( xml_filename, schema_filename, group_name )
+     subroutine yac_finit_group ( group_name )
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        character(len=*), intent(in) :: group_name      !< [IN] group name
 
      end subroutine yac_finit_group
 
-     subroutine yac_finit_instance ( xml_filename,    &
-                                     schema_filename, &
-                                     yac_instance_id)
+     subroutine yac_finit_instance ( yac_instance_id)
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_instance
 
-     subroutine yac_finit_group_instance ( xml_filename,    &
-                                           schema_filename, &
-                                           group_name,      &
+     subroutine yac_finit_group_instance ( group_name,      &
                                            yac_instance_id)
 
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
        character(len=*), intent(in) :: group_name      !< [IN] group name
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_group_instance
 
-     subroutine yac_finit_dummy ( )
+  end interface yac_finit
+
+  interface yac_finit_dummy
+     subroutine yac_finit_dummy ()
      end subroutine yac_finit_dummy
 
-  end interface yac_finit
+     subroutine yac_finit_comm_dummy ( world_comm )
+
+       integer, intent(in) :: world_comm !< [IN] MPI world comm
+
+     end subroutine yac_finit_comm_dummy
+  end interface yac_finit_dummy
 
   !----------------------------------------------------------------------
   !>
@@ -325,6 +300,18 @@ module mo_yac_finterface
 
   end interface yac_ffinalize
 
+  interface yac_fread_config_xml
+     subroutine yac_fread_config_xml (xml_filename, schema_filename)
+       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
+       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
+     end subroutine yac_fread_config_xml
+
+     subroutine yac_fread_config_xml_instance (yac_instance_id, xml_filename, schema_filename)
+       integer, intent(in) :: yac_instance_id !< [IN] YAC instance identifier
+       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
+       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
+     end subroutine yac_fread_config_xml_instance
+  end interface yac_fread_config_xml
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting the yac version

@@ -59,7 +59,9 @@ except:
 
 print(f"Moin! I'm using YAC version {version()}")
 
-yac = YAC("coupling.xml", "coupling.xsd")
+yac = YAC()
+
+yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
 
 comp = yac.def_comp(f"C1")
 
@@ -68,7 +70,17 @@ y = np.linspace(-0.5*np.pi,0.5*np.pi,50)
 grid = Reg2dGrid(f"grid1", x, y)
 points = grid.def_points(Location.CORNER, x, y)
 
-field = Field.create("example_field", comp, points)
+field = Field.create("example_field", comp, points, 1, "1")
+
+yac.sync_defs()
+
+nnn = InterpolationStack()
+nnn.add_nnn(0,1, 1.)
+
+yac.def_coupling("C0", "grid0", "example_field",
+                 "C1", "grid1", "example_field",
+                 "1", 0, nnn)
+del nnn
 
 yac.search()
 

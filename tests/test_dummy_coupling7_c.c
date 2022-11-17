@@ -303,7 +303,7 @@ static void master_component() {
   }
 
   // init YAC with coupling configuration from rank 0
-  yac_cinit_couple_config(couple_config_id);
+  yac_cinit();
 
   // register "ICON" component
   int comp_id;
@@ -325,13 +325,13 @@ static void master_component() {
   // register fields
   int field_ids[4];
   yac_cdef_field(
-    "default_field_b", comp_id, &cell_point_id, 1, &(field_ids[0]));
+    "default_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[0]));
   yac_cdef_field(
-    "default_field_c", comp_id, &cell_point_id, 1, &(field_ids[1]));
+    "default_field_c", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[1]));
   yac_cdef_field(
-    "additional_field_a", comp_id, &cell_point_id, 1, &(field_ids[2]));
+    "additional_field_a", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[2]));
   yac_cdef_field(
-    "additional_field_b", comp_id, &cell_point_id, 1, &(field_ids[3]));
+    "additional_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[3]));
 
   // compute interpolation weights
   int ierror;
@@ -637,7 +637,7 @@ static void register_fields(
 
     // register field
     yac_cdef_field(
-      fields[i].name, comp_id, &cell_point_id, 1, &(fields[i].id));
+      fields[i].name, comp_id, &cell_point_id, 1, 1, "1", &(fields[i].id));
     fields[i].data = xmalloc(nbr_cells * sizeof(*(fields[i].data)));
     fields[i].size = nbr_cells;
   }
@@ -646,7 +646,7 @@ static void register_fields(
 static void slave_component() {
 
   // init YAC with coupling configuration from rank 0
-  yac_cinit_couple_config(COUPLE_CONFIG_DUMMY_ID);
+  yac_cinit();
 
   // register "out_comp" component
   int comp_id;

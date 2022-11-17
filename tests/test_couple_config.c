@@ -444,21 +444,27 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
         PUT_ERR("ERROR in yac_couple_config_get_coupling_period_operation\n");
 
       char const * src_timestep;
-      int src_lag;
+      //int src_lag;
       yac_couple_config_get_source_timestep(
-        couple_config, couple_idx, transient_couple_idx, &src_timestep, &src_lag);
+        couple_config, couple_idx, transient_couple_idx, &src_timestep
+          //,&src_lag
+                                            );
 
-      if ((atoi(src_timestep) != ref_timestep[couple_idx][transient_couple_idx][0]) ||
-          (src_lag != ref_lag[couple_idx][transient_couple_idx][0]))
+      if ((atoi(src_timestep) != ref_timestep[couple_idx][transient_couple_idx][0])
+        //|| (src_lag != ref_lag[couple_idx][transient_couple_idx][0])
+          )
         PUT_ERR("ERROR in yac_couple_config_get_source_timestep\n");
 
       char const * tgt_timestep;
-      int tgt_lag;
+      //int tgt_lag;
       yac_couple_config_get_target_timestep(
-        couple_config, couple_idx, transient_couple_idx, &tgt_timestep, &tgt_lag);
+        couple_config, couple_idx, transient_couple_idx, &tgt_timestep
+          //,&tgt_lag
+                                            );
 
-      if ((atoi(tgt_timestep) != ref_timestep[couple_idx][transient_couple_idx][1]) ||
-          (tgt_lag != ref_lag[couple_idx][transient_couple_idx][1]))
+      if ((atoi(tgt_timestep) != ref_timestep[couple_idx][transient_couple_idx][1])
+        //|| (tgt_lag != ref_lag[couple_idx][transient_couple_idx][1])
+          )
         PUT_ERR("ERROR in yac_couple_config_get_target_timestep\n");
 
       if (yac_couple_config_enforce_write_weight_file(

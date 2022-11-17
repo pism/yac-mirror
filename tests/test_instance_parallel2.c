@@ -374,9 +374,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   struct yac_instance * instance =
-    yac_instance_new(
-      yac_couple_config_xml_new(
-        xml_config_filename, "coupling.xsd"), MPI_COMM_WORLD, NULL);
+    yac_instance_new(MPI_COMM_WORLD, NULL);
 
   char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
   yac_instance_def_components(
@@ -455,7 +453,8 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         int point_idx = transient_config.point_idx;
         yac_instance_add_field(
           instance, field_name, 0, grid[direction][grid_idx],
-          &interp_fields[direction][grid_idx][point_idx], 1);
+            &interp_fields[direction][grid_idx][point_idx], 1,
+            1, "1");
       }
     }
   }
