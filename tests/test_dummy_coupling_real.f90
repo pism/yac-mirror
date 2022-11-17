@@ -114,7 +114,8 @@ PROGRAM dummy_coupling
   ! Initialise the coupler
   xml_filename = "coupling_test.xml"
   xsd_filename = "coupling.xsd"
-  CALL yac_finit ( xml_filename, xsd_filename )
+  CALL yac_finit ( )
+  CALL yac_fread_config_xml( xml_filename, xsd_filename )
 
   CALL mpi_comm_rank ( MPI_COMM_WORLD, rank, ierror )
   CALL mpi_comm_size ( MPI_COMM_WORLD, npes, ierror )
@@ -305,6 +306,8 @@ SUBROUTINE dummy_atmosphere ( )
           & comp_id,        &
           & cell_point_ids, &
           & 1,              &
+          & 6-i,            &
+          & "10",           &
           & field_id(i) )
   ENDDO
 
@@ -315,6 +318,8 @@ SUBROUTINE dummy_atmosphere ( )
           & cell_point_ids, &
           & cell_mask_ids,  &
           & 1,              &
+          & i,              &
+          & "1",            &
           & field_id(i) )
   ENDDO
 
@@ -690,6 +695,8 @@ SUBROUTINE dummy_ocean ( )
           & comp_id,        &
           & cell_point_ids, &
           & 1,              &
+          & 6-i,            &
+          & "10",           &
           & field_id(i) )
   ENDDO
 
@@ -700,6 +707,8 @@ SUBROUTINE dummy_ocean ( )
           & cell_point_ids, &
           & cell_mask_ids,  &
           & 1,              &
+          & i,              &
+          & "1",            &
           & field_id(i) )
   ENDDO
 

@@ -265,7 +265,8 @@ PROGRAM main
   ENDIF
 
   ! initialise default YAC instance
-  CALL yac_finit ("coupling_test3_default.xml", "coupling.xsd")
+  CALL yac_finit ( )
+  CALL yac_fread_config_xml ("coupling_test3_default.xml", "coupling.xsd")
 
   ! register local components in default YAC instance
   default_num_comps = num_local_comps
@@ -768,7 +769,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   INTEGER                         :: ierror
 
   WRITE ( xml_file_name , '(A15,A6,A10)' ) 'coupling_test3_', TRIM(comp_name), '_intra.xml'
-  CALL yac_finit_comm_instance ( TRIM(xml_file_name), "coupling.xsd", comp_comm, yac_id)
+  CALL yac_finit_comm_instance ( comp_comm, yac_id)
+  CALL yac_fread_config_xml ( TRIM(xml_file_name), "coupling.xsd" )
 
   ! register component(s) (all processes are part of the base component
   !                        process 0 has an additional component)
@@ -885,10 +887,9 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
        TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.xml'
 
   ! initialise component pair YAC instance
-  CALL yac_finit_comm_instance( TRIM(xml_file_name), &
-                                "coupling.xsd",      &
-                                comp_pair_comm,      &
-                                yac_id )
+  CALL yac_finit_comm_instance( comp_pair_comm,      &
+       yac_id )
+  CALL yac_fread_config_xml(TRIM(xml_file_name), "coupling.xsd")
 
   ! register component(s) the local process can have one or two components
   ! associated to the YAC instance
