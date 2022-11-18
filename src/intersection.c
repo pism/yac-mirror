@@ -298,7 +298,7 @@ static int gcxlatc(
  */
 
   // if the great circle is a circle of longitude
-  if (fabs(gc_norm_vector[2]) < yac_angle_low_tol)
+  if (fabsl(gc_norm_vector[2]) < yac_angle_low_tol)
      return loncxlatc(gc_norm_vector, z, p, q);
 
   long double sq_n[3] = {gc_norm_vector[0] * gc_norm_vector[0],
@@ -571,7 +571,7 @@ static int pxgc(
                     (long double)(vec[2]) * norm_vector[2];
 
   // if the point is not on the plane
-  if (fabs(dot) > yac_angle_tol) return 0;
+  if (fabsl(dot) > yac_angle_tol) return 0;
 
   q[0] = -((p[0] = vec[0]));
   q[1] = -((p[1] = vec[1]));
