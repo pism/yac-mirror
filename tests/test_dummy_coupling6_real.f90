@@ -144,7 +144,8 @@ CONTAINS
     INTEGER :: info
 
     ! initialise YAC default instance
-    CALL yac_finit('coupling_test6.xml', 'coupling.xsd')
+    CALL yac_finit()
+    CALL yac_fread_config_xml('coupling_test6.xml', 'coupling.xsd')
 
     ! define local component
     CALL yac_fdef_comp('comp_A', comp_id)
@@ -176,7 +177,7 @@ CONTAINS
       grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id)
 
     ! define field
-    CALL yac_fdef_field('A_to_B', comp_id, (/point_id/), 1, field_id)
+    CALL yac_fdef_field('A_to_B', comp_id, (/point_id/), 1, 1, "1", field_id)
 
     ! generate coupling
     CALL yac_fsearch(ierror)
@@ -262,7 +263,8 @@ CONTAINS
     INTEGER :: send_info, recv_info
 
     ! initialise YAC default instance
-    CALL yac_finit('coupling_test6.xml', 'coupling.xsd', default_instance_id)
+    CALL yac_finit(default_instance_id)
+    CALL yac_fread_config_xml(default_instance_id, 'coupling_test6.xml', 'coupling.xsd')
 
     ! define local component
     CALL yac_fdef_comp(default_instance_id, 'comp_B', comp_id)
@@ -294,7 +296,7 @@ CONTAINS
       grid_id_B, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id_B)
 
     ! define field
-    CALL yac_fdef_field('A_to_B', comp_id, (/point_id_B/), 1, field_id)
+    CALL yac_fdef_field('A_to_B', comp_id, (/point_id_B/), 1, 1, "1", field_id)
 
     ! generate coupling
     CALL yac_fsearch(default_instance_id, ierror)
@@ -335,9 +337,8 @@ CONTAINS
       CALL yac_fget_localcomm(internal_comm, comp_id)
 
       ! initialise internal YAC instance
-      CALL yac_finit_comm(                          &
-        'coupling_test6_local.xml', 'coupling.xsd', &
-        internal_comm, internal_instance_id)
+      CALL yac_finit_comm(internal_comm, internal_instance_id)
+      CALL yac_fread_config_xml(internal_instance_id, 'coupling_test6_local.xml', 'coupling.xsd')
 
       ! define internal component
       CALL yac_fdef_comp(internal_instance_id, 'comp_B', internal_comp_id)
@@ -364,9 +365,9 @@ CONTAINS
 
       ! define field
       CALL yac_fdef_field( &
-        'B_to_C', internal_comp_id, (/point_id_B/), 1, field_id_src)
+        'B_to_C', internal_comp_id, (/point_id_B/), 1, 1, "1", field_id_src)
       CALL yac_fdef_field( &
-        'B_to_C', internal_comp_id, (/point_id_C/), 1, field_id_tgt)
+        'B_to_C', internal_comp_id, (/point_id_C/), 1, 1, "1", field_id_tgt)
 
       ! generate internal coupling
       CALL yac_fsearch(internal_instance_id, ierror)

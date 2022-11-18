@@ -60,7 +60,6 @@ int main () {
 #endif
 
   // start with an empty config
-  int couple_config_id;
   yac_cinit ();
   yac_cdef_datetime("2022-11-11T13:18:00", "2022-11-12T13:18:00");
 

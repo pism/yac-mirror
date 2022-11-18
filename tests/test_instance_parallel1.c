@@ -86,6 +86,10 @@ int main (void) {
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
 
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_1.xml", "coupling.xsd"));
+
       yac_instance_def_components(instance, NULL, 0);
 
       yac_setup_instance(instance);
@@ -96,6 +100,10 @@ int main (void) {
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_1.xml", "coupling.xsd"));
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -144,6 +152,9 @@ int main (void) {
       // round robin fashion
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_2.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -195,6 +206,9 @@ int main (void) {
       // round robin fashion
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_3.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -252,6 +266,9 @@ int main (void) {
       // processes in the same put
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_4.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -301,6 +318,9 @@ int main (void) {
       // processes in the same put
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_5.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -340,6 +360,9 @@ int main (void) {
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_6.xml", "coupling.xsd"));
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -403,6 +426,9 @@ int main (void) {
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_7.xml", "coupling.xsd"));
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -476,6 +502,9 @@ int main (void) {
     { // all processes define comp_1, but the xml lists comp_1 and comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_8.xml", "coupling.xsd"));
 
       char const * component_names[1] = {"comp_1"};
       yac_instance_def_components(instance, component_names, 1);
@@ -526,6 +555,9 @@ int main (void) {
     { // tests various interpolation methods
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
+      yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          "instance_test_1_9.xml", "coupling.xsd"));
 
       int comp_idx = rank >> 1;
       char const * component_names[2] = {"comp_1", "comp_2"};
@@ -680,6 +712,9 @@ int main (void) {
 
         struct yac_instance * instance =
           yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_set_couple_config(instance,
+          yac_couple_config_xml_new(
+            "instance_test_1_10.xml", "coupling.xsd"));
 
         char const * component_names[2] = {"comp_1", "comp_2"};
         yac_instance_def_components(

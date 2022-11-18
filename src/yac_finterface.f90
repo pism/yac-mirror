@@ -3099,6 +3099,50 @@ end subroutine yac_fget_pair_rootcomm_instance
 
 ! ------------------- search/end of definition -------------------------
 
+subroutine yac_fsync_defs ( )
+
+   use mo_yac_finterface, dummy => yac_fsync_defs
+
+   implicit none
+
+   interface
+
+     subroutine yac_csync_defs ( ) bind ( c, name='yac_csync_defs' )
+
+     end subroutine yac_csync_defs
+
+   end interface
+
+   call yac_csync_defs ( )
+
+end subroutine yac_fsync_defs
+
+subroutine yac_fsync_defs_instance ( yac_instance_id )
+
+   use mo_yac_finterface, dummy => yac_fsync_defs_instance
+
+   implicit none
+
+   interface
+
+     subroutine yac_csync_defs_instance ( yac_instance_id ) &
+       bind ( c, name='yac_csync_defs_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: yac_instance_id
+
+     end subroutine yac_csync_defs_instance
+
+   end interface
+
+   integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
+
+   call yac_csync_defs_instance ( yac_instance_id )
+
+end subroutine yac_fsync_defs_instance
+
+
 subroutine yac_fsearch ( ierror )
 
    use mo_yac_finterface, dummy => yac_fsearch

@@ -698,6 +698,8 @@ SUBROUTINE def_default_fields ( comp_id,       &
          comp_id,               &
          point_ids,             &
          1,                     &
+         1,                     &
+         "1",                   &
          field_id )
 
     IF ( comp_name(6:6) == curr_field_name(6:6) ) THEN
@@ -743,6 +745,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fget_model_timestep,    &
                                  yac_fget_coupling_timestep, &
                                  yac_fget_collection_size,   &
+                                 yac_fread_config_xml,       &
+                                 yac_fsync_defs,             &
                                  YAC_MAX_CHARLEN
 
   USE mo_dummy_coupling3_dble, ONLY : intra_comp_yac_info
@@ -770,7 +774,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   WRITE ( xml_file_name , '(A15,A6,A10)' ) 'coupling_test3_', TRIM(comp_name), '_intra.xml'
   CALL yac_finit_comm_instance ( comp_comm, yac_id)
-  CALL yac_fread_config_xml ( TRIM(xml_file_name), "coupling.xsd" )
+  CALL yac_fread_config_xml ( yac_id, TRIM(xml_file_name), "coupling.xsd" )
 
   ! register component(s) (all processes are part of the base component
   !                        process 0 has an additional component)
@@ -792,6 +796,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                         comp_ids(1),        &
                         point_ids,          &
                         1,                  &
+                        1,                  &
+                        "1",                &
                         field_ids(1) )
 
   IF (regional_point_id /= -1) THEN
@@ -800,8 +806,12 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                          comp_ids(2),         &
                          point_ids,           &
                          1,                   &
+                         1,                   &
+                         "1",                 &
                          field_ids(2) )
-  ENDIF
+ ENDIF
+
+ CALL yac_fsync_defs(yac_id)
 
   CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')
@@ -839,12 +849,13 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                nbr_cells,          &
                                local_comp_indices ) RESULT ( yac_info )
 
-  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,       &
-                                 yac_finit_comm_instance,      &
-                                 yac_fdef_field,               &
-                                 yac_fdef_comps_instance,      &
-                                 yac_fsearch_instance,         &
+  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,  &
+                                 yac_finit_comm_instance, &
+                                 yac_fdef_field,          &
+                                 yac_fdef_comps_instance, &
+                                 yac_fsearch_instance,    &
                                  yac_fget_role_of_field_by_id, &
+                                 yac_fread_config_xml,    &
                                  YAC_MAX_CHARLEN
 
   USE mo_dummy_coupling3_dble, ONLY : comp_pair_yac_info
@@ -887,9 +898,8 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
        TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.xml'
 
   ! initialise component pair YAC instance
-  CALL yac_finit_comm_instance( comp_pair_comm,      &
-       yac_id )
-  CALL yac_fread_config_xml(TRIM(xml_file_name), "coupling.xsd")
+  CALL yac_finit_comm_instance( comp_pair_comm, yac_id )
+  CALL yac_fread_config_xml(yac_id, TRIM(xml_file_name), "coupling.xsd")
 
   ! register component(s) the local process can have one or two components
   ! associated to the YAC instance
@@ -919,6 +929,8 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                             comp_ids(k),         &
                             point_ids(comp_idx), &
                             1,                   &
+                            1,                   &
+                            "1",                 &
                             field_ids(i,j) )
     END DO
 

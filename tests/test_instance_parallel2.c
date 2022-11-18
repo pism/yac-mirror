@@ -375,6 +375,9 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
 
   struct yac_instance * instance =
     yac_instance_new(MPI_COMM_WORLD, NULL);
+  struct yac_couple_config * couple_config = yac_couple_config_xml_new(
+    xml_config_filename, "coupling.xsd");
+  yac_instance_set_couple_config(instance, couple_config);
 
   char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
   yac_instance_def_components(
@@ -454,7 +457,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         yac_instance_add_field(
           instance, field_name, 0, grid[direction][grid_idx],
             &interp_fields[direction][grid_idx][point_idx], 1,
-            1, "1");
+            1, (direction == IN)?"20":"10");
       }
     }
   }

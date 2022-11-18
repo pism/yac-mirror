@@ -192,10 +192,10 @@ PROGRAM main
 
   ! define fields
   IF (is_target) THEN
-    CALL yac_fdef_field("field", comp_id, point_ids(1), 1, 1, "1", field_ids(1))
+    CALL yac_fdef_field("field", comp_id, point_ids(1), 1, 1, "3", field_ids(1))
   END IF
   IF (is_source) THEN
-    CALL yac_fdef_field("field", comp_id, point_ids(2), 1, 1, "1", field_ids(2))
+    CALL yac_fdef_field("field", comp_id, point_ids(2), 1, 1, "2", field_ids(2))
   END IF
 
   CALL yac_fset_comp_io_proc_step(comp_id, io_proc_step)

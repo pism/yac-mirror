@@ -365,6 +365,7 @@ static void get_component_transients(
       *transient_grid_ref_ids = id;
       component_transients->transient_idx = transient_idx;
       component_transients->grid_idx = grid_idx;
+      component_transients->timestep = NULL;
       component_transients++;
       transient_grid_ref_ids++;
     }

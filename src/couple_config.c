@@ -3191,7 +3191,6 @@ void yac_couple_config_def_coupling(
     "Target component not found");
   YAC_ASSERT(src_comp_idx != tgt_comp_idx, "Cannot couple component with itself.");
   // check if couple exists
-  int swap;
   size_t couple_idx = 0;
   size_t component_indices[2];
   if(src_comp_idx < tgt_comp_idx){
@@ -3285,8 +3284,7 @@ static void couple_config_sync_time(
       comm);
   YAC_ASSERT(broadcaster != size, "start_datetime not defined on any process");
   int bufsize;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &bufsize), comm);
-  bufsize *= 2;
+  yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &bufsize), comm);
   bufsize += yac_couple_config_get_string_pack_size(couple_config->start_datetime, comm);
   bufsize += yac_couple_config_get_string_pack_size(couple_config->end_datetime, comm);
   yac_mpi_call(
@@ -3318,6 +3316,7 @@ static void couple_config_sync_time(
     MPI_Unpack(
       buffer, bufsize, &position, &timestep_unit, 1,
         MPI_INT, comm), comm);
+  couple_config->timestep_unit = timestep_unit;
 
   int calendar;
   yac_mpi_call(
@@ -3334,16 +3333,18 @@ static void couple_config_sync_time(
   YAC_ASSERT(couple_config->start_datetime == NULL ||
     strcmp(couple_config->start_datetime, start_datetime) == 0,
     "start_datetime not consistently defined");
+  free((void*)couple_config->start_datetime);
   couple_config->start_datetime = strdup(start_datetime);
-  free(start_datetime);
+  free((void*)start_datetime);
 
   const char * end_datetime =
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
   YAC_ASSERT(couple_config->end_datetime == NULL ||
     strcmp(couple_config->end_datetime, end_datetime) == 0,
     "end_datetime not consistently defined");
+  free((void*)couple_config->end_datetime);
   couple_config->end_datetime = strdup(end_datetime);
-  free(end_datetime);
+  free((void*)end_datetime);
   free(buffer);
 }
 
@@ -3357,11 +3358,9 @@ static void couple_config_sync_component_transients(
   // remove all grids and transients from couple_confgi to ensure consistent order and ids
   struct yac_couple_config_grid * grids = couple_config->grids;
   couple_config->grids = NULL;
-  size_t num_grids = couple_config->num_grids;
   couple_config->num_grids = 0;
   struct yac_couple_config_transient * transients = couple_config->transients;
   couple_config->transients = NULL;
-  size_t num_transients = couple_config->num_transients;
   couple_config->num_transients = 0;
 
   // sync for each component
@@ -3447,7 +3446,7 @@ static void couple_config_sync_component_transients(
           strcmp(transients[comptrans[i].transient_idx].name, transient_name) == 0){
           YAC_ASSERT(strcmp(comptrans[i].timestep, timestep)==0,
             "Inconsistent timestep for component transient");
-          free(comptrans[i].timestep);
+          free((void*)comptrans[i].timestep);
           comptrans[i].timestep = NULL;
         }
       }
@@ -3557,14 +3556,18 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
       yac_couple_config_unpack_transient_couple(buffer, bufsize, &position,
         curr_transcouple, comm);
       for(size_t i = 0; i<num_transcouples; ++i){
-        if(curr_transcouple->source.component_transient_idx
+        if(curr_transcouple->source.component_idx
+          == transcouples[i].source.component_idx &&
+          curr_transcouple->source.component_transient_idx
           == transcouples[i].source.component_transient_idx &&
+          curr_transcouple->target.component_idx
+          == transcouples[i].target.component_idx &&
           curr_transcouple->target.component_transient_idx
           == transcouples[i].target.component_transient_idx){
-          free(transcouples[i].coupling_period);
+          free((void*)transcouples[i].coupling_period);
           transcouples[i].coupling_period = NULL;
           if(transcouples[i].weight_file_name != NULL){
-            free(transcouples[i].weight_file_name);
+            free((void*)transcouples[i].weight_file_name);
             transcouples[i].weight_file_name = NULL;
           }
         }

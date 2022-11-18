@@ -1405,6 +1405,28 @@ module mo_yac_finterface
 
   end interface yac_fget_pair_rootcomm
 
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for invoking the end of the definition phase
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fsync_defs
+
+     subroutine yac_fsync_defs ( )
+
+     end subroutine yac_fsync_defs
+
+     subroutine yac_fsync_defs_instance ( yac_instance_id )
+
+       integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
+
+     end subroutine yac_fsync_defs_instance
+
+  end interface yac_fsync_defs
+
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for invoking the end of the definition phase

@@ -346,6 +346,7 @@ struct event * get_event_info(
       couple_config, couple_idx, transient_couple_idx, &timestep);
     timelag = couple_config->couples[couple_idx].transient_couples[transient_couple_idx].source.lag;
   }else{
+    reduction_operation = INSTANT;
     yac_couple_config_get_target_timestep(
       couple_config, couple_idx, transient_couple_idx, &timestep);
     timelag = couple_config->couples[couple_idx].transient_couples[transient_couple_idx].target.lag;
@@ -1181,8 +1182,6 @@ struct coupling_field * yac_instance_add_field(
     int collection_size, char const * timestep) {
   YAC_ASSERT_F(instance->sync_stage == 1,
     "Invalid sync stage (%d)", instance->sync_stage);
-
-  struct yac_couple_config * couple_config = instance->couple_config;
 
   YAC_ASSERT(
     strlen(field_name) <= YAC_MAX_CHARLEN,

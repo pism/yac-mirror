@@ -56,9 +56,6 @@
 
 int main (void) {
 
-  char const * xml_filename = "dummy_coupling.xml";
-  char const * xsd_filename = "coupling.xsd";
-
   MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
 

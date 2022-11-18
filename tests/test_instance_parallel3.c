@@ -94,6 +94,9 @@ int main (void) {
 
     struct yac_instance * instance =
       yac_instance_new(MPI_COMM_WORLD, NULL);
+    yac_instance_set_couple_config(instance,
+        yac_couple_config_xml_new(
+          xml_config_filename, "coupling.xsd"));
 
     char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
     char const * local_component_names[2];
