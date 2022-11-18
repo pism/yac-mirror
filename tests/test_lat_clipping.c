@@ -331,6 +331,18 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-80,-80}, latlon_edges, 4)}, 1);
 
+  // a gaussian cell that touches the north pole and partially overlaps
+  // with the bounds
+  test_lat_clipping(
+    generate_cell_deg(
+       (double[4]){0,5,5,0},
+       (double[4]){90,90,85,85}, latlon_edges, 4),
+    (double[2]){89.9, 80},
+    (struct grid_cell[]){
+      generate_cell_deg(
+        (double[4]){0,5,5,0},
+        (double[4]){89.9,89.9,85,85}, latlon_edges, 4)}, 1);
+
   // a triangle cell
   test_lat_clipping(
     generate_cell_deg(
@@ -657,10 +669,13 @@ int main (void) {
 
 static int compare_cells(struct grid_cell a, struct grid_cell b) {
 
-  double const tol = 1e-8;
+  // Trigonometric functions can be very inaccurate depending on the compiler
+  // and the optimsation level. Therefore, we use angle_tol instead of
+  // yac_angle_tol in this routine.
+  double const angle_tol = 1e-6;
 
-  if ((yac_huiliers_area(a) < yac_angle_tol * yac_angle_tol) &&
-      (yac_huiliers_area(b) < yac_angle_tol * yac_angle_tol)) return 0;
+  if ((yac_huiliers_area(a) < angle_tol * angle_tol) &&
+      (yac_huiliers_area(b) < angle_tol * angle_tol)) return 0;
 
   if (a.num_corners != b.num_corners) return 1;
 
@@ -676,7 +691,8 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
         int j =
           ((int)(a.num_corners) + start + order * i) % (int)(a.num_corners);
 
-        if (get_vector_angle(a.coordinates_xyz[i], b.coordinates_xyz[j]) > tol)
+        if (get_vector_angle(
+              a.coordinates_xyz[i], b.coordinates_xyz[j]) > angle_tol)
           ++differences;
 
         else if ((a.edge_type[i] == LAT_CIRCLE_EDGE) !=
@@ -731,10 +747,14 @@ static void test_lat_clipping(struct grid_cell cell,
           for (int bound_tol_b = -1; bound_tol_b <= 1; ++bound_tol_b) {
             for (int bound_order = 0; bound_order <= 1; ++bound_order) {
               double test_rad_lat_bounds[2] = {
-                rad_lat_bounds[bound_order] +
-                (double)bound_tol_a * yac_angle_low_tol,
-                rad_lat_bounds[bound_order^1] +
-                (double)bound_tol_b * yac_angle_low_tol};
+                MIN(M_PI_2,
+                  MAX(-M_PI_2,
+                      rad_lat_bounds[bound_order] +
+                      (double)bound_tol_a * yac_angle_low_tol)),
+                MIN(M_PI_2,
+                  MAX(-M_PI_2,
+                    rad_lat_bounds[bound_order^1] +
+                    (double)bound_tol_b * yac_angle_low_tol))};
               yac_cell_lat_clipping(
                 1, &test_cell,test_rad_lat_bounds, &overlap_cell);
               if (num_ref_cells == 0) {
