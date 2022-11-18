@@ -63,7 +63,8 @@ program test_get_transients
 
   xml_name    = 'coupling.xml'
   schema_name = 'coupling.xsd'
-  call yac_finit ( xml_name , schema_name )
+  call yac_finit (  )
+  call yac_fread_config_xml( xml_name , schema_name )
 
   comp_names(1) = 'ICON-ocean'
   comp_names(2) = 'ICON-atmosphere'

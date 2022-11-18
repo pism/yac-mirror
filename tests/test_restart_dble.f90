@@ -142,7 +142,8 @@ CONTAINS
     LOGICAL :: receives_data
     INTEGER :: t, i
 
-    CALL yac_finit(xml_filename, 'coupling.xsd')
+    CALL yac_finit()
+    CALL yac_fread_config_xml(xml_filename, 'coupling.xsd')
     CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
     CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
 
@@ -173,12 +174,12 @@ CONTAINS
     ! register grid
     IF (is_icon) THEN
       receives_data = cube_to_icon
-      CALL yac_fdef_field('icon_to_cube', comp_id, (/point_id/), 1, field_out_id)
-      CALL yac_fdef_field('cube_to_icon', comp_id, (/point_id/), 1, field_in_id)
+      CALL yac_fdef_field('icon_to_cube', comp_id, (/point_id/), 1, 1, "1", field_out_id)
+      CALL yac_fdef_field('cube_to_icon', comp_id, (/point_id/), 1, 1, "1", field_in_id)
     ELSE
       receives_data = icon_to_cube
-      CALL yac_fdef_field('cube_to_icon', comp_id, (/point_id/), 1, field_out_id)
-      CALL yac_fdef_field('icon_to_cube', comp_id, (/point_id/), 1, field_in_id)
+      CALL yac_fdef_field('cube_to_icon', comp_id, (/point_id/), 1, 1, "1", field_out_id)
+      CALL yac_fdef_field('icon_to_cube', comp_id, (/point_id/), 1, 1, "1", field_in_id)
     END IF
 
     CALL yac_fsearch(ierror)

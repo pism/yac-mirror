@@ -43,7 +43,7 @@ PROGRAM dummy_io
        &                       yac_fset_core_mask,                 &
        &                       yac_fset_mask, yac_fdef_field,      &
        &                       yac_fsearch, yac_ffinalize,         &
-       &                       YAC_LOCATION_CELL
+       &                       YAC_LOCATION_CELL, yac_fread_config_xml
 
   IMPLICIT NONE
 
@@ -91,7 +91,8 @@ PROGRAM dummy_io
   ! Initialise the coupler
   xml_filename = "dummy_coupling.xml"
   xsd_filename = "coupling.xsd"
-  CALL yac_finit ( xml_filename, xsd_filename )
+  CALL yac_finit ()
+  CALL yac_fread_config_xml( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
   comp_name = "dummy_io"
@@ -228,6 +229,8 @@ PROGRAM dummy_io
           & comp_id,           &
           & cell_point_ids(2), &
           & 1,                 &
+          & 1,                 &
+          & "1",               &
           & field_id(i) )
   ENDDO
 
@@ -239,6 +242,8 @@ PROGRAM dummy_io
           & comp_id,           &
           & cell_point_ids(1), &
           & 1,                 &
+          & 1,                 &
+          & "1",               &
           & field_id(i) )
   ENDDO
 

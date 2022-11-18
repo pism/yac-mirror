@@ -81,7 +81,7 @@ int main (void) {
     fprintf(stderr, "Wrong number of processes (should be 5)\n");
     exit(EXIT_FAILURE);
   }
-  
+
   switch (global_rank) {
     case (0):
     case (1):
@@ -304,6 +304,7 @@ static void master_component() {
 
   // init YAC with coupling configuration from rank 0
   yac_cinit();
+  yac_cdef_datetime("+1800-01-01T00:00:00.000", "+2100-01-01T00:00:00.000");
 
   // register "ICON" component
   int comp_id;
@@ -332,6 +333,8 @@ static void master_component() {
     "additional_field_a", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[2]));
   yac_cdef_field(
     "additional_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[3]));
+
+  yac_csync_defs();
 
   // compute interpolation weights
   int ierror;

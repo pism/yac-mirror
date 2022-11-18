@@ -589,7 +589,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   char xml_file_name[128];
   sprintf(xml_file_name, "coupling_test3_%s_intra.xml", comp_name);
   yac_cinit_comm_instance(comp_comm, &yac_id);
-  yac_cread_config_xml(xml_file_name, "coupling.xsd");
+  yac_cread_config_xml_instance(yac_id, xml_file_name, "coupling.xsd");
 
   // register component(s) (all processes are part of the base component
   //                        process 0 has an additional component)

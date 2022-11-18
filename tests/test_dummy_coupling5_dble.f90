@@ -95,7 +95,8 @@ PROGRAM main
   ! ===================================================================
 
   CALL start_test('dummy_coupling5')
-  CALL yac_finit_instance('coupling_test5.xml', 'coupling.xsd', instance_id)
+  CALL yac_finit_instance(instance_id)
+  CALL yac_fread_config_xml(instance_id, 'coupling_test5.xml', 'coupling.xsd')
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
@@ -191,10 +192,10 @@ PROGRAM main
 
   ! define fields
   IF (is_target) THEN
-    CALL yac_fdef_field("field", comp_id, point_ids(1), 1, field_ids(1))
+    CALL yac_fdef_field("field", comp_id, point_ids(1), 1, 1, "1", field_ids(1))
   END IF
   IF (is_source) THEN
-    CALL yac_fdef_field("field", comp_id, point_ids(2), 1, field_ids(2))
+    CALL yac_fdef_field("field", comp_id, point_ids(2), 1, 1, "1", field_ids(2))
   END IF
 
   CALL yac_fset_comp_io_proc_step(comp_id, io_proc_step)

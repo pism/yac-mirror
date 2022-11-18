@@ -49,7 +49,7 @@ PROGRAM dummy_atmosphere
        &                       yac_fget_field_name_from_id,                  &
        &                       yac_fget_field_id_from_name,                  &
        &                       yac_abort_message, YAC_LOCATION_CELL,         &
-       &                       yac_fget_version
+       &                       yac_fget_version, yac_fread_config_xml
 
 
   IMPLICIT NONE
@@ -102,7 +102,8 @@ PROGRAM dummy_atmosphere
   ! Initialise the coupler
   xml_filename = "dummy_coupling.xml"
   xsd_filename = "coupling.xsd"
-  CALL yac_finit ( xml_filename, xsd_filename )
+  CALL yac_finit ( )
+  CALL yac_fread_config_xml(xml_filename, xsd_filename)
 
   ! Inform the coupler about what we are
   comp_name = "dummy_atmosphere"
@@ -235,6 +236,8 @@ PROGRAM dummy_atmosphere
           & comp_id,        &
           & cell_point_ids, &
           & 1,              &
+          & 1,              &
+          & "1",            &
           & field_id(i) )
   ENDDO
 
@@ -246,6 +249,8 @@ PROGRAM dummy_atmosphere
           & comp_id,        &
           & cell_point_ids, &
           & 1,              &
+          & 1,              &
+          & "1",            &
           & field_id(i) )
   ENDDO
 
