@@ -1420,10 +1420,6 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
         (a->creep.creep_distance < b->creep.creep_distance);
     }
     case (USER_CALLBACK): {
-      int ret;
-      if ((ret = (a->user_callback.func_compute_weights_key == NULL) -
-                 (b->user_callback.func_compute_weights_key == NULL)))
-        return ret;
       return strcmp(a->user_callback.func_compute_weights_key,
                     b->user_callback.func_compute_weights_key);
     }
