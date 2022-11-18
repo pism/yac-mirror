@@ -384,8 +384,7 @@ void check_mpi_initialised(char const * routine_name) {
     "MPI_Init or MPI_Init_thread)", routine_name);
 }
 
-static int yac_init(int root,
-                    MPI_Comm comm, const char * group_name) {
+static int yac_init(MPI_Comm comm, const char * group_name) {
 
   check_mpi_initialised("yac_cinit_comm_group_instance");
   yac_yaxt_init(comm);
@@ -395,11 +394,6 @@ static int yac_init(int root,
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  YAC_ASSERT_F(
-    (root >= 0) && (root < comm_size),
-    "ERROR(yac_init): root %d is not valid (comm_size %d)", root, comm_size)
-
-  // root rank broadcasts coupling configuration to all ranks
   yac_instance_count++;
   return
     yac_pointer_to_unique_id(
@@ -415,13 +409,7 @@ void yac_cinit_comm_group_instance (
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
-  // determine root process
-  // (lowest rank, that has a coupling configuration wins)
-  int root = comm_rank;
-  yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, &root, 1, MPI_INT, MPI_MIN, comm), comm);
-
-  *yac_instance_id = yac_init(root, comm, group_name);
+  *yac_instance_id = yac_init(comm, group_name);
 }
 
 void yac_cinit_comm_group_instance_f2c (
@@ -520,11 +508,6 @@ void yac_cinit (  ) {
 void yac_cinit_comm_dummy ( MPI_Comm comm ) {
 
   check_mpi_initialised("yac_cinit_comm_dummy");
-
-  // get root rank for the distribution of the coupling configuration
-  int root = INT_MAX;
-  yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, &root, 1, MPI_INT, MPI_MIN, comm), comm);
 
   yac_yaxt_init(comm);
   yac_check_version(comm);
