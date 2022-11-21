@@ -95,12 +95,6 @@ struct global_edge_reorder {
   struct remote_point_infos owners;
 };
 
-struct id_pos_coord {
-  yac_int global_id;
-  uint64_t orig_pos;
-  double coord[3];
-};
-
 struct id_pos {
   yac_int global_id;
   uint64_t orig_pos;
