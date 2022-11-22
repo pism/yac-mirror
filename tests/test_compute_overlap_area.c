@@ -57,6 +57,9 @@ static enum yac_edge_type gc_edges[] =
    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
+static enum yac_edge_type latlon_edges[] =
+  {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE,
+   LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
 static void check_overlap(
   double * lon_a, double * lat_a, int count_a,
@@ -67,17 +70,8 @@ static void check_overlap(
 
 int main (void) {
 
-  double ref_area, area;
-
-  static double const area_tolerance = 1.0e-10;
-
-#ifdef VERBOSE
-  puts ("----- calculating area -----\n");
-#endif
-
   {
-    /* set the test cells concave pentagon with a triangle
-
+    /* intersection between concave pentagon with a triangle
 
            10.0 (lon)   11.0 (lon)
            32.0 (lat)   32.0 (lat)
@@ -99,48 +93,53 @@ int main (void) {
                     /   \
            10.0    /     \   11.0
            29.5   x-------x  29.5
-
-
     */
 
-    struct grid_cell Pentagon =
-      generate_cell_deg((double[]) {10.0, 11.0, 11.5, 10.5,  9.5},
-                        (double[]) {32.0, 32.0, 30.0, 31.0, 30.0},
-                        gc_edges, 5);
+    // the reference area any barycenter
+    double ref_area;
+    double ref_barycenter[3] = {0, 0, 0};
+    {
+      double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    struct grid_cell Triangle =
-      generate_cell_deg((double[]) {10.5, 11.0, 10.0},
-                        (double[]) {31.5, 29.5, 29.5},
-                        gc_edges, 3);
+      if (!intersect(GREAT_CIRCLE_EDGE, 11.5, 30.0, 10.5, 31.0,
+                     GREAT_CIRCLE_EDGE, 11.0, 29.5, 10.5, 31.5,
+                     intersection[0]) ||
+          !intersect(GREAT_CIRCLE_EDGE, 9.5, 30.0, 10.5, 31.0,
+                     GREAT_CIRCLE_EDGE, 10.0, 29.5, 10.5, 31.5,
+                     intersection[1]))
+        return EXIT_FAILURE;
+      for (int i = 0; i < 2; ++i) {
+        XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+        intersection_lon[i] /= YAC_RAD;
+        intersection_lat[i] /= YAC_RAD;
+      }
 
-    size_t N = 1;
+      struct grid_cell Polygon =
+        generate_cell_deg(
+          (double[]){10.5, intersection_lon[0], 10.5, intersection_lon[1]},
+          (double[]){31.0, intersection_lat[0], 31.5, intersection_lat[1]},
+          gc_edges, 4);
+      ref_area = yac_huiliers_area_info(Polygon, ref_barycenter, 1.0);
+      normalise_vector(ref_barycenter);
+      yac_free_grid_cell(&Polygon);
+    }
 
-    // the reference solution for the area
-    yac_compute_overlap_areas( N, &Pentagon, Triangle, &ref_area );
-
-    // this should give a bit identical results as we do not perform any triangulation
-    yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, &area );
-    if ((ref_area > area) != (ref_area < area))
-      PUT_ERR("error yac_compute_concave_overlap_areas, bit identical results expected.\n");
-
-    // with triangulation of the pentagon the result should not differ that much
-    yac_compute_concave_overlap_areas ( N, &Triangle, Pentagon, &area );
-    if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error yac_compute_concave_overlap_areas, area difference is too large.\n");
-
-    yac_free_grid_cell(&Triangle);
-    yac_free_grid_cell(&Pentagon);
+    check_overlap(
+      (double[]){10.0, 11.0, 11.5, 10.5,  9.5},
+      (double[]){32.0, 32.0, 30.0, 31.0, 30.0}, 5,
+      (double[]){10.5, 11.0, 10.0},
+      (double[]){31.5, 29.5, 29.5}, 3,
+      ref_area, ref_barycenter);
   }
 
   {
-    /* set the test cells convex square with a triangle
-
+    /* intersection between square and a triangle
 
                 -5.0      5.0
                   x--------x  5.0
                   |        |
-                  |  10.5  |
-                  |  31.0  |
+                  |        |
+                  |        |
                   x--------x -5.0
 
    with
@@ -151,37 +150,39 @@ int main (void) {
                     /   \
                    /     \
                   x-------x -4.0
-
-
     */
+    // the reference area any barycenter
+    double ref_area;
+    double ref_barycenter[3] = {0, 0, 0};
+    {
+      double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    struct grid_cell Square =
-      generate_cell_deg((double[]){-5.0, 5.0, 5.0, -5.0},
-                        (double[]){-5.0, -5.0, 5.0, 5.0},
-                        gc_edges, 4);
+      if (!intersect(GREAT_CIRCLE_EDGE, 0, 6, 4, -4,
+                     GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
+                     intersection[0]) ||
+          !intersect(GREAT_CIRCLE_EDGE, 0, 6, -4, -4,
+                     GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
+                     intersection[1]))
+        return EXIT_FAILURE;
+      for (int i = 0; i < 2; ++i) {
+        XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
+        intersection_lon[i] /= YAC_RAD;
+        intersection_lat[i] /= YAC_RAD;
+      }
 
-    struct grid_cell Triangle =
-      generate_cell_deg((double[]){-4.0, 0.0,  4.0},
-                        (double[]) {-4.0, 6.0, -4.0},
-                        gc_edges, 3);
+      struct grid_cell Polygon =
+        generate_cell_deg(
+          (double[]){-4, 4, intersection_lon[0], intersection_lon[1]},
+          (double[]){-4, -4, intersection_lat[0], intersection_lat[1]}, gc_edges, 4);
+      ref_area = yac_huiliers_area_info(Polygon, ref_barycenter, 1.0);
+      normalise_vector(ref_barycenter);
+      yac_free_grid_cell(&Polygon);
+    }
 
-    size_t N = 1;
-
-    // the reference solution for the area
-    yac_compute_overlap_areas( N, &Square, Triangle, &ref_area );
-
-    // this should give a bit identical results as we do not perform any triangulation
-    yac_compute_concave_overlap_areas ( N, &Square, Triangle, &area );
-    if ((ref_area > area) != (ref_area < area))
-      PUT_ERR("error yac_compute_concave_overlap_areas, bit identical results expected.\n");
-
-    // with triangulation of the square the result should not differ that much
-    yac_compute_concave_overlap_areas ( N, &Triangle, Square, &area );
-    if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error yac_compute_concave_overlap_areas, area difference is too large.\n");
-
-    yac_free_grid_cell(&Triangle);
-    yac_free_grid_cell(&Square);
+    check_overlap(
+      (double[]){-5,  5, 5, -5}, (double[]){-5, -5, 5,  5}, 4,
+      (double[]){-4, 4, 0}, (double[]){-4, -4, 6}, 3,
+      ref_area, ref_barycenter);
   }
 
   {
@@ -276,9 +277,6 @@ int main (void) {
       (double[]){3,3,-3,-3,3,3,2,2,-2,-2,2,2}, 12,
       (double[]){1,1,-1,-1}, (double[]){1,-1,-1,1}, 4,
       ref_area, ref_barycenter);
-  }
-
-  {
   }
 
   {
@@ -501,7 +499,7 @@ int main (void) {
     */
 
     // the reference area and barycenter
-    double ref_area = 0.0;
+    double ref_area;
     double ref_barycenter[3];
     {
       struct grid_cell Polygon =
