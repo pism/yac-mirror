@@ -140,12 +140,13 @@ PROGRAM main
                                 YAC_LOCATION_CORNER,        &
                                 yac_fget_model_timestep,    &
                                 yac_fget_coupling_timestep, &
-                                yac_fget_collection_size
+                                yac_fget_collection_size,   &
+                                YAC_MAX_CHARLEN
 
   USE yaxt
 
   CHARACTER (LEN=6)               :: global_comp_names(4)
-  CHARACTER (LEN=6)               :: local_comp_names(2)
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: local_comp_names(2)
   CHARACTER (LEN=128)             :: comp_pair_names(2)
   CHARACTER (LEN=128)             :: timestep_string
   INTEGER                         :: collection_size
@@ -740,7 +741,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fsearch_instance,       &
                                  yac_fget_model_timestep,    &
                                  yac_fget_coupling_timestep, &
-                                 yac_fget_collection_size
+                                 yac_fget_collection_size,   &
+                                 YAC_MAX_CHARLEN
 
   USE mo_dummy_coupling3_dble, ONLY : intra_comp_yac_info
   USE utest
@@ -755,15 +757,15 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   ! initialise intra component YAC instance
   INTEGER yac_id
-  CHARACTER (LEN=128) :: xml_file_name
-  CHARACTER (LEN=128) :: comp_names(2)
-  CHARACTER (LEN=128) :: timestep_string
-  INTEGER             :: collection_size
-  INTEGER             :: comp_ids(2)
-  INTEGER             :: field_ids(2)
+  CHARACTER (LEN=128)             :: xml_file_name
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_names(2)
+  CHARACTER (LEN=128)             :: timestep_string
+  INTEGER                         :: collection_size
+  INTEGER                         :: comp_ids(2)
+  INTEGER                         :: field_ids(2)
 
-  INTEGER             :: point_ids(1)
-  INTEGER             :: ierror
+  INTEGER                         :: point_ids(1)
+  INTEGER                         :: ierror
 
   WRITE ( xml_file_name , '(A15,A6,A10)' ) 'coupling_test3_', TRIM(comp_name), '_intra.xml'
   CALL yac_finit_comm_instance ( TRIM(xml_file_name), "coupling.xsd", comp_comm, yac_id)
@@ -835,12 +837,13 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                nbr_cells,          &
                                local_comp_indices ) RESULT ( yac_info )
 
-  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,  &
-                                 yac_finit_comm_instance, &
-                                 yac_fdef_field,          &
-                                 yac_fdef_comps_instance, &
-                                 yac_fsearch_instance,    &
-                                 yac_fget_role_of_field_by_id
+  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,       &
+                                 yac_finit_comm_instance,      &
+                                 yac_fdef_field,               &
+                                 yac_fdef_comps_instance,      &
+                                 yac_fsearch_instance,         &
+                                 yac_fget_role_of_field_by_id, &
+                                 YAC_MAX_CHARLEN
 
   USE mo_dummy_coupling3_dble, ONLY : comp_pair_yac_info
 
@@ -853,19 +856,19 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   TYPE(comp_pair_yac_info) :: yac_info
 
   ! local
-  INTEGER                  :: i, j, k
-  INTEGER                  :: yac_id
-  INTEGER                  :: num_comps
-  INTEGER                  :: comp_ids(2)
-  CHARACTER (LEN=128)      :: comp_names(2)
-  CHARACTER (LEN=16)       :: field_name
-  CHARACTER (LEN=256)      :: xml_file_name
-  INTEGER                  :: comp_pair_comm
-  INTEGER                  :: field_ids(2,2)
-  INTEGER                  :: comp_idx
-  INTEGER                  :: ierror
-  INTEGER                  :: roles(2)
-  INTEGER                  :: imax
+  INTEGER                         :: i, j, k
+  INTEGER                         :: yac_id
+  INTEGER                         :: num_comps
+  INTEGER                         :: comp_ids(2)
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_names(2)
+  CHARACTER (LEN=16)              :: field_name
+  CHARACTER (LEN=256)             :: xml_file_name
+  INTEGER                         :: comp_pair_comm
+  INTEGER                         :: field_ids(2,2)
+  INTEGER                         :: comp_idx
+  INTEGER                         :: ierror
+  INTEGER                         :: roles(2)
+  INTEGER                         :: imax
 
   IF ((local_comp_indices(1) == HUGE(imax)) .AND.  &
       (local_comp_indices(2) == HUGE(imax))) THEN
