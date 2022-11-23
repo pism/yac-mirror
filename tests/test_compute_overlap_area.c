@@ -57,9 +57,6 @@ static enum yac_edge_type gc_edges[] =
    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
-static enum yac_edge_type latlon_edges[] =
-  {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE,
-   LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
 static void check_overlap(
   double * lon_a, double * lat_a, int count_a,
