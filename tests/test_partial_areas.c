@@ -223,11 +223,11 @@ int main (void) {
                                    0.368155389092553910}, gc_edges, 4);
 
     double overlap_area;
-    yac_compute_concave_overlap_areas(
+    yac_compute_overlap_areas(
       1, &SourceCell, TargetCell, &overlap_area);
 
     if (fabs(overlap_area) > 1e-9)
-      PUT_ERR("ERROR in yac_compute_concave_overlap_areas");
+      PUT_ERR("ERROR in yac_compute_overlap_areas");
 
     yac_free_grid_cell(&SourceCell);
     yac_free_grid_cell(&TargetCell);
@@ -667,7 +667,7 @@ int main (void) {
       (int[nSourceCells]){3, 3, 3, 3, 3, 3}, nSourceCells);
   }
 
-  { // test the barycenter returned by yac_compute_concave_overlap_info for a
+  { // test the barycenter returned by yac_compute_overlap_info for a
     // target cell with more than 4 edges
     struct grid_cell TargetCell =
       generate_cell_deg((double[]){-0.5,  0.5, 0.75, 0.5, -0.5, -0.75},
@@ -699,20 +699,20 @@ int main (void) {
 
     double overlap_areas[nSourceCells];
     double overlap_barycenters[nSourceCells][3];
-    yac_compute_concave_overlap_info(
+    yac_compute_overlap_info(
       nSourceCells, SourceCells, TargetCell,
       overlap_areas, &overlap_barycenters[0]);
 
     for (int i = 0; i < nSourceCells; ++i) {
       double area_tolerance = yac_huiliers_area(SourceCells[i]) * 1e-6;
       if (fabs(ref_area[i] - overlap_areas[i]) > area_tolerance)
-        PUT_ERR("ERROR in yac_compute_concave_overlap_info (area)");
+        PUT_ERR("ERROR in yac_compute_overlap_info (area)");
       if (overlap_areas[i] > area_tolerance) {
         normalise_vector(ref_barycenter[i]);
         normalise_vector(overlap_barycenters[i]);
         if(get_vector_angle(
              ref_barycenter[i], overlap_barycenters[i]) > 1e-9)
-          PUT_ERR("ERROR in yac_compute_concave_overlap_info (barycenter)");
+          PUT_ERR("ERROR in yac_compute_overlap_info (barycenter)");
       }
     }
 
@@ -722,7 +722,7 @@ int main (void) {
   }
 
   { // test the area and barycenter returned by
-    // yac_compute_concave_overlap_info for a triangle target cell
+    // yac_compute_overlap_info for a triangle target cell
     
     struct grid_cell TargetCells[] =
        // normal triangle
@@ -790,20 +790,20 @@ int main (void) {
 
       double overlap_areas[nSourceCells];
       double overlap_barycenters[nSourceCells][3];
-      yac_compute_concave_overlap_info(
+      yac_compute_overlap_info(
         nSourceCells, SourceCells, TargetCells[i],
         overlap_areas, &overlap_barycenters[0]);
 
       for (int i = 0; i < nSourceCells; ++i) {
         double area_tolerance = yac_huiliers_area(SourceCells[i]) * 1e-6;
         if (fabs(ref_area[i] - overlap_areas[i]) > area_tolerance)
-          PUT_ERR("ERROR in yac_compute_concave_overlap_info (area)");
+          PUT_ERR("ERROR in yac_compute_overlap_info (area)");
         if (overlap_areas[i] > area_tolerance) {
           normalise_vector(ref_barycenter[i]);
           normalise_vector(overlap_barycenters[i]);
           if(get_vector_angle(
                ref_barycenter[i], overlap_barycenters[i]) > 1e-9)
-            PUT_ERR("ERROR in yac_compute_concave_overlap_info (barycenter)");
+            PUT_ERR("ERROR in yac_compute_overlap_info (barycenter)");
         }
       }
     }
@@ -846,7 +846,7 @@ static void check_partial_areas(
   double area_tolerance = MAX(tgt_area * 1e-6, 1e-10);
 
   double partial_areas[nSourceCells];
-  yac_compute_concave_overlap_areas(
+  yac_compute_overlap_areas(
     nSourceCells, SourceCells, TargetCell, partial_areas);
 
   double partial_areas_sum = 0.0;

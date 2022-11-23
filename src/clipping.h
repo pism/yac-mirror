@@ -115,11 +115,11 @@ void yac_cell_lat_clipping (size_t N,
                             struct grid_cell * overlap_buffer);
 
 /** \example test_partial_areas.c
- * This contains examples on how to use \ref yac_compute_concave_overlap_areas.
+ * This contains examples on how to use \ref yac_compute_overlap_areas.
  */
 
 /** \example test_compute_overlap_area.c
- * This contains examples on how to use \ref yac_compute_concave_overlap_areas.
+ * This contains examples on how to use \ref yac_compute_overlap_areas.
  */
 
 /**
@@ -146,10 +146,10 @@ void yac_cell_lat_clipping (size_t N,
   *                             source-target intersection
   *
  **/
-void yac_compute_concave_overlap_areas (size_t N,
-                                        struct grid_cell * source_cell,
-                                        struct grid_cell target_cell,
-                                        double * partial_areas);
+void yac_compute_overlap_areas (size_t N,
+                                struct grid_cell * source_cell,
+                                struct grid_cell target_cell,
+                                double * partial_areas);
 
 /**
   * \brief calculates partial areas for all overlapping parts of the source
@@ -177,11 +177,11 @@ void yac_compute_concave_overlap_areas (size_t N,
   *                                 overlap cell
   *
  **/
-void yac_compute_concave_overlap_info (size_t N,
-                                       struct grid_cell * source_cell,
-                                       struct grid_cell target_cell,
-                                       double * overlap_areas,
-                                       double (*overlap_barycenters)[3]);
+void yac_compute_overlap_info (size_t N,
+                               struct grid_cell * source_cell,
+                               struct grid_cell target_cell,
+                               double * overlap_areas,
+                               double (*overlap_barycenters)[3]);
 /**
   * \brief correct interpolation weights
   *

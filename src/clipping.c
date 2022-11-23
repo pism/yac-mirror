@@ -149,15 +149,15 @@ static double get_edge_direction(
   return copysign(1.0, angle);
 }
 
-void yac_compute_concave_overlap_info (size_t N,
-                                       struct grid_cell * source_cell,
-                                       struct grid_cell target_cell,
-                                       double * overlap_areas,
-                                       double (*overlap_barycenters)[3]) {
+void yac_compute_overlap_info (size_t N,
+                               struct grid_cell * source_cell,
+                               struct grid_cell target_cell,
+                               double * overlap_areas,
+                               double (*overlap_barycenters)[3]) {
 
   YAC_ASSERT(
     target_cell.num_corners > 2,
-    "ERROR(yac_compute_concave_overlap_info): "
+    "ERROR(yac_compute_overlap_info): "
     "target cell has too few corners")
 
   struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
@@ -206,7 +206,7 @@ void yac_compute_concave_overlap_info (size_t N,
   // required
   YAC_ASSERT(
     target_cell_type == GREAT_CIRCLE_CELL,
-    "ERROR(yac_compute_concave_overlap_info): invalid target cell type")
+    "ERROR(yac_compute_overlap_info): invalid target cell type")
 
   // data structure to hold the triangles of the target cell
   struct grid_cell target_partial_cell =
@@ -297,12 +297,12 @@ static inline double dotproduct(double a[], double b[]) {
 
 /* ------------------------- */
 
-void yac_compute_concave_overlap_areas (size_t N,
-                                        struct grid_cell * source_cell,
-                                        struct grid_cell target_cell,
-                                        double * partial_areas) {
+void yac_compute_overlap_areas (size_t N,
+                                struct grid_cell * source_cell,
+                                struct grid_cell target_cell,
+                                double * partial_areas) {
 
-  yac_compute_concave_overlap_info(
+  yac_compute_overlap_info(
     N, source_cell, target_cell, partial_areas, NULL);
 }
 

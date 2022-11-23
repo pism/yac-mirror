@@ -562,21 +562,21 @@ static void check_overlap(
             double area;
             if (ref_barycenter) {
               double barycenter[3] = {0.0,0.0,0.0};
-              yac_compute_concave_overlap_info(
+              yac_compute_overlap_info(
                 1, &Polygons[test_order], Polygons[test_order^1],
                 &area, &barycenter);
               if (fabs(ref_area-area) > area_tolerance)
-                PUT_ERR("error in yac_compute_concave_overlap_info "
+                PUT_ERR("error in yac_compute_overlap_info "
                         "area difference is too large.\n");
               double angle_diff = get_vector_angle(ref_barycenter, barycenter);
               if (fabs(angle_diff) > 1e-9)
-                PUT_ERR("error in yac_compute_concave_overlap_info "
+                PUT_ERR("error in yac_compute_overlap_info "
                         "barycenter difference is too large.\n");
             }
-            yac_compute_concave_overlap_areas(
+            yac_compute_overlap_areas(
               1, &Polygons[test_order], Polygons[test_order^1], &area);
             if (fabs(ref_area-area) > area_tolerance)
-              PUT_ERR("error in yac_compute_concave_overlap_areas "
+              PUT_ERR("error in yac_compute_overlap_areas "
                       "area difference is too large.\n");
           }
 

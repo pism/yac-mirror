@@ -210,7 +210,7 @@ static int compute_1st_order_weights(
       src_basic_grid_data, src_cells[i], src_grid_cell_buffer + i);
 
   double * area = weights;
-  yac_compute_concave_overlap_areas(
+  yac_compute_overlap_areas(
     src_count, src_grid_cell_buffer, tgt_grid_cell_buffer, area);
 
   size_t num_valid_weights = 0;
@@ -683,7 +683,7 @@ static void compute_super_cells(
       // compute area of the current supermesh cell
       double super_cell_area;
       double barycenter[3];
-      yac_compute_concave_overlap_info(
+      yac_compute_overlap_info(
         1, &src_grid_cell, tgt_grid_cell, &super_cell_area, &barycenter);
 
       // if there is an overlap between the current source and target cell
