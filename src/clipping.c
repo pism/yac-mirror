@@ -129,30 +129,6 @@ static inline struct grid_cell * get_overlap_cell_buffer(size_t N) {
 
 /* ------------------------- */
 
-void yac_compute_overlap_areas (size_t N,
-                                struct grid_cell * source_cell,
-                                struct grid_cell target_cell,
-                                double * partial_areas) {
-
-  struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
-
-  /* Do the clipping and get the cell for the overlapping area */
-
-  yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
-
-  /* Get the partial areas for the overlapping regions */
-
-  for (size_t n = 0; n < N; n++)
-    partial_areas[n] = yac_huiliers_area (overlap_buffer[n]);
-
-#ifdef YAC_VERBOSE_CLIPPING
-  for (size_t n = 0; n < N; n++)
-    printf("overlap area : %lf\n", partial_areas[n]);
-#endif
-}
-
-/* ------------------------- */
-
 static double get_edge_direction(
   double * ref_corner, double * corner_a, double * corner_b) {
 

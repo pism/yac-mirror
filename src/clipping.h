@@ -115,45 +115,12 @@ void yac_cell_lat_clipping (size_t N,
                             struct grid_cell * overlap_buffer);
 
 /** \example test_partial_areas.c
- * This contains examples on how to use \ref yac_compute_overlap_areas.
+ * This contains examples on how to use \ref yac_compute_concave_overlap_areas.
  */
 
 /** \example test_compute_overlap_area.c
- * This contains examples on how to use \ref yac_compute_overlap_areas.
+ * This contains examples on how to use \ref yac_compute_concave_overlap_areas.
  */
-
-/**
-  * \brief calculates partial areas for all overlapping parts of the source
-  *        cells with triangular target cells. This is required for
-  *        conservative remapping
-  *
-  * Some of the underlying concepts can be found in
-  *
-  * See e.g. Joseph O'Rourke, Computational Geometry in C, 2nd Ed., 1998
-  *          Sec. 7.6 Intersections of Convex Polygons, page 253.
-  *
-  * The routine takes (a list of) source cells and a convex target cell. As
-  * a triangle is always convex we recommend to use this routine only for
-  * triangular target cells. It determines the
-  * clipping points of the intersection between a source and the target cells using
-  * cell_clipping internally. In a second step areas are calculated for each
-  * intersection described in the overlap cells. If a target cell is fully
-  * covered by N source cells the N partial areas should add up to the area of
-  * the target cell.
-  *
-  * @param[in]  N             number of source cells
-  * @param[in]  source_cell   list of source cells
-  * @param[in]  target_cell   target cell
-  * @param[out] partial_areas list of N partial weights, one weight for each
-  *                           source-target intersection
-  *
-  * \remark source and target cell have to be convex
-  *
- **/
-void yac_compute_overlap_areas (size_t N,
-                                struct grid_cell * source_cell,
-                                struct grid_cell target_cell,
-                                double * partial_areas);
 
 /**
   * \brief calculates partial areas for all overlapping parts of the source
