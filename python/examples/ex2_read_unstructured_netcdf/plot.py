@@ -68,7 +68,7 @@ field = Field.create("example_field", comp, points, 1, "1")
 yac.sync_defs()
 
 nnn = InterpolationStack()
-nnn.add_nnn(0,1, 1.)
+nnn.add_nnn(Reduction.ACCUMULATE, 1, 1.)
 
 yac.def_coupling("C0", "grid0", "example_field",
                  "C1", "grid1", "example_field",

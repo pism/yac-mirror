@@ -57,6 +57,11 @@ cdef extern from "yac_interface.h":
   cdef const int _CELL "YAC_LOCATION_CELL"
   cdef const int _CORNER "YAC_LOCATION_CORNER"
   cdef const int _EDGE "YAC_LOCATION_EDGE"
+  cdef const int _REDUCTION_INSTANT "YAC_REDUCTION_INSTANT";
+  cdef const int _REDUCTION_ACCUMULATE "YAC_REDUCTION_ACCUMULATE";
+  cdef const int _REDUCTION_TIME_AVERAGE "YAC_REDUCTION_TIME_AVERAGE";
+  cdef const int _REDUCTION_TIME_MINIMUM "YAC_REDUCTION_TIME_MINIMUM";
+  cdef const int _REDUCTION_TIME_MAXIMUM "YAC_REDUCTION_TIME_MAXIMUM";
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
@@ -137,8 +142,27 @@ cdef extern from "yac_interface.h":
   void yac_cget_collection_size_id ( const int field_id,
                                    int * collection_size )
   void yac_get_interp_stack_config(int * interp_stack_config_id)
+  void yac_add_interp_stack_config_average(
+  int interp_stack_config_id, int reduction_type, int partial_coverage)
   void yac_add_interp_stack_config_nnn(int interp_stack_config_id, int type,
                                        unsigned int n, double scale)
+  void yac_add_interp_stack_config_conservative(
+      int interp_stack_config_id, int order, int enforced_conserv,
+      int partial_coverage, int normalisation)
+  void yac_add_interp_stack_config_spmap(
+      int interp_stack_config_id, double spread_distance,
+      double max_search_distance, int weight_type)
+  void yac_add_interp_stack_config_hcsbb(int interp_stack_config_id)
+  void yac_add_interp_stack_config_user_file(
+      int interp_stack_config_id, char * filename, char * src_grid_name,
+      char * tgt_grid_name, int io_proc_step)
+  void yac_add_interp_stack_config_fixed(
+      int interp_stack_config_id, double value)
+  void yac_add_interp_stack_config_check(
+      int interp_stack_config_id, char * constructor_key, char * do_search_key)
+  void yac_add_interp_stack_config_creep(
+      int interp_stack_config_id, int creep_distance)
+
 class Location(Enum):
     """
     Location for points
@@ -156,6 +180,16 @@ class Role(Enum):
     NOTHING = 0
     SOURCE = 1
     TARGET = 2
+
+class Reduction(Enum):
+    """
+    Reduction type for the definition of interpolations
+    """
+    INSTANT = _REDUCTION_INSTANT
+    ACCUMULATE = _REDUCTION_ACCUMULATE
+    TIME_AVERAGE = _REDUCTION_TIME_AVERAGE
+    TIME_MINIMUM = _REDUCTION_TIME_MINIMUM
+    TIME_MAXIMUM = _REDUCTION_TIME_MAXIMUM
 
 class YAC:
     """
@@ -503,9 +537,45 @@ class InterpolationStack:
         yac_get_interp_stack_config(&interp_stack_config_id)
         self.interp_stack_id = interp_stack_config_id
 
-    def add_nnn(self, reduction_type, n, scale):
+    def add_average(self, reduction_type : Reduction, partial_coverage):
+        yac_add_interp_stack_config_average(self.interp_stack_id,
+                                            reduction_type.value, partial_coverage)
+
+    def add_nnn(self, reduction_type : Reduction, n : int, scale : double):
         yac_add_interp_stack_config_nnn(self.interp_stack_id,
-                                        reduction_type, n, scale)
+                                        reduction_type.value, n, scale)
+
+    def add_conservative(self, order : int, enforced_conserv : int,
+                         partial_coverage : int, normalisation : int):
+        yac_add_interp_stack_config_conservative(self.interp_stack_id,
+                                                 order, enforced_conserv,
+                                                 partial_coverage, normalisation)
+
+    def add_spmap(self, spread_distance : double, max_search_distance : double,
+                  weight_type : int):
+        yac_add_interp_stack_config_spmap(self.interp_stack_id,
+                                          spread_distance, max_search_distance,
+                                          weight_type)
+
+    def add_hcsbb(self):
+        yac_add_interp_stack_config_hcsbb(self.interp_stack_id)
+
+    def add_user_file(self, filename : str, src_grid_name : str,
+                      tgt_grid_name : str, io_proc_step : int):
+        yac_add_interp_stack_config_user_file(self.interp_stack_id,
+                                              filename.encode(), src_grid_name.encode(),
+                                              tgt_grid_name.encode(), io_proc_step)
+
+    def add_fixed(self, value : double):
+        yac_add_interp_stack_config_fixed(self.interp_stack_id, value)
+
+    def add_check(self, constructor_key : str, do_search_key : str):
+        yac_add_interp_stack_config_check(self.interp_stack_id,
+                                          constructor_key.encode(), do_search_key.encode())
+
+    def add_creep(self, creep_distance : int):
+        yac_add_interp_stack_config_creep(self.interp_stack_id,
+                                          creep_distance)
 
 def version():
     """
