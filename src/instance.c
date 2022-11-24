@@ -67,6 +67,13 @@
 #include "interp_method.h"
 #include "config_xml.h"
 
+enum yac_instance_sync_stage {
+  INSTANCE_INITIALIZED = 0, // after yac_cinit
+  INSTANCE_DEFINED = 1, // after yac_cdef_comp
+  INSTANCE_SYNCHRONIZED = 2, // after yac_csync_defs
+  INSTANCE_READY = 3, // after yac_csearch
+};
+
 struct yac_instance {
 
   struct yac_couple_config * couple_config;
@@ -79,7 +86,7 @@ struct yac_instance {
   MPI_Comm comm;
   MPI_Comm group_comm;
 
-  int sync_stage;
+  enum yac_instance_sync_stage sync_stage;
 };
 
 enum transient_type {
@@ -969,21 +976,22 @@ static void generate_interpolations(struct yac_instance * instance) {
 }
 
 void yac_sync_defs_instance(struct yac_instance * instance) {
-  YAC_ASSERT_F(instance->sync_stage == 1,
+  YAC_ASSERT_F(instance->sync_stage == INSTANCE_DEFINED,
     "Invalid sync stage (%d)", instance->sync_stage);
   YAC_ASSERT(
     instance->comp_config != NULL,
       "ERROR(yac_setup_instance): no components have been defined");
   MPI_Comm comm = instance->comm;
   yac_couple_config_sync(instance->couple_config, comm);
-  instance->sync_stage = 2;
+  instance->sync_stage = INSTANCE_SYNCHRONIZED;
 }
 
 void yac_setup_instance(struct yac_instance * instance) {
-  YAC_ASSERT_F(instance->sync_stage == 2 || instance->sync_stage == 1,
+  YAC_ASSERT_F(instance->sync_stage == INSTANCE_SYNCHRONIZED
+    || instance->sync_stage == INSTANCE_DEFINED,
     "Invalid sync stage (%d)", instance->sync_stage);
 
-  if (instance->sync_stage == 1)
+  if (instance->sync_stage == INSTANCE_DEFINED)
     yac_sync_defs_instance(instance);
   YAC_ASSERT(
     instance->comp_config != NULL,
@@ -992,13 +1000,13 @@ void yac_setup_instance(struct yac_instance * instance) {
   yac_couple_config_sync_couplings(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
-  instance->sync_stage = 3;
+  instance->sync_stage = INSTANCE_READY;
 }
 
 MPI_Comm yac_instance_get_pair_rootcomm(
   struct yac_instance * instance,
   char const * comp_name1, char const * comp_name2) {
-  YAC_ASSERT_F(instance->sync_stage > 0,
+  YAC_ASSERT_F(instance->sync_stage >= INSTANCE_DEFINED,
     "Invalid sync stage (%d)", instance->sync_stage);
 
   return
@@ -1068,7 +1076,7 @@ struct yac_instance * yac_instance_new(MPI_Comm comm,
   yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(instance->comm)), comm);
 
   instance->group_comm = generate_group_comm(instance->comm, group_name);
-  instance->sync_stage = 0;
+  instance->sync_stage = INSTANCE_INITIALIZED;
 
   return instance;
 }
@@ -1135,7 +1143,7 @@ char * yac_instance_get_end_datetime(struct yac_instance * instance) {
 void yac_instance_def_components(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
-  YAC_ASSERT_F(instance->sync_stage == 0,
+  YAC_ASSERT_F(instance->sync_stage == INSTANCE_INITIALIZED,
     "Invalid sync stage (%d)", instance->sync_stage);
 
   YAC_ASSERT(
@@ -1158,12 +1166,12 @@ void yac_instance_def_components(
     int redirect_only_root = (redirect != 1);
     yac_redirstdout(comp_names[0], redirect_only_root, rank, size);
   }
-  instance->sync_stage = 1;
+  instance->sync_stage = INSTANCE_DEFINED;
 }
 
 struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
-  YAC_ASSERT_F(instance->sync_stage > 0,
+  YAC_ASSERT_F(instance->sync_stage >= INSTANCE_DEFINED,
     "Invalid sync stage (%d)", instance->sync_stage);
   YAC_ASSERT(
     (component_index >= 0) &&
@@ -1180,7 +1188,7 @@ struct coupling_field * yac_instance_add_field(
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
-  YAC_ASSERT_F(instance->sync_stage == 1,
+  YAC_ASSERT_F(instance->sync_stage == INSTANCE_DEFINED,
     "Invalid sync stage (%d)", instance->sync_stage);
 
   YAC_ASSERT(
