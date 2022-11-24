@@ -809,6 +809,29 @@ void yac_cupdate(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
+/** Define couple
+    @param[in] yac_instance_id id of the YAC instance for that the couple
+               should be defined
+    @param[in] src_comp_name component name of the source component
+    @param[in] src_grid_name grid name of the source grid
+    @param[in] src_field_name field name of the source field
+    @param[in] tgt_comp_name component name of the target component
+    @param[in] tgt_grid_name grid name of the target grid
+    @param[in] tgt_field_name field name of the target field
+    @param[in] coupling_timestep time step for the coupling given in the defined
+               timestep unit
+    @param[in] reduction_type type for reducing multiple timesteps
+               @see YAC_REDUCTION_INSTANT etc.
+    @param[in] interp_stack_config_id id of the interpolation stack config to
+               be used
+    @param[in] src_lag lag for this couple on the source component
+    @param[in] tgt_lag lag for this couple on the target component
+    @param[in] weight_file file name for the weights file. `nullptr` to disable
+               this feature
+    @param[in] mapping_side side where the mapping is computed. Currently only
+               source = 1 and target = 0 are allowed
+ */
+
 void yac_cdef_couple_instance(
   int instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -816,6 +839,27 @@ void yac_cdef_couple_instance(
     char const * coupling_timestep, int reduction_type, int interp_stack_config_id,
     int src_lag, int tgt_lag,
     char const * weight_file, int mapping_side);
+
+/** Define couple in the default yac instance
+    @param[in] src_comp_name component name of the source component
+    @param[in] src_grid_name grid name of the source grid
+    @param[in] src_field_name field name of the source field
+    @param[in] tgt_comp_name component name of the target component
+    @param[in] tgt_grid_name grid name of the target grid
+    @param[in] tgt_field_name field name of the target field
+    @param[in] coupling_timestep time step for the coupling given in the defined
+               timestep unit
+    @param[in] reduction_type type for reducing multiple timesteps
+               @see YAC_REDUCTION_INSTANT etc.
+    @param[in] interp_stack_config_id id of the interpolation stack config to
+               be used
+    @param[in] src_lag lag for this couple on the source component
+    @param[in] tgt_lag lag for this couple on the target component
+    @param[in] weight_file file name for the weights file. `nullptr` to disable
+               this feature
+    @param[in] mapping_side side where the mapping is computed. Currently only
+               source = 1 and target = 0 are allowed
+ */
 
 void yac_cdef_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,

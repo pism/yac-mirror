@@ -24,6 +24,11 @@ Definition
 - \ref yac_fdef_field
 - \ref yac_fdef_field_mask
 
+Synchronization of definitions and definition of couples
+
+- \ref ma_yac_interface::yac_fsync_defs "yac_fsync_defs (*)"
+- \ref ma_yac_interface::yac_fdef_couple "yac_fdef_couple (*)"
+
 End of definition and search
 
 - \ref yac_fsearch "yac_fsearch (*)"
@@ -353,6 +358,33 @@ false cells have to be set to 0 in this case.
                              field_id )                     ! [OUT]
 \endcode
 
+\subsection CSyncDefs Synchronization of Definitions and definition of couples (optional)
+
+Once all components, grids and fields are defined the configuration can be synchronized.
+
+\code
+  CALL yac_fsync_defs()
+\endcode
+
+This is a collective call on all processes. However, calling it is optional, as `yac_csearch`
+automatically calls `yac_csync_defs` if it was not called before.
+
+Before defining couple, we need to define a interpolation
+
+\code
+  INTEGER ::  interp_id
+  CALL yac_get_interp_stack_config( interp_id	)
+  CALL yac_add_interp_stack_config_average( interp_id, YAC_AVG, 1)
+\endcode
+
+Then the couples are defined by
+
+\code
+  CALL yac_fdef_couple ( src_comp_name, src_grid_name, field_name, &
+                         tgt_comp_name, tgt_grid_name, field_name, &
+                         timestep, YAC_REDUCTION_INSTANT, interp_id, 0, 0, &
+                         weight_filename, mapping_on_source)
+\endcode
 
 
 \section FSearch End of Definition - Start of Search
@@ -365,10 +397,6 @@ by
 
   CALL yac_fsearch ( ierror )                  ! [OUT]
 \endcode
-
-comp_ids contains the list of local component IDs returned by
-yac_fdef_comp, while field_ids contains the list of local field IDs
-returned by yac_fdef_field.
 
 Upon return from yac_fsearch YAC can provide a communicator which encompasses
 the root processes of of a pair of components ( see \ref yac_fget_pair_rootcomm ).

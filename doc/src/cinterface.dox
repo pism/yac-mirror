@@ -12,14 +12,6 @@ Initialisation
 - \ref yac_cinit_comm_group
 - \ref yac_cinit_comm_instance
 - \ref yac_cinit_comm_group_instance
-- \ref yac_cinit_couple_config
-- \ref yac_cinit_couple_config_group
-- \ref yac_cinit_couple_config_instance
-- \ref yac_cinit_couple_config_group_instance
-- \ref yac_cinit_couple_config_comm
-- \ref yac_cinit_couple_config_comm_group
-- \ref yac_cinit_couple_config_comm_instance
-- \ref yac_cinit_couple_config_comm_group_instance
 - \ref yac_cinit_dummy
 - \ref yac_cinit_comm_dummy
 - \ref yac_cget_groupcomm
@@ -83,7 +75,14 @@ Definition
 - \ref yac_cdef_field_mask
 - \ref yac_add_compute_weights_callback
 
-End of definition and search
+Synchronization of definitions and definition of couples
+
+- \ref yac_csync_defs
+- \ref yac_csync_defs_instance
+- \ref yac_cdef_couple
+- \ref yac_cdef_couple_instance
+
+search
 
 - \ref yac_csearch
 - \ref yac_csearch_instance
@@ -444,12 +443,37 @@ are provided
   free ( defined_field_ids );
 \endcode
 
+\subsection CSyncDefs Synchronization of Definitions and definition of couples (optional)
 
+Once all components, grids and fields are defined the configuration can be synchronized.
+
+\code
+  yac_csync_defs();
+\endcode
+
+This is a collective call on all processes. However, calling it is optional, as `yac_csearch`
+automatically calls `yac_csync_defs` if it was not called before.
+
+Before defining couple, we need to define a interpolation
+
+\code
+  int interp_id;
+  yac_get_interp_stack_config( &interp_id	)
+  yac_add_interp_stack_config_average( interp_id,
+		YAC_AVG, 1)
+\endcode
+
+Then the couples are defined by
+
+\code
+  for ( n = 0; n < nbr_fields; n++ )
+    yac_cdef_couple ( src_comp_name, src_grid_name, field_name[n],
+                      tgt_comp_name, tgt_grid_name, field_name[n],
+                      timestep, YAC_REDUCTION_INSTANT, interp_id, 0, 0,
+                      weight_filename, mapping_on_source);
+\endcode
 
 \section CSearch End of Definition - Start of Search
-
-Once all components, grids and fields are defined the search is invoked
-by
 
 \code
 
@@ -458,13 +482,8 @@ by
   yac_csearch ( &ierror );
 \endcode
 
-comp_ids contains the list of local component IDs returned by
-yac_cdf_comp, while field_ids contains the list of local field IDs
-returned by yac_cdef_field.
-
 Upon return from yac_csearch YAC can provide a communicator which encompasses
 the root processes of of a pair of components ( see \ref yac_cget_pair_rootcomm ).
-
 
 
 \section CExchange Data Exchange
