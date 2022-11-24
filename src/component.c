@@ -119,9 +119,9 @@ struct yac_component_config * yac_component_config_new(
     for (size_t i = 0; i < num_names; ++i){
       // check if the name is valid (abort otherwise) and check if the component is already in the couple_config (return 0 or 1)
       if(!yac_couple_config_component_name_is_valid(couple_config, names[i])){
-	broadcasting_rank = me;
-	name = names[i];
-	break;
+        broadcasting_rank = me;
+        name = names[i];
+        break;
       }
     }
     // determine the rank with the smallest number that has a new component
@@ -131,7 +131,7 @@ struct yac_component_config * yac_component_config_new(
     // broadcast the name of the new component and add it to the couple_config
     char name_buffer[YAC_MAX_CHARLEN];
     if (broadcasting_rank == me)
-      strncpy(name_buffer, name, YAC_MAX_CHARLEN);
+      strncpy(name_buffer, name, YAC_MAX_CHARLEN-1);
     yac_mpi_call(MPI_Bcast(name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, broadcasting_rank, comm), comm);
     // determine a free id for the component
     int id = yac_couple_config_get_free_component_id(couple_config);
