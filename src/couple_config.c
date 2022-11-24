@@ -3169,7 +3169,7 @@ void yac_interp_stack_config_add_user_callback(
     entry->user_callback.func_compute_weights_key, func_compute_weights_key);
 }
 
-void yac_couple_config_def_coupling(
+void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,

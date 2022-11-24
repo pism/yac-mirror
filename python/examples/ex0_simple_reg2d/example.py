@@ -82,9 +82,9 @@ yac.sync_defs()
 nnn = InterpolationStack()
 nnn.add_nnn(Reduction.ACCUMULATE, 1, 1.)
 print("synced")
-yac.def_coupling("C0", "grid0", "example_field",
-                 "C1", "grid1", "example_field",
-                 "1", 0, nnn)
+yac.def_couple("C0", "grid0", "example_field",
+               "C1", "grid1", "example_field",
+               "1", 0, nnn)
 del nnn
 yac.search()
 

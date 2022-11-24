@@ -405,7 +405,7 @@ int yac_interp_stack_config_compare(void const * a, void const * b);
 struct interp_method ** yac_interp_stack_config_generate(
   struct yac_interp_stack_config interp_stack);
 
-void yac_couple_config_def_coupling(
+void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,

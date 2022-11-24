@@ -115,7 +115,7 @@ cdef extern from "yac_interface.h":
                         const char* timestep,
                         int * field_id )
   void yac_csync_defs_instance ( int yac_instance_id )
-  void yac_cdef_coupling_instance( int instance_id,
+  void yac_cdef_couple_instance( int instance_id,
                                    const char * src_comp, const char * src_grid,
                                    const char * src_field, const char * tgt_comp,
                                    const char * tgt_grid, const char * tgt_field,
@@ -248,7 +248,7 @@ class YAC:
     def sync_defs(self):
         yac_csync_defs_instance(self.instance_id)
 
-    def def_coupling(self,
+    def def_couple(self,
                      src_comp : str, src_grid : str, src_field,
                      tgt_comp : str, tgt_grid : str, tgt_field,
                      coupling_timestep : str, time_reduction,
@@ -260,7 +260,7 @@ class YAC:
         else:
             weight_file_bytes = weight_file.encode()
             weight_file_ptr = weight_file_bytes
-        yac_cdef_coupling_instance(self.instance_id,
+        yac_cdef_couple_instance(self.instance_id,
                                    src_comp.encode(), src_grid.encode(), src_field.encode(),
                                    tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
                                    coupling_timestep.encode(), time_reduction,

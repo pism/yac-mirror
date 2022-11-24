@@ -129,13 +129,13 @@ int main () {
     yac_add_interp_stack_config_nnn(interp_stack_config_id,
 		YAC_NNN_AVG, 1,1.);
     if(global_size > 1){
-      yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
+      yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
         "ICON-ocean", "ICON-ocean", "t", // target (comp, grid, field)
         "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 0, 0, NULL, 1);
-      yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t2", // source (comp, grid, field)
+      yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t2", // source (comp, grid, field)
         "ICON-ocean", "ICON-ocean", "t2", // target (comp, grid, field)
         "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
-      yac_cdef_coupling("ICON-ocean", "ICON-ocean", "s", // source (comp, grid, field)
+      yac_cdef_couple("ICON-ocean", "ICON-ocean", "s", // source (comp, grid, field)
         "ICON-atmosphere", "ICON-atmosphere", "s", // target (comp, grid, field)
         "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
       yac_free_interp_stack_config(interp_stack_config_id);
@@ -145,11 +145,11 @@ int main () {
     yac_get_interp_stack_config(&interp_stack_config_id);
     yac_add_interp_stack_config_nnn(interp_stack_config_id,
 		YAC_NNN_AVG, 1,1.);
-    yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
+    yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
       "VIZ", "VIZ", "t", // target (comp, grid, field)
       "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
-    if(global_size > 3) // add coupling for two other components
-      yac_cdef_coupling("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
+    if(global_size > 3) // add couple for two other components
+      yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
         "OUTPUT", "OUTPUT", "t", // target (comp, grid, field)
         "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
     yac_free_interp_stack_config(interp_stack_config_id);

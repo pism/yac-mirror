@@ -809,7 +809,7 @@ void yac_cupdate(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
-void yac_cdef_coupling_instance(
+void yac_cdef_couple_instance(
   int instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
@@ -817,7 +817,7 @@ void yac_cdef_coupling_instance(
     int src_lag, int tgt_lag,
     char const * weight_file, int mapping_side);
 
-void yac_cdef_coupling(
+void yac_cdef_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
     char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
