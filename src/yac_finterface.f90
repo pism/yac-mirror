@@ -3573,6 +3573,169 @@ end subroutine yac_fupdate
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
+  tgt_comp_name, tgt_grid_name, tgt_field_name, &
+  coupling_timestep, time_reduction, interp_stack_config_id, &
+  src_lag, tgt_lag, weight_file, mapping_side )
+
+  use mo_yac_finterface, dummy => yac_fdef_couple
+  use, intrinsic :: iso_c_binding, only: c_null_char
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_couple( src_comp_name, src_grid_name, src_field_name, &
+       tgt_comp_name, tgt_grid_name, tgt_field_name, &
+       coupling_timestep, time_reduction, interp_stack_config_id, &
+       src_lag, tgt_lag, weight_file, mapping_side ) &
+       bind ( c, name='yac_cdef_couple' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: src_comp_name
+       character ( kind=c_char ), dimension(*) :: src_grid_name
+       character ( kind=c_char ), dimension(*) :: src_field_name
+       character ( kind=c_char ), dimension(*) :: tgt_comp_name
+       character ( kind=c_char ), dimension(*) :: tgt_grid_name
+       character ( kind=c_char ), dimension(*) :: tgt_field_name
+       character ( kind=c_char ), dimension(*) :: coupling_timestep
+       integer ( kind=c_int ), value           :: time_reduction
+       integer ( kind=c_int ), value           :: interp_stack_config_id
+       integer ( kind=c_int ), value           :: src_lag
+       integer ( kind=c_int ), value           :: tgt_lag
+       character ( kind=c_char ), dimension(*) :: weight_file
+       integer ( kind=c_int ), value           :: mapping_side
+     end subroutine yac_cdef_couple
+
+  end interface
+
+  character ( len=* ), intent(in) :: src_comp_name
+  character ( len=* ), intent(in) :: src_grid_name
+  character ( len=* ), intent(in) :: src_field_name
+  character ( len=* ), intent(in) :: tgt_comp_name
+  character ( len=* ), intent(in) :: tgt_grid_name
+  character ( len=* ), intent(in) :: tgt_field_name
+  character ( len=* ), intent(in) :: coupling_timestep
+  integer, intent(in)             :: time_reduction
+  integer, intent(in)             :: interp_stack_config_id
+  integer, optional, value        :: src_lag
+  integer, optional, value        :: tgt_lag
+  character ( len=* ), intent(in), optional :: weight_file
+  integer, optional, value      :: mapping_side
+
+  character ( kind=c_char ) :: c_weight_file
+
+  call yac_check_strlength ( src_comp_name )
+  call yac_check_strlength ( src_grid_name )
+  call yac_check_strlength ( src_field_name )
+  call yac_check_strlength ( tgt_comp_name )
+  call yac_check_strlength ( tgt_grid_name )
+  call yac_check_strlength ( tgt_field_name )
+  call yac_check_strlength ( coupling_timestep )
+  if (.not. present(src_lag) ) src_lag = 0
+  if (.not. present(tgt_lag) ) tgt_lag = 0
+  if (present(weight_file)) THEN
+     call yac_check_strlength ( weight_file )
+     c_weight_file = weight_file
+  else
+     c_weight_file = c_null_char
+  end if
+  
+  if (.not. present(mapping_side) ) mapping_side = 1
+
+  call yac_cdef_couple( src_comp_name, src_grid_name, src_field_name, &
+       tgt_comp_name, tgt_grid_name, tgt_field_name, &
+       coupling_timestep, time_reduction, interp_stack_config_id, &
+       src_lag, tgt_lag, c_weight_file, mapping_side )
+
+end subroutine yac_fdef_couple
+
+subroutine yac_fdef_couple_instance( instance_id, &
+     src_comp_name, src_grid_name, src_field_name, &
+     tgt_comp_name, tgt_grid_name, tgt_field_name, &
+     coupling_timestep, time_reduction, interp_stack_config_id, &
+     src_lag, tgt_lag, weight_file, mapping_side )
+
+  use mo_yac_finterface, dummy => yac_fdef_couple_instance
+  use, intrinsic :: iso_c_binding, only: c_null_char
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_couple_instance( instance_id, &
+          src_comp_name, src_grid_name, src_field_name, &
+          tgt_comp_name, tgt_grid_name, tgt_field_name, &
+          coupling_timestep, time_reduction, interp_stack_config_id, &
+          src_lag, tgt_lag, weight_file, mapping_side ) &
+          bind ( c, name='yac_cdef_couple_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value           :: instance_id
+       character ( kind=c_char ), dimension(*) :: src_comp_name
+       character ( kind=c_char ), dimension(*) :: src_grid_name
+       character ( kind=c_char ), dimension(*) :: src_field_name
+       character ( kind=c_char ), dimension(*) :: tgt_comp_name
+       character ( kind=c_char ), dimension(*) :: tgt_grid_name
+       character ( kind=c_char ), dimension(*) :: tgt_field_name
+       character ( kind=c_char ), dimension(*) :: coupling_timestep
+       integer ( kind=c_int ), value           :: time_reduction
+       integer ( kind=c_int ), value           :: interp_stack_config_id
+       integer ( kind=c_int ), value           :: src_lag
+       integer ( kind=c_int ), value           :: tgt_lag
+       character ( kind=c_char ), dimension(*) :: weight_file
+       integer ( kind=c_int ), value           :: mapping_side
+     end subroutine yac_cdef_couple_instance
+     
+  end interface
+
+  integer, intent(in)             :: instance_id
+  character ( len=* ), intent(in) :: src_comp_name
+  character ( len=* ), intent(in) :: src_grid_name
+  character ( len=* ), intent(in) :: src_field_name
+  character ( len=* ), intent(in) :: tgt_comp_name
+  character ( len=* ), intent(in) :: tgt_grid_name
+  character ( len=* ), intent(in) :: tgt_field_name
+  character ( len=* ), intent(in) :: coupling_timestep
+  integer, intent(in)             :: time_reduction
+  integer, intent(in)             :: interp_stack_config_id
+  integer, optional, value        :: src_lag
+  integer, optional, value        :: tgt_lag
+  character ( len=* ), intent(in), optional :: weight_file
+  integer, optional, value      :: mapping_side
+
+  character ( kind=c_char ) :: c_weight_file
+
+  call yac_check_strlength ( src_comp_name )
+  call yac_check_strlength ( src_grid_name )
+  call yac_check_strlength ( src_field_name )
+  call yac_check_strlength ( tgt_comp_name )
+  call yac_check_strlength ( tgt_grid_name )
+  call yac_check_strlength ( tgt_field_name )
+  call yac_check_strlength ( coupling_timestep )
+  if (.not. present(src_lag) ) src_lag = 0
+  if (.not. present(tgt_lag) ) tgt_lag = 0
+  if (present(weight_file)) THEN
+     call yac_check_strlength ( weight_file )
+     c_weight_file = weight_file
+  else
+     c_weight_file = c_null_char
+  end if
+  
+  if (.not. present(mapping_side) ) mapping_side = 1
+
+  call yac_cdef_couple_instance( instance_id, &
+       src_comp_name, src_grid_name, src_field_name, &
+       tgt_comp_name, tgt_grid_name, tgt_field_name, &
+       coupling_timestep, time_reduction, interp_stack_config_id, &
+       src_lag, tgt_lag, c_weight_file, mapping_side )
+
+end subroutine yac_fdef_couple_instance
+
+! ---------------------------------------------------------------------
+
 subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    use mo_yac_finterface, dummy => yac_fget_field_name_from_id

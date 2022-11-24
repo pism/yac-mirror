@@ -1653,7 +1653,61 @@ module mo_yac_finterface
 
     end subroutine yac_fupdate
 
-  end interface
+ end interface
+
+! ---------------------------------------------------------------------
+
+ !----------------------------------------------------------------------
+ !>
+ !!   Fortran interface for definig a couple
+ !!
+ !----------------------------------------------------------------------
+ 
+ interface yac_fdef_couple
+
+    subroutine yac_fdef_couple ( src_comp_name, src_grid_name, src_field_name, &
+       tgt_comp_name, tgt_grid_name, tgt_field_name, &
+       coupling_timestep, time_reduction, interp_stack_config_id, &
+       src_lag, tgt_lag, weight_file, mapping_side )
+
+      character ( len=* ), intent(in) :: src_comp_name
+      character ( len=* ), intent(in) :: src_grid_name
+      character ( len=* ), intent(in) :: src_field_name
+      character ( len=* ), intent(in) :: tgt_comp_name
+      character ( len=* ), intent(in) :: tgt_grid_name
+      character ( len=* ), intent(in) :: tgt_field_name
+      character ( len=* ), intent(in) :: coupling_timestep
+      integer, intent(in)             :: time_reduction
+      integer, intent(in)             :: interp_stack_config_id
+      integer, optional, value        :: src_lag
+      integer, optional, value        :: tgt_lag
+      character ( len=* ), intent(in), optional :: weight_file
+      integer, optional, value      :: mapping_side
+    end subroutine yac_fdef_couple
+
+    subroutine yac_fdef_couple_instance ( instance_id, &
+         src_comp_name, src_grid_name, src_field_name, &
+         tgt_comp_name, tgt_grid_name, tgt_field_name, &
+         coupling_timestep, time_reduction, interp_stack_config_id, &
+         src_lag, tgt_lag, weight_file, mapping_side )
+
+      integer, intent(in)             :: instance_id
+      character ( len=* ), intent(in) :: src_comp_name
+      character ( len=* ), intent(in) :: src_grid_name
+      character ( len=* ), intent(in) :: src_field_name
+      character ( len=* ), intent(in) :: tgt_comp_name
+      character ( len=* ), intent(in) :: tgt_grid_name
+      character ( len=* ), intent(in) :: tgt_field_name
+      character ( len=* ), intent(in) :: coupling_timestep
+      integer, intent(in)             :: time_reduction
+      integer, intent(in)             :: interp_stack_config_id
+      integer, optional, value        :: src_lag
+      integer, optional, value        :: tgt_lag
+      character ( len=* ), intent(in), optional :: weight_file
+      integer, optional, value      :: mapping_side
+    end subroutine yac_fdef_couple_instance
+
+ end interface yac_fdef_couple
 
 ! ---------------------------------------------------------------------
 
