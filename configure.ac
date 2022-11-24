@@ -494,6 +494,23 @@ application. This is valid for versions from 2.9.11 through 2.9.14
   [AC_MSG_FAILURE([libxml/xmlversion.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
+dnl Checks for YAML library.
+
+ACX_LANG_PACKAGE_INIT([yaml], [-I], [-L])
+
+yac_save_CFLAGS=$CFLAGS
+YAML_CFLAGS=${YAML_CFLAGS-$acx_c_yaml_inc_search_args}
+CFLAGS="$YAML_CFLAGS $CFLAGS"
+AC_CHECK_HEADER([yaml.h],
+  [ACX_LANG_LIB_SEARCH([YAML_CLIBS], [yaml_parser_initialize],
+     [ASX_PREPEND_LDFLAGS([$acx_c_yaml_lib_search_args], [-lyaml])],
+     [YAML_CLIBS=$acx_cv_c_lib_func_yaml_parser_initialize
+      AS_IF([test -n "$YAML_CLIBS"],
+        [YAC_PKGCONF_CLIBS="$YAML_CLIBS $YAC_PKGCONF_CLIBS"])],
+     [AC_MSG_FAILURE([cannot link to libyaml library])])],
+  [AC_MSG_FAILURE([yaml.h not found])], [//])
+CFLAGS=$yac_save_CFLAGS
+
 dnl Checks for mtime library.
 
 ACX_LANG_PACKAGE_INIT([mtime], [-I], [-L])

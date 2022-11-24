@@ -171,6 +171,7 @@ AM_CFLAGS = \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \
         $(XML2_CFLAGS) \
+        $(YAML_CFLAGS) \
         $(MTIME_CFLAGS) \
         $(LAPACK_CFLAGS)
 
