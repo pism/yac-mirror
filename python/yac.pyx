@@ -78,6 +78,21 @@ cdef extern from "yac_interface.h":
   cdef const int _YAC_TIME_UNIT_YEAR "YAC_TIME_UNIT_YEAR"
   cdef const int _YAC_TIME_UNIT_ISO_FORMAT "YAC_TIME_UNIT_ISO_FORMAT"
 
+  cdef const int _YAC_AVG "YAC_AVG"
+  cdef const int _YAC_DIST "YAC_DIST"
+  cdef const int _YAC_BARY "YAC_BARY"
+
+  cdef const int _YAC_NNN_AVG "YAC_NNN_AVG"
+  cdef const int _YAC_NNN_DIST "YAC_NNN_DIST"
+  cdef const int _YAC_NNN_GAUSS "YAC_NNN_GAUSS"
+  cdef const int _YAC_NNN_RBF "YAC_NNN_RBF"
+
+  cdef const int _YAC_CONSERV_DESTAREA "YAC_CONSERV_DESTAREA"
+  cdef const int _YAC_CONSERV_FRACAREA "YAC_CONSERV_FRACAREA"
+
+  cdef const int _YAC_SPMAP_AVG "YAC_SPMAP_AVG"
+  cdef const int _YAC_SPMAP_DIST "YAC_SPMAP_DIST"
+
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
@@ -233,6 +248,34 @@ class TimeUnit(Enum):
     MONTH = _YAC_TIME_UNIT_MONTH
     YEAR = _YAC_TIME_UNIT_YEAR
     ISO_FORMAT = _YAC_TIME_UNIT_ISO_FORMAT
+
+class AverageReductionType(Enum):
+    """
+    Reduction type for average interpolation
+    """
+    AVG = _YAC_AVG
+    DIST = _YAC_DIST
+    BARY = _YAC_BARY
+
+class NNNReductionType(Enum):
+    """
+    Reduction type for nnn interpolation
+    """
+    AVG = _YAC_NNN_AVG
+    DIST = _YAC_NNN_DIST
+    GAUSS = _YAC_NNN_GAUSS
+    RBF = _YAC_NNN_RBF
+
+class ConservNormalizationType(Enum):
+    """
+    Normalization type for conservative interpolation
+    """
+    DESTAREA = _YAC_CONSERV_DESTAREA
+    FRACAREA = _YAC_CONSERV_FRACAREA
+
+class SPMAPWeightType(Enum):
+    AVG = _YAC_SPMAP_AVG
+    DIST = _YAC_SPMAP_DIST
 
 class YAC:
     """
@@ -592,25 +635,28 @@ class InterpolationStack:
         yac_get_interp_stack_config(&interp_stack_config_id)
         self.interp_stack_id = interp_stack_config_id
 
-    def add_average(self, reduction_type : Reduction, partial_coverage):
+    def add_average(self, reduction_type : AverageReductionType, partial_coverage):
         yac_add_interp_stack_config_average(self.interp_stack_id,
-                                            reduction_type.value, partial_coverage)
+                                            AverageReductionType(reduction_type).value,
+                                            partial_coverage)
 
-    def add_nnn(self, reduction_type : Reduction, n : int, scale : double):
+    def add_nnn(self, reduction_type : NNNReductionType, n : int, scale : double):
         yac_add_interp_stack_config_nnn(self.interp_stack_id,
-                                        reduction_type.value, n, scale)
+                                        NNNReductionType(reduction_type).value,
+                                        n, scale)
 
     def add_conservative(self, order : int, enforced_conserv : int,
-                         partial_coverage : int, normalisation : int):
+                         partial_coverage : int, normalisation : ConservNormalizationType):
         yac_add_interp_stack_config_conservative(self.interp_stack_id,
                                                  order, enforced_conserv,
-                                                 partial_coverage, normalisation)
+                                                 partial_coverage,
+                                                 ConservNormalizationType(normalisation).value)
 
     def add_spmap(self, spread_distance : double, max_search_distance : double,
-                  weight_type : int):
+                  weight_type : SPMAPWeightType):
         yac_add_interp_stack_config_spmap(self.interp_stack_id,
                                           spread_distance, max_search_distance,
-                                          weight_type)
+                                          SPMAPWeightType(weight_type).value)
 
     def add_hcsbb(self):
         yac_add_interp_stack_config_hcsbb(self.interp_stack_id)
