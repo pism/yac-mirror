@@ -57,11 +57,17 @@ cdef extern from "yac_interface.h":
   cdef const int _CELL "YAC_LOCATION_CELL"
   cdef const int _CORNER "YAC_LOCATION_CORNER"
   cdef const int _EDGE "YAC_LOCATION_EDGE"
+
   cdef const int _REDUCTION_INSTANT "YAC_REDUCTION_INSTANT";
   cdef const int _REDUCTION_ACCUMULATE "YAC_REDUCTION_ACCUMULATE";
   cdef const int _REDUCTION_TIME_AVERAGE "YAC_REDUCTION_TIME_AVERAGE";
   cdef const int _REDUCTION_TIME_MINIMUM "YAC_REDUCTION_TIME_MINIMUM";
   cdef const int _REDUCTION_TIME_MAXIMUM "YAC_REDUCTION_TIME_MAXIMUM";
+
+  cdef const int _YAC_CALENDAR_NOT_SET "YAC_CALENDAR_NOT_SET";
+  cdef const int _YAC_PROLEPTIC_GREGORIAN "YAC_PROLEPTIC_GREGORIAN";
+  cdef const int _YAC_YEAR_OF_365_DAYS "YAC_YEAR_OF_365_DAYS"
+  cdef const int _YAC_YEAR_OF_360_DAYS "YAC_YEAR_OF_365_DAYS"
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
@@ -74,6 +80,8 @@ cdef extern from "yac_interface.h":
   void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
                                 const char * comp_name1,
                                 const char * comp_name2 )
+  void yac_cdef_calendar_instance ( int yac_instance_id,
+                                    int calendar )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
   char * yac_cget_start_datetime_instance ( int yac_instance_id )
   char * yac_cget_end_datetime_instance ( int yac_instance_id )
@@ -191,6 +199,17 @@ class Reduction(Enum):
     TIME_MINIMUM = _REDUCTION_TIME_MINIMUM
     TIME_MAXIMUM = _REDUCTION_TIME_MAXIMUM
 
+class Calendar(Enum):
+    """
+    Calendar type for use in def_calendar
+    """
+    CALENDAR_NOT_SET = _YAC_CALENDAR_NOT_SET
+    PROLEPTIC_GREGORIAN = _YAC_PROLEPTIC_GREGORIAN
+    YEAR_OF_365_DAYS = _YAC_YEAR_OF_365_DAYS
+    YEAR_OF_360_DAYS = _YAC_YEAR_OF_360_DAYS
+
+
+
 class YAC:
     """
     Initializies a YAC instance and provides further functionality
@@ -228,6 +247,12 @@ class YAC:
         yac_cdef_datetime_instance ( self.instance_id,
                                      start_datetime.encode(),
                                      end_datetime.encode() )
+
+    def def_calendar(self, calendar):
+        """
+        see @ref yac_cdef_calendar
+        """
+        yac_cdef_calendar_instance(self.instance_id, calendar)
 
     @property
     def start_datetime(self):
