@@ -28,7 +28,8 @@ test_PROGRAMS_ =                                    \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
-        test_vtk_output.x
+        test_vtk_output.x                           \
+        test_dynamic_config.x
 
 xfail_test_PROGRAMS_ =
 
@@ -94,7 +95,8 @@ test_SCRIPTS_ =                                        \
         test_restart.sh                                \
         test_restart2.sh                               \
         test_version.sh                                \
-        test_weights2vtk.sh
+        test_weights2vtk.sh                            \
+        test_dynamic_config.sh
 
 xfail_test_SCRIPTS_ =                                  \
         test_mpi_error.sh
@@ -552,6 +554,9 @@ test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
 
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.f90
+
+test_dynamic_config_x_LDADD = $(FCLDADD)
+test_dynamic_config_x_SOURCES = test_dynamic_config.f90
 
 AUTOMAKE_OPTIONS = color-tests
 
