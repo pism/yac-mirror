@@ -126,6 +126,22 @@ void yac_instance_def_datetime(
   const char * end_datetime );
 
 /**
+ * Definition of the timestep unit
+ * @param[in] instance       yac instance
+ * @param[in] timestep_unit  the timestep unit @see C_MILLISECONDS etc.
+ */
+void yac_instance_def_timestep_unit(struct yac_instance * instance,
+  enum yac_time_unit_type timestep_unit);
+
+/**
+ * Definition of the calendar
+ * @param[in] instance       yac instance
+ * @param[in] calendar       the calendar @see YAC_PROLEPTIC_GREGORIAN etc.
+ */
+void yac_instance_def_calendar(struct yac_instance * instance,
+  calendarType calendar);
+
+/**
  * query routine for the start datetime of the job
  * @param[in] instance yac instance
  * @return start datetime

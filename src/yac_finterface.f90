@@ -642,6 +642,111 @@ subroutine yac_fdef_datetime_instance ( &
 
 end subroutine yac_fdef_datetime_instance
 
+subroutine yac_fdef_timestep_unit ( timestep_unit )
+
+  use mo_yac_finterface, dummy => yac_fdef_timestep_unit
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_timestep_unit ( timestep_unit ) &
+    &      bind ( c, name='yac_cdef_timestep_unit' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int), value :: timestep_unit
+
+     end subroutine yac_cdef_timestep_unit
+
+  end interface
+
+  integer, intent(in) :: timestep_unit
+
+  call yac_cdef_timestep_unit ( timestep_unit )
+
+end subroutine yac_fdef_timestep_unit
+
+subroutine yac_fdef_calendar ( calendar )
+
+  use mo_yac_finterface, dummy => yac_fdef_calendar
+
+  implicit none
+
+  interface
+
+      subroutine yac_cdef_calendar ( calendar ) &
+        bind ( c, name='yac_cdef_calendar' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int ), value :: calendar
+
+      end subroutine yac_cdef_calendar
+
+   end interface
+
+  integer, intent(in)          :: calendar
+
+  call yac_cdef_calendar ( calendar )
+
+end subroutine yac_fdef_calendar
+
+subroutine yac_fdef_calendar_instance ( instance_id, calendar )
+
+  use mo_yac_finterface, dummy => yac_fdef_calendar_instance
+
+  implicit none
+
+  interface
+
+      subroutine yac_cdef_calendar_instance ( instance_id, calendar ) &
+        bind ( c, name='yac_cdef_calendar_instance' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int ), value :: instance_id
+        integer ( kind=c_int ), value :: calendar
+
+      end subroutine yac_cdef_calendar_instance
+
+   end interface
+
+   integer, intent(in)          :: instance_id
+  integer, intent(in)          :: calendar
+
+  call yac_cdef_calendar_instance ( instance_id, calendar )
+
+end subroutine yac_fdef_calendar_instance
+
+subroutine yac_fdef_timestep_unit_instance ( &
+  yac_instance_id, timestep_unit )
+
+  use mo_yac_finterface, dummy => yac_fdef_timestep_unit_instance
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_timestep_unit_instance ( yac_instance_id, &
+                                                  timestep_unit)   &
+       bind ( c, name='yac_cdef_timestep_unit_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer (kind=c_int), value            :: yac_instance_id
+       integer (kind=c_int), value            :: timestep_unit
+
+     end subroutine yac_cdef_timestep_unit_instance
+
+  end interface
+
+  integer, intent(in)                    :: yac_instance_id !< [IN] YAC instance identifier
+  integer, intent(in)                    :: timestep_unit
+
+  call yac_cdef_timestep_unit_instance ( yac_instance_id, &
+                                    timestep_unit)
+end subroutine yac_fdef_timestep_unit_instance
+
+
 ! ------------------------ get_groupcomm -------------------------------
 
 subroutine yac_fget_groupcomm ( group_communicator )

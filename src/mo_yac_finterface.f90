@@ -418,6 +418,44 @@ module mo_yac_finterface
 
   end interface yac_fdef_datetime
 
+  interface yac_fdef_calendar
+
+     subroutine yac_fdef_calendar( calendar )
+       integer, intent(in)     :: calendar
+     end subroutine yac_fdef_calendar
+
+     subroutine yac_fdef_calendar_instance( instance_id, calendar )
+       integer, intent(in)     :: instance_id
+       integer, intent(in)     :: calendar
+     end subroutine yac_fdef_calendar_instance
+
+  end interface yac_fdef_calendar
+
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of start- and end datetime
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fdef_timestep_unit
+
+     subroutine yac_fdef_timestep_unit ( timestep_unit )
+
+       integer, intent(in) :: timestep_unit
+
+     end subroutine yac_fdef_timestep_unit
+
+     subroutine yac_fdef_timestep_unit_instance ( yac_instance_id, &
+                                                  timestep_unit )
+
+       integer, intent(in)                    :: yac_instance_id !< [IN] YAC instance identifier
+       integer, intent(in) :: timestep_unit
+
+     end subroutine yac_fdef_timestep_unit_instance
+
+  end interface yac_fdef_timestep_unit
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting the start- and end datetime

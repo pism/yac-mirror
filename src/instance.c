@@ -1132,12 +1132,23 @@ void yac_instance_def_datetime(
     instance->couple_config, start_datetime, end_datetime);
 }
 
+void yac_instance_def_timestep_unit(
+  struct yac_instance * instance,
+  enum yac_time_unit_type timestep_unit){
+  yac_couple_config_set_timestep_unit(instance->couple_config, timestep_unit);
+}
+
 char * yac_instance_get_start_datetime(struct yac_instance * instance) {
   return (char*)yac_couple_config_get_start_datetime(instance->couple_config);
 }
 
 char * yac_instance_get_end_datetime(struct yac_instance * instance) {
   return (char*)yac_couple_config_get_end_datetime(instance->couple_config);
+}
+
+void yac_instance_def_calendar(struct yac_instance * instance,
+  calendarType calendar){
+  yac_couple_config_set_calendar(instance->couple_config, calendar);
 }
 
 void yac_instance_def_components(

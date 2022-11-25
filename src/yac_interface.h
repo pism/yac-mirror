@@ -397,6 +397,38 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
                                        const char * start_datetime,
                                        const char * end_datetime );
 
+/** Defines the timestep unit of the default instance
+
+    @param[in] timestep unit The unit @see C_MILLISECOND etc.
+*/
+
+     void yac_cdef_timestep_unit ( int timestep_unit );
+
+/** Defines the timestep unit
+
+    @param[in] yac_instance_id id of the YAC instance
+    @param[in] timestep unit The unit @see C_MILLISECOND etc.
+*/
+
+    void yac_cdef_timestep_unit_instance ( int yac_instance_id,
+                                           int timestep_unit );
+
+/** Defines the calendar of the default instance
+
+    @param[in] calendar The calendar @see YAC_PROLEPTIC_GREGORIAN etc.
+*/
+
+     void yac_cdef_calendar ( int calendar );
+
+/** Defines the calendar
+
+    @param[in] yac_instance_id id of the YAC instance
+    @param[in] calendar The calendar @see YAC_PROLEPTIC_GREGORIAN etc.
+*/
+
+    void yac_cdef_calendar_instance ( int yac_instance_id,
+                                      int calendar );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Providing a group communicator for the default YAC instance

@@ -623,6 +623,36 @@ void yac_cdef_datetime ( const char * start_datetime,
     default_instance_id, start_datetime, end_datetime);
 }
 
+void yac_cdef_timestep_unit_instance (
+  int yac_instance_id, int timestep_unit) {
+
+  yac_instance_def_timestep_unit(
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
+      timestep_unit);
+}
+
+void yac_cdef_timestep_unit ( int timestep_unit ) {
+
+  check_default_instance_id("yac_cdef_timestep_unit");
+  yac_cdef_timestep_unit_instance(
+    default_instance_id, timestep_unit);
+}
+
+void yac_cdef_calendar_instance (
+  int yac_instance_id, int calendar) {
+
+  yac_instance_def_calendar(
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
+      calendar);
+}
+
+void yac_cdef_calendar ( int calendar ) {
+
+  check_default_instance_id("yac_cdef_calendar");
+  yac_cdef_calendar_instance(
+    default_instance_id, calendar);
+}
+
 /* ---------------------------------------------------------------------- */
 
 char * yac_cget_start_datetime_instance(int yac_instance_id) {

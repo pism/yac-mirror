@@ -3323,7 +3323,7 @@ static void couple_config_sync_time(
     MPI_Unpack(
       buffer, bufsize, &position, &calendar, 1,
         MPI_INT, comm), comm);
-  YAC_ASSERT(calendar == CALENDAR_NOT_SET ||
+  YAC_ASSERT(couple_config->calendar == CALENDAR_NOT_SET ||
     calendar == couple_config->calendar,
     "Calendar not consistently defined");
   couple_config->calendar = calendar;
