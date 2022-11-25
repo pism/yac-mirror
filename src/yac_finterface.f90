@@ -3676,15 +3676,12 @@ subroutine yac_fupdate ( field_id )
 
 end subroutine yac_fupdate
 
-! ---------------------------------------------------------------------
-
 subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   tgt_comp_name, tgt_grid_name, tgt_field_name, &
   coupling_timestep, time_reduction, interp_stack_config_id, &
   src_lag, tgt_lag, weight_file, mapping_side )
 
   use mo_yac_finterface, dummy => yac_fdef_couple
-  use, intrinsic :: iso_c_binding, only: c_null_char
 
   implicit none
 
@@ -3729,7 +3726,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   character ( len=* ), intent(in), optional :: weight_file
   integer, optional, value      :: mapping_side
 
-  character ( kind=c_char ) :: c_weight_file
+  character ( kind=c_char ), POINTER :: c_weight_file
 
   call yac_check_strlength ( src_comp_name )
   call yac_check_strlength ( src_grid_name )
@@ -3744,7 +3741,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
      call yac_check_strlength ( weight_file )
      c_weight_file = weight_file
   else
-     c_weight_file = c_null_char
+     c_weight_file => NULL()
   end if
   
   if (.not. present(mapping_side) ) mapping_side = 1
@@ -3763,7 +3760,6 @@ subroutine yac_fdef_couple_instance( instance_id, &
      src_lag, tgt_lag, weight_file, mapping_side )
 
   use mo_yac_finterface, dummy => yac_fdef_couple_instance
-  use, intrinsic :: iso_c_binding, only: c_null_char
 
   implicit none
 
@@ -3811,7 +3807,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
   character ( len=* ), intent(in), optional :: weight_file
   integer, optional, value      :: mapping_side
 
-  character ( kind=c_char ) :: c_weight_file
+  character ( kind=c_char ), POINTER :: c_weight_file
 
   call yac_check_strlength ( src_comp_name )
   call yac_check_strlength ( src_grid_name )
@@ -3826,7 +3822,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
      call yac_check_strlength ( weight_file )
      c_weight_file = weight_file
   else
-     c_weight_file = c_null_char
+     c_weight_file => NULL()
   end if
   
   if (.not. present(mapping_side) ) mapping_side = 1
