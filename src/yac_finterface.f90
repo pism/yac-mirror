@@ -4885,3 +4885,277 @@ function yac_fget_transient_name ( transient_id ) result (transient_name)
 
 end function yac_fget_transient_name
 
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_interp_stack_config ( interp_stack_config_id )
+
+  use mo_yac_finterface, dummy => yac_fget_interp_stack_config
+
+  implicit none
+
+  interface
+
+      subroutine yac_get_interp_stack_config ( interp_stack_config_id ) &
+        bind ( c, name='yac_get_interp_stack_config' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int ) :: interp_stack_config_id
+
+      end subroutine yac_get_interp_stack_config
+
+   end interface
+
+  integer, intent(out)          :: interp_stack_config_id
+
+  call yac_get_interp_stack_config ( interp_stack_config_id )
+
+end subroutine yac_fget_interp_stack_config
+
+subroutine yac_fadd_interp_stack_config_average ( interp_stack_config_id, &
+     reduction_type, partial_coverage)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_average
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_average ( interp_stack_config_id, &
+          reduction_type, partial_coverage ) &
+        bind ( c, name='yac_add_interp_stack_config_average' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int ), value :: interp_stack_config_id
+        integer ( kind=c_int ), value :: reduction_type
+        integer ( kind=c_int ), value :: partial_coverage
+
+      end subroutine yac_add_interp_stack_config_average
+
+   end interface
+
+   integer, intent(in)          :: interp_stack_config_id
+   integer, intent(in)          :: reduction_type
+   integer, intent(in)          :: partial_coverage
+
+  call yac_add_interp_stack_config_average ( interp_stack_config_id, &
+       reduction_type, partial_coverage )
+
+end subroutine yac_fadd_interp_stack_config_average
+
+subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
+     type, n, scale)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_nnn
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_nnn(interp_stack_config_id, &
+          type, n, scale) &
+        bind ( c, name='yac_add_interp_stack_config_nnn' )
+        use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+        integer ( kind=c_int ), value :: interp_stack_config_id
+        integer ( kind=c_int ), value :: type
+        integer ( kind=c_int ), value :: n
+        real ( kind=c_double ), value :: scale
+
+      end subroutine yac_add_interp_stack_config_nnn
+
+   end interface
+
+   integer, intent(in)     :: interp_stack_config_id
+   integer, intent(in)     :: type
+   integer, intent(in)     :: n
+   double precision, intent(in)        :: scale
+
+  call yac_add_interp_stack_config_nnn(interp_stack_config_id, &
+       type, n, scale)
+
+end subroutine yac_fadd_interp_stack_config_nnn
+
+subroutine yac_fadd_interp_stack_config_conservative(interp_stack_config_id, &
+     order, enforced_conserv, partial_coverage, normalization)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_conservative
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_conservative(interp_stack_config_id, &
+         order, enforced_conserv, partial_coverage, normalization) &
+        bind ( c, name='yac_add_interp_stack_config_conservative' )
+        use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+        integer ( kind=c_int ), value :: interp_stack_config_id
+        integer ( kind=c_int ), value :: order
+        integer ( kind=c_int ), value :: enforced_conserv
+        integer ( kind=c_int ), value :: partial_coverage
+        integer ( kind=c_int ), value :: normalization
+
+      end subroutine yac_add_interp_stack_config_conservative
+
+   end interface
+
+   integer, intent(in)     :: interp_stack_config_id
+   integer, intent(in)     :: order
+   integer, intent(in)     :: enforced_conserv
+   integer, intent(in)     :: partial_coverage
+   integer, intent(in)     :: normalization
+
+  call yac_add_interp_stack_config_conservative(interp_stack_config_id, &
+         order, enforced_conserv, partial_coverage, normalization)
+
+end subroutine yac_fadd_interp_stack_config_conservative
+
+subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
+     spread_distance, max_search_distance, weight_type)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_spmap
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_spmap(interp_stack_config_id, &
+          spread_distance, max_search_distance, weight_type) &
+          bind ( c, name='yac_add_interp_stack_config_spmap' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: interp_stack_config_id
+       real ( kind=c_double ), value :: spread_distance
+       real ( kind=c_double ), value :: max_search_distance
+       integer ( kind=c_int ), value :: weight_type
+
+     end subroutine yac_add_interp_stack_config_spmap
+
+  end interface
+
+  integer, intent(in)     :: interp_stack_config_id
+  double precision,    intent(in)     :: spread_distance
+  double precision,    intent(in)     :: max_search_distance
+  integer, intent(in)     :: weight_type
+
+  call yac_add_interp_stack_config_spmap(interp_stack_config_id, &
+       spread_distance, max_search_distance, weight_type)
+
+end subroutine yac_fadd_interp_stack_config_spmap
+
+subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_hcsbb
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_hcsbb(interp_stack_config_id) &
+          bind ( c, name='yac_add_interp_stack_config_hcsbb' )
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: interp_stack_config_id
+
+     end subroutine yac_add_interp_stack_config_hcsbb
+
+  end interface
+
+  integer, intent(in)     :: interp_stack_config_id
+
+  call yac_add_interp_stack_config_hcsbb(interp_stack_config_id)
+
+end subroutine yac_fadd_interp_stack_config_hcsbb
+
+subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
+     filename, src_grid_name, tgt_grid_name, io_proc_step)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_user_file
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_user_file(interp_stack_config_id, &
+          filename, src_grid_name, tgt_grid_name, io_proc_step) &
+          bind ( c, name='yac_add_interp_stack_config_user_file' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value :: interp_stack_config_id
+       character (kind=c_char), dimension(*) :: filename
+       character (kind=c_char), dimension(*) :: src_grid_name
+       character (kind=c_char), dimension(*) :: tgt_grid_name
+       integer ( kind=c_int ), value :: io_proc_step
+
+     end subroutine yac_add_interp_stack_config_user_file
+
+  end interface
+
+  integer, intent(in)     :: interp_stack_config_id
+  character (len=*), intent(in) :: filename
+  character (len=*), intent(in) :: src_grid_name
+  character (len=*), intent(in) :: tgt_grid_name
+  integer, intent(in)     :: io_proc_step
+
+  call yac_add_interp_stack_config_user_file(interp_stack_config_id, &
+       filename, src_grid_name, tgt_grid_name, io_proc_step)
+
+end subroutine yac_fadd_interp_stack_config_user_file
+
+subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
+     val)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_fixed
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_fixed(interp_stack_config_id, &
+          val) &
+          bind ( c, name='yac_add_interp_stack_config_fixed' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: interp_stack_config_id
+       real ( kind=c_double ), value :: val
+
+     end subroutine yac_add_interp_stack_config_fixed
+
+  end interface
+
+  integer, intent(in)     :: interp_stack_config_id
+  double precision, intent(in) :: val
+
+  call yac_add_interp_stack_config_fixed(interp_stack_config_id, &
+       val)
+
+end subroutine yac_fadd_interp_stack_config_fixed
+
+subroutine yac_fadd_interp_stack_config_creep(interp_stack_config_id, &
+     creep_distance)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_creep
+
+  implicit none
+
+  interface
+
+     subroutine yac_add_interp_stack_config_creep(interp_stack_config_id, &
+          creep_distance) &
+          bind ( c, name='yac_add_interp_stack_config_creep' )
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: interp_stack_config_id
+       integer ( kind=c_int ), value :: creep_distance
+
+     end subroutine yac_add_interp_stack_config_creep
+
+  end interface
+
+  integer, intent(in)     :: interp_stack_config_id
+  integer, intent(in)     :: creep_distance
+
+  call yac_add_interp_stack_config_creep(interp_stack_config_id, &
+       creep_distance)
+
+end subroutine yac_fadd_interp_stack_config_creep
