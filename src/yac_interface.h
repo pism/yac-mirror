@@ -399,7 +399,7 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
 
 /** Defines the timestep unit of the default instance
 
-    @param[in] timestep unit The unit @see C_MILLISECOND etc.
+    @param[in] timestep unit The unit @see YAC_TIME_UNIT_MILLISECOND etc.
 */
 
      void yac_cdef_timestep_unit ( int timestep_unit );

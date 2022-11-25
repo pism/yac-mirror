@@ -68,6 +68,16 @@ cdef extern from "yac_interface.h":
   cdef const int _YAC_PROLEPTIC_GREGORIAN "YAC_PROLEPTIC_GREGORIAN";
   cdef const int _YAC_YEAR_OF_365_DAYS "YAC_YEAR_OF_365_DAYS"
   cdef const int _YAC_YEAR_OF_360_DAYS "YAC_YEAR_OF_365_DAYS"
+
+  cdef const int _YAC_TIME_UNIT_MILLISECOND "YAC_TIME_UNIT_MILLISECOND"
+  cdef const int _YAC_TIME_UNIT_SECOND "YAC_TIME_UNIT_SECOND"
+  cdef const int _YAC_TIME_UNIT_MINUTE "YAC_TIME_UNIT_MINUTE"
+  cdef const int _YAC_TIME_UNIT_HOUR "YAC_TIME_UNIT_HOUR"
+  cdef const int _YAC_TIME_UNIT_DAY "YAC_TIME_UNIT_DAY"
+  cdef const int _YAC_TIME_UNIT_MONTH "YAC_TIME_UNIT_MONTH"
+  cdef const int _YAC_TIME_UNIT_YEAR "YAC_TIME_UNIT_YEAR"
+  cdef const int _YAC_TIME_UNIT_ISO_FORMAT "YAC_TIME_UNIT_ISO_FORMAT"
+
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
@@ -82,6 +92,8 @@ cdef extern from "yac_interface.h":
                                 const char * comp_name2 )
   void yac_cdef_calendar_instance ( int yac_instance_id,
                                     int calendar )
+  void yac_cdef_timestep_unit_instance ( int yac_instance_id,
+                                         int timestep_unit )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
   char * yac_cget_start_datetime_instance ( int yac_instance_id )
   char * yac_cget_end_datetime_instance ( int yac_instance_id )
@@ -209,6 +221,18 @@ class Calendar(Enum):
     YEAR_OF_360_DAYS = _YAC_YEAR_OF_360_DAYS
 
 
+class TimeUnit(Enum):
+    """
+    Time unit for use in def_timestep_unit
+    """
+    MILLISECOND = _YAC_TIME_UNIT_MILLISECOND
+    SECOND = _YAC_TIME_UNIT_SECOND
+    MINUTE = _YAC_TIME_UNIT_MINUTE
+    HOUR = _YAC_TIME_UNIT_HOUR
+    DAY = _YAC_TIME_UNIT_DAY
+    MONTH = _YAC_TIME_UNIT_MONTH
+    YEAR = _YAC_TIME_UNIT_YEAR
+    ISO_FORMAT = _YAC_TIME_UNIT_ISO_FORMAT
 
 class YAC:
     """
@@ -253,6 +277,12 @@ class YAC:
         see @ref yac_cdef_calendar
         """
         yac_cdef_calendar_instance(self.instance_id, calendar)
+
+    def def_timestep_unit(self, timestep_unit):
+        """
+        see @ref yac_cdef_timestep_unit
+        """
+        yac_cdef_timestep_unit_instance(self.instance_id, timestep_unit)
 
     @property
     def start_datetime(self):
