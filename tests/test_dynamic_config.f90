@@ -1,13 +1,11 @@
 !
-! @file test_dummy_coupling6_dble.f90
+! @file test_dynamic_config.f90
 !
 ! @copyright Copyright  (C)  2022 DKRZ, MPI-M
 !
 ! @author Nils-Arne Dreier <dreier@dkrz.de>
 !         Moritz Hanke <hanke@dkrz.de>
 !         Rene Redler  <rene.redler@mpimet.mpg.de>
-!
-!
 !
 ! Keywords:
 ! Maintainer: Nils-Arne Dreier <dreier@dkrz.de>
@@ -45,23 +43,34 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
+#include "test_macros.inc"
+
 PROGRAM main
 
   use mpi
+  USE utest
   use mo_yac_finterface
 
   IMPLICIT NONE
 
-  INTEGER :: rank, ierror
+  INTEGER :: rank, global_size, ierror
   INTEGER, PARAMETER :: nlon = 360, nlat = 180
   REAL, PARAMETER :: deg2rad = acos(-1.)/180.
   REAL, PARAMETER :: delta_lon=1*deg2rad, delta_lat=1*deg2rad
-  REAL :: data(nlon-1, nlat-1)
+  REAL, ALLOCATABLE :: data(:,:)
   INTEGER :: i, comp_id, grid_id, points_id, info, timestep_counter
   INTEGER :: field_1, field_2, field_3
 
   CALL MPI_Init(ierror)
   CALL MPI_Comm_rank(MPI_COMM_WORLD, rank, ierror)
+  CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
+
+  IF (global_size /= 4) THEN
+    WRITE ( * , * ) "Wrong number of processes (should be 4)"
+    CALL error_exit
+  ENDIF
+
+  ALLOCATE(data(nlon-1, nlat-1))
 
   timestep_counter = 0
 
@@ -164,3 +173,17 @@ CONTAINS
     
   END SUBROUTINE comp2_main
 END PROGRAM main
+
+SUBROUTINE error_exit ()
+
+  USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
+  USE utest
+
+  INTEGER :: ierror
+
+  CALL test ( .FALSE. )
+  CALL stop_test
+  CALL exit_tests
+  CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
+
+END SUBROUTINE error_exit

@@ -28,8 +28,7 @@ test_PROGRAMS_ =                                    \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
-        test_vtk_output.x                           \
-        test_dynamic_config.x
+        test_vtk_output.x
 
 xfail_test_PROGRAMS_ =
 
@@ -149,7 +148,8 @@ check_PROGRAMS +=                        \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
-        test_restart2.x
+        test_restart2.x                  \
+        test_dynamic_config.x
 
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
@@ -251,6 +251,7 @@ test_read_icon_parallel.log: test_proc_sphere_part_parallel.log
 test_redirstdout.log: test_read_icon_parallel.log
 test_restart.log: test_redirstdout.log
 test_restart2.log: test_restart.log
+test_dynamic_config.log:test_restart2.log
 endif
 
 AM_CPPFLAGS = -DVERBOSE
@@ -558,7 +559,7 @@ test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.f90
 
 test_dynamic_config_x_LDADD = $(FCLDADD)
-test_dynamic_config_x_SOURCES = test_dynamic_config.f90
+test_dynamic_config_x_SOURCES = test_dynamic_config.f90 utest.f90 test_macros.inc
 
 AUTOMAKE_OPTIONS = color-tests
 

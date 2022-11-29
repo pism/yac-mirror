@@ -887,6 +887,7 @@ AC_CONFIG_FILES([
         tests/test_restart2.sh
         tests/test_version.sh
         tests/test_weights2vtk.sh
+        tests/test_dynamic_config.sh
 ],
 [chmod a+x "$ac_file"])
 
