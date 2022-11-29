@@ -282,6 +282,15 @@ struct yac_couple_config * yac_couple_config_copy(
   return couple_config_copy;
 }
 
+static void yac_couple_config_component_free(
+  struct yac_couple_config_component * component) {
+
+  for (size_t i = 0; i < component->num_component_transients; ++i)
+    free((void*)(component->component_transients[i].timestep));
+  free(component->component_transients);
+  free((void*)(component->name));
+}
+
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
@@ -292,10 +301,9 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   free(couple_config->grids);
 
   for (size_t component_idx = 0;
-       component_idx < couple_config->num_components; ++component_idx) {
-    free(couple_config->components[component_idx].component_transients);
-    free((void*)couple_config->components[component_idx].name);
-  }
+       component_idx < couple_config->num_components; ++component_idx)
+    yac_couple_config_component_free(
+      couple_config->components + component_idx);
   free(couple_config->components);
 
   for (size_t transient_idx = 0;
