@@ -549,14 +549,6 @@ static int name_type_pair_get_type(
   return type;
 }
 
-static void check_is_numeric(const char * s, const char * routine_name) {
-  char *p;
-  YAC_ASSERT_F(
-    (s != NULL) && (*s != '\0') && !isspace(*s) &&
-    !isnan(strtod(s, &p)) && (*p == '\0'),
-    "ERROR(%s): Value '%s' is not a numeric value.", routine_name, s);
-}
-
 static char const * yaml_parse_string_value(
   yaml_node_t * value_node, char const * name, char const * yaml_filename) {
 
