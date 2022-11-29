@@ -409,7 +409,7 @@ void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-  char const * coupling_timestep, int time_reduction,
+  char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config interp_stack,
   int src_lag, int tgt_lag,
   char const * weight_file_name, int mapping_on_source);
