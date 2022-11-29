@@ -3479,12 +3479,15 @@ static void couple_config_sync_component_transients(
 
 void yac_couple_config_sync(struct yac_couple_config * couple_config,
   MPI_Comm comm){
-  couple_config_sync_time(couple_config, comm);
   couple_config_sync_component_transients(couple_config, comm);
 }
 
 void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
   MPI_Comm comm){
+
+  // sync time stuff
+  couple_config_sync_time(couple_config, comm);
+
   int rank, size;
   MPI_Comm_rank(comm, &rank);
   MPI_Comm_size(comm, &size);
