@@ -911,7 +911,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
     do j = 1, len_trim(comp_names(i))
       comp_names_cpy(j,i) = comp_names(i)(j:j)
     end do
-    comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i));
+    comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
   end do
 
   call yac_cdef_comps ( comp_name_ptrs, num_comps, comp_ids )
@@ -963,7 +963,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
     do j = 1, len_trim(comp_names(i))
       comp_names_cpy(j,i) = comp_names(i)(j:j)
     end do
-    comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i));
+    comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
   end do
 
   call yac_cdef_comps_instance ( yac_instance_id, &
@@ -3681,6 +3681,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   coupling_timestep, time_reduction, interp_stack_config_id, &
   src_lag, tgt_lag, weight_file, mapping_side )
 
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use mo_yac_finterface, dummy => yac_fdef_couple
 
   implicit none
@@ -3693,7 +3694,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        src_lag, tgt_lag, weight_file, mapping_side ) &
        bind ( c, name='yac_cdef_couple' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
 
        character ( kind=c_char ), dimension(*) :: src_comp_name
        character ( kind=c_char ), dimension(*) :: src_grid_name
@@ -3706,27 +3707,30 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        integer ( kind=c_int ), value           :: interp_stack_config_id
        integer ( kind=c_int ), value           :: src_lag
        integer ( kind=c_int ), value           :: tgt_lag
-       character ( kind=c_char ), dimension(*) :: weight_file
+       type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
      end subroutine yac_cdef_couple
 
   end interface
 
-  character ( len=* ), intent(in) :: src_comp_name
-  character ( len=* ), intent(in) :: src_grid_name
-  character ( len=* ), intent(in) :: src_field_name
-  character ( len=* ), intent(in) :: tgt_comp_name
-  character ( len=* ), intent(in) :: tgt_grid_name
-  character ( len=* ), intent(in) :: tgt_field_name
-  character ( len=* ), intent(in) :: coupling_timestep
-  integer, intent(in)             :: time_reduction
-  integer, intent(in)             :: interp_stack_config_id
-  integer, optional, value        :: src_lag
-  integer, optional, value        :: tgt_lag
+  character ( len=* ), intent(in)           :: src_comp_name
+  character ( len=* ), intent(in)           :: src_grid_name
+  character ( len=* ), intent(in)           :: src_field_name
+  character ( len=* ), intent(in)           :: tgt_comp_name
+  character ( len=* ), intent(in)           :: tgt_grid_name
+  character ( len=* ), intent(in)           :: tgt_field_name
+  character ( len=* ), intent(in)           :: coupling_timestep
+  integer, intent(in)                       :: time_reduction
+  integer, intent(in)                       :: interp_stack_config_id
+  integer, intent(in), optional             :: src_lag
+  integer, intent(in), optional             :: tgt_lag
   character ( len=* ), intent(in), optional :: weight_file
-  integer, optional, value      :: mapping_side
+  integer, intent(in), optional             :: mapping_side
 
-  character ( kind=c_char ), POINTER :: c_weight_file
+  integer :: i
+  integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
+  character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
+  type(c_ptr) :: weight_file_ptr
 
   call yac_check_strlength ( src_comp_name )
   call yac_check_strlength ( src_grid_name )
@@ -3735,21 +3739,45 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   call yac_check_strlength ( tgt_grid_name )
   call yac_check_strlength ( tgt_field_name )
   call yac_check_strlength ( coupling_timestep )
-  if (.not. present(src_lag) ) src_lag = 0
-  if (.not. present(tgt_lag) ) tgt_lag = 0
-  if (present(weight_file)) THEN
-     call yac_check_strlength ( weight_file )
-     c_weight_file = weight_file
+  if ( present(src_lag) ) then
+    src_lag_cpy = src_lag
   else
-     c_weight_file => NULL()
+    src_lag_cpy = 0
   end if
-  
-  if (.not. present(mapping_side) ) mapping_side = 1
+  if ( present(tgt_lag) ) then
+    tgt_lag_cpy = tgt_lag
+  else
+    tgt_lag_cpy = 0
+  end if
+  if ( present(weight_file) ) then
+     call yac_check_strlength ( weight_file )
+     weight_file_cpy = c_null_char
+     do i = 1, len_trim(weight_file)
+       weight_file_cpy(i) = weight_file(i:i)
+     end do
+     weight_file_ptr = c_loc(weight_file_cpy(1))
+  else
+     weight_file_ptr = c_null_ptr
+  end if
+  if ( present(mapping_side) ) then
+    mapping_side_cpy = mapping_side
+  else
+    mapping_side_cpy = 1
+  end if
 
-  call yac_cdef_couple( src_comp_name, src_grid_name, src_field_name, &
-       tgt_comp_name, tgt_grid_name, tgt_field_name, &
-       coupling_timestep, time_reduction, interp_stack_config_id, &
-       src_lag, tgt_lag, c_weight_file, mapping_side )
+  call yac_cdef_couple( TRIM(src_comp_name) // c_null_char, &
+                        TRIM(src_grid_name) // c_null_char, &
+                        TRIM(src_field_name) // c_null_char, &
+                        TRIM(tgt_comp_name) // c_null_char, &
+                        TRIM(tgt_grid_name) // c_null_char, &
+                        TRIM(tgt_field_name) // c_null_char, &
+                        TRIM(coupling_timestep) // c_null_char, &
+                        time_reduction, &
+                        interp_stack_config_id, &
+                        src_lag_cpy, &
+                        tgt_lag_cpy, &
+                        weight_file_ptr, &
+                        mapping_side_cpy )
 
 end subroutine yac_fdef_couple
 
@@ -3759,6 +3787,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
      coupling_timestep, time_reduction, interp_stack_config_id, &
      src_lag, tgt_lag, weight_file, mapping_side )
 
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use mo_yac_finterface, dummy => yac_fdef_couple_instance
 
   implicit none
@@ -3772,7 +3801,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
           src_lag, tgt_lag, weight_file, mapping_side ) &
           bind ( c, name='yac_cdef_couple_instance' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
 
        integer ( kind=c_int ), value           :: instance_id
        character ( kind=c_char ), dimension(*) :: src_comp_name
@@ -3786,28 +3815,31 @@ subroutine yac_fdef_couple_instance( instance_id, &
        integer ( kind=c_int ), value           :: interp_stack_config_id
        integer ( kind=c_int ), value           :: src_lag
        integer ( kind=c_int ), value           :: tgt_lag
-       character ( kind=c_char ), dimension(*) :: weight_file
+       type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
      end subroutine yac_cdef_couple_instance
      
   end interface
 
-  integer, intent(in)             :: instance_id
-  character ( len=* ), intent(in) :: src_comp_name
-  character ( len=* ), intent(in) :: src_grid_name
-  character ( len=* ), intent(in) :: src_field_name
-  character ( len=* ), intent(in) :: tgt_comp_name
-  character ( len=* ), intent(in) :: tgt_grid_name
-  character ( len=* ), intent(in) :: tgt_field_name
-  character ( len=* ), intent(in) :: coupling_timestep
-  integer, intent(in)             :: time_reduction
-  integer, intent(in)             :: interp_stack_config_id
-  integer, optional, value        :: src_lag
-  integer, optional, value        :: tgt_lag
+  integer, intent(in)                       :: instance_id
+  character ( len=* ), intent(in)           :: src_comp_name
+  character ( len=* ), intent(in)           :: src_grid_name
+  character ( len=* ), intent(in)           :: src_field_name
+  character ( len=* ), intent(in)           :: tgt_comp_name
+  character ( len=* ), intent(in)           :: tgt_grid_name
+  character ( len=* ), intent(in)           :: tgt_field_name
+  character ( len=* ), intent(in)           :: coupling_timestep
+  integer, intent(in)                       :: time_reduction
+  integer, intent(in)                       :: interp_stack_config_id
+  integer, intent(in), optional             :: src_lag
+  integer, intent(in), optional             :: tgt_lag
   character ( len=* ), intent(in), optional :: weight_file
-  integer, optional, value      :: mapping_side
+  integer, intent(in), optional             :: mapping_side
 
-  character ( kind=c_char ), POINTER :: c_weight_file
+  integer :: i
+  integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
+  character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
+  type(c_ptr) :: weight_file_ptr
 
   call yac_check_strlength ( src_comp_name )
   call yac_check_strlength ( src_grid_name )
@@ -3816,22 +3848,46 @@ subroutine yac_fdef_couple_instance( instance_id, &
   call yac_check_strlength ( tgt_grid_name )
   call yac_check_strlength ( tgt_field_name )
   call yac_check_strlength ( coupling_timestep )
-  if (.not. present(src_lag) ) src_lag = 0
-  if (.not. present(tgt_lag) ) tgt_lag = 0
-  if (present(weight_file)) THEN
-     call yac_check_strlength ( weight_file )
-     c_weight_file = weight_file
+  if ( present(src_lag) ) then
+    src_lag_cpy = src_lag
   else
-     c_weight_file => NULL()
+    src_lag_cpy = 0
   end if
-  
-  if (.not. present(mapping_side) ) mapping_side = 1
+  if ( present(tgt_lag) ) then
+    tgt_lag_cpy = tgt_lag
+  else
+    tgt_lag_cpy = 0
+  end if
+  if ( present(weight_file) ) then
+     call yac_check_strlength ( weight_file )
+     weight_file_cpy = c_null_char
+     do i = 1, len_trim(weight_file)
+       weight_file_cpy(i) = weight_file(i:i)
+     end do
+     weight_file_ptr = c_loc(weight_file_cpy(1))
+  else
+     weight_file_ptr = c_null_ptr
+  end if
+  if ( present(mapping_side) ) then
+    mapping_side_cpy = mapping_side
+  else
+    mapping_side_cpy = 1
+  end if
 
   call yac_cdef_couple_instance( instance_id, &
-       src_comp_name, src_grid_name, src_field_name, &
-       tgt_comp_name, tgt_grid_name, tgt_field_name, &
-       coupling_timestep, time_reduction, interp_stack_config_id, &
-       src_lag, tgt_lag, c_weight_file, mapping_side )
+                                 TRIM(src_comp_name) // c_null_char, &
+                                 TRIM(src_grid_name) // c_null_char, &
+                                 TRIM(src_field_name) // c_null_char, &
+                                 TRIM(tgt_comp_name) // c_null_char, &
+                                 TRIM(tgt_grid_name) // c_null_char, &
+                                 TRIM(tgt_field_name) // c_null_char, &
+                                 TRIM(coupling_timestep) // c_null_char, &
+                                 time_reduction, &
+                                 interp_stack_config_id, &
+                                 src_lag_cpy, &
+                                 tgt_lag_cpy, &
+                                 weight_file_ptr, &
+                                 mapping_side_cpy )
 
 end subroutine yac_fdef_couple_instance
 
