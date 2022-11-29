@@ -1117,14 +1117,20 @@ void yac_couple_config_set_datetime(
 
   if ((start != NULL) && (strlen(start) > 0)) {
 
-    free((void*)couple_config->start_datetime);
+    // in case start points to couple_config->start_datetime,
+    // we have to first strdup start, before freeing it
+    char const * old_start = couple_config->start_datetime;
     couple_config->start_datetime = strdup(start);
+    free((void*)old_start);
   }
 
   if ((end != NULL) && (strlen(end) > 0)) {
 
-    free((void*)couple_config->end_datetime);
+    // in case end points to couple_config->end_datetime,
+    // we have to first strdup end, before freeing it
+    char const * old_end = couple_config->end_datetime;
     couple_config->end_datetime = strdup(end);
+    free((void*)old_end);
   }
 }
 
@@ -3191,6 +3197,7 @@ void yac_couple_config_def_couple(
   struct yac_interp_stack_config interp_stack,
   int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source){
+
   // search component idx
   size_t src_comp_idx = 0, tgt_comp_idx = 0;
   for(; src_comp_idx < couple_config->num_components; ++src_comp_idx)
