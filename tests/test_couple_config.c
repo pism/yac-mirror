@@ -467,12 +467,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           ref_enforce_write_weight_file[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_enforce_write_weight_file\n");
 
-      char const * weight_file_name =
-        yac_couple_config_get_weight_file_name(
-          couple_config, couple_idx, transient_couple_idx);
-      if (strcmp(
-            weight_file_name, ref_weight_file_name[couple_idx][transient_couple_idx]))
-        PUT_ERR("ERROR in yac_couple_config_get_weight_file_name\n");
+      if (ref_enforce_write_weight_file[couple_idx][transient_couple_idx]) {
+        char const * weight_file_name =
+          yac_couple_config_get_weight_file_name(
+            couple_config, couple_idx, transient_couple_idx);
+        if (strcmp(
+              weight_file_name, ref_weight_file_name[couple_idx][transient_couple_idx]))
+          PUT_ERR("ERROR in yac_couple_config_get_weight_file_name\n");
+      }
 
       struct yac_interp_stack_config interp_stack_config =
         yac_couple_config_get_interp_stack(
