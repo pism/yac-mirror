@@ -3203,13 +3203,13 @@ void yac_couple_config_def_couple(
   for(; src_comp_idx < couple_config->num_components; ++src_comp_idx)
     if(strcmp(src_comp_name, couple_config->components[src_comp_idx].name) == 0)
       break;
-  YAC_ASSERT(src_comp_idx < couple_config->num_components,
-    "Source component not found");
+  YAC_ASSERT_F(src_comp_idx < couple_config->num_components,
+    "Source component \"%s\" not found", src_comp_name);
   for(; tgt_comp_idx < couple_config->num_components; ++tgt_comp_idx)
     if(strcmp(tgt_comp_name, couple_config->components[tgt_comp_idx].name) == 0)
       break;
-  YAC_ASSERT(tgt_comp_idx < couple_config->num_components,
-    "Target component not found");
+  YAC_ASSERT_F(tgt_comp_idx < couple_config->num_components,
+    "Target component \"%s\" not found", tgt_comp_name);
   YAC_ASSERT(src_comp_idx != tgt_comp_idx, "Cannot couple component with itself.");
   // check if couple exists
   size_t couple_idx = 0;
