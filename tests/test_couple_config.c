@@ -94,8 +94,7 @@ int main(void) {
 
   check_couple_config(
     yac_couple_config_bcast(
-      (rank == 0)?yac_couple_config_copy(couple_config_UI):NULL,
-      0, MPI_COMM_WORLD));
+      (rank == 0)?couple_config_UI:NULL, 0, MPI_COMM_WORLD));
 
   check_couple_config(couple_config_UI);
 
