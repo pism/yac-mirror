@@ -51,9 +51,13 @@
 #include "tests.h"
 #include "utils.h"
 #include "config_xml.h"
+#include "config_yaml.h"
+#include "instance.h"
 #include "yac_mpi.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
+static struct yac_couple_config * generate_couple_config_from_YAML(
+  char const * config_filename);
 static struct yac_couple_config * generate_couple_config_via_UI();
 
 int main(void) {
@@ -73,9 +77,11 @@ int main(void) {
     yac_couple_config_xml_new(
       "couple_config_test.xml", "coupling.xsd"));
 
+  check_couple_config(
+    generate_couple_config_from_YAML("couple_config_test.yaml"));
+
   struct yac_couple_config * couple_config_UI =
     generate_couple_config_via_UI();
-
   { // check packing and unpacking of the coupling configuration
     void * buffer;
     int buffer_size;
@@ -516,6 +522,80 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     PUT_ERR("ERROR(yac_couple_config_get_free_transient_id): wrong transiehnt id");
 
   yac_couple_config_delete(couple_config);
+}
+
+static struct yac_couple_config * generate_couple_config_from_YAML(
+  char const * config_filename) {
+
+  struct yac_couple_config * couple_config = yac_couple_config_new();
+
+  yac_couple_config_add_grid(couple_config, "grid1", 1);
+  yac_couple_config_add_grid(couple_config, "grid2", 2);
+  yac_couple_config_add_grid(couple_config, "grid3", 3);
+  yac_couple_config_add_grid(couple_config, "grid4", 4);
+
+  yac_couple_config_add_component(couple_config, "ICON-O", 1);
+  yac_couple_config_add_component(couple_config, "ICON-A", 2);
+  yac_couple_config_add_component(couple_config, "DUMMY", 5);
+  yac_couple_config_add_component(couple_config, "DUMMY_2", 3);
+
+  yac_couple_config_add_transient(
+    couple_config, "sea_surface_temperature", 1, 3);
+  yac_couple_config_add_transient(
+    couple_config, "wind_speed", 2, 3);
+  yac_couple_config_add_transient(
+    couple_config, "water_flux_into_sea_water", 3, 4);
+  yac_couple_config_add_transient(
+    couple_config, "grid_eastward_wind", 4, 4);
+  yac_couple_config_add_transient(
+    couple_config, "grid_northward_wind", 5, 5);
+  yac_couple_config_add_transient(
+    couple_config, "dummy_field_1", 6, 1);
+  yac_couple_config_add_transient(
+    couple_config, "dummy_field_2", 7, 1);
+  yac_couple_config_add_transient(
+    couple_config, "dummy_field_3", 8, 1024);
+  yac_couple_config_add_transient(
+    couple_config, "dummy_field_4", 9, 1024);
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 0, "grid1", "sea_surface_temperature", "1");
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 1, "grid3", "sea_surface_temperature", "10");
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 1, "grid3", "wind_speed", "2");
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 0, "grid1", "wind_speed", "20");
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 0, "grid1", "water_flux_into_sea_water", "3");
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 1, "grid3", "water_flux_into_sea_water", "30");
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 1, "grid3", "grid_eastward_wind", "4");
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 0, "grid2", "grid_eastward_wind", "40");
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 0, "grid2", "grid_northward_wind", "5");
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 1, "grid3", "grid_northward_wind", "50");
+
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 0, "grid2", "grid_northward_wind", "5");
+  yac_couple_config_component_add_transient_by_name(
+    couple_config, 2, "grid4", "grid_northward_wind", "50");
+
+  yac_couple_config_set_transient_collection_size(
+    couple_config, "dummy_field_3", 1);
+  yac_couple_config_set_transient_collection_size(
+    couple_config, "dummy_field_4", 1);
+
+  yac_yaml_read_coupling(couple_config, config_filename);
+
+  return couple_config;
 }
 
 static struct yac_couple_config * generate_couple_config_via_UI() {

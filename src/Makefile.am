@@ -79,6 +79,8 @@ libyac_a_SOURCES = \
         component.h \
         config_xml.c \
         config_xml.h \
+        config_yaml.c \
+        config_yaml.h \
         core/core.c \
         core/core.h \
         core/ppm_xfuncs.h \

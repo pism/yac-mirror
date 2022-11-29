@@ -905,6 +905,7 @@ AC_CONFIG_FILES([
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
         couple_config_test.xml
+        couple_config_test.yaml
         coupling.xml
         coupling.xsd
         coupling_OASIS3_MCT.xml
