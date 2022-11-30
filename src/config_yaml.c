@@ -384,16 +384,12 @@ DEF_INTERP_METHOD(
 
 
 #define ADD_INTERPOLATION(NAME) \
-{.name = #NAME , \
- .add_interpolation = add_interp_method_ ## NAME , \
- .parameters = interp_method_parameters_ ## NAME , \
- .num_parameters = \
-   sizeof(interp_method_parameters_ ## NAME ) / \
-   sizeof(interp_method_parameters_ ## NAME [0])}
-#define ADD_INTERPOLATION_NO_PARAM(NAME) \
-{.name = #NAME , \
- .add_interpolation = add_interp_method_ ## NAME , \
- .parameters = NULL , .num_parameters = 0 }
+  {.name = #NAME , \
+   .add_interpolation = add_interp_method_ ## NAME , \
+   .parameters = interp_method_parameters_ ## NAME , \
+   .num_parameters = \
+     sizeof(interp_method_parameters_ ## NAME ) / \
+     sizeof(interp_method_parameters_ ## NAME [0])}
 
 struct {
   char const * name;
@@ -411,15 +407,12 @@ struct {
    ADD_INTERPOLATION(fixed),
    ADD_INTERPOLATION(user_file),
    ADD_INTERPOLATION(check),
-   ADD_INTERPOLATION_NO_PARAM(bernstein_bezier),
+   ADD_INTERPOLATION(bernstein_bezier),
    ADD_INTERPOLATION(rbf),
    ADD_INTERPOLATION(creep),
    ADD_INTERPOLATION(user_callback)};
 size_t num_interpolation_methods =
   sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
-
-#undef ADD_INTERPOLATION_NO_PARAM
-#undef ADD_INTERPOLATION
 
 static const struct name_type_pair timestep_units[] =
   {{.name = "millisecond", .type = C_MILLISECOND},
