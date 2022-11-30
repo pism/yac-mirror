@@ -673,67 +673,65 @@ static union interp_method_parameter_value
           value_node, "interpolation method enum parameter value",
           yaml_filename);
       break;
-    case (INT_PARAM): {
-      int value =
+    case (INT_PARAM):
+      parameter_value.int_value =
         yaml_parse_integer_value(
           value_node, "interpolation method integer parameter value",
           yaml_filename);
       YAC_ASSERT_F(
-        (value >= parameter->data.int_param.valid_min) &&
-        (value <= parameter->data.int_param.valid_max),
+        (parameter_value.int_value >= parameter->data.int_param.valid_min) &&
+        (parameter_value.int_value <= parameter->data.int_param.valid_max),
         "ERROR(yaml_parse_interp_method_parameter_value): "
         "\"%d\" is not a valid integer parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "in YAML configuration file \"%s\" "
         "(valid range: %d <= value <= %d)",
-        value, parameter->name, interpolation_name, yaml_filename,
+        parameter_value.int_value, parameter->name,
+        interpolation_name, yaml_filename,
         parameter->data.int_param.valid_min,
         parameter->data.int_param.valid_max);
-      parameter_value.int_value = value;
       break;
-    }
-    case (DBLE_PARAM): {
-      double value =
+    case (DBLE_PARAM):
+      parameter_value.dble_value =
         yaml_parse_double_value(
           value_node, "interpolation method double parameter value",
           yaml_filename);
       YAC_ASSERT_F(
-        (value >= parameter->data.dble_param.valid_min) &&
-        (value <= parameter->data.dble_param.valid_max),
+        (parameter_value.dble_value >= parameter->data.dble_param.valid_min) &&
+        (parameter_value.dble_value <= parameter->data.dble_param.valid_max),
         "ERROR(yaml_parse_interp_method_parameter_value): "
         "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "in YAML configuration file \"%s\" "
         "(valid range: %e <= value <= %e)",
-        value, parameter->name, interpolation_name, yaml_filename,
+        parameter_value.dble_value, parameter->name,
+        interpolation_name, yaml_filename,
         parameter->data.dble_param.valid_min,
         parameter->data.dble_param.valid_max);
-      parameter_value.dble_value = value;
       break;
-    }
     case (BOOL_PARAM):
       parameter_value.bool_value =
         yaml_parse_enum_value(
           bool_names, num_bool_names, value_node,
           "interpolation method bool parameter value", yaml_filename);
       break;
-    case (STR_PARAM): {
-      char const * value =
+    case (STR_PARAM):
+      parameter_value.str_value =
         yaml_parse_string_value(
           value_node, "interpolation method string parameter value",
           yaml_filename);
       YAC_ASSERT_F(
-        strlen(value) < parameter->data.str_param.max_str_len,
+        strlen(parameter_value.str_value) <
+          parameter->data.str_param.max_str_len,
         "ERROR(yaml_parse_interp_method_parameter_value): "
         "\"%s\" is not a valid string parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "in YAML configuration file \"%s\" "
         "(maximum string length: %d)",
-        value, parameter->name, interpolation_name, yaml_filename,
+        parameter_value.str_value, parameter->name,
+        interpolation_name, yaml_filename,
         (int)(parameter->data.str_param.max_str_len - 1));
-      parameter_value.str_value = value;
       break;
-    }
   };
 
   return parameter_value;
