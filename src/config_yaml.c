@@ -149,6 +149,31 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(no,    false),
   DEF_NAME_TYPE_PAIR(NO,    false));
 
+DEF_NAME_TYPE_PAIRS(
+  timestep_units,
+  DEF_NAME_TYPE_PAIR(millisecond, C_MILLISECOND),
+  DEF_NAME_TYPE_PAIR(second,      C_SECOND),
+  DEF_NAME_TYPE_PAIR(minute,      C_MINUTE),
+  DEF_NAME_TYPE_PAIR(hour,        C_HOUR),
+  DEF_NAME_TYPE_PAIR(day,         C_DAY),
+  DEF_NAME_TYPE_PAIR(month,       C_MONTH),
+  DEF_NAME_TYPE_PAIR(year,        C_YEAR),
+  DEF_NAME_TYPE_PAIR(ISO_format,  C_ISO_FORMAT));
+
+DEF_NAME_TYPE_PAIRS(
+  time_operations,
+  DEF_NAME_TYPE_PAIR(accumulate, ACCUMULATE),
+  DEF_NAME_TYPE_PAIR(average,    TIME_AVERAGE),
+  DEF_NAME_TYPE_PAIR(minimum,    TIME_MINIMUM),
+  DEF_NAME_TYPE_PAIR(maximum,    TIME_MAXIMUM),
+  DEF_NAME_TYPE_PAIR(none,       INSTANT));
+
+DEF_NAME_TYPE_PAIRS(
+  calendar_types,
+  DEF_NAME_TYPE_PAIR(proleptic-gregorian, PROLEPTIC_GREGORIAN),
+  DEF_NAME_TYPE_PAIR(360d, YEAR_OF_360_DAYS),
+  DEF_NAME_TYPE_PAIR(365d, YEAR_OF_365_DAYS));
+
 union interp_method_parameter_value {
   int enum_value;
   int int_value;
@@ -413,34 +438,6 @@ struct {
    ADD_INTERPOLATION(user_callback)};
 size_t num_interpolation_methods =
   sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
-
-static const struct name_type_pair timestep_units[] =
-  {{.name = "millisecond", .type = C_MILLISECOND},
-   {.name = "second", .type = C_SECOND},
-   {.name = "minute", .type = C_MINUTE},
-   {.name = "hour", .type = C_HOUR},
-   {.name = "day", .type = C_DAY},
-   {.name = "month", .type = C_MONTH},
-   {.name = "year", .type = C_YEAR},
-   {.name = "ISO_format", .type = C_ISO_FORMAT}};
-static const int num_timestep_units =
-  sizeof(timestep_units)/sizeof(timestep_units[0]);
-
-static const struct name_type_pair time_operations[] =
-  {{.name = "accumulate", .type = ACCUMULATE},
-   {.name = "average", .type = TIME_AVERAGE},
-   {.name = "minimum", .type = TIME_MINIMUM},
-   {.name = "maximum", .type = TIME_MAXIMUM},
-  {.name = "none", .type = INSTANT}};
-static const int num_time_operations =
-  sizeof(time_operations)/sizeof(time_operations[0]);
-
-static const struct name_type_pair calendar_types[] =
-  {{.name = "proleptic-gregorian", .type = PROLEPTIC_GREGORIAN},
-   {.name = "360d", .type = YEAR_OF_360_DAYS},
-   {.name = "365d", .type = YEAR_OF_365_DAYS}};
-static const int num_calendar_types =
-  sizeof(calendar_types)/sizeof(calendar_types[0]);
 
 static char const * name_type_pair_get_name(
   struct name_type_pair const * pairs, size_t count, int type) {
