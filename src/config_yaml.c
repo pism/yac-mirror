@@ -1,12 +1,10 @@
 /**
  * @file config_yaml.c
  *
- * @copyright Copyright  (C)  2021 Rene Redler <rene.redler@mpimet.mpg.de>
- *                                 Teresa Holfeld <teresa.holfeld@zmaw.de>
+ * @copyright Copyright  (C)  2022 Rene Redler <rene.redler@mpimet.mpg.de>
  *                                 Moritz Hanke <hanke@dkrz.de>
  *
  * @author Rene Redler <rene.redler@mpimet.mpg.de>
- *         Teresa Holfeld <teresa.holfeld@zmaw.de>
  *         Moritz Hanke <hanke@dkrz.de>
  */
 /*
@@ -51,15 +49,11 @@
 
 #include <libfyaml.h>
 
-#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
-#include <float.h>
-#include <math.h>
 #include <stdbool.h>
 #include "utils.h"
-#include "config_xml.h"
+#include "config_yaml.h"
 #include "interp_method_avg.h"
 #include "interp_method_conserv.h"
 #include "interp_method_creep.h"
