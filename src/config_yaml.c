@@ -90,15 +90,6 @@ enum yaml_base_key_types {
   COUPLING,
 };
 
-static const struct name_type_pair yaml_base_keys[] =
-  {{.name = "start_date",    .type = START_DATE},
-   {.name = "end_date",      .type = END_DATE},
-   {.name = "calendar",      .type = CALENDAR},
-   {.name = "timestep_unit", .type = TIMESTEP_UNIT},
-   {.name = "coupling",      .type = COUPLING}};
-static const int num_yaml_base_keys =
-  sizeof(yaml_base_keys) / sizeof(yaml_base_keys[0]);
-
 enum yaml_couple_key_types {
   SOURCE_COMPONENT,
   SOURCE_GRID,
@@ -115,33 +106,48 @@ enum yaml_couple_key_types {
   INTERPOLATION
 };
 
-static const struct name_type_pair yaml_couple_keys[] =
-  {{.name = "src_component",     .type = SOURCE_COMPONENT},
-   {.name = "src_grid",          .type = SOURCE_GRID},
-   {.name = "src_field",         .type = SOURCE_FIELD},
-   {.name = "tgt_component",     .type = TARGET_COMPONENT},
-   {.name = "tgt_grid",          .type = TARGET_GRID},
-   {.name = "tgt_field",         .type = TARGET_FIELD},
-   {.name = "coupling_period",   .type = COUPLING_PERIOD},
-   {.name = "time_reduction",    .type = TIME_REDUCTION},
-   {.name = "src_lag",           .type = SOURCE_LAG},
-   {.name = "tgt_lag",           .type = TARGET_LAG},
-   {.name = "weight_file_name",  .type = WEIGHT_FILE_NAME},
-   {.name = "mapping_side",      .type = MAPPING_SIDE},
-   {.name = "interpolation",     .type = INTERPOLATION}};
-static const int num_yaml_couple_keys =
-  sizeof(yaml_couple_keys) / sizeof(yaml_couple_keys[0]);
+#define CAST_NAME_TYPE_PAIRS(...) (struct name_type_pair[]) {__VA_ARGS__}
+#define COUNT_NAME_TYPE_PAIRS(...) \
+  sizeof(CAST_NAME_TYPE_PAIRS(__VA_ARGS__)) / sizeof(struct name_type_pair)
+#define DEF_NAME_TYPE_PAIR(NAME, TYPE) {.name = #NAME, .type = TYPE}
+#define DEF_NAME_TYPE_PAIRS(NAME, ...) \
+  static const struct name_type_pair NAME [] = {__VA_ARGS__}; \
+  static const size_t num_ ## NAME = COUNT_NAME_TYPE_PAIRS(__VA_ARGS__);
 
-static const struct name_type_pair bool_names[] =
-  {{.name = "true", .type = true},
-   {.name = "TRUE", .type = true},
-   {.name = "yes", .type = true},
-   {.name = "YES", .type = true},
-   {.name = "false", .type = false},
-   {.name = "FALSE", .type = false},
-   {.name = "no", .type = false},
-   {.name = "NO", .type = false}};
-static const int num_bool_names = sizeof(bool_names) / sizeof(bool_names[0]);
+DEF_NAME_TYPE_PAIRS(
+  yaml_base_keys,
+  DEF_NAME_TYPE_PAIR(start_date,    START_DATE),
+  DEF_NAME_TYPE_PAIR(end_date,      END_DATE),
+  DEF_NAME_TYPE_PAIR(calendar,      CALENDAR),
+  DEF_NAME_TYPE_PAIR(timestep_unit, TIMESTEP_UNIT),
+  DEF_NAME_TYPE_PAIR(coupling,      COUPLING));
+
+DEF_NAME_TYPE_PAIRS(
+  yaml_couple_keys,
+  DEF_NAME_TYPE_PAIR(src_component,    SOURCE_COMPONENT),
+  DEF_NAME_TYPE_PAIR(src_grid,         SOURCE_GRID),
+  DEF_NAME_TYPE_PAIR(src_field,        SOURCE_FIELD),
+  DEF_NAME_TYPE_PAIR(tgt_component,    TARGET_COMPONENT),
+  DEF_NAME_TYPE_PAIR(tgt_grid,         TARGET_GRID),
+  DEF_NAME_TYPE_PAIR(tgt_field,        TARGET_FIELD),
+  DEF_NAME_TYPE_PAIR(coupling_period,  COUPLING_PERIOD),
+  DEF_NAME_TYPE_PAIR(time_reduction,   TIME_REDUCTION),
+  DEF_NAME_TYPE_PAIR(src_lag,          SOURCE_LAG),
+  DEF_NAME_TYPE_PAIR(tgt_lag,          TARGET_LAG),
+  DEF_NAME_TYPE_PAIR(weight_file_name, WEIGHT_FILE_NAME),
+  DEF_NAME_TYPE_PAIR(mapping_side,     MAPPING_SIDE),
+  DEF_NAME_TYPE_PAIR(interpolation,    INTERPOLATION));
+
+DEF_NAME_TYPE_PAIRS(
+  bool_names,
+  DEF_NAME_TYPE_PAIR(true,  true),
+  DEF_NAME_TYPE_PAIR(TRUE,  true),
+  DEF_NAME_TYPE_PAIR(yes,   true),
+  DEF_NAME_TYPE_PAIR(YES,   true),
+  DEF_NAME_TYPE_PAIR(false, false),
+  DEF_NAME_TYPE_PAIR(FALSE, false),
+  DEF_NAME_TYPE_PAIR(no,    false),
+  DEF_NAME_TYPE_PAIR(NO,    false));
 
 union interp_method_parameter_value {
   int enum_value;
@@ -183,123 +189,111 @@ struct interp_method_parameter {
 };
 
 #define DEF_INTERP_METHOD_FUNC(NAME, FUNC) \
-static void add_interp_method_ ## NAME ( \
-  struct transient_couple_buffer * transient_buffer, \
-  union interp_method_parameter_value * parameters, \
-  char const * yaml_filename) { \
-  (void)parameters; \
-  (void)yaml_filename; \
-  {FUNC} }
+  static void add_interp_method_ ## NAME ( \
+    struct transient_couple_buffer * transient_buffer, \
+    union interp_method_parameter_value * parameters, \
+    char const * yaml_filename) { \
+    (void)parameters; \
+    (void)yaml_filename; \
+    {FUNC} }
+
+#define DEF_ENUM_PARAM(NAME, DEFAULT, ...) \
+  {.name = #NAME, \
+   .type = ENUM_PARAM, \
+   .data.enum_param.valid_values = CAST_NAME_TYPE_PAIRS(__VA_ARGS__), \
+   .data.enum_param.num_valid_values = COUNT_NAME_TYPE_PAIRS(__VA_ARGS__), \
+   .default_value.enum_value = DEFAULT}
+#define DEF_INT_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
+  {.name = #NAME, \
+   .type = INT_PARAM, \
+   .data.int_param.valid_min = (VALID_MIN), \
+   .data.int_param.valid_max = (VALID_MAX), \
+   .default_value.int_value = (DEFAULT)}
+#define DEF_DBLE_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
+  {.name = #NAME, \
+   .type = DBLE_PARAM, \
+   .data.dble_param.valid_min = (VALID_MIN), \
+   .data.dble_param.valid_max = (VALID_MAX), \
+   .default_value.dble_value = (DEFAULT)}
+#define DEF_BOOL_PARAM(NAME, DEFAULT) \
+  {.name = #NAME, \
+   .type = BOOL_PARAM, \
+   .default_value.bool_value = (DEFAULT)}
+#define DEF_STR_PARAM(NAME, DEFAULT, MAX_STR_LEN) \
+  {.name = #NAME, \
+   .type = STR_PARAM, \
+   .data.str_param.max_str_len = (MAX_STR_LEN), \
+   .default_value.str_value = (DEFAULT)}
+#define DEF_INTERP_METHOD_PARAM(NAME, ...) \
+  static struct interp_method_parameter \
+    interp_method_parameters_ ## NAME [] = {__VA_ARGS__};
+
+#define DEF_INTERP_METHOD(NAME, FUNC, ...) \
+  DEF_INTERP_METHOD_FUNC(NAME, FUNC); \
+  DEF_INTERP_METHOD_PARAM(NAME, __VA_ARGS__)
 
 // interpolation method average
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   average,
   yac_interp_stack_config_add_average(
     &transient_buffer->interp_stack,
-    parameters[0].enum_value, parameters[1].bool_value);)
-static struct interp_method_parameter interp_method_parameters_average[] =
-  {{.name = "weighted",
-   .type = ENUM_PARAM,
-   .data.enum_param.valid_values =
-       (struct name_type_pair[])
-         {{.name = "distance_weighted", .type = DIST},
-          {.name = "arithmetic_average", .type = AVG},
-          {.name = "barycentric_coordinate", .type = BARY}},
-   .data.enum_param.num_valid_values = 3,
-   .default_value.enum_value = AVG}, // default value
-  {.name = "partial_coverage",
-   .type = BOOL_PARAM,
-   .default_value.bool_value = false}};  // default value
+    parameters[0].enum_value, parameters[1].bool_value);,
+  DEF_ENUM_PARAM(
+    weighted, AVG,
+    DEF_NAME_TYPE_PAIR(distance_weighted, DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, AVG),
+    DEF_NAME_TYPE_PAIR(barycentric_coordinate, BARY)),
+  DEF_BOOL_PARAM(partial_coverage, false));
 
 // interpolation method n-nearest neighbor
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   nnn,
   yac_interp_stack_config_add_nnn(
     &transient_buffer->interp_stack,
     parameters[0].enum_value, (size_t)parameters[1].int_value,
-    parameters[2].dble_value);)
-static struct interp_method_parameter interp_method_parameters_nnn[] =
-  {{.name = "weighted",
-   .type = ENUM_PARAM,
-   .data.enum_param.valid_values =
-       (struct name_type_pair[])
-         {{.name = "distance_weighted",  .type = NNN_DIST},
-          {.name = "gauss_weighted",     .type = NNN_GAUSS},
-          {.name = "arithmetic_average", .type = NNN_AVG}},
-   .data.enum_param.num_valid_values = 3,
-   .default_value.enum_value = NNN_AVG}, // default value
-  {.name = "n",
-   .type = INT_PARAM,
-   .data.int_param.valid_min = 1,
-   .data.int_param.valid_max = INT_MAX,
-   .default_value.int_value = 1}, // default value
-  {.name = "gauss_scale",
-   .type = DBLE_PARAM,
-   .data.dble_param.valid_min = -DBL_MAX,
-   .data.dble_param.valid_max = DBL_MAX,
-   .default_value.dble_value = YAC_DEFAULT_GAUSS_SCALE}};  // default value
+    parameters[2].dble_value);,
+  DEF_ENUM_PARAM(
+    weighted, NNN_AVG,
+    DEF_NAME_TYPE_PAIR(distance_weighted,  NNN_DIST),
+    DEF_NAME_TYPE_PAIR(gauss_weighted,     NNN_GAUSS),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, NNN_AVG)),
+  DEF_INT_PARAM(n, 1, 1, INT_MAX),
+  DEF_DBLE_PARAM(gauss_scale, YAC_DEFAULT_GAUSS_SCALE, -DBL_MAX, DBL_MAX));
 
 // interpolation method conservative
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   conservative,
   yac_interp_stack_config_add_conservative(
     &transient_buffer->interp_stack,
     parameters[0].int_value,
     parameters[1].bool_value,
     parameters[2].bool_value,
-    parameters[3].enum_value);)
-static struct interp_method_parameter interp_method_parameters_conservative[] =
-  {{.name = "order",
-   .type = INT_PARAM,
-   .data.int_param.valid_min = 1,
-   .data.int_param.valid_max = 2,
-   .default_value.int_value = 1}, // default value
-  {.name = "enforced_conservation",
-   .type = BOOL_PARAM,
-   .default_value.bool_value = false}, // default value
-  {.name = "partial_coverage",
-   .type = BOOL_PARAM,
-   .default_value.bool_value = false}, // default value
-  {.name = "normalisation",
-   .type = ENUM_PARAM,
-   .data.enum_param.valid_values =
-       (struct name_type_pair[])
-         {{.name = "fracarea",  .type = CONSERV_FRACAREA},
-          {.name = "destarea",  .type = CONSERV_DESTAREA}},
-   .data.enum_param.num_valid_values = 2,
-   .default_value.enum_value = CONSERV_DESTAREA}};  // default value
+    parameters[3].enum_value);,
+  DEF_INT_PARAM(order, 1, 1, 2),
+  DEF_BOOL_PARAM(enforced_conservation, false),
+  DEF_BOOL_PARAM(partial_coverage, false),
+  DEF_ENUM_PARAM(
+    normalisation, CONSERV_DESTAREA,
+    DEF_NAME_TYPE_PAIR(fracarea, CONSERV_FRACAREA),
+    DEF_NAME_TYPE_PAIR(destarea,CONSERV_DESTAREA)));
 
 // interpolation method source to target mapping
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   source_to_target_map,
   yac_interp_stack_config_add_spmap(
     &transient_buffer->interp_stack,
     parameters[0].dble_value,
     parameters[1].dble_value,
-    parameters[2].enum_value);)
-static struct interp_method_parameter
-  interp_method_parameters_source_to_target_map[] =
-  {{.name = "spread_distance",
-   .type = DBLE_PARAM,
-   .data.dble_param.valid_min = 0.0,
-   .data.dble_param.valid_max = 89.9999,
-   .default_value.dble_value = YAC_DEFAULT_SPREAD_DISTANCE}, // default value
-  {.name = "max_search_distance",
-   .type = DBLE_PARAM,
-   .data.dble_param.valid_min = 0.0,
-   .data.dble_param.valid_max = 179.9999,
-   .default_value.dble_value = YAC_DEFAULT_MAX_SEARCH_DISTANCE}, // default value
-  {.name = "weighted",
-   .type = ENUM_PARAM,
-   .data.enum_param.valid_values =
-       (struct name_type_pair[])
-         {{.name = "distance_weighted",  .type = SPMAP_DIST},
-          {.name = "arithmetic_average",  .type = SPMAP_AVG}},
-   .data.enum_param.num_valid_values = 2,
-   .default_value.enum_value = SPMAP_AVG}};  // default value
+    parameters[2].enum_value);,
+  DEF_DBLE_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
+  DEF_DBLE_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
+  DEF_ENUM_PARAM(
+    weighted, SPMAP_AVG,
+    DEF_NAME_TYPE_PAIR(distance_weighted, SPMAP_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, SPMAP_AVG)));
 
 // interpolation method fixed
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   fixed,
   YAC_ASSERT_F(
     parameters[0].dble_value != DBL_MAX,
@@ -308,17 +302,11 @@ DEF_INTERP_METHOD_FUNC(
     "in YAML configuration file \"%s\"", yaml_filename);
   yac_interp_stack_config_add_fixed(
     &transient_buffer->interp_stack,
-    parameters[0].dble_value);)
-static struct interp_method_parameter
-  interp_method_parameters_fixed[] =
-  {{.name = "user_value",
-   .type = DBLE_PARAM,
-   .data.dble_param.valid_min = -DBL_MAX,
-   .data.dble_param.valid_max = DBL_MAX,
-   .default_value.dble_value = DBL_MAX}}; // default value
+    parameters[0].dble_value);,
+  DEF_DBLE_PARAM(user_value, DBL_MAX, -DBL_MAX, DBL_MAX));
 
 // interpolation method user file
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   user_file,
   YAC_ASSERT_F(
     parameters[0].str_value,
@@ -342,85 +330,46 @@ DEF_INTERP_METHOD_FUNC(
     (char*)(parameters[0].str_value),
     (char*)(transient_buffer->src.grid_name),
     (char*)(transient_buffer->tgt.grid_name),
-    parameters[1].int_value);)
-static struct interp_method_parameter
-  interp_method_parameters_user_file[] =
-  {{.name = "filename",
-   .type = STR_PARAM,
-   .data.str_param.max_str_len = MAX_FILE_NAME_LENGTH,
-   .default_value.str_value = NULL}, // default value
-  {.name = "io_proc_step",
-   .type = INT_PARAM,
-   .data.int_param.valid_min = -1,
-   .data.int_param.valid_max = INT_MAX,
-   .default_value.int_value = -1}}; // default value
+    parameters[1].int_value);,
+  DEF_STR_PARAM(filename, NULL, MAX_FILE_NAME_LENGTH),
+  DEF_INT_PARAM(io_proc_step, -1, -1, INT_MAX));
 
 // interpolation method check
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   check,
   yac_interp_stack_config_add_check(
     &transient_buffer->interp_stack,
     (char*)(parameters[0].str_value),
-    (char*)(parameters[1].str_value));)
-static struct interp_method_parameter
-  interp_method_parameters_check[] =
-  {{.name = "constructor_key",
-    .type = STR_PARAM,
-    .data.str_param.max_str_len = MAX_ROUTINE_NAME_LENGTH,
-    .default_value.str_value = ""}, // default value
-   {.name = "do_search_key",
-    .type = STR_PARAM,
-    .data.str_param.max_str_len = MAX_ROUTINE_NAME_LENGTH,
-    .default_value.str_value = ""}}; // default value
+    (char*)(parameters[1].str_value));,
+  DEF_STR_PARAM(constructor_key, "", MAX_ROUTINE_NAME_LENGTH),
+  DEF_STR_PARAM(do_search_key, "", MAX_ROUTINE_NAME_LENGTH));
 
 // interpolation method Bernstein Bezier
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   bernstein_bezier,
   yac_interp_stack_config_add_hcsbb(&transient_buffer->interp_stack);)
 
 // interpolation method radial basis function
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   rbf,
   yac_interp_stack_config_add_nnn(
     &transient_buffer->interp_stack,
     NNN_RBF,
     (size_t)parameters[0].int_value,
-    parameters[1].dble_value);)
-static struct interp_method_parameter
-  interp_method_parameters_rbf[] =
-  {{.name = "n",
-   .type = INT_PARAM,
-   .data.int_param.valid_min = 1,
-   .data.int_param.valid_max = INT_MAX,
-   .default_value.int_value = 9}, // default value
-  {.name = "rbf_scale",
-   .type = DBLE_PARAM,
-   .data.dble_param.valid_min = -DBL_MAX,
-   .data.dble_param.valid_max = DBL_MAX,
-   .default_value.dble_value = YAC_DEFAULT_RBF_SCALE}, // default value
-  {.name = "rbf_kernel",
-   .type = ENUM_PARAM,
-   .data.enum_param.valid_values =
-       (struct name_type_pair[])
-         {{.name = "gauss_kernel",  .type = 0}},
-   .data.enum_param.num_valid_values = 1,
-   .default_value.enum_value = 0}};  // default value
+    parameters[1].dble_value);,
+  DEF_INT_PARAM(n, 9, 1, INT_MAX),
+  DEF_DBLE_PARAM(rbf_scale, YAC_DEFAULT_RBF_SCALE, -DBL_MAX, DBL_MAX),
+  DEF_ENUM_PARAM(rbf_kernel, 0, DEF_NAME_TYPE_PAIR(gauss_kernel, 0)));
 
 // interpolation method creep
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   creep,
   yac_interp_stack_config_add_creep(
-    &transient_buffer->interp_stack, parameters[0].int_value);)
-static struct interp_method_parameter
-  interp_method_parameters_creep[] =
-  {{.name = "creep_distance",
-   .type = INT_PARAM,
-   .data.int_param.valid_min = -1,
-   .data.int_param.valid_max = INT_MAX,
-   .default_value.int_value = -1}}; // default value
+    &transient_buffer->interp_stack, parameters[0].int_value);,
+  DEF_INT_PARAM(creep_distance, -1, -1, INT_MAX));
 
 // interpolation method user_callback
-DEF_INTERP_METHOD_FUNC(
+DEF_INTERP_METHOD(
   user_callback,
   YAC_ASSERT_F(
     parameters[0].str_value,
@@ -430,15 +379,9 @@ DEF_INTERP_METHOD_FUNC(
     "in YAML configuration file \"%s\"", yaml_filename);
   yac_interp_stack_config_add_user_callback(
     &transient_buffer->interp_stack,
-    (char*)(parameters[0].str_value));)
-static struct interp_method_parameter
-  interp_method_parameters_user_callback[] =
-  {{.name = "func_compute_weights",
-    .type = STR_PARAM,
-    .data.str_param.max_str_len = MAX_ROUTINE_NAME_LENGTH,
-    .default_value.str_value = NULL}}; // default value
+    (char*)(parameters[0].str_value));,
+  DEF_STR_PARAM(func_compute_weights, NULL, MAX_ROUTINE_NAME_LENGTH));
 
-#undef DEF_INTERP_METHOD_FUNC
 
 #define ADD_INTERPOLATION(NAME) \
 {.name = #NAME , \
