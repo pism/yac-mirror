@@ -134,7 +134,7 @@ gen_cov_data:
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-yaml-root=/sw/spack-levante/libyaml-0.2.5-y55eqk
+      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -173,7 +173,7 @@ run_test_gcc:
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-yaml-root=/sw/spack-levante/libyaml-0.2.5-y55eqk
+      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -209,7 +209,7 @@ run_test_gcc_long_double_64:
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
-      --with-yaml-root=/sw/spack-levante/libyaml-0.2.5-y55eqk
+      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -245,7 +245,7 @@ run_test_gcc_O3:
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
-      --with-yaml-root=/sw/spack-levante/libyaml-0.2.5-y55eqk
+      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
