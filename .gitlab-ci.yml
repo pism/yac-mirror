@@ -91,6 +91,12 @@ stages:
       EXTERNAL_TAG=1.0.10
       EXTERNAL_CONFIGURE_ARG="$TEMP_EXTERNAL_CONFIGURE_ARG $EXTERNAL_CONFIGURE_ARG_MTIME"
     - *build_external
+    - |
+      EXTERNAL_NAME=fyaml
+      EXTERNAL_URL=https://github.com/pantoniou/libfyaml.git
+      EXTERNAL_TAG=v0.7.12
+      EXTERNAL_CONFIGURE_ARG="$TEMP_EXTERNAL_CONFIGURE_ARG $EXTERNAL_CONFIGURE_ARG_FYAML"
+    - *build_external
   artifacts:
     paths:
       - externals/
@@ -134,7 +140,7 @@ gen_cov_data:
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
+      --with-fyaml-root=$CI_PROJECT_DIR/externals/fyaml
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -173,7 +179,7 @@ run_test_gcc:
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
+      --with-fyaml-root=$CI_PROJECT_DIR/externals/fyaml
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -209,7 +215,7 @@ run_test_gcc_long_double_64:
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
-      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
+      --with-fyaml-root=$CI_PROJECT_DIR/externals/fyaml
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -245,7 +251,7 @@ run_test_gcc_O3:
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
-      --with-fyaml-root=/work/k20200/k202160/spack/install/libfyaml-0.5.7-xpzn26
+      --with-fyaml-root=$CI_PROJECT_DIR/externals/fyaml
       --disable-mpi-checks
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
