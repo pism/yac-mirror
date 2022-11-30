@@ -1,12 +1,20 @@
+predef:
+  ocn2atm: &ocn2atm
+    src_component: ICON-O
+    src_grid: grid1
+    tgt_component: ICON-A
+    tgt_grid: grid3
+  atm2ocn: &atm2ocn
+    src_component: ICON-A
+    src_grid: grid3
+    tgt_component: ICON-O
+
 start_date: 2008-03-09T16:05:07
 end_date: 2008-03-10T16:05:07
 calendar: proleptic-gregorian
 timestep_unit: second
 coupling:
-  - src_component: ICON-O
-    src_grid: grid1
-    tgt_component: ICON-A
-    tgt_grid: grid3
+  - <<: *ocn2atm
     coupling_period: 10
     src_lag: 0
     tgt_lag: 4
@@ -24,9 +32,7 @@ coupling:
          user_value: -1.0
     src_field: sea_surface_temperature
     tgt_field: sea_surface_temperature
-  - src_component: ICON-A
-    src_grid: grid3
-    tgt_component: ICON-O
+  - <<: *atm2ocn
     tgt_grid: grid1
     coupling_period: 20
     time_reduction: accumulate
@@ -44,10 +50,7 @@ coupling:
           normalisation: fracarea
     src_field: wind_speed
     tgt_field: wind_speed
-  - src_component: ICON-O
-    src_grid: grid1
-    tgt_component: ICON-A
-    tgt_grid: grid3
+  - <<: *ocn2atm
     coupling_period: 30
     time_reduction: average
     src_lag: 2
@@ -68,9 +71,7 @@ coupling:
           rbf_kernel: gauss_kernel
     src_field: water_flux_into_sea_water
     tgt_field: water_flux_into_sea_water
-  - src_component: ICON-A
-    src_grid: grid3
-    tgt_component: ICON-O
+  - <<: *atm2ocn
     tgt_grid: grid2
     coupling_period: 40
     time_reduction: minimum
@@ -87,10 +88,8 @@ coupling:
           weighted: distance_weighted
     src_field: grid_eastward_wind
     tgt_field: grid_eastward_wind
-  - src_component: ICON-O
+  - <<: *ocn2atm
     src_grid: grid2
-    tgt_component: ICON-A
-    tgt_grid: grid3
     coupling_period: 50
     time_reduction: maximum
     src_lag: 4
