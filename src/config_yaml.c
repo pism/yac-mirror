@@ -174,6 +174,11 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(360d, YEAR_OF_360_DAYS),
   DEF_NAME_TYPE_PAIR(365d, YEAR_OF_365_DAYS));
 
+DEF_NAME_TYPE_PAIRS(
+  mapping_sides,
+  DEF_NAME_TYPE_PAIR(source, 1),
+  DEF_NAME_TYPE_PAIR(target, 0));
+
 union interp_method_parameter_value {
   int enum_value;
   int int_value;
@@ -925,10 +930,8 @@ static void yaml_parse_couple_map_pair(
     case (MAPPING_SIDE): {
       transient_buffer->mapping_on_source =
         yaml_parse_enum_value(
-          (struct name_type_pair[])
-            {{.name = "source", .type = 1},
-             {.name = "target", .type = 0}},
-          2, value_node, couple_key_name, yaml_filename);
+          mapping_sides, num_mapping_sides,
+          value_node, couple_key_name, yaml_filename);
       break;
     }
     case (INTERPOLATION):
