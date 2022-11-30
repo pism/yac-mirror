@@ -182,15 +182,21 @@ struct interp_method_parameter {
   union interp_method_parameter_value const default_value;
 };
 
+#define DEF_INTERP_METHOD_FUNC(NAME, FUNC) \
+static void add_interp_method_ ## NAME ( \
+  struct transient_couple_buffer * transient_buffer, \
+  union interp_method_parameter_value * parameters, \
+  char const * yaml_filename) { \
+  (void)parameters; \
+  (void)yaml_filename; \
+  {FUNC} }
+
 // interpolation method average
-static void add_interp_method_average(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  average,
   yac_interp_stack_config_add_average(
     &transient_buffer->interp_stack,
-    parameters[0].enum_value, parameters[1].bool_value);}
+    parameters[0].enum_value, parameters[1].bool_value);)
 static struct interp_method_parameter interp_method_parameters_average[] =
   {{.name = "weighted",
    .type = ENUM_PARAM,
@@ -206,15 +212,12 @@ static struct interp_method_parameter interp_method_parameters_average[] =
    .default_value.bool_value = false}};  // default value
 
 // interpolation method n-nearest neighbor
-static void add_interp_method_nnn(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  nnn,
   yac_interp_stack_config_add_nnn(
     &transient_buffer->interp_stack,
     parameters[0].enum_value, (size_t)parameters[1].int_value,
-    parameters[2].dble_value);}
+    parameters[2].dble_value);)
 static struct interp_method_parameter interp_method_parameters_nnn[] =
   {{.name = "weighted",
    .type = ENUM_PARAM,
@@ -237,17 +240,14 @@ static struct interp_method_parameter interp_method_parameters_nnn[] =
    .default_value.dble_value = YAC_DEFAULT_GAUSS_SCALE}};  // default value
 
 // interpolation method conservative
-static void add_interp_method_conservative(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  conservative,
   yac_interp_stack_config_add_conservative(
     &transient_buffer->interp_stack,
     parameters[0].int_value,
     parameters[1].bool_value,
     parameters[2].bool_value,
-    parameters[3].enum_value);}
+    parameters[3].enum_value);)
 static struct interp_method_parameter interp_method_parameters_conservative[] =
   {{.name = "order",
    .type = INT_PARAM,
@@ -270,16 +270,13 @@ static struct interp_method_parameter interp_method_parameters_conservative[] =
    .default_value.enum_value = CONSERV_DESTAREA}};  // default value
 
 // interpolation method source to target mapping
-static void add_interp_method_source_to_target_map(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  source_to_target_map,
   yac_interp_stack_config_add_spmap(
     &transient_buffer->interp_stack,
     parameters[0].dble_value,
     parameters[1].dble_value,
-    parameters[2].enum_value);}
+    parameters[2].enum_value);)
 static struct interp_method_parameter
   interp_method_parameters_source_to_target_map[] =
   {{.name = "spread_distance",
@@ -302,10 +299,8 @@ static struct interp_method_parameter
    .default_value.enum_value = SPMAP_AVG}};  // default value
 
 // interpolation method fixed
-static void add_interp_method_fixed(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
+DEF_INTERP_METHOD_FUNC(
+  fixed,
   YAC_ASSERT_F(
     parameters[0].dble_value != DBL_MAX,
     "ERROR(add_interp_method_fixed): "
@@ -313,7 +308,7 @@ static void add_interp_method_fixed(
     "in YAML configuration file \"%s\"", yaml_filename);
   yac_interp_stack_config_add_fixed(
     &transient_buffer->interp_stack,
-    parameters[0].dble_value);}
+    parameters[0].dble_value);)
 static struct interp_method_parameter
   interp_method_parameters_fixed[] =
   {{.name = "user_value",
@@ -323,10 +318,8 @@ static struct interp_method_parameter
    .default_value.dble_value = DBL_MAX}}; // default value
 
 // interpolation method user file
-static void add_interp_method_user_file(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
+DEF_INTERP_METHOD_FUNC(
+  user_file,
   YAC_ASSERT_F(
     parameters[0].str_value,
     "ERROR(add_interp_method_user_file): "
@@ -349,7 +342,7 @@ static void add_interp_method_user_file(
     (char*)(parameters[0].str_value),
     (char*)(transient_buffer->src.grid_name),
     (char*)(transient_buffer->tgt.grid_name),
-    parameters[1].int_value);}
+    parameters[1].int_value);)
 static struct interp_method_parameter
   interp_method_parameters_user_file[] =
   {{.name = "filename",
@@ -363,15 +356,12 @@ static struct interp_method_parameter
    .default_value.int_value = -1}}; // default value
 
 // interpolation method check
-static void add_interp_method_check(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  check,
   yac_interp_stack_config_add_check(
     &transient_buffer->interp_stack,
     (char*)(parameters[0].str_value),
-    (char*)(parameters[1].str_value));}
+    (char*)(parameters[1].str_value));)
 static struct interp_method_parameter
   interp_method_parameters_check[] =
   {{.name = "constructor_key",
@@ -384,25 +374,18 @@ static struct interp_method_parameter
     .default_value.str_value = ""}}; // default value
 
 // interpolation method Bernstein Bezier
-static void add_interp_method_bernstein_bezier(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(parameters);
-  UNUSED(yaml_filename);
-  yac_interp_stack_config_add_hcsbb(&transient_buffer->interp_stack);}
+DEF_INTERP_METHOD_FUNC(
+  bernstein_bezier,
+  yac_interp_stack_config_add_hcsbb(&transient_buffer->interp_stack);)
 
 // interpolation method radial basis function
-static void add_interp_method_rbf(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  rbf,
   yac_interp_stack_config_add_nnn(
     &transient_buffer->interp_stack,
     NNN_RBF,
     (size_t)parameters[0].int_value,
-    parameters[1].dble_value);}
+    parameters[1].dble_value);)
 static struct interp_method_parameter
   interp_method_parameters_rbf[] =
   {{.name = "n",
@@ -424,13 +407,10 @@ static struct interp_method_parameter
    .default_value.enum_value = 0}};  // default value
 
 // interpolation method creep
-static void add_interp_method_creep(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
-  UNUSED(yaml_filename);
+DEF_INTERP_METHOD_FUNC(
+  creep,
   yac_interp_stack_config_add_creep(
-    &transient_buffer->interp_stack, parameters[0].int_value);}
+    &transient_buffer->interp_stack, parameters[0].int_value);)
 static struct interp_method_parameter
   interp_method_parameters_creep[] =
   {{.name = "creep_distance",
@@ -440,10 +420,8 @@ static struct interp_method_parameter
    .default_value.int_value = -1}}; // default value
 
 // interpolation method user_callback
-static void add_interp_method_user_callback(
-  struct transient_couple_buffer * transient_buffer,
-  union interp_method_parameter_value * parameters,
-  char const * yaml_filename) {
+DEF_INTERP_METHOD_FUNC(
+  user_callback,
   YAC_ASSERT_F(
     parameters[0].str_value,
     "ERROR(add_interp_method_user_callback): "
@@ -452,13 +430,15 @@ static void add_interp_method_user_callback(
     "in YAML configuration file \"%s\"", yaml_filename);
   yac_interp_stack_config_add_user_callback(
     &transient_buffer->interp_stack,
-    (char*)(parameters[0].str_value));}
+    (char*)(parameters[0].str_value));)
 static struct interp_method_parameter
   interp_method_parameters_user_callback[] =
   {{.name = "func_compute_weights",
     .type = STR_PARAM,
     .data.str_param.max_str_len = MAX_ROUTINE_NAME_LENGTH,
     .default_value.str_value = NULL}}; // default value
+
+#undef DEF_INTERP_METHOD_FUNC
 
 #define ADD_INTERPOLATION(NAME) \
 {.name = #NAME , \
