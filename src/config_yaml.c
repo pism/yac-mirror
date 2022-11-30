@@ -1057,7 +1057,7 @@ static void yaml_parse_base_map_pair(
       yaml_base_keys, num_yaml_base_keys, base_key_name);
 
   YAC_ASSERT_F(
-    (base_key_type == INT_MAX) ||
+    (base_key_type == INT_MAX) || // for unknown keys, which are skipped
     (base_key_type == START_DATE) ||
     (base_key_type == END_DATE) ||
     (base_key_type == CALENDAR) ||
