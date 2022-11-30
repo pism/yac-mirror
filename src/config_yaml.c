@@ -64,17 +64,15 @@ typedef struct fy_node * fy_node_t;
 typedef struct fy_node_pair * fy_node_pair_t;
 
 struct transient_couple_buffer {
-  char const * src_comp_name;
-  char const * src_grid_name;
-  char const * src_field_name;
-  char const * tgt_comp_name;
-  char const * tgt_grid_name;
-  char const * tgt_field_name;
+  struct {
+    char const * comp_name;
+    char const * grid_name;
+    char const * field_name;
+    int lag;
+  } src, tgt;
   char const * coupling_period;
   enum yac_reduction_type time_reduction;
   struct yac_interp_stack_config interp_stack;
-  int src_lag;
-  int tgt_lag;
   char const * weight_file_name;
   int mapping_on_source;
 };
@@ -335,13 +333,13 @@ static void add_interp_method_user_file(
     "parameter \"filename\" of interpolation method \"user file\" is unset "
     "in YAML configuration file \"%s\"",  yaml_filename);
   YAC_ASSERT_F(
-    transient_buffer->src_grid_name,
+    transient_buffer->src.grid_name,
     "ERROR(add_interp_method_user_file): "
     "source grid name has to be defined before "
     "the definition of interpolation method \"user_file\""
     "in YAML configuration file \"%s\"", yaml_filename);
   YAC_ASSERT_F(
-    transient_buffer->tgt_grid_name,
+    transient_buffer->tgt.grid_name,
     "ERROR(add_interp_method_user_file): "
     "target grid name has to be defined before "
     "the definition of interpolation method \"user_file\""
@@ -349,8 +347,8 @@ static void add_interp_method_user_file(
   yac_interp_stack_config_add_user_file(
     &transient_buffer->interp_stack,
     (char*)(parameters[0].str_value),
-    (char*)(transient_buffer->src_grid_name),
-    (char*)(transient_buffer->tgt_grid_name),
+    (char*)(transient_buffer->src.grid_name),
+    (char*)(transient_buffer->tgt.grid_name),
     parameters[1].int_value);}
 static struct interp_method_parameter
   interp_method_parameters_user_file[] =
@@ -797,7 +795,7 @@ static union interp_method_parameter_value
         value, parameter->name, interpolation_name, yaml_filename,
         parameter->data.dble_param.valid_min,
         parameter->data.dble_param.valid_max);
-      parameter_value.dble_value = value;      
+      parameter_value.dble_value = value;
       break;
     }
     case (BOOL_PARAM):
@@ -965,27 +963,27 @@ static void yaml_parse_couple_map_pair(
   switch (couple_key_type) {
     default:
     case (SOURCE_COMPONENT):
-      transient_buffer->src_comp_name =
+      transient_buffer->src.comp_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (SOURCE_GRID):
-      transient_buffer->src_grid_name =
+      transient_buffer->src.grid_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (SOURCE_FIELD):
-      transient_buffer->src_field_name =
+      transient_buffer->src.field_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_COMPONENT):
-      transient_buffer->tgt_comp_name =
+      transient_buffer->tgt.comp_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_GRID):
-      transient_buffer->tgt_grid_name =
+      transient_buffer->tgt.grid_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_FIELD):
-      transient_buffer->tgt_field_name =
+      transient_buffer->tgt.field_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (COUPLING_PERIOD):
@@ -999,12 +997,12 @@ static void yaml_parse_couple_map_pair(
           value_node, couple_key_name, yaml_filename);
       break;
     case (SOURCE_LAG):
-      transient_buffer->src_lag =
+      transient_buffer->src.lag =
         yaml_parse_integer_value(
           value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_LAG):
-      transient_buffer->tgt_lag =
+      transient_buffer->tgt.lag =
         yaml_parse_integer_value(
           value_node, couple_key_name, yaml_filename);
       break;
@@ -1041,17 +1039,17 @@ static void yaml_parse_couple(
 
   // initialise transient configuration buffer with default values
   struct transient_couple_buffer transient_buffer = {
-    .src_comp_name = NULL,
-    .src_grid_name = NULL,
-    .src_field_name = NULL,
-    .tgt_comp_name = NULL,
-    .tgt_grid_name = NULL,
-    .tgt_field_name = NULL,
+    .src.comp_name = NULL,
+    .src.grid_name = NULL,
+    .src.field_name = NULL,
+    .tgt.comp_name = NULL,
+    .tgt.grid_name = NULL,
+    .tgt.field_name = NULL,
     .coupling_period = NULL,
     .time_reduction = INSTANT,
     .interp_stack = yac_interp_stack_config_new(),
-    .src_lag = 0,
-    .tgt_lag = 0,
+    .src.lag = 0,
+    .tgt.lag = 0,
     .weight_file_name = NULL,
     .mapping_on_source = 1};
 
@@ -1063,44 +1061,45 @@ static void yaml_parse_couple(
       &transient_buffer, pair, yaml_filename);
 
   YAC_ASSERT(
-    transient_buffer.src_comp_name,
+    transient_buffer.src.comp_name,
     "ERROR(yaml_parse_couple): missing source component name")
   YAC_ASSERT_F(
-    transient_buffer.src_grid_name, "ERROR(yaml_parse_couple): "
+    transient_buffer.src.grid_name, "ERROR(yaml_parse_couple): "
     "missing source grid name (component \"%s\")",
-    transient_buffer.src_comp_name)
+    transient_buffer.src.comp_name)
   YAC_ASSERT_F(
-    transient_buffer.src_field_name, "ERROR(yaml_parse_couple): "
+    transient_buffer.src.field_name, "ERROR(yaml_parse_couple): "
     "missing source field name (component \"%s\" grid \"%s\")",
-    transient_buffer.src_comp_name, transient_buffer.src_grid_name)
+    transient_buffer.src.comp_name, transient_buffer.src.grid_name)
   YAC_ASSERT(
-    transient_buffer.tgt_comp_name,
+    transient_buffer.tgt.comp_name,
     "ERROR(yaml_parse_couple): missing target component name")
   YAC_ASSERT_F(
-    transient_buffer.tgt_grid_name, "ERROR(yaml_parse_couple): "
-    "missing target grid name (component \"%s\")", transient_buffer.tgt_comp_name)
+    transient_buffer.tgt.grid_name, "ERROR(yaml_parse_couple): "
+    "missing target grid name (component \"%s\")",
+    transient_buffer.tgt.comp_name)
   YAC_ASSERT_F(
-    transient_buffer.tgt_field_name, "ERROR(yaml_parse_couple): "
+    transient_buffer.tgt.field_name, "ERROR(yaml_parse_couple): "
     "missing target field name (component \"%s\" grid \"%s\")",
-    transient_buffer.tgt_comp_name, transient_buffer.tgt_grid_name)
+    transient_buffer.tgt.comp_name, transient_buffer.tgt.grid_name)
   YAC_ASSERT_F(
     transient_buffer.coupling_period, "ERROR(yaml_parse_couple): "
     "missing coupling period (source field \"%s\" target field \"%s\")",
-    transient_buffer.src_field_name, transient_buffer.tgt_field_name)
+    transient_buffer.src.field_name, transient_buffer.tgt.field_name)
 
   yac_couple_config_def_couple(
     couple_config,
-    transient_buffer.src_comp_name,
-    transient_buffer.src_grid_name,
-    transient_buffer.src_field_name,
-    transient_buffer.tgt_comp_name,
-    transient_buffer.tgt_grid_name,
-    transient_buffer.tgt_field_name,
+    transient_buffer.src.comp_name,
+    transient_buffer.src.grid_name,
+    transient_buffer.src.field_name,
+    transient_buffer.tgt.comp_name,
+    transient_buffer.tgt.grid_name,
+    transient_buffer.tgt.field_name,
     transient_buffer.coupling_period,
     transient_buffer.time_reduction,
     transient_buffer.interp_stack,
-    transient_buffer.src_lag,
-    transient_buffer.tgt_lag,
+    transient_buffer.src.lag,
+    transient_buffer.tgt.lag,
     transient_buffer.weight_file_name,
     transient_buffer.mapping_on_source);
 
