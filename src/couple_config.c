@@ -3339,18 +3339,28 @@ static void couple_config_sync_time(
   MPI_Comm_size(comm, &size);
   int broadcaster = couple_config->start_datetime != NULL ? rank : size;
   yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, &broadcaster,1, MPI_INT, MPI_MIN, comm),
-      comm);
-  YAC_ASSERT(broadcaster != size, "start_datetime not defined on any process");
+    MPI_Allreduce(
+      MPI_IN_PLACE, &broadcaster,1 , MPI_INT, MPI_MIN, comm), comm);
+  YAC_ASSERT(broadcaster != INT_MAX,
+    "ERROR(couple_config_sync_time): "
+    "start_datetime not defined on any process");
   int bufsize;
+  // two int's for timestep_unit and calendar
   yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &bufsize), comm);
   bufsize += yac_couple_config_get_string_pack_size(couple_config->start_datetime, comm);
   bufsize += yac_couple_config_get_string_pack_size(couple_config->end_datetime, comm);
   yac_mpi_call(
-    MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm),
-      comm);
+    MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm), comm);
   char * buffer = xmalloc(bufsize);
   if(rank == broadcaster){
+
+    YAC_ASSERT(
+      couple_config->timestep_unit != TIME_UNIT_UNDEFINED,
+      "ERROR(couple_config_sync_time): timestep_unit is not defined yet");
+    YAC_ASSERT(
+      couple_config->calendar != CALENDAR_NOT_SET,
+      "ERROR(couple_config_sync_time): calendar is not defined yet");
+
     int position = 0;
     yac_mpi_call(
       MPI_Pack(
@@ -3375,6 +3385,9 @@ static void couple_config_sync_time(
     MPI_Unpack(
       buffer, bufsize, &position, &timestep_unit, 1,
         MPI_INT, comm), comm);
+  YAC_ASSERT(couple_config->timestep_unit == TIME_UNIT_UNDEFINED ||
+    timestep_unit == couple_config->timestep_unit,
+    "ERROR(couple_config_sync_time): inconsistent timestep_unit definition");
   couple_config->timestep_unit = timestep_unit;
 
   int calendar;
@@ -3384,14 +3397,14 @@ static void couple_config_sync_time(
         MPI_INT, comm), comm);
   YAC_ASSERT(couple_config->calendar == CALENDAR_NOT_SET ||
     calendar == couple_config->calendar,
-    "Calendar not consistently defined");
+    "ERROR(couple_config_sync_time): inconsistent calendar definition");
   couple_config->calendar = calendar;
 
   const char * start_datetime =
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
   YAC_ASSERT(couple_config->start_datetime == NULL ||
-    strcmp(couple_config->start_datetime, start_datetime) == 0,
-    "start_datetime not consistently defined");
+    !strcmp(couple_config->start_datetime, start_datetime),
+    "ERROR(couple_config_sync_time): inconsistent start_datetime definition");
   free((void*)couple_config->start_datetime);
   couple_config->start_datetime = strdup(start_datetime);
   free((void*)start_datetime);
@@ -3400,7 +3413,7 @@ static void couple_config_sync_time(
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
   YAC_ASSERT(couple_config->end_datetime == NULL ||
     strcmp(couple_config->end_datetime, end_datetime) == 0,
-    "end_datetime not consistently defined");
+    "ERROR(couple_config_sync_time): inconsistent end_datetime definition");
   free((void*)couple_config->end_datetime);
   couple_config->end_datetime = strdup(end_datetime);
   free((void*)end_datetime);
