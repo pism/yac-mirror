@@ -296,19 +296,18 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   free((void*)couple_config->start_datetime);
   free((void*)couple_config->end_datetime);
 
-  for (size_t grid_idx = 0; grid_idx < couple_config->num_grids; ++grid_idx)
-    free((void*)couple_config->grids[grid_idx].name);
+  for (size_t i = 0; i < couple_config->num_grids; ++i)
+    free((void*)couple_config->grids[i].name);
   free(couple_config->grids);
 
-  for (size_t component_idx = 0;
-       component_idx < couple_config->num_components; ++component_idx)
-    yac_couple_config_component_free(
-      couple_config->components + component_idx);
+  for (size_t i = 0;
+       i < couple_config->num_components; ++i)
+    yac_couple_config_component_free(couple_config->components + i);
   free(couple_config->components);
 
-  for (size_t transient_idx = 0;
-       transient_idx < couple_config->num_transients; ++transient_idx)
-    free((void*)couple_config->transients[transient_idx].name);
+  for (size_t i = 0;
+       i < couple_config->num_transients; ++i)
+    free((void*)couple_config->transients[i].name);
   free(couple_config->transients);
 
   for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
@@ -3425,9 +3424,11 @@ static void couple_config_sync_component_transients(
   // remove all grids and transients from couple_config
   // to ensure consistent order and ids
   struct yac_couple_config_grid * grids = couple_config->grids;
+  size_t num_grids = couple_config->num_grids;
   couple_config->grids = NULL;
   couple_config->num_grids = 0;
   struct yac_couple_config_transient * transients = couple_config->transients;
+  size_t num_transients = couple_config->num_transients;
   couple_config->transients = NULL;
   couple_config->num_transients = 0;
 
@@ -3530,6 +3531,12 @@ static void couple_config_sync_component_transients(
     }
     free(comptrans);
   }
+
+  for (size_t i = 0; i < num_grids; ++i) free((void*)grids[i].name);
+  free(grids);
+
+  for (size_t i = 0; i < num_transients; ++i) free((void*)transients[i].name);
+  free(transients);
 }
 
 void yac_couple_config_sync(struct yac_couple_config * couple_config,
