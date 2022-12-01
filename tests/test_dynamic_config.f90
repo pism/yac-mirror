@@ -56,7 +56,7 @@ PROGRAM main
   INTEGER :: rank, global_size, ierror
   INTEGER, PARAMETER :: nlon = 360, nlat = 180
   REAL, PARAMETER :: deg2rad = acos(-1.)/180.
-  REAL, PARAMETER :: delta_lon=1*deg2rad, delta_lat=1*deg2rad
+  REAL, PARAMETER :: delta_lon=1., delta_lat=1.
   REAL, ALLOCATABLE :: data(:,:)
   INTEGER :: i, comp_id, grid_id, points_id, info, timestep_counter
   INTEGER :: field_1, field_2, field_3
@@ -70,7 +70,7 @@ PROGRAM main
     CALL error_exit
   ENDIF
 
-  ALLOCATE(data(nlon-1, nlat-1))
+  ALLOCATE(data(nlon, nlat))
 
   timestep_counter = 0
 
@@ -96,11 +96,12 @@ CONTAINS
     CALL yac_fdef_calendar(1)
     CALL yac_fdef_timestep_unit(1)
     CALL yac_fdef_comp("comp1", comp_id)
-    CALL yac_fdef_grid("grid1", [nlon,nlat], [0,0], [(i*delta_lon-180, i=0, nlon-1)], &
-         & [(i*delta_lat-90, i=0, nlat-1)], grid_id)
-    CALL yac_fdef_points(grid_id, [nlon-1, nlat-1], YAC_LOCATION_CELL, &
-         & [(i*delta_lon-180-0.5*delta_lon, i=1, nlon-1)],&
-         & [(i*delta_lat-90-0.5*delta_lat, i=1, nlat-1)], points_id)
+    CALL yac_fdef_grid("grid1", [nlon+1,nlat+1], [0,0], &
+         & [((REAL(i)*delta_lon-180.)*deg2rad, i=0, nlon)], &
+         & [((REAL(i)*delta_lat-90.)*deg2rad, i=0, nlat)], grid_id)
+    CALL yac_fdef_points(grid_id, [nlon, nlat], YAC_LOCATION_CELL, &
+         & [(((REAL(i)+0.5)*delta_lon-180.)*deg2rad, i=0, nlon-1)],&
+         & [(((REAL(i)+0.5)*delta_lat-90.)*deg2rad, i=0, nlat-1)], points_id)
     CALL yac_fdef_field("1", comp_id, [points_id], 1, 1, "1", field_1)
     CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
     CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
@@ -129,11 +130,12 @@ CONTAINS
     CALL yac_finit(yac_id)
     CALL yac_fdef_comp(yac_id, "comp2", comp_id)
 
-    CALL yac_fdef_grid("grid2", [nlon,nlat], [0,0], [(i*delta_lon-180, i=0, nlon-1)], &
-         & [(i*delta_lat-90, i=0, nlat-1)], grid_id)
-    CALL yac_fdef_points(grid_id, [nlon-1, nlat-1], YAC_LOCATION_CELL, &
-         & [(i*delta_lon-180-0.5*delta_lon, i=1, nlon-1)],&
-         & [(i*delta_lat-90-0.5*delta_lat, i=1, nlat-1)], points_id)
+    CALL yac_fdef_grid("grid2", [nlon+1,nlat+1], [0,0], &
+         & [((REAL(i)*delta_lon-180.)*deg2rad, i=0, nlon)], &
+         & [((REAL(i)*delta_lat-90.)*deg2rad, i=0, nlat)], grid_id)
+    CALL yac_fdef_points(grid_id, [nlon, nlat], YAC_LOCATION_CELL, &
+         & [(((REAL(i)+0.5)*delta_lon-180.)*deg2rad, i=0, nlon-1)],&
+         & [(((REAL(i)+0.5)*delta_lat-90.)*deg2rad, i=0, nlat-1)], points_id)
     CALL yac_fdef_field("1", comp_id, [points_id], 1, 1, "1", field_1)
     CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
     CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
