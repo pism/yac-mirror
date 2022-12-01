@@ -3416,7 +3416,7 @@ static void couple_config_sync_time(
   free(buffer);
 }
 
-static void couple_config_sync_component_transients(
+void yac_couple_config_sync(
   struct yac_couple_config * couple_config, MPI_Comm comm){
 
   int rank;
@@ -3542,11 +3542,6 @@ static void couple_config_sync_component_transients(
 
   for (size_t i = 0; i < num_transients; ++i) free((void*)transients[i].name);
   free(transients);
-}
-
-void yac_couple_config_sync(struct yac_couple_config * couple_config,
-  MPI_Comm comm){
-  couple_config_sync_component_transients(couple_config, comm);
 }
 
 void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
