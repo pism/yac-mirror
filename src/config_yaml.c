@@ -226,6 +226,7 @@ struct interp_method_parameter {
     char const * routine_name = "add_interp_method_" #NAME; \
     (void)parameters; \
     (void)yaml_filename; \
+    (void)routine_name; \
     {FUNC} }
 
 #define DEF_ENUM_PARAM(NAME, DEFAULT, ...) \
