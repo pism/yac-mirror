@@ -3297,7 +3297,6 @@ void yac_couple_config_def_couple(
     "target component_transient not found");
 
   // check if transient_couple exists
-  size_t transient_couple_idx = 0;
   for(size_t i = 0; i < couple->num_transient_couples; ++i)
     YAC_ASSERT_F(
       !(couple->transient_couples[i].source.component_idx == src_comp_idx &&
