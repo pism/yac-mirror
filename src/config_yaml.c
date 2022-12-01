@@ -223,6 +223,7 @@ struct interp_method_parameter {
     struct transient_couple_buffer * transient_buffer, \
     union interp_method_parameter_value * parameters, \
     char const * yaml_filename) { \
+    char const * routine_name = "add_interp_method_" #NAME; \
     (void)parameters; \
     (void)yaml_filename; \
     {FUNC} }
@@ -257,6 +258,15 @@ struct interp_method_parameter {
 #define DEF_INTERP_METHOD_PARAM(NAME, ...) \
   static struct interp_method_parameter \
     interp_method_parameters_ ## NAME [] = {__VA_ARGS__};
+
+#define YAML_ASSERT(CHECK, MSG) \
+  YAC_ASSERT_F((CHECK), \
+    "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
+    routine_name, yaml_filename)
+#define YAML_ASSERT_F(CHECK, MSG, ...) \
+  YAC_ASSERT_F((CHECK), \
+    "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
+    routine_name, __VA_ARGS__, yaml_filename)
 
 #define DEF_INTERP_METHOD(NAME, FUNC, ...) \
   DEF_INTERP_METHOD_FUNC(NAME, FUNC); \
@@ -325,11 +335,9 @@ DEF_INTERP_METHOD(
 // interpolation method fixed
 DEF_INTERP_METHOD(
   fixed,
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     parameters[0].dble_value != DBL_MAX,
-    "ERROR(add_interp_method_fixed): "
-    "parameter \"user_value\" of interpolation method \"fixed\" is unset "
-    "in YAML configuration file \"%s\"", yaml_filename);
+    "parameter 'user_value' of interpolation method 'fixed' is unset");
   yac_interp_stack_config_add_fixed(
     &transient_buffer->interp_stack,
     parameters[0].dble_value);,
@@ -338,23 +346,17 @@ DEF_INTERP_METHOD(
 // interpolation method user file
 DEF_INTERP_METHOD(
   user_file,
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     parameters[0].str_value,
-    "ERROR(add_interp_method_user_file): "
-    "parameter \"filename\" of interpolation method \"user file\" is unset "
-    "in YAML configuration file \"%s\"",  yaml_filename);
-  YAC_ASSERT_F(
+    "parameter \"filename\" of interpolation method \"user file\" is unset")
+  YAML_ASSERT(
     transient_buffer->src.grid_name,
-    "ERROR(add_interp_method_user_file): "
     "source grid name has to be defined before "
-    "the definition of interpolation method \"user_file\""
-    "in YAML configuration file \"%s\"", yaml_filename);
-  YAC_ASSERT_F(
+    "the definition of interpolation method \"user_file\"")
+  YAML_ASSERT(
     transient_buffer->tgt.grid_name,
-    "ERROR(add_interp_method_user_file): "
     "target grid name has to be defined before "
-    "the definition of interpolation method \"user_file\""
-    "in YAML configuration file \"%s\"", yaml_filename);
+    "the definition of interpolation method \"user_file\"")
   yac_interp_stack_config_add_user_file(
     &transient_buffer->interp_stack,
     (char*)(parameters[0].str_value),
@@ -401,12 +403,10 @@ DEF_INTERP_METHOD(
 // interpolation method user_callback
 DEF_INTERP_METHOD(
   user_callback,
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     parameters[0].str_value,
-    "ERROR(add_interp_method_user_callback): "
     "parameter \"func_compute_weights\" "
-    "of interpolation method \"user callback\" is unset "
-    "in YAML configuration file \"%s\"", yaml_filename);
+    "of interpolation method \"user callback\" is unset")
   yac_interp_stack_config_add_user_callback(
     &transient_buffer->interp_stack,
     (char*)(parameters[0].str_value));,
@@ -465,19 +465,19 @@ static int name_type_pair_get_type(
 
 static char const * yaml_parse_string_value(
   fy_node_t value_node, char const * name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_string_value";
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     value_node && fy_node_is_scalar(value_node),
-    "ERROR(yaml_parse_string_value): "
-    "unsupported node type for \"%s\" "
-    "in YAML configuration file \"%s\" "
-    "(the node is expected to be scalar)", name, yaml_filename);
+    "unsupported node type for \"%s\" (the node is expected to be scalar)",
+    name);
 
   return fy_node_get_scalar0(value_node);
 }
 
 static calendarType yaml_parse_calendar_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_calendar_value";
 
   char const * calendar_name =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -486,17 +486,16 @@ static calendarType yaml_parse_calendar_value(
     name_type_pair_get_type(
       calendar_types, num_calendar_types, calendar_name);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     calendar_type != INT_MAX,
-    "ERROR(yaml_parse_calendar_value): "
-    "\"%s\" is not a valid calendar name in YAML configuration file \"%s\"",
-    calendar_name, yaml_filename);
+    "\"%s\" is not a valid calendar name", calendar_name);
 
   return (calendarType)calendar_type;
 }
 
 static enum yac_time_unit_type yaml_parse_timestep_unit_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_timestep_unit_value";
 
   char const * timestep_unit_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -505,17 +504,16 @@ static enum yac_time_unit_type yaml_parse_timestep_unit_value(
     name_type_pair_get_type(
       timestep_units, num_timestep_units, timestep_unit_str);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     timestep_unit != INT_MAX,
-    "ERROR(yaml_parse_timestep_unit_value): "
-    "\"%s\" is not a valid time step unit in YAML configuration file \"%s\"",
-    timestep_unit_str, yaml_filename);
+    "\"%s\" is not a valid time step unit", timestep_unit_str);
 
   return (enum yac_time_unit_type)timestep_unit;
 }
 
 static enum yac_reduction_type yaml_parse_time_reduction_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_time_reduction_value";
 
   char const * time_reduction_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -524,17 +522,16 @@ static enum yac_reduction_type yaml_parse_time_reduction_value(
     name_type_pair_get_type(
       time_operations, num_time_operations, time_reduction_str);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     time_reduction != INT_MAX,
-    "ERROR(yaml_parse_time_reduction_value): "
-    "\"%s\" is not a valid time reduction type in "
-    "YAML configuration file \"%s\"", time_reduction_str, yaml_filename);
+    "\"%s\" is not a valid time reduction type in", time_reduction_str);
 
   return (enum yac_reduction_type)time_reduction;
 }
 
 static int yaml_parse_integer_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_integer_value";
 
   char const * integer_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -542,18 +539,17 @@ static int yaml_parse_integer_value(
   char * endptr;
   long int long_value = strtol(integer_str, &endptr, 10);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     (endptr != integer_str) && (*endptr == '\0') &&
     (long_value >= INT_MIN) && (long_value <= INT_MAX),
-    "ERROR(yaml_parse_integer_value): "
-    "\"%s\" is not a valid integer value in "
-    "YAML configuration file \"%s\"", integer_str, yaml_filename);
+    "\"%s\" is not a valid integer value", integer_str);
 
   return (int)long_value;
 }
 
 static double yaml_parse_double_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_double_value";
 
   char const * double_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -561,11 +557,9 @@ static double yaml_parse_double_value(
   char * endptr;
   double dble_value = strtod(double_str, &endptr);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     (endptr != double_str) && (*endptr == '\0'),
-    "ERROR(yaml_parse_double_value): "
-    "\"%s\" is not a valid double value in "
-    "YAML configuration file \"%s\"", double_str, yaml_filename);
+    "\"%s\" is not a valid double value", double_str);
 
   return dble_value;
 }
@@ -573,6 +567,7 @@ static double yaml_parse_double_value(
 static int yaml_parse_enum_value(
   struct name_type_pair const * valid_values, size_t num_valid_values,
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_enum_value";
 
   char const * value_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -581,12 +576,9 @@ static int yaml_parse_enum_value(
     name_type_pair_get_type(
       valid_values, num_valid_values, value_str);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     value != INT_MAX,
-    "ERROR(yaml_parse_enum_value): "
-    "\"%s\" is not a valid enum value for \"%s\" "
-    "in YAML configuration file \"%s\"",
-    value_str, key_name, yaml_filename);
+    "\"%s\" is not a valid enum value for \"%s\" ", value_str, key_name);
 
   return value;
 }
@@ -594,15 +586,14 @@ static int yaml_parse_enum_value(
 static void yaml_parse_base_interp_method_node(
   char const ** interpolation_type_str, fy_node_t * parameter_node,
   fy_node_t interp_method_node, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_base_interp_method_node";
 
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     fy_node_is_scalar(interp_method_node) ||
     fy_node_is_mapping(interp_method_node),
-    "ERROR(yaml_parse_base_interp_method_node): "
-    "unsupported interpolation method node type in "
-    "YAML configuration file \"%s\" "
+    "unsupported interpolation method node type "
     "(interpolation methods are expected to be defined as either scalar "
-    "or maps)", yaml_filename)
+    "or maps)");
 
   switch(fy_node_get_type(interp_method_node)) {
     default:
@@ -615,11 +606,9 @@ static void yaml_parse_base_interp_method_node(
 
     case (FYNT_MAPPING):
 
-      YAC_ASSERT_F(
+      YAML_ASSERT(
         fy_node_mapping_item_count(interp_method_node) == 1,
-        "ERROR(yaml_parse_base_interp_method_node): "
-        "base interpolation method node is only allowed to have one pair "
-        "in YAML configuration file \"%s\"", yaml_filename);
+        "base interpolation method node is only allowed to have one pair ");
 
       fy_node_pair_t base_interp_method_pair =
         fy_node_mapping_get_by_index(interp_method_node, 0);
@@ -635,14 +624,12 @@ static void yaml_parse_base_interp_method_node(
       fy_node_t base_interp_method_value_node =
         fy_node_pair_value(base_interp_method_pair);
 
-      YAC_ASSERT_F(
+      YAML_ASSERT_F(
         fy_node_is_mapping(base_interp_method_value_node),
-        "ERROR(yaml_parse_base_interp_method_node): "
         "unsupported base interpolation method value node type "
         "for interpolation method \"%s\" "
-        "in YAML configuration file \"%s\" "
         "(interpolation method parameters are expected to be "
-        "defined as maps)", *interpolation_type_str, yaml_filename);
+        "defined as maps)", *interpolation_type_str);
 
       *parameter_node = base_interp_method_value_node;
       break;
@@ -654,17 +641,16 @@ static union interp_method_parameter_value
   struct interp_method_parameter const * parameter,
   fy_node_t value_node, char const * interpolation_name,
   char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_method_parameter_value";
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     (parameter->type == ENUM_PARAM) ||
     (parameter->type == INT_PARAM) ||
     (parameter->type == DBLE_PARAM) ||
     (parameter->type == BOOL_PARAM) ||
     (parameter->type == STR_PARAM),
-    "ERROR(yaml_parse_interp_method_parameter_value): "
-    "unsupported parameter type for interpolation method \"%s\" "
-    "in YAML configuration file \"%s\"",
-    interpolation_name, yaml_filename);
+    "unsupported parameter type for interpolation method \"%s\"",
+    interpolation_name);
 
   union interp_method_parameter_value parameter_value;
 
@@ -683,16 +669,13 @@ static union interp_method_parameter_value
         yaml_parse_integer_value(
           value_node, "interpolation method integer parameter value",
           yaml_filename);
-      YAC_ASSERT_F(
+      YAML_ASSERT_F(
         (parameter_value.int_value >= parameter->data.int_param.valid_min) &&
         (parameter_value.int_value <= parameter->data.int_param.valid_max),
-        "ERROR(yaml_parse_interp_method_parameter_value): "
         "\"%d\" is not a valid integer parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
-        "in YAML configuration file \"%s\" "
         "(valid range: %d <= value <= %d)",
-        parameter_value.int_value, parameter->name,
-        interpolation_name, yaml_filename,
+        parameter_value.int_value, parameter->name, interpolation_name,
         parameter->data.int_param.valid_min,
         parameter->data.int_param.valid_max);
       break;
@@ -701,16 +684,13 @@ static union interp_method_parameter_value
         yaml_parse_double_value(
           value_node, "interpolation method double parameter value",
           yaml_filename);
-      YAC_ASSERT_F(
+      YAML_ASSERT_F(
         (parameter_value.dble_value >= parameter->data.dble_param.valid_min) &&
         (parameter_value.dble_value <= parameter->data.dble_param.valid_max),
-        "ERROR(yaml_parse_interp_method_parameter_value): "
         "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
-        "in YAML configuration file \"%s\" "
         "(valid range: %e <= value <= %e)",
-        parameter_value.dble_value, parameter->name,
-        interpolation_name, yaml_filename,
+        parameter_value.dble_value, parameter->name, interpolation_name,
         parameter->data.dble_param.valid_min,
         parameter->data.dble_param.valid_max);
       break;
@@ -725,16 +705,13 @@ static union interp_method_parameter_value
         yaml_parse_string_value(
           value_node, "interpolation method string parameter value",
           yaml_filename);
-      YAC_ASSERT_F(
+      YAML_ASSERT_F(
         strlen(parameter_value.str_value) <
           parameter->data.str_param.max_str_len,
-        "ERROR(yaml_parse_interp_method_parameter_value): "
         "\"%s\" is not a valid string parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
-        "in YAML configuration file \"%s\" "
         "(maximum string length: %d)",
-        parameter_value.str_value, parameter->name,
-        interpolation_name, yaml_filename,
+        parameter_value.str_value, parameter->name, interpolation_name,
         (int)(parameter->data.str_param.max_str_len - 1));
       break;
   };
@@ -747,6 +724,7 @@ static void yaml_parse_interp_method_parameter(
   struct interp_method_parameter const * parameters, size_t num_parameters,
   fy_node_pair_t parameter_pair, char const * interpolation_name,
   char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_method_parameter";
 
   char const * parameter_name =
     yaml_parse_string_value(
@@ -764,13 +742,10 @@ static void yaml_parse_interp_method_parameter(
     }
   }
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     found_flag,
-    "ERROR(yaml_parse_interp_method_parameter): "
-    "\"%s\" is not a valid parameter for "
-    "interpolation method \"%s\" "
-    "in YAML configuration file \"%s\"",
-    parameter_name, interpolation_name, yaml_filename);
+    "\"%s\" is not a valid parameter for interpolation method \"%s\"",
+    parameter_name, interpolation_name);
 }
 
 static void yaml_parse_interp_method_parameters(
@@ -778,6 +753,7 @@ static void yaml_parse_interp_method_parameters(
   struct interp_method_parameter const * parameters, size_t num_parameters,
   fy_node_t parameter_node, char const * interpolation_name,
   char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_method_parameters";
 
   // set default parameter values
   for (size_t i = 0; i < num_parameters; ++i)
@@ -786,14 +762,12 @@ static void yaml_parse_interp_method_parameters(
   // if there are no parameters
   if (!parameter_node) return;
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     fy_node_is_mapping(parameter_node),
-    "ERROR(yaml_parse_interp_method_parameters): "
     "unsupported interpolation method parameter node type "
     "for interpolation method \"%s\" "
-    "in YAML configuration file \"%s\" "
     "(interpolation method parameters are expected to be defined as maps)",
-    interpolation_name, yaml_filename);
+    interpolation_name);
 
   // parse parameter
   void * iter = NULL;
@@ -807,6 +781,7 @@ static void yaml_parse_interp_method_parameters(
 static void yaml_parse_interp_method(
   struct transient_couple_buffer * transient_buffer,
   fy_node_t interp_method_node, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_method";
 
   char const * interpolation_type_str;
   fy_node_t parameter_node;
@@ -831,25 +806,21 @@ static void yaml_parse_interp_method(
     }
   }
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     found_flag,
-    "ERROR(yaml_parse_interp_method): "
-    "\"%s\" is not a valid interpolation method "
-    "in YAML configuration file \"%s\"",
-    interpolation_type_str, yaml_filename);
+    "\"%s\" is not a valid interpolation method",
+    interpolation_type_str);
 }
 
 static void yaml_parse_interp_stack_value(
   struct transient_couple_buffer * transient_buffer,
   fy_node_t interp_stack_node, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_stack_value";
 
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     fy_node_is_sequence(interp_stack_node),
-    "ERROR(yaml_parse_interp_stack_value): "
-    "unsupported interpolation stack node type in "
-    "YAML configuration file \"%s\" "
-    "(interpolation stacks are expected to be defined as a sequence)",
-    yaml_filename);
+    "unsupported interpolation stack node type in"
+    "(interpolation stacks are expected to be defined as a sequence)");
 
   // parse couplings
   void * iter = NULL;
@@ -944,12 +915,12 @@ static void yaml_parse_couple_map_pair(
 static void yaml_parse_couple(
   struct yac_couple_config * couple_config, fy_node_t couple_node,
   char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_couple";
 
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     fy_node_is_mapping(couple_node),
-    "ERROR(yaml_parse_couple): "
-    "unsupported YAML configuration file \"%s\" "
-    "(couples are expected to be defined as a mapping)", yaml_filename)
+    "unsupported couple node type "
+    "(couples are expected to be defined as a mapping)");
 
   // initialise transient configuration buffer with default values
   struct transient_couple_buffer transient_buffer = {
@@ -974,32 +945,31 @@ static void yaml_parse_couple(
     yaml_parse_couple_map_pair(
       &transient_buffer, pair, yaml_filename);
 
-  YAC_ASSERT(
-    transient_buffer.src.comp_name,
-    "ERROR(yaml_parse_couple): missing source component name")
-  YAC_ASSERT_F(
-    transient_buffer.src.grid_name, "ERROR(yaml_parse_couple): "
+  YAML_ASSERT(
+    transient_buffer.src.comp_name, "missing source component name");
+  YAML_ASSERT_F(
+    transient_buffer.src.grid_name,
     "missing source grid name (component \"%s\")",
-    transient_buffer.src.comp_name)
-  YAC_ASSERT_F(
-    transient_buffer.src.field_name, "ERROR(yaml_parse_couple): "
+    transient_buffer.src.comp_name);
+  YAML_ASSERT_F(
+    transient_buffer.src.field_name,
     "missing source field name (component \"%s\" grid \"%s\")",
-    transient_buffer.src.comp_name, transient_buffer.src.grid_name)
-  YAC_ASSERT(
+    transient_buffer.src.comp_name, transient_buffer.src.grid_name);
+  YAML_ASSERT(
     transient_buffer.tgt.comp_name,
-    "ERROR(yaml_parse_couple): missing target component name")
-  YAC_ASSERT_F(
-    transient_buffer.tgt.grid_name, "ERROR(yaml_parse_couple): "
+    "missing target component name");
+  YAML_ASSERT_F(
+    transient_buffer.tgt.grid_name,
     "missing target grid name (component \"%s\")",
-    transient_buffer.tgt.comp_name)
-  YAC_ASSERT_F(
-    transient_buffer.tgt.field_name, "ERROR(yaml_parse_couple): "
+    transient_buffer.tgt.comp_name);
+  YAML_ASSERT_F(
+    transient_buffer.tgt.field_name,
     "missing target field name (component \"%s\" grid \"%s\")",
-    transient_buffer.tgt.comp_name, transient_buffer.tgt.grid_name)
-  YAC_ASSERT_F(
-    transient_buffer.coupling_period, "ERROR(yaml_parse_couple): "
+    transient_buffer.tgt.comp_name, transient_buffer.tgt.grid_name);
+  YAML_ASSERT_F(
+    transient_buffer.coupling_period,
     "missing coupling period (source field \"%s\" target field \"%s\")",
-    transient_buffer.src.field_name, transient_buffer.tgt.field_name)
+    transient_buffer.src.field_name, transient_buffer.tgt.field_name);
 
   yac_couple_config_def_couple(
     couple_config,
@@ -1024,15 +994,15 @@ static void yaml_parse_couple(
 static void yaml_parse_coupling(
   struct yac_couple_config * couple_config,
   fy_node_t coupling_node, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_coupling";
 
   // check if the coupling node is empty -> nothing to be read
   if (!coupling_node) return;
 
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     fy_node_is_sequence(coupling_node),
-    "ERROR(yaml_parse_coupling): "
-    "unsupported YAML configuration file \"%s\" "
-    "(couplings are expected to be defined as a sequence)", yaml_filename);
+    "unsupported coupling node type "
+    "(couplings are expected to be defined as a sequence)");
 
   // parse couplings
   void * iter = NULL;
@@ -1044,31 +1014,29 @@ static void yaml_parse_coupling(
 static void yaml_parse_base_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t base_pair,
   const char * yaml_filename) {
+  char const * routine_name = "yaml_parse_base_map_pair";
 
   fy_node_t key_node = fy_node_pair_key(base_pair);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     fy_node_is_scalar(key_node),
-    "ERROR(yaml_parse_base_map_pair): "
-    "unsupported key node type in YAML configuration file \"%s\" "
-    "(key nodes are expected to be scalar nodes)",
-    yaml_filename);
+    "unsupported key node type "
+    "(key nodes are expected to be scalar nodes)");
 
   char const * base_key_name = fy_node_get_scalar0(key_node);
   int base_key_type =
     name_type_pair_get_type(
       yaml_base_keys, num_yaml_base_keys, base_key_name);
 
-  YAC_ASSERT_F(
+  YAML_ASSERT_F(
     (base_key_type == INT_MAX) || // for unknown keys, which are skipped
     (base_key_type == START_DATE) ||
     (base_key_type == END_DATE) ||
     (base_key_type == CALENDAR) ||
     (base_key_type == TIMESTEP_UNIT) ||
     (base_key_type == COUPLING),
-    "ERROR(yaml_parse_base_map_pair): "
-    "unsupported base key name \"%s\" in YAML configuration file \"%s\"",
-    base_key_name, yaml_filename);
+    "unsupported base key name \"%s\"",
+    base_key_name);
 
   fy_node_t value_node = fy_node_pair_value(base_pair);
 
@@ -1112,6 +1080,7 @@ static void yaml_parse_base_map_pair(
 static void yaml_parse_document(
   struct yac_couple_config * couple_config, fy_document_t document,
   const char * yaml_filename) {
+  char const * routine_name = "yaml_parse_document";
 
   // get root node of document
   fy_node_t root_node = fy_document_root(document);
@@ -1119,11 +1088,9 @@ static void yaml_parse_document(
   // if the configuration file is empty
   if (!root_node) return;
 
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     fy_node_is_mapping(root_node),
-    "ERROR(yaml_parse_document): "
-    "unsupported YAML configuration file format in file \"%s\"",
-    yaml_filename);
+    "unsupported root node type (root node is expected to be a mapping node)");
 
   // parse base root mappings
   void * iter = NULL;
@@ -1134,34 +1101,33 @@ static void yaml_parse_document(
 
 void yac_yaml_read_coupling(
   struct yac_couple_config * couple_config, const char * yaml_filename) {
+  char const * routine_name = "yac_yaml_read_coupling";
 
   // check whether the yaml configuration file exists
   YAC_ASSERT_F(
     yac_file_exists(yaml_filename),
-    "ERROR(yac_yaml_read_coupling): "
-    "YAML configuration file could not be found \"%s\"", yaml_filename);
+    "ERROR(%s): YAML configuration file could not be found \"%s\"",
+    routine_name, yaml_filename);
 
   // open yaml configuration file
   FILE * config_file = xfopen(yaml_filename, "r");
   YAC_ASSERT_F(
     config_file,
-    "ERROR(yac_yaml_read_coupling): "
-    "could not open YAML configuration file \"%s\"", yaml_filename);
+    "ERROR(%s): could not open YAML configuration file \"%s\"",
+    routine_name, yaml_filename);
 
   // parse yaml configuration file into document
   fy_document_t document =
     fy_document_build_from_fp(NULL, config_file);
   YAC_ASSERT_F(
     document,
-    "ERROR(yac_yaml_read_coupling): "
-    "could not parse YAML configuration file \"%s\"", yaml_filename);
+    "ERROR(%s): could not parse YAML configuration file \"%s\"",
+    routine_name, yaml_filename);
 
   // resolve anchors and merge keys
-  YAC_ASSERT_F(
+  YAML_ASSERT(
     !fy_document_resolve(document),
-    "ERROR(yac_yaml_read_coupling): "
-    "could not resolve anchors and merge keys "
-    "in YAML configuration file \"%s\"", yaml_filename);
+    "could not resolve anchors and merge keys");
 
   // parse document into couple configuration
   yaml_parse_document(couple_config, document, yaml_filename);
