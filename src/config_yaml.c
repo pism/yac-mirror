@@ -268,16 +268,22 @@ struct interp_method_parameter {
     "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
     routine_name, __VA_ARGS__, yaml_filename)
 
+#define DEF_INTERP_STACK_ADD(NAME, ...) \
+  yac_interp_stack_config_add_ ## NAME ( \
+    &transient_buffer->interp_stack, __VA_ARGS__);
+
+#define DEF_INTERP_STACK_ADD_NO_PARAM(NAME) \
+  yac_interp_stack_config_add_ ## NAME ( \
+    &transient_buffer->interp_stack);
+
 #define DEF_INTERP_METHOD(NAME, FUNC, ...) \
   DEF_INTERP_METHOD_FUNC(NAME, FUNC); \
   DEF_INTERP_METHOD_PARAM(NAME, __VA_ARGS__)
 
 // interpolation method average
-DEF_INTERP_METHOD(
-  average,
-  yac_interp_stack_config_add_average(
-    &transient_buffer->interp_stack,
-    parameters[0].enum_value, parameters[1].bool_value);,
+DEF_INTERP_METHOD(average,
+  DEF_INTERP_STACK_ADD(average,
+    parameters[0].enum_value, parameters[1].bool_value),
   DEF_ENUM_PARAM(
     weighted, AVG,
     DEF_NAME_TYPE_PAIR(distance_weighted, DIST),
@@ -286,12 +292,10 @@ DEF_INTERP_METHOD(
   DEF_BOOL_PARAM(partial_coverage, false));
 
 // interpolation method n-nearest neighbor
-DEF_INTERP_METHOD(
-  nnn,
-  yac_interp_stack_config_add_nnn(
-    &transient_buffer->interp_stack,
+DEF_INTERP_METHOD(nnn,
+  DEF_INTERP_STACK_ADD(nnn,
     parameters[0].enum_value, (size_t)parameters[1].int_value,
-    parameters[2].dble_value);,
+    parameters[2].dble_value),
   DEF_ENUM_PARAM(
     weighted, NNN_AVG,
     DEF_NAME_TYPE_PAIR(distance_weighted,  NNN_DIST),
@@ -301,14 +305,12 @@ DEF_INTERP_METHOD(
   DEF_DBLE_PARAM(gauss_scale, YAC_DEFAULT_GAUSS_SCALE, -DBL_MAX, DBL_MAX));
 
 // interpolation method conservative
-DEF_INTERP_METHOD(
-  conservative,
-  yac_interp_stack_config_add_conservative(
-    &transient_buffer->interp_stack,
+DEF_INTERP_METHOD(conservative,
+  DEF_INTERP_STACK_ADD(conservative,
     parameters[0].int_value,
     parameters[1].bool_value,
     parameters[2].bool_value,
-    parameters[3].enum_value);,
+    parameters[3].enum_value),
   DEF_INT_PARAM(order, 1, 1, 2),
   DEF_BOOL_PARAM(enforced_conservation, false),
   DEF_BOOL_PARAM(partial_coverage, false),
@@ -318,13 +320,11 @@ DEF_INTERP_METHOD(
     DEF_NAME_TYPE_PAIR(destarea,CONSERV_DESTAREA)));
 
 // interpolation method source to target mapping
-DEF_INTERP_METHOD(
-  source_to_target_map,
-  yac_interp_stack_config_add_spmap(
-    &transient_buffer->interp_stack,
+DEF_INTERP_METHOD(source_to_target_map,
+  DEF_INTERP_STACK_ADD(spmap,
     parameters[0].dble_value,
     parameters[1].dble_value,
-    parameters[2].enum_value);,
+    parameters[2].enum_value),
   DEF_DBLE_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
   DEF_DBLE_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
   DEF_ENUM_PARAM(
@@ -338,14 +338,11 @@ DEF_INTERP_METHOD(
   YAML_ASSERT(
     parameters[0].dble_value != DBL_MAX,
     "parameter 'user_value' of interpolation method 'fixed' is unset");
-  yac_interp_stack_config_add_fixed(
-    &transient_buffer->interp_stack,
-    parameters[0].dble_value);,
+  DEF_INTERP_STACK_ADD(fixed, parameters[0].dble_value),
   DEF_DBLE_PARAM(user_value, DBL_MAX, -DBL_MAX, DBL_MAX));
 
 // interpolation method user file
-DEF_INTERP_METHOD(
-  user_file,
+DEF_INTERP_METHOD(user_file,
   YAML_ASSERT(
     parameters[0].str_value,
     "parameter \"filename\" of interpolation method \"user file\" is unset")
@@ -357,59 +354,45 @@ DEF_INTERP_METHOD(
     transient_buffer->tgt.grid_name,
     "target grid name has to be defined before "
     "the definition of interpolation method \"user_file\"")
-  yac_interp_stack_config_add_user_file(
-    &transient_buffer->interp_stack,
+  DEF_INTERP_STACK_ADD(user_file,
     (char*)(parameters[0].str_value),
     (char*)(transient_buffer->src.grid_name),
     (char*)(transient_buffer->tgt.grid_name),
-    parameters[1].int_value);,
+    parameters[1].int_value),
   DEF_STR_PARAM(filename, NULL, MAX_FILE_NAME_LENGTH),
   DEF_INT_PARAM(io_proc_step, -1, -1, INT_MAX));
 
 // interpolation method check
-DEF_INTERP_METHOD(
-  check,
-  yac_interp_stack_config_add_check(
-    &transient_buffer->interp_stack,
+DEF_INTERP_METHOD(check,
+  DEF_INTERP_STACK_ADD(check,
     (char*)(parameters[0].str_value),
-    (char*)(parameters[1].str_value));,
+    (char*)(parameters[1].str_value)),
   DEF_STR_PARAM(constructor_key, "", MAX_ROUTINE_NAME_LENGTH),
   DEF_STR_PARAM(do_search_key, "", MAX_ROUTINE_NAME_LENGTH));
 
 // interpolation method Bernstein Bezier
-DEF_INTERP_METHOD(
-  bernstein_bezier,
-  yac_interp_stack_config_add_hcsbb(&transient_buffer->interp_stack);)
+DEF_INTERP_METHOD(bernstein_bezier, DEF_INTERP_STACK_ADD_NO_PARAM(hcsbb))
 
 // interpolation method radial basis function
-DEF_INTERP_METHOD(
-  rbf,
-  yac_interp_stack_config_add_nnn(
-    &transient_buffer->interp_stack,
-    NNN_RBF,
-    (size_t)parameters[0].int_value,
-    parameters[1].dble_value);,
+DEF_INTERP_METHOD(rbf,
+  DEF_INTERP_STACK_ADD(nnn,
+    NNN_RBF, (size_t)parameters[0].int_value, parameters[1].dble_value),
   DEF_INT_PARAM(n, 9, 1, INT_MAX),
   DEF_DBLE_PARAM(rbf_scale, YAC_DEFAULT_RBF_SCALE, -DBL_MAX, DBL_MAX),
   DEF_ENUM_PARAM(rbf_kernel, 0, DEF_NAME_TYPE_PAIR(gauss_kernel, 0)));
 
 // interpolation method creep
-DEF_INTERP_METHOD(
-  creep,
-  yac_interp_stack_config_add_creep(
-    &transient_buffer->interp_stack, parameters[0].int_value);,
+DEF_INTERP_METHOD(creep,
+  DEF_INTERP_STACK_ADD(creep, parameters[0].int_value),
   DEF_INT_PARAM(creep_distance, -1, -1, INT_MAX));
 
 // interpolation method user_callback
-DEF_INTERP_METHOD(
-  user_callback,
+DEF_INTERP_METHOD(user_callback,
   YAML_ASSERT(
     parameters[0].str_value,
     "parameter \"func_compute_weights\" "
     "of interpolation method \"user callback\" is unset")
-  yac_interp_stack_config_add_user_callback(
-    &transient_buffer->interp_stack,
-    (char*)(parameters[0].str_value));,
+  DEF_INTERP_STACK_ADD(user_callback, (char*)(parameters[0].str_value)),
   DEF_STR_PARAM(func_compute_weights, NULL, MAX_ROUTINE_NAME_LENGTH));
 
 
