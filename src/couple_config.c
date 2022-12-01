@@ -3550,9 +3550,8 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
   // sync time stuff
   couple_config_sync_time(couple_config, comm);
 
-  int rank, size;
+  int rank;
   MPI_Comm_rank(comm, &rank);
-  MPI_Comm_size(comm, &size);
   // sync couples
   struct yac_couple_config_couple * couples = couple_config->couples;
   couple_config->couples = NULL;
@@ -3560,19 +3559,15 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
   couple_config->num_couples = 0;
   while(1){
     struct yac_couple_config_couple * curr_couple = NULL;
-    for(size_t i = 0; i<num_couples;++i){
+    for(size_t i = 0; (i < num_couples) && !curr_couple; ++i)
       if(!(couples[i].component_indices[0] == SIZE_MAX &&
-          couples[i].component_indices[1] == SIZE_MAX)){
+           couples[i].component_indices[1] == SIZE_MAX))
         curr_couple = couples +i;
-        break;
-      }
-    }
-    int broadcaster = curr_couple != NULL ? rank : size;
+    int broadcaster = curr_couple ? rank : INT_MAX;
     yac_mpi_call(
       MPI_Allreduce(MPI_IN_PLACE, &broadcaster,1, MPI_INT, MPI_MIN, comm),
         comm);
-    if(broadcaster == size)
-      break;
+    if(broadcaster == INT_MAX) break;
 
     int component_indices[2];
     if(broadcaster == rank){
@@ -3586,9 +3581,9 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
     // find couple
     struct yac_couple_config_transient_couple * transcouples = NULL;
     size_t num_transcouples = 0;
-    for(size_t i=0; i<num_couples; ++i){
+    for(size_t i=0; (i < num_couples) && !transcouples; ++i){
       if(couples[i].component_indices[0] == component_indices[0] &&
-        couples[i].component_indices[1] == component_indices[1]){
+         couples[i].component_indices[1] == component_indices[1]){
         transcouples = couples[i].transient_couples;
         num_transcouples = couples[i].num_transient_couples;
         couples[i].component_indices[0] = SIZE_MAX;
@@ -3596,33 +3591,31 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
       }
     }
     // add new couple
-    size_t couple_idx = couple_config->num_couples;
-    couple_config->num_couples++;
     couple_config->couples = xrealloc(couple_config->couples,
-      sizeof(*couple_config->couples) * couple_config->num_couples);
-    curr_couple = couple_config->couples + couple_idx;
+      (couple_config->num_couples + 1) * sizeof(*couple_config->couples));
+    curr_couple = couple_config->couples + couple_config->num_couples;
+    couple_config->num_couples++;
     curr_couple->component_indices[0] = component_indices[0];
     curr_couple->component_indices[1] = component_indices[1];
     curr_couple->num_transient_couples = 0;
     curr_couple->transient_couples = NULL;
     while(1){
       struct yac_couple_config_transient_couple * curr_transcouple = NULL;
-      for(size_t i = 0; i<num_transcouples; ++i){
+      for(size_t i = 0; (i < num_transcouples) && !curr_transcouple; ++i)
         if(transcouples[i].coupling_period != NULL)
           curr_transcouple = transcouples + i;
-      }
-      int broadcaster = curr_transcouple != NULL ? rank : size;
+      int broadcaster = curr_transcouple ? rank : INT_MAX;
       yac_mpi_call(
         MPI_Allreduce(MPI_IN_PLACE, &broadcaster,1, MPI_INT, MPI_MIN, comm),
         comm);
-      if(broadcaster == size)
-        break;
+      if(broadcaster == INT_MAX) break;
       int bufsize;
       if(broadcaster == rank)
-        bufsize = yac_couple_config_get_transient_couple_pack_size(curr_transcouple, comm);
+        bufsize =
+          yac_couple_config_get_transient_couple_pack_size(
+            curr_transcouple, comm);
       yac_mpi_call(
-      MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm),
-        comm);
+        MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm), comm);
       char * buffer = xmalloc(bufsize);
       if(broadcaster == rank){
         int position = 0;
@@ -3630,18 +3623,19 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
           bufsize, &position, comm);
       }
       yac_mpi_call(
-        MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm),
-          comm);
+        MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm), comm);
       // add new transient_couple
-      size_t transcouple_idx = curr_couple->num_transient_couples;
+      curr_couple->transient_couples =
+        xrealloc(curr_couple->transient_couples,
+                 (curr_couple->num_transient_couples + 1) *
+                 sizeof(*curr_couple->transient_couples));
+      curr_transcouple =
+        curr_couple->transient_couples + curr_couple->num_transient_couples;
       curr_couple->num_transient_couples++;
-      curr_couple->transient_couples = xrealloc(curr_couple->transient_couples,
-        sizeof(*curr_couple->transient_couples) * curr_couple->num_transient_couples);
       int position = 0;
-      curr_transcouple = curr_couple->transient_couples + transcouple_idx;
-      yac_couple_config_unpack_transient_couple(buffer, bufsize, &position,
-        curr_transcouple, comm);
-      for(size_t i = 0; i<num_transcouples; ++i){
+      yac_couple_config_unpack_transient_couple(
+        buffer, bufsize, &position, curr_transcouple, comm);
+      for(size_t i = 0; i < num_transcouples; ++i){
         if(curr_transcouple->source.component_idx
           == transcouples[i].source.component_idx &&
           curr_transcouple->source.component_transient_idx
@@ -3652,10 +3646,8 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
           == transcouples[i].target.component_transient_idx){
           free((void*)transcouples[i].coupling_period);
           transcouples[i].coupling_period = NULL;
-          if(transcouples[i].weight_file_name != NULL){
-            free((void*)transcouples[i].weight_file_name);
-            transcouples[i].weight_file_name = NULL;
-          }
+          free((void*)transcouples[i].weight_file_name);
+          transcouples[i].weight_file_name = NULL;
         }
       }
       free(buffer);
