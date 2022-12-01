@@ -3332,12 +3332,10 @@ void yac_couple_config_def_couple(
 }
 
 static void couple_config_sync_time(
-  struct yac_couple_config * couple_config,
-  MPI_Comm comm){
-  int rank, size;
+  struct yac_couple_config * couple_config, MPI_Comm comm){
+  int rank;
   MPI_Comm_rank(comm, &rank);
-  MPI_Comm_size(comm, &size);
-  int broadcaster = couple_config->start_datetime != NULL ? rank : size;
+  int broadcaster = couple_config->start_datetime != NULL ? rank : INT_MAX;
   yac_mpi_call(
     MPI_Allreduce(
       MPI_IN_PLACE, &broadcaster,1 , MPI_INT, MPI_MIN, comm), comm);
@@ -3370,14 +3368,13 @@ static void couple_config_sync_time(
       MPI_Pack(
         (int*)&couple_config->calendar, 1, MPI_INT, buffer,
           bufsize, &position, comm), comm);
-    yac_couple_config_pack_string(couple_config->start_datetime,
-          buffer, bufsize, &position, comm);
-    yac_couple_config_pack_string(couple_config->end_datetime,
-      buffer, bufsize, &position, comm);
+    yac_couple_config_pack_string(
+      couple_config->start_datetime, buffer, bufsize, &position, comm);
+    yac_couple_config_pack_string(
+      couple_config->end_datetime, buffer, bufsize, &position, comm);
   }
   yac_mpi_call(
-    MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm),
-      comm);
+    MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm), comm);
 
   int position = 0;
   int timestep_unit;
@@ -3406,8 +3403,7 @@ static void couple_config_sync_time(
     !strcmp(couple_config->start_datetime, start_datetime),
     "ERROR(couple_config_sync_time): inconsistent start_datetime definition");
   free((void*)couple_config->start_datetime);
-  couple_config->start_datetime = strdup(start_datetime);
-  free((void*)start_datetime);
+  couple_config->start_datetime = start_datetime;
 
   const char * end_datetime =
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
@@ -3415,8 +3411,7 @@ static void couple_config_sync_time(
     strcmp(couple_config->end_datetime, end_datetime) == 0,
     "ERROR(couple_config_sync_time): inconsistent end_datetime definition");
   free((void*)couple_config->end_datetime);
-  couple_config->end_datetime = strdup(end_datetime);
-  free((void*)end_datetime);
+  couple_config->end_datetime = end_datetime;
   free(buffer);
 }
 
