@@ -404,7 +404,7 @@ DEF_INTERP_METHOD(user_callback,
      sizeof(interp_method_parameters_ ## NAME ) / \
      sizeof(interp_method_parameters_ ## NAME [0])}
 
-struct {
+struct interpolation_method {
   char const * name;
   void(*add_interpolation)(
     struct transient_couple_buffer * transient_buffer,
@@ -715,15 +715,12 @@ static void yaml_parse_interp_method_parameter(
       "interpolation method parameter name", yaml_filename);
 
   int found_flag = 0;
-  for (int i = 0; (i < num_parameters) && !found_flag; ++i) {
-    if (!strcmp(parameter_name, parameters[i].name)) {
+  for (int i = 0; (i < num_parameters) && !found_flag; ++i)
+    if ((found_flag = !strcmp(parameter_name, parameters[i].name)))
       parameter_values[i] =
         yaml_parse_interp_method_parameter_value(
           &parameters[i], fy_node_pair_value(parameter_pair),
           interpolation_name, yaml_filename);
-      found_flag = 1;
-    }
-  }
 
   YAML_ASSERT_F(
     found_flag,
@@ -733,14 +730,13 @@ static void yaml_parse_interp_method_parameter(
 
 static void yaml_parse_interp_method_parameters(
   union interp_method_parameter_value * parameter_values,
-  struct interp_method_parameter const * parameters, size_t num_parameters,
-  fy_node_t parameter_node, char const * interpolation_name,
-  char const * yaml_filename) {
+  struct interpolation_method const * interp_method,
+  fy_node_t parameter_node, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_method_parameters";
 
   // set default parameter values
-  for (size_t i = 0; i < num_parameters; ++i)
-    parameter_values[i] = parameters[i].default_value;
+  for (size_t i = 0; i < interp_method->num_parameters; ++i)
+    parameter_values[i] = interp_method->parameters[i].default_value;
 
   // if there are no parameters
   if (!parameter_node) return;
@@ -750,15 +746,16 @@ static void yaml_parse_interp_method_parameters(
     "unsupported interpolation method parameter node type "
     "for interpolation method \"%s\" "
     "(interpolation method parameters are expected to be defined as maps)",
-    interpolation_name);
+    interp_method->name);
 
   // parse parameter
   void * iter = NULL;
   fy_node_pair_t pair;
   while ((pair = fy_node_mapping_iterate(parameter_node, &iter)))
     yaml_parse_interp_method_parameter(
-      parameter_values, parameters, num_parameters,
-      pair, interpolation_name, yaml_filename);
+      parameter_values, interp_method->parameters,
+      interp_method->num_parameters, pair, interp_method->name,
+      yaml_filename);
 }
 
 static void yaml_parse_interp_method(
@@ -773,26 +770,24 @@ static void yaml_parse_interp_method(
     &interpolation_type_str, &parameter_node,
     interp_method_node, yaml_filename);
 
-  int found_flag = 0;
-  for (int i = 0; (i < num_interpolation_methods) && (!found_flag); ++i) {
-    if (!strcmp(interpolation_type_str, interpolation_methods[i].name)) {
-      // parse interpolation method parameters
-      union interp_method_parameter_value
-        parameter_values[interpolation_methods[i].num_parameters];
-      yaml_parse_interp_method_parameters(
-        parameter_values, interpolation_methods[i].parameters,
-        interpolation_methods[i].num_parameters, parameter_node,
-        interpolation_methods[i].name, yaml_filename);
-      interpolation_methods[i].add_interpolation(
-        transient_buffer, parameter_values, yaml_filename);
-      found_flag = 1;
-    }
-  }
+  struct interpolation_method const * interp_method = NULL;
+
+  for (int i = 0; (i < num_interpolation_methods) && (!interp_method); ++i)
+    if (!strcmp(interpolation_type_str, interpolation_methods[i].name))
+      interp_method = &interpolation_methods[i];
 
   YAML_ASSERT_F(
-    found_flag,
+    interp_method,
     "\"%s\" is not a valid interpolation method",
     interpolation_type_str);
+
+  union interp_method_parameter_value
+    interp_method_paramter_values[interp_method->num_parameters];
+  yaml_parse_interp_method_parameters(
+    interp_method_paramter_values, interp_method,
+    parameter_node, yaml_filename);
+  interp_method->add_interpolation(
+    transient_buffer, interp_method_paramter_values, yaml_filename);
 }
 
 static void yaml_parse_interp_stack_value(
