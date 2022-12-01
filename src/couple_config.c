@@ -818,6 +818,9 @@ int yac_couple_config_component_name_is_valid(
   struct yac_couple_config * couple_config, char const * component_name) {
 
   YAC_ASSERT(
+    component_name,
+    "ERROR(yac_couple_config_component_name_is_valid): component name is NULL")
+  YAC_ASSERT(
     strlen(component_name) <= YAC_MAX_CHARLEN,
     "ERROR(yac_couple_config_component_name_is_valid): "
     "component name is too long (maximum is YAC_MAX_CHARLEN)")
@@ -3406,7 +3409,7 @@ static void couple_config_sync_time(
   const char * end_datetime =
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
   YAC_ASSERT(couple_config->end_datetime == NULL ||
-    strcmp(couple_config->end_datetime, end_datetime) == 0,
+    !strcmp(couple_config->end_datetime, end_datetime),
     "ERROR(couple_config_sync_time): inconsistent end_datetime definition");
   free((void*)couple_config->end_datetime);
   couple_config->end_datetime = end_datetime;
@@ -3416,9 +3419,8 @@ static void couple_config_sync_time(
 static void couple_config_sync_component_transients(
   struct yac_couple_config * couple_config, MPI_Comm comm){
 
-  int rank, size;
+  int rank;
   MPI_Comm_rank(comm, &rank);
-  MPI_Comm_size(comm, &size);
 
   // remove all grids and transients from couple_config
   // to ensure consistent order and ids
@@ -3442,25 +3444,27 @@ static void couple_config_sync_component_transients(
     component->component_transients = NULL;
     while(1){
       struct yac_couple_config_component_transient * curr_comptrans = NULL;
-      for(size_t i = 0; i < num_comptrans; ++i){
-        if(comptrans[i].timestep != NULL){
-          curr_comptrans = comptrans + i;
-          break;
-        }
-      }
-      int broadcaster = curr_comptrans != NULL ? rank : size;
+      for(size_t i = 0; (i < num_comptrans) && !curr_comptrans; ++i)
+        if(comptrans[i].timestep) curr_comptrans = comptrans + i;
+      int broadcaster = curr_comptrans ? rank : INT_MAX;
       yac_mpi_call(
-        MPI_Allreduce(MPI_IN_PLACE, &broadcaster,1, MPI_INT, MPI_MIN, comm),
+        MPI_Allreduce(MPI_IN_PLACE, &broadcaster, 1, MPI_INT, MPI_MIN, comm),
         comm);
-      if(broadcaster == size) break;
+      if(broadcaster == INT_MAX) break;
       int bufsize = 0;
       if(broadcaster == rank){
-        yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &bufsize), comm); // collection_size
-        bufsize += yac_couple_config_get_string_pack_size(
-          grids[curr_comptrans->grid_idx].name, comm); // grid name
-        bufsize += yac_couple_config_get_string_pack_size(
-          transients[curr_comptrans->transient_idx].name, comm); // transient name
-        bufsize += yac_couple_config_get_string_pack_size(curr_comptrans->timestep, comm); // timestep
+        // collection_size
+        yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &bufsize), comm);
+        bufsize +=
+          // grid name
+          yac_couple_config_get_string_pack_size(
+            grids[curr_comptrans->grid_idx].name, comm) +
+          // transient name
+          yac_couple_config_get_string_pack_size(
+            transients[curr_comptrans->transient_idx].name, comm) +
+          // timestep
+          yac_couple_config_get_string_pack_size(
+            curr_comptrans->timestep, comm);
       }
       yac_mpi_call(
         MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm), comm);
@@ -3472,7 +3476,8 @@ static void couple_config_sync_component_transients(
             1, MPI_INT, buffer, bufsize, &position, comm), comm);
         yac_couple_config_pack_string(grids[curr_comptrans->grid_idx].name,
           buffer, bufsize, &position, comm);
-        yac_couple_config_pack_string(transients[curr_comptrans->transient_idx].name,
+        yac_couple_config_pack_string(
+          transients[curr_comptrans->transient_idx].name,
           buffer, bufsize, &position, comm);
         yac_couple_config_pack_string(curr_comptrans->timestep, buffer, bufsize,
           &position, comm);
@@ -3481,7 +3486,7 @@ static void couple_config_sync_component_transients(
         MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm), comm);
       // unpack data
       int position = 0;
-      int collection_size = 0;
+      int collection_size;
       yac_mpi_call(
         MPI_Unpack(
           buffer, bufsize, &position, &collection_size, 1, MPI_INT, comm), comm);
@@ -3494,7 +3499,7 @@ static void couple_config_sync_component_transients(
       // search for broadcasted comptrans
       int grid_idx = 0;
       for(;grid_idx < couple_config->num_grids; ++grid_idx)
-        if(strcmp(grid_name, couple_config->grids[grid_idx].name) == 0)
+        if(!strcmp(grid_name, couple_config->grids[grid_idx].name))
           break;
       if(grid_idx == couple_config->num_grids)
         yac_couple_config_add_grid(couple_config, grid_name,
@@ -3518,6 +3523,7 @@ static void couple_config_sync_component_transients(
               transients[comptrans[i].transient_idx].name, transient_name)){
           YAC_ASSERT(
             !strcmp(comptrans[i].timestep, timestep),
+            "ERROR(couple_config_sync_component_transients): "
             "Inconsistent timestep for component transient");
           free((void*)comptrans[i].timestep);
           comptrans[i].timestep = NULL;
