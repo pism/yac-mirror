@@ -3242,7 +3242,6 @@ void yac_couple_config_def_couple(
     "ERROR(yac_couple_config_def_couple): "
     "Cannot couple component with itself.");
   // check if couple exists
-  size_t couple_idx = 0;
   size_t component_indices[2];
   if(src_comp_idx < tgt_comp_idx){
     component_indices[0] = src_comp_idx;
@@ -3252,22 +3251,24 @@ void yac_couple_config_def_couple(
     component_indices[1] = src_comp_idx;
   }
 
-  for(; couple_idx < couple_config->num_couples; ++couple_idx){
-    if(couple_config->couples[couple_idx].component_indices[0] == component_indices[0] &&
-       couple_config->couples[couple_idx].component_indices[1] == component_indices[1])
-      break;
-  }
+  struct yac_couple_config_couple * couple = NULL;
+  for(size_t i = 0; (i < couple_config->num_couples) && !couple; ++i)
+    if(couple_config->couples[i].component_indices[0] == component_indices[0] &&
+       couple_config->couples[i].component_indices[1] == component_indices[1])
+      couple = &couple_config->couples[i];
   // check if couple exists, create if not
-  if(couple_idx == couple_config->num_couples){
+  if(!couple){
+    couple_config->couples =
+      xrealloc(
+        couple_config->couples,
+        (couple_config->num_couples + 1) * sizeof(*couple_config->couples));
+    couple = &couple_config->couples[couple_config->num_couples];
     couple_config->num_couples++;
-    couple_config->couples = xrealloc(couple_config->couples,
-      couple_config->num_couples * sizeof(*couple_config->couples));
-    couple_config->couples[couple_idx].component_indices[0] = component_indices[0];
-    couple_config->couples[couple_idx].component_indices[1] = component_indices[1];
-    couple_config->couples[couple_idx].num_transient_couples = 0;
-    couple_config->couples[couple_idx].transient_couples = NULL;
+    couple->component_indices[0] = component_indices[0];
+    couple->component_indices[1] = component_indices[1];
+    couple->num_transient_couples = 0;
+    couple->transient_couples = NULL;
   }
-  struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
 
   // find component_transient idxes
   size_t src_comptrans_idx = 0;
