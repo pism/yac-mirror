@@ -73,6 +73,7 @@ enum yac_time_unit_type {
    C_MONTH       = 5,
    C_YEAR        = 6,
    C_ISO_FORMAT  = 7,
+   TIME_UNIT_UNDEFINED,
 };
 
 enum yac_reduction_type {

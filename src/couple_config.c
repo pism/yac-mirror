@@ -71,7 +71,7 @@ struct yac_couple_config * yac_couple_config_new() {
   struct yac_couple_config * couple_config =
     xmalloc(1 * sizeof(*couple_config));
 
-  couple_config->timestep_unit = C_SECOND;
+  couple_config->timestep_unit = TIME_UNIT_UNDEFINED;
   couple_config->start_datetime = NULL;
   couple_config->end_datetime = NULL;
   couple_config->calendar = CALENDAR_NOT_SET;
