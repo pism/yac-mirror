@@ -3202,19 +3202,45 @@ void yac_couple_config_def_couple(
   int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source){
 
+  YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: src_comp_name");
+  YAC_ASSERT(src_grid_name && src_grid_name[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: src_grid_name");
+  YAC_ASSERT(src_field_name && src_field_name[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: src_field_name");
+  YAC_ASSERT(tgt_comp_name && tgt_comp_name[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: tgt_comp_name");
+  YAC_ASSERT(tgt_grid_name && tgt_grid_name[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: tgt_grid_name");
+  YAC_ASSERT(tgt_field_name && tgt_field_name[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: tgt_field_name");
+  YAC_ASSERT(coupling_period && coupling_period[0] != '\0',
+    "ERROR(yac_couple_config_def_couple): invalid parameter: coupling_period");
+  YAC_ASSERT(
+    (time_reduction == INSTANT) ||
+    (time_reduction == ACCUMULATE) ||
+    (time_reduction == TIME_AVERAGE) ||
+    (time_reduction == TIME_MINIMUM) ||
+    (time_reduction == TIME_MAXIMUM),
+    "ERROR(yac_couple_config_def_couple): invalid parameter: time_reduction");
+
   // search component idx
   size_t src_comp_idx = 0, tgt_comp_idx = 0;
   for(; src_comp_idx < couple_config->num_components; ++src_comp_idx)
     if(strcmp(src_comp_name, couple_config->components[src_comp_idx].name) == 0)
       break;
   YAC_ASSERT_F(src_comp_idx < couple_config->num_components,
+    "ERROR(yac_couple_config_def_couple): "
     "Source component \"%s\" not found", src_comp_name);
   for(; tgt_comp_idx < couple_config->num_components; ++tgt_comp_idx)
     if(strcmp(tgt_comp_name, couple_config->components[tgt_comp_idx].name) == 0)
       break;
   YAC_ASSERT_F(tgt_comp_idx < couple_config->num_components,
+    "ERROR(yac_couple_config_def_couple): "
     "Target component \"%s\" not found", tgt_comp_name);
-  YAC_ASSERT(src_comp_idx != tgt_comp_idx, "Cannot couple component with itself.");
+  YAC_ASSERT(src_comp_idx != tgt_comp_idx,
+    "ERROR(yac_couple_config_def_couple): "
+    "Cannot couple component with itself.");
   // check if couple exists
   size_t couple_idx = 0;
   size_t component_indices[2];
@@ -3254,6 +3280,7 @@ void yac_couple_config_def_couple(
         couple_config->transients[src_component->component_transients[src_comptrans_idx].transient_idx].name) == 0)
       break;
   YAC_ASSERT(src_comptrans_idx < src_component->num_component_transients,
+    "ERROR(yac_couple_config_def_couple): "
     "source component_transient not found");
 
   size_t tgt_comptrans_idx = 0;
@@ -3266,6 +3293,7 @@ void yac_couple_config_def_couple(
         couple_config->transients[tgt_component->component_transients[tgt_comptrans_idx].transient_idx].name) == 0)
       break;
   YAC_ASSERT(tgt_comptrans_idx < tgt_component->num_component_transients,
+    "ERROR(yac_couple_config_def_couple): "
     "target component_transient not found");
 
   // check if transient_couple exists
