@@ -3523,6 +3523,9 @@ static void couple_config_sync_component_transients(
           comptrans[i].timestep = NULL;
         }
       }
+      free((void*)timestep);
+      free((void*)transient_name);
+      free((void*)grid_name);
       free(buffer);
     }
     free(comptrans);
