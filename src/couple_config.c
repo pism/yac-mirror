@@ -436,7 +436,8 @@ void yac_couple_config_add_transient(
 
   for (size_t i = 0; i < couple_config->num_transients; ++i)
     YAC_ASSERT(
-      (couple_config->transients[i].id != id || couple_config->transients[i].id == 0) &&
+      (couple_config->transients[i].id != id ||
+       couple_config->transients[i].id == 0) &&
       strcmp(couple_config->transients[i].name, name),
       "ERROR(yac_couple_config_add_transient): "
       "duplicated transient id or name")
@@ -476,8 +477,7 @@ void yac_couple_config_set_transient_collection_size(
 
 static size_t yac_couple_config_component_add_transient(
   struct yac_couple_config_component * component,
-    size_t transient_idx, size_t grid_idx,
-    char const * timestep) {
+  size_t transient_idx, size_t grid_idx, char const * timestep) {
 
   for (size_t i = 0; i < component->num_component_transients; i++)
     if(!(
