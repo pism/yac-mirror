@@ -3299,31 +3299,36 @@ void yac_couple_config_def_couple(
 
   // check if transient_couple exists
   size_t transient_couple_idx = 0;
-  for(;transient_couple_idx < couple->num_transient_couples; ++transient_couple_idx){
-    if(couple->transient_couples[transient_couple_idx].source.component_idx == src_comp_idx &&
-      couple->transient_couples[transient_couple_idx].target.component_idx == tgt_comp_idx &&
-      couple->transient_couples[transient_couple_idx].source.component_transient_idx == src_comptrans_idx &&
-      couple->transient_couples[transient_couple_idx].target.component_transient_idx == tgt_comptrans_idx)
-      // TODO Check consistency
-      break;
-  }
-  YAC_ASSERT(transient_couple_idx == couple->num_transient_couples,
-    "Coupling is already defined");
-  couple->num_transient_couples++;
+  for(size_t i = 0; i < couple->num_transient_couples; ++i)
+    YAC_ASSERT_F(
+      !(couple->transient_couples[i].source.component_idx == src_comp_idx &&
+        couple->transient_couples[i].target.component_idx == tgt_comp_idx &&
+        couple->transient_couples[i].source.component_transient_idx == src_comptrans_idx &&
+        couple->transient_couples[i].target.component_transient_idx == tgt_comptrans_idx),
+      "ERROR(yac_couple_config_def_couple): Coupling is already defined \n"
+      "source (comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")\n"
+      "target (comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")\n",
+      src_comp_name, src_grid_name, src_field_name,
+      tgt_comp_name, tgt_grid_name, tgt_field_name);
+
   couple->transient_couples = xrealloc(couple->transient_couples,
-    couple->num_transient_couples * sizeof(*couple->transient_couples));
-  couple->transient_couples[transient_couple_idx].source.component_idx = src_comp_idx;
-  couple->transient_couples[transient_couple_idx].source.component_transient_idx = src_comptrans_idx;
-  couple->transient_couples[transient_couple_idx].source.lag = src_lag;
-  couple->transient_couples[transient_couple_idx].target.component_idx = tgt_comp_idx;
-  couple->transient_couples[transient_couple_idx].target.component_transient_idx = tgt_comptrans_idx;
-  couple->transient_couples[transient_couple_idx].target.lag = tgt_lag;
-  couple->transient_couples[transient_couple_idx].coupling_period = strdup(coupling_period);
-  couple->transient_couples[transient_couple_idx].coupling_period_operation = time_reduction;
-  couple->transient_couples[transient_couple_idx].interp_stack = copy_interp_stack(interp_stack);
-  couple->transient_couples[transient_couple_idx].mapping_on_source = mapping_on_source;
-  couple->transient_couples[transient_couple_idx].weight_file_name = weight_file_name?strdup(weight_file_name):NULL;
-  couple->transient_couples[transient_couple_idx].enforce_write_weight_file = weight_file_name != NULL;
+    (couple->num_transient_couples + 1) * sizeof(*couple->transient_couples));
+  struct yac_couple_config_transient_couple * transient_couple =
+    couple->transient_couples + couple->num_transient_couples;
+  couple->num_transient_couples++;
+  transient_couple->source.component_idx = src_comp_idx;
+  transient_couple->source.component_transient_idx = src_comptrans_idx;
+  transient_couple->source.lag = src_lag;
+  transient_couple->target.component_idx = tgt_comp_idx;
+  transient_couple->target.component_transient_idx = tgt_comptrans_idx;
+  transient_couple->target.lag = tgt_lag;
+  transient_couple->coupling_period = strdup(coupling_period);
+  transient_couple->coupling_period_operation = time_reduction;
+  transient_couple->interp_stack = copy_interp_stack(interp_stack);
+  transient_couple->mapping_on_source = mapping_on_source;
+  transient_couple->weight_file_name =
+    weight_file_name?strdup(weight_file_name):NULL;
+  transient_couple->enforce_write_weight_file = weight_file_name != NULL;
 }
 
 static void couple_config_sync_time(
