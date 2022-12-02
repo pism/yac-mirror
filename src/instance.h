@@ -76,7 +76,6 @@
 struct yac_instance;
 /**
  * Constructor for a yac instance.
- * @param[in] couple_config Coupling configuration
  * @param[in] comm          MPI communicator that contains the processes of
  *                          all components that will be registered with this
  *                          yac instance
@@ -128,7 +127,7 @@ void yac_instance_def_datetime(
 /**
  * Definition of the timestep unit
  * @param[in] instance       yac instance
- * @param[in] timestep_unit  the timestep unit @see C_MILLISECONDS etc.
+ * @param[in] timestep_unit  the timestep unit (@see yac_time_unit_type)
  */
 void yac_instance_def_timestep_unit(struct yac_instance * instance,
   enum yac_time_unit_type timestep_unit);
@@ -136,7 +135,7 @@ void yac_instance_def_timestep_unit(struct yac_instance * instance,
 /**
  * Definition of the calendar
  * @param[in] instance       yac instance
- * @param[in] calendar       the calendar @see YAC_PROLEPTIC_GREGORIAN etc.
+ * @param[in] calendar       the calendar (@see calendarType)
  */
 void yac_instance_def_calendar(struct yac_instance * instance,
   calendarType calendar);
@@ -163,6 +162,11 @@ char * yac_instance_get_end_datetime(struct yac_instance * instance);
 struct yac_couple_config * yac_instance_get_couple_config(
   struct yac_instance * instance);
 
+/**
+ * Sets the coupling configuration data for a yac instance
+ * @param[in] instance      yac instance
+ * @param[in] couple_config coupling configuration data
+ */
 void yac_instance_set_couple_config(
   struct yac_instance * instance,
     struct yac_couple_config * couple_config);
@@ -184,6 +188,9 @@ void yac_instance_def_components(
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
+ * @param[in] collection_size   collection size of field
+ * @param[in] timestep          timestep at which put/get is called
+ *                              for this field
  * @return pointer to coupling field
  */
 struct coupling_field * yac_instance_add_field(
