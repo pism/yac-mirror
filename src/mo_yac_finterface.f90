@@ -422,7 +422,7 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the definition of start- and end datetime
+  !!   Fortran interface for the definition of time parameters
   !!
   !----------------------------------------------------------------------
 
@@ -459,13 +459,6 @@ module mo_yac_finterface
      end subroutine yac_fdef_calendar_instance
 
   end interface yac_fdef_calendar
-
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface for the definition of start- and end datetime
-  !!
-  !----------------------------------------------------------------------
 
   interface yac_fdef_timestep_unit
 
@@ -1493,6 +1486,128 @@ module mo_yac_finterface
 
   end interface yac_fsync_defs
 
+ !----------------------------------------------------------------------
+ !>
+ !!   Fortran interfaces for the definition of an interpolation stack
+ !!
+ !----------------------------------------------------------------------
+
+ interface
+
+    subroutine yac_fget_interp_stack_config(interp_stack_config_id)
+      integer, intent(out)           :: interp_stack_config_id
+    end subroutine yac_fget_interp_stack_config
+
+    subroutine yac_fadd_interp_stack_config_average(interp_stack_config_id, &
+         reduction_type, partial_coverage)
+      integer, intent(in)     :: interp_stack_config_id
+      integer, intent(in)     :: reduction_type
+      integer, intent(in)     :: partial_coverage
+    end subroutine yac_fadd_interp_stack_config_average
+
+    subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
+         type, n, scale)
+      integer, intent(in)     :: interp_stack_config_id
+      integer, intent(in)     :: type
+      integer, intent(in)     :: n
+      real, intent(in)        :: scale
+    end subroutine yac_fadd_interp_stack_config_nnn
+
+    subroutine yac_fadd_interp_stack_config_conservative(interp_stack_config_id, &
+         order, enforced_conserv, partial_coverage, normalization)
+      integer, intent(in)     :: interp_stack_config_id
+      integer, intent(in)     :: order
+      integer, intent(in)     :: enforced_conserv
+      integer, intent(in)     :: partial_coverage
+      integer, intent(in)     :: normalization
+    end subroutine yac_fadd_interp_stack_config_conservative
+
+    subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
+         spread_distance, max_search_distance, weight_type)
+      integer, intent(in)     :: interp_stack_config_id
+      real,    intent(in)     :: spread_distance
+      real,    intent(in)     :: max_search_distance
+      integer, intent(in)     :: weight_type
+    end subroutine yac_fadd_interp_stack_config_spmap
+
+    subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
+      integer, intent(in)     :: interp_stack_config_id
+    end subroutine yac_fadd_interp_stack_config_hcsbb
+
+    subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
+         filename, src_grid_name, tgt_grid_name, io_proc_step)
+      integer, intent(in)     :: interp_stack_config_id
+      character (len=*), intent(in) :: filename
+      character (len=*), intent(in) :: src_grid_name
+      character (len=*), intent(in) :: tgt_grid_name
+      integer, intent(in)     :: io_proc_step
+    end subroutine yac_fadd_interp_stack_config_user_file
+
+    subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
+         val)
+      integer, intent(in)     :: interp_stack_config_id
+      real, intent(in) :: val
+    end subroutine yac_fadd_interp_stack_config_fixed
+
+    subroutine yac_fadd_interp_stack_config_creep(interp_stack_config_id, &
+         creep_distance)
+      integer, intent(in) :: interp_stack_config_id
+      integer, intent(in) :: creep_distance
+    end subroutine yac_fadd_interp_stack_config_creep
+
+ end interface
+
+ !----------------------------------------------------------------------
+ !>
+ !!   Fortran interface for definition of a couple
+ !!
+ !----------------------------------------------------------------------
+
+ interface yac_fdef_couple
+
+    subroutine yac_fdef_couple ( src_comp_name, src_grid_name, src_field_name, &
+       tgt_comp_name, tgt_grid_name, tgt_field_name, &
+       coupling_timestep, time_reduction, interp_stack_config_id, &
+       src_lag, tgt_lag, weight_file, mapping_side )
+
+      character ( len=* ), intent(in)           :: src_comp_name
+      character ( len=* ), intent(in)           :: src_grid_name
+      character ( len=* ), intent(in)           :: src_field_name
+      character ( len=* ), intent(in)           :: tgt_comp_name
+      character ( len=* ), intent(in)           :: tgt_grid_name
+      character ( len=* ), intent(in)           :: tgt_field_name
+      character ( len=* ), intent(in)           :: coupling_timestep
+      integer, intent(in)                       :: time_reduction
+      integer, intent(in)                       :: interp_stack_config_id
+      integer, intent(in), optional             :: src_lag
+      integer, intent(in), optional             :: tgt_lag
+      character ( len=* ), intent(in), optional :: weight_file
+      integer, intent(in), optional, value      :: mapping_side
+    end subroutine yac_fdef_couple
+
+    subroutine yac_fdef_couple_instance ( instance_id, &
+         src_comp_name, src_grid_name, src_field_name, &
+         tgt_comp_name, tgt_grid_name, tgt_field_name, &
+         coupling_timestep, time_reduction, interp_stack_config_id, &
+         src_lag, tgt_lag, weight_file, mapping_side )
+
+      integer, intent(in)                       :: instance_id
+      character ( len=* ), intent(in)           :: src_comp_name
+      character ( len=* ), intent(in)           :: src_grid_name
+      character ( len=* ), intent(in)           :: src_field_name
+      character ( len=* ), intent(in)           :: tgt_comp_name
+      character ( len=* ), intent(in)           :: tgt_grid_name
+      character ( len=* ), intent(in)           :: tgt_field_name
+      character ( len=* ), intent(in)           :: coupling_timestep
+      integer, intent(in)                       :: time_reduction
+      integer, intent(in)                       :: interp_stack_config_id
+      integer, intent(in), optional             :: src_lag
+      integer, intent(in), optional             :: tgt_lag
+      character ( len=* ), intent(in), optional :: weight_file
+      integer, intent(in), optional             :: mapping_side
+    end subroutine yac_fdef_couple_instance
+
+ end interface yac_fdef_couple
 
   !----------------------------------------------------------------------
   !>
@@ -1724,60 +1839,6 @@ module mo_yac_finterface
 
 ! ---------------------------------------------------------------------
 
- !----------------------------------------------------------------------
- !>
- !!   Fortran interface for definig a couple
- !!
- !----------------------------------------------------------------------
- 
- interface yac_fdef_couple
-
-    subroutine yac_fdef_couple ( src_comp_name, src_grid_name, src_field_name, &
-       tgt_comp_name, tgt_grid_name, tgt_field_name, &
-       coupling_timestep, time_reduction, interp_stack_config_id, &
-       src_lag, tgt_lag, weight_file, mapping_side )
-
-      character ( len=* ), intent(in)           :: src_comp_name
-      character ( len=* ), intent(in)           :: src_grid_name
-      character ( len=* ), intent(in)           :: src_field_name
-      character ( len=* ), intent(in)           :: tgt_comp_name
-      character ( len=* ), intent(in)           :: tgt_grid_name
-      character ( len=* ), intent(in)           :: tgt_field_name
-      character ( len=* ), intent(in)           :: coupling_timestep
-      integer, intent(in)                       :: time_reduction
-      integer, intent(in)                       :: interp_stack_config_id
-      integer, intent(in), optional             :: src_lag
-      integer, intent(in), optional             :: tgt_lag
-      character ( len=* ), intent(in), optional :: weight_file
-      integer, intent(in), optional, value      :: mapping_side
-    end subroutine yac_fdef_couple
-
-    subroutine yac_fdef_couple_instance ( instance_id, &
-         src_comp_name, src_grid_name, src_field_name, &
-         tgt_comp_name, tgt_grid_name, tgt_field_name, &
-         coupling_timestep, time_reduction, interp_stack_config_id, &
-         src_lag, tgt_lag, weight_file, mapping_side )
-
-      integer, intent(in)                       :: instance_id
-      character ( len=* ), intent(in)           :: src_comp_name
-      character ( len=* ), intent(in)           :: src_grid_name
-      character ( len=* ), intent(in)           :: src_field_name
-      character ( len=* ), intent(in)           :: tgt_comp_name
-      character ( len=* ), intent(in)           :: tgt_grid_name
-      character ( len=* ), intent(in)           :: tgt_field_name
-      character ( len=* ), intent(in)           :: coupling_timestep
-      integer, intent(in)                       :: time_reduction
-      integer, intent(in)                       :: interp_stack_config_id
-      integer, intent(in), optional             :: src_lag
-      integer, intent(in), optional             :: tgt_lag
-      character ( len=* ), intent(in), optional :: weight_file
-      integer, intent(in), optional             :: mapping_side
-    end subroutine yac_fdef_couple_instance
-
- end interface yac_fdef_couple
-
-! ---------------------------------------------------------------------
-
   interface yac_fget_model_timestep
 
      subroutine yac_fget_model_timestep_id ( field_id, string )
@@ -1990,102 +2051,5 @@ module mo_yac_finterface
     end function yac_fget_transient_name
 
  end interface
-
- interface yac_fget_interp_stack_config
-
-    subroutine yac_fget_interp_stack_config(interp_stack_config_id)
-      integer, intent(out)           :: interp_stack_config_id
-    end subroutine yac_fget_interp_stack_config
-
- end interface yac_fget_interp_stack_config
-
- interface yac_fadd_interp_stack_config_average
-
-    subroutine yac_fadd_interp_stack_config_average(interp_stack_config_id, &
-         reduction_type, partial_coverage)
-      integer, intent(in)     :: interp_stack_config_id
-      integer, intent(in)     :: reduction_type
-      integer, intent(in)     :: partial_coverage
-    end subroutine yac_fadd_interp_stack_config_average
-
- end interface yac_fadd_interp_stack_config_average
-
- interface yac_fadd_interp_stack_config_nnn
-
-    subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
-         type, n, scale)
-      integer, intent(in)     :: interp_stack_config_id
-      integer, intent(in)     :: type
-      integer, intent(in)     :: n
-      real, intent(in)        :: scale
-    end subroutine yac_fadd_interp_stack_config_nnn
-
- end interface yac_fadd_interp_stack_config_nnn
-
- interface yac_fadd_interp_stack_config_conservative
-
-    subroutine yac_fadd_interp_stack_config_conservative(interp_stack_config_id, &
-         order, enforced_conserv, partial_coverage, normalization)
-      integer, intent(in)     :: interp_stack_config_id
-      integer, intent(in)     :: order
-      integer, intent(in)     :: enforced_conserv
-      integer, intent(in)     :: partial_coverage
-      integer, intent(in)     :: normalization
-    end subroutine yac_fadd_interp_stack_config_conservative
-
- end interface yac_fadd_interp_stack_config_conservative
-
- interface yac_fadd_interp_stack_config_spmap
-
-    subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
-         spread_distance, max_search_distance, weight_type)
-      integer, intent(in)     :: interp_stack_config_id
-      real,    intent(in)     :: spread_distance
-      real,    intent(in)     :: max_search_distance
-      integer, intent(in)     :: weight_type
-    end subroutine yac_fadd_interp_stack_config_spmap
-
- end interface yac_fadd_interp_stack_config_spmap
-
- interface yac_fadd_interp_stack_config_hcsbb
-
-    subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
-      integer, intent(in)     :: interp_stack_config_id
-    end subroutine yac_fadd_interp_stack_config_hcsbb
-
- end interface yac_fadd_interp_stack_config_hcsbb
-
- interface yac_fadd_interp_stack_config_user_file
-
-    subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
-         filename, src_grid_name, tgt_grid_name, io_proc_step)
-      integer, intent(in)     :: interp_stack_config_id
-      character (len=*), intent(in) :: filename
-      character (len=*), intent(in) :: src_grid_name
-      character (len=*), intent(in) :: tgt_grid_name
-      integer, intent(in)     :: io_proc_step
-    end subroutine yac_fadd_interp_stack_config_user_file
-
- end interface yac_fadd_interp_stack_config_user_file
-
- interface yac_fadd_interp_stack_config_fixed
-
-    subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
-         val)
-      integer, intent(in)     :: interp_stack_config_id
-      real, intent(in) :: val
-    end subroutine yac_fadd_interp_stack_config_fixed
-
- end interface yac_fadd_interp_stack_config_fixed
-
- interface yac_fadd_interp_stack_config_creep
-
-    subroutine yac_fadd_interp_stack_config_creep(interp_stack_config_id, &
-         creep_distance)
-      integer, intent(in) :: interp_stack_config_id
-      integer, intent(in) :: creep_distance
-    end subroutine yac_fadd_interp_stack_config_creep
-
- end interface yac_fadd_interp_stack_config_creep
 
 end module mo_yac_finterface
