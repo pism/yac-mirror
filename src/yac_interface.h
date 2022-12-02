@@ -399,7 +399,7 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
 
 /** Defines the timestep unit of the default instance
 
-    @param[in] timestep unit The unit @see YAC_TIME_UNIT_MILLISECOND etc.
+    @param[in] timestep_unit timestep unit @see YAC_TIME_UNIT_MILLISECOND etc.
 */
 
      void yac_cdef_timestep_unit ( int timestep_unit );
@@ -407,7 +407,7 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
 /** Defines the timestep unit
 
     @param[in] yac_instance_id id of the YAC instance
-    @param[in] timestep unit The unit @see C_MILLISECOND etc.
+    @param[in] timestep_unit   timestep unit @see C_MILLISECOND etc.
 */
 
     void yac_cdef_timestep_unit_instance ( int yac_instance_id,
@@ -766,12 +766,14 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
 
 /** Definition of the coupling field (using default mask, if defined)
 
-     @param[in]  field_name               - character string providing the name of the coupling field
-     @param[in]  component_id             - component ID
-     @param[in]  point_ids                - point IDs
-     @param[in]  num_pointsets            - number of pointsets per grid
-     @param[out] field_id                 - returned field_id which has to be used to identify coupling fields
-                                            in yac_cput and yac_cget.
+     @param[in]  field_name      character string providing the name of the coupling field
+     @param[in]  component_id    component ID
+     @param[in]  point_ids       point IDs
+     @param[in]  num_pointsets   number of pointsets per grid
+     @param[in]  collection_size collection size
+     @param[in]  timestep        timestep
+     @param[out] field_id        returned field_id which has to be used to identify coupling fields
+                                 in yac_cput and yac_cget.
 */
 
        void yac_cdef_field ( char const * field_name,
@@ -786,13 +788,15 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
 
 /** Definition of the coupling field
 
-     @param[in]  field_name               - character string providing the name of the coupling field
-     @param[in]  component_id             - component ID
-     @param[in]  point_ids                - point IDs
-     @param[in]  mask_ids                 - mask IDs
-     @param[in]  num_pointsets            - number of pointsets per grid
-     @param[out] field_id                 - returned field_id which has to be used to identify coupling fields
-                                            in yac_cput and yac_cget.
+     @param[in]  field_name      character string providing the name of the coupling field
+     @param[in]  component_id    component ID
+     @param[in]  point_ids       point IDs
+     @param[in]  mask_ids        mask IDs
+     @param[in]  num_pointsets   number of pointsets per grid
+     @param[in]  collection_size collection size
+     @param[in]  timestep        timestep
+     @param[out] field_id        returned field_id which has to be used to identify coupling fields
+                                 in yac_cput and yac_cget.
 */
 
        void yac_cdef_field_mask ( char const * field_name,
@@ -852,7 +856,7 @@ void yac_cupdate(int field_id);
     @param[in] tgt_field_name field name of the target field
     @param[in] coupling_timestep time step for the coupling given in the defined
                timestep unit
-    @param[in] reduction_type type for reducing multiple timesteps
+    @param[in] time_reduction type for reducing multiple timesteps
                @see YAC_REDUCTION_INSTANT etc.
     @param[in] interp_stack_config_id id of the interpolation stack config to
                be used
@@ -865,7 +869,7 @@ void yac_cupdate(int field_id);
  */
 
 void yac_cdef_couple_instance(
-  int instance_id,
+  int yac_instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
@@ -881,7 +885,7 @@ void yac_cdef_couple_instance(
     @param[in] tgt_field_name field name of the target field
     @param[in] coupling_timestep time step for the coupling given in the defined
                timestep unit
-    @param[in] reduction_type type for reducing multiple timesteps
+    @param[in] time_reduction type for reducing multiple timesteps
                @see YAC_REDUCTION_INSTANT etc.
     @param[in] interp_stack_config_id id of the interpolation stack config to
                be used

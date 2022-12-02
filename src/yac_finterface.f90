@@ -2085,14 +2085,14 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
-       integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
-       integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
-       integer ( kind=c_int )        :: mask_ids(*)          !< [IN] mask identifier
-       integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
-       integer ( kind=c_int ), value :: collection_size      !< [IN] collection_size
-       character ( kind=c_char ), dimension(*) :: timestep   !< [IN] timestep
-       integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
+       character ( kind=c_char ), dimension(*) :: field_name
+       integer ( kind=c_int ), value :: component_id
+       integer ( kind=c_int )        :: point_ids(*)
+       integer ( kind=c_int )        :: mask_ids(*)
+       integer ( kind=c_int ), value :: num_pointsets
+       integer ( kind=c_int ), value :: collection_size
+       character ( kind=c_char ), dimension(*) :: timestep
+       integer ( kind=c_int )        :: field_id
 
      end subroutine yac_cdef_field_mask
 
@@ -2102,14 +2102,14 @@ subroutine yac_fdef_field_mask ( field_name,    &
   !
   ! Definition of coupling fields
   !
-  character(len=*), intent (in) :: field_name    !< [IN] short name of the field
-  integer, intent (in)          :: component_id  !< [IN] component identifier
-  integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
-  integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
-  integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
-  integer, intent (in)          :: collection_size !< [IN]
-  character(len=*), intent (in) :: timestep      !< [IN]
-  integer, intent (out)         :: field_id      !< [OUT] returned field handle
+  character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+  integer, intent (in)          :: component_id    !< [IN] component identifier
+  integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
+  integer, intent (in)          :: mask_ids(*)     !< [IN] mask identifier
+  integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
+  integer, intent (in)          :: collection_size !< [IN] collection size
+  character(len=*), intent (in) :: timestep        !< [IN] timestep
+  integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
   call yac_check_strlength ( field_name )
   call yac_check_strlength ( timestep )

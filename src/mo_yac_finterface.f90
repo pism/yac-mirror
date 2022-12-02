@@ -471,8 +471,8 @@ module mo_yac_finterface
      subroutine yac_fdef_timestep_unit_instance ( yac_instance_id, &
                                                   timestep_unit )
 
-       integer, intent(in)                    :: yac_instance_id !< [IN] YAC instance identifier
-       integer, intent(in) :: timestep_unit
+       integer, intent(in) :: yac_instance_id !< [IN] YAC instance identifier
+       integer, intent(in) :: timestep_unit   !< [IN] timestep unit
 
      end subroutine yac_fdef_timestep_unit_instance
 
@@ -938,13 +938,13 @@ module mo_yac_finterface
                                  timestep,      &
                                  field_id )
 
-       character(len=*), intent (in) :: field_name    !< [IN] short name of the field
-       integer, intent (in)          :: component_id  !< [IN] component identifier
-       integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
-       integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
-       integer, intent (in)          :: collection_size !< [IN]
-       character(len=*), intent (in) :: timestep      !< [IN]
-       integer, intent (out)         :: field_id      !< [OUT] returned field handle
+       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+       integer, intent (in)          :: component_id    !< [IN] component identifier
+       integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
+       integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
+       integer, intent (in)          :: collection_size !< [IN] collection size
+       character(len=*), intent (in) :: timestep        !< [IN] timestep
+       integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
 
@@ -968,14 +968,14 @@ module mo_yac_finterface
                                       timestep,      &
                                       field_id )
 
-       character(len=*), intent (in) :: field_name    !< [IN] short name of the field
-       integer, intent (in)          :: component_id  !< [IN] component identifier
-       integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
-       integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
-       integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
-       integer, intent (in)          :: collection_size !< [IN]
-       character(len=*), intent (in) :: timestep      !< [IN]
-       integer, intent (out)         :: field_id      !< [OUT] returned field handle
+       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+       integer, intent (in)          :: component_id    !< [IN] component identifier
+       integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
+       integer, intent (in)          :: mask_ids(*)     !< [IN] mask identifier
+       integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
+       integer, intent (in)          :: collection_size !< [IN] collection size
+       character(len=*), intent (in) :: timestep        !< [IN] timestep
+       integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
      end subroutine yac_fdef_field_mask
 

@@ -48,13 +48,13 @@
   at runtime
 - adds new YAC initialisation interfaces that accept a coupling
   configuration instead of an XML file
-  (\ref yac_cinit_couple_config, \ref yac_cinit_couple_config_group,
-   \ref yac_cinit_couple_config_instance,
-   \ref yac_cinit_couple_config_group_instance,
-   \ref yac_cinit_couple_config_comm,
-   \ref yac_cinit_couple_config_comm_group,
-   \ref yac_cinit_couple_config_comm_instance, and
-   \ref yac_cinit_couple_config_comm_group_instance)
+  (yac_cinit_couple_config, yac_cinit_couple_config_group,
+   yac_cinit_couple_config_instance,
+   yac_cinit_couple_config_group_instance,
+   yac_cinit_couple_config_comm,
+   yac_cinit_couple_config_comm_group,
+   yac_cinit_couple_config_comm_instance, and
+   yac_cinit_couple_config_comm_group_instance)
 - adds new interpolation \ref interp_method_callback
 
 \section version_252 Version 2.5.2 (Jun 2022)
