@@ -1507,10 +1507,10 @@ module mo_yac_finterface
 
     subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
          type, n, scale)
-      integer, intent(in)     :: interp_stack_config_id
-      integer, intent(in)     :: type
-      integer, intent(in)     :: n
-      real, intent(in)        :: scale
+      integer, intent(in)          :: interp_stack_config_id
+      integer, intent(in)          :: type
+      integer, intent(in)          :: n
+      double precision, intent(in) :: scale
     end subroutine yac_fadd_interp_stack_config_nnn
 
     subroutine yac_fadd_interp_stack_config_conservative(interp_stack_config_id, &
@@ -1524,10 +1524,10 @@ module mo_yac_finterface
 
     subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
          spread_distance, max_search_distance, weight_type)
-      integer, intent(in)     :: interp_stack_config_id
-      real,    intent(in)     :: spread_distance
-      real,    intent(in)     :: max_search_distance
-      integer, intent(in)     :: weight_type
+      integer, intent(in)          :: interp_stack_config_id
+      double precision, intent(in) :: spread_distance
+      double precision, intent(in) :: max_search_distance
+      integer, intent(in)          :: weight_type
     end subroutine yac_fadd_interp_stack_config_spmap
 
     subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
@@ -1545,8 +1545,8 @@ module mo_yac_finterface
 
     subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
          val)
-      integer, intent(in)     :: interp_stack_config_id
-      real, intent(in) :: val
+      integer, intent(in)          :: interp_stack_config_id
+      double precision, intent(in) :: val
     end subroutine yac_fadd_interp_stack_config_fixed
 
     subroutine yac_fadd_interp_stack_config_creep(interp_stack_config_id, &

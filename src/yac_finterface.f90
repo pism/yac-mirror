@@ -5021,10 +5021,10 @@ subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
 
    end interface
 
-   integer, intent(in)     :: interp_stack_config_id
-   integer, intent(in)     :: type
-   integer, intent(in)     :: n
-   double precision, intent(in)        :: scale
+   integer, intent(in)          :: interp_stack_config_id
+   integer, intent(in)          :: type
+   integer, intent(in)          :: n
+   double precision, intent(in) :: scale
 
   call yac_add_interp_stack_config_nnn(interp_stack_config_id, &
        type, n, scale)
@@ -5179,7 +5179,7 @@ subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
 
   end interface
 
-  integer, intent(in)     :: interp_stack_config_id
+  integer, intent(in)          :: interp_stack_config_id
   double precision, intent(in) :: val
 
   call yac_add_interp_stack_config_fixed(interp_stack_config_id, &
