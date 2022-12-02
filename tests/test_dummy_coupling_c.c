@@ -57,21 +57,25 @@
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
 
-const char * fieldName[] = { "TAUX",    // bundled field containing two components
-                             "TAUY",    // bundled field containing two components
-                             "SFWFLX",  // bundled field containing three components
-                             "SFTEMP",
-                             "THFLX",   // bundled field containing four components
-                             "ICEATM",  // bundled field containing four components
-                             "SST",
-                             "OCEANU",
-                             "OCEANV",
-                             "ICEOCE" }; // bundled field containing four components
+struct {
+  char const * name;
+  int collection_size;
+} field[] =
+  {{.name = "TAUX",   .collection_size = 2},
+   {.name = "TAUY",   .collection_size = 2},
+   {.name = "SFWFLX", .collection_size = 3},
+   {.name = "SFTEMP", .collection_size = 1},
+   {.name = "THFLX",  .collection_size = 4},
+   {.name = "ICEATM", .collection_size = 4},
+   {.name = "SST",    .collection_size = 1},
+   {.name = "OCEANU", .collection_size = 1},
+   {.name = "OCEANV", .collection_size = 1},
+   {.name = "ICEOCE", .collection_size = 5}};
 
 char * xml_filename = "coupling_test.xml";
 char * xsd_filename = "coupling.xsd";
 
-enum {no_of_fields = 10};
+enum {no_of_fields = sizeof(field) / sizeof(field[0])};
 
 const int nbr_cells = NBR_CELLS;
 const int nbr_vertices = NBR_VERTICES;
@@ -229,18 +233,18 @@ static void dummy_atmosphere () {
   field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for (unsigned i = 0; i < no_of_fields/2; ++i )
-    yac_cdef_field ( fieldName[i],
+    yac_cdef_field ( field[i].name,
                      comp_id,
                      cell_point_ids,
-                     1, 1, "1",
+                     1, field[i].collection_size, "1",
                      &field_id[i] );
 
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
-    yac_cdef_field_mask ( fieldName[i],
+    yac_cdef_field_mask ( field[i].name,
                           comp_id,
                           cell_point_ids,
                           cell_mask_ids,
-                          1,1,"1",
+                          1, field[i].collection_size,"1",
                           &field_id[i] );
 
   yac_csearch ( &ierror );
@@ -266,12 +270,12 @@ static void dummy_atmosphere () {
   for (unsigned i = 0; i < no_of_fields; ++i ) {
     yac_cget_model_timestep_id ( field_id[i], timestep_string );
     if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
-    yac_cget_model_timestep_name ( fieldName[i], timestep_string );
+    yac_cget_model_timestep_name ( field[i].name, timestep_string );
     if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
 
     yac_cget_coupling_timestep_id( field_id[i], timestep_string );
     if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
-    yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
+    yac_cget_coupling_timestep_name ( field[i].name, timestep_string );
     if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
 
     int collection_size;
@@ -279,23 +283,23 @@ static void dummy_atmosphere () {
     yac_cget_collection_size_id( field_id[i], &collection_size );
     if (collection_size != ref_collection_size[i])
       PUT_ERR ( "wrong collection size\n");
-    yac_cget_collection_size_name ( fieldName[i], &collection_size );
+    yac_cget_collection_size_name ( field[i].name, &collection_size );
     if (collection_size != ref_collection_size[i])
       PUT_ERR ( "wrong collection size\n");
 
     int id;
-    yac_cget_field_id_from_name(fieldName[i], &id);
+    yac_cget_field_id_from_name(field[i].name, &id);
     if (field_id[i] != id) PUT_ERR ( "field ID does not match\n" );
 
     char name[64];
     yac_cget_field_name_from_id(field_id[i], name);
-    if (strcmp(fieldName[i], name)) PUT_ERR ( "field name does not match\n" );
+    if (strcmp(field[i].name, name)) PUT_ERR ( "field name does not match\n" );
 
     int role;
     yac_cget_role_of_field_by_id(field_id[i], &role);
     if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
     if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
-    yac_cget_role_of_field_by_name(fieldName[i], &role);
+    yac_cget_role_of_field_by_name(field[i].name, &role);
     if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
     if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
   }
@@ -521,18 +525,18 @@ static void dummy_ocean () {
   field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for (unsigned i = 0; i < no_of_fields/2; ++i )
-    yac_cdef_field ( fieldName[i],
+    yac_cdef_field ( field[i].name,
                      comp_id,
                      cell_point_ids,
-                     1, 3+i/2, "1",
+                     1, field[i].collection_size, "1",
                      &field_id[i] );
 
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
-    yac_cdef_field_mask ( fieldName[i],
+    yac_cdef_field_mask ( field[i].name,
                           comp_id,
                           cell_point_ids,
                           cell_mask_ids,
-                          1, 3+i/2, "1",
+                          1, field[i].collection_size, "1",
                           &field_id[i] );
 
   yac_csearch ( &ierror );

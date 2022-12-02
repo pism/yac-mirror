@@ -301,25 +301,25 @@ SUBROUTINE dummy_atmosphere ( )
   ALLOCATE(field_id(no_of_fields))
 
   DO i = 1, no_of_fields/2
-     CALL yac_fdef_field (  &
-          & field_name(i),  &
-          & comp_id,        &
-          & cell_point_ids, &
-          & 1,              &
-          6-i, &
-          "10",             &
+     CALL yac_fdef_field (          &
+          & field_name(i),          &
+          & comp_id,                &
+          & cell_point_ids,         &
+          & 1,                      &
+          & ref_collection_size(i), &
+          & "10",                   &
           & field_id(i) )
   ENDDO
 
   DO i = no_of_fields/2+1, no_of_fields
-     CALL yac_fdef_field_mask (  &
-          & field_name(i),  &
-          & comp_id,        &
-          & cell_point_ids, &
-          & cell_mask_ids,  &
-          & 1,              &
-          6-i,   &
-          "10",             &
+     CALL yac_fdef_field_mask (     &
+          & field_name(i),          &
+          & comp_id,                &
+          & cell_point_ids,         &
+          & cell_mask_ids,          &
+          & 1,                      &
+          & ref_collection_size(i), &
+          & "10",                   &
           & field_id(i) )
   ENDDO
 
@@ -687,28 +687,39 @@ SUBROUTINE dummy_ocean ( )
   field_name(9) =  "OCEANV"
   field_name(10) = "ICEOCE" ! bundled field containing four components
 
+  ref_collection_size( 1) = 2
+  ref_collection_size( 2) = 2
+  ref_collection_size( 3) = 3
+  ref_collection_size( 4) = 1
+  ref_collection_size( 5) = 4
+  ref_collection_size( 6) = 4
+  ref_collection_size( 7) = 1
+  ref_collection_size( 8) = 1
+  ref_collection_size( 9) = 1
+  ref_collection_size(10) = 5
+
   ALLOCATE(field_id(no_of_fields))
 
   DO i = 1, no_of_fields/2
-     CALL yac_fdef_field (  &
-          & field_name(i),  &
-          & comp_id,        &
-          & cell_point_ids, &
-          & 1,              &
-          i,                &
-          "1",              &
+     CALL yac_fdef_field (          &
+          & field_name(i),          &
+          & comp_id,                &
+          & cell_point_ids,         &
+          & 1,                      &
+          & ref_collection_size(i), &
+          & "1",                    &
           & field_id(i) )
   ENDDO
 
   DO i = no_of_fields/2+1, no_of_fields
-     CALL yac_fdef_field_mask (  &
-          & field_name(i),  &
-          & comp_id,        &
-          & cell_point_ids, &
-          & cell_mask_ids,  &
-          & 1,              &
-          i,                &
-          "1",              &
+     CALL yac_fdef_field_mask (     &
+          & field_name(i),          &
+          & comp_id,                &
+          & cell_point_ids,         &
+          & cell_mask_ids,          &
+          & 1,                      &
+          & ref_collection_size(i), &
+          & "1",                    &
           & field_id(i) )
   ENDDO
 
