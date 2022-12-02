@@ -74,6 +74,34 @@ enum yac_instance_sync_stage {
   INSTANCE_READY = 3, // after yac_csearch
 };
 
+static const char * yac_instance_sync_stage_str[] =
+  {"initialisation stage",
+   "definition stage",
+   "synchronisation stage",
+   "compleded stage"};
+
+#define CHECK_STAGE(FUNC_NAME, REF_STAGE, NEW_STAGE) \
+  { \
+    enum yac_instance_sync_stage ref_stage_ = (REF_STAGE); \
+    YAC_ASSERT_F( \
+      instance->sync_stage == (ref_stage_), \
+      "ERROR(%s): Invalid sync stage " \
+      "(current stage: \"%s\" expected stage: \"%s\")", \
+      #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
+      yac_instance_sync_stage_str[(ref_stage_)]); \
+    instance->sync_stage = (NEW_STAGE); \
+  }
+#define CHECK_MIN_STAGE(FUNC_NAME, MIN_REF_STAGE) \
+  { \
+    enum yac_instance_sync_stage ref_min_stage_ = (MIN_REF_STAGE); \
+    YAC_ASSERT_F( \
+      instance->sync_stage >= (ref_min_stage_), \
+      "ERROR(%s): Invalid sync stage " \
+      "(current stage: \"%s\" minimum expected stage: \"%s\")", \
+      #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
+      yac_instance_sync_stage_str[(ref_min_stage_)]); \
+  }
+
 struct yac_instance {
 
   struct yac_couple_config * couple_config;
@@ -976,23 +1004,21 @@ static void generate_interpolations(struct yac_instance * instance) {
 }
 
 void yac_sync_defs_instance(struct yac_instance * instance) {
-  YAC_ASSERT_F(instance->sync_stage == INSTANCE_DEFINED,
-    "Invalid sync stage (%d)", instance->sync_stage);
+  CHECK_STAGE(yac_sync_defs_instance, INSTANCE_DEFINED, INSTANCE_SYNCHRONIZED);
   YAC_ASSERT(
     instance->comp_config != NULL,
       "ERROR(yac_setup_instance): no components have been defined");
   MPI_Comm comm = instance->comm;
   yac_couple_config_sync(instance->couple_config, comm);
-  instance->sync_stage = INSTANCE_SYNCHRONIZED;
 }
 
 void yac_setup_instance(struct yac_instance * instance) {
-  YAC_ASSERT_F(instance->sync_stage == INSTANCE_SYNCHRONIZED
-    || instance->sync_stage == INSTANCE_DEFINED,
-    "Invalid sync stage (%d)", instance->sync_stage);
 
+  // if definitions have not yet been synced
   if (instance->sync_stage == INSTANCE_DEFINED)
     yac_sync_defs_instance(instance);
+  CHECK_STAGE(yac_setup_instance, INSTANCE_SYNCHRONIZED, INSTANCE_READY);
+
   YAC_ASSERT(
     instance->comp_config != NULL,
       "ERROR(yac_setup_instance): no components have been defined");
@@ -1000,15 +1026,12 @@ void yac_setup_instance(struct yac_instance * instance) {
   yac_couple_config_sync_couplings(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
-  instance->sync_stage = INSTANCE_READY;
 }
 
 MPI_Comm yac_instance_get_pair_rootcomm(
   struct yac_instance * instance,
   char const * comp_name1, char const * comp_name2) {
-  YAC_ASSERT_F(instance->sync_stage >= INSTANCE_DEFINED,
-    "Invalid sync stage (%d)", instance->sync_stage);
-
+  CHECK_MIN_STAGE(yac_instance_get_pair_rootcomm, INSTANCE_DEFINED);
   return
     yac_component_config_get_pair_rootcomm(
       instance->comp_config, comp_name1, comp_name2);
@@ -1154,8 +1177,8 @@ void yac_instance_def_calendar(struct yac_instance * instance,
 void yac_instance_def_components(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
-  YAC_ASSERT_F(instance->sync_stage == INSTANCE_INITIALIZED,
-    "Invalid sync stage (%d)", instance->sync_stage);
+  CHECK_STAGE(
+    yac_instance_def_components, INSTANCE_INITIALIZED, INSTANCE_DEFINED);
 
   YAC_ASSERT(
     instance->comp_config == NULL,
@@ -1177,13 +1200,11 @@ void yac_instance_def_components(
     int redirect_only_root = (redirect != 1);
     yac_redirstdout(comp_names[0], redirect_only_root, rank, size);
   }
-  instance->sync_stage = INSTANCE_DEFINED;
 }
 
 struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
-  YAC_ASSERT_F(instance->sync_stage >= INSTANCE_DEFINED,
-    "Invalid sync stage (%d)", instance->sync_stage);
+  CHECK_MIN_STAGE(yac_instance_get_component, INSTANCE_DEFINED);
   YAC_ASSERT(
     (component_index >= 0) &&
     (yac_component_config_get_num_components(instance->comp_config) >
@@ -1199,8 +1220,7 @@ struct coupling_field * yac_instance_add_field(
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
-  YAC_ASSERT_F(instance->sync_stage == INSTANCE_DEFINED,
-    "Invalid sync stage (%d)", instance->sync_stage);
+  CHECK_STAGE(yac_instance_add_field, INSTANCE_DEFINED, INSTANCE_DEFINED);
 
   YAC_ASSERT(
     strlen(field_name) <= YAC_MAX_CHARLEN,
