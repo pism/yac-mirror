@@ -56,12 +56,12 @@
  * (see SCRIP user manual for a more detailed description of the options)
  */
 enum yac_interp_method_conserv_normalisation {
-   CONSERV_DESTAREA, //!< interpolation values are normalised by the area of
-                     //!< the respective target cell
-                     //!< (this is the default option)
-   CONSERV_FRACAREA, //!< interpolation values will be normalised by the area
-                     //!< of the respective target cell that is covered by
-                     //!< non-masked target cells
+   CONSERV_DESTAREA = 0, //!< interpolation values are normalised by the area of
+                         //!< the respective target cell
+                         //!< (this is the default option)
+   CONSERV_FRACAREA = 1, //!< interpolation values will be normalised by the area
+                         //!< of the respective target cell that is covered by
+                         //!< non-masked target cells
 };
 
 /**

@@ -55,8 +55,8 @@
 #define YAC_DEFAULT_MAX_SEARCH_DISTANCE (0.0)
 
 enum yac_interp_spmap_weight_type {
-  SPMAP_AVG,  // simple average
-  SPMAP_DIST, // distance weighted
+  SPMAP_AVG  = 0, // simple average
+  SPMAP_DIST = 1, // distance weighted
 };
 
 /**
