@@ -358,7 +358,7 @@ false cells have to be set to 0 in this case.
                              field_id )                     ! [OUT]
 \endcode
 
-\subsection CSyncDefs Synchronization of Definitions and definition of couples (optional)
+\subsection FSyncDefs Synchronization of Definitions and definition of couples (optional)
 
 Once all components, grids and fields are defined the configuration can be synchronized.
 

@@ -55,17 +55,14 @@
 /** @file config_yaml.h
  *
  * Interface for retrieving values given in coupling configuration YAML file.
- *
- * For more details on the layout of the yaml file:
- * \ref config_yaml_doc
  */
 
 /**
  * Reader for yaml while, which parses the given yaml file and adds the
  * coupling from the file to the coupling configuration data
  *
- * @param[inout] couple_config coupling configuration data
- * @param[in]    yaml_filename name of yaml configuration file
+ * @param[in,out] couple_config coupling configuration data
+ * @param[in]     yaml_filename name of yaml configuration file
  */
 void yac_yaml_read_coupling(
   struct yac_couple_config * couple_config, const char * yaml_filename);

@@ -417,7 +417,8 @@ void yac_couple_config_def_couple(
 
 /**
  * synchronize grids and fields
- * @param[in] couple_config
+ * @param[in] couple_config coupling configuration
+ * @param[in] comm          MPI communicator
  */
 void yac_couple_config_sync(struct yac_couple_config * couple_config, MPI_Comm comm);
 

@@ -740,7 +740,7 @@ subroutine yac_fdef_timestep_unit_instance ( &
   end interface
 
   integer, intent(in)                    :: yac_instance_id !< [IN] YAC instance identifier
-  integer, intent(in)                    :: timestep_unit
+  integer, intent(in)                    :: timestep_unit   !< [IN] timestep unit
 
   call yac_cdef_timestep_unit_instance ( yac_instance_id, &
                                     timestep_unit)
@@ -2033,13 +2033,13 @@ subroutine yac_fdef_field ( field_name,      &
   !
   ! Definition of coupling fields
   !
-  character(len=*), intent (in) :: field_name    !< [IN] short name of the field
-  integer, intent (in)          :: component_id  !< [IN] component identifier
-  integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
-  integer, intent (in)          :: num_pointsets !< [IN] number of pointsets per grid
-  integer, intent (in)          :: collection_size !< [IN]
-  character(len=*), intent (in) :: timestep      !< [IN]
-  integer, intent (out)         :: field_id      !< [OUT] returned field handle
+  character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+  integer, intent (in)          :: component_id    !< [IN] component identifier
+  integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
+  integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
+  integer, intent (in)          :: collection_size !< [IN] collection size
+  character(len=*), intent (in) :: timestep        !< [IN] timestep
+  integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
   call yac_check_strlength ( field_name )
   call yac_check_strlength ( timestep )
