@@ -302,7 +302,7 @@ static void master_component() {
     couple_config_id = COUPLE_CONFIG_DUMMY_ID;
   }
 
-  // init YAC with coupling configuration from rank 0
+  // init YAC
   yac_cinit();
   yac_cdef_datetime("+1800-01-01T00:00:00.000", "+2100-01-01T00:00:00.000");
 
@@ -648,7 +648,7 @@ static void register_fields(
 
 static void slave_component() {
 
-  // init YAC with coupling configuration from rank 0
+  // init YAC
   yac_cinit();
 
   // register "out_comp" component
