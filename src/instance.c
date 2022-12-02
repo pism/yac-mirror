@@ -1005,11 +1005,9 @@ static void generate_interpolations(struct yac_instance * instance) {
 
 void yac_sync_defs_instance(struct yac_instance * instance) {
   CHECK_STAGE(yac_sync_defs_instance, INSTANCE_DEFINED, INSTANCE_SYNCHRONIZED);
-  YAC_ASSERT(
-    instance->comp_config != NULL,
-      "ERROR(yac_setup_instance): no components have been defined");
-  MPI_Comm comm = instance->comm;
-  yac_couple_config_sync(instance->couple_config, comm);
+  YAC_ASSERT(instance->comp_config,
+    "ERROR(yac_sync_defs_instance): no components have been defined");
+  yac_couple_config_sync(instance->couple_config, instance->comm);
 }
 
 void yac_setup_instance(struct yac_instance * instance) {
@@ -1020,8 +1018,8 @@ void yac_setup_instance(struct yac_instance * instance) {
   CHECK_STAGE(yac_setup_instance, INSTANCE_SYNCHRONIZED, INSTANCE_READY);
 
   YAC_ASSERT(
-    instance->comp_config != NULL,
-      "ERROR(yac_setup_instance): no components have been defined");
+    instance->comp_config,
+    "ERROR(yac_setup_instance): no components have been defined");
 
   yac_couple_config_sync_couplings(instance->couple_config, instance->comm);
 
@@ -1046,7 +1044,7 @@ void yac_instance_dummy_new(MPI_Comm comm) {
 static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
 
   YAC_ASSERT_F(
-    (group_name == NULL) || (strlen(group_name) <= YAC_MAX_CHARLEN),
+    !group_name || (strlen(group_name) <= YAC_MAX_CHARLEN),
     "ERROR(generate_group_comm): group name \"%s\" is too long "
     "(maximum is YAC_MAX_CHARLEN)", group_name)
 
@@ -1055,8 +1053,7 @@ static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
 
   while (1) {
 
-    int root = ((group_name != NULL) &&
-                (group_name[0] != '\0') &&
+    int root = (group_name && (group_name[0] != '\0') &&
                 (color == MPI_UNDEFINED))?rank:INT_MAX;
 
     yac_mpi_call(
@@ -1073,8 +1070,8 @@ static MPI_Comm generate_group_comm(MPI_Comm comm, char const * group_name) {
         group_name_buffer, (int)sizeof(group_name_buffer),
         MPI_CHAR, root, comm), comm);
 
-    if ((group_name != NULL) &&
-        (!strncmp(group_name_buffer, group_name, sizeof(group_name_buffer))))
+    if (group_name && !strncmp(group_name_buffer,
+                               group_name, sizeof(group_name_buffer)))
       color = root;
   }
 
@@ -1181,7 +1178,7 @@ void yac_instance_def_components(
     yac_instance_def_components, INSTANCE_INITIALIZED, INSTANCE_DEFINED);
 
   YAC_ASSERT(
-    instance->comp_config == NULL,
+    !instance->comp_config,
     "ERROR(yac_instance_def_components): components have already been defined")
 
   instance->comp_config =
