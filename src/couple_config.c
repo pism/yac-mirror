@@ -1157,6 +1157,7 @@ char const * yac_couple_config_get_end_datetime(
   return couple_config->end_datetime;
 }
 
+// may return INT_MAX to indicate that the grid was not found
 int yac_couple_config_get_grid_id_by_name(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
@@ -1165,11 +1166,6 @@ int yac_couple_config_get_grid_id_by_name(
       (grid_idx < couple_config->num_grids) && (grid_id == INT_MAX); ++grid_idx)
     if (!strcmp(couple_config->grids[grid_idx].name, grid_name))
       grid_id = couple_config->grids[grid_idx].id;
-
-  /* YAC_ASSERT_F( */
-  /*   grid_id != INT_MAX, */
-  /*   "ERROR(yac_couple_config_get_grid_id_by_name): " */
-  /*   "No grid with name \"%s\" found.", grid_name) */
   return grid_id;
 }
 
