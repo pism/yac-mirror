@@ -485,9 +485,8 @@ static size_t yac_couple_config_component_add_transient(
   size_t transient_idx, size_t grid_idx, char const * timestep) {
 
   for (size_t i = 0; i < component->num_component_transients; i++)
-    if(!(
-        (component->component_transients[i].transient_idx != transient_idx) ||
-          (component->component_transients[i].grid_idx != grid_idx)))
+    if((component->component_transients[i].transient_idx == transient_idx) &&
+       (component->component_transients[i].grid_idx == grid_idx))
       return i;
 
   size_t component_transient_idx = component->num_component_transients;
