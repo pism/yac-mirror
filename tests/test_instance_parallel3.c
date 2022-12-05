@@ -185,7 +185,7 @@ int main (void) {
             instance, field_name[i][j][k], (size_t)i,
               grid[i], &interp_fields[i], 1, 1, "10");
 
-    yac_setup_instance(instance);
+    yac_instance_setup(instance);
 
     // unsigned ref_num_unique_configs =
       // get_num_unique_configurations(field_configuration[tgt_config],

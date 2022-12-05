@@ -1896,7 +1896,7 @@ void yac_cenddef (  ){
 
 void yac_csearch_instance(int yac_instance_id, int * ierror) {
 
-  yac_setup_instance(
+  yac_instance_setup(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
 
   *ierror = 0;

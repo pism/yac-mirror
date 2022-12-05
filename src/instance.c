@@ -1020,16 +1020,16 @@ void yac_enddef_instance(struct yac_instance * instance) {
   yac_couple_config_sync(instance->couple_config, instance->comm);
 }
 
-void yac_setup_instance(struct yac_instance * instance) {
+void yac_instance_setup(struct yac_instance * instance) {
 
   // if definitions have not yet been synced
   if (instance->sync_stage == INSTANCE_DEFINED)
     yac_enddef_instance(instance);
-  CHECK_STAGE(yac_setup_instance, INSTANCE_SYNCHRONIZED, INSTANCE_READY);
+  CHECK_STAGE("yac_instance_setup", INSTANCE_SYNCHRONIZED, INSTANCE_READY);
 
   YAC_ASSERT(
     instance->comp_config,
-    "ERROR(yac_setup_instance): no components have been defined");
+    "ERROR(yac_instance_setup): no components have been defined");
 
   yac_couple_config_sync_couplings(instance->couple_config, instance->comm);
 

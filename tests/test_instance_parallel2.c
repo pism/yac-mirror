@@ -462,7 +462,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
     }
   }
 
-  yac_setup_instance(instance);
+  yac_instance_setup(instance);
 
   yac_instance_delete(instance);
 

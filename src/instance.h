@@ -229,7 +229,7 @@ void yac_enddef_instance(struct yac_instance * instance);
  * interpolation
  * @param[in] instance yac instance
  */
-void yac_setup_instance(struct yac_instance * instance);
+void yac_instance_setup(struct yac_instance * instance);
 
 /**
  * returns a communicator for communicating between pairs of components

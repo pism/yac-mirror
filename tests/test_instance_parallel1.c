@@ -92,7 +92,7 @@ int main (void) {
 
       yac_instance_def_components(instance, NULL, 0);
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
     }
@@ -138,7 +138,7 @@ int main (void) {
       yac_instance_add_field(
         instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
 
@@ -192,7 +192,7 @@ int main (void) {
       yac_instance_add_field(
         instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
 
@@ -251,7 +251,7 @@ int main (void) {
       yac_instance_add_field(
         instance, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
 
@@ -303,7 +303,7 @@ int main (void) {
       yac_instance_add_field(
         instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
 
@@ -347,7 +347,7 @@ int main (void) {
       yac_instance_add_field(
         instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
 
@@ -402,7 +402,7 @@ int main (void) {
       yac_instance_add_field(
         instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -475,7 +475,7 @@ int main (void) {
           instance, field_name[i], 0, grid, interp_fields, 1, 1, "1");
       }
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -542,7 +542,7 @@ int main (void) {
         yac_instance_add_field(
           instance, field_name[i], 0, grid, interp_fields, 1, 1, "1");
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
 
@@ -671,7 +671,7 @@ int main (void) {
             instance, field_name[i], 0, grid, &(interp_fields[0]), 1, 1, "1");
       }
 
-      yac_setup_instance(instance);
+      yac_instance_setup(instance);
 
       yac_instance_delete(instance);
       if (rank == 0) unlink(weight_file_name);
@@ -731,7 +731,7 @@ int main (void) {
             instance, "transient", 0, grid, interp_fields, 1, 1, "1");
         }
 
-        yac_setup_instance(instance);
+        yac_instance_setup(instance);
 
         yac_instance_delete(instance);
       }
