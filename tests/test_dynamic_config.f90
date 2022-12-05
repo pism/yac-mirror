@@ -54,10 +54,13 @@ PROGRAM main
   IMPLICIT NONE
 
   INTEGER :: rank, global_size, ierror
-  INTEGER, PARAMETER :: nlon = 360, nlat = 180
+  INTEGER, PARAMETER :: n_cells(2) = (/360, 180/)
+  INTEGER, PARAMETER :: n_corners(2) = (/361, 181/)
+  INTEGER, PARAMETER :: cyclic(2) = (/0, 0/)
   REAL, PARAMETER :: deg2rad = acos(-1.)/180.
   REAL, PARAMETER :: delta_lon=1., delta_lat=1.
   REAL, ALLOCATABLE :: data(:,:)
+  REAL, ALLOCATABLE :: cell_lon(:), cell_lat(:), corner_lon(:), corner_lat(:)
   INTEGER :: i, comp_id, grid_id, points_id, info, timestep_counter
   INTEGER :: field_1, field_2, field_3
 
@@ -70,8 +73,22 @@ PROGRAM main
     CALL error_exit
   ENDIF
 
-  ALLOCATE(data(nlon, nlat))
-  data = 0
+  ALLOCATE(data(n_cells(1), n_cells(2)))
+  ALLOCATE(corner_lon(n_corners(1)), corner_lat(n_corners(1)))
+  ALLOCATE(cell_lon(n_cells(1)), cell_lat(n_cells(2)))
+
+  DO i = 1, n_corners(1)
+     corner_lon(i) = (REAL(i-1)*delta_lon-180.)*deg2rad
+  END DO
+  DO i = 1, n_corners(2)
+     corner_lat(i) = (REAL(i-1)*delta_lat-90.)*deg2rad
+  END DO
+  DO i = 1, n_cells(1)
+     cell_lon(i) = ((REAL(i)-0.5)*delta_lon-180.)*deg2rad
+  END DO
+  DO i = 1, n_cells(2)
+     cell_lat(i) = ((REAL(i)-0.5)*delta_lat-90.)*deg2rad
+  END DO
 
   timestep_counter = 0
 
@@ -80,6 +97,8 @@ PROGRAM main
   ELSE
      CALL comp2_main()
   END IF
+
+  DEALLOCATE(data, cell_lon, cell_lat, corner_lon, corner_lat)
 
   IF (timestep_counter .NE. 11) STOP 2
 
@@ -97,12 +116,10 @@ CONTAINS
     CALL yac_fdef_calendar(1)
     CALL yac_fdef_timestep_unit(1)
     CALL yac_fdef_comp("comp1", comp_id)
-    CALL yac_fdef_grid("grid1", [nlon+1,nlat+1], [0,0], &
-         & [((REAL(i)*delta_lon-180.)*deg2rad, i=0, nlon)], &
-         & [((REAL(i)*delta_lat-90.)*deg2rad, i=0, nlat)], grid_id)
-    CALL yac_fdef_points(grid_id, [nlon, nlat], YAC_LOCATION_CELL, &
-         & [(((REAL(i)+0.5)*delta_lon-180.)*deg2rad, i=0, nlon-1)],&
-         & [(((REAL(i)+0.5)*delta_lat-90.)*deg2rad, i=0, nlat-1)], points_id)
+    CALL yac_fdef_grid("grid1", n_corners, cyclic, &
+         & corner_lon, corner_lat, grid_id)
+    CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
+         & cell_lon, cell_lat, points_id)
     CALL yac_fdef_field("1", comp_id, [points_id], 1, 1, "1", field_1)
     CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
     CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
@@ -121,7 +138,7 @@ CONTAINS
     END DO
 
     CALL yac_ffinalize()
-    
+
   END SUBROUTINE comp1_main
 
   SUBROUTINE comp2_main()
@@ -131,12 +148,10 @@ CONTAINS
     CALL yac_finit(yac_id)
     CALL yac_fdef_comp(yac_id, "comp2", comp_id)
 
-    CALL yac_fdef_grid("grid2", [nlon+1,nlat+1], [0,0], &
-         & [((REAL(i)*delta_lon-180.)*deg2rad, i=0, nlon)], &
-         & [((REAL(i)*delta_lat-90.)*deg2rad, i=0, nlat)], grid_id)
-    CALL yac_fdef_points(grid_id, [nlon, nlat], YAC_LOCATION_CELL, &
-         & [(((REAL(i)+0.5)*delta_lon-180.)*deg2rad, i=0, nlon-1)],&
-         & [(((REAL(i)+0.5)*delta_lat-90.)*deg2rad, i=0, nlat-1)], points_id)
+    CALL yac_fdef_grid("grid2", n_corners, cyclic, &
+         & corner_lon, corner_lat, grid_id)
+    CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
+         & cell_lon, cell_lat, points_id)
     CALL yac_fdef_field("1", comp_id, [points_id], 1, 1, "1", field_1)
     CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
     CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
@@ -165,10 +180,13 @@ CONTAINS
 
     DO WHILE (.TRUE.)
        timestep_counter = timestep_counter + 1
+       data = -1.0
        CALL yac_fget(field_1, SIZE(data), 1, data, info, ierror)
        IF ((data(1,1) - 42.) > 1E-14) STOP 1
+       data = -1.0
        CALL yac_fget(field_2, SIZE(data), 1, data, info, ierror)
        IF ((data(1,1) - 43.) > 1E-14) STOP 1
+       data = -1.0
        CALL yac_fget(field_3, SIZE(data), 1, data, info, ierror)
        IF ((data(1,1) - 44.) > 1E-14) STOP 1
        IF ( info .EQ. YAC_ACTION_GET_FOR_RESTART) EXIT
