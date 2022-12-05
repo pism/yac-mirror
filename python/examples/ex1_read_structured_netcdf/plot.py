@@ -72,7 +72,7 @@ points = grid.def_points(Location.CORNER, x, y)
 
 field = Field.create("example_field", comp, points, 1, "1")
 
-yac.sync_defs()
+yac.enddef()
 
 nnn = InterpolationStack()
 nnn.add_nnn(NNNReductionType.AVG, 1, 1.)

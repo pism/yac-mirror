@@ -140,7 +140,7 @@ CONTAINS
     CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
     CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
 
-    CALL yac_fsync_defs(yac_id)
+    CALL yac_fenddef(yac_id)
     ! this component defines the couples
     CALL yac_fget_interp_stack_config(nn_interp)
     CALL yac_fadd_interp_stack_config_average(nn_interp, 1, 1)

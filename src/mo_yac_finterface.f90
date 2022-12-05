@@ -1472,19 +1472,19 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  interface yac_fsync_defs
+  interface yac_fenddef
 
-     subroutine yac_fsync_defs ( )
+     subroutine yac_fenddef ( )
 
-     end subroutine yac_fsync_defs
+     end subroutine yac_fenddef
 
-     subroutine yac_fsync_defs_instance ( yac_instance_id )
+     subroutine yac_fenddef_instance ( yac_instance_id )
 
        integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
 
-     end subroutine yac_fsync_defs_instance
+     end subroutine yac_fenddef_instance
 
-  end interface yac_fsync_defs
+  end interface yac_fenddef
 
  !----------------------------------------------------------------------
  !>

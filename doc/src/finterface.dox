@@ -26,7 +26,7 @@ Definition
 
 Synchronization of definitions and definition of couples
 
-- \ref ma_yac_interface::yac_fsync_defs "yac_fsync_defs (*)"
+- \ref ma_yac_interface::yac_fenddef "yac_fenddef (*)"
 - \ref ma_yac_interface::yac_fdef_couple "yac_fdef_couple (*)"
 
 End of definition and search
@@ -363,11 +363,11 @@ false cells have to be set to 0 in this case.
 Once all components, grids and fields are defined the configuration can be synchronized.
 
 \code
-  CALL yac_fsync_defs()
+  CALL yac_fenddef()
 \endcode
 
 This is a collective call on all processes. However, calling it is optional, as `yac_csearch`
-automatically calls `yac_csync_defs` if it was not called before.
+automatically calls `yac_cenddef` if it was not called before.
 
 Before defining couple, we need to define a interpolation
 

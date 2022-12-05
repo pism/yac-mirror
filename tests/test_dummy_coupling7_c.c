@@ -334,7 +334,7 @@ static void master_component() {
   yac_cdef_field(
     "additional_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[3]));
 
-  yac_csync_defs();
+  yac_cenddef();
 
   // compute interpolation weights
   int ierror;

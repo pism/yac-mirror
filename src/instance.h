@@ -222,7 +222,7 @@ void yac_instance_get_fields(
  * synchronizes the grid and field definitions
  @param[in] instance yac instance
 */
-void yac_sync_defs_instance(struct yac_instance * instance);
+void yac_enddef_instance(struct yac_instance * instance);
 
 /**
  * reads initiates the generation of all data structures required for

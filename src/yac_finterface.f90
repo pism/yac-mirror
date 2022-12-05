@@ -3204,48 +3204,48 @@ end subroutine yac_fget_pair_rootcomm_instance
 
 ! ------------------- search/end of definition -------------------------
 
-subroutine yac_fsync_defs ( )
+subroutine yac_fenddef ( )
 
-   use mo_yac_finterface, dummy => yac_fsync_defs
+   use mo_yac_finterface, dummy => yac_fenddef
 
    implicit none
 
    interface
 
-     subroutine yac_csync_defs ( ) bind ( c, name='yac_csync_defs' )
+     subroutine yac_cenddef ( ) bind ( c, name='yac_cenddef' )
 
-     end subroutine yac_csync_defs
+     end subroutine yac_cenddef
 
    end interface
 
-   call yac_csync_defs ( )
+   call yac_cenddef ( )
 
-end subroutine yac_fsync_defs
+end subroutine yac_fenddef
 
-subroutine yac_fsync_defs_instance ( yac_instance_id )
+subroutine yac_fenddef_instance ( yac_instance_id )
 
-   use mo_yac_finterface, dummy => yac_fsync_defs_instance
+   use mo_yac_finterface, dummy => yac_fenddef_instance
 
    implicit none
 
    interface
 
-     subroutine yac_csync_defs_instance ( yac_instance_id ) &
-       bind ( c, name='yac_csync_defs_instance' )
+     subroutine yac_cenddef_instance ( yac_instance_id ) &
+       bind ( c, name='yac_cenddef_instance' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: yac_instance_id
 
-     end subroutine yac_csync_defs_instance
+     end subroutine yac_cenddef_instance
 
    end interface
 
    integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
 
-   call yac_csync_defs_instance ( yac_instance_id )
+   call yac_cenddef_instance ( yac_instance_id )
 
-end subroutine yac_fsync_defs_instance
+end subroutine yac_fenddef_instance
 
 
 subroutine yac_fsearch ( ierror )

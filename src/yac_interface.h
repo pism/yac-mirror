@@ -1081,12 +1081,12 @@ void yac_cdef_couple(
 
 /** synchronize grids and fields of the default instance
 */
-void yac_csync_defs (  );
+void yac_cenddef (  );
 
 /** synchronize grids and fields
     @param[in]  yac_instance_id id of the YAC instance
 */
-void yac_csync_defs_instance ( int yac_instance_id );
+void yac_cenddef_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
  *  invocation of the search

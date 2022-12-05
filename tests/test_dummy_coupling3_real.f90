@@ -52,7 +52,7 @@ MODULE mo_dummy_coupling3_real
   USE mpi
   USE utest
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize, yac_fread_config_xml
+  USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
 
   TYPE grid_data
 
@@ -185,7 +185,7 @@ PROGRAM main
   INTEGER                         :: grid_id, out_id, in_id
 
   LOGICAL                         :: is_dummy
-  REAL                            :: YAC_RAD , M_PI
+  REAL                            :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
   REAL                            :: regional_coord_x(21)
   REAL                            :: regional_coord_y(21)
 
@@ -218,9 +218,6 @@ PROGRAM main
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
-
-  M_PI    = 3.14159265358979323846264338327950288
-  YAC_RAD = (0.01745329251994329576923690768489) / M_PI / 180.0
 
   IF (global_size /= 10) THEN
     WRITE ( * , * ) "Wrong number of processes (should be 10)"
@@ -750,6 +747,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fget_coupling_timestep, &
                                  yac_fget_collection_size,   &
                                  yac_fread_config_xml,       &
+                                 yac_fenddef,                &
                                  YAC_MAX_CHARLEN
 
   USE mo_dummy_coupling3_real, ONLY : intra_comp_yac_info
@@ -812,7 +810,9 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                          1,                   &
                          "1",                 &
                          field_ids(2) )
-  ENDIF
+ ENDIF
+
+  CALL yac_fenddef(yac_id)
 
   CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')
@@ -899,10 +899,8 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
        TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.xml'
 
   ! initialise component pair YAC instance
-  CALL yac_finit_comm_instance( comp_pair_comm,      &
-       yac_id )
-  CALL yac_fread_config_xml(yac_id, TRIM(xml_file_name), &
-       "coupling.xsd")
+  CALL yac_finit_comm_instance( comp_pair_comm, yac_id )
+  CALL yac_fread_config_xml(yac_id, TRIM(xml_file_name), "coupling.xsd")
 
   ! register component(s) the local process can have one or two components
   ! associated to the YAC instance

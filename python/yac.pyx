@@ -149,7 +149,7 @@ cdef extern from "yac_interface.h":
                         int collection_size,
                         const char* timestep,
                         int * field_id )
-  void yac_csync_defs_instance ( int yac_instance_id )
+  void yac_cenddef_instance ( int yac_instance_id )
   void yac_cdef_couple_instance( int instance_id,
                                    const char * src_comp, const char * src_grid,
                                    const char * src_field, const char * tgt_comp,
@@ -343,8 +343,8 @@ class YAC:
         end = yac_cget_end_datetime_instance(self.instance_id)
         return bytes.decode(end)
 
-    def sync_defs(self):
-        yac_csync_defs_instance(self.instance_id)
+    def enddef(self):
+        yac_cenddef_instance(self.instance_id)
 
     def def_couple(self,
                      src_comp : str, src_grid : str, src_field,

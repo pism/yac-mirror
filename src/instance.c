@@ -70,7 +70,7 @@
 enum yac_instance_sync_stage {
   INSTANCE_INITIALIZED = 0, // after yac_cinit
   INSTANCE_DEFINED = 1, // after yac_cdef_comp
-  INSTANCE_SYNCHRONIZED = 2, // after yac_csync_defs
+  INSTANCE_SYNCHRONIZED = 2, // after yac_cenddef
   INSTANCE_READY = 3, // after yac_csearch
 };
 
@@ -1003,10 +1003,10 @@ static void generate_interpolations(struct yac_instance * instance) {
   free(transient_configs);
 }
 
-void yac_sync_defs_instance(struct yac_instance * instance) {
-  CHECK_STAGE(yac_sync_defs_instance, INSTANCE_DEFINED, INSTANCE_SYNCHRONIZED);
+void yac_enddef_instance(struct yac_instance * instance) {
+  CHECK_STAGE(yac_enddef_instance, INSTANCE_DEFINED, INSTANCE_SYNCHRONIZED);
   YAC_ASSERT(instance->comp_config,
-    "ERROR(yac_sync_defs_instance): no components have been defined");
+    "ERROR(yac_enddef_instance): no components have been defined");
   yac_couple_config_sync(instance->couple_config, instance->comm);
 }
 
@@ -1014,7 +1014,7 @@ void yac_setup_instance(struct yac_instance * instance) {
 
   // if definitions have not yet been synced
   if (instance->sync_stage == INSTANCE_DEFINED)
-    yac_sync_defs_instance(instance);
+    yac_enddef_instance(instance);
   CHECK_STAGE(yac_setup_instance, INSTANCE_SYNCHRONIZED, INSTANCE_READY);
 
   YAC_ASSERT(

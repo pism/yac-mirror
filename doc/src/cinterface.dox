@@ -77,8 +77,8 @@ Definition
 
 Synchronization of definitions and definition of couples
 
-- \ref yac_csync_defs
-- \ref yac_csync_defs_instance
+- \ref yac_cenddef
+- \ref yac_cenddef_instance
 - \ref yac_cdef_couple
 - \ref yac_cdef_couple_instance
 
@@ -448,11 +448,11 @@ are provided
 Once all components, grids and fields are defined the configuration can be synchronized.
 
 \code
-  yac_csync_defs();
+  yac_cenddef();
 \endcode
 
 This is a collective call on all processes. However, calling it is optional, as `yac_csearch`
-automatically calls `yac_csync_defs` if it was not called before.
+automatically calls `yac_cenddef` if it was not called before.
 
 Before defining couple, we need to define a interpolation
 

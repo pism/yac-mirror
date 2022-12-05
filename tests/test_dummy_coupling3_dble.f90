@@ -141,6 +141,7 @@ PROGRAM main
                                 yac_fget_model_timestep,    &
                                 yac_fget_coupling_timestep, &
                                 yac_fget_collection_size,   &
+                                yac_fread_config_xml,       &
                                 YAC_MAX_CHARLEN
 
   USE yaxt
@@ -265,8 +266,8 @@ PROGRAM main
   ENDIF
 
   ! initialise default YAC instance
-  CALL yac_finit ( )
-  CALL yac_fread_config_xml ("coupling_test3_default.xml", "coupling.xsd")
+  CALL yac_finit ()
+  CALL yac_fread_config_xml("coupling_test3_default.xml", "coupling.xsd")
 
   ! register local components in default YAC instance
   default_num_comps = num_local_comps
@@ -746,7 +747,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fget_coupling_timestep, &
                                  yac_fget_collection_size,   &
                                  yac_fread_config_xml,       &
-                                 yac_fsync_defs,             &
+                                 yac_fenddef,                &
                                  YAC_MAX_CHARLEN
 
   USE mo_dummy_coupling3_dble, ONLY : intra_comp_yac_info
@@ -774,7 +775,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   WRITE ( xml_file_name , '(A15,A6,A10)' ) 'coupling_test3_', TRIM(comp_name), '_intra.xml'
   CALL yac_finit_comm_instance ( comp_comm, yac_id)
-  CALL yac_fread_config_xml ( yac_id, TRIM(xml_file_name), "coupling.xsd" )
+  CALL yac_fread_config_xml(yac_id, TRIM(xml_file_name), "coupling.xsd")
 
   ! register component(s) (all processes are part of the base component
   !                        process 0 has an additional component)
@@ -811,7 +812,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                          field_ids(2) )
  ENDIF
 
- CALL yac_fsync_defs(yac_id)
+ CALL yac_fenddef(yac_id)
 
   CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')

@@ -77,7 +77,7 @@ grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 
 field = Field.create("example_field", comp, points, 1, "1")
 
-yac.sync_defs()
+yac.enddef()
 
 nnn = InterpolationStack()
 nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
