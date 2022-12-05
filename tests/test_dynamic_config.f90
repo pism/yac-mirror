@@ -159,6 +159,8 @@ CONTAINS
          "comp2", "grid2", "3", &
          "1", 1, nn_interp)
 
+    CALL yac_ffree_interp_stack_config(nn_interp)
+
     CALL yac_fsearch(yac_id, ierror)
 
     DO WHILE (.TRUE.)
