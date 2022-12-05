@@ -1031,7 +1031,7 @@ void yac_instance_setup(struct yac_instance * instance) {
     instance->comp_config,
     "ERROR(yac_instance_setup): no components have been defined");
 
-  yac_couple_config_sync_couplings(instance->couple_config, instance->comm);
+  yac_couple_config_sync_couples(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
 }

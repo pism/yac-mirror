@@ -422,7 +422,7 @@ void yac_couple_config_def_couple(
  */
 void yac_couple_config_sync(struct yac_couple_config * couple_config, MPI_Comm comm);
 
-void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
+void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
   MPI_Comm);
 
 #endif // COUPLE_CONFIG_H

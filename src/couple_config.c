@@ -3509,10 +3509,20 @@ void yac_couple_config_sync(
         if(!strcmp(grids[comptrans[i].grid_idx].name, grid_name) &&
            !strcmp(
               transients[comptrans[i].transient_idx].name, transient_name)){
-          YAC_ASSERT(
+          YAC_ASSERT_F(
             !strcmp(comptrans[i].timestep, timestep),
             "ERROR(couple_config_sync_component_transients): "
-            "Inconsistent timestep for component transient");
+            "Inconsistent timestep for component transient (%s, %s, %s)",
+            component->name,
+            grids[comptrans[i].grid_idx].name,
+            transient_name);
+          YAC_ASSERT_F(
+            transients[comptrans[i].transient_idx].collection_size == collection_size,
+            "ERROR(couple_config_sync_component_transients): "
+            "Inconsistent collection_size for component transient (%s, %s, %s)",
+            component->name,
+            grids[comptrans[i].grid_idx].name,
+            transient_name);
           free((void*)comptrans[i].timestep);
           comptrans[i].timestep = NULL;
         }
@@ -3532,7 +3542,7 @@ void yac_couple_config_sync(
   free(transients);
 }
 
-void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
+void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
   MPI_Comm comm){
 
   // sync time stuff
@@ -3642,6 +3652,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
             = tgt_comp->component_transients + curr_transcouple->target.component_transient_idx;
           YAC_ASSERT_F(
             transcouples[i].source.lag == curr_transcouple->source.lag,
+            "ERROR(yac_couple_config_sync_couples): "
             "Source lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
@@ -3651,6 +3662,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
             couple_config->transients[tgt_comptrans->transient_idx].name);
           YAC_ASSERT_F(
             transcouples[i].target.lag == curr_transcouple->target.lag,
+            "ERROR(yac_couple_config_sync_couples): "
             "Target lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
@@ -3660,6 +3672,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
             couple_config->transients[tgt_comptrans->transient_idx].name);
           YAC_ASSERT_F(
             transcouples[i].mapping_on_source == curr_transcouple->mapping_on_source,
+            "ERROR(yac_couple_config_sync_couples): "
             "mapping_on_source not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
@@ -3669,6 +3682,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
             couple_config->transients[tgt_comptrans->transient_idx].name);
           YAC_ASSERT_F(
             transcouples[i].coupling_period_operation == curr_transcouple->coupling_period_operation,
+            "ERROR(yac_couple_config_sync_couples): "
             "coupling_period_operation not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
@@ -3678,6 +3692,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
             couple_config->transients[tgt_comptrans->transient_idx].name);
           YAC_ASSERT_F(
             strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
+            "ERROR(yac_couple_config_sync_couples): "
             "Coupling period not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
@@ -3688,6 +3703,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
           YAC_ASSERT_F(
             (transcouples[i].weight_file_name == NULL && curr_transcouple->weight_file_name == NULL) ||
             strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
+            "ERROR(yac_couple_config_sync_couples): "
             "weight_file_name not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
@@ -3698,6 +3714,7 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
           YAC_ASSERT_F(
             yac_interp_stack_config_compare(&transcouples[i].interp_stack,
                                             &curr_transcouple->interp_stack) == 0,
+            "ERROR(yac_couple_config_sync_couples): "
             "Interpolation stack not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
             couple_config->grids[src_comptrans->grid_idx].name,
