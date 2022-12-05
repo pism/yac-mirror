@@ -315,17 +315,17 @@ class YAC:
                                      start_datetime.encode(),
                                      end_datetime.encode() )
 
-    def def_calendar(self, calendar):
+    def def_calendar(self, calendar : Calendar):
         """
         see @ref yac_cdef_calendar
         """
-        yac_cdef_calendar_instance(self.instance_id, calendar)
+        yac_cdef_calendar_instance(self.instance_id, Calendar(calendar).value)
 
-    def def_timestep_unit(self, timestep_unit):
+    def def_timestep_unit(self, timestep_unit : TimeUnit):
         """
         see @ref yac_cdef_timestep_unit
         """
-        yac_cdef_timestep_unit_instance(self.instance_id, timestep_unit)
+        yac_cdef_timestep_unit_instance(self.instance_id, TimeUnit(timestep_unit).value)
 
     @property
     def start_datetime(self):

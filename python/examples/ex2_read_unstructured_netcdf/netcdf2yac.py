@@ -51,6 +51,8 @@ import numpy as np
 
 yac = YAC()
 yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
+yac.def_timestep_unit(TimeUnit.SECOND)
+yac.def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 
 comp = yac.def_comp(f"C0")
 

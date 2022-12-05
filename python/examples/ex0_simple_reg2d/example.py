@@ -59,8 +59,8 @@ print(f"Moin im rank {rank}! I'm using YAC version {version}")
 yac = YAC()
 
 yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
-
-print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
+yac.def_timestep_unit(TimeUnit.SECOND)
+yac.def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 
 comp = yac.def_comp(f"C{rank}")
 
@@ -78,6 +78,8 @@ grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 field = Field.create("example_field", comp, points, 1, "1")
 
 yac.enddef()
+
+print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
 
 nnn = InterpolationStack()
 nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
