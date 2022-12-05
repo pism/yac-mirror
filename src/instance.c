@@ -1140,6 +1140,7 @@ struct yac_couple_config * yac_instance_get_couple_config(
 void yac_instance_set_couple_config(
   struct yac_instance * instance,
     struct yac_couple_config * couple_config) {
+  if (instance->couple_config == couple_config) return;
   yac_couple_config_delete(instance->couple_config);
   instance->couple_config = couple_config;
 }
