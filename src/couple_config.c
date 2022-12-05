@@ -291,6 +291,14 @@ static void yac_couple_config_component_free(
   free((void*)(component->name));
 }
 
+static void yac_couple_config_transient_couple_free(
+    struct yac_couple_config_transient_couple * transient_couple) {
+
+  yac_interp_stack_config_delete(transient_couple->interp_stack);
+  free((void*)transient_couple->coupling_period);
+  free((void*)transient_couple->weight_file_name);
+}
+
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
@@ -315,26 +323,10 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
     for (size_t transient_couple_idx = 0;
          transient_couple_idx <
            couple_config->couples[couple_idx].num_transient_couples;
-         ++transient_couple_idx) {
-
-      free(
-        couple_config->
-          couples[couple_idx].
-            transient_couples[transient_couple_idx].
-              interp_stack.config);
-
-      free(
-        (void*)couple_config->
-          couples[couple_idx].
-            transient_couples[transient_couple_idx].
-              coupling_period);
-
-      free(
-        (void*)couple_config->
-          couples[couple_idx].
-            transient_couples[transient_couple_idx].
-              weight_file_name);
-    }
+         ++transient_couple_idx)
+      yac_couple_config_transient_couple_free(
+        couple_config->couples[couple_idx].transient_couples +
+        transient_couple_idx);
     free(
       (void*)couple_config->
         couples[couple_idx].
@@ -3722,9 +3714,8 @@ void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
             tgt_comp->name,
             couple_config->grids[tgt_comptrans->grid_idx].name,
             couple_config->transients[tgt_comptrans->transient_idx].name);
-          free((void*)transcouples[i].coupling_period);
+          yac_couple_config_transient_couple_free(transcouples + i);
           transcouples[i].coupling_period = NULL;
-          free((void*)transcouples[i].weight_file_name);
           transcouples[i].weight_file_name = NULL;
         }
       }
