@@ -51,7 +51,7 @@ PROGRAM test_def_datetime
 
   IMPLICIT NONE
 
-  INTEGER :: instance_id
+  INTEGER :: instance_id, comp_id
 
   CALL start_test("yac_def_datetime")
 
@@ -60,20 +60,42 @@ PROGRAM test_def_datetime
   CALL yac_finit()
   CALL yac_fread_config_xml('coupling.xml' , 'coupling.xsd')
 
+  CALL yac_fdef_comp("dummy", comp_id)
+  CALL yac_fenddef()
+
   CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
 
+  CALL yac_fcleanup()
+  CALL yac_finit()
+
   CALL yac_fdef_datetime(start_datetime = '2008-03-09T00:00:00')
+
+  CALL yac_fdef_comp("dummy", comp_id)
+  CALL yac_fenddef()
+
   CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00')
-  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
+
+  CALL yac_fcleanup()
+  CALL yac_finit()
 
   CALL yac_fdef_datetime(end_datetime = '2008-03-10T00:00:00')
-  CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00')
+
+  CALL yac_fdef_comp("dummy", comp_id)
+  CALL yac_fenddef()
+
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T00:00:00')
+
+  CALL yac_fcleanup()
+  CALL yac_finit()
 
   CALL yac_fdef_datetime( &
     start_datetime = '2008-03-09T16:05:07', &
     end_datetime = '2008-03-10T16:05:07')
+
+  CALL yac_fdef_comp("dummy", comp_id)
+  CALL yac_fenddef()
+
   CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
 
@@ -83,23 +105,45 @@ PROGRAM test_def_datetime
 
   CALL yac_finit_instance(instance_id)
   CALL yac_fread_config_xml(instance_id, 'coupling.xml' , 'coupling.xsd')
+  CALL yac_fdef_comp(instance_id, "dummy", comp_id)
+
+  CALL yac_fenddef(instance_id)
 
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
 
-  CALL yac_fdef_datetime_instance( &
-    instance_id, start_datetime = '2008-03-09T00:00:00')
-  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00')
-  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
+  CALL yac_fcleanup_instance(instance_id)
+  CALL yac_finit_instance(instance_id)
 
   CALL yac_fdef_datetime_instance( &
-    instance_id, end_datetime = '2008-03-10T00:00:00')
+       instance_id, start_datetime = '2008-03-09T00:00:00')
+
+  CALL yac_fdef_comp(instance_id, "dummy", comp_id)
+  CALL yac_fenddef(instance_id)
+
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00')
+
+  CALL yac_fcleanup_instance(instance_id)
+  CALL yac_finit_instance(instance_id)
+
+  CALL yac_fdef_datetime_instance( &
+       instance_id, end_datetime = '2008-03-10T00:00:00')
+
+  CALL yac_fdef_comp(instance_id, "dummy", comp_id)
+  CALL yac_fenddef(instance_id)
+
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T00:00:00')
+
+  CALL yac_fcleanup_instance(instance_id)
+  CALL yac_finit_instance(instance_id)
 
   CALL yac_fdef_datetime_instance(                        &
     instance_id,  start_datetime = '2008-03-09T16:05:07', &
     end_datetime = '2008-03-10T16:05:07')
+
+  CALL yac_fdef_comp(instance_id, "dummy", comp_id)
+  CALL yac_fenddef(instance_id)
+
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
 
