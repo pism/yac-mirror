@@ -2227,11 +2227,6 @@ static void yac_couple_config_pack_interp_stack(
   struct yac_interp_stack_config interp_stack,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
-  YAC_ASSERT(
-    interp_stack.size <= INT_MAX,
-    "ERROR(yac_couple_config_pack_interp_stack): "
-    "interp_stack.size bigger than INT_MAX")
-
   int stack_size = (int)(interp_stack.size);
   yac_mpi_call(
     MPI_Pack(
