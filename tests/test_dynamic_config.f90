@@ -71,6 +71,7 @@ PROGRAM main
   ENDIF
 
   ALLOCATE(data(nlon, nlat))
+  data = 0
 
   timestep_counter = 0
 
