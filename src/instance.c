@@ -101,6 +101,16 @@ static const char * yac_instance_sync_stage_str[] =
       #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
       yac_instance_sync_stage_str[(ref_min_stage_)]); \
   }
+#define CHECK_MAX_STAGE(FUNC_NAME, MAX_REF_STAGE) \
+  { \
+    enum yac_instance_sync_stage ref_max_stage_ = (MAX_REF_STAGE); \
+    YAC_ASSERT_F( \
+      instance->sync_stage <= (ref_max_stage_), \
+      "ERROR(%s): Invalid sync stage " \
+      "(current stage: \"%s\" maximum expected stage: \"%s\")", \
+      #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
+      yac_instance_sync_stage_str[(ref_max_stage_)]); \
+  }
 
 struct yac_instance {
 
@@ -1140,6 +1150,7 @@ struct yac_couple_config * yac_instance_get_couple_config(
 void yac_instance_set_couple_config(
   struct yac_instance * instance,
     struct yac_couple_config * couple_config) {
+  CHECK_MAX_STAGE("yac_instance_set_couple_config", INSTANCE_INITIALIZED);
   if (instance->couple_config == couple_config) return;
   yac_couple_config_delete(instance->couple_config);
   instance->couple_config = couple_config;
@@ -1148,7 +1159,7 @@ void yac_instance_set_couple_config(
 void yac_instance_def_datetime(
   struct yac_instance * instance, const char * start_datetime,
   const char * end_datetime ) {
-
+  CHECK_MAX_STAGE("yac_instance_def_datetime", INSTANCE_DEFINED);
   yac_couple_config_set_datetime(
     instance->couple_config, start_datetime, end_datetime);
 }
@@ -1156,6 +1167,7 @@ void yac_instance_def_datetime(
 void yac_instance_def_timestep_unit(
   struct yac_instance * instance,
   enum yac_time_unit_type timestep_unit){
+  CHECK_MAX_STAGE("yac_instance_def_timestep_unit", INSTANCE_DEFINED);
   yac_couple_config_set_timestep_unit(instance->couple_config, timestep_unit);
 }
 
@@ -1169,6 +1181,7 @@ char * yac_instance_get_end_datetime(struct yac_instance * instance) {
 
 void yac_instance_def_calendar(struct yac_instance * instance,
   calendarType calendar){
+  CHECK_MAX_STAGE("yac_instance_def_calendar", INSTANCE_DEFINED);
   yac_couple_config_set_calendar(instance->couple_config, calendar);
 }
 
