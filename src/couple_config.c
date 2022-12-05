@@ -3632,6 +3632,79 @@ void yac_couple_config_sync_couplings(struct yac_couple_config * couple_config,
           == transcouples[i].target.component_idx &&
           curr_transcouple->target.component_transient_idx
           == transcouples[i].target.component_transient_idx){
+          struct yac_couple_config_component * src_comp
+            = couple_config->components + curr_transcouple->source.component_idx;
+          struct yac_couple_config_component * tgt_comp
+            = couple_config->components + curr_transcouple->target.component_idx;
+          struct yac_couple_config_component_transient * src_comptrans
+            = src_comp->component_transients + curr_transcouple->source.component_transient_idx;
+          struct yac_couple_config_component_transient * tgt_comptrans
+            = tgt_comp->component_transients + curr_transcouple->target.component_transient_idx;
+          YAC_ASSERT_F(
+            transcouples[i].source.lag == curr_transcouple->source.lag,
+            "Source lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
+          YAC_ASSERT_F(
+            transcouples[i].target.lag == curr_transcouple->target.lag,
+            "Target lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
+          YAC_ASSERT_F(
+            transcouples[i].mapping_on_source == curr_transcouple->mapping_on_source,
+            "mapping_on_source not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
+          YAC_ASSERT_F(
+            transcouples[i].coupling_period_operation == curr_transcouple->coupling_period_operation,
+            "coupling_period_operation not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
+          YAC_ASSERT_F(
+            strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
+            "Coupling period not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
+          YAC_ASSERT_F(
+            (transcouples[i].weight_file_name == NULL && curr_transcouple->weight_file_name == NULL) ||
+            strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
+            "weight_file_name not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
+          YAC_ASSERT_F(
+            yac_interp_stack_config_compare(&transcouples[i].interp_stack,
+                                            &curr_transcouple->interp_stack) == 0,
+            "Interpolation stack not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
+            src_comp->name,
+            couple_config->grids[src_comptrans->grid_idx].name,
+            couple_config->transients[src_comptrans->transient_idx].name,
+            tgt_comp->name,
+            couple_config->grids[tgt_comptrans->grid_idx].name,
+            couple_config->transients[tgt_comptrans->transient_idx].name);
           free((void*)transcouples[i].coupling_period);
           transcouples[i].coupling_period = NULL;
           free((void*)transcouples[i].weight_file_name);
