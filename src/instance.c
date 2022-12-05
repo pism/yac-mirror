@@ -1259,7 +1259,7 @@ struct coupling_field * yac_instance_add_field(
 void yac_instance_get_fields(
   struct yac_instance * instance,
   struct coupling_field *** fields, size_t * num_fields) {
-
+  CHECK_MIN_STAGE("yac_instance_get_fields", INSTANCE_SYNCHRONIZED);
   *fields = instance->cpl_fields;
   *num_fields = instance->num_cpl_fields;
 }
