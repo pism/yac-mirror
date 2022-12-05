@@ -1232,10 +1232,10 @@ int yac_couple_config_get_transient_id_by_name(
     if (!strcmp(couple_config->transients[transient_idx].name, transient_name))
       transient_id = couple_config->transients[transient_idx].id;
 
-  /* YAC_ASSERT_F( */
-  /*   transient_id != INT_MAX, */
-  /*   "ERROR(yac_couple_config_get_transient_id_by_name): " */
-  /*   "No transient with name \"%s\" found.", transient_name) */
+  YAC_ASSERT_F(
+    transient_id != INT_MAX,
+    "ERROR(yac_couple_config_get_transient_id_by_name): "
+    "No transient with name \"%s\" found.", transient_name);
   return transient_id;
 }
 
