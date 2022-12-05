@@ -1013,10 +1013,10 @@ static void generate_interpolations(struct yac_instance * instance) {
   free(transient_configs);
 }
 
-void yac_enddef_instance(struct yac_instance * instance) {
-  CHECK_STAGE(yac_enddef_instance, INSTANCE_DEFINED, INSTANCE_SYNCHRONIZED);
+void yac_instance_enddef(struct yac_instance * instance) {
+  CHECK_STAGE(yac_instance_enddef, INSTANCE_DEFINED, INSTANCE_SYNCHRONIZED);
   YAC_ASSERT(instance->comp_config,
-    "ERROR(yac_enddef_instance): no components have been defined");
+    "ERROR(yac_instance_enddef): no components have been defined");
   yac_couple_config_sync(instance->couple_config, instance->comm);
 }
 
@@ -1024,7 +1024,7 @@ void yac_instance_setup(struct yac_instance * instance) {
 
   // if definitions have not yet been synced
   if (instance->sync_stage == INSTANCE_DEFINED)
-    yac_enddef_instance(instance);
+    yac_instance_enddef(instance);
   CHECK_STAGE("yac_instance_setup", INSTANCE_SYNCHRONIZED, INSTANCE_READY);
 
   YAC_ASSERT(
