@@ -1495,8 +1495,12 @@ module mo_yac_finterface
  interface
 
     subroutine yac_fget_interp_stack_config(interp_stack_config_id)
-      integer, intent(out)           :: interp_stack_config_id
+      integer, intent(out) :: interp_stack_config_id
     end subroutine yac_fget_interp_stack_config
+
+    subroutine yac_ffree_interp_stack_config(interp_stack_config_id)
+      integer, intent(in) :: interp_stack_config_id
+    end subroutine yac_ffree_interp_stack_config
 
     subroutine yac_fadd_interp_stack_config_average(interp_stack_config_id, &
          reduction_type, partial_coverage)
