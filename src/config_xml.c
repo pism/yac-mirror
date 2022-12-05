@@ -947,8 +947,6 @@ static void get_transient_couples(
         !enforce_write_weight_file || (weight_file_name != NULL),
           "Attribute \"filename\" not found.");
 
-      // the source and target timesteps are now stored in the
-      // component_transients.
       components[source_component_idx]
         .component_transients[source_component_transient_idx].timestep = source_timestep;
       components[target_component_idx]
