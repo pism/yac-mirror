@@ -409,6 +409,8 @@ PROGRAM main
 
   ENDIF ! .NOT. is_dummy
 
+  CALL yac_fenddef()
+
   CALL test(yac_fget_start_datetime() == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime() == '+2100-01-01T00:00:00.000')
 
