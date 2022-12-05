@@ -1172,10 +1172,12 @@ void yac_instance_def_timestep_unit(
 }
 
 char * yac_instance_get_start_datetime(struct yac_instance * instance) {
+  CHECK_MIN_STAGE("yac_instance_get_start_datetime", INSTANCE_SYNCHRONIZED);
   return (char*)yac_couple_config_get_start_datetime(instance->couple_config);
 }
 
 char * yac_instance_get_end_datetime(struct yac_instance * instance) {
+  CHECK_MIN_STAGE("yac_instance_get_end_datetime", INSTANCE_SYNCHRONIZED);
   return (char*)yac_couple_config_get_end_datetime(instance->couple_config);
 }
 
