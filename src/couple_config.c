@@ -2818,10 +2818,6 @@ static void yac_couple_config_unpack_transient_couple(
     "ERROR(yac_couple_config_unpack_transient_couple): "
     "invalid source.component_transient_idx")
   YAC_ASSERT(
-    ints[2] >= 0,
-    "ERROR(yac_couple_config_unpack_transient_couple): "
-    "source.lag bigger than INT_MAX")
-  YAC_ASSERT(
     ints[3] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
     "target.component_idx bigger than INT_MAX")
@@ -2829,10 +2825,6 @@ static void yac_couple_config_unpack_transient_couple(
     ints[4] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
     "invalid target.component_transient_idx")
-  YAC_ASSERT(
-    ints[5] >= 0,
-    "ERROR(yac_couple_config_unpack_transient_couple): "
-    "target.lag bigger than INT_MAX")
   YAC_ASSERT(
     ints[6] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
