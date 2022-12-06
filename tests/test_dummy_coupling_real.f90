@@ -307,7 +307,7 @@ SUBROUTINE dummy_atmosphere ( )
           & cell_point_ids,         &
           & 1,                      &
           & ref_collection_size(i), &
-          & "10",                   &
+          & "600",                  &
           & field_id(i) )
   ENDDO
 
@@ -319,7 +319,7 @@ SUBROUTINE dummy_atmosphere ( )
           & cell_mask_ids,          &
           & 1,                      &
           & ref_collection_size(i), &
-          & "1",                    &
+          & "600",                  &
           & field_id(i) )
   ENDDO
 
@@ -707,7 +707,7 @@ SUBROUTINE dummy_ocean ( )
           & cell_point_ids,         &
           & 1,                      &
           & ref_collection_size(i), &
-          & "10",                   &
+          & "3600",                 &
           & field_id(i) )
   ENDDO
 
@@ -719,7 +719,7 @@ SUBROUTINE dummy_ocean ( )
           & cell_mask_ids,          &
           & 1,                      &
           & ref_collection_size(i), &
-          & "1",                    &
+          & "3600",                 &
           & field_id(i) )
   ENDDO
 

@@ -476,10 +476,20 @@ static size_t yac_couple_config_component_add_transient(
   struct yac_couple_config_component * component,
   size_t transient_idx, size_t grid_idx, char const * timestep) {
 
-  for (size_t i = 0; i < component->num_component_transients; i++)
+  for (size_t i = 0; i < component->num_component_transients; i++) {
     if((component->component_transients[i].transient_idx == transient_idx) &&
-       (component->component_transients[i].grid_idx == grid_idx))
+       (component->component_transients[i].grid_idx == grid_idx)) {
+      // if there no timestep defined for the component transient
+      if (!component->component_transients[i].timestep && timestep)
+        component->component_transients[i].timestep = strdup(timestep);
+      YAC_ASSERT(
+        !timestep ||
+        !strcmp(timestep, component->component_transients[i].timestep),
+        "ERROR(yac_couple_config_component_add_transient): "
+        "inconsistent timestep definition");
       return i;
+    }
+  }
 
   size_t component_transient_idx = component->num_component_transients;
   component->num_component_transients++;
@@ -489,11 +499,12 @@ static size_t yac_couple_config_component_add_transient(
       component->component_transients,
       component->num_component_transients *
       sizeof(*(component->component_transients)));
+  struct yac_couple_config_component_transient * component_transient =
+    component->component_transients + component_transient_idx;
 
-  component->component_transients[component_transient_idx].transient_idx =
-    transient_idx;
-  component->component_transients[component_transient_idx].grid_idx = grid_idx;
-  component->component_transients[component_transient_idx].timestep = strdup(timestep);
+  component_transient->transient_idx = transient_idx;
+  component_transient->grid_idx = grid_idx;
+  component_transient->timestep = timestep?strdup(timestep):NULL;
 
   return component_transient_idx;
 }
