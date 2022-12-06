@@ -1036,8 +1036,11 @@ void yac_cdef_field_mask ( char const * name,
     ((struct user_input_data_points *)
       yac_unique_id_to_pointer(point_ids[0], "point_ids[0]"))->grid;
 
+  struct interp_field interp_fields_buf;
   struct interp_field * interp_fields =
-    xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
+    (num_pointsets == 1)?
+      &interp_fields_buf:
+      xmalloc((size_t)num_pointsets * sizeof(*interp_fields));
 
   for (int i = 0; i < num_pointsets; ++i) {
 
@@ -1098,7 +1101,7 @@ void yac_cdef_field_mask ( char const * name,
           grid, interp_fields, num_pointsets,
           collection_size, timestep));
 
-  free(interp_fields);
+  if (num_pointsets > 1) free(interp_fields);
 }
 
 void yac_cdef_field ( char const * name,
