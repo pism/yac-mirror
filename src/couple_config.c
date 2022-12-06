@@ -500,12 +500,19 @@ static size_t yac_couple_config_component_add_transient(
 
 void yac_couple_config_component_add_transient_by_name(
   struct yac_couple_config * couple_config,
-    int comp_idx,
+    const char * component_name,
     const char * grid_name,
     const char * transient_name,
-    char const * timestep){
-  struct yac_couple_config_component * component =
-    couple_config->components + comp_idx;
+    const char * timestep) {
+
+  struct yac_couple_config_component * component = NULL;
+  for(size_t i = 0; (i < couple_config->num_components) && !component; ++i)
+    if(!strcmp(component_name, couple_config->components[i].name))
+      component = couple_config->components + i;
+  YAC_ASSERT_F(
+    component,
+    "ERROR(yac_couple_config_component_add_transient_by_name): "
+    "Component \"%s\" not found in coupling configuration", component_name);
 
   size_t grid_idx;
   for(grid_idx = 0;
@@ -514,7 +521,7 @@ void yac_couple_config_component_add_transient_by_name(
   YAC_ASSERT_F(
     grid_idx < couple_config->num_grids,
     "ERROR(yac_couple_config_component_add_transient_by_name): "
-    "Grid \"%s\" not found in couple config", grid_name);
+    "Grid \"%s\" not found in coupling configuration", grid_name);
 
   size_t transient_idx;
   for(transient_idx = 0;
@@ -524,7 +531,7 @@ void yac_couple_config_component_add_transient_by_name(
   YAC_ASSERT_F(
     transient_idx < couple_config->num_transients,
     "ERROR(yac_couple_config_component_add_transient_by_name): "
-    "Transient \"%s\" not found in couple config", transient_name);
+    "Transient \"%s\" not found in coupling configuration", transient_name);
   yac_couple_config_component_add_transient(
     component, transient_idx, grid_idx, timestep);
 }

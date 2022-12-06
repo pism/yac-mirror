@@ -559,34 +559,34 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "dummy_field_4", 9, 1024);
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 0, "grid1", "sea_surface_temperature", "1");
+    couple_config, "ICON-O", "grid1", "sea_surface_temperature", "1");
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 1, "grid3", "sea_surface_temperature", "10");
+    couple_config, "ICON-A", "grid3", "sea_surface_temperature", "10");
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 1, "grid3", "wind_speed", "2");
+    couple_config, "ICON-A", "grid3", "wind_speed", "2");
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 0, "grid1", "wind_speed", "20");
+    couple_config, "ICON-O", "grid1", "wind_speed", "20");
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 0, "grid1", "water_flux_into_sea_water", "3");
+    couple_config, "ICON-O", "grid1", "water_flux_into_sea_water", "3");
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 1, "grid3", "water_flux_into_sea_water", "30");
+    couple_config, "ICON-A", "grid3", "water_flux_into_sea_water", "30");
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 1, "grid3", "grid_eastward_wind", "4");
+    couple_config, "ICON-A", "grid3", "grid_eastward_wind", "4");
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 0, "grid2", "grid_eastward_wind", "40");
+    couple_config, "ICON-O", "grid2", "grid_eastward_wind", "40");
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 0, "grid2", "grid_northward_wind", "5");
+    couple_config, "ICON-O", "grid2", "grid_northward_wind", "5");
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 1, "grid3", "grid_northward_wind", "50");
+    couple_config, "ICON-A", "grid3", "grid_northward_wind", "50");
 
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 0, "grid2", "grid_northward_wind", "5");
+    couple_config, "ICON-O", "grid2", "grid_northward_wind", "5");
   yac_couple_config_component_add_transient_by_name(
-    couple_config, 2, "grid4", "grid_northward_wind", "50");
+    couple_config, "DUMMY", "grid4", "grid_northward_wind", "50");
 
   yac_couple_config_set_transient_collection_size(
     couple_config, "dummy_field_3", 1);

@@ -339,10 +339,8 @@ void yac_couple_config_set_transient_collection_size(
   char const * name, size_t collection_size);
 void yac_couple_config_component_add_transient_by_name(
   struct yac_couple_config * couple_config,
-    int comp_idx,
-    const char * grid_name,
-    const char * transient_name,
-    char const * timestep);
+    const char * component_name, const char * grid_name,
+    const char * transient_name, const char * timestep);
 void yac_couple_config_add_transient_couple(
   struct yac_couple_config * couple_config, int transient_id,
   int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,

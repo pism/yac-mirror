@@ -1082,20 +1082,13 @@ void yac_cdef_field_mask ( char const * name,
 
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
-  size_t comp_idx = 0;
-  for(;comp_idx < couple_config->num_components; ++comp_idx)
-    if(strcmp(yac_component_get_name(comp),
-              couple_config->components[comp_idx].name) == 0)
-      break;
-
   char const * gridname = yac_basic_grid_get_name(grid);
-  if(yac_couple_config_get_grid_id_by_name(
-      couple_config, gridname) == INT_MAX)
+  if(yac_couple_config_get_grid_id_by_name(couple_config, gridname) == INT_MAX)
     yac_couple_config_add_grid(couple_config, gridname, 0);
 
   yac_couple_config_add_transient(couple_config, name, 0, collection_size);
   yac_couple_config_component_add_transient_by_name(
-    couple_config, comp_idx, gridname, name, timestep);
+    couple_config, yac_component_get_name(comp), gridname, name, timestep);
 
   *field_id =
     yac_pointer_to_unique_id(
