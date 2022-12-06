@@ -1235,12 +1235,31 @@ struct coupling_field * yac_instance_add_field(
     int collection_size, char const * timestep) {
   CHECK_STAGE(yac_instance_add_field, INSTANCE_DEFINED, INSTANCE_DEFINED);
 
+  struct component * component =
+    yac_instance_get_component(instance, component_index);
+
+  YAC_ASSERT(
+    field_name, "ERROR(yac_instance_add_field): "
+    "\"NULL\" is not a valid field name")
   YAC_ASSERT(
     strlen(field_name) <= YAC_MAX_CHARLEN,
     "ERROR(yac_instance_add_field): field name is too long "
     "(maximum is YAC_MAX_CHARLEN)")
-  struct component * component =
-    yac_instance_get_component(instance, component_index);
+  // check whether the field is already defined
+  for (size_t i = 0; i < instance->num_cpl_fields; ++i) {
+    struct coupling_field * cpl_field = instance->cpl_fields[i];
+    YAC_ASSERT_F(
+      strcmp(yac_get_coupling_field_name(cpl_field), field_name) ||
+      (yac_get_coupling_field_component(cpl_field) != component) ||
+      (yac_coupling_field_get_basic_grid(cpl_field) != grid) ||
+      (yac_coupling_field_get_num_interp_fields(cpl_field) != num_interp_fields) ||
+      memcpy(
+        (void*)yac_coupling_field_get_interp_fields(cpl_field),
+        (void*)interp_fields, num_interp_fields * sizeof(*interp_fields)),
+      "ERROR(yac_instance_add_field): "
+      "field with the name \"%s\" has already been defined",
+      field_name);
+  }
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
