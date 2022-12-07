@@ -281,20 +281,25 @@ static void get_grids(
 }
 
 static void get_transients(
-  const xmlNodePtr transients_node,
-  struct yac_couple_config_transient * transients) {
+  struct yac_couple_config * couple_config, const xmlNodePtr transients_node) {
 
   xmlNodePtr children = transients_node->children;
   while (children) {
     if (!xmlStrcmp(children->name, (const xmlChar *)"transient")) {
 
       xmlNodePtr transient_node = children;
-      transients->name =
+      char const * name =
         get_node_attribute_str(
           transient_node, "transient_standard_name", __LINE__);
-      transients->id = get_node_attribute_int(transient_node, "id", __LINE__);
-      transients->collection_size = SIZE_MAX;
-      ++transients;
+      int id = get_node_attribute_int(transient_node, "id", __LINE__);
+      size_t collection_size = SIZE_MAX;
+      YAC_ASSERT_F(
+        strlen(name) < YAC_MAX_CHARLEN,
+        "ERROR transient name \"%s\" is too long "
+        "(maximum is YAC_MAX_CHARLEN)", name);
+      yac_couple_config_add_transient(
+        couple_config, name, id, collection_size);
+      free((void*)name);
     }
     children = children->next;
   }
@@ -1112,15 +1117,10 @@ struct yac_couple_config * yac_couple_config_xml_new(
   struct yac_couple_config_grid * grids = couple_config->grids;
   size_t num_grids = couple_config->num_grids;
 
-  xmlNodePtr transients_node =
-    get_node_by_name(coupling_node, "transients", 0);
-  size_t num_transients =
-    ((couple_config->num_transients =
-        get_number_of_elements_of_name(transients_node, "transient")));
-  struct yac_couple_config_transient * transients =
-    ((couple_config->transients =
-        xmalloc(num_transients * sizeof(*transients))));
-  get_transients(transients_node, transients);
+  get_transients(
+    couple_config, get_node_by_name(coupling_node, "transients", 0));
+  struct yac_couple_config_transient * transients = couple_config->transients;
+  size_t num_transients = couple_config->num_transients;
 
   xmlNodePtr components_node =
     get_node_by_name(coupling_node, "components", 0);
