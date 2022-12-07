@@ -65,6 +65,7 @@
 #include "interp_method_conserv.h"
 #include "interp_method_creep.h"
 #include "interp_method_spmap.h"
+#include "yac_interface.h"
 
 struct name_type_pair {
   const char * name;
@@ -212,7 +213,7 @@ static const char * get_date(xmlNodePtr dates_node, char const * node_name) {
     strlen(date_node_content_str) < MAX_CALENDAR_STR_LEN,
     "ERROR \"%s\" string is too long", date_node_content_str)
 
-  return strdup(date_node_content_str);
+  return date_node_content_str;
 }
 
 static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
@@ -258,21 +259,22 @@ static enum yac_time_unit_type get_timestep_unit(xmlNodePtr coupling) {
 }
 
 static void get_grids(
-  xmlNodePtr grids_node, struct yac_couple_config_grid * grids) {
+  struct yac_couple_config * couple_config, xmlNodePtr grids_node) {
 
   xmlNodePtr children = grids_node->children;
   while (children) {
     if (!xmlStrcmp(children->name, (const xmlChar *)"grid")) {
 
       xmlNodePtr grid_node = children;
-      grids->name = get_node_attribute_str(grid_node, "alias_name", __LINE__);
-      grids->id = get_node_attribute_int(grid_node, "id", __LINE__);
-
-      YAC_ASSERT(
-        strlen(grids->name) < MAX_FILE_NAME_LENGTH,
-        "ERROR grid name is too long")
-
-      ++grids;
+      char const * name =
+        get_node_attribute_str(grid_node, "alias_name", __LINE__);
+      int id = get_node_attribute_int(grid_node, "id", __LINE__);
+      YAC_ASSERT_F(
+        strlen(name) < YAC_MAX_CHARLEN,
+        "ERROR grid name \"%s\" is too long "
+        "(maximum is YAC_MAX_CHARLEN)", name);
+      yac_couple_config_add_grid(couple_config, name, id);
+      free((void*)name);
     }
     children = children->next;
   }
@@ -1096,21 +1098,19 @@ struct yac_couple_config * yac_couple_config_xml_new(
   YAC_ASSERT_F(
     coupling_node != NULL, "File %s is empty.", xml_filename)
 
-  struct yac_couple_config * couple_config = xmalloc(1 * sizeof(*couple_config));
+  struct yac_couple_config * couple_config = yac_couple_config_new();
 
   xmlNodePtr dates_node = get_node_by_name(coupling_node, "dates", 0);
-  couple_config->start_datetime = get_date(dates_node, "start_date");
-  couple_config->end_datetime = get_date(dates_node, "end_date");
-  couple_config->calendar = get_calendar(dates_node);
-  couple_config->timestep_unit = get_timestep_unit(coupling_node);
+  yac_couple_config_set_datetime(
+    couple_config,
+    get_date(dates_node, "start_date"), get_date(dates_node, "end_date"));
+  yac_couple_config_set_calendar(couple_config, get_calendar(dates_node));
+  yac_couple_config_set_timestep_unit(
+    couple_config, get_timestep_unit(coupling_node));
 
-  xmlNodePtr grids_node = get_node_by_name(coupling_node, "grids", 0);
-  size_t num_grids =
-    ((couple_config->num_grids =
-        get_number_of_elements_of_name(grids_node, "grid")));
-  struct yac_couple_config_grid * grids =
-    ((couple_config->grids = xmalloc(num_grids * sizeof(*grids))));
-  get_grids(grids_node, grids);
+  get_grids(couple_config, get_node_by_name(coupling_node, "grids", 0));
+  struct yac_couple_config_grid * grids = couple_config->grids;
+  size_t num_grids = couple_config->num_grids;
 
   xmlNodePtr transients_node =
     get_node_by_name(coupling_node, "transients", 0);
