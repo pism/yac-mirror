@@ -459,17 +459,28 @@ void yac_couple_config_set_transient_collection_size(
     "ERROR(yac_couple_config_set_transient_collection_size): "
     "invalid name (NULL is not allowed)")
 
-  size_t transient_idx;
-  for (transient_idx = 0; transient_idx < couple_config->num_transients;
-       ++transient_idx)
-    if (!strcmp(couple_config->transients[transient_idx].name, name)) break;
-
   YAC_ASSERT(
-    transient_idx != couple_config->num_transients,
+    collection_size != SIZE_MAX,
     "ERROR(yac_couple_config_set_transient_collection_size): "
-    "invalid transient name")
+    "invalid collection size (SIZE_MAX is not allowed)")
 
-  couple_config->transients[transient_idx].collection_size = collection_size;
+  struct yac_couple_config_transient * transient = NULL;
+  for (size_t i = 0; (i < couple_config->num_transients) && !transient; ++i)
+    if (!strcmp(couple_config->transients[i].name, name))
+      transient = couple_config->transients + i;
+
+  YAC_ASSERT_F(
+    transient,
+    "ERROR(yac_couple_config_set_transient_collection_size): "
+    "transient \"%s\" not yet defined", name)
+  YAC_ASSERT_F(
+    (transient->collection_size == SIZE_MAX) ||
+    (transient->collection_size == collection_size),
+    "ERROR(yac_couple_config_set_transient_collection_size): "
+    "inconsistent collection size for transient \"%s\" "
+    "(%zu != %zu)", name, transient->collection_size, collection_size)
+
+  transient->collection_size = collection_size;
 }
 
 static size_t yac_couple_config_component_add_transient(

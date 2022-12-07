@@ -554,9 +554,9 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_add_transient(
     couple_config, "dummy_field_2", 7, 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_3", 8, 1024);
+    couple_config, "dummy_field_3", 8, 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_4", 9, 1024);
+    couple_config, "dummy_field_4", 9, 1);
 
   yac_couple_config_component_add_transient_by_name(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature", "1");
@@ -587,11 +587,6 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "ICON-O", "grid2", "grid_northward_wind", "5");
   yac_couple_config_component_add_transient_by_name(
     couple_config, "DUMMY", "grid4", "grid_northward_wind", "50");
-
-  yac_couple_config_set_transient_collection_size(
-    couple_config, "dummy_field_3", 1);
-  yac_couple_config_set_transient_collection_size(
-    couple_config, "dummy_field_4", 1);
 
   yac_yaml_read_coupling(couple_config, config_filename);
 
@@ -632,14 +627,9 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
   yac_couple_config_add_transient(
     couple_config, "dummy_field_2", 7, 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_3", 8, 1024);
+    couple_config, "dummy_field_3", 8, 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_4", 9, 1024);
-
-  yac_couple_config_set_transient_collection_size(
-    couple_config, "dummy_field_3", 1);
-  yac_couple_config_set_transient_collection_size(
-    couple_config, "dummy_field_4", 1);
+    couple_config, "dummy_field_4", 9, 1);
 
   struct yac_interp_stack_config interp_stack = yac_interp_stack_config_new();
   yac_interp_stack_config_add_nnn(&interp_stack, NNN_AVG, 16, 0.0);
