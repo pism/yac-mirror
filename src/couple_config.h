@@ -297,6 +297,8 @@ char const * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config);
 int yac_couple_config_get_grid_id_by_name(
   struct yac_couple_config * couple_config, char const * grid_name);
+char const * yac_couple_config_get_grid_name_by_id(
+  struct yac_couple_config * couple_config, int grid_id);
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
@@ -309,6 +311,8 @@ int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name);
 int yac_couple_config_get_transient_id_by_name(
   struct yac_couple_config * couple_config, char const * transient_name);
+char const *  yac_couple_config_get_transient_name_by_id(
+  struct yac_couple_config * couple_config, int transient_id);
 int yac_couple_config_transient_config_is_valid(
   struct yac_couple_config * couple_config,
   int component_id, int grid_id, int transient_id);

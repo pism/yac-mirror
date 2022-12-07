@@ -1190,6 +1190,23 @@ int yac_couple_config_get_grid_id_by_name(
   return grid_id;
 }
 
+// may return NULL to indicate that the grid was not found
+char const * yac_couple_config_get_grid_name_by_id(
+  struct yac_couple_config * couple_config, int grid_id) {
+
+    char const * grid_name = NULL;
+    for (size_t grid_idx = 0;
+        (grid_idx < couple_config->num_grids) && !grid_name; ++grid_idx)
+      if (couple_config->grids[grid_idx].id == grid_id)
+        grid_name = couple_config->grids[grid_idx].name;
+
+  YAC_ASSERT_F(
+    grid_name,
+    "ERROR(yac_couple_config_get_grid_name_by_id): "
+    "No grid with id %d found.", grid_id);
+  return grid_name;
+}
+
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx) {
@@ -1254,6 +1271,23 @@ int yac_couple_config_get_transient_id_by_name(
     "ERROR(yac_couple_config_get_transient_id_by_name): "
     "No transient with name \"%s\" found.", transient_name);
   return transient_id;
+}
+
+char const * yac_couple_config_get_transient_name_by_id(
+  struct yac_couple_config * couple_config, int transient_id) {
+
+  char const * transient_name = NULL;
+  for (size_t transient_idx = 0;
+       (transient_idx < couple_config->num_transients) &&
+       !transient_name; ++transient_idx)
+    if (couple_config->transients[transient_idx].id == transient_id)
+      transient_name = couple_config->transients[transient_idx].name;
+
+  YAC_ASSERT_F(
+    transient_name,
+    "ERROR(yac_couple_config_get_transient_name_by_id): "
+    "No transient with id \"%d\" found.", transient_id);
+  return transient_name;
 }
 
 int yac_couple_config_transient_config_is_valid(
