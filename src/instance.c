@@ -145,7 +145,7 @@ struct src_transient_config {
   struct coupling_field * field;
   int id;
 
-  struct yac_interp_stack_config interp_stack;
+  struct yac_interp_stack_config * interp_stack;
   const char * weight_file_name;
   struct event * event;
 };
@@ -329,8 +329,8 @@ compare_transient_config_interp_method(const void * a, const void * b) {
 
   return
     yac_interp_stack_config_compare(
-      &(a_->src_interp_config.interp_stack),
-      &(b_->src_interp_config.interp_stack));
+      a_->src_interp_config.interp_stack,
+      b_->src_interp_config.interp_stack);
 }
 
 static

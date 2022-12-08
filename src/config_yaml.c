@@ -72,7 +72,7 @@ struct transient_couple_buffer {
   } src, tgt;
   char const * coupling_period;
   enum yac_reduction_type time_reduction;
-  struct yac_interp_stack_config interp_stack;
+  struct yac_interp_stack_config * interp_stack;
   char const * weight_file_name;
   int mapping_on_source;
 };
@@ -271,11 +271,11 @@ struct interp_method_parameter {
 
 #define DEF_INTERP_STACK_ADD(NAME, ...) \
   yac_interp_stack_config_add_ ## NAME ( \
-    &transient_buffer->interp_stack, __VA_ARGS__);
+    transient_buffer->interp_stack, __VA_ARGS__);
 
 #define DEF_INTERP_STACK_ADD_NO_PARAM(NAME) \
   yac_interp_stack_config_add_ ## NAME ( \
-    &transient_buffer->interp_stack);
+    transient_buffer->interp_stack);
 
 #define DEF_INTERP_METHOD(NAME, FUNC, ...) \
   DEF_INTERP_METHOD_FUNC(NAME, FUNC); \

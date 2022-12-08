@@ -297,88 +297,56 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
       "weights3.nc",
       "weights4.nc",
       "weights5.nc"}};
-  struct yac_interp_stack_config ref_interp_stack_config[1][5] =
-    {{(struct yac_interp_stack_config){
-         .config =
-           (union yac_interp_stack_config_entry[6])
-             {(union yac_interp_stack_config_entry){.n_nearest_neighbor.type = N_NEAREST_NEIGHBOR,
-                                                    .n_nearest_neighbor.config.type = NNN_AVG,
-                                                    .n_nearest_neighbor.config.n = 16},
-              (union yac_interp_stack_config_entry){.average.type = AVERAGE,
-                                                    .average.reduction_type = AVG,
-                                                    .average.partial_coverage = 0},
-              (union yac_interp_stack_config_entry){.conservative.type = CONSERVATIVE,
-                                                    .conservative.order = 1,
-                                                    .conservative.enforced_conserv = 0,
-                                                    .conservative.partial_coverage = 0,
-                                                    .conservative.normalisation = CONSERV_DESTAREA},
-              (union yac_interp_stack_config_entry){.hcsbb.type = BERNSTEIN_BEZIER},
-              (union yac_interp_stack_config_entry){.user_file.type = USER_FILE,
-                                                    .user_file.filename = "weights.nc",
-                                                    .user_file.src_grid_name = "grid1",
-                                                    .user_file.tgt_grid_name = "grid3",
-                                                    .user_file.io_proc_step = -1},
-              (union yac_interp_stack_config_entry){.fixed.type = FIXED_VALUE,
-                                                    .fixed.value = -1.0}},
-         .size = 6},
-      (struct yac_interp_stack_config){
-         .config =
-           (union yac_interp_stack_config_entry[3])
-             {(union yac_interp_stack_config_entry){.average.type = AVERAGE,
-                                                    .average.reduction_type = AVG,
-                                                    .average.partial_coverage = 0},
-              (union yac_interp_stack_config_entry){.n_nearest_neighbor.type = N_NEAREST_NEIGHBOR,
-                                                    .n_nearest_neighbor.config.type = NNN_DIST,
-                                                    .n_nearest_neighbor.config.n = 2},
-              (union yac_interp_stack_config_entry){.conservative.type = CONSERVATIVE,
-                                                    .conservative.order = 2,
-                                                    .conservative.enforced_conserv = 1,
-                                                    .conservative.partial_coverage = 1,
-                                                    .conservative.normalisation = CONSERV_FRACAREA}},
-         .size = 3},
-      (struct yac_interp_stack_config){
-         .config =
-           (union yac_interp_stack_config_entry[5])
-             {(union yac_interp_stack_config_entry){.check.type = CHECK,
-                                                    .check.constructor_key = "",
-                                                    .check.do_search_key = ""},
-              (union yac_interp_stack_config_entry){.check.type = CHECK,
-                                                    .check.constructor_key = "check_constructor",
-                                                    .check.do_search_key = ""},
-              (union yac_interp_stack_config_entry){.check.type = CHECK,
-                                                    .check.constructor_key = "",
-                                                    .check.do_search_key = "check_do_search"},
-              (union yac_interp_stack_config_entry){.check.type = CHECK,
-                                                    .check.constructor_key = "check_constructor",
-                                                    .check.do_search_key = "check_do_search"},
-              (union yac_interp_stack_config_entry){.radial_basis_function.type = RADIAL_BASIS_FUNCTION,
-                                                    .radial_basis_function.config.type = NNN_RBF,
-                                                    .radial_basis_function.config.n = 4,
-                                                    .radial_basis_function.config.data.rbf_scale =
-                                                      YAC_DEFAULT_RBF_SCALE}},
-         .size = 5},
-      (struct yac_interp_stack_config){
-         .config =
-           (union yac_interp_stack_config_entry[2])
-             {(union yac_interp_stack_config_entry){.n_nearest_neighbor.type = N_NEAREST_NEIGHBOR,
-                                                    .n_nearest_neighbor.config.type = NNN_GAUSS,
-                                                    .n_nearest_neighbor.config.n = 8,
-                                                    .n_nearest_neighbor.config.data.gauss_scale = 0.2},
-              (union yac_interp_stack_config_entry){.spmap.type = SOURCE_TO_TARGET_MAP,
-                                                    .spmap.spread_distance = YAC_DEFAULT_SPREAD_DISTANCE,
-                                                    .spmap.max_search_distance = YAC_DEFAULT_MAX_SEARCH_DISTANCE,
-                                                    .spmap.weight_type = SPMAP_DIST}},
-         .size = 2},
-      (struct yac_interp_stack_config){
-         .config =
-           (union yac_interp_stack_config_entry[3])
-             {(union yac_interp_stack_config_entry){.creep.type = CREEP,
-                                                    .creep.creep_distance = -1.0},
-              (union yac_interp_stack_config_entry){.user_callback.type = USER_CALLBACK,
-                                                    .user_callback.func_compute_weights_key = "compute_weights"},
-              (union yac_interp_stack_config_entry){.fixed.type = FIXED_VALUE,
-                                                    .fixed.value = -1.0}},
-         .size = 3}}};
+  struct yac_interp_stack_config * ref_interp_stack_config[1][5];
+
+  ref_interp_stack_config[0][0] = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_nnn(
+    ref_interp_stack_config[0][0], NNN_AVG, 16, YAC_DEFAULT_GAUSS_SCALE);
+  yac_interp_stack_config_add_average(
+    ref_interp_stack_config[0][0], AVG, 0);
+  yac_interp_stack_config_add_conservative(
+    ref_interp_stack_config[0][0], 1, 0, 0, CONSERV_DESTAREA);
+  yac_interp_stack_config_add_hcsbb(
+    ref_interp_stack_config[0][0]);
+  yac_interp_stack_config_add_user_file(
+    ref_interp_stack_config[0][0], "weights.nc", "grid1", "grid3", -1);
+  yac_interp_stack_config_add_fixed(
+    ref_interp_stack_config[0][0], -1.0);
+
+  ref_interp_stack_config[0][1] = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_average(
+    ref_interp_stack_config[0][1], AVG, 0);
+  yac_interp_stack_config_add_nnn(
+    ref_interp_stack_config[0][1], NNN_DIST, 2, YAC_DEFAULT_GAUSS_SCALE);
+  yac_interp_stack_config_add_conservative(
+    ref_interp_stack_config[0][1], 2, 1, 1, CONSERV_FRACAREA);
+
+  ref_interp_stack_config[0][2] = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_check(
+    ref_interp_stack_config[0][2], "", "");
+  yac_interp_stack_config_add_check(
+    ref_interp_stack_config[0][2], "check_constructor", "");
+  yac_interp_stack_config_add_check(
+    ref_interp_stack_config[0][2], "", "check_do_search");
+  yac_interp_stack_config_add_check(
+    ref_interp_stack_config[0][2], "check_constructor", "check_do_search");
+  yac_interp_stack_config_add_nnn(
+    ref_interp_stack_config[0][2], NNN_RBF, 4, YAC_DEFAULT_RBF_SCALE);
+
+  ref_interp_stack_config[0][3] = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_nnn(
+    ref_interp_stack_config[0][3], NNN_GAUSS, 8, 0.2);
+  yac_interp_stack_config_add_spmap(
+    ref_interp_stack_config[0][3], YAC_DEFAULT_SPREAD_DISTANCE,
+    YAC_DEFAULT_MAX_SEARCH_DISTANCE, SPMAP_DIST);
+
+  ref_interp_stack_config[0][4] = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_creep(
+    ref_interp_stack_config[0][4], -1);
+  yac_interp_stack_config_add_user_callback(
+    ref_interp_stack_config[0][4], "compute_weights");
+  yac_interp_stack_config_add_fixed(
+    ref_interp_stack_config[0][4], -1.0);
 
   for (size_t couple_idx = 0; couple_idx < 1; ++couple_idx) {
 
@@ -486,29 +454,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           PUT_ERR("ERROR in yac_couple_config_get_weight_file_name\n");
       }
 
-      struct yac_interp_stack_config interp_stack_config =
-        yac_couple_config_get_interp_stack(
-          couple_config, couple_idx, transient_couple_idx);
-
-      if (interp_stack_config.size !=
-          ref_interp_stack_config[couple_idx][transient_couple_idx].size)
-        PUT_ERR("ERROR in yac_couple_config_get_interp_stack\n");
-
       if (yac_interp_stack_config_compare(
-             &(ref_interp_stack_config[couple_idx][transient_couple_idx]),
-             &interp_stack_config))
-        PUT_ERR("ERROR in yac_interp_stack_config_compare");
+             ref_interp_stack_config[couple_idx][transient_couple_idx],
+             yac_couple_config_get_interp_stack(
+                couple_config, couple_idx, transient_couple_idx)))
+        PUT_ERR("ERROR in yac_interp_stack_config");
 
-      for (size_t method_idx = 0; method_idx < interp_stack_config.size;
-           ++method_idx) {
-
-        if (yac_interp_stack_config_entry_compare(
-              &(ref_interp_stack_config[couple_idx][transient_couple_idx]
-                  .config[method_idx]),
-              &(interp_stack_config.config[method_idx])))
-          PUT_ERR("ERROR in yac_couple_config_get_interp_stack or "
-                  "yac_interp_stack_config_entry_compare");
-      }
+      yac_interp_stack_config_delete(
+        ref_interp_stack_config[couple_idx][transient_couple_idx]);
     }
   }
 
@@ -635,14 +588,14 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
   yac_couple_config_add_transient(
     couple_config, "dummy_field_4", 9, 1);
 
-  struct yac_interp_stack_config interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_nnn(&interp_stack, NNN_AVG, 16, 0.0);
-  yac_interp_stack_config_add_average(&interp_stack, AVG, 0);
-  yac_interp_stack_config_add_conservative(&interp_stack, 1, 0, 0, CONSERV_DESTAREA);
-  yac_interp_stack_config_add_hcsbb(&interp_stack);
+  struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_nnn(interp_stack, NNN_AVG, 16, 0.0);
+  yac_interp_stack_config_add_average(interp_stack, AVG, 0);
+  yac_interp_stack_config_add_conservative(interp_stack, 1, 0, 0, CONSERV_DESTAREA);
+  yac_interp_stack_config_add_hcsbb(interp_stack);
   yac_interp_stack_config_add_user_file(
-    &interp_stack, "weights.nc", "grid1", "grid3", -1);
-  yac_interp_stack_config_add_fixed(&interp_stack, -1.0);
+    interp_stack, "weights.nc", "grid1", "grid3", -1);
+  yac_interp_stack_config_add_fixed(interp_stack, -1.0);
 
   yac_couple_config_add_transient_couple(
     couple_config, 1, 1, 1, "1", 0, 2, 3, "10", 4,
@@ -651,9 +604,9 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
   yac_interp_stack_config_delete(interp_stack);
 
   interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_average(&interp_stack, AVG, 0);
-  yac_interp_stack_config_add_nnn(&interp_stack, NNN_DIST, 2, 0.0);
-  yac_interp_stack_config_add_conservative(&interp_stack, 2, 1, 1, CONSERV_FRACAREA);
+  yac_interp_stack_config_add_average(interp_stack, AVG, 0);
+  yac_interp_stack_config_add_nnn(interp_stack, NNN_DIST, 2, 0.0);
+  yac_interp_stack_config_add_conservative(interp_stack, 2, 1, 1, CONSERV_FRACAREA);
 
   yac_couple_config_add_transient_couple(
     couple_config, 2, 2, 3, "2", 1, 1, 1, "20", 3,
@@ -663,15 +616,15 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
 
   interp_stack = yac_interp_stack_config_new();
   yac_interp_stack_config_add_check(
-    &interp_stack, "", "");
+    interp_stack, "", "");
   yac_interp_stack_config_add_check(
-    &interp_stack, "check_constructor", "");
+    interp_stack, "check_constructor", "");
   yac_interp_stack_config_add_check(
-    &interp_stack, "", "check_do_search");
+    interp_stack, "", "check_do_search");
   yac_interp_stack_config_add_check(
-    &interp_stack, "check_constructor", "check_do_search");
+    interp_stack, "check_constructor", "check_do_search");
   yac_interp_stack_config_add_nnn(
-    &interp_stack, NNN_RBF, 4, YAC_DEFAULT_RBF_SCALE);
+    interp_stack, NNN_RBF, 4, YAC_DEFAULT_RBF_SCALE);
 
   yac_couple_config_add_transient_couple(
     couple_config, 3, 1, 1, "3", 2, 2, 3, "30", 2,
@@ -680,8 +633,8 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
   yac_interp_stack_config_delete(interp_stack);
 
   interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_nnn(&interp_stack, NNN_GAUSS, 8, 0.2);
-  yac_interp_stack_config_add_spmap(&interp_stack, 0.0, 0.0, SPMAP_DIST);
+  yac_interp_stack_config_add_nnn(interp_stack, NNN_GAUSS, 8, 0.2);
+  yac_interp_stack_config_add_spmap(interp_stack, 0.0, 0.0, SPMAP_DIST);
 
   yac_couple_config_add_transient_couple(
     couple_config, 4, 2, 3, "4", 3, 1, 2, "40", 1,
@@ -690,9 +643,9 @@ static struct yac_couple_config * generate_couple_config_via_UI() {
   yac_interp_stack_config_delete(interp_stack);
 
   interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_creep(&interp_stack, -1.0);
-  yac_interp_stack_config_add_user_callback(&interp_stack, "compute_weights");
-  yac_interp_stack_config_add_fixed(&interp_stack, -1.0);
+  yac_interp_stack_config_add_creep(interp_stack, -1.0);
+  yac_interp_stack_config_add_user_callback(interp_stack, "compute_weights");
+  yac_interp_stack_config_add_fixed(interp_stack, -1.0);
 
   yac_couple_config_add_transient_couple(
     couple_config, 5, 1, 2, "5", 4, 2, 3, "50", 0,

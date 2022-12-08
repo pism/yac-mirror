@@ -169,20 +169,6 @@ static char const * get_node_attribute_str(
   return result;
 }
 
-static size_t get_number_of_elements_of_name(
-  xmlNodePtr parent_node, const char * name) {
-
-  YAC_ASSERT(parent_node != NULL, "ERROR xml parent node is NULL");
-
-  xmlNodePtr child = parent_node->children;
-  int n = 0;
-  while (child) {
-    if (!xmlStrcmp(child->name, (const xmlChar *) name)) ++n;
-    child = child->next;
-  }
-  return (size_t)n;
-}
-
 static xmlNodePtr get_node_by_name(
   xmlNodePtr parent_node, const char * node_name, int child_is_optional) {
 
@@ -515,35 +501,26 @@ static int get_interpolation_parameter_value_bool(
   return result;
 }
 
-static struct yac_interp_stack_config get_interp_stack(
+static struct yac_interp_stack_config * get_interp_stack(
   xmlNodePtr interpolation_requirements_node,
   char const * src_grid_name, char const * tgt_grid_name) {
 
-  struct yac_interp_stack_config interp_stack;
-
-  interp_stack.size =
-    get_number_of_elements_of_name(
-      interpolation_requirements_node, "interpolation");
-  union yac_interp_stack_config_entry * config =
-    ((interp_stack.config =
-        xcalloc(interp_stack.size, sizeof(*(interp_stack.config)))));
+  struct yac_interp_stack_config * interp_stack =
+    yac_interp_stack_config_new();
 
   xmlNodePtr children = interpolation_requirements_node->children;
   while (children) {
     if (!xmlStrcmp(children->name, (const xmlChar *)"interpolation")) {
 
       xmlNodePtr interpolation_node = children;
-      config->general.type = get_interpolation_method(interpolation_node);
 
-      switch ((int)(config->general.type)) {
+      switch (get_interpolation_method(interpolation_node)) {
 
         default:
         case (AVERAGE): {
 
-          config->average.partial_coverage =
-            get_interpolation_parameter_value_bool(
-              interpolation_node, "partial_coverage", 0);
-          config->average.reduction_type =
+          yac_interp_stack_config_add_average(
+            interp_stack,
             (enum yac_interp_avg_weight_type)
               get_interpolation_parameter_value_type(
                 interpolation_node, "weighted", AVG,
@@ -551,7 +528,9 @@ static struct yac_interp_stack_config get_interp_stack(
                   {{.name = "distance_weighted", .type = DIST},
                    {.name = "arithmetic_average", .type = AVG},
                    {.name = "barycentric_coordinate", .type = BARY}},
-                3, "get_interp_stack", AVERAGE);
+                3, "get_interp_stack", AVERAGE),
+              get_interpolation_parameter_value_bool(
+                interpolation_node, "partial_coverage", 0));
           break;
         }
         case (N_NEAREST_NEIGHBOR): {
@@ -581,9 +560,8 @@ static struct yac_interp_stack_config get_interp_stack(
               get_interpolation_parameter_value_double(
                 interpolation_node, "gauss_scale", YAC_DEFAULT_GAUSS_SCALE);
 
-          config->n_nearest_neighbor.config.data.gauss_scale = gauss_scale;
-          config->n_nearest_neighbor.config.n = (size_t)nn;
-          config->n_nearest_neighbor.config.type = reduction_type;
+          yac_interp_stack_config_add_nnn(
+            interp_stack, reduction_type, (size_t)nn, gauss_scale);
           break;
         }
         case (CONSERVATIVE): {
@@ -597,25 +575,19 @@ static struct yac_interp_stack_config get_interp_stack(
             "ERROR(get_interp_stack): invalid value for conservative "
             "remapping XML parameter order")
 
-          int enforced_conserv =
+          yac_interp_stack_config_add_conservative(
+            interp_stack, order,
             get_interpolation_parameter_value_bool(
-              interpolation_node, "enforced_conservation", 0);
-          int partial_coverage =
+              interpolation_node, "enforced_conservation", 0),
             get_interpolation_parameter_value_bool(
-              interpolation_node, "partial_coverage", 0);
-          enum yac_interp_method_conserv_normalisation normalisation =
+              interpolation_node, "partial_coverage", 0),
             (enum yac_interp_method_conserv_normalisation)
               get_interpolation_parameter_value_type(
                 interpolation_node, "normalisation", CONSERV_DESTAREA,
                 (struct name_type_pair[])
                   {{.name = "fracarea", .type = CONSERV_FRACAREA},
                    {.name = "destarea", .type = CONSERV_DESTAREA}},
-                2, "get_interp_stack", CONSERVATIVE);
-
-          config->conservative.order = order;
-          config->conservative.enforced_conserv = enforced_conserv;
-          config->conservative.partial_coverage = partial_coverage;
-          config->conservative.normalisation = normalisation;
+                2, "get_interp_stack", CONSERVATIVE));
           break;
         }
         case (SOURCE_TO_TARGET_MAP):
@@ -641,18 +613,16 @@ static struct yac_interp_stack_config get_interp_stack(
             "ERROR(get_interp_stack): invalid max_search_distance "
             "(has to be >= 0 and < 180)")
 
-          enum yac_interp_spmap_weight_type weight_type =
+          yac_interp_stack_config_add_spmap(
+            interp_stack, spread_distance * YAC_RAD,
+            max_search_distance * YAC_RAD,
             (enum yac_interp_spmap_weight_type)
               get_interpolation_parameter_value_type(
                 interpolation_node, "weighted", SPMAP_AVG,
                 (struct name_type_pair[])
                   {{.name = "distance_weighted", .type = SPMAP_DIST},
                    {.name = "arithmetic_average", .type = SPMAP_AVG}},
-                2, "get_interp_stack", SOURCE_TO_TARGET_MAP);
-
-          config->spmap.spread_distance = spread_distance * YAC_RAD;
-          config->spmap.max_search_distance = max_search_distance * YAC_RAD;
-          config->spmap.weight_type = weight_type;
+                2, "get_interp_stack", SOURCE_TO_TARGET_MAP));
           break;
         }
         case (FIXED_VALUE):
@@ -666,7 +636,7 @@ static struct yac_interp_stack_config get_interp_stack(
             "ERROR(get_interp_stack): start_search: FIXED_VALUE "
             "requires a value defined by the user!")
 
-          config->fixed.value = fixed_value;
+          yac_interp_stack_config_add_fixed(interp_stack, fixed_value);
           break;
         }
         case (USER_FILE):
@@ -686,14 +656,11 @@ static struct yac_interp_stack_config get_interp_stack(
           YAC_ASSERT(
             strlen(filename) < MAX_FILE_NAME_LENGTH,
             "ERROR(get_interp_stack): USER_FILE filename is too long!")
-          strcpy(config->user_file.filename, filename);
+
+          yac_interp_stack_config_add_user_file(
+            interp_stack, filename, src_grid_name, tgt_grid_name, -1);
 
           xmlFree((void*)filename);
-
-          config->user_file.io_proc_step = -1;
-          strcpy(config->user_file.src_grid_name, src_grid_name);
-          strcpy(config->user_file.tgt_grid_name, tgt_grid_name);
-
           break;
         }
         case (CHECK):
@@ -701,35 +668,29 @@ static struct yac_interp_stack_config get_interp_stack(
           char const * constructor_key =
             (const char *)xmlGetProp(
               interpolation_node, (const xmlChar *)"constructor_key");
-
-          if (constructor_key != NULL) {
-
-            YAC_ASSERT(
-              strlen(constructor_key) < MAX_ROUTINE_NAME_LENGTH,
-              "ERROR(get_interp_stack): CHECK constructor_key is too long!")
-            strcpy(config->check.constructor_key, constructor_key);
-
-            xmlFree((void*)constructor_key);
-          }
-
           char const * do_search_key =
             (const char *)xmlGetProp(
               interpolation_node, (const xmlChar *)"do_search_key");
 
-          if (do_search_key != NULL) {
+          YAC_ASSERT(
+            !constructor_key ||
+            strlen(constructor_key) < MAX_ROUTINE_NAME_LENGTH,
+            "ERROR(get_interp_stack): CHECK constructor_key is too long!")
+          YAC_ASSERT(
+            !do_search_key ||
+            strlen(do_search_key) < MAX_ROUTINE_NAME_LENGTH,
+            "ERROR(get_interp_stack): CHECK do_search_key is too long!")
 
-            YAC_ASSERT(
-              strlen(do_search_key) < MAX_ROUTINE_NAME_LENGTH,
-              "ERROR(get_interp_stack): CHECK do_search_key is too long!")
-            strcpy(config->check.do_search_key, do_search_key);
+          yac_interp_stack_config_add_check(
+            interp_stack, constructor_key, do_search_key);
 
-            xmlFree((void*)do_search_key);
-          }
-
+          xmlFree((void*)constructor_key);
+          xmlFree((void*)do_search_key);
           break;
         }
         case (BERNSTEIN_BEZIER):
         {
+          yac_interp_stack_config_add_hcsbb(interp_stack);
           break;
         }
         case (RADIAL_BASIS_FUNCTION):
@@ -742,21 +703,20 @@ static struct yac_interp_stack_config get_interp_stack(
               1, "get_interp_stack", RADIAL_BASIS_FUNCTION);
           UNUSED(rbf_kernel_type);
 
-          config->radial_basis_function.config.data.rbf_scale =
-              get_interpolation_parameter_value_double(
-                interpolation_node, "rbf_scale", YAC_DEFAULT_RBF_SCALE);
-          config->radial_basis_function.config.n =
-            get_interpolation_parameter_value_int(interpolation_node, "n", 9);
-          config->n_nearest_neighbor.config.type = NNN_RBF;
+          yac_interp_stack_config_add_nnn(
+            interp_stack, NNN_RBF,
+            get_interpolation_parameter_value_int(interpolation_node, "n", 9),
+            get_interpolation_parameter_value_double(
+              interpolation_node, "rbf_scale", YAC_DEFAULT_RBF_SCALE));
           break;
         }
         case (CREEP):
         {
-
-          config->creep.creep_distance =
+          yac_interp_stack_config_add_creep(
+            interp_stack,
             get_interpolation_parameter_value_int(
               interpolation_node, "creep_distance",
-              YAC_DEFAULT_CREEP_DISTANCE);
+              YAC_DEFAULT_CREEP_DISTANCE));
           break;
         }
         case (USER_CALLBACK):
@@ -771,15 +731,14 @@ static struct yac_interp_stack_config get_interp_stack(
           YAC_ASSERT(
             strlen(func_compute_weights_key) < MAX_ROUTINE_NAME_LENGTH,
             "ERROR: USER_CALLBACK func_compute_weights is too long!")
-          strcpy(
-            config->user_callback.func_compute_weights_key,
-            func_compute_weights_key);
-          xmlFree((void*)func_compute_weights_key);
 
+          yac_interp_stack_config_add_user_callback(
+            interp_stack, func_compute_weights_key);
+
+          xmlFree((void*)func_compute_weights_key);
           break;
         }
       }
-      ++config;
     }
     children = children->next;
   }
@@ -908,7 +867,7 @@ static void get_transient_couples(
       xmlNodePtr interpolation_requirements_node =
         get_node_by_name(
           transient_couple_node, "interpolation_requirements", 0);
-      struct yac_interp_stack_config interp_stack =
+      struct yac_interp_stack_config * interp_stack =
         get_interp_stack(
           interpolation_requirements_node, source_grid_name, target_grid_name);
 
@@ -958,6 +917,7 @@ static void get_transient_couples(
           couple_config, source_component_idx, source_component_transient_idx),
         coupling_period, coupling_period_operation, interp_stack,
         source_lag, target_lag, weight_file_name, mapping_on_source);
+      yac_interp_stack_config_delete(interp_stack);
       xmlFree((void*)weight_file_name);
     }
     children = children->next;

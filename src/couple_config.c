@@ -102,7 +102,7 @@ struct yac_couple_config_transient_couple {
 
   int mapping_on_source;
 
-  struct yac_interp_stack_config interp_stack;
+  struct yac_interp_stack_config * interp_stack;
 
   enum yac_reduction_type coupling_period_operation;
   char const * coupling_period;
@@ -244,16 +244,17 @@ static struct yac_couple_config_transient *
   return transients_copy;
 }
 
-static struct yac_interp_stack_config copy_interp_stack(
-  struct yac_interp_stack_config interp_stack) {
+static struct yac_interp_stack_config * copy_interp_stack(
+  struct yac_interp_stack_config * interp_stack) {
 
-  struct yac_interp_stack_config interp_stack_copy;
-  interp_stack_copy.size = interp_stack.size;
-  interp_stack_copy.config =
-    xmalloc(interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
+  struct yac_interp_stack_config * interp_stack_copy =
+    xmalloc(1 * sizeof(*interp_stack_copy));
+  interp_stack_copy->size = interp_stack->size;
+  interp_stack_copy->config =
+    xmalloc(interp_stack_copy->size * sizeof(*(interp_stack_copy->config)));
   memcpy(
-    interp_stack_copy.config, interp_stack.config,
-    interp_stack_copy.size * sizeof(*(interp_stack_copy.config)));
+    interp_stack_copy->config, interp_stack->config,
+    interp_stack_copy->size * sizeof(*(interp_stack_copy->config)));
   return interp_stack_copy;
 }
 
@@ -638,7 +639,7 @@ static void yac_couple_config_transient_couple_init(
   struct yac_couple_config_component * components, size_t transient_idx,
   size_t src_component_idx, size_t src_grid_idx, char const * src_timestep, int src_lag,
   size_t tgt_component_idx, size_t tgt_grid_idx, char const * tgt_timestep, int tgt_lag,
-  int mapping_on_source, struct yac_interp_stack_config interp_stack,
+  int mapping_on_source, struct yac_interp_stack_config * interp_stack,
   enum yac_reduction_type coupling_period_operation,
   char const * coupling_period,
   int enforce_write_weight_file, char const * weight_file_name) {
@@ -720,7 +721,7 @@ void yac_couple_config_add_transient_couple(
   struct yac_couple_config * couple_config, int transient_id,
   int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,
   int tgt_component_id, int tgt_grid_id, char const * tgt_timestep, int tgt_lag,
-  int mapping_on_source, struct yac_interp_stack_config interp_stack,
+  int mapping_on_source, struct yac_interp_stack_config * interp_stack,
   enum yac_reduction_type coupling_period_operation,
   char const * coupling_period,
   int enforce_write_weight_file, char const * weight_file_name) {
@@ -1091,7 +1092,7 @@ static void check_transient_couple_idx(
     __FILE__, line, routine_name)
 }
 
-struct yac_interp_stack_config yac_couple_config_get_interp_stack(
+struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx) {
 
@@ -1711,9 +1712,9 @@ int yac_interp_stack_config_compare(void const * a_, void const * b_) {
 }
 
 struct interp_method ** yac_interp_stack_config_generate(
-  struct yac_interp_stack_config interp_stack) {
+  struct yac_interp_stack_config * interp_stack) {
 
-  size_t interp_stack_size = interp_stack.size;
+  size_t interp_stack_size = interp_stack->size;
   struct interp_method ** method_stack =
     xmalloc((interp_stack_size + 1) * sizeof(*method_stack));
   method_stack[interp_stack_size] = NULL;
@@ -1721,31 +1722,31 @@ struct interp_method ** yac_interp_stack_config_generate(
   for (size_t i = 0; i < interp_stack_size; ++i) {
 
     check_interpolation_type(
-      interp_stack.config[i].general.type, "yac_interp_stack_config_generate");
+      interp_stack->config[i].general.type, "yac_interp_stack_config_generate");
     YAC_ASSERT(
-      interp_stack.config[i].general.type != UNDEFINED,
+      interp_stack->config[i].general.type != UNDEFINED,
       "ERROR(yac_interp_stack_config_generate): "
       "unsupported interpolation method")
-    switch((int)(interp_stack.config[i].general.type)) {
+    switch((int)(interp_stack->config[i].general.type)) {
       default:
       case(AVERAGE): {
         enum yac_interp_avg_weight_type weight_type =
-          interp_stack.config[i].average.reduction_type;
+          interp_stack->config[i].average.reduction_type;
         int partial_coverage =
-          (int)interp_stack.config[i].average.partial_coverage;
+          (int)interp_stack->config[i].average.partial_coverage;
         method_stack[i] =
           yac_interp_method_avg_new(weight_type, partial_coverage);
         break;
       }
       case(CONSERVATIVE): {
         int order =
-          interp_stack.config[i].conservative.order;
+          interp_stack->config[i].conservative.order;
         int enforced_conserv =
-          interp_stack.config[i].conservative.enforced_conserv;
+          interp_stack->config[i].conservative.enforced_conserv;
         int partial_coverage =
-          interp_stack.config[i].conservative.partial_coverage;
+          interp_stack->config[i].conservative.partial_coverage;
         enum yac_interp_method_conserv_normalisation normalisation =
-          interp_stack.config[i].conservative.normalisation;
+          interp_stack->config[i].conservative.normalisation;
 
         method_stack[i] =
           yac_interp_method_conserv_new(
@@ -1754,19 +1755,19 @@ struct interp_method ** yac_interp_stack_config_generate(
       }
       case(FIXED_VALUE): {
         double fixed_value =
-          interp_stack.config[i].fixed.value;
+          interp_stack->config[i].fixed.value;
         method_stack[i] = yac_interp_method_fixed_new(fixed_value);
         break;
       }
       case(USER_FILE): {
         char const * weight_file_name =
-          interp_stack.config[i].user_file.filename;
+          interp_stack->config[i].user_file.filename;
         int io_proc_step =
-          interp_stack.config[i].user_file.io_proc_step;
+          interp_stack->config[i].user_file.io_proc_step;
         char const * src_grid_name =
-          interp_stack.config[i].user_file.src_grid_name;
+          interp_stack->config[i].user_file.src_grid_name;
         char const * tgt_grid_name =
-          interp_stack.config[i].user_file.tgt_grid_name;
+          interp_stack->config[i].user_file.tgt_grid_name;
         method_stack[i] =
           yac_interp_method_file_new(
             weight_file_name, io_proc_step, src_grid_name, tgt_grid_name);
@@ -1779,10 +1780,10 @@ struct interp_method ** yac_interp_stack_config_generate(
         void * do_search_user_data;
 
         yac_interp_method_check_get_constructor_callback(
-          interp_stack.config[i].check.constructor_key,
+          interp_stack->config[i].check.constructor_key,
           &constructor_callback, &constructor_user_data);
         yac_interp_method_check_get_do_search_callback(
-          interp_stack.config[i].check.do_search_key,
+          interp_stack->config[i].check.do_search_key,
           &do_search_callback, &do_search_user_data);
 
         method_stack[i] =
@@ -1794,7 +1795,7 @@ struct interp_method ** yac_interp_stack_config_generate(
       case (N_NEAREST_NEIGHBOR): {
         method_stack[i] =
           yac_interp_method_nnn_new(
-            interp_stack.config[i].
+            interp_stack->config[i].
               n_nearest_neighbor.config);
         break;
       }
@@ -1806,29 +1807,29 @@ struct interp_method ** yac_interp_stack_config_generate(
       case (RADIAL_BASIS_FUNCTION): {
         method_stack[i] =
           yac_interp_method_nnn_new(
-            interp_stack.config[i].
+            interp_stack->config[i].
               radial_basis_function.config);
         break;
       }
       case (SOURCE_TO_TARGET_MAP): {
         method_stack[i] =
           yac_interp_method_spmap_new(
-            interp_stack.config[i].spmap.spread_distance,
-            interp_stack.config[i].spmap.max_search_distance,
-            interp_stack.config[i].spmap.weight_type);
+            interp_stack->config[i].spmap.spread_distance,
+            interp_stack->config[i].spmap.max_search_distance,
+            interp_stack->config[i].spmap.weight_type);
         break;
       }
       case (CREEP): {
         method_stack[i] =
           yac_interp_method_creep_new(
-            interp_stack.config[i].creep.creep_distance);
+            interp_stack->config[i].creep.creep_distance);
         break;
       }
       case(USER_CALLBACK): {
         yac_func_compute_weights compute_weights_callback;
         void * user_data;
         yac_interp_method_callback_get_compute_weights_callback(
-          interp_stack.config[i].user_callback.func_compute_weights_key,
+          interp_stack->config[i].user_callback.func_compute_weights_key,
           &compute_weights_callback, &user_data);
 
         method_stack[i] =
@@ -2052,17 +2053,17 @@ static size_t yac_couple_config_get_interp_stack_entry_pack_size(
 }
 
 static size_t yac_couple_config_get_interp_stack_pack_size(
-  struct yac_interp_stack_config interp_stack, MPI_Comm comm) {
+  struct yac_interp_stack_config * interp_stack, MPI_Comm comm) {
 
   int size_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &size_pack_size), comm);
 
   size_t config_pack_size = 0;
 
-  for (size_t i = 0; i < interp_stack.size; ++i)
+  for (size_t i = 0; i < interp_stack->size; ++i)
     config_pack_size +=
       yac_couple_config_get_interp_stack_entry_pack_size(
-        interp_stack.config + i, comm);
+        interp_stack->config + i, comm);
 
   return (size_t)size_pack_size + config_pack_size;
 }
@@ -2462,18 +2463,18 @@ static void yac_couple_config_pack_interp_stack_entry(
 }
 
 static void yac_couple_config_pack_interp_stack(
-  struct yac_interp_stack_config interp_stack,
+  struct yac_interp_stack_config * interp_stack,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
-  int stack_size = (int)(interp_stack.size);
+  int stack_size = (int)(interp_stack->size);
   yac_mpi_call(
     MPI_Pack(
       &stack_size, 1, MPI_INT,
       buffer, buffer_size, position, comm), comm);
 
-  for (size_t i = 0; i < interp_stack.size; ++i)
+  for (size_t i = 0; i < interp_stack->size; ++i)
     yac_couple_config_pack_interp_stack_entry(
-      interp_stack.config + i, buffer, buffer_size, position, comm);
+      interp_stack->config + i, buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_transient_couple(
@@ -3011,7 +3012,7 @@ static void yac_couple_config_unpack_interp_stack_entry(
   }
 }
 
-static struct yac_interp_stack_config yac_couple_config_unpack_interp_stack(
+static struct yac_interp_stack_config * yac_couple_config_unpack_interp_stack(
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   int stack_size;
@@ -3024,15 +3025,16 @@ static struct yac_interp_stack_config yac_couple_config_unpack_interp_stack(
     "ERROR(yac_couple_config_unpack_interp_stack): "
     "invalid stack size")
 
-  struct yac_interp_stack_config interp_stack;
+  struct yac_interp_stack_config * interp_stack =
+    yac_interp_stack_config_new();
 
-  interp_stack.size = (size_t)stack_size;
-  interp_stack.config =
-    xmalloc((size_t)stack_size * sizeof(*interp_stack.config));
+  interp_stack->size = (size_t)stack_size;
+  interp_stack->config =
+    xmalloc((size_t)stack_size * sizeof(*interp_stack->config));
 
   for (int i = 0; i < stack_size; ++i)
     yac_couple_config_unpack_interp_stack_entry(
-      buffer, buffer_size, position, interp_stack.config + (size_t)i, comm);
+      buffer, buffer_size, position, interp_stack->config + (size_t)i, comm);
 
   return interp_stack;
 }
@@ -3240,13 +3242,19 @@ struct yac_couple_config * yac_couple_config_bcast(
   return couple_config;
 }
 
-struct yac_interp_stack_config yac_interp_stack_config_new() {
+struct yac_interp_stack_config * yac_interp_stack_config_new() {
 
-  return (struct yac_interp_stack_config){.config = NULL, .size = 0};
+  struct yac_interp_stack_config * interp_stack_config =
+    xmalloc(1 * sizeof(*interp_stack_config));
+  interp_stack_config->config = NULL;
+  interp_stack_config->size = 0;
+
+  return interp_stack_config;
 }
 void yac_interp_stack_config_delete(
-  struct yac_interp_stack_config interp_stack_config) {
-  free(interp_stack_config.config);
+  struct yac_interp_stack_config * interp_stack_config) {
+  free(interp_stack_config->config);
+  free(interp_stack_config);
 }
 
 static union yac_interp_stack_config_entry *
@@ -3333,7 +3341,7 @@ void yac_interp_stack_config_add_hcsbb(
 }
 
 static void check_string(
-  char * string, char const * file, int line, char const * routine,
+  char const * string, char const * file, int line, char const * routine,
   char const * variable) {
 
   YAC_ASSERT_F(
@@ -3346,8 +3354,8 @@ static void check_string(
 
 void yac_interp_stack_config_add_user_file(
   struct yac_interp_stack_config * interp_stack_config,
-  char * filename, char * src_grid_name, char * tgt_grid_name,
-  int io_proc_step) {
+  char const * filename, char const * src_grid_name,
+  char const * tgt_grid_name, int io_proc_step) {
 
   check_string(
     filename, __FILE__, __LINE__,
@@ -3381,21 +3389,35 @@ void yac_interp_stack_config_add_fixed(
 
 void yac_interp_stack_config_add_check(
   struct yac_interp_stack_config * interp_stack_config,
-  char * constructor_key, char * do_search_key) {
+  char const * constructor_key, char const * do_search_key) {
 
-  check_string(
-    constructor_key, __FILE__, __LINE__,
-    "yac_interp_stack_config_add_check", "constructor_key");
-  check_string(
-    do_search_key, __FILE__, __LINE__,
-    "yac_interp_stack_config_add_check", "do_search_key");
+  YAC_ASSERT_F(
+    !constructor_key || strlen(constructor_key) < MAX_ROUTINE_NAME_LENGTH,
+    "ERROR(yac_interp_stack_config_add_check): "
+    "constructor_key name \"%s\" is too long "
+    "(has to be smaller than %d)", constructor_key, MAX_ROUTINE_NAME_LENGTH);
+  YAC_ASSERT_F(
+    !do_search_key || strlen(do_search_key) < MAX_ROUTINE_NAME_LENGTH,
+    "ERROR(yac_interp_stack_config_add_check): "
+    "do_search_key name \"%s\" is too long "
+    "(has to be smaller than %d)", do_search_key, MAX_ROUTINE_NAME_LENGTH);
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
   entry->check.type = CHECK;
-  strcpy(entry->check.constructor_key, constructor_key);
-  strcpy(entry->check.do_search_key, do_search_key);
+  if (constructor_key) {
+    strcpy(entry->check.constructor_key, constructor_key);
+  } else {
+    memset(entry->check.constructor_key, '\0',
+           sizeof(entry->check.constructor_key));
+  }
+  if (do_search_key) {
+    strcpy(entry->check.do_search_key, do_search_key);
+  } else {
+    memset(entry->check.do_search_key, '\0',
+           sizeof(entry->check.do_search_key));
+  }
 }
 
 void yac_interp_stack_config_add_creep(
@@ -3410,7 +3432,7 @@ void yac_interp_stack_config_add_creep(
 
 void yac_interp_stack_config_add_user_callback(
   struct yac_interp_stack_config * interp_stack_config,
-  char * func_compute_weights_key) {
+  char const * func_compute_weights_key) {
 
   check_string(
     func_compute_weights_key, __FILE__, __LINE__,
@@ -3430,7 +3452,7 @@ void yac_couple_config_def_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_period, int time_reduction,
-  struct yac_interp_stack_config interp_stack,
+  struct yac_interp_stack_config * interp_stack,
   int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source) {
 
@@ -3953,8 +3975,8 @@ void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
             couple_config->grids[tgt_comptrans->grid_idx].name,
             couple_config->transients[tgt_comptrans->transient_idx].name);
           YAC_ASSERT_F(
-            yac_interp_stack_config_compare(&transcouples[i].interp_stack,
-                                            &curr_transcouple->interp_stack) == 0,
+            yac_interp_stack_config_compare(transcouples[i].interp_stack,
+                                            curr_transcouple->interp_stack) == 0,
             "ERROR(yac_couple_config_sync_couples): "
             "Interpolation stack not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,

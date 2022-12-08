@@ -325,12 +325,9 @@ static void yac_free_couple_configs() {
 
 static void yac_free_interp_stack_configs() {
 
-  for (size_t i = 0; i < num_interp_stack_configs; ++i) {
-    if (interp_stack_configs[i] != NULL) {
-      yac_interp_stack_config_delete(*(interp_stack_configs[i]));
-      free(interp_stack_configs[i]);
-    }
-  }
+  for (size_t i = 0; i < num_interp_stack_configs; ++i)
+    if (interp_stack_configs[i] != NULL)
+      yac_interp_stack_config_delete(interp_stack_configs[i]);
   free(interp_stack_configs);
   interp_stack_configs = NULL;
   num_interp_stack_configs = 0;
@@ -1144,7 +1141,7 @@ void yac_cdef_couple_instance(
   yac_couple_config_def_couple(couple_config,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
-    coupling_timestep, time_reduction, *interp_stack_config,
+    coupling_timestep, time_reduction, interp_stack_config,
     src_lag, tgt_lag,
     weight_file, mapping_on_source);
 }
@@ -2743,7 +2740,7 @@ void yac_add_couple_config_transient_couple(
     yac_couple_config_get_component_id_by_name(
       couple_config, tgt_component_name),
     yac_couple_config_get_grid_id_by_name(couple_config, tgt_grid_name),
-    tgt_timestep, tgt_lag, mapping_on_source, *interp_stack_config,
+    tgt_timestep, tgt_lag, mapping_on_source, interp_stack_config,
     (enum yac_reduction_type)coupling_period_operation,
     coupling_period, enforce_write_weight_file, weight_file_name);
 }
@@ -2755,12 +2752,10 @@ void yac_get_interp_stack_config(int * interp_stack_config_id) {
       interp_stack_configs,
       (num_interp_stack_configs + 1) * sizeof(*interp_stack_configs));
 
-  struct yac_interp_stack_config * interp_stack_config =
-    xmalloc(1 * sizeof(*interp_stack_config));
-  *interp_stack_config = yac_interp_stack_config_new();
-
-  interp_stack_configs[num_interp_stack_configs] = interp_stack_config;
-  *interp_stack_config_id = yac_pointer_to_unique_id(interp_stack_config);
+  interp_stack_configs[num_interp_stack_configs] =
+    yac_interp_stack_config_new();
+  *interp_stack_config_id =
+    yac_pointer_to_unique_id(interp_stack_configs[num_interp_stack_configs]);
   num_interp_stack_configs++;
 }
 
@@ -2769,8 +2764,7 @@ void yac_free_interp_stack_config(int interp_stack_config_id) {
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
       interp_stack_config_id, "interp_stack_config_id");
-  yac_interp_stack_config_delete(*interp_stack_config);
-  free(interp_stack_config);
+  yac_interp_stack_config_delete(interp_stack_config);
 
   int flag = 0;
   for (size_t i = 0; i < num_interp_stack_configs; ++i) {
