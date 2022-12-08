@@ -135,6 +135,8 @@ libyac_a_SOURCES = \
         interp_method_nnn.h \
         interp_method_spmap.c \
         interp_method_spmap.h \
+        interp_stack_config.c \
+        interp_stack_config.h \
         interp_weights.c \
         interp_weights.h \
         interpolation.c \

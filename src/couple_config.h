@@ -56,10 +56,7 @@
 #define COUPLE_CONFIG_H
 
 #include "mtime_calendar.h"
-#include "interp_method_avg.h"
-#include "interp_method_conserv.h"
-#include "interp_method_nnn.h"
-#include "interp_method_spmap.h"
+#include "interp_stack_config.h"
 
 #define MAX_ROUTINE_NAME_LENGTH (256)
 #define MAX_FILE_NAME_LENGTH (512)
@@ -82,85 +79,6 @@ enum yac_reduction_type {
   TIME_AVERAGE = 2,
   TIME_MINIMUM = 3,
   TIME_MAXIMUM = 4,
-};
-
-enum yac_interpolation_list {
-   UNDEFINED             = 0,
-   AVERAGE               = 1,
-   N_NEAREST_NEIGHBOR    = 2,
-   CONSERVATIVE          = 3,
-   SOURCE_TO_TARGET_MAP  = 4,
-   FIXED_VALUE           = 5,
-   USER_FILE             = 6,
-   CHECK                 = 7,
-   BERNSTEIN_BEZIER      = 8,
-   RADIAL_BASIS_FUNCTION = 9,
-   CREEP                 = 10,
-   USER_CALLBACK         = 11,
-};
-
-union yac_interp_stack_config_entry {
-  // - every interpolation type needs to have the entry type as first
-  //   entry in order to be able to compare them using memcmp
-  // - no pointers are allowed here in order to be comparable
-  struct {
-    enum yac_interpolation_list type;
-  } general;
-  struct {
-    enum yac_interpolation_list type;
-    enum yac_interp_avg_weight_type reduction_type;
-    int partial_coverage;
-  } average;
-  struct {
-    enum yac_interpolation_list type;
-    struct yac_nnn_config config;
-  } n_nearest_neighbor,
-    radial_basis_function;
-  struct {
-    enum yac_interpolation_list type;
-    int order;
-    int enforced_conserv;
-    int partial_coverage;
-    enum yac_interp_method_conserv_normalisation normalisation;
-  } conservative;
-  struct {
-    enum yac_interpolation_list type;
-    double spread_distance;
-    double max_search_distance;
-    enum yac_interp_spmap_weight_type weight_type;
-  } spmap;
-  struct {
-    enum yac_interpolation_list type;
-  } hcsbb;
-  struct {
-    enum yac_interpolation_list type;
-    char filename[MAX_FILE_NAME_LENGTH];
-    char src_grid_name[MAX_FILE_NAME_LENGTH];
-    char tgt_grid_name[MAX_FILE_NAME_LENGTH];
-    int io_proc_step;
-  } user_file;
-  struct {
-    enum yac_interpolation_list type;
-    double value;
-  } fixed;
-  struct {
-    enum yac_interpolation_list type;
-    char constructor_key[MAX_ROUTINE_NAME_LENGTH];
-    char do_search_key[MAX_ROUTINE_NAME_LENGTH];
-  } check;
-  struct {
-    enum yac_interpolation_list type;
-    int creep_distance;
-  } creep;
-  struct {
-    enum yac_interpolation_list type;
-    char func_compute_weights_key[MAX_ROUTINE_NAME_LENGTH];
-  } user_callback;
-};
-
-struct yac_interp_stack_config {
-  union yac_interp_stack_config_entry * config;
-  size_t size;
 };
 
 struct yac_couple_config;
@@ -314,45 +232,6 @@ struct yac_couple_config * yac_couple_config_unpack(
   void * buffer, int buffer_size, MPI_Comm comm);
 struct yac_couple_config * yac_couple_config_bcast(
   struct yac_couple_config * couple_config, int root, MPI_Comm comm);
-
-struct yac_interp_stack_config * yac_interp_stack_config_new();
-void yac_interp_stack_config_delete(
-  struct yac_interp_stack_config * interp_stack_config);
-void yac_interp_stack_config_add_average(
-  struct yac_interp_stack_config * interp_stack_config,
-  enum yac_interp_avg_weight_type reduction_type, int partial_coverage);
-void yac_interp_stack_config_add_nnn(
-  struct yac_interp_stack_config * interp_stack_config,
-  enum yac_interp_nnn_weight_type type, size_t n, double scale);
-void yac_interp_stack_config_add_conservative(
-  struct yac_interp_stack_config * interp_stack_config,
-  int order, int enforced_conserv, int partial_coverage,
-  enum yac_interp_method_conserv_normalisation normalisation);
-void yac_interp_stack_config_add_spmap(
-  struct yac_interp_stack_config * interp_stack_config,
-  double spread_distance, double max_search_distance,
-  enum yac_interp_spmap_weight_type weight_type);
-void yac_interp_stack_config_add_hcsbb(
-  struct yac_interp_stack_config * interp_stack_config);
-void yac_interp_stack_config_add_user_file(
-  struct yac_interp_stack_config * interp_stack_config,
-  char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name, int io_proc_step);
-void yac_interp_stack_config_add_fixed(
-  struct yac_interp_stack_config * interp_stack_config, double value);
-void yac_interp_stack_config_add_check(
-  struct yac_interp_stack_config * interp_stack_config,
-  char const * constructor_key, char const * do_search_key);
-void yac_interp_stack_config_add_creep(
-  struct yac_interp_stack_config * interp_stack_config, int creep_distance);
-void yac_interp_stack_config_add_user_callback(
-  struct yac_interp_stack_config * interp_stack_config,
-  char const * func_compute_weights_key);
-
-int yac_interp_stack_config_entry_compare(void const * a, void const * b);
-int yac_interp_stack_config_compare(void const * a, void const * b);
-struct interp_method ** yac_interp_stack_config_generate(
-  struct yac_interp_stack_config * interp_stack);
 
 void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
