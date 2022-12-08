@@ -66,6 +66,81 @@
 #include "interp_method_spmap.h"
 #include "interp_method_callback.h"
 
+struct yac_couple_config_grid {
+  char const * name;
+  int id;
+};
+
+struct yac_couple_config_transient {
+  char const * name;
+  int id;
+  size_t collection_size;
+};
+
+struct yac_couple_config_component_transient {
+  size_t transient_idx;
+  size_t grid_idx;
+  char const * timestep;
+};
+
+struct yac_couple_config_component {
+
+  struct yac_couple_config_component_transient * component_transients;
+  size_t num_component_transients;
+
+  char const * name;
+  int id;
+};
+
+struct yac_couple_config_transient_couple {
+
+  struct {
+    size_t component_idx;
+    size_t component_transient_idx;
+    int lag;
+  } source, target;
+
+  int mapping_on_source;
+
+  struct yac_interp_stack_config interp_stack;
+
+  enum yac_reduction_type coupling_period_operation;
+  char const * coupling_period;
+
+  int enforce_write_weight_file;
+  char const * weight_file_name;
+};
+
+struct yac_couple_config_couple {
+
+  size_t component_indices[2];
+
+  struct yac_couple_config_transient_couple * transient_couples;
+  size_t num_transient_couples;
+};
+
+struct yac_couple_config {
+
+  enum yac_time_unit_type timestep_unit;
+  char const * start_datetime;
+  char const * end_datetime;
+  calendarType calendar;
+
+  struct yac_couple_config_grid * grids;
+  size_t num_grids;
+
+  struct yac_couple_config_component * components;
+  size_t num_components;
+
+  struct yac_couple_config_transient * transients;
+  size_t num_transients;
+
+  struct yac_couple_config_couple * couples;
+  size_t num_couples;
+
+  int redirect_stdout;
+};
+
 struct yac_couple_config * yac_couple_config_new() {
 
   struct yac_couple_config * couple_config =
