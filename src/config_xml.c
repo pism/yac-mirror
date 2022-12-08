@@ -65,7 +65,6 @@
 #include "interp_method_conserv.h"
 #include "interp_method_creep.h"
 #include "interp_method_spmap.h"
-#include "ensure_array_size.h"
 #include "yac_interface.h"
 
 struct name_type_pair {
@@ -306,25 +305,15 @@ static void get_transients(
   }
 }
 
-static size_t get_transient_idx(
-  size_t num_transients, struct yac_couple_config_transient * transients,
-  int transient_id) {
-
-  size_t transient_idx = SIZE_MAX;
-  for (size_t i = 0; (i < num_transients) && (transient_idx == SIZE_MAX); ++i)
-    if (transients[i].id == transient_id) transient_idx = i;
-  return transient_idx;
-}
-
-static int * get_component_transients(
+static void get_component_transients(
   struct yac_couple_config * couple_config,
-  xmlNodePtr transient_grid_refs_node, char const * component_name) {
+  xmlNodePtr transient_grid_refs_node, char const * component_name,
+  int ** transient_grid_ref_ids, size_t * num_component_transients) {
 
-  if (!transient_grid_refs_node) return NULL;
+  *num_component_transients = 0;
+  *transient_grid_ref_ids = NULL;
+  if (!transient_grid_refs_node) return;
 
-  int * transient_grid_ref_ids = NULL;
-  size_t num_transient_grid_ref_ids = 0;
-  size_t transient_grid_ref_ids_array_size = 0;
   xmlNodePtr children = transient_grid_refs_node->children;
   while (children) {
     if (!xmlStrcmp(children->name, (const xmlChar *)"transient_grid_ref")) {
@@ -352,26 +341,24 @@ static int * get_component_transients(
       yac_couple_config_set_transient_collection_size(
         couple_config, transient_name, collection_size);
 
-      ENSURE_ARRAY_SIZE(
-        transient_grid_ref_ids, transient_grid_ref_ids_array_size,
-        num_transient_grid_ref_ids + 1);
-      transient_grid_ref_ids[num_transient_grid_ref_ids] = id;
-      num_transient_grid_ref_ids++;
+      *transient_grid_ref_ids =
+        xrealloc(
+          *transient_grid_ref_ids,
+          (*num_component_transients + 1) * sizeof(**transient_grid_ref_ids));
+      (*transient_grid_ref_ids)[*num_component_transients] = id;
+      ++*num_component_transients;
     }
     children = children->next;
   }
-  return
-    xrealloc(
-      transient_grid_ref_ids,
-      num_transient_grid_ref_ids * sizeof(*transient_grid_ref_ids));
 }
 
-static int ** get_components(
-  struct yac_couple_config * couple_config, xmlNodePtr components_node) {
+static void get_components(
+  struct yac_couple_config * couple_config, xmlNodePtr components_node,
+  int *** transient_grid_ref_ids, size_t ** num_component_transients) {
 
-  int ** transient_grid_ref_ids = NULL;
+  *transient_grid_ref_ids = NULL;
+  *num_component_transients = NULL;
   size_t num_components = 0;
-  size_t transient_grid_ref_ids_array_size = 0;
 
   xmlNodePtr children = components_node->children;
   while (children) {
@@ -380,7 +367,7 @@ static int ** get_components(
       xmlNodePtr component_node = children;
       xmlNodePtr component_name_node = get_node_by_name(component_node, "name", 0);
       char const * name =
-        strdup((char const*)component_name_node->children->content);
+        (char const*)component_name_node->children->content;
       int id = get_node_attribute_int(component_node, "id", __LINE__);
       YAC_ASSERT_F(
         strlen(name) < YAC_MAX_CHARLEN,
@@ -388,22 +375,21 @@ static int ** get_components(
         "(maximum is YAC_MAX_CHARLEN)", name);
       yac_couple_config_add_component(couple_config, name, id);
 
-      ENSURE_ARRAY_SIZE(
-        transient_grid_ref_ids, transient_grid_ref_ids_array_size,
-        num_components + 1);
-      transient_grid_ref_ids[num_components] =
-        get_component_transients(
-          couple_config,
-          get_node_by_name(component_node, "transient_grid_refs", 1), name);
+      *transient_grid_ref_ids =
+        xrealloc(*transient_grid_ref_ids,
+                 (num_components + 1) * sizeof(**transient_grid_ref_ids));
+      *num_component_transients =
+        xrealloc(*num_component_transients,
+                 (num_components + 1) * sizeof(**num_component_transients));
+      get_component_transients(
+        couple_config,
+        get_node_by_name(component_node, "transient_grid_refs", 1), name,
+        &(*transient_grid_ref_ids)[num_components],
+        &(*num_component_transients)[num_components]);
       num_components++;
     }
     children = children->next;
   }
-
-  return
-    xrealloc(
-      transient_grid_ref_ids,
-      num_components * sizeof(*transient_grid_ref_ids));
 }
 
 static enum yac_reduction_type get_reduction_type(
@@ -801,13 +787,41 @@ static struct yac_interp_stack_config get_interp_stack(
   return interp_stack;
 }
 
+static size_t get_component_transient_idx(
+  struct yac_couple_config * couple_config, xmlNodePtr node,
+  size_t component_idx, int ** transient_grid_ref_ids,
+  size_t * num_component_transients) {
+
+  size_t component_transient_idx = SIZE_MAX;
+
+  int transient_grid_ref =
+    get_node_attribute_int(node, "transient_grid_ref", __LINE__);
+  for (size_t i = 0;
+       (component_transient_idx == SIZE_MAX) &&
+       (i < num_component_transients[component_idx]);
+        ++i)
+    if (transient_grid_ref_ids[component_idx][i] == transient_grid_ref)
+      component_transient_idx = i;
+  YAC_ASSERT_F(
+    component_transient_idx != SIZE_MAX,
+    "ERROR(get_component_transient_idx): "
+    "could not find transient_grid_ref %d in list of "
+    "transient_grid_refs of component \"%s\" (id %d)",
+    transient_grid_ref,
+    yac_couple_config_get_component_name(couple_config, component_idx),
+    yac_couple_config_get_component_id(couple_config, component_idx));
+
+  return component_transient_idx;
+}
+
 static void get_transient_couples(
-  xmlNodePtr couple_node,
-  size_t num_transients, struct yac_couple_config_transient * transients,
-  size_t num_grids, struct yac_couple_config_grid * grids,
-  size_t num_components, struct yac_couple_config_component * components,
-  size_t * component_indices, int ** transient_grid_ref_ids,
-  struct yac_couple_config_transient_couple * transient_couples) {
+  struct yac_couple_config * couple_config, xmlNodePtr couple_node,
+  int * component_ids, int ** transient_grid_ref_ids,
+  size_t * num_component_transients) {
+
+  size_t component_indices[2] =
+    {yac_couple_config_get_component_idx(couple_config, component_ids[0]),
+     yac_couple_config_get_component_idx(couple_config, component_ids[1])};
 
   xmlNodePtr children = couple_node->children;
   while (children) {
@@ -815,171 +829,144 @@ static void get_transient_couples(
 
       xmlNodePtr transient_couple_node = children;
 
-      size_t transient_idx =
-        get_transient_idx(
-          num_transients, transients,
-          get_node_attribute_int(
-            transient_couple_node, "transient_id", __LINE__));
-      YAC_ASSERT(
-        transient_idx != SIZE_MAX,
-        "ERROR could not find transient id from transient couple in "
-        "list of transients")
+      int source_component_id, target_component_id;
+      size_t source_component_idx, target_component_idx;
+      size_t source_component_transient_idx, target_component_transient_idx;
+      {
+        xmlNodePtr source_node =
+          get_node_by_name(transient_couple_node, "source", 0);
+        {
+          int source_component_ref =
+            get_node_attribute_int(source_node, "component_ref", __LINE__);
+          YAC_ASSERT(
+            (source_component_ref == 1) || (source_component_ref == 2),
+            "ERROR invalid component_ref in transient_couple "
+            "(has to be either 1 or 2)")
+          source_component_id = component_ids[source_component_ref-1];
+          target_component_id = component_ids[(source_component_ref-1)^1];
+          source_component_idx = component_indices[source_component_ref-1];
+          target_component_idx = component_indices[(source_component_ref-1)^1];
+        }
 
-      xmlNodePtr source_node =
-        get_node_by_name(transient_couple_node, "source", 0);
-      int source_component_ref =
-        get_node_attribute_int(source_node, "component_ref", __LINE__);
-      YAC_ASSERT(
-        (source_component_ref == 1) || (source_component_ref == 2),
-        "ERROR invalid component_ref in transient_couple "
-        "(has to be either 1 or 2)")
-      size_t source_component_idx =
-        component_indices[source_component_ref - 1];
-      int source_transient_grid_ref =
-        get_node_attribute_int(source_node, "transient_grid_ref", __LINE__);
-      size_t source_component_transient_idx = SIZE_MAX;
-      for (size_t i = 0;
-           (source_component_transient_idx == SIZE_MAX) &&
-           (i < components[source_component_idx].num_component_transients); ++i)
-        if (transient_grid_ref_ids[source_component_idx][i] ==
-            source_transient_grid_ref) source_component_transient_idx = i;
-      YAC_ASSERT_F(
-        source_component_transient_idx != SIZE_MAX,
-        "ERROR(get_transient_couples): could not find source "
-        "transient_grid_ref_id %d in list of transient_grid_refs of "
-        "source component %s (id %d)",
-        (int)source_transient_grid_ref, components[source_component_idx].name,
-        (int)(components[source_component_idx].id));
+        source_component_transient_idx =
+          get_component_transient_idx(
+            couple_config, source_node, source_component_idx,
+            transient_grid_ref_ids, num_component_transients);
+      }
 
-      xmlNodePtr target_node =
-        get_node_by_name(transient_couple_node, "target", 0);
-      size_t target_component_idx =
-        component_indices[(source_component_ref - 1) ^ 1];
-      int target_transient_grid_ref =
-        get_node_attribute_int(target_node, "transient_grid_ref", __LINE__);
-      size_t target_component_transient_idx = SIZE_MAX;
-      for (size_t i = 0;
-           (target_component_transient_idx == SIZE_MAX) &&
-           (i < components[target_component_idx].num_component_transients); ++i)
-        if (transient_grid_ref_ids[target_component_idx][i] ==
-            target_transient_grid_ref) target_component_transient_idx = i;
-      YAC_ASSERT_F(
-        target_component_transient_idx != SIZE_MAX,
-        "ERROR(get_transient_couples): could not find target "
-        "transient_grid_ref_id %d in list of transient_grid_refs of "
-        "target component \"%s\" (id %d)",
-        (int)target_transient_grid_ref, components[target_component_idx].name,
-        (int)(components[target_component_idx].id));
+      {
+        xmlNodePtr target_node =
+          get_node_by_name(transient_couple_node, "target", 0);
+        target_component_transient_idx =
+          get_component_transient_idx(
+            couple_config, target_node, target_component_idx,
+            transient_grid_ref_ids, num_component_transients);
+      }
 
-      xmlNodePtr timestep_node =
-        get_node_by_name(transient_couple_node, "timestep", 0);
-      xmlNodePtr coupling_period_node =
-        get_node_by_name(timestep_node, "coupling_period", 0);
-      char const * coupling_period =
-        strdup((char *)coupling_period_node->children->content);
-      enum yac_reduction_type coupling_period_operation =
-        get_reduction_type(coupling_period_node);
+      char const * coupling_period;
+      enum yac_reduction_type coupling_period_operation;
+      char const * source_timestep, * target_timestep;
+      int source_lag, target_lag;
+      {
+        xmlNodePtr timestep_node =
+          get_node_by_name(transient_couple_node, "timestep", 0);
+        xmlNodePtr coupling_period_node =
+          get_node_by_name(timestep_node, "coupling_period", 0);
+        coupling_period = (char *)coupling_period_node->children->content;
+        coupling_period_operation = get_reduction_type(coupling_period_node);
 
-      xmlNodePtr source_timestep_node =
-        get_node_by_name(timestep_node, "source", 0);
-      char const * source_timestep =
-        strdup((char *)source_timestep_node->children->content);
-      xmlNodePtr source_timelag_node =
-        get_node_by_name(timestep_node, "source_timelag", 0);
-      char * source_lag_value = (char*)source_timelag_node->children->content;
-      check_is_numeric(source_lag_value, "get_transient_couples");
-      int source_lag = atoi(source_lag_value);
+        xmlNodePtr source_timestep_node =
+          get_node_by_name(timestep_node, "source", 0);
+        source_timestep =
+          (char const*)source_timestep_node->children->content;
+        xmlNodePtr source_timelag_node =
+          get_node_by_name(timestep_node, "source_timelag", 0);
+        check_is_numeric(
+          (char*)source_timelag_node->children->content,
+          "get_transient_couples");
+        source_lag = atoi((char*)source_timelag_node->children->content);
 
-      xmlNodePtr target_timestep_node =
-        get_node_by_name(timestep_node, "target", 0);
-      char const * target_timestep =
-        strdup((char *)target_timestep_node->children->content);
-      xmlNodePtr target_timelag_node =
-        get_node_by_name(timestep_node, "target_timelag", 0);
-      char * target_lag_value = (char*)target_timelag_node->children->content;
-      check_is_numeric(target_lag_value, "get_transient_couples");
-      int target_lag = atoi(target_lag_value);
+        xmlNodePtr target_timestep_node =
+          get_node_by_name(timestep_node, "target", 0);
+        target_timestep =
+          (char const *)target_timestep_node->children->content;
+        xmlNodePtr target_timelag_node =
+          get_node_by_name(timestep_node, "target_timelag", 0);
+        check_is_numeric(
+          (char*)target_timelag_node->children->content,
+          "get_transient_couples");
+        target_lag = atoi((char*)target_timelag_node->children->content);
+      }
+
+      char const * source_grid_name =
+        yac_couple_config_get_component_transient_grid_name(
+          couple_config, source_component_idx, source_component_transient_idx);
+      char const * target_grid_name =
+        yac_couple_config_get_component_transient_grid_name(
+          couple_config, target_component_idx, target_component_transient_idx);
 
       xmlNodePtr interpolation_requirements_node =
         get_node_by_name(
           transient_couple_node, "interpolation_requirements", 0);
       struct yac_interp_stack_config interp_stack =
         get_interp_stack(
-          interpolation_requirements_node,
-          grids[
-            components[source_component_idx].
-              component_transients[source_component_transient_idx].
-                grid_idx].name,
-          grids[
-            components[target_component_idx].
-              component_transients[target_component_transient_idx].
-                grid_idx].name);
+          interpolation_requirements_node, source_grid_name, target_grid_name);
 
-      xmlNodePtr mapping_on_source_node =
-        get_node_by_name(transient_couple_node, "mapping_on_source", 1);
-      int mapping_on_source =
-        (mapping_on_source_node == NULL) ||
-         bool_str_2_int(
-           (char const *)(mapping_on_source_node->children->content));
-
-      xmlNodePtr enforce_write_weight_file_node =
-        get_node_by_name(
-          transient_couple_node, "enforce_write_weight_file", 1);
-      int enforce_write_weight_file =
-        (enforce_write_weight_file_node != NULL)?
+      int mapping_on_source;
+      {
+        xmlNodePtr mapping_on_source_node =
+          get_node_by_name(transient_couple_node, "mapping_on_source", 1);
+        mapping_on_source =
+          (mapping_on_source_node == NULL) ||
           bool_str_2_int(
-            (char const *)(
-              enforce_write_weight_file_node->children->content)):0;
+            (char const *)(mapping_on_source_node->children->content));
+      }
 
-      char const * weight_file_name =
-        (enforce_write_weight_file_node != NULL)?
-          (char *)xmlGetProp(
-            enforce_write_weight_file_node, (const xmlChar *)"filename"):NULL;
-      YAC_ASSERT(
-        !enforce_write_weight_file || (weight_file_name != NULL),
-          "Attribute \"filename\" not found.");
+      char const * weight_file_name = NULL;
+      {
+        xmlNodePtr enforce_write_weight_file_node =
+          get_node_by_name(
+            transient_couple_node, "enforce_write_weight_file", 1);
+        if (enforce_write_weight_file_node &&
+            bool_str_2_int(
+              (char const *)(
+                enforce_write_weight_file_node->children->content))) {
+          weight_file_name =
+            (char *)xmlGetProp(
+              enforce_write_weight_file_node, (const xmlChar *)"filename");
+          YAC_ASSERT(
+            weight_file_name, "Attribute \"filename\" not found.");
+        }
+      }
 
-      components[source_component_idx]
-        .component_transients[source_component_transient_idx].timestep = source_timestep;
-      components[target_component_idx]
-        .component_transients[target_component_transient_idx].timestep = target_timestep;
+      yac_couple_config_component_transient_set_timestep(
+        couple_config, source_component_idx, source_component_transient_idx,
+        source_timestep);
+      yac_couple_config_component_transient_set_timestep(
+        couple_config, target_component_idx, target_component_transient_idx,
+        target_timestep);
 
-      transient_couples->source.component_idx = source_component_idx;
-      transient_couples->source.component_transient_idx =
-        source_component_transient_idx;
-      transient_couples->source.lag = source_lag;
-      transient_couples->target.component_idx = target_component_idx;
-      transient_couples->target.component_transient_idx =
-        target_component_transient_idx;
-      transient_couples->target.lag = target_lag;
-      transient_couples->mapping_on_source = mapping_on_source;
-      transient_couples->interp_stack = interp_stack;
-      transient_couples->coupling_period_operation = coupling_period_operation;
-      transient_couples->coupling_period = coupling_period;
-      transient_couples->enforce_write_weight_file = enforce_write_weight_file;
-      transient_couples->weight_file_name = weight_file_name;
-      ++transient_couples;
+      yac_couple_config_def_couple(
+        couple_config,
+        yac_couple_config_get_component_name_by_id(
+          couple_config, source_component_id), source_grid_name,
+        yac_couple_config_get_component_transient_transient_name(
+          couple_config, source_component_idx, source_component_transient_idx),
+        yac_couple_config_get_component_name_by_id(
+          couple_config, target_component_id), target_grid_name,
+        yac_couple_config_get_component_transient_transient_name(
+          couple_config, source_component_idx, source_component_transient_idx),
+        coupling_period, coupling_period_operation, interp_stack,
+        source_lag, target_lag, weight_file_name, mapping_on_source);
+      xmlFree((void*)weight_file_name);
     }
     children = children->next;
   }
 }
 
-static size_t get_component_idx(
-  size_t num_components, struct yac_couple_config_component * components,
-  int component_id) {
-
-  size_t component_idx = SIZE_MAX;
-  for (size_t i = 0; (i < num_components) && (component_idx == SIZE_MAX); ++i)
-    if (components[i].id == component_id) component_idx = i;
-  return component_idx;
-}
-
 static void get_couples(
-  xmlNodePtr couples_node,
-  size_t num_transients, struct yac_couple_config_transient * transients,
-  size_t num_grids, struct yac_couple_config_grid * grids,
-  size_t num_components, struct yac_couple_config_component * components,
-  int ** transient_grid_ref_ids, struct yac_couple_config_couple * couples) {
+  struct yac_couple_config * couple_config, xmlNodePtr couples_node,
+  int ** transient_grid_ref_ids, size_t * num_component_transients) {
 
   xmlNodePtr children = couples_node->children;
   while (children) {
@@ -987,37 +974,17 @@ static void get_couples(
 
       xmlNodePtr couple_node = children;
 
-      size_t component_indices[2] = {
-        get_component_idx(
-          num_components, components,
-          get_node_attribute_int(
+      int component_ids[2] = {
+        get_node_attribute_int(
             get_node_by_name(couple_node, "component1", 0),
-            "component_id", __LINE__)),
-        get_component_idx(
-          num_components, components,
-          get_node_attribute_int(
+            "component_id", __LINE__),
+        get_node_attribute_int(
             get_node_by_name(couple_node, "component2", 0),
-            "component_id", __LINE__))};
+            "component_id", __LINE__)};
 
-      YAC_ASSERT(
-        (component_indices[0] != SIZE_MAX) &&
-        (component_indices[1] != SIZE_MAX),
-        "ERROR component id of couple not in list of components")
-
-      size_t num_transient_couples =
-        get_number_of_elements_of_name(couple_node, "transient_couple");
-      struct yac_couple_config_transient_couple * transient_couples =
-        xmalloc(num_transient_couples * sizeof(*transient_couples));
       get_transient_couples(
-        couple_node, num_transients, transients, num_grids, grids,
-        num_components, components, component_indices, transient_grid_ref_ids,
-        transient_couples);
-
-      couples->component_indices[0] = component_indices[0];
-      couples->component_indices[1] = component_indices[1];
-      couples->transient_couples = transient_couples;
-      couples->num_transient_couples = num_transient_couples;
-      ++couples;
+        couple_config, couple_node, component_ids,
+        transient_grid_ref_ids, num_component_transients);
     }
     children = children->next;
   };
@@ -1099,33 +1066,23 @@ struct yac_couple_config * yac_couple_config_xml_new(
     couple_config, get_timestep_unit(coupling_node));
 
   get_grids(couple_config, get_node_by_name(coupling_node, "grids", 0));
-  struct yac_couple_config_grid * grids = couple_config->grids;
-  size_t num_grids = couple_config->num_grids;
 
   get_transients(
     couple_config, get_node_by_name(coupling_node, "transients", 0));
-  struct yac_couple_config_transient * transients = couple_config->transients;
-  size_t num_transients = couple_config->num_transients;
 
-  int ** transient_grid_ref_ids =
-    get_components(
-      couple_config, get_node_by_name(coupling_node, "components", 0));
-  struct yac_couple_config_component * components = couple_config->components;
-  size_t num_components = couple_config->num_components;
+  int ** transient_grid_ref_ids;
+  size_t * num_component_transients;
+  get_components(
+    couple_config, get_node_by_name(coupling_node, "components", 0),
+    &transient_grid_ref_ids, &num_component_transients);
 
-  xmlNodePtr couples_node = get_node_by_name(coupling_node, "couples", 0);
-  size_t num_couples =
-    ((couple_config->num_couples =
-        get_number_of_elements_of_name(couples_node, "couple")));
-  struct yac_couple_config_couple * couples =
-    ((couple_config->couples = xmalloc(num_couples * sizeof(*couples))));
   get_couples(
-    couples_node, num_transients, transients, num_grids, grids,
-    num_components, components, transient_grid_ref_ids, couples);
+    couple_config, get_node_by_name(coupling_node, "couples", 0),
+    transient_grid_ref_ids, num_component_transients);
 
-  for (size_t component_idx = 0; component_idx < num_components;
-       ++component_idx)
-    free(transient_grid_ref_ids[component_idx]);
+  free(num_component_transients);
+  size_t num_components = yac_couple_config_get_num_components(couple_config);
+  for (size_t i = 0; i < num_components; ++i) free(transient_grid_ref_ids[i]);
   free(transient_grid_ref_ids);
 
   couple_config->redirect_stdout = redirect_stdout(coupling_node);
