@@ -42,7 +42,7 @@
                                 <transient_grid_ref id="2" transient_ref="7" grid_ref="4" collection_size="1"/>
                                 <transient_grid_ref id="3" transient_ref="8" grid_ref="4" collection_size="1"/>
                                 <transient_grid_ref id="4" transient_ref="9" grid_ref="4" collection_size="1"/>
-                                <transient_grid_ref id="5" transient_ref="1" grid_ref="4" collection_size="3"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="4" collection_size="5"/>
                         </transient_grid_refs>
                 </component>
                 <component id="3">
