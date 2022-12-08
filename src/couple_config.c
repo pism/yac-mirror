@@ -3397,9 +3397,12 @@ void yac_couple_config_def_couple(
        strcmp(src_field_name,
         couple_config->transients[src_component->component_transients[src_comptrans_idx].transient_idx].name) == 0)
       break;
-  YAC_ASSERT(src_comptrans_idx < src_component->num_component_transients,
+  YAC_ASSERT_F(
+    src_comptrans_idx < src_component->num_component_transients,
     "ERROR(yac_couple_config_def_couple): "
-    "source component_transient not found");
+    "source component_transient not found "
+    "(component \"%s\" grid \"%s\" field \"%s\")",
+    src_component->name, src_grid_name, src_field_name);
 
   size_t tgt_comptrans_idx = 0;
   struct yac_couple_config_component * tgt_component = couple_config->components + tgt_comp_idx;
@@ -3410,9 +3413,12 @@ void yac_couple_config_def_couple(
        strcmp(tgt_field_name,
         couple_config->transients[tgt_component->component_transients[tgt_comptrans_idx].transient_idx].name) == 0)
       break;
-  YAC_ASSERT(tgt_comptrans_idx < tgt_component->num_component_transients,
+  YAC_ASSERT_F(
+    tgt_comptrans_idx < tgt_component->num_component_transients,
     "ERROR(yac_couple_config_def_couple): "
-    "target component_transient not found");
+    "target component_transient not found "
+    "(component \"%s\" grid \"%s\" field \"%s\")",
+     tgt_component->name, tgt_grid_name, tgt_field_name);
 
   // check if transient_couple exists
   for(size_t i = 0; i < couple->num_transient_couples; ++i)
