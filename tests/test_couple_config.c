@@ -448,9 +448,9 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           ref_coupling_period_operation[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_coupling_period_operation\n");
 
-      char const * src_timestep;
-      yac_couple_config_get_source_timestep(
-        couple_config, couple_idx, transient_couple_idx, &src_timestep);
+      char const * src_timestep =
+        yac_couple_config_get_source_timestep(
+          couple_config, couple_idx, transient_couple_idx);
       int src_lag =
         yac_couple_config_get_source_lag(
           couple_config, couple_idx, transient_couple_idx);
@@ -460,12 +460,12 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           )
         PUT_ERR("ERROR in yac_couple_config_get_source_timestep\n");
 
-      char const * tgt_timestep;
+      char const * tgt_timestep =
+        yac_couple_config_get_target_timestep(
+          couple_config, couple_idx, transient_couple_idx);
       int tgt_lag =
         yac_couple_config_get_target_lag(
           couple_config, couple_idx, transient_couple_idx);
-      yac_couple_config_get_target_timestep(
-        couple_config, couple_idx, transient_couple_idx, &tgt_timestep);
 
       if ((atoi(tgt_timestep) != ref_timestep[couple_idx][transient_couple_idx][1])
         || (tgt_lag != ref_lag[couple_idx][transient_couple_idx][1])

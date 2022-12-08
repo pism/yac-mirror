@@ -1197,10 +1197,9 @@ char const * yac_couple_config_get_coupling_period(
           coupling_period;
 }
 
-void yac_couple_config_get_source_timestep(
+char const * yac_couple_config_get_source_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx,
-  char const ** timestep) {
+  size_t couple_idx, size_t transient_couple_idx) {
 
   check_transient_couple_idx(
     couple_config, couple_idx, transient_couple_idx,
@@ -1208,17 +1207,15 @@ void yac_couple_config_get_source_timestep(
 
   struct yac_couple_config_transient_couple * tcouple =
     couple_config->couples[couple_idx].transient_couples + transient_couple_idx;
-  struct yac_couple_config_component * comp =
-    couple_config->components + tcouple->source.component_idx;
-  struct yac_couple_config_component_transient * comptrans =
-    comp->component_transients + tcouple->source.component_transient_idx;
-  *timestep = comptrans->timestep;
+  return
+    couple_config->components[tcouple->source.component_idx].
+      component_transients[tcouple->source.component_transient_idx].
+        timestep;
 }
 
-void yac_couple_config_get_target_timestep(
+char const * yac_couple_config_get_target_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx,
-  char const ** timestep) {
+  size_t couple_idx, size_t transient_couple_idx) {
 
   check_transient_couple_idx(
     couple_config, couple_idx, transient_couple_idx,
@@ -1226,11 +1223,10 @@ void yac_couple_config_get_target_timestep(
 
   struct yac_couple_config_transient_couple * tcouple =
     couple_config->couples[couple_idx].transient_couples + transient_couple_idx;
-  struct yac_couple_config_component * comp =
-    couple_config->components + tcouple->target.component_idx;
-  struct yac_couple_config_component_transient * comptrans =
-    comp->component_transients + tcouple->target.component_transient_idx;
-  *timestep = comptrans->timestep;
+  return
+    couple_config->components[tcouple->target.component_idx].
+      component_transients[tcouple->target.component_transient_idx].
+        timestep;
 }
 
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(

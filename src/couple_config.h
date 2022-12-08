@@ -299,12 +299,12 @@ enum yac_time_unit_type yac_couple_config_get_timestep_unit(
 char const * yac_couple_config_get_coupling_period(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
-void yac_couple_config_get_source_timestep(
+char const * yac_couple_config_get_source_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx, char const ** timestep);
-void yac_couple_config_get_target_timestep(
+  size_t couple_idx, size_t transient_couple_idx);
+char const * yac_couple_config_get_target_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx, char const ** timestep);
+  size_t couple_idx, size_t transient_couple_idx);
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
