@@ -3358,9 +3358,6 @@ void yac_couple_config_def_couple(
   YAC_ASSERT_F(tgt_comp_idx < couple_config->num_components,
     "ERROR(yac_couple_config_def_couple): "
     "Target component \"%s\" not found", tgt_comp_name);
-  YAC_ASSERT(src_comp_idx != tgt_comp_idx,
-    "ERROR(yac_couple_config_def_couple): "
-    "Cannot couple component with itself.");
   // check if couple exists
   size_t component_indices[2];
   if(src_comp_idx < tgt_comp_idx){
