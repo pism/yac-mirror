@@ -883,6 +883,14 @@ int yac_couple_config_get_component_id(
   return couple_config->components[component_idx].id;
 }
 
+size_t yac_couple_config_get_component_idx(
+  struct yac_couple_config * couple_config, int component_id) {
+
+  return
+    get_component_idx(
+      couple_config->components, couple_config->num_components, component_id);
+}
+
 char const * yac_couple_config_get_component_name(
   struct yac_couple_config * couple_config, size_t component_idx) {
 
@@ -908,6 +916,73 @@ char const * yac_couple_config_get_component_name_by_id(
     "ERROR(yac_couple_config_get_component_name_by_id): "
     "No component with ID %d found.", component_id)
   return comp_name;
+}
+
+static void check_component_transient_idx(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx, char const * routine_name, int line) {
+
+  check_component_idx(
+    couple_config, component_idx, routine_name, __LINE__);
+
+  YAC_ASSERT_F(
+    (component_transient_idx >= 0) &&
+    (component_transient_idx <
+     couple_config->components[component_idx].num_component_transients),
+    "ERROR(%s:%d:%s): invalid component_transient_idx", __FILE__,
+    line, routine_name)
+}
+
+char const * yac_couple_config_get_component_transient_grid_name(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx) {
+
+  check_component_transient_idx(
+    couple_config, component_idx, component_transient_idx,
+    "yac_couple_config_get_component_transient_grid_name", __LINE__);
+
+  return
+    couple_config->grids[
+      couple_config->
+        components[component_idx].
+        component_transients[component_transient_idx].grid_idx].name;
+}
+
+char const * yac_couple_config_get_component_transient_transient_name(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx) {
+
+  check_component_transient_idx(
+    couple_config, component_idx, component_transient_idx,
+    "yac_couple_config_get_component_transient_transient_name", __LINE__);
+
+  return
+    couple_config->transients[
+      couple_config->
+        components[component_idx].
+        component_transients[component_transient_idx].transient_idx].name;
+}
+
+void yac_couple_config_component_transient_set_timestep(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx, char const * timestep) {
+
+  check_component_transient_idx(
+    couple_config, component_idx, component_transient_idx,
+    "yac_couple_config_component_transient_set_timestep", __LINE__);
+
+  struct yac_couple_config_component_transient * component_transient =
+    couple_config->components[component_idx].component_transients +
+    component_transient_idx;
+
+  if (component_transient->timestep == NULL)
+    component_transient->timestep = strdup(timestep);
+
+  YAC_ASSERT_F(
+    !strcmp(component_transient->timestep, timestep),
+    "ERROR(yac_couple_config_component_transient_set_timestep): "
+    "timestep has already been set to a different value (\"%s\" vs. \"%s\")",
+    component_transient->timestep, timestep);
 }
 
 int yac_couple_config_get_component_id_by_name(
@@ -3245,7 +3320,7 @@ void yac_couple_config_def_couple(
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config interp_stack,
   int src_lag, int tgt_lag,
-  const char* weight_file_name, int mapping_on_source){
+  const char* weight_file_name, int mapping_on_source) {
 
   YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
     "ERROR(yac_couple_config_def_couple): invalid parameter: src_comp_name");

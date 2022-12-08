@@ -251,12 +251,23 @@ size_t yac_couple_config_get_num_components(
   struct yac_couple_config * couple_config);
 int yac_couple_config_get_component_id(
   struct yac_couple_config * couple_config, size_t component_idx);
+size_t yac_couple_config_get_component_idx(
+  struct yac_couple_config * couple_config, int component_id);
 char const * yac_couple_config_get_component_name(
   struct yac_couple_config * couple_config, size_t component_idx);
 char const * yac_couple_config_get_component_name_by_id(
   struct yac_couple_config * couple_config, int component_id);
 int yac_couple_config_get_component_id_by_name(
   struct yac_couple_config * couple_config, char const * component_name);
+char const * yac_couple_config_get_component_transient_grid_name(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx);
+char const * yac_couple_config_get_component_transient_transient_name(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx);
+void yac_couple_config_component_transient_set_timestep(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t component_transient_idx, char const * timestep);
 struct yac_interp_stack_config yac_couple_config_get_interp_stack(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
