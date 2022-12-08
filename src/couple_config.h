@@ -316,8 +316,10 @@ int yac_couple_config_enforce_write_weight_file(
 char const * yac_couple_config_get_weight_file_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
-int yac_couple_config_redirect_stdout(
+int yac_couple_config_get_redirect_stdout(
   struct yac_couple_config * couple_config);
+void yac_couple_config_set_redirect_stdout(
+  struct yac_couple_config * couple_config, int redirect_stdout);
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name);
 int yac_couple_config_get_transient_id_by_name(

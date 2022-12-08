@@ -1085,7 +1085,8 @@ struct yac_couple_config * yac_couple_config_xml_new(
   for (size_t i = 0; i < num_components; ++i) free(transient_grid_ref_ids[i]);
   free(transient_grid_ref_ids);
 
-  couple_config->redirect_stdout = redirect_stdout(coupling_node);
+  yac_couple_config_set_redirect_stdout(
+    couple_config, redirect_stdout(coupling_node));
 
   // destroy parser
   xmlCleanupParser();

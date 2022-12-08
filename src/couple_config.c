@@ -1315,10 +1315,21 @@ char const * yac_couple_config_get_weight_file_name(
   return (weight_file_name != NULL)?weight_file_name:dummy;
 }
 
-int yac_couple_config_redirect_stdout(
+int yac_couple_config_get_redirect_stdout(
   struct yac_couple_config * couple_config) {
 
   return couple_config->redirect_stdout;
+}
+
+void yac_couple_config_set_redirect_stdout(
+  struct yac_couple_config * couple_config, int redirect_stdout) {
+
+  YAC_ASSERT(
+    (redirect_stdout >= 0) && (redirect_stdout <= 2),
+    "ERROR(yac_couple_config_set_redirect_stdout): "
+    "invalid redirect_stdout out value (has to be 0 <= x <= 2)");
+
+  couple_config->redirect_stdout = redirect_stdout;
 }
 
 int yac_couple_config_contains_grid_name(

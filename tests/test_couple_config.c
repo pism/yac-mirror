@@ -111,8 +111,8 @@ int main(void) {
 
 static void check_couple_config(struct yac_couple_config * couple_config) {
 
-  if (yac_couple_config_redirect_stdout(couple_config))
-    PUT_ERR("ERROR in yac_couple_config_redirect_stdout\n");
+  if (yac_couple_config_get_redirect_stdout(couple_config))
+    PUT_ERR("ERROR in yac_couple_config_get_redirect_stdout\n");
 
   if (yac_couple_config_get_num_components(couple_config) != 4)
     PUT_ERR("ERROR in yac_couple_config_get_num_components\n");

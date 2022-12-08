@@ -1201,7 +1201,7 @@ void yac_instance_def_components(
     yac_component_config_new(
       instance->couple_config, comp_names, num_comps, instance->comm);
 
-  int redirect = yac_couple_config_redirect_stdout(instance->couple_config);
+  int redirect = yac_couple_config_get_redirect_stdout(instance->couple_config);
 
   if ( redirect && (num_comps > 0)) {
     MPI_Comm comm =
