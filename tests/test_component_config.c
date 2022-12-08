@@ -55,7 +55,7 @@
 #include "component.h"
 #include "couple_config.h"
 
-static struct yac_couple_config generate_couple_config(
+static struct yac_couple_config * generate_couple_config(
   char ** comp_names, size_t count);
 
 int main (void) {
@@ -92,17 +92,17 @@ int main (void) {
         local_comp_names[num_local_comps++] = all_comp_names[i];
 
   // generate dummy couple_config
-  struct yac_couple_config couple_config =
+  struct yac_couple_config * couple_config =
     generate_couple_config((char**)all_comp_names, 3);
 
   // generate component configuration
   struct yac_component_config * comp_config =
     yac_component_config_new(
-      &couple_config, (char const **)local_comp_names, num_local_comps,
+      couple_config, (char const **)local_comp_names, num_local_comps,
       MPI_COMM_WORLD);
 
   // free memory in dummy couple_config
-  free(couple_config.components);
+  yac_couple_config_delete(couple_config);
 
   //----------------------------------------------------------------------------
   // generate reference data
@@ -219,17 +219,11 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static struct yac_couple_config generate_couple_config(
+static struct yac_couple_config * generate_couple_config(
   char ** comp_names, size_t count) {
 
-  struct yac_couple_config couple_config;
-  couple_config.components = xmalloc(count * sizeof(*couple_config.components));
-  for (size_t i = 0; i < count; ++i) {
-    couple_config.components[i].component_transients = NULL;
-    couple_config.components[i].num_component_transients = 0;
-    couple_config.components[i].name = comp_names[i];
-    couple_config.components[i].id = (int)i;
-  }
-  couple_config.num_components = count;
+  struct yac_couple_config * couple_config = yac_couple_config_new();
+  for (size_t i = 0; i < count; ++i)
+    yac_couple_config_add_component(couple_config, comp_names[i], (int)i);
   return couple_config;
 }

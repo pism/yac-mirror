@@ -197,7 +197,7 @@ struct yac_component_config * yac_component_config_new(
   for (size_t i = 0, comp_idx = 0; i < num_comp_groups; ++i) {
     int curr_comp_id = yac_couple_config_get_component_id(couple_config, i);
     comp_groups[i].name =
-      yac_couple_config_get_component_name(couple_config, i);
+      strdup(yac_couple_config_get_component_name(couple_config, i));
 
     unsigned curr_comp_idx;
     for (curr_comp_idx = 0; curr_comp_idx < num_names; ++curr_comp_idx)
@@ -384,9 +384,11 @@ void yac_component_config_delete(struct yac_component_config * comp_config) {
     yac_component_delete(comp_config->components[i]);
   free(comp_config->components);
 
-  for (size_t i = 0; i < comp_config->num_comp_groups; ++i)
+  for (size_t i = 0; i < comp_config->num_comp_groups; ++i) {
+    free((void*)comp_config->comp_groups[i].name);
     yac_mpi_call(
       MPI_Group_free(&(comp_config->comp_groups[i].group)), comp_config->comm);
+  }
   free(comp_config->comp_groups);
 
   yac_mpi_call(MPI_Comm_free(&(comp_config->comm)), MPI_COMM_WORLD);
