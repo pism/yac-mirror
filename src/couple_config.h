@@ -288,6 +288,12 @@ char const * yac_couple_config_get_transient_name(
 int yac_couple_config_mapping_on_source(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
+int yac_couple_config_get_source_lag(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_couple_idx);
+int yac_couple_config_get_target_lag(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_couple_idx);
 enum yac_time_unit_type yac_couple_config_get_timestep_unit(
   struct yac_couple_config * couple_config);
 char const * yac_couple_config_get_coupling_period(

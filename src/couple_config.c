@@ -1146,6 +1146,36 @@ int yac_couple_config_mapping_on_source(
           mapping_on_source;
 }
 
+int yac_couple_config_get_source_lag(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_couple_idx) {
+
+  check_transient_couple_idx(
+    couple_config, couple_idx, transient_couple_idx,
+    "yac_couple_config_get_source_lag", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        transient_couples[transient_couple_idx].
+          source.lag;
+}
+
+int yac_couple_config_get_target_lag(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_couple_idx) {
+
+  check_transient_couple_idx(
+    couple_config, couple_idx, transient_couple_idx,
+    "yac_couple_config_get_target_lag", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        transient_couples[transient_couple_idx].
+          target.lag;
+}
+
 enum yac_time_unit_type yac_couple_config_get_timestep_unit(
   struct yac_couple_config * couple_config) {
 
