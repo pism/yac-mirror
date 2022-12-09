@@ -183,8 +183,7 @@
 \section version_220 Version 2.2.0 (May 2021)
 
 - put/get now work on processes that are both source an target
-- adds new interface \ref yac_cexchange
-  (\ref mo_yac_finterface::yac_fexchange "yac_fexchange")
+- adds new interface \ref yac_cexchange (\ref yac_fexchange)
 
 \section version_212 Version 2.1.2 (Apr 2021)
 

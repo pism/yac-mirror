@@ -103,9 +103,8 @@ and fields than defined by the user.
 
     \c "alias_name" is the name of the grid\n
     grid names provided to and yac_cdef_grid_* or
-    \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid" are
-    matched against the alias names in order to identify the associated
-    grid
+    \ref yac_fdef_grid are matched against the alias names in order to
+    identify the associated grid
 
 - \c &lsaquo;dates&rsaquo;
 
@@ -176,13 +175,13 @@ and fields than defined by the user.
         - \c &lsaquo;source&rsaquo;
 
           Time interval between two consecutive calls to \ref yac_cput
-          or \ref mo_yac_finterface::yac_fput "yac_fput" \n
+          or \ref yac_fput \n
           it is given in multiples of the time step unit
 
         - \c &lsaquo;target&rsaquo;
 
           Time interval between two consecutive calls to \ref yac_cget or
-          \ref mo_yac_finterface::yac_fget "yac_fget" \n
+          \ref yac_fget \n
           it is given in multiples of the time step unit
 
         - \c &lsaquo;coupling_period operation="accumulate"&rsaquo;

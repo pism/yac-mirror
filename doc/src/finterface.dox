@@ -4,56 +4,56 @@
 
 Initialisation
 
-- \ref mo_yac_finterface::yac_finit "yac_finit (*)"
-- \ref mo_yac_finterface::yac_finit_comm "yac_finit_comm (*)"
-- \ref mo_yac_finterface::yac_fget_groupcomm "yac_fget_groupcomm (*)"
+- \ref yac_finit "yac_finit (*)"
+- \ref yac_finit_comm "yac_finit_comm (*)"
+- \ref yac_fget_groupcomm "yac_fget_groupcomm (*)"
 - \ref yac_fget_localcomm
-- \ref mo_yac_finterface::yac_fget_pair_rootcomm "yac_fget_pair_rootcomm (*)"
+- \ref yac_fget_pair_rootcomm "yac_fget_pair_rootcomm (*)"
 
 Definition
 
-- \ref mo_yac_finterface::yac_fdef_datetime "yac_fdef_datetime (*)"
-- \ref mo_yac_finterface::yac_fdef_comp "yac_fdef_comp (*)"
-- \ref mo_yac_finterface::yac_fdef_comps "yac_fdef_comps (*)"
-- \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)"
-- \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
+- \ref yac_fdef_datetime "yac_fdef_datetime (*)"
+- \ref yac_fdef_comp "yac_fdef_comp (*)"
+- \ref yac_fdef_comps "yac_fdef_comps (*)"
+- \ref yac_fdef_grid "yac_fdef_grid (*)"
+- \ref yac_fdef_points "yac_fdef_points (*)"
 - \ref yac_fset_global_index
-- \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"
-- \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"
-- \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
+- \ref yac_fset_core_mask "yac_fset_core_mask (*)"
+- \ref yac_fset_mask "yac_fset_mask (*)"
+- \ref yac_fdef_mask "yac_fdef_mask (*)"
 - \ref yac_fdef_field
 - \ref yac_fdef_field_mask
 
 End of definition and search
 
-- \ref mo_yac_finterface::yac_fsearch "yac_fsearch (*)"
+- \ref yac_fsearch "yac_fsearch (*)"
 
 Data exchange
 
-- \ref mo_yac_finterface::yac_fput "yac_fput (*)"
-- \ref mo_yac_finterface::yac_fget "yac_fget (*)"
-- \ref mo_yac_finterface::yac_fexchange "yac_fexchange (*)"
+- \ref yac_fput "yac_fput (*)"
+- \ref yac_fget "yac_fget (*)"
+- \ref yac_fexchange "yac_fexchange (*)"
 - \ref yac_fget_action
 - \ref yac_fupdate
 
 Finalisation
 
-- \ref mo_yac_finterface::yac_fcleanup "yac_fcleanup (*)"
-- \ref mo_yac_finterface::yac_ffinalize "yac_ffinalize (*)"
+- \ref yac_fcleanup "yac_fcleanup (*)"
+- \ref yac_ffinalize "yac_ffinalize (*)"
 
 Query routines
 
-- \ref mo_yac_finterface::yac_fget_field_ids "yac_fget_field_ids (*)"
-- \ref mo_yac_finterface::yac_fget_nbr_fields "yac_fget_nbr_fields (*)"
-- \ref mo_yac_finterface::yac_fget_field_id_from_name "yac_fget_field_id_from_name (*)"
+- \ref yac_fget_field_ids "yac_fget_field_ids (*)"
+- \ref yac_fget_nbr_fields "yac_fget_nbr_fields (*)"
+- \ref yac_fget_field_id_from_name "yac_fget_field_id_from_name (*)"
 - \ref yac_fget_field_name_from_id
 
-- \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"
-- \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"
-- \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
-- \ref mo_yac_finterface::yac_fget_collection_size "yac_fget_collection_size (*)"
-- \ref mo_yac_finterface::yac_fget_start_datetime "yac_fget_start_datetime (*)"
-- \ref mo_yac_finterface::yac_fget_end_datetime "yac_fget_end_datetime (*)"
+- \ref yac_fget_role_of_field "yac_fget_role_of_field (*)"
+- \ref yac_fget_model_timestep "yac_fget_model_timestep (*)"
+- \ref yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
+- \ref yac_fget_collection_size "yac_fget_collection_size (*)"
+- \ref yac_fget_start_datetime "yac_fget_start_datetime (*)"
+- \ref yac_fget_end_datetime "yac_fget_end_datetime (*)"
 
 - \ref yac_fget_transients_count
 - \ref yac_fget_transient_ids
@@ -202,7 +202,7 @@ y_vertices(n) contain the longitude and latitude of vertex n. For each
 cell information has to be provied about the connectivity, i.e. which
 vertices have to be taken to form a particular cell. The example here
 is given for an unstructured grid. For further option see the interface
-description in \ref mo_yac_finterface::yac_fdef_grid "yac_fdef_grid (*)".
+description in \ref yac_fdef_grid "yac_fdef_grid (*)".
 
 The grid_id is returned.
 
@@ -239,7 +239,7 @@ define sets of points. Here we specify points at
 some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
 \ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE). The example provided
 here is for unstructured grids. For further option see the interface
-description in \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)".
+description in \ref yac_fdef_points "yac_fdef_points (*)".
 
 \code
   INTEGER, PARAMETER :: nbr_points = 5
@@ -280,7 +280,7 @@ With yac_fset_core_mask we flag all inner cell as valid. These are all
 cells of the compute domain excluding the halo and other dummy cells.
 
 The core mask can be specified as LOGICAL or INTEGER.
-See also \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"
+See also \ref yac_fset_core_mask "yac_fset_core_mask (*)"
 
 \code
     CALL yac_fset_core_mask ( &
@@ -379,7 +379,7 @@ The functions for sending and receiving data are overloaded w.r.t. the
 data type of the send and receive fields. Thus, send_field and
 recv_field can be either of type REAL or DOUBLE PRECISION.
 
-See also \ref mo_yac_finterface::yac_fput "yac_fput (*)".
+See also \ref yac_fput "yac_fput (*)".
 
 The sending is implemented using non-blocking MPI function calls. Thus,
 the routine returns even if the data have not been transfered to the
@@ -409,7 +409,7 @@ The receiving is implemented using so-called blocking MPI
 functions. Thus, yac_fput will only return if a message has been
 received.
 
-See also \ref mo_yac_finterface::yac_fget "yac_fget (*)".
+See also \ref yac_fget "yac_fget (*)".
 
 \code
   INTEGER, PARAMETER :: nbr_hor_points  = 1024
