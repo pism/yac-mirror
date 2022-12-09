@@ -26,8 +26,8 @@ Definition
 
 Synchronization of definitions and definition of couples
 
-- \ref ma_yac_interface::yac_fenddef "yac_fenddef (*)"
-- \ref ma_yac_interface::yac_fdef_couple "yac_fdef_couple (*)"
+- \ref yac_fenddef "yac_fenddef (*)"
+- \ref yac_fdef_couple "yac_fdef_couple (*)"
 
 End of definition and search
 
