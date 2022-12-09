@@ -1,6 +1,24 @@
 /**
  * \page version_info Condensed release information
 
+\section version_262 Version 2.6.2 (Dec 2022)
+
+- various bug fixes
+- new constants for the role of a field
+  (\ref YAC_EXCHANGE_TYPE_NONE, \ref YAC_EXCHANGE_TYPE_SOURCE,
+   \ref YAC_EXCHANGE_TYPE_TARGET)
+- put operation now informs the user if the provided data was used
+  in a reduction operation (e.g. accumulate or average) and not sent
+  to any other component
+- adds new inquiry interface which informs about the action a
+  put/get will perform (\ref yac_cget_action and \ref yac_fget_action)
+- adds interface that allows skipping a put/get call if the action
+  would have been \ref YAC_ACTION_NONE
+  (\ref yac_cupdate and \ref yac_fupdate)
+- reworks overlap computation between cells
+  * center point for concave cells is not needed anymore
+  * better support for concave cells
+
 \section version_261 Version 2.6.1 (Sep 2022)
 
 - adds \ref pythonbindings "Python bindings"
