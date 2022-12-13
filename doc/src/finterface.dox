@@ -369,7 +369,7 @@ Once all components, grids and fields are defined the configuration can be synch
 This is a collective call on all processes. However, calling it is optional, as `yac_csearch`
 automatically calls `yac_cenddef` if it was not called before.
 
-Before defining couple, we need to define a interpolation
+Before defining couple, we need to define an interpolation
 
 \code
   INTEGER ::  interp_id
@@ -386,6 +386,11 @@ Then the couples are defined by
                          weight_filename, mapping_on_source)
 \endcode
 
+It is sufficient to define the couples on one process. They will be
+synchronized in `yac_fsearch`. However, if a couple (identified by the
+same source and target field) is defined on multiple processes, the
+definition must be consistent. Meaning that all parameters must be the
+same on all processes.
 
 \section FSearch End of Definition - Start of Search
 
