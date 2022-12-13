@@ -143,6 +143,22 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Time units for use in yac_fdef_timestep_unit
+  !!
+  !----------------------------------------------------------------------
+  enum, bind(c)
+   enumerator :: YAC_TIME_UNIT_MILLISECOND = 0
+   enumerator :: YAC_TIME_UNIT_SECOND = 1
+   enumerator :: YAC_TIME_UNIT_MINUTE = 2
+   enumerator :: YAC_TIME_UNIT_HOUR = 3
+   enumerator :: YAC_TIME_UNIT_DAY = 4
+   enumerator :: YAC_TIME_UNIT_MONTH = 5
+   enumerator :: YAC_TIME_UNIT_YEAR = 6
+   enumerator :: YAC_TIME_UNIT_ISO_FORMAT = 7
+  end enum
+
+  !----------------------------------------------------------------------
+  !>
   !!   Reduction types (see also event.h)
   !!
   !----------------------------------------------------------------------
@@ -153,6 +169,18 @@ module mo_yac_finterface
    enumerator :: TIME_AVERAGE = 2
    enumerator :: TIME_MINIMUM = 3
    enumerator :: TIME_MAXIMUM = 4
+  end enum
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Calendar types for use in yac_fdef_calendar
+  !!
+  !----------------------------------------------------------------------
+  enum, bind(c)
+   enumerator :: YAC_CALENDAR_NOT_SET = 0
+   enumerator :: YAC_PROLEPTIC_GREGORIAN = 1
+   enumerator :: YAC_YEAR_OF_365_DAYS = 2
+   enumerator :: YAC_YEAR_OF_360_DAYS = 3
   end enum
 
   !----------------------------------------------------------------------
