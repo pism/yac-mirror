@@ -168,9 +168,6 @@ static size_t num_masks = 0;
 static struct couple_config_transient ** transients = NULL;
 static size_t num_transients = 0;
 
-static struct yac_couple_config ** couple_configs = NULL;
-static size_t num_couple_configs = 0;
-
 static struct yac_interp_stack_config ** interp_stack_configs = NULL;
 static size_t num_interp_stack_configs = 0;
 
@@ -307,18 +304,6 @@ static void yac_free_transients() {
   free(transients);
   transients = NULL;
   num_transients = 0;
-}
-
-/* ---------------------------------------------------------------------- */
-
-static void yac_free_couple_configs() {
-
-  for (size_t i = 0; i < num_couple_configs; ++i)
-    if (couple_configs[i] != NULL)
-      yac_couple_config_delete(couple_configs[i]);
-  free(couple_configs);
-  couple_configs = NULL;
-  num_couple_configs = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -577,7 +562,6 @@ static void cleanup() {
   yac_free_masks();
   yac_free_components();
   yac_free_transients();
-  yac_free_couple_configs();
   yac_free_interp_stack_configs();
 }
 
@@ -2568,181 +2552,6 @@ char const * yac_get_transient_name(int transient_id) {
     yac_couple_config_get_transient_name(
       transient->couple_config, transient->couple_idx,
       transient->transient_couple_idx);
-}
-
-/*----------------------------------------------------------------------------------*/
-
-void yac_get_couple_config_xml(
-  const char * xml_filename, const char * schema_filename,
-  int * couple_config_id) {
-
-  couple_configs =
-    xrealloc(
-      couple_configs, (num_couple_configs + 1) * sizeof(*couple_configs));
-
-  couple_configs[num_couple_configs] =
-    yac_couple_config_xml_new(xml_filename, schema_filename);
-  *couple_config_id =
-    yac_pointer_to_unique_id(couple_configs[num_couple_configs]);
-  num_couple_configs++;
-}
-
-void yac_get_couple_config_empty(int * couple_config_id) {
-
-  couple_configs =
-    xrealloc(
-      couple_configs, (num_couple_configs + 1) * sizeof(*couple_configs));
-
-  couple_configs[num_couple_configs] = yac_couple_config_new();
-  *couple_config_id =
-    yac_pointer_to_unique_id(couple_configs[num_couple_configs]);
-  num_couple_configs++;
-}
-
-void yac_free_couple_config(int couple_config_id) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-  yac_couple_config_delete(couple_config);
-
-  int flag = 0;
-  for (size_t i = 0; i < num_couple_configs; ++i) {
-    if (couple_configs[i] == couple_config) couple_configs[i] = NULL;
-    flag |= (couple_configs[i] != NULL);
-  }
-  if (!flag) {
-    free(couple_configs);
-    couple_configs = NULL;
-    num_couple_configs = 0;
-  }
-}
-
-void yac_set_couple_config_timestep_unit(
-  int couple_config_id, int timestep_unit) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  YAC_ASSERT(
-    (timestep_unit == C_MILLISECOND) ||
-    (timestep_unit == C_SECOND) ||
-    (timestep_unit == C_MINUTE) ||
-    (timestep_unit == C_HOUR) ||
-    (timestep_unit == C_DAY) ||
-    (timestep_unit == C_MONTH) ||
-    (timestep_unit == C_YEAR) ||
-    (timestep_unit == C_ISO_FORMAT),
-    "ERROR(yac_set_couple_config_timestep_unit): invalid timestep_unit")
-
-  yac_couple_config_set_timestep_unit(
-    couple_config, (enum yac_time_unit_type)timestep_unit);
-}
-
-void yac_set_couple_config_datetime(
-  int couple_config_id, char const * start, char const * end) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  yac_couple_config_set_datetime(couple_config, start, end);
-}
-
-void yac_set_couple_config_calendar(int couple_config_id, int calendar) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  YAC_ASSERT(
-    (calendar == CALENDAR_NOT_SET) ||
-    (calendar == PROLEPTIC_GREGORIAN) ||
-    (calendar == YEAR_OF_360_DAYS) ||
-    (calendar == YEAR_OF_365_DAYS),
-    "ERROR(yac_set_couple_config_calendar): invalid calendar")
-
-  yac_couple_config_set_calendar(couple_config, (calendarType)calendar);
-}
-
-void yac_add_couple_config_grid(int couple_config_id, char const * name) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  int grid_id = yac_couple_config_get_free_grid_id(couple_config);
-
-  yac_couple_config_add_grid(couple_config, name, grid_id);
-}
-
-void yac_add_couple_config_component(
-  int couple_config_id, char const * name) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  int component_id = yac_couple_config_get_free_component_id(couple_config);
-
-  yac_couple_config_add_component(couple_config, name, component_id);
-}
-
-void yac_add_couple_config_transient(
-  int couple_config_id, char const * name, size_t collection_size) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  int transient_id = yac_couple_config_get_free_transient_id(couple_config);
-
-  yac_couple_config_add_transient(
-    couple_config, name, transient_id, collection_size);
-}
-
-void yac_set_couple_config_transient_collection_size(
-  int couple_config_id, char const * name, size_t collection_size) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-
-  yac_couple_config_set_transient_collection_size(
-    couple_config, name, collection_size);
-}
-
-void yac_add_couple_config_transient_couple(
-  int couple_config_id, char const * transient_name,
-  char const * src_component_name, char const * src_grid_name,
-  char const * src_timestep, int src_lag,
-  char const * tgt_component_name, char const * tgt_grid_name,
-  char const * tgt_timestep, int tgt_lag,
-  int mapping_on_source, int interp_stack_config_id,
-  int coupling_period_operation, char const * coupling_period,
-  int enforce_write_weight_file, char const * weight_file_name) {
-
-  struct yac_couple_config * couple_config =
-    yac_unique_id_to_pointer(couple_config_id, "couple_config_id");
-  struct yac_interp_stack_config * interp_stack_config =
-    yac_unique_id_to_pointer(
-      interp_stack_config_id, "interp_stack_config_id");
-
-  YAC_ASSERT(
-    (coupling_period_operation == INSTANT) ||
-    (coupling_period_operation == ACCUMULATE) ||
-    (coupling_period_operation == TIME_AVERAGE) ||
-    (coupling_period_operation == TIME_MINIMUM) ||
-    (coupling_period_operation == TIME_MAXIMUM),
-    "ERROR(yac_set_couple_config_calendar): invalid calendar type")
-
-  yac_couple_config_add_transient_couple(
-    couple_config,
-    yac_couple_config_get_transient_id_by_name(
-      couple_config, transient_name),
-    yac_couple_config_get_component_id_by_name(
-      couple_config, src_component_name),
-    yac_couple_config_get_grid_id_by_name(couple_config, src_grid_name),
-    src_timestep, src_lag,
-    yac_couple_config_get_component_id_by_name(
-      couple_config, tgt_component_name),
-    yac_couple_config_get_grid_id_by_name(couple_config, tgt_grid_name),
-    tgt_timestep, tgt_lag, mapping_on_source, interp_stack_config,
-    (enum yac_reduction_type)coupling_period_operation,
-    coupling_period, enforce_write_weight_file, weight_file_name);
 }
 
 void yac_get_interp_stack_config(int * interp_stack_config_id) {

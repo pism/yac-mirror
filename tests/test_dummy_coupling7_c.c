@@ -180,127 +180,6 @@ static void master_component() {
 
   int global_rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
-  int couple_config_id;
-
-  // generate coupling configuration
-  if (global_rank == 0) {
-
-    // get basic coupling configuration from file
-    yac_get_couple_config_xml(
-      "coupling_test7.xml", "coupling.xsd", &couple_config_id);
-
-    // add slave component
-    yac_add_couple_config_component(couple_config_id, "out_comp");
-
-    // grids on slave components
-    yac_add_couple_config_grid(couple_config_id, "cube_N20");
-    yac_add_couple_config_grid(couple_config_id, "mpiom_GR30_lsm");
-
-    // set the collection size for the transients that are already in the
-    // coupling configuration
-    yac_set_couple_config_transient_collection_size(
-      couple_config_id, "default_field_a", 1);
-    yac_set_couple_config_transient_collection_size(
-      couple_config_id, "default_field_b", 1);
-    yac_set_couple_config_transient_collection_size(
-      couple_config_id, "default_field_c", 1);
-
-    // add two additional transients that are not already in the
-    // default configuration
-    yac_add_couple_config_transient(couple_config_id, "additional_field_a", 1);
-    yac_add_couple_config_transient(couple_config_id, "additional_field_b", 1);
-
-    // define a n-nearest-neighbour interpolation stack
-    int nnn_interp_stack_id;
-    yac_get_interp_stack_config(&nnn_interp_stack_id);
-    yac_add_interp_stack_config_nnn(
-      nnn_interp_stack_id, YAC_NNN_DIST, 16, -1.0);
-    yac_add_interp_stack_config_fixed(
-      nnn_interp_stack_id, DUMMY_VALUE);
-
-    // define a second order conservative stack
-    int conserv_interp_stack_id;
-    yac_get_interp_stack_config(&conserv_interp_stack_id);
-    yac_add_interp_stack_config_conservative(
-      conserv_interp_stack_id, 2, 0, 0, YAC_CONSERV_DESTAREA);
-    yac_add_interp_stack_config_fixed(
-      conserv_interp_stack_id, DUMMY_VALUE);    
-
-    // fields that are to be sent to the slave component
-    yac_add_couple_config_transient_couple(
-      couple_config_id,
-      "default_field_b",       // field name
-      "ICON",                  // source component
-      "R2B02",                 // source grid
-      "1",                     // source timestep: every second
-      0,                       // source lag: 0
-      "out_comp",              // target component
-      "cube_N20",              // target grid
-      "1",                     // target timestep: every second
-      0,                       // target lat: 0
-      1,                       // mapping is done on source
-      nnn_interp_stack_id,     // n-nearest-neighbour interpolation stack
-      YAC_REDUCTION_INSTANT,   // coupling period operation: none
-      "1",                     // coupling period: every second
-      0,                       // write weight file: no
-      "weights_default_b.nc"); // weight file name
-    yac_add_couple_config_transient_couple(
-      couple_config_id,
-      "default_field_c",        // field name
-      "ICON",                   // source component
-      "R2B02",                  // source grid
-      "1",                      // source timestep: every second
-      0,                        // source lag: 0
-      "out_comp",               // target component
-      "mpiom_GR30_lsm",         // target grid
-      "10",                     // target timestep: every ten second
-      0,                        // target lat: 0
-      1,                        // mapping is done on source
-      conserv_interp_stack_id,  // 2nd order conservative interpolation stack
-      YAC_REDUCTION_ACCUMULATE, // coupling period operation: accumulate source field
-      "10",                     // coupling period: every second
-      0,                        // write weight file: no
-      "weights_default_c.nc");  // weight file name
-    yac_add_couple_config_transient_couple(
-      couple_config_id,
-      "additional_field_a",       // field name
-      "ICON",                     // source component
-      "R2B02",                    // source grid
-      "1",                        // source timestep: every second
-      0,                          // source lag: 0
-      "out_comp",                 // target component
-      "cube_N20",                 // target grid
-      "10",                       // target timestep: every ten seconds
-      0,                          // target lat: 0
-      1,                          // mapping is done on source
-      nnn_interp_stack_id,        // n-nearest-neighbour interpolation stack
-      YAC_REDUCTION_TIME_AVERAGE, // coupling period operation: average source field
-      "10",                       // coupling period: every second
-      0,                          // write weight file: no
-      "weights_additiona_a.nc");  // weight file name
-    yac_add_couple_config_transient_couple(
-      couple_config_id,
-      "additional_field_b",      // field
-      "ICON",                    // source component
-      "R2B02",                   // source grid
-      "1",                       // source timestep: every second
-      0,                         // source lag: 0
-      "out_comp",                // target component
-      "mpiom_GR30_lsm",          // target grid
-      "1",                       // target timestep: every second
-      0,                         // target lat: 0
-      1,                         // mapping is done on source
-      nnn_interp_stack_id,       // n-nearest-neighbour interpolation stack
-      YAC_REDUCTION_INSTANT,     // coupling period operation: accumulate source field
-      "1",                       // coupling period: every second
-      1,                         // write weight file: yes
-      "weights_additiona_b.nc"); // weight file name
-
-    yac_free_interp_stack_config(conserv_interp_stack_id);
-    yac_free_interp_stack_config(nnn_interp_stack_id);
-  } else {
-    couple_config_id = COUPLE_CONFIG_DUMMY_ID;
-  }
 
   // init YAC
   yac_cinit();
@@ -335,6 +214,83 @@ static void master_component() {
     "additional_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[3]));
 
   yac_cenddef();
+
+  // define a n-nearest-neighbour interpolation stack
+  int nnn_interp_stack_id;
+  yac_get_interp_stack_config(&nnn_interp_stack_id);
+  yac_add_interp_stack_config_nnn(
+    nnn_interp_stack_id, YAC_NNN_DIST, 16, -1.0);
+  yac_add_interp_stack_config_fixed(
+    nnn_interp_stack_id, DUMMY_VALUE);
+
+  // define a second order conservative stack
+  int conserv_interp_stack_id;
+  yac_get_interp_stack_config(&conserv_interp_stack_id);
+  yac_add_interp_stack_config_conservative(
+    conserv_interp_stack_id, 2, 0, 0, YAC_CONSERV_DESTAREA);
+  yac_add_interp_stack_config_fixed(
+    conserv_interp_stack_id, DUMMY_VALUE);
+
+  // fields that are to be sent to the slave component
+  yac_cdef_couple(
+      "ICON",                  // source component
+      "R2B02",                 // source grid
+      "default_field_b",       // field name
+      "out_comp",              // target component
+      "cube_N20",              // target grid
+      "default_field_b",       // field name
+      "1",                     // coupling period: every second
+      YAC_REDUCTION_INSTANT,   // coupling period operation: none
+      nnn_interp_stack_id,     // n-nearest-neighbour interpolation stack
+      0,                       // source lag: 0
+      0,                       // target lag: 0
+      "weights_default_b.nc",  // weight file name
+      1);                      // mapping is done on source
+  yac_cdef_couple(
+      "ICON",                   // source component
+      "R2B02",                  // source grid
+      "default_field_c",        // field name
+      "out_comp",               // target component
+      "mpiom_GR30_lsm",         // target grid
+      "default_field_c",        // field name
+      "10",                     // coupling period: every second
+      YAC_REDUCTION_ACCUMULATE, // coupling period operation: accumulate source field
+      conserv_interp_stack_id,  // 2nd order conservative interpolation stack
+      0,                        // source lag: 0
+      0,                        // target lag: 0
+      "weights_default_c.nc",   // weight file name
+      1);                       // mapping is done on source
+  yac_cdef_couple(
+      "ICON",                     // source component
+      "R2B02",                    // source grid
+      "additional_field_a",       // field name
+      "out_comp",                 // target component
+      "cube_N20",                 // target grid
+      "additional_field_a",       // field name
+      "10",                       // coupling period: every second
+      YAC_REDUCTION_TIME_AVERAGE, // coupling period operation: average source field
+      nnn_interp_stack_id,        // n-nearest-neighbour interpolation stack
+      0,                          // source lag: 0
+      0,                          // target lag: 0
+      "weights_additiona_a.nc",   // weight file name
+      1);                         // mapping is done on source
+  yac_cdef_couple(
+      "ICON",                    // source component
+      "R2B02",                   // source grid
+      "additional_field_b",      // field
+      "out_comp",                // target component
+      "mpiom_GR30_lsm",          // target grid
+      "additional_field_b",      // field
+      "1",                       // coupling period: every second
+      YAC_REDUCTION_INSTANT,     // coupling period operation: accumulate source field
+      nnn_interp_stack_id,       // n-nearest-neighbour interpolation stack
+      0,                         // source lag: 0
+      0,                         // target lag: 0
+      "weights_additiona_b.nc",  // weight file name
+      1);                        // mapping is done on source
+
+    yac_free_interp_stack_config(conserv_interp_stack_id);
+    yac_free_interp_stack_config(nnn_interp_stack_id);
 
   // compute interpolation weights
   int ierror;
