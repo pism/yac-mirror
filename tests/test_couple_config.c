@@ -77,17 +77,15 @@ int main(void) {
     yac_couple_config_xml_new(
       "couple_config_test.xml", "coupling.xsd"));
 
-  check_couple_config(
-    generate_couple_config_from_YAML("couple_config_test.yaml"));
+  struct yac_couple_config * couple_config_yaml =
+    generate_couple_config_from_YAML("couple_config_test.yaml");
 
-  struct yac_couple_config * couple_config_UI =
-    generate_couple_config_via_UI();
   { // check packing and unpacking of the coupling configuration
     void * buffer;
     int buffer_size;
 
     yac_couple_config_pack(
-      couple_config_UI, &buffer_size, &buffer, MPI_COMM_WORLD);
+      couple_config_yaml, &buffer_size, &buffer, MPI_COMM_WORLD);
     struct yac_couple_config * couple_config_unpacked =
       yac_couple_config_unpack(buffer, buffer_size, MPI_COMM_WORLD);
 
@@ -96,13 +94,13 @@ int main(void) {
     free(buffer);
   }
 
-  check_couple_config(yac_couple_config_copy(couple_config_UI));
+  check_couple_config(yac_couple_config_copy(couple_config_yaml));
 
   check_couple_config(
     yac_couple_config_bcast(
-      (rank == 0)?couple_config_UI:NULL, 0, MPI_COMM_WORLD));
+      (rank == 0)?couple_config_yaml:NULL, 0, MPI_COMM_WORLD));
 
-  check_couple_config(couple_config_UI);
+  check_couple_config(couple_config_yaml);
 
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
@@ -546,118 +544,6 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "DUMMY", "grid4", "grid_northward_wind", "50");
 
   yac_yaml_read_coupling(couple_config, config_filename);
-
-  return couple_config;
-}
-
-static struct yac_couple_config * generate_couple_config_via_UI() {
-
-  struct yac_couple_config * couple_config = yac_couple_config_new();
-
-  yac_couple_config_set_timestep_unit(couple_config, C_SECOND);
-  yac_couple_config_set_datetime(
-    couple_config, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
-  yac_couple_config_set_calendar(couple_config, PROLEPTIC_GREGORIAN);
-
-  yac_couple_config_add_grid(couple_config, "grid1", 1);
-  yac_couple_config_add_grid(couple_config, "grid2", 2);
-  yac_couple_config_add_grid(couple_config, "grid3", 3);
-  yac_couple_config_add_grid(couple_config, "grid4", 4);
-
-  yac_couple_config_add_component(couple_config, "ICON-O", 1);
-  yac_couple_config_add_component(couple_config, "ICON-A", 2);
-  yac_couple_config_add_component(couple_config, "DUMMY", 5);
-  yac_couple_config_add_component(couple_config, "DUMMY_2", 3);
-
-  yac_couple_config_add_transient(
-    couple_config, "sea_surface_temperature", 1, 3);
-  yac_couple_config_add_transient(
-    couple_config, "wind_speed", 2, 3);
-  yac_couple_config_add_transient(
-    couple_config, "water_flux_into_sea_water", 3, 4);
-  yac_couple_config_add_transient(
-    couple_config, "grid_eastward_wind", 4, 4);
-  yac_couple_config_add_transient(
-    couple_config, "grid_northward_wind", 5, 5);
-  yac_couple_config_add_transient(
-    couple_config, "dummy_field_1", 6, 1);
-  yac_couple_config_add_transient(
-    couple_config, "dummy_field_2", 7, 1);
-  yac_couple_config_add_transient(
-    couple_config, "dummy_field_3", 8, 1);
-  yac_couple_config_add_transient(
-    couple_config, "dummy_field_4", 9, 1);
-
-  struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_nnn(interp_stack, NNN_AVG, 16, 0.0);
-  yac_interp_stack_config_add_average(interp_stack, AVG, 0);
-  yac_interp_stack_config_add_conservative(interp_stack, 1, 0, 0, CONSERV_DESTAREA);
-  yac_interp_stack_config_add_hcsbb(interp_stack);
-  yac_interp_stack_config_add_user_file(
-    interp_stack, "weights.nc", "grid1", "grid3", -1);
-  yac_interp_stack_config_add_fixed(interp_stack, -1.0);
-
-  yac_couple_config_add_transient_couple(
-    couple_config, 1, 1, 1, "1", 0, 2, 3, "10", 4,
-    1, interp_stack, INSTANT, "10", 1, "weights1.nc");
-
-  yac_interp_stack_config_delete(interp_stack);
-
-  interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_average(interp_stack, AVG, 0);
-  yac_interp_stack_config_add_nnn(interp_stack, NNN_DIST, 2, 0.0);
-  yac_interp_stack_config_add_conservative(interp_stack, 2, 1, 1, CONSERV_FRACAREA);
-
-  yac_couple_config_add_transient_couple(
-    couple_config, 2, 2, 3, "2", 1, 1, 1, "20", 3,
-    1, interp_stack, ACCUMULATE, "20", 0, "weights2.nc");
-
-  yac_interp_stack_config_delete(interp_stack);
-
-  interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_check(
-    interp_stack, "", "");
-  yac_interp_stack_config_add_check(
-    interp_stack, "check_constructor", "");
-  yac_interp_stack_config_add_check(
-    interp_stack, "", "check_do_search");
-  yac_interp_stack_config_add_check(
-    interp_stack, "check_constructor", "check_do_search");
-  yac_interp_stack_config_add_nnn(
-    interp_stack, NNN_RBF, 4, YAC_DEFAULT_RBF_SCALE);
-
-  yac_couple_config_add_transient_couple(
-    couple_config, 3, 1, 1, "3", 2, 2, 3, "30", 2,
-    0, interp_stack, TIME_AVERAGE, "30", 1, "weights3.nc");
-
-  yac_interp_stack_config_delete(interp_stack);
-
-  interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_nnn(interp_stack, NNN_GAUSS, 8, 0.2);
-  yac_interp_stack_config_add_spmap(interp_stack, 0.0, 0.0, SPMAP_DIST);
-
-  yac_couple_config_add_transient_couple(
-    couple_config, 4, 2, 3, "4", 3, 1, 2, "40", 1,
-    0, interp_stack, TIME_MINIMUM, "40", 0, "weights4.nc");
-
-  yac_interp_stack_config_delete(interp_stack);
-
-  interp_stack = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_creep(interp_stack, -1.0);
-  yac_interp_stack_config_add_user_callback(interp_stack, "compute_weights");
-  yac_interp_stack_config_add_fixed(interp_stack, -1.0);
-
-  yac_couple_config_add_transient_couple(
-    couple_config, 5, 1, 2, "5", 4, 2, 3, "50", 0,
-    1, interp_stack, TIME_MAXIMUM, "50", 1, "weights5.nc");
-
-  yac_couple_config_add_transient_couple(
-    couple_config, 5,
-    1, 2, "5", 4, // same source
-    3, 4, "50", 0, // different target
-    1, interp_stack, TIME_MAXIMUM, "50", 1, "weights6.nc");
-
-  yac_interp_stack_config_delete(interp_stack);
 
   return couple_config;
 }
