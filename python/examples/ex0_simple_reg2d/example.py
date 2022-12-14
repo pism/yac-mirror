@@ -91,7 +91,7 @@ del nnn
 yac.search()
 
 print(f"The role of field is {field.role}")
-print(f"The timesteps are coupling: {field.coupling_timestep} - model: {field.model_timestep}")
+print(f"The timesteps: {field.timestep}")
 
 if rank == 0:
     xv, yv = np.meshgrid(x, y, indexing="xy")

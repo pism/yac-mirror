@@ -485,10 +485,6 @@ static void get_transient_configuration(
       size_t collection_size =
         yac_couple_config_get_transient_collection_size(
           couple_config, couple_idx, transient_couple_idx);
-      if (src_field != NULL)
-        yac_set_coupling_field_collection_size(src_field, collection_size);
-      if (tgt_field != NULL)
-        yac_set_coupling_field_collection_size(tgt_field, collection_size);
 
       transient_configs[i].name = transient_name;
       transient_configs[i].comp_grid_pair.config[src_comp_idx] = src_config;
@@ -1218,7 +1214,8 @@ struct coupling_field * yac_instance_add_field(
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
-      field_name, component, grid, interp_fields, num_interp_fields);
+      field_name, component, grid, interp_fields, num_interp_fields,
+        collection_size, timestep);
 
   instance->cpl_fields =
     xrealloc(

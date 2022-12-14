@@ -48,6 +48,8 @@ from enum import Enum
 cimport numpy as np
 import numpy as np
 
+from libc.stdlib cimport malloc, free
+
 cdef import from "<mpi.h>" nogil:
   ctypedef struct _mpi_comm_t
   ctypedef _mpi_comm_t* MPI_Comm
@@ -110,6 +112,17 @@ cdef extern from "yac_interface.h":
   void yac_cdef_timestep_unit_instance ( int yac_instance_id,
                                          int timestep_unit )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
+  int yac_csetup_get_nbr_comps_instance ( int yac_instance_id )
+  int yac_csetup_get_nbr_grids_instance ( int yac_instance_id )
+  int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char * comp_name,
+                                     const char* grid_name)
+  void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
+                                      const char ** comp_names )
+  void yac_csetup_get_grid_names_instance ( int yac_instance_id, int nbr_grids,
+                                      const char ** grid_names )
+  void yac_csetup_get_field_names_instance ( int yac_instance_id, const char* comp_name,
+                                       const char* grid_name,
+                                       int nbr_fields, const char ** field_names )
   char * yac_cget_start_datetime_instance ( int yac_instance_id )
   char * yac_cget_end_datetime_instance ( int yac_instance_id )
   char * yac_cget_version ()
@@ -170,12 +183,10 @@ cdef extern from "yac_interface.h":
                    int *ierror )
   void yac_cget_field_name_from_id ( int field_id, char *field_name )
   void yac_cget_role_of_field_by_id ( int field_id, int *role )
-  void yac_cget_coupling_timestep_id ( const int field_id, char *timestep_string )
-  void yac_cget_model_timestep_id ( int field_id, char *timestep_string )
+  void yac_cget_timestep_from_field_id ( int field_id, char* timestep )
   size_t yac_get_grid_size ( int location, int grid_id )
   size_t yac_get_points_size ( int points_id  )
-  void yac_cget_collection_size_id ( const int field_id,
-                                   int * collection_size )
+  int yac_cget_collection_size_from_field_id ( const int field_id )
   void yac_get_interp_stack_config(int * interp_stack_config_id)
   void yac_add_interp_stack_config_average(
   int interp_stack_config_id, int reduction_type, int partial_coverage)
@@ -291,6 +302,13 @@ class YAC:
         yac_cinit_instance(&instance_id)
         self.instance_id = instance_id
 
+    def __del__(self):
+        """
+        @see yac_cfinalize_instance
+        """
+        yac_cfinalize_instance(self.instance_id)
+
+
     def def_comp(self, comp_name : str):
         """
         see @ref yac_cdef_comp_instance
@@ -367,18 +385,50 @@ class YAC:
 
     def search(self):
         """
-        @see yac_csearch_instance (`datetime.datetime`, read-only).
+        @see yac_csearch_instance
         """
         cdef int ierror
         yac_csearch_instance(self.instance_id, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_csearch returned error number " + ierror)
 
-    def __del__(self):
+    @property
+    def component_names(self):
         """
-        @see yac_cfinalize_instance
+        @see yac_cget_comp_names
         """
-        yac_cfinalize_instance(self.instance_id)
+        cdef int nbr_components = yac_csetup_get_nbr_comps_instance(self.instance_id)
+        cdef char **ret = <char **>malloc(nbr_components * sizeof(char *))
+        yac_csetup_get_comp_names_instance(self.instance_id, nbr_components, ret)
+        comp_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_components) ]
+        free(ret);
+        return comp_list
+
+    @property
+    def grid_names(self):
+        """
+        @see yac_cget_grid_names
+        """
+        cdef int nbr_grids = yac_csetup_get_nbr_grids_instance(self.instance_id)
+        cdef char **ret = <char **>malloc(nbr_grids * sizeof(char *))
+        yac_csetup_get_grid_names_instance(self.instance_id, nbr_grids, ret)
+        grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
+        free(ret);
+        return grid_list
+
+    def get_field_names(self, comp_name : str, grid_name : str):
+        """
+        @see yac_cget_field_names
+        """
+        cdef int nbr_fields = yac_csetup_get_nbr_fields_instance(self.instance_id,
+                                                                 comp_name.encode(),
+                                                                 grid_name.encode())
+        cdef char **ret = <char **>malloc(nbr_fields * sizeof(char *))
+        yac_csetup_get_field_names_instance(self.instance_id, comp_name.encode(),
+                                            grid_name.encode(), nbr_fields, ret)
+        field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
+        free(ret);
+        return field_list
 
 class Component:
     """
@@ -596,31 +646,20 @@ class Field:
         return Role(role)
 
     @property
-    def coupling_timestep(self):
+    def timestep(self):
         """
-        see @ref yac_cget_coupling_timestep_id
-        """
-        cdef char[32] buf
-        yac_cget_coupling_timestep_id ( self.field_id, &buf[0] )
-        return bytes.decode(buf)
-
-    @property
-    def model_timestep(self):
-        """
-        see @ref yac_cget_model_timestep_id
+        see @ref yac_cget_timestep_from_field_id
         """
         cdef char[32] buf
-        yac_cget_model_timestep_id ( self.field_id, &buf[0] )
+        yac_cget_timestep_from_field_id ( self.field_id, &buf[0] )
         return bytes.decode(buf)
 
     @property
     def collection_size(self):
         """
-        see @ref yac_cget_collection_size_id
+        see @ref yac_cget_collection_size_from_field_id
         """
-        cdef int collection_size
-        yac_cget_collection_size_id(self.field_id, &collection_size)
-        return collection_size
+        return yac_cget_collection_size_from_field_id(self.field_id)
 
     @property
     def size(self):

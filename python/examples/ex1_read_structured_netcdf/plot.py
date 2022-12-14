@@ -76,6 +76,12 @@ field = Field.create("example_field", comp, points, 1, "1")
 
 yac.enddef()
 
+print("Components:", yac.component_names)
+print("Grids:", yac.grid_names)
+for comp in yac.component_names:
+    for grid in yac.grid_names:
+        print(f"Fields in {comp}/{grid}: {yac.get_field_names(comp, grid)}")
+
 nnn = InterpolationStack()
 nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
 
@@ -95,6 +101,6 @@ while True:
         plt.savefig(f"plot_{time}.png")
     except:
         pass
-    time += field.model_timestep
+    time += field.timestep
     if info > 2:
         break

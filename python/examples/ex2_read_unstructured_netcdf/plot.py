@@ -83,7 +83,7 @@ x = []
 while True:
     d, info = field.get()
     data.append(d[0])
-    time += field.model_timestep
+    time += field.timestep
     x.append(time)
     if info > 2:
         break

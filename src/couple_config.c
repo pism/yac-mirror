@@ -466,6 +466,13 @@ size_t yac_couple_config_get_num_components(
   return couple_config->num_components;
 }
 
+
+size_t yac_couple_config_get_num_grids(
+  struct yac_couple_config * couple_config) {
+
+  return couple_config->num_grids;
+}
+
 static void check_component_idx(
   struct yac_couple_config * couple_config, size_t component_idx,
   char const * routine_name, int line) {
@@ -473,6 +480,13 @@ static void check_component_idx(
   YAC_ASSERT_F(
     (component_idx >= 0) && (component_idx < couple_config->num_components),
     "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
+}
+
+size_t yac_couple_config_get_num_component_transients(
+  struct yac_couple_config * couple_config, size_t component_idx) {
+  check_component_idx(couple_config, component_idx,
+    "yac_couple_config_get_num_component_transients", __LINE__);
+  return couple_config->components[component_idx].num_component_transients;
 }
 
 size_t yac_couple_config_get_component_idx(
@@ -490,6 +504,40 @@ size_t yac_couple_config_get_component_idx(
     "component name not in list of components")
 
   return component_idx;
+}
+
+size_t yac_couple_config_get_grid_idx(
+  struct yac_couple_config * couple_config, char const * grid_name) {
+
+  for (size_t i = 0; (i < couple_config->num_grids); ++i)
+    if (!strcmp(couple_config->components[i].name, grid_name))
+      return i;
+
+  YAC_ASSERT(false,
+    "ERROR(yac_couple_config_get_component_idx): "
+    "component name not in list of components")
+
+  return INT_MAX;
+}
+
+size_t yac_couple_config_get_component_transient_idx(
+  struct yac_couple_config * couple_config, size_t component_idx,
+    size_t grid_idx, char const * field_name) {
+  check_component_idx(
+    couple_config, component_idx,
+    "yac_couple_config_get_component_name", __LINE__);
+
+    struct yac_couple_config_component * component =
+      couple_config->components + component_idx;
+    size_t nbr_comptrans = component->num_component_transients;
+    for(size_t i=0; i<nbr_comptrans;++i)
+      if(component->component_transients[i].grid_idx == grid_idx &&
+        strcmp(field_name,
+          couple_config->transients[component->component_transients[i].transient_idx].name)
+        == 0)
+        return i;
+    YAC_ASSERT(false, "compoennt_transient not found.");
+    return INT_MAX;
 }
 
 char const * yac_couple_config_get_component_name(
@@ -547,6 +595,19 @@ char const * yac_couple_config_get_component_transient_transient_name(
         component_transients[component_transient_idx].transient_idx].name;
 }
 
+char const * yac_couple_config_get_component_transient_timestep(
+  struct yac_couple_config * couple_config, size_t component_idx,
+    size_t component_transient_idx) {
+  check_component_transient_idx(
+    couple_config, component_idx, component_transient_idx,
+      "yac_couple_config_component_transient_set_timestep", __LINE__);
+
+  struct yac_couple_config_component_transient * component_transient =
+    couple_config->components[component_idx].component_transients +
+    component_transient_idx;
+  return component_transient->timestep;
+}
+
 void yac_couple_config_component_transient_set_timestep(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t component_transient_idx, char const * timestep) {
@@ -567,6 +628,32 @@ void yac_couple_config_component_transient_set_timestep(
     "ERROR(yac_couple_config_component_transient_set_timestep): "
     "timestep has already been set to a different value (\"%s\" vs. \"%s\")",
     component_transient->timestep, timestep);
+}
+
+int yac_couple_config_get_component_transient_role(
+  struct yac_couple_config * couple_config, size_t component_idx,
+    size_t component_transient_idx) {
+  size_t nbr_couples = couple_config->num_couples;
+  for(size_t couple_idx = 0; couple_idx<nbr_couples; ++couple_idx){
+    struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
+    if(couple->component_indices[0] != component_idx &&
+       couple->component_indices[1] != component_idx)
+      continue;
+    size_t nbr_trans_couples = couple->num_transient_couples;
+    for(size_t trans_couple_idx = 0; trans_couple_idx < nbr_trans_couples;
+        ++trans_couple_idx){
+      struct yac_couple_config_transient_couple * transcouple =
+        couple->transient_couples + trans_couple_idx;
+      if(transcouple->source.component_idx == component_idx &&
+        transcouple->source.component_transient_idx == component_transient_idx)
+        return YAC_EXCHANGE_TYPE_SOURCE;
+      if(transcouple->target.component_idx == component_idx &&
+        transcouple->target.component_transient_idx == component_transient_idx)
+        return YAC_EXCHANGE_TYPE_TARGET;
+    }
+  }
+  YAC_ASSERT(false, "Component_transient not found.");
+  return INT_MAX;
 }
 
 static void check_transient_couple_idx(
@@ -850,6 +937,17 @@ char const * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config) {
 
   return couple_config->end_datetime;
+}
+
+char const * yac_couple_config_get_grid_name(
+  struct yac_couple_config * couple_config, size_t grid_idx) {
+
+  YAC_ASSERT_F(
+    grid_idx < couple_config->num_grids,
+      "ERROR(yac_couple_config_get_grid_name): "
+      "Invalid grid idx %zu", grid_idx);
+
+  return couple_config->grids[grid_idx].name;
 }
 
 int yac_couple_config_enforce_write_weight_file(

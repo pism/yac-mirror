@@ -1128,153 +1128,177 @@ void yac_cget_nbr_fields_instance ( int yac_instance_id, int *nbr_fields );
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routine to get the list of field IDs for defined fields of the
- *  default YAC instance
 
-     @param[in] nbr_fields number of fields defined on the calling process
-     @param[in] field_ids  list of delivered field IDs
+/** query routine for number of components defined of the default YAC
+ *  instance
+
+     @return   number of components
 
 */
+int yac_csetup_get_nbr_comps ( );
 
-void yac_cget_field_ids ( int nbr_fields, int *field_ids );
+/** query routine for number of components
 
-/** query routine to get the list of field IDs for defined fields
+    @param[in] yac_instance_id   id of the YAC instance
+    @return                      number of components
+*/
+int yac_csetup_get_nbr_comps_instance ( int yac_instance_id );
+
+/** query routine for number of grids defined in the given component of the default YAC
+ *  instance
+
+     @return                  number of fields defined on the calling process
+
+*/
+int yac_csetup_get_nbr_grids ( );
+
+/** query routine for number of grids in the given component
+
+    @param[in] yac_instance_id   id of the YAC instance
+    @return                      number of fields defined on the calling process
+*/
+int yac_csetup_get_nbr_grids_instance ( int yac_instance_id );
+
+/** query routine for number of coupling fields defined in the given component
+    and grids of the default YAC instance
+
+     @param[in] comp_name     name of the component
+     @return                  number of fields defined on the calling process
+
+*/
+int yac_csetup_get_nbr_fields ( const char* comp_name, const char* grid_name );
+
+/** query routine for number of coupling fields defined in the given component
+    and grids
+
+    @param[in] yac_instance_id   id of the YAC instance
+    @param[in] comp_name         name of the component
+    @return                      number of fields defined on the calling process
+
+*/
+int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name);
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get the list of component names for defined the
+ *  default YAC instance.
+
+     @param[in]  nbr_comps     number of components
+     @param[out] comp_names    list of component names
+*/
+void yac_csetup_get_comp_names ( int nbr_comps, const char ** comp_names );
+
+/** query routine to get the list of component names for defined
 
      @param[in] yac_instance_id id of the YAC instance
-     @param[in] nbr_fields number of fields defined on the calling process
-     @param[in] field_ids  list of delivered field IDs
+     @param[in]  nbr_comps     number of components
+     @param[out] comp_names  list of component names
 
 */
+void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
+                                    const char ** comp_names );
 
-void yac_cget_field_ids_instance ( int yac_instance_id,
-                                   int nbr_fields,
-                                   int * field_ids );
+/** query routine to get the list of grid names defined on the given component
+    the default YAC instance.
+
+     @param[in]  nbr_grids     number of grids
+     @param[out] grid_names    list of grid names
+
+*/
+void yac_csetup_get_grid_names ( int nbr_grids, const char ** grid_names );
+
+/** query routine to get the list of grid names on the given component
+
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  nbr_grids     number of grids
+     @param[out] grid_names      list of grid names
+
+*/
+void yac_csetup_get_grid_names_instance ( int yac_instance_id,
+                                    int nbr_grids, const char ** grid_names );
+
+/** query routine to get the list of field names defined on the given component
+    and grid for the default YAC instance.
+
+     @param[in]  comp_name     component name
+     @param[in]  grid_name     grid name
+     @param[in]  nbr_fields    number of fields
+     @param[out] field_names   list of field names
+
+*/
+void yac_csetup_get_field_names ( const char* comp_name, const char* grid_name,
+                            int nbr_fields, const char ** field_names );
+
+/** query routine to get the list of field names on the given component and grid
+
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  grid_name       grid name
+     @param[in]  comp_name       component name
+     @param[in]  nbr_fields      number of fields
+     @param[out] grid_names      list of grid names
+
+*/
+void yac_csetup_get_field_names_instance ( int yac_instance_id,
+  const char * comp_name, const char* grid_name, int nbr_fields,
+  const char ** field_names );
 
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get the field ID for a given name of the default YAC
- *  instance
+/** query routine to get the component name for a given ID
 
-     @param[in] field_name field name that has been given to yac_cdef_field
-     @param[in] field_id   ID as it has been provided by yac_cdef_field
-     @remark in case a field is define multiple times on the local processes
-             (for different grids) use
-             \ref yac_cget_field_id_from_field_and_grid_name
-             to get the field ID
+     @param[in] field_id       ID as provided by yac_cdef_field
+     @param[out] comp_name     component name of the fields component.
+                               (array of length YAC_MAX_CHARLEN)
 
 */
 
-void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
+void yac_cget_component_name_from_field_id ( int field_id, char* comp_name );
 
-/** query routine to get the field ID for a given name of the default YAC
- *  instance
+/** query routine to get the grid name for a given ID
 
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name that has been given to yac_cdef_field
-     @param[in] field_id        ID as it has been provided by yac_cdef_field
-     @remark in case a field is define multiple times on the local processes
-             (for different grids) use
-             \ref yac_cget_field_id_from_field_and_grid_name_instance
-             to get the field ID
+     @param[in] field_id       ID as provided by yac_cdef_field
+     @param[out] grid_name     grid name of the fields grid.
+                               (array of length YAC_MAX_CHARLEN)
 
 */
 
-void yac_cget_field_id_from_name_instance ( int yac_instance_id,
-                                            const char *field_name,
-                                            int *field_id );
+void yac_cget_grid_name_from_field_id ( int field_id, char* grid_name );
 
-/* ---------------------------------------------------------------------- */
+/** query routine to get the field name for a given ID
 
-/** query routine to get the field name for a given ID of the default YAC
- *  instance
-
-     @param[in] field_name field name that has been given to yac_cdef_field
-     @param[in] grid_name  grid name for which the field has been defined
-     @param[in] field_id   ID as it has been provided by yac_cdef_field
+     @param[in] field_id       ID as provided by yac_cdef_field
+     @param[out] field_name    field name that has been given to yac_cdef_field.
+                               (array of length YAC_MAX_CHARLEN)
 
 */
 
-void yac_cget_field_id_from_field_and_grid_name(
-  const char *field_name, const char *grid_name, int *field_id);
+void yac_cget_field_name_from_field_id ( int field_id, char* field_name );
 
-/** query routine to get the field name for a given ID of the default YAC
- *  instance
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name that has been given to yac_cdef_field
-     @param[in] grid_name       grid name for which the field has been defined
-     @param[in] field_id        ID as it has been provided by yac_cdef_field
-
-*/
-
-void yac_cget_field_id_from_field_and_grid_name_instance(
-  int yac_instance_id, const char *field_name, const char *grid_name,
-  int *field_id );
-
-/* ---------------------------------------------------------------------- */
-
-/** query routine to get the field name for a given ID of the default YAC
- *  instance
+/** query routine to get the timestep of a field for a given ID
 
      @param[in] field_id   ID as provided by yac_cdef_field
-     @param[in] field_name field name that has been given to yac_cdef_field
+     @return timestep      timestep that has been given to yac_cdef_field
+                           iso8601 string.
+                           (array of length YAC_MAX_CHARLEN)
 
 */
 
-void yac_cget_field_name_from_id ( int field_id, char *field_name );
+void yac_cget_timestep_from_field_id ( int field_id, char* timestep );
 
-/* ---------------------------------------------------------------------- */
+/** query routine to get the collection_size of a field for a given ID
 
-/** query routine to get the requested send/recv operation for a given field
- *  name of the default YAC instance
-
-     @param[in] field_name field name as provided by yac_cdef_field
-     @param[in] role       exchange type of the field\n
-                           (\ref YAC_EXCHANGE_TYPE_NONE,
-                            \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                            \ref YAC_EXCHANGE_TYPE_TARGET)
-     @remark the role is set by the call to \ref yac_csearch or
-             \ref yac_csearch_instance
-     @remark in case a field is define multiple times on the local processes
-             (for different grids) use
-             \ref yac_cget_role_of_field_by_field_and_grid_name
-             to get the role
+     @param[in] field_id   ID as provided by yac_cdef_field
+     @return collection_size
 
 */
 
-void yac_cget_role_of_field_by_name ( char const * field_name, int *role );
+int yac_cget_collection_size_from_field_id ( int field_id );
 
-/** query routine to get the requested send/recv operation for a given field
-  * name
+/** query routine to get the role of a field for a given ID
 
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name as provided by yac_cdef_field
-     @param[in] role            exchange type of the field\n
-                                (\ref YAC_EXCHANGE_TYPE_NONE,
-                                 \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                 \ref YAC_EXCHANGE_TYPE_TARGET)
-
-     @remark the role is set by the call to \ref yac_csearch or
-             \ref yac_csearch_instance
-     @remark in case a field is define multiple times on the local processes
-             (for different grids) use
-             \ref yac_cget_role_of_field_by_field_and_grid_name_instance
-             to get the role
-
-*/
-
-void yac_cget_role_of_field_by_name_instance ( int yac_instance_id,
-                                               char const * field_name,
-                                               int *role );
-
-/* ---------------------------------------------------------------------- */
-
-/** query routine to get the requested send/recv operation for a given field ID
- *  of the default YAC instance
-
-     @param[in] field_name field name as provided by yac_cdef_field
-     @param[in] grid_name  grid name for which the field has been defined
-     @param[in] role       exchange type of the field\n
+     @param[in] field_id   ID as provided by yac_cdef_field
+     @return role          exchange type of the field\n
                            (\ref YAC_EXCHANGE_TYPE_NONE,
                             \ref YAC_EXCHANGE_TYPE_SOURCE, or
                             \ref YAC_EXCHANGE_TYPE_TARGET)
@@ -1283,151 +1307,96 @@ void yac_cget_role_of_field_by_name_instance ( int yac_instance_id,
 
 */
 
-void yac_cget_role_of_field_by_field_and_grid_name (
-  char const * field_name, char const * grid_name, int *role );
-
-/** query routine to get the requested send/recv operation for a given field ID
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name as provided by yac_cdef_field
-     @param[in] grid_name       grid name for which the field has been defined
-     @param[in] role            exchange type of the field\n
-                                (\ref YAC_EXCHANGE_TYPE_NONE,
-                                 \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                 \ref YAC_EXCHANGE_TYPE_TARGET)
-     @remark the role is set by the call to \ref yac_csearch or
-             \ref yac_csearch_instance
-
-*/
-
-void yac_cget_role_of_field_by_field_and_grid_name_instance (
-  int yac_instance_id, char const * field_name, char const * grid_name,
-  int *role );
+int yac_cget_role_from_field_id ( int field_id );
 
 /* ---------------------------------------------------------------------- */
 
-/** query routine to get the requested send/recv operation for a given field ID
+/** query routine to get the timestep of a field
 
-     @param[in] field_id ID as provided by yac_cdef_field
-     @param[in] role     exchange type of the field\n
-                         (\ref YAC_EXCHANGE_TYPE_NONE,
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @param[out] timestep timestep that has been given to yac_cdef_field iso8601 string
+                         (array of length YAC_MAX_CHARLEN)
+
+*/
+
+void yac_csetup_get_field_timestep ( const char* comp_name, const char* grid_name,
+  const char* field_name, char* timestep );
+
+/** query routine to get the timestep of a field
+
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @param[out] timestep timestep that has been given to yac_cdef_field iso8601 string
+                         (array of length YAC_MAX_CHARLEN)
+
+*/
+
+void yac_csetup_get_field_timestep_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name, char* timestep );
+
+/** query routine to get the collection_size of a field for a given ID
+
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return collection_size
+
+*/
+
+int yac_csetup_get_field_collection_size ( const char* comp_name, const char* grid_name,
+  const char* field_name );
+
+/** query routine to get the collection_size of a field for a given ID
+
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return collection_size
+
+*/
+
+int yac_csetup_get_field_collection_size_instance ( int yac_instance_id,
+  const char* comp_name, const char* grid_name, const char* field_name );
+
+/** query routine to get the role of a field for a given ID
+
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return role          exchange type of the field\n
+                          (\ref YAC_EXCHANGE_TYPE_NONE,
                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
                           \ref YAC_EXCHANGE_TYPE_TARGET)
+    @remark the role is set by the call to \ref yac_csearch or
+                          \ref yac_csearch_instance
 
 */
 
-void yac_cget_role_of_field_by_id ( int field_id, int *role );
+int yac_csetup_get_field_role ( const char* comp_name, const char* grid_name,
+  const char* field_name );
 
-/* ---------------------------------------------------------------------- */
+/** query routine to get the role of a field for a given ID
 
-/** query routine to get coupling interval for a given field name of the default
- *  YAC instance
-
-     @param[in] field_name      field name as set in yac_cdef_field
-     @param[in] timestep_string coupling time step as iso8601 string
-
-*/
-
-void yac_cget_coupling_timestep_name ( const char * field_name,
-                                       char *timestep_string );
-
-/** query routine to get coupling interval for a given field name
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name as set in yac_cdef_field
-     @param[in] timestep_string coupling time step as iso8601 string
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return role          exchange type of the field\n
+                          (\ref YAC_EXCHANGE_TYPE_NONE,
+                          \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                          \ref YAC_EXCHANGE_TYPE_TARGET)
+    @remark the role is set by the call to \ref yac_csearch or
+                          \ref yac_csearch_instance
 
 */
 
-void yac_cget_coupling_timestep_name_instance ( int yac_instance_id,
-                                                const char * field_name,
-                                                char *timestep_string );
-
-/* ---------------------------------------------------------------------- */
-
-/** query routine to get coupling interval for a given field id
-
-     @param[in] field_id        field ID (as representative for a field name)
-     @param[in] timestep_string coupling time step as iso8601 string
-
-*/
-
-void yac_cget_coupling_timestep_id ( const int field_id,
-                                     char *timestep_string );
-
-/* ---------------------------------------------------------------------- */
-
-/** query routine to get collection size for a given field name of the default
- *  YAC instance
-
-     @param[in] field_name      field name as set in yac_cdef_field
-     @param[in] collection_size collection size
-
-*/
-
-void yac_cget_collection_size_name ( const char * field_name,
-                                     int * collection_size );
-
-/** query routine to get collection size for a given field name
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name as set in yac_cdef_field
-     @param[in] collection_size collection size
-
-*/
-
-void yac_cget_collection_size_name_instance ( int yac_instance_id,
-                                              const char * field_name,
-                                              int * collection_size );
-
-/* ---------------------------------------------------------------------- */
-
-/** query routine to get collection size for a given field id
-
-     @param[in] field_id        field ID (as representative for a field name)
-     @param[in] collection_size collection size
-
-*/
-
-void yac_cget_collection_size_id ( const int field_id,
-                                   int * collection_size );
-
-/* -------------------------------------------------------------------------------- */
-
-/** query routine to get model time step for a given field name of the default
- *  YAC instance
-
-     @param[in] field_name      field name as set in yac_cdef_field
-     @param[in] timestep_string model time step as iso8601 string
-
-*/
-
-void yac_cget_model_timestep_name ( const char * field_name,
-                                    char *timestep_string );
-
-/** query routine to get model time step for a given field name
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] field_name      field name as set in yac_cdef_field
-     @param[in] timestep_string model time step as iso8601 string
-
-*/
-
-void yac_cget_model_timestep_name_instance ( int yac_instance_id,
-                                             const char * field_name,
-                                             char *timestep_string );
-
-/* -------------------------------------------------------------------------------- */
-
-/** query routine to get model time step for a given field id
-
-     @param[in] field_id           - field ID (as representative for a field name)
-     @param[in] timestep_string    - model time step as iso8601 string
-
-*/
-
-void yac_cget_model_timestep_id ( int field_id,
-                                  char *timestep_string );
+int yac_csetup_get_field_role_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name );
 
 /* --------------------------------------------------------------------------------
            auxiliary routines
@@ -1474,83 +1443,6 @@ size_t yac_get_grid_size ( int location, int grid_id );
 size_t yac_get_points_size ( int points_id  );
 
 /* -------------------------------------------------------------------------------- */
-
-/** gets the number of active transients for a component
-
-     @param[in] comp_id component id
-     @return    number of active transients
-
-*/
-int yac_get_transients_count(int comp_id);
-
-/** gets ids for all active transients
-
-     @param[in]  comp_id       component id
-     @param[out] transient_ids transient ids
-     @remark the user has to provide the array for the transient ids
-
-*/
-void yac_get_transient_ids(int comp_id, int * transient_ids);
-
-/** determines whether a transient is source
-
-     @param[in] transient_id transient id
-     @return != 0 if the component of the transient is the source
-             for this transient
-     @remark a transient can be both, source and target, for a component
-
-*/
-int yac_is_transient_source(int transient_id);
-
-/** determines whether a transient is target
-
-     @param[in] transient_id transient id
-     @return != 0 if the component of the transient is the target
-             for this transient
-     @remark a transient can be both, source and target, for a component
-
-*/
-int yac_is_transient_target(int transient_id);
-
-/** gets the collection size of a transient
-
-     @param[in] transient_id transient id
-     @return collection size
-
-*/
-int yac_get_transient_collection_size(int transient_id);
-
-/** gets the coupling period of a transient
-
-     @param[in] transient_id transient id
-     @return coupling period
-
-*/
-char const * yac_get_transient_coupling_period(int transient_id);
-
-/** gets the name of source grid used
-
-     @param[in] transient_id transient id
-     @return name of the source grid
-
-*/
-char const * yac_get_transient_source_grid_name(int transient_id);
-
-/** gets the name of target grid used
-
-     @param[in] transient_id transient id
-     @return name of the target grid
-
-*/
-char const * yac_get_transient_target_grid_name(int transient_id);
-
-/** gets the name of a transient
-
-     @param[in] transient_id transient id
-     @return name of the transient
-
-*/
-char const * yac_get_transient_name(int transient_id);
 
 /** gets an empty stack trace
      @param[out] interp_stack_config_id interpolation stack

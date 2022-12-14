@@ -1955,110 +1955,239 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cget_field_id_from_field_and_grid_name_instance(
-  int yac_instance_id, const char * field_name, const char * grid_name,
-  int *field_id) {
-
-  struct coupling_field ** fields;
-  size_t num_fields;
-  yac_instance_get_fields(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    &fields, &num_fields);
-
-  int field_id_ = -1;
-
-  for ( size_t i = 0; i < num_fields; ++i ) {
-    if (!strcmp(yac_get_coupling_field_name(fields[i]),field_name) &&
-        !strcmp(
-          grid_name,
-          yac_basic_grid_get_name(
-            yac_coupling_field_get_basic_grid(fields[i])))) {
-      YAC_ASSERT_F(
-        field_id_ == -1,
-        "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
-        "field \"%s\" define more than once for grid \"%s\"",
-        field_name, grid_name);
-      int temp_field_id = yac_lookup_pointer(fields[i]);
-      YAC_ASSERT(
-        temp_field_id != INT_MAX,
-        "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
-        "invalid field id")
-      field_id_ = (int)temp_field_id;
-    }
-  }
-
-  YAC_ASSERT_F(
-    field_id_ != -1,
-    "ERROR(yac_cget_field_id_from_field_and_grid_name_instance): "
-    "no field define with name \"%s\" on grid \"%s\"", field_name, grid_name)
-  *field_id = field_id_;
+int yac_csetup_get_nbr_comps_instance ( int yac_instance_id ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  return yac_couple_config_get_num_components(couple_config);
 }
 
-void yac_cget_field_id_from_field_and_grid_name(
-  const char * field_name, const char * grid_name, int *field_id) {
+int yac_csetup_get_nbr_comps ( ){
+  check_default_instance_id("yac_csetup_get_nbr_comps");
+  return yac_csetup_get_nbr_comps_instance(default_instance_id);
+}
 
-  check_default_instance_id("yac_cget_field_id_from_field_and_grid_name");
-  yac_cget_field_id_from_field_and_grid_name_instance(
-    default_instance_id, field_name, grid_name, field_id);
+int yac_csetup_get_nbr_grids_instance ( int yac_instance_id ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  return yac_couple_config_get_num_grids(couple_config);
+}
+
+int yac_csetup_get_nbr_grids ( ){
+  check_default_instance_id("yac_csetup_get_nbr_grids");
+  return yac_csetup_get_nbr_grids_instance( default_instance_id );
+}
+
+int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+  int c = 0;
+  size_t nbr_comp_trans =
+    yac_couple_config_get_num_component_transients(couple_config, comp_idx);
+  for(size_t i=0; i<nbr_comp_trans; ++i)
+    if(strcmp(grid_name,
+        yac_couple_config_get_component_transient_grid_name(couple_config, comp_idx, i)) == 0)
+      c++;
+  return c;
+}
+
+int yac_csetup_get_nbr_fields ( const char* comp_name, const char* grid_name ) {
+  check_default_instance_id("yac_csetup_get_nbr_fields");
+  return yac_csetup_get_nbr_fields_instance(default_instance_id, comp_name, grid_name);
+}
+
+void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
+  const char ** comp_names ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  for(size_t i=0;i<nbr_comps;++i) {
+    comp_names[i] = yac_couple_config_get_component_name(couple_config, i);
+  }
+}
+
+void yac_csetup_get_comp_names ( int nbr_comps, const char ** comp_names ) {
+  check_default_instance_id("yac_cget_comp_names");
+  yac_csetup_get_comp_names_instance (default_instance_id, nbr_comps,
+    comp_names );
+}
+
+void yac_csetup_get_grid_names_instance ( int yac_instance_id,
+                                    int nbr_grids, const char ** grid_names ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  for(size_t i=0; i<nbr_grids; ++i){
+    grid_names[i] = yac_couple_config_get_grid_name(couple_config, i);
+  }
+}
+
+void yac_csetup_get_grid_names ( int nbr_grids, const char ** grid_names ) {
+  check_default_instance_id("yac_cget_grid_names");
+  yac_csetup_get_grid_names_instance(default_instance_id, nbr_grids, grid_names);
+}
+
+
+void yac_csetup_get_field_names_instance ( int yac_instance_id,
+  const char * comp_name, const char* grid_name,
+  int nbr_fields, const char ** field_names ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+
+  int c = 0;
+  size_t nbr_comp_trans =
+    yac_couple_config_get_num_component_transients(couple_config, comp_idx);
+
+  for(size_t i=0; i<nbr_comp_trans; ++i)
+    if(strcmp(grid_name,
+        yac_couple_config_get_component_transient_grid_name(couple_config, comp_idx, i)) == 0)
+      {
+        field_names[i] = yac_couple_config_get_component_transient_transient_name(
+          couple_config, comp_idx, i);
+        c++;
+      }
+}
+
+void yac_csetup_get_field_names ( const char* comp_name, const char* grid_name,
+  int nbr_fields, const char ** field_names ) {
+  check_default_instance_id("yac_cget_field_names");
+  yac_csetup_get_field_names_instance ( default_instance_id,
+    comp_name, grid_name, nbr_fields, field_names );
+}
+
+void yac_cget_component_name_from_field_id ( int field_id, char* comp_name ) {
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  struct component * component = yac_get_coupling_field_component(field);
+  strcpy(comp_name, yac_component_get_name(component));
+}
+
+void yac_cget_grid_name_from_field_id ( int field_id, char* grid_name ) {
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
+  strcpy(grid_name, yac_basic_grid_get_name(grid));
+}
+
+void yac_cget_field_name_from_field_id ( int field_id, char* field_name ) {
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  strcpy(field_name, yac_get_coupling_field_name(field));
+}
+
+void yac_cget_timestep_from_field_id ( int field_id, char* timestep ){
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  strcpy(timestep, yac_get_coupling_field_timestep(field));
+}
+
+int yac_cget_collection_size_from_field_id ( int field_id ) {
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  return yac_get_coupling_field_collection_size(field);
+}
+
+int yac_cget_role_from_field_id ( int field_id ){
+  struct coupling_field * field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  return yac_get_coupling_field_exchange_type(field);
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cget_field_id_from_name_instance(
-  int yac_instance_id, const char *field_name, int *field_id) {
-
-  struct coupling_field ** fields;
-  size_t num_fields;
-  yac_instance_get_fields(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    &fields, &num_fields);
-
-  int field_id_ = -1;
-
-  for ( size_t i = 0; i < num_fields; ++i ) {
-    if (!strcmp(yac_get_coupling_field_name(fields[i]),field_name)) {
-      YAC_ASSERT_F(
-        field_id_ == -1,
-        "ERROR(yac_cget_field_id_from_name_instance): "
-        "field \"%s\" define more than once, use "
-        "yac_cget_field_from_field_and_grid_name_instance to retrieve field_id",
-        field_name);
-      int temp_field_id = yac_lookup_pointer(fields[i]);
-      YAC_ASSERT(
-        temp_field_id != INT_MAX,
-        "ERROR(yac_cget_field_id_from_name_instance): invalid field id")
-      field_id_ = (int)temp_field_id;
-    }
-  }
-
-  YAC_ASSERT_F(
-    field_id_ != -1, "ERROR(yac_cget_field_id_from_name_instance): "
-    "no field define with name \"%s\"", field_name)
-  *field_id = field_id_;
+void yac_csetup_get_field_timestep_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name, char* timestep ) {
+    struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+    comp_idx, grid_idx, field_name);
+  strcpy(timestep,
+    yac_couple_config_get_component_transient_timestep(couple_config, comp_idx, field_idx));
 }
 
-void yac_cget_field_id_from_name ( const char *field_name,
-                                   int *field_id ) {
-
-  check_default_instance_id("yac_cget_field_id_from_name");
-  yac_cget_field_id_from_name_instance(
-    default_instance_id, field_name, field_id);
+void yac_csetup_get_field_timestep ( const char* comp_name, const char* grid_name,
+  const char* field_name, char* timestep ) {
+    check_default_instance_id("yac_csetup_get_field_timestep");
+    yac_csetup_get_field_timestep_instance(default_instance_id, comp_name,
+      grid_name, field_name, timestep);
 }
+
+int yac_csetup_get_field_collection_size_instance ( int yac_instance_id,
+  const char* comp_name, const char* grid_name, const char* field_name ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+    comp_idx, grid_idx, field_name);
+  return yac_couple_config_get_transient_collection_size(couple_config, comp_idx,
+    field_idx);
+}
+
+int yac_csetup_get_field_collection_size ( const char* comp_name,
+  const char* grid_name, const char* field_name ) {
+  check_default_instance_id("yac_csetup_get_field_collection_size");
+  return yac_csetup_get_field_collection_size_instance(default_instance_id, comp_name,
+    grid_name, field_name);
+}
+
+int yac_csetup_get_field_role_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+    comp_idx, grid_idx, field_name);
+  return yac_couple_config_get_component_transient_role(couple_config,
+    comp_idx, field_idx);
+}
+
+int yac_csetup_get_field_role ( const char* comp_name, const char* grid_name,
+  const char* field_name ) {
+  check_default_instance_id("yac_csetup_get_field_role");
+  return yac_csetup_get_field_role_instance(default_instance_id, comp_name,
+    grid_name, field_name);
+}
+
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_field_name_from_id ( int field_id,
                                    char *field_name ) {
-
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
 
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!")
+  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
 
   strcpy(field_name, yac_get_coupling_field_name(field));
 }
-
-/* ---------------------------------------------------------------------- */
 
 void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
 
@@ -2068,181 +2197,6 @@ void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
   YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
 
   *role = yac_get_coupling_field_exchange_type(field);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_role_of_field_by_name_instance(
-  int yac_instance_id, char const *field_name, int *role) {
-
-  int field_id;
-  yac_cget_field_id_from_name_instance(
-    yac_instance_id, field_name, &field_id);
-
-  *role =
-    yac_get_coupling_field_exchange_type(
-      yac_unique_id_to_pointer(field_id, "field_id"));
-}
-
-void yac_cget_role_of_field_by_name ( char const *field_name, int *role ) {
-
-  check_default_instance_id("yac_cget_role_of_field_by_name");
-  yac_cget_role_of_field_by_name_instance
-    (default_instance_id, field_name, role);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_role_of_field_by_field_and_grid_name_instance(
-  int yac_instance_id, char const *field_name, char const *grid_name,
-  int *role) {
-
-  int field_id;
-  yac_cget_field_id_from_field_and_grid_name_instance(
-    yac_instance_id, field_name, grid_name, &field_id);
-
-  *role =
-    yac_get_coupling_field_exchange_type(
-      yac_unique_id_to_pointer(field_id, "field_id"));
-}
-
-void yac_cget_role_of_field_by_field_and_grid_name(
-  char const *field_name, char const *grid_name, int *role ) {
-
-  check_default_instance_id("yac_cget_role_of_field_by_field_and_grid_name");
-  yac_cget_role_of_field_by_field_and_grid_name_instance
-    (default_instance_id, field_name, grid_name, role);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_coupling_timestep_name_instance ( int yac_instance_id,
-                                                const char * field_name,
-                                                char *timestep_string ) {
-
-  int field_id;
-  yac_cget_field_id_from_name_instance(
-    yac_instance_id, field_name, &field_id);
-  yac_cget_coupling_timestep_id(field_id, timestep_string);
-}
-
-void yac_cget_coupling_timestep_name ( const char * field_name,
-                                       char *timestep_string ) {
-
-  check_default_instance_id("yac_cget_coupling_timestep_name");
-  yac_cget_coupling_timestep_name_instance(
-    default_instance_id, field_name, timestep_string);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_coupling_timestep_id ( int field_id,
-                                     char *timestep_string ) {
-
-  struct coupling_field * field =
-    yac_unique_id_to_pointer(field_id, "field_id");
-  struct event * event = NULL;
-
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!")
-
-  int role = yac_get_coupling_field_exchange_type(field);
-
-  if ( role == SOURCE )
-    for (unsigned put_idx = 0;
-         put_idx < yac_get_coupling_field_num_puts(field); ++put_idx)
-      event = yac_get_coupling_field_put_op_event(field, put_idx);
-
-  else if ( role == TARGET )
-    event = yac_get_coupling_field_get_op_event(field);
-
-  YAC_ASSERT(event != NULL, "ERROR: event not defined!")
-
-  char my_string[MAX_TIMEDELTA_STR_LEN];
-
-  if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string, yac_get_event_coupling_timestep(event, my_string));
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_collection_size_name_instance ( int yac_instance_id,
-                                              const char * field_name,
-                                              int *collection_size ) {
-
-  int field_id;
-  yac_cget_field_id_from_name_instance(
-    yac_instance_id, field_name, &field_id);
-  yac_cget_collection_size_id(field_id, collection_size);
-}
-
-void yac_cget_collection_size_name ( const char * field_name,
-                                     int *collection_size ) {
-
-  check_default_instance_id("yac_cget_collection_size_name");
-  yac_cget_collection_size_name_instance(
-    default_instance_id, field_name, collection_size);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_collection_size_id ( int field_id,
-                                   int *collection_size ) {
-
-  struct coupling_field * field =
-    yac_unique_id_to_pointer(field_id, "field_id");
-
-  *collection_size = (int)yac_get_coupling_field_collection_size(field);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_model_timestep_name_instance ( int yac_instance_id,
-                                             const char * field_name,
-                                             char *timestep_string ) {
-
-  int field_id;
-  yac_cget_field_id_from_name_instance(
-    yac_instance_id, field_name, &field_id);
-  yac_cget_model_timestep_id ( field_id, timestep_string );
-}
-
-void yac_cget_model_timestep_name ( const char * field_name,
-                                    char *timestep_string ) {
-
-  check_default_instance_id("yac_cget_model_timestep_name");
-  yac_cget_model_timestep_name_instance(
-    default_instance_id, field_name, timestep_string);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_model_timestep_id ( int field_id,
-                                  char *timestep_string ) {
-
-  struct coupling_field * field =
-    yac_unique_id_to_pointer(field_id, "field_id");
-  struct event * event = NULL;
-
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!")
-
-  int role = yac_get_coupling_field_exchange_type(field);
-
-  YAC_ASSERT(
-    (role == SOURCE) || (role == TARGET),
-    "ERROR(yac_cget_model_timestep_id): field is neither SOURCE nor TARGET")
-
-  if ( role == SOURCE )
-    for (unsigned put_idx = 0;
-         put_idx < yac_get_coupling_field_num_puts(field); ++put_idx)
-      event = yac_get_coupling_field_put_op_event(field, put_idx);
-
-  else
-    event = yac_get_coupling_field_get_op_event(field);
-
-  YAC_ASSERT(event != NULL, "ERROR: event not defined!")
-
-  char my_string[MAX_TIMEDELTA_STR_LEN];
-  strcpy(timestep_string,yac_get_event_model_timestep(event, my_string));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2388,187 +2342,6 @@ size_t yac_get_points_size ( int points_id  ) {
   enum yac_location location = points->location;
 
   return yac_basic_grid_get_data_size(grid, location);
-}
-
-/* ---------------------------------------------------------------------- */
-
-// gets the number of active transients for a component
-int yac_get_transients_count(int comp_id) {
-
-  struct user_input_data_component * comp_info =
-    yac_unique_id_to_pointer(comp_id, "comp_id");
-  struct yac_instance * instance = comp_info->instance;
-  struct yac_couple_config * couple_config =
-    yac_instance_get_couple_config(instance);
-  struct component * component =
-    yac_instance_get_component(instance, comp_info->component_index);
-  char const * component_name = yac_component_get_name(component);
-
-  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
-
-  int transient_count = 0;
-
-  for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
-
-    char const * couple_comp_names[2];
-    yac_couple_config_get_couple_component_names(
-      couple_config, couple_idx, couple_comp_names);
-
-    if (!strcmp(couple_comp_names[0], component_name) ||
-        !strcmp(couple_comp_names[1], component_name))
-      transient_count +=
-        yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
-  }
-  return transient_count;
-}
-
-// gets ids for all active transients
-void yac_get_transient_ids(int comp_id, int * transient_ids) {
-
-  struct user_input_data_component * comp_info =
-    yac_unique_id_to_pointer(comp_id, "comp_id");
-  struct yac_instance * instance = comp_info->instance;
-  struct yac_couple_config * couple_config =
-    yac_instance_get_couple_config(instance);
-  struct component * component =
-    yac_instance_get_component(instance, comp_info->component_index);
-  char const * component_name = yac_component_get_name(component);
-
-  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
-
-  for (size_t couple_idx = 0, transient_idx = 0; couple_idx < num_couples;
-      ++couple_idx) {
-
-    char const * couple_comp_names[2];
-    yac_couple_config_get_couple_component_names(
-      couple_config, couple_idx, couple_comp_names);
-
-    if (strcmp(couple_comp_names[0], component_name) &&
-        strcmp(couple_comp_names[1], component_name)) continue;
-
-    size_t num_couple_transients =
-      yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
-
-    for (size_t transient_couple_idx = 0;
-        transient_couple_idx < num_couple_transients; ++transient_couple_idx) {
-
-      struct couple_config_transient * transient =
-        xmalloc(1 * sizeof(*transient));
-      transient->component_name = strdup(component_name);
-      transient->couple_config = couple_config;
-      transient->couple_idx = couple_idx;
-      transient->transient_couple_idx = transient_couple_idx;
-
-      transients =
-        xrealloc(transients, (num_transients + 1) * sizeof(*transients));
-      transients[num_transients] = transient;
-      num_transients++;
-
-      transient_ids[transient_idx] = yac_pointer_to_unique_id(transient);
-      ++transient_idx;
-    }
-  }
-}
-
-// determines whether a transient is source (can also be target)
-int yac_is_transient_source(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  char const * src_component_name, * tgt_component_name;
-  yac_couple_config_get_transient_couple_component_names(
-    transient->couple_config, transient->couple_idx,
-    transient->transient_couple_idx, &src_component_name, &tgt_component_name);
-
-  return !strcmp(transient->component_name, src_component_name);
-}
-
-// determines whether a transient is target (can also be source)
-int yac_is_transient_target(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  char const * src_component_name, * tgt_component_name;
-  yac_couple_config_get_transient_couple_component_names(
-    transient->couple_config, transient->couple_idx,
-    transient->transient_couple_idx, &src_component_name, &tgt_component_name);
-
-  return !strcmp(transient->component_name, tgt_component_name);
-}
-
-// gets the collection size of a transient
-int yac_get_transient_collection_size(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  return
-    (int)yac_couple_config_get_transient_collection_size(
-      transient->couple_config, transient->couple_idx,
-      transient->transient_couple_idx);
-}
-
-char const * yac_get_transient_coupling_period(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  return
-    yac_couple_config_get_coupling_period(
-      transient->couple_config, transient->couple_idx,
-      transient->transient_couple_idx);
-}
-
-// gets the name of source grid used
-char const * yac_get_transient_source_grid_name(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  char const * src_grid_name, * tgt_grid_name;
-  yac_couple_config_get_transient_grid_names(
-    transient->couple_config, transient->couple_idx,
-    transient->transient_couple_idx, &src_grid_name, &tgt_grid_name);
-
-  return src_grid_name;
-}
-
-// gets the name of target grid used
-char const * yac_get_transient_target_grid_name(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  char const * src_grid_name, * tgt_grid_name;
-  yac_couple_config_get_transient_grid_names(
-    transient->couple_config, transient->couple_idx,
-    transient->transient_couple_idx, &src_grid_name, &tgt_grid_name);
-
-  return tgt_grid_name;
-}
-
-// gets the name of a transient
-char const * yac_get_transient_name(int transient_id) {
-
-  struct couple_config_transient * transient =
-    (struct couple_config_transient *)
-      yac_unique_id_to_pointer(transient_id, "transient_id");
-
-  const char * src_transient_name;
-  const char * tgt_transient_name;
-  yac_couple_config_get_transient_names(
-    transient->couple_config, transient->couple_idx,
-      transient->transient_couple_idx,
-      &src_transient_name, &tgt_transient_name);
-  return src_transient_name;
 }
 
 void yac_get_interp_stack_config(int * interp_stack_config_id) {

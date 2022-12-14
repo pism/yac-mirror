@@ -65,6 +65,7 @@ struct coupling_field {
   struct interp_field * interp_fields;
   size_t num_interp_fields;
   size_t collection_size; //!< number of vertical levels or bundles
+  char* timestep;
 
   // data exchange
 
@@ -89,9 +90,8 @@ struct coupling_field {
 
 struct coupling_field *
 yac_coupling_field_new(char const * field_name, struct component * component,
-                       struct yac_basic_grid * grid,
-                       struct interp_field * interp_fields,
-                       unsigned num_interp_fields) {
+  struct yac_basic_grid * grid, struct interp_field * interp_fields,
+  unsigned num_interp_fields, size_t collection_size, const char* timestep) {
 
   struct coupling_field * cpl_field = xmalloc(1 * sizeof(*cpl_field));
 
@@ -100,7 +100,8 @@ yac_coupling_field_new(char const * field_name, struct component * component,
   cpl_field->component         = component;
   cpl_field->grid              = grid;
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
-  cpl_field->collection_size   = 0;
+  cpl_field->collection_size   = collection_size;
+  cpl_field->timestep   = strdup(timestep);
   cpl_field->exchange_type     = NOTHING;
 
   if (num_interp_fields != 0) {
@@ -124,9 +125,9 @@ unsigned yac_get_coupling_field_collection_size(struct coupling_field * field) {
    return field->collection_size;
 }
 
-void yac_set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size ) {
+const char* yac_get_coupling_field_timestep(struct coupling_field * field) {
 
-   field->collection_size = collection_size;
+   return field->timestep;
 }
 
 size_t yac_coupling_field_get_num_interp_fields(struct coupling_field * field) {
@@ -411,5 +412,6 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
 
   free(cpl_field->name);
   free(cpl_field->interp_fields);
+  free(cpl_field->timestep);
   free(cpl_field);
 }
