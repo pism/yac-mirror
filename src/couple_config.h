@@ -209,14 +209,6 @@ void yac_couple_config_component_add_transient_by_name(
   struct yac_couple_config * couple_config,
     const char * component_name, const char * grid_name,
     const char * transient_name, const char * timestep);
-void yac_couple_config_add_transient_couple(
-  struct yac_couple_config * couple_config, int transient_id,
-  int src_component_id, int src_grid_id, char const * src_timestep, int src_lag,
-  int tgt_component_id, int tgt_grid_id, char const * tgt_timestep, int tgt_lag,
-  int mapping_on_source, struct yac_interp_stack_config * interp_stack,
-  enum yac_reduction_type coupling_period_operation,
-  char const * coupling_period,
-  int enforce_write_weight_file, char const * weight_file_name);
 
 int yac_couple_config_get_free_grid_id(
   struct yac_couple_config * couple_config);
