@@ -174,7 +174,10 @@ struct transient_config {
 
 static struct yac_basic_grid *
   get_basic_grid(const char * grid_name, int global_component_id,
-                 size_t num_fields, struct coupling_field ** coupling_fields) {
+                 size_t num_fields, struct coupling_field ** coupling_fields,
+                 int * delete_flag) {
+
+  *delete_flag = 0;
 
   for (size_t i = 0; i < num_fields; ++i) {
 
@@ -189,7 +192,8 @@ static struct yac_basic_grid *
       return grid;
   }
 
-  return NULL;
+  *delete_flag = 1;
+  return yac_basic_grid_empty_new(grid_name);
 }
 
 static struct component *
@@ -837,23 +841,20 @@ static void generate_interpolations(struct yac_instance * instance) {
        yac_couple_config_get_component_id_by_name(
          couple_config, curr_comp_grid_pair->config[1].comp_name)};
 
+      int delete_flags[2];
       struct yac_basic_grid * basic_grid[2] =
         {get_basic_grid(
            grid_names[0], global_component_ids[0],
-           instance->num_cpl_fields, instance->cpl_fields),
+           instance->num_cpl_fields, instance->cpl_fields, &delete_flags[0]),
          get_basic_grid(
            grid_names[1], global_component_ids[1],
-           instance->num_cpl_fields, instance->cpl_fields)};
+           instance->num_cpl_fields, instance->cpl_fields, &delete_flags[1])};
 
       dist_grid_pair =
-        yac_dist_grid_pair_new(
-          basic_grid[0],
-          yac_couple_config_get_grid_id_by_name(
-            couple_config, curr_comp_grid_pair->config[0].grid_name),
-          basic_grid[1],
-          yac_couple_config_get_grid_id_by_name(
-            couple_config, curr_comp_grid_pair->config[1].grid_name),
-          comp_pair_comm);
+        yac_dist_grid_pair_new(basic_grid[0], basic_grid[1], comp_pair_comm);
+
+      for (int i = 0; i < 2; ++i)
+        if (delete_flags[i]) yac_basic_grid_delete(basic_grid[i]);
     }
 
     // if the current source or target field data differes from the previous
@@ -875,15 +876,6 @@ static void generate_interpolations(struct yac_instance * instance) {
       get_interp_fields_from_coupling_field(
           curr_transient_config->tgt_interp_config.field,
           &tgt_fields, &num_tgt_fields, comp_pair_comm);
-
-      int src_comp_idx = curr_transient_config->src_comp_idx;
-      int src_grid_id =
-        yac_couple_config_get_grid_id_by_name(
-          couple_config, curr_comp_grid_pair->config[src_comp_idx].grid_name);
-      int tgt_grid_id =
-        yac_couple_config_get_grid_id_by_name(
-          couple_config,
-          curr_comp_grid_pair->config[src_comp_idx^1].grid_name);
 
       // check whether source and target field are actually defined
       int field_flags[2] = {num_src_fields > 0, num_tgt_fields > 0};
@@ -913,20 +905,12 @@ static void generate_interpolations(struct yac_instance * instance) {
 
         if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
 
+        int src_comp_idx = transient_configs[i].src_comp_idx;
         interp_grid = yac_interp_grid_new(
-          dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
-          src_fields, *tgt_fields);
-
-      } else {
-
-        int comp_pair_comm_rank;
-        yac_mpi_call(
-          MPI_Comm_rank(
-            comp_pair_comm, &comp_pair_comm_rank), comp_pair_comm);
-        if (comp_pair_comm_rank == 0)
-          fprintf(
-            stderr, "WARNING: inconsistent field definition for field \"%s\"\n",
-            curr_transient_config->name);
+          dist_grid_pair,
+          curr_comp_grid_pair->config[src_comp_idx].grid_name,
+          curr_comp_grid_pair->config[src_comp_idx^1].grid_name,
+          num_src_fields, src_fields, *tgt_fields);
       }
 
       free(tgt_fields);

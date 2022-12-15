@@ -86,6 +86,9 @@ static struct basic_grid_data
   generate_dummy_grid_data(
     size_t num_cells, size_t global_num_cells, size_t num_cells_offset);
 
+static char const src_grid_name[] = "src_grid";
+static char const tgt_grid_name[] = "tgt_grid";
+
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -194,13 +197,17 @@ int main(void) {
         global_size / ((is_src)?src_proc_count:tgt_proc_count), global_size,
         (size_t)comm_rank - ((is_src)?0:src_proc_count));
 
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_src)?"src_grid":"tgt_grid", grid_data);
+    struct yac_basic_grid * src_grid, * tgt_grid;
+    if (is_src) {
+      src_grid = yac_basic_grid_new(src_grid_name, grid_data);
+      tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
+    } else {
+      src_grid = yac_basic_grid_empty_new(src_grid_name);
+      tgt_grid = yac_basic_grid_new(tgt_grid_name, grid_data);
+    }
 
-    int grid_ids[2] = {2, 3};
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -209,7 +216,7 @@ int main(void) {
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
     for (size_t i = 0; i < (1 << (2 * (src_proc_count + tgt_proc_count))); ++i) {
@@ -323,7 +330,8 @@ int main(void) {
     }
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
     free(ref_in_data);
     free(in_data);
     free(out_data);
@@ -349,13 +357,12 @@ int main(void) {
     struct basic_grid_data grid_data =
       read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new(filenames[is_src], grid_data);
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(filenames[is_src], grid_data),
+       yac_basic_grid_empty_new(filenames[is_src^1])};
 
-    int grid_ids[2] = {2, 3};
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -364,7 +371,7 @@ int main(void) {
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
+      yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_weights * weights =
@@ -431,12 +438,12 @@ int main(void) {
         "test_interp_weights_parallel_fixed.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       // read weights
       struct interp_method * method_stack[2] = {
         yac_interp_method_file_new(
-          weight_file_name, -1, "src_grid", "dst_grid"), NULL};
+          weight_file_name, -1, src_grid_name, tgt_grid_name), NULL};
       struct interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -454,7 +461,8 @@ int main(void) {
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
     yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
   }
 
@@ -470,18 +478,16 @@ int main(void) {
       MPI_Comm_size(
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
-    char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B02.nc"};
+    char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
     struct basic_grid_data grid_data =
       read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new(filenames[is_src], grid_data);
-
-    int grid_ids[2] = {2, 3};
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(filenames[is_src], grid_data),
+       yac_basic_grid_empty_new(filenames[is_src^1])};
 
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -490,7 +496,7 @@ int main(void) {
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
+      yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_weights * weights =
@@ -580,12 +586,12 @@ int main(void) {
         "test_interp_weights_parallel_direct.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       // read weights
       struct interp_method * method_stack[2] = {
         yac_interp_method_file_new(
-          weight_file_name, -1, "src_grid", "dst_grid"), NULL};
+          weight_file_name, -1, src_grid_name, tgt_grid_name), NULL};
       struct interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -614,7 +620,8 @@ int main(void) {
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
     yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
   }
 
@@ -630,18 +637,16 @@ int main(void) {
       MPI_Comm_size(
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
-    char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B02.nc"};
+    char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
     struct basic_grid_data grid_data =
       read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new(filenames[is_src], grid_data);
-
-    int grid_ids[2] = {2, 3};
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(filenames[is_src], grid_data),
+       yac_basic_grid_empty_new(filenames[is_src^1])};
 
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_ids[is_src], NULL, grid_ids[is_src^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -650,7 +655,7 @@ int main(void) {
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_ids[1], grid_ids[0],
+      yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_weights * weights =
@@ -699,7 +704,8 @@ int main(void) {
     yac_interp_weights_delete(weights);
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
     yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
   }
 
@@ -1939,7 +1945,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -1967,7 +1973,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -1996,7 +2002,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2028,7 +2034,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2060,7 +2066,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2089,7 +2095,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, "src_grid", "dst_grid", -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2155,7 +2161,7 @@ int main(void) {
       "test_interp_weights_parallel_bug_check.nc";
     // write weights to file
     yac_interp_weights_write_to_file(
-      weights, weight_file_name, "src_grid", "dst_grid", -1);
+      weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
     MPI_Barrier(MPI_COMM_WORLD);
     if (comm_rank == 0) unlink(weight_file_name);
 

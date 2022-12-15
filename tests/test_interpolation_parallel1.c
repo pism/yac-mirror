@@ -59,8 +59,8 @@
 
 #define MAX_COLLECTION_SIZE (10)
 
-int const grid_id_src = 1;
-int const grid_id_tgt = 2;
+char const grid_name_src[] = "src_grid";
+char const grid_name_tgt[] = "tgt_grid";
 
 static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
                         enum interp_weights_reorder_type reorder_type);
@@ -160,11 +160,13 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_source_rank], local_count[my_source_rank], with_halo);
-  struct yac_basic_grid * grid = yac_basic_grid_new("src_grid", grid_data);
+  struct yac_basic_grid * src_grid =
+    yac_basic_grid_new(grid_name_src, grid_data);
+  struct yac_basic_grid * tgt_grid =
+    yac_basic_grid_empty_new(grid_name_tgt);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      grid, grid_id_src, NULL, grid_id_tgt, MPI_COMM_WORLD);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
     {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -173,7 +175,7 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
     {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, grid_name_src, grid_name_tgt,
                         num_src_fields, src_fields, tgt_field);
 
   struct interp_method * method_stack[] =
@@ -238,7 +240,8 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
   }
   free(src_data);
 
-  yac_basic_grid_delete(grid);
+  yac_basic_grid_delete(tgt_grid);
+  yac_basic_grid_delete(src_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -282,11 +285,13 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_target_rank], local_count[my_target_rank], with_halo);
-  struct yac_basic_grid * grid = yac_basic_grid_new("tgt_grid", grid_data);
+  struct yac_basic_grid * tgt_grid =
+    yac_basic_grid_new(grid_name_tgt, grid_data);
+  struct yac_basic_grid * src_grid =
+    yac_basic_grid_empty_new(grid_name_src);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      grid, grid_id_tgt, NULL, grid_id_src, MPI_COMM_WORLD);
+    yac_dist_grid_pair_new(tgt_grid, src_grid, MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
     {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -295,7 +300,7 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
     {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, grid_name_src, grid_name_tgt,
                         num_src_fields, src_fields, tgt_field);
 
   struct interp_method * method_stack[] =
@@ -370,7 +375,8 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
   // clean up
   //---------
 
-  yac_basic_grid_delete(grid);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);

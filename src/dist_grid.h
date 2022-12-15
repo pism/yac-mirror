@@ -115,19 +115,16 @@ struct remote_points {
 
 /**
  * generate a distributed grid pair
- * @param[in] grid_a    first basic grid
- * @param[in] grid_id_a id of first basic grid
- * @param[in] grid_b    second basic grid
- * @param[in] grid_id_b id of second basic grid
- * @param[in] comm      communicator containing the ranks of all processes
- *                      participating in this call
+ * @param[in] grid_a      first basic grid
+ * @param[in] grid_b      second basic grid
+ * @param[in] comm        communicator containing the ranks of all processes
+ *                        participating in this call
  * @return distributed grid pair
- * @remark grid_a and grid_b can be NULL
  * @remark this routine is collective for all processes in comm
  */
 struct dist_grid_pair * yac_dist_grid_pair_new(
-  struct yac_basic_grid * grid_a, int grid_id_a,
-  struct yac_basic_grid * grid_b, int grid_id_b, MPI_Comm comm);
+  struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
+  MPI_Comm comm);
 
 /**
  * delete all memory associated to the provided grid pair
@@ -145,16 +142,16 @@ MPI_Comm yac_dist_grid_pair_get_MPI_Comm(struct dist_grid_pair * grid_pair);
 /**
  * gets one of the two grids from the distributed grid pairs
  * @param[in] grid_pair distributed grid pair
- * @param[in] grid_id   grid id of the selected grid
+ * @param[in] grid_name grid name of the selected grid
  * @return distributed grid
  */
 struct dist_grid * yac_dist_grid_pair_get_dist_grid(
-  struct dist_grid_pair * grid_pair, int grid_id);
+  struct dist_grid_pair * grid_pair, char const * grid_name);
 
 /**
  * search for cells that map to the provided search coordinates
  * @param[in]  grid_pair     distributed grid pair
- * @param[in]  grid_id       grid id of the grid for which the search is to
+ * @param[in]  grid_name     grid name of the grid for which the search is to
  *                           be performed
  * @param[in]  search_coords search coordinates
  * @param[in]  count         number of search coordinates
@@ -163,13 +160,13 @@ struct dist_grid * yac_dist_grid_pair_get_dist_grid(
  *         the respective entry in cells is SIZE_MAX
  */
 void yac_dist_grid_pair_do_point_search(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * cells);
 
 /**
  * search for cells that map to the provided search coordinates
  * @param[in]  grid_pair     distributed grid pair
- * @param[in]  grid_id       grid id of the grid for which the search is to
+ * @param[in]  grid_name     grid name of the grid for which the search is to
  *                           be performed
  * @param[in]  search_coords search coordinates
  * @param[in]  count         number of search coordinates
@@ -178,13 +175,13 @@ void yac_dist_grid_pair_do_point_search(
  * @remark assumes that all grid edges are on great circle edges
  */
 void yac_dist_grid_pair_do_point_search_gc(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * cells);
 
 /**
  * does a n-nearest-neighbour search
  * @param[in]  grid_pair     distributed grid pair
- * @param[in]  grid_id       grid id of the grid for which the search is to
+ * @param[in]  grid_name     grid name of the grid for which the search is to
  *                           be performed
  * @param[in]  search_coords search coordinates
  * @param[in]  count         number of search coordinates
@@ -193,14 +190,14 @@ void yac_dist_grid_pair_do_point_search_gc(
  * @param[in]  field         field description
  */
 void yac_dist_grid_pair_do_nnn_search(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * local_ids,
   size_t n, struct interp_field field);
 
 /**
  * search for all cells matching the provided bounding circles
  * @param[in]  grid_pair                  distributed grid pair
- * @param[in]  grid_id                    grid id of the grid for which the
+ * @param[in]  grid_name                  grid name of the grid for which the
  *                                        search is to be performed
  * @param[in]  bnd_circles                search bounding circles
  * @param[in]  count                      number of search bounding circles
@@ -209,16 +206,16 @@ void yac_dist_grid_pair_do_nnn_search(
  * @param[in]  field                      field description
  */
 void yac_dist_grid_pair_do_bnd_circle_search(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   const_bounding_circle_pointer bnd_circles, size_t count, size_t ** cells,
   size_t * num_results_per_bnd_circle, struct interp_field field);
 
 /**
  * search for matches between cells of the two grids within the grid pair
  * @param[in]  grid_pair                   distributed grid pair
- * @param[in]  search_grid_id              grid id of the grid from which to
+ * @param[in]  search_grid_name            grid name of the grid from which to
  *                                         take the search cells
- * @param[in]  result_grid_id              grid id of the grid from which to
+ * @param[in]  result_grid_name            grid name of the grid from which to
  *                                         take the matching cells
  * @param[in]  search_cells                local ids of search cells
  * @param[in]  count                       number of search cells
@@ -227,14 +224,15 @@ void yac_dist_grid_pair_do_bnd_circle_search(
  * @param[in]  result_field                field description
  */
 void yac_dist_grid_pair_do_cell_search(
-  struct dist_grid_pair * grid_pair, int search_grid_id, int result_grid_id,
+  struct dist_grid_pair * grid_pair,
+  char const * search_grid_name, char const * result_grid_name,
   size_t * search_cells, size_t count, size_t ** result_cells,
   size_t * num_results_per_search_cell, struct interp_field result_field);
 
 /**
  * gets neighbouring grid cells for all provided cells
  * @param[in]  grid_pair  distributed grid pair
- * @param[in]  grid_id    grid id of the grid for which the
+ * @param[in]  grid_name  grid name of the grid for which the
  *                        search is to be performed
  * @param[in]  cells      local ids of cells for which the neighbours are to
  *                        be determined
@@ -251,7 +249,7 @@ void yac_dist_grid_pair_do_cell_search(
  *         clockwise order
  */
 void yac_dist_grid_pair_get_cell_neighbours(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * cells, size_t count, size_t * neighbours);
 
 /**
@@ -406,7 +404,7 @@ void yac_dist_grid_global_to_local(
  * vertices not belonging to the selected cells will have a zero entry in
  * num_cells_per_vertex
  * @param[in]  grid_pair              distributed grid pair
- * @param[in]  grid_id                grid id of the grid on which this
+ * @param[in]  grid_name              grid name of the grid on which this
  *                                    routine is supposed to work on
  * @param[in]  cells                  selected cells
  * @param[in]  count                  number of entries in cells
@@ -426,7 +424,7 @@ void yac_dist_grid_global_to_local(
  *         out arrays
  */
 void yac_dist_grid_pair_get_aux_grid(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * cells, size_t count,
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
   int ** num_cells_per_vertex, struct interp_field field);
@@ -441,10 +439,10 @@ void yac_dist_grid_pair_get_aux_grid(
  *                             used as the sorting reference
  * @param[in]    to_dist_owner determines whether the sorting is based on
  *                             the dist or orig owner of the respective points
- * @param[in]    grid_id_a     grid id for the a-part of point pairs
+ * @param[in]    grid_name_a   grid name for the a-part of point pairs
  * @param[inout] points_a      local ids of the a-part of the point pairs
  * @param[in]    location_a    location of the a-part of the point pairs
- * @param[in]    grid_id_b     grid id for the b-part of point pairs
+ * @param[in]    grid_name_b   grid name for the b-part of point pairs
  * @param[inout] points_b      local ids of the b-part of the point pairs
  * @param[in]    location_b    location of the b-part of the point pairs
  * @param[inout] weights       weights for all point pairs
@@ -453,8 +451,8 @@ void yac_dist_grid_pair_get_aux_grid(
  */
 void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref, int to_dist_owner,
-  int grid_id_a, size_t ** points_a, enum yac_location location_a,
-  int grid_id_b, size_t ** points_b, enum yac_location location_b,
+  char const * grid_name_a, size_t ** points_a, enum yac_location location_a,
+  char const * grid_name_b, size_t ** points_b, enum yac_location location_b,
   double ** weights, size_t * count);
 
 /**
@@ -494,7 +492,7 @@ void yac_const_basic_grid_data_get_grid_cell(
 /**
  * Determines the ranks of the distributed owners for the selected points
  * @param[in]  grid_pair distributed grid pair
- * @param[in]  grid_id   grid id of the grid on which this
+ * @param[in]  grid_name grid name of the grid on which this
  *                       routine is supposed to work on
  * @param[in]  points    local ids of selected points
  * @param[in]  count     number of entries in points
@@ -502,13 +500,13 @@ void yac_const_basic_grid_data_get_grid_cell(
  * @param[out] ranks     distributed owners of selected points
  */
 void yac_dist_grid_pair_determine_dist_owner(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * points, size_t count, enum yac_location location, int * ranks);
 
 /**
  * Determines all non-masked neighour vertices for the selected vertices
  * @param[in]  grid_pair             distributed grid pair
- * @param[in]  grid_id               grid id of the grid on which this
+ * @param[in]  grid_name             grid name of the grid on which this
  *                                   routine is supposed to work on
  * @param[in]  vertices              local ids of selected vertices
  * @param[in]  count                 number of entries in vertices
@@ -522,7 +520,7 @@ void yac_dist_grid_pair_determine_dist_owner(
  *         neigh_vertices
  */
 void yac_dist_grid_pair_get_vertex_neighbours(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * vertices, size_t count, size_t ** neigh_vertices,
   int * num_neighs_per_vertex, struct interp_field field);
 

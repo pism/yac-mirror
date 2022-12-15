@@ -62,6 +62,7 @@
 #include "sphere_part.h"
 #include "ensure_array_size.h"
 #include "interp_grid.h"
+#include "yac_interface.h"
 
 struct single_remote_point {
   yac_int global_id;
@@ -162,7 +163,7 @@ struct dist_grid {
 
 struct dist_grid_pair {
   struct dist_grid dist_grid[2];
-  int grid_ids[2];
+  char const grid_names[2][YAC_MAX_CHARLEN];
   struct proc_sphere_part_node * proc_sphere_part;
   struct point_sphere_part_search * vertex_sphere_part[2];
   struct bnd_sphere_part_search * cell_sphere_part[2];
@@ -2697,20 +2698,29 @@ static void get_grid_cells(
 }
 
 struct dist_grid_pair * yac_dist_grid_pair_new(
-  struct yac_basic_grid * grid_a, int grid_id_a,
-  struct yac_basic_grid * grid_b, int grid_id_b, MPI_Comm comm) {
+  struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
+  MPI_Comm comm) {
 
   YAC_ASSERT(
-    grid_id_a != grid_id_b,"ERROR(yac_dist_grid_pair_new): identical grid ids")
+    grid_a,
+    "ERROR(yac_dist_grid_pair_new): "
+    "NULL is not a valid value for parameter grid_a")
+  YAC_ASSERT(
+    grid_b,
+    "ERROR(yac_dist_grid_pair_new): "
+    "NULL is not a valid value for parameter grid_b")
+
+  YAC_ASSERT(
+    strcmp(yac_basic_grid_get_name(grid_a),
+           yac_basic_grid_get_name(grid_b)),
+    "ERROR(yac_dist_grid_pair_new): identical grid names")
 
   MPI_Comm comm_copy;
   yac_mpi_call(MPI_Comm_dup(comm, &comm_copy), comm);
   comm = comm_copy;
 
-  if (grid_id_a > grid_id_b) {
-    int grid_id_swap = grid_id_a;
-    grid_id_a = grid_id_b;
-    grid_id_b = grid_id_swap;
+  if (strcmp(yac_basic_grid_get_name(grid_a),
+             yac_basic_grid_get_name(grid_b)) > 0) {
     struct yac_basic_grid * grid_swap = grid_a;
     grid_a = grid_b;
     grid_b = grid_swap;
@@ -2726,8 +2736,10 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
   get_grid_cells(grid_a, cells, comm);
   get_grid_cells(grid_b, cells + num_cells_a, comm);
 
-  grid_pair->grid_ids[0] = grid_id_a;
-  grid_pair->grid_ids[1] = grid_id_b;
+  strncpy((char*)grid_pair->grid_names[0],
+          yac_basic_grid_get_name(grid_a), YAC_MAX_CHARLEN);
+  strncpy((char*)grid_pair->grid_names[1],
+          yac_basic_grid_get_name(grid_b), YAC_MAX_CHARLEN);
   grid_pair->comm = comm;
 
   // redistribute all points and build parallel sphere part for vertices
@@ -2753,14 +2765,19 @@ MPI_Comm yac_dist_grid_pair_get_MPI_Comm(struct dist_grid_pair * grid_pair) {
 }
 
 struct dist_grid * yac_dist_grid_pair_get_dist_grid(
-  struct dist_grid_pair * grid_pair, int grid_id) {
+  struct dist_grid_pair * grid_pair, char const * grid_name) {
+
+  YAC_ASSERT_F(
+    strlen(grid_name) < YAC_MAX_CHARLEN,
+    "ERROR(yac_dist_grid_pair_get_dist_grid): grid name \"%s\"is too long "
+    "(maximum length is YAC_MAX_CHARLEN)", grid_name)
 
   struct dist_grid * grid = NULL;
   for (int i = 0; (i < 2) && (grid == NULL); ++i)
-    if (grid_id == grid_pair->grid_ids[i])
+    if (!strcmp(grid_name, grid_pair->grid_names[i]))
       grid = &(grid_pair->dist_grid[i]);
   YAC_ASSERT(
-    grid != NULL, "ERROR(yac_dist_grid_pair_get_dist_grid): invalid grid_id")
+    grid, "ERROR(yac_dist_grid_pair_get_dist_grid): invalid grid_name")
   return grid;
 }
 
@@ -3038,30 +3055,35 @@ void yac_const_basic_grid_data_get_grid_cell(
 }
 
 static struct bnd_sphere_part_search * dist_grid_pair_get_cell_sphere_part(
-  struct dist_grid_pair * grid_pair, int grid_id) {
+  struct dist_grid_pair * grid_pair, char const * grid_name) {
+
+  YAC_ASSERT_F(
+    strlen(grid_name) < YAC_MAX_CHARLEN,
+    "ERROR(dist_grid_pair_get_cell_sphere_part): grid name \"%s\"is too long "
+    "(maximum length is YAC_MAX_CHARLEN)", grid_name)
 
   struct bnd_sphere_part_search * search = NULL;
 
   for (int i = 0; (i < 2) && (search == NULL); ++i)
-    if (grid_id == grid_pair->grid_ids[i])
+    if (!strcmp(grid_name, grid_pair->grid_names[i]))
       search = grid_pair->cell_sphere_part[i];
   YAC_ASSERT(
     search != NULL,
-    "ERROR(yac_dist_grid_pair_get_cell_sphere_part): invalid grid_id")
+    "ERROR(yac_dist_grid_pair_get_cell_sphere_part): invalid grid_name")
   return search;
 }
 
 static void dist_grid_pair_do_point_search_local(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * grid, size_t cell_idx,
     struct grid_cell * buffer_cell)) {
 
   struct bnd_sphere_part_search * cell_sphere_part =
-    dist_grid_pair_get_cell_sphere_part(grid_pair, grid_id);
+    dist_grid_pair_get_cell_sphere_part(grid_pair, grid_name);
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   size_t * temp_cells;
   size_t * num_cells_per_coord =
@@ -4391,7 +4413,7 @@ static void yac_dist_grid_single_remote_point_to_local(
 }
 
 void yac_dist_grid_pair_do_point_search_(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * grid, size_t cell_idx,
@@ -4462,7 +4484,7 @@ void yac_dist_grid_pair_do_point_search_(
 
   // do local search
   dist_grid_pair_do_point_search_local(
-    grid_pair, grid_id, coord_recv_buffer, request_count + local_count,
+    grid_pair, grid_name, coord_recv_buffer, request_count + local_count,
     local_cells, coord_in_cell);
 
   struct single_remote_point * single_remote_point_buffer =
@@ -4473,7 +4495,7 @@ void yac_dist_grid_pair_do_point_search_(
                                                 request_count;
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   // pack global ids of found source cells
   for (size_t i = 0; i < request_count; ++i) {
@@ -4526,19 +4548,19 @@ void yac_dist_grid_pair_do_point_search_(
 }
 
 void yac_dist_grid_pair_do_point_search(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * cells) {
 
   yac_dist_grid_pair_do_point_search_(
-    grid_pair, grid_id, search_coords, count, cells, coord_in_cell);
+    grid_pair, grid_name, search_coords, count, cells, coord_in_cell);
 }
 
 void yac_dist_grid_pair_do_point_search_gc(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * cells) {
 
   yac_dist_grid_pair_do_point_search_(
-    grid_pair, grid_id, search_coords, count, cells, coord_in_cell_gc);
+    grid_pair, grid_name, search_coords, count, cells, coord_in_cell_gc);
 }
 
 static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
@@ -4673,7 +4695,7 @@ static void insert_nnn_result_points(
 }
 
 void yac_dist_grid_pair_do_nnn_search(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * local_ids,
   size_t n, struct interp_field field) {
 
@@ -4683,7 +4705,7 @@ void yac_dist_grid_pair_do_nnn_search(
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   uint64_t unmasked_local_count =
     yac_dist_grid_get_unmasked_local_count(grid, field);
@@ -5000,7 +5022,7 @@ void yac_dist_grid_pair_do_nnn_search(
 }
 
 void yac_dist_grid_pair_do_bnd_circle_search(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   const_bounding_circle_pointer bnd_circles, size_t count, size_t ** cells,
   size_t * num_results_per_bnd_circle, struct interp_field field) {
 
@@ -5010,7 +5032,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   struct dist_grid * dist_grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   int * num_ranks = xcalloc(count, sizeof(*num_ranks));
   int * rank_buffer = NULL;
@@ -5095,7 +5117,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   yac_mpi_call(MPI_Type_free(&bnd_circle_dt), comm);
 
   struct bnd_sphere_part_search * cell_sphere_part =
-    dist_grid_pair_get_cell_sphere_part(grid_pair, grid_id);
+    dist_grid_pair_get_cell_sphere_part(grid_pair, grid_name);
 
   size_t * local_cells = NULL;
   size_t * num_local_cells_per_bnd_circle =
@@ -5289,7 +5311,8 @@ void yac_dist_grid_pair_do_bnd_circle_search(
 }
 
 void yac_dist_grid_pair_do_cell_search(
-  struct dist_grid_pair * grid_pair, int search_grid_id, int result_grid_id,
+  struct dist_grid_pair * grid_pair,
+  char const * search_grid_name, char const * result_grid_name,
   size_t * search_cells, size_t count, size_t ** result_cells,
   size_t * num_results_per_search_cell, struct interp_field result_field) {
 
@@ -5297,9 +5320,9 @@ void yac_dist_grid_pair_do_cell_search(
     xmalloc(count * sizeof(*search_bnd_circles));
 
   struct dist_grid * search_dist_grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, search_grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, search_grid_name);
   struct dist_grid * result_dist_grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, result_grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, result_grid_name);
 
   const_bounding_circle_pointer search_grid_cell_bnd_circles =
     search_dist_grid->cell_bnd_circles;
@@ -5308,7 +5331,7 @@ void yac_dist_grid_pair_do_cell_search(
     search_bnd_circles[i] = search_grid_cell_bnd_circles[search_cells[i]];
 
   yac_dist_grid_pair_do_bnd_circle_search(
-    grid_pair, result_grid_id, search_bnd_circles, count, result_cells,
+    grid_pair, result_grid_name, search_bnd_circles, count, result_cells,
     num_results_per_search_cell, result_field);
 
   size_t total_num_result_cells = 0;
@@ -5708,11 +5731,11 @@ static void yac_dist_grid_get_cell_neighbours(
 }
 
 void yac_dist_grid_pair_get_cell_neighbours(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * cells, size_t count, size_t * neighbours) {
 
   yac_dist_grid_get_cell_neighbours(
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id),
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name),
     grid_pair->proc_sphere_part, cells, count, neighbours);
 }
 
@@ -6046,7 +6069,7 @@ void yac_dist_grid_global_to_local(
  * returns for each selected vertex the list of all cells surrounding
  * this vertex
  * @param[in]  grid_pair            distributed grid pair
- * @param[in]  grid_id              grid id of the grid on which this
+ * @param[in]  grid_name            grid name of the grid on which this
  *                                  routine is supposed to work on
  * @param[in]  vertices             local ids of selected vertices
  * @param[in]  count                number of entries in vertices
@@ -6064,12 +6087,12 @@ void yac_dist_grid_global_to_local(
  *         num_vertices_per_cell is big enough to hold enough elements
  */
 static void yac_dist_grid_pair_get_aux_grid_cells(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * vertices, size_t count, size_t ** cells,
   int * num_cells_per_vertex, struct interp_field field) {
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   // generate small bounding circle for all vertices
   struct bounding_circle * vertex_bnd_circles =
@@ -6091,7 +6114,7 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
 
   // do bounding circle search
   yac_dist_grid_pair_do_bnd_circle_search(
-    grid_pair, grid_id, vertex_bnd_circles, count, &bnd_result_cells,
+    grid_pair, grid_name, vertex_bnd_circles, count, &bnd_result_cells,
     num_result_per_vertex, field);
   free(vertex_bnd_circles);
 
@@ -6225,12 +6248,12 @@ static inline int compare_size_t(const void * a, const void * b) {
 }
 
 void yac_dist_grid_pair_get_vertex_neighbours(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * vertices, size_t count, size_t ** neigh_vertices_,
   int * num_neighs_per_vertex, struct interp_field field) {
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   // generate small bounding circle for all vertices
   struct bounding_circle * vertex_bnd_circles =
@@ -6256,8 +6279,8 @@ void yac_dist_grid_pair_get_vertex_neighbours(
      .coordinates_idx = SIZE_MAX,
      .masks_idx = SIZE_MAX};
   yac_dist_grid_pair_do_bnd_circle_search(
-    grid_pair, grid_id, vertex_bnd_circles, count, &bnd_result_cells,
-    num_result_per_vertex, dummy_interp_field);
+    grid_pair, grid_name, vertex_bnd_circles, count,
+    &bnd_result_cells, num_result_per_vertex, dummy_interp_field);
   free(vertex_bnd_circles);
 
   size_t total_num_neigh = 0;
@@ -6335,13 +6358,13 @@ void yac_dist_grid_pair_get_vertex_neighbours(
 }
 
 void yac_dist_grid_pair_get_aux_grid(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * cells, size_t count,
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets_,
   int ** num_cells_per_vertex_, struct interp_field field) {
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   // determine required vertices
   size_t * temp_cells = xmalloc(count * sizeof(*temp_cells));
@@ -6377,7 +6400,7 @@ void yac_dist_grid_pair_get_aux_grid(
   int * num_cells_per_vertex =
     xcalloc(num_unique_vertices, sizeof(*num_cells_per_vertex));
   yac_dist_grid_pair_get_aux_grid_cells(
-    grid_pair, grid_id, unique_vertices, num_unique_vertices,
+    grid_pair, grid_name, unique_vertices, num_unique_vertices,
     vertex_to_cell, num_cells_per_vertex, field);
 
   int * grid_num_cells_per_vertex =
@@ -6607,11 +6630,11 @@ void yac_dist_grid_determine_dist_edge_owner(
 }
 
 void yac_dist_grid_pair_determine_dist_owner(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * points, size_t count, enum yac_location location, int * ranks) {
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
@@ -6634,11 +6657,11 @@ void yac_dist_grid_pair_determine_dist_owner(
 }
 
 void yac_dist_grid_pair_determine_orig_owner(
-  struct dist_grid_pair * grid_pair, int grid_id,
+  struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * points, size_t count, enum yac_location location, int * ranks) {
 
   struct dist_grid * grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id);
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
   struct remote_point_infos * orig_owners;
 
@@ -6679,8 +6702,8 @@ void yac_dist_grid_pair_determine_orig_owner(
 
 void yac_dist_grid_pair_relocate_point_pairs(
   struct dist_grid_pair * grid_pair, int a_is_ref, int to_dist_owner,
-  int grid_id_a, size_t ** points_a, enum yac_location location_a,
-  int grid_id_b, size_t ** points_b, enum yac_location location_b,
+  char const * grid_name_a, size_t ** points_a, enum yac_location location_a,
+  char const * grid_name_b, size_t ** points_b, enum yac_location location_b,
   double ** weights, size_t * count) {
 
   size_t count_ = *count;
@@ -6706,15 +6729,15 @@ void yac_dist_grid_pair_relocate_point_pairs(
   int * ranks = xmalloc(count_ * sizeof(ranks));
   size_t * reorder_idx = xmalloc(count_ * sizeof(reorder_idx));
   {
-    int grid_id = (a_is_ref)?grid_id_a:grid_id_b;
+    char const * grid_name = (a_is_ref)?grid_name_a:grid_name_b;
     size_t * points = (a_is_ref)?*points_a:*points_b;
     enum yac_location location = (a_is_ref)?location_a:location_b;
     if (to_dist_owner)
       yac_dist_grid_pair_determine_dist_owner(
-        grid_pair, grid_id, points, count_, location, ranks);
+        grid_pair, grid_name, points, count_, location, ranks);
     else
       yac_dist_grid_pair_determine_orig_owner(
-        grid_pair, grid_id, points, count_, location, ranks);
+        grid_pair, grid_name, points, count_, location, ranks);
   }
   for (size_t i = 0; i < count_; ++i) reorder_idx[i] = i;
   yac_quicksort_index_int_size_t(ranks, count_, reorder_idx);
@@ -6748,13 +6771,13 @@ void yac_dist_grid_pair_relocate_point_pairs(
     local_count, recv_count, id_send_buffer, id_recv_buffer,
     sendcounts, sdispls + 1, recvcounts, rdispls,
     single_remote_point_dt, comm,
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_a));
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name_a));
   relocate_points(
     points_b, reorder_idx, ranks, count_, location_b,
     local_count, recv_count, id_send_buffer, id_recv_buffer,
     sendcounts, sdispls + 1, recvcounts, rdispls,
     single_remote_point_dt, comm,
-    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id_b));
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name_b));
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
 
   if (weight_flag)

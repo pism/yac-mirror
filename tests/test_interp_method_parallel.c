@@ -66,7 +66,6 @@ int main(void) {
 
   char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
   struct basic_grid_data grid_data[2];
-  int grid_ids[2] = {2, 3};
 
   for (int i = 0; i < 2; ++i)
     grid_data[i] =
@@ -78,8 +77,7 @@ int main(void) {
      yac_basic_grid_new(filenames[1], grid_data[1])};
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
+    yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -88,7 +86,7 @@ int main(void) {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_ids[0], grid_ids[1],
+    yac_interp_grid_new(grid_pair, filenames[0], filenames[1],
                         num_src_fields, src_fields, tgt_field);
 
   struct interp_method * method_stack[] =

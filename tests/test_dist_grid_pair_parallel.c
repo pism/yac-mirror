@@ -68,8 +68,8 @@ static void check_global_ids(yac_int const * ids, size_t count,
                              MPI_Comm comm);
 
 static void check_dist_owner(
-  struct dist_grid_pair * grid_pair, int grid_id, enum yac_location location,
-  size_t global_size, MPI_Comm comm);
+  struct dist_grid_pair * grid_pair, char const * grid_name,
+  enum yac_location location, size_t global_size, MPI_Comm comm);
 
 int main(void) {
 
@@ -84,7 +84,7 @@ int main(void) {
   {
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
     struct basic_grid_data grid_data[2];
-    int grid_ids[2] = {2, 3};
+    char const * grid_names[2] = {"grid_1", "grid2"};
 
     for (int i = 0; i < 2; ++i)
       grid_data[i] =
@@ -92,8 +92,8 @@ int main(void) {
           filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
 
     struct yac_basic_grid * grids[2] =
-      {yac_basic_grid_new("grid1", grid_data[0]),
-       yac_basic_grid_new("grid2", grid_data[1])};
+      {yac_basic_grid_new(grid_names[0], grid_data[0]),
+       yac_basic_grid_new(grid_names[1], grid_data[1])};
 
     struct {
       yac_int * global_ids;
@@ -138,14 +138,13 @@ int main(void) {
       }
 
       struct dist_grid_pair * grid_pair =
-        yac_dist_grid_pair_new(
-          grids[0], grid_ids[0], grids[1], grid_ids[1], MPI_COMM_WORLD);
+        yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
       for (int i = 0; i < 2; ++i) {
 
         // test yac_dist_grid_pair_get_dist_grid
         struct dist_grid * dist_grid =
-          yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]);
+          yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]);
 
         enum yac_location locations[] = {CELL, CORNER, EDGE};
         size_t counts[3];
@@ -274,14 +273,14 @@ int main(void) {
       for (size_t i = 0; i < grid_data.num_edges; ++i)
         grid_data.core_edge_mask[i] =
           core_edge_mask[is_tgt][grid_data.edge_ids[i]];
-      struct yac_basic_grid * grid =
-        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+      char const * grid_names[2] = {"src_grid", "tgt_grid"};
+      struct yac_basic_grid * grids[2] =
+        {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+         yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-      int grid_ids[2] = {0, 1};
 
       struct dist_grid_pair * grid_pair =
-        yac_dist_grid_pair_new(
-          grid, grid_ids[is_tgt], NULL, grid_ids[is_tgt^1], comm);
+        yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
 
       // check dist owner information
       {
@@ -290,7 +289,7 @@ int main(void) {
         for (int i = 0; i < 2; ++i)
           for (int j = 0; j < 3; ++j)
             check_dist_owner(
-              grid_pair, grid_ids[i], locations[j], num_points[i][j], comm);
+              grid_pair, grid_names[i], locations[j], num_points[i][j], comm);
       }
 
       // check basic grid data of local part of the grid
@@ -333,7 +332,7 @@ int main(void) {
 
           struct const_basic_grid_data * grid_data =
             yac_dist_grid_get_basic_grid_data(
-              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
+              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
           check_global_ids(grid_data->cell_ids, grid_data->num_cells,
                            cell_mask, ref_num_cells[i], comm);
@@ -376,13 +375,13 @@ int main(void) {
             for (int j = 0; j < ref_num_edges[i]; ++j) global_edge_ids[j] = j;
 
             yac_dist_grid_global_to_local(
-              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]), EDGE,
+              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]), EDGE,
               global_edge_ids, (size_t)ref_num_edges[i], local_edge_ids);
 
 
             struct const_basic_grid_data * grid_data =
               yac_dist_grid_get_basic_grid_data(
-                yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
+                yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
             for (int j = 0; j < ref_num_edges[i]; ++j) {
 
@@ -398,7 +397,8 @@ int main(void) {
       }
 
       yac_dist_grid_pair_delete(grid_pair);
-      yac_basic_grid_delete(grid);
+      yac_basic_grid_delete(grids[1]);
+      yac_basic_grid_delete(grids[0]);
     }
 
     yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
@@ -455,14 +455,14 @@ int main(void) {
         grid_data.core_vertex_mask = TO_POINTER(core_vertex_mask[comm_rank]);
       }
 
-      struct yac_basic_grid * grid =
-        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+      char const * grid_names[2] = {"src_grid", "tgt_grid"};
+      struct yac_basic_grid * grids[2] =
+        {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+         yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-      int grid_ids[2] = {0, 1};
 
       struct dist_grid_pair * grid_pair =
-        yac_dist_grid_pair_new(
-          grid, grid_ids[is_tgt], NULL, grid_ids[is_tgt^1], comm);
+        yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
 
       // check dist owner information
       {
@@ -471,11 +471,12 @@ int main(void) {
         for (int i = 0; i < 2; ++i)
           for (int j = 0; j < 3; ++j)
             check_dist_owner(
-              grid_pair, grid_ids[i], locations[j], num_points[i][j], comm);
+              grid_pair, grid_names[i], locations[j], num_points[i][j], comm);
       }
 
       yac_dist_grid_pair_delete(grid_pair);
-      yac_basic_grid_delete(grid);
+      yac_basic_grid_delete(grids[1]);
+      yac_basic_grid_delete(grids[0]);
     }
 
     yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
@@ -517,15 +518,14 @@ int main(void) {
          yac_generate_basic_grid_data_reg2d(
            coordinates_x[1], coordinates_y[1], num_cells[1],
            local_start[1], local_count[1], with_halo)};
-      struct yac_basic_grid * grid[2] =
-        {yac_basic_grid_new("src_grid", grid_data[0]),
-         yac_basic_grid_new("tgt_grid", grid_data[1])};
+      char const * grid_names[2] = {"src_grid", "tgt_grid"};
+      struct yac_basic_grid * grids[2] =
+        {yac_basic_grid_new(grid_names[0], grid_data[0]),
+         yac_basic_grid_new(grid_names[1], grid_data[1])};
 
-      int grid_ids[2] = {0, 1};
 
       struct dist_grid_pair * grid_pair =
-        yac_dist_grid_pair_new(
-          grid[0], grid_ids[0], grid[1], grid_ids[1], comm);
+        yac_dist_grid_pair_new(grids[0], grids[1], comm);
 
       // check basic grid data of local part of the grid
       {
@@ -567,7 +567,7 @@ int main(void) {
 
            struct const_basic_grid_data * grid_data =
              yac_dist_grid_get_basic_grid_data(
-               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_ids[i]));
+               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
            check_global_ids(grid_data->cell_ids, grid_data->num_cells,
                             cell_mask, ref_num_cells[i], comm);
@@ -606,8 +606,8 @@ int main(void) {
       }
 
       yac_dist_grid_pair_delete(grid_pair);
-      yac_basic_grid_delete(grid[1]);
-      yac_basic_grid_delete(grid[0]);
+      yac_basic_grid_delete(grids[1]);
+      yac_basic_grid_delete(grids[0]);
     }
 
     yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
@@ -696,12 +696,12 @@ static void check_global_ids(yac_int const * ids, size_t count,
 }
 
 static void check_dist_owner(
-  struct dist_grid_pair * grid_pair, int grid_id, enum yac_location location,
-  size_t global_size, MPI_Comm comm) {
+  struct dist_grid_pair * grid_pair, char const * grid_name,
+  enum yac_location location, size_t global_size, MPI_Comm comm) {
 
   struct const_basic_grid_data * grid_data =
     yac_dist_grid_get_basic_grid_data(
-      yac_dist_grid_pair_get_dist_grid(grid_pair, grid_id));
+      yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name));
 
   size_t local_size;
   yac_int const * local_ids;
@@ -727,7 +727,7 @@ static void check_dist_owner(
   // request dist owners for all points in the local part of the dist grid
   int local_ranks[local_size];
   yac_dist_grid_pair_determine_dist_owner(
-    grid_pair, grid_id, points, local_size, location, local_ranks);
+    grid_pair, grid_name, points, local_size, location, local_ranks);
 
   // combine the result from all processes
   int global_ranks[global_size];

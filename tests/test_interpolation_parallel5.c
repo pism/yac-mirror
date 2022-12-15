@@ -140,8 +140,8 @@ int main(int argc, char *argv[]) {
    *    00--00--01--02--02--04--03--06--04--08--05--10--06
    */
 
-  int const source_grid_id = 2;
-  int const target_grid_id = 1;
+  char const source_grid_name[] = "source_grid";
+  char const target_grid_name[] = "target_grid";
 
   double src_coordinates_x[] = {0,1,2,3,4,5};
   double src_coordinates_y[] = {0,1,2,3,4};
@@ -158,10 +158,11 @@ int main(int argc, char *argv[]) {
   struct yac_basic_grid * src_grid =
     (is_source)?
       yac_basic_grid_new(
-        "src_grid",
+        source_grid_name,
         yac_generate_basic_grid_data_reg2d(
           src_coordinates_x, src_coordinates_y, src_global_num_cells,
-          src_local_start[comm_rank-1], src_local_count, src_with_halo)):NULL;
+          src_local_start[comm_rank-1], src_local_count, src_with_halo)):
+      yac_basic_grid_empty_new(source_grid_name);
 
   double tgt_coordinates_x[] = {0.7,1.7,2.7,3.7,4.7,5.7,6.7};
   double tgt_coordinates_y[] = {0.7,1.7,2.7,3.7};
@@ -178,14 +179,14 @@ int main(int argc, char *argv[]) {
   struct yac_basic_grid * tgt_grid =
     (is_target)?
       yac_basic_grid_new(
-        "tgt_grid",
+        target_grid_name,
         yac_generate_basic_grid_data_reg2d(
           tgt_coordinates_x, tgt_coordinates_y, tgt_global_num_cells,
-          tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo)):NULL;
+          tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo)):
+      yac_basic_grid_empty_new(target_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, source_grid_id, tgt_grid, target_grid_id, MPI_COMM_WORLD);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
   { // test interpolation
 
@@ -196,7 +197,7 @@ int main(int argc, char *argv[]) {
       {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, source_grid_id, target_grid_id,
+      yac_interp_grid_new(grid_pair, source_grid_name, target_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
     // generate a weight file in which all weights are one
@@ -229,7 +230,8 @@ int main(int argc, char *argv[]) {
         sum_weight_file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
-        num_fixed_values, tgt_location, "src_grid", "tgt_grid");
+        num_fixed_values, tgt_location,
+        source_grid_name, target_grid_name);
     }
     MPI_Barrier(MPI_COMM_WORLD);
 
@@ -243,7 +245,7 @@ int main(int argc, char *argv[]) {
         yac_interp_method_fixed_new(1337),
         NULL},
        {yac_interp_method_file_new(
-          sum_weight_file_name, -1, "src_grid", "tgt_grid"),
+          sum_weight_file_name, -1, source_grid_name, target_grid_name),
         yac_interp_method_fixed_new(1337),
         NULL}};
 
@@ -260,10 +262,8 @@ int main(int argc, char *argv[]) {
         yac_interp_weights_get_interpolation(weights, reorder_type, 1);
 
       char const weight_file_out[] = "weight_file_out.nc";
-      char const src_grid_name[] = "src_grid";
-      char const tgt_grid_name[] = "tgt_grid";
       yac_interp_weights_write_to_file(
-        weights, weight_file_out, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_out, source_grid_name, target_grid_name, -1);
 
       //---------------------
       // do the interpolation
@@ -372,8 +372,8 @@ int main(int argc, char *argv[]) {
   //--------
 
   yac_dist_grid_pair_delete(grid_pair);
-  if (is_source) yac_basic_grid_delete(src_grid);
-  if (is_target) yac_basic_grid_delete(tgt_grid);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
 
   xt_finalize();
   MPI_Finalize();

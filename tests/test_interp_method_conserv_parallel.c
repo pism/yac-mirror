@@ -55,8 +55,8 @@
 #include <mpi.h>
 #include <yaxt.h>
 
-int const grid_id_src = 1;
-int const grid_id_tgt = 2;
+char const src_grid_name[] = "src_grid";
+char const tgt_grid_name[] = "tgt_grid";
 
 // conservative remapping with one source and one target process
 static void test1();
@@ -190,11 +190,11 @@ static void test1() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -209,15 +209,14 @@ static void test1() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -226,7 +225,7 @@ static void test1() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 1;
@@ -406,11 +405,11 @@ static void test2() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -425,15 +424,14 @@ static void test2() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -442,7 +440,7 @@ static void test2() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 1;
@@ -625,11 +623,11 @@ static void test3() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
     // the global target grid is a 2x2 grid:
@@ -655,15 +653,14 @@ static void test3() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -672,7 +669,7 @@ static void test3() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 1;
@@ -871,11 +868,11 @@ static void test4() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
     // the global target grid is a 3x3 grid:
@@ -905,11 +902,11 @@ static void test4() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   int * src_cell_mask = NULL;
   if (is_source) {
@@ -927,8 +924,7 @@ static void test4() {
   }
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
@@ -937,7 +933,7 @@ static void test4() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   enum yac_interp_method_conserv_normalisation
@@ -1151,11 +1147,11 @@ static void test5() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
     // the global target grid is a 3x3 grid:
@@ -1195,11 +1191,11 @@ static void test5() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   int * src_cell_mask = NULL, * tgt_cell_mask = NULL;
   if (is_source) {
@@ -1239,8 +1235,7 @@ static void test5() {
   }
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
@@ -1249,7 +1244,7 @@ static void test5() {
     {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   enum yac_interp_method_conserv_normalisation
@@ -1447,11 +1442,11 @@ static void test6() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -1478,15 +1473,14 @@ static void test6() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -1495,7 +1489,7 @@ static void test6() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 2;
@@ -1694,11 +1688,11 @@ static void test7() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -1725,15 +1719,14 @@ static void test7() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -1742,7 +1735,7 @@ static void test7() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 2;
@@ -1947,11 +1940,11 @@ static void test8() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -1969,15 +1962,14 @@ static void test8() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -1986,7 +1978,7 @@ static void test8() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 2;
@@ -2233,11 +2225,11 @@ static void test9() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
     // corner and cell ids for a 5 x 6 grid
@@ -2296,14 +2288,13 @@ static void test9() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid", yac_generate_basic_grid_data_reg2d(
+        tgt_grid_name, yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
@@ -2312,7 +2303,7 @@ static void test9() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 1;
@@ -2506,12 +2497,12 @@ static void test10() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
     yac_basic_grid_add_mask(src_grid, CELL, cell_mask, 9);
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -2526,15 +2517,14 @@ static void test10() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
@@ -2543,7 +2533,7 @@ static void test10() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   for (int config = 0; config < (1 << 4); ++config) {
@@ -2734,12 +2724,12 @@ static void test11() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
     yac_basic_grid_add_mask(src_grid, CELL, cell_mask, 9);
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -2754,15 +2744,14 @@ static void test11() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
@@ -2771,7 +2760,7 @@ static void test11() {
     {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   for (int config = 0; config < (1 << 4); ++config) {
@@ -2961,11 +2950,11 @@ static void test12() {
 
     src_grid =
       yac_basic_grid_new(
-        "src_grid",
+        src_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
 
@@ -3000,11 +2989,11 @@ static void test12() {
 
     tgt_grid =
       yac_basic_grid_new(
-        "tgt_grid",
+        tgt_grid_name,
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-  }
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   if (is_source) {
     int global_src_mask [] = {1,1,1,
@@ -3046,8 +3035,7 @@ static void test12() {
   }
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      src_grid, grid_id_src, tgt_grid, grid_id_tgt, global_comm);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct interp_field src_fields[] =
     {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
@@ -3056,7 +3044,7 @@ static void test12() {
     {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
   struct interp_grid * interp_grid =
-    yac_interp_grid_new(grid_pair, grid_id_src, grid_id_tgt,
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
   int order = 2;

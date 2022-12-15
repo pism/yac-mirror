@@ -105,9 +105,6 @@ double global_coordinates_x[NUM_CELLS_X + 1];
 double global_coordinates_y[NUM_CELLS_X + 1];
 int with_halo = 1;
 
-int const source_grid_id = 2;
-int const target_grid_id = 1;
-
 int main(int argc, char *argv[]) {
 
   if (argc != 2) {
@@ -192,14 +189,15 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
       LLtoXYZ(
         cell_coordinates_x[j], cell_coordinates_y[i], cell_field_coords[i][j]);
 
-  struct yac_basic_grid * grid =
-    yac_basic_grid_new("tgt_grid", grid_data);
+  struct yac_basic_grid * tgt_grid =
+    yac_basic_grid_new(tgt_grid_name, grid_data);
   yac_basic_grid_add_coordinates(
-    grid, CELL, &(cell_field_coords[0][0]), grid_data.num_cells);
+    tgt_grid, CELL, &(cell_field_coords[0][0]), grid_data.num_cells);
+  struct yac_basic_grid * src_grid =
+    yac_basic_grid_empty_new(src_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      grid, target_grid_id, NULL, source_grid_id, MPI_COMM_WORLD);
+    yac_dist_grid_pair_new(tgt_grid, src_grid, MPI_COMM_WORLD);
 
   { // test interpolation
 
@@ -210,11 +208,12 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
       {.location = CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, source_grid_id, target_grid_id,
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_file_new(weight_file_in, 1, "src_grid", "tgt_grid"),
+      {yac_interp_method_file_new(
+         weight_file_in, 1, src_grid_name, tgt_grid_name),
        yac_interp_method_avg_new(AVG, 0),
        NULL};
 
@@ -281,7 +280,8 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
   //--------
 
   yac_dist_grid_pair_delete(grid_pair);
-  yac_basic_grid_delete(grid);
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
 }
 
 static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
@@ -318,13 +318,14 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
       local_start[my_rank], local_count, with_halo);
   size_t num_vertices = grid_data.num_vertices;
 
-  struct yac_basic_grid * grid =
-    yac_basic_grid_new("src_grid", grid_data);
-  yac_basic_grid_add_coordinates_nocpy(grid, CELL, NULL);
+  struct yac_basic_grid * src_grid =
+    yac_basic_grid_new(src_grid_name, grid_data);
+  yac_basic_grid_add_coordinates_nocpy(src_grid, CELL, NULL);
+  struct yac_basic_grid * tgt_grid =
+    yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =
-    yac_dist_grid_pair_new(
-      grid, source_grid_id, NULL, target_grid_id, MPI_COMM_WORLD);
+    yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
   { // test interpolation
 
@@ -335,11 +336,12 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
       {.location = CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, source_grid_id, target_grid_id,
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_file_new(weight_file_in, 1, "src_grid", "tgt_grid"),
+      {yac_interp_method_file_new(
+         weight_file_in, 1, src_grid_name, tgt_grid_name),
        yac_interp_method_avg_new(AVG, 0),
        NULL};
 
@@ -403,7 +405,8 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
   //--------
 
   yac_dist_grid_pair_delete(grid_pair);
-  yac_basic_grid_delete(grid);
+  yac_basic_grid_delete(tgt_grid);
+  yac_basic_grid_delete(src_grid);
 
   // delete weight file
   if (my_rank == 0) {

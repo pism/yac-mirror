@@ -149,6 +149,7 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
 
 struct yac_basic_grid * yac_basic_grid_new(
   char const * name, struct basic_grid_data grid_data);
+struct yac_basic_grid * yac_basic_grid_empty_new(char const * name);
 coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct interp_field field);
 int const * yac_basic_grid_get_field_mask(

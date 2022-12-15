@@ -51,14 +51,16 @@
 
 #include "grid.h"
 #include "grid_cell.h"
+#include "yac_interface.h"
 
 struct yac_basic_grid {
-  char * name;
+  char name[YAC_MAX_CHARLEN];
+  int is_empty;
   struct yac_field_data_set field_data_set;
   struct basic_grid_data data;
 };
 
-struct basic_grid_data basic_grid_data_empty = {
+static struct basic_grid_data basic_grid_data_empty = {
   .vertex_coordinates = NULL,
   .cell_ids = NULL,
   .vertex_ids = NULL,
@@ -89,20 +91,31 @@ struct yac_basic_grid * yac_basic_grid_new(
 
   struct yac_basic_grid * grid = xmalloc(1 * sizeof(*grid));
 
-  size_t name_size = strlen(name);
+  YAC_ASSERT_F(
+    strlen(name) < YAC_MAX_CHARLEN,
+    "ERROR(yac_basic_grid_new): grid name \"%s\"is too long "
+    "(maximum length is YAC_MAX_CHARLEN)", name)
 
-  grid->name = xmalloc(name_size + 1);
-  strcpy(grid->name, name);
+  strncpy(grid->name, name, YAC_MAX_CHARLEN);
+  grid->is_empty = 0;
   grid->field_data_set = yac_field_data_set_init();
   grid->data = grid_data;
 
   return grid;
 };
 
+struct yac_basic_grid * yac_basic_grid_empty_new(char const * name) {
+  struct yac_basic_grid * grid =
+    yac_basic_grid_new(name, basic_grid_data_empty);
+  grid->is_empty = 1;
+  return grid;
+}
+
 void yac_basic_grid_delete(struct yac_basic_grid * grid) {
 
-  if (grid == NULL) return;
-  free(grid->name);
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_delete): "
+    "NULL is not a valid value for argument grid")
   yac_field_data_set_free(grid->field_data_set);
   yac_basic_grid_data_free(grid->data);
   free(grid);
@@ -156,6 +169,10 @@ enum yac_location yac_get_location(int const location) {
 coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct interp_field field) {
 
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_get_field_coordinates): "
+    "NULL is not a valid value for argument grid")
+
   coordinate_pointer coords = NULL;
 
   if (field.coordinates_idx != SIZE_MAX) {
@@ -196,13 +213,20 @@ int const * yac_basic_grid_get_field_mask(
 
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid) {
 
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_get_name): "
+    "NULL is not a valid value for argument grid")
+
   return grid->name;
 }
 
 struct basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid) {
 
-  if (grid != NULL) return &(grid->data);
-  else return &basic_grid_data_empty;
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_get_data): "
+    "NULL is not a valid value for argument grid")
+
+  return &(grid->data);
 }
 
 static struct yac_field_data * get_field_data(
@@ -221,6 +245,10 @@ static struct yac_field_data * get_field_data(
 size_t yac_basic_grid_get_data_size(
   struct yac_basic_grid * grid, enum yac_location location) {
 
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_get_data_size): "
+    "NULL is not a valid value for argument grid")
+
   switch (location) {
     case (CELL):
       return grid->data.num_cells;
@@ -238,6 +266,13 @@ size_t yac_basic_grid_add_coordinates_nocpy(
   struct yac_basic_grid * grid,
   enum yac_location location, coordinate_pointer coordinates) {
 
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_add_coordinates_nocpy): "
+    "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(
+    !grid->is_empty, "ERROR(yac_basic_grid_add_coordinates_nocpy): "
+    "grid \"%s\" is an empty grid", grid->name)
+
   return
     yac_field_data_set_add_coordinates_nocpy(
       &grid->field_data_set, location, coordinates);
@@ -246,6 +281,13 @@ size_t yac_basic_grid_add_coordinates_nocpy(
 size_t yac_basic_grid_add_coordinates(
   struct yac_basic_grid * grid, enum yac_location location,
   coordinate_pointer coordinates, size_t count) {
+
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_add_coordinates): "
+    "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(
+    !grid->is_empty, "ERROR(yac_basic_grid_add_coordinates): "
+    "grid \"%s\" is an empty grid", grid->name)
 
   return
     yac_field_data_set_add_coordinates(
@@ -256,6 +298,13 @@ size_t yac_basic_grid_add_mask_nocpy(
   struct yac_basic_grid * grid,
   enum yac_location location, int const * mask) {
 
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_add_mask_nocpy): "
+    "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(
+    !grid->is_empty, "ERROR(yac_basic_grid_add_mask_nocpy): "
+    "grid \"%s\" is an empty grid", grid->name)
+
   return
     yac_field_data_set_add_mask_nocpy(
       &grid->field_data_set, location, mask);
@@ -265,6 +314,13 @@ size_t yac_basic_grid_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
   int const * mask, size_t count) {
 
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_add_mask): "
+    "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(
+    !grid->is_empty, "ERROR(yac_basic_grid_add_mask): "
+    "grid \"%s\" is an empty grid", grid->name)
+
   return
     yac_field_data_set_add_mask(
       &grid->field_data_set, location, mask, count);
@@ -273,8 +329,14 @@ size_t yac_basic_grid_add_mask(
 struct yac_field_data * yac_basic_grid_get_field_data(
   struct yac_basic_grid * grid, enum yac_location location) {
 
-  if (grid != NULL) return get_field_data(&(grid->field_data_set), location);
-  else return NULL;
+  YAC_ASSERT(
+    grid, "ERROR(yac_basic_grid_get_field_data): "
+    "NULL is not a valid value for argument grid")
+
+  if (grid->is_empty)
+    return NULL;
+  else
+    return get_field_data(&(grid->field_data_set), location);
 }
 
 void yac_basic_grid_data_free(struct basic_grid_data grid) {

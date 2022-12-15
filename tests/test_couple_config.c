@@ -161,15 +161,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   if (yac_couple_config_get_component_id_by_name(couple_config, "DUMMY_2") != 3)
     PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
 
-  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid1") != 1)
-    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
-  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid2") != 2)
-    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
-  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid3") != 3)
-    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
-  if (yac_couple_config_get_grid_id_by_name(couple_config, "grid4") != 4)
-    PUT_ERR("ERROR in yac_couple_config_get_grid_id_by_name\n");
-
   if (!yac_couple_config_contains_grid_name(couple_config, "grid1"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
   if (!yac_couple_config_contains_grid_name(couple_config, "grid2"))
@@ -462,10 +453,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     }
   }
 
-  if (yac_couple_config_get_free_grid_id(couple_config) != 5)
-    PUT_ERR("ERROR(yac_couple_config_get_free_grid_id): wrong grid id");
-  if (yac_couple_config_get_free_grid_id(couple_config) != 5)
-    PUT_ERR("ERROR(yac_couple_config_get_free_grid_id): wrong grid id");
   if (yac_couple_config_get_free_component_id(couple_config) != 4)
     PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
   if (yac_couple_config_get_free_component_id(couple_config) != 4)

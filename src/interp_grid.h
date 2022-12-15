@@ -55,15 +55,16 @@
 /**
  * generate a interpolation grid
  * @param[in] grid_pair      distributed grid pair
- * @param[in] src_grid_id    id of the source grid
- * @param[in] tgt_grid_id    id of the target grid
+ * @param[in] src_grid_name  name of the source grid
+ * @param[in] tgt_grid_name  name of the target grid
  * @param[in] num_src_fields number of source fields
  * @param[in] src_fields     specifies the source fields
  * @param[in] tgt_field      specifies the target field
  * @return interpolation grid
  */
 struct interp_grid * yac_interp_grid_new(
-  struct dist_grid_pair * grid_pair, int src_grid_id, int tgt_grid_id,
+  struct dist_grid_pair * grid_pair,
+  char const * src_grid_name, char const * tgt_grid_name,
   size_t num_src_fields, struct interp_field const * src_fields,
   struct interp_field const tgt_field);
 

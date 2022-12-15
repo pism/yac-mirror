@@ -57,6 +57,8 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+static char const * grid_names[2] = {"src_grid", "tgt_grid"};
+
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -132,8 +134,9 @@ int main(void) {
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
     if (is_tgt) {
       for (size_t i = 0, k = 0; i < num_cells[is_tgt][1]; ++i)
@@ -142,16 +145,13 @@ int main(void) {
             tgt_cell_coordinates_x[j], tgt_cell_coordinates_y[i],
             tgt_cell_coordinates[k]);
       yac_basic_grid_add_coordinates(
-        grid, CELL, tgt_cell_coordinates, grid_data.num_cells);
+        grids[0], CELL, tgt_cell_coordinates, grid_data.num_cells);
       yac_basic_grid_add_mask(
-        grid, CELL, tgt_cell_mask, grid_data.num_cells);
+        grids[0], CELL, tgt_cell_mask, grid_data.num_cells);
     }
 
-    int grid_id[2] = {0, 1};
-
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], MPI_COMM_WORLD);
     struct interp_field src_fields[] =
       {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
@@ -159,7 +159,7 @@ int main(void) {
       {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 
     for (int creep_distance = -1; creep_distance <= 7; ++creep_distance) {
@@ -294,7 +294,8 @@ int main(void) {
     }
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
   }
 
   {// stack that starts with linear point interpolation, followed by creep
@@ -344,20 +345,18 @@ int main(void) {
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
     int temp_vertex_mask[8*8];
     for (size_t i = 0; i < grid_data.num_vertices; ++i)
       temp_vertex_mask[i] = vertex_mask[is_tgt][grid_data.vertex_ids[i]];
     yac_basic_grid_add_mask(
-      grid, CORNER, temp_vertex_mask, grid_data.num_vertices);
-
-    int grid_id[2] = {0, 1};
+      grids[0], CORNER, temp_vertex_mask, grid_data.num_vertices);
 
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], MPI_COMM_WORLD);
     struct interp_field src_fields[] =
       {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
@@ -365,7 +364,7 @@ int main(void) {
       {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 
     for (int creep_distance = -1; creep_distance <= 3; ++creep_distance) {
@@ -463,7 +462,8 @@ int main(void) {
     }
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
   }
 
   {// stack that starts with linear point interpolation, followed by creep
@@ -500,20 +500,18 @@ int main(void) {
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
     int temp_cell_mask[5*3];
     for (size_t i = 0; i < grid_data.num_cells; ++i)
       temp_cell_mask[i] = cell_mask[is_tgt][grid_data.cell_ids[i]];
     yac_basic_grid_add_mask(
-      grid, CELL, temp_cell_mask, grid_data.num_cells);
-
-    int grid_id[2] = {0, 1};
+      grids[0], CELL, temp_cell_mask, grid_data.num_cells);
 
     struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
+      yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], MPI_COMM_WORLD);
     struct interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
@@ -521,7 +519,7 @@ int main(void) {
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 
     for (int creep_distance = -1; creep_distance <= 5; ++creep_distance) {
@@ -605,7 +603,8 @@ int main(void) {
     }
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
   }
 
   yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
