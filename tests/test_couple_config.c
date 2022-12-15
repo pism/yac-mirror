@@ -58,7 +58,6 @@
 static void check_couple_config(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename);
-static struct yac_couple_config * generate_couple_config_via_UI();
 
 int main(void) {
 
