@@ -93,12 +93,6 @@ int main(void) {
     free(buffer);
   }
 
-  check_couple_config(yac_couple_config_copy(couple_config_yaml));
-
-  check_couple_config(
-    yac_couple_config_bcast(
-      (rank == 0)?couple_config_yaml:NULL, 0, MPI_COMM_WORLD));
-
   check_couple_config(couple_config_yaml);
 
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
