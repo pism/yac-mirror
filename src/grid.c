@@ -96,7 +96,7 @@ struct yac_basic_grid * yac_basic_grid_new(
     "ERROR(yac_basic_grid_new): grid name \"%s\"is too long "
     "(maximum length is YAC_MAX_CHARLEN)", name)
 
-  strncpy(grid->name, name, YAC_MAX_CHARLEN);
+  strncpy(grid->name, name, YAC_MAX_CHARLEN-1);
   grid->is_empty = 0;
   grid->field_data_set = yac_field_data_set_init();
   grid->data = grid_data;

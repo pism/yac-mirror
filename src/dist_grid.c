@@ -2737,9 +2737,9 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
   get_grid_cells(grid_b, cells + num_cells_a, comm);
 
   strncpy((char*)grid_pair->grid_names[0],
-          yac_basic_grid_get_name(grid_a), YAC_MAX_CHARLEN);
+          yac_basic_grid_get_name(grid_a), YAC_MAX_CHARLEN-1);
   strncpy((char*)grid_pair->grid_names[1],
-          yac_basic_grid_get_name(grid_b), YAC_MAX_CHARLEN);
+          yac_basic_grid_get_name(grid_b), YAC_MAX_CHARLEN-1);
   grid_pair->comm = comm;
 
   // redistribute all points and build parallel sphere part for vertices
