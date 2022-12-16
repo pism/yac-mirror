@@ -119,15 +119,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   if (yac_couple_config_component_name_is_valid(couple_config, "INVALID"))
     PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
 
-  if (yac_couple_config_get_component_id(couple_config, 0) != 1)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
-  if (yac_couple_config_get_component_id(couple_config, 1) != 2)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
-  if (yac_couple_config_get_component_id(couple_config, 2) != 5)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
-  if (yac_couple_config_get_component_id(couple_config, 3) != 3)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id\n");
-
   if (strcmp(yac_couple_config_get_component_name(couple_config, 0), "ICON-O"))
     PUT_ERR("ERROR in yac_couple_config_get_component_name\n");
   if (strcmp(yac_couple_config_get_component_name(couple_config, 1), "ICON-A"))

@@ -793,10 +793,9 @@ static size_t get_component_transient_idx(
     component_transient_idx != SIZE_MAX,
     "ERROR(get_component_transient_idx): "
     "could not find transient_grid_ref %d in list of "
-    "transient_grid_refs of component \"%s\" (id %d)",
+    "transient_grid_refs of component \"%s\"",
     transient_grid_ref,
-    yac_couple_config_get_component_name(couple_config, component_idx),
-    yac_couple_config_get_component_id(couple_config, component_idx));
+    yac_couple_config_get_component_name(couple_config, component_idx));
 
   return component_transient_idx;
 }

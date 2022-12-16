@@ -543,16 +543,6 @@ static void check_component_idx(
     "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
 }
 
-int yac_couple_config_get_component_id(
-  struct yac_couple_config * couple_config, size_t component_idx) {
-
-  check_component_idx(
-    couple_config, component_idx,
-    "yac_couple_config_get_component_id", __LINE__);
-
-  return couple_config->components[component_idx].id;
-}
-
 size_t yac_couple_config_get_component_idx(
   struct yac_couple_config * couple_config, char const * component_name) {
 
