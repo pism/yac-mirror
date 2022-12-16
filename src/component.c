@@ -63,7 +63,6 @@ struct component {
   // general component data
 
   char * name;
-  unsigned int global_comp_id;
   MPI_Comm comm;
   unsigned io_proc_step;
 };
@@ -214,7 +213,6 @@ struct yac_component_config * yac_component_config_new(
       comp->name = xmalloc(strlen(curr_comp_name) + 1);
       strcpy(comp->name, curr_comp_name);
 
-      comp->global_comp_id = curr_comp_id;
       yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(comp->comm)), comm);
 
       // create group for all processes in the component communicator
@@ -281,13 +279,6 @@ const char * yac_component_get_name(struct component * comp) {
   YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
 
   return comp->name;
-}
-
-unsigned int yac_component_get_global_id(struct component * comp) {
-
-  YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
-
-   return comp->global_comp_id;
 }
 
 MPI_Comm yac_component_get_communicator(struct component * comp) {

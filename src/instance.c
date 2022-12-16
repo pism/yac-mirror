@@ -196,15 +196,14 @@ static struct yac_basic_grid *
   return yac_basic_grid_empty_new(grid_name);
 }
 
-static struct component *
-get_local_component(
-  int global_comp_id, size_t num_components, struct component ** components) {
+static int contains_component(
+  struct component ** components, size_t num_components,
+  char const * component_name) {
 
   for (size_t i = 0; i < num_components; ++i)
-    if (yac_component_get_global_id(components[i]) == global_comp_id)
-      return components[i];
-
-  return NULL;
+    if (!strcmp(component_name, yac_component_get_name(components[i])))
+      return 1;
+  return 0;
 }
 
 static
@@ -750,7 +749,6 @@ static void get_interp_fields_from_coupling_field(
 
 static void generate_interpolations(struct yac_instance * instance) {
 
-  struct yac_couple_config * couple_config = instance->couple_config;
   MPI_Comm comm = instance->comm;
   size_t num_components =
     yac_component_config_get_num_components(instance->comp_config);
@@ -797,15 +795,13 @@ static void generate_interpolations(struct yac_instance * instance) {
       if (comp_pair_comm != MPI_COMM_NULL)
         yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
 
-      int comp_is_available[2] = {
-        (get_local_component(
-           yac_couple_config_get_component_id_by_name(
-             couple_config, curr_comp_grid_pair->config[0].comp_name),
-           num_components, components) != NULL),
-        (get_local_component(
-           yac_couple_config_get_component_id_by_name(
-             couple_config, curr_comp_grid_pair->config[1].comp_name),
-           num_components, components) != NULL)};
+      int comp_is_available[2] =
+        {contains_component(
+           components, num_components,
+           curr_comp_grid_pair->config[0].comp_name),
+         contains_component(
+           components, num_components,
+           curr_comp_grid_pair->config[1].comp_name)};
 
       is_active = comp_is_available[0] || comp_is_available[1];
 

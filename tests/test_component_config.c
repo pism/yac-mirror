@@ -157,10 +157,6 @@ int main (void) {
     if (strcmp(local_comp_names[i],  yac_component_get_name(components[i])))
       PUT_ERR("error in yac_component_get_name");
 
-    if ((unsigned int)(local_comp_names[i][5]-'a') !=
-        yac_component_get_global_id(components[i]))
-      PUT_ERR("error in yac_component_get_global_id");
-
     int compare_result;
     yac_mpi_call(
       MPI_Comm_compare(
