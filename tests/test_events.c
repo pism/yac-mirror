@@ -58,8 +58,8 @@ int main (void) {
   {
     struct event * event = yac_event_new ();
 
-    int model_time_step    = 5000;  // 5s per time step
-    int coupling_time_step = 15000; // 15s per coupling time step
+    char const * model_time_step    = "5000";  // 5s per time step
+    char const * coupling_time_step = "15000"; // 15s per coupling time step
 
     enum yac_time_unit_type time_unit = C_MILLISECOND;
     int lag = 0;
@@ -70,8 +70,8 @@ int main (void) {
     char const * stop_date =  "1850-01-01T00:01:00";
 
     yac_event_add(
-      event, (void*)&model_time_step, (void*)&coupling_time_step,
-        time_unit, lag, time_operation, start_date, stop_date);
+      event, model_time_step, coupling_time_step,
+      time_unit, lag, time_operation, start_date, stop_date);
 
     enum {NUM_TIME_STEPS = 15};
 
@@ -94,8 +94,8 @@ int main (void) {
   {
     struct event * event = yac_event_new ();
 
-    int model_time_step    = 5000;  // 5s per time step
-    int coupling_time_step = 15000; // 15s per coupling time step
+    char const * model_time_step    = "5000";  // 5s per time step
+    char const * coupling_time_step = "15000"; // 15s per coupling time step
 
     enum yac_time_unit_type time_unit = C_MILLISECOND;
     int lag = 0;
@@ -106,8 +106,8 @@ int main (void) {
     char const * stop_date =  "1850-01-01T00:01:00";
 
     yac_event_add(
-      event, (void*)&model_time_step, (void*)&coupling_time_step,
-        time_unit, lag, time_operation, start_date, stop_date);
+      event, model_time_step, coupling_time_step,
+      time_unit, lag, time_operation, start_date, stop_date);
 
     enum {NUM_TIME_STEPS = 15};
 
@@ -142,8 +142,8 @@ int main (void) {
     char const * stop_date =  "1850-01-01T06:00:00";
 
     yac_event_add(
-      event, (void*)model_time_step_iso, (void*)coupling_time_step_iso,
-        time_unit, lag, time_operation, start_date, stop_date);
+      event, model_time_step_iso, coupling_time_step_iso,
+      time_unit, lag, time_operation, start_date, stop_date);
 
     enum {NUM_TIME_STEPS = 16};
 

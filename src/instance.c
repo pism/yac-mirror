@@ -406,34 +406,11 @@ struct event * get_event_info(
         couple_config, couple_idx, transient_couple_idx);
   }
 
-  if ( timestep_unit == C_ISO_FORMAT) {
-
-      yac_event_add(
-        event, (void*)timestep, (void*)coupling_period, timestep_unit,
-        timelag, reduction_operation,
-        yac_couple_config_get_start_datetime(couple_config),
-        yac_couple_config_get_end_datetime(couple_config));
-
-  } else {
-
-      char * endptr;
-      int coupling_period_int = (int)strtol(coupling_period, &endptr, 10);
-      YAC_ASSERT_F(
-        *endptr == '\0',
-        "ERROR(get_event_info): invalid coupling period string '%s'",
-        coupling_period)
-
-      int timestep_int = (int)strtol(timestep, &endptr, 10);
-      YAC_ASSERT_F(
-        *endptr == '\0',
-        "ERROR(get_event_info): invalid timestep string '%s'", timestep)
-
-      yac_event_add(
-        event, &timestep_int, &coupling_period_int, timestep_unit,
-        timelag, reduction_operation,
-        yac_couple_config_get_start_datetime(couple_config),
-        yac_couple_config_get_end_datetime(couple_config));
-  }
+  yac_event_add(
+    event, timestep, coupling_period, timestep_unit,
+    timelag, reduction_operation,
+    yac_couple_config_get_start_datetime(couple_config),
+    yac_couple_config_get_end_datetime(couple_config));
 
   return event;
 }

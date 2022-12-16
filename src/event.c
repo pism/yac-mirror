@@ -89,26 +89,9 @@ struct event * yac_event_new () {
 
 /* ---------------------------------------------------------------------- */
 
-static char * getPTStringFromISO(void * time, char* PTstr) {
-  UNUSED(PTstr);
-  return (char*)time;
-}
-static char * getPTStringFromMS_(void * time, char* PTstr) {
-  return getPTStringFromMS((int64_t)*(int*)time, PTstr);
-}
-static char * getPTStringFromSeconds_(void * time, char* PTstr) {
-  return getPTStringFromSeconds((int64_t)*(int*)time, PTstr);
-}
-static char * getPTStringFromMinutes_(void * time, char* PTstr) {
-  return getPTStringFromMinutes((int64_t)*(int*)time, PTstr);
-}
-static char * getPTStringFromHours_(void * time, char* PTstr) {
-  return getPTStringFromHours((int64_t)*(int*)time, PTstr);
-}
-
 void yac_event_add ( struct event * event,
-                     void *delta_model_time,
-                     void *delta_coupling_time,
+                     char const * delta_model_time,
+                     char const * delta_coupling_time,
                      enum  yac_time_unit_type time_unit,
                      int lag,
                      enum yac_reduction_type time_operation,
@@ -134,40 +117,13 @@ void yac_event_add ( struct event * event,
   event->dummy_time_step = newTimeDelta(getPTStringFromMS(0, PTstring));
 
   /* model time step and coupling time step need to be converted */
+  event->model_time_step =
+    newTimeDelta(yac_time_to_ISO(delta_model_time, time_unit));
+  event->coupling_time_step =
+    newTimeDelta(yac_time_to_ISO(delta_coupling_time, time_unit));
 
   YAC_ASSERT(
-    (time_unit == C_MILLISECOND) ||
-    (time_unit == C_SECOND) ||
-    (time_unit == C_MINUTE) ||
-    (time_unit == C_HOUR) ||
-    (time_unit == C_ISO_FORMAT),
-    "ERROR in event definition: unsupported time unit")
-  char * (*getPTString)(void * time, char * PTstr);
-  switch (time_unit) {
-
-    default:
-    case (C_MILLISECOND):
-      getPTString = getPTStringFromMS_;
-      break;
-    case (C_SECOND):
-      getPTString = getPTStringFromSeconds_;
-      break;
-    case (C_MINUTE):
-      getPTString = getPTStringFromMinutes_;
-      break;
-    case (C_HOUR):
-      getPTString = getPTStringFromHours_;
-      break;
-    case (C_ISO_FORMAT):
-      getPTString = getPTStringFromISO;
-      break;
-  };
-
-  YAC_ASSERT(
-    (((event->model_time_step =
-         newTimeDelta(getPTString(delta_model_time, PTstring)))) != NULL) &&
-    (((event->coupling_time_step =
-         newTimeDelta(getPTString(delta_coupling_time, PTstring)))) != NULL),
+    event->model_time_step && event->coupling_time_step,
     "ERROR in event definition")
 
   // if the model time step and the coupling time step are identical, a time

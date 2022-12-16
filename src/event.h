@@ -95,8 +95,8 @@ struct event * yac_event_new();
   * @param[in]  stop_date          end date of the job
   */
 void yac_event_add ( struct event * event,
-                     void *model_time_step,
-                     void *coupling_time_step,
+                     char const *model_time_step,
+                     char const *coupling_time_step,
                      enum  yac_time_unit_type time_unit,
                      int lag,
                      enum yac_reduction_type time_operation,
