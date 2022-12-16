@@ -194,35 +194,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
         couple_config, "dummy_field_4") != 9)
     PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
 
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 1))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 2))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 3))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 2, 4))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 1, 2, 5))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 1))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 2))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 3))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 4))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (!yac_couple_config_transient_config_is_valid(couple_config, 2, 3, 5))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (yac_couple_config_transient_config_is_valid(couple_config, 1, 3, 1))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (yac_couple_config_transient_config_is_valid(couple_config, 1, 1, 6))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (yac_couple_config_transient_config_is_valid(couple_config, 2, 1, 1))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-  if (yac_couple_config_transient_config_is_valid(couple_config, 1, 5, 1))
-    PUT_ERR("ERROR in yac_couple_config_transient_config_is_valid\n");
-
   if (yac_couple_config_get_timestep_unit(couple_config) != C_SECOND)
     PUT_ERR("ERROR in yac_couple_config_get_timestep_unit\n");
 

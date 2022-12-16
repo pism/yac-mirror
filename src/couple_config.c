@@ -1126,43 +1126,6 @@ char const * yac_couple_config_get_transient_name_by_id(
   return transient_name;
 }
 
-int yac_couple_config_transient_config_is_valid(
-  struct yac_couple_config * couple_config,
-  int component_id, int grid_id, int transient_id) {
-
-  size_t component_idx;
-  for (component_idx = 0; component_idx < couple_config->num_components;
-       ++component_idx)
-    if (couple_config->components[component_idx].id == component_id) break;
-  if (component_idx >= couple_config->num_components) return 0;
-
-  size_t grid_idx;
-  for (grid_idx = 0; grid_idx < couple_config->num_grids;
-       ++grid_idx)
-    if (couple_config->grids[grid_idx].id == grid_id) break;
-  if (grid_idx >= couple_config->num_grids) return 0;
-
-  size_t transient_idx;
-  for (transient_idx = 0; transient_idx < couple_config->num_transients;
-       ++transient_idx)
-    if (couple_config->transients[transient_idx].id == transient_id) break;
-  if (transient_idx >= couple_config->num_transients) return 0;
-
-  for (size_t component_transient_idx = 0;
-       component_transient_idx <
-         couple_config->components[component_idx].num_component_transients;
-       ++component_transient_idx)
-    if ((couple_config->
-           components[component_idx].
-             component_transients[component_transient_idx].
-               transient_idx == transient_idx) &&
-        (couple_config->
-           components[component_idx].
-             component_transients[component_transient_idx].
-               grid_idx == grid_idx)) return 1;
-  return 0;
-}
-
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config) {
 

@@ -173,9 +173,6 @@ int yac_couple_config_get_transient_id_by_name(
   struct yac_couple_config * couple_config, char const * transient_name);
 char const *  yac_couple_config_get_transient_name_by_id(
   struct yac_couple_config * couple_config, int transient_id);
-int yac_couple_config_transient_config_is_valid(
-  struct yac_couple_config * couple_config,
-  int component_id, int grid_id, int transient_id);
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
 
