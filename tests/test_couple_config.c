@@ -282,6 +282,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     if ((couple_comp_ids[0] != 1) || (couple_comp_ids[1] != 2))
       PUT_ERR("ERROR in yac_couple_config_get_couple_component_ids\n");
 
+    char const * couple_comp_names[2];
+    yac_couple_config_get_couple_component_names(
+      couple_config, couple_idx, couple_comp_names);
+
+    if (strcmp(couple_comp_names[0], "ICON-O") ||
+        strcmp(couple_comp_names[1], "ICON-A"))
+      PUT_ERR("ERROR in yac_couple_config_get_couple_component_names\n");
+
     size_t num_transient_couples =
       yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
 

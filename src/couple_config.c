@@ -525,6 +525,19 @@ void yac_couple_config_get_couple_component_ids(
         couple_config->couples[couple_idx].component_indices[i]].id;
 }
 
+void yac_couple_config_get_couple_component_names(
+  struct yac_couple_config * couple_config, size_t couple_idx,
+  char const * couple_component_names[2]) {
+
+  check_couple_idx(
+    couple_config, couple_idx, "yac_couple_config_get_couple_component_names",
+    __LINE__);
+
+  for (int i = 0; i < 2; ++i)
+    couple_component_names[i] =
+      couple_config->components[
+        couple_config->couples[couple_idx].component_indices[i]].name;
+}
 
 int yac_couple_config_component_name_is_valid(
   struct yac_couple_config * couple_config, char const * component_name) {
