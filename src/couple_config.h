@@ -83,6 +83,65 @@ enum yac_reduction_type {
 
 struct yac_couple_config;
 
+// general couple config routines
+struct yac_couple_config * yac_couple_config_new();
+void yac_couple_config_delete(struct yac_couple_config * couple_config);
+void yac_couple_config_pack(
+  struct yac_couple_config * couple_config, int * buffer_size, void ** buffer,
+  MPI_Comm comm);
+struct yac_couple_config * yac_couple_config_unpack(
+  void * buffer, int buffer_size, MPI_Comm comm);
+
+// basic run parameters
+char const * yac_couple_config_get_start_datetime(
+  struct yac_couple_config * couple_config);
+char const * yac_couple_config_get_end_datetime(
+  struct yac_couple_config * couple_config);
+void yac_couple_config_set_datetime(
+  struct yac_couple_config * couple_config,
+  char const * start, char const * end);
+calendarType yac_couple_config_get_calendar(
+  struct yac_couple_config * couple_config);
+void yac_couple_config_set_calendar(
+  struct yac_couple_config * couple_config, calendarType calendar);
+void yac_couple_config_set_timestep_unit(
+  struct yac_couple_config * couple_config,
+  enum yac_time_unit_type timestep_unit);
+int yac_couple_config_get_redirect_stdout(
+  struct yac_couple_config * couple_config);
+void yac_couple_config_set_redirect_stdout(
+  struct yac_couple_config * couple_config, int redirect_stdout);
+
+// components
+size_t yac_couple_config_get_num_components(
+  struct yac_couple_config * couple_config);
+int yac_couple_config_component_name_is_valid(
+  struct yac_couple_config * couple_config, char const * component_name);
+size_t yac_couple_config_get_component_idx(
+  struct yac_couple_config * couple_config, char const * component_name);
+char const * yac_couple_config_get_component_name(
+  struct yac_couple_config * couple_config, size_t component_idx);void yac_couple_config_add_component(
+  struct yac_couple_config * couple_config, char const * name);
+
+// grids
+int yac_couple_config_contains_grid_name(
+  struct yac_couple_config * couple_config, char const * grid_name);
+void yac_couple_config_add_grid(
+  struct yac_couple_config * couple_config, char const * name);
+
+// transients
+void yac_couple_config_add_transient(
+  struct yac_couple_config * couple_config,
+  char const * name, size_t collection_size);
+void yac_couple_config_set_transient_collection_size(
+  struct yac_couple_config * couple_config,
+  char const * name, size_t collection_size);
+void yac_couple_config_component_add_transient_by_name(
+  struct yac_couple_config * couple_config,
+    const char * component_name, const char * grid_name,
+    const char * transient_name, const char * timestep);
+
+// couples
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
 size_t yac_couple_config_get_num_couple_transients(
@@ -90,14 +149,16 @@ size_t yac_couple_config_get_num_couple_transients(
 void yac_couple_config_get_couple_component_names(
   struct yac_couple_config * couple_config, size_t couple_idx,
   char const * couple_component_names[2]);
-int yac_couple_config_component_name_is_valid(
-  struct yac_couple_config * couple_config, char const * component_name);
-size_t yac_couple_config_get_num_components(
-  struct yac_couple_config * couple_config);
-size_t yac_couple_config_get_component_idx(
-  struct yac_couple_config * couple_config, char const * component_name);
-char const * yac_couple_config_get_component_name(
-  struct yac_couple_config * couple_config, size_t component_idx);
+void yac_couple_config_def_couple(
+  struct yac_couple_config * couple_config,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_period, int time_reduction,
+  struct yac_interp_stack_config * interp_stack,
+  int src_lag, int tgt_lag,
+  char const * weight_file_name, int mapping_on_source);
+
+// component transient query routines
 char const * yac_couple_config_get_component_transient_grid_name(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t component_transient_idx);
@@ -107,6 +168,8 @@ char const * yac_couple_config_get_component_transient_transient_name(
 void yac_couple_config_component_transient_set_timestep(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t component_transient_idx, char const * timestep);
+
+// transient couple query routines
 struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
@@ -147,64 +210,12 @@ char const * yac_couple_config_get_target_timestep(
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
-char const * yac_couple_config_get_start_datetime(
-  struct yac_couple_config * couple_config);
-char const * yac_couple_config_get_end_datetime(
-  struct yac_couple_config * couple_config);
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
 char const * yac_couple_config_get_weight_file_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
-int yac_couple_config_get_redirect_stdout(
-  struct yac_couple_config * couple_config);
-void yac_couple_config_set_redirect_stdout(
-  struct yac_couple_config * couple_config, int redirect_stdout);
-int yac_couple_config_contains_grid_name(
-  struct yac_couple_config * couple_config, char const * grid_name);
-calendarType yac_couple_config_get_calendar(
-  struct yac_couple_config * couple_config);
-
-struct yac_couple_config * yac_couple_config_new();
-void yac_couple_config_delete(struct yac_couple_config * couple_config);
-void yac_couple_config_set_timestep_unit(
-  struct yac_couple_config * couple_config,
-  enum yac_time_unit_type timestep_unit);
-void yac_couple_config_set_datetime(
-  struct yac_couple_config * couple_config,
-  char const * start, char const * end);
-void yac_couple_config_set_calendar(
-  struct yac_couple_config * couple_config, calendarType calendar);
-void yac_couple_config_add_grid(
-  struct yac_couple_config * couple_config, char const * name);
-void yac_couple_config_add_component(
-  struct yac_couple_config * couple_config, char const * name);
-void yac_couple_config_add_transient(
-  struct yac_couple_config * couple_config,
-  char const * name, size_t collection_size);
-void yac_couple_config_set_transient_collection_size(
-  struct yac_couple_config * couple_config,
-  char const * name, size_t collection_size);
-void yac_couple_config_component_add_transient_by_name(
-  struct yac_couple_config * couple_config,
-    const char * component_name, const char * grid_name,
-    const char * transient_name, const char * timestep);
-
-void yac_couple_config_pack(
-  struct yac_couple_config * couple_config, int * buffer_size, void ** buffer,
-  MPI_Comm comm);
-struct yac_couple_config * yac_couple_config_unpack(
-  void * buffer, int buffer_size, MPI_Comm comm);
-
-void yac_couple_config_def_couple(
-  struct yac_couple_config * couple_config,
-  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-  char const * coupling_period, int time_reduction,
-  struct yac_interp_stack_config * interp_stack,
-  int src_lag, int tgt_lag,
-  char const * weight_file_name, int mapping_on_source);
 
 /**
  * synchronize grids and fields
