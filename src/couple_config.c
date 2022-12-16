@@ -1061,23 +1061,6 @@ int yac_couple_config_contains_grid_name(
   return 0;
 }
 
-int yac_couple_config_get_transient_id_by_name(
-  struct yac_couple_config * couple_config, char const * transient_name) {
-
-  int transient_id = INT_MAX;
-  for (size_t transient_idx = 0;
-       (transient_idx < couple_config->num_transients) &&
-       (transient_id == INT_MAX); ++transient_idx)
-    if (!strcmp(couple_config->transients[transient_idx].name, transient_name))
-      transient_id = couple_config->transients[transient_idx].id;
-
-  YAC_ASSERT_F(
-    transient_id != INT_MAX,
-    "ERROR(yac_couple_config_get_transient_id_by_name): "
-    "No transient with name \"%s\" found.", transient_name);
-  return transient_id;
-}
-
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config) {
 

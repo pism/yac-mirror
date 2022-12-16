@@ -166,34 +166,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   if (yac_couple_config_contains_grid_name(couple_config, "grid5"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "sea_surface_temperature") != 1)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "wind_speed") != 2)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "water_flux_into_sea_water") != 3)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "grid_eastward_wind") != 4)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "grid_northward_wind") != 5)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "dummy_field_1") != 6)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "dummy_field_2") != 7)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "dummy_field_3") != 8)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-  if (yac_couple_config_get_transient_id_by_name(
-        couple_config, "dummy_field_4") != 9)
-    PUT_ERR("ERROR in yac_couple_config_get_transient_id_by_name\n");
-
   if (yac_couple_config_get_timestep_unit(couple_config) != C_SECOND)
     PUT_ERR("ERROR in yac_couple_config_get_timestep_unit\n");
 

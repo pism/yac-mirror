@@ -169,8 +169,6 @@ void yac_couple_config_set_redirect_stdout(
   struct yac_couple_config * couple_config, int redirect_stdout);
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name);
-int yac_couple_config_get_transient_id_by_name(
-  struct yac_couple_config * couple_config, char const * transient_name);
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
 
