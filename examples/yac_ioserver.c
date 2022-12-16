@@ -69,7 +69,7 @@ void set_connectivity ( int comp_id, int grid_id, int block_size[2],
 int set_points_and_elements ( int comp_id, int block_size[2], int block_pos[2], int cyclic[2],
                               int nbr_points[2], int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * grid_id );
 
-int set_fields ( int comp_id, int point_id );
+// int set_fields ( int comp_id, int point_id );
 
 /* ===================================================== */
 
@@ -90,7 +90,7 @@ int main () {
   double tic, toc, time;
 #endif
 
-  yac_cinit ("coupling.xml", "coupling.xsd");
+  yac_cinit ();
 
   /* -------------- Component definition -------------- */
 
@@ -120,15 +120,13 @@ int main () {
   int NUM_CELLS_X;
   int NUM_CELLS_Y;
 
-  int point_id;
-
   int grid_id;
   int nbr_fields;
 
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
-  /* -------------- Grid definition -------------- 
+  /* -------------- Grid definition --------------
 
      supported : ECHAM T21, T31, T42, T63, T85, T106, T127, T159, and T255
 
@@ -159,7 +157,8 @@ int main () {
 
   /* -------------- Field definition -------------- */
 
-  nbr_fields = set_fields ( comp_id, point_id );
+  //nbr_fields = set_fields ( comp_id, point_id );
+  nbr_fields = 0;
 
   int * field_ids  = xmalloc ( nbr_fields * sizeof(field_ids) );
 
@@ -197,7 +196,7 @@ int main () {
   for (int step = 0; step < num_steps; ++step) {
 
 #ifdef TIMING
-    MPI_Barrier(local_comm);    
+    MPI_Barrier(local_comm);
     tic=MPI_Wtime();
 #endif
 
@@ -220,7 +219,7 @@ int main () {
         yac_cget(field_ids[i], 1, collection_data, &info, &err);
 
         if (info > 0 && info < 7 ) {
-          yac_cget_field_name_from_id ( field_ids[i], fieldName );
+          yac_cget_field_name_from_field_id ( field_ids[i], fieldName );
           printf ( "ioserver has something to write out for %s\n", fieldName);
         }
       }
@@ -444,49 +443,47 @@ int set_points_and_elements ( int comp_id,
 
 /* ----------------------------------------------------------------------- */
 
-int set_fields ( int comp_id, int point_id ) {
+/* int set_fields ( int comp_id, int point_id ) { */
 
-  // gets the number of active transients for a component
-  int field_count = yac_get_transients_count(comp_id);
+/*   // gets the number of active transients for a component */
+/*   int field_count = yac_get_transients_count(comp_id); */
 
-  int * transient_ids = xmalloc((size_t)field_count * sizeof(*transient_ids));
+/*   int * transient_ids = xmalloc((size_t)field_count * sizeof(*transient_ids)); */
 
-  // gets ids for all active transients
-  yac_get_transient_ids(comp_id, transient_ids);
+/*   // gets ids for all active transients */
+/*   yac_get_transient_ids(comp_id, transient_ids); */
 
-  for (int i = 0; i < field_count; ++i) {
+/*   for (int i = 0; i < field_count; ++i) { */
 
-    int transient_id = transient_ids[i];
-    int is_source = yac_is_transient_source(transient_id);
-    int is_target = yac_is_transient_target(transient_id);
-    char const * transient_name = yac_get_transient_name(transient_id);
+/*     int transient_id = transient_ids[i]; */
+/*     int is_source = yac_is_transient_source(transient_id); */
+/*     int is_target = yac_is_transient_target(transient_id); */
+/*     char const * transient_name = yac_get_transient_name(transient_id); */
 
-    if (is_source) {
-      fprintf(
-        stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n",
-        transient_name);
-      exit(EXIT_FAILURE);
-    }
+/*     if (is_source) { */
+/*       fprintf( */
+/*         stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n", */
+/*         transient_name); */
+/*       exit(EXIT_FAILURE); */
+/*     } */
 
-    if (is_target) {
+/*     if (is_target) { */
 
-      int dummy;
-      yac_cdef_field(
-        transient_name, comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-        &dummy);
-      fprintf(
-        stderr, "defined field with standard name %s\n", transient_name);
-    }
+/*       int dummy; */
+/*       yac_cdef_field(transient_name, comp_id, &point_id, 1, 1, "2", &dummy); */
+/*       fprintf( */
+/*         stderr, "defined field with standard name %s\n", transient_name); */
+/*     } */
 
-    if ((!is_source) && (!is_target)) {
-      fprintf(
-        stderr, "ERROR: IOSERVER is neither source nor target for \"%s\", "
-                "this should not have happend\n", transient_name);
-      exit(EXIT_FAILURE);
-    }
-  }
-  return field_count;
-}
+/*     if ((!is_source) && (!is_target)) { */
+/*       fprintf( */
+/*         stderr, "ERROR: IOSERVER is neither source nor target for \"%s\", " */
+/*                 "this should not have happend\n", transient_name); */
+/*       exit(EXIT_FAILURE); */
+/*     } */
+/*   } */
+/*   return field_count; */
+/* } */
 
 /* ----------------------------------------------------------------------- */
 

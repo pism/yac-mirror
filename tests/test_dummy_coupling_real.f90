@@ -156,19 +156,17 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fdef_mask, yac_fdef_field,               &
        &                       yac_fdef_field_mask, yac_fsearch,            &
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
-       &                       yac_fget_field_ids, yac_fget_model_timestep, &
-       &                       yac_fget_coupling_timestep,                  &
-       &                       yac_fget_collection_size,                    &
-       &                       yac_fget_role_of_field,                      &
-       &                       yac_fget_field_name_from_id,                 &
-       &                       yac_fget_field_id_from_name, yac_fenddef,    &
+       &                       yac_fget_field_ids, yac_fget_timestep_from_field_id, &
+       &                       yac_fget_collection_size_from_field_id,                    &
+       &                       yac_fget_role_from_field_id,                      &
+       &                       yac_fget_field_name_from_field_id,                 &
        &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND,     &
        &                       YAC_PROLEPTIC_GREGORIAN
   USE utest
 
   IMPLICIT NONE
 
-  INTEGER :: id, role
+  INTEGER :: role
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
 
@@ -345,41 +343,16 @@ SUBROUTINE dummy_atmosphere ( )
   CALL yac_fget_field_ids ( nbr_fields, field_id )
 
   DO i = 1, nbr_fields
-    CALL yac_fget_model_timestep ( field_id(i), &
-                                   timestep_string )
-    IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
+    CALL yac_fget_timestep_from_field_id ( field_id(i), &
+         timestep_string )
+    IF ( TRIM(timestep_string) .NE. "600" ) THEN
        WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
        CALL test (.FALSE. )
     ENDIF
   ENDDO
 
   DO i = 1, nbr_fields
-    CALL yac_fget_model_timestep ( field_name(i), &
-                                   timestep_string )
-    IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
-       WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
-       CALL test (.FALSE. )
-    ENDIF
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_coupling_timestep ( field_id(i), timestep_string )
-    IF ( TRIM(timestep_string) .NE. "PT01H" ) THEN
-       WRITE ( 6 , * ) "Wrong coupling step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
-       CALL test (.FALSE. )
-    ENDIF
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
-    IF ( TRIM(timestep_string) .NE. "PT01H" ) THEN
-       WRITE ( 6 , * ) "Wrong coupling step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
-       CALL test (.FALSE. )
-    ENDIF
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_collection_size ( field_id(i), collection_size )
+    collection_size = yac_fget_collection_size_from_field_id ( field_id(i) )
     IF ( collection_size .NE. ref_collection_size(i) ) THEN
        WRITE ( 6 , * ) "Wrong collection size ", TRIM(field_name(i)), " ", collection_size
        CALL test (.FALSE. )
@@ -387,24 +360,8 @@ SUBROUTINE dummy_atmosphere ( )
   ENDDO
 
   DO i = 1, nbr_fields
-    CALL yac_fget_collection_size ( field_name(i), collection_size )
-    IF ( collection_size .NE. ref_collection_size(i) ) THEN
-       WRITE ( 6 , * ) "Wrong collection size ", TRIM(field_name(i)), " ", collection_size
-       CALL test (.FALSE. )
-    ENDIF
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_field_id_from_name ( field_name(i), id )
-    IF ( id .NE. field_id(i) ) THEN
-      WRITE ( 6 , * ) "field ID does not match", __FILE__ , __LINE__
-      CALL test (.FALSE. )
-    ENDIF
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_role_of_field ( field_id(i), role )
-    CALL yac_fget_field_name_from_id ( field_id(i), dummy_name )
+    role = yac_fget_role_from_field_id ( field_id(i) )
+    CALL yac_fget_field_name_from_field_id ( field_id(i), dummy_name )
     IF ( i < 7 .AND. role .NE. 1 ) THEN
       WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
       CALL test (.FALSE. )
@@ -412,19 +369,6 @@ SUBROUTINE dummy_atmosphere ( )
       WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
       CALL test (.FALSE. )
     ENDIF
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_role_of_field ( field_name(i), role )
-    CALL yac_fget_field_id_from_name ( field_name(i), id )
-    IF ( i < 7 .AND. role .NE. 1 ) THEN
-      WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
-      CALL test (.FALSE. )
-    ELSE IF ( i > 6 .AND. role .NE. 2 ) THEN
-      WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
-      CALL test (.FALSE. )
-    ENDIF
-
   ENDDO
 
   ! Data exchange

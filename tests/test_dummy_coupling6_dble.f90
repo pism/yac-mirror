@@ -136,7 +136,6 @@ CONTAINS
 
     INTEGER :: nbr_fields
     INTEGER, DIMENSION(1) :: field_ids
-    INTEGER, DIMENSION(1) :: roles
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
     INTEGER, PARAMETER :: collection_size = 1
@@ -192,19 +191,6 @@ CONTAINS
     CALL test(nbr_fields == 1)
     CALL test(ALL(field_ids(1:1) == (/field_id/)))
 
-    CALL yac_fget_field_id_from_name('A_to_B', field_ids(1))
-    CALL test(ALL(field_ids(1:1) == (/field_id/)))
-
-    CALL yac_fget_field_id_from_field_and_grid_name( &
-      'A_to_B', 'grid_A', field_ids(1))
-    CALL test(ALL(field_ids(1:1) == (/field_id/)))
-
-    CALL yac_fget_role_of_field('A_to_B', roles(1))
-    CALL test(ALL(roles(1:1) == (/1/)))
-
-    CALL yac_fget_role_of_field( &
-      'A_to_B', 'grid_A', roles(1))
-    CALL test(ALL(roles(1:1) == (/1/)))
     !-----------------------------------------------------
 
     ! move data from comp_A to comp_B
@@ -253,7 +239,6 @@ CONTAINS
 
     INTEGER :: nbr_fields
     INTEGER, DIMENSION(2) :: field_ids
-    INTEGER, DIMENSION(2) :: roles
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
     INTEGER, PARAMETER :: nbr_pointsets = 1
@@ -313,20 +298,6 @@ CONTAINS
       CALL test(nbr_fields == 1)
       CALL test(ALL(field_ids(1:1) == (/field_id/)))
 
-      CALL yac_fget_field_id_from_name( &
-        default_instance_id, 'A_to_B', field_ids(1))
-      CALL test(ALL(field_ids(1:1) == (/field_id/)))
-
-      CALL yac_fget_field_id_from_field_and_grid_name( &
-        default_instance_id, 'A_to_B', 'grid_B', field_ids(1))
-      CALL test(ALL(field_ids(1:1) == (/field_id/)))
-
-      CALL yac_fget_role_of_field(default_instance_id, 'A_to_B', roles(1))
-      CALL test(ALL(roles(1:1) == (/2/)))
-
-      CALL yac_fget_role_of_field( &
-        default_instance_id, 'A_to_B', 'grid_B', roles(1))
-      CALL test(ALL(roles(1:1) == (/2/)))
     !-----------------------------------------------------
 
     ! move data from comp_A to comp_B
@@ -386,17 +357,6 @@ CONTAINS
         CALL test(nbr_fields == 2)
         CALL test(ALL(field_ids(1:2) == (/field_id_src, field_id_tgt/)))
 
-        CALL yac_fget_field_id_from_field_and_grid_name( &
-          internal_instance_id, 'B_to_C', 'grid_B', field_ids(1))
-        CALL yac_fget_field_id_from_field_and_grid_name( &
-          internal_instance_id, 'B_to_C', 'grid_C', field_ids(2))
-        CALL test(ALL(field_ids(1:2) == (/field_id_src, field_id_tgt/)))
-
-        CALL yac_fget_role_of_field( &
-          internal_instance_id, 'B_to_C', 'grid_B', roles(1))
-        CALL yac_fget_role_of_field( &
-          internal_instance_id, 'B_to_C', 'grid_C', roles(2))
-        CALL test(ALL(roles(1:2) == (/1,2/)))
       !-----------------------------------------------------
 
       ! move data from grid B to grid C

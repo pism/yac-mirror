@@ -182,7 +182,7 @@ cdef extern from "yac_interface.h":
                    int *info,
                    int *ierror )
   void yac_cget_field_name_from_id ( int field_id, char *field_name )
-  void yac_cget_role_of_field_by_id ( int field_id, int *role )
+  int yac_cget_role_from_field_id ( int field_id )
   void yac_cget_timestep_from_field_id ( int field_id, char* timestep )
   size_t yac_get_grid_size ( int location, int grid_id )
   size_t yac_get_points_size ( int points_id  )
@@ -639,11 +639,9 @@ class Field:
     @property
     def role(self):
         """
-        see @ref yac_cget_role_of_field_by_id
+        see @ref yac_cget_role_from_field_id
         """
-        cdef int role
-        yac_cget_role_of_field_by_id ( self.field_id, &role )
-        return Role(role)
+        return Role(yac_cget_role_from_field_id ( self.field_id ))
 
     @property
     def timestep(self):

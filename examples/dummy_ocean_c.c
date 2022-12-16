@@ -205,13 +205,8 @@ int main () {
   timestep_string = (char *) xcalloc ( 132, sizeof(timestep_string));
 
   for ( i = 0; i < no_of_fields; ++i ) {
-    yac_cget_model_timestep_id ( field_id[i], timestep_string );
+    yac_cget_timestep_from_field_id ( field_id[i], timestep_string );
     printf ( "Field ID %d: model step %s \n", field_id[i], timestep_string);
-  }
-
-  for ( i = 0; i < no_of_fields; ++i ) {
-    yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
-    printf ( "Field Name %s: coupling step: %s \n", fieldName[i], timestep_string);
   }
   free (timestep_string);
 

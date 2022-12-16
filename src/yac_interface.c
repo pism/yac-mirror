@@ -2189,16 +2189,6 @@ void yac_cget_field_name_from_id ( int field_id,
   strcpy(field_name, yac_get_coupling_field_name(field));
 }
 
-void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
-
-  struct coupling_field * field =
-    yac_unique_id_to_pointer(field_id, "field_id");
-
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
-
-  *role = yac_get_coupling_field_exchange_type(field);
-}
-
 /* ---------------------------------------------------------------------- */
 
 void yac_cdef_grid_reg2d(

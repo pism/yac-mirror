@@ -366,51 +366,51 @@ struct field_config {
   size_t size;
 };
 
-static void get_field_configuration(
-  int comp_id, int * field_count, struct field_config ** fields) {
+/* static void get_field_configuration( */
+/*   int comp_id, int * field_count, struct field_config ** fields) { */
 
-  // gets the number of active transients for a component
-  *field_count = yac_get_transients_count(comp_id);
+/*   // gets the number of active transients for a component */
+/*   *field_count = yac_get_transients_count(comp_id); */
 
-  *fields = xmalloc((size_t)*field_count * sizeof(**fields));
+/*   *fields = xmalloc((size_t)*field_count * sizeof(**fields)); */
 
-  int * transient_ids = xmalloc((size_t)*field_count * sizeof(*transient_ids));
+/*   int * transient_ids = xmalloc((size_t)*field_count * sizeof(*transient_ids)); */
 
-  // gets ids for all active transients
-  yac_get_transient_ids(comp_id, transient_ids);
+/*   // gets ids for all active transients */
+/*   yac_get_transient_ids(comp_id, transient_ids); */
 
-  for (int i = 0; i < *field_count; ++i) {
+/*   for (int i = 0; i < *field_count; ++i) { */
 
-    int transient_id = transient_ids[i];
-    int is_source = yac_is_transient_source(transient_id);
-    int is_target = yac_is_transient_target(transient_id);
-    char const * transient_name = yac_get_transient_name(transient_id);
+/*     int transient_id = transient_ids[i]; */
+/*     int is_source = yac_is_transient_source(transient_id); */
+/*     int is_target = yac_is_transient_target(transient_id); */
+/*     char const * transient_name = yac_get_transient_name(transient_id); */
 
-    if (is_source) {
-      fprintf(
-        stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n",
-        transient_name);
-      exit(EXIT_FAILURE);
+/*     if (is_source) { */
+/*       fprintf( */
+/*         stderr, "ERROR: IOSERVER is set as source for transient \"%s\"\n", */
+/*         transient_name); */
+/*       exit(EXIT_FAILURE); */
 
-    } else if (is_target) {
+/*     } else if (is_target) { */
 
-      (*fields)[i].name = strdup(transient_name);
-      (*fields)[i].grid_name =
-        strdup(yac_get_transient_target_grid_name(transient_id));
-      (*fields)[i].collection_size =
-        yac_get_transient_collection_size(transient_id);
-      (*fields)[i].coupling_period =
-        atoi(yac_get_transient_coupling_period(transient_id));
+/*       (*fields)[i].name = strdup(transient_name); */
+/*       (*fields)[i].grid_name = */
+/*         strdup(yac_get_transient_target_grid_name(transient_id)); */
+/*       (*fields)[i].collection_size = */
+/*         yac_get_transient_collection_size(transient_id); */
+/*       (*fields)[i].coupling_period = */
+/*         atoi(yac_get_transient_coupling_period(transient_id)); */
 
-    } else if ((!is_source) && (!is_target)) {
-      fprintf(
-        stderr, "ERROR: out_comp is neither source nor target for \"%s\", "
-                "this should not have happend\n", transient_name);
-      exit(EXIT_FAILURE);
-    }
-  }
-  free(transient_ids);
-}
+/*     } else if ((!is_source) && (!is_target)) { */
+/*       fprintf( */
+/*         stderr, "ERROR: out_comp is neither source nor target for \"%s\", " */
+/*                 "this should not have happend\n", transient_name); */
+/*       exit(EXIT_FAILURE); */
+/*     } */
+/*   } */
+/*   free(transient_ids); */
+/* } */
 
 static void register_cube_grid(
   MPI_Comm comm, int comp_id, char const * grid_name,
@@ -627,10 +627,10 @@ static void slave_component() {
   // extract information about the coupling
   int field_count;
   struct field_config * fields;
-  get_field_configuration(comp_id, &field_count, &fields);
+  // get_field_configuration(comp_id, &field_count, &fields);
 
   // register grids required by the field configuration
-  register_fields(comp_comm, comp_id, field_count, fields);
+  //register_fields(comp_comm, comp_id, field_count, fields);
 
   MPI_Comm_free(&comp_comm);
 

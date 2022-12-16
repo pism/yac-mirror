@@ -276,38 +276,16 @@ static void dummy_atmosphere () {
   timestep_string = (char *) xcalloc ( 132, sizeof(timestep_string));
 
   for (unsigned i = 0; i < no_of_fields; ++i ) {
-    yac_cget_model_timestep_id ( field_id[i], timestep_string );
-    if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
-    yac_cget_model_timestep_name ( field[i].name, timestep_string );
-    if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
-
-    yac_cget_coupling_timestep_id( field_id[i], timestep_string );
-    if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
-    yac_cget_coupling_timestep_name ( field[i].name, timestep_string );
-    if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
+    yac_cget_timestep_from_field_id ( field_id[i], timestep_string );
+    if (strcmp(timestep_string,"600")) PUT_ERR ( "wrong model time step\n");
 
     int collection_size;
     int const ref_collection_size[no_of_fields] = {2,2,3,1,4,4,1,1,1,5};
-    yac_cget_collection_size_id( field_id[i], &collection_size );
-    if (collection_size != ref_collection_size[i])
-      PUT_ERR ( "wrong collection size\n");
-    yac_cget_collection_size_name ( field[i].name, &collection_size );
+    collection_size = yac_cget_collection_size_from_field_id( field_id[i] );
     if (collection_size != ref_collection_size[i])
       PUT_ERR ( "wrong collection size\n");
 
-    int id;
-    yac_cget_field_id_from_name(field[i].name, &id);
-    if (field_id[i] != id) PUT_ERR ( "field ID does not match\n" );
-
-    char name[64];
-    yac_cget_field_name_from_id(field_id[i], name);
-    if (strcmp(field[i].name, name)) PUT_ERR ( "field name does not match\n" );
-
-    int role;
-    yac_cget_role_of_field_by_id(field_id[i], &role);
-    if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
-    if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
-    yac_cget_role_of_field_by_name(field[i].name, &role);
+    int role = yac_cget_role_from_field_id(field_id[i] );
     if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
     if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
   }

@@ -380,16 +380,12 @@ int main (void) {
       int collection_size;
       char field_name[64];
       sprintf(field_name, "%s_out", local_comp_names[comp_idx]);
-      yac_cget_model_timestep_id(
+      yac_cget_timestep_from_field_id(
         default_out_field_ids[comp_idx], timestep_string);
-      if (strcmp(timestep_string, "PT01.000S"))
+      if (strcmp(timestep_string, "1"))
         PUT_ERR("error in yac_cget_model_timestep_id");
-      yac_cget_coupling_timestep_id(
-        default_out_field_ids[comp_idx], timestep_string);
-      if (strcmp(timestep_string, "PT01.000S"))
-        PUT_ERR("error in yac_cget_coupling_timestep_id");
-      yac_cget_collection_size_id(
-        default_out_field_ids[comp_idx], &collection_size);
+      collection_size = yac_cget_collection_size_from_field_id(
+        default_out_field_ids[comp_idx]);
       if (collection_size != 1)
         PUT_ERR("error in yac_cget_collection_size_id");
     }
@@ -635,30 +631,12 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
 
   char timestep_string[132];
   int collection_size;
-  yac_cget_model_timestep_id(field_ids[0], timestep_string);
-  if (strcmp(timestep_string, "PT01.000S"))
+  yac_cget_timestep_from_field_id(field_ids[0], timestep_string);
+  if (strcmp(timestep_string, "1"))
     PUT_ERR("error in yac_cget_model_timestep_id");
-  yac_cget_coupling_timestep_id(field_ids[0], timestep_string);
-  if (strcmp(timestep_string, "PT01.000S"))
-    PUT_ERR("error in yac_cget_coupling_timestep_id");
-  yac_cget_collection_size_id(field_ids[0], &collection_size);
+  collection_size = yac_cget_collection_size_from_field_id(field_ids[0]);
   if (collection_size != 1)
     PUT_ERR("error in yac_cget_collection_size_id");
-  if (regional_point_id == -1) {
-    yac_cget_model_timestep_name_instance(
-      yac_id, "base_to_regional", timestep_string);
-    if (strcmp(timestep_string, "PT01.000S"))
-      PUT_ERR("error in yac_cget_model_timestep_name_instance");
-    yac_cget_coupling_timestep_name_instance(
-      yac_id, "base_to_regional", timestep_string);
-    if (strcmp(timestep_string, "PT01.000S"))
-      PUT_ERR("error in yac_cget_coupling_timestep_name_instance");
-    yac_cget_collection_size_name_instance(
-      yac_id, "base_to_regional", &collection_size);
-    if (collection_size != 1)
-      PUT_ERR("error in yac_cget_collection_size_name_instance");
-  }
-
   return yac_intra_info;
 }
 
@@ -730,7 +708,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
       yac_info.nbr_cells[i] = nbr_cells[comp_idx];
       int roles[2];
       for (int j = 0; j < 2; ++j) {
-        yac_cget_role_of_field_by_id(field_ids[i][j], &(roles[j]));
+        roles[j] = yac_cget_role_from_field_id(field_ids[i][j]);
         switch (roles[j]) {
           case(0):
           default:

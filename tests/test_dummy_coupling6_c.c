@@ -158,34 +158,12 @@ static void run_comp_a() {
   { // some checks
     int nbr_fields;
     int field_ids[1];
-    int roles[1];
 
     yac_cget_nbr_fields(&nbr_fields);
     yac_cget_field_ids(1, field_ids);
 
     if (nbr_fields != 1) PUT_ERR("ERROR in yac_cget_nbr_fields");
     if (field_ids[0] != field_id) PUT_ERR("ERROR in yac_cget_field_ids");
-
-    yac_cget_field_id_from_name("A_to_B", &field_ids[0]);
-
-    if (field_ids[0] != field_id)
-      PUT_ERR("ERROR in yac_cget_field_id_from_name");
-
-    yac_cget_field_id_from_field_and_grid_name(
-      "A_to_B", "grid_A", &field_ids[0]);
-
-    if (field_ids[0] != field_id)
-      PUT_ERR("ERROR in yac_cget_field_id_from_field_and_grid_name");
-
-    yac_cget_role_of_field_by_name("A_to_B", &roles[0]);
-
-    if (roles[0] != 1) PUT_ERR("ERROR in yac_cget_role_of_field_by_name");
-
-    yac_cget_role_of_field_by_field_and_grid_name(
-      "A_to_B", "grid_A", &roles[0]);
-
-    if (roles[0] != 1)
-      PUT_ERR("ERROR in yac_cget_role_of_field_by_field_and_grid_name");
   }
 
   // move data from comp_A to comp_B
@@ -270,7 +248,6 @@ static void run_comp_b() {
   { // some checks
     int nbr_fields;
     int field_ids[1];
-    int roles[1];
 
     yac_cget_nbr_fields_instance(default_instance_id, &nbr_fields);
     yac_cget_field_ids_instance(default_instance_id, 1, field_ids);
@@ -279,31 +256,6 @@ static void run_comp_b() {
       PUT_ERR("ERROR in yac_cget_nbr_fields_instance");
     if (field_ids[0] != field_id)
       PUT_ERR("ERROR in yac_cget_field_ids_instance");
-
-    yac_cget_field_id_from_name_instance(
-      default_instance_id, "A_to_B", &field_ids[0]);
-
-    if (field_ids[0] != field_id)
-      PUT_ERR("ERROR in yac_cget_field_id_from_name_instance");
-
-    yac_cget_field_id_from_field_and_grid_name_instance(
-      default_instance_id, "A_to_B", "grid_B", &field_ids[0]);
-
-    if (field_ids[0] != field_id)
-      PUT_ERR("ERROR in yac_cget_field_id_from_field_and_grid_name_instance");
-
-    yac_cget_role_of_field_by_name_instance(
-      default_instance_id, "A_to_B", &roles[0]);
-
-    if (roles[0] != 2)
-      PUT_ERR("ERROR in yac_cget_role_of_field_by_name_instance");
-
-    yac_cget_role_of_field_by_field_and_grid_name_instance(
-      default_instance_id, "A_to_B", "grid_B", &roles[0]);
-
-    if (roles[0] != 2)
-      PUT_ERR(
-        "ERROR in yac_cget_role_of_field_by_field_and_grid_name_instance");
   }
 
   // get data from comp_A
@@ -376,7 +328,6 @@ static void run_comp_b() {
     { // some checks
       int nbr_fields;
       int field_ids[2];
-      int roles[2];
 
       yac_cget_nbr_fields_instance(internal_instance_id, &nbr_fields);
       yac_cget_field_ids_instance(internal_instance_id, 2, field_ids);
@@ -385,23 +336,6 @@ static void run_comp_b() {
         PUT_ERR("ERROR in yac_cget_nbr_fields_instance");
       if ((field_ids[0] != field_id_src) || (field_ids[1] != field_id_tgt))
         PUT_ERR("ERROR in yac_cget_field_ids_instance");
-
-      yac_cget_field_id_from_field_and_grid_name_instance(
-        internal_instance_id, "B_to_C", "grid_B", &field_ids[0]);
-      yac_cget_field_id_from_field_and_grid_name_instance(
-        internal_instance_id, "B_to_C", "grid_C", &field_ids[1]);
-
-      if ((field_ids[0] != field_id_src) || (field_ids[1] != field_id_tgt))
-        PUT_ERR("ERROR in yac_cget_field_id_from_field_and_grid_name_instance");
-
-      yac_cget_role_of_field_by_field_and_grid_name_instance(
-        internal_instance_id, "B_to_C", "grid_B", &roles[0]);
-      yac_cget_role_of_field_by_field_and_grid_name_instance(
-        internal_instance_id, "B_to_C", "grid_C", &roles[1]);
-
-      if ((roles[0] != 1) || (roles[1] != 2))
-        PUT_ERR(
-          "ERROR in yac_cget_role_of_field_by_field_and_grid_name_instance");
     }
 
     // move data from grid B to grid C

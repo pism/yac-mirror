@@ -3396,204 +3396,6 @@ end subroutine yac_fget_field_ids_instance
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_fget_role_of_field_by_id ( field_id, role )
-
-   use mo_yac_finterface, dummy => yac_fget_role_of_field_by_id
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_role_of_field_by_id ( field_id, role ) &
-       bind ( c, name='yac_cget_role_of_field_by_id' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int ), value  :: field_id
-       integer ( kind=c_int)          :: role
-
-    end subroutine yac_cget_role_of_field_by_id
-
-   end interface
-
-   integer, intent (in)  :: field_id !< [IN]  field identifier
-   integer, intent (out) :: role     !< [OUT] role for this field\n
-                                     !!       (\ref YAC_EXCHANGE_TYPE_NONE,
-                                     !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                     !!        \ref YAC_EXCHANGE_TYPE_TARGET)
-
-   call yac_cget_role_of_field_by_id ( field_id, role )
-
-end subroutine yac_fget_role_of_field_by_id
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_role_of_field_by_name ( field_name, role )
-
-   use mo_yac_finterface, dummy => yac_fget_role_of_field_by_name
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-    subroutine yac_cget_role_of_field_by_name ( field_name, role ) &
-      bind ( c, name='yac_cget_role_of_field_by_name' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-      character ( kind=c_char), dimension(*) :: field_name
-      integer ( kind=c_int)                  :: role
-
-    end subroutine yac_cget_role_of_field_by_name
-
-   end interface
-
-   character (len=*), intent (in)    :: field_name !< [IN] field name
-   integer, intent (out)             :: role       !< [OUT] role for this field\n
-                                                   !!       (\ref YAC_EXCHANGE_TYPE_NONE,
-                                                   !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                                   !!        \ref YAC_EXCHANGE_TYPE_TARGET)
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_role_of_field_by_name ( TRIM(field_name) // c_null_char, &
-                                         role )
-
-end subroutine yac_fget_role_of_field_by_name
-
-subroutine yac_fget_role_of_field_by_name_instance ( yac_instance_id, &
-                                                     field_name,      &
-                                                     role )
-
-   use mo_yac_finterface, dummy => yac_fget_role_of_field_by_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-    subroutine yac_cget_role_of_field_by_name_instance ( yac_instance_id, &
-                                                         field_name,      &
-                                                         role )           &
-      bind ( c, name='yac_cget_role_of_field_by_name_instance' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-      integer ( kind=c_int ), value          :: yac_instance_id
-      character ( kind=c_char), dimension(*) :: field_name
-      integer ( kind=c_int)                  :: role
-
-    end subroutine yac_cget_role_of_field_by_name_instance
-
-   end interface
-
-   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in) :: field_name      !< [IN]  field name
-   integer, intent (out)          :: role            !< [OUT] role for this field\n
-                                                     !!       (\ref YAC_EXCHANGE_TYPE_NONE,
-                                                     !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                                     !!        \ref YAC_EXCHANGE_TYPE_TARGET)
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_role_of_field_by_name_instance ( &
-      yac_instance_id,                            &
-      TRIM(field_name) // c_null_char,            &
-      role )
-
-end subroutine yac_fget_role_of_field_by_name_instance
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_role_of_field_by_field_and_grid_name ( &
-   field_name, grid_name, role )
-
-   use mo_yac_finterface, &
-      dummy => yac_fget_role_of_field_by_field_and_grid_name
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-    subroutine yac_cget_role_of_field_by_field_and_grid_name ( &
-      field_name, grid_name, role )                            &
-      bind ( c, name='yac_cget_role_of_field_by_field_and_grid_name' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-      character ( kind=c_char), dimension(*) :: field_name
-      character ( kind=c_char), dimension(*) :: grid_name
-      integer ( kind=c_int)                  :: role
-
-    end subroutine yac_cget_role_of_field_by_field_and_grid_name
-
-   end interface
-
-   character (len=*), intent (in)    :: field_name !< [IN] field name
-   character (len=*), intent (in)    :: grid_name  !< [IN] grid name
-   integer, intent (out)             :: role       !< [OUT] role for this field\n
-                                                   !!       (\ref YAC_EXCHANGE_TYPE_NONE,
-                                                   !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                                   !!        \ref YAC_EXCHANGE_TYPE_TARGET)
-
-   call yac_check_strlength ( field_name )
-   call yac_check_strlength ( grid_name )
-
-   call yac_cget_role_of_field_by_field_and_grid_name ( &
-      TRIM(field_name) // c_null_char, &
-      TRIM(grid_name) // c_null_char, role )
-
-end subroutine yac_fget_role_of_field_by_field_and_grid_name
-
-subroutine yac_fget_role_of_field_by_field_and_grid_name_instance ( &
-   yac_instance_id, field_name, grid_name, role )
-
-   use mo_yac_finterface, &
-      dummy => yac_fget_role_of_field_by_field_and_grid_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-    subroutine yac_cget_role_of_field_by_field_and_grid_name_instance ( &
-      yac_instance_id, field_name, grid_name, role )                    &
-      bind ( c, name='yac_cget_role_of_field_by_field_and_grid_name_instance' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-      integer ( kind=c_int ), value          :: yac_instance_id
-      character ( kind=c_char), dimension(*) :: field_name
-      character ( kind=c_char), dimension(*) :: grid_name
-      integer ( kind=c_int)                  :: role
-
-    end subroutine yac_cget_role_of_field_by_field_and_grid_name_instance
-
-   end interface
-
-   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in) :: field_name      !< [IN]  field name
-   character (len=*), intent (in) :: grid_name       !< [IN]  grid name
-   integer, intent (out)          :: role            !< [OUT] role for this field\n
-                                                     !!       (\ref YAC_EXCHANGE_TYPE_NONE,
-                                                     !!        \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                                                     !!        \ref YAC_EXCHANGE_TYPE_TARGET)
-
-   call yac_check_strlength ( field_name )
-   call yac_check_strlength ( grid_name )
-
-   call yac_cget_role_of_field_by_field_and_grid_name_instance ( &
-      yac_instance_id,                                           &
-      TRIM(field_name) // c_null_char,                           &
-      TRIM(grid_name) // c_null_char,                            &
-      role )
-
-end subroutine yac_fget_role_of_field_by_field_and_grid_name_instance
-
-! ---------------------------------------------------------------------
-
 subroutine yac_fget_action ( field_id, action )
 
    use mo_yac_finterface, dummy => yac_fget_action
@@ -3877,24 +3679,24 @@ end subroutine yac_fdef_couple_instance
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_fget_field_name_from_id ( field_id, field_name )
+subroutine yac_fget_field_name_from_field_id ( field_id, field_name )
 
-   use mo_yac_finterface, dummy => yac_fget_field_name_from_id
+   use mo_yac_finterface, dummy => yac_fget_field_name_from_field_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
    interface
 
-     subroutine yac_cget_field_name_from_id ( field_id, field_name ) &
-       bind ( c, name='yac_cget_field_name_from_id' )
+     subroutine yac_cget_field_name_from_field_id ( field_id, field_name ) &
+       bind ( c, name='yac_cget_field_name_from_field_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        integer ( kind=c_int ), value          :: field_id   !< [IN]  field ID
        character ( kind=c_char), dimension(*) :: field_name !< [OUT] field name
 
-     end subroutine yac_cget_field_name_from_id
+     end subroutine yac_cget_field_name_from_field_id
 
    end interface
 
@@ -3905,7 +3707,7 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    call yac_check_strlength ( field_name )
 
-   call yac_cget_field_name_from_id ( field_id, field_name )
+   call yac_cget_field_name_from_field_id ( field_id, field_name )
 
    do i = 1, len(field_name)
       if (field_name(i:i) == c_null_char) exit
@@ -3913,512 +3715,106 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
    field_name(i:len(field_name)) = ' '
 
-end subroutine yac_fget_field_name_from_id
+ end subroutine yac_fget_field_name_from_field_id
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_fget_field_id_from_name ( field_name, field_id )
+ function yac_fget_role_from_field_id ( field_id )
 
-   use mo_yac_finterface, dummy => yac_fget_field_id_from_name
+   use mo_yac_finterface, dummy => yac_fget_role_from_field_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
    interface
 
-     subroutine yac_cget_field_id_from_name ( field_name, field_id ) &
-       bind ( c, name='yac_cget_field_id_from_name' )
+     function yac_cget_role_from_field_id ( field_id ) &
+       bind ( c, name='yac_cget_role_from_field_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       character ( kind=c_char), dimension(*) :: field_name
-       integer ( kind=c_int )                 :: field_id
+       integer ( kind=c_int ), value          :: field_id   !< [IN]  field ID
+       integer ( kind=c_int )          :: yac_cget_role_from_field_id
 
-     end subroutine yac_cget_field_id_from_name
-
-   end interface
-
-   character (len=*), intent (in) :: field_name !< [IN] field name
-   integer, intent (out)          :: field_id   !< [OUT]  field identifier
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_field_id_from_name ( TRIM(field_name) // c_null_char, &
-                                      field_id)
-
-end subroutine yac_fget_field_id_from_name
-
-subroutine yac_fget_field_id_from_name_instance ( yac_instance_id, &
-                                                  field_name,      &
-                                                  field_id )
-
-   use mo_yac_finterface, dummy => yac_fget_field_id_from_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_field_id_from_name_instance ( yac_instance_id, &
-                                                       field_name,      &
-                                                       field_id )       &
-       bind ( c, name='yac_cget_field_id_from_name_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       integer ( kind=c_int ), value          :: yac_instance_id
-       character ( kind=c_char), dimension(*) :: field_name
-       integer ( kind=c_int )                 :: field_id
-
-     end subroutine yac_cget_field_id_from_name_instance
+     end function  yac_cget_role_from_field_id
 
    end interface
 
-   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in) :: field_name      !< [IN]  field name
-   integer, intent (out)          :: field_id        !< [OUT] field identifier
+   integer, intent (in)            :: field_id   !< [IN]  field identifier
+   integer                  :: yac_fget_role_from_field_id
 
-   call yac_check_strlength ( field_name )
+   yac_fget_role_from_field_id = yac_cget_role_from_field_id ( field_id )
 
-   call yac_cget_field_id_from_name_instance ( &
-      yac_instance_id,                         &
-      TRIM(field_name) // c_null_char,         &
-      field_id)
-
-end subroutine yac_fget_field_id_from_name_instance
+ end function yac_fget_role_from_field_id
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_fget_field_id_from_field_and_grid_name ( &
-   field_name, grid_name, field_id )
+subroutine yac_fget_timestep_from_field_id ( field_id, string )
 
-   use mo_yac_finterface, &
-      dummy => yac_fget_field_id_from_field_and_grid_name
+   use mo_yac_finterface, dummy => yac_fget_timestep_from_field_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
    interface
 
-     subroutine yac_cget_field_id_from_field_and_grid_name ( &
-       field_name, grid_name, field_id ) &
-       bind ( c, name='yac_cget_field_id_from_field_and_grid_name' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       character ( kind=c_char), dimension(*) :: field_name
-       character ( kind=c_char), dimension(*) :: grid_name
-       integer ( kind=c_int )                 :: field_id
-
-     end subroutine yac_cget_field_id_from_field_and_grid_name
-
-   end interface
-
-   character (len=*), intent (in) :: field_name !< [IN] field name
-   character (len=*), intent (in) :: grid_name  !< [IN] grid name
-   integer, intent (out)          :: field_id   !< [OUT]  field identifier
-
-   call yac_check_strlength ( field_name )
-   call yac_check_strlength ( grid_name )
-
-   call yac_cget_field_id_from_field_and_grid_name ( &
-      TRIM(field_name) // c_null_char, &
-      TRIM(grid_name) // c_null_char, field_id)
-
-end subroutine yac_fget_field_id_from_field_and_grid_name
-
-subroutine yac_fget_field_id_from_field_and_grid_name_instance ( &
-   yac_instance_id, field_name, grid_name, field_id )
-
-   use mo_yac_finterface, &
-      dummy => yac_fget_field_id_from_field_and_grid_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_field_id_from_field_and_grid_name_instance ( &
-       yac_instance_id, field_name, grid_name, field_id )             &
-       bind ( c, name='yac_cget_field_id_from_field_and_grid_name_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       integer ( kind=c_int ), value          :: yac_instance_id
-       character ( kind=c_char), dimension(*) :: field_name
-       character ( kind=c_char), dimension(*) :: grid_name
-       integer ( kind=c_int )                 :: field_id
-
-     end subroutine yac_cget_field_id_from_field_and_grid_name_instance
-
-   end interface
-
-   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in) :: field_name      !< [IN]  field name
-   character (len=*), intent (in) :: grid_name       !< [IN]  grid name
-   integer, intent (out)          :: field_id        !< [OUT] field identifier
-
-   call yac_check_strlength ( field_name )
-   call yac_check_strlength ( grid_name )
-
-   call yac_cget_field_id_from_field_and_grid_name_instance ( &
-      yac_instance_id,                         &
-      TRIM(field_name) // c_null_char,         &
-      TRIM(grid_name) // c_null_char,         &
-      field_id)
-
-end subroutine yac_fget_field_id_from_field_and_grid_name_instance
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_model_timestep_id ( field_id, string )
-
-   use mo_yac_finterface, dummy => yac_fget_model_timestep_id
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_model_timestep_id ( field_id, string ) &
-       bind ( c, name='yac_cget_model_timestep_id' )
+     subroutine yac_cget_timestep_from_field_id ( field_id, string ) &
+       bind ( c, name='yac_cget_timestep_from_field_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        integer ( kind=c_int ), value          :: field_id
        character ( kind=c_char), dimension(*) :: string
 
-     end subroutine yac_cget_model_timestep_id
+     end subroutine yac_cget_timestep_from_field_id
 
     end interface
 
-   integer, intent (in)            :: field_id !< [IN]  field identifier
-   character (len=*), intent (out) :: string   !< [OUT] timestep in iso format
+    integer, intent (in)            :: field_id !< [IN]  field identifier
+    character (len=*), intent (out) :: string   !< [OUT] timestep in iso format
 
-   integer :: i
+    integer :: i
 
-   call yac_cget_model_timestep_id ( field_id, string )
+    call yac_cget_timestep_from_field_id ( field_id, string )
 
-   do i = 1, len(string)
-      if (string(i:i) == c_null_char) exit
-   end do
+    do i = 1, len(string)
+       if (string(i:i) == c_null_char) exit
+    end do
 
-   string(i:len(string)) = ' '
+    string(i:len(string)) = ' '
 
-end subroutine yac_fget_model_timestep_id
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_model_timestep_name ( field_name, string )
-
-   use mo_yac_finterface, dummy => yac_fget_model_timestep_name
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_model_timestep_name ( field_name, string ) &
-    &      bind ( c, name='yac_cget_model_timestep_name' )
-
-       use, intrinsic :: iso_c_binding, only : c_char
-
-       character ( kind=c_char), dimension(*) :: field_name
-       character ( kind=c_char), dimension(*) :: string
-
-     end subroutine yac_cget_model_timestep_name
-
-   end interface
-
-   character (len=*), intent (in)  :: field_name !< [IN] field name
-   character (len=*), intent (out) :: string     !< [OUT] timestep in iso format
-
-   integer :: i
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_model_timestep_name ( TRIM(field_name) // c_null_char, &
-                                       string )
-
-   do i = 1, len(string)
-      if (string(i:i) == c_null_char) exit
-   end do
-
-   string(i:len(string)) = ' '
-
-end subroutine yac_fget_model_timestep_name
-
-subroutine yac_fget_model_timestep_name_instance ( yac_instance_id, &
-                                                   field_name,      &
-                                                   string )
-
-   use mo_yac_finterface, dummy => yac_fget_model_timestep_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_model_timestep_name_instance ( yac_instance_id, &
-                                                        field_name,      &
-                                                        string ) &
-       bind ( c, name='yac_cget_model_timestep_name_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_char, c_int
-
-       integer ( kind=c_int ), value          :: yac_instance_id
-       character ( kind=c_char), dimension(*) :: field_name
-       character ( kind=c_char), dimension(*) :: string
-
-     end subroutine yac_cget_model_timestep_name_instance
-
-   end interface
-
-   integer, intent(in)             :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in)  :: field_name      !< [IN]  field name
-   character (len=*), intent (out) :: string          !< [OUT] timestep in iso format
-
-   integer :: i
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_model_timestep_name_instance ( &
-      yac_instance_id,                          &
-      TRIM(field_name) // c_null_char,          &
-      string )
-
-   do i = 1, len(string)
-      if (string(i:i) == c_null_char) exit
-   end do
-
-   string(i:len(string)) = ' '
-
-end subroutine yac_fget_model_timestep_name_instance
+end subroutine yac_fget_timestep_from_field_id
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_fget_coupling_timestep_id ( field_id, string )
+function yac_fget_collection_size_from_field_id ( field_id ) &
+     RESULT(collection_size)
 
-   use mo_yac_finterface, dummy => yac_fget_coupling_timestep_id
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_coupling_timestep_id ( field_id, string ) &
-    &      bind ( c, name='yac_cget_coupling_timestep_id' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       integer ( kind=c_int ), value          :: field_id
-       character ( kind=c_char), dimension(*) :: string
-
-     end subroutine yac_cget_coupling_timestep_id
-
-   end interface
-
-   integer, intent (in)            :: field_id !< [IN]  field identifier
-   character (len=*), intent (out) :: string   !< [OUT] timestep in iso format
-
-   integer :: i
-
-   call yac_cget_coupling_timestep_id ( field_id, string )
-
-   do i = 1, len(string)
-      if (string(i:i) == c_null_char) exit
-   end do
-
-   string(i:len(string)) = ' '
-
-end subroutine yac_fget_coupling_timestep_id
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_coupling_timestep_name ( field_name, string )
-
-   use mo_yac_finterface, dummy => yac_fget_coupling_timestep_name
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use mo_yac_finterface, dummy => yac_fget_collection_size_from_field_id
 
    implicit none
 
    interface
 
-     subroutine yac_cget_coupling_timestep_name ( field_name, string ) &
-    &      bind ( c, name='yac_cget_coupling_timestep_name' )
-
-       use, intrinsic :: iso_c_binding, only : c_char
-
-       character ( kind=c_char), dimension(*) :: field_name
-       character ( kind=c_char), dimension(*) :: string
-
-     end subroutine yac_cget_coupling_timestep_name
-
-   end interface
-
-   character (len=*), intent (in)  :: field_name !< [IN] field name
-   character (len=*), intent (out) :: string     !< [OUT] timestep in iso format
-
-   integer :: i
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_coupling_timestep_name ( TRIM(field_name) // c_null_char, &
-                                          string )
-
-   do i = 1, len(string)
-      if (string(i:i) == c_null_char) exit
-   end do
-
-   string(i:len(string)) = ' '
-
-end subroutine yac_fget_coupling_timestep_name
-
-subroutine yac_fget_coupling_timestep_name_instance ( yac_instance_id, &
-                                                      field_name,      &
-                                                      string )
-
-   use mo_yac_finterface, dummy => yac_fget_coupling_timestep_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_coupling_timestep_name_instance ( yac_instance_id, &
-                                                           field_name,      &
-                                                           string ) &
-       bind ( c, name='yac_cget_coupling_timestep_name_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_char, c_int
-
-       integer ( kind=c_int ), value          :: yac_instance_id
-       character ( kind=c_char), dimension(*) :: field_name
-       character ( kind=c_char), dimension(*) :: string
-
-     end subroutine yac_cget_coupling_timestep_name_instance
-
-   end interface
-
-   integer, intent(in)             :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in)  :: field_name      !< [IN]  field name
-   character (len=*), intent (out) :: string          !< [OUT] timestep in iso format
-
-   integer :: i
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_coupling_timestep_name_instance ( &
-      yac_instance_id,                             &
-      TRIM(field_name) // c_null_char,             &
-      string )
-
-   do i = 1, len(string)
-      if (string(i:i) == c_null_char) exit
-   end do
-
-   string(i:len(string)) = ' '
-
-end subroutine yac_fget_coupling_timestep_name_instance
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_collection_size_id ( field_id, collection_size )
-
-   use mo_yac_finterface, dummy => yac_fget_collection_size_id
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_collection_size_id ( field_id, collection_size ) &
-    &      bind ( c, name='yac_cget_collection_size_id' )
+      function yac_cget_collection_size_from_field_id ( field_id ) &
+           RESULT(collection_size) &
+           bind ( c, name='yac_cget_collection_size_from_field_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: field_id
        integer ( kind=c_int )        :: collection_size
 
-     end subroutine yac_cget_collection_size_id
+     end function  yac_cget_collection_size_from_field_id
 
    end interface
 
    integer, intent (in)  :: field_id        !< [IN]  field identifier
-   integer, intent (out) :: collection_size !< [OUT] collection size
+   integer               :: collection_size !< [OUT] collection size
 
-   call yac_cget_collection_size_id ( field_id, collection_size )
+   collection_size = yac_cget_collection_size_from_field_id ( field_id )
 
-end subroutine yac_fget_collection_size_id
-
-! ---------------------------------------------------------------------
-
-subroutine yac_fget_collection_size_name ( field_name, collection_size )
-
-   use mo_yac_finterface, dummy => yac_fget_collection_size_name
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_collection_size_name ( field_name, collection_size ) &
-    &      bind ( c, name='yac_cget_collection_size_name' )
-
-       use, intrinsic :: iso_c_binding, only : c_char, c_int
-
-       character ( kind=c_char), dimension(*) :: field_name
-       integer ( kind=c_int)                  :: collection_size
-
-     end subroutine yac_cget_collection_size_name
-
-   end interface
-
-   character (len=*), intent (in) :: field_name      !< [IN] field name
-   integer, intent (out)          :: collection_size !< [OUT] collection size
-
-   call yac_check_strlength ( field_name )
-
-   call yac_cget_collection_size_name ( TRIM(field_name) // c_null_char, &
-                                        collection_size )
-
-end subroutine yac_fget_collection_size_name
-
-subroutine yac_fget_collection_size_name_instance ( yac_instance_id, &
-                                                    field_name,      &
-                                                    collection_size )
-
-   use mo_yac_finterface, dummy => yac_fget_collection_size_name_instance
-   use, intrinsic :: iso_c_binding, only: c_null_char
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_collection_size_name_instance ( yac_instance_id,  &
-                                                         field_name,       &
-                                                         collection_size ) &
-       bind ( c, name='yac_cget_collection_size_name_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_char, c_int
-
-       integer ( kind=c_int ), value          :: yac_instance_id
-       character ( kind=c_char), dimension(*) :: field_name
-       integer ( kind=c_int )                 :: collection_size
-
-     end subroutine yac_cget_collection_size_name_instance
-
-   end interface
-
-   integer, intent(in)            :: yac_instance_id !< [IN]  YAC instance identifier
-   character (len=*), intent (in) :: field_name      !< [IN]  field name
-   integer, intent (out)          :: collection_size !< [OUT] collection size
-
-   call yac_cget_collection_size_name_instance ( &
-      yac_instance_id,                           &
-      TRIM(field_name) // c_null_char,           &
-      collection_size )
-
-end subroutine yac_fget_collection_size_name_instance
+ end function  yac_fget_collection_size_from_field_id
 
 ! ---------------------------------------------------------------------
 
@@ -4625,305 +4021,6 @@ subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )
      TRIM(filestem) // c_null_char, parallel, my_pe, npes)
 
 end subroutine yac_redirstdout_f
-
-! ---------------------------------------------------------------------
-
-function yac_fget_transients_count( comp_id ) result (transients_count)
-
-  implicit none
-
-  integer, intent(in) :: comp_id
-  integer             :: transients_count
-
-  interface
-
-    function yac_get_transients_count_f ( comp_id ) &
-      result ( transients_count )                   &
-      bind ( c, name='yac_get_transients_count' )
-
-      use, intrinsic :: iso_c_binding, only : c_int
-
-      implicit none
-
-      integer ( kind=c_int ), value :: comp_id
-      integer ( kind=c_int )        :: transients_count
-
-    end function yac_get_transients_count_f
-
-  end interface
-
-  transients_count = yac_get_transients_count_f(comp_id)
-
-end function yac_fget_transients_count
-
-subroutine yac_fget_transient_ids( comp_id, transient_ids )
-
-  implicit none
-
-  integer, intent(in)  :: comp_id
-  integer, intent(out) :: transient_ids(*)
-
-  interface
-
-    subroutine yac_get_transient_ids_f ( comp_id, transient_ids ) &
-      bind ( c, name='yac_get_transient_ids' )
-
-      use, intrinsic :: iso_c_binding, only : c_int
-
-      integer ( kind=c_int ), value :: comp_id
-      integer ( kind=c_int )        :: transient_ids(*)
-
-    end subroutine yac_get_transient_ids_f
-
-  end interface
-
-  call yac_get_transient_ids_f ( comp_id, transient_ids )
-
-end subroutine yac_fget_transient_ids
-
-function yac_fis_transient_source( transient_id ) result (is_source)
-
-  implicit none
-
-  integer, intent(in) :: transient_id
-  logical             :: is_source
-
-  interface
-
-    function yac_is_transient_source_f ( transient_id ) &
-      result ( is_source )                   &
-      bind ( c, name='yac_is_transient_source' )
-
-      use, intrinsic :: iso_c_binding, only : c_int
-
-      implicit none
-
-      integer ( kind=c_int ), value :: transient_id
-      integer ( kind=c_int )        :: is_source
-
-    end function yac_is_transient_source_f
-
-  end interface
-
-  is_source = yac_is_transient_source_f(transient_id) /= 0
-
-end function yac_fis_transient_source
-
-function yac_fis_transient_target( transient_id ) result (is_target)
-
-  implicit none
-
-  integer, intent(in) :: transient_id
-  logical             :: is_target
-
-  interface
-
-    function yac_is_transient_target_f ( transient_id ) &
-      result ( is_target )                   &
-      bind ( c, name='yac_is_transient_target' )
-
-      use, intrinsic :: iso_c_binding, only : c_int
-
-      implicit none
-
-      integer ( kind=c_int ), value :: transient_id
-      integer ( kind=c_int )        :: is_target
-
-    end function yac_is_transient_target_f
-
-  end interface
-
-  is_target = yac_is_transient_target_f(transient_id) /= 0
-
-end function yac_fis_transient_target
-
-function yac_fget_transient_collection_size( transient_id ) &
-  result (collection_size)
-
-  implicit none
-
-  integer, intent(in) :: transient_id
-  integer             :: collection_size
-
-  interface
-
-    function yac_get_transient_collection_size_f ( transient_id ) &
-      result ( collection_size )                                  &
-      bind ( c, name='yac_get_transient_collection_size' )
-
-      use, intrinsic :: iso_c_binding, only : c_int
-
-      implicit none
-
-      integer ( kind=c_int ), value :: transient_id
-      integer ( kind=c_int )        :: collection_size
-
-    end function yac_get_transient_collection_size_f
-
-  end interface
-
-  collection_size = yac_get_transient_collection_size_f(transient_id)
-
-end function yac_fget_transient_collection_size
-
-function yac_fget_transient_coupling_period ( transient_id ) &
-  result (coupling_period)
-
-  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
-  use mo_yac_finterface, dummy => yac_fget_transient_coupling_period
-
-  implicit none
-
-  integer, intent(in)              :: transient_id
-  type (c_ptr)                     :: c_string_ptr
-  character (kind=c_char), pointer :: coupling_period_chars(:)
-  character (len=YAC_MAX_CHARLEN)  :: coupling_period
-  integer :: i
-
-  interface
-
-    function yac_get_transient_coupling_period_f ( transient_id ) &
-      result ( coupling_period )                                  &
-      bind ( c, name='yac_get_transient_coupling_period' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
-      integer ( kind=c_int ), value :: transient_id
-      type(c_ptr)                   :: coupling_period
-    end function yac_get_transient_coupling_period_f
-
-  end interface
-
-  c_string_ptr = yac_get_transient_coupling_period_f(transient_id)
-
-  CALL c_f_pointer ( c_string_ptr, coupling_period_chars, (/YAC_MAX_CHARLEN/))
-
-  coupling_period = " "
-
-  do i=1, YAC_MAX_CHARLEN
-    if (coupling_period_chars(i) == c_null_char) exit
-    coupling_period(i:i) = coupling_period_chars(i)
-  end do
-
-end function yac_fget_transient_coupling_period
-
-function yac_fget_transient_source_grid_name ( transient_id ) &
-  result (source_grid_name)
-
-  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
-  use mo_yac_finterface, dummy => yac_fget_transient_source_grid_name
-
-  implicit none
-
-  integer, intent(in)              :: transient_id
-  type (c_ptr)                     :: c_string_ptr
-  character (kind=c_char), pointer :: source_grid_name_chars(:)
-  character (len=YAC_MAX_CHARLEN)  :: source_grid_name
-  integer :: i
-
-  interface
-
-    function yac_get_transient_source_grid_name_f ( transient_id ) &
-      result ( source_grid_name )                                  &
-      bind ( c, name='yac_get_transient_source_grid_name' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
-      integer ( kind=c_int ), value :: transient_id
-      type(c_ptr)                   :: source_grid_name
-    end function yac_get_transient_source_grid_name_f
-
-  end interface
-
-  c_string_ptr = yac_get_transient_source_grid_name_f(transient_id)
-
-  CALL c_f_pointer ( c_string_ptr, source_grid_name_chars, (/YAC_MAX_CHARLEN/))
-
-  source_grid_name = " "
-
-  do i=1, YAC_MAX_CHARLEN
-    if (source_grid_name_chars(i) == c_null_char) exit
-    source_grid_name(i:i) = source_grid_name_chars(i)
-  end do
-
-end function yac_fget_transient_source_grid_name
-
-function yac_fget_transient_target_grid_name ( transient_id ) &
-  result (target_grid_name)
-
-  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
-  use mo_yac_finterface, dummy => yac_fget_transient_target_grid_name
-
-  implicit none
-
-  integer, intent(in)              :: transient_id
-  type (c_ptr)                     :: c_string_ptr
-  character (kind=c_char), pointer :: target_grid_name_chars(:)
-  character (len=YAC_MAX_CHARLEN)  :: target_grid_name
-  integer :: i
-
-  interface
-
-    function yac_get_transient_target_grid_name_f ( transient_id ) &
-      result ( target_grid_name )                                  &
-      bind ( c, name='yac_get_transient_target_grid_name' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
-      integer ( kind=c_int ), value :: transient_id
-      type(c_ptr)                   :: target_grid_name
-    end function yac_get_transient_target_grid_name_f
-
-  end interface
-
-  c_string_ptr = yac_get_transient_target_grid_name_f(transient_id)
-
-  CALL c_f_pointer ( c_string_ptr, target_grid_name_chars, (/YAC_MAX_CHARLEN/))
-
-  target_grid_name = " "
-
-  do i=1, YAC_MAX_CHARLEN
-    if (target_grid_name_chars(i) == c_null_char) exit
-    target_grid_name(i:i) = target_grid_name_chars(i)
-  end do
-
-end function yac_fget_transient_target_grid_name
-
-function yac_fget_transient_name ( transient_id ) result (transient_name)
-
-  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
-  use mo_yac_finterface, dummy => yac_fget_transient_name
-
-  implicit none
-
-  integer, intent(in)              :: transient_id
-  type (c_ptr)                     :: c_string_ptr
-  character (kind=c_char), pointer :: transient_name_chars(:)
-  character (len=YAC_MAX_CHARLEN)  :: transient_name
-  integer :: i
-
-  interface
-
-    function yac_get_transient_name_f ( transient_id ) &
-      result ( transient_name )                                  &
-      bind ( c, name='yac_get_transient_name' )
-
-      use, intrinsic :: iso_c_binding, only : c_int, c_ptr
-      integer ( kind=c_int ), value :: transient_id
-      type(c_ptr)                   :: transient_name
-    end function yac_get_transient_name_f
-
-  end interface
-
-  c_string_ptr = yac_get_transient_name_f(transient_id)
-
-  CALL c_f_pointer ( c_string_ptr, transient_name_chars, (/YAC_MAX_CHARLEN/))
-
-  transient_name = " "
-
-  do i=1, YAC_MAX_CHARLEN
-    if (transient_name_chars(i) == c_null_char) exit
-    transient_name(i:i) = transient_name_chars(i)
-  end do
-
-end function yac_fget_transient_name
 
 ! ---------------------------------------------------------------------
 

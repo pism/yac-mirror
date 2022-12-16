@@ -845,7 +845,6 @@ AC_CONFIG_FILES([
         tests/test_dummy_coupling6.sh
         tests/test_dummy_coupling6_c.sh
         tests/test_dummy_coupling7_c.sh
-        tests/test_get_transients.sh
         tests/test_group_comm.sh
         tests/test_init_comm_final.sh
         tests/test_init_final.sh

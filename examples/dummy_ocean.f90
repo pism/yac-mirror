@@ -8,11 +8,9 @@ PROGRAM dummy_ocean
        &                       yac_fset_mask, yac_fdef_field, yac_fsearch,   &
        &                       yac_ffinalize, yac_fput, yac_fget,            &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,      &
-       &                       yac_fget_model_timestep,                      &
-       &                       yac_fget_coupling_timestep,                   &
-       &                       yac_fget_role_of_field,                       &
-       &                       yac_fget_field_name_from_id,                  &
-       &                       yac_fget_field_id_from_name,                  &
+       &                       yac_fget_timestep_from_field_id,              &
+       &                       yac_fget_role_from_field_id,                  &
+       &                       yac_fget_field_name_from_field_id,                  &
        &                       yac_abort_message, YAC_LOCATION_CELL,         &
        &                       yac_fget_version, yac_fread_config_xml,       &
        &                       YAC_TIME_UNIT_SECOND
@@ -42,7 +40,7 @@ PROGRAM dummy_ocean
   CHARACTER(LEN=max_char_length) :: comp_name
   CHARACTER(LEN=max_char_length) :: timestep_string
 
-  INTEGER :: id, role
+  INTEGER :: role
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
   INTEGER :: cell_point_ids(1)
@@ -252,32 +250,15 @@ PROGRAM dummy_ocean
   CALL yac_fget_field_ids ( nbr_fields, field_id )
 
   DO i = 1, nbr_fields
-    CALL yac_fget_model_timestep ( field_id(i), &
-                                   timestep_string )
+    CALL yac_fget_timestep_from_field_id ( field_id(i), &
+         timestep_string )
     WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
   ENDDO
 
   DO i = 1, nbr_fields
-    CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
-    WRITE ( 6 , * ) "Field Name ", TRIM(field_name(i)), " ", TRIM(timestep_string)
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_field_id_from_name ( field_name(i), id )
-    IF ( id .NE. field_id(i) ) &
-      CALL yac_abort_message ( "field IDs do not match", "dummy_atmosphere.f90" , 247 )
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_role_of_field ( field_id(i), role )
-    CALL yac_fget_field_name_from_id ( field_id(i), dummy_name )
+    role = yac_fget_role_from_field_id ( field_id(i) )
+    CALL yac_fget_field_name_from_field_id ( field_id(i), dummy_name )
     WRITE ( 6 , * ) "Requested role for ", TRIM(dummy_name) , " is ", role
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_role_of_field ( field_name(i), role )
-    CALL yac_fget_field_id_from_name ( field_name(i), id )
-    WRITE ( 6 , * ) "Requested role for ID ", id , " is ", role
   ENDDO
 
   !

@@ -138,10 +138,9 @@ PROGRAM main
                                 yac_fget_end_datetime,      &
                                 YAC_LOCATION_CELL,          &
                                 YAC_LOCATION_CORNER,        &
-                                yac_fget_model_timestep,    &
-                                yac_fget_coupling_timestep, &
-                                yac_fget_collection_size,   &
                                 yac_fread_config_xml,       &
+                                yac_fget_timestep_from_field_id,    &
+                                yac_fget_collection_size_from_field_id,   &
                                 YAC_MAX_CHARLEN
 
   USE yaxt
@@ -460,14 +459,11 @@ PROGRAM main
 
     DO comp_idx = 1, num_local_comps
 
-      CALL yac_fget_model_timestep( &
-        default_out_field_ids(comp_idx), timestep_string);
-      CALL test(TRIM(timestep_string) == "PT01.000S")
-      CALL yac_fget_coupling_timestep( &
-        default_out_field_ids(comp_idx), timestep_string);
-      CALL test(TRIM(timestep_string) == "PT01.000S")
-      CALL yac_fget_collection_size( &
-        default_out_field_ids(comp_idx), collection_size);
+      CALL yac_fget_timestep_from_field_id( &
+           default_out_field_ids(comp_idx), timestep_string);
+      CALL test(TRIM(timestep_string) == "1")
+      collection_size = yac_fget_collection_size_from_field_id( &
+           default_out_field_ids(comp_idx));
       CALL test(collection_size == 1)
 
     END DO
@@ -746,9 +742,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fget_start_datetime,    &
                                  yac_fget_end_datetime,      &
                                  yac_fsearch_instance,       &
-                                 yac_fget_model_timestep,    &
-                                 yac_fget_coupling_timestep, &
-                                 yac_fget_collection_size,   &
+                                 yac_fget_timestep_from_field_id,    &
+                                 yac_fget_collection_size_from_field_id,   &
                                  yac_fread_config_xml,       &
                                  yac_fenddef,                &
                                  YAC_MAX_CHARLEN,            &
@@ -832,21 +827,11 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   yac_intra_info%out_field_id = field_ids(1)
   yac_intra_info%in_field_id  = field_ids(2)
 
-  CALL yac_fget_model_timestep(field_ids(1), timestep_string);
-  CALL test(TRIM(timestep_string) == "PT01.000S")
-  CALL yac_fget_coupling_timestep(field_ids(1), timestep_string);
-  CALL test(TRIM(timestep_string) == "PT01.000S")
-  CALL yac_fget_collection_size(field_ids(1), collection_size);
+  CALL yac_fget_timestep_from_field_id(field_ids(1), timestep_string);
+  CALL test(TRIM(timestep_string) == "1")
+  collection_size = yac_fget_collection_size_from_field_id(field_ids(1));
   CALL test(collection_size == 1)
-  IF (regional_point_id == -1) THEN
-    CALL yac_fget_model_timestep(yac_id, "base_to_regional", timestep_string);
-    CALL test(TRIM(timestep_string) == "PT01.000S")
-    CALL yac_fget_coupling_timestep(yac_id, "base_to_regional", timestep_string);
-    CALL test(TRIM(timestep_string) == "PT01.000S")
-    CALL yac_fget_collection_size(yac_id, "base_to_regional", collection_size);
-    CALL test(collection_size == 1)
-  END IF
-
+  
 END FUNCTION setup_intra_comp_yac
 
 ! ----------------------------------------------------------
@@ -856,14 +841,14 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                nbr_cells,          &
                                local_comp_indices ) RESULT ( yac_info )
 
-  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,       &
-                                 yac_finit_comm_instance,      &
-                                 yac_fdef_field,               &
-                                 yac_fdef_comps_instance,      &
-                                 yac_fsearch_instance,         &
-                                 yac_fget_role_of_field_by_id, &
-                                 yac_fread_config_xml,         &
-                                 YAC_MAX_CHARLEN,              &
+  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,      &
+                                 yac_finit_comm_instance,     &
+                                 yac_fdef_field,              &
+                                 yac_fdef_comps_instance,     &
+                                 yac_fsearch_instance,        &
+                                 yac_fget_role_from_field_id, &
+                                 yac_fread_config_xml,        &
+                                 YAC_MAX_CHARLEN,             &
                                  YAC_TIME_UNIT_SECOND
 
   USE mo_dummy_coupling3_dble, ONLY : comp_pair_yac_info
@@ -968,7 +953,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
 
       DO j = 1, 2
 
-        CALL yac_fget_role_of_field_by_id ( field_ids(i,j), roles(j) )
+         roles(j) = yac_fget_role_from_field_id( field_ids(i,j) )
 
         SELECT CASE (roles(j) )
 

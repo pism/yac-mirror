@@ -1126,8 +1126,27 @@ void yac_cget_nbr_fields ( int *nbr_fields );
 
 void yac_cget_nbr_fields_instance ( int yac_instance_id, int *nbr_fields );
 
-/* -------------------------------------------------------------------------------- */
 
+/** query routine to get the list of field IDs for defined fields of the
+ *  default YAC instance
+
+     @param[in] nbr_fields number of fields defined on the calling process
+     @param[in] field_ids  list of delivered field IDs
+*/
+
+void yac_cget_field_ids ( int nbr_fields, int *field_ids );
+
+/** query routine to get the list of field IDs for defined fields of the
+ *  default YAC instance
+
+     @param[in] nbr_fields number of fields defined on the calling process
+     @param[in] field_ids  list of delivered field IDs
+*/
+
+void yac_cget_field_ids_instance ( int yac_instance_id, int nbr_fields,
+  int *field_ids );
+
+/* -------------------------------------------------------------------------------- */
 
 /** query routine for number of components defined of the default YAC
  *  instance
