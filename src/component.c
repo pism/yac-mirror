@@ -104,122 +104,160 @@ static unsigned compute_io_proc_step(unsigned comm_size) {
   return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
 }
 
-struct yac_component_config * yac_component_config_new(
+// exchanges component names between all processes and adds missing ones to
+// coupling configuration
+// (it is assumed that the contents of couple_config is identical on
+//  all processes)
+static void exchange_component_names(
   struct yac_couple_config * couple_config, char const ** names,
   size_t num_names, MPI_Comm comm) {
 
-  // add components that are not yet in the couple_config
   int me;
   yac_mpi_call(MPI_Comm_rank(comm, &me), comm);
-  while(1){
-    int broadcasting_rank = INT_MAX;
-    const char* name = NULL;
-    // check if this rank has a component that is not yet in the couple config
-    for (size_t i = 0; i < num_names; ++i){
-      // check if the name is valid (abort otherwise) and check if the component is already in the couple_config (return 0 or 1)
-      if(!yac_couple_config_component_name_is_valid(couple_config, names[i])){
-        broadcasting_rank = me;
+
+  while(1) {
+
+    // check if this rank has a component that is not yet in couple_config
+    const char * name = NULL;
+    for (size_t i = 0; (i < num_names) && !name; ++i)
+      if(!yac_couple_config_component_name_is_valid(couple_config, names[i]))
         name = names[i];
-        break;
-      }
-    }
+
+    int broadcasting_rank = name ? me : INT_MAX;
+
     // determine the rank with the smallest number that has a new component
-    yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &broadcasting_rank, 1, MPI_INT, MPI_MIN, comm), comm);
+    yac_mpi_call(
+      MPI_Allreduce(
+        MPI_IN_PLACE, &broadcasting_rank, 1, MPI_INT, MPI_MIN, comm), comm);
+
+    // stop if no process wants to broadcast any component anymore
     if (broadcasting_rank == INT_MAX) break;
 
     // broadcast the name of the new component and add it to the couple_config
     char name_buffer[YAC_MAX_CHARLEN];
-    if (broadcasting_rank == me)
-      strncpy(name_buffer, name, YAC_MAX_CHARLEN-1);
-    yac_mpi_call(MPI_Bcast(name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, broadcasting_rank, comm), comm);
+    if (broadcasting_rank == me) strncpy(name_buffer, name, YAC_MAX_CHARLEN-1);
+    yac_mpi_call(
+      MPI_Bcast(
+        name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, broadcasting_rank, comm), comm);
+
     // determine a free id for the component
     int id = yac_couple_config_get_free_component_id(couple_config);
     yac_couple_config_add_component(couple_config, name_buffer, id);
   }
+}
 
-  struct yac_component_config * comp_config = xmalloc(1 * sizeof(*comp_config));
-
-  yac_mpi_call(MPI_Comm_dup(comm, &(comp_config->comm)), comm);
-  comm = comp_config->comm;
-  comp_config->components =
-    xcalloc(num_names, sizeof(*(comp_config->components)));
-  comp_config->num_components = num_names;
-
-  size_t num_comp_groups =
-    ((comp_config->num_comp_groups =
-        yac_couple_config_get_num_components(couple_config)));
+static int get_max_num_comps() {
 
   void *attr;
   int flag;
   yac_mpi_call(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr, &flag),
               MPI_COMM_WORLD);
   YAC_ASSERT(
-    flag,
-    "ERROR(yac_component_config_new): unable to retrieve MPI_TAG_UB value")
+    flag, "ERROR(get_max_num_comps): unable to retrieve MPI_TAG_UB value")
   int mpi_tag_ub_val = *(int *)attr;
 
   YAC_ASSERT(
-    ((1 << num_comp_groups) - 1) <= mpi_tag_ub_val,
-    "ERROR(yac_component_config_new): too many components, please contact "
-    "the author")
+    mpi_tag_ub_val >= 3, "ERROR(get_max_num_comps): MPI_TAG_UB value is < 3")
 
-  unsigned * global_comp_ids = xmalloc(num_names * sizeof(*global_comp_ids));
-  int * idx = xmalloc(num_names * sizeof(*idx));
+  int max_num_comps;
+  for (max_num_comps = 2;
+       ((3 << (max_num_comps - 2)) <= mpi_tag_ub_val) &&
+       (max_num_comps < sizeof(int) * 8);
+       ++max_num_comps);
+  return max_num_comps;
+}
 
-  // for all names get component ids from coupling configuration
-  for (unsigned i = 0; i < num_names; ++i) {
-    global_comp_ids[i] =
-      yac_couple_config_get_component_id_by_name(couple_config, names[i]);
+static int compare_component_groups(void const * a, void const * b) {
+  return strcmp(((struct component_groups const *)a)->name,
+                ((struct component_groups const *)b)->name);
+}
+
+struct yac_component_config * yac_component_config_new(
+  struct yac_couple_config * couple_config, char const ** names,
+  size_t num_names, MPI_Comm comm) {
+
+  // check names
+  for (size_t i = 0; i < num_names; ++i) {
+    YAC_ASSERT(
+      names[i],
+      "ERROR(yac_component_config_new): "
+      "NULL is not a valid value for a component name")
     YAC_ASSERT_F(
-      global_comp_ids[i] != (unsigned)-1,
-      "ERROR(yac_component_config_new): mismatch in component name\n"
-      "Check def_comp call and coupling configuration for %s!", names[i])
-    idx[i] = i;
+      strlen(names[i]) < YAC_MAX_CHARLEN,
+      "ERROR(yac_component_config_new): "
+      "component name \"%s\" is to long (maximum length is YAC_MAX_CHARLEN)",
+      names[i])
   }
 
-  yac_quicksort_index((int*)global_comp_ids, (size_t)num_names, idx);
+  exchange_component_names(couple_config, names, num_names, comm);
 
-  // check for duplicated component ids
-  for (unsigned i = 1; i < num_names; ++i)
-    YAC_ASSERT(
-      global_comp_ids[i-1] != global_comp_ids[i],
-      "ERROR(yac_component_config_new): duplicated component ids")
+  size_t num_global_components =
+    yac_couple_config_get_num_components(couple_config);
 
-  struct component_groups * comp_groups =
-    ((comp_config->comp_groups =
-        xmalloc(num_comp_groups * sizeof(*(comp_config->comp_groups)))));
+  YAC_ASSERT_F(
+    num_global_components <= (size_t)get_max_num_comps(),
+    "ERROR(yac_component_config_new): too many components \"%zu\"",
+    num_global_components)
+
+  struct yac_component_config * comp_config = xmalloc(1 * sizeof(*comp_config));
+
+  yac_mpi_call(MPI_Comm_dup(comm, &(comp_config->comm)), comm);
+  comm = comp_config->comm;
+
+  // initialise components
+  comp_config->components =
+    xmalloc(num_names * sizeof(*(comp_config->components)));
+  comp_config->num_components = num_names;
+  for (size_t i = 0; i < num_names; ++i) {
+    comp_config->components[i] =
+      xmalloc(1 * sizeof(*(comp_config->components[i])));
+    comp_config->components[i]->name = strdup(names[i]);
+    comp_config->components[i]->comm = MPI_COMM_NULL;
+    comp_config->components[i]->io_proc_step = -1;
+  }
 
   MPI_Group world_group;
   yac_mpi_call(MPI_Comm_group(comm, &world_group), comm);
 
-  // for all components in coupling configuration
-  for (size_t i = 0, comp_idx = 0; i < num_comp_groups; ++i) {
-    int curr_comp_id = yac_couple_config_get_component_id(couple_config, i);
+  struct component_groups * comp_groups =
+    ((comp_config->comp_groups =
+        xmalloc(num_global_components * sizeof(*(comp_config->comp_groups)))));
+  comp_config->num_comp_groups = num_global_components;
+
+  // get the names of all components in couple_config
+  for (size_t i = 0; i < num_global_components; ++i)
     comp_groups[i].name =
       strdup(yac_couple_config_get_component_name(couple_config, i));
 
-    unsigned curr_comp_idx;
-    for (curr_comp_idx = 0; curr_comp_idx < num_names; ++curr_comp_idx)
-      if (global_comp_ids[curr_comp_idx] == curr_comp_id) break;
+  // sort comp_groups by name --> ensure identical processing order of
+  // comp_groups on all processes
+  qsort(comp_groups, num_global_components, sizeof(*comp_groups),
+        compare_component_groups);
+
+  // for all sorted component groups
+  for (size_t i = 0; i < num_global_components; ++i) {
+
+    char const * comp_name = comp_groups[i].name;
+
+    // search for current component in list of locally defined components
+    struct component * comp = NULL;
+    for (size_t j = 0; (j < num_names) && !comp; ++j)
+      if (!strcmp(comp_name, names[j]))
+        comp = comp_config->components[j];
 
     // if the local process has the current component
-    if (curr_comp_idx < num_names) {
+    if (comp) {
 
-      struct component * comp = xmalloc(1 * sizeof(*comp));
+      // generate communicator for all process that defined the current
+      // component
+      MPI_Comm comp_comm;
+      yac_mpi_call(MPI_Comm_split(comm, 0, 0, &comp_comm), comm);
 
-      comp_config->components[comp_idx++] = comp;
-
-      char const * curr_comp_name = names[idx[curr_comp_idx]];
-      comp->name = xmalloc(strlen(curr_comp_name) + 1);
-      strcpy(comp->name, curr_comp_name);
-
-      yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(comp->comm)), comm);
-
-      // create group for all processes in the component communicator
+      // create group for all processes in the comp communicator
       MPI_Group comp_group;
-      yac_mpi_call(MPI_Comm_group(comp->comm, &comp_group), comp->comm);
+      yac_mpi_call(MPI_Comm_group(comp_comm, &comp_group), comp_comm);
       int comp_group_size;
-      yac_mpi_call(MPI_Group_size(comp_group, &comp_group_size), comp->comm);
+      yac_mpi_call(MPI_Group_size(comp_group, &comp_group_size), comp_comm);
       int * rank_buffer =
         xmalloc(2 * (size_t)comp_group_size * sizeof(*rank_buffer));
       int * comp_ranks = rank_buffer,
@@ -228,13 +266,14 @@ struct yac_component_config * yac_component_config_new(
       yac_mpi_call(
         MPI_Group_translate_ranks(
           comp_group, comp_group_size, comp_ranks,
-          world_group, world_ranks), comp->comm);
+          world_group, world_ranks), comp_comm);
       yac_mpi_call(
         MPI_Group_incl(world_group, comp_group_size, world_ranks,
-                       &(comp_groups[i].group)), comp->comm);
+                       &(comp_groups[i].group)), comp_comm);
       yac_mpi_call(MPI_Group_free(&comp_group), comm);
       free(rank_buffer);
 
+      comp->comm = comp_comm;
       comp->io_proc_step = compute_io_proc_step(comp_group_size);
 
     } else {
@@ -267,9 +306,6 @@ struct yac_component_config * yac_component_config_new(
   }
 
   yac_mpi_call(MPI_Group_free(&world_group), comm);
-
-  free(idx);
-  free(global_comp_ids);
 
   return comp_config;
 }
