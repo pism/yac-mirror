@@ -100,8 +100,6 @@ size_t yac_couple_config_get_component_idx(
   struct yac_couple_config * couple_config, char const * component_name);
 char const * yac_couple_config_get_component_name(
   struct yac_couple_config * couple_config, size_t component_idx);
-char const * yac_couple_config_get_component_name_by_id(
-  struct yac_couple_config * couple_config, int component_id);
 char const * yac_couple_config_get_component_transient_grid_name(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t component_transient_idx);

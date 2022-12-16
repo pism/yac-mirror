@@ -580,23 +580,6 @@ char const * yac_couple_config_get_component_name(
   return couple_config->components[component_idx].name;
 }
 
-char const * yac_couple_config_get_component_name_by_id(
-  struct yac_couple_config * couple_config, int component_id) {
-
-  char const * comp_name = NULL;
-  for (size_t component_idx = 0;
-       (component_idx < couple_config->num_components) && (comp_name == NULL);
-       ++component_idx)
-    if (couple_config->components[component_idx].id == component_id)
-      comp_name = couple_config->components[component_idx].name;
-
-  YAC_ASSERT_F(
-    comp_name != NULL,
-    "ERROR(yac_couple_config_get_component_name_by_id): "
-    "No component with ID %d found.", component_id)
-  return comp_name;
-}
-
 static void check_component_transient_idx(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t component_transient_idx, char const * routine_name, int line) {
