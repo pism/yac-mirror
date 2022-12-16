@@ -173,7 +173,7 @@ struct transient_config {
 };
 
 static struct yac_basic_grid *
-  get_basic_grid(const char * grid_name, int global_component_id,
+  get_basic_grid(const char * grid_name, char const * component_name,
                  size_t num_fields, struct coupling_field ** coupling_fields,
                  int * delete_flag) {
 
@@ -183,7 +183,7 @@ static struct yac_basic_grid *
 
     struct coupling_field * field = coupling_fields[i];
 
-    if (global_component_id != yac_get_coupling_field_global_comp_id(field))
+    if (strcmp(component_name, yac_get_coupling_field_comp_name(field)))
       continue;
 
     struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
@@ -219,17 +219,17 @@ int compare_comp_grid_config(const void * a, const void * b) {
 }
 
 static struct coupling_field * get_coupling_field(
-  int comp_id, const char * transient_name, const char * grid_name,
-  size_t num_fields, struct coupling_field ** coupling_fields) {
+  char const * component_name, const char * transient_name,
+  const char * grid_name, size_t num_fields,
+  struct coupling_field ** coupling_fields) {
 
   for (size_t i = 0; i < num_fields; ++i) {
     struct coupling_field * curr_field = coupling_fields[i];
-    if ((comp_id ==
-         yac_get_coupling_field_global_comp_id(curr_field)) &&
-         !strcmp(transient_name, yac_get_coupling_field_name(curr_field)) &&
-         !strcmp(grid_name,
-                 yac_basic_grid_get_name(
-                   yac_coupling_field_get_basic_grid(curr_field))))
+    if (!strcmp(component_name, yac_get_coupling_field_comp_name(curr_field)) &&
+        !strcmp(transient_name, yac_get_coupling_field_name(curr_field)) &&
+        !strcmp(grid_name,
+                yac_basic_grid_get_name(
+                  yac_coupling_field_get_basic_grid(curr_field))))
       return curr_field;
   }
 
@@ -492,11 +492,11 @@ static void get_transient_configuration(
           couple_config, couple_idx, transient_couple_idx);
       struct coupling_field * src_field =
         get_coupling_field(
-          src_comp_id, transient_name, src_config.grid_name,
+          src_config.comp_name, transient_name, src_config.grid_name,
           num_fields, coupling_fields);
       struct coupling_field * tgt_field =
         get_coupling_field(
-          tgt_comp_id, transient_name, tgt_config.grid_name,
+          tgt_config.comp_name, transient_name, tgt_config.grid_name,
           num_fields, coupling_fields);
 
       size_t collection_size =
@@ -834,21 +834,18 @@ static void generate_interpolations(struct yac_instance * instance) {
       char const * grid_names[2] =
         {curr_comp_grid_pair->config[0].grid_name,
          curr_comp_grid_pair->config[1].grid_name};
-
-      int global_component_ids[2] =
-      {yac_couple_config_get_component_id_by_name(
-         couple_config, curr_comp_grid_pair->config[0].comp_name),
-       yac_couple_config_get_component_id_by_name(
-         couple_config, curr_comp_grid_pair->config[1].comp_name)};
+      char const * component_names[2] =
+        {curr_comp_grid_pair->config[0].comp_name,
+         curr_comp_grid_pair->config[1].comp_name};
 
       int delete_flags[2];
       struct yac_basic_grid * basic_grid[2] =
         {get_basic_grid(
-           grid_names[0], global_component_ids[0],
-           instance->num_cpl_fields, instance->cpl_fields, &delete_flags[0]),
+           grid_names[0], component_names[0], instance->num_cpl_fields,
+           instance->cpl_fields, &delete_flags[0]),
          get_basic_grid(
-           grid_names[1], global_component_ids[1],
-           instance->num_cpl_fields, instance->cpl_fields, &delete_flags[1])};
+           grid_names[1], component_names[1], instance->num_cpl_fields,
+           instance->cpl_fields, &delete_flags[1])};
 
       dist_grid_pair =
         yac_dist_grid_pair_new(basic_grid[0], basic_grid[1], comp_pair_comm);

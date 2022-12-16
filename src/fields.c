@@ -145,13 +145,6 @@ struct yac_basic_grid * yac_coupling_field_get_basic_grid(
   return field->grid;
 }
 
-int yac_get_coupling_field_global_comp_id(struct coupling_field * field) {
-
-  return
-    (field->component != NULL)?
-      yac_component_get_global_id(field->component):-1;
-}
-
 char const * yac_get_coupling_field_comp_name(struct coupling_field * field) {
 
   return
