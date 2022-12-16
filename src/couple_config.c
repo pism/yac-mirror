@@ -808,6 +808,25 @@ void yac_couple_config_get_transient_couple_component_ids(
         transient_couples[transient_couple_idx].target.component_idx].id;
 }
 
+void yac_couple_config_get_transient_couple_component_names(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_couple_idx,
+  char const ** src_component_name, char const ** tgt_component_name) {
+
+  check_transient_couple_idx(
+    couple_config, couple_idx, transient_couple_idx,
+    "yac_couple_config_get_transient_couple_component_names", __LINE__);
+
+  *src_component_name =
+    couple_config->components[
+      couple_config->couples[couple_idx].
+        transient_couples[transient_couple_idx].source.component_idx].name;
+  *tgt_component_name =
+    couple_config->components[
+      couple_config->couples[couple_idx].
+        transient_couples[transient_couple_idx].target.component_idx].name;
+}
+
 char const * yac_couple_config_get_transient_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx) {

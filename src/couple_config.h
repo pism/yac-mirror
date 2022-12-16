@@ -127,6 +127,10 @@ void yac_couple_config_get_transient_couple_component_ids(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx,
   int * src_component_id, int * tgt_component_id);
+void yac_couple_config_get_transient_couple_component_names(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t transient_couple_idx,
+  char const ** src_component_name, char const ** tgt_component_name);
 size_t yac_couple_config_get_transient_collection_size(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);

@@ -202,6 +202,12 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
       {"grid3","grid2"},
       {"grid2","grid3"}}};
   int ref_transient_component_ids[1][5][2] = {{{1,2},{2,1},{1,2},{2,1},{1,2}}};
+  char const * ref_transient_component_names[1][5][2] =
+    {{{"ICON-O","ICON-A"},
+      {"ICON-A","ICON-O"},
+      {"ICON-O","ICON-A"},
+      {"ICON-A","ICON-O"},
+      {"ICON-O","ICON-A"}}};
   size_t ref_transient_collection_size[1][5] = {{3,3,4,4,5}};
   char const * ref_transient_name[1][5] =
     {{"sea_surface_temperature",
@@ -320,6 +326,22 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           (tgt_component_id !=
            ref_transient_component_ids[couple_idx][transient_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_component_ids\n");
+
+      char const * src_component_name, * tgt_component_name;
+      yac_couple_config_get_transient_couple_component_names(
+        couple_config, couple_idx, transient_couple_idx,
+        &src_component_name, &tgt_component_name);
+
+      if (strcmp(
+            src_component_name,
+            ref_transient_component_names
+              [couple_idx][transient_couple_idx][0]) ||
+          strcmp(
+            tgt_component_name,
+            ref_transient_component_names
+              [couple_idx][transient_couple_idx][1]))
+        PUT_ERR(
+          "ERROR in yac_couple_config_get_transient_couple_component_names\n");
 
       if (yac_couple_config_get_transient_collection_size(
             couple_config, couple_idx, transient_couple_idx) !=
