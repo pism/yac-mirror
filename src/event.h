@@ -149,5 +149,14 @@ char * yac_get_event_coupling_timestep (
 char * yac_get_event_model_timestep (
   struct event * event, char * timedelta_str );
 
+/**
+ * Converts time string to ISO 8601 time string
+ * @param[in] time      time string
+ * @param[in] time_unit unit of time string
+ * @return ISO 8601 time string
+ */
+char const * yac_time_to_ISO(
+  char const * time, enum yac_time_unit_type time_unit);
+
 #endif
 

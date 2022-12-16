@@ -398,3 +398,48 @@ char * yac_get_event_model_timestep (
 
   return timedelta_str;
 }
+
+static int64_t str2int64(char const * time) {
+
+  char * endptr;
+  int64_t time_int64_t = (int64_t)strtol(time, &endptr, 10);
+  YAC_ASSERT_F(
+    *endptr == '\0', "ERROR(str2int64): invalid time string '%s'", time)
+  return time_int64_t;
+}
+
+char const * yac_time_to_ISO(
+  char const * time, enum yac_time_unit_type time_unit) {
+
+  YAC_ASSERT(
+    (time_unit == C_MILLISECOND) ||
+    (time_unit == C_SECOND) ||
+    (time_unit == C_MINUTE) ||
+    (time_unit == C_HOUR) ||
+    (time_unit == C_ISO_FORMAT),
+    "ERROR(yac_time_to_ISO): unsupported time unit")
+
+  static char PT_String_buffer[MAX_TIMEDELTA_STR_LEN];
+
+  switch (time_unit) {
+
+    default:
+    case (C_MILLISECOND):
+      getPTStringFromMS(str2int64(time), PT_String_buffer);
+      break;
+    case (C_SECOND):
+      getPTStringFromSeconds(str2int64(time), PT_String_buffer);
+      break;
+    case (C_MINUTE):
+      getPTStringFromMinutes(str2int64(time), PT_String_buffer);
+      break;
+    case (C_HOUR):
+      getPTStringFromHours(str2int64(time), PT_String_buffer);
+      break;
+    case (C_ISO_FORMAT):
+      strncpy(PT_String_buffer, time, MAX_TIMEDELTA_STR_LEN-1);
+      break;
+  };
+
+  return PT_String_buffer;
+}
