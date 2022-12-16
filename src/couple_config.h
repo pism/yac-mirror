@@ -171,7 +171,7 @@ int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name);
 int yac_couple_config_get_transient_id_by_name(
   struct yac_couple_config * couple_config, char const * transient_name);
-char const *  yac_couple_config_get_transient_name_by_id(
+char const * yac_couple_config_get_transient_name_by_id(
   struct yac_couple_config * couple_config, int transient_id);
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config);
@@ -187,7 +187,7 @@ void yac_couple_config_set_datetime(
 void yac_couple_config_set_calendar(
   struct yac_couple_config * couple_config, calendarType calendar);
 void yac_couple_config_add_grid(
-  struct yac_couple_config * couple_config, char const * name, int id);
+  struct yac_couple_config * couple_config, char const * name);
 void yac_couple_config_add_component(
   struct yac_couple_config * couple_config, char const * name, int id);
 void yac_couple_config_add_transient(
@@ -201,8 +201,6 @@ void yac_couple_config_component_add_transient_by_name(
     const char * component_name, const char * grid_name,
     const char * transient_name, const char * timestep);
 
-int yac_couple_config_get_free_grid_id(
-  struct yac_couple_config * couple_config);
 int yac_couple_config_get_free_component_id(
   struct yac_couple_config * couple_config);
 int yac_couple_config_get_free_transient_id(

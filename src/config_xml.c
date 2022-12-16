@@ -258,15 +258,15 @@ static void get_grids(
       xmlNodePtr grid_node = children;
       char const * name =
         get_node_attribute_str(grid_node, "alias_name", __LINE__);
-      int id = get_node_attribute_int(grid_node, "id", __LINE__);
       YAC_ASSERT_F(
         strlen(name) < YAC_MAX_CHARLEN,
         "ERROR grid name \"%s\" is too long "
         "(maximum is YAC_MAX_CHARLEN)", name);
-      yac_couple_config_add_grid(couple_config, name, id);
+      yac_couple_config_add_grid(couple_config, name);
       *grids = xrealloc(*grids, (*num_grids + 1) * sizeof(**grids));
       (*grids)[*num_grids].name = strdup(name);
-      (*grids)[*num_grids].type = id;
+      (*grids)[*num_grids].type =
+        get_node_attribute_int(grid_node, "id", __LINE__);
       ++*num_grids;
       free((void*)name);
     }

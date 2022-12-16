@@ -68,7 +68,6 @@
 
 struct yac_couple_config_grid {
   char const * name;
-  int id;
 };
 
 struct yac_couple_config_transient {
@@ -257,7 +256,7 @@ void yac_couple_config_set_calendar(
 }
 
 void yac_couple_config_add_grid(
-  struct yac_couple_config * couple_config, char const * name, int id) {
+  struct yac_couple_config * couple_config, char const * name) {
 
   YAC_ASSERT(
     name != NULL,
@@ -265,9 +264,8 @@ void yac_couple_config_add_grid(
 
   for (size_t i = 0; i < couple_config->num_grids; ++i)
     YAC_ASSERT(
-      (couple_config->grids[i].id != id || id == 0) &&
       strcmp(couple_config->grids[i].name, name),
-      "ERROR(yac_couple_config_add_grid): duplicated grid id or name")
+      "ERROR(yac_couple_config_add_grid): duplicated grid name")
 
   size_t grid_idx = couple_config->num_grids;
   couple_config->num_grids++;
@@ -276,7 +274,6 @@ void yac_couple_config_add_grid(
       couple_config->grids,
       couple_config->num_grids * sizeof(*(couple_config->grids)));
   couple_config->grids[grid_idx].name = string_dup(name);
-  couple_config->grids[grid_idx].id = id;
 }
 
 void yac_couple_config_add_component(
@@ -465,34 +462,6 @@ static size_t get_component_idx(
 
 static int compare_int(const void * a, const void * b) {
   return *(int*)a - *(int*)b;
-}
-
-int yac_couple_config_get_free_grid_id(
-  struct yac_couple_config * couple_config) {
-
-  if (couple_config->num_grids == 0) return 1;
-
-  int * all_grid_ids =
-    xmalloc(couple_config->num_grids * sizeof(*all_grid_ids));
-
-  for (size_t i = 0; i < couple_config->num_grids; ++i)
-    all_grid_ids[i] = couple_config->grids[i].id;
-  qsort(
-    all_grid_ids, couple_config->num_grids, sizeof(*all_grid_ids), compare_int);
-
-  int free_grid_id = all_grid_ids[0] + 1;
-
-  for (size_t i = 1; i < couple_config->num_grids; ++i) {
-    if (all_grid_ids[i] > free_grid_id) {
-      break;
-    } else {
-      free_grid_id = all_grid_ids[i] + 1;
-    }
-  }
-
-  free(all_grid_ids);
-
-  return free_grid_id > 0 ? free_grid_id : 1;
 }
 
 int yac_couple_config_get_free_component_id(
@@ -1152,12 +1121,7 @@ static size_t yac_couple_config_get_string_pack_size(
 static size_t yac_couple_config_get_grid_pack_size(
   struct yac_couple_config_grid * grid, MPI_Comm comm) {
 
-  int id_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &id_pack_size), comm);
-
-  return
-    (size_t)id_pack_size +
-    yac_couple_config_get_string_pack_size(grid->name, comm);
+  return yac_couple_config_get_string_pack_size(grid->name, comm);
 }
 
 static size_t yac_couple_config_get_grids_pack_size(
@@ -1396,10 +1360,6 @@ static void yac_couple_config_pack_grid(
 
   yac_couple_config_pack_string(
     grid->name, buffer, buffer_size, position, comm);
-
-  yac_mpi_call(
-    MPI_Pack(
-      &(grid->id), 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 }
 
 static void yac_couple_config_pack_grids(
@@ -1738,9 +1698,6 @@ static void yac_couple_config_unpack_grid(
 
   grid->name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &(grid->id), 1, MPI_INT, comm), comm);
 }
 
 static void yac_couple_config_unpack_grids(
@@ -2378,8 +2335,7 @@ void yac_couple_config_sync(
         if(!strcmp(grid.name, couple_config->grids[grid_idx].name))
           break;
       if(grid_idx == couple_config->num_grids)
-        yac_couple_config_add_grid(couple_config, grid.name,
-          yac_couple_config_get_free_grid_id(couple_config));
+        yac_couple_config_add_grid(couple_config, grid.name);
       int transient_idx = 0;
       for(;transient_idx < couple_config->num_transients; ++transient_idx)
         if(strcmp(transient.name,

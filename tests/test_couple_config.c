@@ -435,10 +435,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
 
   struct yac_couple_config * couple_config = yac_couple_config_new();
 
-  yac_couple_config_add_grid(couple_config, "grid1", 1);
-  yac_couple_config_add_grid(couple_config, "grid2", 2);
-  yac_couple_config_add_grid(couple_config, "grid3", 3);
-  yac_couple_config_add_grid(couple_config, "grid4", 4);
+  yac_couple_config_add_grid(couple_config, "grid1");
+  yac_couple_config_add_grid(couple_config, "grid2");
+  yac_couple_config_add_grid(couple_config, "grid3");
+  yac_couple_config_add_grid(couple_config, "grid4");
 
   yac_couple_config_add_component(couple_config, "ICON-O", 1);
   yac_couple_config_add_component(couple_config, "ICON-A", 2);
