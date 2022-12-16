@@ -1032,23 +1032,6 @@ char const * yac_couple_config_get_end_datetime(
   return couple_config->end_datetime;
 }
 
-// may return NULL to indicate that the grid was not found
-char const * yac_couple_config_get_grid_name_by_id(
-  struct yac_couple_config * couple_config, int grid_id) {
-
-    char const * grid_name = NULL;
-    for (size_t grid_idx = 0;
-        (grid_idx < couple_config->num_grids) && !grid_name; ++grid_idx)
-      if (couple_config->grids[grid_idx].id == grid_id)
-        grid_name = couple_config->grids[grid_idx].name;
-
-  YAC_ASSERT_F(
-    grid_name,
-    "ERROR(yac_couple_config_get_grid_name_by_id): "
-    "No grid with id %d found.", grid_id);
-  return grid_name;
-}
-
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx) {
