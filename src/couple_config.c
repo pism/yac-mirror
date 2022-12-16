@@ -308,13 +308,16 @@ void yac_couple_config_add_transient(
     "invalid name (NULL is not allowed)")
 
   // check whether the field is already defined
-  for (size_t i = 0; i < couple_config->num_transients; ++i)
-    if (!strcmp(couple_config->transients[i].name, name))
+  for (size_t i = 0; i < couple_config->num_transients; ++i) {
+    if (!strcmp(couple_config->transients[i].name, name)) {
       YAC_ASSERT_F(
         couple_config->transients[i].collection_size == collection_size,
         "ERROR(yac_couple_config_add_transient): "
         "inconsistent definition of collection size for transient \"%s\"",
       name);
+      return;
+    }
+  }
 
   size_t transient_idx = couple_config->num_transients;
   couple_config->num_transients++;
