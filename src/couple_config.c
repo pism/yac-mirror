@@ -670,23 +670,6 @@ void yac_couple_config_component_transient_set_timestep(
     component_transient->timestep, timestep);
 }
 
-int yac_couple_config_get_component_id_by_name(
-  struct yac_couple_config * couple_config, char const * component_name) {
-
-  int comp_id = INT_MAX;
-  for (size_t component_idx = 0;
-       (component_idx < couple_config->num_components) && (comp_id == INT_MAX);
-       ++component_idx)
-    if (!strcmp(couple_config->components[component_idx].name, component_name))
-      comp_id = couple_config->components[component_idx].id;
-
-  YAC_ASSERT_F(
-    comp_id != INT_MAX,
-    "ERROR(yac_couple_config_get_component_id_by_name): "
-    "No component with name \"%s\" found.", component_name)
-  return comp_id;
-}
-
 static void check_transient_couple_idx(
   struct yac_couple_config * couple_config, size_t couple_idx,
   size_t transient_couple_idx, char const * routine_name, int line) {

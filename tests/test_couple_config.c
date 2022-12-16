@@ -146,15 +146,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   if (strcmp(yac_couple_config_get_component_name_by_id(couple_config, 3), "DUMMY_2"))
     PUT_ERR("ERROR in yac_couple_config_get_component_name_by_id\n");
 
-  if (yac_couple_config_get_component_id_by_name(couple_config, "ICON-O") != 1)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
-  if (yac_couple_config_get_component_id_by_name(couple_config, "ICON-A") != 2)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
-  if (yac_couple_config_get_component_id_by_name(couple_config, "DUMMY") != 5)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
-  if (yac_couple_config_get_component_id_by_name(couple_config, "DUMMY_2") != 3)
-    PUT_ERR("ERROR in yac_couple_config_get_component_id_by_name\n");
-
   if (!yac_couple_config_contains_grid_name(couple_config, "grid1"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
   if (!yac_couple_config_contains_grid_name(couple_config, "grid2"))
