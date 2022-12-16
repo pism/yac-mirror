@@ -140,7 +140,7 @@ struct user_input_data_masks {
 };
 
 struct couple_config_transient {
-  int global_comp_id;
+  char const * component_name;
   struct yac_couple_config * couple_config;
   size_t couple_idx;
   size_t transient_couple_idx;
@@ -300,7 +300,10 @@ static void yac_free_components() {
 
 static void yac_free_transients() {
 
-  for (size_t i = 0; i < num_transients; ++i) free(transients[i]);
+  for (size_t i = 0; i < num_transients; ++i) {
+    free((void*)transients[i]->component_name);
+    free(transients[i]);
+  }
   free(transients);
   transients = NULL;
   num_transients = 0;
@@ -2418,19 +2421,19 @@ void yac_get_transient_ids(int comp_id, int * transient_ids) {
     yac_instance_get_couple_config(instance);
   struct component * component =
     yac_instance_get_component(instance, comp_info->component_index);
-  int global_comp_id = (int)yac_component_get_global_id(component);
+  char const * component_name = yac_component_get_name(component);
 
   size_t num_couples = yac_couple_config_get_num_couples(couple_config);
 
   for (size_t couple_idx = 0, transient_idx = 0; couple_idx < num_couples;
       ++couple_idx) {
 
-    int couple_comp_ids[2];
-    yac_couple_config_get_couple_component_ids(
-      couple_config, couple_idx, couple_comp_ids);
+    char const * couple_comp_names[2];
+    yac_couple_config_get_couple_component_names(
+      couple_config, couple_idx, couple_comp_names);
 
-    if ((couple_comp_ids[0] != global_comp_id) &&
-        (couple_comp_ids[1] != global_comp_id)) continue;
+    if (strcmp(couple_comp_names[0], component_name) &&
+        strcmp(couple_comp_names[1], component_name)) continue;
 
     size_t num_couple_transients =
       yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
@@ -2440,7 +2443,7 @@ void yac_get_transient_ids(int comp_id, int * transient_ids) {
 
       struct couple_config_transient * transient =
         xmalloc(1 * sizeof(*transient));
-      transient->global_comp_id = global_comp_id;
+      transient->component_name = strdup(component_name);
       transient->couple_config = couple_config;
       transient->couple_idx = couple_idx;
       transient->transient_couple_idx = transient_couple_idx;
@@ -2463,12 +2466,12 @@ int yac_is_transient_source(int transient_id) {
     (struct couple_config_transient *)
       yac_unique_id_to_pointer(transient_id, "transient_id");
 
-  int src_component_id, tgt_component_id;
-  yac_couple_config_get_transient_couple_component_ids(
+  char const * src_component_name, * tgt_component_name;
+  yac_couple_config_get_transient_couple_component_names(
     transient->couple_config, transient->couple_idx,
-    transient->transient_couple_idx, &src_component_id, &tgt_component_id);
+    transient->transient_couple_idx, &src_component_name, &tgt_component_name);
 
-  return (transient->global_comp_id == src_component_id);
+  return !strcmp(transient->component_name, src_component_name);
 }
 
 // determines whether a transient is target (can also be source)
@@ -2478,12 +2481,12 @@ int yac_is_transient_target(int transient_id) {
     (struct couple_config_transient *)
       yac_unique_id_to_pointer(transient_id, "transient_id");
 
-  int src_component_id, tgt_component_id;
-  yac_couple_config_get_transient_couple_component_ids(
+  char const * src_component_name, * tgt_component_name;
+  yac_couple_config_get_transient_couple_component_names(
     transient->couple_config, transient->couple_idx,
-    transient->transient_couple_idx, &src_component_id, &tgt_component_id);
+    transient->transient_couple_idx, &src_component_name, &tgt_component_name);
 
-  return (transient->global_comp_id == tgt_component_id);
+  return !strcmp(transient->component_name, tgt_component_name);
 }
 
 // gets the collection size of a transient
