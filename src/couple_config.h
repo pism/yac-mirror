@@ -87,9 +87,6 @@ size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
 size_t yac_couple_config_get_num_couple_transients(
   struct yac_couple_config * couple_config, size_t couple_idx);
-void yac_couple_config_get_couple_component_ids(
-  struct yac_couple_config * couple_config, size_t couple_idx,
-  int couple_component_ids[2]);
 void yac_couple_config_get_couple_component_names(
   struct yac_couple_config * couple_config, size_t couple_idx,
   char const * couple_component_names[2]);

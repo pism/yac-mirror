@@ -511,20 +511,6 @@ size_t yac_couple_config_get_num_couple_transients(
   return couple_config->couples[couple_idx].num_transient_couples;
 }
 
-void yac_couple_config_get_couple_component_ids(
-  struct yac_couple_config * couple_config, size_t couple_idx,
-  int couple_component_ids[2]) {
-
-  check_couple_idx(
-    couple_config, couple_idx, "yac_couple_config_get_couple_component_ids",
-    __LINE__);
-
-  for (int i = 0; i < 2; ++i)
-    couple_component_ids[i] =
-      couple_config->components[
-        couple_config->couples[couple_idx].component_indices[i]].id;
-}
-
 void yac_couple_config_get_couple_component_names(
   struct yac_couple_config * couple_config, size_t couple_idx,
   char const * couple_component_names[2]) {

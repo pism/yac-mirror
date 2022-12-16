@@ -280,13 +280,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
 
   for (size_t couple_idx = 0; couple_idx < 1; ++couple_idx) {
 
-    int couple_comp_ids[2];
-    yac_couple_config_get_couple_component_ids(
-      couple_config, couple_idx, couple_comp_ids);
-
-    if ((couple_comp_ids[0] != 1) || (couple_comp_ids[1] != 2))
-      PUT_ERR("ERROR in yac_couple_config_get_couple_component_ids\n");
-
     char const * couple_comp_names[2];
     yac_couple_config_get_couple_component_names(
       couple_config, couple_idx, couple_comp_names);
