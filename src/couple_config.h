@@ -179,7 +179,7 @@ void yac_couple_config_set_calendar(
 void yac_couple_config_add_grid(
   struct yac_couple_config * couple_config, char const * name);
 void yac_couple_config_add_component(
-  struct yac_couple_config * couple_config, char const * name, int id);
+  struct yac_couple_config * couple_config, char const * name);
 void yac_couple_config_add_transient(
   struct yac_couple_config * couple_config,
   char const * name, size_t collection_size);
@@ -190,9 +190,6 @@ void yac_couple_config_component_add_transient_by_name(
   struct yac_couple_config * couple_config,
     const char * component_name, const char * grid_name,
     const char * transient_name, const char * timestep);
-
-int yac_couple_config_get_free_component_id(
-  struct yac_couple_config * couple_config);
 
 void yac_couple_config_pack(
   struct yac_couple_config * couple_config, int * buffer_size, void ** buffer,

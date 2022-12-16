@@ -220,6 +220,6 @@ static struct yac_couple_config * generate_couple_config(
 
   struct yac_couple_config * couple_config = yac_couple_config_new();
   for (size_t i = 0; i < count; ++i)
-    yac_couple_config_add_component(couple_config, comp_names[i], (int)i);
+    yac_couple_config_add_component(couple_config, comp_names[i]);
   return couple_config;
 }

@@ -87,7 +87,6 @@ struct yac_couple_config_component {
   size_t num_component_transients;
 
   char const * name;
-  int id;
 };
 
 struct yac_couple_config_transient_couple {
@@ -276,7 +275,7 @@ void yac_couple_config_add_grid(
 }
 
 void yac_couple_config_add_component(
-  struct yac_couple_config * couple_config, char const * name, int id) {
+  struct yac_couple_config * couple_config, char const * name) {
 
   YAC_ASSERT(
     name != NULL,
@@ -285,10 +284,8 @@ void yac_couple_config_add_component(
 
   for (size_t i = 0; i < couple_config->num_components; ++i)
     YAC_ASSERT(
-      (couple_config->components[i].id != id) &&
       strcmp(couple_config->components[i].name, name),
-      "ERROR(yac_couple_config_add_component): "
-      "duplicated component id or name")
+      "ERROR(yac_couple_config_add_component): duplicated component name")
 
   size_t component_idx = couple_config->num_components;
   couple_config->num_components++;
@@ -299,7 +296,6 @@ void yac_couple_config_add_component(
   couple_config->components[component_idx].component_transients = NULL;
   couple_config->components[component_idx].num_component_transients = 0;
   couple_config->components[component_idx].name = strdup(name);
-  couple_config->components[component_idx].id = id;
 }
 
 void yac_couple_config_add_transient(
@@ -436,39 +432,6 @@ void yac_couple_config_component_add_transient_by_name(
     "Transient \"%s\" not found in coupling configuration", transient_name);
   yac_couple_config_component_add_transient(
     component, transient_idx, grid_idx, timestep);
-}
-
-static int compare_int(const void * a, const void * b) {
-  return *(int*)a - *(int*)b;
-}
-
-int yac_couple_config_get_free_component_id(
-  struct yac_couple_config * couple_config) {
-
-  if (couple_config->num_components == 0) return 1;
-
-  int * all_component_ids =
-    xmalloc(couple_config->num_components * sizeof(*all_component_ids));
-
-  for (size_t i = 0; i < couple_config->num_components; ++i)
-    all_component_ids[i] = couple_config->components[i].id;
-  qsort(
-    all_component_ids, couple_config->num_components,
-    sizeof(*all_component_ids), compare_int);
-
-  int free_component_id = all_component_ids[0] + 1;
-
-  for (size_t i = 1; i < couple_config->num_components; ++i) {
-    if (all_component_ids[i] > free_component_id) {
-      break;
-    } else {
-      free_component_id = all_component_ids[i] + 1;
-    }
-  }
-
-  free(all_component_ids);
-
-  return free_component_id > 0 ? free_component_id : 1;
 }
 
 size_t yac_couple_config_get_num_couples(
@@ -1063,11 +1026,7 @@ static size_t yac_couple_config_get_component_transients_pack_size(
 static size_t yac_couple_config_get_component_pack_size(
   struct yac_couple_config_component * component, MPI_Comm comm) {
 
-  int id_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &id_pack_size), comm);
-
   return
-    (size_t)id_pack_size +
     yac_couple_config_get_string_pack_size(component->name, comm) +
     yac_couple_config_get_component_transients_pack_size(
       component->num_component_transients,
@@ -1317,10 +1276,6 @@ static void yac_couple_config_pack_component(
 
   yac_couple_config_pack_string(
     component->name, buffer, buffer_size, position, comm);
-
-  yac_mpi_call(
-    MPI_Pack(
-      &(component->id), 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 }
 
 static void yac_couple_config_pack_components(
@@ -1663,10 +1618,6 @@ static void yac_couple_config_unpack_component(
     &(component->component_transients), comm);
   component->name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &(component->id), 1, MPI_INT, comm),
-    comm);
 }
 
 static void yac_couple_config_unpack_components(

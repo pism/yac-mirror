@@ -140,9 +140,7 @@ static void exchange_component_names(
       MPI_Bcast(
         name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, broadcasting_rank, comm), comm);
 
-    // determine a free id for the component
-    int id = yac_couple_config_get_free_component_id(couple_config);
-    yac_couple_config_add_component(couple_config, name_buffer, id);
+    yac_couple_config_add_component(couple_config, name_buffer);
   }
 }
 

@@ -374,11 +374,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     }
   }
 
-  if (yac_couple_config_get_free_component_id(couple_config) != 4)
-    PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
-  if (yac_couple_config_get_free_component_id(couple_config) != 4)
-    PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
-
   yac_couple_config_delete(couple_config);
 }
 
@@ -392,10 +387,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_add_grid(couple_config, "grid3");
   yac_couple_config_add_grid(couple_config, "grid4");
 
-  yac_couple_config_add_component(couple_config, "ICON-O", 1);
-  yac_couple_config_add_component(couple_config, "ICON-A", 2);
-  yac_couple_config_add_component(couple_config, "DUMMY", 5);
-  yac_couple_config_add_component(couple_config, "DUMMY_2", 3);
+  yac_couple_config_add_component(couple_config, "ICON-O");
+  yac_couple_config_add_component(couple_config, "ICON-A");
+  yac_couple_config_add_component(couple_config, "DUMMY");
+  yac_couple_config_add_component(couple_config, "DUMMY_2");
 
   yac_couple_config_add_transient(
     couple_config, "sea_surface_temperature", 3);

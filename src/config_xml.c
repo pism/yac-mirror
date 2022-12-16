@@ -377,16 +377,16 @@ static void get_components(
       xmlNodePtr component_name_node = get_node_by_name(component_node, "name", 0);
       char const * name =
         (char const*)component_name_node->children->content;
-      int id = get_node_attribute_int(component_node, "id", __LINE__);
       YAC_ASSERT_F(
         strlen(name) < YAC_MAX_CHARLEN,
         "ERROR component name \"%s\" is too long "
         "(maximum is YAC_MAX_CHARLEN)", name);
-      yac_couple_config_add_component(couple_config, name, id);
+      yac_couple_config_add_component(couple_config, name);
       *components =
         xrealloc(*components, (*num_components + 1) * sizeof(**components));
       (*components)[*num_components].name = strdup(name);
-      (*components)[*num_components].type = id;
+      (*components)[*num_components].type =
+        get_node_attribute_int(component_node, "id", __LINE__);
 
       *transient_grid_ref_ids =
         xrealloc(*transient_grid_ref_ids,
