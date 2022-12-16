@@ -394,10 +394,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
   if (yac_couple_config_get_free_component_id(couple_config) != 4)
     PUT_ERR("ERROR(yac_couple_config_get_free_component_id): wrong component id");
-  if (yac_couple_config_get_free_transient_id(couple_config) != 10)
-    PUT_ERR("ERROR(yac_couple_config_get_free_transient_id): wrong transiehnt id");
-  if (yac_couple_config_get_free_transient_id(couple_config) != 10)
-    PUT_ERR("ERROR(yac_couple_config_get_free_transient_id): wrong transiehnt id");
 
   yac_couple_config_delete(couple_config);
 }
@@ -418,23 +414,23 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_add_component(couple_config, "DUMMY_2", 3);
 
   yac_couple_config_add_transient(
-    couple_config, "sea_surface_temperature", 1, 3);
+    couple_config, "sea_surface_temperature", 3);
   yac_couple_config_add_transient(
-    couple_config, "wind_speed", 2, 3);
+    couple_config, "wind_speed", 3);
   yac_couple_config_add_transient(
-    couple_config, "water_flux_into_sea_water", 3, 4);
+    couple_config, "water_flux_into_sea_water", 4);
   yac_couple_config_add_transient(
-    couple_config, "grid_eastward_wind", 4, 4);
+    couple_config, "grid_eastward_wind", 4);
   yac_couple_config_add_transient(
-    couple_config, "grid_northward_wind", 5, 5);
+    couple_config, "grid_northward_wind", 5);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_1", 6, 1);
+    couple_config, "dummy_field_1", 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_2", 7, 1);
+    couple_config, "dummy_field_2", 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_3", 8, 1);
+    couple_config, "dummy_field_3", 1);
   yac_couple_config_add_transient(
-    couple_config, "dummy_field_4", 9, 1);
+    couple_config, "dummy_field_4", 1);
 
   yac_couple_config_component_add_transient_by_name(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature", "1");

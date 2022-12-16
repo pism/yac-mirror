@@ -1067,7 +1067,7 @@ void yac_cdef_field_mask ( char const * name,
   if(!yac_couple_config_contains_grid_name(couple_config, gridname))
     yac_couple_config_add_grid(couple_config, gridname);
 
-  yac_couple_config_add_transient(couple_config, name, 0, collection_size);
+  yac_couple_config_add_transient(couple_config, name, collection_size);
   yac_couple_config_component_add_transient_by_name(
     couple_config, yac_component_get_name(comp), gridname, name, timestep);
 

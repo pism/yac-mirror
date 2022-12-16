@@ -72,7 +72,6 @@ struct yac_couple_config_grid {
 
 struct yac_couple_config_transient {
   char const * name;
-  int id;
   size_t collection_size;
 };
 
@@ -305,7 +304,7 @@ void yac_couple_config_add_component(
 
 void yac_couple_config_add_transient(
   struct yac_couple_config * couple_config,
-  char const * name, int id, size_t collection_size) {
+  char const * name, size_t collection_size) {
 
   YAC_ASSERT(
     name != NULL,
@@ -313,18 +312,13 @@ void yac_couple_config_add_transient(
     "invalid name (NULL is not allowed)")
 
   // check whether the field is already defined
-  for (size_t i = 0; i < couple_config->num_transients; ++i) {
-    if (!strcmp(couple_config->transients[i].name, name) &&
-        ((id == 0) || (couple_config->transients[i].id == 0) ||
-         (couple_config->transients[i].id == id))) {
+  for (size_t i = 0; i < couple_config->num_transients; ++i)
+    if (!strcmp(couple_config->transients[i].name, name))
       YAC_ASSERT_F(
         couple_config->transients[i].collection_size == collection_size,
         "ERROR(yac_couple_config_add_transient): "
         "inconsistent definition of collection size for transient \"%s\"",
       name);
-    return;
-    }
-  }
 
   size_t transient_idx = couple_config->num_transients;
   couple_config->num_transients++;
@@ -333,7 +327,6 @@ void yac_couple_config_add_transient(
       couple_config->transients,
       couple_config->num_transients * sizeof(*(couple_config->transients)));
   couple_config->transients[transient_idx].name = strdup(name);
-  couple_config->transients[transient_idx].id = id;
   couple_config->transients[transient_idx].collection_size = collection_size;
 }
 
@@ -491,35 +484,6 @@ int yac_couple_config_get_free_component_id(
   free(all_component_ids);
 
   return free_component_id > 0 ? free_component_id : 1;
-}
-
-int yac_couple_config_get_free_transient_id(
-  struct yac_couple_config * couple_config) {
-
-  if (couple_config->num_transients == 0) return 1;
-
-  int * all_transient_ids =
-    xmalloc(couple_config->num_transients * sizeof(*all_transient_ids));
-
-  for (size_t i = 0; i < couple_config->num_transients; ++i)
-    all_transient_ids[i] = couple_config->transients[i].id;
-  qsort(
-    all_transient_ids, couple_config->num_transients,
-    sizeof(*all_transient_ids), compare_int);
-
-  int free_transient_id = all_transient_ids[0] + 1;
-
-  for (size_t i = 1; i < couple_config->num_transients; ++i) {
-    if (all_transient_ids[i] > free_transient_id) {
-      break;
-    } else {
-      free_transient_id = all_transient_ids[i] + 1;
-    }
-  }
-
-  free(all_transient_ids);
-
-  return free_transient_id > 0 ? free_transient_id : 1 ;
 }
 
 size_t yac_couple_config_get_num_couples(
@@ -1180,11 +1144,12 @@ static size_t yac_couple_config_get_components_pack_size(
 static size_t yac_couple_config_get_transient_pack_size(
   struct yac_couple_config_transient * transient, MPI_Comm comm) {
 
-  int ints_pack_size;
-  yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &ints_pack_size), comm);
+  int collection_size_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &collection_size_pack_size), comm);
 
   return
-    (size_t)ints_pack_size + // id + collection_size
+    (size_t)collection_size_pack_size + // collection_size
     yac_couple_config_get_string_pack_size(transient->name, comm);
 }
 
@@ -1440,9 +1405,11 @@ static void yac_couple_config_pack_transient(
   yac_couple_config_pack_string(
     transient->name, buffer, buffer_size, position, comm);
 
-  int ints[2] = {transient->id, (int)(transient->collection_size)};
+  int collection_size = (int)(transient->collection_size);
   yac_mpi_call(
-    MPI_Pack(ints, 2, MPI_INT, buffer, buffer_size, position, comm), comm);
+    MPI_Pack(
+      &collection_size, 1, MPI_INT, buffer, buffer_size, position, comm),
+    comm);
 }
 
 static void yac_couple_config_pack_transients(
@@ -1784,18 +1751,17 @@ static void yac_couple_config_unpack_transient(
   transient->name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
 
-  int ints[2];
+  int collection_size;
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, ints, 2, MPI_INT, comm), comm);
+      buffer, buffer_size, position, &collection_size, 1, MPI_INT, comm),
+    comm);
 
   YAC_ASSERT(
-    ints[1] >= 0,
-    "ERROR(yac_couple_config_unpack_transient): "
-    "invalid collection size")
+    collection_size >= 0,
+    "ERROR(yac_couple_config_unpack_transient): invalid collection size")
 
-  transient->id = ints[0];
-  transient->collection_size = ints[1];
+  transient->collection_size = (size_t)collection_size;
 }
 
 static void yac_couple_config_unpack_transients(
@@ -2309,9 +2275,7 @@ void yac_couple_config_sync(
           break;
       if(transient_idx == couple_config->num_transients)
         yac_couple_config_add_transient(
-          couple_config, transient.name,
-          yac_couple_config_get_free_transient_id(couple_config),
-          transient.collection_size);
+          couple_config, transient.name, transient.collection_size);
 
       yac_couple_config_component_add_transient(
         component, transient_idx, grid_idx, timestep);

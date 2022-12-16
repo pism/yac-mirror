@@ -188,7 +188,7 @@ void yac_couple_config_add_component(
   struct yac_couple_config * couple_config, char const * name, int id);
 void yac_couple_config_add_transient(
   struct yac_couple_config * couple_config,
-  char const * name, int id, size_t collection_size);
+  char const * name, size_t collection_size);
 void yac_couple_config_set_transient_collection_size(
   struct yac_couple_config * couple_config,
   char const * name, size_t collection_size);
@@ -198,8 +198,6 @@ void yac_couple_config_component_add_transient_by_name(
     const char * transient_name, const char * timestep);
 
 int yac_couple_config_get_free_component_id(
-  struct yac_couple_config * couple_config);
-int yac_couple_config_get_free_transient_id(
   struct yac_couple_config * couple_config);
 
 void yac_couple_config_pack(
