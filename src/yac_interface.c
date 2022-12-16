@@ -1064,7 +1064,7 @@ void yac_cdef_field_mask ( char const * name,
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
   char const * gridname = yac_basic_grid_get_name(grid);
-  if(yac_couple_config_get_grid_id_by_name(couple_config, gridname) == INT_MAX)
+  if(!yac_couple_config_contains_grid_name(couple_config, gridname))
     yac_couple_config_add_grid(couple_config, gridname, 0);
 
   yac_couple_config_add_transient(couple_config, name, 0, collection_size);

@@ -1032,18 +1032,6 @@ char const * yac_couple_config_get_end_datetime(
   return couple_config->end_datetime;
 }
 
-// may return INT_MAX to indicate that the grid was not found
-int yac_couple_config_get_grid_id_by_name(
-  struct yac_couple_config * couple_config, char const * grid_name) {
-
-  int grid_id = INT_MAX;
-  for (size_t grid_idx = 0;
-      (grid_idx < couple_config->num_grids) && (grid_id == INT_MAX); ++grid_idx)
-    if (!strcmp(couple_config->grids[grid_idx].name, grid_name))
-      grid_id = couple_config->grids[grid_idx].id;
-  return grid_id;
-}
-
 // may return NULL to indicate that the grid was not found
 char const * yac_couple_config_get_grid_name_by_id(
   struct yac_couple_config * couple_config, int grid_id) {

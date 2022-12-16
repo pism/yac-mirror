@@ -157,8 +157,6 @@ char const * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config);
 char const * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config);
-int yac_couple_config_get_grid_id_by_name(
-  struct yac_couple_config * couple_config, char const * grid_name);
 char const * yac_couple_config_get_grid_name_by_id(
   struct yac_couple_config * couple_config, int grid_id);
 int yac_couple_config_enforce_write_weight_file(
