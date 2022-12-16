@@ -438,21 +438,6 @@ void yac_couple_config_component_add_transient_by_name(
     component, transient_idx, grid_idx, timestep);
 }
 
-static size_t get_component_idx(
-  struct yac_couple_config_component * components, size_t num_components,
-  int component_id) {
-
-  size_t component_idx = SIZE_MAX;
-  for (size_t i = 0; (i < num_components) && (component_idx == SIZE_MAX); ++i)
-    if (components[i].id == component_id) component_idx = i;
-
-  YAC_ASSERT(
-    component_idx != SIZE_MAX,
-    "ERROR(get_component_idx): component id not in list of components")
-
-  return component_idx;
-}
-
 static int compare_int(const void * a, const void * b) {
   return *(int*)a - *(int*)b;
 }
@@ -569,11 +554,20 @@ int yac_couple_config_get_component_id(
 }
 
 size_t yac_couple_config_get_component_idx(
-  struct yac_couple_config * couple_config, int component_id) {
+  struct yac_couple_config * couple_config, char const * component_name) {
 
-  return
-    get_component_idx(
-      couple_config->components, couple_config->num_components, component_id);
+  size_t component_idx = SIZE_MAX;
+  for (size_t i = 0; (i < couple_config->num_components) &&
+                     (component_idx == SIZE_MAX); ++i)
+    if (!strcmp(couple_config->components[i].name, component_name))
+      component_idx = i;
+
+  YAC_ASSERT(
+    component_idx != SIZE_MAX,
+    "ERROR(yac_couple_config_get_component_idx): "
+    "component name not in list of components")
+
+  return component_idx;
 }
 
 char const * yac_couple_config_get_component_name(

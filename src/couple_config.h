@@ -97,7 +97,7 @@ size_t yac_couple_config_get_num_components(
 int yac_couple_config_get_component_id(
   struct yac_couple_config * couple_config, size_t component_idx);
 size_t yac_couple_config_get_component_idx(
-  struct yac_couple_config * couple_config, int component_id);
+  struct yac_couple_config * couple_config, char const * component_name);
 char const * yac_couple_config_get_component_name(
   struct yac_couple_config * couple_config, size_t component_idx);
 char const * yac_couple_config_get_component_name_by_id(
