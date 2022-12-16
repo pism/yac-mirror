@@ -2388,7 +2388,7 @@ int yac_get_transients_count(int comp_id) {
     yac_instance_get_couple_config(instance);
   struct component * component =
     yac_instance_get_component(instance, comp_info->component_index);
-  int global_comp_id = (int)yac_component_get_global_id(component);
+  char const * component_name = yac_component_get_name(component);
 
   size_t num_couples = yac_couple_config_get_num_couples(couple_config);
 
@@ -2396,12 +2396,12 @@ int yac_get_transients_count(int comp_id) {
 
   for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
 
-    int couple_comp_ids[2];
-    yac_couple_config_get_couple_component_ids(
-      couple_config, couple_idx, couple_comp_ids);
+    char const * couple_comp_names[2];
+    yac_couple_config_get_couple_component_names(
+      couple_config, couple_idx, couple_comp_names);
 
-    if ((couple_comp_ids[0] == global_comp_id) ||
-        (couple_comp_ids[1] == global_comp_id))
+    if (!strcmp(couple_comp_names[0], component_name) ||
+        !strcmp(couple_comp_names[1], component_name))
       transient_count +=
         yac_couple_config_get_num_couple_transients(couple_config, couple_idx);
   }
