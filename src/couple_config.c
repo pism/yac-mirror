@@ -1078,23 +1078,6 @@ int yac_couple_config_get_transient_id_by_name(
   return transient_id;
 }
 
-char const * yac_couple_config_get_transient_name_by_id(
-  struct yac_couple_config * couple_config, int transient_id) {
-
-  char const * transient_name = NULL;
-  for (size_t transient_idx = 0;
-       (transient_idx < couple_config->num_transients) &&
-       !transient_name; ++transient_idx)
-    if (couple_config->transients[transient_idx].id == transient_id)
-      transient_name = couple_config->transients[transient_idx].name;
-
-  YAC_ASSERT_F(
-    transient_name,
-    "ERROR(yac_couple_config_get_transient_name_by_id): "
-    "No transient with id \"%d\" found.", transient_id);
-  return transient_name;
-}
-
 calendarType yac_couple_config_get_calendar(
   struct yac_couple_config * couple_config) {
 

@@ -275,7 +275,11 @@ static void get_grids(
 }
 
 static void get_transients(
-  struct yac_couple_config * couple_config, const xmlNodePtr transients_node) {
+  struct yac_couple_config * couple_config, const xmlNodePtr transients_node,
+  struct name_type_pair ** transients, int * num_transients) {
+
+  *transients = NULL;
+  *num_transients = 0;
 
   xmlNodePtr children = transients_node->children;
   while (children) {
@@ -293,6 +297,11 @@ static void get_transients(
         "(maximum is YAC_MAX_CHARLEN)", name);
       yac_couple_config_add_transient(
         couple_config, name, id, collection_size);
+      *transients =
+        xrealloc(*transients, (*num_transients + 1) * sizeof(**transients));
+      (*transients)[*num_transients].name = strdup(name);
+      (*transients)[*num_transients].type = id;
+      ++*num_transients;
       free((void*)name);
     }
     children = children->next;
@@ -303,7 +312,8 @@ static void get_component_transients(
   struct yac_couple_config * couple_config,
   xmlNodePtr transient_grid_refs_node, char const * component_name,
   int ** transient_grid_ref_ids, size_t * num_component_transients,
-  struct name_type_pair * grids, int num_grids) {
+  struct name_type_pair * grids, int num_grids,
+  struct name_type_pair * transients, int num_transients) {
 
   *num_component_transients = 0;
   *transient_grid_ref_ids = NULL;
@@ -323,8 +333,8 @@ static void get_component_transients(
           get_node_attribute_int(
             transient_grid_ref_node, "grid_ref", __LINE__));
       char const * transient_name =
-        yac_couple_config_get_transient_name_by_id(
-          couple_config,
+        name_type_pair_get_name(
+          transients, num_transients,
           get_node_attribute_int(
             transient_grid_ref_node, "transient_ref", __LINE__));
       size_t collection_size =
@@ -350,7 +360,8 @@ static void get_component_transients(
 static void get_components(
   struct yac_couple_config * couple_config, xmlNodePtr components_node,
   int *** transient_grid_ref_ids, size_t ** num_component_transients,
-  struct name_type_pair * grids, int num_grids) {
+  struct name_type_pair * grids, int num_grids,
+  struct name_type_pair * transients, int num_transients) {
 
   *transient_grid_ref_ids = NULL;
   *num_component_transients = NULL;
@@ -381,7 +392,8 @@ static void get_components(
         couple_config,
         get_node_by_name(component_node, "transient_grid_refs", 1), name,
         &(*transient_grid_ref_ids)[num_components],
-        &(*num_component_transients)[num_components], grids, num_grids);
+        &(*num_component_transients)[num_components], grids, num_grids,
+        transients, num_transients);
       num_components++;
     }
     children = children->next;
@@ -1041,14 +1053,18 @@ struct yac_couple_config * yac_couple_config_xml_new(
     couple_config, get_node_by_name(coupling_node, "grids", 0),
     &grids, &num_grids);
 
+  struct name_type_pair * transients;
+  int num_transients;
   get_transients(
-    couple_config, get_node_by_name(coupling_node, "transients", 0));
+    couple_config, get_node_by_name(coupling_node, "transients", 0),
+    &transients, &num_transients);
 
   int ** transient_grid_ref_ids;
   size_t * num_component_transients;
   get_components(
     couple_config, get_node_by_name(coupling_node, "components", 0),
-    &transient_grid_ref_ids, &num_component_transients, grids, num_grids);
+    &transient_grid_ref_ids, &num_component_transients,
+    grids, num_grids, transients, num_transients);
 
   get_couples(
     couple_config, get_node_by_name(coupling_node, "couples", 0),
@@ -1062,6 +1078,9 @@ struct yac_couple_config * yac_couple_config_xml_new(
   yac_couple_config_set_redirect_stdout(
     couple_config, redirect_stdout(coupling_node));
 
+  for (int i = 0; i < num_transients; ++i)
+    free((void*)transients[i].name);
+  free(transients);
   for (int i = 0; i < num_grids; ++i)
     free((void*)grids[i].name);
   free(grids);
