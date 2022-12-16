@@ -132,6 +132,13 @@ struct component * yac_get_coupling_field_component(
 int yac_get_coupling_field_global_comp_id(struct coupling_field * field);
 
 /**
+ * gets the component name of the coupling field
+ * @param[in] field
+ * @return component name
+ */
+char const * yac_get_coupling_field_comp_name(struct coupling_field * field);
+
+/**
  * gets the grid_data of the coupling field
  * @param[in] field
  * @return basic grid data of the coupling field
