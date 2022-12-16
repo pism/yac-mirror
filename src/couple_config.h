@@ -123,10 +123,6 @@ void yac_couple_config_get_transient_grid_names(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx,
   char const ** src_grid_name, char const ** tgt_grid_name);
-void yac_couple_config_get_transient_couple_component_ids(
-  struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx,
-  int * src_component_id, int * tgt_component_id);
 void yac_couple_config_get_transient_couple_component_names(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx,

@@ -201,7 +201,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
       {"grid1","grid3"},
       {"grid3","grid2"},
       {"grid2","grid3"}}};
-  int ref_transient_component_ids[1][5][2] = {{{1,2},{2,1},{1,2},{2,1},{1,2}}};
   char const * ref_transient_component_names[1][5][2] =
     {{{"ICON-O","ICON-A"},
       {"ICON-A","ICON-O"},
@@ -315,17 +314,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           strcmp(tgt_grid_name,
                  ref_transient_grid_names[couple_idx][transient_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_grid_names\n");
-
-      int src_component_id, tgt_component_id;
-      yac_couple_config_get_transient_couple_component_ids(
-        couple_config, couple_idx, transient_couple_idx,
-        &src_component_id, &tgt_component_id);
-
-      if ((src_component_id !=
-           ref_transient_component_ids[couple_idx][transient_couple_idx][0]) ||
-          (tgt_component_id !=
-           ref_transient_component_ids[couple_idx][transient_couple_idx][1]))
-        PUT_ERR("ERROR in yac_couple_config_get_transient_component_ids\n");
 
       char const * src_component_name, * tgt_component_name;
       yac_couple_config_get_transient_couple_component_names(

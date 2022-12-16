@@ -789,25 +789,6 @@ size_t yac_couple_config_get_transient_collection_size(
           transient_idx].collection_size;
 }
 
-void yac_couple_config_get_transient_couple_component_ids(
-  struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx,
-  int * src_component_id, int * tgt_component_id) {
-
-  check_transient_couple_idx(
-    couple_config, couple_idx, transient_couple_idx,
-    "yac_couple_config_get_transient_couple_component_ids", __LINE__);
-
-  *src_component_id =
-    couple_config->components[
-      couple_config->couples[couple_idx].
-        transient_couples[transient_couple_idx].source.component_idx].id;
-  *tgt_component_id =
-    couple_config->components[
-      couple_config->couples[couple_idx].
-        transient_couples[transient_couple_idx].target.component_idx].id;
-}
-
 void yac_couple_config_get_transient_couple_component_names(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx,

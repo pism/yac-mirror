@@ -470,14 +470,9 @@ static void get_transient_configuration(
 
       struct comp_grid_config src_config, tgt_config;
 
-      int src_comp_id, tgt_comp_id;
-      yac_couple_config_get_transient_couple_component_ids(
-        couple_config, couple_idx, transient_couple_idx, &src_comp_id, &tgt_comp_id);
-
-      src_config.comp_name =
-        yac_couple_config_get_component_name_by_id(couple_config, src_comp_id);
-      tgt_config.comp_name =
-        yac_couple_config_get_component_name_by_id(couple_config, tgt_comp_id);
+      yac_couple_config_get_transient_couple_component_names(
+        couple_config, couple_idx, transient_couple_idx,
+        &(src_config.comp_name), &(tgt_config.comp_name));
 
       yac_couple_config_get_transient_grid_names(
         couple_config, couple_idx, transient_couple_idx,
