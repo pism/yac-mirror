@@ -54,6 +54,11 @@ if not ldshared:
         ldshared = config_ldshared.replace(" {0} ".format(config_cc),
                                            " {0} ".format(cc))
 
+    # LDSHARED also contains LDFLAGS which may add unwanted search paths
+    # that take precedence over the LDFLAGS injected below
+    # and thus break embedded builds.
+    ldshared = ldshared.replace(config['LDFLAGS'], '')
+
 # Override the default compiler flags set by setuptools but not the ones from
 # the environment:
 os.environ["CC"] = cc
