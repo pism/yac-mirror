@@ -55,7 +55,6 @@
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 
-#include "mtime_calendar.h"
 #include "interp_stack_config.h"
 
 #define MAX_ROUTINE_NAME_LENGTH (256)
@@ -100,10 +99,6 @@ char const * yac_couple_config_get_end_datetime(
 void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
   char const * start, char const * end);
-calendarType yac_couple_config_get_calendar(
-  struct yac_couple_config * couple_config);
-void yac_couple_config_set_calendar(
-  struct yac_couple_config * couple_config, calendarType calendar);
 void yac_couple_config_set_timestep_unit(
   struct yac_couple_config * couple_config,
   enum yac_time_unit_type timestep_unit);

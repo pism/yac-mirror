@@ -622,19 +622,21 @@ void yac_cdef_timestep_unit ( int timestep_unit ) {
     default_instance_id, timestep_unit);
 }
 
-void yac_cdef_calendar_instance (
-  int yac_instance_id, int calendar) {
-
-  yac_instance_def_calendar(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      calendar);
-}
-
 void yac_cdef_calendar ( int calendar ) {
 
-  check_default_instance_id("yac_cdef_calendar");
-  yac_cdef_calendar_instance(
-    default_instance_id, calendar);
+  YAC_ASSERT(
+    (calendar == YAC_PROLEPTIC_GREGORIAN) ||
+    (calendar == YAC_YEAR_OF_360_DAYS) ||
+    (calendar == YAC_YEAR_OF_365_DAYS),
+    "ERROR(yac_cdef_calendar): invalid calendar type")
+
+  calendarType curr_calendar = getCalendarType();
+  YAC_ASSERT(
+    (curr_calendar == CALENDAR_NOT_SET) ||
+    (getCalendarType() == (calendarType)calendar),
+    "ERROR(yac_cdef_calendar): calendar has already been defined")
+
+  initCalendar((calendarType)calendar);
 }
 
 /* ---------------------------------------------------------------------- */

@@ -142,9 +142,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   if (yac_couple_config_get_timestep_unit(couple_config) != C_SECOND)
     PUT_ERR("ERROR in yac_couple_config_get_timestep_unit\n");
 
-  if (yac_couple_config_get_calendar(couple_config) != PROLEPTIC_GREGORIAN)
-    PUT_ERR("ERROR in yac_couple_config_get_calendar");
-
   if (strcmp(yac_couple_config_get_start_datetime(couple_config),
              "2008-03-09T16:05:07"))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");

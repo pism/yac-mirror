@@ -11,7 +11,6 @@ predef:
 
 start_date: 2008-03-09T16:05:07
 end_date: 2008-03-10T16:05:07
-calendar: proleptic-gregorian
 timestep_unit: second
 coupling:
   - <<: *ocn2atm

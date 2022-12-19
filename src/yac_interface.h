@@ -420,15 +420,6 @@ void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
 
      void yac_cdef_calendar ( int calendar );
 
-/** Defines the calendar
-
-    @param[in] yac_instance_id id of the YAC instance
-    @param[in] calendar The calendar @see YAC_PROLEPTIC_GREGORIAN etc.
-*/
-
-    void yac_cdef_calendar_instance ( int yac_instance_id,
-                                      int calendar );
-
 /* -------------------------------------------------------------------------------- */
 
 /** Providing a group communicator for the default YAC instance

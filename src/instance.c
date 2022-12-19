@@ -370,17 +370,10 @@ struct event * get_event_info(
   enum yac_time_unit_type timestep_unit =
     yac_couple_config_get_timestep_unit(couple_config);
 
-  // make sure that the calendar is defined and consistent
-  calendarType set_calendar = getCalendarType ();
-  calendarType my_calendar  = yac_couple_config_get_calendar(couple_config);
-
-  if ( set_calendar == CALENDAR_NOT_SET ) {
-    initCalendar(
-      (my_calendar != CALENDAR_NOT_SET)?my_calendar:PROLEPTIC_GREGORIAN);
-  } else
-    YAC_ASSERT(
-      (my_calendar == CALENDAR_NOT_SET) || (set_calendar == my_calendar),
-      "ERROR: different calendars in use! Reconfigure model setup.")
+  // make sure that the calendar is defined
+  YAC_ASSERT(
+    getCalendarType() != CALENDAR_NOT_SET,
+    "ERROR(get_event_info): calendar type has not yet been defined")
 
   struct event * event = yac_event_new();
 
@@ -1134,12 +1127,6 @@ char * yac_instance_get_start_datetime(struct yac_instance * instance) {
 char * yac_instance_get_end_datetime(struct yac_instance * instance) {
   CHECK_MIN_STAGE("yac_instance_get_end_datetime", INSTANCE_SYNCHRONIZED);
   return (char*)yac_couple_config_get_end_datetime(instance->couple_config);
-}
-
-void yac_instance_def_calendar(struct yac_instance * instance,
-  calendarType calendar){
-  CHECK_MAX_STAGE("yac_instance_def_calendar", INSTANCE_DEFINED);
-  yac_couple_config_set_calendar(instance->couple_config, calendar);
 }
 
 void yac_instance_def_components(

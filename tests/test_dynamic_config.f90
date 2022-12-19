@@ -113,7 +113,7 @@ CONTAINS
     CALL yac_finit()
     ! this component defines the datetime
     CALL yac_fdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10")
-    CALL yac_fdef_calendar(1)
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_timestep_unit(1)
     CALL yac_fdef_comp("comp1", comp_id)
     CALL yac_fdef_grid("grid1", n_corners, cyclic, &
@@ -146,6 +146,7 @@ CONTAINS
     INTEGER :: yac_id, nn_interp
 
     CALL yac_finit(yac_id)
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_comp(yac_id, "comp2", comp_id)
 
     CALL yac_fdef_grid("grid2", n_corners, cyclic, &

@@ -133,14 +133,6 @@ void yac_instance_def_timestep_unit(struct yac_instance * instance,
   enum yac_time_unit_type timestep_unit);
 
 /**
- * Definition of the calendar
- * @param[in] instance       yac instance
- * @param[in] calendar       the calendar (@see calendarType)
- */
-void yac_instance_def_calendar(struct yac_instance * instance,
-  calendarType calendar);
-
-/**
  * query routine for the start datetime of the job
  * @param[in] instance yac instance
  * @return start datetime

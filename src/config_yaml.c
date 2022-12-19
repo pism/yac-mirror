@@ -85,7 +85,6 @@ struct name_type_pair {
 enum yaml_base_key_types {
   START_DATE,
   END_DATE,
-  CALENDAR,
   TIMESTEP_UNIT,
   COUPLING,
 };
@@ -118,7 +117,6 @@ DEF_NAME_TYPE_PAIRS(
   yaml_base_keys,
   DEF_NAME_TYPE_PAIR(start_date,    START_DATE),
   DEF_NAME_TYPE_PAIR(end_date,      END_DATE),
-  DEF_NAME_TYPE_PAIR(calendar,      CALENDAR),
   DEF_NAME_TYPE_PAIR(timestep_unit, TIMESTEP_UNIT),
   DEF_NAME_TYPE_PAIR(coupling,      COUPLING));
 
@@ -167,12 +165,6 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(minimum,    TIME_MINIMUM),
   DEF_NAME_TYPE_PAIR(maximum,    TIME_MAXIMUM),
   DEF_NAME_TYPE_PAIR(none,       INSTANT));
-
-DEF_NAME_TYPE_PAIRS(
-  calendar_types,
-  DEF_NAME_TYPE_PAIR(proleptic-gregorian, PROLEPTIC_GREGORIAN),
-  DEF_NAME_TYPE_PAIR(360d, YEAR_OF_360_DAYS),
-  DEF_NAME_TYPE_PAIR(365d, YEAR_OF_365_DAYS));
 
 DEF_NAME_TYPE_PAIRS(
   mapping_sides,
@@ -457,24 +449,6 @@ static char const * yaml_parse_string_value(
     name);
 
   return fy_node_get_scalar0(value_node);
-}
-
-static calendarType yaml_parse_calendar_value(
-  fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_calendar_value";
-
-  char const * calendar_name =
-    yaml_parse_string_value(value_node, key_name, yaml_filename);
-
-  int calendar_type =
-    name_type_pair_get_type(
-      calendar_types, num_calendar_types, calendar_name);
-
-  YAML_ASSERT_F(
-    calendar_type != INT_MAX,
-    "\"%s\" is not a valid calendar name", calendar_name);
-
-  return (calendarType)calendar_type;
 }
 
 static enum yac_time_unit_type yaml_parse_timestep_unit_value(
@@ -1011,7 +985,6 @@ static void yaml_parse_base_map_pair(
     (base_key_type == INT_MAX) || // for unknown keys, which are skipped
     (base_key_type == START_DATE) ||
     (base_key_type == END_DATE) ||
-    (base_key_type == CALENDAR) ||
     (base_key_type == TIMESTEP_UNIT) ||
     (base_key_type == COUPLING),
     "unsupported base key name \"%s\"",
@@ -1032,12 +1005,6 @@ static void yaml_parse_base_map_pair(
         couple_config,
         yac_couple_config_get_start_datetime(couple_config),
         yaml_parse_string_value(
-          value_node, base_key_name, yaml_filename));
-      break;
-    case (CALENDAR):
-      yac_couple_config_set_calendar(
-        couple_config,
-        yaml_parse_calendar_value(
           value_node, base_key_name, yaml_filename));
       break;
     case (TIMESTEP_UNIT):

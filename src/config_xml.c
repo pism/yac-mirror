@@ -59,6 +59,7 @@
 #include <stdio.h>
 #include <float.h>
 #include <math.h>
+
 #include "utils.h"
 #include "config_xml.h"
 #include "interp_method_avg.h"
@@ -66,6 +67,7 @@
 #include "interp_method_creep.h"
 #include "interp_method_spmap.h"
 #include "yac_interface.h"
+#include "mtime_calendar.h"
 
 struct name_type_pair {
   const char * name;
@@ -1003,7 +1005,6 @@ static int redirect_stdout(xmlNodePtr coupling) {
     xmlFree(value);
   }
 
-
   return redirect;
 }
 
@@ -1052,7 +1053,7 @@ struct yac_couple_config * yac_couple_config_xml_new(
   yac_couple_config_set_datetime(
     couple_config,
     get_date(dates_node, "start_date"), get_date(dates_node, "end_date"));
-  yac_couple_config_set_calendar(couple_config, get_calendar(dates_node));
+  yac_cdef_calendar((int)get_calendar(dates_node));
   yac_couple_config_set_timestep_unit(
     couple_config, get_timestep_unit(coupling_node));
 

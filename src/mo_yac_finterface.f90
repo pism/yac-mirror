@@ -481,11 +481,6 @@ module mo_yac_finterface
        integer, intent(in)     :: calendar
      end subroutine yac_fdef_calendar
 
-     subroutine yac_fdef_calendar_instance( instance_id, calendar )
-       integer, intent(in)     :: instance_id
-       integer, intent(in)     :: calendar
-     end subroutine yac_fdef_calendar_instance
-
   end interface yac_fdef_calendar
 
   interface yac_fdef_timestep_unit

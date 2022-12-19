@@ -691,32 +691,6 @@ subroutine yac_fdef_calendar ( calendar )
 
 end subroutine yac_fdef_calendar
 
-subroutine yac_fdef_calendar_instance ( instance_id, calendar )
-
-  use mo_yac_finterface, dummy => yac_fdef_calendar_instance
-
-  implicit none
-
-  interface
-
-      subroutine yac_cdef_calendar_instance ( instance_id, calendar ) &
-        bind ( c, name='yac_cdef_calendar_instance' )
-        use, intrinsic :: iso_c_binding, only : c_int
-
-        integer ( kind=c_int ), value :: instance_id
-        integer ( kind=c_int ), value :: calendar
-
-      end subroutine yac_cdef_calendar_instance
-
-   end interface
-
-   integer, intent(in)          :: instance_id
-  integer, intent(in)          :: calendar
-
-  call yac_cdef_calendar_instance ( instance_id, calendar )
-
-end subroutine yac_fdef_calendar_instance
-
 subroutine yac_fdef_timestep_unit_instance ( &
   yac_instance_id, timestep_unit )
 

@@ -121,7 +121,6 @@ struct yac_couple_config {
   enum yac_time_unit_type timestep_unit;
   char const * start_datetime;
   char const * end_datetime;
-  calendarType calendar;
 
   struct yac_couple_config_grid * grids;
   size_t num_grids;
@@ -146,7 +145,6 @@ struct yac_couple_config * yac_couple_config_new() {
   couple_config->timestep_unit = TIME_UNIT_UNDEFINED;
   couple_config->start_datetime = NULL;
   couple_config->end_datetime = NULL;
-  couple_config->calendar = CALENDAR_NOT_SET;
 
   couple_config->grids = NULL;
   couple_config->num_grids = 0;
@@ -239,18 +237,6 @@ void yac_couple_config_set_timestep_unit(
     "ERROR(yac_couple_config_set_timestep_unit): invalid timestep_unit");
 
   couple_config->timestep_unit = timestep_unit;
-}
-
-void yac_couple_config_set_calendar(
-  struct yac_couple_config * couple_config, calendarType calendar) {
-
-  YAC_ASSERT(
-    (calendar == PROLEPTIC_GREGORIAN) ||
-    (calendar == YEAR_OF_360_DAYS) ||
-    (calendar == YEAR_OF_365_DAYS),
-    "ERROR(yac_couple_config_set_calendar): invalid calendar")
-
-  couple_config->calendar = calendar;
 }
 
 void yac_couple_config_add_grid(
@@ -940,12 +926,6 @@ int yac_couple_config_contains_grid_name(
   return 0;
 }
 
-calendarType yac_couple_config_get_calendar(
-  struct yac_couple_config * couple_config) {
-
-  return couple_config->calendar;
-}
-
 static size_t yac_couple_config_get_string_pack_size(
   char const * string, MPI_Comm comm) {
 
@@ -1162,7 +1142,6 @@ static size_t  yac_couple_config_get_pack_size(
            couple_config->start_datetime, comm) +
          yac_couple_config_get_string_pack_size(
            couple_config->end_datetime, comm) +
-         (size_t)int_pack_size + // calendar
          yac_couple_config_get_grids_pack_size(
            couple_config->num_grids, couple_config->grids, comm) +
          yac_couple_config_get_components_pack_size(
@@ -1488,11 +1467,6 @@ void yac_couple_config_pack(
     comm);
   yac_couple_config_pack_string(
     couple_config->end_datetime, pack_buffer, pack_size_int, &position,
-    comm);
-  int calendar = (int)couple_config->calendar;
-  yac_mpi_call(
-    MPI_Pack(
-      &calendar, 1, MPI_INT, pack_buffer, pack_size_int, &position, comm),
     comm);
 
   yac_couple_config_pack_grids(
@@ -1839,12 +1813,6 @@ struct yac_couple_config * yac_couple_config_unpack(
     yac_couple_config_unpack_string(buffer, buffer_size, &position, comm);
   couple_config->end_datetime =
     yac_couple_config_unpack_string(buffer, buffer_size, &position, comm);
-  int calendar;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, &position, &calendar, 1, MPI_INT, comm),
-    comm);
-  couple_config->calendar = (calendarType)calendar;
 
   yac_couple_config_unpack_grids(
     buffer, buffer_size, &position,
@@ -2019,8 +1987,8 @@ static void couple_config_sync_time(
     "ERROR(couple_config_sync_time): "
     "start_datetime not defined on any process");
   int bufsize;
-  // two int's for timestep_unit and calendar
-  yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &bufsize), comm);
+  // one int for timestep_unit
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &bufsize), comm);
   bufsize += yac_couple_config_get_string_pack_size(couple_config->start_datetime, comm);
   bufsize += yac_couple_config_get_string_pack_size(couple_config->end_datetime, comm);
   yac_mpi_call(
@@ -2031,18 +1999,11 @@ static void couple_config_sync_time(
     YAC_ASSERT(
       couple_config->timestep_unit != TIME_UNIT_UNDEFINED,
       "ERROR(couple_config_sync_time): timestep_unit is not defined yet");
-    YAC_ASSERT(
-      couple_config->calendar != CALENDAR_NOT_SET,
-      "ERROR(couple_config_sync_time): calendar is not defined yet");
 
     int position = 0;
     yac_mpi_call(
       MPI_Pack(
         (int*)&couple_config->timestep_unit, 1, MPI_INT, buffer,
-          bufsize, &position, comm), comm);
-    yac_mpi_call(
-      MPI_Pack(
-        (int*)&couple_config->calendar, 1, MPI_INT, buffer,
           bufsize, &position, comm), comm);
     yac_couple_config_pack_string(
       couple_config->start_datetime, buffer, bufsize, &position, comm);
@@ -2062,16 +2023,6 @@ static void couple_config_sync_time(
     timestep_unit == couple_config->timestep_unit,
     "ERROR(couple_config_sync_time): inconsistent timestep_unit definition");
   couple_config->timestep_unit = timestep_unit;
-
-  int calendar;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, bufsize, &position, &calendar, 1,
-        MPI_INT, comm), comm);
-  YAC_ASSERT(couple_config->calendar == CALENDAR_NOT_SET ||
-    calendar == couple_config->calendar,
-    "ERROR(couple_config_sync_time): inconsistent calendar definition");
-  couple_config->calendar = calendar;
 
   const char * start_datetime =
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);

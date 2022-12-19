@@ -159,4 +159,3 @@ char const * yac_time_to_ISO(
   char const * time, enum yac_time_unit_type time_unit);
 
 #endif
-
