@@ -166,9 +166,6 @@ static size_t num_points = 0;
 static struct user_input_data_masks ** masks = NULL;
 static size_t num_masks = 0;
 
-static struct couple_config_transient ** transients = NULL;
-static size_t num_transients = 0;
-
 static struct yac_interp_stack_config ** interp_stack_configs = NULL;
 static size_t num_interp_stack_configs = 0;
 
@@ -295,19 +292,6 @@ static void yac_free_components() {
   free(components);
   components = NULL;
   num_components = 0;
-}
-
-/* ---------------------------------------------------------------------- */
-
-static void yac_free_transients() {
-
-  for (size_t i = 0; i < num_transients; ++i) {
-    free((void*)transients[i]->component_name);
-    free(transients[i]);
-  }
-  free(transients);
-  transients = NULL;
-  num_transients = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -581,7 +565,6 @@ static void cleanup() {
   yac_free_points();
   yac_free_masks();
   yac_free_components();
-  yac_free_transients();
   yac_free_interp_stack_configs();
 }
 
