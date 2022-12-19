@@ -185,10 +185,3 @@ b) perf_toy_icon.c
 
     The following script contains the run configuration for this example:
       OASIS3_MCT_example.sh
-
-
-8.) YAC IO Server
------------------
-
-A first test implementation of an IO server component is provided with
-yac_ioserver.c . The corresponding xml file is provided as coupling.xml.

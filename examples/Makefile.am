@@ -24,8 +24,7 @@ noinst_PROGRAMS =              \
         toy_reg2d_atm.x        \
         toy_reg2d_ocn.x        \
         toy_scrip.x            \
-        toy_woa_ocn.x          \
-        yac_ioserver.x
+        toy_woa_ocn.x
 
 if HAVE_NETCDF
 noinst_PROGRAMS +=                 \
@@ -108,8 +107,6 @@ toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 generate_OASIS_mask_file_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-yac_ioserver_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 clean-local:
 	-rm -rf *.x.dSYM *.vtk *.0 *.i
