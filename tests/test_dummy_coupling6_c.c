@@ -159,7 +159,7 @@ static void run_comp_a() {
     int nbr_fields;
     int field_ids[1];
 
-    yac_cget_nbr_fields(&nbr_fields);
+    yac_cget_nbr_field_ids(&nbr_fields);
     yac_cget_field_ids(1, field_ids);
 
     if (nbr_fields != 1) PUT_ERR("ERROR in yac_cget_nbr_fields");
@@ -249,7 +249,7 @@ static void run_comp_b() {
     int nbr_fields;
     int field_ids[1];
 
-    yac_cget_nbr_fields_instance(default_instance_id, &nbr_fields);
+    yac_cget_nbr_field_ids_instance(default_instance_id, &nbr_fields);
     yac_cget_field_ids_instance(default_instance_id, 1, field_ids);
 
     if (nbr_fields != 1)
@@ -329,7 +329,7 @@ static void run_comp_b() {
       int nbr_fields;
       int field_ids[2];
 
-      yac_cget_nbr_fields_instance(internal_instance_id, &nbr_fields);
+      yac_cget_nbr_field_ids_instance(internal_instance_id, &nbr_fields);
       yac_cget_field_ids_instance(internal_instance_id, 2, field_ids);
 
       if (nbr_fields != 2)

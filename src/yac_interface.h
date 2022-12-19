@@ -1111,20 +1111,20 @@ char * yac_cget_version ();
 /** query routine for number of coupling fields defined of the default YAC
  *  instance
 
-     @param[in] nbr_fields         - number of fields defined on the calling process
+     @param[in] nbr_field_ids         - number of field ids defined on the calling process
 
 */
 
-void yac_cget_nbr_fields ( int *nbr_fields );
+void yac_cget_nbr_field_ids ( int *nbr_field_ids );
 
 /** query routine for number of coupling fields defined
 
      @param[in] yac_instance_id id of the YAC instance
-     @param[in] nbr_fields      number of fields defined on the calling process
+     @param[in] nbr_field_ids      number of fields defined on the calling process
 
 */
 
-void yac_cget_nbr_fields_instance ( int yac_instance_id, int *nbr_fields );
+void yac_cget_nbr_field_ids_instance ( int yac_instance_id, int *nbr_field_ids );
 
 
 /** query routine to get the list of field IDs for defined fields of the
@@ -1155,14 +1155,14 @@ void yac_cget_field_ids_instance ( int yac_instance_id, int nbr_fields,
      @return   number of components
 
 */
-int yac_csetup_get_nbr_comps ( );
+int yac_cget_nbr_comps ( );
 
 /** query routine for number of components
 
     @param[in] yac_instance_id   id of the YAC instance
     @return                      number of components
 */
-int yac_csetup_get_nbr_comps_instance ( int yac_instance_id );
+int yac_cget_nbr_comps_instance ( int yac_instance_id );
 
 /** query routine for number of grids defined in the given component of the default YAC
  *  instance
@@ -1170,14 +1170,14 @@ int yac_csetup_get_nbr_comps_instance ( int yac_instance_id );
      @return                  number of fields defined on the calling process
 
 */
-int yac_csetup_get_nbr_grids ( );
+int yac_cget_nbr_grids ( );
 
 /** query routine for number of grids in the given component
 
     @param[in] yac_instance_id   id of the YAC instance
     @return                      number of fields defined on the calling process
 */
-int yac_csetup_get_nbr_grids_instance ( int yac_instance_id );
+int yac_cget_nbr_grids_instance ( int yac_instance_id );
 
 /** query routine for number of coupling fields defined in the given component
     and grids of the default YAC instance
@@ -1187,7 +1187,7 @@ int yac_csetup_get_nbr_grids_instance ( int yac_instance_id );
      @return                  number of fields defined on the calling process
 
 */
-int yac_csetup_get_nbr_fields ( const char* comp_name, const char* grid_name );
+int yac_cget_nbr_fields ( const char* comp_name, const char* grid_name );
 
 /** query routine for number of coupling fields defined in the given component
     and grids
@@ -1198,7 +1198,7 @@ int yac_csetup_get_nbr_fields ( const char* comp_name, const char* grid_name );
     @return                      number of fields defined on the calling process
 
 */
-int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
+int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name);
 
 /* -------------------------------------------------------------------------------- */
@@ -1209,7 +1209,7 @@ int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char* comp_n
      @param[in]  nbr_comps     number of components
      @param[out] comp_names    list of component names
 */
-void yac_csetup_get_comp_names ( int nbr_comps, const char ** comp_names );
+void yac_cget_comp_names ( int nbr_comps, const char ** comp_names );
 
 /** query routine to get the list of component names for defined
 
@@ -1218,7 +1218,7 @@ void yac_csetup_get_comp_names ( int nbr_comps, const char ** comp_names );
      @param[out] comp_names  list of component names
 
 */
-void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
+void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
                                     const char ** comp_names );
 
 /** query routine to get the list of grid names defined on the given component
@@ -1228,7 +1228,7 @@ void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
      @param[out] grid_names    list of grid names
 
 */
-void yac_csetup_get_grid_names ( int nbr_grids, const char ** grid_names );
+void yac_cget_grid_names ( int nbr_grids, const char ** grid_names );
 
 /** query routine to get the list of grid names on the given component
 
@@ -1237,7 +1237,7 @@ void yac_csetup_get_grid_names ( int nbr_grids, const char ** grid_names );
      @param[out] grid_names      list of grid names
 
 */
-void yac_csetup_get_grid_names_instance ( int yac_instance_id,
+void yac_cget_grid_names_instance ( int yac_instance_id,
                                     int nbr_grids, const char ** grid_names );
 
 /** query routine to get the list of field names defined on the given component
@@ -1249,7 +1249,7 @@ void yac_csetup_get_grid_names_instance ( int yac_instance_id,
      @param[out] field_names   list of field names
 
 */
-void yac_csetup_get_field_names ( const char* comp_name, const char* grid_name,
+void yac_cget_field_names ( const char* comp_name, const char* grid_name,
                             int nbr_fields, const char ** field_names );
 
 /** query routine to get the list of field names on the given component and grid
@@ -1261,7 +1261,7 @@ void yac_csetup_get_field_names ( const char* comp_name, const char* grid_name,
      @param[out] grid_names      list of grid names
 
 */
-void yac_csetup_get_field_names_instance ( int yac_instance_id,
+void yac_cget_field_names_instance ( int yac_instance_id,
   const char * comp_name, const char* grid_name, int nbr_fields,
   const char ** field_names );
 
@@ -1343,7 +1343,7 @@ int yac_cget_role_from_field_id ( int field_id );
 
 */
 
-void yac_csetup_get_field_timestep ( const char* comp_name, const char* grid_name,
+void yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
   const char* field_name, char* timestep );
 
 /** query routine to get the timestep of a field
@@ -1357,7 +1357,7 @@ void yac_csetup_get_field_timestep ( const char* comp_name, const char* grid_nam
 
 */
 
-void yac_csetup_get_field_timestep_instance ( int yac_instance_id, const char* comp_name,
+void yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name, char* timestep );
 
 /** query routine to get the collection_size of a field for a given ID
@@ -1369,7 +1369,7 @@ void yac_csetup_get_field_timestep_instance ( int yac_instance_id, const char* c
 
 */
 
-int yac_csetup_get_field_collection_size ( const char* comp_name, const char* grid_name,
+int yac_cget_field_collection_size ( const char* comp_name, const char* grid_name,
   const char* field_name );
 
 /** query routine to get the collection_size of a field for a given ID
@@ -1382,7 +1382,7 @@ int yac_csetup_get_field_collection_size ( const char* comp_name, const char* gr
 
 */
 
-int yac_csetup_get_field_collection_size_instance ( int yac_instance_id,
+int yac_cget_field_collection_size_instance ( int yac_instance_id,
   const char* comp_name, const char* grid_name, const char* field_name );
 
 /** query routine to get the role of a field for a given ID
@@ -1399,7 +1399,7 @@ int yac_csetup_get_field_collection_size_instance ( int yac_instance_id,
 
 */
 
-int yac_csetup_get_field_role ( const char* comp_name, const char* grid_name,
+int yac_cget_field_role ( const char* comp_name, const char* grid_name,
   const char* field_name );
 
 /** query routine to get the role of a field for a given ID
@@ -1417,7 +1417,7 @@ int yac_csetup_get_field_role ( const char* comp_name, const char* grid_name,
 
 */
 
-int yac_csetup_get_field_role_instance ( int yac_instance_id, const char* comp_name,
+int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name );
 
 /* --------------------------------------------------------------------------------

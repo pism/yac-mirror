@@ -112,15 +112,15 @@ cdef extern from "yac_interface.h":
   void yac_cdef_timestep_unit_instance ( int yac_instance_id,
                                          int timestep_unit )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
-  int yac_csetup_get_nbr_comps_instance ( int yac_instance_id )
-  int yac_csetup_get_nbr_grids_instance ( int yac_instance_id )
-  int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char * comp_name,
+  int yac_cget_nbr_comps_instance ( int yac_instance_id )
+  int yac_cget_nbr_grids_instance ( int yac_instance_id )
+  int yac_cget_nbr_fields_instance ( int yac_instance_id, const char * comp_name,
                                      const char* grid_name)
-  void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
+  void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
                                       const char ** comp_names )
-  void yac_csetup_get_grid_names_instance ( int yac_instance_id, int nbr_grids,
+  void yac_cget_grid_names_instance ( int yac_instance_id, int nbr_grids,
                                       const char ** grid_names )
-  void yac_csetup_get_field_names_instance ( int yac_instance_id, const char* comp_name,
+  void yac_cget_field_names_instance ( int yac_instance_id, const char* comp_name,
                                        const char* grid_name,
                                        int nbr_fields, const char ** field_names )
   char * yac_cget_start_datetime_instance ( int yac_instance_id )
@@ -397,9 +397,9 @@ class YAC:
         """
         @see yac_cget_comp_names
         """
-        cdef int nbr_components = yac_csetup_get_nbr_comps_instance(self.instance_id)
+        cdef int nbr_components = yac_cget_nbr_comps_instance(self.instance_id)
         cdef char **ret = <char **>malloc(nbr_components * sizeof(char *))
-        yac_csetup_get_comp_names_instance(self.instance_id, nbr_components, ret)
+        yac_cget_comp_names_instance(self.instance_id, nbr_components, ret)
         comp_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_components) ]
         free(ret);
         return comp_list
@@ -409,9 +409,9 @@ class YAC:
         """
         @see yac_cget_grid_names
         """
-        cdef int nbr_grids = yac_csetup_get_nbr_grids_instance(self.instance_id)
+        cdef int nbr_grids = yac_cget_nbr_grids_instance(self.instance_id)
         cdef char **ret = <char **>malloc(nbr_grids * sizeof(char *))
-        yac_csetup_get_grid_names_instance(self.instance_id, nbr_grids, ret)
+        yac_cget_grid_names_instance(self.instance_id, nbr_grids, ret)
         grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
         free(ret);
         return grid_list
@@ -420,11 +420,11 @@ class YAC:
         """
         @see yac_cget_field_names
         """
-        cdef int nbr_fields = yac_csetup_get_nbr_fields_instance(self.instance_id,
+        cdef int nbr_fields = yac_cget_nbr_fields_instance(self.instance_id,
                                                                  comp_name.encode(),
                                                                  grid_name.encode())
         cdef char **ret = <char **>malloc(nbr_fields * sizeof(char *))
-        yac_csetup_get_field_names_instance(self.instance_id, comp_name.encode(),
+        yac_cget_field_names_instance(self.instance_id, comp_name.encode(),
                                             grid_name.encode(), nbr_fields, ret)
         field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
         free(ret);

@@ -42,7 +42,7 @@ PROGRAM dummy_atmosphere
        &                       yac_fset_global_index, yac_fset_core_mask,    &
        &                       yac_fset_mask, yac_fdef_field, yac_fsearch,   &
        &                       yac_ffinalize, yac_fput, yac_fget,            &
-       &                       yac_fget_nbr_fields, yac_fget_field_ids,      &
+       &                       yac_fget_nbr_field_ids, yac_fget_field_ids,      &
        &                       yac_fget_timestep_from_field_id,              &
        &                       yac_fget_field_name_from_field_id,            &
        &                       yac_abort_message, YAC_LOCATION_CELL,         &
@@ -279,7 +279,7 @@ PROGRAM dummy_atmosphere
   !
   !   Get some info back from the xml files
   !
-  CALL yac_fget_nbr_fields ( nbr_fields )
+  CALL yac_fget_nbr_field_ids ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))
   CALL yac_fget_field_ids ( nbr_fields, field_id )
 

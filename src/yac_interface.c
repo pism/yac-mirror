@@ -1889,7 +1889,7 @@ void yac_csearch ( int * ierror ) {
                    query functions
    ----------------------------------------------------------------------*/
 
-void yac_cget_nbr_fields_instance(int yac_instance_id, int *nbr_fields) {
+void yac_cget_nbr_field_ids_instance(int yac_instance_id, int *nbr_fields) {
 
   struct coupling_field ** fields;
   size_t num_fields;
@@ -1900,10 +1900,10 @@ void yac_cget_nbr_fields_instance(int yac_instance_id, int *nbr_fields) {
   *nbr_fields = (int)num_fields;
 }
 
-void yac_cget_nbr_fields ( int *nbr_fields ) {
+void yac_cget_nbr_field_ids ( int *nbr_fields ) {
 
-  check_default_instance_id("yac_cget_nbr_fields");
-  yac_cget_nbr_fields_instance(default_instance_id, nbr_fields);
+  check_default_instance_id("yac_cget_nbr_field_ids");
+  yac_cget_nbr_field_ids_instance(default_instance_id, nbr_fields);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1938,7 +1938,7 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
-int yac_csetup_get_nbr_comps_instance ( int yac_instance_id ) {
+int yac_cget_nbr_comps_instance ( int yac_instance_id ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
@@ -1946,12 +1946,12 @@ int yac_csetup_get_nbr_comps_instance ( int yac_instance_id ) {
   return yac_couple_config_get_num_components(couple_config);
 }
 
-int yac_csetup_get_nbr_comps ( ){
-  check_default_instance_id("yac_csetup_get_nbr_comps");
-  return yac_csetup_get_nbr_comps_instance(default_instance_id);
+int yac_cget_nbr_comps ( ){
+  check_default_instance_id("yac_cget_nbr_comps");
+  return yac_cget_nbr_comps_instance(default_instance_id);
 }
 
-int yac_csetup_get_nbr_grids_instance ( int yac_instance_id ) {
+int yac_cget_nbr_grids_instance ( int yac_instance_id ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
@@ -1959,12 +1959,12 @@ int yac_csetup_get_nbr_grids_instance ( int yac_instance_id ) {
   return yac_couple_config_get_num_grids(couple_config);
 }
 
-int yac_csetup_get_nbr_grids ( ){
-  check_default_instance_id("yac_csetup_get_nbr_grids");
-  return yac_csetup_get_nbr_grids_instance( default_instance_id );
+int yac_cget_nbr_grids ( ){
+  check_default_instance_id("yac_cget_nbr_grids");
+  return yac_cget_nbr_grids_instance( default_instance_id );
 }
 
-int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
+int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -1981,12 +1981,12 @@ int yac_csetup_get_nbr_fields_instance ( int yac_instance_id, const char* comp_n
   return c;
 }
 
-int yac_csetup_get_nbr_fields ( const char* comp_name, const char* grid_name ) {
-  check_default_instance_id("yac_csetup_get_nbr_fields");
-  return yac_csetup_get_nbr_fields_instance(default_instance_id, comp_name, grid_name);
+int yac_cget_nbr_fields ( const char* comp_name, const char* grid_name ) {
+  check_default_instance_id("yac_cget_nbr_fields");
+  return yac_cget_nbr_fields_instance(default_instance_id, comp_name, grid_name);
 }
 
-void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
+void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
   const char ** comp_names ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -1997,13 +1997,13 @@ void yac_csetup_get_comp_names_instance ( int yac_instance_id, int nbr_comps,
   }
 }
 
-void yac_csetup_get_comp_names ( int nbr_comps, const char ** comp_names ) {
+void yac_cget_comp_names ( int nbr_comps, const char ** comp_names ) {
   check_default_instance_id("yac_cget_comp_names");
-  yac_csetup_get_comp_names_instance (default_instance_id, nbr_comps,
+  yac_cget_comp_names_instance (default_instance_id, nbr_comps,
     comp_names );
 }
 
-void yac_csetup_get_grid_names_instance ( int yac_instance_id,
+void yac_cget_grid_names_instance ( int yac_instance_id,
                                     int nbr_grids, const char ** grid_names ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -2014,13 +2014,13 @@ void yac_csetup_get_grid_names_instance ( int yac_instance_id,
   }
 }
 
-void yac_csetup_get_grid_names ( int nbr_grids, const char ** grid_names ) {
+void yac_cget_grid_names ( int nbr_grids, const char ** grid_names ) {
   check_default_instance_id("yac_cget_grid_names");
-  yac_csetup_get_grid_names_instance(default_instance_id, nbr_grids, grid_names);
+  yac_cget_grid_names_instance(default_instance_id, nbr_grids, grid_names);
 }
 
 
-void yac_csetup_get_field_names_instance ( int yac_instance_id,
+void yac_cget_field_names_instance ( int yac_instance_id,
   const char * comp_name, const char* grid_name,
   int nbr_fields, const char ** field_names ) {
   struct yac_instance * instance =
@@ -2043,10 +2043,10 @@ void yac_csetup_get_field_names_instance ( int yac_instance_id,
       }
 }
 
-void yac_csetup_get_field_names ( const char* comp_name, const char* grid_name,
+void yac_cget_field_names ( const char* comp_name, const char* grid_name,
   int nbr_fields, const char ** field_names ) {
   check_default_instance_id("yac_cget_field_names");
-  yac_csetup_get_field_names_instance ( default_instance_id,
+  yac_cget_field_names_instance ( default_instance_id,
     comp_name, grid_name, nbr_fields, field_names );
 }
 
@@ -2096,7 +2096,7 @@ int yac_cget_role_from_field_id ( int field_id ){
 
 /* ---------------------------------------------------------------------- */
 
-void yac_csetup_get_field_timestep_instance ( int yac_instance_id, const char* comp_name,
+void yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name, char* timestep ) {
     struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -2110,14 +2110,14 @@ void yac_csetup_get_field_timestep_instance ( int yac_instance_id, const char* c
     yac_couple_config_get_component_transient_timestep(couple_config, comp_idx, field_idx));
 }
 
-void yac_csetup_get_field_timestep ( const char* comp_name, const char* grid_name,
+void yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
   const char* field_name, char* timestep ) {
-    check_default_instance_id("yac_csetup_get_field_timestep");
-    yac_csetup_get_field_timestep_instance(default_instance_id, comp_name,
+    check_default_instance_id("yac_cget_field_timestep");
+    yac_cget_field_timestep_instance(default_instance_id, comp_name,
       grid_name, field_name, timestep);
 }
 
-int yac_csetup_get_field_collection_size_instance ( int yac_instance_id,
+int yac_cget_field_collection_size_instance ( int yac_instance_id,
   const char* comp_name, const char* grid_name, const char* field_name ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -2131,14 +2131,14 @@ int yac_csetup_get_field_collection_size_instance ( int yac_instance_id,
     field_idx);
 }
 
-int yac_csetup_get_field_collection_size ( const char* comp_name,
+int yac_cget_field_collection_size ( const char* comp_name,
   const char* grid_name, const char* field_name ) {
-  check_default_instance_id("yac_csetup_get_field_collection_size");
-  return yac_csetup_get_field_collection_size_instance(default_instance_id, comp_name,
+  check_default_instance_id("yac_cget_field_collection_size");
+  return yac_cget_field_collection_size_instance(default_instance_id, comp_name,
     grid_name, field_name);
 }
 
-int yac_csetup_get_field_role_instance ( int yac_instance_id, const char* comp_name,
+int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -2152,10 +2152,10 @@ int yac_csetup_get_field_role_instance ( int yac_instance_id, const char* comp_n
     comp_idx, field_idx);
 }
 
-int yac_csetup_get_field_role ( const char* comp_name, const char* grid_name,
+int yac_cget_field_role ( const char* comp_name, const char* grid_name,
   const char* field_name ) {
-  check_default_instance_id("yac_csetup_get_field_role");
-  return yac_csetup_get_field_role_instance(default_instance_id, comp_name,
+  check_default_instance_id("yac_cget_field_role");
+  return yac_cget_field_role_instance(default_instance_id, comp_name,
     grid_name, field_name);
 }
 

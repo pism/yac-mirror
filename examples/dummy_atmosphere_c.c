@@ -240,7 +240,7 @@ int main () {
      field_id[9]represents "ICEOCE" ice thickness, concentration and temperatures
   */
 
-  yac_cget_nbr_fields ( &nbr_fields );
+  yac_cget_nbr_field_ids ( &nbr_fields );
   field_id = xmalloc ( nbr_fields * sizeof(*field_id));
 
   yac_cget_field_ids ( nbr_fields, field_id );

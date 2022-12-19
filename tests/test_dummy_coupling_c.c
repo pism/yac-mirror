@@ -263,7 +263,7 @@ static void dummy_atmosphere () {
   // these queries can only be fulfilled once the search has been completed.
 
   int temp_nbr_fields;
-  yac_cget_nbr_fields ( &temp_nbr_fields );
+  yac_cget_nbr_field_ids ( &temp_nbr_fields );
   if (temp_nbr_fields != no_of_fields) PUT_ERR("wrong number of fields\n");
 
   int * temp_field_id = xmalloc ( temp_nbr_fields * sizeof(*temp_field_id ));
@@ -556,7 +556,7 @@ static void dummy_ocean () {
      field_id[9]represents "ICEOCE" ice thickness, concentration and temperatures
   */
 
-  yac_cget_nbr_fields ( &nbr_fields );
+  yac_cget_nbr_field_ids ( &nbr_fields );
   field_id = xmalloc ( nbr_fields * sizeof(*field_id));
 
   yac_cget_field_ids ( nbr_fields, field_id );

@@ -186,7 +186,7 @@ CONTAINS
     !-----------------------------------------------------
     ! some check
     !-----------------------------------------------------
-    CALL yac_fget_nbr_fields(nbr_fields)
+    CALL yac_fget_nbr_field_ids(nbr_fields)
     CALL yac_fget_field_ids(1, field_ids)
     CALL test(nbr_fields == 1)
     CALL test(ALL(field_ids(1:1) == (/field_id/)))
@@ -293,7 +293,7 @@ CONTAINS
     !-----------------------------------------------------
     ! some check
     !-----------------------------------------------------
-      CALL yac_fget_nbr_fields(default_instance_id, nbr_fields)
+      CALL yac_fget_nbr_field_ids(default_instance_id, nbr_fields)
       CALL yac_fget_field_ids(default_instance_id, 1, field_ids)
       CALL test(nbr_fields == 1)
       CALL test(ALL(field_ids(1:1) == (/field_id/)))
@@ -352,7 +352,7 @@ CONTAINS
       !-----------------------------------------------------
       ! some check
       !-----------------------------------------------------
-        CALL yac_fget_nbr_fields(internal_instance_id, nbr_fields)
+        CALL yac_fget_nbr_field_ids(internal_instance_id, nbr_fields)
         CALL yac_fget_field_ids(internal_instance_id, 2, field_ids)
         CALL test(nbr_fields == 2)
         CALL test(ALL(field_ids(1:2) == (/field_id_src, field_id_tgt/)))

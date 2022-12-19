@@ -155,7 +155,7 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fset_core_mask, yac_fset_mask,           &
        &                       yac_fdef_mask, yac_fdef_field,               &
        &                       yac_fdef_field_mask, yac_fsearch,            &
-       &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
+       &                       yac_fput, yac_fget, yac_fget_nbr_field_ids,     &
        &                       yac_fget_field_ids, yac_fget_timestep_from_field_id, &
        &                       yac_fget_collection_size_from_field_id,      &
        &                       yac_fget_role_from_field_id,                 &
@@ -338,7 +338,7 @@ SUBROUTINE dummy_atmosphere ( )
   !   Get some info back from the xml files
   !
   !these queries can only be fulfilled once the search has been completed.
-  CALL yac_fget_nbr_fields ( nbr_fields )
+  CALL yac_fget_nbr_field_ids ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))
   CALL yac_fget_field_ids ( nbr_fields, field_id )
 
@@ -518,7 +518,7 @@ SUBROUTINE dummy_ocean ( )
        &                       yac_fset_core_mask, yac_fset_mask,           &
        &                       yac_fdef_mask, yac_fsearch, yac_fenddef,     &
        &                       yac_fdef_field, yac_fdef_field_mask,         &
-       &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
+       &                       yac_fput, yac_fget, yac_fget_nbr_field_ids,     &
        &                       yac_fget_field_ids, YAC_LOCATION_CELL,       &
        &                       YAC_TIME_UNIT_SECOND, YAC_PROLEPTIC_GREGORIAN
 
@@ -708,7 +708,7 @@ SUBROUTINE dummy_ocean ( )
   !   field_id(9) represents "OCEANV" v component of ocean surface current
   !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
   !
-  CALL yac_fget_nbr_fields ( nbr_fields )
+  CALL yac_fget_nbr_field_ids ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))
   CALL yac_fget_field_ids ( nbr_fields, field_id )
   !

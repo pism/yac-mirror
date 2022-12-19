@@ -1675,22 +1675,22 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  interface yac_fget_nbr_fields
+  interface yac_fget_nbr_field_ids
 
-     subroutine yac_fget_nbr_fields ( nbr_fields )
+     subroutine yac_fget_nbr_field_ids ( nbr_field_ids )
 
-       integer, intent (out) :: nbr_fields !< [OUT] number of coupling fields
+       integer, intent (out) :: nbr_field_ids !< [OUT] number of coupling fields
 
-     end subroutine yac_fget_nbr_fields
+     end subroutine yac_fget_nbr_field_ids
 
-     subroutine yac_fget_nbr_fields_instance ( yac_instance_id, nbr_fields )
+     subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
        integer, intent(in)   :: yac_instance_id !< [IN]  YAC instance identifier
-       integer, intent (out) :: nbr_fields      !< [OUT] number of coupling fields
+       integer, intent (out) :: nbr_field_ids      !< [OUT] number of coupling fields
 
-     end subroutine yac_fget_nbr_fields_instance
+     end subroutine yac_fget_nbr_field_ids_instance
 
-  end interface yac_fget_nbr_fields
+  end interface yac_fget_nbr_field_ids
 
   ! ---------------------------------------------------------------------
 

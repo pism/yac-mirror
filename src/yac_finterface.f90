@@ -3278,57 +3278,57 @@ end subroutine yac_fsearch_instance
 
 ! ------------------------ query routines -----------------------------
 
-subroutine yac_fget_nbr_fields ( nbr_fields )
+subroutine yac_fget_nbr_field_ids ( nbr_field_ids )
 
-   use mo_yac_finterface, dummy => yac_fget_nbr_fields
+   use mo_yac_finterface, dummy => yac_fget_nbr_field_ids
 
    implicit none
 
    interface
 
-     subroutine yac_cget_nbr_fields ( nbr_fields ) &
-           bind ( c, name='yac_cget_nbr_fields' )
+     subroutine yac_cget_nbr_field_ids ( nbr_fields ) &
+           bind ( c, name='yac_cget_nbr_field_ids' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
-       integer ( kind=c_int ) :: nbr_fields !< [OUT]  number of components
+       integer ( kind=c_int ) :: nbr_field_ids !< [OUT]  number of components
 
-     end subroutine yac_cget_nbr_fields
+     end subroutine yac_cget_nbr_field_ids
 
    end interface
 
-   integer, intent (out) :: nbr_fields !< [OUT] number of coupling fields
+   integer, intent (out) :: nbr_field_ids !< [OUT] number of coupling fields
 
-   call yac_cget_nbr_fields ( nbr_fields )
+   call yac_cget_nbr_field_ids ( nbr_field_ids )
 
-end subroutine yac_fget_nbr_fields
+end subroutine yac_fget_nbr_field_ids
 
-subroutine yac_fget_nbr_fields_instance ( yac_instance_id, nbr_fields )
+subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
-   use mo_yac_finterface, dummy => yac_fget_nbr_fields_instance
+   use mo_yac_finterface, dummy => yac_fget_nbr_field_ids_instance
 
    implicit none
 
    interface
 
-     subroutine yac_cget_nbr_fields_instance ( yac_instance_id, nbr_fields ) &
-           bind ( c, name='yac_cget_nbr_fields_instance' )
+     subroutine yac_cget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids ) &
+           bind ( c, name='yac_cget_nbr_field_ids_instance' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: yac_instance_id
-       integer ( kind=c_int )        :: nbr_fields
+       integer ( kind=c_int )        :: nbr_field_ids
 
-     end subroutine yac_cget_nbr_fields_instance
+     end subroutine yac_cget_nbr_field_ids_instance
 
    end interface
 
    integer, intent(in)   :: yac_instance_id !< [IN]  YAC instance identifier
-   integer, intent (out) :: nbr_fields      !< [OUT] number of coupling fields
+   integer, intent (out) :: nbr_field_ids      !< [OUT] number of coupling fields
 
-   call yac_cget_nbr_fields_instance ( yac_instance_id, nbr_fields )
+   call yac_cget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
-end subroutine yac_fget_nbr_fields_instance
+ end subroutine yac_fget_nbr_field_ids_instance
 
 ! ---------------------------------------------------------------------
 
