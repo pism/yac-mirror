@@ -103,7 +103,8 @@ int main (void) {
   for (int i = 0; i < NUM_FIELDS; ++i )
     yac_cdef_field(
       fieldName[i], comp_id, &point_id, 1, 3,
-        (is_target)?"2":"1", &field_ids[i]);
+        (is_target)?"2":"1", YAC_TIME_UNIT_SECOND,
+        &field_ids[i]);
 
   int ierror;
   yac_csearch ( &ierror );

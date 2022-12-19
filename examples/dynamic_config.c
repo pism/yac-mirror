@@ -114,10 +114,13 @@ int main () {
     num_vert,YAC_LOCATION_CORNER, vertices, vertices, &point_id);
 
   int t_id, t2_id, s_id;
-  yac_cdef_field("t", comp_id, &point_id, 1, 1, "1", &t_id);
-  yac_cdef_field("t2", comp_id, &point_id, 1, 1, "1", &t2_id);
+  yac_cdef_field(
+    "t", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &t_id);
+  yac_cdef_field(
+    "t2", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &t2_id);
   if(global_rank < 2)
-    yac_cdef_field("s", comp_id, &point_id, 1, 1, "1", &s_id);
+    yac_cdef_field(
+      "s", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &s_id);
 
   if(global_rank != 1)
     yac_cenddef();
@@ -131,13 +134,16 @@ int main () {
     if(global_size > 1){
       yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
         "ICON-ocean", "ICON-ocean", "t", // target (comp, grid, field)
-        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id, 0, 0, NULL, 1);
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
+        interp_stack_config_id, 0, 0, NULL, 1);
       yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t2", // source (comp, grid, field)
         "ICON-ocean", "ICON-ocean", "t2", // target (comp, grid, field)
-        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
+        interp_stack_config_id,  0, 0, NULL, 1);
       yac_cdef_couple("ICON-ocean", "ICON-ocean", "s", // source (comp, grid, field)
         "ICON-atmosphere", "ICON-atmosphere", "s", // target (comp, grid, field)
-        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
+        interp_stack_config_id,  0, 0, NULL, 1);
       yac_free_interp_stack_config(interp_stack_config_id);
     }
   }else if (global_rank == 2){
@@ -147,11 +153,13 @@ int main () {
 		YAC_NNN_AVG, 1,1.);
     yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
       "VIZ", "VIZ", "t", // target (comp, grid, field)
-      "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
+      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
+      interp_stack_config_id,  0, 0, NULL, 1);
     if(global_size > 3) // add couple for two other components
       yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
         "OUTPUT", "OUTPUT", "t", // target (comp, grid, field)
-        "1", YAC_REDUCTION_TIME_AVERAGE, interp_stack_config_id,  0, 0, NULL, 1);
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
+        interp_stack_config_id,  0, 0, NULL, 1);
     yac_free_interp_stack_config(interp_stack_config_id);
   }
 

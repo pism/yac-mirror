@@ -67,7 +67,7 @@
 #include "interp_method_creep.h"
 #include "interp_method_spmap.h"
 #include "yac_interface.h"
-#include "mtime_calendar.h"
+#include "event.h"
 
 struct name_type_pair {
   const char * name;
@@ -805,7 +805,7 @@ static size_t get_component_transient_idx(
 static void get_transient_couples(
   struct yac_couple_config * couple_config, xmlNodePtr couple_node,
   char const * component_names[2], int ** transient_grid_ref_ids,
-  size_t * num_component_transients) {
+  size_t * num_component_transients, enum yac_time_unit_type time_unit) {
 
   size_t component_indices[2] =
     {yac_couple_config_get_component_idx(couple_config, component_names[0]),
@@ -852,22 +852,30 @@ static void get_transient_couples(
             transient_grid_ref_ids, num_component_transients);
       }
 
-      char const * coupling_period;
+      char coupling_period[MAX_TIMEDELTA_STR_LEN];
       enum yac_reduction_type coupling_period_operation;
-      char const * source_timestep, * target_timestep;
+      char source_timestep[MAX_TIMEDELTA_STR_LEN];
+      char target_timestep[MAX_TIMEDELTA_STR_LEN];
       int source_lag, target_lag;
       {
         xmlNodePtr timestep_node =
           get_node_by_name(transient_couple_node, "timestep", 0);
         xmlNodePtr coupling_period_node =
           get_node_by_name(timestep_node, "coupling_period", 0);
-        coupling_period = (char *)coupling_period_node->children->content;
+        strncpy(
+          coupling_period,
+          yac_time_to_ISO(
+            (char const*)coupling_period_node->children->content, time_unit),
+          MAX_TIMEDELTA_STR_LEN - 1);
         coupling_period_operation = get_reduction_type(coupling_period_node);
 
         xmlNodePtr source_timestep_node =
           get_node_by_name(timestep_node, "source", 0);
-        source_timestep =
-          (char const*)source_timestep_node->children->content;
+        strncpy(
+          source_timestep,
+          yac_time_to_ISO(
+            (char const*)source_timestep_node->children->content, time_unit),
+          MAX_TIMEDELTA_STR_LEN - 1);
         xmlNodePtr source_timelag_node =
           get_node_by_name(timestep_node, "source_timelag", 0);
         check_is_numeric(
@@ -877,8 +885,11 @@ static void get_transient_couples(
 
         xmlNodePtr target_timestep_node =
           get_node_by_name(timestep_node, "target", 0);
-        target_timestep =
-          (char const *)target_timestep_node->children->content;
+        strncpy(
+          target_timestep,
+          yac_time_to_ISO(
+            (char const*)target_timestep_node->children->content, time_unit),
+          MAX_TIMEDELTA_STR_LEN - 1);
         xmlNodePtr target_timelag_node =
           get_node_by_name(timestep_node, "target_timelag", 0);
         check_is_numeric(
@@ -955,7 +966,8 @@ static void get_transient_couples(
 static void get_couples(
   struct yac_couple_config * couple_config, xmlNodePtr couples_node,
   int ** transient_grid_ref_ids, size_t * num_component_transients,
-  struct name_type_pair * components, int num_components) {
+  struct name_type_pair * components, int num_components,
+  enum yac_time_unit_type time_unit) {
 
   xmlNodePtr children = couples_node->children;
   while (children) {
@@ -977,7 +989,8 @@ static void get_couples(
 
       get_transient_couples(
         couple_config, couple_node, component_names,
-        transient_grid_ref_ids, num_component_transients);
+        transient_grid_ref_ids, num_component_transients,
+        time_unit);
     }
     children = children->next;
   };
@@ -1054,8 +1067,7 @@ struct yac_couple_config * yac_couple_config_xml_new(
     couple_config,
     get_date(dates_node, "start_date"), get_date(dates_node, "end_date"));
   yac_cdef_calendar((int)get_calendar(dates_node));
-  yac_couple_config_set_timestep_unit(
-    couple_config, get_timestep_unit(coupling_node));
+  enum yac_time_unit_type time_unit = get_timestep_unit(coupling_node);
 
   struct name_type_pair * grids;
   int num_grids;
@@ -1082,7 +1094,7 @@ struct yac_couple_config * yac_couple_config_xml_new(
   get_couples(
     couple_config, get_node_by_name(coupling_node, "couples", 0),
     transient_grid_ref_ids, num_component_transients,
-    components, num_components);
+    components, num_components, time_unit);
 
   free(num_component_transients);
   for (int i = 0; i < num_components; ++i) free(transient_grid_ref_ids[i]);

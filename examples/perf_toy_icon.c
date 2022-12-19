@@ -209,9 +209,11 @@ int main () {
   /* Field definition for the first component (ICON-atmosphere) */
 
   yac_cdef_field(
-    fieldName[0], comp_id, &cell_point_id, 1, 1, "2", &field_ids[0]);
+    fieldName[0], comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_ids[0]);
   yac_cdef_field(
-    fieldName[1], comp_id, &cell_point_id, 1, 1, "2", &field_ids[1]);
+    fieldName[1], comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_ids[1]);
 
   toc=MPI_Wtime();
   time = toc-tic;

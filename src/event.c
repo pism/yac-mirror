@@ -92,7 +92,6 @@ struct event * yac_event_new () {
 void yac_event_add ( struct event * event,
                      char const * delta_model_time,
                      char const * delta_coupling_time,
-                     enum  yac_time_unit_type time_unit,
                      int lag,
                      enum yac_reduction_type time_operation,
                      const char * startdate,
@@ -117,10 +116,8 @@ void yac_event_add ( struct event * event,
   event->dummy_time_step = newTimeDelta(getPTStringFromMS(0, PTstring));
 
   /* model time step and coupling time step need to be converted */
-  event->model_time_step =
-    newTimeDelta(yac_time_to_ISO(delta_model_time, time_unit));
-  event->coupling_time_step =
-    newTimeDelta(yac_time_to_ISO(delta_coupling_time, time_unit));
+  event->model_time_step = newTimeDelta(delta_model_time);
+  event->coupling_time_step = newTimeDelta(delta_coupling_time);
 
   YAC_ASSERT(
     event->model_time_step && event->coupling_time_step,
@@ -374,6 +371,10 @@ char const * yac_time_to_ISO(
     (time_unit == C_HOUR) ||
     (time_unit == C_ISO_FORMAT),
     "ERROR(yac_time_to_ISO): unsupported time unit")
+
+  YAC_ASSERT(
+    getCalendarType() != CALENDAR_NOT_SET,
+    "ERROR(yac_time_to_ISO): calendar has not yet been set")
 
   static char PT_String_buffer[MAX_TIMEDELTA_STR_LEN];
 

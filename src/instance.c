@@ -367,14 +367,6 @@ struct event * get_event_info(
     yac_couple_config_get_coupling_period_operation(
       couple_config, couple_idx, transient_couple_idx);
 
-  enum yac_time_unit_type timestep_unit =
-    yac_couple_config_get_timestep_unit(couple_config);
-
-  // make sure that the calendar is defined
-  YAC_ASSERT(
-    getCalendarType() != CALENDAR_NOT_SET,
-    "ERROR(get_event_info): calendar type has not yet been defined")
-
   struct event * event = yac_event_new();
 
   char const * coupling_period =
@@ -400,8 +392,7 @@ struct event * get_event_info(
   }
 
   yac_event_add(
-    event, timestep, coupling_period, timestep_unit,
-    timelag, reduction_operation,
+    event, timestep, coupling_period, timelag, reduction_operation,
     yac_couple_config_get_start_datetime(couple_config),
     yac_couple_config_get_end_datetime(couple_config));
 
@@ -1110,13 +1101,6 @@ void yac_instance_def_datetime(
   CHECK_MAX_STAGE("yac_instance_def_datetime", INSTANCE_DEFINED);
   yac_couple_config_set_datetime(
     instance->couple_config, start_datetime, end_datetime);
-}
-
-void yac_instance_def_timestep_unit(
-  struct yac_instance * instance,
-  enum yac_time_unit_type timestep_unit){
-  CHECK_MAX_STAGE("yac_instance_def_timestep_unit", INSTANCE_DEFINED);
-  yac_couple_config_set_timestep_unit(instance->couple_config, timestep_unit);
 }
 
 char * yac_instance_get_start_datetime(struct yac_instance * instance) {

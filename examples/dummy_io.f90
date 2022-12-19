@@ -43,7 +43,9 @@ PROGRAM dummy_io
        &                       yac_fset_core_mask,                 &
        &                       yac_fset_mask, yac_fdef_field,      &
        &                       yac_fsearch, yac_ffinalize,         &
-       &                       YAC_LOCATION_CELL, yac_fread_config_xml
+       &                       YAC_LOCATION_CELL,                  &
+       &                       yac_fread_config_xml,               &
+       &                       YAC_TIME_UNIT_SECOND
 
   IMPLICIT NONE
 
@@ -224,26 +226,28 @@ PROGRAM dummy_io
   ! atmosphere output
 
   DO i = 1, no_of_fields-4
-     CALL yac_fdef_field (     &
-          & field_name(i),     &
-          & comp_id,           &
-          & cell_point_ids(2), &
-          & 1,                 &
-          & 1,                 &
-          & "1",               &
+     CALL yac_fdef_field (        &
+          & field_name(i),        &
+          & comp_id,              &
+          & cell_point_ids(2),    &
+          & 1,                    &
+          & 1,                    &
+          & "1",                  &
+          & YAC_TIME_UNIT_SECOND, &
           & field_id(i) )
   ENDDO
 
   ! ocean output
 
   DO i = no_of_fields-3, no_of_fields
-     CALL yac_fdef_field (     &
-          & field_name(i),     &
-          & comp_id,           &
-          & cell_point_ids(1), &
-          & 1,                 &
-          & 1,                 &
-          & "1",               &
+     CALL yac_fdef_field (        &
+          & field_name(i),        &
+          & comp_id,              &
+          & cell_point_ids(1),    &
+          & 1,                    &
+          & 1,                    &
+          & "1",                  &
+          & YAC_TIME_UNIT_SECOND, &
           & field_id(i) )
   ENDDO
 

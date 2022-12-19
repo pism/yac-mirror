@@ -423,7 +423,7 @@ static void dummy_compA () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      &cell_point_id,
-                     1,1,"600",
+                     1,1,"600",YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
   // Invoke the search
@@ -623,7 +623,7 @@ static void dummy_compB () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      &cell_point_id,
-                     1,1,"3600",
+                     1,1,"3600",YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
   // Invoke the search

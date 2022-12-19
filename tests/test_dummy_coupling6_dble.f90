@@ -177,7 +177,9 @@ CONTAINS
       grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id)
 
     ! define field
-    CALL yac_fdef_field('A_to_B', comp_id, (/point_id/), 1, 1, "1", field_id)
+    CALL yac_fdef_field( &
+      'A_to_B', comp_id, (/point_id/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      field_id)
 
     ! generate coupling
     CALL yac_fsearch(ierror)
@@ -296,7 +298,9 @@ CONTAINS
       grid_id_B, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id_B)
 
     ! define field
-    CALL yac_fdef_field('A_to_B', comp_id, (/point_id_B/), 1, 1, "1", field_id)
+    CALL yac_fdef_field( &
+      'A_to_B', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      field_id)
 
     ! generate coupling
     CALL yac_fsearch(default_instance_id, ierror)
@@ -365,9 +369,11 @@ CONTAINS
 
       ! define field
       CALL yac_fdef_field( &
-        'B_to_C', internal_comp_id, (/point_id_B/), 1, 1, "1", field_id_src)
+        'B_to_C', internal_comp_id, (/point_id_B/), 1, 1, "1", &
+        YAC_TIME_UNIT_SECOND, field_id_src)
       CALL yac_fdef_field( &
-        'B_to_C', internal_comp_id, (/point_id_C/), 1, 1, "1", field_id_tgt)
+        'B_to_C', internal_comp_id, (/point_id_C/), 1, 1, "1", &
+        YAC_TIME_UNIT_SECOND, field_id_tgt)
 
       ! generate internal coupling
       CALL yac_fsearch(internal_instance_id, ierror)

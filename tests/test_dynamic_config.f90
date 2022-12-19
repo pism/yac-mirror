@@ -114,15 +114,17 @@ CONTAINS
     ! this component defines the datetime
     CALL yac_fdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10")
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-    CALL yac_fdef_timestep_unit(1)
     CALL yac_fdef_comp("comp1", comp_id)
     CALL yac_fdef_grid("grid1", n_corners, cyclic, &
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
          & cell_lon, cell_lat, points_id)
-    CALL yac_fdef_field("1", comp_id, [points_id], 1, 1, "1", field_1)
-    CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
-    CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
+    CALL yac_fdef_field( &
+      "1", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_1)
+    CALL yac_fdef_field( &
+      "2", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_2)
+    CALL yac_fdef_field( &
+      "3", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
 
     CALL yac_fsearch(ierror)
 
@@ -153,9 +155,12 @@ CONTAINS
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
          & cell_lon, cell_lat, points_id)
-    CALL yac_fdef_field("1", comp_id, [points_id], 1, 1, "1", field_1)
-    CALL yac_fdef_field("2", comp_id, [points_id], 1, 1, "1", field_2)
-    CALL yac_fdef_field("3", comp_id, [points_id], 1, 1, "1", field_3)
+    CALL yac_fdef_field( &
+      "1", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_1)
+    CALL yac_fdef_field( &
+      "2", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_2)
+    CALL yac_fdef_field( &
+      "3", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
 
     CALL yac_fenddef(yac_id)
     ! this component defines the couples
@@ -165,15 +170,18 @@ CONTAINS
     CALL yac_fdef_couple(yac_id, &
          "comp1", "grid1", "1", &
          "comp2", "grid2", "1", &
-         "1", 1, nn_interp)
+         "1", YAC_TIME_UNIT_SECOND, &
+         ACCUMULATE, nn_interp)
     CALL yac_fdef_couple(yac_id, &
          "comp1", "grid1", "2", &
          "comp2", "grid2", "2", &
-         "1", 1, nn_interp)
+         "1", YAC_TIME_UNIT_SECOND, &
+         ACCUMULATE, nn_interp)
     CALL yac_fdef_couple(yac_id, &
          "comp1", "grid1", "3", &
          "comp2", "grid2", "3", &
-         "1", 1, nn_interp)
+         "1", YAC_TIME_UNIT_SECOND, &
+         ACCUMULATE, nn_interp)
 
     CALL yac_ffree_interp_stack_config(nn_interp)
 

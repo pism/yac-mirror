@@ -190,7 +190,7 @@ int main () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      cell_point_ids,
-                     1,1,"1",
+                     1,1,"1",YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
   yac_csearch ( &ierror );

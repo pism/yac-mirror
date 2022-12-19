@@ -99,9 +99,6 @@ char const * yac_couple_config_get_end_datetime(
 void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
   char const * start, char const * end);
-void yac_couple_config_set_timestep_unit(
-  struct yac_couple_config * couple_config,
-  enum yac_time_unit_type timestep_unit);
 int yac_couple_config_get_redirect_stdout(
   struct yac_couple_config * couple_config);
 void yac_couple_config_set_redirect_stdout(
@@ -191,8 +188,6 @@ int yac_couple_config_get_source_lag(
 int yac_couple_config_get_target_lag(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
-enum yac_time_unit_type yac_couple_config_get_timestep_unit(
-  struct yac_couple_config * couple_config);
 char const * yac_couple_config_get_coupling_period(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);

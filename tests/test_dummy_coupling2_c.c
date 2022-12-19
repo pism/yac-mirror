@@ -265,9 +265,11 @@ static void generate_icon_grid(
   yac_cset_mask(cell_mask, cell_point_id);
 
   yac_cdef_field(
-    "icon_to_cube", comp_id, &cell_point_id, 1, 1, "1", &(out_config->id));
+    "icon_to_cube", comp_id, &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
+    &(out_config->id));
   yac_cdef_field(
-    "cube_to_icon", comp_id, &cell_point_id, 1, 1, "1", &(in_config->id));
+    "cube_to_icon", comp_id, &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
+    &(in_config->id));
 
   out_config->data = xmalloc(nbr_cells * sizeof(*(out_config->data)));
   for (int i = 0; i < nbr_cells; ++i)
@@ -347,9 +349,9 @@ static void generate_cube_grid(
     PUT_ERR("error in yac_get_points_size");
 
   yac_cdef_field("cube_to_icon", comp_id, &cell_point_id, 1,
-    1, "1", &(out_config->id));
+    1, "1", YAC_TIME_UNIT_SECOND, &(out_config->id));
   yac_cdef_field("icon_to_cube", comp_id, &cell_point_id, 1,
-    1, "1", &(in_config->id));
+    1, "1", YAC_TIME_UNIT_SECOND, &(in_config->id));
 
   out_config->data = xmalloc(nbr_cells * sizeof(*(out_config->data)));
   for (int i = 0; i < nbr_cells; ++i)

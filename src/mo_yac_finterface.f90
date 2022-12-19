@@ -483,24 +483,6 @@ module mo_yac_finterface
 
   end interface yac_fdef_calendar
 
-  interface yac_fdef_timestep_unit
-
-     subroutine yac_fdef_timestep_unit ( timestep_unit )
-
-       integer, intent(in) :: timestep_unit
-
-     end subroutine yac_fdef_timestep_unit
-
-     subroutine yac_fdef_timestep_unit_instance ( yac_instance_id, &
-                                                  timestep_unit )
-
-       integer, intent(in) :: yac_instance_id !< [IN] YAC instance identifier
-       integer, intent(in) :: timestep_unit   !< [IN] timestep unit
-
-     end subroutine yac_fdef_timestep_unit_instance
-
-  end interface yac_fdef_timestep_unit
-
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting the start- and end datetime
@@ -953,12 +935,13 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_fdef_field ( field_name,    &
-                                 component_id,  &
-                                 point_ids,     &
-                                 num_pointsets, &
+     subroutine yac_fdef_field ( field_name,     &
+                                 component_id,   &
+                                 point_ids,      &
+                                 num_pointsets,  &
                                  collection_size,&
-                                 timestep,      &
+                                 timestep,       &
+                                 time_unit,      &
                                  field_id )
 
        character(len=*), intent (in) :: field_name      !< [IN] short name of the field
@@ -967,6 +950,7 @@ module mo_yac_finterface
        integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
        integer, intent (in)          :: collection_size !< [IN] collection size
        character(len=*), intent (in) :: timestep        !< [IN] timestep
+       integer, intent (in)          :: time_unit       !< [IN] unit of timestep
        integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
@@ -982,13 +966,14 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_fdef_field_mask ( field_name,    &
-                                      component_id,  &
-                                      point_ids,     &
-                                      mask_ids,      &
-                                      num_pointsets, &
+     subroutine yac_fdef_field_mask ( field_name,     &
+                                      component_id,   &
+                                      point_ids,      &
+                                      mask_ids,       &
+                                      num_pointsets,  &
                                       collection_size,&
-                                      timestep,      &
+                                      timestep,       &
+                                      time_unit,      &
                                       field_id )
 
        character(len=*), intent (in) :: field_name      !< [IN] short name of the field
@@ -998,6 +983,7 @@ module mo_yac_finterface
        integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
        integer, intent (in)          :: collection_size !< [IN] collection size
        character(len=*), intent (in) :: timestep        !< [IN] timestep
+       integer, intent (in)          :: time_unit       !< [IN] unit of timestep
        integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
      end subroutine yac_fdef_field_mask
@@ -1592,10 +1578,12 @@ module mo_yac_finterface
 
  interface yac_fdef_couple
 
-    subroutine yac_fdef_couple ( src_comp_name, src_grid_name, src_field_name, &
+    subroutine yac_fdef_couple (                     &
+       src_comp_name, src_grid_name, src_field_name, &
        tgt_comp_name, tgt_grid_name, tgt_field_name, &
-       coupling_timestep, time_reduction, interp_stack_config_id, &
-       src_lag, tgt_lag, weight_file, mapping_side )
+       coupling_timestep, time_unit, time_reduction, &
+       interp_stack_config_id, src_lag, tgt_lag,     &
+       weight_file, mapping_side )
 
       character ( len=* ), intent(in)           :: src_comp_name
       character ( len=* ), intent(in)           :: src_grid_name
@@ -1604,6 +1592,7 @@ module mo_yac_finterface
       character ( len=* ), intent(in)           :: tgt_grid_name
       character ( len=* ), intent(in)           :: tgt_field_name
       character ( len=* ), intent(in)           :: coupling_timestep
+      integer, intent(in)                       :: time_unit
       integer, intent(in)                       :: time_reduction
       integer, intent(in)                       :: interp_stack_config_id
       integer, intent(in), optional             :: src_lag
@@ -1615,8 +1604,9 @@ module mo_yac_finterface
     subroutine yac_fdef_couple_instance ( instance_id, &
          src_comp_name, src_grid_name, src_field_name, &
          tgt_comp_name, tgt_grid_name, tgt_field_name, &
-         coupling_timestep, time_reduction, interp_stack_config_id, &
-         src_lag, tgt_lag, weight_file, mapping_side )
+         coupling_timestep, time_unit, time_reduction, &
+         interp_stack_config_id, src_lag, tgt_lag,     &
+         weight_file, mapping_side )
 
       integer, intent(in)                       :: instance_id
       character ( len=* ), intent(in)           :: src_comp_name
@@ -1626,6 +1616,7 @@ module mo_yac_finterface
       character ( len=* ), intent(in)           :: tgt_grid_name
       character ( len=* ), intent(in)           :: tgt_field_name
       character ( len=* ), intent(in)           :: coupling_timestep
+      integer, intent(in)                       :: time_unit
       integer, intent(in)                       :: time_reduction
       integer, intent(in)                       :: interp_stack_config_id
       integer, intent(in), optional             :: src_lag

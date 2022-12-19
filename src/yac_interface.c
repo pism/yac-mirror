@@ -607,21 +607,6 @@ void yac_cdef_datetime ( const char * start_datetime,
     default_instance_id, start_datetime, end_datetime);
 }
 
-void yac_cdef_timestep_unit_instance (
-  int yac_instance_id, int timestep_unit) {
-
-  yac_instance_def_timestep_unit(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      timestep_unit);
-}
-
-void yac_cdef_timestep_unit ( int timestep_unit ) {
-
-  check_default_instance_id("yac_cdef_timestep_unit");
-  yac_cdef_timestep_unit_instance(
-    default_instance_id, timestep_unit);
-}
-
 void yac_cdef_calendar ( int calendar ) {
 
   YAC_ASSERT(
@@ -1009,6 +994,7 @@ void yac_cdef_field_mask ( char const * name,
                            int const num_pointsets,
                            int collection_size,
                            const char* timestep,
+                           int time_unit,
                            int * field_id ) {
 
   YAC_ASSERT(
@@ -1072,16 +1058,20 @@ void yac_cdef_field_mask ( char const * name,
   if(!yac_couple_config_contains_grid_name(couple_config, gridname))
     yac_couple_config_add_grid(couple_config, gridname);
 
+  char const * timestep_iso8601 =
+    yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit);
+
   yac_couple_config_add_transient(couple_config, name, collection_size);
   yac_couple_config_component_add_transient_by_name(
-    couple_config, yac_component_get_name(comp), gridname, name, timestep);
+    couple_config, yac_component_get_name(comp),
+    gridname, name, timestep_iso8601);
 
   *field_id =
     yac_pointer_to_unique_id(
       yac_instance_add_field(
         instance, name, comp_info->component_index,
           grid, interp_fields, num_pointsets,
-          collection_size, timestep));
+          collection_size, timestep_iso8601));
 
   if (num_pointsets > 1) free(interp_fields);
 }
@@ -1092,6 +1082,7 @@ void yac_cdef_field ( char const * name,
                       int const num_pointsets,
                       int collection_size,
                       const char* timestep,
+                      int time_unit,
                       int * field_id ) {
 
   YAC_ASSERT(
@@ -1109,7 +1100,7 @@ void yac_cdef_field ( char const * name,
 
   yac_cdef_field_mask (
     name, comp_id, point_ids, mask_ids, num_pointsets, collection_size,
-      timestep, field_id );
+      timestep, time_unit, field_id );
 
   free(mask_ids);
 }
@@ -1118,8 +1109,9 @@ void yac_cdef_couple_instance(
   int yac_instance_id,
     char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
     char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-    char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
-    int src_lag, int tgt_lag, char const * weight_file, int mapping_on_source){
+    char const * coupling_timestep, int time_unit, int time_reduction,
+    int interp_stack_config_id, int src_lag, int tgt_lag,
+    char const * weight_file, int mapping_on_source) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_interp_stack_config * interp_stack_config =
@@ -1127,27 +1119,27 @@ void yac_cdef_couple_instance(
       interp_stack_config_id, "interp_stack_config_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
+  char const * coupling_timestep_iso8601 =
+    yac_time_to_ISO(coupling_timestep, (enum yac_time_unit_type)time_unit);
   yac_couple_config_def_couple(couple_config,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
-    coupling_timestep, time_reduction, interp_stack_config,
-    src_lag, tgt_lag,
-    weight_file, mapping_on_source);
+    coupling_timestep_iso8601, time_reduction,
+    interp_stack_config, src_lag, tgt_lag, weight_file, mapping_on_source);
 }
 
 void yac_cdef_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
     char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-    char const * coupling_timestep, int time_reduction, int interp_stack_config_id,
-    int src_lag, int tgt_lag,
+    char const * coupling_timestep, int time_unit, int time_reduction,
+    int interp_stack_config_id, int src_lag, int tgt_lag,
     char const * weight_file, int mapping_on_source){
   check_default_instance_id("yac_cdef_couple");
   yac_cdef_couple_instance(default_instance_id,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
-    coupling_timestep, time_reduction,  interp_stack_config_id,
-    src_lag, tgt_lag,
-    weight_file, mapping_on_source);
+    coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
+    src_lag, tgt_lag, weight_file, mapping_on_source);
 }
 
 /* ---------------------------------------------------------------------- */

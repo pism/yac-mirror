@@ -673,7 +673,7 @@ SUBROUTINE def_default_fields ( comp_id,       &
                                 in_field_ids,  &
                                 out_field_id )
 
-  USE mo_yac_finterface, ONLY : yac_fdef_field
+  USE mo_yac_finterface, ONLY : yac_fdef_field, YAC_TIME_UNIT_SECOND
 
   INTEGER             :: comp_id
   INTEGER             :: cell_point_id
@@ -703,6 +703,7 @@ SUBROUTINE def_default_fields ( comp_id,       &
          1,                     &
          1,                     &
          "1",                   &
+         YAC_TIME_UNIT_SECOND,  &
          field_id )
 
     IF ( comp_name(6:6) == curr_field_name(6:6) ) THEN
@@ -750,7 +751,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fget_collection_size,   &
                                  yac_fread_config_xml,       &
                                  yac_fenddef,                &
-                                 YAC_MAX_CHARLEN
+                                 YAC_MAX_CHARLEN,            &
+                                 YAC_TIME_UNIT_SECOND
 
   USE mo_dummy_coupling3_real, ONLY : intra_comp_yac_info
   USE utest
@@ -795,22 +797,24 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   ! register field (from base component to regional one)
 
   point_ids(1) = base_point_id
-  CALL yac_fdef_field ( "base_to_regional", &
-                        comp_ids(1),        &
-                        point_ids,          &
-                        1,                  &
-                        1,                  &
-                        "1",                &
+  CALL yac_fdef_field ( "base_to_regional",   &
+                        comp_ids(1),          &
+                        point_ids,            &
+                        1,                    &
+                        1,                    &
+                        "1",                  &
+                        YAC_TIME_UNIT_SECOND, &
                         field_ids(1) )
 
   IF (regional_point_id /= -1) THEN
     point_ids(1) = regional_point_id
-    CALL yac_fdef_field( "base_to_regional",  &
-                         comp_ids(2),         &
-                         point_ids,           &
-                         1,                   &
-                         1,                   &
-                         "1",                 &
+    CALL yac_fdef_field( "base_to_regional",   &
+                         comp_ids(2),          &
+                         point_ids,            &
+                         1,                    &
+                         1,                    &
+                         "1",                  &
+                         YAC_TIME_UNIT_SECOND, &
                          field_ids(2) )
  ENDIF
 
@@ -852,14 +856,15 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                nbr_cells,          &
                                local_comp_indices ) RESULT ( yac_info )
 
-  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,  &
-                                 yac_finit_comm_instance, &
-                                 yac_fdef_field,          &
-                                 yac_fdef_comps_instance, &
-                                 yac_fsearch_instance,    &
+  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,       &
+                                 yac_finit_comm_instance,      &
+                                 yac_fdef_field,               &
+                                 yac_fdef_comps_instance,      &
+                                 yac_fsearch_instance,         &
                                  yac_fget_role_of_field_by_id, &
-                                 yac_fread_config_xml,    &
-                                 YAC_MAX_CHARLEN
+                                 yac_fread_config_xml,         &
+                                 YAC_MAX_CHARLEN,              &
+                                 YAC_TIME_UNIT_SECOND
 
   USE mo_dummy_coupling3_real, ONLY : comp_pair_yac_info
 
@@ -928,12 +933,13 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
     ! register field
     DO j = 1, 2
       WRITE ( field_name, '(A5,A1,A4)' ) 'comp_', comp_pair_names(j)(6:6), '_out'
-      CALL yac_fdef_field ( TRIM(field_name),    &
-                            comp_ids(k),         &
-                            point_ids(comp_idx), &
-                            1,                   &
-                            1,                   &
-                            "1",                 &
+      CALL yac_fdef_field ( TRIM(field_name),     &
+                            comp_ids(k),          &
+                            point_ids(comp_idx),  &
+                            1,                    &
+                            1,                    &
+                            "1",                  &
+                            YAC_TIME_UNIT_SECOND, &
                             field_ids(i,j) )
     END DO
 

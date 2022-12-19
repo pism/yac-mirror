@@ -378,7 +378,9 @@ int main (int argc, char *argv[]) {
   /* Field definition for the second component (ocean) */
 
   for ( int i = 0; i < num_fields; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, &point_id, 1, 1, "2", &field_ids[i] );
+    yac_cdef_field(
+      fieldName[i], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+      &field_ids[i] );
 
   toc=MPI_Wtime();
   time = toc-tic;

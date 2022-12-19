@@ -118,7 +118,6 @@ struct yac_couple_config_couple {
 
 struct yac_couple_config {
 
-  enum yac_time_unit_type timestep_unit;
   char const * start_datetime;
   char const * end_datetime;
 
@@ -142,7 +141,6 @@ struct yac_couple_config * yac_couple_config_new() {
   struct yac_couple_config * couple_config =
     xmalloc(1 * sizeof(*couple_config));
 
-  couple_config->timestep_unit = TIME_UNIT_UNDEFINED;
   couple_config->start_datetime = NULL;
   couple_config->end_datetime = NULL;
 
@@ -219,24 +217,6 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   }
   free(couple_config->couples);
   free(couple_config);
-}
-
-void yac_couple_config_set_timestep_unit(
-  struct yac_couple_config * couple_config,
-  enum yac_time_unit_type timestep_unit) {
-
-  YAC_ASSERT(
-    (timestep_unit == C_MILLISECOND) ||
-    (timestep_unit == C_SECOND) ||
-    (timestep_unit == C_MINUTE) ||
-    (timestep_unit == C_HOUR) ||
-    (timestep_unit == C_DAY) ||
-    (timestep_unit == C_MONTH) ||
-    (timestep_unit == C_YEAR) ||
-    (timestep_unit == C_ISO_FORMAT),
-    "ERROR(yac_couple_config_set_timestep_unit): invalid timestep_unit");
-
-  couple_config->timestep_unit = timestep_unit;
 }
 
 void yac_couple_config_add_grid(
@@ -763,12 +743,6 @@ int yac_couple_config_get_target_lag(
           target.lag;
 }
 
-enum yac_time_unit_type yac_couple_config_get_timestep_unit(
-  struct yac_couple_config * couple_config) {
-
-  return couple_config->timestep_unit;
-}
-
 char const * yac_couple_config_get_coupling_period(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx) {
@@ -1137,8 +1111,7 @@ static size_t  yac_couple_config_get_pack_size(
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
 
-  return (size_t)int_pack_size + // timestep_unit
-         yac_couple_config_get_string_pack_size(
+  return yac_couple_config_get_string_pack_size(
            couple_config->start_datetime, comm) +
          yac_couple_config_get_string_pack_size(
            couple_config->end_datetime, comm) +
@@ -1457,11 +1430,6 @@ void yac_couple_config_pack(
   int pack_size_int = (int)pack_size;
   int position = 0;
 
-  int timestep_unit = (int)(couple_config->timestep_unit);
-  yac_mpi_call(
-    MPI_Pack(
-      &timestep_unit, 1, MPI_INT, pack_buffer, pack_size_int, &position, comm),
-    comm);
   yac_couple_config_pack_string(
     couple_config->start_datetime, pack_buffer, pack_size_int, &position,
     comm);
@@ -1803,12 +1771,6 @@ struct yac_couple_config * yac_couple_config_unpack(
 
   int position = 0;
 
-  int timestep_unit;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, &position, &timestep_unit, 1, MPI_INT, comm),
-    comm);
-  couple_config->timestep_unit = (enum yac_time_unit_type)timestep_unit;
   couple_config->start_datetime =
     yac_couple_config_unpack_string(buffer, buffer_size, &position, comm);
   couple_config->end_datetime =
@@ -1986,25 +1948,17 @@ static void couple_config_sync_time(
   YAC_ASSERT(broadcaster != INT_MAX,
     "ERROR(couple_config_sync_time): "
     "start_datetime not defined on any process");
-  int bufsize;
-  // one int for timestep_unit
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &bufsize), comm);
-  bufsize += yac_couple_config_get_string_pack_size(couple_config->start_datetime, comm);
-  bufsize += yac_couple_config_get_string_pack_size(couple_config->end_datetime, comm);
+  int bufsize =
+    yac_couple_config_get_string_pack_size(
+      couple_config->start_datetime, comm) +
+    yac_couple_config_get_string_pack_size(
+      couple_config->end_datetime, comm);
   yac_mpi_call(
     MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm), comm);
   char * buffer = xmalloc(bufsize);
   if(rank == broadcaster){
 
-    YAC_ASSERT(
-      couple_config->timestep_unit != TIME_UNIT_UNDEFINED,
-      "ERROR(couple_config_sync_time): timestep_unit is not defined yet");
-
     int position = 0;
-    yac_mpi_call(
-      MPI_Pack(
-        (int*)&couple_config->timestep_unit, 1, MPI_INT, buffer,
-          bufsize, &position, comm), comm);
     yac_couple_config_pack_string(
       couple_config->start_datetime, buffer, bufsize, &position, comm);
     yac_couple_config_pack_string(
@@ -2014,15 +1968,6 @@ static void couple_config_sync_time(
     MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm), comm);
 
   int position = 0;
-  int timestep_unit;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, bufsize, &position, &timestep_unit, 1,
-        MPI_INT, comm), comm);
-  YAC_ASSERT(couple_config->timestep_unit == TIME_UNIT_UNDEFINED ||
-    timestep_unit == couple_config->timestep_unit,
-    "ERROR(couple_config_sync_time): inconsistent timestep_unit definition");
-  couple_config->timestep_unit = timestep_unit;
 
   const char * start_datetime =
     yac_couple_config_unpack_string(buffer, bufsize, &position, comm);

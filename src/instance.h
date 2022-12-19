@@ -125,14 +125,6 @@ void yac_instance_def_datetime(
   const char * end_datetime );
 
 /**
- * Definition of the timestep unit
- * @param[in] instance       yac instance
- * @param[in] timestep_unit  the timestep unit (@see yac_time_unit_type)
- */
-void yac_instance_def_timestep_unit(struct yac_instance * instance,
-  enum yac_time_unit_type timestep_unit);
-
-/**
  * query routine for the start datetime of the job
  * @param[in] instance yac instance
  * @return start datetime
@@ -182,7 +174,7 @@ void yac_instance_def_components(
  * @param[in] num_interp_fields number of entries in interp_fields
  * @param[in] collection_size   collection size of field
  * @param[in] timestep          timestep at which put/get is called
- *                              for this field
+ *                              for this field in ISO 8601 format
  * @return pointer to coupling field
  */
 struct coupling_field * yac_instance_add_field(

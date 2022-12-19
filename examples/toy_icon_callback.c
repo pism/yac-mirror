@@ -183,7 +183,8 @@ int main () {
   int point_ids[2] = {cell_point_id, corner_point_id};
   int num_points = 2;
   yac_cdef_field(
-    fieldName, comp_id, point_ids, num_points, 1, "2", &field_id);
+    fieldName, comp_id, point_ids, num_points, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_id);
 
   // register callback routine
   struct grid_info grid_info;

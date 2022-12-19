@@ -147,7 +147,9 @@ static void run_comp_a() {
 
   // define field
   int field_id;
-  yac_cdef_field("A_to_B", comp_id, &point_id, 1, 1, "1", &field_id);
+  yac_cdef_field(
+    "A_to_B", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
+    &field_id);
 
   // generate coupling
   int ierror;
@@ -257,7 +259,9 @@ static void run_comp_b() {
 
   // define field
   int field_id;
-  yac_cdef_field("A_to_B", comp_id, &point_id_B, 1, 1, "1", &field_id);
+  yac_cdef_field(
+    "A_to_B", comp_id, &point_id_B, 1, 1, "1", YAC_TIME_UNIT_SECOND,
+    &field_id);
 
   // generate coupling
   int ierror;
@@ -358,8 +362,12 @@ static void run_comp_b() {
 
     // define field
     int field_id_src, field_id_tgt;
-    yac_cdef_field("B_to_C", internal_comp_id, &point_id_B, 1, 1, "1", &field_id_src);
-    yac_cdef_field("B_to_C", internal_comp_id, &point_id_C, 1, 1, "1", &field_id_tgt);
+    yac_cdef_field(
+      "B_to_C", internal_comp_id, &point_id_B, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &field_id_src);
+    yac_cdef_field(
+      "B_to_C", internal_comp_id, &point_id_C, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &field_id_tgt);
 
     // generate internal coupling
     int ierror;

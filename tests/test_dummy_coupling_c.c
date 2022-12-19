@@ -236,7 +236,8 @@ static void dummy_atmosphere () {
     yac_cdef_field ( field[i].name,
                      comp_id,
                      cell_point_ids,
-                     1, field[i].collection_size, "600",
+                     1, field[i].collection_size,
+                     "600", YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
@@ -244,7 +245,8 @@ static void dummy_atmosphere () {
                           comp_id,
                           cell_point_ids,
                           cell_mask_ids,
-                          1, field[i].collection_size,"600",
+                          1, field[i].collection_size,
+                          "600", YAC_TIME_UNIT_SECOND,
                           &field_id[i] );
 
   yac_csearch ( &ierror );
@@ -528,7 +530,8 @@ static void dummy_ocean () {
     yac_cdef_field ( field[i].name,
                      comp_id,
                      cell_point_ids,
-                     1, field[i].collection_size, "3600",
+                     1, field[i].collection_size,
+                     "3600", YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
   for (unsigned i = no_of_fields/2; i < no_of_fields; ++i )
@@ -536,7 +539,8 @@ static void dummy_ocean () {
                           comp_id,
                           cell_point_ids,
                           cell_mask_ids,
-                          1, field[i].collection_size, "3600",
+                          1, field[i].collection_size,
+                          "3600", YAC_TIME_UNIT_SECOND,
                           &field_id[i] );
 
   yac_csearch ( &ierror );

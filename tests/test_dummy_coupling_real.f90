@@ -164,7 +164,8 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fget_collection_size,                    &
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
-       &                       yac_fget_field_id_from_name, YAC_LOCATION_CELL
+       &                       yac_fget_field_id_from_name,                 &
+       &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND
   USE utest
 
   IMPLICIT NONE
@@ -308,6 +309,7 @@ SUBROUTINE dummy_atmosphere ( )
           & 1,                      &
           & ref_collection_size(i), &
           & "600",                  &
+          & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
 
@@ -320,6 +322,7 @@ SUBROUTINE dummy_atmosphere ( )
           & 1,                      &
           & ref_collection_size(i), &
           & "600",                  &
+          & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
 
@@ -566,7 +569,8 @@ SUBROUTINE dummy_ocean ( )
        &                       yac_fdef_mask, yac_fsearch,                  &
        &                       yac_fdef_field, yac_fdef_field_mask,         &
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
-       &                       yac_fget_field_ids, YAC_LOCATION_CELL
+       &                       yac_fget_field_ids, YAC_LOCATION_CELL,       &
+       &                       YAC_TIME_UNIT_SECOND
 
   IMPLICIT NONE
 
@@ -708,6 +712,7 @@ SUBROUTINE dummy_ocean ( )
           & 1,                      &
           & ref_collection_size(i), &
           & "3600",                 &
+          & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
 
@@ -720,6 +725,7 @@ SUBROUTINE dummy_ocean ( )
           & 1,                      &
           & ref_collection_size(i), &
           & "3600",                 &
+          & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
 

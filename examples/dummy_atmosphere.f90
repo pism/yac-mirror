@@ -49,7 +49,8 @@ PROGRAM dummy_atmosphere
        &                       yac_fget_field_name_from_id,                  &
        &                       yac_fget_field_id_from_name,                  &
        &                       yac_abort_message, YAC_LOCATION_CELL,         &
-       &                       yac_fget_version, yac_fread_config_xml
+       &                       yac_fget_version, yac_fread_config_xml,       &
+       &                       YAC_TIME_UNIT_SECOND
 
 
   IMPLICIT NONE
@@ -231,26 +232,28 @@ PROGRAM dummy_atmosphere
   ! fields for coupling
 
   DO i = 1, no_of_fields-4
-     CALL yac_fdef_field (  &
-          & field_name(i),  &
-          & comp_id,        &
-          & cell_point_ids, &
-          & 1,              &
-          & 1,              &
-          & "1",            &
+     CALL yac_fdef_field (        &
+          & field_name(i),        &
+          & comp_id,              &
+          & cell_point_ids,       &
+          & 1,                    &
+          & 1,                    &
+          & "1",                  &
+          & YAC_TIME_UNIT_SECOND, &
           & field_id(i) )
   ENDDO
 
   ! fields for output server
 
   DO i = no_of_fields-3, no_of_fields
-     CALL yac_fdef_field (  &
-          & field_name(i),  &
-          & comp_id,        &
-          & cell_point_ids, &
-          & 1,              &
-          & 1,              &
-          & "1",            &
+     CALL yac_fdef_field (        &
+          & field_name(i),        &
+          & comp_id,              &
+          & cell_point_ids,       &
+          & 1,                    &
+          & 1,                    &
+          & "1",                  &
+          & YAC_TIME_UNIT_SECOND, &
           & field_id(i) )
   ENDDO
 

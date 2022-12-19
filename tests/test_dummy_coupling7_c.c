@@ -205,13 +205,17 @@ static void master_component() {
   // register fields
   int field_ids[4];
   yac_cdef_field(
-    "default_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[0]));
+    "default_field_b", comp_id, &cell_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(field_ids[0]));
   yac_cdef_field(
-    "default_field_c", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[1]));
+    "default_field_c", comp_id, &cell_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(field_ids[1]));
   yac_cdef_field(
-    "additional_field_a", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[2]));
+    "additional_field_a", comp_id, &cell_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(field_ids[2]));
   yac_cdef_field(
-    "additional_field_b", comp_id, &cell_point_id, 1, 1, "1", &(field_ids[3]));
+    "additional_field_b", comp_id, &cell_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(field_ids[3]));
 
   yac_cenddef();
 
@@ -240,6 +244,7 @@ static void master_component() {
       "cube_N20",              // target grid
       "default_field_b",       // field name
       "1",                     // coupling period: every second
+      YAC_TIME_UNIT_SECOND,    // coupling period: time unit
       YAC_REDUCTION_INSTANT,   // coupling period operation: none
       nnn_interp_stack_id,     // n-nearest-neighbour interpolation stack
       0,                       // source lag: 0
@@ -253,7 +258,8 @@ static void master_component() {
       "out_comp",               // target component
       "mpiom_GR30_lsm",         // target grid
       "default_field_c",        // field name
-      "10",                     // coupling period: every second
+      "10",                     // coupling period: every 10 seconds
+      YAC_TIME_UNIT_SECOND,     // coupling period: time unit
       YAC_REDUCTION_ACCUMULATE, // coupling period operation: accumulate source field
       conserv_interp_stack_id,  // 2nd order conservative interpolation stack
       0,                        // source lag: 0
@@ -267,7 +273,8 @@ static void master_component() {
       "out_comp",                 // target component
       "cube_N20",                 // target grid
       "additional_field_a",       // field name
-      "10",                       // coupling period: every second
+      "10",                       // coupling period: every 10 seconds
+      YAC_TIME_UNIT_SECOND,       // coupling period: time unit
       YAC_REDUCTION_TIME_AVERAGE, // coupling period operation: average source field
       nnn_interp_stack_id,        // n-nearest-neighbour interpolation stack
       0,                          // source lag: 0
@@ -282,6 +289,7 @@ static void master_component() {
       "mpiom_GR30_lsm",          // target grid
       "additional_field_b",      // field
       "1",                       // coupling period: every second
+      YAC_TIME_UNIT_SECOND,      // coupling period: time unit
       YAC_REDUCTION_INSTANT,     // coupling period operation: accumulate source field
       nnn_interp_stack_id,       // n-nearest-neighbour interpolation stack
       0,                         // source lag: 0
@@ -596,7 +604,8 @@ static void register_fields(
 
     // register field
     yac_cdef_field(
-      fields[i].name, comp_id, &cell_point_id, 1, 1, "1", &(fields[i].id));
+      fields[i].name, comp_id, &cell_point_id, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &(fields[i].id));
     fields[i].data = xmalloc(nbr_cells * sizeof(*(fields[i].data)));
     fields[i].size = nbr_cells;
   }

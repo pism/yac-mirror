@@ -642,31 +642,6 @@ subroutine yac_fdef_datetime_instance ( &
 
 end subroutine yac_fdef_datetime_instance
 
-subroutine yac_fdef_timestep_unit ( timestep_unit )
-
-  use mo_yac_finterface, dummy => yac_fdef_timestep_unit
-
-  implicit none
-
-  interface
-
-     subroutine yac_cdef_timestep_unit ( timestep_unit ) &
-    &      bind ( c, name='yac_cdef_timestep_unit' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int), value :: timestep_unit
-
-     end subroutine yac_cdef_timestep_unit
-
-  end interface
-
-  integer, intent(in) :: timestep_unit
-
-  call yac_cdef_timestep_unit ( timestep_unit )
-
-end subroutine yac_fdef_timestep_unit
-
 subroutine yac_fdef_calendar ( calendar )
 
   use mo_yac_finterface, dummy => yac_fdef_calendar
@@ -690,36 +665,6 @@ subroutine yac_fdef_calendar ( calendar )
   call yac_cdef_calendar ( calendar )
 
 end subroutine yac_fdef_calendar
-
-subroutine yac_fdef_timestep_unit_instance ( &
-  yac_instance_id, timestep_unit )
-
-  use mo_yac_finterface, dummy => yac_fdef_timestep_unit_instance
-
-  implicit none
-
-  interface
-
-     subroutine yac_cdef_timestep_unit_instance ( yac_instance_id, &
-                                                  timestep_unit)   &
-       bind ( c, name='yac_cdef_timestep_unit_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer (kind=c_int), value            :: yac_instance_id
-       integer (kind=c_int), value            :: timestep_unit
-
-     end subroutine yac_cdef_timestep_unit_instance
-
-  end interface
-
-  integer, intent(in)                    :: yac_instance_id !< [IN] YAC instance identifier
-  integer, intent(in)                    :: timestep_unit   !< [IN] timestep unit
-
-  call yac_cdef_timestep_unit_instance ( yac_instance_id, &
-                                    timestep_unit)
-end subroutine yac_fdef_timestep_unit_instance
-
 
 ! ------------------------ get_groupcomm -------------------------------
 
@@ -1972,6 +1917,7 @@ subroutine yac_fdef_field ( field_name,      &
                             num_pointsets,   &
                             collection_size, &
                             timestep,        &
+                            time_unit,       &
                             field_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -1987,6 +1933,7 @@ subroutine yac_fdef_field ( field_name,      &
                                  num_pointsets,   &
                                  collection_size, &
                                  timestep,        &
+                                 time_unit,       &
                                  field_id )       &
     &      bind ( c, name='yac_cdef_field' )
 
@@ -1998,6 +1945,7 @@ subroutine yac_fdef_field ( field_name,      &
        integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
        integer ( kind=c_int ), value :: collection_size      !< [IN] collection_size
        character ( kind=c_char ), dimension(*) :: timestep   !< [IN] timestep
+       integer ( kind=c_int ), value :: time_unit            !< [IN] unit of timestep
        integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
 
      end subroutine yac_cdef_field
@@ -2013,6 +1961,7 @@ subroutine yac_fdef_field ( field_name,      &
   integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
   integer, intent (in)          :: collection_size !< [IN] collection size
   character(len=*), intent (in) :: timestep        !< [IN] timestep
+  integer, intent (in)          :: time_unit       !< [IN] unit of timestep
   integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
   call yac_check_strlength ( field_name )
@@ -2025,19 +1974,21 @@ subroutine yac_fdef_field ( field_name,      &
                         num_pointsets,                   &
                         collection_size,                 &
                         TRIM(timestep) // c_null_char,   &
+                        time_unit,                       &
                         field_id )
 
 end subroutine yac_fdef_field
 
 ! ----------------------------- def_field_mask---------------------------
 
-subroutine yac_fdef_field_mask ( field_name,    &
-                                 component_id,  &
-                                 point_ids,     &
-                                 mask_ids,      &
-                                 num_pointsets, &
+subroutine yac_fdef_field_mask ( field_name,      &
+                                 component_id,    &
+                                 point_ids,       &
+                                 mask_ids,        &
+                                 num_pointsets,   &
                                  collection_size, &
                                  timestep,        &
+                                 time_unit,       &
                                  field_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -2047,14 +1998,15 @@ subroutine yac_fdef_field_mask ( field_name,    &
 
   interface
 
-     subroutine yac_cdef_field_mask ( field_name,    &
-                                      component_id,  &
-                                      point_ids,     &
-                                      mask_ids,      &
-                                      num_pointsets, &
+     subroutine yac_cdef_field_mask ( field_name,      &
+                                      component_id,    &
+                                      point_ids,       &
+                                      mask_ids,        &
+                                      num_pointsets,   &
                                       collection_size, &
                                       timestep,        &
-                                      field_id )     &
+                                      time_unit,       &
+                                      field_id )       &
     &      bind ( c, name='yac_cdef_field_mask' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
@@ -2066,6 +2018,7 @@ subroutine yac_fdef_field_mask ( field_name,    &
        integer ( kind=c_int ), value :: num_pointsets
        integer ( kind=c_int ), value :: collection_size
        character ( kind=c_char ), dimension(*) :: timestep
+       integer ( kind=c_int ), value :: time_unit
        integer ( kind=c_int )        :: field_id
 
      end subroutine yac_cdef_field_mask
@@ -2083,6 +2036,7 @@ subroutine yac_fdef_field_mask ( field_name,    &
   integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
   integer, intent (in)          :: collection_size !< [IN] collection size
   character(len=*), intent (in) :: timestep        !< [IN] timestep
+  integer, intent (in)          :: time_unit       !< [IN] unit of timestep
   integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
   call yac_check_strlength ( field_name )
@@ -2095,6 +2049,7 @@ subroutine yac_fdef_field_mask ( field_name,    &
                              num_pointsets,                   &
                              collection_size,                 &
                              TRIM(timestep) // c_null_char,   &
+                             time_unit,                       &
                              field_id )
 
 end subroutine yac_fdef_field_mask
@@ -3652,7 +3607,7 @@ end subroutine yac_fupdate
 
 subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   tgt_comp_name, tgt_grid_name, tgt_field_name, &
-  coupling_timestep, time_reduction, interp_stack_config_id, &
+  coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
   src_lag, tgt_lag, weight_file, mapping_side )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
@@ -3664,7 +3619,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
 
      subroutine yac_cdef_couple( src_comp_name, src_grid_name, src_field_name, &
        tgt_comp_name, tgt_grid_name, tgt_field_name, &
-       coupling_timestep, time_reduction, interp_stack_config_id, &
+       coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
        src_lag, tgt_lag, weight_file, mapping_side ) &
        bind ( c, name='yac_cdef_couple' )
 
@@ -3677,6 +3632,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        character ( kind=c_char ), dimension(*) :: tgt_grid_name
        character ( kind=c_char ), dimension(*) :: tgt_field_name
        character ( kind=c_char ), dimension(*) :: coupling_timestep
+       integer ( kind=c_int ), value           :: time_unit
        integer ( kind=c_int ), value           :: time_reduction
        integer ( kind=c_int ), value           :: interp_stack_config_id
        integer ( kind=c_int ), value           :: src_lag
@@ -3694,6 +3650,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   character ( len=* ), intent(in)           :: tgt_grid_name
   character ( len=* ), intent(in)           :: tgt_field_name
   character ( len=* ), intent(in)           :: coupling_timestep
+  integer, intent(in)                       :: time_unit
   integer, intent(in)                       :: time_reduction
   integer, intent(in)                       :: interp_stack_config_id
   integer, intent(in), optional             :: src_lag
@@ -3746,6 +3703,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                         TRIM(tgt_grid_name) // c_null_char, &
                         TRIM(tgt_field_name) // c_null_char, &
                         TRIM(coupling_timestep) // c_null_char, &
+                        time_unit, &
                         time_reduction, &
                         interp_stack_config_id, &
                         src_lag_cpy, &
@@ -3758,7 +3716,7 @@ end subroutine yac_fdef_couple
 subroutine yac_fdef_couple_instance( instance_id, &
      src_comp_name, src_grid_name, src_field_name, &
      tgt_comp_name, tgt_grid_name, tgt_field_name, &
-     coupling_timestep, time_reduction, interp_stack_config_id, &
+     coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
      src_lag, tgt_lag, weight_file, mapping_side )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
@@ -3771,8 +3729,9 @@ subroutine yac_fdef_couple_instance( instance_id, &
      subroutine yac_cdef_couple_instance( instance_id, &
           src_comp_name, src_grid_name, src_field_name, &
           tgt_comp_name, tgt_grid_name, tgt_field_name, &
-          coupling_timestep, time_reduction, interp_stack_config_id, &
-          src_lag, tgt_lag, weight_file, mapping_side ) &
+          coupling_timestep, time_unit, time_reduction, &
+          interp_stack_config_id,  src_lag, tgt_lag, &
+          weight_file, mapping_side ) &
           bind ( c, name='yac_cdef_couple_instance' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
@@ -3785,6 +3744,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
        character ( kind=c_char ), dimension(*) :: tgt_grid_name
        character ( kind=c_char ), dimension(*) :: tgt_field_name
        character ( kind=c_char ), dimension(*) :: coupling_timestep
+       integer ( kind=c_int ), value           :: time_unit
        integer ( kind=c_int ), value           :: time_reduction
        integer ( kind=c_int ), value           :: interp_stack_config_id
        integer ( kind=c_int ), value           :: src_lag
@@ -3792,7 +3752,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
        type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
      end subroutine yac_cdef_couple_instance
-     
+
   end interface
 
   integer, intent(in)                       :: instance_id
@@ -3803,6 +3763,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
   character ( len=* ), intent(in)           :: tgt_grid_name
   character ( len=* ), intent(in)           :: tgt_field_name
   character ( len=* ), intent(in)           :: coupling_timestep
+  integer, intent(in)                       :: time_unit
   integer, intent(in)                       :: time_reduction
   integer, intent(in)                       :: interp_stack_config_id
   integer, intent(in), optional             :: src_lag
@@ -3856,6 +3817,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
                                  TRIM(tgt_grid_name) // c_null_char, &
                                  TRIM(tgt_field_name) // c_null_char, &
                                  TRIM(coupling_timestep) // c_null_char, &
+                                 time_unit, &
                                  time_reduction, &
                                  interp_stack_config_id, &
                                  src_lag_cpy, &

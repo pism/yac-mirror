@@ -291,7 +291,8 @@ int main (int argc, char *argv[]) {
         field_name, 1024, "%s_%s_out",
         component_names[i], interpolation_names[j]);
       yac_cdef_field(
-        field_name, comp_id, &cell_point_id, 1, 1, "2", &field_ids[i][j]);
+        field_name, comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+        &field_ids[i][j]);
     }
   }
 

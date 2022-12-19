@@ -85,9 +85,8 @@ struct event * yac_event_new();
 /**
   * Fill in the information for an event
   * @param[in]  event              event
-  * @param[in]  model_time_step    model time step
-  * @param[in]  coupling_time_step coupling period
-  * @param[in]  time_unit          unit of coupling period and model time step
+  * @param[in]  model_time_step    model time step as ISO 8061 string
+  * @param[in]  coupling_time_step coupling period as ISO 8061 string
   * @param[in]  lag                time lag (in model time steps)
   * @param[in]  time_operation     online processing of coupling fields
   *                                /average/minimum/maximum/accumulate/instant
@@ -97,7 +96,6 @@ struct event * yac_event_new();
 void yac_event_add ( struct event * event,
                      char const *model_time_step,
                      char const *coupling_time_step,
-                     enum  yac_time_unit_type time_unit,
                      int lag,
                      enum yac_reduction_type time_operation,
                      const char * start_date,

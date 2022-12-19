@@ -196,11 +196,19 @@ int main (int argc, char *argv[]) {
 
   /* Field definition for the first component (toy-icon-ocean) */
 
-  yac_cdef_field ( fieldName[0], comp_id, &point_id, 1, 1, "2", &field_ids[0] );
-  yac_cdef_field ( fieldName[2], comp_id, &point_id, 1, 1, "2", &field_ids[2] );
+  yac_cdef_field(
+    fieldName[0], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_ids[0]);
+  yac_cdef_field(
+    fieldName[2], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_ids[2]);
 
-  yac_cdef_field ( fieldName[1], comp_id, &point_id, 1, 1, "2", &field_ids[1] );
-  yac_cdef_field ( fieldName[3], comp_id, &point_id, 1, 1, "2", &field_ids[3] );
+  yac_cdef_field(
+    fieldName[1], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_ids[1]);
+  yac_cdef_field(
+    fieldName[3], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+    &field_ids[3]);
 
   toc=MPI_Wtime();
   time = toc-tic;

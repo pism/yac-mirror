@@ -606,10 +606,12 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   // register field (from base component to regional one)
   int field_ids[2];
   yac_cdef_field(
-    "base_to_regional", comp_ids[0], &base_point_id, 1, 1, "1", &(field_ids[0]));
+    "base_to_regional", comp_ids[0], &base_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(field_ids[0]));
   if (regional_point_id != -1)
     yac_cdef_field(
-      "base_to_regional", comp_ids[1], &regional_point_id, 1, 1, "1", &(field_ids[1]));
+      "base_to_regional", comp_ids[1], &regional_point_id, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &(field_ids[1]));
 
   yac_cenddef_instance(yac_id);
 
@@ -703,7 +705,8 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
       char field_name[16];
       sprintf(field_name, "comp_%c_out", comp_pair_names[j][5]);
       yac_cdef_field(
-        field_name, comp_ids[k], &(point_ids[comp_idx]), 1, 1, "1", &(field_ids[i][j]));
+        field_name, comp_ids[k], &(point_ids[comp_idx]), 1, 1, "1",
+        YAC_TIME_UNIT_SECOND, &(field_ids[i][j]));
     }
     ++k;
   }
@@ -758,7 +761,9 @@ static void def_default_fields(
     char const * field_names[3] = {"comp_a_out", "comp_b_out", "comp_c_out"};
     int field_id;
     char const * curr_field_name = field_names[i];
-    yac_cdef_field(curr_field_name, comp_id, &cell_point_id, 1, 1, "1", &field_id);
+    yac_cdef_field(
+      curr_field_name, comp_id, &cell_point_id, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &field_id);
 
     if (comp_name[5] == curr_field_name[5])
       *out_field_id = field_id;

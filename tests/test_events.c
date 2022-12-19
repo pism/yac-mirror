@@ -46,6 +46,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "tests.h"
 #include "event.h"
 #include "utils.h"
@@ -69,9 +70,15 @@ int main (void) {
     char const * start_date = "1850-01-01T00:00:00";
     char const * stop_date =  "1850-01-01T00:01:00";
 
+    char const * model_time_step_iso =
+      strdup(yac_time_to_ISO(model_time_step, time_unit));
+    char const * coupling_time_step_iso =
+      strdup(yac_time_to_ISO(coupling_time_step, time_unit));
     yac_event_add(
-      event, model_time_step, coupling_time_step,
-      time_unit, lag, time_operation, start_date, stop_date);
+      event, model_time_step_iso, coupling_time_step_iso,
+      lag, time_operation, start_date, stop_date);
+    free((void*)coupling_time_step_iso);
+    free((void*)model_time_step_iso);
 
     enum {NUM_TIME_STEPS = 15};
 
@@ -105,9 +112,15 @@ int main (void) {
     char const * start_date = "1850-01-01T00:00:00";
     char const * stop_date =  "1850-01-01T00:01:00";
 
+    char const * model_time_step_iso =
+      strdup(yac_time_to_ISO(model_time_step, time_unit));
+    char const * coupling_time_step_iso =
+      strdup(yac_time_to_ISO(coupling_time_step, time_unit));
     yac_event_add(
-      event, model_time_step, coupling_time_step,
-      time_unit, lag, time_operation, start_date, stop_date);
+      event, model_time_step_iso, coupling_time_step_iso,
+      lag, time_operation, start_date, stop_date);
+    free((void*)coupling_time_step_iso);
+    free((void*)model_time_step_iso);
 
     enum {NUM_TIME_STEPS = 15};
 
@@ -130,8 +143,8 @@ int main (void) {
   {
     struct event * event = yac_event_new ();
 
-    char * model_time_step_iso = "PT30M";
-    char * coupling_time_step_iso = "PT60M";
+    char * model_time_step = "PT30M";
+    char * coupling_time_step = "PT60M";
 
     enum yac_time_unit_type time_unit = C_ISO_FORMAT;
     int lag = 0;
@@ -141,9 +154,15 @@ int main (void) {
     char const * start_date = "1850-01-01T00:00:00";
     char const * stop_date =  "1850-01-01T06:00:00";
 
+    char const * model_time_step_iso =
+      strdup(yac_time_to_ISO(model_time_step, time_unit));
+    char const * coupling_time_step_iso =
+      strdup(yac_time_to_ISO(coupling_time_step, time_unit));
     yac_event_add(
       event, model_time_step_iso, coupling_time_step_iso,
-      time_unit, lag, time_operation, start_date, stop_date);
+      lag, time_operation, start_date, stop_date);
+    free((void*)coupling_time_step_iso);
+    free((void*)model_time_step_iso);
 
     enum {NUM_TIME_STEPS = 16};
 

@@ -63,6 +63,9 @@ typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;
 typedef struct fy_node_pair * fy_node_pair_t;
 
+char const * yac_time_to_ISO(
+  char const * time, enum yac_time_unit_type time_unit);
+
 struct transient_couple_buffer {
   struct {
     char const * comp_name;
@@ -451,6 +454,29 @@ static char const * yaml_parse_string_value(
   return fy_node_get_scalar0(value_node);
 }
 
+static char const * yaml_parse_timestep_value(
+  fy_node_t value_node, char const * key_name, char const * yaml_filename,
+  enum yac_time_unit_type time_unit) {
+  char const * routine_name = "yaml_parse_timestep_value";
+
+  YAML_ASSERT(
+    time_unit != TIME_UNIT_UNDEFINED, "time unit is not yet defined");
+  YAML_ASSERT_F(
+    value_node && fy_node_is_scalar(value_node),
+    "unsupported node type for \"%s\" (the node is expected to be scalar)",
+    key_name);
+  char const * timestep =
+    yaml_parse_string_value(value_node, key_name, yaml_filename);
+  char const * timestep_iso =
+    yac_time_to_ISO(timestep, time_unit);
+
+  YAML_ASSERT_F(
+    timestep_iso, "valid to convert timestep \"%s\" to ISO 8601 format",
+    timestep);
+
+  return strdup(timestep_iso);
+}
+
 static enum yac_time_unit_type yaml_parse_timestep_unit_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_timestep_unit_value";
@@ -786,7 +812,8 @@ static void yaml_parse_interp_stack_value(
 
 static void yaml_parse_couple_map_pair(
   struct transient_couple_buffer * transient_buffer,
-  fy_node_pair_t couple_pair, const char * yaml_filename) {
+  fy_node_pair_t couple_pair, const char * yaml_filename,
+  enum yac_time_unit_type time_unit) {
 
   enum yaml_couple_key_types couple_key_type =
     (enum yaml_couple_key_types)
@@ -828,8 +855,8 @@ static void yaml_parse_couple_map_pair(
       break;
     case (COUPLING_PERIOD):
       transient_buffer->coupling_period =
-        yaml_parse_string_value(
-          value_node, couple_key_name, yaml_filename);
+        yaml_parse_timestep_value(
+          value_node, couple_key_name, yaml_filename, time_unit);
       break;
     case (TIME_REDUCTION):
       transient_buffer->time_reduction =
@@ -867,7 +894,7 @@ static void yaml_parse_couple_map_pair(
 
 static void yaml_parse_couple(
   struct yac_couple_config * couple_config, fy_node_t couple_node,
-  char const * yaml_filename) {
+  char const * yaml_filename, enum yac_time_unit_type time_unit) {
   char const * routine_name = "yaml_parse_couple";
 
   YAML_ASSERT(
@@ -896,7 +923,7 @@ static void yaml_parse_couple(
   fy_node_pair_t pair;
   while ((pair = fy_node_mapping_iterate(couple_node, &iter)))
     yaml_parse_couple_map_pair(
-      &transient_buffer, pair, yaml_filename);
+      &transient_buffer, pair, yaml_filename, time_unit);
 
   YAML_ASSERT(
     transient_buffer.src.comp_name, "missing source component name");
@@ -941,12 +968,14 @@ static void yaml_parse_couple(
     transient_buffer.mapping_on_source);
 
   // cleanup
+  free((void*)transient_buffer.coupling_period);
   yac_interp_stack_config_delete(transient_buffer.interp_stack);
 }
 
 static void yaml_parse_coupling(
   struct yac_couple_config * couple_config,
-  fy_node_t coupling_node, char const * yaml_filename) {
+  fy_node_t coupling_node, char const * yaml_filename,
+  enum yac_time_unit_type time_unit) {
   char const * routine_name = "yaml_parse_coupling";
 
   // check if the coupling node is empty -> nothing to be read
@@ -961,12 +990,12 @@ static void yaml_parse_coupling(
   void * iter = NULL;
   fy_node_t couple_node;
   while ((couple_node = fy_node_sequence_iterate(coupling_node, &iter)))
-    yaml_parse_couple(couple_config, couple_node, yaml_filename);
+    yaml_parse_couple(couple_config, couple_node, yaml_filename, time_unit);
 }
 
 static void yaml_parse_base_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t base_pair,
-  const char * yaml_filename) {
+  const char * yaml_filename, enum yac_time_unit_type * time_unit) {
   char const * routine_name = "yaml_parse_base_map_pair";
 
   fy_node_t key_node = fy_node_pair_key(base_pair);
@@ -1007,15 +1036,22 @@ static void yaml_parse_base_map_pair(
         yaml_parse_string_value(
           value_node, base_key_name, yaml_filename));
       break;
-    case (TIMESTEP_UNIT):
-      yac_couple_config_set_timestep_unit(
-        couple_config,
+    case (TIMESTEP_UNIT): {
+      enum yac_time_unit_type time_unit_ =
         yaml_parse_timestep_unit_value(
-          value_node, base_key_name, yaml_filename));
+          value_node, base_key_name, yaml_filename);
+      YAML_ASSERT(
+        (*time_unit == TIME_UNIT_UNDEFINED) || (*time_unit == time_unit_),
+        "inconsistent redefinition of time unit")
+      *time_unit = time_unit_;
       break;
+    }
     case (COUPLING):
+      YAML_ASSERT(
+        (*time_unit != TIME_UNIT_UNDEFINED),
+        "time unit has to be defined before the couplings")
       yaml_parse_coupling(
-        couple_config, value_node, yaml_filename);
+        couple_config, value_node, yaml_filename, *time_unit);
       break;
     default:
       // nothing to be done
@@ -1039,10 +1075,11 @@ static void yaml_parse_document(
     "unsupported root node type (root node is expected to be a mapping node)");
 
   // parse base root mappings
+  enum yac_time_unit_type time_unit = TIME_UNIT_UNDEFINED;
   void * iter = NULL;
   fy_node_pair_t pair;
   while ((pair = fy_node_mapping_iterate(root_node, &iter)))
-    yaml_parse_base_map_pair(couple_config, pair, yaml_filename);
+    yaml_parse_base_map_pair(couple_config, pair, yaml_filename, &time_unit);
 }
 
 void yac_yaml_read_coupling(

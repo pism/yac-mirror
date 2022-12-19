@@ -174,12 +174,20 @@ CONTAINS
     ! register grid
     IF (is_icon) THEN
       receives_data = cube_to_icon
-      CALL yac_fdef_field('icon_to_cube', comp_id, (/point_id/), 1, 1, "1", field_out_id)
-      CALL yac_fdef_field('cube_to_icon', comp_id, (/point_id/), 1, 1, "1", field_in_id)
+      CALL yac_fdef_field( &
+        'icon_to_cube', comp_id, (/point_id/), 1, 1, "1", &
+        YAC_TIME_UNIT_SECOND, field_out_id)
+      CALL yac_fdef_field( &
+        'cube_to_icon', comp_id, (/point_id/), 1, 1, "1", &
+        YAC_TIME_UNIT_SECOND, field_in_id)
     ELSE
       receives_data = icon_to_cube
-      CALL yac_fdef_field('cube_to_icon', comp_id, (/point_id/), 1, 1, "1", field_out_id)
-      CALL yac_fdef_field('icon_to_cube', comp_id, (/point_id/), 1, 1, "1", field_in_id)
+      CALL yac_fdef_field( &
+        'cube_to_icon', comp_id, (/point_id/), 1, 1, "1", &
+        YAC_TIME_UNIT_SECOND, field_out_id)
+      CALL yac_fdef_field( &
+        'icon_to_cube', comp_id, (/point_id/), 1, 1, "1", &
+        YAC_TIME_UNIT_SECOND, field_in_id)
     END IF
 
     CALL yac_fsearch(ierror)
