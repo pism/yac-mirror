@@ -50,24 +50,13 @@ Query routines
 
 - \ref yac_fget_field_ids "yac_fget_field_ids (*)"
 - \ref yac_fget_nbr_fields "yac_fget_nbr_fields (*)"
-- \ref yac_fget_field_id_from_name "yac_fget_field_id_from_name (*)"
 - \ref yac_fget_field_name_from_id
 
-- \ref yac_fget_role_of_field "yac_fget_role_of_field (*)"
-- \ref yac_fget_model_timestep "yac_fget_model_timestep (*)"
-- \ref yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
+- \ref yac_fget_role_from_field_id "yac_fget_role_from_field_id (*)"
+- \ref yac_fget_timestep_from_model_id "yac_fget_timestep_from_model_id (*)"
 - \ref yac_fget_collection_size "yac_fget_collection_size (*)"
 - \ref yac_fget_start_datetime "yac_fget_start_datetime (*)"
 - \ref yac_fget_end_datetime "yac_fget_end_datetime (*)"
-
-- \ref yac_fget_transients_count
-- \ref yac_fget_transient_ids
-- \ref yac_fis_transient_source
-- \ref yac_fis_transient_target
-- \ref yac_fget_transient_collection_size
-- \ref yac_fget_transient_source_grid_name
-- \ref yac_fget_transient_target_grid_name
-- \ref yac_fget_transient_name
 
 Auxillary routines
 

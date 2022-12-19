@@ -1139,6 +1139,7 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids );
 /** query routine to get the list of field IDs for defined fields of the
  *  default YAC instance
 
+     @param[in] yac_instance_id id of the YAC instance
      @param[in] nbr_fields number of fields defined on the calling process
      @param[in] field_ids  list of delivered field IDs
 */
@@ -1182,6 +1183,7 @@ int yac_csetup_get_nbr_grids_instance ( int yac_instance_id );
     and grids of the default YAC instance
 
      @param[in] comp_name     name of the component
+     @param[in] grid_name     name of the grid
      @return                  number of fields defined on the calling process
 
 */
@@ -1192,6 +1194,7 @@ int yac_csetup_get_nbr_fields ( const char* comp_name, const char* grid_name );
 
     @param[in] yac_instance_id   id of the YAC instance
     @param[in] comp_name         name of the component
+    @param[in] grid_name         name of the grid
     @return                      number of fields defined on the calling process
 
 */
@@ -1252,8 +1255,8 @@ void yac_csetup_get_field_names ( const char* comp_name, const char* grid_name,
 /** query routine to get the list of field names on the given component and grid
 
      @param[in]  yac_instance_id id of the YAC instance
-     @param[in]  grid_name       grid name
      @param[in]  comp_name       component name
+     @param[in]  grid_name       grid name
      @param[in]  nbr_fields      number of fields
      @param[out] grid_names      list of grid names
 
@@ -1297,7 +1300,7 @@ void yac_cget_field_name_from_field_id ( int field_id, char* field_name );
 /** query routine to get the timestep of a field for a given ID
 
      @param[in] field_id   ID as provided by yac_cdef_field
-     @return timestep      timestep that has been given to yac_cdef_field
+     @param[out] timestep  timestep that has been given to yac_cdef_field
                            iso8601 string.
                            (array of length YAC_MAX_CHARLEN)
 

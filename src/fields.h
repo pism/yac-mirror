@@ -80,6 +80,8 @@ struct interpolation;
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
+  * @param[in] collection_size
+  * @param[in] timestep
  */
 struct coupling_field *
 yac_coupling_field_new(char const * field_name, struct component * component,
