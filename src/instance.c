@@ -468,16 +468,18 @@ static void get_transient_configuration(
       int src_comp_idx =
         compare_comp_grid_config(&src_config, &tgt_config) > 0;
 
-      const char * transient_name =
-        yac_couple_config_get_transient_name(
-          couple_config, couple_idx, transient_couple_idx);
+      const char * src_transient_name;
+      const char * tgt_transient_name;
+      yac_couple_config_get_transient_names(
+        couple_config, couple_idx, transient_couple_idx,
+          &src_transient_name, &tgt_transient_name);
       struct coupling_field * src_field =
         get_coupling_field(
-          src_config.comp_name, transient_name, src_config.grid_name,
+          src_config.comp_name, src_transient_name, src_config.grid_name,
           num_fields, coupling_fields);
       struct coupling_field * tgt_field =
         get_coupling_field(
-          tgt_config.comp_name, transient_name, tgt_config.grid_name,
+          tgt_config.comp_name, tgt_transient_name, tgt_config.grid_name,
           num_fields, coupling_fields);
 
       size_t collection_size =

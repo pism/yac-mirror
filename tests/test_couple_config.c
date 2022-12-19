@@ -301,11 +301,16 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           ref_transient_collection_size[couple_idx][transient_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_transient_collection_size\n");
 
-      char const * transient_name =
-        yac_couple_config_get_transient_name(
-          couple_config, couple_idx, transient_couple_idx);
+      char const * src_transient_name;
+      char const * tgt_transient_name;
+      yac_couple_config_get_transient_names(
+        couple_config, couple_idx, transient_couple_idx,
+          &src_transient_name, &tgt_transient_name);
       if (strcmp(
-            transient_name, ref_transient_name[couple_idx][transient_couple_idx]))
+            src_transient_name, ref_transient_name[couple_idx][transient_couple_idx]))
+        PUT_ERR("ERROR in yac_couple_config_get_transient_name\n");
+      if (strcmp(
+          tgt_transient_name, ref_transient_name[couple_idx][transient_couple_idx]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_name\n");
 
       if (yac_couple_config_mapping_on_source(

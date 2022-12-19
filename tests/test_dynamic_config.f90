@@ -119,12 +119,13 @@ CONTAINS
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
          & cell_lon, cell_lat, points_id)
+
     CALL yac_fdef_field( &
-      "1", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_1)
+      "A", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_1)
     CALL yac_fdef_field( &
-      "2", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_2)
+      "B", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_2)
     CALL yac_fdef_field( &
-      "3", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
+      "C", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
 
     CALL yac_fsearch(ierror)
 
@@ -168,17 +169,17 @@ CONTAINS
     CALL yac_fadd_interp_stack_config_average(nn_interp, 1, 1)
 
     CALL yac_fdef_couple(yac_id, &
-         "comp1", "grid1", "1", &
+         "comp1", "grid1", "A", &
          "comp2", "grid2", "1", &
          "1", YAC_TIME_UNIT_SECOND, &
          ACCUMULATE, nn_interp)
     CALL yac_fdef_couple(yac_id, &
-         "comp1", "grid1", "2", &
+         "comp1", "grid1", "B", &
          "comp2", "grid2", "2", &
          "1", YAC_TIME_UNIT_SECOND, &
          ACCUMULATE, nn_interp)
     CALL yac_fdef_couple(yac_id, &
-         "comp1", "grid1", "3", &
+         "comp1", "grid1", "C", &
          "comp2", "grid2", "3", &
          "1", YAC_TIME_UNIT_SECOND, &
          ACCUMULATE, nn_interp)

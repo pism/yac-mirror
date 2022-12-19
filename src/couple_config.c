@@ -676,25 +676,37 @@ void yac_couple_config_get_transient_couple_component_names(
         transient_couples[transient_couple_idx].target.component_idx].name;
 }
 
-char const * yac_couple_config_get_transient_name(
+void yac_couple_config_get_transient_names(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx) {
+    size_t couple_idx, size_t transient_couple_idx,
+    char const ** src_transient_name, const char ** tgt_transient_name) {
 
   check_transient_couple_idx(
     couple_config, couple_idx, transient_couple_idx,
-    "yac_couple_config_get_transient_name", __LINE__);
+    "yac_couple_config_get_transient_names", __LINE__);
 
-  size_t component_idx =
+  size_t src_component_idx =
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].source.component_idx;
-  size_t component_transient_idx =
+  size_t tgt_component_idx =
+    couple_config->couples[couple_idx].
+      transient_couples[transient_couple_idx].target.component_idx;
+  size_t src_component_transient_idx =
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].source.component_transient_idx;
+  size_t tgt_component_transient_idx =
+    couple_config->couples[couple_idx].
+      transient_couples[transient_couple_idx].target.component_transient_idx;
 
-  return
+  *src_transient_name =
     couple_config->transients[
-      couple_config->components[component_idx].
-        component_transients[component_transient_idx].
+      couple_config->components[src_component_idx].
+        component_transients[src_component_transient_idx].
+          transient_idx].name;
+  *tgt_transient_name =
+    couple_config->transients[
+      couple_config->components[tgt_component_idx].
+        component_transients[tgt_component_transient_idx].
           transient_idx].name;
 }
 

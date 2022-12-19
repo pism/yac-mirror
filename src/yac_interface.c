@@ -2562,10 +2562,13 @@ char const * yac_get_transient_name(int transient_id) {
     (struct couple_config_transient *)
       yac_unique_id_to_pointer(transient_id, "transient_id");
 
-  return
-    yac_couple_config_get_transient_name(
-      transient->couple_config, transient->couple_idx,
-      transient->transient_couple_idx);
+  const char * src_transient_name;
+  const char * tgt_transient_name;
+  yac_couple_config_get_transient_names(
+    transient->couple_config, transient->couple_idx,
+      transient->transient_couple_idx,
+      &src_transient_name, &tgt_transient_name);
+  return src_transient_name;
 }
 
 void yac_get_interp_stack_config(int * interp_stack_config_id) {
