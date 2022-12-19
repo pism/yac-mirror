@@ -96,36 +96,38 @@ Query routines
 - \ref yac_cget_nbr_fields_instance
 - \ref yac_cget_field_ids
 - \ref yac_cget_field_ids_instance
-- \ref yac_cget_field_id_from_name
-- \ref yac_cget_field_id_from_name_instance
-- \ref yac_cget_field_name_from_id
-- \ref yac_cget_role_of_field_by_id
-- \ref yac_cget_role_of_field_by_name
-- \ref yac_cget_role_of_field_by_name_instance
-- \ref yac_cget_coupling_timestep_id
-- \ref yac_cget_coupling_timestep_name
-- \ref yac_cget_coupling_timestep_name_instance
-- \ref yac_cget_collection_size_id
-- \ref yac_cget_collection_size_name
-- \ref yac_cget_collection_size_name_instance
-- \ref yac_cget_model_timestep_id
-- \ref yac_cget_model_timestep_name
-- \ref yac_cget_model_timestep_name_instance
+- \ref yac_cget_component_name_from_field_id
+- \ref yac_cget_grid_name_from_field_id
+- \ref yac_cget_field_name_from_field_id
+- \ref yac_cget_timestep_from_field_id
+- \ref yac_cget_collection_size_from_field_id
+- \ref yac_cget_role_from_field_id
+
+- \ref yac_csetup_get_nbr_comps
+- \ref yac_csetup_get_nbr_comps_instance
+- \ref yac_csetup_get_nbr_grids
+- \ref yac_csetup_get_nbr_grids_instance
+- \ref yac_csetup_get_nbr_fields
+- \ref yac_csetup_get_nbr_fields_instance
+- \ref yac_csetup_get_comp_names
+- \ref yac_csetup_get_comp_names_instance
+- \ref yac_csetup_get_grid_names
+- \ref yac_csetup_get_grid_names_instance
+- \ref yac_csetup_get_field_names
+- \ref yac_csetup_get_field_names_instance
+- \ref yac_csetup_get_field_timestep
+- \ref yac_csetup_get_field_timestep_instance
+- \ref yac_csetup_get_field_collection_size
+- \ref yac_csetup_get_field_collection_size_instance
+- \ref yac_csetup_get_field_role
+- \ref yac_csetup_get_field_role_instance
+
 - \ref yac_cget_start_datetime
 - \ref yac_cget_start_datetime_instance
 - \ref yac_cget_end_datetime
 - \ref yac_cget_end_datetime_instance
 - \ref yac_get_grid_size
 - \ref yac_get_points_size
-
-- \ref yac_get_transients_count
-- \ref yac_get_transient_ids
-- \ref yac_is_transient_source
-- \ref yac_is_transient_target
-- \ref yac_get_transient_collection_size
-- \ref yac_get_transient_source_grid_name
-- \ref yac_get_transient_target_grid_name
-- \ref yac_get_transient_name
 
 Auxillary routines
 
