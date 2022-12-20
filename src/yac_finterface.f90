@@ -3286,7 +3286,7 @@ subroutine yac_fget_nbr_field_ids ( nbr_field_ids )
 
    interface
 
-     subroutine yac_cget_nbr_field_ids ( nbr_fields ) &
+     subroutine yac_cget_nbr_field_ids ( nbr_field_ids ) &
            bind ( c, name='yac_cget_nbr_field_ids' )
 
        use, intrinsic :: iso_c_binding, only : c_int
