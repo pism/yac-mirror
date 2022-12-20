@@ -172,11 +172,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark this call is collective for all processes in MPI_COMM_WORLD
      @remark In case a process in MPI_COMM_WORLD does not wish to initialise
              YAC, it can call \ref yac_cinit_dummy instead.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
 */
     void yac_cinit ();
 
@@ -191,11 +186,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark YAC will generate a communicator for all processes in comm that
              provid the same non-NULL group name. This communicator can be
              retrieved by \ref yac_cget_groupcomm.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_group ( const char * group_name );
 
@@ -206,11 +196,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark this call is collective for all processes in MPI_COMM_WORLD
      @remark In case a process in MPI_COMM_WORLD does not wish to initialise
              YAC, it can call \ref yac_cinit_dummy instead.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_instance ( int * yac_instance_id );
 
@@ -226,11 +211,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark YAC will generate a communicator for all processes in comm that
              provid the same non-NULL group name. This communicator can be
              retrieved by \ref yac_cget_groupcomm_instance.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_group_instance ( const char * group_name,
                                     int * yac_instance_id );
@@ -245,11 +225,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark this call is collective for all processes in comm
      @remark In case a process in comm does not wish to initialise
              YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in MPI_COMM_WORLD will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_comm ( MPI_Comm comm );
 
@@ -268,11 +243,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark YAC will generate a communicator for all processes in comm that
              provid the same non-NULL group name. This communicator can be
              retrieved by \ref yac_cget_groupcomm.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_comm_group ( MPI_Comm comm,
                                 const char * group_name );
@@ -287,11 +257,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              to initialise YAXT himself.
      @remark In case a process in comm does not wish to initialise
              YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_comm_instance ( MPI_Comm comm, int * yac_instance_id );
 
@@ -310,11 +275,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark YAC will generate a communicator for all processes in comm that
              provid the same non-NULL group name. This communicator can be
              retrieved by \ref yac_cget_groupcomm_instance.
-     @remark At least one process has to provide valid arguments for
-             xml_filename and schema_filename. All other ranks can provide
-             NULL instead. If multiple ranks provide valid file names, the one
-             with the lowest rank in comm will read and distribute
-             the coupling configuration.
 */
     void yac_cinit_comm_group_instance (MPI_Comm comm,
       const char * group_name, int * yac_instance_id);
