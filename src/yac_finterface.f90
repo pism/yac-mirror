@@ -346,6 +346,8 @@ subroutine yac_finit_group_instance ( group_name,      &
 
 end subroutine yac_finit_group_instance
 
+! -------------------------- reading config file ---------------------------
+
 subroutine yac_fread_config_xml ( xml_filename, schema_filename)
   use mo_yac_finterface, dummy => yac_fread_config_xml
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -403,6 +405,52 @@ subroutine yac_fread_config_xml_instance ( yac_instance_id, xml_filename, schema
 
 end subroutine yac_fread_config_xml_instance
 
+subroutine yac_fread_config_yaml (yaml_filename)
+  use mo_yac_finterface, dummy => yac_fread_config_yaml
+  use, intrinsic :: iso_c_binding, only : c_null_char
+
+  implicit none
+
+  interface
+     subroutine yac_cread_config_yaml(yaml_filename) &
+          bind ( c, name='yac_cread_config_yaml' )
+       use, intrinsic :: iso_c_binding, only : c_char
+       character (kind=c_char), dimension(*) :: yaml_filename
+     end subroutine yac_cread_config_yaml
+  end interface
+
+  character(len=*), intent(in) :: yaml_filename
+
+  call yac_check_strlength( yaml_filename )
+
+  call yac_cread_config_yaml(TRIM(yaml_filename) // c_null_char)
+
+end subroutine yac_fread_config_yaml
+
+subroutine yac_fread_config_yaml_instance(yac_instance_id, yaml_filename)
+  use mo_yac_finterface, dummy => yac_fread_config_yaml_instance
+  use, intrinsic :: iso_c_binding, only : c_null_char
+
+  implicit none
+
+  interface
+     subroutine yac_cread_config_yaml_instance(yac_instance_id, yaml_filename) &
+          bind ( c, name='yac_cread_config_yaml_instance' )
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+       integer (kind=c_int), value           :: yac_instance_id
+       character (kind=c_char), dimension(*) :: yaml_filename
+     end subroutine yac_cread_config_yaml_instance
+  end interface
+
+  integer, intent(in)          :: yac_instance_id
+  character(len=*), intent(in) :: yaml_filename
+
+  call yac_check_strlength( yaml_filename )
+
+  call yac_cread_config_yaml_instance(yac_instance_id, &
+       & TRIM(yaml_filename) // c_null_char)
+
+end subroutine yac_fread_config_yaml_instance
 
 ! -------------------------- cleanup -----------------------------------
 

@@ -65,6 +65,7 @@
 #include "fields.h"
 #include "couple_config.h"
 #include "config_xml.h"
+#include "config_yaml.h"
 
 int const YAC_LOCATION_CELL   = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
@@ -517,15 +518,31 @@ void yac_cinit_dummy() {
 
 void yac_cread_config_xml_instance( int yac_instance_id,
   const char * xml_filename, const char * schema_filename){
-  struct yac_instance * instance
-    = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  struct yac_couple_config * cc = yac_couple_config_xml_new(xml_filename, schema_filename);
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * cc =
+    yac_couple_config_xml_new(xml_filename, schema_filename);
   yac_instance_set_couple_config(instance, cc);
 }
 
 void yac_cread_config_xml( const char * xml_filename, const char * schema_filename){
   check_default_instance_id("read_config_xml");
   yac_cread_config_xml_instance(default_instance_id, xml_filename, schema_filename);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cread_config_yaml_instance( int yac_instance_id,
+  const char * yaml_filename){
+  struct yac_instance * instance
+    = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  yac_yaml_read_coupling(
+    yac_instance_get_couple_config(instance), yaml_filename);
+}
+
+void yac_cread_config_yaml( const char * yaml_filename){
+  check_default_instance_id("read_config_yaml");
+  yac_cread_config_yaml_instance(default_instance_id, yaml_filename);
 }
 
 /* ---------------------------------------------------------------------- */
