@@ -93,7 +93,8 @@ test_SCRIPTS_ =                                        \
         test_restart2.sh                               \
         test_version.sh                                \
         test_weights2vtk.sh                            \
-        test_dynamic_config.sh
+        test_dynamic_config.sh                         \
+        test_query_routines.sh
 
 xfail_test_SCRIPTS_ =                                  \
         test_mpi_error.sh
@@ -146,7 +147,8 @@ check_PROGRAMS +=                        \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
         test_restart2.x                  \
-        test_dynamic_config.x
+        test_dynamic_config.x            \
+        test_query_routines.x
 
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
@@ -247,6 +249,7 @@ test_redirstdout.log: test_read_icon_parallel.log
 test_restart.log: test_redirstdout.log
 test_restart2.log: test_restart.log
 test_dynamic_config.log:test_restart2.log
+test_query_routines.log:test_dynamic_config.log
 endif
 
 AM_CPPFLAGS = -DVERBOSE
@@ -548,6 +551,9 @@ test_abort_x_SOURCES = test_abort.f90
 
 test_dynamic_config_x_LDADD = $(FCLDADD)
 test_dynamic_config_x_SOURCES = test_dynamic_config.f90 utest.f90 test_macros.inc
+
+test_query_routines_x_LDADD = $(FCLDADD)
+test_query_routines_x_SOURCES = test_query_routines.f90  utest.f90 test_macros.inc
 
 AUTOMAKE_OPTIONS = color-tests
 

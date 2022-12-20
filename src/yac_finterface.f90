@@ -3330,8 +3330,366 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
  end subroutine yac_fget_nbr_field_ids_instance
 
+ function yac_fget_nbr_comps ( ) result(nbr_comps)
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_comps
+
+   implicit none
+
+   interface
+      function yac_cget_nbr_comps() result( nbr_comps ) &
+           bind(c, name='yac_cget_nbr_comps')
+        use, intrinsic :: iso_c_binding, only: c_int
+        integer(kind=c_int) :: nbr_comps
+
+      end function yac_cget_nbr_comps
+   end interface
+
+   integer :: nbr_comps
+
+   nbr_comps = yac_cget_nbr_comps()
+ end function yac_fget_nbr_comps
+
+ function yac_fget_nbr_comps_instance ( yac_instance_id ) result(nbr_comps)
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_comps_instance
+
+   implicit none
+
+   interface
+      function yac_cget_nbr_comps_instance( yac_instance_id ) result( nbr_comps ) &
+           bind(c, name='yac_cget_nbr_comps_instance')
+        use, intrinsic :: iso_c_binding, only: c_int
+        integer(kind=c_int), value, intent(in) :: yac_instance_id
+        integer(kind=c_int) :: nbr_comps
+
+      end function yac_cget_nbr_comps_instance
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   integer :: nbr_comps
+
+   nbr_comps = yac_cget_nbr_comps_instance( yac_instance_id )
+ end function yac_fget_nbr_comps_instance
+
+ subroutine yac_fget_comp_names ( nbr_comps, comp_names )
+
+   use mo_yac_finterface, dummy => yac_fget_comp_names
+
+   use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_f_pointer, c_char, c_null_char
+   implicit none
+
+   interface
+      subroutine yac_cget_comp_names( nbr_comps, comp_names ) &
+           bind(c, name='yac_cget_comp_names')
+        use, intrinsic :: iso_c_binding, ONLY: c_int, c_ptr
+        integer(kind=c_int), intent(in), value :: nbr_comps
+        TYPE(c_ptr), intent(out) :: comp_names(nbr_comps)
+      end subroutine yac_cget_comp_names
+   end interface
+
+   integer, intent(in) :: nbr_comps
+   character(len=*), intent(out) :: comp_names(nbr_comps)
+   INTEGER :: i,j
+   TYPE(c_ptr) :: comp_ptr(nbr_comps)
+   character (len=1, kind=c_char), dimension (:), pointer :: chars => null ()
+
+   CALL yac_cget_comp_names(nbr_comps, comp_ptr)
+   DO i=1,nbr_comps
+      CALL c_f_pointer(comp_ptr(i), chars, [ YAC_MAX_CHARLEN ])
+      comp_names(i) = ""
+      DO j=1,YAC_MAX_CHARLEN
+         if (chars(j) == c_null_char) exit
+         comp_names(i)(j:j) = chars(j)
+      END DO
+   END DO
+ end subroutine yac_fget_comp_names
+
+ subroutine yac_fget_comp_names_instance ( yac_instance_id, nbr_comps, comp_names )
+
+   use mo_yac_finterface, dummy => yac_fget_comp_names_instance
+
+   use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_f_pointer, c_char, c_null_char
+   implicit none
+
+   interface
+      subroutine yac_cget_comp_names_instance( yac_instance_id, nbr_comps, comp_names ) &
+           bind(c, name='yac_cget_comp_names_instance')
+        use, intrinsic :: iso_c_binding, ONLY: c_int, c_ptr
+        integer(kind=c_int), intent(in), value :: yac_instance_id
+        integer(kind=c_int), intent(in), value :: nbr_comps
+        TYPE(c_ptr), intent(out) :: comp_names(nbr_comps)
+      end subroutine yac_cget_comp_names_instance
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   integer, intent(in) :: nbr_comps
+   character(len=*), intent(out) :: comp_names(nbr_comps)
+   INTEGER :: i,j
+   TYPE(c_ptr) :: comp_ptr(nbr_comps)
+   character (len=1, kind=c_char), dimension (:), pointer :: chars => null ()
+
+   CALL yac_cget_comp_names_instance(yac_instance_id, nbr_comps, comp_ptr)
+   DO i=1,nbr_comps
+      CALL c_f_pointer(comp_ptr(i), chars, [ YAC_MAX_CHARLEN ])
+      comp_names(i) = ""
+      DO j=1,YAC_MAX_CHARLEN
+         if (chars(j) == c_null_char) exit
+         comp_names(i)(j:j) = chars(j)
+      END DO
+   END DO
+ end subroutine yac_fget_comp_names_instance
+
 ! ---------------------------------------------------------------------
 
+function yac_fget_nbr_grids ( ) result(nbr_grids)
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_grids
+
+   implicit none
+
+   interface
+      function yac_cget_nbr_grids() result( nbr_grids ) &
+           bind(c, name='yac_cget_nbr_grids')
+        use, intrinsic :: iso_c_binding, only: c_int
+        integer(kind=c_int) :: nbr_grids
+
+      end function yac_cget_nbr_grids
+   end interface
+
+   integer :: nbr_grids
+
+   nbr_grids = yac_cget_nbr_grids()
+ end function yac_fget_nbr_grids
+
+ function yac_fget_nbr_grids_instance ( yac_instance_id ) result(nbr_grids)
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_grids_instance
+
+   implicit none
+
+   interface
+      function yac_cget_nbr_grids_instance( yac_instance_id ) result( nbr_grids ) &
+           bind(c, name='yac_cget_nbr_grids_instance')
+        use, intrinsic :: iso_c_binding, only: c_int
+        integer(kind=c_int), value, intent(in) :: yac_instance_id
+        integer(kind=c_int) :: nbr_grids
+
+      end function yac_cget_nbr_grids_instance
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   integer :: nbr_grids
+
+   nbr_grids = yac_cget_nbr_grids_instance( yac_instance_id )
+ end function yac_fget_nbr_grids_instance
+
+ subroutine yac_fget_grid_names ( nbr_grids, grid_names )
+
+   use mo_yac_finterface, dummy => yac_fget_grid_names
+
+   use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_f_pointer, c_char, c_null_char
+   implicit none
+
+   interface
+      subroutine yac_cget_grid_names( nbr_grids, grid_names ) &
+           bind(c, name='yac_cget_grid_names')
+        use, intrinsic :: iso_c_binding, ONLY: c_int, c_ptr
+        integer(kind=c_int), intent(in), value :: nbr_grids
+        TYPE(c_ptr), intent(out) :: grid_names(nbr_grids)
+      end subroutine yac_cget_grid_names
+   end interface
+
+   integer, intent(in) :: nbr_grids
+   character(len=*), intent(out) :: grid_names(nbr_grids)
+   INTEGER :: i,j
+   TYPE(c_ptr) :: grid_ptr(nbr_grids)
+   character (len=1, kind=c_char), dimension (:), pointer :: chars => null ()
+
+   CALL yac_cget_grid_names(nbr_grids, grid_ptr)
+   DO i=1,nbr_grids
+      CALL c_f_pointer(grid_ptr(i), chars, [ YAC_MAX_CHARLEN ])
+      grid_names(i) = ""
+      DO j=1,YAC_MAX_CHARLEN
+         if (chars(j) == c_null_char) exit
+         grid_names(i)(j:j) = chars(j)
+      END DO
+   END DO
+ end subroutine yac_fget_grid_names
+
+ subroutine yac_fget_grid_names_instance ( yac_instance_id, nbr_grids, grid_names )
+
+   use mo_yac_finterface, dummy => yac_fget_grid_names_instance
+
+   use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_f_pointer, c_char, c_null_char
+   implicit none
+
+   interface
+      subroutine yac_cget_grid_names_instance( yac_instance_id, nbr_grids, grid_names ) &
+           bind(c, name='yac_cget_grid_names_instance')
+        use, intrinsic :: iso_c_binding, ONLY: c_int, c_ptr
+        integer(kind=c_int), intent(in), value :: yac_instance_id
+        integer(kind=c_int), intent(in), value :: nbr_grids
+        TYPE(c_ptr), intent(out) :: grid_names(nbr_grids)
+      end subroutine yac_cget_grid_names_instance
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   integer, intent(in) :: nbr_grids
+   character(len=*), intent(out) :: grid_names(nbr_grids)
+   INTEGER :: i,j
+   TYPE(c_ptr) :: grid_ptr(nbr_grids)
+   character (len=1, kind=c_char), dimension (:), pointer :: chars => null ()
+
+   CALL yac_cget_grid_names_instance(yac_instance_id, nbr_grids, grid_ptr)
+   DO i=1,nbr_grids
+      CALL c_f_pointer(grid_ptr(i), chars, [ YAC_MAX_CHARLEN ])
+      grid_names(i) = ""
+      DO j=1,YAC_MAX_CHARLEN
+         if (chars(j) == c_null_char) exit
+         grid_names(i)(j:j) = chars(j)
+      END DO
+   END DO
+ end subroutine yac_fget_grid_names_instance
+
+ ! ---------------------------------------------------------------------
+
+function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_fields
+
+   use, intrinsic :: iso_c_binding, ONLY: c_null_char
+   implicit none
+
+   interface
+      function yac_cget_nbr_fields(comp_name, grid_name) result( nbr_fields ) &
+           bind(c, name='yac_cget_nbr_fields')
+        use, intrinsic :: iso_c_binding, only: c_int, c_char
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        integer(kind=c_int) :: nbr_fields
+
+      end function yac_cget_nbr_fields
+   end interface
+
+   integer :: nbr_fields
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   
+   nbr_fields = yac_cget_nbr_fields(TRIM(comp_name) // c_null_char, TRIM(grid_name) // c_null_char)
+ end function yac_fget_nbr_fields
+
+ function yac_fget_nbr_fields_instance ( yac_instance_id, comp_name, grid_name ) result(nbr_fields)
+
+   use mo_yac_finterface, dummy => yac_fget_nbr_fields_instance
+   use, intrinsic :: iso_c_binding, ONLY: c_null_char
+   implicit none
+
+   interface
+      function yac_cget_nbr_fields_instance( yac_instance_id, comp_name, grid_name ) &
+           result( nbr_fields ) bind(c, name='yac_cget_nbr_fields_instance')
+        use, intrinsic :: iso_c_binding, only: c_int, c_char
+        integer(kind=c_int), value, intent(in) :: yac_instance_id
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        integer(kind=c_int) :: nbr_fields
+
+      end function yac_cget_nbr_fields_instance
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   integer :: nbr_fields
+
+   nbr_fields = yac_cget_nbr_fields_instance( yac_instance_id, &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char )
+ end function yac_fget_nbr_fields_instance
+
+ subroutine yac_fget_field_names ( comp_name, grid_name, nbr_fields, field_names )
+
+   use mo_yac_finterface, dummy => yac_fget_field_names
+
+   use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_f_pointer, c_char, c_null_char
+   implicit none
+
+   interface
+      subroutine yac_cget_field_names( comp_name, grid_name, nbr_fields, field_names ) &
+           bind(c, name='yac_cget_field_names')
+        use, intrinsic :: iso_c_binding, ONLY: c_int, c_ptr, c_char
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        integer(kind=c_int), intent(in), value :: nbr_fields
+        TYPE(c_ptr), intent(out) :: field_names(nbr_fields)
+      end subroutine yac_cget_field_names
+   end interface
+
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   integer, intent(in) :: nbr_fields
+   character(len=*), intent(out) :: field_names(nbr_fields)
+   INTEGER :: i,j
+   TYPE(c_ptr) :: field_ptr(nbr_fields)
+   character (len=1, kind=c_char), dimension (:), pointer :: chars => null ()
+
+   CALL yac_cget_field_names(TRIM(comp_name)//c_null_char, &
+        TRIM(grid_name)//c_null_char, nbr_fields, field_ptr)
+   DO i=1,nbr_fields
+      CALL c_f_pointer(field_ptr(i), chars, [ YAC_MAX_CHARLEN ])
+      field_names(i) = ""
+      DO j=1,YAC_MAX_CHARLEN
+         if (chars(j) == c_null_char) exit
+         field_names(i)(j:j) = chars(j)
+      END DO
+   END DO
+ end subroutine yac_fget_field_names
+
+ subroutine yac_fget_field_names_instance ( yac_instance_id, comp_name, grid_name, &
+      nbr_fields, field_names )
+
+   use mo_yac_finterface, dummy => yac_fget_field_names_instance
+
+   use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_f_pointer, c_char, c_null_char
+   implicit none
+
+   interface
+      subroutine yac_cget_field_names_instance( yac_instance_id, comp_name, grid_name, &
+           nbr_fields, field_names ) &
+           bind(c, name='yac_cget_field_names_instance')
+        use, intrinsic :: iso_c_binding, ONLY: c_int, c_ptr, c_char
+        integer(kind=c_int), intent(in), value :: yac_instance_id
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        integer(kind=c_int), intent(in), value :: nbr_fields
+        TYPE(c_ptr), intent(out) :: field_names(nbr_fields)
+      end subroutine yac_cget_field_names_instance
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   integer, intent(in) :: nbr_fields
+   character(len=*), intent(out) :: field_names(nbr_fields)
+   INTEGER :: i,j
+   TYPE(c_ptr) :: field_ptr(nbr_fields)
+   character (len=1, kind=c_char), dimension (:), pointer :: chars => null ()
+
+   CALL yac_cget_field_names_instance(yac_instance_id, TRIM(comp_name)//c_null_char,&
+        TRIM(grid_name)//c_null_char, nbr_fields, field_ptr)
+   DO i=1,nbr_fields
+      CALL c_f_pointer(field_ptr(i), chars, [ YAC_MAX_CHARLEN ])
+      field_names(i) = ""
+      DO j=1,YAC_MAX_CHARLEN
+         if (chars(j) == c_null_char) exit
+         field_names(i)(j:j) = chars(j)
+      END DO
+   END DO
+ end subroutine yac_fget_field_names_instance
+
+! ---------------------------------------------------------------------
+
+ 
 subroutine yac_fget_field_ids ( nbr_fields, field_ids )
 
    use mo_yac_finterface, dummy => yac_fget_field_ids

@@ -1717,7 +1717,7 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
-  interface yac_fget_field_name_from_field_id
+  interface yac_fget_field_name
 
      subroutine yac_fget_field_name_from_field_id ( field_id, field_name )
 
@@ -1726,11 +1726,105 @@ module mo_yac_finterface
 
      end subroutine yac_fget_field_name_from_field_id
 
-  end interface yac_fget_field_name_from_field_id
-  
+  end interface yac_fget_field_name
+
   ! ---------------------------------------------------------------------
-  
-  interface yac_fget_role_from_field_id
+
+  interface yac_fget_nbr_comps
+
+     function yac_fget_nbr_comps() RESULT(nbr_comps)
+       integer :: nbr_comps
+     end function yac_fget_nbr_comps
+
+     function yac_fget_nbr_comps_instance( yac_instance_id ) RESULT(nbr_comps)
+       integer, intent(in) :: yac_instance_id
+       integer :: nbr_comps
+     end function yac_fget_nbr_comps_instance
+
+  end interface yac_fget_nbr_comps
+
+  interface yac_fget_comp_names
+
+     subroutine yac_fget_comp_names( nbr_comps, comp_names )
+       integer, intent(in) :: nbr_comps
+       character(len=*), intent(out) :: comp_names(nbr_comps)
+     end subroutine  yac_fget_comp_names
+
+     subroutine yac_fget_comp_names_instance( yac_instance_id, nbr_comps, comp_names )
+       integer, intent(in) :: yac_instance_id
+       integer, intent(in) :: nbr_comps
+       character(len=*), intent(out) :: comp_names(nbr_comps)
+     end subroutine  yac_fget_comp_names_instance
+
+  end interface yac_fget_comp_names
+
+  interface yac_fget_nbr_grids
+
+     function yac_fget_nbr_grids() RESULT(nbr_grids)
+       integer :: nbr_grids
+     end function yac_fget_nbr_grids
+
+     function yac_fget_nbr_grids_instance( yac_instance_id ) RESULT(nbr_grids)
+       integer, intent(in) :: yac_instance_id
+       integer :: nbr_grids
+     end function yac_fget_nbr_grids_instance
+
+  end interface yac_fget_nbr_grids
+
+  interface yac_fget_grid_names
+
+     subroutine yac_fget_grid_names( nbr_grids, grid_names )
+       integer, intent(in) :: nbr_grids
+       character(len=*), intent(out) :: grid_names(nbr_grids)
+     end subroutine  yac_fget_grid_names
+
+     subroutine yac_fget_grid_names_instance( yac_instance_id, nbr_grids, grid_names )
+       integer, intent(in) :: yac_instance_id
+       integer, intent(in) :: nbr_grids
+       character(len=*), intent(out) :: grid_names(nbr_grids)
+     end subroutine  yac_fget_grid_names_instance
+
+  end interface yac_fget_grid_names
+
+  interface yac_fget_nbr_fields
+
+     function yac_fget_nbr_fields(comp_name, grid_name) result(nbr_fields)
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       integer :: nbr_fields
+     end function yac_fget_nbr_fields
+
+     function yac_fget_nbr_fields_instance( yac_instance_id, comp_name, grid_name ) &
+          result(nbr_fields)
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       integer :: nbr_fields
+     end function yac_fget_nbr_fields_instance
+
+  end interface yac_fget_nbr_fields
+
+  interface yac_fget_field_names
+
+     subroutine yac_fget_field_names( comp_name, grid_name, nbr_fields, field_names )
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       integer, intent(in) :: nbr_fields
+       character(len=*), intent(out) :: field_names(nbr_fields)
+     end subroutine  yac_fget_field_names
+
+     subroutine yac_fget_field_names_instance( yac_instance_id, comp_name, grid_name, &
+          nbr_fields, field_names )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       integer, intent(in) :: nbr_fields
+       character(len=*), intent(out) :: field_names(nbr_fields)
+     end subroutine  yac_fget_field_names_instance
+
+  end interface yac_fget_field_names
+
+  interface yac_fget_role
 
      function yac_fget_role_from_field_id ( field_id )
 
@@ -1739,9 +1833,44 @@ module mo_yac_finterface
 
      end function yac_fget_role_from_field_id
 
-  end interface yac_fget_role_from_field_id
+     function yac_fget_field_role ( comp_name, grid_name, field_name )
+
+     end function yac_fget_field_role
+
+     function yac_fget_field_role_instance ( yac_instance_id, comp_name, grid_name, field_name )
+
+     end function yac_fget_field_role_instance
+
+  end interface yac_fget_role
+
+  interface yac_fget_timestep
+
+     subroutine yac_fget_timestep_from_field_id ( field_id, string )
+
+       integer, intent (in)           :: field_id !< [IN]  field name
+       character(len=*), intent (out) :: string   !< [OUT] timestep in iso format
+
+     end subroutine yac_fget_timestep_from_field_id
+
+  end interface yac_fget_timestep
 
   ! ---------------------------------------------------------------------
+
+  interface yac_fget_collection_size
+
+     function yac_fget_collection_size_from_field_id ( field_id ) &
+          RESULT(collection_size)
+
+       integer, intent (in)  :: field_id        !< [IN]  field identifier
+       integer :: collection_size !< [OUT] collection size
+
+     end function  yac_fget_collection_size_from_field_id
+
+  end interface yac_fget_collection_size
+
+  ! ---------------------------------------------------------------------
+
+
 
   interface
 
@@ -1772,33 +1901,6 @@ module mo_yac_finterface
  end interface
 
 ! ---------------------------------------------------------------------
-
-  interface yac_fget_timestep_from_field_id
-
-     subroutine yac_fget_timestep_from_field_id ( field_id, string )
-
-       integer, intent (in)           :: field_id !< [IN]  field name
-       character(len=*), intent (out) :: string   !< [OUT] timestep in iso format
-
-     end subroutine yac_fget_timestep_from_field_id
-
-  end interface yac_fget_timestep_from_field_id
-
-  ! ---------------------------------------------------------------------
-
-  interface yac_fget_collection_size_from_field_id
-
-     function yac_fget_collection_size_from_field_id ( field_id ) &
-          RESULT(collection_size)
-
-       integer, intent (in)  :: field_id        !< [IN]  field identifier
-       integer :: collection_size !< [OUT] collection size
-
-     end function  yac_fget_collection_size_from_field_id
-
-  end interface yac_fget_collection_size_from_field_id
-
-  ! ---------------------------------------------------------------------
 
   interface yac_redirstdout
 
