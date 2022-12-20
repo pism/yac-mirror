@@ -97,6 +97,10 @@ void yac_event_add ( struct event * event,
                      const char * startdate,
                      const char * stopdate) {
 
+  YAC_ASSERT(
+    getCalendarType() != CALENDAR_NOT_SET,
+    "ERROR(yac_event_add): no calendar has been defined")
+
   /* check for free event handles is the existing list */
 
   if ( event->is_set != 0 )

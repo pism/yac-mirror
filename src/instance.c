@@ -141,19 +141,34 @@ struct comp_grid_pair_config {
   struct comp_grid_config config[2];
 };
 
+static struct transient_config_event_data {
+  char const * timestep;
+  char const * coupling_period;
+  int timelag;
+  enum yac_reduction_type reduction_operation;
+  char const * start_datetime;
+  char const * end_datetime;
+} empty_event_data =
+  {.timestep = NULL,
+   .coupling_period = NULL,
+   .timelag = 0,
+   .reduction_operation = INSTANT,
+   .start_datetime = NULL,
+   .end_datetime = NULL};
+
 struct src_transient_config {
   struct coupling_field * field;
   int id;
 
   struct yac_interp_stack_config * interp_stack;
   const char * weight_file_name;
-  struct event * event;
+  struct transient_config_event_data event_data;
 };
 
 struct tgt_transient_config {
   struct coupling_field * field;
   int id;
-  struct event * event;
+  struct transient_config_event_data event_data;
 };
 
 struct transient_config {
@@ -251,7 +266,7 @@ static struct src_transient_config get_src_interp_config(
          couple_config, couple_idx, transient_couple_idx))?
         yac_couple_config_get_weight_file_name(
           couple_config, couple_idx, transient_couple_idx):NULL,
-    .event = NULL,
+    .event_data = empty_event_data,
   };
 }
 
@@ -357,7 +372,7 @@ int compare_transient_config(const void * a, const void * b) {
   return (int)(a_->reorder_type) - (int)(b_->reorder_type);
 }
 
-struct event * get_event_info(
+struct transient_config_event_data get_event_data(
   struct yac_instance * instance, int couple_idx, int transient_couple_idx,
   enum transient_type transient_type) {
 
@@ -366,8 +381,6 @@ struct event * get_event_info(
   enum yac_reduction_type reduction_operation =
     yac_couple_config_get_coupling_period_operation(
       couple_config, couple_idx, transient_couple_idx);
-
-  struct event * event = yac_event_new();
 
   char const * coupling_period =
     yac_couple_config_get_coupling_period(
@@ -391,11 +404,24 @@ struct event * get_event_info(
         couple_config, couple_idx, transient_couple_idx);
   }
 
-  yac_event_add(
-    event, timestep, coupling_period, timelag, reduction_operation,
-    yac_couple_config_get_start_datetime(couple_config),
-    yac_couple_config_get_end_datetime(couple_config));
+  return
+    (struct transient_config_event_data)
+      {.timestep = timestep,
+       .coupling_period = coupling_period,
+       .timelag = timelag,
+       .reduction_operation = reduction_operation,
+       .start_datetime = yac_couple_config_get_start_datetime(couple_config),
+       .end_datetime = yac_couple_config_get_end_datetime(couple_config)};
+}
 
+static struct event * generate_event(
+  struct transient_config_event_data event_data) {
+
+  struct event * event = yac_event_new();
+  yac_event_add(
+    event, event_data.timestep, event_data.coupling_period,
+    event_data.timelag, event_data.reduction_operation,
+    event_data.start_datetime, event_data.end_datetime);
   return event;
 }
 
@@ -474,10 +500,10 @@ static void get_transient_configuration(
         (yac_couple_config_mapping_on_source(
            couple_config, couple_idx, transient_couple_idx))?
         (MAPPING_ON_SRC):(MAPPING_ON_TGT);
-      transient_configs[i].src_interp_config.event =
-        get_event_info(instance, couple_idx, transient_couple_idx, SRC);
-      transient_configs[i].tgt_interp_config.event =
-        get_event_info(instance, couple_idx, transient_couple_idx, TGT);
+      transient_configs[i].src_interp_config.event_data =
+        get_event_data(instance, couple_idx, transient_couple_idx, SRC);
+      transient_configs[i].tgt_interp_config.event_data =
+        get_event_data(instance, couple_idx, transient_couple_idx, TGT);
       transient_configs[i].collection_size = collection_size;
     }
   }
@@ -922,22 +948,23 @@ static void generate_interpolations(struct yac_instance * instance) {
       if (is_source) {
         yac_set_coupling_field_put_op(
           curr_transient_config->src_interp_config.field,
-          curr_transient_config->src_interp_config.event, interp_copy);
+          generate_event(
+            curr_transient_config->src_interp_config.event_data),
+          interp_copy);
         yac_interpolation_inc_ref_count(interp_copy);
-      } else yac_event_delete(curr_transient_config->src_interp_config.event);
+      }
 
       if (is_target) {
         yac_set_coupling_field_get_op(
           curr_transient_config->tgt_interp_config.field,
-          curr_transient_config->tgt_interp_config.event, interp_copy);
+          generate_event(
+            curr_transient_config->tgt_interp_config.event_data),
+          interp_copy);
         yac_interpolation_inc_ref_count(interp_copy);
-      } else yac_event_delete(curr_transient_config->tgt_interp_config.event);
+      }
 
       yac_interpolation_delete(interp_copy);
 
-    } else {
-      yac_event_delete(curr_transient_config->src_interp_config.event);
-      yac_event_delete(curr_transient_config->tgt_interp_config.event);
     }
 
     prev_comp_grid_pair = curr_comp_grid_pair;
