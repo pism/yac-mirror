@@ -99,6 +99,7 @@ enum yaml_couple_key_types {
   TARGET_COMPONENT,
   TARGET_GRID,
   TARGET_FIELD,
+  FIELD,
   COUPLING_PERIOD,
   TIME_REDUCTION,
   SOURCE_LAG,
@@ -131,6 +132,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(tgt_component,    TARGET_COMPONENT),
   DEF_NAME_TYPE_PAIR(tgt_grid,         TARGET_GRID),
   DEF_NAME_TYPE_PAIR(tgt_field,        TARGET_FIELD),
+  DEF_NAME_TYPE_PAIR(field,            FIELD),
   DEF_NAME_TYPE_PAIR(coupling_period,  COUPLING_PERIOD),
   DEF_NAME_TYPE_PAIR(time_reduction,   TIME_REDUCTION),
   DEF_NAME_TYPE_PAIR(src_lag,          SOURCE_LAG),
@@ -852,6 +854,12 @@ static void yaml_parse_couple_map_pair(
     case (TARGET_FIELD):
       transient_buffer->tgt.field_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
+      break;
+    case (FIELD):
+      transient_buffer->src.field_name =
+        ((transient_buffer->tgt.field_name =
+            yaml_parse_string_value(
+              value_node, couple_key_name, yaml_filename)));
       break;
     case (COUPLING_PERIOD):
       transient_buffer->coupling_period =

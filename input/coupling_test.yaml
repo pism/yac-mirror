@@ -36,33 +36,23 @@ timestep_unit: second
 coupling:
 # ATM -> OCN
   - <<: [ *atm2ocn, *nn_interp_stack ]
-    src_field: TAUX
-    tgt_field: TAUX
+    field: TAUX
   - <<: [ *atm2ocn, *nn_interp_stack ]
-    src_field: TAUY
-    tgt_field: TAUY
+    field: TAUY
   - <<: [ *atm2ocn, *conserv_interp_stack ]
-    src_field: SFWFLX
-    tgt_field: SFWFLX
+    field: SFWFLX
   - <<: [ *atm2ocn, *conserv_interp_stack ]
-    src_field: SFTEMP
-    tgt_field: SFTEMP
+    field: SFTEMP
   - <<: [ *atm2ocn, *conserv_interp_stack ]
-    src_field: THFLX
-    tgt_field: THFLX
+    field: THFLX
   - <<: [ *atm2ocn, *conserv_interp_stack ]
-    src_field: ICEATM
-    tgt_field: ICEATM
+    field: ICEATM
 # OCN -> ATM
   - <<: *ocn2atm
-    src_field: SST
-    tgt_field: SST
+    field: SST
   - <<: *ocn2atm
-    src_field: OCEANU
-    tgt_field: OCEANU
+    field: OCEANU
   - <<: *ocn2atm
-    src_field: OCEANV
-    tgt_field: OCEANV
+    field: OCEANV
   - <<: *ocn2atm
-    src_field: ICEOCE
-    tgt_field: ICEOCE
+    field: ICEOCE
