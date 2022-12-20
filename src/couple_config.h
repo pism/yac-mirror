@@ -112,7 +112,8 @@ int yac_couple_config_component_name_is_valid(
 size_t yac_couple_config_get_component_idx(
   struct yac_couple_config * couple_config, char const * component_name);
 char const * yac_couple_config_get_component_name(
-  struct yac_couple_config * couple_config, size_t component_idx);void yac_couple_config_add_component(
+  struct yac_couple_config * couple_config, size_t component_idx);
+void yac_couple_config_add_component(
   struct yac_couple_config * couple_config, char const * name);
 
 // grids
