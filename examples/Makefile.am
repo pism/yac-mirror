@@ -38,6 +38,7 @@ AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \
         $(XML2_CFLAGS) \
+        $(FYAML_CFLAGS) \
         $(MTIME_CFLAGS)
 
 AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_FCFLAGS)
@@ -46,6 +47,7 @@ LDADD_COMMON = $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
         $(XML2_CLIBS) \
+        $(FYAML_CLIBS) \
         $(NETCDF_CLIBS) \
         $(YAXT_CLIBS) \
         $(LONG_DOUBLE_CLIBS)
