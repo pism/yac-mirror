@@ -510,12 +510,12 @@ size_t yac_couple_config_get_grid_idx(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
   for (size_t i = 0; (i < couple_config->num_grids); ++i)
-    if (!strcmp(couple_config->components[i].name, grid_name))
+    if (!strcmp(couple_config->grids[i].name, grid_name))
       return i;
 
   YAC_ASSERT(false,
-    "ERROR(yac_couple_config_get_component_idx): "
-    "component name not in list of components")
+    "ERROR(yac_couple_config_get_grid_idx): "
+    "grid name not in list of grids")
 
   return INT_MAX;
 }
@@ -536,7 +536,7 @@ size_t yac_couple_config_get_component_transient_idx(
           couple_config->transients[component->component_transients[i].transient_idx].name)
         == 0)
         return i;
-    YAC_ASSERT(false, "compoennt_transient not found.");
+    YAC_ASSERT(false, "component_transient not found.");
     return INT_MAX;
 }
 
@@ -652,8 +652,7 @@ int yac_couple_config_get_component_transient_role(
         return YAC_EXCHANGE_TYPE_TARGET;
     }
   }
-  YAC_ASSERT(false, "Component_transient not found.");
-  return INT_MAX;
+  return YAC_EXCHANGE_TYPE_NONE;
 }
 
 static void check_transient_couple_idx(
@@ -722,20 +721,12 @@ void yac_couple_config_get_transient_grid_names(
 }
 
 
-size_t yac_couple_config_get_transient_collection_size(
+size_t yac_couple_config_get_collection_size(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx) {
+  size_t component_idx, size_t component_transient_idx) {
 
-  check_transient_couple_idx(
-    couple_config, couple_idx, transient_couple_idx,
-    "yac_couple_config_get_transient_collection_size", __LINE__);
-
-  size_t component_idx =
-    couple_config->couples[couple_idx].
-      transient_couples[transient_couple_idx].source.component_idx;
-  size_t component_transient_idx =
-    couple_config->couples[couple_idx].
-      transient_couples[transient_couple_idx].source.component_transient_idx;
+  check_component_transient_idx(couple_config, component_idx, component_transient_idx,
+    "yac_couple_config_get_collection_size", __LINE__);
 
   return
     couple_config->transients[

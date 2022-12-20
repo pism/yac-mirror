@@ -296,11 +296,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
         PUT_ERR(
           "ERROR in yac_couple_config_get_transient_couple_component_names\n");
 
-      if (yac_couple_config_get_transient_collection_size(
-            couple_config, couple_idx, transient_couple_idx) !=
-          ref_transient_collection_size[couple_idx][transient_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_get_transient_collection_size\n");
-
       char const * src_transient_name;
       char const * tgt_transient_name;
       yac_couple_config_get_transient_names(
@@ -312,6 +307,15 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
       if (strcmp(
           tgt_transient_name, ref_transient_name[couple_idx][transient_couple_idx]))
         PUT_ERR("ERROR in yac_couple_config_get_transient_name\n");
+
+        size_t comp_idx = yac_couple_config_get_component_idx(couple_config, src_component_name);
+        size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, src_grid_name);
+        size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+          comp_idx, grid_idx, transient_name);
+      if (yac_couple_config_get_collection_size(
+            couple_config, comp_idx,field_idx) !=
+          ref_transient_collection_size[couple_idx][transient_couple_idx])
+        PUT_ERR("ERROR in yac_couple_config_get_collection_size\n");
 
       if (yac_couple_config_mapping_on_source(
             couple_config, couple_idx, transient_couple_idx) !=

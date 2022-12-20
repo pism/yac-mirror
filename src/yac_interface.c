@@ -2127,8 +2127,7 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
   size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
     comp_idx, grid_idx, field_name);
-  return yac_couple_config_get_transient_collection_size(couple_config, comp_idx,
-    field_idx);
+  return yac_couple_config_get_collection_size(couple_config, comp_idx, field_idx);
 }
 
 int yac_cget_field_collection_size ( const char* comp_name,
