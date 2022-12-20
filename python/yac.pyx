@@ -107,10 +107,7 @@ cdef extern from "yac_interface.h":
   void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
                                 const char * comp_name1,
                                 const char * comp_name2 )
-  void yac_cdef_calendar_instance ( int yac_instance_id,
-                                    int calendar )
-  void yac_cdef_timestep_unit_instance ( int yac_instance_id,
-                                         int timestep_unit )
+  void yac_cdef_calendar ( int calendar )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
   int yac_cget_nbr_comps_instance ( int yac_instance_id )
   int yac_cget_nbr_grids_instance ( int yac_instance_id )
@@ -161,13 +158,14 @@ cdef extern from "yac_interface.h":
                         const int num_pointsets,
                         int collection_size,
                         const char* timestep,
+                        int timeunit,
                         int * field_id )
   void yac_cenddef_instance ( int yac_instance_id )
   void yac_cdef_couple_instance( int instance_id,
                                    const char * src_comp, const char * src_grid,
                                    const char * src_field, const char * tgt_comp,
                                    const char * tgt_grid, const char * tgt_field,
-                                   const char * coupling_timestep,
+                                   const char * coupling_timestep, int timeunit,
                                    int time_reduction, int interp_stack_config_id,
                                    int src_lag, int tgt_lag,
                                    const char * weight_file, int mapping_on_source)
@@ -246,11 +244,14 @@ class Calendar(Enum):
     YEAR_OF_365_DAYS = _YAC_YEAR_OF_365_DAYS
     YEAR_OF_360_DAYS = _YAC_YEAR_OF_360_DAYS
 
+def def_calendar(calendar : Calendar):
+    """
+    see @ref yac_cdef_calendar
+    """
+    yac_cdef_calendar(Calendar(calendar).value)
+
 
 class TimeUnit(Enum):
-    """
-    Time unit for use in def_timestep_unit
-    """
     MILLISECOND = _YAC_TIME_UNIT_MILLISECOND
     SECOND = _YAC_TIME_UNIT_SECOND
     MINUTE = _YAC_TIME_UNIT_MINUTE
@@ -333,18 +334,6 @@ class YAC:
                                      start_datetime.encode(),
                                      end_datetime.encode() )
 
-    def def_calendar(self, calendar : Calendar):
-        """
-        see @ref yac_cdef_calendar
-        """
-        yac_cdef_calendar_instance(self.instance_id, Calendar(calendar).value)
-
-    def def_timestep_unit(self, timestep_unit : TimeUnit):
-        """
-        see @ref yac_cdef_timestep_unit
-        """
-        yac_cdef_timestep_unit_instance(self.instance_id, TimeUnit(timestep_unit).value)
-
     @property
     def start_datetime(self):
         """
@@ -367,7 +356,7 @@ class YAC:
     def def_couple(self,
                      src_comp : str, src_grid : str, src_field,
                      tgt_comp : str, tgt_grid : str, tgt_field,
-                     coupling_timestep : str, time_reduction,
+                     coupling_timestep : str, timeunit : TimeUnit, time_reduction,
                      interp_stack, src_lag = 0, tgt_lag = 0,
                      weight_file = None, mapping_on_source = 1):
         cdef char * weight_file_ptr
@@ -379,7 +368,7 @@ class YAC:
         yac_cdef_couple_instance(self.instance_id,
                                    src_comp.encode(), src_grid.encode(), src_field.encode(),
                                    tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
-                                   coupling_timestep.encode(), time_reduction,
+                                   coupling_timestep.encode(), TimeUnit(timeunit).value, time_reduction,
                                    interp_stack.interp_stack_id, src_lag, tgt_lag,
                                    weight_file_ptr, mapping_on_source)
 
@@ -583,7 +572,7 @@ class Field:
 
     @classmethod
     def create(cls, field_name : str, comp : Component, points, collection_size,
-               timestep : str):
+               timestep : str, timeunit : TimeUnit):
         """
         see @ref yac_cdef_field
         """
@@ -595,7 +584,7 @@ class Field:
         size = points[0].size
         yac_cdef_field(field_name.encode(), comp.comp_id,
                        &point_ids_array[0], len(point_ids_array),
-                       collection_size, timestep.encode(), &field_id)
+                       collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
         return Field(field_id, size)
 
     def get(self, buf = None):

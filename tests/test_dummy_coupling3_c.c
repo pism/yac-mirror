@@ -382,7 +382,7 @@ int main (void) {
       sprintf(field_name, "%s_out", local_comp_names[comp_idx]);
       yac_cget_timestep_from_field_id(
         default_out_field_ids[comp_idx], timestep_string);
-      if (strcmp(timestep_string, "1"))
+      if (strcmp(timestep_string, "PT01.000S"))
         PUT_ERR("error in yac_cget_model_timestep_id");
       collection_size = yac_cget_collection_size_from_field_id(
         default_out_field_ids[comp_idx]);
@@ -632,7 +632,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   char timestep_string[132];
   int collection_size;
   yac_cget_timestep_from_field_id(field_ids[0], timestep_string);
-  if (strcmp(timestep_string, "1"))
+  if (strcmp(timestep_string, "PT01.000S"))
     PUT_ERR("error in yac_cget_model_timestep_id");
   collection_size = yac_cget_collection_size_from_field_id(field_ids[0]);
   if (collection_size != 1)

@@ -51,8 +51,7 @@ import numpy as np
 
 yac = YAC()
 yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
-yac.def_timestep_unit(TimeUnit.SECOND)
-yac.def_calendar(Calendar.PROLEPTIC_GREGORIAN)
+def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 
 comp = yac.def_comp(f"C0")
 
@@ -70,7 +69,7 @@ grid = UnstructuredGrid("grid0", np.ones(nbr_cells)*vertices_per_cell,
 
 points = grid.def_points(Location.CELL, f["clon"], f["clat"])
 
-field = Field.create("example_field", comp, points, 1, "1")
+field = Field.create("example_field", comp, points, 1, "1", TimeUnit.SECOND)
 
 yac.search()
 

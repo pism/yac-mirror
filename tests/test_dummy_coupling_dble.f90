@@ -345,7 +345,7 @@ SUBROUTINE dummy_atmosphere ( )
   DO i = 1, nbr_fields
     CALL yac_fget_timestep_from_field_id ( field_id(i), &
          timestep_string )
-    IF ( TRIM(timestep_string) .NE. "600" ) THEN
+    IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
        WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
        CALL test (.FALSE. )
     ENDIF

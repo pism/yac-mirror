@@ -54,6 +54,7 @@ except:
 print(f"Moin! I'm using YAC version {version()}")
 
 yac = YAC()
+def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 
 comp = yac.def_comp(f"C1")
 
@@ -63,7 +64,7 @@ HH = (rad2deg*53.56684, rad2deg*9.9765)
 grid = UnstructuredGrid(f"grid1", 1, *HH, [0])
 points = grid.def_points(Location.CORNER, *HH)
 
-field = Field.create("example_field", comp, points, 1, "1")
+field = Field.create("example_field", comp, points, 1, "1", TimeUnit.SECOND)
 
 yac.enddef()
 
@@ -72,7 +73,7 @@ nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
 
 yac.def_couple("C0", "grid0", "example_field",
                "C1", "grid1", "example_field",
-               "1", 0, nnn)
+               "1", TimeUnit.SECOND, 0, nnn)
 
 
 yac.search()

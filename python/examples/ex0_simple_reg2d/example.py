@@ -59,8 +59,7 @@ print(f"Moin im rank {rank}! I'm using YAC version {version}")
 yac = YAC()
 
 yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
-yac.def_timestep_unit(TimeUnit.SECOND)
-yac.def_calendar(Calendar.PROLEPTIC_GREGORIAN)
+def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 
 comp = yac.def_comp(f"C{rank}")
 
@@ -75,7 +74,7 @@ print(f"The points have size {points.size}")
 
 grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 
-field = Field.create("example_field", comp, points, 1, "1")
+field = Field.create("example_field", comp, points, 1, "1", TimeUnit.SECOND)
 
 yac.enddef()
 
@@ -86,7 +85,7 @@ nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
 print("synced")
 yac.def_couple("C0", "grid0", "example_field",
                "C1", "grid1", "example_field",
-               "1", 0, nnn)
+               "1", TimeUnit.SECOND, 0, nnn)
 del nnn
 yac.search()
 

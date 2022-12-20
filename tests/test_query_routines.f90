@@ -51,11 +51,13 @@ PROGRAM test_query_routines
   USE utest
   USE mpi, ONLY : MPI_COMM_WORLD
   use yaxt, ONLY: xt_initialize
-  USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize, &
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_calendar, &
+       YAC_PROLEPTIC_GREGORIAN, yac_ffinalize, &
        yac_fdef_comp, yac_fenddef, yac_fget_nbr_comps, &
        yac_fget_comp_names, yac_fdef_grid, yac_fget_nbr_grids, &
        yac_fget_grid_names, yac_fdef_points, YAC_LOCATION_CELL, &
-       yac_fdef_field, yac_fget_nbr_fields, yac_fget_field_names, &
+       yac_fdef_field, YAC_TIME_UNIT_ISO_FORMAT, &
+       yac_fget_nbr_fields, yac_fget_field_names, &
        yac_fget_field_timestep, yac_fget_field_role, &
        yac_fget_field_collection_size
   IMPLICIT NONE
@@ -72,6 +74,7 @@ PROGRAM test_query_routines
   CALL MPI_Init(ierror)
   CALL xt_initialize(MPI_COMM_WORLD)
 
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
   CALL yac_finit()
   CALL yac_finit(yac_id)
 
@@ -87,8 +90,10 @@ PROGRAM test_query_routines
   CALL yac_fdef_grid(grid_name, [2, 2], [0,0], [0.,180.], [0.,180.], grid_id)
   CALL yac_fdef_points(grid_id, [1,1], YAC_LOCATION_CELL, [90.], [90.], point_id)
   WRITE ( field_name , '(A6,I3)' ) 'field_', global_rank
-  CALL yac_fdef_field(field_name, comp_id, [point_id], 1, 1, "PT5M", field_id)
-  CALL yac_fdef_field(field_name, comp_id_instance, [point_id], 1, 1, "PT5M", field_id_instance)
+  CALL yac_fdef_field(field_name, comp_id, [point_id], 1, 1, "PT5M", &
+       YAC_TIME_UNIT_ISO_FORMAT, field_id)
+  CALL yac_fdef_field(field_name, comp_id_instance, [point_id], 1, 1, "PT5M", &
+       YAC_TIME_UNIT_ISO_FORMAT, field_id_instance)
 
   CALL yac_fenddef()
   CALL yac_fenddef(yac_id)

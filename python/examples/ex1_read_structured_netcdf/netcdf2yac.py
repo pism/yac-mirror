@@ -54,6 +54,7 @@ import xarray as xr
 import numpy as np
 
 yac = YAC()
+def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 comp = yac.def_comp(f"C0")
 
 f = xr.open_dataset("tsurf.nc")
@@ -64,7 +65,7 @@ lat = deg2rad*f["lat"]
 grid = Reg2dGrid(f"grid0", lon, lat)
 points = grid.def_points(Location.CORNER, lon, lat)
 
-field = Field.create("example_field", comp, points, 1, "1")
+field = Field.create("example_field", comp, points, 1, "1", TimeUnit.SECOND)
 
 yac.search()
 time = f["time"]

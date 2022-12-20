@@ -277,7 +277,7 @@ static void dummy_atmosphere () {
 
   for (unsigned i = 0; i < no_of_fields; ++i ) {
     yac_cget_timestep_from_field_id ( field_id[i], timestep_string );
-    if (strcmp(timestep_string,"600")) PUT_ERR ( "wrong model time step\n");
+    if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
 
     int collection_size;
     int const ref_collection_size[no_of_fields] = {2,2,3,1,4,4,1,1,1,5};
