@@ -1824,7 +1824,9 @@ module mo_yac_finterface
 
   end interface yac_fget_field_names
 
-  interface yac_fget_role
+  ! ---------------------------------------------------------------------
+
+  interface yac_fget_field_role
 
      function yac_fget_role_from_field_id ( field_id )
 
@@ -1834,29 +1836,58 @@ module mo_yac_finterface
      end function yac_fget_role_from_field_id
 
      function yac_fget_field_role ( comp_name, grid_name, field_name )
-
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       integer :: yac_fget_field_role
      end function yac_fget_field_role
 
      function yac_fget_field_role_instance ( yac_instance_id, comp_name, grid_name, field_name )
-
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       integer :: yac_fget_field_role_instance
      end function yac_fget_field_role_instance
 
-  end interface yac_fget_role
-
-  interface yac_fget_timestep
-
-     subroutine yac_fget_timestep_from_field_id ( field_id, string )
-
-       integer, intent (in)           :: field_id !< [IN]  field name
-       character(len=*), intent (out) :: string   !< [OUT] timestep in iso format
-
-     end subroutine yac_fget_timestep_from_field_id
-
-  end interface yac_fget_timestep
+  end interface yac_fget_field_role
 
   ! ---------------------------------------------------------------------
 
-  interface yac_fget_collection_size
+  interface yac_fget_field_timestep
+
+     subroutine yac_fget_timestep_from_field_id ( field_id, timestep )
+
+       integer, intent (in)           :: field_id   !< [IN]  field name
+       character(len=*), intent (out) :: timestep   !< [OUT] timestep in iso format
+
+     end subroutine yac_fget_timestep_from_field_id
+
+     subroutine yac_fget_field_timestep ( comp_name, grid_name, field_name, timestep )
+
+       character(len=*), intent(in)   :: comp_name
+       character(len=*), intent(in)   :: grid_name
+       character(len=*), intent(in)   :: field_name
+       character(len=*), intent (out) :: timestep   !< [OUT] timestep in iso format
+
+     end subroutine yac_fget_field_timestep
+
+     subroutine yac_fget_field_timestep_instance ( yac_instance_id, comp_name, &
+          grid_name, field_name, timestep )
+
+       integer, intent(in)            :: yac_instance_id
+       character(len=*), intent(in)   :: comp_name
+       character(len=*), intent(in)   :: grid_name
+       character(len=*), intent(in)   :: field_name
+       character(len=*), intent (out) :: timestep   !< [OUT] timestep in iso format
+
+     end subroutine yac_fget_field_timestep_instance
+
+  end interface yac_fget_field_timestep
+
+  ! ---------------------------------------------------------------------
+
+  interface yac_fget_field_collection_size
 
      function yac_fget_collection_size_from_field_id ( field_id ) &
           RESULT(collection_size)
@@ -1866,7 +1897,23 @@ module mo_yac_finterface
 
      end function  yac_fget_collection_size_from_field_id
 
-  end interface yac_fget_collection_size
+     function yac_fget_field_collection_size ( comp_name, grid_name, field_name )
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       integer :: yac_fget_field_collection_size
+     end function yac_fget_field_collection_size
+
+     function yac_fget_field_collection_size_instance ( yac_instance_id, comp_name, &
+          grid_name, field_name )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       integer :: yac_fget_field_collection_size_instance
+     end function yac_fget_field_collection_size_instance
+
+  end interface yac_fget_field_collection_size
 
   ! ---------------------------------------------------------------------
 

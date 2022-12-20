@@ -55,13 +55,15 @@ PROGRAM test_query_routines
        yac_fdef_comp, yac_fenddef, yac_fget_nbr_comps, &
        yac_fget_comp_names, yac_fdef_grid, yac_fget_nbr_grids, &
        yac_fget_grid_names, yac_fdef_points, YAC_LOCATION_CELL, &
-       yac_fdef_field, yac_fget_nbr_fields, yac_fget_field_names
+       yac_fdef_field, yac_fget_nbr_fields, yac_fget_field_names, &
+       yac_fget_field_timestep, yac_fget_field_role, &
+       yac_fget_field_collection_size
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
   INTEGER :: yac_id, comp_id, comp_id_instance, nbr_comps, grid_id, nbr_grids, point_id, &
        field_id, field_id_instance, nbr_fields
-  CHARACTER (LEN=128) :: comp_name, grid_name, field_name
+  CHARACTER (LEN=128) :: comp_name, grid_name, field_name, timestep, timestep_instance
   CHARACTER (LEN=128), ALLOCATABLE :: comp_names(:), comp_names_instance(:), &
        grid_names(:), grid_names_instance(:), field_names(:), field_names_instance(:)
 
@@ -133,6 +135,11 @@ PROGRAM test_query_routines
         IF ( CEILING(i/2.) == j ) THEN
            CALL test(nbr_fields == 1)
            CALL test(field_names(1) == field_name)
+           CALL yac_fget_field_timestep( comp_name, grid_name, field_name, timestep)
+           CALL yac_fget_field_timestep( yac_id, comp_name, grid_name, field_name, timestep_instance)
+           CALL test(timestep == timestep_instance)
+           CALL test(yac_fget_field_role(comp_name, grid_name, field_name) == yac_fget_field_role(yac_id, comp_name, grid_name, field_name))
+           CALL test(yac_fget_field_collection_size(comp_name, grid_name, field_name) == yac_fget_field_collection_size(yac_id, comp_name, grid_name, field_name))
         ELSE
            CALL test(nbr_fields == 0)
         END IF

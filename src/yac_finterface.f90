@@ -4105,6 +4105,79 @@ subroutine yac_fget_field_name_from_field_id ( field_id, field_name )
 
  end function yac_fget_role_from_field_id
 
+ function yac_fget_field_role ( comp_name, grid_name, field_name )
+
+   use mo_yac_finterface, dummy => yac_fget_field_role
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     function yac_cget_field_role ( comp_name, grid_name, field_name ) &
+       bind ( c, name='yac_cget_field_role' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character( kind=c_char), dimension(*), intent(in)  :: comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: field_name
+       integer ( kind=c_int )          :: yac_cget_field_role
+
+     end function  yac_cget_field_role
+
+   end interface
+
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   integer                  :: yac_fget_field_role
+
+   yac_fget_field_role = yac_cget_field_role ( &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char, &
+        TRIM(field_name) // c_null_char )
+
+ end function yac_fget_field_role
+
+ function yac_fget_field_role_instance ( yac_instance_id, comp_name, grid_name, field_name )
+
+   use mo_yac_finterface, dummy => yac_fget_field_role_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     function yac_cget_field_role_instance ( yac_instance_id, comp_name, grid_name, field_name ) &
+       bind ( c, name='yac_cget_field_role_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer( kind=c_int ), intent(in), value :: yac_instance_id
+       character( kind=c_char), dimension(*), intent(in)  :: comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: field_name
+       integer ( kind=c_int )          :: yac_cget_field_role_instance
+
+     end function  yac_cget_field_role_instance
+
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   integer                  :: yac_fget_field_role_instance
+
+   yac_fget_field_role_instance = yac_cget_field_role_instance ( &
+        yac_instance_id, &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char, &
+        TRIM(field_name) // c_null_char )
+
+ end function yac_fget_field_role_instance
+
 ! ---------------------------------------------------------------------
 
 subroutine yac_fget_timestep_from_field_id ( field_id, string )
@@ -4141,7 +4214,97 @@ subroutine yac_fget_timestep_from_field_id ( field_id, string )
 
     string(i:len(string)) = ' '
 
-end subroutine yac_fget_timestep_from_field_id
+  end subroutine yac_fget_timestep_from_field_id
+
+  subroutine yac_fget_field_timestep ( comp_name, grid_name, field_name, timestep )
+
+   use mo_yac_finterface, dummy => yac_fget_field_timestep
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_field_timestep ( comp_name, grid_name, field_name, timestep ) &
+       bind ( c, name='yac_cget_field_timestep' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character( kind=c_char), dimension(*), intent(in)  :: comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: field_name
+       character( kind=c_char), dimension(*), intent(out)  :: timestep
+     end subroutine  yac_cget_field_timestep
+
+   end interface
+
+   character(len=*), intent(in)  :: comp_name
+   character(len=*), intent(in)  :: grid_name
+   character(len=*), intent(in)  :: field_name
+   character(len=*), intent(out) :: timestep
+   character(kind = c_char), dimension(YAC_MAX_CHARLEN) :: chars
+   integer :: i
+
+   CALL yac_cget_field_timestep ( &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char, &
+        TRIM(field_name) // c_null_char, &
+        chars)
+   
+   DO i=1,LEN(timestep)
+      if (chars(i)  == c_null_char) exit
+      timestep(i:i) = chars(i)
+   END DO
+   timestep(i:len(timestep)) = ' '
+
+ end subroutine yac_fget_field_timestep
+
+ subroutine yac_fget_field_timestep_instance ( yac_instance_id, comp_name, grid_name, field_name, timestep )
+
+   use mo_yac_finterface, dummy => yac_fget_field_timestep_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_field_timestep_instance ( yac_instance_id, comp_name, grid_name, field_name, timestep ) &
+       bind ( c, name='yac_cget_field_timestep_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer( kind=c_int ), intent(in), value :: yac_instance_id
+       character( kind=c_char), dimension(*), intent(in)  :: comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: field_name
+       character( kind=c_char), dimension(*), intent(out)  :: timestep
+
+     end subroutine  yac_cget_field_timestep_instance
+
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   character(len=*), intent(out) :: timestep
+   character(kind = c_char), dimension(YAC_MAX_CHARLEN) :: chars
+   integer :: i
+
+   CALL yac_cget_field_timestep_instance ( &
+        yac_instance_id, &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char, &
+        TRIM(field_name) // c_null_char, &
+        chars)
+   
+   DO i=1,LEN(timestep)
+      if (chars(i)  == c_null_char) exit
+      timestep(i:i) = chars(i)
+   END DO
+   timestep(i:len(timestep)) = ' '
+
+ end subroutine  yac_fget_field_timestep_instance
 
 ! ---------------------------------------------------------------------
 
@@ -4173,6 +4336,79 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    collection_size = yac_cget_collection_size_from_field_id ( field_id )
 
  end function  yac_fget_collection_size_from_field_id
+
+ function yac_fget_field_collection_size ( comp_name, grid_name, field_name )
+
+   use mo_yac_finterface, dummy => yac_fget_field_collection_size
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     function yac_cget_field_collection_size ( comp_name, grid_name, field_name ) &
+       bind ( c, name='yac_cget_field_collection_size' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character( kind=c_char), dimension(*), intent(in)  :: comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: field_name
+       integer ( kind=c_int )          :: yac_cget_field_collection_size
+
+     end function  yac_cget_field_collection_size
+
+   end interface
+
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   integer                  :: yac_fget_field_collection_size
+
+   yac_fget_field_collection_size = yac_cget_field_collection_size ( &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char, &
+        TRIM(field_name) // c_null_char )
+
+ end function yac_fget_field_collection_size
+
+ function yac_fget_field_collection_size_instance ( yac_instance_id, comp_name, grid_name, field_name )
+
+   use mo_yac_finterface, dummy => yac_fget_field_collection_size_instance
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   implicit none
+
+   interface
+
+     function yac_cget_field_collection_size_instance ( yac_instance_id, comp_name, grid_name, field_name ) &
+       bind ( c, name='yac_cget_field_collection_size_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer( kind=c_int ), intent(in), value :: yac_instance_id
+       character( kind=c_char), dimension(*), intent(in)  :: comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: field_name
+       integer ( kind=c_int )          :: yac_cget_field_collection_size_instance
+
+     end function  yac_cget_field_collection_size_instance
+
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   integer                  :: yac_fget_field_collection_size_instance
+
+   yac_fget_field_collection_size_instance = yac_cget_field_collection_size_instance ( &
+        yac_instance_id, &
+        TRIM(comp_name) // c_null_char, &
+        TRIM(grid_name) // c_null_char, &
+        TRIM(field_name) // c_null_char )
+
+ end function yac_fget_field_collection_size_instance
 
 ! ---------------------------------------------------------------------
 
