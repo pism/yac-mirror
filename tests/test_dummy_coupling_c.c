@@ -72,8 +72,7 @@ struct {
    {.name = "OCEANV", .collection_size = 1},
    {.name = "ICEOCE", .collection_size = 5}};
 
-char * xml_filename = "coupling_test.xml";
-char * xsd_filename = "coupling.xsd";
+char * yaml_filename = "coupling_test.yaml";
 
 enum {no_of_fields = sizeof(field) / sizeof(field[0])};
 
@@ -109,7 +108,6 @@ static void dummy_io ();
 int main (void) {
 
   yac_cinit();
-  yac_cread_config_xml(xml_filename, xsd_filename);
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -230,6 +228,8 @@ static void dummy_atmosphere () {
 
   free (cell_mask);
 
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+
   field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for (unsigned i = 0; i < no_of_fields/2; ++i )
@@ -248,6 +248,12 @@ static void dummy_atmosphere () {
                           1, field[i].collection_size,
                           "600", YAC_TIME_UNIT_SECOND,
                           &field_id[i] );
+
+  // end definition phase
+  yac_cenddef();
+
+  // read couplings from YAML configuration file
+  yac_cread_config_yaml(yaml_filename);
 
   yac_csearch ( &ierror );
 
@@ -524,6 +530,8 @@ static void dummy_ocean () {
 
   free (cell_mask);
 
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+
   field_id = xmalloc ( no_of_fields * sizeof(*field_id));
 
   for (unsigned i = 0; i < no_of_fields/2; ++i )
@@ -542,6 +550,12 @@ static void dummy_ocean () {
                           1, field[i].collection_size,
                           "3600", YAC_TIME_UNIT_SECOND,
                           &field_id[i] );
+
+  // end definition phase
+  yac_cenddef();
+
+  // read couplings from YAML configuration file
+  yac_cread_config_yaml(yaml_filename);
 
   yac_csearch ( &ierror );
 

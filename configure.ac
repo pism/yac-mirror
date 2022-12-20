@@ -905,7 +905,6 @@ AC_CONFIG_FILES([
 ])
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
-        couple_config_test.xml
         couple_config_test.yaml
         coupling.xml
         coupling.xsd
@@ -914,7 +913,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_restart_1.xml
         coupling_restart_2.xml
         coupling_restart_3.xml
-        coupling_test.xml
+        coupling_test.yaml
         coupling_test2.xml
         coupling_test3_comp_a_comp_b.xml
         coupling_test3_comp_a_comp_c.xml

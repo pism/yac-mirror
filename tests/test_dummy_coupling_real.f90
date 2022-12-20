@@ -59,8 +59,7 @@ MODULE mo_dummy_coupling_real
 
   CHARACTER(LEN=max_char_length) :: dummy_name
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
-  CHARACTER(LEN=max_char_length) :: xml_filename
-  CHARACTER(LEN=max_char_length) :: xsd_filename
+  CHARACTER(LEN=max_char_length) :: yaml_filename
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
   CHARACTER(LEN=max_char_length) :: timestep_string
@@ -112,10 +111,8 @@ PROGRAM dummy_coupling
   CALL start_test("dummy_coupling")
 
   ! Initialise the coupler
-  xml_filename = "coupling_test.xml"
-  xsd_filename = "coupling.xsd"
+  yaml_filename = "coupling_test.yaml"
   CALL yac_finit ( )
-  CALL yac_fread_config_xml( xml_filename, xsd_filename )
 
   CALL mpi_comm_rank ( MPI_COMM_WORLD, rank, ierror )
   CALL mpi_comm_size ( MPI_COMM_WORLD, npes, ierror )
@@ -164,8 +161,9 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fget_collection_size,                    &
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
-       &                       yac_fget_field_id_from_name,                 &
-       &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND
+       &                       yac_fget_field_id_from_name, yac_fenddef,    &
+       &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND,     &
+       &                       YAC_PROLEPTIC_GREGORIAN
   USE utest
 
   IMPLICIT NONE
@@ -277,6 +275,8 @@ SUBROUTINE dummy_atmosphere ( )
 
   DEALLOCATE (cell_mask)
 
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+
   field_name( 1) = "TAUX"   ! bundled field containing two components
   field_name( 2) = "TAUY"   ! bundled field containing two components
   field_name( 3) = "SFWFLX" ! bundled field containing three components
@@ -325,6 +325,12 @@ SUBROUTINE dummy_atmosphere ( )
           & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
+
+  ! end definition phase
+  CALL yac_fenddef()
+
+  ! read couplings from YAML configuration file
+  CALL yac_fread_config_yaml(yaml_filename)
 
   CALL yac_fsearch ( ierror )
 
@@ -566,11 +572,11 @@ SUBROUTINE dummy_ocean ( )
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
        &                       yac_fset_core_mask, yac_fset_mask,           &
-       &                       yac_fdef_mask, yac_fsearch,                  &
+       &                       yac_fdef_mask, yac_fsearch, yac_fenddef,     &
        &                       yac_fdef_field, yac_fdef_field_mask,         &
        &                       yac_fput, yac_fget, yac_fget_nbr_fields,     &
        &                       yac_fget_field_ids, YAC_LOCATION_CELL,       &
-       &                       YAC_TIME_UNIT_SECOND
+       &                       YAC_TIME_UNIT_SECOND, YAC_PROLEPTIC_GREGORIAN
 
   IMPLICIT NONE
 
@@ -680,6 +686,8 @@ SUBROUTINE dummy_ocean ( )
 
   DEALLOCATE (cell_mask)
 
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+
   field_name(1) =  "TAUX"   ! bundled field containing two components
   field_name(2) =  "TAUY"   ! bundled field containing two components
   field_name(3) =  "SFWFLX" ! bundled field containing three components
@@ -728,6 +736,12 @@ SUBROUTINE dummy_ocean ( )
           & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
+
+  ! end definition phase
+  CALL yac_fenddef()
+
+  ! read couplings from YAML configuration file
+  CALL yac_fread_config_yaml(yaml_filename)
 
   CALL yac_fsearch ( ierror )
 
