@@ -1868,7 +1868,7 @@ module mo_yac_finterface
        character(len=*), intent(in)   :: comp_name
        character(len=*), intent(in)   :: grid_name
        character(len=*), intent(in)   :: field_name
-       character(len=*), intent (out) :: timestep   !< [OUT] timestep in iso format
+       character(len=*), intent (out) :: timestep
 
      end subroutine yac_fget_field_timestep
 
@@ -1879,7 +1879,7 @@ module mo_yac_finterface
        character(len=*), intent(in)   :: comp_name
        character(len=*), intent(in)   :: grid_name
        character(len=*), intent(in)   :: field_name
-       character(len=*), intent (out) :: timestep   !< [OUT] timestep in iso format
+       character(len=*), intent (out) :: timestep
 
      end subroutine yac_fget_field_timestep_instance
 

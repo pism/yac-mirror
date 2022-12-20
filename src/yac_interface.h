@@ -1258,7 +1258,7 @@ void yac_cget_field_names ( const char* comp_name, const char* grid_name,
      @param[in]  comp_name       component name
      @param[in]  grid_name       grid name
      @param[in]  nbr_fields      number of fields
-     @param[out] grid_names      list of grid names
+     @param[out] field_names      list of grid names
 
 */
 void yac_cget_field_names_instance ( int yac_instance_id,
