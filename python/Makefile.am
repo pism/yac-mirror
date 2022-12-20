@@ -3,6 +3,7 @@ LDADD = $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
         $(XML2_CLIBS) \
+        $(FYAML_CLIBS) \
         $(NETCDF_CLIBS) \
         $(LONG_DOUBLE_CLIBS) \
         $(YAXT_CLIBS) \
