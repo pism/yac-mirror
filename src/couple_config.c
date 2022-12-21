@@ -509,15 +509,18 @@ size_t yac_couple_config_get_component_idx(
 size_t yac_couple_config_get_grid_idx(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
-  for (size_t i = 0; (i < couple_config->num_grids); ++i)
+  size_t grid_idx = SIZE_MAX;
+  for (size_t i = 0;
+       (i < couple_config->num_grids) && (grid_idx == SIZE_MAX); ++i)
     if (!strcmp(couple_config->grids[i].name, grid_name))
-      return i;
+      grid_idx = i;
 
-  YAC_ASSERT(false,
+  YAC_ASSERT_F(
+    grid_idx != SIZE_MAX,
     "ERROR(yac_couple_config_get_grid_idx): "
-    "grid name not in list of grids")
+    "grid name \"%s\" not in list of grids", grid_name)
 
-  return INT_MAX;
+  return grid_idx;
 }
 
 size_t yac_couple_config_get_component_transient_idx(
@@ -527,17 +530,27 @@ size_t yac_couple_config_get_component_transient_idx(
     couple_config, component_idx,
     "yac_couple_config_get_component_name", __LINE__);
 
-    struct yac_couple_config_component * component =
-      couple_config->components + component_idx;
-    size_t nbr_comptrans = component->num_component_transients;
-    for(size_t i=0; i<nbr_comptrans;++i)
-      if(component->component_transients[i].grid_idx == grid_idx &&
-        strcmp(field_name,
-          couple_config->transients[component->component_transients[i].transient_idx].name)
-        == 0)
-        return i;
-    YAC_ASSERT(false, "component_transient not found.");
-    return INT_MAX;
+  size_t component_transient_idx = SIZE_MAX;
+  struct yac_couple_config_component * component =
+    couple_config->components + component_idx;
+  size_t nbr_comptrans = component->num_component_transients;
+  for(size_t i=0;
+      (i<nbr_comptrans) && (component_transient_idx == SIZE_MAX); ++i)
+    if((component->component_transients[i].grid_idx == grid_idx) &&
+       !strcmp(
+          field_name,
+          couple_config->transients[
+            component->component_transients[i].transient_idx].name))
+      component_transient_idx = i;
+
+  YAC_ASSERT_F(
+    component_transient_idx != INT_MAX,
+    "ERROR(yac_couple_config_get_component_transient_idx): "
+    "component_transient not found "
+    "(component_idx %zu grid_idx %zu field_name \"%s\"",
+    component_idx, grid_idx, field_name);
+
+  return component_transient_idx;
 }
 
 char const * yac_couple_config_get_component_name(
