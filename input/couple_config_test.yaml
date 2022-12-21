@@ -29,8 +29,7 @@ coupling:
          filename: weights.nc
       - fixed:
          user_value: -1.0
-    src_field: sea_surface_temperature
-    tgt_field: sea_surface_temperature
+    field: sea_surface_temperature
   - <<: *atm2ocn
     tgt_grid: grid1
     coupling_period: 20
@@ -47,8 +46,7 @@ coupling:
           enforced_conservation: true
           partial_coverage: true
           normalisation: fracarea
-    src_field: wind_speed
-    tgt_field: wind_speed
+    field: wind_speed
   - <<: *ocn2atm
     coupling_period: 30
     time_reduction: average
@@ -68,8 +66,7 @@ coupling:
       - rbf:
           n: 4
           rbf_kernel: gauss_kernel
-    src_field: water_flux_into_sea_water
-    tgt_field: water_flux_into_sea_water
+    field: water_flux_into_sea_water
   - <<: *atm2ocn
     tgt_grid: grid2
     coupling_period: 40
@@ -85,8 +82,7 @@ coupling:
       - source_to_target_map:
           spread_distance: 0.0
           weighted: distance_weighted
-    src_field: grid_eastward_wind
-    tgt_field: grid_eastward_wind
+    field: grid_eastward_wind
   - <<: *ocn2atm
     src_grid: grid2
     coupling_period: 50
@@ -102,8 +98,7 @@ coupling:
           func_compute_weights: compute_weights
       - fixed:
           user_value: -1.0
-    src_field: grid_northward_wind
-    tgt_field: grid_northward_wind
+    field: grid_northward_wind
   - src_component: ICON-O
     src_grid: grid2
     tgt_component: DUMMY
@@ -121,5 +116,4 @@ coupling:
           func_compute_weights: compute_weights
       - fixed:
           user_value: -1.0
-    src_field: grid_northward_wind
-    tgt_field: grid_northward_wind
+    field: grid_northward_wind

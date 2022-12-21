@@ -70,7 +70,6 @@ struct transient_couple_buffer {
   struct {
     char const * comp_name;
     char const * grid_name;
-    char const * field_name;
     int lag;
   } src, tgt;
   char const * coupling_period;
@@ -78,6 +77,11 @@ struct transient_couple_buffer {
   struct yac_interp_stack_config * interp_stack;
   char const * weight_file_name;
   int mapping_on_source;
+
+  struct transient_couple_field_names {
+    char const * src, * tgt;
+  } * field_names;
+  size_t num_field_names;
 };
 
 struct name_type_pair {
@@ -95,10 +99,8 @@ enum yaml_base_key_types {
 enum yaml_couple_key_types {
   SOURCE_COMPONENT,
   SOURCE_GRID,
-  SOURCE_FIELD,
   TARGET_COMPONENT,
   TARGET_GRID,
-  TARGET_FIELD,
   FIELD,
   COUPLING_PERIOD,
   TIME_REDUCTION,
@@ -128,10 +130,8 @@ DEF_NAME_TYPE_PAIRS(
   yaml_couple_keys,
   DEF_NAME_TYPE_PAIR(src_component,    SOURCE_COMPONENT),
   DEF_NAME_TYPE_PAIR(src_grid,         SOURCE_GRID),
-  DEF_NAME_TYPE_PAIR(src_field,        SOURCE_FIELD),
   DEF_NAME_TYPE_PAIR(tgt_component,    TARGET_COMPONENT),
   DEF_NAME_TYPE_PAIR(tgt_grid,         TARGET_GRID),
-  DEF_NAME_TYPE_PAIR(tgt_field,        TARGET_FIELD),
   DEF_NAME_TYPE_PAIR(field,            FIELD),
   DEF_NAME_TYPE_PAIR(coupling_period,  COUPLING_PERIOD),
   DEF_NAME_TYPE_PAIR(time_reduction,   TIME_REDUCTION),
@@ -800,7 +800,7 @@ static void yaml_parse_interp_stack_value(
 
   YAML_ASSERT(
     fy_node_is_sequence(interp_stack_node),
-    "unsupported interpolation stack node type in"
+    "unsupported interpolation stack node type"
     "(interpolation stacks are expected to be defined as a sequence)");
 
   // parse couplings
@@ -810,6 +810,71 @@ static void yaml_parse_interp_stack_value(
             fy_node_sequence_iterate(interp_stack_node, &iter)))
     yaml_parse_interp_method(
       transient_buffer, interp_stack_item, yaml_filename);
+}
+
+static struct transient_couple_field_names yaml_parse_field_name(
+  fy_node_t field_node, const char * yaml_filename) {
+  char const * routine_name = "yaml_parse_field_name";
+
+  YAML_ASSERT(
+    fy_node_is_scalar(field_node) ||
+    fy_node_is_mapping(field_node),
+    "unsupported field name node type "
+    "(field name is either scalars or a map)");
+
+  struct transient_couple_field_names field_name;
+
+  // if the node contains one name for both source and target field
+  if (fy_node_is_scalar(field_node)) {
+
+    field_name.src =
+      ((field_name.tgt =
+          yaml_parse_string_value(field_node, "field name", yaml_filename)));
+
+  // if the node contains different names for the source and target field
+  } else {
+
+    field_name.src =
+      fy_node_mapping_lookup_scalar0_by_simple_key(
+        field_node, "src", -1);
+    field_name.tgt =
+      fy_node_mapping_lookup_scalar0_by_simple_key(
+        field_node, "tgt", -1);
+
+    YAML_ASSERT(
+      field_name.src && field_name.tgt &&
+      (fy_node_mapping_item_count(field_node) == 2),
+      "invalid field name mapping node "
+      "(field name mapping node has to contain two maps "
+      "with the keys \"src\" and \"tgt\")")
+  }
+
+  return field_name;
+}
+
+static void yaml_parse_field_names(
+  struct transient_couple_field_names ** field_names,
+  size_t * num_field_names, fy_node_t fields_node,
+  const char * yaml_filename) {
+
+  // if the field node contains multiple fields
+  if (fy_node_is_sequence(fields_node)) {
+
+    size_t start_idx = *num_field_names;
+    *num_field_names += (size_t)fy_node_sequence_item_count(fields_node);
+    *field_names =
+      xrealloc(*field_names, *num_field_names * sizeof(**field_names));
+    for (size_t i = start_idx; i < *num_field_names; ++i)
+      (*field_names)[i] =
+        yaml_parse_field_name(
+          fy_node_sequence_get_by_index(fields_node, i), yaml_filename);
+  } else {
+    ++*num_field_names;
+    *field_names =
+      xrealloc(*field_names, *num_field_names * sizeof(**field_names));
+    (*field_names)[*num_field_names-1] =
+      yaml_parse_field_name(fields_node, yaml_filename);
+  }
 }
 
 static void yaml_parse_couple_map_pair(
@@ -839,10 +904,6 @@ static void yaml_parse_couple_map_pair(
       transient_buffer->src.grid_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
-    case (SOURCE_FIELD):
-      transient_buffer->src.field_name =
-        yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
-      break;
     case (TARGET_COMPONENT):
       transient_buffer->tgt.comp_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
@@ -851,15 +912,11 @@ static void yaml_parse_couple_map_pair(
       transient_buffer->tgt.grid_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
-    case (TARGET_FIELD):
-      transient_buffer->tgt.field_name =
-        yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
-      break;
     case (FIELD):
-      transient_buffer->src.field_name =
-        ((transient_buffer->tgt.field_name =
-            yaml_parse_string_value(
-              value_node, couple_key_name, yaml_filename)));
+      yaml_parse_field_names(
+        &(transient_buffer->field_names),
+        &(transient_buffer->num_field_names),
+        value_node, yaml_filename);
       break;
     case (COUPLING_PERIOD):
       transient_buffer->coupling_period =
@@ -914,10 +971,10 @@ static void yaml_parse_couple(
   struct transient_couple_buffer transient_buffer = {
     .src.comp_name = NULL,
     .src.grid_name = NULL,
-    .src.field_name = NULL,
     .tgt.comp_name = NULL,
     .tgt.grid_name = NULL,
-    .tgt.field_name = NULL,
+    .field_names = NULL,
+    .num_field_names = 0,
     .coupling_period = NULL,
     .time_reduction = INSTANT,
     .interp_stack = yac_interp_stack_config_new(),
@@ -939,10 +996,6 @@ static void yaml_parse_couple(
     transient_buffer.src.grid_name,
     "missing source grid name (component \"%s\")",
     transient_buffer.src.comp_name);
-  YAML_ASSERT_F(
-    transient_buffer.src.field_name,
-    "missing source field name (component \"%s\" grid \"%s\")",
-    transient_buffer.src.comp_name, transient_buffer.src.grid_name);
   YAML_ASSERT(
     transient_buffer.tgt.comp_name,
     "missing target component name");
@@ -951,31 +1004,38 @@ static void yaml_parse_couple(
     "missing target grid name (component \"%s\")",
     transient_buffer.tgt.comp_name);
   YAML_ASSERT_F(
-    transient_buffer.tgt.field_name,
-    "missing target field name (component \"%s\" grid \"%s\")",
+    transient_buffer.num_field_names > 0,
+    "missing field names "
+    "(source component \"%s\" source grid \"%s\" "
+    "target component \"%s\" target grid \"%s\")",
+    transient_buffer.src.comp_name, transient_buffer.src.grid_name,
     transient_buffer.tgt.comp_name, transient_buffer.tgt.grid_name);
   YAML_ASSERT_F(
     transient_buffer.coupling_period,
-    "missing coupling period (source field \"%s\" target field \"%s\")",
-    transient_buffer.src.field_name, transient_buffer.tgt.field_name);
+    "(source component \"%s\" source grid \"%s\" "
+    "target component \"%s\" target grid \"%s\")",
+    transient_buffer.src.comp_name, transient_buffer.src.grid_name,
+    transient_buffer.tgt.comp_name, transient_buffer.tgt.grid_name);
 
-  yac_couple_config_def_couple(
-    couple_config,
-    transient_buffer.src.comp_name,
-    transient_buffer.src.grid_name,
-    transient_buffer.src.field_name,
-    transient_buffer.tgt.comp_name,
-    transient_buffer.tgt.grid_name,
-    transient_buffer.tgt.field_name,
-    transient_buffer.coupling_period,
-    transient_buffer.time_reduction,
-    transient_buffer.interp_stack,
-    transient_buffer.src.lag,
-    transient_buffer.tgt.lag,
-    transient_buffer.weight_file_name,
-    transient_buffer.mapping_on_source);
+  for (size_t i = 0; i < transient_buffer.num_field_names; ++i)
+    yac_couple_config_def_couple(
+      couple_config,
+      transient_buffer.src.comp_name,
+      transient_buffer.src.grid_name,
+      transient_buffer.field_names[i].src,
+      transient_buffer.tgt.comp_name,
+      transient_buffer.tgt.grid_name,
+      transient_buffer.field_names[i].tgt,
+      transient_buffer.coupling_period,
+      transient_buffer.time_reduction,
+      transient_buffer.interp_stack,
+      transient_buffer.src.lag,
+      transient_buffer.tgt.lag,
+      transient_buffer.weight_file_name,
+      transient_buffer.mapping_on_source);
 
   // cleanup
+  free((void*)transient_buffer.field_names);
   free((void*)transient_buffer.coupling_period);
   yac_interp_stack_config_delete(transient_buffer.interp_stack);
 }
