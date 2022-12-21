@@ -3396,6 +3396,7 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
    CALL yac_cget_comp_names(nbr_comps, comp_ptr)
    DO i=1,nbr_comps
+      CALL yac_ensure_strlength ( comp_names(i) )
       CALL c_f_pointer(comp_ptr(i), chars, [ YAC_MAX_CHARLEN ])
       comp_names(i) = ""
       DO j=1,YAC_MAX_CHARLEN
@@ -3431,6 +3432,7 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
    CALL yac_cget_comp_names_instance(yac_instance_id, nbr_comps, comp_ptr)
    DO i=1,nbr_comps
+      CALL yac_ensure_strlength ( comp_names(i) )
       CALL c_f_pointer(comp_ptr(i), chars, [ YAC_MAX_CHARLEN ])
       comp_names(i) = ""
       DO j=1,YAC_MAX_CHARLEN
@@ -3508,6 +3510,7 @@ function yac_fget_nbr_grids ( ) result(nbr_grids)
 
    CALL yac_cget_grid_names(nbr_grids, grid_ptr)
    DO i=1,nbr_grids
+      CALL yac_ensure_strlength ( grid_names(i) )
       CALL c_f_pointer(grid_ptr(i), chars, [ YAC_MAX_CHARLEN ])
       grid_names(i) = ""
       DO j=1,YAC_MAX_CHARLEN
@@ -3543,6 +3546,7 @@ function yac_fget_nbr_grids ( ) result(nbr_grids)
 
    CALL yac_cget_grid_names_instance(yac_instance_id, nbr_grids, grid_ptr)
    DO i=1,nbr_grids
+      CALL yac_ensure_strlength ( grid_names(i) )
       CALL c_f_pointer(grid_ptr(i), chars, [ YAC_MAX_CHARLEN ])
       grid_names(i) = ""
       DO j=1,YAC_MAX_CHARLEN
@@ -3636,6 +3640,7 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
    CALL yac_cget_field_names(TRIM(comp_name)//c_null_char, &
         TRIM(grid_name)//c_null_char, nbr_fields, field_ptr)
    DO i=1,nbr_fields
+      CALL yac_ensure_strlength ( field_names(i) )
       CALL c_f_pointer(field_ptr(i), chars, [ YAC_MAX_CHARLEN ])
       field_names(i) = ""
       DO j=1,YAC_MAX_CHARLEN
@@ -3678,6 +3683,7 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
    CALL yac_cget_field_names_instance(yac_instance_id, TRIM(comp_name)//c_null_char,&
         TRIM(grid_name)//c_null_char, nbr_fields, field_ptr)
    DO i=1,nbr_fields
+      CALL yac_ensure_strlength ( field_names(i) )
       CALL c_f_pointer(field_ptr(i), chars, [ YAC_MAX_CHARLEN ])
       field_names(i) = ""
       DO j=1,YAC_MAX_CHARLEN
@@ -3689,7 +3695,7 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
 
 ! ---------------------------------------------------------------------
 
- 
+
 subroutine yac_fget_field_ids ( nbr_fields, field_ids )
 
    use mo_yac_finterface, dummy => yac_fget_field_ids
@@ -4063,7 +4069,7 @@ subroutine yac_fget_field_name_from_field_id ( field_id, field_name )
 
    integer :: i
 
-   call yac_check_strlength ( field_name )
+   call yac_ensure_strlength ( field_name )
 
    call yac_cget_field_name_from_field_id ( field_id, field_name )
 
@@ -4206,6 +4212,8 @@ subroutine yac_fget_timestep_from_field_id ( field_id, string )
 
     integer :: i
 
+    CALL yac_ensure_strlength ( string )
+
     call yac_cget_timestep_from_field_id ( field_id, string )
 
     do i = 1, len(string)
@@ -4245,12 +4253,14 @@ subroutine yac_fget_timestep_from_field_id ( field_id, string )
    character(kind = c_char), dimension(YAC_MAX_CHARLEN) :: chars
    integer :: i
 
+   CALL yac_ensure_strlength ( timestep )
+
    CALL yac_cget_field_timestep ( &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char, &
         chars)
-   
+
    DO i=1,LEN(timestep)
       if (chars(i)  == c_null_char) exit
       timestep(i:i) = chars(i)
@@ -4291,13 +4301,15 @@ subroutine yac_fget_timestep_from_field_id ( field_id, string )
    character(kind = c_char), dimension(YAC_MAX_CHARLEN) :: chars
    integer :: i
 
+   CALL yac_ensure_strlength ( timestep )
+
    CALL yac_cget_field_timestep_instance ( &
         yac_instance_id, &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char, &
         chars)
-   
+
    DO i=1,LEN(timestep)
       if (chars(i)  == c_null_char) exit
       timestep(i:i) = chars(i)
@@ -4579,7 +4591,23 @@ subroutine yac_check_strlength ( in_string )
      call yac_abort_message ( message , __FILE__, __LINE__ )
   endif
 
-end subroutine
+end subroutine yac_check_strlength
+
+subroutine yac_ensure_strlength ( string )
+
+  use mo_yac_finterface
+
+  implicit none
+
+  character (len=*), intent (in)  :: string
+  character (len=YAC_MAX_CHARLEN) :: message
+
+  if ( LEN(string) < YAC_MAX_CHARLEN ) then
+     WRITE (message,*) "string buffer must have atleast length of ", YAC_MAX_CHARLEN
+     call yac_abort_message ( message , __FILE__, __LINE__ )
+  endif
+
+end subroutine yac_ensure_strlength
 
 ! ---------------------------------------------------------------------
 

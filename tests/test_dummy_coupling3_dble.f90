@@ -147,8 +147,8 @@ PROGRAM main
 
   CHARACTER (LEN=6)               :: global_comp_names(4)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: local_comp_names(2)
-  CHARACTER (LEN=128)             :: comp_pair_names(2)
-  CHARACTER (LEN=128)             :: timestep_string
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_pair_names(2)
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: timestep_string
   INTEGER                         :: collection_size
 
   INTEGER                         :: i, j, jj, k, t
@@ -764,7 +764,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   INTEGER yac_id
   CHARACTER (LEN=128)             :: xml_file_name
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_names(2)
-  CHARACTER (LEN=128)             :: timestep_string
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: timestep_string
   INTEGER                         :: collection_size
   INTEGER                         :: comp_ids(2)
   INTEGER                         :: field_ids(2)
@@ -853,7 +853,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
 
   USE mo_dummy_coupling3_dble, ONLY : comp_pair_yac_info
 
-  CHARACTER (LEN=128)      :: comp_pair_names(2)
+  CHARACTER (LEN=*)      :: comp_pair_names(2)
   INTEGER                  :: point_ids(2)
   INTEGER                  :: nbr_cells(2)
   INTEGER                  :: local_comp_indices(2)

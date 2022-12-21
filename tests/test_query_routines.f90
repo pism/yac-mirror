@@ -59,14 +59,15 @@ PROGRAM test_query_routines
        yac_fdef_field, YAC_TIME_UNIT_ISO_FORMAT, &
        yac_fget_nbr_fields, yac_fget_field_names, &
        yac_fget_field_timestep, yac_fget_field_role, &
-       yac_fget_field_collection_size
+       yac_fget_field_collection_size, &
+       YAC_MAX_CHARLEN
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
   INTEGER :: yac_id, comp_id, comp_id_instance, nbr_comps, grid_id, nbr_grids, point_id, &
        field_id, field_id_instance, nbr_fields
-  CHARACTER (LEN=128) :: comp_name, grid_name, field_name, timestep, timestep_instance
-  CHARACTER (LEN=128), ALLOCATABLE :: comp_names(:), comp_names_instance(:), &
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_name, grid_name, field_name, timestep, timestep_instance
+  CHARACTER (LEN=YAC_MAX_CHARLEN), ALLOCATABLE :: comp_names(:), comp_names_instance(:), &
        grid_names(:), grid_names_instance(:), field_names(:), field_names_instance(:)
 
   CALL start_test("test_query_routines")
