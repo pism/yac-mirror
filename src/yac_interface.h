@@ -312,7 +312,6 @@ void yac_cread_config_xml_instance( int yac_instance_id,
 
 /** Function for reading configuration from XML configuration file
 
-     @param[in] yac_instance_id YAC instance id
      @param[in] xml_file        XML configuration file
      @param[in] xsd_file        XSD schema file
 */
@@ -329,7 +328,6 @@ void yac_cread_config_yaml_instance( int yac_instance_id,
 
 /** Function for reading configuration from YAML configuration file
 
-     @param[in] yac_instance_id YAC instance id
      @param[in] yaml_file       YAML configuration file
 */
 void yac_cread_config_yaml(const char * yaml_file);

@@ -387,7 +387,7 @@ int main (void) {
       collection_size = yac_cget_collection_size_from_field_id(
         default_out_field_ids[comp_idx]);
       if (collection_size != 1)
-        PUT_ERR("error in yac_cget_collection_size_id");
+        PUT_ERR("error in yac_cget_collection_size_from_field_id");
     }
 
     double * out_field_data[2];
@@ -636,7 +636,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
     PUT_ERR("error in yac_cget_model_timestep_id");
   collection_size = yac_cget_collection_size_from_field_id(field_ids[0]);
   if (collection_size != 1)
-    PUT_ERR("error in yac_cget_collection_size_id");
+    PUT_ERR("error in yac_cget_collection_size_from_field_id");
   return yac_intra_info;
 }
 

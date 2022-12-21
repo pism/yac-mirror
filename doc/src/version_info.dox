@@ -64,9 +64,9 @@
 \section version_251 Version 2.5.1 (Jun 2022)
 
 - adds new query routine for fields
-  (\ref yac_cget_collection_size_id,
-   \ref yac_cget_collection_size_name,
-   \ref yac_cget_collection_size_name_instance)
+  (yac_cget_collection_size_id,
+   yac_cget_collection_size_name,
+   yac_cget_collection_size_name_instance)
 - adds optional maximum search distance to interpolation method 
   \ref interp_method_spmap
 - adds support for regular gaussian grids to weights2vtk tool
@@ -83,15 +83,15 @@
    \ref yac_finit_comm_group, \ref yac_finit_comm_group_instance,
    \ref yac_fget_groupcomm, and \ref yac_fget_groupcomm_instance)
 - adds new query routines for coupling configuration
-  (\ref yac_get_transients_count, \ref yac_get_transient_ids,
-   \ref yac_is_transient_source, \ref yac_is_transient_target,
-   \ref yac_get_transient_collection_size, \ref yac_get_transient_coupling_period,
-   \ref yac_get_transient_source_grid_name, \ref yac_get_transient_source_grid_name,
-   \ref yac_get_transient_source_grid_name, \ref yac_fget_transients_count,
-   \ref yac_fget_transient_ids, \ref yac_fis_transient_source,
-   \ref yac_fis_transient_target, \ref yac_fget_transient_collection_size,
-   \ref yac_fget_transient_coupling_period, \ref yac_fget_transient_source_grid_name,
-   \ref yac_fget_transient_target_grid_name, and \ref yac_fget_transient_name)
+  (yac_get_transients_count, yac_get_transient_ids,
+   yac_is_transient_source, yac_is_transient_target,
+   yac_get_transient_collection_size, yac_get_transient_coupling_period,
+   yac_get_transient_source_grid_name, yac_get_transient_source_grid_name,
+   yac_fget_transients_count,
+   yac_fget_transient_ids, yac_fis_transient_source,
+   yac_fis_transient_target, yac_fget_transient_collection_size,
+   yac_fget_transient_coupling_period, yac_fget_transient_source_grid_name,
+   yac_fget_transient_target_grid_name, and yac_fget_transient_name)
 
 \section version_243 Version 2.4.3 (May 2022)
 
@@ -99,10 +99,10 @@
 - rework of intersection computation and clipping for better and more
   consistent results
 - new query routines for fields
-  (\ref yac_cget_field_id_from_field_and_grid_name,
-   \ref yac_cget_field_id_from_field_and_grid_name_instance,
-   \ref yac_cget_role_of_field_by_field_and_grid_name, and
-   \ref yac_cget_role_of_field_by_field_and_grid_name_instance)
+  (yac_cget_field_id_from_field_and_grid_name,
+   yac_cget_field_id_from_field_and_grid_name_instance,
+   yac_cget_role_of_field_by_field_and_grid_name, and
+   yac_cget_role_of_field_by_field_and_grid_name_instance)
 - added support for multi precision library in case the hardware does
   not support a double precision data type with more than 64 Bit
 - significant improvment of test coverage and as a result a lot of fixes
@@ -170,10 +170,10 @@
    yac_cdef_grid_reg2d_instance, yac_cdef_grid_unstruct_instance,
    \ref yac_csearch_instance, yac_get_start_datetime_instance,
    yac_get_end_datetime_instance, \ref yac_cget_nbr_fields_instance,
-   \ref yac_cget_field_ids_instance, \ref yac_cget_field_id_from_name_instance,
-   \ref yac_cget_role_of_field_by_name_instance,
-   \ref yac_cget_coupling_timestep_name_instance,
-   \ref yac_cget_model_timestep_name_instance, and Fortran counterparts)
+   \ref yac_cget_field_ids_instance, yac_cget_field_id_from_name_instance,
+   yac_cget_role_of_field_by_name_instance,
+   yac_cget_coupling_timestep_name_instance,
+   yac_cget_model_timestep_name_instance, and Fortran counterparts)
 - removes grid_id from def_field interfaces
   (\ref yac_cdef_field, \ref yac_cdef_field_mask,
    \ref yac_fdef_field, and \ref yac_fdef_field_mask)
