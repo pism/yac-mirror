@@ -140,12 +140,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   if (yac_couple_config_contains_grid_name(couple_config, "grid5"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
-  if (strcmp(yac_couple_config_get_start_datetime(couple_config),
-             "2008-03-09T16:05:07"))
+  char const * start_datetime =
+    yac_couple_config_get_start_datetime(couple_config);
+  if (!start_datetime || strcmp(start_datetime, "2008-03-09T16:05:07"))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
 
-  if (strcmp(yac_couple_config_get_end_datetime(couple_config),
-             "2008-03-10T16:05:07"))
+  char const * end_datetime =
+    yac_couple_config_get_end_datetime(couple_config);
+  if (!end_datetime || strcmp(end_datetime, "2008-03-10T16:05:07"))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
 
   yac_couple_config_set_datetime(
