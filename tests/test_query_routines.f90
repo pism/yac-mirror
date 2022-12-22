@@ -1,5 +1,5 @@
 !!
-!! @file test_query_routines.F90
+!! @file test_query_routines.f90
 !!
 !! @copyright Copyright  (C)  2022 DKRZ, MPI-M
 !!

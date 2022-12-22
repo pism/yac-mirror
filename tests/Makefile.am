@@ -312,7 +312,8 @@ test_init_final.$(OBJEXT)           \
 test_init_group.$(OBJEXT)           \
 test_init_comm_final.$(OBJEXT)      \
 test_redirstdout.$(OBJEXT)          \
-test_version.$(OBJEXT) : $(utest_mod) test_macros.inc
+test_version.$(OBJEXT)              \
+test_query_routines.$(OBJEXT): $(utest_mod) test_macros.inc
 
 test_angle_x_SOURCES = test_angle.c tests.c
 
