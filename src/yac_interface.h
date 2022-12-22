@@ -1268,7 +1268,7 @@ void yac_cget_field_names_instance ( int yac_instance_id,
 /** query routine to get the component name for a given ID
 
      @param[in] field_id       ID as provided by yac_cdef_field
-     @param[out] comp_name     component name of the fields component.
+     @return comp_name     component name of the fields component.
                                (array of length YAC_MAX_CHARLEN)
 
 */
@@ -1278,7 +1278,7 @@ const char* yac_cget_component_name_from_field_id ( int field_id );
 /** query routine to get the grid name for a given ID
 
      @param[in] field_id       ID as provided by yac_cdef_field
-     @param[out] grid_name     grid name of the fields grid.
+     @return grid_name     grid name of the fields grid.
                                (array of length YAC_MAX_CHARLEN)
 
 */
@@ -1288,7 +1288,7 @@ const char* yac_cget_grid_name_from_field_id ( int field_id );
 /** query routine to get the field name for a given ID
 
      @param[in] field_id       ID as provided by yac_cdef_field
-     @param[out] field_name    field name that has been given to yac_cdef_field.
+     @return field_name    field name that has been given to yac_cdef_field.
                                (array of length YAC_MAX_CHARLEN)
 
 */
@@ -1298,7 +1298,7 @@ const char* yac_cget_field_name_from_field_id ( int field_id );
 /** query routine to get the timestep of a field for a given ID
 
      @param[in] field_id   ID as provided by yac_cdef_field
-     @param[out] timestep  timestep that has been given to yac_cdef_field
+     @return timestep  timestep that has been given to yac_cdef_field
                            iso8601 string.
                            (array of length YAC_MAX_CHARLEN)
 
@@ -1336,7 +1336,7 @@ int yac_cget_role_from_field_id ( int field_id );
     @param[in] comp_name
     @param[in] grid_name
     @param[in] field_name
-    @param[out] timestep timestep that has been given to yac_cdef_field iso8601 string
+    @return timestep timestep that has been given to yac_cdef_field iso8601 string
                          (array of length YAC_MAX_CHARLEN)
 
 */
@@ -1350,7 +1350,7 @@ const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_na
     @param[in] comp_name
     @param[in] grid_name
     @param[in] field_name
-    @param[out] timestep timestep that has been given to yac_cdef_field iso8601 string
+    @return timestep timestep that has been given to yac_cdef_field iso8601 string
                          (array of length YAC_MAX_CHARLEN)
 
 */
