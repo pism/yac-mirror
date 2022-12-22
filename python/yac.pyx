@@ -618,7 +618,7 @@ class Field:
         yac_cget_(self.field_id, buf_view.shape[0], &buf_view[0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
-        return buf, info
+        return buf, Action(info)
 
     def put(self, buf):
         """
@@ -630,7 +630,7 @@ class Field:
         yac_cput_(self.field_id, buf_view.shape[1], &buf_view[0,0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
-        return info
+        return Action(info)
 
     @property
     def name(self):

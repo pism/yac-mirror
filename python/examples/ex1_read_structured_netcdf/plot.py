@@ -101,5 +101,5 @@ while True:
     except:
         pass
     time += field.timestep
-    if info > 2:
+    if info == Action.GET_FOR_RESTART or info == Action.OUT_OF_BOUND:
         break

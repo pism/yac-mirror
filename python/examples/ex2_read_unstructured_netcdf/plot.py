@@ -86,7 +86,7 @@ while True:
     data.append(d[0])
     time += field.timestep
     x.append(time)
-    if info > 2:
+    if info == Action.GET_FOR_RESTART or info == Action.OUT_OF_BOUND:
         break
 try:
     plt.plot(x,data)
