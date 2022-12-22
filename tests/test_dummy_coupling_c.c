@@ -272,11 +272,8 @@ static void dummy_atmosphere () {
     if (temp_field_id[i] != field_id[i]) PUT_ERR("wrong field ID\n");
   free(temp_field_id);
 
-  char * timestep_string;
-  timestep_string = (char *) xcalloc ( 132, sizeof(timestep_string));
-
   for (unsigned i = 0; i < no_of_fields; ++i ) {
-    yac_cget_timestep_from_field_id ( field_id[i], timestep_string );
+    const char* timestep_string = yac_cget_timestep_from_field_id ( field_id[i] );
     if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
 
     int collection_size;
@@ -289,7 +286,6 @@ static void dummy_atmosphere () {
     if ((i < 6) && (role != 1)) PUT_ERR( "Wrong requested role\n" );
     if ((i > 5) && (role != 2)) PUT_ERR( "Wrong requested role\n" );
   }
-  free (timestep_string);
 
   // Data exchange
 

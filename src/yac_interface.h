@@ -1273,7 +1273,7 @@ void yac_cget_field_names_instance ( int yac_instance_id,
 
 */
 
-void yac_cget_component_name_from_field_id ( int field_id, char* comp_name );
+const char* yac_cget_component_name_from_field_id ( int field_id );
 
 /** query routine to get the grid name for a given ID
 
@@ -1283,7 +1283,7 @@ void yac_cget_component_name_from_field_id ( int field_id, char* comp_name );
 
 */
 
-void yac_cget_grid_name_from_field_id ( int field_id, char* grid_name );
+const char* yac_cget_grid_name_from_field_id ( int field_id );
 
 /** query routine to get the field name for a given ID
 
@@ -1293,7 +1293,7 @@ void yac_cget_grid_name_from_field_id ( int field_id, char* grid_name );
 
 */
 
-void yac_cget_field_name_from_field_id ( int field_id, char* field_name );
+const char* yac_cget_field_name_from_field_id ( int field_id );
 
 /** query routine to get the timestep of a field for a given ID
 
@@ -1304,7 +1304,7 @@ void yac_cget_field_name_from_field_id ( int field_id, char* field_name );
 
 */
 
-void yac_cget_timestep_from_field_id ( int field_id, char* timestep );
+const char* yac_cget_timestep_from_field_id ( int field_id );
 
 /** query routine to get the collection_size of a field for a given ID
 
@@ -1341,8 +1341,8 @@ int yac_cget_role_from_field_id ( int field_id );
 
 */
 
-void yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
-  const char* field_name, char* timestep );
+const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
+  const char* field_name );
 
 /** query routine to get the timestep of a field
 
@@ -1355,8 +1355,8 @@ void yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
 
 */
 
-void yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
-  const char* grid_name, const char* field_name, char* timestep );
+const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name );
 
 /** query routine to get the collection_size of a field for a given ID
 

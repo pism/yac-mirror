@@ -8,8 +8,8 @@ PROGRAM dummy_ocean
        &                       yac_fset_mask, yac_fdef_field, yac_fsearch,   &
        &                       yac_ffinalize, yac_fput, yac_fget,            &
        &                       yac_fget_nbr_field_ids, yac_fget_field_ids,      &
-       &                       yac_fget_timestep_from_field_id,              &
-       &                       yac_fget_role_from_field_id,                  &
+       &                       yac_fget_field_timestep,              &
+       &                       yac_fget_field_role,                  &
        &                       yac_fget_field_name_from_field_id,                  &
        &                       yac_abort_message, YAC_LOCATION_CELL,         &
        &                       yac_fget_version, yac_fread_config_xml,       &
@@ -250,14 +250,13 @@ PROGRAM dummy_ocean
   CALL yac_fget_field_ids ( nbr_fields, field_id )
 
   DO i = 1, nbr_fields
-    CALL yac_fget_timestep_from_field_id ( field_id(i), &
-         timestep_string )
+    timestep_string = yac_fget_field_timestep ( field_id(i) )
     WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
   ENDDO
 
   DO i = 1, nbr_fields
-    role = yac_fget_role_from_field_id ( field_id(i) )
-    CALL yac_fget_field_name_from_field_id ( field_id(i), dummy_name )
+    role = yac_fget_field_role ( field_id(i) )
+    dummy_name = yac_fget_field_name_from_field_id ( field_id(i) )
     WRITE ( 6 , * ) "Requested role for ", TRIM(dummy_name) , " is ", role
   ENDDO
 

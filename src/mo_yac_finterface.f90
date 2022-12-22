@@ -1717,14 +1717,42 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_component_name
+
+     function yac_fget_component_name_from_field_id ( field_id ) &
+          result( comp_name )
+
+       import :: YAC_MAX_CHARLEN
+       integer, intent (in)           :: field_id
+       character(len=YAC_MAX_CHARLEN) :: comp_name
+
+     end function yac_fget_component_name_from_field_id
+
+  end interface yac_fget_component_name
+
+  interface yac_fget_grid_name
+
+     function yac_fget_grid_name_from_field_id ( field_id ) &
+          result( grid_name )
+
+       import :: YAC_MAX_CHARLEN
+       integer, intent (in)           :: field_id
+       character(len=YAC_MAX_CHARLEN) :: grid_name
+
+     end function yac_fget_grid_name_from_field_id
+
+  end interface yac_fget_grid_name
+
   interface yac_fget_field_name
 
-     subroutine yac_fget_field_name_from_field_id ( field_id, field_name )
+     function yac_fget_field_name_from_field_id ( field_id ) &
+          result( field_name )
 
+       import :: YAC_MAX_CHARLEN
        integer, intent (in)           :: field_id
-       character(len=*), intent (out) :: field_name
+       character(len=YAC_MAX_CHARLEN) :: field_name
 
-     end subroutine yac_fget_field_name_from_field_id
+     end function yac_fget_field_name_from_field_id
 
   end interface yac_fget_field_name
 
@@ -1856,32 +1884,38 @@ module mo_yac_finterface
 
   interface yac_fget_field_timestep
 
-     subroutine yac_fget_timestep_from_field_id ( field_id, timestep )
+
+     function yac_fget_timestep_from_field_id ( field_id ) result( timestep )
+       import :: YAC_MAX_CHARLEN
 
        integer, intent (in)           :: field_id   !< [IN]  field name
-       character(len=*), intent (out) :: timestep   !< [OUT] timestep in iso format
+       character(len=YAC_MAX_CHARLEN) :: timestep   !< [OUT] timestep in iso format
 
-     end subroutine yac_fget_timestep_from_field_id
+     end function yac_fget_timestep_from_field_id
 
-     subroutine yac_fget_field_timestep ( comp_name, grid_name, field_name, timestep )
+     function yac_fget_field_timestep ( comp_name, grid_name, field_name ) &
+          result( timestep )
 
+       import :: YAC_MAX_CHARLEN
        character(len=*), intent(in)   :: comp_name
        character(len=*), intent(in)   :: grid_name
        character(len=*), intent(in)   :: field_name
-       character(len=*), intent (out) :: timestep
+       character(len=YAC_MAX_CHARLEN) :: timestep
 
-     end subroutine yac_fget_field_timestep
+     end function  yac_fget_field_timestep
 
-     subroutine yac_fget_field_timestep_instance ( yac_instance_id, comp_name, &
-          grid_name, field_name, timestep )
+     function yac_fget_field_timestep_instance ( yac_instance_id, comp_name, &
+          grid_name, field_name ) &
+          result( timestep )
 
+       import :: YAC_MAX_CHARLEN
        integer, intent(in)            :: yac_instance_id
        character(len=*), intent(in)   :: comp_name
        character(len=*), intent(in)   :: grid_name
        character(len=*), intent(in)   :: field_name
-       character(len=*), intent (out) :: timestep
+       character(len=YAC_MAX_CHARLEN) :: timestep
 
-     end subroutine yac_fget_field_timestep_instance
+     end function  yac_fget_field_timestep_instance
 
   end interface yac_fget_field_timestep
 

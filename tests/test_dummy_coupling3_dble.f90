@@ -459,8 +459,8 @@ PROGRAM main
 
     DO comp_idx = 1, num_local_comps
 
-      CALL yac_fget_timestep_from_field_id( &
-           default_out_field_ids(comp_idx), timestep_string);
+      timestep_string = yac_fget_timestep_from_field_id( &
+           default_out_field_ids(comp_idx));
       CALL test(TRIM(timestep_string) == "PT01.000S")
       collection_size = yac_fget_collection_size_from_field_id( &
            default_out_field_ids(comp_idx));
@@ -827,11 +827,11 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   yac_intra_info%out_field_id = field_ids(1)
   yac_intra_info%in_field_id  = field_ids(2)
 
-  CALL yac_fget_timestep_from_field_id(field_ids(1), timestep_string);
+  timestep_string = yac_fget_timestep_from_field_id(field_ids(1));
   CALL test(TRIM(timestep_string) == "PT01.000S")
   collection_size = yac_fget_collection_size_from_field_id(field_ids(1));
   CALL test(collection_size == 1)
-  
+
 END FUNCTION setup_intra_comp_yac
 
 ! ----------------------------------------------------------

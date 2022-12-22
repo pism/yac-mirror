@@ -60,7 +60,10 @@ PROGRAM test_query_routines
        yac_fget_nbr_fields, yac_fget_field_names, &
        yac_fget_field_timestep, yac_fget_field_role, &
        yac_fget_field_collection_size, &
-       YAC_MAX_CHARLEN
+       YAC_MAX_CHARLEN, &
+       yac_fget_component_name, &
+       yac_fget_grid_name, &
+       yac_fget_field_name
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
@@ -95,6 +98,13 @@ PROGRAM test_query_routines
        YAC_TIME_UNIT_ISO_FORMAT, field_id)
   CALL yac_fdef_field(field_name, comp_id_instance, [point_id], 1, 1, "PT5M", &
        YAC_TIME_UNIT_ISO_FORMAT, field_id_instance)
+
+  CALL test(comp_name == yac_fget_component_name(field_id))
+  CALL test(comp_name == yac_fget_component_name(field_id_instance))
+  CALL test(grid_name == yac_fget_grid_name(field_id))
+  CALL test(grid_name == yac_fget_grid_name(field_id_instance))
+  CALL test(field_name == yac_fget_field_name(field_id))
+  CALL test(field_name == yac_fget_field_name(field_id_instance))
 
   CALL yac_fenddef()
   CALL yac_fenddef(yac_id)
@@ -141,8 +151,8 @@ PROGRAM test_query_routines
         IF ( CEILING(i/2.) == j ) THEN
            CALL test(nbr_fields == 1)
            CALL test(field_names(1) == field_name)
-           CALL yac_fget_field_timestep( comp_name, grid_name, field_name, timestep)
-           CALL yac_fget_field_timestep( yac_id, comp_name, grid_name, field_name, timestep_instance)
+           timestep = yac_fget_field_timestep( comp_name, grid_name, field_name)
+           timestep_instance = yac_fget_field_timestep( yac_id, comp_name, grid_name, field_name)
            CALL test(timestep == timestep_instance)
            CALL test(yac_fget_field_role(comp_name, grid_name, field_name) == yac_fget_field_role(yac_id, comp_name, grid_name, field_name))
            CALL test(yac_fget_field_collection_size(comp_name, grid_name, field_name) == yac_fget_field_collection_size(yac_id, comp_name, grid_name, field_name))
@@ -158,5 +168,4 @@ PROGRAM test_query_routines
   CALL yac_ffinalize()
   CALL MPI_Finalize()
 
-  
 END PROGRAM test_query_routines

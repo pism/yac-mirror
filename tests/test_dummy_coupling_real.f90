@@ -343,8 +343,7 @@ SUBROUTINE dummy_atmosphere ( )
   CALL yac_fget_field_ids ( nbr_fields, field_id )
 
   DO i = 1, nbr_fields
-    CALL yac_fget_timestep_from_field_id ( field_id(i), &
-         timestep_string )
+    timestep_string = yac_fget_timestep_from_field_id ( field_id(i) )
     IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
        WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
        CALL test (.FALSE. )
@@ -361,7 +360,7 @@ SUBROUTINE dummy_atmosphere ( )
 
   DO i = 1, nbr_fields
     role = yac_fget_role_from_field_id ( field_id(i) )
-    CALL yac_fget_field_name_from_field_id ( field_id(i), dummy_name )
+    dummy_name = yac_fget_field_name_from_field_id ( field_id(i) )
     IF ( i < 7 .AND. role .NE. 1 ) THEN
       WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
       CALL test (.FALSE. )

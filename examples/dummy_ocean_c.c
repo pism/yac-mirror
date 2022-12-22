@@ -201,14 +201,10 @@ int main () {
 
   // these queries can only be fulfilled once the search has been completed.
 
-  char * timestep_string;
-  timestep_string = (char *) xcalloc ( 132, sizeof(timestep_string));
-
   for ( i = 0; i < no_of_fields; ++i ) {
-    yac_cget_timestep_from_field_id ( field_id[i], timestep_string );
+    const char* timestep_string = yac_cget_timestep_from_field_id ( field_id[i] );
     printf ( "Field ID %d: model step %s \n", field_id[i], timestep_string);
   }
-  free (timestep_string);
 
   free ( field_id );
 

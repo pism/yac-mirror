@@ -179,9 +179,9 @@ cdef extern from "yac_interface.h":
                    const double * send_field,
                    int *info,
                    int *ierror )
-  void yac_cget_field_name_from_id ( int field_id, char *field_name )
+  const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
-  void yac_cget_timestep_from_field_id ( int field_id, char* timestep )
+  const char* yac_cget_timestep_from_field_id ( int field_id )
   size_t yac_get_grid_size ( int location, int grid_id )
   size_t yac_get_points_size ( int points_id  )
   int yac_cget_collection_size_from_field_id ( const int field_id )
@@ -387,7 +387,7 @@ class YAC:
         @see yac_cget_comp_names
         """
         cdef int nbr_components = yac_cget_nbr_comps_instance(self.instance_id)
-        cdef char **ret = <char **>malloc(nbr_components * sizeof(char *))
+        cdef const char **ret = <const char **>malloc(nbr_components * sizeof(const char *))
         yac_cget_comp_names_instance(self.instance_id, nbr_components, ret)
         comp_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_components) ]
         free(ret);
@@ -399,7 +399,7 @@ class YAC:
         @see yac_cget_grid_names
         """
         cdef int nbr_grids = yac_cget_nbr_grids_instance(self.instance_id)
-        cdef char **ret = <char **>malloc(nbr_grids * sizeof(char *))
+        cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
         yac_cget_grid_names_instance(self.instance_id, nbr_grids, ret)
         grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
         free(ret);
@@ -412,7 +412,7 @@ class YAC:
         cdef int nbr_fields = yac_cget_nbr_fields_instance(self.instance_id,
                                                                  comp_name.encode(),
                                                                  grid_name.encode())
-        cdef char **ret = <char **>malloc(nbr_fields * sizeof(char *))
+        cdef const char **ret = <const char **>malloc(nbr_fields * sizeof(const char *))
         yac_cget_field_names_instance(self.instance_id, comp_name.encode(),
                                             grid_name.encode(), nbr_fields, ret)
         field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
@@ -619,11 +619,9 @@ class Field:
     @property
     def name(self):
         """
-        see @ref yac_cget_field_name_from_id
+        see @ref yac_cget_field_name_from_field_id
         """
-        cdef char[64] buf
-        yac_cget_field_name_from_id ( self.field_id, &buf[0] )
-        return bytes.decode(buf)
+        return bytes.decode(yac_cget_field_name_from_field_id ( self.field_id ))
 
     @property
     def role(self):
@@ -637,9 +635,7 @@ class Field:
         """
         see @ref yac_cget_timestep_from_field_id
         """
-        cdef char[32] buf
-        yac_cget_timestep_from_field_id ( self.field_id, &buf[0] )
-        return bytes.decode(buf)
+        return bytes.decode(yac_cget_timestep_from_field_id ( self.field_id ))
 
     @property
     def collection_size(self):
