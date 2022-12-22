@@ -399,8 +399,7 @@ module mo_yac_finterface
 
   interface
      function yac_fget_version () result (version_string)
-     import :: YAC_MAX_CHARLEN
-     character(len=YAC_MAX_CHARLEN) :: version_string
+     character(len=:), ALLOCATABLE :: version_string
      end function yac_fget_version
   end interface
 
@@ -511,15 +510,13 @@ module mo_yac_finterface
   interface yac_fget_start_datetime
 
      function yac_fget_start_datetime () result (start_datetime_string)
-     import :: YAC_MAX_CHARLEN
-     character(len=YAC_MAX_CHARLEN) :: start_datetime_string
+     character(len=:), ALLOCATABLE :: start_datetime_string
      end function yac_fget_start_datetime
 
      function yac_fget_start_datetime_instance (yac_instance_id) &
        result (start_datetime_string)
-     import :: YAC_MAX_CHARLEN
      integer, intent(in)            :: yac_instance_id !< [IN] YAC instance identifier
-     character(len=YAC_MAX_CHARLEN) :: start_datetime_string
+     character(len=:), ALLOCATABLE :: start_datetime_string
      end function yac_fget_start_datetime_instance
 
   end interface yac_fget_start_datetime
@@ -527,15 +524,13 @@ module mo_yac_finterface
   interface yac_fget_end_datetime
 
      function yac_fget_end_datetime () result (end_datetime_string)
-     import :: YAC_MAX_CHARLEN
-     character(len=YAC_MAX_CHARLEN) :: end_datetime_string
+     character(len=:), ALLOCATABLE :: end_datetime_string
      end function yac_fget_end_datetime
 
      function yac_fget_end_datetime_instance (yac_instance_id) &
        result (end_datetime_string)
-     import :: YAC_MAX_CHARLEN
      integer, intent(in)            :: yac_instance_id !< [IN] YAC instance identifier
-     character(len=YAC_MAX_CHARLEN) :: end_datetime_string
+     character(len=:), ALLOCATABLE :: end_datetime_string
      end function yac_fget_end_datetime_instance
 
   end interface yac_fget_end_datetime
@@ -1722,9 +1717,8 @@ module mo_yac_finterface
      function yac_fget_component_name_from_field_id ( field_id ) &
           result( comp_name )
 
-       import :: YAC_MAX_CHARLEN
        integer, intent (in)           :: field_id
-       character(len=YAC_MAX_CHARLEN) :: comp_name
+       character(len=:), ALLOCATABLE :: comp_name
 
      end function yac_fget_component_name_from_field_id
 
@@ -1735,9 +1729,8 @@ module mo_yac_finterface
      function yac_fget_grid_name_from_field_id ( field_id ) &
           result( grid_name )
 
-       import :: YAC_MAX_CHARLEN
        integer, intent (in)           :: field_id
-       character(len=YAC_MAX_CHARLEN) :: grid_name
+       character(len=:), ALLOCATABLE :: grid_name
 
      end function yac_fget_grid_name_from_field_id
 
@@ -1748,9 +1741,8 @@ module mo_yac_finterface
      function yac_fget_field_name_from_field_id ( field_id ) &
           result( field_name )
 
-       import :: YAC_MAX_CHARLEN
        integer, intent (in)           :: field_id
-       character(len=YAC_MAX_CHARLEN) :: field_name
+       character(len=:), ALLOCATABLE :: field_name
 
      end function yac_fget_field_name_from_field_id
 
@@ -1886,21 +1878,18 @@ module mo_yac_finterface
 
 
      function yac_fget_timestep_from_field_id ( field_id ) result( timestep )
-       import :: YAC_MAX_CHARLEN
-
        integer, intent (in)           :: field_id   !< [IN]  field name
-       character(len=YAC_MAX_CHARLEN) :: timestep   !< [OUT] timestep in iso format
+       character(len=:), ALLOCATABLE :: timestep   !< [OUT] timestep in iso format
 
      end function yac_fget_timestep_from_field_id
 
      function yac_fget_field_timestep ( comp_name, grid_name, field_name ) &
           result( timestep )
 
-       import :: YAC_MAX_CHARLEN
        character(len=*), intent(in)   :: comp_name
        character(len=*), intent(in)   :: grid_name
        character(len=*), intent(in)   :: field_name
-       character(len=YAC_MAX_CHARLEN) :: timestep
+       character(len=:), ALLOCATABLE :: timestep
 
      end function  yac_fget_field_timestep
 
@@ -1908,12 +1897,11 @@ module mo_yac_finterface
           grid_name, field_name ) &
           result( timestep )
 
-       import :: YAC_MAX_CHARLEN
        integer, intent(in)            :: yac_instance_id
        character(len=*), intent(in)   :: comp_name
        character(len=*), intent(in)   :: grid_name
        character(len=*), intent(in)   :: field_name
-       character(len=YAC_MAX_CHARLEN) :: timestep
+       character(len=:), ALLOCATABLE :: timestep
 
      end function  yac_fget_field_timestep_instance
 
@@ -2015,5 +2003,37 @@ module mo_yac_finterface
      end subroutine yac_abort_message
 
   end interface
+
+CONTAINS
+  function yac_internal_cptr2char( cptr ) result (string)
+
+  USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, c_null_char, &
+       c_f_pointer,c_size_t
+
+  implicit none
+
+  TYPE(c_ptr), intent(in) :: cptr
+  CHARACTER(len=:), allocatable :: string
+  CHARACTER(kind=c_char), dimension(:), pointer :: chars
+  INTEGER(kind=c_size_t) :: i, strlen
+
+  interface
+     function c_strlen(str_ptr) bind ( C, name = "strlen" ) result(len)
+       use, intrinsic :: iso_c_binding
+       type(c_ptr), value      :: str_ptr
+       integer(kind=c_size_t)  :: len
+     end function c_strlen
+  end interface
+
+  strlen = c_strlen(cptr)
+  CALL c_f_pointer(cptr, chars, [ strlen ])
+  ALLOCATE(character(len=strlen) :: string)
+  DO i=1,strlen
+     IF (chars(i) == c_null_char) exit
+     string(i:i) = chars(i)
+  END DO
+end function  yac_internal_cptr2char
+
+
 
 end module mo_yac_finterface

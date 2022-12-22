@@ -58,22 +58,6 @@
 ! NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
-
-subroutine yac_internal_cptr2char( cptr, string )
-  USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, c_null_char, c_f_pointer
-  TYPE(c_ptr), intent(in) :: cptr
-  CHARACTER(len=*), intent(out) :: string
-  CHARACTER(kind=c_char), dimension(:), pointer :: chars
-  INTEGER :: i
-
-  CALL c_f_pointer(cptr, chars, [ LEN(string) ])
-  DO i=1,LEN(string)
-     IF (chars(i) == c_null_char) exit
-     string(i:i) = chars(i)
-  END DO
-  string(i:) = ' '
-end subroutine yac_internal_cptr2char
-
 !
 ! -------------------------- init -------------------------------------
 
@@ -570,10 +554,10 @@ function yac_fget_version () result (version_string)
   end interface
 
   type (c_ptr)                                           :: c_string_ptr
-  character (len=YAC_MAX_CHARLEN)                        :: version_string
+  character (len=:), ALLOCATABLE                         :: version_string
 
   c_string_ptr = yac_cget_version()
-  CALL yac_internal_cptr2char(c_string_ptr, version_string)
+  version_string = yac_internal_cptr2char(c_string_ptr)
 
 end function yac_fget_version
 
@@ -3401,7 +3385,7 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
    CALL yac_cget_comp_names(nbr_comps, comp_ptr)
    DO i=1,nbr_comps
       CALL yac_ensure_strlength ( comp_names(i) )
-      CALL yac_internal_cptr2char(comp_ptr(i), comp_names(i))
+      comp_names(i) = yac_internal_cptr2char(comp_ptr(i))
    END DO
  end subroutine yac_fget_comp_names
 
@@ -3431,7 +3415,7 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
    CALL yac_cget_comp_names_instance(yac_instance_id, nbr_comps, comp_ptr)
    DO i=1,nbr_comps
       CALL yac_ensure_strlength ( comp_names(i) )
-      CALL yac_internal_cptr2char(comp_ptr(i), comp_names(i))
+      comp_names(i) = yac_internal_cptr2char(comp_ptr(i))
    END DO
  end subroutine yac_fget_comp_names_instance
 
@@ -3503,7 +3487,7 @@ function yac_fget_nbr_grids ( ) result(nbr_grids)
    CALL yac_cget_grid_names(nbr_grids, grid_ptr)
    DO i=1,nbr_grids
       CALL yac_ensure_strlength ( grid_names(i) )
-      CALL yac_internal_cptr2char(grid_ptr(i), grid_names(i))
+      grid_names(i) = yac_internal_cptr2char(grid_ptr(i))
    END DO
  end subroutine yac_fget_grid_names
 
@@ -3533,7 +3517,7 @@ function yac_fget_nbr_grids ( ) result(nbr_grids)
    CALL yac_cget_grid_names_instance(yac_instance_id, nbr_grids, grid_ptr)
    DO i=1,nbr_grids
       CALL yac_ensure_strlength ( grid_names(i) )
-      CALL yac_internal_cptr2char(grid_ptr(i), grid_names(i))
+      grid_names(i) = yac_internal_cptr2char(grid_ptr(i))
    END DO
  end subroutine yac_fget_grid_names_instance
 
@@ -3621,7 +3605,7 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
         TRIM(grid_name)//c_null_char, nbr_fields, field_ptr)
    DO i=1,nbr_fields
       CALL yac_ensure_strlength ( field_names(i) )
-      CALL yac_internal_cptr2char(field_ptr(i), field_names(i))
+      field_names(i) = yac_internal_cptr2char(field_ptr(i))
    END DO
  end subroutine yac_fget_field_names
 
@@ -3658,7 +3642,7 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
         TRIM(grid_name)//c_null_char, nbr_fields, field_ptr)
    DO i=1,nbr_fields
       CALL yac_ensure_strlength ( field_names(i) )
-      CALL yac_internal_cptr2char(field_ptr(i), field_names(i))
+      field_names(i) = yac_internal_cptr2char(field_ptr(i))
    END DO
  end subroutine yac_fget_field_names_instance
 
@@ -4036,11 +4020,10 @@ function yac_fget_component_name_from_field_id ( field_id ) &
    end interface
 
    integer, intent (in)            :: field_id   !< [IN]  field identifier
-   character (len=YAC_MAX_CHARLEN) :: comp_name !< [OUT] field name
+   character (len=:), allocatable :: comp_name !< [OUT] field name
 
-   CALL yac_internal_cptr2char(&
-        yac_cget_component_name_from_field_id ( field_id ), &
-        comp_name)
+   comp_name = yac_internal_cptr2char(&
+        yac_cget_component_name_from_field_id ( field_id ))
 
  end function yac_fget_component_name_from_field_id
 
@@ -4070,11 +4053,10 @@ function yac_fget_grid_name_from_field_id ( field_id ) &
    end interface
 
    integer, intent (in)            :: field_id   !< [IN]  field identifier
-   character (len=YAC_MAX_CHARLEN) :: grid_name !< [OUT] field name
+   character (len=:), ALLOCATABLE :: grid_name !< [OUT] field name
 
-   CALL yac_internal_cptr2char(&
-        yac_cget_grid_name_from_field_id ( field_id ), &
-        grid_name)
+   grid_name = yac_internal_cptr2char(&
+        yac_cget_grid_name_from_field_id ( field_id ))
 
  end function yac_fget_grid_name_from_field_id
 
@@ -4104,11 +4086,10 @@ function yac_fget_field_name_from_field_id ( field_id ) &
    end interface
 
    integer, intent (in)            :: field_id   !< [IN]  field identifier
-   character (len=YAC_MAX_CHARLEN) :: field_name !< [OUT] field name
+   character (len=:), ALLOCATABLE :: field_name !< [OUT] field name
 
-   CALL yac_internal_cptr2char(&
-        yac_cget_field_name_from_field_id ( field_id ), &
-        field_name)
+   field_name = yac_internal_cptr2char(&
+        yac_cget_field_name_from_field_id ( field_id ))
 
  end function yac_fget_field_name_from_field_id
 
@@ -4239,10 +4220,9 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
     end interface
 
     integer, intent (in)            :: field_id !< [IN]  field identifier
-    character (len=YAC_MAX_CHARLEN)               :: string   !< [OUT] timestep in iso format
+    character (len=:), ALLOCATABLE  :: string   !< [OUT] timestep in iso format
 
-    CALL yac_internal_cptr2char(yac_cget_timestep_from_field_id(field_id), &
-         string)
+    string = yac_internal_cptr2char(yac_cget_timestep_from_field_id(field_id))
 
   end function yac_fget_timestep_from_field_id
 
@@ -4273,7 +4253,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
    character(len=*), intent(in)  :: comp_name
    character(len=*), intent(in)  :: grid_name
    character(len=*), intent(in)  :: field_name
-   character(len=YAC_MAX_CHARLEN) :: timestep
+   character(len=:), ALLOCATABLE :: timestep
    TYPE(c_ptr)                   :: c_char_ptr
 
    c_char_ptr = yac_cget_field_timestep ( &
@@ -4281,7 +4261,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char)
 
-   CALL yac_internal_cptr2char(c_char_ptr, timestep)
+   timestep = yac_internal_cptr2char(c_char_ptr)
  end function  yac_fget_field_timestep
 
  function yac_fget_field_timestep_instance ( yac_instance_id, comp_name, grid_name, field_name ) &
@@ -4314,7 +4294,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
    character(len=*), intent(in) :: comp_name
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
-   character(len=YAC_MAX_CHARLEN) :: timestep
+   character(len=:), ALLOCATABLE :: timestep
    type(c_ptr)                  :: c_char_ptr
 
    c_char_ptr = yac_cget_field_timestep_instance ( &
@@ -4323,7 +4303,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char)
 
-   CALL yac_internal_cptr2char(c_char_ptr, timestep)
+   timestep = yac_internal_cptr2char(c_char_ptr)
 
  end function   yac_fget_field_timestep_instance
 
@@ -4451,10 +4431,10 @@ function yac_fget_start_datetime () result (start_datetime_string)
   end interface
 
   type (c_ptr)                                           :: c_string_ptr
-  character (len=YAC_MAX_CHARLEN)                        :: start_datetime_string
+  character (len=:), ALLOCATABLE                         :: start_datetime_string
 
   c_string_ptr = yac_cget_start_datetime()
-  CALL yac_internal_cptr2char(c_string_ptr, start_datetime_string)
+  start_datetime_string = yac_internal_cptr2char(c_string_ptr)
 
 end function yac_fget_start_datetime
 
@@ -4480,10 +4460,10 @@ function yac_fget_start_datetime_instance (yac_instance_id) &
   integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
 
   type (c_ptr)                                           :: c_string_ptr
-  character (len=YAC_MAX_CHARLEN)                        :: start_datetime_string
+  character (len=:), ALLOCATABLE                         :: start_datetime_string
 
   c_string_ptr = yac_cget_start_datetime_instance(yac_instance_id)
-  CALL yac_internal_cptr2char(c_string_ptr, start_datetime_string)
+  start_datetime_string = yac_internal_cptr2char(c_string_ptr)
 
 end function yac_fget_start_datetime_instance
 
@@ -4507,10 +4487,10 @@ function yac_fget_end_datetime () result (end_datetime_string)
   end interface
 
   type (c_ptr)                                           :: c_string_ptr
-  character (len=YAC_MAX_CHARLEN)                        :: end_datetime_string
+  character (len=:), ALLOCATABLE                         :: end_datetime_string
 
   c_string_ptr = yac_cget_end_datetime()
-  CALL yac_internal_cptr2char(c_string_ptr, end_datetime_string)
+  end_datetime_string = yac_internal_cptr2char(c_string_ptr)
 
 end function yac_fget_end_datetime
 
@@ -4536,10 +4516,10 @@ function yac_fget_end_datetime_instance (yac_instance_id) &
   integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
 
   type (c_ptr)                                           :: c_string_ptr
-  character (len=YAC_MAX_CHARLEN)                        :: end_datetime_string
+  character (len=:), ALLOCATABLE                        :: end_datetime_string
 
   c_string_ptr = yac_cget_end_datetime_instance(yac_instance_id)
-  CALL yac_internal_cptr2char(c_string_ptr, end_datetime_string)
+  end_datetime_string = yac_internal_cptr2char(c_string_ptr)
 
 end function yac_fget_end_datetime_instance
 
