@@ -1971,14 +1971,14 @@ int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
-  int c = 0;
+  int nbr_fields = 0;
   size_t nbr_comp_trans =
     yac_couple_config_get_num_component_transients(couple_config, comp_idx);
   for(size_t i=0; i<nbr_comp_trans; ++i)
     if(strcmp(grid_name,
         yac_couple_config_get_component_transient_grid_name(couple_config, comp_idx, i)) == 0)
-      c++;
-  return c;
+      nbr_fields++;
+  return nbr_fields;
 }
 
 int yac_cget_nbr_fields ( const char* comp_name, const char* grid_name ) {
@@ -2032,14 +2032,14 @@ void yac_cget_field_names_instance ( int yac_instance_id,
   size_t nbr_comp_trans =
     yac_couple_config_get_num_component_transients(couple_config, comp_idx);
 
-  int c = 0;
+  size_t field_idx = 0;
   for(size_t i=0; i<nbr_comp_trans; ++i)
     if(strcmp(grid_name,
         yac_couple_config_get_component_transient_grid_name(couple_config, comp_idx, i)) == 0)
       {
-        field_names[c] = yac_couple_config_get_component_transient_transient_name(
+        field_names[field_idx] = yac_couple_config_get_component_transient_transient_name(
           couple_config, comp_idx, i);
-        c++;
+        field_idx++;
       }
 }
 
