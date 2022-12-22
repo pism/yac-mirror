@@ -56,44 +56,55 @@ cdef import from "<mpi.h>" nogil:
   int MPI_Comm_c2f(MPI_Comm)
 
 cdef extern from "yac_interface.h":
-  cdef const int _CELL "YAC_LOCATION_CELL"
-  cdef const int _CORNER "YAC_LOCATION_CORNER"
-  cdef const int _EDGE "YAC_LOCATION_EDGE"
+  cdef const int _LOCATION_CELL "YAC_LOCATION_CELL"
+  cdef const int _LOCATION_CORNER "YAC_LOCATION_CORNER"
+  cdef const int _LOCATION_EDGE "YAC_LOCATION_EDGE"
 
-  cdef const int _REDUCTION_INSTANT "YAC_REDUCTION_INSTANT";
-  cdef const int _REDUCTION_ACCUMULATE "YAC_REDUCTION_ACCUMULATE";
-  cdef const int _REDUCTION_TIME_AVERAGE "YAC_REDUCTION_TIME_AVERAGE";
-  cdef const int _REDUCTION_TIME_MINIMUM "YAC_REDUCTION_TIME_MINIMUM";
-  cdef const int _REDUCTION_TIME_MAXIMUM "YAC_REDUCTION_TIME_MAXIMUM";
+  cdef const int _EXCHANGE_TYPE_NONE "YAC_EXCHANGE_TYPE_NONE"
+  cdef const int _EXCHANGE_TYPE_SOURCE "YAC_EXCHANGE_TYPE_SOURCE"
+  cdef const int _EXCHANGE_TYPE_TARGET "YAC_EXCHANGE_TYPE_TARGET"
 
-  cdef const int _YAC_CALENDAR_NOT_SET "YAC_CALENDAR_NOT_SET";
-  cdef const int _YAC_PROLEPTIC_GREGORIAN "YAC_PROLEPTIC_GREGORIAN";
-  cdef const int _YAC_YEAR_OF_365_DAYS "YAC_YEAR_OF_365_DAYS"
-  cdef const int _YAC_YEAR_OF_360_DAYS "YAC_YEAR_OF_365_DAYS"
+  cdef const int _ACTION_NONE "YAC_ACTION_NONE"
+  cdef const int _ACTION_REDUCTION "YAC_ACTION_REDUCTION"
+  cdef const int _ACTION_COUPLING "YAC_ACTION_COUPLING"
+  cdef const int _ACTION_GET_FOR_RESTART "YAC_ACTION_GET_FOR_RESTART"
+  cdef const int _ACTION_PUT_FOR_RESTART "YAC_ACTION_PUT_FOR_RESTART"
+  cdef const int _ACTION_OUT_OF_BOUND "YAC_ACTION_OUT_OF_BOUND"
 
-  cdef const int _YAC_TIME_UNIT_MILLISECOND "YAC_TIME_UNIT_MILLISECOND"
-  cdef const int _YAC_TIME_UNIT_SECOND "YAC_TIME_UNIT_SECOND"
-  cdef const int _YAC_TIME_UNIT_MINUTE "YAC_TIME_UNIT_MINUTE"
-  cdef const int _YAC_TIME_UNIT_HOUR "YAC_TIME_UNIT_HOUR"
-  cdef const int _YAC_TIME_UNIT_DAY "YAC_TIME_UNIT_DAY"
-  cdef const int _YAC_TIME_UNIT_MONTH "YAC_TIME_UNIT_MONTH"
-  cdef const int _YAC_TIME_UNIT_YEAR "YAC_TIME_UNIT_YEAR"
-  cdef const int _YAC_TIME_UNIT_ISO_FORMAT "YAC_TIME_UNIT_ISO_FORMAT"
+  cdef const int _REDUCTION_INSTANT "YAC_REDUCTION_INSTANT"
+  cdef const int _REDUCTION_ACCUMULATE "YAC_REDUCTION_ACCUMULATE"
+  cdef const int _REDUCTION_TIME_AVERAGE "YAC_REDUCTION_TIME_AVERAGE"
+  cdef const int _REDUCTION_TIME_MINIMUM "YAC_REDUCTION_TIME_MINIMUM"
+  cdef const int _REDUCTION_TIME_MAXIMUM "YAC_REDUCTION_TIME_MAXIMUM"
 
-  cdef const int _YAC_AVG "YAC_AVG"
-  cdef const int _YAC_DIST "YAC_DIST"
-  cdef const int _YAC_BARY "YAC_BARY"
+  cdef const int _CALENDAR_NOT_SET "YAC_CALENDAR_NOT_SET"
+  cdef const int _PROLEPTIC_GREGORIAN "YAC_PROLEPTIC_GREGORIAN"
+  cdef const int _YEAR_OF_365_DAYS "YAC_YEAR_OF_365_DAYS"
+  cdef const int _YEAR_OF_360_DAYS "YAC_YEAR_OF_365_DAYS"
 
-  cdef const int _YAC_NNN_AVG "YAC_NNN_AVG"
-  cdef const int _YAC_NNN_DIST "YAC_NNN_DIST"
-  cdef const int _YAC_NNN_GAUSS "YAC_NNN_GAUSS"
-  cdef const int _YAC_NNN_RBF "YAC_NNN_RBF"
+  cdef const int _TIME_UNIT_MILLISECOND "YAC_TIME_UNIT_MILLISECOND"
+  cdef const int _TIME_UNIT_SECOND "YAC_TIME_UNIT_SECOND"
+  cdef const int _TIME_UNIT_MINUTE "YAC_TIME_UNIT_MINUTE"
+  cdef const int _TIME_UNIT_HOUR "YAC_TIME_UNIT_HOUR"
+  cdef const int _TIME_UNIT_DAY "YAC_TIME_UNIT_DAY"
+  cdef const int _TIME_UNIT_MONTH "YAC_TIME_UNIT_MONTH"
+  cdef const int _TIME_UNIT_YEAR "YAC_TIME_UNIT_YEAR"
+  cdef const int _TIME_UNIT_ISO_FORMAT "YAC_TIME_UNIT_ISO_FORMAT"
 
-  cdef const int _YAC_CONSERV_DESTAREA "YAC_CONSERV_DESTAREA"
-  cdef const int _YAC_CONSERV_FRACAREA "YAC_CONSERV_FRACAREA"
+  cdef const int _AVG "YAC_AVG"
+  cdef const int _DIST "YAC_DIST"
+  cdef const int _BARY "YAC_BARY"
 
-  cdef const int _YAC_SPMAP_AVG "YAC_SPMAP_AVG"
-  cdef const int _YAC_SPMAP_DIST "YAC_SPMAP_DIST"
+  cdef const int _NNN_AVG "YAC_NNN_AVG"
+  cdef const int _NNN_DIST "YAC_NNN_DIST"
+  cdef const int _NNN_GAUSS "YAC_NNN_GAUSS"
+  cdef const int _NNN_RBF "YAC_NNN_RBF"
+
+  cdef const int _CONSERV_DESTAREA "YAC_CONSERV_DESTAREA"
+  cdef const int _CONSERV_FRACAREA "YAC_CONSERV_FRACAREA"
+
+  cdef const int _SPMAP_AVG "YAC_SPMAP_AVG"
+  cdef const int _SPMAP_DIST "YAC_SPMAP_DIST"
 
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
@@ -213,17 +224,22 @@ class Location(Enum):
 
     Refers to @ref YAC_LOCATION_CELL, @ref YAC_LOCATION_CORNER and @ref YAC_LOCATION_EDGE
     """
-    CELL = _CELL
-    CORNER = _CORNER
-    EDGE = _EDGE
+    CELL = _LOCATION_CELL
+    CORNER = _LOCATION_CORNER
+    EDGE = _LOCATION_EDGE
 
-class Role(Enum):
-    """
-    Role for fields in a coupling
-    """
-    NOTHING = 0
-    SOURCE = 1
-    TARGET = 2
+class ExchangeType(Enum):
+    NONE = _EXCHANGE_TYPE_NONE
+    SOURCE = _EXCHANGE_TYPE_SOURCE
+    TARGET = _EXCHANGE_TYPE_TARGET
+
+class Action(Enum):
+    NONE = _ACTION_NONE
+    REDUCTION = _ACTION_REDUCTION
+    COUPLING = _ACTION_COUPLING
+    GET_FOR_RESTART = _ACTION_GET_FOR_RESTART
+    PUT_FOR_RESTART = _ACTION_PUT_FOR_RESTART
+    OUT_OF_BOUND = _ACTION_OUT_OF_BOUND
 
 class Reduction(Enum):
     """
@@ -239,10 +255,10 @@ class Calendar(Enum):
     """
     Calendar type for use in def_calendar
     """
-    CALENDAR_NOT_SET = _YAC_CALENDAR_NOT_SET
-    PROLEPTIC_GREGORIAN = _YAC_PROLEPTIC_GREGORIAN
-    YEAR_OF_365_DAYS = _YAC_YEAR_OF_365_DAYS
-    YEAR_OF_360_DAYS = _YAC_YEAR_OF_360_DAYS
+    CALENDAR_NOT_SET = _CALENDAR_NOT_SET
+    PROLEPTIC_GREGORIAN = _PROLEPTIC_GREGORIAN
+    YEAR_OF_365_DAYS = _YEAR_OF_365_DAYS
+    YEAR_OF_360_DAYS = _YEAR_OF_360_DAYS
 
 def def_calendar(calendar : Calendar):
     """
@@ -252,42 +268,42 @@ def def_calendar(calendar : Calendar):
 
 
 class TimeUnit(Enum):
-    MILLISECOND = _YAC_TIME_UNIT_MILLISECOND
-    SECOND = _YAC_TIME_UNIT_SECOND
-    MINUTE = _YAC_TIME_UNIT_MINUTE
-    HOUR = _YAC_TIME_UNIT_HOUR
-    DAY = _YAC_TIME_UNIT_DAY
-    MONTH = _YAC_TIME_UNIT_MONTH
-    YEAR = _YAC_TIME_UNIT_YEAR
-    ISO_FORMAT = _YAC_TIME_UNIT_ISO_FORMAT
+    MILLISECOND = _TIME_UNIT_MILLISECOND
+    SECOND = _TIME_UNIT_SECOND
+    MINUTE = _TIME_UNIT_MINUTE
+    HOUR = _TIME_UNIT_HOUR
+    DAY = _TIME_UNIT_DAY
+    MONTH = _TIME_UNIT_MONTH
+    YEAR = _TIME_UNIT_YEAR
+    ISO_FORMAT = _TIME_UNIT_ISO_FORMAT
 
 class AverageReductionType(Enum):
     """
     Reduction type for average interpolation
     """
-    AVG = _YAC_AVG
-    DIST = _YAC_DIST
-    BARY = _YAC_BARY
+    AVG = _AVG
+    DIST = _DIST
+    BARY = _BARY
 
 class NNNReductionType(Enum):
     """
     Reduction type for nnn interpolation
     """
-    AVG = _YAC_NNN_AVG
-    DIST = _YAC_NNN_DIST
-    GAUSS = _YAC_NNN_GAUSS
-    RBF = _YAC_NNN_RBF
+    AVG = _NNN_AVG
+    DIST = _NNN_DIST
+    GAUSS = _NNN_GAUSS
+    RBF = _NNN_RBF
 
 class ConservNormalizationType(Enum):
     """
     Normalization type for conservative interpolation
     """
-    DESTAREA = _YAC_CONSERV_DESTAREA
-    FRACAREA = _YAC_CONSERV_FRACAREA
+    DESTAREA = _CONSERV_DESTAREA
+    FRACAREA = _CONSERV_FRACAREA
 
 class SPMAPWeightType(Enum):
-    AVG = _YAC_SPMAP_AVG
-    DIST = _YAC_SPMAP_DIST
+    AVG = _SPMAP_AVG
+    DIST = _SPMAP_DIST
 
 class YAC:
     """
@@ -628,7 +644,7 @@ class Field:
         """
         see @ref yac_cget_role_from_field_id
         """
-        return Role(yac_cget_role_from_field_id ( self.field_id ))
+        return ExchangeType(yac_cget_role_from_field_id ( self.field_id ))
 
     @property
     def timestep(self):
