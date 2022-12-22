@@ -196,7 +196,7 @@ void yac_couple_config_get_transient_couple_component_names(
 size_t yac_couple_config_get_collection_size(
   struct yac_couple_config * couple_config,
   size_t component_idx, size_t component_transient_idx);
-char const * yac_couple_config_get_transient_names(
+void yac_couple_config_get_transient_names(
   struct yac_couple_config * couple_config,
     size_t couple_idx, size_t transient_couple_idx,
     const char ** src_transient_name, const char ** tgt_transient_name);

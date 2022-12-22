@@ -311,7 +311,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
         size_t comp_idx = yac_couple_config_get_component_idx(couple_config, src_component_name);
         size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, src_grid_name);
         size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
-          comp_idx, grid_idx, transient_name);
+          comp_idx, grid_idx, src_transient_name);
       if (yac_couple_config_get_collection_size(
             couple_config, comp_idx,field_idx) !=
           ref_transient_collection_size[couple_idx][transient_couple_idx])
