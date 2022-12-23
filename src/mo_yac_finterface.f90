@@ -2029,7 +2029,6 @@ CONTAINS
   CALL c_f_pointer(cptr, chars, [ strlen ])
   ALLOCATE(character(len=strlen) :: string)
   DO i=1,strlen
-     IF (chars(i) == c_null_char) exit
      string(i:i) = chars(i)
   END DO
 end function  yac_internal_cptr2char
