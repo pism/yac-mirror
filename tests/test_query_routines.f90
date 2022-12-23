@@ -64,7 +64,13 @@ PROGRAM test_query_routines
        yac_fget_component_name, &
        yac_fget_grid_name, &
        yac_fget_field_name, &
-       yac_string
+       yac_string, &
+       yac_fdef_component_metadata, &
+       yac_fget_component_metadata, &
+       yac_fdef_grid_metadata, &
+       yac_fget_grid_metadata, &
+       yac_fdef_field_metadata, &
+       yac_fget_field_metadata
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
@@ -91,14 +97,26 @@ PROGRAM test_query_routines
   CALL yac_fdef_comp( comp_name, comp_id )
   CALL yac_fdef_comp( yac_id, comp_name, comp_id_instance )
 
+  CALL yac_fdef_component_metadata(comp_name, TRIM(comp_name) // "METADATA!!!")
+  CALL yac_fdef_component_metadata(yac_id, comp_name, TRIM(comp_name) // "METADATA!!!_instance")
+
   WRITE ( grid_name , '(A5,I3)' ) 'grid_', global_rank/2
   CALL yac_fdef_grid(grid_name, [2, 2], [0,0], [0.,180.], [0.,180.], grid_id)
+
+  CALL yac_fdef_grid_metadata(grid_name, TRIM(grid_name) // "METADATA???")
+  CALL yac_fdef_grid_metadata(yac_id, grid_name, TRIM(grid_name) // "METADATA???_instance")
+
   CALL yac_fdef_points(grid_id, [1,1], YAC_LOCATION_CELL, [90.], [90.], point_id)
   WRITE ( field_name , '(A6,I3)' ) 'field_', global_rank
   CALL yac_fdef_field(field_name, comp_id, [point_id], 1, 1, "PT5M", &
        YAC_TIME_UNIT_ISO_FORMAT, field_id)
   CALL yac_fdef_field(field_name, comp_id_instance, [point_id], 1, 1, "PT5M", &
        YAC_TIME_UNIT_ISO_FORMAT, field_id_instance)
+
+  CALL yac_fdef_field_metadata(comp_name, grid_name, field_name,&
+       TRIM(field_name) // "METADATA?!?!")
+  CALL yac_fdef_field_metadata(yac_id, comp_name, grid_name, field_name,&
+       TRIM(field_name) // "METADATA?!?!_instance")
 
   CALL test(comp_name == yac_fget_component_name(field_id))
   CALL test(comp_name == yac_fget_component_name(field_id_instance))
@@ -128,10 +146,14 @@ PROGRAM test_query_routines
      ! we cannot assume any order
      CALL test(grid_names(i)%string == grid_names_instance(i)%string)
      CALL test(grid_names(i)%string(1:5) == 'grid_')
+     CALL test(yac_fget_grid_metadata(grid_names(i)%string) == TRIM(grid_names(i)%string) // "METADATA???")
   END DO
 
   DO i=1,SIZE(comp_names)
      WRITE ( comp_name , '(A5,I3)' ) 'comp_', i-1
+     CALL test(yac_fget_component_metadata(TRIM(comp_name)) == TRIM(comp_name) // "METADATA!!!")
+     CALL test(yac_fget_component_metadata(yac_id, TRIM(comp_name)) == TRIM(comp_name) // "METADATA!!!_instance")
+
      WRITE ( field_name , '(A6,I3)' ) 'field_', i-1
      DO j=1,SIZE(grid_names)
         WRITE ( grid_name , '(A5,I3)' ) 'grid_', j-1
@@ -146,6 +168,8 @@ PROGRAM test_query_routines
            CALL test(timestep == timestep_instance)
            CALL test(yac_fget_field_role(comp_name, grid_name, field_name) == yac_fget_field_role(yac_id, comp_name, grid_name, field_name))
            CALL test(yac_fget_field_collection_size(comp_name, grid_name, field_name) == yac_fget_field_collection_size(yac_id, comp_name, grid_name, field_name))
+           CALL test(yac_fget_field_metadata(comp_name, grid_name, field_name) == TRIM(field_name) // "METADATA?!?!")
+           CALL test(yac_fget_field_metadata(yac_id, comp_name, grid_name, field_name) == TRIM(field_name) // "METADATA?!?!_instance")
         ELSE
            CALL test(SIZE(field_names) == 0)
            CALL test(SIZE(field_names_instance) == 0)
@@ -158,5 +182,9 @@ PROGRAM test_query_routines
   CALL yac_ffinalize(yac_id)
   CALL yac_ffinalize()
   CALL MPI_Finalize()
+
+  CALL stop_test
+
+  CALL exit_tests
 
 END PROGRAM test_query_routines

@@ -115,12 +115,24 @@ char const * yac_couple_config_get_component_name(
   struct yac_couple_config * couple_config, size_t component_idx);
 void yac_couple_config_add_component(
   struct yac_couple_config * couple_config, char const * name);
+void yac_couple_config_component_set_metadata(
+  struct yac_couple_config * couple_config,
+  char const * comp_name, const char* metadata);
+const char * yac_couple_config_component_get_metadata(
+  struct yac_couple_config * couple_config,
+  char const * comp_name);
 
 // grids
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name);
 void yac_couple_config_add_grid(
   struct yac_couple_config * couple_config, char const * name);
+void yac_couple_config_grid_set_metadata(
+  struct yac_couple_config * couple_config,
+  char const * grid_name, const char* metadata);
+const char * yac_couple_config_grid_get_metadata(
+  struct yac_couple_config * couple_config,
+  char const * grid_name);
 
 // transients
 void yac_couple_config_add_transient(
@@ -233,6 +245,13 @@ int yac_couple_config_enforce_write_weight_file(
 char const * yac_couple_config_get_weight_file_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
+void yac_couple_config_field_set_metadata(
+  struct yac_couple_config * couple_config,
+    char const * comp_name, char const * grid_name, char const * field_name,
+    const char* metadata);
+const char * yac_couple_config_field_get_metadata(
+  struct yac_couple_config * couple_config,
+    char const * comp_name, char const * grid_name, char const * field_name);
 
 /**
  * synchronize grids and fields

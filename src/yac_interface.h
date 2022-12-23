@@ -776,6 +776,55 @@ void yac_cread_config_yaml(const char * yaml_file);
 
 /* -------------------------------------------------------------------------- */
 
+/** Define metadata for a component
+    @param[in] comp_name
+    @param[in] metadata
+*/
+void yac_cdef_component_metadata(const char* comp_name, const char* metadata);
+
+/** Define metadata for a component
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] metadata
+*/
+void yac_cdef_component_metadata_instance(int yac_instance_id, const char* comp_name,
+  const char* metadata);
+
+/** Define metadata for a grid
+    @param[in] grid_name
+    @param[in] metadata
+*/
+void yac_cdef_grid_metadata(const char* grid_name, const char* metadata);
+
+/** Define metadata for a grid
+    @param[in] yac_instance_id
+    @param[in] grid_name
+    @param[in] metadata
+*/
+void yac_cdef_grid_metadata_instance(int yac_instance_id, const char* grid_name,
+  const char* metadata);
+
+/** Define metadata for a field
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @param[in] metadata
+*/
+void yac_cdef_field_metadata(const char* comp_name, const char* grid_name,
+  const char* field_name, const char* metadata);
+
+/** Define metadata for a field
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @param[in] metadata
+*/
+void yac_cdef_field_metadata_instance(int yac_instance_id,const char* comp_name,
+  const char* grid_name, const char* field_name, const char* metadata);
+
+/* -------------------------------------------------------------------------- */
+
 /** Returns the action a put/get would return for the current timestep
 
 @param[in]  field_id field id returned by \ref yac_cdef_field
@@ -1328,6 +1377,55 @@ int yac_cget_collection_size_from_field_id ( int field_id );
 */
 
 int yac_cget_role_from_field_id ( int field_id );
+
+/* ---------------------------------------------------------------------- */
+
+/** Get metadata for a component
+    @param[in] comp_name
+    @return metadata
+*/
+const char* yac_cget_component_metadata(const char* comp_name);
+
+/** Get metadata for a component
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @return metadata
+*/
+const char* yac_cget_component_metadata_instance(int yac_instance_id,
+  const char* comp_name);
+
+/** Get metadata for a grid
+    @param[in] grid_name
+    @return metadata
+*/
+const char* yac_cget_grid_metadata(const char* grid_name);
+
+/** Get metadata for a grid
+    @param[in] yac_instance_id
+    @param[in] grid_name
+    @return metadata
+*/
+const char* yac_cget_grid_metadata_instance(int yac_instance_id,
+  const char* grid_name);
+
+/** Get metadata for a field
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return metadata
+*/
+const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name,
+  const char* field_name);
+
+/** Get metadata for a field
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return metadata
+*/
+const char* yac_cget_field_metadata_instance(int yac_instance_id,
+  const char* comp_name, const char* grid_name, const char* field_name);
 
 /* ---------------------------------------------------------------------- */
 

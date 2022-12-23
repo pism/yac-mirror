@@ -131,6 +131,25 @@ cdef extern from "yac_interface.h":
   void yac_cget_field_names_instance ( int yac_instance_id, const char* comp_name,
                                        const char* grid_name,
                                        int nbr_fields, const char ** field_names )
+  void yac_cdef_component_metadata_instance ( int yac_instance_id,
+                                              const char* comp_name,
+                                              const char* metadata)
+  void yac_cdef_grid_metadata_instance ( int yac_instance_id,
+                                         const char* grid_name,
+                                         const char* metadata)
+  void yac_cdef_field_metadata_instance ( int yac_instance_id,
+                                          const char* comp_name,
+                                          const char* grid_name,
+                                          const char* field_name,
+                                          const char* metadata)
+  const char* yac_cget_component_metadata_instance(int yac_instance_id,
+                                                   const char* comp_name)
+  const char* yac_cget_grid_metadata_instance(int yac_instance_id,
+                                              const char* grid_name)
+  const char* yac_cget_field_metadata_instance(int yac_instance_id,
+                                               const char* comp_name,
+                                               const char* grid_name,
+                                               const char* field_name)
   char * yac_cget_start_datetime_instance ( int yac_instance_id )
   char * yac_cget_end_datetime_instance ( int yac_instance_id )
   char * yac_cget_version ()
@@ -434,6 +453,52 @@ class YAC:
         field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
         free(ret);
         return field_list
+
+    def def_component_metadata(self, comp_name : str, metadata : bytes):
+        """
+        @see yac_cset_component_metadata
+        """
+        yac_cdef_component_metadata_instance(self.instance_id ,
+                                             comp_name.encode(), metadata)
+
+    def def_grid_metadata(self, grid_name : str, metadata : bytes):
+        """
+        @see yac_cset_grid_metadata
+        """
+        yac_cdef_grid_metadata_instance(self.instance_id,
+                                        grid_name.encode(), metadata)
+
+    def def_field_metadata(self, comp_name : str, grid_name : str,
+                           field_name : str,metadata : bytes):
+        """
+        @see yac_cget_field_metadata
+        """
+        yac_cdef_field_metadata_instance(self.instance_id, comp_name.encode(),
+                                         grid_name.encode(), field_name.encode(),
+                                         metadata)
+
+    def get_component_metadata(self, comp_name : str):
+        """
+        @see yac_cget_component_metadata
+        """
+        return bytes(yac_cget_component_metadata_instance(self.instance_id,
+                                                          comp_name.encode())).decode('UTF-8')
+
+    def get_grid_metadata(self, grid_name : str):
+        """
+        @see yac_cget_grid_metadata
+        """
+        return bytes(yac_cget_grid_metadata_instance(self.instance_id,
+                                                     grid_name.encode())).decode('UTF-8')
+
+    def get_field_metadata(self, comp_name : str, grid_name : str, field_name :str):
+        """
+        @see yac_cget_field_metadata
+        """
+        return bytes(yac_cget_field_metadata_instance(self.instance_id,
+                                                      comp_name.encode(),
+                                                      grid_name.encode(),
+                                                      field_name.encode())).decode('UTF-8')
 
 class Component:
     """

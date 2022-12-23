@@ -1899,7 +1899,100 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fdef_component_metadata
+     subroutine yac_fdef_component_metadata(comp_name, metadata)
+       character(len=*), intent(in)    :: comp_name
+       character(len=*), intent(in)    :: metadata
+     end subroutine yac_fdef_component_metadata
 
+     subroutine yac_fdef_component_metadata_instance(yac_instance_id, comp_name, &
+          metadata)
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in)    :: comp_name
+       character(len=*), intent(in)    :: metadata
+     end subroutine yac_fdef_component_metadata_instance
+  end interface yac_fdef_component_metadata
+
+  interface yac_fget_component_metadata
+     function yac_fget_component_metadata(comp_name) result( metadata )
+       character(len=*), intent(in)  :: comp_name
+       character(len=:), allocatable :: metadata
+     end function yac_fget_component_metadata
+
+     function yac_fget_component_metadata_instance(yac_instance_id, comp_name) &
+          result( metadata )
+       integer, intent(in)           :: yac_instance_id
+       character(len=*), intent(in)  :: comp_name
+       character(len=:), allocatable :: metadata
+     end function yac_fget_component_metadata_instance
+  end interface yac_fget_component_metadata
+
+  interface yac_fdef_grid_metadata
+     subroutine yac_fdef_grid_metadata(grid_name, metadata)
+       character(len=*), intent(in)    :: grid_name
+       character(len=*), intent(in)    :: metadata
+     end subroutine yac_fdef_grid_metadata
+
+     subroutine yac_fdef_grid_metadata_instance(yac_instance_id, grid_name, metadata)
+       integer, intent(in)             :: yac_instance_id
+       character(len=*), intent(in)    :: grid_name
+       character(len=*), intent(in)    :: metadata
+     end subroutine yac_fdef_grid_metadata_instance
+  end interface yac_fdef_grid_metadata
+
+  interface yac_fget_grid_metadata
+     function yac_fget_grid_metadata(grid_name) result( metadata )
+       character(len=*), intent(in) :: grid_name
+       character(len=:), allocatable :: metadata
+     end function yac_fget_grid_metadata
+
+     function yac_fget_grid_metadata_instance(yac_instance_id, grid_name) &
+          result( metadata )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: grid_name
+       character(len=:), allocatable :: metadata
+     end function yac_fget_grid_metadata_instance
+  end interface yac_fget_grid_metadata
+
+  interface yac_fdef_field_metadata
+     subroutine yac_fdef_field_metadata(comp_name, grid_name, field_name, metadata)
+       character(len=*), intent(in)    :: comp_name
+       character(len=*), intent(in)    :: grid_name
+       character(len=*), intent(in)    :: field_name
+       character(len=*), intent(in)    :: metadata
+     end subroutine yac_fdef_field_metadata
+
+     subroutine yac_fdef_field_metadata_instance(yac_instance_id, comp_name, &
+          grid_name, field_name, metadata)
+       integer, intent(in)             :: yac_instance_id
+       character(len=*), intent(in)    :: comp_name
+       character(len=*), intent(in)    :: grid_name
+       character(len=*), intent(in)    :: field_name
+       character(len=*), intent(in)    :: metadata
+     end subroutine yac_fdef_field_metadata_instance
+  end interface yac_fdef_field_metadata
+
+  interface yac_fget_field_metadata
+     function yac_fget_field_metadata(comp_name, grid_name, field_name) &
+          result( metadata )
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       character(len=:), allocatable :: metadata
+     end function yac_fget_field_metadata
+
+     function yac_fget_field_metadata_instance(yac_instance_id, comp_name, &
+          grid_name, field_name) &
+          result( metadata )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       character(len=:), allocatable :: metadata
+     end function yac_fget_field_metadata_instance
+  end interface yac_fget_field_metadata
+
+  ! ---------------------------------------------------------------------
 
   interface
 
