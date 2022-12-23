@@ -56,11 +56,8 @@ Query routines
 - \ref yac_fget_field_collection_size "yac_fget_field_collection_size (*)"
 - \ref yac_fget_start_datetime "yac_fget_start_datetime (*)"
 - \ref yac_fget_end_datetime "yac_fget_end_datetime (*)"
-- \ref yac_fget_nbr_comps "yac_fget_nbr_comps (*)"
 - \ref yac_fget_comp_names "yac_fget_comp_names (*)"
-- \ref yac_fget_nbr_grids "yac_fget_nbr_grids (*)"
 - \ref yac_fget_grid_names "yac_fget_grid_names (*)"
-- \ref yac_fget_nbr_fields "yac_fget_nbr_fields (*)"
 - \ref yac_fget_field_names "yac_fget_field_names (*)"
 
 Auxillary routines
