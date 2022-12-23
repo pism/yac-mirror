@@ -119,6 +119,23 @@ static void merge_lists(
   }
 }
 
+static void check_distances(
+  const_coordinate_pointer tgt_field_coords, double max_distance,
+  size_t tgt_start_point, size_t * tgt_points, size_t * count) {
+
+  double const * start_coord = tgt_field_coords[tgt_start_point];
+  size_t new_count = 0;
+  for (size_t i = 0, old_count = *count; i < old_count; ++i) {
+    if (get_vector_angle(
+          start_coord, tgt_field_coords[tgt_points[i]]) <= max_distance) {
+      if (new_count != i) tgt_points[new_count] = tgt_points[i];
+      ++new_count;
+    }
+  }
+
+  *count = new_count;
+}
+
 static void remove_disconnected_points(
   struct interp_grid * interp_grid, size_t tgt_start_point,
   size_t * from_tgt_points, size_t * to_tgt_points,
@@ -287,7 +304,9 @@ static size_t do_search_spmap (struct interp_method * method,
 
     int * flag = xmalloc(max_num_tgt_per_src * sizeof(*flag));
 
-    // remove tgt not directly connected to original tgt
+    // remove tgt points not directly connected to original tgt and whose
+    // distance exceed the spread distance (search results at this point
+    // are based on bounding circles of the target cells)
     size_t new_offset = 0;
     size_t * cell_edge_buffer = NULL;
     size_t cell_edge_buffer_array_size = 0;
@@ -297,21 +316,41 @@ static size_t do_search_spmap (struct interp_method * method,
     const int * num_vertices_per_tgt =
       yac_interp_grid_get_basic_grid_data_tgt(interp_grid)->
         num_vertices_per_cell;
-    for (size_t i = 0, old_offset = 0; i < num_src_points; ++i) {
-      size_t * old_results = temp_tgt_result_points + old_offset;
-      size_t * new_results = temp_tgt_result_points + new_offset;
-      size_t curr_num_tgt_per_src = num_tgt_per_src[i];
-      old_offset += curr_num_tgt_per_src;
-      for (size_t j = 0; j < curr_num_tgt_per_src; ++j)
-        if (num_vertices_per_tgt[old_results[j]] > max_num_vertice_per_tgt)
-          max_num_vertice_per_tgt = num_vertices_per_tgt[old_results[j]];
-      ENSURE_ARRAY_SIZE(
-        cell_edge_buffer, cell_edge_buffer_array_size, max_num_vertice_per_tgt);
-      remove_disconnected_points(
-        interp_grid, tgt_result_points[i],
-        old_results, new_results, num_tgt_per_src + i, flag, cell_edge_buffer,
-        &edge_buffer, &edge_buffer_array_size);
-      new_offset += num_tgt_per_src[i];
+
+    {
+      // the call to yac_interp_grid_do_bnd_circle_search_tgt might have
+      // changed the target field coordinate pointer array
+      const_coordinate_pointer tgt_field_coords =
+        yac_interp_grid_get_tgt_field_coords(interp_grid);
+
+      // for all source points
+      for (size_t i = 0, old_offset = 0; i < num_src_points; ++i) {
+        size_t * old_results = temp_tgt_result_points + old_offset;
+        size_t * new_results = temp_tgt_result_points + new_offset;
+        old_offset += num_tgt_per_src[i];
+
+        // remove all tgts, which exceed the spread distance from
+        // the original tgt
+        check_distances(
+          tgt_field_coords, spread_distance, tgt_result_points[i],
+          old_results, num_tgt_per_src + i);
+
+        // check buffer sizes required by routine remove_disconnected_points
+        for (size_t j = 0, curr_num_tgt_per_src = num_tgt_per_src[i];
+            j < curr_num_tgt_per_src; ++j)
+          if (num_vertices_per_tgt[old_results[j]] > max_num_vertice_per_tgt)
+            max_num_vertice_per_tgt = num_vertices_per_tgt[old_results[j]];
+        ENSURE_ARRAY_SIZE(
+          cell_edge_buffer, cell_edge_buffer_array_size,
+          max_num_vertice_per_tgt);
+
+        // remove all tgts that are not directly connected to the original tgt
+        remove_disconnected_points(
+          interp_grid, tgt_result_points[i],
+          old_results, new_results, num_tgt_per_src + i, flag,
+          cell_edge_buffer, &edge_buffer, &edge_buffer_array_size);
+        new_offset += num_tgt_per_src[i];
+      }
     }
     free(edge_buffer);
     free(cell_edge_buffer);

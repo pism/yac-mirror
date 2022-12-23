@@ -442,7 +442,7 @@ int main(void) {
 
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
-         YAC_RAD * 0.1, YAC_DEFAULT_MAX_SEARCH_DISTANCE, SPMAP_AVG),
+         YAC_RAD * 1.1, YAC_DEFAULT_MAX_SEARCH_DISTANCE, SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct interp_weights * weights =
@@ -675,7 +675,7 @@ int main(void) {
 
       struct interp_method * method_stack[] =
         {yac_interp_method_spmap_new(
-           YAC_RAD * 2.8, YAC_DEFAULT_MAX_SEARCH_DISTANCE,
+           YAC_RAD * 3.7, YAC_DEFAULT_MAX_SEARCH_DISTANCE,
            weight_types[weight_type_idx]),
          yac_interp_method_fixed_new(-2.0), NULL};
 
