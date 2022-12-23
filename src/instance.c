@@ -999,6 +999,7 @@ void yac_instance_setup(struct yac_instance * instance) {
     instance->comp_config,
     "ERROR(yac_instance_setup): no components have been defined");
 
+  yac_couple_config_sync(instance->couple_config, instance->comm);
   yac_couple_config_sync_couples(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
@@ -1188,7 +1189,8 @@ struct coupling_field * yac_instance_add_field(
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
-  CHECK_STAGE(yac_instance_add_field, INSTANCE_DEFINED, INSTANCE_DEFINED);
+  CHECK_MIN_STAGE(yac_instance_get_component, INSTANCE_DEFINED);
+  CHECK_MAX_STAGE(yac_instance_get_component, INSTANCE_SYNCHRONIZED);
 
   struct component * component =
     yac_instance_get_component(instance, component_index);
