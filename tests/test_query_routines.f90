@@ -53,24 +53,25 @@ PROGRAM test_query_routines
   use yaxt, ONLY: xt_initialize
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_calendar, &
        YAC_PROLEPTIC_GREGORIAN, yac_ffinalize, &
-       yac_fdef_comp, yac_fenddef, yac_fget_nbr_comps, &
-       yac_fget_comp_names, yac_fdef_grid, yac_fget_nbr_grids, &
+       yac_fdef_comp, yac_fenddef, &
+       yac_fget_comp_names, yac_fdef_grid,  &
        yac_fget_grid_names, yac_fdef_points, YAC_LOCATION_CELL, &
        yac_fdef_field, YAC_TIME_UNIT_ISO_FORMAT, &
-       yac_fget_nbr_fields, yac_fget_field_names, &
+       yac_fget_field_names, &
        yac_fget_field_timestep, yac_fget_field_role, &
        yac_fget_field_collection_size, &
        YAC_MAX_CHARLEN, &
        yac_fget_component_name, &
        yac_fget_grid_name, &
-       yac_fget_field_name
+       yac_fget_field_name, &
+       yac_string
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
-  INTEGER :: yac_id, comp_id, comp_id_instance, nbr_comps, grid_id, nbr_grids, point_id, &
-       field_id, field_id_instance, nbr_fields
+  INTEGER :: yac_id, comp_id, comp_id_instance, grid_id, point_id, &
+       field_id, field_id_instance
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_name, grid_name, field_name, timestep, timestep_instance
-  CHARACTER (LEN=YAC_MAX_CHARLEN), ALLOCATABLE :: comp_names(:), comp_names_instance(:), &
+  TYPE(yac_string), allocatable :: comp_names(:), comp_names_instance(:), &
        grid_names(:), grid_names_instance(:), field_names(:), field_names_instance(:)
 
   CALL start_test("test_query_routines")
@@ -109,55 +110,45 @@ PROGRAM test_query_routines
   CALL yac_fenddef()
   CALL yac_fenddef(yac_id)
 
-  nbr_comps = yac_fget_nbr_comps()
-  CALL test(nbr_comps == global_size)
-  CALL test(nbr_comps == yac_fget_nbr_comps(yac_id))
-
-  ALLOCATE(comp_names(nbr_comps))
-  ALLOCATE(comp_names_instance(nbr_comps))
-  CALL yac_fget_comp_names(nbr_comps, comp_names)
-  CALL yac_fget_comp_names(yac_id, nbr_comps, comp_names_instance)
-  CALL test(ALL(comp_names == comp_names_instance))
-  DO i=1,nbr_comps
+  comp_names = yac_fget_comp_names()
+  comp_names_instance = yac_fget_comp_names(yac_id)
+  CALL test(SIZE(comp_names) == global_size)
+  CALL test(SIZE(comp_names_instance) == global_size)
+  DO i=1,SIZE(comp_names)
      ! we cannot assume any order
-     CALL test(comp_names(i)(1:5) == 'comp_')
+     CALL test(comp_names(i)%string == comp_names_instance(i)%string)
+     CALL test(comp_names(i)%string(1:5) == 'comp_')
   END DO
 
-  nbr_grids = yac_fget_nbr_grids()
-  CALL test(nbr_grids == yac_fget_nbr_grids(yac_id))
-  CALL test(nbr_grids == CEILING(global_size/2.))
-  ALLOCATE(grid_names(nbr_grids))
-  ALLOCATE(grid_names_instance(nbr_grids))
-  CALL yac_fget_grid_names(nbr_grids, grid_names)
-  CALL yac_fget_grid_names(yac_id, nbr_grids, grid_names_instance)
-  CALL test(ALL(grid_names == grid_names_instance))
-  DO i=1,nbr_grids
+  grid_names = yac_fget_grid_names()
+  grid_names_instance = yac_fget_grid_names(yac_id)
+  CALL test(SIZE(grid_names) == CEILING(global_size/2.))
+  CALL test(SIZE(grid_names_instance) == CEILING(global_size/2.))
+  DO i=1,SIZE(grid_names)
      ! we cannot assume any order
-     CALL test(grid_names(i)(1:5) == 'grid_')
+     CALL test(grid_names(i)%string == grid_names_instance(i)%string)
+     CALL test(grid_names(i)%string(1:5) == 'grid_')
   END DO
 
-  DO i=1,nbr_comps
+  DO i=1,SIZE(comp_names)
      WRITE ( comp_name , '(A5,I3)' ) 'comp_', i-1
      WRITE ( field_name , '(A6,I3)' ) 'field_', i-1
-     DO j=1,nbr_grids
+     DO j=1,SIZE(grid_names)
         WRITE ( grid_name , '(A5,I3)' ) 'grid_', j-1
-        nbr_fields = yac_fget_nbr_fields(comp_name, grid_name)
-        CALL test(nbr_fields == yac_fget_nbr_fields(yac_id, comp_name, grid_name))
-        ALLOCATE(field_names(nbr_fields))
-        ALLOCATE(field_names_instance(nbr_fields))
-        CALL yac_fget_field_names(comp_name, grid_name, nbr_fields, field_names)
-        CALL yac_fget_field_names(yac_id, comp_name, grid_name, nbr_fields, field_names_instance)
-        CALL test(ALL(field_names == field_names_instance))
+        field_names = yac_fget_field_names(comp_name, grid_name)
+        field_names_instance = yac_fget_field_names(yac_id, comp_name, grid_name)
         IF ( CEILING(i/2.) == j ) THEN
-           CALL test(nbr_fields == 1)
-           CALL test(field_names(1) == field_name)
+           CALL test(SIZE(field_names) == 1)
+           CALL test(SIZE(field_names_instance) == 1)
+           CALL test(field_names(1)%string == field_names_instance(1)%string)
            timestep = yac_fget_field_timestep( comp_name, grid_name, field_name)
            timestep_instance = yac_fget_field_timestep( yac_id, comp_name, grid_name, field_name)
            CALL test(timestep == timestep_instance)
            CALL test(yac_fget_field_role(comp_name, grid_name, field_name) == yac_fget_field_role(yac_id, comp_name, grid_name, field_name))
            CALL test(yac_fget_field_collection_size(comp_name, grid_name, field_name) == yac_fget_field_collection_size(yac_id, comp_name, grid_name, field_name))
         ELSE
-           CALL test(nbr_fields == 0)
+           CALL test(SIZE(field_names) == 0)
+           CALL test(SIZE(field_names_instance) == 0)
         END IF
         DEALLOCATE(field_names)
         DEALLOCATE(field_names_instance)

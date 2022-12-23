@@ -224,7 +224,11 @@ module mo_yac_finterface
 
   type yac_r8_ptr
     double precision, pointer :: p(:)
-  end type yac_r8_ptr
+ end type yac_r8_ptr
+
+ type :: yac_string
+     character(len=:), allocatable :: string
+  end type  yac_string
 
   !----------------------------------------------------------------------
   !>
@@ -1750,97 +1754,53 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
-  interface yac_fget_nbr_comps
-
-     function yac_fget_nbr_comps() RESULT(nbr_comps)
-       integer :: nbr_comps
-     end function yac_fget_nbr_comps
-
-     function yac_fget_nbr_comps_instance( yac_instance_id ) RESULT(nbr_comps)
-       integer, intent(in) :: yac_instance_id
-       integer :: nbr_comps
-     end function yac_fget_nbr_comps_instance
-
-  end interface yac_fget_nbr_comps
-
   interface yac_fget_comp_names
 
-     subroutine yac_fget_comp_names( nbr_comps, comp_names )
-       integer, intent(in) :: nbr_comps
-       character(len=*), intent(out) :: comp_names(nbr_comps)
-     end subroutine  yac_fget_comp_names
+     function yac_fget_comp_names( ) result(comp_names)
+       import :: yac_string
+       type(yac_string), allocatable :: comp_names(:)
+     end function  yac_fget_comp_names
 
-     subroutine yac_fget_comp_names_instance( yac_instance_id, nbr_comps, comp_names )
+     function yac_fget_comp_names_instance( yac_instance_id) result( comp_names )
+       import :: yac_string
        integer, intent(in) :: yac_instance_id
-       integer, intent(in) :: nbr_comps
-       character(len=*), intent(out) :: comp_names(nbr_comps)
-     end subroutine  yac_fget_comp_names_instance
+       type(yac_string), allocatable :: comp_names(:)
+     end function yac_fget_comp_names_instance
 
   end interface yac_fget_comp_names
 
-  interface yac_fget_nbr_grids
-
-     function yac_fget_nbr_grids() RESULT(nbr_grids)
-       integer :: nbr_grids
-     end function yac_fget_nbr_grids
-
-     function yac_fget_nbr_grids_instance( yac_instance_id ) RESULT(nbr_grids)
-       integer, intent(in) :: yac_instance_id
-       integer :: nbr_grids
-     end function yac_fget_nbr_grids_instance
-
-  end interface yac_fget_nbr_grids
-
   interface yac_fget_grid_names
 
-     subroutine yac_fget_grid_names( nbr_grids, grid_names )
-       integer, intent(in) :: nbr_grids
-       character(len=*), intent(out) :: grid_names(nbr_grids)
-     end subroutine  yac_fget_grid_names
+     function yac_fget_grid_names( ) result( grid_names )
+       import :: yac_string
+       type(yac_string), allocatable :: grid_names(:)
+     end function yac_fget_grid_names
 
-     subroutine yac_fget_grid_names_instance( yac_instance_id, nbr_grids, grid_names )
+     function yac_fget_grid_names_instance( yac_instance_id ) result ( grid_names )
+       import :: yac_string
        integer, intent(in) :: yac_instance_id
-       integer, intent(in) :: nbr_grids
-       character(len=*), intent(out) :: grid_names(nbr_grids)
-     end subroutine  yac_fget_grid_names_instance
+       type(yac_string), allocatable :: grid_names(:)
+     end function yac_fget_grid_names_instance
 
   end interface yac_fget_grid_names
 
-  interface yac_fget_nbr_fields
-
-     function yac_fget_nbr_fields(comp_name, grid_name) result(nbr_fields)
-       character(len=*), intent(in) :: comp_name
-       character(len=*), intent(in) :: grid_name
-       integer :: nbr_fields
-     end function yac_fget_nbr_fields
-
-     function yac_fget_nbr_fields_instance( yac_instance_id, comp_name, grid_name ) &
-          result(nbr_fields)
-       integer, intent(in) :: yac_instance_id
-       character(len=*), intent(in) :: comp_name
-       character(len=*), intent(in) :: grid_name
-       integer :: nbr_fields
-     end function yac_fget_nbr_fields_instance
-
-  end interface yac_fget_nbr_fields
-
   interface yac_fget_field_names
 
-     subroutine yac_fget_field_names( comp_name, grid_name, nbr_fields, field_names )
+     function yac_fget_field_names( comp_name, grid_name ) result ( field_names )
+       import :: yac_string
        character(len=*), intent(in) :: comp_name
        character(len=*), intent(in) :: grid_name
-       integer, intent(in) :: nbr_fields
-       character(len=*), intent(out) :: field_names(nbr_fields)
-     end subroutine  yac_fget_field_names
+       type(yac_string), allocatable :: field_names(:)
+     end function yac_fget_field_names
 
-     subroutine yac_fget_field_names_instance( yac_instance_id, comp_name, grid_name, &
-          nbr_fields, field_names )
+     function yac_fget_field_names_instance( yac_instance_id, comp_name, grid_name ) &
+          result( field_names )
+       import :: yac_string
        integer, intent(in) :: yac_instance_id
        character(len=*), intent(in) :: comp_name
        character(len=*), intent(in) :: grid_name
-       integer, intent(in) :: nbr_fields
-       character(len=*), intent(out) :: field_names(nbr_fields)
-     end subroutine  yac_fget_field_names_instance
+       type(yac_string), allocatable :: field_names(:)
+     end function yac_fget_field_names_instance
 
   end interface yac_fget_field_names
 
