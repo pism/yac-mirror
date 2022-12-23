@@ -193,6 +193,7 @@ struct interp_method_parameter {
     DBLE_PARAM,
     BOOL_PARAM,
     STR_PARAM,
+    DEG_PARAM,
   } type;
 
   union {
@@ -241,6 +242,12 @@ struct interp_method_parameter {
 #define DEF_DBLE_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
   {.name = #NAME, \
    .type = DBLE_PARAM, \
+   .data.dble_param.valid_min = (VALID_MIN), \
+   .data.dble_param.valid_max = (VALID_MAX), \
+   .default_value.dble_value = (DEFAULT)}
+#define DEF_DEG_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
+  {.name = #NAME, \
+   .type = DEG_PARAM, \
    .data.dble_param.valid_min = (VALID_MIN), \
    .data.dble_param.valid_max = (VALID_MAX), \
    .default_value.dble_value = (DEFAULT)}
@@ -323,8 +330,8 @@ DEF_INTERP_METHOD(source_to_target_map,
     parameters[0].dble_value,
     parameters[1].dble_value,
     parameters[2].enum_value),
-  DEF_DBLE_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
-  DEF_DBLE_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
+  DEF_DEG_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
+  DEF_DEG_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
   DEF_ENUM_PARAM(
     weighted, SPMAP_AVG,
     DEF_NAME_TYPE_PAIR(distance_weighted, SPMAP_DIST),
@@ -633,6 +640,7 @@ static union interp_method_parameter_value
     (parameter->type == ENUM_PARAM) ||
     (parameter->type == INT_PARAM) ||
     (parameter->type == DBLE_PARAM) ||
+    (parameter->type == DEG_PARAM) ||
     (parameter->type == BOOL_PARAM) ||
     (parameter->type == STR_PARAM),
     "unsupported parameter type for interpolation method \"%s\"",
@@ -679,6 +687,22 @@ static union interp_method_parameter_value
         parameter_value.dble_value, parameter->name, interpolation_name,
         parameter->data.dble_param.valid_min,
         parameter->data.dble_param.valid_max);
+      break;
+    case (DEG_PARAM):
+      parameter_value.dble_value =
+        yaml_parse_double_value(
+          value_node, "interpolation method double parameter value",
+          yaml_filename);
+      YAML_ASSERT_F(
+        (parameter_value.dble_value >= parameter->data.dble_param.valid_min) &&
+        (parameter_value.dble_value <= parameter->data.dble_param.valid_max),
+        "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
+        "of interpolation method \"%s\" "
+        "(valid range: %e <= value <= %e)",
+        parameter_value.dble_value, parameter->name, interpolation_name,
+        parameter->data.dble_param.valid_min,
+        parameter->data.dble_param.valid_max);
+      parameter_value.dble_value *= YAC_RAD;
       break;
     case (BOOL_PARAM):
       parameter_value.bool_value =
