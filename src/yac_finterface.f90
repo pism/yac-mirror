@@ -58,6 +58,72 @@
 ! NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
+
+module mo_yac_iso_c_helpers
+  CONTAINS
+function yac_internal_cptr2char( cptr ) result (string)
+
+  USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, &
+       c_f_pointer,c_size_t
+
+  implicit none
+
+  TYPE(c_ptr), intent(in) :: cptr
+  CHARACTER(len=:), allocatable :: string
+  CHARACTER(kind=c_char), dimension(:), pointer :: chars
+  INTEGER(kind=c_size_t) :: i, strlen
+
+  interface
+     function c_strlen(str_ptr) bind ( C, name = "strlen" ) result(len)
+       use, intrinsic :: iso_c_binding
+       type(c_ptr), value      :: str_ptr
+       integer(kind=c_size_t)  :: len
+     end function c_strlen
+  end interface
+
+  strlen = c_strlen(cptr)
+  CALL c_f_pointer(cptr, chars, [ strlen ])
+  ALLOCATE(character(len=strlen) :: string)
+  DO i=1,strlen
+     string(i:i) = chars(i)
+  END DO
+end function  yac_internal_cptr2char
+
+subroutine yac_check_strlength ( in_string )
+
+  use mo_yac_finterface
+
+  implicit none
+
+  character (len=*), intent (in)  :: in_string
+  character (len=YAC_MAX_CHARLEN) :: message
+
+  if ( LEN_TRIM(in_string) > YAC_MAX_CHARLEN ) then
+     message = "string too long"
+     print *, "string ", TRIM(in_string), "exceeds length of ", YAC_MAX_CHARLEN
+     call yac_abort_message ( message , __FILE__, __LINE__ )
+  endif
+
+end subroutine yac_check_strlength
+
+subroutine yac_ensure_strlength ( string )
+
+  use mo_yac_finterface
+
+  implicit none
+
+  character (len=*), intent (in)  :: string
+  character (len=YAC_MAX_CHARLEN) :: message
+
+  if ( LEN(string) < YAC_MAX_CHARLEN ) then
+     WRITE (message,*) "string buffer must have atleast length of ", YAC_MAX_CHARLEN
+     call yac_abort_message ( message , __FILE__, __LINE__ )
+  endif
+
+end subroutine yac_ensure_strlength
+
+end module mo_yac_iso_c_helpers
+
 !
 ! -------------------------- init -------------------------------------
 
@@ -92,6 +158,7 @@ subroutine yac_finit_comm_group ( world_comm,      &
                                   group_name )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_finit_comm_group
 
   implicit none
@@ -183,6 +250,7 @@ subroutine yac_finit_comm_group_instance( world_comm,      &
                                           yac_instance_id)
 
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_finit_comm_group_instance
 
   implicit none
@@ -242,6 +310,7 @@ end subroutine yac_finit
 subroutine yac_finit_group ( group_name )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_finit_group
 
   implicit none
@@ -317,6 +386,7 @@ subroutine yac_finit_group_instance ( group_name,      &
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_finit_group_instance
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -350,6 +420,7 @@ end subroutine yac_finit_group_instance
 subroutine yac_fread_config_xml ( xml_filename, schema_filename)
   use mo_yac_finterface, dummy => yac_fread_config_xml
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -377,6 +448,7 @@ end subroutine yac_fread_config_xml
 subroutine yac_fread_config_xml_instance ( yac_instance_id, xml_filename, schema_filename)
   use mo_yac_finterface, dummy => yac_fread_config_xml_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -407,6 +479,7 @@ end subroutine yac_fread_config_xml_instance
 subroutine yac_fread_config_yaml (yaml_filename)
   use mo_yac_finterface, dummy => yac_fread_config_yaml
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -429,6 +502,7 @@ end subroutine yac_fread_config_yaml
 subroutine yac_fread_config_yaml_instance(yac_instance_id, yaml_filename)
   use mo_yac_finterface, dummy => yac_fread_config_yaml_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -541,6 +615,7 @@ function yac_fget_version () result (version_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
   use mo_yac_finterface, dummy => yac_fget_version
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -567,6 +642,7 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_datetime
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -622,6 +698,7 @@ subroutine yac_fdef_datetime_instance ( &
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_datetime_instance
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -766,6 +843,7 @@ subroutine yac_fdef_comp ( comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_comp
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -796,6 +874,7 @@ subroutine yac_fdef_comp_instance ( yac_instance_id, comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_comp_instance
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -1959,6 +2038,7 @@ subroutine yac_fdef_field ( field_name,      &
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_field
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -2030,6 +2110,7 @@ subroutine yac_fdef_field_mask ( field_name,      &
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_field_mask
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -3364,6 +3445,7 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
  subroutine yac_fget_comp_names ( nbr_comps, comp_names )
 
    use mo_yac_finterface, dummy => yac_fget_comp_names
+   use mo_yac_iso_c_helpers
 
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
    implicit none
@@ -3392,7 +3474,7 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
  subroutine yac_fget_comp_names_instance ( yac_instance_id, nbr_comps, comp_names )
 
    use mo_yac_finterface, dummy => yac_fget_comp_names_instance
-
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
    implicit none
 
@@ -3466,8 +3548,9 @@ function yac_fget_nbr_grids ( ) result(nbr_grids)
  subroutine yac_fget_grid_names ( nbr_grids, grid_names )
 
    use mo_yac_finterface, dummy => yac_fget_grid_names
-
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
+
    implicit none
 
    interface
@@ -3494,8 +3577,9 @@ function yac_fget_nbr_grids ( ) result(nbr_grids)
  subroutine yac_fget_grid_names_instance ( yac_instance_id, nbr_grids, grid_names )
 
    use mo_yac_finterface, dummy => yac_fget_grid_names_instance
-
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
+
    implicit none
 
    interface
@@ -3579,8 +3663,9 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
  subroutine yac_fget_field_names ( comp_name, grid_name, nbr_fields, field_names )
 
    use mo_yac_finterface, dummy => yac_fget_field_names
-
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_null_char
+
    implicit none
 
    interface
@@ -3613,8 +3698,9 @@ function yac_fget_nbr_fields ( comp_name, grid_name) result(nbr_fields)
       nbr_fields, field_names )
 
    use mo_yac_finterface, dummy => yac_fget_field_names_instance
-
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_null_char
+
    implicit none
 
    interface
@@ -3779,6 +3865,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use mo_yac_finterface, dummy => yac_fdef_couple
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -3888,6 +3975,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use mo_yac_finterface, dummy => yac_fdef_couple_instance
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -4000,6 +4088,7 @@ function yac_fget_component_name_from_field_id ( field_id ) &
      result(comp_name)
 
    use mo_yac_finterface, dummy => yac_fget_component_name_from_field_id
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -4033,6 +4122,7 @@ function yac_fget_grid_name_from_field_id ( field_id ) &
      result(grid_name)
 
    use mo_yac_finterface, dummy => yac_fget_grid_name_from_field_id
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -4066,6 +4156,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
      result(field_name)
 
    use mo_yac_finterface, dummy => yac_fget_field_name_from_field_id
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -4201,6 +4292,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 function yac_fget_timestep_from_field_id ( field_id ) result(string)
 
    use mo_yac_finterface, dummy => yac_fget_timestep_from_field_id
+   use mo_yac_iso_c_helpers
 
    implicit none
 
@@ -4230,6 +4322,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
        result( timestep )
 
     use mo_yac_finterface, dummy => yac_fget_field_timestep
+    use mo_yac_iso_c_helpers
     use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
 
    implicit none
@@ -4268,6 +4361,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
       result( timestep )
 
    use mo_yac_finterface, dummy => yac_fget_field_timestep_instance
+   use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
 
    implicit none
@@ -4313,6 +4407,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
      RESULT(collection_size)
 
    use mo_yac_finterface, dummy => yac_fget_collection_size_from_field_id
+   use mo_yac_iso_c_helpers
 
    implicit none
 
@@ -4416,6 +4511,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 function yac_fget_start_datetime () result (start_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_fget_start_datetime
 
   implicit none
@@ -4442,6 +4538,7 @@ function yac_fget_start_datetime_instance (yac_instance_id) &
   result (start_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_fget_start_datetime_instance
 
   implicit none
@@ -4472,6 +4569,7 @@ end function yac_fget_start_datetime_instance
 function yac_fget_end_datetime () result (end_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_fget_end_datetime
 
   implicit none
@@ -4498,6 +4596,7 @@ function yac_fget_end_datetime_instance (yac_instance_id) &
   result (end_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
+  use mo_yac_iso_c_helpers
   use mo_yac_finterface, dummy => yac_fget_end_datetime_instance
 
   implicit none
@@ -4525,45 +4624,11 @@ end function yac_fget_end_datetime_instance
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_check_strlength ( in_string )
-
-  use mo_yac_finterface
-
-  implicit none
-
-  character (len=*), intent (in)  :: in_string
-  character (len=YAC_MAX_CHARLEN) :: message
-
-  if ( LEN_TRIM(in_string) > YAC_MAX_CHARLEN ) then
-     message = "string too long"
-     print *, "string ", TRIM(in_string), "exceeds length of ", YAC_MAX_CHARLEN
-     call yac_abort_message ( message , __FILE__, __LINE__ )
-  endif
-
-end subroutine yac_check_strlength
-
-subroutine yac_ensure_strlength ( string )
-
-  use mo_yac_finterface
-
-  implicit none
-
-  character (len=*), intent (in)  :: string
-  character (len=YAC_MAX_CHARLEN) :: message
-
-  if ( LEN(string) < YAC_MAX_CHARLEN ) then
-     WRITE (message,*) "string buffer must have atleast length of ", YAC_MAX_CHARLEN
-     call yac_abort_message ( message , __FILE__, __LINE__ )
-  endif
-
-end subroutine yac_ensure_strlength
-
-! ---------------------------------------------------------------------
-
 subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )
 
   use mo_yac_finterface, dummy => yac_redirstdout_f
   use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
 
   implicit none
 

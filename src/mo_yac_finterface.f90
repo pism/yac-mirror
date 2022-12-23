@@ -2004,35 +2004,4 @@ module mo_yac_finterface
 
   end interface
 
-CONTAINS
-  function yac_internal_cptr2char( cptr ) result (string)
-
-  USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, c_null_char, &
-       c_f_pointer,c_size_t
-
-  implicit none
-
-  TYPE(c_ptr), intent(in) :: cptr
-  CHARACTER(len=:), allocatable :: string
-  CHARACTER(kind=c_char), dimension(:), pointer :: chars
-  INTEGER(kind=c_size_t) :: i, strlen
-
-  interface
-     function c_strlen(str_ptr) bind ( C, name = "strlen" ) result(len)
-       use, intrinsic :: iso_c_binding
-       type(c_ptr), value      :: str_ptr
-       integer(kind=c_size_t)  :: len
-     end function c_strlen
-  end interface
-
-  strlen = c_strlen(cptr)
-  CALL c_f_pointer(cptr, chars, [ strlen ])
-  ALLOCATE(character(len=strlen) :: string)
-  DO i=1,strlen
-     string(i:i) = chars(i)
-  END DO
-end function  yac_internal_cptr2char
-
-
-
 end module mo_yac_finterface
