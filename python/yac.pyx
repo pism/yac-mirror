@@ -134,6 +134,13 @@ cdef extern from "yac_interface.h":
   void yac_cget_field_names_instance ( int yac_instance_id, const char* comp_name,
                                        const char* grid_name,
                                        int nbr_fields, const char ** field_names )
+  const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
+                                                 const char* grid_name,
+                                                 const char * field_name )
+  int yac_cget_field_collection_size_instance ( int yac_instance_id,
+                                                        const char* comp_name,
+                                                        const char* grid_name,
+                                                        const char * field_name )
   void yac_cdef_component_metadata_instance ( int yac_instance_id,
                                               const char* comp_name,
                                               const char* metadata)
@@ -468,6 +475,24 @@ class YAC:
         free(ret);
         return field_list
 
+    def get_field_timestep(self, comp_name : str, grid_name : str, field_name : str):
+        """
+        @see yac_cget_field_timestep
+        """
+        return yac_cget_field_timestep_instance(self.instance_id,
+                                                comp_name.encode(),
+                                                grid_name.encode(),
+                                                field_name.encode()).decode('UTF-8')
+
+    def get_field_collection_size(self, comp_name : str, grid_name : str, field_name : str):
+        """
+        @see yac_cget_field_collection_size
+        """
+        return yac_cget_field_collection_size_instance(self.instance_id,
+                                                       comp_name.encode(),
+                                                       grid_name.encode(),
+                                                       field_name.encode())
+
     def def_component_metadata(self, comp_name : str, metadata : bytes):
         """
         @see yac_cset_component_metadata
@@ -706,7 +731,7 @@ class Field:
         cdef int info
         cdef int ierror
         cdef double[:,:,::1] buf_view = np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=np.double)
-        yac_cput_(self.field_id, buf_view.shape[1], &buf_view[0,0,0], &info, &ierror)
+        yac_cput_(self.field_id, self.collection_size, &buf_view[0,0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         return Action(info)

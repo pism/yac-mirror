@@ -15,4 +15,4 @@ PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"; export PYTHONPATH;
 
 cd "@abs_builddir@"
 
-@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/netcdf2yac.py' : -n 1 @PYTHON@ '@srcdir@/plot.py'
+@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/../netcdf2yac.py' 'data_unstruct.nc' : -n 1 @PYTHON@ '@srcdir@/../plot.py' -v tas ps
