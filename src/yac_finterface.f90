@@ -107,22 +107,6 @@ subroutine yac_check_strlength ( in_string )
 
 end subroutine yac_check_strlength
 
-subroutine yac_ensure_strlength ( string )
-
-  use mo_yac_finterface
-
-  implicit none
-
-  character (len=*), intent (in)  :: string
-  character (len=YAC_MAX_CHARLEN) :: message
-
-  if ( LEN(string) < YAC_MAX_CHARLEN ) then
-     WRITE (message,*) "string buffer must have atleast length of ", YAC_MAX_CHARLEN
-     call yac_abort_message ( message , __FILE__, __LINE__ )
-  endif
-
-end subroutine yac_ensure_strlength
-
 end module mo_yac_iso_c_helpers
 
 !
