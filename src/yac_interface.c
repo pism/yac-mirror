@@ -1061,10 +1061,9 @@ void yac_cdef_field_mask ( char const * name,
   char const * timestep_iso8601 =
     yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit);
 
-  yac_couple_config_add_transient(couple_config, name, collection_size);
-  yac_couple_config_component_add_transient_by_name(
+  yac_couple_config_component_add_transient(
     couple_config, yac_component_get_name(comp),
-    gridname, name, timestep_iso8601);
+      gridname, name, timestep_iso8601, collection_size);
 
   *field_id =
     yac_pointer_to_unique_id(

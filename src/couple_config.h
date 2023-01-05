@@ -135,16 +135,11 @@ const char * yac_couple_config_grid_get_metadata(
   char const * grid_name);
 
 // transients
-void yac_couple_config_add_transient(
-  struct yac_couple_config * couple_config,
-  char const * name, size_t collection_size);
-void yac_couple_config_set_transient_collection_size(
-  struct yac_couple_config * couple_config,
-  char const * name, size_t collection_size);
-void yac_couple_config_component_add_transient_by_name(
+size_t yac_couple_config_component_add_transient(
   struct yac_couple_config * couple_config,
     const char * component_name, const char * grid_name,
-    const char * transient_name, const char * timestep);
+    const char * name, const char * timestep,
+    size_t collection_size);
 
 // couples
 size_t yac_couple_config_get_num_couples(

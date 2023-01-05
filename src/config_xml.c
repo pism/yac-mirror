@@ -291,13 +291,10 @@ static void get_transients(
       char const * name =
         get_node_attribute_str(
           transient_node, "transient_standard_name", __LINE__);
-      size_t collection_size = SIZE_MAX;
       YAC_ASSERT_F(
         strlen(name) < YAC_MAX_CHARLEN,
         "ERROR transient name \"%s\" is too long "
         "(maximum is YAC_MAX_CHARLEN)", name);
-      yac_couple_config_add_transient(
-        couple_config, name, collection_size);
       *transients =
         xrealloc(*transients, (*num_transients + 1) * sizeof(**transients));
       (*transients)[*num_transients].name = strdup(name);
@@ -343,10 +340,9 @@ static void get_component_transients(
         (size_t)get_node_attribute_int(
           transient_grid_ref_node, "collection_size", __LINE__);
 
-      yac_couple_config_component_add_transient_by_name(
-        couple_config, component_name, grid_name, transient_name, NULL);
-      yac_couple_config_set_transient_collection_size(
-        couple_config, transient_name, collection_size);
+      yac_couple_config_component_add_transient(
+        couple_config, component_name, grid_name, transient_name, NULL,
+          collection_size);
 
       *transient_grid_ref_ids =
         xrealloc(
