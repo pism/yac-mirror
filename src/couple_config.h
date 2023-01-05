@@ -135,7 +135,7 @@ const char * yac_couple_config_grid_get_metadata(
   char const * grid_name);
 
 // transients
-size_t yac_couple_config_component_add_transient(
+size_t yac_couple_config_component_add_field(
   struct yac_couple_config * couple_config,
     const char * component_name, const char * grid_name,
     const char * name, const char * timestep,
@@ -165,30 +165,30 @@ size_t yac_couple_config_get_component_idx(
   struct yac_couple_config * couple_config, char const * component_name);
 size_t yac_couple_config_get_grid_idx(
   struct yac_couple_config * couple_config, char const * grid_name);
-size_t yac_couple_config_get_component_transient_idx(
+size_t yac_couple_config_get_field_idx(
   struct yac_couple_config * couple_config, size_t component_idx,
     size_t grid_idx, char const * field_name);
 size_t yac_couple_config_get_num_grids(
   struct yac_couple_config * couple_config);
-size_t yac_couple_config_get_num_component_transients(
+size_t yac_couple_config_get_num_fields(
   struct yac_couple_config * couple_config, size_t component_idx);
 char const * yac_couple_config_get_component_name(
   struct yac_couple_config * couple_config, size_t component_idx);
-char const * yac_couple_config_get_component_transient_grid_name(
+char const * yac_couple_config_get_field_grid_name(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx);
-char const * yac_couple_config_get_component_transient_transient_name(
+  size_t field_idx);
+char const * yac_couple_config_get_field_name(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx);
-char const * yac_couple_config_get_component_transient_timestep(
+  size_t field_idx);
+char const * yac_couple_config_get_field_timestep(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx);
-void yac_couple_config_component_transient_set_timestep(
+  size_t field_idx);
+void yac_couple_config_field_set_timestep(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx, char const * timestep);
-int yac_couple_config_get_component_transient_role(
+  size_t field_idx, char const * timestep);
+int yac_couple_config_get_field_role(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx);
+  size_t field_idx);
 struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t transient_couple_idx);
@@ -202,7 +202,7 @@ void yac_couple_config_get_transient_couple_component_names(
   char const ** src_component_name, char const ** tgt_component_name);
 size_t yac_couple_config_get_collection_size(
   struct yac_couple_config * couple_config,
-  size_t component_idx, size_t component_transient_idx);
+  size_t component_idx, size_t field_idx);
 void yac_couple_config_get_transient_names(
   struct yac_couple_config * couple_config,
     size_t couple_idx, size_t transient_couple_idx,

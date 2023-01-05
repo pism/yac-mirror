@@ -340,7 +340,7 @@ static void get_component_transients(
         (size_t)get_node_attribute_int(
           transient_grid_ref_node, "collection_size", __LINE__);
 
-      yac_couple_config_component_add_transient(
+      yac_couple_config_component_add_field(
         couple_config, component_name, grid_name, transient_name, NULL,
           collection_size);
 
@@ -895,10 +895,10 @@ static void get_transient_couples(
       }
 
       char const * source_grid_name =
-        yac_couple_config_get_component_transient_grid_name(
+        yac_couple_config_get_field_grid_name(
           couple_config, source_component_idx, source_component_transient_idx);
       char const * target_grid_name =
-        yac_couple_config_get_component_transient_grid_name(
+        yac_couple_config_get_field_grid_name(
           couple_config, target_component_idx, target_component_transient_idx);
 
       xmlNodePtr interpolation_requirements_node =
@@ -935,20 +935,20 @@ static void get_transient_couples(
         }
       }
 
-      yac_couple_config_component_transient_set_timestep(
+      yac_couple_config_field_set_timestep(
         couple_config, source_component_idx, source_component_transient_idx,
         source_timestep);
-      yac_couple_config_component_transient_set_timestep(
+      yac_couple_config_field_set_timestep(
         couple_config, target_component_idx, target_component_transient_idx,
         target_timestep);
 
       yac_couple_config_def_couple(
         couple_config,
         source_component_name, source_grid_name,
-        yac_couple_config_get_component_transient_transient_name(
+        yac_couple_config_get_field_name(
           couple_config, source_component_idx, source_component_transient_idx),
         target_component_name, target_grid_name,
-        yac_couple_config_get_component_transient_transient_name(
+        yac_couple_config_get_field_name(
           couple_config, source_component_idx, source_component_transient_idx),
         coupling_period, coupling_period_operation, interp_stack,
         source_lag, target_lag, weight_file_name, mapping_on_source);

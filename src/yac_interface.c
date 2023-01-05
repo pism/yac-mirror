@@ -1061,7 +1061,7 @@ void yac_cdef_field_mask ( char const * name,
   char const * timestep_iso8601 =
     yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit);
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, yac_component_get_name(comp),
       gridname, name, timestep_iso8601, collection_size);
 
@@ -2057,10 +2057,10 @@ int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   int nbr_fields = 0;
   size_t nbr_comp_trans =
-    yac_couple_config_get_num_component_transients(couple_config, comp_idx);
+    yac_couple_config_get_num_fields(couple_config, comp_idx);
   for(size_t i=0; i<nbr_comp_trans; ++i)
     if(strcmp(grid_name,
-        yac_couple_config_get_component_transient_grid_name(couple_config, comp_idx, i)) == 0)
+        yac_couple_config_get_field_grid_name(couple_config, comp_idx, i)) == 0)
       nbr_fields++;
   return nbr_fields;
 }
@@ -2114,14 +2114,14 @@ void yac_cget_field_names_instance ( int yac_instance_id,
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
 
   size_t nbr_comp_trans =
-    yac_couple_config_get_num_component_transients(couple_config, comp_idx);
+    yac_couple_config_get_num_fields(couple_config, comp_idx);
 
   size_t field_idx = 0;
   for(size_t i=0; i<nbr_comp_trans; ++i)
     if(strcmp(grid_name,
-        yac_couple_config_get_component_transient_grid_name(couple_config, comp_idx, i)) == 0)
+        yac_couple_config_get_field_grid_name(couple_config, comp_idx, i)) == 0)
       {
-        field_names[field_idx] = yac_couple_config_get_component_transient_transient_name(
+        field_names[field_idx] = yac_couple_config_get_field_name(
           couple_config, comp_idx, i);
         field_idx++;
       }
@@ -2188,9 +2188,9 @@ const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* 
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
     comp_idx, grid_idx, field_name);
-  return yac_couple_config_get_component_transient_timestep(couple_config, comp_idx, field_idx);
+  return yac_couple_config_get_field_timestep(couple_config, comp_idx, field_idx);
 }
 
 const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
@@ -2208,7 +2208,7 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
     comp_idx, grid_idx, field_name);
   return yac_couple_config_get_collection_size(couple_config, comp_idx, field_idx);
 }
@@ -2228,9 +2228,9 @@ int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
     comp_idx, grid_idx, field_name);
-  return yac_couple_config_get_component_transient_role(couple_config,
+  return yac_couple_config_get_field_role(couple_config,
     comp_idx, field_idx);
 }
 

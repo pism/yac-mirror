@@ -310,7 +310,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
 
         size_t comp_idx = yac_couple_config_get_component_idx(couple_config, src_component_name);
         size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, src_grid_name);
-        size_t field_idx = yac_couple_config_get_component_transient_idx(couple_config,
+        size_t field_idx = yac_couple_config_get_field_idx(couple_config,
           comp_idx, grid_idx, src_transient_name);
       if (yac_couple_config_get_collection_size(
             couple_config, comp_idx,field_idx) !=
@@ -408,45 +408,45 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_add_component(couple_config, "DUMMY");
   yac_couple_config_add_component(couple_config, "DUMMY_2");
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature",
     yac_time_to_ISO("1", YAC_TIME_UNIT_SECOND), 3);
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "sea_surface_temperature",
     yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND), 3);
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "wind_speed",
     yac_time_to_ISO("2", YAC_TIME_UNIT_SECOND),3);
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "wind_speed",
     yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND), 3);
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "water_flux_into_sea_water",
     yac_time_to_ISO("3", YAC_TIME_UNIT_SECOND),4);
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "water_flux_into_sea_water",
     yac_time_to_ISO("30", YAC_TIME_UNIT_SECOND),4);
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "grid_eastward_wind",
     yac_time_to_ISO("4", YAC_TIME_UNIT_SECOND),4);
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_eastward_wind",
       yac_time_to_ISO("40", YAC_TIME_UNIT_SECOND),4);
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
     yac_time_to_ISO("5", YAC_TIME_UNIT_SECOND),5);
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "grid_northward_wind",
     yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND),5);
 
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
     yac_time_to_ISO("5", YAC_TIME_UNIT_SECOND),5);
-  yac_couple_config_component_add_transient(
+  yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "grid_northward_wind",
       yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND),5);
 

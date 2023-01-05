@@ -71,7 +71,7 @@ struct yac_couple_config_grid {
   char* metadata;
 };
 
-struct yac_couple_config_component_transient {
+struct yac_couple_config_field {
   char const * name;
   size_t grid_idx;
   char const * timestep;
@@ -81,8 +81,8 @@ struct yac_couple_config_component_transient {
 
 struct yac_couple_config_component {
 
-  struct yac_couple_config_component_transient * component_transients;
-  size_t num_component_transients;
+  struct yac_couple_config_field * fields;
+  size_t num_fields;
 
   char const * name;
   char * metadata;
@@ -92,7 +92,7 @@ struct yac_couple_config_transient_couple {
 
   struct {
     size_t component_idx;
-    size_t component_transient_idx;
+    size_t field_idx;
     int lag;
   } source, target;
 
@@ -158,20 +158,20 @@ static char const * string_dup(char const * string) {
   return (string != NULL)?strdup(string):NULL;
 }
 
-static void yac_couple_config_component_transient_free(
-  struct yac_couple_config_component_transient * component_transient){
-  free((void*)component_transient->name);
-  free((void*)component_transient->timestep);
-  free(component_transient->metadata);
+static void yac_couple_config_field_free(
+  struct yac_couple_config_field * field){
+  free((void*)field->name);
+  free((void*)field->timestep);
+  free(field->metadata);
 }
 
 
 static void yac_couple_config_component_free(
   struct yac_couple_config_component * component) {
 
-  for (size_t i = 0; i < component->num_component_transients; ++i)
-    yac_couple_config_component_transient_free(component->component_transients + i);
-  free(component->component_transients);
+  for (size_t i = 0; i < component->num_fields; ++i)
+    yac_couple_config_field_free(component->fields + i);
+  free(component->fields);
   free((void*)(component->name));
   free(component->metadata);
 }
@@ -265,8 +265,8 @@ void yac_couple_config_add_component(
     xrealloc(
       couple_config->components,
       couple_config->num_components * sizeof(*(couple_config->components)));
-  couple_config->components[component_idx].component_transients = NULL;
-  couple_config->components[component_idx].num_component_transients = 0;
+  couple_config->components[component_idx].fields = NULL;
+  couple_config->components[component_idx].num_fields = 0;
   couple_config->components[component_idx].name = strdup(name);
   couple_config->components[component_idx].metadata = NULL;
 }
@@ -297,10 +297,10 @@ void yac_couple_config_field_set_metadata(
     const char* metadata) {
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t comp_trans_idx = yac_couple_config_get_component_transient_idx(couple_config,
+  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
     comp_idx, grid_idx, field_name);
-  free(couple_config->components[comp_idx].component_transients[comp_trans_idx].metadata);
-  couple_config->components[comp_idx].component_transients[comp_trans_idx].metadata
+  free(couple_config->components[comp_idx].fields[field_idx].metadata);
+  couple_config->components[comp_idx].fields[field_idx].metadata
     = metadata==NULL?NULL:strdup(metadata);
 }
 
@@ -323,12 +323,12 @@ const char* yac_couple_config_field_get_metadata(
     const char* comp_name, const char * grid_name, const char* field_name) {
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t comp_trans_idx = yac_couple_config_get_component_transient_idx(couple_config,
+  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
     comp_idx, grid_idx, field_name);
-  return couple_config->components[comp_idx].component_transients[comp_trans_idx].metadata;
+  return couple_config->components[comp_idx].fields[field_idx].metadata;
 }
 
-size_t yac_couple_config_component_add_transient(
+size_t yac_couple_config_component_add_field(
   struct yac_couple_config * couple_config, const char* component_name,
     const char* grid_name, const char* name, char const * timestep,
     size_t collection_size) {
@@ -339,48 +339,48 @@ size_t yac_couple_config_component_add_transient(
       component = couple_config->components + i;
   YAC_ASSERT_F(
     component,
-    "ERROR(yac_couple_config_component_add_transient_by_name): "
+    "ERROR(yac_couple_config_component_add_field): "
     "Component \"%s\" not found in coupling configuration", component_name);
 
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
 
-  for (size_t i = 0; i < component->num_component_transients; i++) {
-    if((strcmp(component->component_transients[i].name, name) == 0) &&
-       (component->component_transients[i].grid_idx == grid_idx)) {
-      // if there no timestep defined for the component transient
-      if (!component->component_transients[i].timestep && timestep)
-        component->component_transients[i].timestep = strdup(timestep);
+  for (size_t i = 0; i < component->num_fields; i++) {
+    if((strcmp(component->fields[i].name, name) == 0) &&
+       (component->fields[i].grid_idx == grid_idx)) {
+      // if there no timestep defined for the field
+      if (!component->fields[i].timestep && timestep)
+        component->fields[i].timestep = strdup(timestep);
       YAC_ASSERT(
         !timestep ||
-        !strcmp(timestep, component->component_transients[i].timestep),
-        "ERROR(yac_couple_config_component_add_transient): "
+        !strcmp(timestep, component->fields[i].timestep),
+        "ERROR(yac_couple_config_component_add_field): "
         "inconsistent timestep definition");
       YAC_ASSERT(
-        collection_size == component->component_transients[i].collection_size,
-        "ERROR(yac_couple_config_component_add_transient): "
+        collection_size == component->fields[i].collection_size,
+        "ERROR(yac_couple_config_component_add_field): "
         "inconsistent collection_size definition");
       return i;
     }
   }
 
-  size_t component_transient_idx = component->num_component_transients;
-  component->num_component_transients++;
+  size_t field_idx = component->num_fields;
+  component->num_fields++;
 
-  component->component_transients =
+  component->fields =
     xrealloc(
-      component->component_transients,
-      component->num_component_transients *
-      sizeof(*(component->component_transients)));
-  struct yac_couple_config_component_transient * component_transient =
-    component->component_transients + component_transient_idx;
+      component->fields,
+      component->num_fields *
+      sizeof(*(component->fields)));
+  struct yac_couple_config_field * field =
+    component->fields + field_idx;
 
-  component_transient->name = strdup(name);
-  component_transient->grid_idx = grid_idx;
-  component_transient->timestep = timestep?strdup(timestep):NULL;
-  component_transient->metadata = NULL;
-  component_transient->collection_size = collection_size;
+  field->name = strdup(name);
+  field->grid_idx = grid_idx;
+  field->timestep = timestep?strdup(timestep):NULL;
+  field->metadata = NULL;
+  field->collection_size = collection_size;
 
-  return component_transient_idx;
+  return field_idx;
 }
 
 size_t yac_couple_config_get_num_couples(
@@ -462,11 +462,11 @@ static void check_component_idx(
     "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
 }
 
-size_t yac_couple_config_get_num_component_transients(
+size_t yac_couple_config_get_num_fields(
   struct yac_couple_config * couple_config, size_t component_idx) {
   check_component_idx(couple_config, component_idx,
-    "yac_couple_config_get_num_component_transients", __LINE__);
-  return couple_config->components[component_idx].num_component_transients;
+    "yac_couple_config_get_num_fields", __LINE__);
+  return couple_config->components[component_idx].num_fields;
 }
 
 size_t yac_couple_config_get_component_idx(
@@ -503,33 +503,33 @@ size_t yac_couple_config_get_grid_idx(
   return grid_idx;
 }
 
-size_t yac_couple_config_get_component_transient_idx(
+size_t yac_couple_config_get_field_idx(
   struct yac_couple_config * couple_config, size_t component_idx,
     size_t grid_idx, char const * field_name) {
   check_component_idx(
     couple_config, component_idx,
     "yac_couple_config_get_component_name", __LINE__);
 
-  size_t component_transient_idx = SIZE_MAX;
+  size_t field_idx = SIZE_MAX;
   struct yac_couple_config_component * component =
     couple_config->components + component_idx;
-  size_t nbr_comptrans = component->num_component_transients;
+  size_t nbr_fields = component->num_fields;
   for(size_t i=0;
-      (i<nbr_comptrans) && (component_transient_idx == SIZE_MAX); ++i)
-    if((component->component_transients[i].grid_idx == grid_idx) &&
+      (i<nbr_fields) && (field_idx == SIZE_MAX); ++i)
+    if((component->fields[i].grid_idx == grid_idx) &&
        !strcmp(
           field_name,
-            component->component_transients[i].name))
-      component_transient_idx = i;
+            component->fields[i].name))
+      field_idx = i;
 
   YAC_ASSERT_F(
-    component_transient_idx != INT_MAX,
-    "ERROR(yac_couple_config_get_component_transient_idx): "
-    "component_transient not found "
+    field_idx != INT_MAX,
+    "ERROR(yac_couple_config_get_field_idx): "
+    "field not found "
     "(component_idx %zu grid_idx %zu field_name \"%s\"",
     component_idx, grid_idx, field_name);
 
-  return component_transient_idx;
+  return field_idx;
 }
 
 char const * yac_couple_config_get_component_name(
@@ -542,88 +542,88 @@ char const * yac_couple_config_get_component_name(
   return couple_config->components[component_idx].name;
 }
 
-static void check_component_transient_idx(
+static void check_field_idx(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx, char const * routine_name, int line) {
+  size_t field_idx, char const * routine_name, int line) {
 
   check_component_idx(
     couple_config, component_idx, routine_name, __LINE__);
 
   YAC_ASSERT_F(
-    (component_transient_idx >= 0) &&
-    (component_transient_idx <
-     couple_config->components[component_idx].num_component_transients),
-    "ERROR(%s:%d:%s): invalid component_transient_idx", __FILE__,
+    (field_idx >= 0) &&
+    (field_idx <
+     couple_config->components[component_idx].num_fields),
+    "ERROR(%s:%d:%s): invalid field_idx", __FILE__,
     line, routine_name)
 }
 
-char const * yac_couple_config_get_component_transient_grid_name(
+char const * yac_couple_config_get_field_grid_name(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx) {
+  size_t field_idx) {
 
-  check_component_transient_idx(
-    couple_config, component_idx, component_transient_idx,
-    "yac_couple_config_get_component_transient_grid_name", __LINE__);
+  check_field_idx(
+    couple_config, component_idx, field_idx,
+    "yac_couple_config_get_field_grid_name", __LINE__);
 
   return
     couple_config->grids[
       couple_config->
         components[component_idx].
-        component_transients[component_transient_idx].grid_idx].name;
+        fields[field_idx].grid_idx].name;
 }
 
-char const * yac_couple_config_get_component_transient_transient_name(
+char const * yac_couple_config_get_field_name(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx) {
+  size_t field_idx) {
 
-  check_component_transient_idx(
-    couple_config, component_idx, component_transient_idx,
-    "yac_couple_config_get_component_transient_transient_name", __LINE__);
+  check_field_idx(
+    couple_config, component_idx, field_idx,
+    "yac_couple_config_get_field_name", __LINE__);
 
   return
       couple_config->
         components[component_idx].
-        component_transients[component_transient_idx].name;
+        fields[field_idx].name;
 }
 
-char const * yac_couple_config_get_component_transient_timestep(
+char const * yac_couple_config_get_field_timestep(
   struct yac_couple_config * couple_config, size_t component_idx,
-    size_t component_transient_idx) {
-  check_component_transient_idx(
-    couple_config, component_idx, component_transient_idx,
-      "yac_couple_config_component_transient_set_timestep", __LINE__);
+    size_t field_idx) {
+  check_field_idx(
+    couple_config, component_idx, field_idx,
+      "yac_couple_config_field_set_timestep", __LINE__);
 
-  struct yac_couple_config_component_transient * component_transient =
-    couple_config->components[component_idx].component_transients +
-    component_transient_idx;
-  return component_transient->timestep;
+  struct yac_couple_config_field * field =
+    couple_config->components[component_idx].fields +
+    field_idx;
+  return field->timestep;
 }
 
-void yac_couple_config_component_transient_set_timestep(
+void yac_couple_config_field_set_timestep(
   struct yac_couple_config * couple_config, size_t component_idx,
-  size_t component_transient_idx, char const * timestep) {
+  size_t field_idx, char const * timestep) {
 
-  check_component_transient_idx(
-    couple_config, component_idx, component_transient_idx,
-    "yac_couple_config_component_transient_set_timestep", __LINE__);
+  check_field_idx(
+    couple_config, component_idx, field_idx,
+    "yac_couple_config_field_set_timestep", __LINE__);
 
-  struct yac_couple_config_component_transient * component_transient =
-    couple_config->components[component_idx].component_transients +
-    component_transient_idx;
+  struct yac_couple_config_field * field =
+    couple_config->components[component_idx].fields +
+    field_idx;
 
-  if (component_transient->timestep == NULL)
-    component_transient->timestep = strdup(timestep);
+  if (field->timestep == NULL)
+    field->timestep = strdup(timestep);
 
   YAC_ASSERT_F(
-    !strcmp(component_transient->timestep, timestep),
-    "ERROR(yac_couple_config_component_transient_set_timestep): "
+    !strcmp(field->timestep, timestep),
+    "ERROR(yac_couple_config_field_set_timestep): "
     "timestep has already been set to a different value (\"%s\" vs. \"%s\")",
-    component_transient->timestep, timestep);
+    field->timestep, timestep);
 }
 
-int yac_couple_config_get_component_transient_role(
+int yac_couple_config_get_field_role(
   struct yac_couple_config * couple_config, size_t component_idx,
-    size_t component_transient_idx) {
+    size_t field_idx) {
   size_t nbr_couples = couple_config->num_couples;
   for(size_t couple_idx = 0; couple_idx<nbr_couples; ++couple_idx){
     struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
@@ -636,10 +636,10 @@ int yac_couple_config_get_component_transient_role(
       struct yac_couple_config_transient_couple * transcouple =
         couple->transient_couples + trans_couple_idx;
       if(transcouple->source.component_idx == component_idx &&
-        transcouple->source.component_transient_idx == component_transient_idx)
+        transcouple->source.field_idx == field_idx)
         return YAC_EXCHANGE_TYPE_SOURCE;
       if(transcouple->target.component_idx == component_idx &&
-        transcouple->target.component_transient_idx == component_transient_idx)
+        transcouple->target.field_idx == field_idx)
         return YAC_EXCHANGE_TYPE_TARGET;
     }
   }
@@ -687,41 +687,41 @@ void yac_couple_config_get_transient_grid_names(
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].
         source.component_idx;
-  size_t src_component_transient_idx =
+  size_t src_field_idx =
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].
-        source.component_transient_idx;
+        source.field_idx;
 
   size_t tgt_component_idx =
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].
         target.component_idx;
-  size_t tgt_component_transient_idx =
+  size_t tgt_field_idx =
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].
-        target.component_transient_idx;
+        target.field_idx;
 
   *src_grid_name =
     couple_config->grids[
       couple_config->components[src_component_idx].
-        component_transients[src_component_transient_idx].grid_idx].name;
+        fields[src_field_idx].grid_idx].name;
   *tgt_grid_name =
     couple_config->grids[
       couple_config->components[tgt_component_idx].
-        component_transients[tgt_component_transient_idx].grid_idx].name;
+        fields[tgt_field_idx].grid_idx].name;
 }
 
 
 size_t yac_couple_config_get_collection_size(
   struct yac_couple_config * couple_config,
-  size_t component_idx, size_t component_transient_idx) {
+  size_t component_idx, size_t field_idx) {
 
-  check_component_transient_idx(couple_config, component_idx, component_transient_idx,
+  check_field_idx(couple_config, component_idx, field_idx,
     "yac_couple_config_get_collection_size", __LINE__);
 
   return
     couple_config->components[component_idx].
-    component_transients[component_transient_idx].collection_size;
+    fields[field_idx].collection_size;
 }
 
 void yac_couple_config_get_transient_couple_component_names(
@@ -758,19 +758,19 @@ void yac_couple_config_get_transient_names(
   size_t tgt_component_idx =
     couple_config->couples[couple_idx].
       transient_couples[transient_couple_idx].target.component_idx;
-  size_t src_component_transient_idx =
+  size_t src_field_idx =
     couple_config->couples[couple_idx].
-      transient_couples[transient_couple_idx].source.component_transient_idx;
-  size_t tgt_component_transient_idx =
+      transient_couples[transient_couple_idx].source.field_idx;
+  size_t tgt_field_idx =
     couple_config->couples[couple_idx].
-      transient_couples[transient_couple_idx].target.component_transient_idx;
+      transient_couples[transient_couple_idx].target.field_idx;
 
   *src_transient_name =
     couple_config->components[src_component_idx].
-    component_transients[src_component_transient_idx].name;
+    fields[src_field_idx].name;
   *tgt_transient_name =
       couple_config->components[tgt_component_idx].
-        component_transients[tgt_component_transient_idx].name;
+        fields[tgt_field_idx].name;
 }
 
 int yac_couple_config_mapping_on_source(
@@ -845,7 +845,7 @@ char const * yac_couple_config_get_source_timestep(
     couple_config->couples[couple_idx].transient_couples + transient_couple_idx;
   return
     couple_config->components[tcouple->source.component_idx].
-      component_transients[tcouple->source.component_transient_idx].
+      fields[tcouple->source.field_idx].
         timestep;
 }
 
@@ -861,7 +861,7 @@ char const * yac_couple_config_get_target_timestep(
     couple_config->couples[couple_idx].transient_couples + transient_couple_idx;
   return
     couple_config->components[tcouple->target.component_idx].
-      component_transients[tcouple->target.component_transient_idx].
+      fields[tcouple->target.field_idx].
         timestep;
 }
 
@@ -1024,45 +1024,45 @@ static size_t yac_couple_config_get_grids_pack_size(
   return (size_t)num_grids_pack_size + grids_pack_size;
 }
 
-static size_t yac_couple_config_get_component_transient_pack_size(
-  struct yac_couple_config_component_transient * component_transient,
+static size_t yac_couple_config_get_field_pack_size(
+  struct yac_couple_config_field * field,
   MPI_Comm comm) {
 
   YAC_ASSERT(
-    (component_transient->grid_idx >= 0) &&
-    (component_transient->grid_idx <= INT_MAX),
-    "ERROR(yac_couple_config_get_component_transient_pack_size):"
+    (field->grid_idx >= 0) &&
+    (field->grid_idx <= INT_MAX),
+    "ERROR(yac_couple_config_get_field_pack_size):"
     "grid_idx is too big")
 
   int indices_pack_size;
   yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &indices_pack_size), comm);
   size_t name_pack_size = yac_couple_config_get_string_pack_size(
-    component_transient->name, comm);
+    field->name, comm);
   size_t timestep_pack_size = yac_couple_config_get_string_pack_size(
-    component_transient->timestep, comm);
+    field->timestep, comm);
   size_t metadata_pack_size = yac_couple_config_get_string_pack_size(
-    component_transient->metadata, comm);
+    field->metadata, comm);
 
   return (size_t)indices_pack_size + name_pack_size + timestep_pack_size + metadata_pack_size;
 }
 
-static size_t yac_couple_config_get_component_transients_pack_size(
-  size_t num_component_transients,
-  struct yac_couple_config_component_transient * component_transients,
+static size_t yac_couple_config_get_fields_pack_size(
+  size_t num_fields,
+  struct yac_couple_config_field * fields,
   MPI_Comm comm) {
 
-  int num_component_transients_pack_size;
+  int num_fields_pack_size;
   yac_mpi_call(
-    MPI_Pack_size(1, MPI_INT, comm, &num_component_transients_pack_size), comm);
+    MPI_Pack_size(1, MPI_INT, comm, &num_fields_pack_size), comm);
 
-  size_t component_transients_pack_size = 0;
-  for (size_t i = 0; i < num_component_transients; ++i)
-    component_transients_pack_size +=
-      yac_couple_config_get_component_transient_pack_size(
-        component_transients + i, comm);
+  size_t fields_pack_size = 0;
+  for (size_t i = 0; i < num_fields; ++i)
+    fields_pack_size +=
+      yac_couple_config_get_field_pack_size(
+        fields + i, comm);
 
-  return (size_t)num_component_transients_pack_size +
-         component_transients_pack_size;
+  return (size_t)num_fields_pack_size +
+         fields_pack_size;
 }
 
 static size_t yac_couple_config_get_component_pack_size(
@@ -1070,9 +1070,9 @@ static size_t yac_couple_config_get_component_pack_size(
 
   return
     yac_couple_config_get_string_pack_size(component->name, comm) +
-    yac_couple_config_get_component_transients_pack_size(
-      component->num_component_transients,
-      component->component_transients, comm) +
+    yac_couple_config_get_fields_pack_size(
+      component->num_fields,
+      component->fields, comm) +
     yac_couple_config_get_string_pack_size(component->metadata, comm);
 }
 
@@ -1100,10 +1100,10 @@ static size_t yac_couple_config_get_transient_couple_pack_size(
 
   return
     (size_t)ints_pack_size + // source.component_idx
-                             // source.component_transient_idx
+                             // source.field_idx
                              // source.lag
                              // target.component_idx
-                             // target.component_transient_idx
+                             // target.field_idx
                              // target.lag
                              // mapping_on_source
                              // coupling_period_operation
@@ -1232,57 +1232,57 @@ static void yac_couple_config_pack_grids(
       grids + i, buffer, buffer_size, position, comm);
 }
 
-static void yac_couple_config_pack_component_transient(
-  struct yac_couple_config_component_transient * component_transient,
+static void yac_couple_config_pack_field(
+  struct yac_couple_config_field * field,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   YAC_ASSERT(
-    (component_transient->grid_idx >= 0) &&
-    (component_transient->grid_idx <= INT_MAX),
-    "ERROR(yac_couple_config_pack_component_transient):"
+    (field->grid_idx >= 0) &&
+    (field->grid_idx <= INT_MAX),
+    "ERROR(yac_couple_config_pack_field):"
     "grid_idx is too big")
 
-  int indices[2] = {(int)(component_transient->grid_idx),
-                    (int)(component_transient->collection_size)};
+  int indices[2] = {(int)(field->grid_idx),
+                    (int)(field->collection_size)};
 
   yac_mpi_call(
     MPI_Pack(
       indices, 2, MPI_INT, buffer, buffer_size, position, comm), comm);
-  yac_couple_config_pack_string(component_transient->name, buffer,
+  yac_couple_config_pack_string(field->name, buffer,
     buffer_size, position, comm);
-  yac_couple_config_pack_string(component_transient->timestep, buffer,
+  yac_couple_config_pack_string(field->timestep, buffer,
     buffer_size, position, comm);
-  yac_couple_config_pack_string(component_transient->metadata, buffer,
+  yac_couple_config_pack_string(field->metadata, buffer,
     buffer_size, position, comm);
 }
 
-static void yac_couple_config_pack_component_transients(
-  size_t num_component_transients,
-  struct yac_couple_config_component_transient * component_transients,
+static void yac_couple_config_pack_fields(
+  size_t num_fields,
+  struct yac_couple_config_field * fields,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   YAC_ASSERT(
-    num_component_transients <= INT_MAX,
-    "ERROR(yac_couple_config_pack_component_transients): "
-    "num_component_transients bigger than INT_MAX")
+    num_fields <= INT_MAX,
+    "ERROR(yac_couple_config_pack_fields): "
+    "num_fields bigger than INT_MAX")
 
-  int num_component_transients_int = (int)num_component_transients;
+  int num_fields_int = (int)num_fields;
   yac_mpi_call(
     MPI_Pack(
-      &num_component_transients_int, 1, MPI_INT,
+      &num_fields_int, 1, MPI_INT,
       buffer, buffer_size, position, comm), comm);
 
-  for (size_t i = 0; i < num_component_transients; ++i)
-    yac_couple_config_pack_component_transient(
-      component_transients + i, buffer, buffer_size, position, comm);
+  for (size_t i = 0; i < num_fields; ++i)
+    yac_couple_config_pack_field(
+      fields + i, buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_component(
   struct yac_couple_config_component * component,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
-  yac_couple_config_pack_component_transients(
-    component->num_component_transients, component->component_transients,
+  yac_couple_config_pack_fields(
+    component->num_fields, component->fields,
     buffer, buffer_size, position, comm);
 
   yac_couple_config_pack_string(
@@ -1320,20 +1320,20 @@ static void yac_couple_config_pack_transient_couple(
     "ERROR(yac_couple_config_pack_transient_couple): "
     "source.component_idx bigger than INT_MAX")
   YAC_ASSERT(
-    (transient_couple->source.component_transient_idx >= 0) &&
-    (transient_couple->source.component_transient_idx <= INT_MAX),
+    (transient_couple->source.field_idx >= 0) &&
+    (transient_couple->source.field_idx <= INT_MAX),
     "ERROR(yac_couple_config_pack_transient_couple): "
-    "source.component_transient_idx bigger than INT_MAX")
+    "source.field_idx bigger than INT_MAX")
   YAC_ASSERT(
     (transient_couple->target.component_idx >= 0) &&
     (transient_couple->target.component_idx <= INT_MAX),
     "ERROR(yac_couple_config_pack_transient_couple): "
     "target.component_idx bigger than INT_MAX")
   YAC_ASSERT(
-    (transient_couple->target.component_transient_idx >= 0) &&
-    (transient_couple->target.component_transient_idx <= INT_MAX),
+    (transient_couple->target.field_idx >= 0) &&
+    (transient_couple->target.field_idx <= INT_MAX),
     "ERROR(yac_couple_config_pack_transient_couple): "
-    "target.component_transient_idx bigger than INT_MAX")
+    "target.field_idx bigger than INT_MAX")
   YAC_ASSERT(
     transient_couple->mapping_on_source <= INT_MAX,
     "ERROR(yac_couple_config_pack_transient_couple): "
@@ -1349,10 +1349,10 @@ static void yac_couple_config_pack_transient_couple(
 
   int ints[9] = {
     transient_couple->source.component_idx,
-    transient_couple->source.component_transient_idx,
+    transient_couple->source.field_idx,
     transient_couple->source.lag,
     transient_couple->target.component_idx,
-    transient_couple->target.component_transient_idx,
+    transient_couple->target.field_idx,
     transient_couple->target.lag,
     transient_couple->mapping_on_source,
     transient_couple->coupling_period_operation,
@@ -1522,9 +1522,9 @@ static void yac_couple_config_unpack_grids(
       buffer, buffer_size, position, *grids + i, comm);
 }
 
-static void yac_couple_config_unpack_component_transient(
+static void yac_couple_config_unpack_field(
   void * buffer, int buffer_size, int * position,
-  struct yac_couple_config_component_transient * component_transient, MPI_Comm comm) {
+  struct yac_couple_config_field * field, MPI_Comm comm) {
 
   int indices[2];
 
@@ -1534,56 +1534,56 @@ static void yac_couple_config_unpack_component_transient(
 
   YAC_ASSERT(
     indices[0] >= 0,
-    "ERROR(yac_couple_config_unpack_component_transient): "
+    "ERROR(yac_couple_config_unpack_field): "
     "invalid number of grid_idx")
   YAC_ASSERT(
     indices[1] >= 0,
-    "ERROR(yac_couple_config_unpack_component_transient): "
+    "ERROR(yac_couple_config_unpack_field): "
     "invalid collection_size")
 
-  component_transient->grid_idx = (size_t)(indices[0]);
-  component_transient->collection_size = (size_t)(indices[1]);
-  component_transient->name = yac_couple_config_unpack_string(buffer,
+  field->grid_idx = (size_t)(indices[0]);
+  field->collection_size = (size_t)(indices[1]);
+  field->name = yac_couple_config_unpack_string(buffer,
     buffer_size, position, comm);
-  component_transient->timestep = yac_couple_config_unpack_string(buffer,
+  field->timestep = yac_couple_config_unpack_string(buffer,
     buffer_size, position, comm);
-  component_transient->metadata = yac_couple_config_unpack_string(buffer,
+  field->metadata = yac_couple_config_unpack_string(buffer,
     buffer_size, position, comm);
 }
 
-static void yac_couple_config_unpack_component_transients(
+static void yac_couple_config_unpack_fields(
   void * buffer, int buffer_size, int * position,
-  size_t * num_component_transients,
-  struct yac_couple_config_component_transient ** component_transients,
+  size_t * num_fields,
+  struct yac_couple_config_field ** fields,
   MPI_Comm comm) {
 
-  int num_component_transients_int;
+  int num_fields_int;
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, &num_component_transients_int, 1,
+      buffer, buffer_size, position, &num_fields_int, 1,
       MPI_INT, comm), comm);
 
   YAC_ASSERT(
-    num_component_transients_int >= 0,
-    "ERROR(yac_couple_config_unpack_component_transients): "
-    "invalid number of component_transients")
+    num_fields_int >= 0,
+    "ERROR(yac_couple_config_unpack_fields): "
+    "invalid number of fields")
 
-  *num_component_transients = (size_t)num_component_transients_int;
-  *component_transients =
-    xmalloc(*num_component_transients * sizeof(**component_transients));
+  *num_fields = (size_t)num_fields_int;
+  *fields =
+    xmalloc(*num_fields * sizeof(**fields));
 
-  for (size_t i = 0; i < *num_component_transients; ++i)
-    yac_couple_config_unpack_component_transient(
-      buffer, buffer_size, position, *component_transients + i, comm);
+  for (size_t i = 0; i < *num_fields; ++i)
+    yac_couple_config_unpack_field(
+      buffer, buffer_size, position, *fields + i, comm);
 }
 
 static void yac_couple_config_unpack_component(
   void * buffer, int buffer_size, int * position,
   struct yac_couple_config_component * component, MPI_Comm comm) {
 
-  yac_couple_config_unpack_component_transients(
-    buffer, buffer_size, position, &(component->num_component_transients),
-    &(component->component_transients), comm);
+  yac_couple_config_unpack_fields(
+    buffer, buffer_size, position, &(component->num_fields),
+    &(component->fields), comm);
   component->name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
   component->metadata =
@@ -1631,7 +1631,7 @@ static void yac_couple_config_unpack_transient_couple(
   YAC_ASSERT(
     ints[1] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
-    "invalid source.component_transient_idx")
+    "invalid source.field_idx")
   YAC_ASSERT(
     ints[3] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
@@ -1639,7 +1639,7 @@ static void yac_couple_config_unpack_transient_couple(
   YAC_ASSERT(
     ints[4] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
-    "invalid target.component_transient_idx")
+    "invalid target.field_idx")
   YAC_ASSERT(
     ints[6] >= 0,
     "ERROR(yac_couple_config_unpack_transient_couple): "
@@ -1654,10 +1654,10 @@ static void yac_couple_config_unpack_transient_couple(
     "invalid enforce_write_weight_file")
 
   transient_couple->source.component_idx = (size_t)(ints[0]);
-  transient_couple->source.component_transient_idx = (size_t)(ints[1]);
+  transient_couple->source.field_idx = (size_t)(ints[1]);
   transient_couple->source.lag = ints[2];
   transient_couple->target.component_idx = (size_t)(ints[3]);
-  transient_couple->target.component_transient_idx = (size_t)(ints[4]);
+  transient_couple->target.field_idx = (size_t)(ints[4]);
   transient_couple->target.lag = ints[5];
   transient_couple->mapping_on_source = ints[6];
   transient_couple->coupling_period_operation =
@@ -1849,36 +1849,36 @@ void yac_couple_config_def_couple(
     couple->transient_couples = NULL;
   }
 
-  // find component_transient idxes
-  size_t src_comptrans_idx = 0;
+  // find field idxes
+  size_t src_field_idx = 0;
   struct yac_couple_config_component * src_component = couple_config->components + src_comp_idx;
-  for(;src_comptrans_idx < src_component->num_component_transients;
-      ++src_comptrans_idx)
+  for(;src_field_idx < src_component->num_fields;
+      ++src_field_idx)
     if(strcmp(src_grid_name,
-        couple_config->grids[src_component->component_transients[src_comptrans_idx].grid_idx].name) == 0 &&
+        couple_config->grids[src_component->fields[src_field_idx].grid_idx].name) == 0 &&
        strcmp(src_field_name,
-        src_component->component_transients[src_comptrans_idx].name) == 0)
+        src_component->fields[src_field_idx].name) == 0)
       break;
   YAC_ASSERT_F(
-    src_comptrans_idx < src_component->num_component_transients,
+    src_field_idx < src_component->num_fields,
     "ERROR(yac_couple_config_def_couple): "
-    "source component_transient not found "
+    "source field not found "
     "(component \"%s\" grid \"%s\" field \"%s\")",
     src_component->name, src_grid_name, src_field_name);
 
-  size_t tgt_comptrans_idx = 0;
+  size_t tgt_field_idx = 0;
   struct yac_couple_config_component * tgt_component = couple_config->components + tgt_comp_idx;
-  for(;tgt_comptrans_idx < tgt_component->num_component_transients;
-      ++tgt_comptrans_idx)
+  for(;tgt_field_idx < tgt_component->num_fields;
+      ++tgt_field_idx)
     if(strcmp(tgt_grid_name,
-        couple_config->grids[tgt_component->component_transients[tgt_comptrans_idx].grid_idx].name) == 0 &&
+        couple_config->grids[tgt_component->fields[tgt_field_idx].grid_idx].name) == 0 &&
        strcmp(tgt_field_name,
-        tgt_component->component_transients[tgt_comptrans_idx].name) == 0)
+        tgt_component->fields[tgt_field_idx].name) == 0)
       break;
   YAC_ASSERT_F(
-    tgt_comptrans_idx < tgt_component->num_component_transients,
+    tgt_field_idx < tgt_component->num_fields,
     "ERROR(yac_couple_config_def_couple): "
-    "target component_transient not found "
+    "target field not found "
     "(component \"%s\" grid \"%s\" field \"%s\")",
      tgt_component->name, tgt_grid_name, tgt_field_name);
 
@@ -1887,8 +1887,8 @@ void yac_couple_config_def_couple(
     YAC_ASSERT_F(
       !(couple->transient_couples[i].source.component_idx == src_comp_idx &&
         couple->transient_couples[i].target.component_idx == tgt_comp_idx &&
-        couple->transient_couples[i].source.component_transient_idx == src_comptrans_idx &&
-        couple->transient_couples[i].target.component_transient_idx == tgt_comptrans_idx),
+        couple->transient_couples[i].source.field_idx == src_field_idx &&
+        couple->transient_couples[i].target.field_idx == tgt_field_idx),
       "ERROR(yac_couple_config_def_couple): Coupling is already defined \n"
       "source (comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")\n"
       "target (comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")\n",
@@ -1901,10 +1901,10 @@ void yac_couple_config_def_couple(
     couple->transient_couples + couple->num_transient_couples;
   couple->num_transient_couples++;
   transient_couple->source.component_idx = src_comp_idx;
-  transient_couple->source.component_transient_idx = src_comptrans_idx;
+  transient_couple->source.field_idx = src_field_idx;
   transient_couple->source.lag = src_lag;
   transient_couple->target.component_idx = tgt_comp_idx;
-  transient_couple->target.component_transient_idx = tgt_comptrans_idx;
+  transient_couple->target.field_idx = tgt_field_idx;
   transient_couple->target.lag = tgt_lag;
   transient_couple->coupling_period = strdup(coupling_period);
   transient_couple->coupling_period_operation = time_reduction;
@@ -2005,19 +2005,19 @@ void yac_couple_config_sync(
       free(buffer);
     }
 
-    // sync component transients
-    size_t num_comptrans = component->num_component_transients;
-    component->num_component_transients = 0;
-    struct yac_couple_config_component_transient * comptrans =
-      component->component_transients;
-    component->component_transients = NULL;
+    // sync fields
+    size_t num_fields = component->num_fields;
+    component->num_fields = 0;
+    struct yac_couple_config_field * fields =
+      component->fields;
+    component->fields = NULL;
     char const * dummy_timestep = "dummy_timestep";
     while(1){
-      struct yac_couple_config_component_transient * curr_comptrans = NULL;
-      for(size_t i = 0; (i < num_comptrans) && !curr_comptrans; ++i)
-        if(comptrans[i].timestep != dummy_timestep)
-          curr_comptrans = comptrans + i;
-      int broadcaster = curr_comptrans ? rank : INT_MAX;
+      struct yac_couple_config_field * curr_field = NULL;
+      for(size_t i = 0; (i < num_fields) && !curr_field; ++i)
+        if(fields[i].timestep != dummy_timestep)
+          curr_field = fields + i;
+      int broadcaster = curr_field ? rank : INT_MAX;
       yac_mpi_call(
         MPI_Allreduce(MPI_IN_PLACE, &broadcaster, 1, MPI_INT, MPI_MIN, comm),
         comm);
@@ -2027,18 +2027,18 @@ void yac_couple_config_sync(
           buffer_size =
             (uint64_t)(
               yac_couple_config_get_grid_pack_size(
-                grids + curr_comptrans->grid_idx, comm) +
-              yac_couple_config_get_component_transients_pack_size(
-                1, curr_comptrans, comm)):0;
+                grids + curr_field->grid_idx, comm) +
+              yac_couple_config_get_fields_pack_size(
+                1, curr_field, comm)):0;
       yac_mpi_call(
         MPI_Bcast(&buffer_size, 1, MPI_UINT64_T, broadcaster, comm), comm);
       void * buffer = xmalloc((size_t)buffer_size);
       if(broadcaster == rank){
         int position = 0;
         yac_couple_config_pack_grid(
-          grids + curr_comptrans->grid_idx,
+          grids + curr_field->grid_idx,
           buffer, (int)buffer_size, &position, comm);
-        yac_couple_config_pack_component_transient(curr_comptrans, buffer,
+        yac_couple_config_pack_field(curr_field, buffer,
           (int)buffer_size, &position, comm);
       }
       yac_mpi_call(
@@ -2048,10 +2048,10 @@ void yac_couple_config_sync(
       struct yac_couple_config_grid grid;
       yac_couple_config_unpack_grid(
         buffer, (int)buffer_size, &position, &grid, comm);
-      struct yac_couple_config_component_transient comp_trans;
-      yac_couple_config_unpack_component_transient(buffer, (int)buffer_size, &position,
-        &comp_trans, comm);
-      // search for broadcasted comptrans
+      struct yac_couple_config_field field;
+      yac_couple_config_unpack_field(buffer, (int)buffer_size, &position,
+        &field, comm);
+      // search for broadcasted field
       int grid_idx = 0;
       for(;grid_idx < couple_config->num_grids; ++grid_idx)
         if(!strcmp(grid.name, couple_config->grids[grid_idx].name))
@@ -2065,41 +2065,41 @@ void yac_couple_config_sync(
             grid.metadata) == 0,
           "Inconsistent metadata for grid \"%s\"", grid.name);
       }
-      yac_couple_config_component_add_transient(
-        couple_config, component->name, grid.name, comp_trans.name, comp_trans.timestep,
-        comp_trans.collection_size);
+      yac_couple_config_component_add_field(
+        couple_config, component->name, grid.name, field.name, field.timestep,
+        field.collection_size);
       yac_couple_config_field_set_metadata(couple_config, component->name, grid.name,
-        comp_trans.name, comp_trans.metadata);
-      for(size_t i = 0; i<num_comptrans; ++i){
-        if((comptrans[i].timestep != dummy_timestep) &&
-           !strcmp(grids[comptrans[i].grid_idx].name, grid.name) &&
+        field.name, field.metadata);
+      for(size_t i = 0; i<num_fields; ++i){
+        if((fields[i].timestep != dummy_timestep) &&
+           !strcmp(grids[fields[i].grid_idx].name, grid.name) &&
            !strcmp(
-              comptrans[i].name, comp_trans.name) &&
-           ((comptrans[i].timestep == NULL) == (comp_trans.timestep == NULL))) {
+              fields[i].name, field.name) &&
+           ((fields[i].timestep == NULL) == (field.timestep == NULL))) {
           YAC_ASSERT_F(
-            !comp_trans.timestep || !strcmp(comptrans[i].timestep, comp_trans.timestep),
-            "ERROR(couple_config_sync_component_transients): "
-            "Inconsistent timestep for component transient "
-            "\"%s\" != \"%s\" (component: %s, grid: %s, transient: %s)",
-            comp_trans.timestep, comptrans[i].timestep,
-            component->name, grids[comptrans[i].grid_idx].name, comp_trans.name);
+            !field.timestep || !strcmp(fields[i].timestep, field.timestep),
+            "ERROR(couple_config_sync_fields): "
+            "Inconsistent timestep for field "
+            "\"%s\" != \"%s\" (component: %s, grid: %s, field: %s)",
+            field.timestep, fields[i].timestep,
+            component->name, grids[fields[i].grid_idx].name, field.name);
           YAC_ASSERT_F(
-            comptrans[i].collection_size ==
-            comp_trans.collection_size,
-            "ERROR(couple_config_sync_component_transients): "
-            "Inconsistent collection_size for component transient "
-            "(component: %s, grid: %s, transient: %s)",
-            component->name, grids[comptrans[i].grid_idx].name, comp_trans.name);
-          yac_couple_config_component_transient_free(comptrans + i);
-          // mark component transient as being processed
-          comptrans[i].timestep = dummy_timestep;
+            fields[i].collection_size ==
+            field.collection_size,
+            "ERROR(couple_config_sync_fields): "
+            "Inconsistent collection_size for field "
+            "(component: %s, grid: %s, field: %s)",
+            component->name, grids[fields[i].grid_idx].name, field.name);
+          yac_couple_config_field_free(fields + i);
+          // mark field as being processed
+          fields[i].timestep = dummy_timestep;
         }
       }
       yac_couple_config_grid_free(&grid);
-      yac_couple_config_component_transient_free(&comp_trans);
+      yac_couple_config_field_free(&field);
       free(buffer);
     }
-    free(comptrans);
+    free(fields);
   }
 
   for (size_t i = 0; i < num_grids; ++i) free((void*)grids[i].name);
@@ -2200,92 +2200,92 @@ void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
       for(size_t i = 0; i < num_transcouples; ++i){
         if(curr_transcouple->source.component_idx
           == transcouples[i].source.component_idx &&
-          curr_transcouple->source.component_transient_idx
-          == transcouples[i].source.component_transient_idx &&
+          curr_transcouple->source.field_idx
+          == transcouples[i].source.field_idx &&
           curr_transcouple->target.component_idx
           == transcouples[i].target.component_idx &&
-          curr_transcouple->target.component_transient_idx
-          == transcouples[i].target.component_transient_idx){
+          curr_transcouple->target.field_idx
+          == transcouples[i].target.field_idx){
           struct yac_couple_config_component * src_comp
             = couple_config->components + curr_transcouple->source.component_idx;
           struct yac_couple_config_component * tgt_comp
             = couple_config->components + curr_transcouple->target.component_idx;
-          struct yac_couple_config_component_transient * src_comptrans
-            = src_comp->component_transients + curr_transcouple->source.component_transient_idx;
-          struct yac_couple_config_component_transient * tgt_comptrans
-            = tgt_comp->component_transients + curr_transcouple->target.component_transient_idx;
+          struct yac_couple_config_field * src_field
+            = src_comp->fields + curr_transcouple->source.field_idx;
+          struct yac_couple_config_field * tgt_field
+            = tgt_comp->fields + curr_transcouple->target.field_idx;
           YAC_ASSERT_F(
             transcouples[i].source.lag == curr_transcouple->source.lag,
             "ERROR(yac_couple_config_sync_couples): "
             "Source lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           YAC_ASSERT_F(
             transcouples[i].target.lag == curr_transcouple->target.lag,
             "ERROR(yac_couple_config_sync_couples): "
             "Target lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           YAC_ASSERT_F(
             transcouples[i].mapping_on_source == curr_transcouple->mapping_on_source,
             "ERROR(yac_couple_config_sync_couples): "
             "mapping_on_source not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           YAC_ASSERT_F(
             transcouples[i].coupling_period_operation == curr_transcouple->coupling_period_operation,
             "ERROR(yac_couple_config_sync_couples): "
             "coupling_period_operation not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           YAC_ASSERT_F(
             strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
             "ERROR(yac_couple_config_sync_couples): "
             "Coupling period not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           YAC_ASSERT_F(
             (transcouples[i].weight_file_name == NULL && curr_transcouple->weight_file_name == NULL) ||
             strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
             "ERROR(yac_couple_config_sync_couples): "
             "weight_file_name not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           YAC_ASSERT_F(
             yac_interp_stack_config_compare(transcouples[i].interp_stack,
                                             curr_transcouple->interp_stack) == 0,
             "ERROR(yac_couple_config_sync_couples): "
             "Interpolation stack not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
             src_comp->name,
-            couple_config->grids[src_comptrans->grid_idx].name,
-            src_comptrans->name,
+            couple_config->grids[src_field->grid_idx].name,
+            src_field->name,
             tgt_comp->name,
-            couple_config->grids[tgt_comptrans->grid_idx].name,
-            tgt_comptrans->name);
+            couple_config->grids[tgt_field->grid_idx].name,
+            tgt_field->name);
           yac_couple_config_transient_couple_free(transcouples + i);
           transcouples[i].coupling_period = NULL;
           transcouples[i].weight_file_name = NULL;
