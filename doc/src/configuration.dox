@@ -1,55 +1,20 @@
 /**
  * \page configuration Configuration examples for different systems
+
 \tableofcontents
-   - Stretch Linux
    - macOS
 
-\section Stretch Linux PC Debian 9 (Stretch) (gcc 7.2.0, MPICH 3.2.1, netcdf 4.6.1)
-
-A YAXT installation is mandatory for YAC2. In case YAXT is not available on your system,
-after downloading and unpacking <A HREF="https://www.dkrz.de/redmine/projects/yaxt/wiki/Downloads">YAXT</A> run 
-
-\code
-module load gcc/7.2.0
-module load mpich3/3.2.1-gcc72
-
-autoreconf -i
-
-/configure --prefix=<path_to_yaxt> --without-regard-for-quality --disable-shared
-make -j 4
-make install
-\endcode
-
-For YAC run
-
-\code
-module purge
-module load gcc/7.2.0
-module load mpich3/3.2.1-gcc72
-
-autoreconf -i
-
-./configure \
---with-netcdf-root=/sw/stretch-x64/netcdf/netcdf_c-4.6.1 \
---with-yaxt-root=<path_to_yaxt> \
---disable-lib-only \
---enable-silent-rules \
-CC=/sw/stretch-x64/mpi/mpich3-3.2.1-gcc72/bin/mpicc \
-FC=/sw/stretch-x64/mpi/mpich3-3.2.1-gcc72/bin/mpif90 \
-CFLAGS="-g -Wall -pg" \
-FCFLAGS="-g -pg" \
-LDFLAGS="-g -pg -Wl,-rpath,/sw/stretch-x64/netcdf/netcdf_c-4.6.1/lib"
-\endcode
-
-
-
-
-\section macOS macOS 12.3 (Monterey) Apple M1 (gcc 11.2.0, OpenMPI 4.1.2, netcdf 4.8.1)
+\section macOS macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
 YAXT installation with
 
 \code
-./configure MPI_LAUNCH="/opt/homebrew/bin/mpirun --map-by socket:OVERSUBSCRIBE" --prefix=<path_to_yaxt> --disable-shared
+./configure \
+MPI_LAUNCH="/opt/homebrew/bin/mpirun \
+  --map-by socket:OVERSUBSCRIBE" \
+  --prefix=<path_to_yaxt> \
+  --disable-shared
+
 make -j 4
 make install
 \endcode
@@ -59,19 +24,21 @@ For YAC run
 \code
 autoreconf -i
 
-configure \
---with-netcdf-root=/opt/homebrew \
---with-yaxt-root=<path_to_yaxt> \
---disable-lib-only \
---without-external-mtime \
---with-external-long-double \
---with-gmp-root=/opt/homebrew \
---enable-silent-rules \
-CC=/opt/homebrew/bin/mpicc \
-FC=/opt/homebrew/bin/mpif90 \
-CFLAGS="-g -Wall" \
-FCFLAGS="-g -Wall -fimplicit-none" \
-MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
+./configure \
+  --with-netcdf-root=/opt/homebrew \
+  --with-fyaml-include=/opt/homebrew/include \
+  --with-fyaml-lib=/opt/homebrew/lib \
+  --with-yaxt-root=<path_to_yaxt> \
+  --disable-lib-only \
+  --without-external-mtime \
+  --with-external-long-double \
+  --with-gmp-root=/opt/homebrew \
+  --enable-silent-rules \
+  CC=/opt/homebrew/bin/mpicc \
+  FC=/opt/homebrew/bin/mpif90 \
+  CFLAGS="-g -Wall" \
+  FCFLAGS="-g -Wall -fimplicit-none" \
+  MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
 \endcode
 
 */
