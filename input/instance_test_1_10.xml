@@ -28,7 +28,7 @@
 	</components>
 
 	<transients>
-		<transient id="1"  transient_standard_name="transient" />
+		<transient id="1"  transient_standard_name="field" />
 	</transients>
 
 	<grids>

@@ -134,7 +134,7 @@ const char * yac_couple_config_grid_get_metadata(
   struct yac_couple_config * couple_config,
   char const * grid_name);
 
-// transients
+// fields
 size_t yac_couple_config_component_add_field(
   struct yac_couple_config * couple_config,
     const char * component_name, const char * grid_name,
@@ -144,7 +144,7 @@ size_t yac_couple_config_component_add_field(
 // couples
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
-size_t yac_couple_config_get_num_couple_transients(
+size_t yac_couple_config_get_num_couple_fields(
   struct yac_couple_config * couple_config, size_t couple_idx);
 void yac_couple_config_get_couple_component_names(
   struct yac_couple_config * couple_config, size_t couple_idx,
@@ -191,43 +191,43 @@ int yac_couple_config_get_field_role(
   size_t field_idx);
 struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
-void yac_couple_config_get_transient_grid_names(
+  size_t couple_idx, size_t field_couple_idx);
+void yac_couple_config_get_field_grid_names(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx,
+  size_t couple_idx, size_t field_couple_idx,
   char const ** src_grid_name, char const ** tgt_grid_name);
-void yac_couple_config_get_transient_couple_component_names(
+void yac_couple_config_get_field_couple_component_names(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx,
+  size_t couple_idx, size_t field_couple_idx,
   char const ** src_component_name, char const ** tgt_component_name);
 size_t yac_couple_config_get_collection_size(
   struct yac_couple_config * couple_config,
   size_t component_idx, size_t field_idx);
-void yac_couple_config_get_transient_names(
+void yac_couple_config_get_field_names(
   struct yac_couple_config * couple_config,
-    size_t couple_idx, size_t transient_couple_idx,
-    const char ** src_transient_name, const char ** tgt_transient_name);
+    size_t couple_idx, size_t field_couple_idx,
+    const char ** src_field_name, const char ** tgt_field_name);
 int yac_couple_config_mapping_on_source(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 int yac_couple_config_get_source_lag(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 int yac_couple_config_get_target_lag(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 char const * yac_couple_config_get_coupling_period(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 char const * yac_couple_config_get_source_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 char const * yac_couple_config_get_target_timestep(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 char const * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config);
 char const * yac_couple_config_get_end_datetime(
@@ -236,10 +236,10 @@ char const * yac_couple_config_get_grid_name(
   struct yac_couple_config * couple_config, size_t grid_idx);
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 char const * yac_couple_config_get_weight_file_name(
   struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t transient_couple_idx);
+  size_t couple_idx, size_t field_couple_idx);
 void yac_couple_config_field_set_metadata(
   struct yac_couple_config * couple_config,
     char const * comp_name, char const * grid_name, char const * field_name,

@@ -140,13 +140,6 @@ struct user_input_data_masks {
   size_t masks_idx;
 };
 
-struct couple_config_transient {
-  char const * component_name;
-  struct yac_couple_config * couple_config;
-  size_t couple_idx;
-  size_t transient_couple_idx;
-};
-
 static int default_instance_id = INT_MAX;
 
 static int yac_instance_count = 0;

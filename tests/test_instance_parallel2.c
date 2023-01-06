@@ -91,7 +91,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]);
 
 int main (void) {
 
-  // This test checks whether weights are reused for different transients
+  // This test checks whether weights are reused for different fields
   // if grid and field data is identical. In case any of these two differs
   // weights cannot be reused.
 
@@ -446,7 +446,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
     for (int field_idx = 0; field_idx < 4; ++field_idx) {
       for (int direction = 0; direction < 2; ++direction) {
         char field_name[256];
-        sprintf(field_name, "transient_from_%u_to_%u_%u",
+        sprintf(field_name, "field_from_%u_to_%u_%u",
           ((direction == IN)?other_comp_idx:comp_idx)+1,
           ((direction == IN)?comp_idx:other_comp_idx)+1,
           field_idx + 1);

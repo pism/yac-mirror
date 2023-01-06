@@ -39,9 +39,9 @@
 	</components>
 	
 	<transients>
-		<transient id="1" transient_standard_name="transient_1" />
-		<transient id="2" transient_standard_name="transient_2" />
-		<transient id="3" transient_standard_name="transient_3" />
+		<transient id="1" transient_standard_name="field_1" />
+		<transient id="2" transient_standard_name="field_2" />
+		<transient id="3" transient_standard_name="field_3" />
 	</transients>
 	
 	<grids>

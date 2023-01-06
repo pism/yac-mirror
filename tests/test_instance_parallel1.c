@@ -136,7 +136,7 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
 
       yac_instance_setup(instance);
 
@@ -186,7 +186,7 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
+      char * field_name[3] = {"field_1", "field_2", "field_3"};
       yac_instance_add_field(
         instance, field_name[rank], 0, grid, interp_fields, 1, 1, "1");
       yac_instance_add_field(
@@ -240,8 +240,8 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      char * field_name[6] = {"transient_1", "transient_2", "transient_3",
-                              "transient_4", "transient_5", "transient_6"};
+      char * field_name[6] = {"field_1", "field_2", "field_3",
+                              "field_4", "field_5", "field_6"};
       yac_instance_add_field(
         instance, field_name[rank], 0, grid, interp_fields, 1, 1, "1");
       yac_instance_add_field(
@@ -301,7 +301,7 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
 
       yac_instance_setup(instance);
 
@@ -345,7 +345,7 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
 
       yac_instance_setup(instance);
 
@@ -400,7 +400,7 @@ int main (void) {
       if (rank == 0) unlink(weight_file_name);
 
       yac_instance_add_field(
-        instance, "transient_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
 
       yac_instance_setup(instance);
 
@@ -460,7 +460,7 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
+      char * field_name[3] = {"field_1", "field_2", "field_3"};
 
       char * weight_file_name[3] =
         {NULL, "weight_file_1.nc", "weight_file_2.nc"};
@@ -535,7 +535,7 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
+      char * field_name[3] = {"field_1", "field_2", "field_3"};
 
       // delete weight file if it extists
       for (unsigned i = 0; i < 3; ++i)
@@ -707,7 +707,7 @@ int main (void) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
-      // define transient only on source/target component
+      // define field only on source/target component
       for (int i = 0; i < 2; ++i) {
 
         struct yac_instance * instance =
@@ -728,7 +728,7 @@ int main (void) {
           interp_fields[0].masks_idx = SIZE_MAX;
 
           yac_instance_add_field(
-            instance, "transient", 0, grid, interp_fields, 1, 1, "1");
+            instance, "field", 0, grid, interp_fields, 1, 1, "1");
         }
 
         yac_instance_setup(instance);
