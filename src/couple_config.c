@@ -198,17 +198,31 @@ static int yac_couple_config_grid_compare(struct yac_couple_config_grid * a,
 
 static int yac_couple_config_field_compare(struct yac_couple_config_field* a,
   struct yac_couple_config_field* b) {
-  return strcmp(a->name, b->name) + a->grid_idx - b->grid_idx;
+  if(a->grid_idx != b->grid_idx)
+    return 1;
+  return strcmp(a->name, b->name);
+}
+
+static int yac_couple_config_transient_couple_compare(
+  struct yac_couple_config_transient_couple * a,
+  struct yac_couple_config_transient_couple * b) {
+  if (a->source.component_idx - b->source.component_idx != 0)
+    return a->source.component_idx - b->source.component_idx;
+  if (a->target.component_idx - b->target.component_idx != 0)
+    return a->target.component_idx - b->target.component_idx;
+  if (a->source.field_idx - b->source.field_idx != 0)
+    return a->source.field_idx - b->source.field_idx;
+  return a->target.component_idx - b->target.component_idx;
 }
 
 static void yac_couple_config_grid_check_consistency(struct yac_couple_config_grid *a,
   struct yac_couple_config_grid *b){
-  YAC_ASSERT_F(strcmp(a->name, b->name),
+  YAC_ASSERT_F(strcmp(a->name, b->name) == 0,
     "ERROR(yac_couple_config_grid_check_consistency): "
     "grid names inconsistent (%s, %s)", a->name, b->name);
   YAC_ASSERT_F(
     ((a->metadata==NULL) == (b->metadata==NULL)) &&
-      (a->metadata!=NULL && strcmp(a->metadata, b->metadata) == 0),
+      (a->metadata==NULL || strcmp(a->metadata, b->metadata) == 0),
     "ERROR(yac_couple_config_grid_check_consistency): "
       "grid metadata inconsistent (grid: %s)",
       a->name);
@@ -216,7 +230,7 @@ static void yac_couple_config_grid_check_consistency(struct yac_couple_config_gr
 
 static void yac_couple_config_field_check_consistency(struct yac_couple_config_field* a,
   struct yac_couple_config_field* b){
-  YAC_ASSERT_F(strcmp(a->name, b->name),
+  YAC_ASSERT_F(strcmp(a->name, b->name) == 0,
     "ERROR(yac_couple_config_field_check_consistency): "
     "field names inconsistent (%s, %s)", a->name, b->name);
 
@@ -226,18 +240,63 @@ static void yac_couple_config_field_check_consistency(struct yac_couple_config_f
       "field collection_size inconsistent (field: %s, collection_size: %zu / %zu)",
       a->name, a->collection_size, b->collection_size);
 
+  // Remark: timestep==NULL is allowed to achieve backward
+  // compatibility with old XML files. This should be changed once the
+  // XML files are removed.
   YAC_ASSERT_F(
-    (strcmp(a->timestep, b->timestep) == 0),
+    ((a->timestep==NULL) == (b->timestep==NULL)) &&
+      ((a->timestep==NULL) || (strcmp(a->timestep, b->timestep) == 0)),
       "ERROR(yac_couple_config_field_check_consistency): "
       "field timestep inconsistent (field: %s, timestep: %s / %s)",
       a->name, a->timestep, b->timestep);
 
   YAC_ASSERT_F(
     ((a->metadata==NULL) == (b->metadata==NULL)) &&
-      (a->metadata!=NULL && strcmp(a->metadata, b->metadata) == 0),
+      (a->metadata==NULL || strcmp(a->metadata, b->metadata) == 0),
       "ERROR(yac_couple_config_field_check_consistency): "
       "field metadata inconsistent (field: %s, metadata: %s / %s)",
       a->name, a->metadata, b->metadata);
+}
+
+static void yac_couple_config_transient_couple_check_consistency(
+  struct yac_couple_config_transient_couple* a,
+    struct yac_couple_config_transient_couple* b){
+  YAC_ASSERT_F(
+    a->source.lag == b->source.lag,
+      "ERROR(yac_couple_config_sync_couples): "
+      "Source lag not consistently defined for couple: %d / %d",
+      a->source.lag, b->source.lag);
+  YAC_ASSERT_F(
+    a->target.lag == b->target.lag,
+      "ERROR(yac_couple_config_sync_couples): "
+      "Target lag not consistently defined for couple: %d / %d",
+      b->target.lag, b->target.lag);
+  YAC_ASSERT_F(
+    a->mapping_on_source == b->mapping_on_source,
+      "ERROR(yac_couple_config_sync_couples): "
+      "mapping_on_source not consistently defined for couple: %d / %d",
+      a->mapping_on_source, b->mapping_on_source);
+  YAC_ASSERT_F(
+    a->coupling_period_operation == b->coupling_period_operation,
+      "ERROR(yac_couple_config_sync_couples): "
+      "coupling_period_operation not consistently defined for couple: %d / %d",
+      a->coupling_period_operation, b->coupling_period_operation);
+  YAC_ASSERT_F(
+    strcmp(a->coupling_period, b->coupling_period) == 0,
+      "ERROR(yac_couple_config_sync_couples): "
+      "Coupling period not consistently defined for couple: %s / %s",
+      a->coupling_period, b->coupling_period);
+  YAC_ASSERT_F(
+    (a->weight_file_name == NULL && b->weight_file_name == NULL) ||
+      strcmp(a->weight_file_name, b->weight_file_name) == 0,
+      "ERROR(yac_couple_config_sync_couples): "
+      "weight_file_name not consistently defined for couple: %s / %s",
+      a->weight_file_name, b->weight_file_name);
+  YAC_ASSERT(
+    yac_interp_stack_config_compare(a->interp_stack,
+      b->interp_stack) == 0,
+      "ERROR(yac_couple_config_sync_couples): "
+      "Interpolation stack not consistently defined for couple");
 }
 
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
@@ -2014,13 +2073,20 @@ static void couple_config_sync_time(
   free(buffer);
 }
 
+typedef size_t(*get_pack_size_f)(size_t num, void* arr, MPI_Comm comm);
+typedef void(*pack_f)(size_t num, void* arr, void * buffer, int buffer_size, int * position, MPI_Comm comm);
+typedef void(*unpack_f)(void * buffer, int buffer_size, int * position, size_t * num, void ** arr, MPI_Comm comm);
+typedef int(*compare_f)(void* a, void* b);
+typedef void(*check_consistency_f)(void* a, void* b);
+typedef void(*delete_f)(void*);
+
 static size_t* dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm comm,
-  size_t(*get_pack_size)(size_t num, void* arr, MPI_Comm comm),
-  void(*pack)(size_t num, void* arr, void * buffer, int buffer_size, int * position, MPI_Comm comm),
-  void(*unpack)(void * buffer, int buffer_size, int * position, size_t * num, void ** arr, MPI_Comm comm),
-  int(*compare)(void* a, void* b),
-  void(*check_consistency)(void* a, void* b),
-  void(*delete)(void*)){
+  get_pack_size_f get_pack_size,
+  pack_f pack,
+  unpack_f unpack,
+  compare_f compare,
+  check_consistency_f check_consistency,
+  delete_f delete){
 
   int rank;
   MPI_Comm_rank(comm, &rank);
@@ -2069,9 +2135,9 @@ static size_t* dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm
           check_consistency(recved_element, input_element);
           delete(input_element);
           memmove(input_element, input_element + element_size, (input_len - j - 1)*element_size);
-          memmove(idx + j, idx + j + 1, input_len - j - 1);
-          input_len--;
           new_idx[idx[j]] = i;
+          memmove(idx + j, idx + j + 1, (input_len - j - 1)*sizeof(*idx));
+          input_len--;
         }
       }
     }
@@ -2088,12 +2154,12 @@ void yac_couple_config_sync(
   // sync grids
   size_t* new_idx = dist_merge(&couple_config->num_grids, (void**)&couple_config->grids,
     sizeof(struct yac_couple_config_grid), comm,
-    (size_t(*)(size_t, void*, MPI_Comm)) yac_couple_config_get_grids_pack_size,
-    (void(*)(size_t, void*, void *, int, int *, MPI_Comm)) yac_couple_config_pack_grids,
-    (void(*)(void *, int, int *, size_t *, void **, MPI_Comm)) yac_couple_config_unpack_grids,
-    (int(*)(void*, void*))  yac_couple_config_grid_compare,
-    (void(*)(void*, void*)) yac_couple_config_grid_check_consistency,
-    (void(*)(void*)) yac_couple_config_grid_free);
+    (get_pack_size_f) yac_couple_config_get_grids_pack_size,
+    (pack_f) yac_couple_config_pack_grids,
+    (unpack_f) yac_couple_config_unpack_grids,
+    (compare_f)  yac_couple_config_grid_compare,
+    (check_consistency_f) yac_couple_config_grid_check_consistency,
+    (delete_f) yac_couple_config_grid_free);
 
   // set new grid_idx in fields
   for(size_t comp_idx = 0; comp_idx < couple_config->num_components;++comp_idx){
@@ -2138,12 +2204,12 @@ void yac_couple_config_sync(
     // sync fields
     size_t* new_idx = dist_merge(&component->num_fields, (void**) &component->fields,
       sizeof(struct yac_couple_config_field), comm,
-      (size_t(*)(size_t, void*, MPI_Comm)) yac_couple_config_get_fields_pack_size,
-      (void(*)(size_t, void*, void *, int, int *, MPI_Comm)) yac_couple_config_pack_fields,
-      (void(*)(void *, int, int *, size_t *, void **, MPI_Comm)) yac_couple_config_unpack_fields,
-      (int(*)(void*, void*)) yac_couple_config_field_compare,
-      (void(*)(void*, void*)) yac_couple_config_field_check_consistency,
-      (void(*)(void*)) yac_couple_config_field_free);
+      (get_pack_size_f) yac_couple_config_get_fields_pack_size,
+      (pack_f) yac_couple_config_pack_fields,
+      (unpack_f) yac_couple_config_unpack_fields,
+      (compare_f) yac_couple_config_field_compare,
+      (check_consistency_f) yac_couple_config_field_check_consistency,
+      (delete_f) yac_couple_config_field_free);
 
     for(size_t couple_idx = 0; couple_idx < couple_config->num_couples; ++couple_idx){
       struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
@@ -2212,141 +2278,19 @@ void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
     couple_config->num_couples++;
     curr_couple->component_indices[0] = component_indices[0];
     curr_couple->component_indices[1] = component_indices[1];
-    curr_couple->num_transient_couples = 0;
-    curr_couple->transient_couples = NULL;
-    while(1){
-      struct yac_couple_config_transient_couple * curr_transcouple = NULL;
-      for(size_t i = 0; (i < num_transcouples) && !curr_transcouple; ++i)
-        if(transcouples[i].coupling_period != NULL)
-          curr_transcouple = transcouples + i;
-      int broadcaster = curr_transcouple ? rank : INT_MAX;
-      yac_mpi_call(
-        MPI_Allreduce(MPI_IN_PLACE, &broadcaster,1, MPI_INT, MPI_MIN, comm),
-        comm);
-      if(broadcaster == INT_MAX) break;
-      int bufsize;
-      if(broadcaster == rank)
-        bufsize =
-          yac_couple_config_get_transient_couple_pack_size(
-            curr_transcouple, comm);
-      yac_mpi_call(
-        MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm), comm);
-      char * buffer = xmalloc(bufsize);
-      if(broadcaster == rank){
-        int position = 0;
-        yac_couple_config_pack_transient_couple(curr_transcouple, buffer,
-          bufsize, &position, comm);
-      }
-      yac_mpi_call(
-        MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm), comm);
-      // add new transient_couple
-      curr_couple->transient_couples =
-        xrealloc(curr_couple->transient_couples,
-                 (curr_couple->num_transient_couples + 1) *
-                 sizeof(*curr_couple->transient_couples));
-      curr_transcouple =
-        curr_couple->transient_couples + curr_couple->num_transient_couples;
-      curr_couple->num_transient_couples++;
-      int position = 0;
-      yac_couple_config_unpack_transient_couple(
-        buffer, bufsize, &position, curr_transcouple, comm);
-      for(size_t i = 0; i < num_transcouples; ++i){
-        if(curr_transcouple->source.component_idx
-          == transcouples[i].source.component_idx &&
-          curr_transcouple->source.field_idx
-          == transcouples[i].source.field_idx &&
-          curr_transcouple->target.component_idx
-          == transcouples[i].target.component_idx &&
-          curr_transcouple->target.field_idx
-          == transcouples[i].target.field_idx){
-          struct yac_couple_config_component * src_comp
-            = couple_config->components + curr_transcouple->source.component_idx;
-          struct yac_couple_config_component * tgt_comp
-            = couple_config->components + curr_transcouple->target.component_idx;
-          struct yac_couple_config_field * src_field
-            = src_comp->fields + curr_transcouple->source.field_idx;
-          struct yac_couple_config_field * tgt_field
-            = tgt_comp->fields + curr_transcouple->target.field_idx;
-          YAC_ASSERT_F(
-            transcouples[i].source.lag == curr_transcouple->source.lag,
-            "ERROR(yac_couple_config_sync_couples): "
-            "Source lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          YAC_ASSERT_F(
-            transcouples[i].target.lag == curr_transcouple->target.lag,
-            "ERROR(yac_couple_config_sync_couples): "
-            "Target lag not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          YAC_ASSERT_F(
-            transcouples[i].mapping_on_source == curr_transcouple->mapping_on_source,
-            "ERROR(yac_couple_config_sync_couples): "
-            "mapping_on_source not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          YAC_ASSERT_F(
-            transcouples[i].coupling_period_operation == curr_transcouple->coupling_period_operation,
-            "ERROR(yac_couple_config_sync_couples): "
-            "coupling_period_operation not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          YAC_ASSERT_F(
-            strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
-            "ERROR(yac_couple_config_sync_couples): "
-            "Coupling period not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          YAC_ASSERT_F(
-            (transcouples[i].weight_file_name == NULL && curr_transcouple->weight_file_name == NULL) ||
-            strcmp(transcouples[i].coupling_period, curr_transcouple->coupling_period) == 0,
-            "ERROR(yac_couple_config_sync_couples): "
-            "weight_file_name not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          YAC_ASSERT_F(
-            yac_interp_stack_config_compare(transcouples[i].interp_stack,
-                                            curr_transcouple->interp_stack) == 0,
-            "ERROR(yac_couple_config_sync_couples): "
-            "Interpolation stack not consistently defined for couple (%s, %s, %s) and (%s, %s, %s)",
-            src_comp->name,
-            couple_config->grids[src_field->grid_idx].name,
-            src_field->name,
-            tgt_comp->name,
-            couple_config->grids[tgt_field->grid_idx].name,
-            tgt_field->name);
-          yac_couple_config_transient_couple_free(transcouples + i);
-          transcouples[i].coupling_period = NULL;
-          transcouples[i].weight_file_name = NULL;
-        }
-      }
-      free(buffer);
-    }
-    free(transcouples);
+    curr_couple->num_transient_couples = num_transcouples;
+    curr_couple->transient_couples = transcouples;
+
+    size_t* new_idx = dist_merge(&curr_couple->num_transient_couples,
+      (void**) &curr_couple->transient_couples,
+      sizeof(struct yac_couple_config_transient_couple), comm,
+      (get_pack_size_f) yac_couple_config_get_transient_couples_pack_size,
+      (pack_f) yac_couple_config_pack_transient_couples,
+      (unpack_f) yac_couple_config_unpack_transient_couples,
+      (compare_f) yac_couple_config_transient_couple_compare,
+      (check_consistency_f) yac_couple_config_transient_couple_check_consistency,
+      (delete_f) yac_couple_config_transient_couple_free);
+    free(new_idx);
   }
   free(couples);
 }
