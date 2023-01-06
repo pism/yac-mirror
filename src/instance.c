@@ -989,7 +989,7 @@ void yac_instance_enddef(struct yac_instance * instance) {
 }
 
 void yac_instance_setup(struct yac_instance * instance) {
-
+  enum yac_instance_sync_stage stage_on_entry = instance->sync_stage;
   // if definitions have not yet been synced
   if (instance->sync_stage == INSTANCE_DEFINED)
     yac_instance_enddef(instance);
@@ -999,7 +999,11 @@ void yac_instance_setup(struct yac_instance * instance) {
     instance->comp_config,
     "ERROR(yac_instance_setup): no components have been defined");
 
-  yac_couple_config_sync(instance->couple_config, instance->comm);
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, &stage_on_entry, 1, MPI_INT, MPI_MAX, instance->comm),
+      instance->comm);
+  if(stage_on_entry > INSTANCE_DEFINED)
+    yac_couple_config_sync(instance->couple_config, instance->comm);
   yac_couple_config_sync_couples(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
