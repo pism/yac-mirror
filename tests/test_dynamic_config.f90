@@ -152,6 +152,9 @@ CONTAINS
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_comp(yac_id, "comp2", comp_id)
 
+    CALL yac_fenddef(yac_id)
+
+    ! define fields after enddef to tests the sync mechanism
     CALL yac_fdef_grid("grid2", n_corners, cyclic, &
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
@@ -163,7 +166,6 @@ CONTAINS
     CALL yac_fdef_field( &
       "3", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
 
-    CALL yac_fenddef(yac_id)
     ! this component defines the couples
     CALL yac_fget_interp_stack_config(nn_interp)
     CALL yac_fadd_interp_stack_config_average(nn_interp, 1, 1)
@@ -201,9 +203,9 @@ CONTAINS
        IF ((data(1,1) - 44.) > 1E-14) STOP 1
        IF ( info .EQ. YAC_ACTION_GET_FOR_RESTART) EXIT
     END DO
- 
+
     CALL yac_ffinalize(yac_id)
-    
+
   END SUBROUTINE comp2_main
 END PROGRAM main
 
