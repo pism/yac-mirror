@@ -1,0 +1,8 @@
+This test checks for a defect found in the 4.0 releases of MPICH.
+
+An incorrect element size is derived in some cases and leads to
+segmentation faults subsequently.
+
+The bug is tracked here:
+
+<https://github.com/pmodels/mpich/issues/6341>
