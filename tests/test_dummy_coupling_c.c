@@ -257,9 +257,6 @@ static void dummy_atmosphere () {
 
   yac_csearch ( &ierror );
 
-  //
-  //  Get some info back from the xml files
-  //
   // these queries can only be fulfilled once the search has been completed.
 
   int temp_nbr_fields;

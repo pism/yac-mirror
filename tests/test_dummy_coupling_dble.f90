@@ -334,9 +334,6 @@ SUBROUTINE dummy_atmosphere ( )
 
   DEALLOCATE(field_id)
 
-  !
-  !   Get some info back from the xml files
-  !
   !these queries can only be fulfilled once the search has been completed.
   CALL yac_fget_nbr_field_ids ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))

@@ -81,7 +81,9 @@ static void check_results(
 int main (void) {
 
   yac_cinit ();
-  yac_cread_config_xml("coupling_test2.xml", "coupling.xsd");
+
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
@@ -120,6 +122,12 @@ int main (void) {
       &(grid_ids[global_rank == 2]),
       &(in_field_configs[global_rank == 2]),
       &(out_field_configs[global_rank == 2]));
+
+  // end definition phase
+  yac_cenddef();
+
+  // read configuration file
+  yac_cread_config_yaml("coupling_test2.yaml");
 
   int ierror;
   yac_csearch(&ierror);

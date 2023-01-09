@@ -911,7 +911,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_OASIS3_MCT.xml
         coupling_grid.xml
         coupling_test.yaml
-        coupling_test2.xml
+        coupling_test2.yaml
         coupling_test3_comp_a_comp_b.xml
         coupling_test3_comp_a_comp_c.xml
         coupling_test3_comp_a_intra.xml
