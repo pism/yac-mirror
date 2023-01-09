@@ -158,6 +158,7 @@ static struct transient_config_event_data {
 
 struct src_transient_config {
   struct coupling_field * field;
+  char const * name;
   int id;
 
   struct yac_interp_stack_config * interp_stack;
@@ -167,6 +168,7 @@ struct src_transient_config {
 
 struct tgt_transient_config {
   struct coupling_field * field;
+  char const * name;
   int id;
   struct transient_config_event_data event_data;
 };
@@ -507,6 +509,8 @@ static void get_transient_configuration(
       transient_configs[i].tgt_interp_config.event_data =
         get_event_data(instance, couple_idx, transient_couple_idx, TGT);
       transient_configs[i].collection_size = collection_size;
+      transient_configs[i].src_interp_config.name = src_transient_name;
+      transient_configs[i].tgt_interp_config.name = tgt_transient_name;
     }
   }
 
@@ -888,6 +892,20 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_comp_grid_pair->config[src_comp_idx].grid_name,
           curr_comp_grid_pair->config[src_comp_idx^1].grid_name,
           num_src_fields, src_fields, *tgt_fields);
+      } else {
+
+        int comp_pair_comm_rank;
+        yac_mpi_call(
+          MPI_Comm_rank(
+            comp_pair_comm, &comp_pair_comm_rank), comp_pair_comm);
+        if (comp_pair_comm_rank == 0)
+          fprintf(
+            stderr, "WARNING: inconsistent field definition for "
+            "field src \"%s\" tgt \"%s\"\n",
+            curr_transient_config->src_interp_config.name?
+              curr_transient_config->src_interp_config.name:"NULL",
+            curr_transient_config->tgt_interp_config.name?
+              curr_transient_config->tgt_interp_config.name:"NULL");
       }
 
       free(tgt_fields);
