@@ -174,17 +174,17 @@ CONTAINS
          "comp1", "grid1", "A", &
          "comp2", "grid2", "1", &
          "1", YAC_TIME_UNIT_SECOND, &
-         ACCUMULATE, nn_interp)
+         YAC_REDUCTION_ACCUMULATE, nn_interp)
     CALL yac_fdef_couple(yac_id, &
          "comp1", "grid1", "B", &
          "comp2", "grid2", "2", &
          "1", YAC_TIME_UNIT_SECOND, &
-         ACCUMULATE, nn_interp)
+         YAC_REDUCTION_ACCUMULATE, nn_interp)
     CALL yac_fdef_couple(yac_id, &
          "comp1", "grid1", "C", &
          "comp2", "grid2", "3", &
          "1", YAC_TIME_UNIT_SECOND, &
-         ACCUMULATE, nn_interp)
+         YAC_REDUCTION_ACCUMULATE, nn_interp)
 
     CALL yac_ffree_interp_stack_config(nn_interp)
 
