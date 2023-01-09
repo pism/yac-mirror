@@ -91,12 +91,14 @@ PROGRAM main
 
   ! run the models multiple time to check whether yac can be restarted
 
-  ! coupling only in one direction
-  CALL run_model_config('coupling_restart_1.xml', .TRUE., .FALSE.);
   ! no coupling
-  CALL run_model_config('coupling_restart_2.xml', .FALSE., .FALSE.);
+  CALL run_model_config(.FALSE., .FALSE.)
+  ! coupling only in one direction
+  CALL run_model_config(.TRUE., .FALSE.)
+  ! no coupling
+  CALL run_model_config(.FALSE., .FALSE.)
   ! coupling in both direction
-  CALL run_model_config('coupling_restart_3.xml', .TRUE., .TRUE.);
+  CALL run_model_config(.TRUE., .TRUE.)
 
   DEALLOCATE(field_out_data)
   DEALLOCATE(field_in_data)
@@ -122,13 +124,12 @@ CONTAINS
 
   END SUBROUTINE error_exit
 
-  SUBROUTINE run_model_config(xml_filename, icon_to_cube, cube_to_icon)
+  SUBROUTINE run_model_config(icon_to_cube, cube_to_icon)
 
     USE mpi
 
     IMPLICIT NONE
 
-    CHARACTER (LEN=*), INTENT(IN) :: xml_filename
     LOGICAL, INTENT(IN)           :: icon_to_cube
     LOGICAL, INTENT(IN)           :: cube_to_icon
 
@@ -141,11 +142,16 @@ CONTAINS
     INTEGER :: field_out_id, field_in_id
     LOGICAL :: receives_data
     INTEGER :: t, i
+    INTEGER :: interp_stack_id
 
     CALL yac_finit()
-    CALL yac_fread_config_xml(xml_filename, 'coupling.xsd')
     CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
     CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
+
+
+    CALL yac_fdef_datetime( &
+      "+1800-01-01T00:00:00.000", "+2100-01-01T00:00:00.000")
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
 
     IF (global_size < 3) THEN
       WRITE ( * , * ) "Wrong number of processes (should be at least 3)"
@@ -189,6 +195,32 @@ CONTAINS
         'icon_to_cube', comp_id, (/point_id/), 1, 1, "1", &
         YAC_TIME_UNIT_SECOND, field_in_id)
     END IF
+
+    ! end definition phase
+    CALL yac_fenddef()
+
+    ! generate an interpolation interpolation stack
+    CALL yac_fget_interp_stack_config(interp_stack_id)
+    CALL yac_fadd_interp_stack_config_conservative( &
+      interp_stack_id, 1, 0, 0, 0)
+
+    ! generate couplings
+    IF (icon_to_cube .AND. .NOT. is_icon) THEN
+      CALL yac_fdef_couple( &
+        'icon', 'icon', 'icon_to_cube', &
+        'cube', 'cube', 'icon_to_cube', &
+        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT, &
+        interp_stack_id)
+    END IF
+    IF (cube_to_icon .AND. is_icon) THEN
+      CALL yac_fdef_couple( &
+        'cube', 'cube', 'cube_to_icon', &
+        'icon', 'icon', 'cube_to_icon', &
+        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT, &
+        interp_stack_id)
+    END IF
+
+    CALL yac_ffree_interp_stack_config(interp_stack_id)
 
     CALL yac_fsearch(ierror)
 

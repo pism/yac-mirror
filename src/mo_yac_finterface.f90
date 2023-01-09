@@ -1616,7 +1616,7 @@ module mo_yac_finterface
       integer, intent(in), optional             :: src_lag
       integer, intent(in), optional             :: tgt_lag
       character ( len=* ), intent(in), optional :: weight_file
-      integer, intent(in), optional, value      :: mapping_side
+      integer, intent(in), optional             :: mapping_side
     end subroutine yac_fdef_couple
 
     subroutine yac_fdef_couple_instance ( instance_id, &

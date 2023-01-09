@@ -70,14 +70,15 @@ size_t field_data_size = 0;
 static void generate_icon_grid(int comm_rank, int comm_size);
 static void generate_cube_grid(int comm_rank, int comm_size);
 
-static void run_model_config(const char * xml_filename,
-                             int icon_to_cube, int cube_to_icon) {
+static void run_model_config(int icon_to_cube, int cube_to_icon) {
 
   yac_cinit ();
-  yac_cread_config_xml(xml_filename, "coupling.xsd");
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
+
+  yac_cdef_datetime("+1800-01-01T00:00:00.000", "+2100-01-01T00:00:00.000");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
   if (global_size < 3) {
     fprintf(stderr, "Wrong number of processes (should be at least 3)\n");
@@ -124,6 +125,30 @@ static void run_model_config(const char * xml_filename,
       YAC_TIME_UNIT_SECOND, &field_in_id);
   }
 
+  // end defintion phase
+  yac_cenddef();
+
+  // generate an interpolation interpolation stack
+  int interp_stack_id;
+  yac_get_interp_stack_config(&interp_stack_id);
+  yac_add_interp_stack_config_conservative(interp_stack_id, 1, 0, 0, 0);
+
+  // generate couplings
+  if (icon_to_cube && !is_icon)
+    yac_cdef_couple(
+      "icon", "icon", "icon_to_cube",
+      "cube", "cube", "icon_to_cube",
+      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
+      interp_stack_id, 0, 0, NULL, 1);
+  if (cube_to_icon && is_icon)
+    yac_cdef_couple(
+      "cube", "cube", "cube_to_icon",
+      "icon", "icon", "cube_to_icon",
+      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
+      interp_stack_id, 0, 0, NULL, 1);
+
+  yac_free_interp_stack_config(interp_stack_id);
+
   int ierror;
   yac_csearch(&ierror);
 
@@ -164,9 +189,9 @@ static void run_model_config(const char * xml_filename,
 int main (void) {
 
   // run the models multiple time to check whether yac can be restarted
-  run_model_config("coupling_restart_1.xml", 1, 0); // coupling only in one direction
-  run_model_config("coupling_restart_2.xml", 0, 0); // no coupling
-  run_model_config("coupling_restart_3.xml", 1, 1); // coupling in both direction
+  for (int icon_to_cube = 0; icon_to_cube < 2; ++icon_to_cube)
+    for (int cube_to_icon = 0; cube_to_icon < 2; ++cube_to_icon)
+      run_model_config(icon_to_cube, cube_to_icon);
 
   // clean-up
   free(field_out_data);
