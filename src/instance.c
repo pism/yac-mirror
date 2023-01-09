@@ -111,6 +111,7 @@ struct tgt_transient_config {
 
 struct transient_config {
 
+  char const * name;
   int id;
 
   struct comp_grid_pair_config comp_grid_pair;
@@ -448,6 +449,7 @@ static void get_transient_configuration(
       if (tgt_field != NULL)
         yac_set_coupling_field_collection_size(tgt_field, collection_size);
 
+      transient_configs[i].name = transient_name;
       transient_configs[i].comp_grid_pair.config[src_comp_idx] = src_config;
       transient_configs[i].comp_grid_pair.config[src_comp_idx^1] = tgt_config;
       transient_configs[i].src_comp_idx = src_comp_idx;
@@ -820,7 +822,7 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_transient_config->tgt_interp_config.field,
           &tgt_fields, &num_tgt_fields, comp_pair_comm);
 
-      int src_comp_idx = transient_configs[i].src_comp_idx;
+      int src_comp_idx = curr_transient_config->src_comp_idx;
       int src_grid_id =
         yac_couple_config_get_grid_id_by_name(
           couple_config, curr_comp_grid_pair->config[src_comp_idx].grid_name);
@@ -830,20 +832,22 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_comp_grid_pair->config[src_comp_idx^1].grid_name);
 
       // check whether source and target field are actually defined
-      field_flag = (num_tgt_fields > 0) && (num_src_fields > 0);
+      int field_flags[2] = {num_src_fields > 0, num_tgt_fields > 0};
       for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
            ++src_field_idx)
-        field_flag &=
+        field_flags[0] &=
           src_fields[src_field_idx].location != LOC_UNDEFINED;
 
       for (size_t tgt_field_idx = 0; tgt_field_idx < num_tgt_fields;
            ++tgt_field_idx)
-        field_flag &= tgt_fields[tgt_field_idx].location != LOC_UNDEFINED;
+        field_flags[1] &=
+          tgt_fields[tgt_field_idx].location != LOC_UNDEFINED;
 
       yac_mpi_call(
         MPI_Allreduce(
-          MPI_IN_PLACE, &field_flag, 1, MPI_INT, MPI_LAND,
+          MPI_IN_PLACE, field_flags, 2, MPI_INT, MPI_LAND,
           comp_pair_comm), comp_pair_comm);
+      field_flag = field_flags[0] && field_flags[1];
 
       // if source and target field are available, generate interp grid
       if (field_flag) {
@@ -858,6 +862,17 @@ static void generate_interpolations(struct yac_instance * instance) {
         interp_grid = yac_interp_grid_new(
           dist_grid_pair, src_grid_id, tgt_grid_id, num_src_fields,
           src_fields, *tgt_fields);
+
+      } else {
+
+        int comp_pair_comm_rank;
+        yac_mpi_call(
+          MPI_Comm_rank(
+            comp_pair_comm, &comp_pair_comm_rank), comp_pair_comm);
+        if (comp_pair_comm_rank == 0)
+          fprintf(
+            stderr, "WARNING: inconsistent field definition for field \"%s\"\n",
+            curr_transient_config->name);
       }
 
       free(tgt_fields);
