@@ -72,13 +72,15 @@ enum yac_instance_sync_stage {
   INSTANCE_DEFINED = 1, // after yac_cdef_comp
   INSTANCE_SYNCHRONIZED = 2, // after yac_cenddef
   INSTANCE_READY = 3, // after yac_csearch
+  INSTANCE_UNKNOWN = 4,
 };
 
 static const char * yac_instance_sync_stage_str[] =
   {"initialisation stage",
    "definition stage",
    "synchronisation stage",
-   "compleded stage"};
+   "compleded stage",
+   "unknown stage"};
 
 #define CHECK_STAGE(FUNC_NAME, REF_STAGE, NEW_STAGE) \
   { \
@@ -108,7 +110,9 @@ static const char * yac_instance_sync_stage_str[] =
       instance->sync_stage <= (ref_max_stage_), \
       "ERROR(%s): Invalid sync stage " \
       "(current stage: \"%s\" maximum expected stage: \"%s\")", \
-      #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
+      #FUNC_NAME, \
+      yac_instance_sync_stage_str[ \
+        MIN(instance->sync_stage,INSTANCE_UNKNOWN)], \
       yac_instance_sync_stage_str[(ref_max_stage_)]); \
   }
 
