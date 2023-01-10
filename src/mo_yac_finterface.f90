@@ -1784,6 +1784,23 @@ module mo_yac_finterface
 
   end interface yac_fget_grid_names
 
+  interface yac_fget_comp_grid_names
+
+     function yac_fget_comp_grid_names( comp_name ) result( grid_names )
+       import :: yac_string
+       character(len=*), intent(in)  :: comp_name
+       type(yac_string), allocatable :: grid_names(:)
+     end function yac_fget_comp_grid_names
+
+     function yac_fget_comp_grid_names_instance( yac_instance_id, comp_name ) result ( grid_names )
+       import :: yac_string
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in)  :: comp_name
+       type(yac_string), allocatable :: grid_names(:)
+     end function yac_fget_comp_grid_names_instance
+
+  end interface yac_fget_comp_grid_names
+
   interface yac_fget_field_names
 
      function yac_fget_field_names( comp_name, grid_name ) result ( field_names )

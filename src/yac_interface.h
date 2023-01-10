@@ -1268,7 +1268,7 @@ void yac_cget_comp_names ( int nbr_comps, const char ** comp_names );
 void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
                                     const char ** comp_names );
 
-/** query routine to get the list of grid names defined on the given component
+/** query routine to get the list of grid names of
     the default YAC instance.
 
      @param[in]  nbr_grids     number of grids
@@ -1277,7 +1277,7 @@ void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
 */
 void yac_cget_grid_names ( int nbr_grids, const char ** grid_names );
 
-/** query routine to get the list of grid names on the given component
+/** query routine to get the list of grid names
 
      @param[in]  yac_instance_id id of the YAC instance
      @param[in]  nbr_grids     number of grids
@@ -1286,6 +1286,27 @@ void yac_cget_grid_names ( int nbr_grids, const char ** grid_names );
 */
 void yac_cget_grid_names_instance ( int yac_instance_id,
                                     int nbr_grids, const char ** grid_names );
+
+/** query routine to get the list of grid names of a given component
+
+    @param[in]  comp_name       name of the component
+    @param[in]  nbr_grids       number of grids
+    @param[out] grid_names      list of grid names
+
+*/
+void yac_cget_comp_grid_names ( const char* comp_name,
+                                int nbr_grids, const char ** grid_names );
+
+/** query routine to get the list of grid names of a given component
+
+    @param[in]  yac_instance_id id of the YAC instance
+    @param[in]  comp_name       name of the component
+    @param[in]  nbr_grids       number of grids
+    @param[out] grid_names      list of grid names
+
+*/
+void yac_cget_comp_grid_names_instance ( int yac_instance_id, const char* comp_name,
+                                         int nbr_grids, const char ** grid_names );
 
 /** query routine to get the list of field names defined on the given component
     and grid for the default YAC instance.

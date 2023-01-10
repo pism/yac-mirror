@@ -70,7 +70,8 @@ PROGRAM test_query_routines
        yac_fdef_grid_metadata, &
        yac_fget_grid_metadata, &
        yac_fdef_field_metadata, &
-       yac_fget_field_metadata
+       yac_fget_field_metadata, &
+       yac_fget_comp_grid_names
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
@@ -153,6 +154,15 @@ PROGRAM test_query_routines
      WRITE ( comp_name , '(A5,I3)' ) 'comp_', i-1
      CALL test(yac_fget_component_metadata(TRIM(comp_name)) == TRIM(comp_name) // "METADATA!!!")
      CALL test(yac_fget_component_metadata(yac_id, TRIM(comp_name)) == TRIM(comp_name) // "METADATA!!!_instance")
+
+     WRITE ( grid_name , '(A5,I3)' ) 'grid_', (i-1)/2
+     grid_names = yac_fget_comp_grid_names(comp_name)
+     CALL test(SIZE(grid_names) == 1)
+     CALL test(grid_names(1)%string == grid_name)
+
+     grid_names_instance = yac_fget_comp_grid_names(yac_id, comp_name)
+     CALL test(SIZE(grid_names_instance) == 1)
+     CALL test(grid_names_instance(1)%string == grid_name)
 
      WRITE ( field_name , '(A6,I3)' ) 'field_', i-1
      DO j=1,SIZE(grid_names)

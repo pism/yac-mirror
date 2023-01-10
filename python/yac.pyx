@@ -122,12 +122,15 @@ cdef extern from "yac_interface.h":
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
   int yac_cget_nbr_comps_instance ( int yac_instance_id )
   int yac_cget_nbr_grids_instance ( int yac_instance_id )
+  int yac_cget_comp_nbr_grids_instance ( int yac_instance_id, const char* comp_name )
   int yac_cget_nbr_fields_instance ( int yac_instance_id, const char * comp_name,
                                      const char* grid_name)
   void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
                                       const char ** comp_names )
   void yac_cget_grid_names_instance ( int yac_instance_id, int nbr_grids,
                                       const char ** grid_names )
+  void yac_cget_comp_grid_names_instance ( int yac_instance_id, const char* comp_name,
+                                           int nbr_grids, const char ** grid_names )
   void yac_cget_field_names_instance ( int yac_instance_id, const char* comp_name,
                                        const char* grid_name,
                                        int nbr_fields, const char ** field_names )
@@ -436,6 +439,17 @@ class YAC:
         cdef int nbr_grids = yac_cget_nbr_grids_instance(self.instance_id)
         cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
         yac_cget_grid_names_instance(self.instance_id, nbr_grids, ret)
+        grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
+        free(ret);
+        return grid_list
+
+    def get_comp_grid_names(self, comp_name):
+        """
+        @see yac_cget_comp_grid_names
+        """
+        cdef int nbr_grids = yac_cget_comp_nbr_grids_instance(self.instance_id, comp_name.encode())
+        cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
+        yac_cget_comp_grid_names_instance(self.instance_id, comp_name.encode(), nbr_grids, ret)
         grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
         free(ret);
         return grid_list

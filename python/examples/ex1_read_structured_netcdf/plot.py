@@ -78,7 +78,8 @@ yac.enddef()
 print("Components:", yac.component_names)
 print("Grids:", yac.grid_names)
 for comp in yac.component_names:
-    for grid in yac.grid_names:
+    print(f"{comp}'s grids:", yac.get_comp_grid_names(comp))
+    for grid in yac.get_comp_grid_names(comp):
         print(f"Fields in {comp}/{grid}: {yac.get_field_names(comp, grid)}")
 
 nnn = InterpolationStack()
