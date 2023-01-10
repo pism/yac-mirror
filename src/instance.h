@@ -184,6 +184,34 @@ struct coupling_field * yac_instance_add_field(
     int collection_size, char const * timestep);
 
 /**
+ * Defines a couple for a yac instance
+ * @param[in] instance            yac instance
+ * @param[in] src_comp_name       component name of the source component
+ * @param[in] src_grid_name       grid name of the source grid
+ * @param[in] src_field_name      field name of the source field
+ * @param[in] tgt_comp_name       component name of the target component
+ * @param[in] tgt_grid_name       grid name of the target grid
+ * @param[in] tgt_field_name      field name of the target field
+ * @param[in] coupling_period     time step for the coupling
+ * @param[in] time_reduction      type for reducing multiple timesteps
+                                  (@see YAC_REDUCTION_INSTANT etc.)
+ * @param[in] interp_stack_config interpolation stack config to be used
+ * @param[in] src_lag             lag for this couple on the source component
+ * @param[in] tgt_lag             lag for this couple on the target component
+ * @param[in] weight_file_name    file name for the weights file.
+                                  `NULL` to disable this feature
+ * @param[in] mapping_on_source   side where the mapping is computed.
+                                  Currently only source = 1 and target = 0 are allowed
+ */
+void yac_instance_def_couple(
+  struct yac_instance * instance,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_period, int time_reduction,
+  struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
+  const char* weight_file_name, int mapping_on_source);
+
+/**
  * Gets a component defined in a yac instance
  * @param[in] instance          yac instance
  * @param[in] component_index   component index

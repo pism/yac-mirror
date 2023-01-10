@@ -1194,11 +1194,9 @@ void yac_cdef_couple_instance(
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
       interp_stack_config_id, "interp_stack_config_id");
-  struct yac_couple_config * couple_config =
-    yac_instance_get_couple_config(instance);
   char const * coupling_timestep_iso8601 =
     yac_time_to_ISO(coupling_timestep, (enum yac_time_unit_type)time_unit);
-  yac_couple_config_def_couple(couple_config,
+  yac_instance_def_couple(instance,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep_iso8601, time_reduction,

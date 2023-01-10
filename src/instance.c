@@ -1255,6 +1255,24 @@ struct coupling_field * yac_instance_add_field(
   return cpl_field;
 }
 
+void yac_instance_def_couple(
+  struct yac_instance * instance,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_period, int time_reduction,
+  struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
+  const char* weight_file_name, int mapping_on_source) {
+
+  CHECK_MIN_STAGE(yac_instance_def_couple, INSTANCE_SYNCHRONIZED);
+  CHECK_MAX_STAGE(yac_instance_def_couple, INSTANCE_READY);
+
+  yac_couple_config_def_couple(
+    instance->couple_config, src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
+    time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
+    mapping_on_source);
+}
+
 void yac_instance_get_fields(
   struct yac_instance * instance,
   struct coupling_field *** fields, size_t * num_fields) {
