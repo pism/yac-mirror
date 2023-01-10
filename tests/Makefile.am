@@ -94,7 +94,8 @@ test_SCRIPTS_ =                                        \
         test_version.sh                                \
         test_weights2vtk.sh                            \
         test_dynamic_config.sh                         \
-        test_query_routines.sh
+        test_query_routines.sh                         \
+        test_multithreading.sh
 
 xfail_test_SCRIPTS_ =                                  \
         test_mpi_error.sh
@@ -143,6 +144,7 @@ check_PROGRAMS +=                        \
         test_dummy_coupling5_c.x         \
         test_dummy_coupling6_c.x         \
         test_mpi_error.x                 \
+        test_multithreading.x            \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
@@ -250,6 +252,7 @@ test_restart.log: test_redirstdout.log
 test_restart2.log: test_restart.log
 test_dynamic_config.log:test_restart2.log
 test_query_routines.log:test_dynamic_config.log
+test_multithreading.log:test_query_routines.log
 endif
 
 AM_CPPFLAGS = -DVERBOSE
@@ -543,6 +546,9 @@ test_interp_weights_parallel_x_SOURCES = test_interp_weights_parallel.c tests.c 
 
 test_group_comm_x_LDADD = $(LDADD)
 test_group_comm_x_SOURCES = test_group_comm.c tests.c test_common.c test_common.h
+
+test_multithreading_x_LDADD = $(LDADD)
+test_multithreading_x_SOURCES = test_multithreading.c
 
 test_version_x_LDADD = $(FCLDADD)
 test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
