@@ -193,6 +193,9 @@ static void yac_couple_config_grid_free(
 
 static int yac_couple_config_grid_compare(struct yac_couple_config_grid * a,
   struct yac_couple_config_grid * b) {
+  YAC_ASSERT(a->name != NULL && b->name != NULL,
+    "ERROR(yac_couple_config_grid_compare): "
+    "invalid name (NULL is not allowed)");
   return strcmp(a->name, b->name);
 }
 
@@ -200,6 +203,9 @@ static int yac_couple_config_field_compare(struct yac_couple_config_field* a,
   struct yac_couple_config_field* b) {
   if(a->grid_idx != b->grid_idx)
     return 1;
+  YAC_ASSERT(a->name != NULL && b->name != NULL,
+    "ERROR(yac_couple_config_field_compare): "
+    "invalid name (NULL is not allowed)");
   return strcmp(a->name, b->name);
 }
 
