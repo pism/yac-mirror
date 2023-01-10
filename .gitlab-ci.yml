@@ -30,7 +30,12 @@ stages:
 .load_basic_modules: &load_basic_modules
   - . /sw/etc/profile.levante
   - module purge
-  - module load git python3
+  - module load git
+  - spack load python /mcgvax4
+  - spack load py-pip /6fs7izz
+  - mkdir $CI_PROJECT_DIR/install_dir
+  - python3 -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
+  - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
 
 .init_build:
   before_script:
@@ -49,11 +54,9 @@ stages:
       netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0
       hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - pip install numpy cython xarray netCDF4 scipy matplotlib
 
 .install_gcovr: &install_gcovr
-  - mkdir $CI_PROJECT_DIR/install_dir
-  - python3 -m venv $CI_PROJECT_DIR/install_dir/python-venv/gcovr
-  - . $CI_PROJECT_DIR/install_dir/python-venv/gcovr/bin/activate
 # 'jinja2<3.1' is required to avoid bug, which was fixed in gcovr 5.1
 # gcovr 5.0 is required because newer version had other issues
   - pip install 'jinja2<3.1' gcovr==5.0
@@ -136,11 +139,13 @@ gen_cov_data:
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
+      --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MPI_LAUNCH="mpirun --oversubscribe"
     - make -j8 check
   artifacts:
+    when: always
     paths:
       - ./*.gcno
       - ./*/*.gcno
@@ -150,6 +155,7 @@ gen_cov_data:
       - ./*/*.gcda
       - ./*/*/*.gcda
       - ./*/*/*/*.gcda
+      - ./*/test-suite.log
     expire_in: 30min
 
 run_test_gcc:
@@ -175,6 +181,7 @@ run_test_gcc:
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
+      --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MPI_LAUNCH="mpirun --oversubscribe"
@@ -183,8 +190,10 @@ run_test_gcc:
 # run tests
     - make check
   artifacts:
+    when: always
     paths:
       - make.err
+      - ./*/test-suite.log
     expire_in: 30min
 
 run_test_gcc_long_double_64:
@@ -211,6 +220,7 @@ run_test_gcc_long_double_64:
       --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
+      --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MPI_LAUNCH="mpirun --oversubscribe"
@@ -219,8 +229,10 @@ run_test_gcc_long_double_64:
 # run tests
     - make check
   artifacts:
+    when: always
     paths:
       - make.err
+      - ./*/test-suite.log
     expire_in: 30min
 
 run_test_gcc_O3:
@@ -247,6 +259,7 @@ run_test_gcc_O3:
       --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
+      --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MPI_LAUNCH="mpirun --oversubscribe"
@@ -260,8 +273,10 @@ run_test_gcc_O3:
 # run tests
     - make check
   artifacts:
+    when: always
     paths:
       - make.err
+      - ./*/test-suite.log
     expire_in: 30min
 
 gen_doxy_html:
