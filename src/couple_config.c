@@ -376,9 +376,7 @@ void yac_couple_config_add_component(
     "invalid name (NULL is not allowed)")
 
   for (size_t i = 0; i < couple_config->num_components; ++i)
-    YAC_ASSERT(
-      strcmp(couple_config->components[i].name, name),
-      "ERROR(yac_couple_config_add_component): duplicated component name")
+    if (!strcmp(couple_config->components[i].name, name)) return;
 
   size_t component_idx = couple_config->num_components;
   couple_config->num_components++;
