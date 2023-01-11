@@ -158,8 +158,8 @@ static char const * string_dup(char const * string) {
   return (string != NULL)?strdup(string):NULL;
 }
 
-static void yac_couple_config_field_free(
-  struct yac_couple_config_field * field){
+static void yac_couple_config_field_free(void * field_){
+  struct yac_couple_config_field * field = field_;
   free((void*)field->name);
   free((void*)field->timestep);
   free(field->metadata);
@@ -176,31 +176,34 @@ static void yac_couple_config_component_free(
   free(component->metadata);
 }
 
-static void yac_couple_config_field_couple_free(
-    struct yac_couple_config_field_couple * field_couple) {
+static void yac_couple_config_field_couple_free(void * field_couple_) {
 
+  struct yac_couple_config_field_couple * field_couple = field_couple_;
   yac_interp_stack_config_delete(field_couple->interp_stack);
   free((void*)field_couple->coupling_period);
   free((void*)field_couple->weight_file_name);
 }
 
-static void yac_couple_config_grid_free(
-    struct yac_couple_config_grid * grid) {
+static void yac_couple_config_grid_free(void * grid_) {
+
+  struct yac_couple_config_grid * grid = grid_;
 
   free((void*)grid->name);
   free(grid->metadata);
 }
 
-static int yac_couple_config_grid_compare(struct yac_couple_config_grid * a,
-  struct yac_couple_config_grid * b) {
-  YAC_ASSERT(a->name != NULL && b->name != NULL,
+static int yac_couple_config_grid_compare(void * a, void * b) {
+  YAC_ASSERT(((struct yac_couple_config_grid *)a)->name != NULL &&
+             ((struct yac_couple_config_grid *)b)->name != NULL,
     "ERROR(yac_couple_config_grid_compare): "
     "invalid name (NULL is not allowed)");
-  return strcmp(a->name, b->name);
+  return strcmp(((struct yac_couple_config_grid *)a)->name,
+                ((struct yac_couple_config_grid *)b)->name);
 }
 
-static int yac_couple_config_field_compare(struct yac_couple_config_field* a,
-  struct yac_couple_config_field* b) {
+static int yac_couple_config_field_compare(void * a_, void * b_) {
+  struct yac_couple_config_field * a = a_;
+  struct yac_couple_config_field * b = b_;
   int ret;
   ret = (a->grid_idx > b->grid_idx) - (a->grid_idx < b->grid_idx);
   if (ret) return ret;
@@ -210,9 +213,9 @@ static int yac_couple_config_field_compare(struct yac_couple_config_field* a,
   return strcmp(a->name, b->name);
 }
 
-static int yac_couple_config_field_couple_compare(
-  struct yac_couple_config_field_couple * a,
-  struct yac_couple_config_field_couple * b) {
+static int yac_couple_config_field_couple_compare(void * a_, void * b_) {
+  struct yac_couple_config_field_couple * a = a_;
+  struct yac_couple_config_field_couple * b = b_;
   int ret;
   ret = (a->source.component_idx > b->source.component_idx) -
     (a->source.component_idx < b->source.component_idx);
@@ -223,13 +226,15 @@ static int yac_couple_config_field_couple_compare(
   ret = (a->source.field_idx > b->source.field_idx) -
     (a->source.field_idx < b->source.field_idx);
   if (ret) return ret;
-  ret = (a->target.field_idx > b->target.field_idx) -
-    (a->target.field_idx < b->target.field_idx);
-  return ret;
+  return (a->target.field_idx > b->target.field_idx) -
+         (a->target.field_idx < b->target.field_idx);
 }
 
-static void yac_couple_config_grid_check_consistency(struct yac_couple_config_grid *a,
-  struct yac_couple_config_grid *b){
+static void yac_couple_config_grid_check_consistency(
+  void * a_, void * b_) {
+
+  struct yac_couple_config_grid * a = a_;
+  struct yac_couple_config_grid * b = b_;
   YAC_ASSERT_F(strcmp(a->name, b->name) == 0,
     "ERROR(yac_couple_config_grid_check_consistency): "
     "grid names inconsistent (%s, %s)", a->name, b->name);
@@ -241,8 +246,12 @@ static void yac_couple_config_grid_check_consistency(struct yac_couple_config_gr
       a->name);
 }
 
-static void yac_couple_config_field_check_consistency(struct yac_couple_config_field* a,
-  struct yac_couple_config_field* b){
+static void yac_couple_config_field_check_consistency(
+  void * a_, void * b_){
+
+  struct yac_couple_config_field * a = a_;
+  struct yac_couple_config_field * b = b_;
+
   YAC_ASSERT_F(strcmp(a->name, b->name) == 0,
     "ERROR(yac_couple_config_field_check_consistency): "
     "field names inconsistent (%s, %s)", a->name, b->name);
@@ -272,8 +281,9 @@ static void yac_couple_config_field_check_consistency(struct yac_couple_config_f
 }
 
 static void yac_couple_config_field_couple_check_consistency(
-  struct yac_couple_config_field_couple* a,
-    struct yac_couple_config_field_couple* b){
+  void * a_, void * b_){
+  struct yac_couple_config_field_couple * a = a_;
+  struct yac_couple_config_field_couple * b = b_;
   YAC_ASSERT_F(
     a->source.lag == b->source.lag,
       "ERROR(yac_couple_config_sync_couples): "
@@ -1123,14 +1133,18 @@ static size_t yac_couple_config_get_string_pack_size(
 }
 
 static size_t yac_couple_config_get_grid_pack_size(
-  struct yac_couple_config_grid * grid, MPI_Comm comm) {
+  void * grid_, MPI_Comm comm) {
+
+  struct yac_couple_config_grid * grid = grid_;
 
   return yac_couple_config_get_string_pack_size(grid->name, comm) +
     yac_couple_config_get_string_pack_size(grid->metadata, comm);
 }
 
 static size_t yac_couple_config_get_grids_pack_size(
-  size_t num_grids, struct yac_couple_config_grid * grids, MPI_Comm comm) {
+  size_t num_grids, void * grids_, MPI_Comm comm) {
+
+  struct yac_couple_config_grid * grids = grids_;
 
   int num_grids_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &num_grids_pack_size), comm);
@@ -1166,9 +1180,9 @@ static size_t yac_couple_config_get_field_pack_size(
 }
 
 static size_t yac_couple_config_get_fields_pack_size(
-  size_t num_fields,
-  struct yac_couple_config_field * fields,
-  MPI_Comm comm) {
+  size_t num_fields, void * fields_, MPI_Comm comm) {
+
+  struct yac_couple_config_field * fields = fields_;
 
   int num_fields_pack_size;
   yac_mpi_call(
@@ -1236,9 +1250,9 @@ static size_t yac_couple_config_get_field_couple_pack_size(
 }
 
 static size_t yac_couple_config_get_field_couples_pack_size(
-  size_t num_field_couples,
-  struct yac_couple_config_field_couple * field_couples,
-  MPI_Comm comm) {
+  size_t num_field_couples, void * field_couples_, MPI_Comm comm) {
+
+  struct yac_couple_config_field_couple * field_couples = field_couples_;
 
   int num_field_couples_pack_size;
   yac_mpi_call(
@@ -1334,8 +1348,10 @@ static void yac_couple_config_pack_grid(
 }
 
 static void yac_couple_config_pack_grids(
-  size_t num_grids, struct yac_couple_config_grid * grids,
+  size_t num_grids, void * grids_,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  struct yac_couple_config_grid * grids = grids_;
 
   YAC_ASSERT(
     num_grids <= INT_MAX,
@@ -1376,9 +1392,10 @@ static void yac_couple_config_pack_field(
 }
 
 static void yac_couple_config_pack_fields(
-  size_t num_fields,
-  struct yac_couple_config_field * fields,
-  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+  size_t num_fields, void * fields_, void * buffer, int buffer_size,
+  int * position, MPI_Comm comm) {
+
+  struct yac_couple_config_field * fields = fields_;
 
   YAC_ASSERT(
     num_fields <= INT_MAX,
@@ -1490,8 +1507,10 @@ static void yac_couple_config_pack_field_couple(
 }
 
 static void yac_couple_config_pack_field_couples(
-  size_t num_field_couples, struct yac_couple_config_field_couple * field_couples,
+  size_t num_field_couples, void * field_couples_,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  struct yac_couple_config_field_couple * field_couples = field_couples_;
 
   YAC_ASSERT(
     num_field_couples <= INT_MAX,
@@ -1622,7 +1641,9 @@ static void yac_couple_config_unpack_grid(
 
 static void yac_couple_config_unpack_grids(
   void * buffer, int buffer_size, int * position,
-  size_t * num_grids, struct yac_couple_config_grid ** grids, MPI_Comm comm) {
+  size_t * num_grids, void * grids_, MPI_Comm comm) {
+
+  struct yac_couple_config_grid ** grids = grids_;
 
   int num_grids_int;
   yac_mpi_call(
@@ -1672,9 +1693,9 @@ static void yac_couple_config_unpack_field(
 
 static void yac_couple_config_unpack_fields(
   void * buffer, int buffer_size, int * position,
-  size_t * num_fields,
-  struct yac_couple_config_field ** fields,
-  MPI_Comm comm) {
+  size_t * num_fields, void * fields_, MPI_Comm comm) {
+
+  struct yac_couple_config_field ** fields = fields_;
 
   int num_fields_int;
   yac_mpi_call(
@@ -1794,9 +1815,9 @@ static void yac_couple_config_unpack_field_couple(
 
 static void yac_couple_config_unpack_field_couples(
   void * buffer, int buffer_size, int * position,
-  size_t * num_field_couples,
-  struct yac_couple_config_field_couple ** field_couples,
-  MPI_Comm comm) {
+  size_t * num_field_couples, void * field_couples_, MPI_Comm comm) {
+
+  struct yac_couple_config_field_couple ** field_couples = field_couples_;
 
   int num_field_couples_int;
   yac_mpi_call(
@@ -2084,48 +2105,34 @@ static void couple_config_sync_time(
   free(buffer);
 }
 
-typedef size_t(*get_pack_size_f)(size_t num, void* arr, MPI_Comm comm);
-typedef void(*pack_f)(size_t num, void* arr, void * buffer, int buffer_size, int * position, MPI_Comm comm);
-typedef void(*unpack_f)(void * buffer, int buffer_size, int * position, size_t * num, void ** arr, MPI_Comm comm);
-typedef int(*compare_f)(void* a, void* b);
-typedef void(*check_consistency_f)(void* a, void* b);
-typedef void(*delete_f)(void*);
-
 struct dist_merge_vtable {
   size_t(*get_pack_size)(size_t, void*, MPI_Comm);
   void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
-  void(*unpack)(void *, int, int *, size_t *, void **, MPI_Comm);
+  void(*unpack)(void *, int, int *, size_t *, void *, MPI_Comm);
   int(*compare)(void*, void*);
   void(*check_consistency)(void*, void*);
   void(*free_data)(void*);
-};
-
-struct dist_merge_vtable dist_merge_vtable_grid =
-  {.get_pack_size = (size_t(*)(size_t, void*, MPI_Comm)) yac_couple_config_get_grids_pack_size,
-   .pack = (void(*)(size_t, void*, void *, int, int *, MPI_Comm)) yac_couple_config_pack_grids,
-   .unpack = (void(*)(void *, int, int *, size_t *, void **, MPI_Comm)) yac_couple_config_unpack_grids,
-   .compare = (int(*)(void*, void*)) yac_couple_config_grid_compare,
-   .check_consistency = (void(*)(void*, void*)) yac_couple_config_grid_check_consistency,
-   .free_data = (void(*)(void*)) yac_couple_config_grid_free
-  };
-
-struct dist_merge_vtable dist_merge_vtable_field =
-  {.get_pack_size = (size_t(*)(size_t, void*, MPI_Comm)) yac_couple_config_get_fields_pack_size,
-   .pack = (void(*)(size_t, void*, void *, int, int *, MPI_Comm)) yac_couple_config_pack_fields,
-   .unpack = (void(*)(void *, int, int *, size_t *, void **, MPI_Comm)) yac_couple_config_unpack_fields,
-   .compare = (int(*)(void*, void*)) yac_couple_config_field_compare,
-   .check_consistency = (void(*)(void*, void*)) yac_couple_config_field_check_consistency,
-   .free_data = (void(*)(void*)) yac_couple_config_field_free
-  };
-
-struct dist_merge_vtable dist_merge_vtable_field_couple =
-  {.get_pack_size = (size_t(*)(size_t, void*, MPI_Comm)) yac_couple_config_get_field_couples_pack_size,
-   .pack = (void(*)(size_t, void*, void *, int, int *, MPI_Comm)) yac_couple_config_pack_field_couples,
-   .unpack = (void(*)(void *, int, int *, size_t *, void **, MPI_Comm)) yac_couple_config_unpack_field_couples,
-   .compare = (int(*)(void*, void*)) yac_couple_config_field_couple_compare,
-   .check_consistency = (void(*)(void*, void*)) yac_couple_config_field_couple_check_consistency,
-   .free_data = (void(*)(void*)) yac_couple_config_field_couple_free
-  };
+} dist_merge_vtable_grid =
+    {.get_pack_size = yac_couple_config_get_grids_pack_size,
+     .pack = yac_couple_config_pack_grids,
+     .unpack = yac_couple_config_unpack_grids,
+     .compare = yac_couple_config_grid_compare,
+     .check_consistency = yac_couple_config_grid_check_consistency,
+     .free_data = yac_couple_config_grid_free},
+  dist_merge_vtable_field =
+    {.get_pack_size = yac_couple_config_get_fields_pack_size,
+     .pack = yac_couple_config_pack_fields,
+     .unpack = yac_couple_config_unpack_fields,
+     .compare = yac_couple_config_field_compare,
+     .check_consistency = yac_couple_config_field_check_consistency,
+     .free_data = yac_couple_config_field_free},
+  dist_merge_vtable_field_couple =
+    {.get_pack_size = yac_couple_config_get_field_couples_pack_size,
+     .pack = yac_couple_config_pack_field_couples,
+     .unpack = yac_couple_config_unpack_field_couples,
+     .compare = yac_couple_config_field_couple_compare,
+     .check_consistency = yac_couple_config_field_couple_check_consistency,
+     .free_data = yac_couple_config_field_couple_free};
 
 static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm comm,
   struct dist_merge_vtable* vtable, size_t** idx_old_to_new){
