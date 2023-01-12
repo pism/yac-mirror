@@ -1226,6 +1226,22 @@ int yac_cget_nbr_grids ( );
 */
 int yac_cget_nbr_grids_instance ( int yac_instance_id );
 
+/** query routine for number of grids for that a given components has defined fields.
+
+    @param[in] comp_name
+    @return                      number of components
+*/
+int yac_cget_comp_nbr_grids ( const char* comp_name );
+
+/** query routine for number of grids for that a given components has defined fields.
+
+    @param[in] yac_instance_id   id of the YAC instance
+    @param[in] comp_name
+    @return                      number of components
+*/
+int yac_cget_comp_nbr_grids_instance ( int yac_instance_id,
+  const char* comp_name );
+
 /** query routine for number of coupling fields defined in the given component
     and grids of the default YAC instance
 
