@@ -1026,7 +1026,6 @@ void yac_instance_setup(struct yac_instance * instance) {
       instance->comm);
   if(requires_def_sync == 0)
     yac_couple_config_sync(instance->couple_config, instance->comm);
-  yac_couple_config_sync_couples(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
 }
