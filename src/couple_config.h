@@ -249,13 +249,11 @@ const char * yac_couple_config_field_get_metadata(
     char const * comp_name, char const * grid_name, char const * field_name);
 
 /**
- * synchronize grids and fields
+ * synchronises the coupling configuration across all processes in comm
  * @param[in] couple_config coupling configuration
  * @param[in] comm          MPI communicator
  */
-void yac_couple_config_sync(struct yac_couple_config * couple_config, MPI_Comm comm);
-
-void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
-  MPI_Comm);
+void yac_couple_config_sync(
+  struct yac_couple_config * couple_config, MPI_Comm comm);
 
 #endif // COUPLE_CONFIG_H
