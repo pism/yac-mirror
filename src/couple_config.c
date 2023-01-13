@@ -286,39 +286,39 @@ static void yac_couple_config_field_couple_check_consistency(
   struct yac_couple_config_field_couple * b = b_;
   YAC_ASSERT_F(
     a->source.lag == b->source.lag,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "Source lag not consistently defined for couple: %d / %d",
       a->source.lag, b->source.lag);
   YAC_ASSERT_F(
     a->target.lag == b->target.lag,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "Target lag not consistently defined for couple: %d / %d",
       b->target.lag, b->target.lag);
   YAC_ASSERT_F(
     a->mapping_on_source == b->mapping_on_source,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "mapping_on_source not consistently defined for couple: %d / %d",
       a->mapping_on_source, b->mapping_on_source);
   YAC_ASSERT_F(
     a->coupling_period_operation == b->coupling_period_operation,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "coupling_period_operation not consistently defined for couple: %d / %d",
       a->coupling_period_operation, b->coupling_period_operation);
   YAC_ASSERT_F(
     strcmp(a->coupling_period, b->coupling_period) == 0,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "Coupling period not consistently defined for couple: %s / %s",
       a->coupling_period, b->coupling_period);
   YAC_ASSERT_F(
     (a->weight_file_name == NULL && b->weight_file_name == NULL) ||
       strcmp(a->weight_file_name, b->weight_file_name) == 0,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "weight_file_name not consistently defined for couple: %s / %s",
       a->weight_file_name, b->weight_file_name);
   YAC_ASSERT(
     yac_interp_stack_config_compare(a->interp_stack,
       b->interp_stack) == 0,
-      "ERROR(yac_couple_config_sync_couples): "
+      "ERROR(yac_couple_config_field_couple_check_consistency): "
       "Interpolation stack not consistently defined for couple");
 }
 
