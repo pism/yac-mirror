@@ -77,24 +77,9 @@ int main(void) {
     yac_couple_config_xml_new(
       "couple_config_test.xml", "coupling.xsd"));
 
-  struct yac_couple_config * couple_config_yaml =
-    generate_couple_config_from_YAML("couple_config_test.yaml");
-
-  { // check packing and unpacking of the coupling configuration
-    void * buffer;
-    int buffer_size;
-
-    yac_couple_config_pack(
-      couple_config_yaml, &buffer_size, &buffer, MPI_COMM_WORLD);
-    struct yac_couple_config * couple_config_unpacked =
-      yac_couple_config_unpack(buffer, buffer_size, MPI_COMM_WORLD);
-
-    check_couple_config(couple_config_unpacked);
-
-    free(buffer);
-  }
-
-  check_couple_config(couple_config_yaml);
+  check_couple_config(
+    generate_couple_config_from_YAML(
+      "couple_config_test.yaml"));
 
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 

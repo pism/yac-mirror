@@ -85,11 +85,6 @@ struct yac_couple_config;
 // general couple config routines
 struct yac_couple_config * yac_couple_config_new();
 void yac_couple_config_delete(struct yac_couple_config * couple_config);
-void yac_couple_config_pack(
-  struct yac_couple_config * couple_config, int * buffer_size, void ** buffer,
-  MPI_Comm comm);
-struct yac_couple_config * yac_couple_config_unpack(
-  void * buffer, int buffer_size, MPI_Comm comm);
 
 // basic run parameters
 char const * yac_couple_config_get_start_datetime(
