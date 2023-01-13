@@ -2063,54 +2063,55 @@ void yac_couple_config_def_couple(
   field_couple->enforce_write_weight_file = weight_file_name != NULL;
 }
 
-static void couple_config_sync_time(
-  struct yac_couple_config * couple_config, MPI_Comm comm){
+static void couple_config_sync_string(
+  char const * string_name, char ** string, MPI_Comm comm) {
+
   int rank;
   MPI_Comm_rank(comm, &rank);
-  int broadcaster = couple_config->start_datetime != NULL ? rank : INT_MAX;
+  struct {
+    int len;
+    int rank;
+  } data_pair;
+  size_t len = (*string != NULL)?(strlen(*string) + 1):0;
+  YAC_ASSERT_F(
+    len <= INT_MAX,
+    "ERROR(couple_config_sync_string): \"%s\" too long", string_name);
+  data_pair.len = (int)len;
+  data_pair.rank = rank;
+
+  // determine the broadcaster
   yac_mpi_call(
     MPI_Allreduce(
-      MPI_IN_PLACE, &broadcaster,1 , MPI_INT, MPI_MIN, comm), comm);
-  YAC_ASSERT(broadcaster != INT_MAX,
-    "ERROR(couple_config_sync_time): "
-    "start_datetime not defined on any process");
-  int bufsize =
-    yac_couple_config_get_string_pack_size(
-      couple_config->start_datetime, comm) +
-    yac_couple_config_get_string_pack_size(
-      couple_config->end_datetime, comm);
-  yac_mpi_call(
-    MPI_Bcast(&bufsize, 1, MPI_INT, broadcaster, comm), comm);
-  char * buffer = xmalloc(bufsize);
-  if(rank == broadcaster){
+      MPI_IN_PLACE, &data_pair, 1, MPI_2INT, MPI_MAXLOC, comm), comm);
+  if (data_pair.len == 0) return;
 
-    int position = 0;
-    yac_couple_config_pack_string(
-      couple_config->start_datetime, buffer, bufsize, &position, comm);
-    yac_couple_config_pack_string(
-      couple_config->end_datetime, buffer, bufsize, &position, comm);
+  // broadcast string
+  char const * string_bak;
+  if (data_pair.rank != rank) {
+    string_bak = *string;
+    *string = xmalloc((size_t)data_pair.len * sizeof(**string));
   }
   yac_mpi_call(
-    MPI_Bcast(buffer, bufsize, MPI_PACKED, broadcaster, comm), comm);
+    MPI_Bcast(*string, data_pair.len, MPI_CHAR, data_pair.rank, comm), comm);
 
-  int position = 0;
+  // check for consistency
+  if (data_pair.rank != rank) {
+    YAC_ASSERT_F(
+      (string_bak == NULL) ||
+      !strcmp(string_bak, *string),
+      "ERROR(couple_config_sync_string): inconsistent \"%s\" definition "
+      "(\"%s\" != \"%s\")", string_name, string_bak, *string);
+    free((void*)string_bak);
+  }
+}
 
-  const char * start_datetime =
-    yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
-  YAC_ASSERT(couple_config->start_datetime == NULL ||
-    !strcmp(couple_config->start_datetime, start_datetime),
-    "ERROR(couple_config_sync_time): inconsistent start_datetime definition");
-  free((void*)couple_config->start_datetime);
-  couple_config->start_datetime = start_datetime;
+static void couple_config_sync_time(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
 
-  const char * end_datetime =
-    yac_couple_config_unpack_string(buffer, bufsize, &position, comm);
-  YAC_ASSERT(couple_config->end_datetime == NULL ||
-    !strcmp(couple_config->end_datetime, end_datetime),
-    "ERROR(couple_config_sync_time): inconsistent end_datetime definition");
-  free((void*)couple_config->end_datetime);
-  couple_config->end_datetime = end_datetime;
-  free(buffer);
+  couple_config_sync_string(
+    "start_datetime", (char**)&(couple_config->start_datetime), comm);
+  couple_config_sync_string(
+    "end_datetime", (char**)&(couple_config->end_datetime), comm);
 }
 
 struct dist_merge_vtable {
