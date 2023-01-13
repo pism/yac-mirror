@@ -185,6 +185,16 @@ static void yac_couple_config_field_couple_free(void * field_couple_) {
   free((void*)field_couple->weight_file_name);
 }
 
+static void yac_couple_config_couple_free(void * couple_) {
+
+  struct yac_couple_config_couple * couple = couple_;
+  for (size_t i = 0; i < couple->num_field_couples; ++i)
+    yac_couple_config_field_couple_free(couple->field_couples + i);
+  free(couple->field_couples);
+  couple->field_couples = NULL;
+  couple->num_field_couples = 0;
+}
+
 static void yac_couple_config_grid_free(void * grid_) {
 
   struct yac_couple_config_grid * grid = grid_;
@@ -252,6 +262,35 @@ static int yac_couple_config_field_couple_compare(void * a_, void * b_) {
          (a->target.field_idx < b->target.field_idx);
 }
 
+static int yac_couple_config_couple_compare_basic(void * a_, void * b_) {
+  struct yac_couple_config_couple * a = a_;
+  struct yac_couple_config_couple * b = b_;
+  int ret;
+  ret = (a->component_indices[0] > b->component_indices[0]) -
+        (a->component_indices[0] < b->component_indices[0]);
+  if (ret) return ret;
+  return (a->component_indices[1] > b->component_indices[1]) -
+         (a->component_indices[1] < b->component_indices[1]);
+}
+
+// static int yac_couple_config_couple_compare(void * a_, void * b_) {
+//   struct yac_couple_config_couple * a = a_;
+//   struct yac_couple_config_couple * b = b_;
+//   int ret;
+//   ret = yac_couple_config_couple_compare_basic(a_, b_);
+//   if (ret) return ret;
+//   ret = (a->num_field_couples > b->num_field_couples) -
+//         (a->num_field_couples < b->num_field_couples);
+//   if (ret) return ret;
+//   for (size_t i = 0; i < a->num_field_couples; ++i) {
+//     ret =
+//       yac_couple_config_field_couple_compare(
+//         a->field_couples + i, b->field_couples + i);
+//     if (ret) return ret;
+//   }
+//   return 0;
+// }
+
 static void yac_couple_config_component_merge(
   void * a_, void * b_) {
   struct yac_couple_config_component * a = a_;
@@ -270,6 +309,20 @@ static void yac_couple_config_component_merge(
     "component a already contains metadata");
   a->metadata = b->metadata;
   b->metadata = NULL;
+}
+
+static void yac_couple_config_couple_merge(
+  void * a_, void * b_) {
+  struct yac_couple_config_couple * a = a_;
+  struct yac_couple_config_couple * b = b_;
+  YAC_ASSERT(
+    a->num_field_couples == 0,
+    "ERROR(yac_couple_config_couple_merge): "
+    "couple a already contains some field couples");
+  a->num_field_couples = b->num_field_couples;
+  a->field_couples = b->field_couples;
+  b->num_field_couples = 0;
+  b->field_couples = NULL;
 }
 
 static void yac_couple_config_grid_check_consistency(
@@ -1377,9 +1430,37 @@ static size_t yac_couple_config_get_couple_pack_size(
       couple->num_field_couples, couple->field_couples, comm);
 }
 
+static size_t yac_couple_config_get_couple_pack_size_basic(
+  struct yac_couple_config_couple * couple, MPI_Comm comm) {
+
+  int component_indices_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(2, MPI_INT, comm, &component_indices_pack_size), comm);
+
+  return (size_t)component_indices_pack_size;
+}
+
+static size_t yac_couple_config_get_couples_pack_size_basic(
+  size_t num_couples, void * couples_, MPI_Comm comm) {
+
+  struct yac_couple_config_couple * couples = couples_;
+
+  int num_couples_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &num_couples_pack_size), comm);
+
+  size_t couples_pack_size = 0;
+  for (size_t i = 0; i < num_couples; ++i)
+    couples_pack_size +=
+      yac_couple_config_get_couple_pack_size_basic(couples + i, comm);
+
+  return (size_t)num_couples_pack_size + couples_pack_size;
+}
+
 static size_t yac_couple_config_get_couples_pack_size(
-  size_t num_couples, struct yac_couple_config_couple * couples,
-  MPI_Comm comm) {
+  size_t num_couples, void * couples_, MPI_Comm comm) {
+
+  struct yac_couple_config_couple * couples = couples_;
 
   int num_couples_pack_size;
   yac_mpi_call(
@@ -1657,14 +1738,14 @@ static void yac_couple_config_pack_field_couples(
       field_couples + i, buffer, buffer_size, position, comm);
 }
 
-static void yac_couple_config_pack_couple(
+static void yac_couple_config_pack_couple_basic(
   struct yac_couple_config_couple * couple,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   YAC_ASSERT(
     (couple->component_indices[0] <= INT_MAX) &&
     (couple->component_indices[1] <= INT_MAX),
-    "ERROR(yac_couple_config_pack_couple): "
+    "ERROR(yac_couple_config_pack_couple_basic): "
     "component_indices bigger than INT_MAX")
 
   int component_indices[2] = {(int)(couple->component_indices[0]),
@@ -1674,15 +1755,46 @@ static void yac_couple_config_pack_couple(
     MPI_Pack(
       component_indices, 2, MPI_INT, buffer, buffer_size, position, comm),
     comm);
+}
+
+static void yac_couple_config_pack_couple(
+  struct yac_couple_config_couple * couple,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  yac_couple_config_pack_couple_basic(
+    couple, buffer, buffer_size, position, comm);
 
   yac_couple_config_pack_field_couples(
     couple->num_field_couples, couple->field_couples,
     buffer, buffer_size, position, comm);
 }
 
-static void yac_couple_config_pack_couples(
-  size_t num_couples, struct yac_couple_config_couple * couples,
+static void yac_couple_config_pack_couples_basic(
+  size_t num_couples, void * couples_,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  struct yac_couple_config_couple * couples = couples_;
+
+  YAC_ASSERT(
+    num_couples <= INT_MAX,
+    "ERROR(yac_couple_config_pack_couples_basic): "
+    "num_couples bigger than INT_MAX")
+
+  int num_couples_int = (int)num_couples;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_couples_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < num_couples; ++i)
+    yac_couple_config_pack_couple_basic(
+      couples + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_couples(
+  size_t num_couples, void * couples_,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  struct yac_couple_config_couple * couples = couples_;
 
   YAC_ASSERT(
     num_couples <= INT_MAX,
@@ -2005,7 +2117,7 @@ static void yac_couple_config_unpack_field_couples(
       buffer, buffer_size, position, *field_couples + i, comm);
 }
 
-static void yac_couple_config_unpack_couple(
+static void yac_couple_config_unpack_couple_basic(
   void * buffer, int buffer_size, int * position,
   struct yac_couple_config_couple * couple, MPI_Comm comm) {
 
@@ -2017,10 +2129,20 @@ static void yac_couple_config_unpack_couple(
 
   YAC_ASSERT(
     (component_indices[0] >= 0) && (component_indices[1] >= 0),
-    "ERROR(yac_couple_config_unpack_couple): invalid component indices")
+    "ERROR(yac_couple_config_unpack_couple_basic): invalid component indices")
 
   couple->component_indices[0] = (size_t)(component_indices[0]);
   couple->component_indices[1] = (size_t)(component_indices[1]);
+  couple->num_field_couples = 0;
+  couple->field_couples = NULL;
+}
+
+static void yac_couple_config_unpack_couple(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_couple * couple, MPI_Comm comm) {
+
+  yac_couple_config_unpack_couple_basic(
+    buffer, buffer_size, position, couple, comm);
 
   yac_couple_config_unpack_field_couples(
     buffer, buffer_size, position,
@@ -2029,8 +2151,9 @@ static void yac_couple_config_unpack_couple(
 
 static void yac_couple_config_unpack_couples(
   void * buffer, int buffer_size, int * position,
-  size_t * num_couples, struct yac_couple_config_couple ** couples,
-  MPI_Comm comm) {
+  size_t * num_couples, void * couples_, MPI_Comm comm) {
+
+  struct yac_couple_config_couple ** couples = couples_;
 
   int num_couples_int;
   yac_mpi_call(
@@ -2047,6 +2170,31 @@ static void yac_couple_config_unpack_couples(
 
   for (size_t i = 0; i < *num_couples; ++i)
     yac_couple_config_unpack_couple(
+      buffer, buffer_size, position, *couples + i, comm);
+}
+
+static void yac_couple_config_unpack_couples_basic(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_couples, void * couples_, MPI_Comm comm) {
+
+  struct yac_couple_config_couple ** couples = couples_;
+
+  int num_couples_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_couples_int, 1, MPI_INT, comm),
+    comm);
+
+  YAC_ASSERT(
+    num_couples_int >= 0,
+    "ERROR(yac_couple_config_unpack_couples_basic): "
+    "invalid number of couples")
+
+  *num_couples = (size_t)num_couples_int;
+  *couples = xmalloc(*num_couples * sizeof(**couples));
+
+  for (size_t i = 0; i < *num_couples; ++i)
+    yac_couple_config_unpack_couple_basic(
       buffer, buffer_size, position, *couples + i, comm);
 }
 
@@ -2311,7 +2459,15 @@ struct dist_merge_vtable {
      .compare = yac_couple_config_field_couple_compare,
      .merge = NULL,
      .check_consistency = yac_couple_config_field_couple_check_consistency,
-     .free_data = yac_couple_config_field_couple_free};
+     .free_data = yac_couple_config_field_couple_free},
+  dist_merge_vtable_couple =
+    {.get_pack_size = yac_couple_config_get_couples_pack_size_basic,
+     .pack = yac_couple_config_pack_couples_basic,
+     .unpack = yac_couple_config_unpack_couples_basic,
+     .compare = yac_couple_config_couple_compare_basic,
+     .merge = yac_couple_config_couple_merge,
+     .check_consistency = NULL,
+     .free_data = yac_couple_config_couple_free};
 
 static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm comm,
   struct dist_merge_vtable* vtable, size_t** idx_old_to_new){
@@ -2467,20 +2623,34 @@ static void merge_components(
 }
 
 static void merge_field_couples(
-  struct yac_couple_config_couple * couple,
-    MPI_Comm comm) {
+  struct yac_couple_config_couple * couple, MPI_Comm comm) {
 
   size_t* old_to_new_idx;
   dist_merge(
     &couple->num_field_couples,
-      (void**)&couple->field_couples,
+      (void*)&couple->field_couples,
       sizeof(couple->field_couples[0]),
       comm, &dist_merge_vtable_field_couple, &old_to_new_idx);
-
   free(old_to_new_idx);
 }
 
+static void merge_couples(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
 
+  // distribute and merge basic couple information while keeping the
+  // individual field couples
+  size_t* old_to_new_idx;
+  dist_merge(
+    &couple_config->num_couples,
+      (void**)&couple_config->couples,
+      sizeof(couple_config->couples[0]),
+      comm, &dist_merge_vtable_couple, &old_to_new_idx);
+  free(old_to_new_idx);
+  // distribute and merge field couples for each couple
+  for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
+       ++couple_idx)
+    merge_field_couples(couple_config->couples + couple_idx, comm);
+}
 void yac_couple_config_sync(
   struct yac_couple_config * couple_config, MPI_Comm comm){
 
