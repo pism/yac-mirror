@@ -204,10 +204,10 @@ static int yac_couple_config_grid_compare(void * a, void * b) {
 static int yac_couple_config_field_compare(void * a_, void * b_) {
   struct yac_couple_config_field * a = a_;
   struct yac_couple_config_field * b = b_;
-  int ret;
-  ret = (a->grid_idx > b->grid_idx) - (a->grid_idx < b->grid_idx);
+  int ret = (a->grid_idx > b->grid_idx) - (a->grid_idx < b->grid_idx);
   if (ret) return ret;
-  YAC_ASSERT(a->name != NULL && b->name != NULL,
+  YAC_ASSERT(
+    a->name != NULL && b->name != NULL,
     "ERROR(yac_couple_config_field_compare): "
     "invalid name (NULL is not allowed)");
   return strcmp(a->name, b->name);
@@ -218,13 +218,13 @@ static int yac_couple_config_field_couple_compare(void * a_, void * b_) {
   struct yac_couple_config_field_couple * b = b_;
   int ret;
   ret = (a->source.component_idx > b->source.component_idx) -
-    (a->source.component_idx < b->source.component_idx);
+        (a->source.component_idx < b->source.component_idx);
   if (ret) return ret;
   ret = (a->target.component_idx > b->target.component_idx) -
-    (a->target.component_idx < b->target.component_idx);
+        (a->target.component_idx < b->target.component_idx);
   if (ret) return ret;
   ret = (a->source.field_idx > b->source.field_idx) -
-    (a->source.field_idx < b->source.field_idx);
+        (a->source.field_idx < b->source.field_idx);
   if (ret) return ret;
   return (a->target.field_idx > b->target.field_idx) -
          (a->target.field_idx < b->target.field_idx);
