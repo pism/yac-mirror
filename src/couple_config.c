@@ -1035,11 +1035,19 @@ void yac_couple_config_set_datetime(
 char const * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config) {
 
+  YAC_ASSERT(couple_config->start_datetime,
+    "ERROR(yac_couple_config_get_start_datetime): "
+    "start_datetime not yet defined");
+
   return couple_config->start_datetime;
 }
 
 char const * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config) {
+
+  YAC_ASSERT(couple_config->end_datetime,
+    "ERROR(yac_couple_config_get_start_datetime): "
+    "start_datetime not yet defined");
 
   return couple_config->end_datetime;
 }

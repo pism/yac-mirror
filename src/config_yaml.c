@@ -1118,13 +1118,11 @@ static void yaml_parse_base_map_pair(
       yac_couple_config_set_datetime(
         couple_config,
         yaml_parse_string_value(
-          value_node, base_key_name, yaml_filename),
-        yac_couple_config_get_end_datetime(couple_config));
+          value_node, base_key_name, yaml_filename), NULL);
       break;
     case (END_DATE):
       yac_couple_config_set_datetime(
-        couple_config,
-        yac_couple_config_get_start_datetime(couple_config),
+        couple_config, NULL,
         yaml_parse_string_value(
           value_node, base_key_name, yaml_filename));
       break;
