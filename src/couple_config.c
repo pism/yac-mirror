@@ -2646,48 +2646,22 @@ static void merge_couples(
       sizeof(couple_config->couples[0]),
       comm, &dist_merge_vtable_couple, &old_to_new_idx);
   free(old_to_new_idx);
+
   // distribute and merge field couples for each couple
   for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
        ++couple_idx)
     merge_field_couples(couple_config->couples + couple_idx, comm);
 }
+
 void yac_couple_config_sync(
   struct yac_couple_config * couple_config, MPI_Comm comm){
 
+  // sync time stuff
+  couple_config_sync_time(couple_config, comm);
+
   merge_grids(couple_config, comm);
-
-  int rank;
-  MPI_Comm_rank(comm, &rank);
-
-  // sync for each component
-  for(int comp_idx = 0; comp_idx < couple_config->num_components;++comp_idx){
-    struct yac_couple_config_component * component =
-      couple_config->components + comp_idx;
-
-    // sync component metadata
-    int broadcaster = component->metadata ? rank : INT_MAX;
-    yac_mpi_call(
-      MPI_Allreduce(MPI_IN_PLACE, &broadcaster, 1, MPI_INT, MPI_MIN, comm),
-        comm);
-    if(broadcaster != INT_MAX){
-      uint64_t metadata_size = component->metadata==NULL?0:strlen(component->metadata)+1;
-      yac_mpi_call(
-        MPI_Bcast(&metadata_size, 1, MPI_UINT64_T, broadcaster, comm), comm);
-      char * buffer = xmalloc((size_t)metadata_size);
-      if(rank == broadcaster)
-        strcpy(buffer, component->metadata);
-      yac_mpi_call(
-        MPI_Bcast(buffer, metadata_size, MPI_CHAR, broadcaster, comm), comm);
-      YAC_ASSERT_F(component->metadata == NULL ||
-        strcmp(buffer, component->metadata) == 0,
-        "Component metadata not consistent: Component: %s", component->name);
-      free(component->metadata);
-      component->metadata = strdup(buffer);
-      free(buffer);
-    }
-
-    merge_fields(couple_config, comp_idx, comm);
-  }
+  merge_components(couple_config, comm);
+  merge_couples(couple_config, comm);
 }
 
 void yac_couple_config_sync_couples(struct yac_couple_config * couple_config,
