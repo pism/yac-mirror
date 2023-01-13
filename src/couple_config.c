@@ -2118,6 +2118,7 @@ struct dist_merge_vtable {
   void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
   void(*unpack)(void *, int, int *, size_t *, void *, MPI_Comm);
   int(*compare)(void*, void*);
+  void(*merge)(void*, void*);
   void(*check_consistency)(void*, void*);
   void(*free_data)(void*);
 } dist_merge_vtable_grid =
@@ -2125,6 +2126,7 @@ struct dist_merge_vtable {
      .pack = yac_couple_config_pack_grids,
      .unpack = yac_couple_config_unpack_grids,
      .compare = yac_couple_config_grid_compare,
+     .merge = NULL,
      .check_consistency = yac_couple_config_grid_check_consistency,
      .free_data = yac_couple_config_grid_free},
   dist_merge_vtable_field =
@@ -2132,6 +2134,7 @@ struct dist_merge_vtable {
      .pack = yac_couple_config_pack_fields,
      .unpack = yac_couple_config_unpack_fields,
      .compare = yac_couple_config_field_compare,
+     .merge = NULL,
      .check_consistency = yac_couple_config_field_check_consistency,
      .free_data = yac_couple_config_field_free},
   dist_merge_vtable_field_couple =
@@ -2139,6 +2142,7 @@ struct dist_merge_vtable {
      .pack = yac_couple_config_pack_field_couples,
      .unpack = yac_couple_config_unpack_field_couples,
      .compare = yac_couple_config_field_couple_compare,
+     .merge = NULL,
      .check_consistency = yac_couple_config_field_couple_check_consistency,
      .free_data = yac_couple_config_field_couple_free};
 
@@ -2188,7 +2192,10 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
       for(size_t j=0; j<input_len;++j){
         void* input_element = input + j*element_size;
         if(vtable->compare(recved_element, input_element) == 0){
-          vtable->check_consistency(recved_element, input_element);
+          if (vtable->merge)
+            vtable->merge(recved_element, input_element);
+          if (vtable->check_consistency)
+            vtable->check_consistency(recved_element, input_element);
           vtable->free_data(input_element);
           memmove(input_element, input_element + element_size, (input_len - j - 1)*element_size);
           (*idx_old_to_new)[idx[j]] = i;
