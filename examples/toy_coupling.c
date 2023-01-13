@@ -367,7 +367,7 @@ static void dummy_compA () {
   char * grid_name = "dummy_compA_grid";
 
   // Initialise the coupler
-  yac_cinit (  );
+  yac_cinit();
   yac_cread_config_xml(xml_filename, xsd_filename);
 
   // Inform the coupler about what we are
@@ -534,7 +534,8 @@ static void dummy_compB () {
   char * grid_name = "dummy_compB_grid";
 
   // Initialise the coupler
-  yac_cinit ( xml_filename, xsd_filename );
+  yac_cinit();
+  yac_cread_config_xml(xml_filename, xsd_filename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
