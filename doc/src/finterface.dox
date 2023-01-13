@@ -73,6 +73,14 @@ Auxillary routines
 
 \section FortranInit The Initialisation Phase
 
+For the computation with dates, yac needs a definition of the used calendar. This is achieved by calling
+\ref yac_fdef_calendar.
+
+\code
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+\endcode
+
+The initialization of yac can then be done by calling one of the following initialization functions.
 
 \code
   CALL yac_finit ( )
@@ -94,6 +102,15 @@ Auxillary routines
   yaml_filename = "ICON"
   yac_finit_comm_group ( world_comm, group_name );
 \endcode
+
+After the initialisation we have the possibility to set
+the job start- and end date by calling
+yac_fdef_datetime.
+The start and end- date needs to be set by at least one process in the yac instance.
+The information is broadcasted to all other processes in the enddef synchronization.
+This reinitialisation has to happen before
+any call to \ref yac_fdef_field. ** TODO: is this still correct? **
+
 
 After the initialisation we have the possibility to read in
 a coupling configuration file.
@@ -326,6 +343,9 @@ false cells have to be set to 0 in this case.
                         comp_id,                  &    ! [IN]
                         point_ids,                &    ! [IN]
                         num_point_sets,           &    ! [IN]
+                        collection_size,          &    ! [IN]
+                        timestep,                 &    ! [IN]
+                        YAC_TIME_UNIT_ISO_FORMAT, &    ! [IN]
                         field_id )                     ! [OUT]
 \endcode
 
@@ -359,6 +379,9 @@ false cells have to be set to 0 in this case.
                              point_ids,                &    ! [IN]
                              mask_ids,                 &    ! [IN]
                              num_point_sets,           &    ! [IN]
+                             collection_size,          &    ! [IN]
+                             timestep,                 &    ! [IN]
+                             YAC_TIME_UNIT_ISO_FORMAT, &    ! [IN]
                              field_id )                     ! [OUT]
 \endcode
 
