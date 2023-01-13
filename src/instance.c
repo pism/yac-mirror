@@ -1179,6 +1179,13 @@ void yac_instance_def_components(
     !instance->comp_config,
     "ERROR(yac_instance_def_components): components have already been defined")
 
+  // add components to coupling configuration
+  for (size_t i = 0; i < num_comps; ++i)
+    yac_couple_config_add_component(instance->couple_config, comp_names[i]);
+
+  // synchronise coupling configuration
+  yac_couple_config_sync(instance->couple_config, instance->comm);
+
   instance->comp_config =
     yac_component_config_new(
       instance->couple_config, comp_names, num_comps, instance->comm);

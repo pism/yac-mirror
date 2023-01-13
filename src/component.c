@@ -104,46 +104,6 @@ static unsigned compute_io_proc_step(unsigned comm_size) {
   return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
 }
 
-// exchanges component names between all processes and adds missing ones to
-// coupling configuration
-// (it is assumed that the contents of couple_config is identical on
-//  all processes)
-static void exchange_component_names(
-  struct yac_couple_config * couple_config, char const ** names,
-  size_t num_names, MPI_Comm comm) {
-
-  int me;
-  yac_mpi_call(MPI_Comm_rank(comm, &me), comm);
-
-  while(1) {
-
-    // check if this rank has a component that is not yet in couple_config
-    const char * name = NULL;
-    for (size_t i = 0; (i < num_names) && !name; ++i)
-      if(!yac_couple_config_component_name_is_valid(couple_config, names[i]))
-        name = names[i];
-
-    int broadcasting_rank = name ? me : INT_MAX;
-
-    // determine the rank with the smallest number that has a new component
-    yac_mpi_call(
-      MPI_Allreduce(
-        MPI_IN_PLACE, &broadcasting_rank, 1, MPI_INT, MPI_MIN, comm), comm);
-
-    // stop if no process wants to broadcast any component anymore
-    if (broadcasting_rank == INT_MAX) break;
-
-    // broadcast the name of the new component and add it to the couple_config
-    char name_buffer[YAC_MAX_CHARLEN];
-    if (broadcasting_rank == me) strncpy(name_buffer, name, YAC_MAX_CHARLEN-1);
-    yac_mpi_call(
-      MPI_Bcast(
-        name_buffer, YAC_MAX_CHARLEN, MPI_CHAR, broadcasting_rank, comm), comm);
-
-    yac_couple_config_add_component(couple_config, name_buffer);
-  }
-}
-
 static int get_max_num_comps() {
 
   void *attr;
@@ -173,21 +133,6 @@ static int compare_component_groups(void const * a, void const * b) {
 struct yac_component_config * yac_component_config_new(
   struct yac_couple_config * couple_config, char const ** names,
   size_t num_names, MPI_Comm comm) {
-
-  // check names
-  for (size_t i = 0; i < num_names; ++i) {
-    YAC_ASSERT(
-      names[i],
-      "ERROR(yac_component_config_new): "
-      "NULL is not a valid value for a component name")
-    YAC_ASSERT_F(
-      strlen(names[i]) < YAC_MAX_CHARLEN,
-      "ERROR(yac_component_config_new): "
-      "component name \"%s\" is to long (maximum length is YAC_MAX_CHARLEN)",
-      names[i])
-  }
-
-  exchange_component_names(couple_config, names, num_names, comm);
 
   size_t num_global_components =
     yac_couple_config_get_num_components(couple_config);
