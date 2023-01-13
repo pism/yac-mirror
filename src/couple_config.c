@@ -594,9 +594,12 @@ size_t yac_couple_config_component_add_field(
   for (size_t i = 0; i < component->num_fields; i++) {
     if((strcmp(component->fields[i].name, name) == 0) &&
        (component->fields[i].grid_idx == grid_idx)) {
-      // if there no timestep defined for the field
+      // if no timestep is defined for the field
       if (!component->fields[i].timestep && timestep)
         component->fields[i].timestep = strdup(timestep);
+      // if no collection size is defined for the field
+      if (component->fields[i].collection_size == SIZE_MAX)
+          component->fields[i].collection_size = collection_size;
       YAC_ASSERT(
         !timestep ||
         !strcmp(timestep, component->fields[i].timestep),
@@ -966,9 +969,17 @@ size_t yac_couple_config_get_collection_size(
   check_field_idx(couple_config, component_idx, field_idx,
     "yac_couple_config_get_collection_size", __LINE__);
 
+  YAC_ASSERT_F(
+    couple_config->components[component_idx].
+      fields[field_idx].collection_size != SIZE_MAX,
+    "ERROR(yac_couple_config_get_collection_size): "
+    "no valid collection size defined (component: \"%s\" field \"%s\")",
+    couple_config->components[component_idx].name,
+    couple_config->components[component_idx].fields[field_idx].name);
+
   return
     couple_config->components[component_idx].
-    fields[field_idx].collection_size;
+      fields[field_idx].collection_size;
 }
 
 void yac_couple_config_get_field_couple_component_names(
@@ -1293,8 +1304,8 @@ static size_t yac_couple_config_get_field_pack_size(
     "ERROR(yac_couple_config_get_field_pack_size):"
     "grid_idx is too big")
 
-  int indices_pack_size;
-  yac_mpi_call(MPI_Pack_size(2, MPI_INT, comm, &indices_pack_size), comm);
+  int int_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
   size_t name_pack_size = yac_couple_config_get_string_pack_size(
     field->name, comm);
   size_t timestep_pack_size = yac_couple_config_get_string_pack_size(
@@ -1302,7 +1313,11 @@ static size_t yac_couple_config_get_field_pack_size(
   size_t metadata_pack_size = yac_couple_config_get_string_pack_size(
     field->metadata, comm);
 
-  return (size_t)indices_pack_size + name_pack_size + timestep_pack_size + metadata_pack_size;
+  return int_pack_size + // grid_idx
+         int_pack_size + // collection_size
+         name_pack_size +
+         timestep_pack_size +
+         metadata_pack_size;
 }
 
 static size_t yac_couple_config_get_fields_pack_size(
@@ -1476,15 +1491,23 @@ static void yac_couple_config_pack_field(
   YAC_ASSERT(
     (field->grid_idx >= 0) &&
     (field->grid_idx <= INT_MAX),
-    "ERROR(yac_couple_config_pack_field):"
-    "grid_idx is too big")
+    "ERROR(yac_couple_config_pack_field): grid_idx is too big")
+  YAC_ASSERT(
+    (field->collection_size < INT_MAX) ||
+    (field->collection_size == SIZE_MAX),
+    "ERROR(yac_couple_config_pack_field): invalid collection size")
 
-  int indices[2] = {(int)(field->grid_idx),
-                    (int)(field->collection_size)};
+  int grid_idx = (int)field->grid_idx;
+  int collection_size =
+    (field->collection_size == SIZE_MAX)?
+      INT_MAX:(int)(field->collection_size);
 
   yac_mpi_call(
     MPI_Pack(
-      indices, 2, MPI_INT, buffer, buffer_size, position, comm), comm);
+      &grid_idx, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  yac_mpi_call(
+    MPI_Pack(
+      &collection_size, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
   yac_couple_config_pack_string(field->name, buffer,
     buffer_size, position, comm);
   yac_couple_config_pack_string(field->timestep, buffer,
@@ -1721,23 +1744,27 @@ static void yac_couple_config_unpack_field(
   void * buffer, int buffer_size, int * position,
   struct yac_couple_config_field * field, MPI_Comm comm) {
 
-  int indices[2];
+  int grid_idx;
+  int collection_size;
 
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, indices, 2, MPI_INT, comm), comm);
+      buffer, buffer_size, position, &grid_idx, 1, MPI_INT, comm), comm);
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &collection_size, 1, MPI_INT, comm),
+    comm);
 
   YAC_ASSERT(
-    indices[0] >= 0,
-    "ERROR(yac_couple_config_unpack_field): "
-    "invalid number of grid_idx")
+    grid_idx >= 0,
+    "ERROR(yac_couple_config_unpack_field): invalid number of grid_idx")
   YAC_ASSERT(
-    indices[1] >= 0,
-    "ERROR(yac_couple_config_unpack_field): "
-    "invalid collection_size")
+    collection_size >= 0,
+    "ERROR(yac_couple_config_unpack_field): invalid collection_size")
 
-  field->grid_idx = (size_t)(indices[0]);
-  field->collection_size = (size_t)(indices[1]);
+  field->grid_idx = (size_t)grid_idx;
+  field->collection_size =
+    (collection_size == INT_MAX)?SIZE_MAX:((int)collection_size);
   field->name = yac_couple_config_unpack_string(buffer,
     buffer_size, position, comm);
   field->timestep = yac_couple_config_unpack_string(buffer,

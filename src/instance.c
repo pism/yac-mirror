@@ -1234,6 +1234,13 @@ struct coupling_field * yac_instance_add_field(
     strlen(field_name) <= YAC_MAX_CHARLEN,
     "ERROR(yac_instance_add_field): field name is too long "
     "(maximum is YAC_MAX_CHARLEN)")
+  YAC_ASSERT_F(
+    (collection_size > 0) && (collection_size < INT_MAX),
+    "ERROR(yac_instance_add_field): \"%d\" is not a valid collection size "
+    "(component \"%s\" grid \"%s\" field \"%s\")",
+    collection_size, yac_component_get_name(component),
+    yac_basic_grid_get_name(grid), field_name)
+
   // check whether the field is already defined
   for (size_t i = 0; i < instance->num_cpl_fields; ++i) {
     struct coupling_field * cpl_field = instance->cpl_fields[i];
