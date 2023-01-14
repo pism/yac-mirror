@@ -293,6 +293,7 @@ static int yac_couple_config_couple_compare_basic(void * a_, void * b_) {
 
 static void yac_couple_config_component_merge(
   void * a_, void * b_) {
+  if (!b_) return;
   struct yac_couple_config_component * a = a_;
   struct yac_couple_config_component * b = b_;
   YAC_ASSERT(
@@ -313,6 +314,7 @@ static void yac_couple_config_component_merge(
 
 static void yac_couple_config_couple_merge(
   void * a_, void * b_) {
+  if (!b_) return;
   struct yac_couple_config_couple * a = a_;
   struct yac_couple_config_couple * b = b_;
   YAC_ASSERT(
@@ -2219,6 +2221,8 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
   *arr = NULL;
   *len = 0;
   while(1){
+
+    // check whether any rank still has data to be broadcasted
     int broadcaster = input_len > 0 ? rank : INT_MAX;
     yac_mpi_call(
       MPI_Allreduce(MPI_IN_PLACE, &broadcaster, 1, MPI_INT, MPI_MIN, comm),
@@ -2242,25 +2246,43 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
     position = 0;
     vtable->unpack(buffer, buffer_size, &position, &num_recved, &recved, comm);
 
+    // add received elements to list
     *arr = xrealloc(*arr, (*len + num_recved)*element_size);
     memcpy(*arr + *len*element_size, recved, num_recved*element_size);
     free(recved);
 
+    // for all received elements
     for(size_t i=*len;i<(*len+num_recved);++i){
       void* recved_element = *arr + i*element_size;
-      for(size_t j=0; j<input_len;++j){
-        void* input_element = input + j*element_size;
-        if(vtable->compare(recved_element, input_element) == 0){
-          if (vtable->merge)
-            vtable->merge(recved_element, input_element);
-          if (vtable->check_consistency)
-            vtable->check_consistency(recved_element, input_element);
-          vtable->free_data(input_element);
-          memmove(input_element, input_element + element_size, (input_len - j - 1)*element_size);
-          (*idx_old_to_new)[idx[j]] = i;
-          memmove(idx + j, idx + j + 1, (input_len - j - 1)*sizeof(*idx));
-          input_len--;
-        }
+
+      // find matching element in local data
+      void* input_element = NULL;
+      size_t input_idx;
+      for(input_idx=0; (input_idx < input_len) && !input_element; ++input_idx)
+        if(!vtable->compare(recved_element, input + input_idx*element_size))
+          input_element = input + input_idx*element_size;
+
+      // merge local with received element
+      // this can be collective, which is why it needs to be called,
+      // even if no matching input element was found
+      if (vtable->merge) vtable->merge(recved_element, input_element);
+
+      // if matching local element was found
+      if (input_element) {
+        input_idx--;
+        // check for consistency
+        if (vtable->check_consistency)
+          vtable->check_consistency(recved_element, input_element);
+        // remove element
+        vtable->free_data(input_element);
+        memmove(
+          input_element, input_element + element_size,
+          (input_len - input_idx - 1)*element_size);
+        (*idx_old_to_new)[idx[input_idx]] = i;
+        memmove(
+          idx + input_idx, idx + input_idx + 1,
+          (input_len - input_idx - 1)*sizeof(*idx));
+        input_len--;
       }
     }
     *len = *len + num_recved;
