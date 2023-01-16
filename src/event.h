@@ -148,6 +148,14 @@ char * yac_get_event_model_timestep (
   struct event * event, char * timedelta_str );
 
 /**
+ * Get the current datetime for an event
+ * @param[in] event         event
+ * @param[in] datetime_str string memory
+ */
+char * yac_get_event_current_datetime(
+  struct event * event, char * datetime_str );
+
+/**
  * Converts time string to ISO 8601 time string
  * @param[in] time      time string
  * @param[in] time_unit unit of time string

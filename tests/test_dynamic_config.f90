@@ -194,6 +194,7 @@ CONTAINS
        timestep_counter = timestep_counter + 1
        data = -1.0
        CALL yac_fget(field_1, SIZE(data), 1, data, info, ierror)
+       WRITE (0, *) "time of field_1:", yac_fget_datetime(field_1)
        IF ((data(1,1) - 42.) > 1E-14) STOP 1
        data = -1.0
        CALL yac_fget(field_2, SIZE(data), 1, data, info, ierror)

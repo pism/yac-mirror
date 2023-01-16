@@ -4402,6 +4402,34 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
 
 ! ---------------------------------------------------------------------
 
+function yac_fget_datetime_from_field_id(field_id) &
+     result(datetime)
+
+  use mo_yac_finterface, dummy => yac_fget_datetime_from_field_id
+  use mo_yac_iso_c_helpers
+  use, intrinsic :: iso_c_binding, only : c_char, c_ptr
+
+  implicit none
+
+  interface
+     function yac_cget_datetime( field_id, datetime_buf ) &
+          result(datetime) &
+          bind ( c, name="yac_cget_datetime" )
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+       integer (kind=c_int ), intent(in), value :: field_id
+       character( kind=c_char ), dimension(*), intent(in) :: datetime_buf
+       type(c_ptr) :: datetime
+     end function yac_cget_datetime
+  end interface
+
+  integer, intent(in) :: field_id
+  character(len=:), allocatable :: datetime
+  character(kind=c_char), dimension(32) :: buf
+  datetime = yac_internal_cptr2char(yac_cget_datetime(field_id, buf))
+end function yac_fget_datetime_from_field_id
+
+! ---------------------------------------------------------------------
+
 function yac_fget_collection_size_from_field_id ( field_id ) &
      RESULT(collection_size)
 

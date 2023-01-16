@@ -356,6 +356,13 @@ char * yac_get_event_model_timestep (
   return timedelta_str;
 }
 
+char * yac_get_event_current_datetime (
+  struct event * event, char* datetime_str) {
+  memset(datetime_str, '\0', MAX_DATETIME_STR_LEN);
+  datetimeToString(event->currentdate, datetime_str);
+  return datetime_str;
+}
+
 static int64_t str2int64(char const * time) {
 
   char * endptr;

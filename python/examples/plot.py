@@ -126,9 +126,8 @@ for comp_name in yac.component_names:
                 my_field_name = f"{comp_name}/{grid_name}/{varname}"
                 collection_size = yac.get_field_collection_size(comp_name, grid_name, varname)
                 timestep = yac.get_field_timestep(comp_name, grid_name, varname)
-                fields.append((Field.create(my_field_name, comp, points,
-                                            collection_size, timestep, TimeUnit.ISO_FORMAT),
-                               None))
+                fields.append(Field.create(my_field_name, comp, points,
+                                            collection_size, timestep, TimeUnit.ISO_FORMAT))
                 yac.def_couple(comp_name, grid_name, varname,
                                "plot", "plot_grid", my_field_name,
                                timestep, TimeUnit.ISO_FORMAT, 0, nnn)
@@ -137,29 +136,23 @@ del nnn
 yac.search()
 
 # create folders
-for field, t in fields:
+for field in fields:
     for i in range(field.collection_size):
         os.makedirs(f"{field.name}_{i}", exist_ok=True)
 
-# set start date for each field
-for i in range(len(fields)):
-    fields[i] = (fields[i][0], isodate.parse_datetime(yac.start_datetime))
-
-def plot_buffer(field, time, buf):
+def plot_buffer(field, buf):
     for i in range(buf.shape[0]):
         plt.imshow(buf[i,:].reshape((len(y),len(x)))[::-1,:])
-        plt.title(f"{field.name} - {time}")
-        plt.savefig(f"{field.name}_{i}/{time}.png")
+        plt.title(f"{field.name} - {field.datetime}")
+        plt.savefig(f"{field.name}_{i}/{field.datetime}.png")
     return buf
 
 end_time = isodate.parse_datetime(yac.end_datetime)
 buf = None
-while fields[0][1] <= end_time:
-    field = fields[0][0]
-    time = fields[0][1]
-    print(f"getting {field.name} at {time} ....")
+while isodate.parse_datetime(fields[0].datetime) <= end_time:
+    field = fields[0]
+    print(f"getting {field.name} at {field.datetime} ....")
     buf, info = field.get(buf)
-    plot_buffer(field, time, buf)
+    plot_buffer(field, buf)
 
-    fields[0] = (field, time+isodate.parse_duration(field.timestep))
-    fields.sort(key=lambda f: f[1])
+    fields.sort(key=lambda f: isodate.parse_datetime(f.datetime))

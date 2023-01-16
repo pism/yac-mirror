@@ -225,6 +225,7 @@ cdef extern from "yac_interface.h":
   size_t yac_get_grid_size ( int location, int grid_id )
   size_t yac_get_points_size ( int points_id  )
   int yac_cget_collection_size_from_field_id ( const int field_id )
+  const char* yac_cget_datetime(int field_id, char* datetime_str)
   void yac_get_interp_stack_config(int * interp_stack_config_id)
   void yac_add_interp_stack_config_average(
   int interp_stack_config_id, int reduction_type, int partial_coverage)
@@ -770,6 +771,14 @@ class Field:
         The size of the corresponding points object
         """
         return self._size
+
+    @property
+    def datetime(self):
+        """
+        The current datetime
+        """
+        cdef char buf[32]
+        return bytes.decode(yac_cget_datetime(self.field_id, buf))
 
 class InterpolationStack:
     def __init__(self):
