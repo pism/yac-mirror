@@ -57,6 +57,8 @@
 #include "event.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
+static struct yac_couple_config * generate_couple_config_from_XML(
+  char const * xml, char const * xsd);
 static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename);
 
@@ -74,7 +76,7 @@ int main(void) {
   }
 
   check_couple_config(
-    yac_couple_config_xml_new(
+    generate_couple_config_from_XML(
       "couple_config_test.xml", "coupling.xsd"));
 
   check_couple_config(
@@ -115,6 +117,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
   if (yac_couple_config_contains_grid_name(couple_config, "grid5"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+
+  if (strcmp("grid1_meta",
+             yac_couple_config_grid_get_metadata(couple_config, "grid1")))
+    PUT_ERR("ERROR in yac_couple_config_grid_get_metadata\n");
+
+  if (strcmp("grid2_meta",
+             yac_couple_config_grid_get_metadata(couple_config, "grid2")))
+    PUT_ERR("ERROR in yac_couple_config_grid_get_metadata\n");
 
   char const * start_datetime =
     yac_couple_config_get_start_datetime(couple_config);
@@ -376,6 +386,29 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   yac_couple_config_delete(couple_config);
 }
 
+static struct yac_couple_config * generate_couple_config_from_XML(
+  char const * xml, char const * xsd) {
+
+  int size, rank;
+  MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
+  MPI_Comm_size ( MPI_COMM_WORLD, &size );
+
+  struct yac_couple_config * couple_config =
+    yac_couple_config_xml_new(xml, xsd);
+
+  if (rank == 0)
+    yac_couple_config_grid_set_metadata(
+      couple_config, "grid1", "grid1_meta");
+  if (rank == 1)
+    yac_couple_config_grid_set_metadata(
+      couple_config, "grid2", "grid2_meta");
+
+  // synchronise coupling configuration across all processes
+  yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+
+  return couple_config;
+}
+
 static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename) {
 
@@ -389,6 +422,13 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_add_grid(couple_config, "grid2");
   yac_couple_config_add_grid(couple_config, "grid3");
   yac_couple_config_add_grid(couple_config, "grid4");
+
+  if (rank == 0)
+    yac_couple_config_grid_set_metadata(
+      couple_config, "grid1", "grid1_meta");
+  if (rank == 1)
+    yac_couple_config_grid_set_metadata(
+      couple_config, "grid2", "grid2_meta");
 
   yac_couple_config_add_component(couple_config, "ICON-O");
   yac_couple_config_add_component(couple_config, "ICON-A");

@@ -316,6 +316,62 @@ static void yac_couple_config_component_merge(
   b->metadata = NULL;
 }
 
+static void couple_config_sync_string(
+  char const * string_name, char ** string, MPI_Comm comm) {
+
+  int rank;
+  MPI_Comm_rank(comm, &rank);
+  struct {
+    int len;
+    int rank;
+  } data_pair;
+  size_t len = (*string != NULL)?(strlen(*string) + 1):0;
+  YAC_ASSERT_F(
+    len <= INT_MAX,
+    "ERROR(couple_config_sync_string): \"%s\" too long", string_name);
+  data_pair.len = (int)len;
+  data_pair.rank = rank;
+
+  // determine the broadcaster
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &data_pair, 1, MPI_2INT, MPI_MAXLOC, comm), comm);
+  if (data_pair.len == 0) return;
+
+  // broadcast string
+  char const * string_bak;
+  if (data_pair.rank != rank) {
+    string_bak = *string;
+    *string = xmalloc((size_t)data_pair.len * sizeof(**string));
+  }
+  yac_mpi_call(
+    MPI_Bcast(*string, data_pair.len, MPI_CHAR, data_pair.rank, comm), comm);
+
+  // check for consistency
+  if (data_pair.rank != rank) {
+    YAC_ASSERT_F(
+      (string_bak == NULL) ||
+      !strcmp(string_bak, *string),
+      "ERROR(couple_config_sync_string): inconsistent \"%s\" definition "
+      "(\"%s\" != \"%s\")", string_name, string_bak, *string);
+    free((void*)string_bak);
+  }
+}
+
+static void yac_couple_config_grid_merge(
+  void * a_, void * b_, MPI_Comm comm) {
+
+  struct yac_couple_config_grid * a = a_;
+  struct yac_couple_config_grid * b = b_;
+
+  if (b!= NULL) {
+    a->metadata = b->metadata;
+    b->metadata = NULL;
+  }
+
+  couple_config_sync_string("grid metadata", (char **)&(a->metadata), comm);
+}
+
 static void yac_couple_config_field_merge(
   void * a_, void * b_, MPI_Comm comm) {
 
@@ -443,22 +499,6 @@ static void yac_couple_config_couple_merge(
   a->field_couples = b->field_couples;
   b->num_field_couples = 0;
   b->field_couples = NULL;
-}
-
-static void yac_couple_config_grid_check_consistency(
-  void * a_, void * b_) {
-
-  struct yac_couple_config_grid * a = a_;
-  struct yac_couple_config_grid * b = b_;
-  YAC_ASSERT_F(strcmp(a->name, b->name) == 0,
-    "ERROR(yac_couple_config_grid_check_consistency): "
-    "grid names inconsistent (%s, %s)", a->name, b->name);
-  YAC_ASSERT_F(
-    ((a->metadata==NULL) == (b->metadata==NULL)) &&
-      (a->metadata==NULL || strcmp(a->metadata, b->metadata) == 0),
-    "ERROR(yac_couple_config_grid_check_consistency): "
-      "grid metadata inconsistent (grid: %s)",
-      a->name);
 }
 
 static void yac_couple_config_field_couple_check_consistency(
@@ -1378,8 +1418,7 @@ static size_t yac_couple_config_get_grid_pack_size(
 
   struct yac_couple_config_grid * grid = grid_;
 
-  return yac_couple_config_get_string_pack_size(grid->name, comm) +
-    yac_couple_config_get_string_pack_size(grid->metadata, comm);
+  return yac_couple_config_get_string_pack_size(grid->name, comm);
 }
 
 static size_t yac_couple_config_get_grids_pack_size(
@@ -1564,8 +1603,6 @@ static void yac_couple_config_pack_grid(
 
   yac_couple_config_pack_string(
     grid->name, buffer, buffer_size, position, comm);
-  yac_couple_config_pack_string(
-    grid->metadata, buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_grids(
@@ -1817,8 +1854,7 @@ static void yac_couple_config_unpack_grid(
 
   grid->name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
-  grid->metadata =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  grid->metadata = NULL;
 }
 
 static void yac_couple_config_unpack_grids(
@@ -2209,48 +2245,6 @@ void yac_couple_config_def_couple(
   field_couple->enforce_write_weight_file = weight_file_name != NULL;
 }
 
-static void couple_config_sync_string(
-  char const * string_name, char ** string, MPI_Comm comm) {
-
-  int rank;
-  MPI_Comm_rank(comm, &rank);
-  struct {
-    int len;
-    int rank;
-  } data_pair;
-  size_t len = (*string != NULL)?(strlen(*string) + 1):0;
-  YAC_ASSERT_F(
-    len <= INT_MAX,
-    "ERROR(couple_config_sync_string): \"%s\" too long", string_name);
-  data_pair.len = (int)len;
-  data_pair.rank = rank;
-
-  // determine the broadcaster
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, &data_pair, 1, MPI_2INT, MPI_MAXLOC, comm), comm);
-  if (data_pair.len == 0) return;
-
-  // broadcast string
-  char const * string_bak;
-  if (data_pair.rank != rank) {
-    string_bak = *string;
-    *string = xmalloc((size_t)data_pair.len * sizeof(**string));
-  }
-  yac_mpi_call(
-    MPI_Bcast(*string, data_pair.len, MPI_CHAR, data_pair.rank, comm), comm);
-
-  // check for consistency
-  if (data_pair.rank != rank) {
-    YAC_ASSERT_F(
-      (string_bak == NULL) ||
-      !strcmp(string_bak, *string),
-      "ERROR(couple_config_sync_string): inconsistent \"%s\" definition "
-      "(\"%s\" != \"%s\")", string_name, string_bak, *string);
-    free((void*)string_bak);
-  }
-}
-
 static void couple_config_sync_time(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
@@ -2273,8 +2267,8 @@ struct dist_merge_vtable {
      .pack = yac_couple_config_pack_grids,
      .unpack = yac_couple_config_unpack_grids,
      .compare = yac_couple_config_grid_compare,
-     .merge = NULL,
-     .check_consistency = yac_couple_config_grid_check_consistency,
+     .merge = yac_couple_config_grid_merge,
+     .check_consistency = NULL,
      .free_data = yac_couple_config_grid_free},
   dist_merge_vtable_component =
     {.get_pack_size = yac_couple_config_get_components_pack_size_basic,
