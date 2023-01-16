@@ -2344,12 +2344,13 @@ static void merge_grids(
   couple_config->grids = p_grids;
 
   // set new grid_idx in fields
-  for(size_t comp_idx = 0; comp_idx < couple_config->num_components;++comp_idx){
+  for(size_t comp_idx = 0; comp_idx < couple_config->num_components;
+      ++comp_idx) {
     struct yac_couple_config_component * component =
       couple_config->components + comp_idx;
-    for(size_t field_idx = 0; field_idx < component->num_fields; ++field_idx){
-      component->fields[field_idx].grid_idx = old_to_new_idx[component->fields[field_idx].grid_idx];
-    }
+    for(size_t field_idx = 0; field_idx < component->num_fields; ++field_idx)
+      component->fields[field_idx].grid_idx =
+        old_to_new_idx[component->fields[field_idx].grid_idx];
   }
 
   free(old_to_new_idx);
@@ -2369,14 +2370,21 @@ static void merge_fields(
     comm, &dist_merge_vtable_field, &old_to_new_idx);
   component->fields = p_fields;
 
-  for(size_t couple_idx = 0; couple_idx < couple_config->num_couples; ++couple_idx){
-    struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
-    for(size_t transcouple_idx = 0; transcouple_idx < couple->num_field_couples; ++transcouple_idx){
-      struct yac_couple_config_field_couple * transcouple = couple->field_couples + transcouple_idx;
-      if(transcouple->source.component_idx == comp_idx)
-        transcouple->source.field_idx = old_to_new_idx[transcouple->source.field_idx];
-      if(transcouple->target.component_idx == comp_idx)
-        transcouple->target.field_idx = old_to_new_idx[transcouple->target.field_idx];
+  // set new field_idx in all field_couples
+  for(size_t couple_idx = 0; couple_idx < couple_config->num_couples;
+      ++couple_idx) {
+    struct yac_couple_config_couple * couple =
+      couple_config->couples + couple_idx;
+    for(size_t field_couple_idx = 0;
+        field_couple_idx < couple->num_field_couples; ++field_couple_idx){
+      struct yac_couple_config_field_couple * field_couple =
+        couple->field_couples + field_couple_idx;
+      if(field_couple->source.component_idx == comp_idx)
+        field_couple->source.field_idx =
+          old_to_new_idx[field_couple->source.field_idx];
+      if(field_couple->target.component_idx == comp_idx)
+        field_couple->target.field_idx =
+          old_to_new_idx[field_couple->target.field_idx];
     }
   }
 
@@ -2415,6 +2423,7 @@ static void merge_components(
   }
   free(old_to_new_idx);
 
+  // merge the fields of each component
   for (size_t comp_idx = 0; comp_idx < couple_config->num_components; ++comp_idx)
     merge_fields(couple_config, comp_idx, comm);
 }
