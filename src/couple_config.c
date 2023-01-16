@@ -2221,8 +2221,8 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
   *idx_old_to_new = xmalloc(input_len * sizeof(size_t));
   size_t* idx = xmalloc(input_len * sizeof(size_t));
   for(size_t i = 0;i<input_len;++i) idx[i] = i;
-  *arr = NULL;
-  *len = 0;
+  unsigned char * arr_new = NULL;
+  size_t len_new = 0;
 
   // sort input data
   yac_qsort_index(input, input_len, element_size, vtable->compare, idx);
@@ -2264,17 +2264,16 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
     vtable->unpack(buffer, pack_size, &position, &num_recved, &recved, comm);
 
     // add received elements to list
-    *arr = xrealloc(*arr, (*len + num_recved)*element_size);
+    arr_new = xrealloc(arr_new, (len_new + num_recved)*element_size);
     memcpy(
-      (unsigned char*)*arr + *len*element_size,
-      recved, num_recved*element_size);
+      arr_new + len_new*element_size, recved, num_recved*element_size);
     free(recved);
 
     // for all received elements
-    size_t input_idx, input_len_new, i = *len;
-    *len += num_recved;
-    for(input_idx = 0, input_len_new = 0; i < *len; ++i) {
-      void* recved_element = (unsigned char*)*arr + i*element_size;
+    size_t input_idx, input_len_new, i = len_new;
+    len_new += num_recved;
+    for(input_idx = 0, input_len_new = 0; i < len_new; ++i) {
+      void* recved_element = arr_new + i*element_size;
 
       // search for matching element in input list
       int cmp;
@@ -2321,8 +2320,8 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
     }
     // process remaining received elements
     if (vtable->merge)
-      for(; i < *len; ++i)
-        vtable->merge((unsigned char*)*arr + i*element_size, NULL);
+      for(; i < len_new; ++i)
+        vtable->merge(arr_new + i*element_size, NULL);
     // pack remaining elements in input list
     for (; input_idx < input_len; ++input_idx, ++input_len_new) {
       if (input_idx != input_len_new)
@@ -2338,6 +2337,8 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
   free(buffer);
   free(input);
   free(idx);
+  *arr = arr_new;
+  *len = len_new;
 }
 
 static void merge_grids(
