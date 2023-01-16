@@ -316,6 +316,119 @@ static void yac_couple_config_component_merge(
   b->metadata = NULL;
 }
 
+static void yac_couple_config_field_merge(
+  void * a_, void * b_, MPI_Comm comm) {
+
+  struct yac_couple_config_field * a = a_;
+  struct yac_couple_config_field * b = b_;
+
+  enum {
+    TIMESTEP_IDX,
+    METADATA_IDX,
+    COLLECTION_SIZE_IDX,
+  };
+
+  int rank;
+  MPI_Comm_rank(comm, &rank);
+  struct {
+    int len;
+    int rank;
+  } data_pairs[3];
+  size_t timestep_len =
+    ((b != NULL) && (b->timestep != NULL))?(strlen(b->timestep) + 1):0;
+  size_t metadata_len =
+    ((b != NULL) && (b->metadata != NULL))?(strlen(b->metadata) + 1):0;
+  YAC_ASSERT(
+    timestep_len <= INT_MAX,
+    "ERROR(yac_couple_config_field_merge): timestep string too long");
+  YAC_ASSERT(
+    metadata_len <= INT_MAX,
+    "ERROR(yac_couple_config_field_merge): metadata string too long");
+  YAC_ASSERT_F(
+    (b == NULL) || (b->collection_size <= INT_MAX) ||
+    (b->collection_size == SIZE_MAX),
+    "ERROR(yac_couple_config_field_merge): invalid collection size \"%zu\"",
+    b->collection_size);
+  data_pairs[TIMESTEP_IDX].len = (int)timestep_len;
+  data_pairs[TIMESTEP_IDX].rank = rank;
+  data_pairs[METADATA_IDX].len = (int)metadata_len;
+  data_pairs[METADATA_IDX].rank = rank;
+  data_pairs[COLLECTION_SIZE_IDX].len =
+    ((b == NULL) || (b->collection_size == SIZE_MAX))?
+      -1:(int)b->collection_size;
+  data_pairs[COLLECTION_SIZE_IDX].rank = rank;
+
+  // determine the broadcaster
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, data_pairs, 3, MPI_2INT, MPI_MAXLOC, comm), comm);
+
+  // if at least one process has a valid timestep
+  if (data_pairs[TIMESTEP_IDX].len > 0) {
+
+    // broadcast timestep
+    char * timestep_buffer = xmalloc((size_t)data_pairs[TIMESTEP_IDX].len);
+    if (data_pairs[TIMESTEP_IDX].rank == rank)
+      strcpy(timestep_buffer, b->timestep);
+    yac_mpi_call(
+      MPI_Bcast(
+        timestep_buffer, data_pairs[TIMESTEP_IDX].len, MPI_CHAR,
+        data_pairs[TIMESTEP_IDX].rank, comm), comm);
+
+    // check for consistency
+    YAC_ASSERT_F(
+      (b == NULL) || (b->timestep == NULL) ||
+      !strcmp(b->timestep, timestep_buffer),
+      "ERROR(yac_couple_config_field_merge): "
+      "inconsistent timestep definition (\"%s\" != \"%s\")",
+      b->timestep, timestep_buffer);
+
+      // update timestep
+      free((void*)(a->timestep));
+      a->timestep = timestep_buffer;
+  }
+
+  // if at least one process has a valid metadata
+  if (data_pairs[METADATA_IDX].len > 0) {
+
+    // broadcast metadata
+    char * metadata_buffer = xmalloc((size_t)data_pairs[METADATA_IDX].len);
+    if (data_pairs[METADATA_IDX].rank == rank)
+      strcpy(metadata_buffer, b->metadata);
+    yac_mpi_call(
+      MPI_Bcast(
+        metadata_buffer, data_pairs[METADATA_IDX].len, MPI_CHAR,
+        data_pairs[METADATA_IDX].rank, comm), comm);
+
+    // check for consistency
+    YAC_ASSERT_F(
+      (b == NULL) || (b->metadata == NULL) ||
+      !strcmp(b->metadata, metadata_buffer),
+      "ERROR(yac_couple_config_field_merge): "
+      "inconsistent metadata definition (\"%s\" != \"%s\")",
+      b->metadata, metadata_buffer);
+
+      // update metadata
+      free(a->metadata);
+      a->metadata = metadata_buffer;
+  }
+
+  // if at least one process has a valid collection size
+  if (data_pairs[COLLECTION_SIZE_IDX].len > -1) {
+
+    // check for consistency
+    YAC_ASSERT_F(
+      (b == NULL) || (b->collection_size == SIZE_MAX) ||
+      (b->collection_size == (size_t)(data_pairs[COLLECTION_SIZE_IDX].len)),
+      "ERROR(yac_couple_config_field_merge): "
+      "inconsistent collection size definition (\"%zu\" != \"%d\")",
+      b->collection_size, data_pairs[COLLECTION_SIZE_IDX].len);
+
+    // update collection size
+    a->collection_size = (size_t)(data_pairs[COLLECTION_SIZE_IDX].len);
+  }
+}
+
 static void yac_couple_config_couple_merge(
   void * a_, void * b_, MPI_Comm comm) {
   UNUSED(comm);
@@ -346,40 +459,6 @@ static void yac_couple_config_grid_check_consistency(
     "ERROR(yac_couple_config_grid_check_consistency): "
       "grid metadata inconsistent (grid: %s)",
       a->name);
-}
-
-static void yac_couple_config_field_check_consistency(
-  void * a_, void * b_){
-
-  struct yac_couple_config_field * a = a_;
-  struct yac_couple_config_field * b = b_;
-
-  YAC_ASSERT_F(strcmp(a->name, b->name) == 0,
-    "ERROR(yac_couple_config_field_check_consistency): "
-    "field names inconsistent (%s, %s)", a->name, b->name);
-
-  YAC_ASSERT_F(
-    a->collection_size == b->collection_size,
-      "ERROR(yac_couple_config_field_check_consistency): "
-      "field collection_size inconsistent (field: %s, collection_size: %zu / %zu)",
-      a->name, a->collection_size, b->collection_size);
-
-  // Remark: timestep==NULL is allowed to achieve backward
-  // compatibility with old XML files. This should be changed once the
-  // XML files are removed.
-  YAC_ASSERT_F(
-    ((a->timestep==NULL) == (b->timestep==NULL)) &&
-      ((a->timestep==NULL) || (strcmp(a->timestep, b->timestep) == 0)),
-      "ERROR(yac_couple_config_field_check_consistency): "
-      "field timestep inconsistent (field: %s, timestep: %s / %s)",
-      a->name, a->timestep, b->timestep);
-
-  YAC_ASSERT_F(
-    ((a->metadata==NULL) == (b->metadata==NULL)) &&
-      (a->metadata==NULL || strcmp(a->metadata, b->metadata) == 0),
-      "ERROR(yac_couple_config_field_check_consistency): "
-      "field metadata inconsistent (field: %s, metadata: %s / %s)",
-      a->name, a->metadata, b->metadata);
 }
 
 static void yac_couple_config_field_couple_check_consistency(
@@ -2210,8 +2289,8 @@ struct dist_merge_vtable {
      .pack = yac_couple_config_pack_fields,
      .unpack = yac_couple_config_unpack_fields,
      .compare = yac_couple_config_field_compare,
-     .merge = NULL,
-     .check_consistency = yac_couple_config_field_check_consistency,
+     .merge = yac_couple_config_field_merge,
+     .check_consistency = NULL,
      .free_data = yac_couple_config_field_free},
   dist_merge_vtable_field_couple =
     {.get_pack_size = yac_couple_config_get_field_couples_pack_size,
