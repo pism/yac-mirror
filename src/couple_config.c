@@ -1108,10 +1108,19 @@ char const * yac_couple_config_get_source_timestep(
 
   struct yac_couple_config_field_couple * tcouple =
     couple_config->couples[couple_idx].field_couples + field_couple_idx;
-  return
+  char const * timestep =
     couple_config->components[tcouple->source.component_idx].
-      fields[tcouple->source.field_idx].
-        timestep;
+      fields[tcouple->source.field_idx].timestep;
+
+  YAC_ASSERT_F(
+    timestep,
+    "ERROR(yac_couple_config_get_source_timestep): "
+    "no valid timestep defined (component: \"%s\" field \"%s\")",
+    couple_config->components[tcouple->source.component_idx].name,
+    couple_config->components[tcouple->source.component_idx].
+      fields[tcouple->source.field_idx].name);
+
+  return timestep;
 }
 
 char const * yac_couple_config_get_target_timestep(
@@ -1124,10 +1133,19 @@ char const * yac_couple_config_get_target_timestep(
 
   struct yac_couple_config_field_couple * tcouple =
     couple_config->couples[couple_idx].field_couples + field_couple_idx;
-  return
+  char const * timestep =
     couple_config->components[tcouple->target.component_idx].
-      fields[tcouple->target.field_idx].
-        timestep;
+      fields[tcouple->target.field_idx].timestep;
+
+  YAC_ASSERT_F(
+    timestep,
+    "ERROR(yac_couple_config_get_target_timestep): "
+    "no valid timestep defined (component: \"%s\" field \"%s\")",
+    couple_config->components[tcouple->target.component_idx].name,
+    couple_config->components[tcouple->target.component_idx].
+      fields[tcouple->target.field_idx].name);
+
+  return timestep;
 }
 
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
