@@ -2222,29 +2222,38 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
   *len = 0;
   while(1){
 
-    // check whether any rank still has data to be broadcasted
-    int broadcaster = input_len > 0 ? rank : INT_MAX;
-    yac_mpi_call(
-      MPI_Allreduce(MPI_IN_PLACE, &broadcaster, 1, MPI_INT, MPI_MIN, comm),
-        comm);
-    if(broadcaster == INT_MAX) break;
+    // determine pack size of local data
+    size_t pack_size =
+      (input_len > 0)?vtable->get_pack_size(input_len, input, comm):0;
+    YAC_ASSERT(
+      pack_size <= LONG_MAX, "ERROR(dist_merge): packing size too big");
 
-    uint64_t buffer_size = 0;
-    if(broadcaster == rank)
-      buffer_size = vtable->get_pack_size(input_len, input, comm);
+    // determine rank with most amount of data
+    struct {
+      long pack_size;
+      int rank;
+    } data_pair = {.pack_size = (long)pack_size, .rank = rank};
     yac_mpi_call(
-      MPI_Bcast(&buffer_size, 1, MPI_UINT64_T, broadcaster, comm), comm);
-    void * buffer = xmalloc((size_t)buffer_size);
+      MPI_Allreduce(
+        MPI_IN_PLACE, &data_pair, 1, MPI_LONG_INT, MPI_MAXLOC, comm), comm);
+
+    // if there is no more data to exchange
+    if (data_pair.pack_size == 0) break;
+
+    // allocate buffer
+    pack_size = (size_t)data_pair.pack_size;
+    void * buffer = xmalloc(pack_size);
     int position = 0;
-    if(broadcaster == rank)
-      vtable->pack(input_len, input, buffer, buffer_size, &position, comm);
+    if(data_pair.rank == rank)
+      vtable->pack(input_len, input, buffer, pack_size, &position, comm);
 
+    // broadcast and unpack data
     yac_mpi_call(
-      MPI_Bcast(buffer, buffer_size, MPI_PACKED, broadcaster, comm), comm);
+      MPI_Bcast(buffer, pack_size, MPI_PACKED, data_pair.rank, comm), comm);
     void * recved = NULL;
     size_t num_recved;
     position = 0;
-    vtable->unpack(buffer, buffer_size, &position, &num_recved, &recved, comm);
+    vtable->unpack(buffer, pack_size, &position, &num_recved, &recved, comm);
 
     // add received elements to list
     *arr = xrealloc(*arr, (*len + num_recved)*element_size);
