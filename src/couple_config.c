@@ -473,48 +473,6 @@ static void yac_couple_config_couple_merge(
   merge_field_couples(&(a->num_field_couples), &(a->field_couples), comm);
 }
 
-static void yac_couple_config_field_couple_check_consistency(
-  void * a_, void * b_){
-  struct yac_couple_config_field_couple * a = a_;
-  struct yac_couple_config_field_couple * b = b_;
-  YAC_ASSERT_F(
-    a->source.lag == b->source.lag,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "Source lag not consistently defined for couple: %d / %d",
-      a->source.lag, b->source.lag);
-  YAC_ASSERT_F(
-    a->target.lag == b->target.lag,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "Target lag not consistently defined for couple: %d / %d",
-      b->target.lag, b->target.lag);
-  YAC_ASSERT_F(
-    a->mapping_on_source == b->mapping_on_source,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "mapping_on_source not consistently defined for couple: %d / %d",
-      a->mapping_on_source, b->mapping_on_source);
-  YAC_ASSERT_F(
-    a->coupling_period_operation == b->coupling_period_operation,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "coupling_period_operation not consistently defined for couple: %d / %d",
-      a->coupling_period_operation, b->coupling_period_operation);
-  YAC_ASSERT_F(
-    strcmp(a->coupling_period, b->coupling_period) == 0,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "Coupling period not consistently defined for couple: %s / %s",
-      a->coupling_period, b->coupling_period);
-  YAC_ASSERT_F(
-    (a->weight_file_name == NULL && b->weight_file_name == NULL) ||
-      strcmp(a->weight_file_name, b->weight_file_name) == 0,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "weight_file_name not consistently defined for couple: %s / %s",
-      a->weight_file_name, b->weight_file_name);
-  YAC_ASSERT(
-    yac_interp_stack_config_compare(a->interp_stack,
-      b->interp_stack) == 0,
-      "ERROR(yac_couple_config_field_couple_check_consistency): "
-      "Interpolation stack not consistently defined for couple");
-}
-
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
@@ -2209,7 +2167,6 @@ struct dist_merge_vtable {
   void(*unpack)(void *, int, int *, size_t *, void *, MPI_Comm);
   int(*compare)(void const*, void const*);
   void(*merge)(void*, void *, MPI_Comm);
-  void(*check_consistency)(void*, void*);
   void(*free_data)(void*);
 } dist_merge_vtable_grid =
     {.get_pack_size = yac_couple_config_get_grids_pack_size,
@@ -2217,7 +2174,6 @@ struct dist_merge_vtable {
      .unpack = yac_couple_config_unpack_grids,
      .compare = yac_couple_config_grid_compare,
      .merge = yac_couple_config_grid_merge,
-     .check_consistency = NULL,
      .free_data = yac_couple_config_grid_free},
   dist_merge_vtable_component =
     {.get_pack_size = yac_couple_config_get_components_pack_size,
@@ -2225,7 +2181,6 @@ struct dist_merge_vtable {
      .unpack = yac_couple_config_unpack_components,
      .compare = yac_couple_config_component_compare,
      .merge = yac_couple_config_component_merge,
-     .check_consistency = NULL,
      .free_data = yac_couple_config_component_free},
   dist_merge_vtable_field =
     {.get_pack_size = yac_couple_config_get_fields_pack_size,
@@ -2233,7 +2188,6 @@ struct dist_merge_vtable {
      .unpack = yac_couple_config_unpack_fields,
      .compare = yac_couple_config_field_compare,
      .merge = yac_couple_config_field_merge,
-     .check_consistency = NULL,
      .free_data = yac_couple_config_field_free},
   dist_merge_vtable_field_couple =
     {.get_pack_size = yac_couple_config_get_field_couples_pack_size,
@@ -2241,7 +2195,6 @@ struct dist_merge_vtable {
      .unpack = yac_couple_config_unpack_field_couples,
      .compare = yac_couple_config_field_couple_compare,
      .merge = NULL,
-     .check_consistency = yac_couple_config_field_couple_check_consistency,
      .free_data = yac_couple_config_field_couple_free},
   dist_merge_vtable_couple =
     {.get_pack_size = yac_couple_config_get_couples_pack_size_basic,
@@ -2249,7 +2202,6 @@ struct dist_merge_vtable {
      .unpack = yac_couple_config_unpack_couples_basic,
      .compare = yac_couple_config_couple_compare_basic,
      .merge = yac_couple_config_couple_merge,
-     .check_consistency = NULL,
      .free_data = yac_couple_config_couple_free};
 
 static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm comm,
@@ -2343,9 +2295,6 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
         // merge input list element with received element
         if (vtable->merge)
           vtable->merge(recved_element, input_element, comm);
-        // check for consistency
-        if (vtable->check_consistency)
-          vtable->check_consistency(recved_element, input_element);
         // remove element
         vtable->free_data(input_element);
         // update index
