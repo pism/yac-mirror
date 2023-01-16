@@ -54,7 +54,7 @@ stages:
       netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0
       hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
-    - pip install numpy cython xarray netCDF4 scipy matplotlib
+    - pip install numpy cython xarray netCDF4 scipy matplotlib isodate
 
 .install_gcovr: &install_gcovr
 # 'jinja2<3.1' is required to avoid bug, which was fixed in gcovr 5.1
