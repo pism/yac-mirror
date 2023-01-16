@@ -203,18 +203,18 @@ static void yac_couple_config_grid_free(void * grid_) {
   free(grid->metadata);
 }
 
-static int yac_couple_config_grid_compare(void * a, void * b) {
-  YAC_ASSERT(((struct yac_couple_config_grid *)a)->name != NULL &&
-             ((struct yac_couple_config_grid *)b)->name != NULL,
+static int yac_couple_config_grid_compare(void const * a, void const * b) {
+  YAC_ASSERT(((struct yac_couple_config_grid const *)a)->name != NULL &&
+             ((struct yac_couple_config_grid const *)b)->name != NULL,
     "ERROR(yac_couple_config_grid_compare): "
     "invalid name (NULL is not allowed)");
-  return strcmp(((struct yac_couple_config_grid *)a)->name,
-                ((struct yac_couple_config_grid *)b)->name);
+  return strcmp(((struct yac_couple_config_grid const *)a)->name,
+                ((struct yac_couple_config_grid const *)b)->name);
 }
 
-static int yac_couple_config_field_compare(void * a_, void * b_) {
-  struct yac_couple_config_field * a = a_;
-  struct yac_couple_config_field * b = b_;
+static int yac_couple_config_field_compare(void const * a_, void const * b_) {
+  struct yac_couple_config_field const * a = a_;
+  struct yac_couple_config_field const * b = b_;
   int ret = (a->grid_idx > b->grid_idx) - (a->grid_idx < b->grid_idx);
   if (ret) return ret;
   YAC_ASSERT(
@@ -224,9 +224,10 @@ static int yac_couple_config_field_compare(void * a_, void * b_) {
   return strcmp(a->name, b->name);
 }
 
-static int yac_couple_config_component_compare_basic(void * a_, void * b_) {
-  struct yac_couple_config_component * a = a_;
-  struct yac_couple_config_component * b = b_;
+static int yac_couple_config_component_compare_basic(
+  void const * a_, void const * b_) {
+  struct yac_couple_config_component const * a = a_;
+  struct yac_couple_config_component const * b = b_;
   YAC_ASSERT(a->name != NULL && b->name != NULL,
     "ERROR(yac_couple_config_component_compare_basic): "
     "invalid name (NULL is not allowed)");
@@ -245,9 +246,10 @@ static int yac_couple_config_component_compare_basic(void * a_, void * b_) {
 //   return ret;
 // }
 
-static int yac_couple_config_field_couple_compare(void * a_, void * b_) {
-  struct yac_couple_config_field_couple * a = a_;
-  struct yac_couple_config_field_couple * b = b_;
+static int yac_couple_config_field_couple_compare(
+  void const * a_, void const * b_) {
+  struct yac_couple_config_field_couple const * a = a_;
+  struct yac_couple_config_field_couple const * b = b_;
   int ret;
   ret = (a->source.component_idx > b->source.component_idx) -
         (a->source.component_idx < b->source.component_idx);
@@ -262,9 +264,10 @@ static int yac_couple_config_field_couple_compare(void * a_, void * b_) {
          (a->target.field_idx < b->target.field_idx);
 }
 
-static int yac_couple_config_couple_compare_basic(void * a_, void * b_) {
-  struct yac_couple_config_couple * a = a_;
-  struct yac_couple_config_couple * b = b_;
+static int yac_couple_config_couple_compare_basic(
+  void const * a_, void const * b_) {
+  struct yac_couple_config_couple const * a = a_;
+  struct yac_couple_config_couple const * b = b_;
   int ret;
   ret = (a->component_indices[0] > b->component_indices[0]) -
         (a->component_indices[0] < b->component_indices[0]);
@@ -2162,7 +2165,7 @@ struct dist_merge_vtable {
   size_t(*get_pack_size)(size_t, void*, MPI_Comm);
   void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
   void(*unpack)(void *, int, int *, size_t *, void *, MPI_Comm);
-  int(*compare)(void*, void*);
+  int(*compare)(void const*, void const*);
   void(*merge)(void*, void*);
   void(*check_consistency)(void*, void*);
   void(*free_data)(void*);
