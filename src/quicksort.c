@@ -45,6 +45,7 @@
  */
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "utils.h"
 
@@ -191,3 +192,120 @@
 #undef YAC_QSORT_ARRAY_TYPE_A
 #undef YAC_QSORT_ARRAY_TYPE_B
 #undef YAC_QSORT_ARRAY_TYPE_C
+
+#define MAX_STACK_SIZE (64)
+/**
+  * Non-recursive stack version of Quicksort
+  *
+  *   ... from N. Wirth's Pascal Book, 'Algorithms + Data Structures = Programms'.
+  *       by Alan Miller ( 19 Jul 1995 )
+  *
+  *  taken from:
+  * - http://www.nag.com/nagware/examples.asp
+  * - http://www.nag.com/nagware/Examples/nur.f90
+  *
+  *  see also:
+  * - http://en.wikipedia.org/wiki/Quicksort
+  *
+  * @param[in,out]  a            data to be sorted
+  * @param[in]      count        length of data
+  * @param[in]      size         size of single data element
+  * @param[in]      compare      compare routine for data elements
+  * @param[out]     idx          old index of sorted returned a
+  *
+ **/
+void yac_qsort_index(
+  void * a_, size_t count, size_t size,
+  int (*compare)(void const *, void const *), size_t * idx) {
+
+  if (count < 2) return;
+
+  /*  Initialization */
+
+  struct {
+    size_t l, r;
+  } stack[MAX_STACK_SIZE];
+
+  size_t stack_size = 1;
+  stack[0].l = 0;
+  stack[0].r = count-1;
+
+  void * x = xmalloc(2 * size);
+  void * temp = (unsigned char*)x + size;
+  unsigned char * a = a_;
+
+  /*  Start sorting
+
+  ... keep taking the top request from the stack until stack_size = 0.
+
+  */
+
+  while  ( stack_size > 0 ) {
+
+    stack_size--;
+    size_t l = stack[stack_size].l;
+    size_t r = stack[stack_size].r;
+
+    /* ... keep splitting a[l], ... ,a[r] until l>= r. */
+
+    while ( l < r ) {
+
+      size_t i = l;
+      size_t j = r;
+      memcpy(x, &a[((l+r+1) / 2)*size], size);
+
+      do {
+
+        /* Search from lower end */
+        while(compare(&a[i*size], x) < 0) i++;
+
+        /* Search from upper end */
+        while(compare(x, &a[j*size]) < 0) j--;
+
+        if (i > j) break;
+
+        /* Swap positions i & j */
+
+        memcpy(temp, &a[i*size], size);
+        memcpy(&a[i*size], &a[j*size], size);
+        memcpy(&a[j*size], temp, size);
+
+        if (idx != NULL) {
+           size_t temp_idx = idx[i];
+           idx[i] = idx[j];
+           idx[j] = temp_idx;
+        }
+
+        i++;
+        j--;
+
+      } while (i < j);
+
+      if ( j-l >= r-i ) {
+
+        if ( l < j ) {
+
+          stack[stack_size].l = l;
+          stack[stack_size].r = j;
+          stack_size++;
+        }
+
+        l = i;
+
+      } else {
+
+        if ( i < r ) {
+
+          stack[stack_size].l = i;
+          stack[stack_size].r = r;
+          stack_size++;
+        }
+
+        r = j;
+      }
+    } /* ( l < r ) */
+  } /* ( stack_size /= 0 ) */
+
+  free(x);
+}
+#undef MAX_STACK_SIZE
