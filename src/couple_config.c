@@ -452,20 +452,25 @@ static void yac_couple_config_field_merge(
   }
 }
 
+static void merge_field_couples(
+  size_t * num_field_couples,
+  struct yac_couple_config_field_couple ** field_couples, MPI_Comm comm);
+
 static void yac_couple_config_couple_merge(
   void * a_, void * b_, MPI_Comm comm) {
-  UNUSED(comm);
-  if (!b_) return;
+
   struct yac_couple_config_couple * a = a_;
   struct yac_couple_config_couple * b = b_;
-  YAC_ASSERT(
-    a->num_field_couples == 0,
-    "ERROR(yac_couple_config_couple_merge): "
-    "couple a already contains some field couples");
-  a->num_field_couples = b->num_field_couples;
-  a->field_couples = b->field_couples;
-  b->num_field_couples = 0;
-  b->field_couples = NULL;
+
+  if (b) {
+    a->num_field_couples = b->num_field_couples;
+    a->field_couples = b->field_couples;
+    b->num_field_couples = 0;
+    b->field_couples = NULL;
+  }
+
+  // distribute and merge field couples
+  merge_field_couples(&(a->num_field_couples), &(a->field_couples), comm);
 }
 
 static void yac_couple_config_field_couple_check_consistency(
@@ -2463,14 +2468,13 @@ static void merge_components(
 }
 
 static void merge_field_couples(
-  struct yac_couple_config_couple * couple, MPI_Comm comm) {
+  size_t * num_field_couples,
+  struct yac_couple_config_field_couple ** field_couples, MPI_Comm comm) {
 
   size_t* old_to_new_idx;
   dist_merge(
-    &couple->num_field_couples,
-      (void*)&couple->field_couples,
-      sizeof(couple->field_couples[0]),
-      comm, &dist_merge_vtable_field_couple, &old_to_new_idx);
+    num_field_couples, (void**)field_couples, sizeof(**field_couples),
+    comm, &dist_merge_vtable_field_couple, &old_to_new_idx);
   free(old_to_new_idx);
 }
 
@@ -2486,11 +2490,6 @@ static void merge_couples(
       sizeof(couple_config->couples[0]),
       comm, &dist_merge_vtable_couple, &old_to_new_idx);
   free(old_to_new_idx);
-
-  // distribute and merge field couples for each couple
-  for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
-       ++couple_idx)
-    merge_field_couples(couple_config->couples + couple_idx, comm);
 }
 
 void yac_couple_config_sync(
