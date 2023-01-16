@@ -2215,14 +2215,19 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
   int rank;
   MPI_Comm_rank(comm, &rank);
 
-  void * input = *arr;
+  // initialise
+  unsigned char * input = *arr;
   size_t input_len = *len;
   *idx_old_to_new = xmalloc(input_len * sizeof(size_t));
   size_t* idx = xmalloc(input_len * sizeof(size_t));
-  for(size_t i = 0;i<input_len;++i)
-    idx[i] = i;
+  for(size_t i = 0;i<input_len;++i) idx[i] = i;
   *arr = NULL;
   *len = 0;
+
+  // sort input data
+  yac_qsort_index(input, input_len, element_size, vtable->compare, idx);
+
+  void * buffer = NULL;
   while(1){
 
     // determine pack size of local data
@@ -2243,9 +2248,9 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
     // if there is no more data to exchange
     if (data_pair.pack_size == 0) break;
 
-    // allocate buffer
+    // pack data into buffer buffer
     pack_size = (size_t)data_pair.pack_size;
-    void * buffer = xmalloc(pack_size);
+    if (!buffer) buffer = xmalloc(pack_size);
     int position = 0;
     if(data_pair.rank == rank)
       vtable->pack(input_len, input, buffer, pack_size, &position, comm);
@@ -2260,45 +2265,77 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
 
     // add received elements to list
     *arr = xrealloc(*arr, (*len + num_recved)*element_size);
-    memcpy(*arr + *len*element_size, recved, num_recved*element_size);
+    memcpy(
+      (unsigned char*)*arr + *len*element_size,
+      recved, num_recved*element_size);
     free(recved);
 
     // for all received elements
-    for(size_t i=*len;i<(*len+num_recved);++i){
-      void* recved_element = *arr + i*element_size;
+    size_t input_idx, input_len_new, i = *len;
+    *len += num_recved;
+    for(input_idx = 0, input_len_new = 0; i < *len; ++i) {
+      void* recved_element = (unsigned char*)*arr + i*element_size;
 
-      // find matching element in local data
-      void* input_element = NULL;
-      size_t input_idx;
-      for(input_idx=0; (input_idx < input_len) && !input_element; ++input_idx)
-        if(!vtable->compare(recved_element, input + input_idx*element_size))
-          input_element = input + input_idx*element_size;
+      // search for matching element in input list
+      int cmp;
+      void * input_element;
+      while ((input_idx < input_len) &&
+             (((cmp =
+                  vtable->compare(
+                    ((input_element = input + input_idx * element_size)),
+                    recved_element))) < 0)) {
 
-      // merge local with received element
-      // this can be collective, which is why it needs to be called,
-      // even if no matching input element was found
-      if (vtable->merge) vtable->merge(recved_element, input_element);
+        if (input_idx != input_len_new)
+          memcpy(
+            input + input_len_new * element_size,
+            input_element, element_size);
+        ++input_len_new;
+        ++input_idx;
+      }
 
-      // if matching local element was found
-      if (input_element) {
-        input_idx--;
+      // if the end of the local input list was reached
+      if (input_idx == input_len) break;
+
+      // if a matching element was found in the input list
+      if (!cmp) {
+
+        // merge input list element with received element
+        if (vtable->merge)
+          vtable->merge(recved_element, input_element);
         // check for consistency
         if (vtable->check_consistency)
           vtable->check_consistency(recved_element, input_element);
         // remove element
         vtable->free_data(input_element);
-        memmove(
-          input_element, input_element + element_size,
-          (input_len - input_idx - 1)*element_size);
+        // update index
         (*idx_old_to_new)[idx[input_idx]] = i;
-        memmove(
-          idx + input_idx, idx + input_idx + 1,
-          (input_len - input_idx - 1)*sizeof(*idx));
-        input_len--;
+        // upate input idx
+        input_idx++;
+
+      // if no matching element was found in the input list
+      } else if (vtable->merge) {
+        // since the merge operation can potentially be collective, we have
+        // to call it, even if no matching element was found
+        vtable->merge(recved_element, NULL);
       }
     }
-    *len = *len + num_recved;
+    // process remaining received elements
+    if (vtable->merge)
+      for(; i < *len; ++i)
+        vtable->merge((unsigned char*)*arr + i*element_size, NULL);
+    // pack remaining elements in input list
+    for (; input_idx < input_len; ++input_idx, ++input_len_new) {
+      if (input_idx != input_len_new)
+        memcpy(
+          input + input_len_new * element_size,
+          input + input_idx * element_size, element_size);
+      // update index
+      (*idx_old_to_new)[idx[input_idx]] = i;
+    }
+    // update length of input list
+    input_len = input_len_new;
   }
+  free(buffer);
   free(input);
   free(idx);
 }
