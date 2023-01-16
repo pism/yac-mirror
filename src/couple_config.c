@@ -2336,11 +2336,12 @@ static void merge_grids(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
   size_t* old_to_new_idx;
+  void * p_grids = couple_config->grids;
   dist_merge(
-    &couple_config->num_grids,
-      (void**)&couple_config->grids,
+    &couple_config->num_grids, &p_grids,
       sizeof(couple_config->grids[0]),
       comm, &dist_merge_vtable_grid, &old_to_new_idx);
+  couple_config->grids = p_grids;
 
   // set new grid_idx in fields
   for(size_t comp_idx = 0; comp_idx < couple_config->num_components;++comp_idx){
@@ -2361,11 +2362,12 @@ static void merge_fields(
     couple_config->components + comp_idx;
 
   size_t* old_to_new_idx;
+  void * p_fields = component->fields;
   dist_merge(
-    &component->num_fields,
-      (void**)&component->fields,
-      sizeof(component->fields[0]),
-      comm, &dist_merge_vtable_field, &old_to_new_idx);
+    &component->num_fields, &p_fields,
+    sizeof(component->fields[0]),
+    comm, &dist_merge_vtable_field, &old_to_new_idx);
+  component->fields = p_fields;
 
   for(size_t couple_idx = 0; couple_idx < couple_config->num_couples; ++couple_idx){
     struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
@@ -2387,11 +2389,12 @@ static void merge_components(
   // distribute and merge basic component information while keeping the
   // individual fields
   size_t* old_to_new_idx;
+  void * p_components = couple_config->components;
   dist_merge(
-    &couple_config->num_components,
-      (void**)&couple_config->components,
+    &couple_config->num_components, &p_components,
       sizeof(couple_config->components[0]),
       comm, &dist_merge_vtable_component, &old_to_new_idx);
+  couple_config->components = p_components;
 
   // set new component_idx in couples
   for(size_t couple_idx = 0; couple_idx < couple_config->num_couples;
@@ -2421,10 +2424,12 @@ static void merge_field_couples(
   struct yac_couple_config_field_couple ** field_couples, MPI_Comm comm) {
 
   size_t* old_to_new_idx;
+  void * p_field_couples = *field_couples;
   dist_merge(
-    num_field_couples, (void**)field_couples, sizeof(**field_couples),
+    num_field_couples, &p_field_couples, sizeof(**field_couples),
     comm, &dist_merge_vtable_field_couple, &old_to_new_idx);
   free(old_to_new_idx);
+  *field_couples = p_field_couples;
 }
 
 static void merge_couples(
@@ -2433,11 +2438,12 @@ static void merge_couples(
   // distribute and merge basic couple information while keeping the
   // individual field couples
   size_t* old_to_new_idx;
+  void * p_couples = couple_config->couples;
   dist_merge(
-    &couple_config->num_couples,
-      (void**)&couple_config->couples,
-      sizeof(couple_config->couples[0]),
-      comm, &dist_merge_vtable_couple, &old_to_new_idx);
+    &couple_config->num_couples, &p_couples,
+    sizeof(couple_config->couples[0]),
+    comm, &dist_merge_vtable_couple, &old_to_new_idx);
+  couple_config->couples = p_couples;
   free(old_to_new_idx);
 }
 
