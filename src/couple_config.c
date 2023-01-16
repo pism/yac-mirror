@@ -295,7 +295,8 @@ static int yac_couple_config_couple_compare_basic(
 // }
 
 static void yac_couple_config_component_merge(
-  void * a_, void * b_) {
+  void * a_, void * b_, MPI_Comm comm) {
+  UNUSED(comm);
   if (!b_) return;
   struct yac_couple_config_component * a = a_;
   struct yac_couple_config_component * b = b_;
@@ -316,7 +317,8 @@ static void yac_couple_config_component_merge(
 }
 
 static void yac_couple_config_couple_merge(
-  void * a_, void * b_) {
+  void * a_, void * b_, MPI_Comm comm) {
+  UNUSED(comm);
   if (!b_) return;
   struct yac_couple_config_couple * a = a_;
   struct yac_couple_config_couple * b = b_;
@@ -2166,7 +2168,7 @@ struct dist_merge_vtable {
   void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
   void(*unpack)(void *, int, int *, size_t *, void *, MPI_Comm);
   int(*compare)(void const*, void const*);
-  void(*merge)(void*, void*);
+  void(*merge)(void*, void *, MPI_Comm);
   void(*check_consistency)(void*, void*);
   void(*free_data)(void*);
 } dist_merge_vtable_grid =
@@ -2300,7 +2302,7 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
 
         // merge input list element with received element
         if (vtable->merge)
-          vtable->merge(recved_element, input_element);
+          vtable->merge(recved_element, input_element, comm);
         // check for consistency
         if (vtable->check_consistency)
           vtable->check_consistency(recved_element, input_element);
@@ -2315,13 +2317,13 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
       } else if (vtable->merge) {
         // since the merge operation can potentially be collective, we have
         // to call it, even if no matching element was found
-        vtable->merge(recved_element, NULL);
+        vtable->merge(recved_element, NULL, comm);
       }
     }
     // process remaining received elements
     if (vtable->merge)
       for(; i < len_new; ++i)
-        vtable->merge(arr_new + i*element_size, NULL);
+        vtable->merge(arr_new + i*element_size, NULL, comm);
     // pack remaining elements in input list
     for (; input_idx < input_len; ++input_idx, ++input_len_new) {
       if (input_idx != input_len_new)
