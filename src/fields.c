@@ -327,9 +327,10 @@ void yac_set_coupling_field_put_op(
   struct coupling_field * field, struct event * event,
   struct interpolation * interpolation) {
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     field->exchange_type != TARGET,
-    "ERROR: a get operation has already been set")
+    "ERROR: a get operation has already been set (field \"%s\")",
+    field->name)
 
   if (field->exchange_type == NOTHING) {
     field->exchange_data.put.puts = NULL;
@@ -354,9 +355,10 @@ void yac_set_coupling_field_get_op(
   struct coupling_field * field, struct event * event,
   struct interpolation * interpolation) {
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     field->exchange_type == NOTHING,
-    "ERROR: a put or get operation has already been set")
+    "ERROR: a put or get operation has already been set (field \"%s\")",
+    field->name)
 
   field->exchange_type = TARGET;
   field->exchange_data.get.event = event;
