@@ -924,7 +924,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_test5.yaml
         coupling_test6.yaml
         coupling_test6_local.yaml
-        coupling_test7.xml
         coupling_toy.xml
         coupling_toy_multi.xml
         coupling_toy_runoff.xml
