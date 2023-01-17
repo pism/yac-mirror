@@ -1036,6 +1036,7 @@ static void yaml_parse_couple(
     field_buffer.tgt.comp_name, field_buffer.tgt.grid_name);
   YAML_ASSERT_F(
     field_buffer.coupling_period,
+    "missing coupling period "
     "(source component \"%s\" source grid \"%s\" "
     "target component \"%s\" target grid \"%s\")",
     field_buffer.src.comp_name, field_buffer.src.grid_name,
