@@ -147,45 +147,55 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
              "2009-03-10T16:05:07"))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
 
-  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
-  if (num_couples != 2)
+  size_t ref_num_couples = 2;
+  if (ref_num_couples !=
+      yac_couple_config_get_num_couples(couple_config))
     PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
 
-  char const * ref_field_grid_names[1][5][2] =
+  char const * ref_component_names[2][2] =
+    {{"ICON-A", "ICON-O"}, {"ICON-O", "DUMMY"}};
+  size_t ref_num_field_couples[2] = {5, 1};
+  char const * ref_field_grid_names[2][5][2] =
     {{{"grid1","grid3"},
       {"grid3","grid1"},
       {"grid1","grid3"},
       {"grid3","grid2"},
-      {"grid2","grid3"}}};
-  char const * ref_field_component_names[1][5][2] =
+      {"grid2","grid3"}},
+     {{"grid2","grid4"}}};
+  char const * ref_field_component_names[2][5][2] =
     {{{"ICON-O","ICON-A"},
       {"ICON-A","ICON-O"},
       {"ICON-O","ICON-A"},
       {"ICON-A","ICON-O"},
-      {"ICON-O","ICON-A"}}};
-  size_t ref_field_collection_size[1][5] = {{3,3,4,4,5}};
-  char const * ref_field_name[1][5] =
+      {"ICON-O","ICON-A"}},
+     {{"ICON-O", "DUMMY"}}};
+  size_t ref_field_collection_size[2][5] = {{3,3,4,4,5},{5}};
+  char const * ref_field_name[2][5] =
     {{"sea_surface_temperature",
       "wind_speed",
       "water_flux_into_sea_water",
       "grid_eastward_wind",
-      "grid_northward_wind"}};
-  int ref_mapping_on_source[1][5] = {{1,1,0,0,1}};
-  char const * ref_coupling_period[1][5] =
-    {{"10","20","30","40","50"}};
-  enum yac_reduction_type ref_coupling_period_operation[1][5] =
-    {{INSTANT, ACCUMULATE, TIME_AVERAGE, TIME_MINIMUM, TIME_MAXIMUM}};
-  char const * ref_timestep[1][5][2] =
-    {{{"1","10"},{"2","20"},{"3","30"},{"4","40"},{"5","50"}}};
-  int ref_lag[1][5][2] = {{{0,4},{1,3},{2,2},{3,1},{4,0}}};
-  int ref_enforce_write_weight_file[1][5] = {{1,0,1,0,1}};
-  char const * ref_weight_file_name[1][5] =
+      "grid_northward_wind"},
+     {"grid_northward_wind"}};
+  int ref_mapping_on_source[2][5] = {{1,1,0,0,1},{1}};
+  char const * ref_coupling_period[2][5] =
+    {{"10","20","30","40","50"},{"50"}};
+  enum yac_reduction_type ref_coupling_period_operation[2][5] =
+    {{INSTANT, ACCUMULATE, TIME_AVERAGE, TIME_MINIMUM, TIME_MAXIMUM},
+     {TIME_MAXIMUM}};
+  char const * ref_timestep[2][5][2] =
+    {{{"1","10"},{"2","20"},{"3","30"},{"4","40"},{"5","50"}},
+     {{"5","50"}}};
+  int ref_lag[2][5][2] = {{{0,4},{1,3},{2,2},{3,1},{4,0}},{{4,0}}};
+  int ref_enforce_write_weight_file[2][5] = {{1,0,1,0,1},{1}};
+  char const * ref_weight_file_name[2][5] =
     {{"weights1.nc",
       "weights2.nc",
       "weights3.nc",
       "weights4.nc",
-      "weights5.nc"}};
-  struct yac_interp_stack_config * ref_interp_stack_config[1][5];
+      "weights5.nc"},
+     {"weights6.nc"}};
+  struct yac_interp_stack_config * ref_interp_stack_config[2][5];
 
   ref_interp_stack_config[0][0] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_nnn(
@@ -236,17 +246,37 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   yac_interp_stack_config_add_fixed(
     ref_interp_stack_config[0][4], -1.0);
 
-  for (size_t ref_couple_idx = 0; ref_couple_idx < 1; ++ref_couple_idx) {
+  ref_interp_stack_config[1][0] = yac_interp_stack_config_new();
+  yac_interp_stack_config_add_creep(
+    ref_interp_stack_config[1][0], -1);
+  yac_interp_stack_config_add_user_callback(
+    ref_interp_stack_config[1][0], "compute_weights");
+  yac_interp_stack_config_add_fixed(
+    ref_interp_stack_config[1][0], -1.0);
+
+  for (size_t ref_couple_idx = 0; ref_couple_idx < ref_num_couples;
+       ++ref_couple_idx) {
 
     // find matching couple
     size_t couple_idx = SIZE_MAX;
-    for (size_t i = 0; i < num_couples; ++i) {
+    for (size_t i = 0; (i < ref_num_couples) && (couple_idx == SIZE_MAX);
+         ++i) {
 
       char const * couple_comp_names[2];
       yac_couple_config_get_couple_component_names(
         couple_config, i, couple_comp_names);
-      if (!strcmp(couple_comp_names[0], "ICON-O") &&
-          !strcmp(couple_comp_names[1], "ICON-A"))
+      if ((!strcmp(
+              couple_comp_names[0],
+              ref_component_names[ref_couple_idx][0]) &&
+           !strcmp(
+              couple_comp_names[1],
+              ref_component_names[ref_couple_idx][1])) ||
+          (!strcmp(
+              couple_comp_names[0],
+              ref_component_names[ref_couple_idx][1]) &&
+           !strcmp(
+              couple_comp_names[1],
+              ref_component_names[ref_couple_idx][0])))
         couple_idx = i;
     }
 
@@ -258,7 +288,8 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     size_t num_field_couples =
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
 
-    if (num_field_couples != 5)
+    if (ref_num_field_couples[ref_couple_idx] !=
+        yac_couple_config_get_num_couple_fields(couple_config, couple_idx))
       PUT_ERR("ERROR in yac_couple_config_get_num_couple_fields\n");
 
     for (size_t ref_field_couple_idx = 0;
