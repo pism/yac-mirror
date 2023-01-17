@@ -1028,13 +1028,18 @@ void yac_couple_config_get_field_grid_names(
         fields[tgt_field_idx].grid_idx].name;
 }
 
-
 size_t yac_couple_config_get_collection_size(
   struct yac_couple_config * couple_config,
-  size_t component_idx, size_t field_idx) {
+  char const * component_name, char const * grid_name,
+  char const * field_name) {
 
-  check_field_idx(couple_config, component_idx, field_idx,
-    "yac_couple_config_get_collection_size", __LINE__);
+  size_t component_idx =
+    yac_couple_config_get_component_idx(couple_config, component_name);
+  size_t grid_idx =
+    yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx =
+    yac_couple_config_get_field_idx(
+      couple_config, component_idx, grid_idx, field_name);
 
   YAC_ASSERT_F(
     couple_config->components[component_idx].

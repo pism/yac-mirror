@@ -2248,13 +2248,10 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
   const char* comp_name, const char* grid_name, const char* field_name ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  struct yac_couple_config * couple_config =
-    yac_instance_get_couple_config(instance);
-  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
-  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
-    comp_idx, grid_idx, field_name);
-  return yac_couple_config_get_collection_size(couple_config, comp_idx, field_idx);
+  return
+    yac_couple_config_get_collection_size(
+      yac_instance_get_couple_config(instance),
+      comp_name, grid_name, field_name);
 }
 
 int yac_cget_field_collection_size ( const char* comp_name,

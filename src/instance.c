@@ -488,13 +488,10 @@ static void get_field_configuration(
           tgt_config.comp_name, tgt_field_name, tgt_config.grid_name,
           num_fields, coupling_fields);
 
-      size_t src_component_idx = yac_couple_config_get_component_idx(couple_config, src_config.comp_name);
-      size_t src_grid_idx = yac_couple_config_get_grid_idx(couple_config, src_config.grid_name);
-      size_t src_field_idx = yac_couple_config_get_field_idx(
-        couple_config, src_component_idx, src_grid_idx, src_field_name);
       size_t collection_size =
         yac_couple_config_get_collection_size(
-          couple_config, src_component_idx, src_field_idx);
+          couple_config, src_config.comp_name, src_config.grid_name,
+          src_field_name);
 
       field_configs[i].comp_grid_pair.config[src_comp_idx] = src_config;
       field_configs[i].comp_grid_pair.config[src_comp_idx^1] = tgt_config;

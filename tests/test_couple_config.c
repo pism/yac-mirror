@@ -339,15 +339,9 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           continue;
       }
 
-      size_t comp_idx =
-        yac_couple_config_get_component_idx(couple_config, src_component_name);
-      size_t grid_idx =
-        yac_couple_config_get_grid_idx(couple_config, src_grid_name);
-      size_t field_idx =
-        yac_couple_config_get_field_idx(
-          couple_config, comp_idx, grid_idx, src_field_name);
       if (yac_couple_config_get_collection_size(
-            couple_config, comp_idx,field_idx) !=
+            couple_config, src_component_name,
+            src_grid_name, src_field_name) !=
           ref_field_collection_size[ref_couple_idx][ref_field_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_collection_size\n");
 
