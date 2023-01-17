@@ -942,7 +942,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         instance_test_1_7.xml
         instance_test_1_8.xml
         instance_test_1_9.xml
-        instance_test_4.xml
         mesh_compA_convex.txt
         mesh_compA_exact.txt
         perf_toy.xml
