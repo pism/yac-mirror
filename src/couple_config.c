@@ -534,16 +534,16 @@ void yac_couple_config_add_grid(
   yac_couple_config_add_grid_(couple_config, name);
 }
 
-void yac_couple_config_add_component(
+static size_t yac_couple_config_add_component_(
   struct yac_couple_config * couple_config, char const * name) {
 
   YAC_ASSERT(
     name != NULL,
-    "ERROR(yac_couple_config_add_component): "
+    "ERROR(yac_couple_config_add_component_): "
     "invalid name (NULL is not allowed)")
 
   for (size_t i = 0; i < couple_config->num_components; ++i)
-    if (!strcmp(couple_config->components[i].name, name)) return;
+    if (!strcmp(couple_config->components[i].name, name)) return i;
 
   size_t component_idx = couple_config->num_components;
   couple_config->num_components++;
@@ -555,6 +555,13 @@ void yac_couple_config_add_component(
   couple_config->components[component_idx].num_fields = 0;
   couple_config->components[component_idx].name = strdup(name);
   couple_config->components[component_idx].metadata = NULL;
+  return component_idx;
+}
+
+void yac_couple_config_add_component(
+  struct yac_couple_config * couple_config, char const * name) {
+
+  yac_couple_config_add_component_(couple_config, name);
 }
 
 void yac_couple_config_component_set_metadata(
