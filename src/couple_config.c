@@ -2077,20 +2077,16 @@ void yac_couple_config_def_couple(
     (time_reduction == TIME_MAXIMUM),
     "ERROR(yac_couple_config_def_couple): invalid parameter: time_reduction");
 
-  // search component idx
-  size_t src_comp_idx = 0, tgt_comp_idx = 0;
-  for(; src_comp_idx < couple_config->num_components; ++src_comp_idx)
-    if(strcmp(src_comp_name, couple_config->components[src_comp_idx].name) == 0)
-      break;
-  YAC_ASSERT_F(src_comp_idx < couple_config->num_components,
-    "ERROR(yac_couple_config_def_couple): "
-    "Source component \"%s\" not found", src_comp_name);
-  for(; tgt_comp_idx < couple_config->num_components; ++tgt_comp_idx)
-    if(strcmp(tgt_comp_name, couple_config->components[tgt_comp_idx].name) == 0)
-      break;
-  YAC_ASSERT_F(tgt_comp_idx < couple_config->num_components,
-    "ERROR(yac_couple_config_def_couple): "
-    "Target component \"%s\" not found", tgt_comp_name);
+  // get component indices
+  size_t src_comp_idx =
+    yac_couple_config_add_component_(couple_config, src_comp_name);
+  size_t tgt_comp_idx =
+    yac_couple_config_add_component_(couple_config, tgt_comp_name);
+  size_t src_grid_idx =
+    yac_couple_config_add_grid_(couple_config, src_grid_name);
+  size_t tgt_grid_idx =
+    yac_couple_config_add_grid_(couple_config, tgt_grid_name);
+
   // check if couple exists
   size_t component_indices[2];
   if(src_comp_idx < tgt_comp_idx){
@@ -2100,13 +2096,13 @@ void yac_couple_config_def_couple(
     component_indices[0] = tgt_comp_idx;
     component_indices[1] = src_comp_idx;
   }
-
   struct yac_couple_config_couple * couple = NULL;
   for(size_t i = 0; (i < couple_config->num_couples) && !couple; ++i)
     if(couple_config->couples[i].component_indices[0] == component_indices[0] &&
        couple_config->couples[i].component_indices[1] == component_indices[1])
       couple = &couple_config->couples[i];
-  // check if couple exists, create if not
+
+  // create if couple does not exists
   if(!couple){
     couple_config->couples =
       xrealloc(
@@ -2120,38 +2116,15 @@ void yac_couple_config_def_couple(
     couple->field_couples = NULL;
   }
 
-  // find field idxes
-  size_t src_field_idx = 0;
-  struct yac_couple_config_component * src_component = couple_config->components + src_comp_idx;
-  for(;src_field_idx < src_component->num_fields;
-      ++src_field_idx)
-    if(strcmp(src_grid_name,
-        couple_config->grids[src_component->fields[src_field_idx].grid_idx].name) == 0 &&
-       strcmp(src_field_name,
-        src_component->fields[src_field_idx].name) == 0)
-      break;
-  YAC_ASSERT_F(
-    src_field_idx < src_component->num_fields,
-    "ERROR(yac_couple_config_def_couple): "
-    "source field not found "
-    "(component \"%s\" grid \"%s\" field \"%s\")",
-    src_component->name, src_grid_name, src_field_name);
-
-  size_t tgt_field_idx = 0;
-  struct yac_couple_config_component * tgt_component = couple_config->components + tgt_comp_idx;
-  for(;tgt_field_idx < tgt_component->num_fields;
-      ++tgt_field_idx)
-    if(strcmp(tgt_grid_name,
-        couple_config->grids[tgt_component->fields[tgt_field_idx].grid_idx].name) == 0 &&
-       strcmp(tgt_field_name,
-        tgt_component->fields[tgt_field_idx].name) == 0)
-      break;
-  YAC_ASSERT_F(
-    tgt_field_idx < tgt_component->num_fields,
-    "ERROR(yac_couple_config_def_couple): "
-    "target field not found "
-    "(component \"%s\" grid \"%s\" field \"%s\")",
-     tgt_component->name, tgt_grid_name, tgt_field_name);
+  // get field indices
+  size_t src_field_idx =
+    yac_couple_config_component_add_field_(
+      couple_config, src_comp_idx, src_grid_idx,
+      src_field_name, NULL, SIZE_MAX);
+  size_t tgt_field_idx =
+    yac_couple_config_component_add_field_(
+      couple_config, tgt_comp_idx, tgt_grid_idx,
+      tgt_field_name, NULL, SIZE_MAX);
 
   // check if field_couple exists
   for(size_t i = 0; i < couple->num_field_couples; ++i)
