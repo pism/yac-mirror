@@ -58,8 +58,9 @@
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 #include "weight_file_common.h"
-#include "config_xml.h"
+#include "config_yaml.h"
 #include "interp_method_callback.h"
+#include "event.h"
 
 static void compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
@@ -80,15 +81,21 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  { // tests with instance_test_1_1.xml
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  int collection_size = 1;
+  char const * timestep_iso8601 =
+    yac_time_to_ISO("1", YAC_TIME_UNIT_SECOND);
+
+  { // tests with instance_test_1_1.yaml
 
     { // no process defines a components
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
 
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_1.xml", "coupling.xsd"));
+      struct yac_couple_config * couple_config =
+        yac_couple_config_new();
+      yac_yaml_read_coupling(couple_config, "instance_test_1_1.yaml");
+      yac_instance_set_couple_config(instance, couple_config);
 
       yac_instance_def_components(instance, NULL, 0);
 
@@ -100,10 +107,7 @@ int main (void) {
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_1.xml", "coupling.xsd"));
+      yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -135,8 +139,17 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
+      char const * field_name = "field_1";
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name, 0, grid, interp_fields, 1, collection_size,
+        timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_1.yaml");
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank >> 1], grid_name[rank>>1],
+        field_name, timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -146,15 +159,12 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_2.xml
+  { // tests with instance_test_1_2.yaml
 
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_2.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -188,9 +198,21 @@ int main (void) {
 
       char * field_name[3] = {"field_1", "field_2", "field_3"};
       yac_instance_add_field(
-        instance, field_name[rank], 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name[rank], 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_2.yaml");
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        field_name[rank], timestep_iso8601, collection_size);
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        field_name[(rank + 2) % 3], timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -200,15 +222,12 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_3.xml
+  { // tests with instance_test_1_3.yaml
 
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_3.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -243,13 +262,33 @@ int main (void) {
       char * field_name[6] = {"field_1", "field_2", "field_3",
                               "field_4", "field_5", "field_6"};
       yac_instance_add_field(
-        instance, field_name[rank], 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name[rank], 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[rank + 3], 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name[rank + 3], 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1, 1, "1");
+        instance, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_3.yaml");
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        field_name[rank], timestep_iso8601, collection_size);
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        field_name[(rank + 2) % 3], timestep_iso8601, collection_size);
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        field_name[rank + 3], timestep_iso8601, collection_size);
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        field_name[((rank + 2) % 3) + 3], timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -259,16 +298,13 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_4.xml
+  { // tests with instance_test_1_4.yaml
 
     { // each process has its own component
       // process one has one field that is to be sent to both other
       // processes in the same put
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_4.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -301,7 +337,15 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_4.yaml");
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        "field_1", timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -311,16 +355,13 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_5.xml
+  { // tests with instance_test_1_5.yaml
 
     { // each process has its own component
       // process one has one field that is to be sent to both other
       // processes in the same put
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_5.xml", "coupling.xsd"));
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -345,7 +386,15 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_5.yaml");
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank], grid_name[rank],
+        "field_1", timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -355,14 +404,11 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_6.xml
+  { // tests with instance_test_1_6.yaml
 
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_6.xml", "coupling.xsd"));
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -400,7 +446,15 @@ int main (void) {
       if (rank == 0) unlink(weight_file_name);
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1, 1, "1");
+        instance, "field_1", 0, grid, interp_fields, 1,
+        collection_size, timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_6.yaml");
+      yac_couple_config_component_add_field(
+        couple_config, component_names[rank >> 1], grid_name[rank>>1],
+        "field_1", timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -421,14 +475,11 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_7.xml
+  { // tests with instance_test_1_7.yaml
 
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_7.xml", "coupling.xsd"));
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -465,14 +516,22 @@ int main (void) {
       char * weight_file_name[3] =
         {NULL, "weight_file_1.nc", "weight_file_2.nc"};
 
-      // delete weight file if it extists
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_7.yaml");
+
+      // delete weight file if it exists
       for (unsigned i = 0; i < 3; ++i) {
 
         if ((rank == 0) && (weight_file_name[i] != NULL))
           unlink(weight_file_name[i]);
 
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, interp_fields, 1, 1, "1");
+          instance, field_name[i], 0, grid, interp_fields, 1,
+          collection_size, timestep_iso8601);
+        yac_couple_config_component_add_field(
+          couple_config, component_names[rank >> 1], grid_name[rank>>1],
+          field_name[i], timestep_iso8601, collection_size);
       }
 
       yac_instance_setup(instance);
@@ -497,14 +556,11 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_8.xml
+  { // tests with instance_test_1_8.yaml
 
-    { // all processes define comp_1, but the xml lists comp_1 and comp_2
+    { // all processes define comp_1, but the yaml lists comp_1 and comp_2
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_8.xml", "coupling.xsd"));
 
       char const * component_names[1] = {"comp_1"};
       yac_instance_def_components(instance, component_names, 1);
@@ -537,10 +593,18 @@ int main (void) {
 
       char * field_name[3] = {"field_1", "field_2", "field_3"};
 
-      // delete weight file if it extists
       for (unsigned i = 0; i < 3; ++i)
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, interp_fields, 1, 1, "1");
+          instance, field_name[i], 0, grid, interp_fields, 1,
+          collection_size, timestep_iso8601);
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_8.yaml");
+      for (unsigned i = 0; i < 3; ++i)
+        yac_couple_config_component_add_field(
+          couple_config, component_names[0], grid_name[0],
+          field_name[i], timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -550,14 +614,11 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_9.xml
+  { // tests with instance_test_1_9.yaml
 
     { // tests various interpolation methods
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD, NULL);
-      yac_instance_set_couple_config(instance,
-        yac_couple_config_xml_new(
-          "instance_test_1_9.xml", "coupling.xsd"));
 
       int comp_idx = rank >> 1;
       char const * component_names[2] = {"comp_1", "comp_2"};
@@ -655,21 +716,33 @@ int main (void) {
 
       for (size_t i = 0; i < 9; ++i)
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, &(interp_fields[0]), 1, 1, "1");
+          instance, field_name[i], 0, grid, &(interp_fields[0]), 1,
+          collection_size, timestep_iso8601);
       for (size_t i = 9; i < 15; ++i)
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, &(interp_fields[1]), 1, 1, "1");
+          instance, field_name[i], 0, grid, &(interp_fields[1]), 1,
+          collection_size, timestep_iso8601);
 
       // two source fields and one target field
       if (comp_idx == 0) {
         for (size_t i = 15; i < field_count; ++i)
           yac_instance_add_field(
-            instance, field_name[i], 0, grid, &(interp_fields[0]), 2, 1, "1");
+            instance, field_name[i], 0, grid, &(interp_fields[0]), 2,
+          collection_size, timestep_iso8601);
       } else {
         for (size_t i = 15; i < field_count; ++i)
           yac_instance_add_field(
-            instance, field_name[i], 0, grid, &(interp_fields[0]), 1, 1, "1");
+            instance, field_name[i], 0, grid, &(interp_fields[0]), 1,
+          collection_size, timestep_iso8601);
       }
+
+      struct yac_couple_config * couple_config =
+        yac_instance_get_couple_config(instance);
+      yac_yaml_read_coupling(couple_config, "instance_test_1_9.yaml");
+      for (size_t i = 0; i < field_count; ++i)
+        yac_couple_config_component_add_field(
+          couple_config, component_names[comp_idx], grid_name[comp_idx],
+          field_name[i], timestep_iso8601, collection_size);
 
       yac_instance_setup(instance);
 
@@ -680,7 +753,7 @@ int main (void) {
     }
   }
 
-  { // tests with instance_test_1_10.xml
+  { // tests with instance_test_1_10.yaml
 
     { // first two process define component comp_1 and last defines comp_2
       // configuration file contains a coupling, however only source field
@@ -712,9 +785,6 @@ int main (void) {
 
         struct yac_instance * instance =
           yac_instance_new(MPI_COMM_WORLD, NULL);
-        yac_instance_set_couple_config(instance,
-          yac_couple_config_xml_new(
-            "instance_test_1_10.xml", "coupling.xsd"));
 
         char const * component_names[2] = {"comp_1", "comp_2"};
         yac_instance_def_components(
@@ -728,8 +798,17 @@ int main (void) {
           interp_fields[0].masks_idx = SIZE_MAX;
 
           yac_instance_add_field(
-            instance, "field", 0, grid, interp_fields, 1, 1, "1");
+            instance, "field", 0, grid, interp_fields, 1,
+            collection_size, timestep_iso8601);
         }
+
+        struct yac_couple_config * couple_config =
+          yac_instance_get_couple_config(instance);
+        yac_yaml_read_coupling(couple_config, "instance_test_1_10.yaml");
+        if ((rank >> 1) == i)
+          yac_couple_config_component_add_field(
+            couple_config, component_names[rank >> 1], grid_name[rank>>1],
+            "field", timestep_iso8601, collection_size);
 
         yac_instance_setup(instance);
 

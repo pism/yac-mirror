@@ -55,7 +55,6 @@
 #include "yac_mpi.h"
 #include "yaxt.h"
 #include "yac_mpi.h"
-#include "config_xml.h"
 
 static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 

@@ -932,16 +932,16 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_woa_step3.xml
         cube_10x10.csv
         dummy_coupling.xml
-        instance_test_1_1.xml
-        instance_test_1_10.xml
-        instance_test_1_2.xml
-        instance_test_1_3.xml
-        instance_test_1_4.xml
-        instance_test_1_5.xml
-        instance_test_1_6.xml
-        instance_test_1_7.xml
-        instance_test_1_8.xml
-        instance_test_1_9.xml
+        instance_test_1_1.yaml
+        instance_test_1_10.yaml
+        instance_test_1_2.yaml
+        instance_test_1_3.yaml
+        instance_test_1_4.yaml
+        instance_test_1_5.yaml
+        instance_test_1_6.yaml
+        instance_test_1_7.yaml
+        instance_test_1_8.yaml
+        instance_test_1_9.yaml
         mesh_compA_convex.txt
         mesh_compA_exact.txt
         perf_toy.xml
