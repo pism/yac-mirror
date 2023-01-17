@@ -96,7 +96,8 @@ PROGRAM main
 
   CALL start_test('dummy_coupling5')
   CALL yac_finit_instance(instance_id)
-  CALL yac_fread_config_xml(instance_id, 'coupling_test5.xml', 'coupling.xsd')
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+  CALL yac_fread_config_yaml(instance_id, "coupling_test5.yaml")
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
