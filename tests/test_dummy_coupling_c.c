@@ -249,9 +249,6 @@ static void dummy_atmosphere () {
                           "600", YAC_TIME_UNIT_SECOND,
                           &field_id[i] );
 
-  // end definition phase
-  yac_cenddef();
-
   // read couplings from YAML configuration file
   yac_cread_config_yaml(yaml_filename);
 
@@ -521,9 +518,6 @@ static void dummy_ocean () {
                           1, field[i].collection_size,
                           "3600", YAC_TIME_UNIT_SECOND,
                           &field_id[i] );
-
-  // end definition phase
-  yac_cenddef();
 
   // read couplings from YAML configuration file
   yac_cread_config_yaml(yaml_filename);

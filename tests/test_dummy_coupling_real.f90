@@ -324,9 +324,6 @@ SUBROUTINE dummy_atmosphere ( )
           & field_id(i) )
   ENDDO
 
-  ! end definition phase
-  CALL yac_fenddef()
-
   ! read couplings from YAML configuration file
   CALL yac_fread_config_yaml(yaml_filename)
 
@@ -512,9 +509,9 @@ SUBROUTINE dummy_ocean ( )
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
        &                       yac_fset_core_mask, yac_fset_mask,           &
-       &                       yac_fdef_mask, yac_fsearch, yac_fenddef,     &
+       &                       yac_fdef_mask, yac_fsearch,                  &
        &                       yac_fdef_field, yac_fdef_field_mask,         &
-       &                       yac_fput, yac_fget, yac_fget_nbr_field_ids,     &
+       &                       yac_fput, yac_fget, yac_fget_nbr_field_ids,  &
        &                       yac_fget_field_ids, YAC_LOCATION_CELL,       &
        &                       YAC_TIME_UNIT_SECOND, YAC_PROLEPTIC_GREGORIAN
 
@@ -676,9 +673,6 @@ SUBROUTINE dummy_ocean ( )
           & YAC_TIME_UNIT_SECOND,   &
           & field_id(i) )
   ENDDO
-
-  ! end definition phase
-  CALL yac_fenddef()
 
   ! read couplings from YAML configuration file
   CALL yac_fread_config_yaml(yaml_filename)

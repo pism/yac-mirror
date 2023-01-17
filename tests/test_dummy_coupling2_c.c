@@ -123,9 +123,6 @@ int main (void) {
       &(in_field_configs[global_rank == 2]),
       &(out_field_configs[global_rank == 2]));
 
-  // end definition phase
-  yac_cenddef();
-
   // read configuration file
   yac_cread_config_yaml("coupling_test2.yaml");
 
