@@ -130,7 +130,7 @@ const char * yac_couple_config_grid_get_metadata(
   char const * grid_name);
 
 // fields
-size_t yac_couple_config_component_add_field(
+void yac_couple_config_component_add_field(
   struct yac_couple_config * couple_config,
     const char * component_name, const char * grid_name,
     const char * name, const char * timestep,

@@ -621,22 +621,39 @@ const char* yac_couple_config_field_get_metadata(
   return couple_config->components[comp_idx].fields[field_idx].metadata;
 }
 
-size_t yac_couple_config_component_add_field(
-  struct yac_couple_config * couple_config, const char* component_name,
-    const char* grid_name, const char* name, char const * timestep,
-    size_t collection_size) {
+static void check_component_idx(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  char const * routine_name, int line) {
 
-  struct yac_couple_config_component * component = NULL;
-  for(size_t i = 0; (i < couple_config->num_components) && !component; ++i)
-    if(!strcmp(component_name, couple_config->components[i].name))
-      component = couple_config->components + i;
   YAC_ASSERT_F(
-    component,
-    "ERROR(yac_couple_config_component_add_field): "
-    "Component \"%s\" not found in coupling configuration", component_name);
+    (component_idx >= 0) && (component_idx < couple_config->num_components),
+    "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
+}
 
-  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+static void check_grid_idx(
+  struct yac_couple_config * couple_config, size_t grid_idx,
+  char const * routine_name, int line) {
 
+  YAC_ASSERT_F(
+    (grid_idx >= 0) && (grid_idx < couple_config->num_grids),
+    "ERROR(%s:%d:%s): invalid grid_idx", __FILE__, line, routine_name)
+}
+
+static size_t yac_couple_config_component_add_field_(
+  struct yac_couple_config * couple_config,
+  size_t comp_idx, size_t grid_idx, char const * name,
+  char const * timestep, size_t collection_size) {
+
+  check_component_idx(
+    couple_config, comp_idx,
+    "yac_couple_config_component_add_field_", __LINE__);
+  check_grid_idx(
+    couple_config, grid_idx,
+    "yac_couple_config_component_add_field_", __LINE__);
+
+  // check whether the field already exists
+  struct yac_couple_config_component * component =
+    couple_config->components + comp_idx;
   for (size_t i = 0; i < component->num_fields; i++) {
     if((strcmp(component->fields[i].name, name) == 0) &&
        (component->fields[i].grid_idx == grid_idx)) {
@@ -652,6 +669,7 @@ size_t yac_couple_config_component_add_field(
         "ERROR(yac_couple_config_component_add_field): "
         "inconsistent timestep definition");
       YAC_ASSERT(
+        collection_size == SIZE_MAX ||
         collection_size == component->fields[i].collection_size,
         "ERROR(yac_couple_config_component_add_field): "
         "inconsistent collection_size definition");
@@ -675,8 +693,19 @@ size_t yac_couple_config_component_add_field(
   field->timestep = timestep?strdup(timestep):NULL;
   field->metadata = NULL;
   field->collection_size = collection_size;
-
   return field_idx;
+}
+
+void yac_couple_config_component_add_field(
+  struct yac_couple_config * couple_config, const char* component_name,
+    const char* grid_name, const char* name, char const * timestep,
+    size_t collection_size) {
+
+  yac_couple_config_component_add_field_(
+    couple_config,
+    yac_couple_config_get_component_idx(couple_config, component_name),
+    yac_couple_config_get_grid_idx(couple_config, grid_name),
+    name, timestep, collection_size);
 }
 
 size_t yac_couple_config_get_num_couples(
@@ -749,15 +778,6 @@ size_t yac_couple_config_get_num_grids(
   return couple_config->num_grids;
 }
 
-static void check_component_idx(
-  struct yac_couple_config * couple_config, size_t component_idx,
-  char const * routine_name, int line) {
-
-  YAC_ASSERT_F(
-    (component_idx >= 0) && (component_idx < couple_config->num_components),
-    "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
-}
-
 size_t yac_couple_config_get_num_fields(
   struct yac_couple_config * couple_config, size_t component_idx) {
   check_component_idx(couple_config, component_idx,
@@ -774,10 +794,11 @@ size_t yac_couple_config_get_component_idx(
     if (!strcmp(couple_config->components[i].name, component_name))
       component_idx = i;
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     component_idx != SIZE_MAX,
     "ERROR(yac_couple_config_get_component_idx): "
-    "component name not in list of components")
+    "Component \"%s\" not found in coupling configuration",
+    component_name);
 
   return component_idx;
 }
