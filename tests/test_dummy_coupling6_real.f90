@@ -144,7 +144,8 @@ CONTAINS
 
     ! initialise YAC default instance
     CALL yac_finit()
-    CALL yac_fread_config_xml('coupling_test6.xml', 'coupling.xsd')
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+    CALL yac_fread_config_yaml('coupling_test6.yaml')
 
     ! define local component
     CALL yac_fdef_comp('comp_A', comp_id)
@@ -251,7 +252,8 @@ CONTAINS
 
     ! initialise YAC default instance
     CALL yac_finit(default_instance_id)
-    CALL yac_fread_config_xml(default_instance_id, 'coupling_test6.xml', 'coupling.xsd')
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+    CALL yac_fread_config_yaml(default_instance_id, 'coupling_test6.yaml')
 
     ! define local component
     CALL yac_fdef_comp(default_instance_id, 'comp_B', comp_id)
@@ -313,7 +315,8 @@ CONTAINS
 
       ! initialise internal YAC instance
       CALL yac_finit_comm(internal_comm, internal_instance_id)
-      CALL yac_fread_config_xml(internal_instance_id, 'coupling_test6_local.xml', 'coupling.xsd')
+      CALL yac_fread_config_yaml( &
+        internal_instance_id, 'coupling_test6_local.yaml')
 
       ! define internal component
       CALL yac_fdef_comp(internal_instance_id, 'comp_B', internal_comp_id)

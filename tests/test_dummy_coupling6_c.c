@@ -89,7 +89,8 @@ static void run_comp_a() {
 
   // initialise YAC default instance
   yac_cinit();
-  yac_cread_config_xml("coupling_test6.xml", "coupling.xsd");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml("coupling_test6.yaml");
 
   // define local component
   int comp_id;
@@ -183,7 +184,9 @@ static void run_comp_b() {
   // initialise YAC default instance
   int default_instance_id;
   yac_cinit_instance(&default_instance_id);
-  yac_cread_config_xml_instance(default_instance_id, "coupling_test6.xml", "coupling.xsd");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml_instance(
+    default_instance_id, "coupling_test6.yaml");
 
   // define local component
   int comp_id;
@@ -273,8 +276,8 @@ static void run_comp_b() {
     // initialise internal YAC instance
     int internal_instance_id;
     yac_cinit_comm_instance(internal_comm, &internal_instance_id);
-    yac_cread_config_xml_instance(internal_instance_id,
-      "coupling_test6_local.xml", "coupling.xsd");
+    yac_cread_config_yaml_instance(internal_instance_id,
+      "coupling_test6_local.yaml");
 
     // define internal component
     int internal_comp_id;
