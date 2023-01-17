@@ -506,17 +506,16 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   free(couple_config);
 }
 
-void yac_couple_config_add_grid(
+static size_t yac_couple_config_add_grid_(
   struct yac_couple_config * couple_config, char const * name) {
 
   YAC_ASSERT(
     name != NULL,
-    "ERROR(yac_couple_config_add_grid): invalid name (NULL is not allowed)")
+    "ERROR(yac_couple_config_add_grid_): "
+    "invalid name (NULL is not allowed)")
 
   for (size_t i = 0; i < couple_config->num_grids; ++i)
-    YAC_ASSERT(
-      strcmp(couple_config->grids[i].name, name),
-      "ERROR(yac_couple_config_add_grid): duplicated grid name")
+    if (!strcmp(couple_config->grids[i].name, name)) return i;
 
   size_t grid_idx = couple_config->num_grids;
   couple_config->num_grids++;
@@ -526,6 +525,13 @@ void yac_couple_config_add_grid(
       couple_config->num_grids * sizeof(*(couple_config->grids)));
   couple_config->grids[grid_idx].name = string_dup(name);
   couple_config->grids[grid_idx].metadata = NULL;
+  return grid_idx;
+}
+
+void yac_couple_config_add_grid(
+  struct yac_couple_config * couple_config, char const * name) {
+
+  yac_couple_config_add_grid_(couple_config, name);
 }
 
 void yac_couple_config_add_component(
