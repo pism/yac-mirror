@@ -57,7 +57,8 @@
 int main (void) {
 
   yac_cinit();
-  yac_cread_config_xml("coupling_test4.xml", "coupling.xsd");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml("coupling_test4.yaml");
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
