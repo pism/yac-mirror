@@ -138,9 +138,11 @@ PROGRAM main
                                 yac_fget_end_datetime,      &
                                 YAC_LOCATION_CELL,          &
                                 YAC_LOCATION_CORNER,        &
-                                yac_fread_config_xml,       &
                                 yac_fget_timestep_from_field_id,    &
                                 yac_fget_collection_size_from_field_id,   &
+                                yac_fread_config_yaml,      &
+                                yac_fdef_calendar,          &
+                                YAC_PROLEPTIC_GREGORIAN,    &
                                 YAC_MAX_CHARLEN
 
   USE yaxt
@@ -266,7 +268,8 @@ PROGRAM main
 
   ! initialise default YAC instance
   CALL yac_finit ()
-  CALL yac_fread_config_xml("coupling_test3_default.xml", "coupling.xsd")
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+  CALL yac_fread_config_yaml("coupling_test3_default.yaml")
 
   ! register local components in default YAC instance
   default_num_comps = num_local_comps
@@ -744,8 +747,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fsearch_instance,       &
                                  yac_fget_timestep_from_field_id,    &
                                  yac_fget_collection_size_from_field_id,   &
-                                 yac_fread_config_xml,       &
                                  yac_fenddef,                &
+                                 yac_fread_config_yaml,      &
                                  YAC_MAX_CHARLEN,            &
                                  YAC_TIME_UNIT_SECOND
 
@@ -762,7 +765,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   ! initialise intra component YAC instance
   INTEGER yac_id
-  CHARACTER (LEN=128)             :: xml_file_name
+  CHARACTER (LEN=128)             :: yaml_file_name
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_names(2)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: timestep_string
   INTEGER                         :: collection_size
@@ -772,9 +775,9 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   INTEGER                         :: point_ids(1)
   INTEGER                         :: ierror
 
-  WRITE ( xml_file_name , '(A15,A6,A10)' ) 'coupling_test3_', TRIM(comp_name), '_intra.xml'
+  WRITE ( yaml_file_name , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra.yaml'
   CALL yac_finit_comm_instance ( comp_comm, yac_id)
-  CALL yac_fread_config_xml(yac_id, TRIM(xml_file_name), "coupling.xsd")
+  CALL yac_fread_config_yaml(yac_id, TRIM(yaml_file_name))
 
   ! register component(s) (all processes are part of the base component
   !                        process 0 has an additional component)
@@ -846,7 +849,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                  yac_fdef_comps_instance,     &
                                  yac_fsearch_instance,        &
                                  yac_fget_role_from_field_id, &
-                                 yac_fread_config_xml,        &
+                                 yac_fread_config_yaml,       &
                                  YAC_MAX_CHARLEN,             &
                                  YAC_TIME_UNIT_SECOND
 
@@ -867,7 +870,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   INTEGER                         :: comp_ids(2)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_names(2)
   CHARACTER (LEN=16)              :: field_name
-  CHARACTER (LEN=256)             :: xml_file_name
+  CHARACTER (LEN=256)             :: yaml_file_name
   INTEGER                         :: comp_pair_comm
   INTEGER                         :: field_ids(2,2)
   INTEGER                         :: comp_idx
@@ -886,12 +889,12 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                comp_pair_names(1), &
                                comp_pair_names(2) )
 
-  WRITE (xml_file_name, '(A15,A,A1,A,A4)' ) 'coupling_test3_', &
-       TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.xml'
+  WRITE (yaml_file_name, '(A15,A,A1,A,A5)' ) 'coupling_test3_', &
+       TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.yaml'
 
   ! initialise component pair YAC instance
   CALL yac_finit_comm_instance( comp_pair_comm, yac_id )
-  CALL yac_fread_config_xml(yac_id, TRIM(xml_file_name), "coupling.xsd")
+  CALL yac_fread_config_yaml(yac_id, TRIM(yaml_file_name))
 
   ! register component(s) the local process can have one or two components
   ! associated to the YAC instance

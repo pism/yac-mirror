@@ -212,7 +212,8 @@ int main (void) {
 
   // initialise default YAC instance
   yac_cinit ();
-  yac_cread_config_xml("coupling_test3_default.xml", "coupling.xsd");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml("coupling_test3_default.yaml");
 
   // register local components in default YAC instance
   int default_comp_ids[2];
@@ -570,7 +571,7 @@ int main (void) {
 
 #else
 
-  PUT_ERR("YAC configured without XML or NetCDF\n");
+  PUT_ERR("YAC configured without YAML or NetCDF\n");
 
 #endif
 
@@ -583,10 +584,10 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
 
   // initialise intra component YAC instance
   int yac_id;
-  char xml_file_name[128];
-  sprintf(xml_file_name, "coupling_test3_%s_intra.xml", comp_name);
+  char yaml_file_name[128];
+  sprintf(yaml_file_name, "coupling_test3_%s_intra.yaml", comp_name);
   yac_cinit_comm_instance(comp_comm, &yac_id);
-  yac_cread_config_xml_instance(yac_id, xml_file_name, "coupling.xsd");
+  yac_cread_config_yaml_instance(yac_id, yaml_file_name);
 
   // register component(s) (all processes are part of the base component
   //                        process 0 has an additional component)
@@ -651,14 +652,14 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
   yac_cget_pair_rootcomm(
     &comp_pair_comm, comp_pair_names[0], comp_pair_names[1]);
 
-  char xml_file_name[256];
-  sprintf(xml_file_name, "coupling_test3_%s_%s.xml",
+  char yaml_file_name[256];
+  sprintf(yaml_file_name, "coupling_test3_%s_%s.yaml",
          comp_pair_names[0], comp_pair_names[1]);
 
   // initialise component pair YAC instance
   int yac_id;
   yac_cinit_comm_instance(comp_pair_comm, &yac_id);
-  yac_cread_config_xml_instance(yac_id, xml_file_name, "coupling.xsd");
+  yac_cread_config_yaml_instance(yac_id, yaml_file_name);
 
   // register component(s) the local process can have one or two components
   // associated to the YAC instance

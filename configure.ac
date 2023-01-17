@@ -913,13 +913,13 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_grid.xml
         coupling_test.yaml
         coupling_test2.yaml
-        coupling_test3_comp_a_comp_b.xml
-        coupling_test3_comp_a_comp_c.xml
-        coupling_test3_comp_a_intra.xml
-        coupling_test3_comp_b_comp_c.xml
-        coupling_test3_comp_b_intra.xml
-        coupling_test3_comp_c_intra.xml
-        coupling_test3_default.xml
+        coupling_test3_comp_a_comp_b.yaml
+        coupling_test3_comp_a_comp_c.yaml
+        coupling_test3_comp_a_intra.yaml
+        coupling_test3_comp_b_comp_c.yaml
+        coupling_test3_comp_b_intra.yaml
+        coupling_test3_comp_c_intra.yaml
+        coupling_test3_default.yaml
         coupling_test4.xml
         coupling_test5.xml
         coupling_test6.xml
