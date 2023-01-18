@@ -2282,8 +2282,8 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
       void* recved_element = arr_new + i*element_size;
 
       // search for matching element in input list
-      int cmp;
-      void * input_element;
+      int cmp = 0;
+      void * input_element = NULL;
       while ((input_idx < input_len) &&
              (((cmp =
                   vtable->compare(
