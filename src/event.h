@@ -152,10 +152,11 @@ char * yac_get_event_model_timestep (
  * @param[in] event         event
  * @param[in] datetime_str string memory
  * @return pointer to datetime_str on success, NULL otherwise
- * @remark the buffer associated to datetime_str has to have at least a size of MAX_DATETIME_STR_LEN
+ * @remark the buffer associated to datetime_str has to have at least a
+ *         size of MAX_DATETIME_STR_LEN
  */
 char * yac_get_event_current_datetime(
-  struct event * event, char * datetime_str );
+  struct event * event, char * datetime_str);
 
 /**
  * Converts time string to ISO 8601 time string
