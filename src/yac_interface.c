@@ -2076,11 +2076,14 @@ int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   int nbr_fields = 0;
-  size_t nbr_comp_trans =
+  size_t nbr_comp_fields =
     yac_couple_config_get_num_fields(couple_config, comp_idx);
-  for(size_t i=0; i<nbr_comp_trans; ++i)
-    if(strcmp(grid_name,
-        yac_couple_config_get_field_grid_name(couple_config, comp_idx, i)) == 0)
+  for(size_t field_idx=0; field_idx<nbr_comp_fields; ++field_idx)
+    if(yac_couple_config_field_is_valid(couple_config, comp_idx, field_idx) &&
+       !strcmp(
+          grid_name,
+          yac_couple_config_get_field_grid_name(
+            couple_config, comp_idx, field_idx)))
       nbr_fields++;
   return nbr_fields;
 }
@@ -2157,18 +2160,21 @@ void yac_cget_field_names_instance ( int yac_instance_id,
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
 
-  size_t nbr_comp_trans =
+  size_t nbr_comp_fields =
     yac_couple_config_get_num_fields(couple_config, comp_idx);
 
-  size_t field_idx = 0;
-  for(size_t i=0; i<nbr_comp_trans; ++i)
-    if(strcmp(grid_name,
-        yac_couple_config_get_field_grid_name(couple_config, comp_idx, i)) == 0)
-      {
-        field_names[field_idx] = yac_couple_config_get_field_name(
-          couple_config, comp_idx, i);
-        field_idx++;
-      }
+  for(size_t field_idx=0; field_idx<nbr_comp_fields; ++field_idx) {
+    if(yac_couple_config_field_is_valid(couple_config, comp_idx, field_idx) &&
+       !strcmp(
+          grid_name,
+          yac_couple_config_get_field_grid_name(
+            couple_config, comp_idx, field_idx))) {
+      *field_names =
+        yac_couple_config_get_field_name(
+          couple_config, comp_idx, field_idx);
+      field_names++;
+    }
+  }
 }
 
 void yac_cget_field_names ( const char* comp_name, const char* grid_name,
