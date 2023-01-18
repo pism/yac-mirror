@@ -970,6 +970,22 @@ int yac_couple_config_get_field_role(
   return YAC_EXCHANGE_TYPE_NONE;
 }
 
+int yac_couple_config_field_is_valid(
+  struct yac_couple_config * couple_config,
+  size_t component_idx, size_t field_idx) {
+
+  check_field_idx(
+    couple_config, component_idx, field_idx,
+      "yac_couple_config_field_is_valid", __LINE__);
+
+  struct yac_couple_config_field * field =
+    couple_config->components[component_idx].fields +
+    field_idx;
+
+  return (field->collection_size != SIZE_MAX) &&
+         (field->timestep != NULL);
+}
+
 static void check_field_couple_idx(
   struct yac_couple_config * couple_config, size_t couple_idx,
   size_t field_couple_idx, char const * routine_name, int line) {

@@ -184,6 +184,9 @@ void yac_couple_config_field_set_timestep(
 int yac_couple_config_get_field_role(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t field_idx);
+int yac_couple_config_field_is_valid(
+  struct yac_couple_config * couple_config,
+  size_t component_idx, size_t field_idx);
 struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
