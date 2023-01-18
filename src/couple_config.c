@@ -913,6 +913,13 @@ char const * yac_couple_config_get_field_timestep(
   struct yac_couple_config_field * field =
     couple_config->components[component_idx].fields +
     field_idx;
+
+  YAC_ASSERT_F(
+    field->timestep,
+    "ERROR(yac_couple_config_get_field_timestep): "
+    "no valid timestep defined (component: \"%s\" field \"%s\")",
+    couple_config->components[component_idx].name, field->name);
+
   return field->timestep;
 }
 
