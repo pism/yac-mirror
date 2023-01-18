@@ -287,7 +287,7 @@ static void couple_config_sync_string(
   if (data_pair.len == 0) return;
 
   // broadcast string
-  char const * string_bak;
+  char const * string_bak = NULL;
   if (data_pair.rank != rank) {
     string_bak = *string;
     *string = xmalloc((size_t)data_pair.len * sizeof(**string));
