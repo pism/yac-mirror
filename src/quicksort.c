@@ -207,7 +207,7 @@
   *  see also:
   * - http://en.wikipedia.org/wiki/Quicksort
   *
-  * @param[in,out]  a            data to be sorted
+  * @param[in,out]  a_           data to be sorted
   * @param[in]      count        length of data
   * @param[in]      size         size of single data element
   * @param[in]      compare      compare routine for data elements
