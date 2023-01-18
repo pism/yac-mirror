@@ -1048,17 +1048,18 @@ size_t yac_couple_config_get_collection_size(
     yac_couple_config_get_field_idx(
       couple_config, component_idx, grid_idx, field_name);
 
+  struct yac_couple_config_field * field =
+    couple_config->components[component_idx].fields +
+    field_idx;
+
   YAC_ASSERT_F(
-    couple_config->components[component_idx].
-      fields[field_idx].collection_size != SIZE_MAX,
+    field->collection_size != SIZE_MAX,
     "ERROR(yac_couple_config_get_collection_size): "
     "no valid collection size defined (component: \"%s\" field \"%s\")",
-    couple_config->components[component_idx].name,
-    couple_config->components[component_idx].fields[field_idx].name);
+    couple_config->components[component_idx].name, field->name);
 
   return
-    couple_config->components[component_idx].
-      fields[field_idx].collection_size;
+    field->collection_size;
 }
 
 void yac_couple_config_get_field_couple_component_names(
