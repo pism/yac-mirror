@@ -1262,10 +1262,10 @@ void yac_cget_action(int field_id, int * action) {
   }
 }
 
-char* yac_cget_datetime(int field_id, char* str_buffer){
+char* yac_cget_field_datetime(int field_id){
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  return yac_coupling_field_get_datetime(cpl_field, str_buffer);
+  return yac_coupling_field_get_datetime(cpl_field);
 }
 
 /* ---------------------------------------------------------------------- */

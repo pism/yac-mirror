@@ -845,10 +845,9 @@ void yac_cget_action(int field_id, int * action);
 
 /** Returns the current datetime of the field
  * @param[in] field_id
- * @param[in,out] str_buffer buffer for the datetime string (at least MAX_DATETIME_STR_LEN (=32) chars)
  * @returns current datetime of the field
  */
-char* yac_cget_datetime(int field_id, char* str_buffer);
+char* yac_cget_field_datetime(int field_id);
 
 /* -------------------------------------------------------------------------- */
 

@@ -67,6 +67,8 @@ struct coupling_field {
   size_t collection_size; //!< number of vertical levels or bundles
   char* timestep;
 
+  char current_datetime[MAX_DATETIME_STR_LEN]; // updated only in yac_coupling_field_get_datetime
+
   // data exchange
 
   enum yac_field_exchange_type exchange_type;
@@ -374,16 +376,16 @@ size_t yac_coupling_field_num_interp_fields(
 }
 
 char* yac_coupling_field_get_datetime(
-  struct coupling_field * cpl_field, char* datetime_str) {
+  struct coupling_field * cpl_field) {
     YAC_ASSERT(
     cpl_field->exchange_type != NOTHING,
-      "ERROR: datetime is not defined for non-exchanged fields");
+      "ERROR(yac_coupling_field_get_datetime): "
+      "datetime is not defined for non-exchanged fields");
   if (cpl_field->exchange_type == SOURCE) {
-    return yac_get_event_current_datetime(cpl_field->exchange_data.put.puts[0].event, datetime_str);
-  } else if (cpl_field->exchange_type == TARGET) {
-    return yac_get_event_current_datetime(cpl_field->exchange_data.get.event, datetime_str);
+    return yac_get_event_current_datetime(cpl_field->exchange_data.put.puts[0].event, cpl_field->current_datetime);
+  } else {
+    return yac_get_event_current_datetime(cpl_field->exchange_data.get.event, cpl_field->current_datetime);
   }
-  return NULL;
 }
 
 void yac_coupling_field_delete(struct coupling_field * cpl_field) {

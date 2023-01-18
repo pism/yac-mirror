@@ -133,6 +133,7 @@ CONTAINS
        timestep_counter = timestep_counter + 1
        data = 42.
        CALL yac_fput(field_1, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
+       WRITE (0, *) "time of field_1:", yac_fget_field_datetime(field_1)
        data = 43.
        CALL yac_fput(field_2, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
        data = 44.
@@ -194,7 +195,7 @@ CONTAINS
        timestep_counter = timestep_counter + 1
        data = -1.0
        CALL yac_fget(field_1, SIZE(data), 1, data, info, ierror)
-       WRITE (0, *) "time of field_1:", yac_fget_datetime(field_1)
+       WRITE (0, *) "time of field_1:", yac_fget_field_datetime(field_1)
        IF ((data(1,1) - 42.) > 1E-14) STOP 1
        data = -1.0
        CALL yac_fget(field_2, SIZE(data), 1, data, info, ierror)

@@ -329,12 +329,11 @@ void yac_set_coupling_field_get_op(
 /**
  * get the current datetime of the coupling field
  * @param[in] cpl_field
- * @param[in,out] datetime_str buffer for the string
  * @return the datetime string
  *
  */
 char* yac_coupling_field_get_datetime(
-  struct coupling_field * cpl_field, char* datetime_str);
+  struct coupling_field * cpl_field);
 
 // destruction of fields
 void yac_coupling_field_delete(struct coupling_field * cpl_field);

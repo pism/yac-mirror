@@ -1886,14 +1886,14 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
-  interface yac_fget_datetime
+  interface yac_fget_field_datetime
 
-     function yac_fget_datetime_from_field_id ( field_id ) &
+     function yac_fget_field_datetime ( field_id ) &
           result ( datetime )
        integer, intent(in) :: field_id
        character(len=:), allocatable :: datetime
-     end function yac_fget_datetime_from_field_id
-  end interface yac_fget_datetime
+     end function yac_fget_field_datetime
+  end interface yac_fget_field_datetime
 
   ! ---------------------------------------------------------------------
 
