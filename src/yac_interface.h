@@ -847,7 +847,7 @@ void yac_cget_action(int field_id, int * action);
  * @param[in] field_id
  * @returns current datetime of the field
  */
-char* yac_cget_field_datetime(int field_id);
+const char * yac_cget_field_datetime(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
