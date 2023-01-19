@@ -59,12 +59,11 @@
 
 #define DUMMY_VALUE (-1337.0)
 
-static void run_setup(char local_comp_name, char comp_groups[2][2]);
+static void run_setup(char local_comp_id, char comp_groups[2][2]);
 
 int main (void) {
 
-  // This test checks the restarting of YAC using varying MPI communicators and XML
-  // configuration files.
+  // This test checks the restarting of YAC using varying MPI communicators.
   // This setup could also be executed with a single YAC initilisation.
 
   MPI_Init(NULL, NULL);
@@ -78,20 +77,20 @@ int main (void) {
     exit(EXIT_FAILURE);
   }
 
-  char local_comp_name;
-  if (comm_rank < 6)       local_comp_name = 'A';
-  else if (comm_rank < 10) local_comp_name = 'B';
-  else if (comm_rank < 13) local_comp_name = 'C';
-  else                     local_comp_name = 'D';
+  char local_comp_id;
+  if (comm_rank < 6)       local_comp_id = 'A';
+  else if (comm_rank < 10) local_comp_id = 'B';
+  else if (comm_rank < 13) local_comp_id = 'C';
+  else                     local_comp_id = 'D';
 
   // couple A-B and C-D (each in their own world comm)
-  run_setup(local_comp_name, (char[2][2]){{'A','B'},{'C','D'}});
+  run_setup(local_comp_id, (char[2][2]){{'A','B'},{'C','D'}});
 
   // couple A-C and B-D (each in their own world comm)
-  run_setup(local_comp_name, (char[2][2]){{'A','C'},{'B','D'}});
+  run_setup(local_comp_id, (char[2][2]){{'A','C'},{'B','D'}});
 
   // couple A-D and B-C (each in their own world comm)
-  run_setup(local_comp_name, (char[2][2]){{'A','D'},{'B','C'}});
+  run_setup(local_comp_id, (char[2][2]){{'A','D'},{'B','C'}});
 
   MPI_Finalize();
 
@@ -165,57 +164,42 @@ static void def_grid(
   free(cell_to_vertex);
 }
 
-static void generate_xml_file(
-  char comp_names[2], char const * xml_file_name) {
-
-  char const * xml_config_file_format =
-#include "test_restart2_xml_string.h"
-;
-
-  // generate xml file
-  FILE * xml_config_file = xfopen(xml_file_name, "w+");
-  fprintf(xml_config_file, xml_config_file_format,
-          comp_names[0], comp_names[1],
-          comp_names[0], comp_names[1],
-          comp_names[1], comp_names[0],
-          comp_names[0], comp_names[1]);
-  xfclose(xml_config_file);
-}
-
 static void run_component(
-  char local_comp_name, char remote_comp_name, MPI_Comm comm) {
+  char local_comp_id, char remote_comp_id, MPI_Comm comm) {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
-  char comp_names[2];
-  if (local_comp_name < remote_comp_name) {
-    comp_names[0] = local_comp_name;
-    comp_names[1] = remote_comp_name;
-  } else {
-    comp_names[0] = remote_comp_name;
-    comp_names[1] = local_comp_name;
-  }
-
-  char xml_file_name[64];
-  sprintf(
-    xml_file_name, "test_restart2_%c_%c.xml", comp_names[0], comp_names[1]);
-
-  // generate xml file
-  if (comm_rank == 0) generate_xml_file(comp_names, xml_file_name);
-
-  MPI_Barrier(comm);
-
   // init YAC
   yac_cinit_comm(comm);
-  yac_cread_config_xml(xml_file_name, "coupling.xsd");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+
+  // add configuration (one out-going field)
+  yac_cdef_datetime("2008-03-09T16:05:07", "2008-03-10T16:05:07");
+  char local_comp_name[16],  local_grid_name[16];
+  char remote_comp_name[16], remote_grid_name[16];
+  char field_out_name[16], field_in_name[16];
+  sprintf(local_comp_name, "comp%c", local_comp_id);
+  sprintf(local_grid_name, "grid%c", local_comp_id);
+  sprintf(remote_comp_name, "comp%c", remote_comp_id);
+  sprintf(remote_grid_name, "grid%c", remote_comp_id);
+  sprintf(field_out_name, "field_%c_to_%c", local_comp_id, remote_comp_id);
+  sprintf(field_in_name, "field_%c_to_%c", remote_comp_id, local_comp_id);
+  int interp_stack_config_id;
+  yac_get_interp_stack_config(&interp_stack_config_id);
+  yac_add_interp_stack_config_nnn(
+    interp_stack_config_id, YAC_NNN_AVG, 1, -1.0);
+  yac_cdef_couple(
+    local_comp_name, local_grid_name, field_out_name,
+    remote_comp_name, remote_grid_name, field_out_name,
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
+    interp_stack_config_id, 0, 0, NULL, 1);
+  yac_free_interp_stack_config(interp_stack_config_id);
 
   // define component
-  char comp_name[16];
   int comp_id;
-  sprintf(comp_name, "comp%c", local_comp_name);
-  yac_cdef_comp(comp_name, &comp_id);
+  yac_cdef_comp(local_comp_name, &comp_id);
 
   MPI_Comm comp_comm;
   int comp_rank, comp_size;
@@ -225,21 +209,15 @@ static void run_component(
   MPI_Comm_free(&comp_comm);
 
   // define grid
-  char grid_name[16];
   int grid_id, cell_point_id;
   double * field_data_out, * ref_field_data_in;
   size_t field_data_size;
-  sprintf(grid_name, "grid%c", local_comp_name);
-  def_grid(grid_name, comp_rank, comp_size, &grid_id, &cell_point_id,
-           (int)(local_comp_name - 'A'), (int)(remote_comp_name - 'A'),
+  def_grid(local_grid_name, comp_rank, comp_size, &grid_id, &cell_point_id,
+           (int)(local_comp_id - 'A'), (int)(remote_comp_id - 'A'),
            &field_data_out, &ref_field_data_in, &field_data_size);
 
   // define fields
-  char field_out_name[16];
-  char field_in_name[16];
   int field_out_id, field_in_id;
-  sprintf(field_out_name, "field_%c_to_%c", local_comp_name, remote_comp_name);
-  sprintf(field_in_name, "field_%c_to_%c", remote_comp_name, local_comp_name);
   yac_cdef_field(
     field_out_name, comp_id, &cell_point_id, 1, 1, "1",
     YAC_TIME_UNIT_SECOND, &field_out_id);
@@ -286,22 +264,21 @@ static void run_component(
   yac_cfinalize();
 
   MPI_Barrier(comm);
-  if (comm_rank == 0) unlink(xml_file_name);
 }
 
 
-static void run_setup(char local_comp_name, char comp_groups[2][2]) {
+static void run_setup(char local_comp_id, char comp_groups[2][2]) {
 
-  int group_idx = (local_comp_name == comp_groups[1][0]) ||
-                  (local_comp_name == comp_groups[1][1]);
+  int group_idx = (local_comp_id == comp_groups[1][0]) ||
+                  (local_comp_id == comp_groups[1][1]);
 
   MPI_Comm group_comm;
   MPI_Comm_split(MPI_COMM_WORLD, group_idx, 0, &group_comm);
 
-  char remote_comp_name =
-    comp_groups[group_idx][comp_groups[group_idx][0] == local_comp_name];
+  char remote_comp_id =
+    comp_groups[group_idx][comp_groups[group_idx][0] == local_comp_id];
 
-  run_component(local_comp_name, remote_comp_name, group_comm);
+  run_component(local_comp_id, remote_comp_id, group_comm);
 
   MPI_Comm_free(&group_comm);
 }
