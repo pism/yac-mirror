@@ -945,7 +945,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         mesh_compA_convex.txt
         mesh_compA_exact.txt
         perf_toy.xml
-        test_init_comm_final.xml
         toy_callback.xml
 , [examples/file:input/file tests/file:input/file ]))
 

@@ -73,7 +73,6 @@ program test_init_comm_finalize
     call test(couple_npes == 5)
 
     call yac_finit_comm( couple_communicator)
-    call yac_fread_config_xml( 'test_init_comm_final.xml' , 'coupling.xsd' )
 
     call yac_fdef_comp(MERGE('comp_a','comp_b', mype < 3), comp_id)
 
@@ -81,7 +80,6 @@ program test_init_comm_finalize
     call MPI_COMM_SIZE(comp_communicator, comp_npes, ierror)
     call test(comp_npes == MERGE(3, 2, mype < 3))
     call MPI_COMM_FREE(comp_communicator, ierror)
-
 
     call yac_fsearch(ierror)
 
