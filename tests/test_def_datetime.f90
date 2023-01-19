@@ -58,7 +58,7 @@ PROGRAM test_def_datetime
   ! test with default instance
 
   CALL yac_finit()
-  CALL yac_fread_config_xml('coupling.xml' , 'coupling.xsd')
+  CALL yac_fread_config_yaml('test_def_datetime.yaml')
 
   CALL yac_fdef_comp("dummy", comp_id)
   CALL yac_fenddef()
