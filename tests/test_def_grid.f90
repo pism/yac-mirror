@@ -78,7 +78,7 @@ program test_def_grid
 
   call start_test("def_grid")
 
-  call yac_finit ( 'coupling.xml' , 'coupling.xsd' )
+  call yac_finit ( )
 
   comp_id = -99
   call yac_fdef_comp ( 'ICON-ocean', comp_id )

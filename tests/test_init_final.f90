@@ -48,7 +48,6 @@ program test_init_finalize
 
   use utest
   use mo_yac_finterface, only : yac_finit, &
-                                yac_fread_config_xml, &
                                 yac_ffinalize, YAC_MAX_CHARLEN
 #ifdef VERBOSE
   use mpi
@@ -56,8 +55,6 @@ program test_init_finalize
   implicit none
 
   character(len=YAC_MAX_CHARLEN) :: comp_name
-  character(len=YAC_MAX_CHARLEN) :: xml_name
-  character(len=YAC_MAX_CHARLEN) :: schema_name
 
   integer  :: comp_id
 #ifdef VERBOSE
@@ -70,10 +67,7 @@ program test_init_finalize
 
   call start_test("yac_finit and yac_ffinalize")
 
-  xml_name    = 'coupling.xml'
-  schema_name = 'coupling.xsd'
   call yac_finit ( )
-  call yac_fread_config_xml( xml_name , schema_name )
 
   comp_name = 'ICON-ocean'
   call yac_fdef_comp ( comp_name, comp_id )

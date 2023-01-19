@@ -54,18 +54,12 @@ program test_def_comps
   integer :: comp_ids(2)
 
   character(len=YAC_MAX_CHARLEN) :: comp_names(2)
-  character(len=YAC_MAX_CHARLEN) :: xml_name
-  character(len=YAC_MAX_CHARLEN) :: schema_name
 
   logical  :: result
 
   call start_test("def_comps")
 
-  comp_ids = -99
-
-  xml_name    = 'coupling.xml'
-  schema_name = 'coupling.xsd'
-  call yac_finit ( xml_name , schema_name )
+  call yac_finit ( )
 
   comp_names(1) = 'ICON-ocean'
   comp_names(2) = 'ICON-atmosphere'

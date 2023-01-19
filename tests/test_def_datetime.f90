@@ -104,7 +104,7 @@ PROGRAM test_def_datetime
   ! test with explicit instance
 
   CALL yac_finit_instance(instance_id)
-  CALL yac_fread_config_xml(instance_id, 'coupling.xml' , 'coupling.xsd')
+  CALL yac_fread_config_yaml(instance_id, 'test_def_datetime.yaml')
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
 
   CALL yac_fenddef(instance_id)

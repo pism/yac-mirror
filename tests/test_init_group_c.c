@@ -210,10 +210,6 @@ int main (void) {
     yac_cfinalize();
   } while (0);
 
-  // int yac_instance_id = -1;
-  // yac_cinit_group_instance("dummy_coupling.xml", "coupling.xsd", "group a", yac_instance_id);
-  // yac_cinit_comm_group_instance("dummy_coupling.xml", "coupling.xsd", MPI_COMM_WORLD, "group a", yac_instance_id);
-
   xt_finalize();
   MPI_Finalize();
 

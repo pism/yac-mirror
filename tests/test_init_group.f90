@@ -52,14 +52,8 @@ program test_init_group
   use mpi
   implicit none
 
-  character(len=YAC_MAX_CHARLEN) :: xml_filename
-  character(len=YAC_MAX_CHARLEN) :: xsd_filename
-
   integer :: global_rank, global_size
   integer :: ierror
-
-  xml_filename = 'dummy_coupling.xml'
-  xsd_filename = 'coupling.xsd'
 
   call mpi_init(ierror)
 
@@ -103,24 +97,18 @@ contains
     select case(global_rank)
       case (0:1)
         ! first two ranks are part of group A
-         call yac_finit_group('group a')
-         call yac_fread_config_xml(xml_filename, xsd_filename)
-         call yac_finit_group_instance('group a', yac_instance_id)
-         call yac_fread_config_xml(yac_instance_id, xml_filename, xsd_filename)
+        call yac_finit_group('group a')
+        call yac_finit_group_instance('group a', yac_instance_id)
         color = 0
       case (2:3)
         ! next two ranks are part of group B
-         call yac_finit_group('group b')
-         call yac_fread_config_xml(xml_filename, xsd_filename)
-         call yac_finit_group_instance('group b', yac_instance_id)
-         call yac_fread_config_xml(yac_instance_id, xml_filename, xsd_filename)
+        call yac_finit_group('group b')
+        call yac_finit_group_instance('group b', yac_instance_id)
         color = 1
       case (4)
         ! rank four does not provide a group
          call yac_finit_group('')
-         call yac_fread_config_xml(xml_filename, xsd_filename)
          call yac_finit_group_instance('', yac_instance_id)
-         call yac_fread_config_xml(yac_instance_id, xml_filename, xsd_filename)
       case (5)
         ! rank five does a dummy initialisation
         call yac_finit_dummy()
@@ -180,24 +168,18 @@ contains
     select case(world_rank)
       case (0:1)
         ! first two ranks are part of group A
-         call yac_finit_comm_group(world_comm, 'group a')
-         call yac_fread_config_xml(xml_filename, xsd_filename)
-         call yac_finit_comm_group_instance(world_comm, 'group a', yac_instance_id)
-         call yac_fread_config_xml(yac_instance_id, xml_filename, xsd_filename)
+        call yac_finit_comm_group(world_comm, 'group a')
+        call yac_finit_comm_group_instance(world_comm, 'group a', yac_instance_id)
         color = 0
       case (2:3)
         ! next two ranks are part of group B
-         call yac_finit_comm_group(world_comm, 'group b')
-         call yac_fread_config_xml(xml_filename, xsd_filename)
-         call yac_finit_comm_group_instance(world_comm, 'group b', yac_instance_id)
-         call yac_fread_config_xml(yac_instance_id, xml_filename, xsd_filename)
+        call yac_finit_comm_group(world_comm, 'group b')
+        call yac_finit_comm_group_instance(world_comm, 'group b', yac_instance_id)
         color = 1
       case (4)
         ! rank four does not provide a group
-         call yac_finit_comm(world_comm)
-         call yac_fread_config_xml(xml_filename, xsd_filename)
-         call yac_finit_comm_instance(world_comm, yac_instance_id)
-         call yac_fread_config_xml(yac_instance_id, xml_filename, xsd_filename)
+        call yac_finit_comm(world_comm)
+        call yac_finit_comm_instance(world_comm, yac_instance_id)
         color = mpi_undefined
     end select
 

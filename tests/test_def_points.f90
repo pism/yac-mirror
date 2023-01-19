@@ -83,7 +83,7 @@ program test_def_points
   double precision :: y_points(nbr_points)
 #endif
 
-  call yac_finit ( 'coupling.xml' , 'coupling.xsd' )
+  call yac_finit ( )
 
   ! set up dummy component
   call yac_fdef_comp ( "ICON-ocean", comp_id )
