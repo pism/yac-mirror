@@ -56,7 +56,7 @@
 #include "interp_method_check.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
-#include "config_xml.h"
+#include "event.h"
 
 static void check_constructor(void * user_data);
 
@@ -82,11 +82,6 @@ enum DIRECTION {
   OUT = 1,
 };
 
-char const * xml_config_filename = "instance_2_test_1.xml";
-char const * xml_config_file_format =
-#include "test_instance_xml_string.h"
-;
-
 static void run_test_configuration(struct field_config test_config[2][3][4]);
 
 int main (void) {
@@ -100,6 +95,8 @@ int main (void) {
   int rank, size;
   yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
+
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
   if (size != 9) {
 
@@ -216,8 +213,6 @@ int main (void) {
   xt_finalize();
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
-  if (rank == 0) unlink(xml_config_filename);
-
   return TEST_EXIT_CODE;
 }
 
@@ -296,88 +291,52 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
 
   int comp_idx = rank % 3;
 
-  MPI_Barrier(MPI_COMM_WORLD);
-  if (rank == 0) {
-
-    // dimensions [direction][comp_idx][grid_idx]
-    int grid_ids[2][3][4] = {{{1,2,3,4},{ 9,10,11,12},{17,18,19,20}},
-                             {{5,6,7,8},{13,14,15,16},{21,22,23,24}}};
-
-    // generate xml file
-    FILE * xml_config_file = xfopen(xml_config_filename, "w+");
-    fprintf(xml_config_file, xml_config_file_format,
-      // comp_1
-        // to comp_2
-        grid_ids[OUT][0][test_config[OUT][0][0].grid_idx],
-        grid_ids[OUT][0][test_config[OUT][0][1].grid_idx],
-        grid_ids[OUT][0][test_config[OUT][0][2].grid_idx],
-        grid_ids[OUT][0][test_config[OUT][0][3].grid_idx],
-        // to comp_3
-        grid_ids[OUT][0][test_config[OUT][0][0].grid_idx],
-        grid_ids[OUT][0][test_config[OUT][0][1].grid_idx],
-        grid_ids[OUT][0][test_config[OUT][0][2].grid_idx],
-        grid_ids[OUT][0][test_config[OUT][0][3].grid_idx],
-        // from comp_2
-        grid_ids[IN][0][test_config[IN][0][0].grid_idx],
-        grid_ids[IN][0][test_config[IN][0][1].grid_idx],
-        grid_ids[IN][0][test_config[IN][0][2].grid_idx],
-        grid_ids[IN][0][test_config[IN][0][3].grid_idx],
-        // from comp_3
-        grid_ids[IN][0][test_config[IN][0][0].grid_idx],
-        grid_ids[IN][0][test_config[IN][0][1].grid_idx],
-        grid_ids[IN][0][test_config[IN][0][2].grid_idx],
-        grid_ids[IN][0][test_config[IN][0][3].grid_idx],
-      // comp_2
-        // to comp_1
-        grid_ids[OUT][1][test_config[OUT][1][0].grid_idx],
-        grid_ids[OUT][1][test_config[OUT][1][1].grid_idx],
-        grid_ids[OUT][1][test_config[OUT][1][2].grid_idx],
-        grid_ids[OUT][1][test_config[OUT][1][3].grid_idx],
-        // to comp_3
-        grid_ids[OUT][1][test_config[OUT][1][0].grid_idx],
-        grid_ids[OUT][1][test_config[OUT][1][1].grid_idx],
-        grid_ids[OUT][1][test_config[OUT][1][2].grid_idx],
-        grid_ids[OUT][1][test_config[OUT][1][3].grid_idx],
-        // from comp_1
-        grid_ids[IN][1][test_config[IN][1][0].grid_idx],
-        grid_ids[IN][1][test_config[IN][1][1].grid_idx],
-        grid_ids[IN][1][test_config[IN][1][2].grid_idx],
-        grid_ids[IN][1][test_config[IN][1][3].grid_idx],
-        // from comp_3
-        grid_ids[IN][1][test_config[IN][1][0].grid_idx],
-        grid_ids[IN][1][test_config[IN][1][1].grid_idx],
-        grid_ids[IN][1][test_config[IN][1][2].grid_idx],
-        grid_ids[IN][1][test_config[IN][1][3].grid_idx],
-      // comp_3
-        // to comp_1
-        grid_ids[OUT][2][test_config[OUT][2][0].grid_idx],
-        grid_ids[OUT][2][test_config[OUT][2][1].grid_idx],
-        grid_ids[OUT][2][test_config[OUT][2][2].grid_idx],
-        grid_ids[OUT][2][test_config[OUT][2][3].grid_idx],
-        // to comp_2
-        grid_ids[OUT][2][test_config[OUT][2][0].grid_idx],
-        grid_ids[OUT][2][test_config[OUT][2][1].grid_idx],
-        grid_ids[OUT][2][test_config[OUT][2][2].grid_idx],
-        grid_ids[OUT][2][test_config[OUT][2][3].grid_idx],
-        // from comp_1
-        grid_ids[IN][2][test_config[IN][2][0].grid_idx],
-        grid_ids[IN][2][test_config[IN][2][1].grid_idx],
-        grid_ids[IN][2][test_config[IN][2][2].grid_idx],
-        grid_ids[IN][2][test_config[IN][2][3].grid_idx],
-        // from comp_2
-        grid_ids[IN][2][test_config[IN][2][0].grid_idx],
-        grid_ids[IN][2][test_config[IN][2][1].grid_idx],
-        grid_ids[IN][2][test_config[IN][2][2].grid_idx],
-        grid_ids[IN][2][test_config[IN][2][3].grid_idx]);
-    xfclose(xml_config_file);
-  }
-  MPI_Barrier(MPI_COMM_WORLD);
-
   struct yac_instance * instance =
     yac_instance_new(MPI_COMM_WORLD, NULL);
-  struct yac_couple_config * couple_config = yac_couple_config_xml_new(
-    xml_config_filename, "coupling.xsd");
-  yac_instance_set_couple_config(instance, couple_config);
+
+  // define couples
+  yac_instance_def_datetime(
+    instance, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
+  char * coupling_period =
+    strdup(yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND));
+  for (size_t src_comp_idx = 0; src_comp_idx < 3; ++src_comp_idx) {
+    char src_comp_id = '1' + (char)src_comp_idx;
+    for (size_t tgt_comp_idx = 0; tgt_comp_idx < 3; ++tgt_comp_idx) {
+      char tgt_comp_id = '1' + (char)tgt_comp_idx;
+      if (src_comp_id == tgt_comp_id) continue;
+      char src_comp_name[32], tgt_comp_name[32];
+      sprintf(src_comp_name, "comp_%c", src_comp_id);
+      sprintf(tgt_comp_name, "comp_%c", tgt_comp_id);
+      char constructor_key[32], do_search_key[32];
+      sprintf(constructor_key, "check_constructor_%c_to_%c",
+              src_comp_id, tgt_comp_id);
+      sprintf(do_search_key, "check_do_search_%c_to_%c",
+              src_comp_id, tgt_comp_id);
+      struct yac_interp_stack_config * interp_stack =
+        yac_interp_stack_config_new();
+      yac_interp_stack_config_add_check(
+        interp_stack, constructor_key, do_search_key);
+      yac_interp_stack_config_add_fixed(interp_stack, -1.0);
+      for (size_t field_idx = 0; field_idx < 4; ++field_idx) {
+        char field_id = '1' + (char)field_idx;
+        char src_grid_name[32], tgt_grid_name[32];
+        sprintf(src_grid_name, "grid_%c_%zu_out",
+                src_comp_id, test_config[OUT][src_comp_idx][field_idx].grid_idx+1);
+        sprintf(tgt_grid_name, "grid_%c_%zu_in",
+                tgt_comp_id, test_config[IN][tgt_comp_idx][field_idx].grid_idx+1);
+        char field_name[32];
+        sprintf(field_name, "field_from_%c_to_%c_%c",
+                src_comp_id, tgt_comp_id, field_id);
+        yac_instance_def_couple(
+          instance, src_comp_name, src_grid_name, field_name,
+          tgt_comp_name, tgt_grid_name, field_name,
+          coupling_period, YAC_REDUCTION_INSTANT, interp_stack, 60, 60,
+          NULL, 0);
+      }
+      yac_interp_stack_config_delete(interp_stack);
+    }
+  }
+  free(coupling_period);
 
   char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
   yac_instance_def_components(
@@ -409,12 +368,17 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   // [direction][grid_idx][field_idx]
   struct interp_field interp_fields[2][4][4];
 
+  char * timestep[2] = {strdup(yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND)),
+                        strdup(yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND))};
+  size_t collection_size = 1;
+  char const * str_direction[2] = {"in", "out"};
+
   for (int grid_idx = 0; grid_idx < 4; ++grid_idx) {
     for (int direction = 0; direction < 2; ++direction) {
       char grid_name[256];
       sprintf(
         grid_name, "grid_%d_%d_%s", comp_idx+1,
-        grid_idx+1, (direction == IN)?"in":"out");
+        grid_idx+1, str_direction[direction]);
       struct basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y[grid_idx]);
@@ -457,10 +421,12 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         yac_instance_add_field(
           instance, field_name, 0, grid[direction][grid_idx],
             &interp_fields[direction][grid_idx][point_idx], 1,
-            1, (direction == IN)?"20":"10");
+            collection_size, timestep[direction]);
       }
     }
   }
+  free(timestep[1]);
+  free(timestep[0]);
 
   yac_instance_setup(instance);
 
