@@ -197,24 +197,11 @@ struct yac_component_config * yac_component_config_new(
       yac_mpi_call(MPI_Comm_split(comm, 0, 0, &comp_comm), comm);
 
       // create group for all processes in the comp communicator
-      MPI_Group comp_group;
-      yac_mpi_call(MPI_Comm_group(comp_comm, &comp_group), comp_comm);
+      yac_mpi_call(
+        MPI_Comm_group(comp_comm, &(comp_groups[i].group)), comp_comm);
       int comp_group_size;
-      yac_mpi_call(MPI_Group_size(comp_group, &comp_group_size), comp_comm);
-      int * rank_buffer =
-        xmalloc(2 * (size_t)comp_group_size * sizeof(*rank_buffer));
-      int * comp_ranks = rank_buffer,
-          * world_ranks = rank_buffer + (size_t)comp_group_size;
-      for (int j = 0; j < comp_group_size; ++j) comp_ranks[j] = j;
       yac_mpi_call(
-        MPI_Group_translate_ranks(
-          comp_group, comp_group_size, comp_ranks,
-          world_group, world_ranks), comp_comm);
-      yac_mpi_call(
-        MPI_Group_incl(world_group, comp_group_size, world_ranks,
-                       &(comp_groups[i].group)), comp_comm);
-      yac_mpi_call(MPI_Group_free(&comp_group), comm);
-      free(rank_buffer);
+        MPI_Group_size(comp_groups[i].group, &comp_group_size), comp_comm);
 
       comp->comm = comp_comm;
       comp->io_proc_step = compute_io_proc_step(comp_group_size);
@@ -227,23 +214,10 @@ struct yac_component_config * yac_component_config_new(
       // create group for all processes in the component communicator
       MPI_Group non_comp_group;
       yac_mpi_call(MPI_Comm_group(dummy_comm, &non_comp_group), dummy_comm);
-      int non_comp_group_size;
       yac_mpi_call(
-        MPI_Group_size(non_comp_group, &non_comp_group_size), dummy_comm);
-      int * rank_buffer =
-        xmalloc(2 * (size_t)non_comp_group_size * sizeof(*rank_buffer));
-      int * non_comp_ranks = rank_buffer,
-          * world_ranks = rank_buffer + (size_t)non_comp_group_size;
-      for (int j = 0; j < non_comp_group_size; ++j) non_comp_ranks[j] = j;
-      yac_mpi_call(
-        MPI_Group_translate_ranks(
-          non_comp_group, non_comp_group_size, non_comp_ranks,
-          world_group, world_ranks), dummy_comm);
-      yac_mpi_call(
-        MPI_Group_excl(world_group, non_comp_group_size, world_ranks,
-                       &(comp_groups[i].group)), comm);
-      yac_mpi_call(MPI_Group_free(&non_comp_group), comm);
-      free(rank_buffer);
+        MPI_Group_difference(
+          world_group, non_comp_group, &(comp_groups[i].group)), comm);
+      yac_mpi_call(MPI_Group_free(&non_comp_group), dummy_comm);
       yac_mpi_call(MPI_Comm_free(&dummy_comm), comm);
     }
   }
