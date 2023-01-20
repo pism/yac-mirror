@@ -123,9 +123,14 @@ void yac_event_add ( struct event * event,
   event->model_time_step = newTimeDelta(delta_model_time);
   event->coupling_time_step = newTimeDelta(delta_coupling_time);
 
-  YAC_ASSERT(
-    event->model_time_step && event->coupling_time_step,
-    "ERROR in event definition")
+  YAC_ASSERT_F(
+    event->model_time_step,
+    "ERROR(yac_event_add): failed to generate model timestep from \"%s\" "
+    "(has to be in ISO 8601 format)", delta_model_time)
+  YAC_ASSERT_F(
+    event->coupling_time_step,
+    "ERROR(yac_event_add): failed to generate model timestep from \"%s\""
+    "(has to be in ISO 8601 format)", delta_coupling_time)
 
   // if the model time step and the coupling time step are identical, a time
   // operation does not make sense
