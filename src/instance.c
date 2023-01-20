@@ -1273,6 +1273,12 @@ struct coupling_field * yac_instance_add_field(
   struct component * component =
     yac_instance_get_component(instance, component_index);
 
+  struct yac_couple_config * couple_config = instance->couple_config;
+  char const * grid_name = yac_basic_grid_get_name(grid);
+  char const * component_name = yac_component_get_name(component);
+  if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
+    yac_couple_config_add_grid(couple_config, grid_name);
+
   YAC_ASSERT(
     field_name, "ERROR(yac_instance_add_field): "
     "\"NULL\" is not a valid field name")
@@ -1284,8 +1290,12 @@ struct coupling_field * yac_instance_add_field(
     (collection_size > 0) && (collection_size < INT_MAX),
     "ERROR(yac_instance_add_field): \"%d\" is not a valid collection size "
     "(component \"%s\" grid \"%s\" field \"%s\")",
-    collection_size, yac_component_get_name(component),
-    yac_basic_grid_get_name(grid), field_name)
+    collection_size, component_name, grid_name, field_name)
+
+  // add field to coupling configuration
+  yac_couple_config_component_add_field(
+    couple_config, component_name,
+    grid_name, field_name, timestep, collection_size);
 
   // check whether the field is already defined
   for (size_t i = 0; i < instance->num_cpl_fields; ++i) {
@@ -1326,7 +1336,7 @@ void yac_instance_def_couple(
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source) {
 
-  CHECK_MIN_STAGE(yac_instance_def_couple, INSTANCE_SYNCHRONIZED);
+  CHECK_MIN_STAGE(yac_instance_def_couple, INSTANCE_INITIALIZED);
   CHECK_MAX_STAGE(yac_instance_def_couple, INSTANCE_READY);
 
   yac_couple_config_def_couple(

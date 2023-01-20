@@ -1041,29 +1041,13 @@ void yac_cdef_field_mask ( char const * name,
   struct user_input_data_component * comp_info =
     yac_unique_id_to_pointer(comp_id, "comp_id");
 
-  struct yac_instance * instance = comp_info->instance;
-  struct component * comp =
-    yac_instance_get_component(instance, comp_info->component_index);
-
-  struct yac_couple_config * couple_config =
-    yac_instance_get_couple_config(instance);
-  char const * gridname = yac_basic_grid_get_name(grid);
-  if(!yac_couple_config_contains_grid_name(couple_config, gridname))
-    yac_couple_config_add_grid(couple_config, gridname);
-
-  char const * timestep_iso8601 =
-    yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit);
-
-  yac_couple_config_component_add_field(
-    couple_config, yac_component_get_name(comp),
-      gridname, name, timestep_iso8601, collection_size);
-
   *field_id =
     yac_pointer_to_unique_id(
       yac_instance_add_field(
-        instance, name, comp_info->component_index,
-          grid, interp_fields, num_pointsets,
-          collection_size, timestep_iso8601));
+        comp_info->instance, name, comp_info->component_index,
+        grid, interp_fields, num_pointsets,
+        collection_size,
+        yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit)));
 
   if (num_pointsets > 1) free(interp_fields);
 }

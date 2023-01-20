@@ -139,17 +139,12 @@ int main (void) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      char const * field_name = "field_1";
       yac_instance_add_field(
-        instance, field_name, 0, grid, interp_fields, 1, collection_size,
+        instance, "field_1", 0, grid, interp_fields, 1, collection_size,
         timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_1.yaml");
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank >> 1], grid_name[rank>>1],
-        field_name, timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_1.yaml");
 
       yac_instance_setup(instance);
 
@@ -204,15 +199,8 @@ int main (void) {
         instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_2.yaml");
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        field_name[rank], timestep_iso8601, collection_size);
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        field_name[(rank + 2) % 3], timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_2.yaml");
 
       yac_instance_setup(instance);
 
@@ -274,21 +262,8 @@ int main (void) {
         instance, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_3.yaml");
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        field_name[rank], timestep_iso8601, collection_size);
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        field_name[(rank + 2) % 3], timestep_iso8601, collection_size);
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        field_name[rank + 3], timestep_iso8601, collection_size);
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        field_name[((rank + 2) % 3) + 3], timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_3.yaml");
 
       yac_instance_setup(instance);
 
@@ -340,12 +315,8 @@ int main (void) {
         instance, "field_1", 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_4.yaml");
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        "field_1", timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_4.yaml");
 
       yac_instance_setup(instance);
 
@@ -389,12 +360,8 @@ int main (void) {
         instance, "field_1", 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_5.yaml");
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank], grid_name[rank],
-        "field_1", timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_5.yaml");
 
       yac_instance_setup(instance);
 
@@ -449,12 +416,8 @@ int main (void) {
         instance, "field_1", 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_6.yaml");
-      yac_couple_config_component_add_field(
-        couple_config, component_names[rank >> 1], grid_name[rank>>1],
-        "field_1", timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_6.yaml");
 
       yac_instance_setup(instance);
 
@@ -516,9 +479,8 @@ int main (void) {
       char * weight_file_name[3] =
         {NULL, "weight_file_1.nc", "weight_file_2.nc"};
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_7.yaml");
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_7.yaml");
 
       // delete weight file if it exists
       for (unsigned i = 0; i < 3; ++i) {
@@ -529,9 +491,6 @@ int main (void) {
         yac_instance_add_field(
           instance, field_name[i], 0, grid, interp_fields, 1,
           collection_size, timestep_iso8601);
-        yac_couple_config_component_add_field(
-          couple_config, component_names[rank >> 1], grid_name[rank>>1],
-          field_name[i], timestep_iso8601, collection_size);
       }
 
       yac_instance_setup(instance);
@@ -598,13 +557,8 @@ int main (void) {
           instance, field_name[i], 0, grid, interp_fields, 1,
           collection_size, timestep_iso8601);
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_8.yaml");
-      for (unsigned i = 0; i < 3; ++i)
-        yac_couple_config_component_add_field(
-          couple_config, component_names[0], grid_name[0],
-          field_name[i], timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_8.yaml");
 
       yac_instance_setup(instance);
 
@@ -736,13 +690,8 @@ int main (void) {
           collection_size, timestep_iso8601);
       }
 
-      struct yac_couple_config * couple_config =
-        yac_instance_get_couple_config(instance);
-      yac_yaml_read_coupling(couple_config, "instance_test_1_9.yaml");
-      for (size_t i = 0; i < field_count; ++i)
-        yac_couple_config_component_add_field(
-          couple_config, component_names[comp_idx], grid_name[comp_idx],
-          field_name[i], timestep_iso8601, collection_size);
+      yac_yaml_read_coupling(
+        yac_instance_get_couple_config(instance), "instance_test_1_9.yaml");
 
       yac_instance_setup(instance);
 
@@ -802,13 +751,8 @@ int main (void) {
             collection_size, timestep_iso8601);
         }
 
-        struct yac_couple_config * couple_config =
-          yac_instance_get_couple_config(instance);
-        yac_yaml_read_coupling(couple_config, "instance_test_1_10.yaml");
-        if ((rank >> 1) == i)
-          yac_couple_config_component_add_field(
-            couple_config, component_names[rank >> 1], grid_name[rank>>1],
-            "field", timestep_iso8601, collection_size);
+        yac_yaml_read_coupling(
+          yac_instance_get_couple_config(instance), "instance_test_1_10.yaml");
 
         yac_instance_setup(instance);
 
