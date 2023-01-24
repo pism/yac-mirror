@@ -14,8 +14,8 @@ noinst_PROGRAMS =              \
         toy_icon_ocn.x         \
         toy_icon_callback.x    \
         toy_cube_callback.x    \
-        toy_icon_runoff_atm.x  \
-        toy_icon_runoff_ocn.x  \
+        toy_icon_runoff/toy_icon_runoff_atm.x  \
+        toy_icon_runoff/toy_icon_runoff_ocn.x  \
         toy_mpiom_ocn.x        \
         toy_multi_cube.x       \
         toy_multi_reg2d.x      \
@@ -84,9 +84,8 @@ toy_icon_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_icon_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_icon_runoff_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_icon_runoff_toy_icon_runoff_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_icon_runoff_toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_mpiom_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 

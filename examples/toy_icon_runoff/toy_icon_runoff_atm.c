@@ -1,6 +1,6 @@
 //#define VERBOSE
 /**
- * @file toy_icon_ocn.c
+ * @file toy_icon_atm.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -50,6 +50,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "fields.h"
@@ -64,19 +65,33 @@
 const char * fieldName[] = {"runoff_field_atm2oce",
                             "runoff_field_oce2atm"};
 const int num_fields = (int)(sizeof(fieldName)/sizeof(fieldName[0]));
-
-const char * xml_filename = "coupling_toy_runoff.xml";
-
-const char * xsd_filename = "coupling.xsd";
 const int num_steps = 1;
 
-int main () {
+// redefine YAC assert macros
+#undef YAC_ASSERT
+#define STR_USAGE "Usage: %s -c configFilename -g gridFilename\n"
+#define YAC_ASSERT(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename, char const ** gridFilename);
+
+int main (int argc, char *argv[]) {
 
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
 
-  /* The initialisation phase includes the reading of the XML file */
+  char const * configFilename = "toy_icon_runoff.yaml"; // default configuration file
+  char const * gridFilename = "icon_grid_R02B03_G.nc";
+  parse_arguments(argc, argv, &configFilename, &gridFilename);
+
+  /* The initialisation phase includes the reading of the configuration file file */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif
@@ -89,7 +104,9 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit (xml_filename, xsd_filename);
+  yac_cinit ();
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml(configFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -98,11 +115,11 @@ int main () {
 #endif
 
   int comp_id;
-  char * comp_name = "OCEAN";
+  char * comp_name = "ATMOS";
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "toy-icon-ocean", comp_id );
+  printf ( ". main: defined %s with local comp ID %i \n", "toy-icon-atmosphere", comp_id );
 #endif
 
   MPI_Comm local_comm;
@@ -121,9 +138,7 @@ int main () {
   int field_ids[8];
   int grid_id;
 
-  /* Grid definition for the first component (toy-icon-ocean) */
-
-  char * filename = "icon_grid_R02B03_O.nc";
+  /* Grid definition for the first component (toy-icon-atmosphere) */
 
   int num_vertices;
   int num_cells;
@@ -141,7 +156,7 @@ int main () {
   int * global_corner_id;
   int * corner_core_mask;
 
-  read_part_icon_grid_information(filename, &num_vertices, &num_cells,
+  read_part_icon_grid_information(gridFilename, &num_vertices, &num_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
                                   &x_vertices, &y_vertices, &x_cells,
                                   &y_cells, &global_cell_id,
@@ -154,7 +169,7 @@ int main () {
   x_center = x_cells;
   y_center = y_cells;
 
-  yac_cdef_grid_unstruct ( "oce_grid", num_vertices, num_cells, num_vertices_per_cell,
+  yac_cdef_grid_unstruct ( "atm_grid", num_vertices, num_cells, num_vertices_per_cell,
                            x_vertices, y_vertices, cell_to_vertex, &grid_id );
 
   yac_cset_global_index(global_cell_id, CELL, grid_id);
@@ -179,7 +194,7 @@ int main () {
 
   if ( checksum_mask > 0 ) {
      for ( int i = 0; i < num_cells; ++i ) {
-        cell_mask_own[i] = ( cell_mask[i] < 0 );
+        cell_mask_own[i] = ( cell_mask[i] == -1 );
      }
   }
   else {
@@ -190,13 +205,13 @@ int main () {
 #ifdef VERBOSE
   unsigned num_valid_cells = 0;
   for ( int i = 0; i < num_cells; ++i )
-	  num_valid_cells += cell_mask_own[i];
+	  num_valid_cells += cell_mask_own[i] ;
   printf (". main: number of valid cells is %i\n", num_valid_cells );
 #endif
 
   yac_cset_mask ( cell_mask_own, point_id );
 
-  /* Field definition for the first component (toy-icon-ocean) */
+  /* Field definition for the first component (toy-icon-atmosphere) */
 
   yac_cdef_field(
     fieldName[0], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
@@ -215,7 +230,7 @@ int main () {
   time_ave /= (double) size;
 
   if ( rank == 0 )
-    printf ("toy-icon-ocean:      Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
+    printf ("toy-icon-atmosphere: Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -239,7 +254,7 @@ int main () {
   time_ave /= (double) size;
 
   if ( rank == 0 )
-    printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
+    printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
   double * cell_out_runoff_data = (double *) xmalloc(num_cells * sizeof(*cell_out_runoff_data));
   double * cell_in_runoff_data  = (double *) xmalloc(num_cells * sizeof(*cell_in_runoff_data));
@@ -309,7 +324,7 @@ int main () {
       double **collection_data[1] = {point_set_data};
 
       point_set_data[0] = cell_out_runoff_data;
-      yac_cput(field_ids[1], 1, collection_data, &info, &err);
+      yac_cput(field_ids[0], 1, collection_data, &info, &err);
       if ( info == 0 ) printf("WARNING: field is not coupled\n");
     }
 
@@ -317,7 +332,7 @@ int main () {
       double *collection_data[1];
 
       collection_data[0] = cell_in_runoff_data;
-      yac_cget(field_ids[0], 1, collection_data, &info, &err);
+      yac_cget(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) printf("WARNING: field is not coupled\n");
     }
 
@@ -340,11 +355,11 @@ int main () {
     // write field to vtk output file
     //----------------------------------------------------------
 
-    char vtk_filename[32];
+    char vtk_filename[36];
 
-    sprintf(vtk_filename, "toy-icon-ocean_out_%d_%d.vtk", rank, step);
+    sprintf(vtk_filename, "toy-icon-atmosphere_out_%d_%d.vtk", rank, step);
 
-    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-ocean_out");
+    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-atmosphere_out");
 
     // mask out land points
 
@@ -409,6 +424,25 @@ int main () {
   return EXIT_SUCCESS;
 }
 
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT((opt == 'c') || (opt == 'g'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'g':
+        *gridFilename = optarg;
+        break;
+    }
+  }
+}
+
 #else
 #include <stdlib.h>
 #include <stdio.h>
@@ -417,4 +451,3 @@ int main () {
   return EXIT_FAILURE;
 }
 #endif
-

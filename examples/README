@@ -80,7 +80,7 @@ of toy is provided
   a) toy_icon_runoff_atm.c
   b) toy_icon_runoff_ocn.c
 
-  The coupling configuration is described in coupling_toy_runoff.xml.
+  The coupling configuration is described in toy_icon_runoff.yaml.
   The components read in ICON grids and send data from atm to ocn.
   These toys cannot be combined with toy of set 1.
 
