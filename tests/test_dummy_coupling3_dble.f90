@@ -844,7 +844,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                nbr_cells,          &
                                local_comp_indices ) RESULT ( yac_info )
 
-  USE mo_yac_finterface, ONLY  : yac_fget_pair_rootcomm,      &
+  USE mo_yac_finterface, ONLY  : yac_fget_comps_comm,         &
                                  yac_finit_comm_instance,     &
                                  yac_fdef_field,              &
                                  yac_fdef_comps_instance,     &
@@ -886,9 +886,9 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   END IF
 
   ! get the communicator for the component pair
-  CALL yac_fget_pair_rootcomm( comp_pair_comm,     &
-                               comp_pair_names(1), &
-                               comp_pair_names(2) )
+  comp_names(1) = comp_pair_names(1)
+  comp_names(2) = comp_pair_names(2)
+  CALL yac_fget_comps_comm(comp_pair_comm, comp_names, 2)
 
   WRITE (yaml_file_name, '(A15,A,A1,A,A5)' ) 'coupling_test3_', &
        TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.yaml'

@@ -514,30 +514,38 @@ void yac_cread_config_yaml(const char * yaml_file);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Providing a MPI communicator for communication between the component
- *  root processes
+/** Generates an MPI communicator that contains all processes of the provided
+ *  components
 
-     @param[out] local_communicator returned local communicator
-     @param[in]  comp_name1         name of the first component
-     @param[in]  comp_name2         name of the second component
+     @param[out] comps_comm generated communicator
+     @param[in]  comp_names name of components
+     @param[in]  num_comps  number of components
      @remark the components have to defined in the default YAC instance
+     @remark the local process has to be in at least one of the provided
+             components
+     @remark this call is collective for all processes in the provided
+             components
 */
-     void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
-                                   const char * comp_name1,
-                                   const char * comp_name2 );
+     void yac_cget_comps_comm ( MPI_Comm * comps_comm,
+                                const char ** comp_names,
+                                int num_comps);
 
-/** Providing a MPI communicator for communication between the component
- *  root processes
+/** Generates an MPI communicator that contains all processes of the provided
+ *  components
 
      @param[in]  yac_instance_id    id of the YAC instance
-     @param[out] local_communicator returned local communicator
-     @param[in]  comp_name1         name of the first component
-     @param[in]  comp_name2         name of the second component
+     @param[out] comps_comm generated communicator
+     @param[in]  comp_names name of components
+     @param[in]  num_comps  number of components
+     @remark the local process has to be in at least one of the provided
+             components
+     @remark this call is collective for all processes in the provided
+             components
 */
-     void yac_cget_pair_rootcomm_instance ( int yac_instance_id,
-                                            MPI_Comm *local_communicator,
-                                            const char * comp_name1,
-                                            const char * comp_name2 );
+     void yac_cget_comps_comm_instance ( int yac_instance_id,
+                                         MPI_Comm * comps_comm,
+                                         const char ** comp_names,
+                                         int num_comps );
 
 /* -------------------------------------------------------------------------------- */
 

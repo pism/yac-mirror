@@ -205,10 +205,6 @@ int main () {
 
   yac_csearch ( &ierror );
 
-  yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_ocean" );
-  MPI_Comm_size ( local_comm, &size );
-  printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
-
   // these queries can only be fulfilled once the search has been completed.
 
   for ( i = 0; i < no_of_fields; ++i ) {

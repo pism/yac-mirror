@@ -17,8 +17,8 @@ Initialisation
 - \ref yac_cget_groupcomm
 - \ref yac_cget_groupcomm_instance
 - \ref yac_cget_localcomm
-- \ref yac_cget_pair_rootcomm
-- \ref yac_cget_pair_rootcomm_instance
+- \ref yac_cget_comps_comm
+- \ref yac_cget_comps_comm_instance
 
 Interpolation stack generation
 
@@ -246,7 +246,8 @@ Now, we have the possibility to redirect the standard out and standard error out
   yac_redirstdout ( comp_name, 1, rank, size );
 \endcode
 
-
+In addition, YAC can provide a communicator which encompasses
+all processes of a provided list of components ( see \ref yac_cget_comps_comm ).
 
 \subsection CDefGrid Grid Definition
 
@@ -345,7 +346,7 @@ to the calling process are flag with -1.
   }
 
   yac_cset_global_index ( global_index,
-                            YAC_LOCATION_CELL,                         
+                            YAC_LOCATION_CELL,
                             grid_id );
 \endcode
 
@@ -472,10 +473,6 @@ same on all processes.
 
   yac_csearch ( &ierror );
 \endcode
-
-Upon return from yac_csearch YAC can provide a communicator which encompasses
-the root processes of of a pair of components ( see \ref yac_cget_pair_rootcomm ).
-
 
 \section CExchange Data Exchange
 

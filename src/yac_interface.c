@@ -744,45 +744,42 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
 /* c interface routine */
 
-void yac_cget_pair_rootcomm_instance(
-  int yac_instance_id, MPI_Comm * comm,
-  const char * comp_name1, const char * comp_name2 ) {
+void yac_cget_comps_comm_instance(
+  int yac_instance_id,
+  MPI_Comm * comps_comm, char const ** comp_names, int num_comps) {
 
-  *comm =
+  *comps_comm =
     yac_instance_get_comps_comm(
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      (char const *[]){comp_name1, comp_name2}, 2);
+      comp_names, (size_t)num_comps);
 }
 
-void yac_cget_pair_rootcomm ( MPI_Comm *comm,
-                              const char * comp_name1,
-                              const char * comp_name2 ) {
+void yac_cget_comps_comm(
+  MPI_Comm * comps_comm, const char ** comp_names, int num_comps) {
 
-  check_default_instance_id("yac_cget_pair_rootcomm");
-  yac_cget_pair_rootcomm_instance(
-    default_instance_id, comm, comp_name1, comp_name2);
+  check_default_instance_id("yac_cget_comps_comm");
+  yac_cget_comps_comm_instance(
+    default_instance_id, comps_comm, comp_names, num_comps);
 }
 
 /* internal routine to serve the Fortran interface */
 
-void yac_cget_pair_rootcomm_instance_f2c ( int yac_instance_id,
-                                           MPI_Fint *comm_f,
-                                           const char * comp_name1,
-                                           const char * comp_name2 ) {
+void yac_cget_comps_comm_instance_f2c(
+  int yac_instance_id,
+  MPI_Fint *comps_comm_f, char const ** comp_names, int num_comps) {
 
-  MPI_Comm comm;
-  yac_cget_pair_rootcomm_instance(
-    yac_instance_id, &comm, comp_name1, comp_name2);
-  *comm_f = MPI_Comm_c2f(comm);
+  MPI_Comm comps_comm;
+  yac_cget_comps_comm_instance(
+    yac_instance_id, &comps_comm, comp_names, num_comps);
+  *comps_comm_f = MPI_Comm_c2f(comps_comm);
 }
 
-void yac_cget_pair_rootcomm_f2c ( MPI_Fint *comm_f,
-                                  const char * comp_name1,
-                                  const char * comp_name2 ) {
+void yac_cget_comps_comm_f2c(
+  MPI_Fint *comps_comm_f, char const ** comp_names, int num_comps) {
 
-  MPI_Comm comm;
-  yac_cget_pair_rootcomm(&comm, comp_name1, comp_name2);
-  *comm_f = MPI_Comm_c2f(comm);
+  MPI_Comm comps_comm;
+  yac_cget_comps_comm(&comps_comm, comp_names, num_comps);
+  *comps_comm_f = MPI_Comm_c2f(comps_comm);
 }
 
 /* ---------------------------------------------------------------------- */

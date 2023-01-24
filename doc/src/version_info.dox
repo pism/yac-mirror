@@ -166,7 +166,7 @@
   (\ref yac_cinit_instance, \ref yac_cinit_comm_instance,
    \ref yac_ccleanup_instance, \ref yac_cfinalize_instance,
    \ref yac_cdef_datetime_instance, \ref yac_cdef_comp_instance,
-   \ref yac_cdef_comps_instance, \ref yac_cget_pair_rootcomm_instance,
+   \ref yac_cdef_comps_instance, yac_cget_pair_rootcomm_instance,
    yac_cdef_grid_reg2d_instance, yac_cdef_grid_unstruct_instance,
    \ref yac_csearch_instance, yac_get_start_datetime_instance,
    yac_get_end_datetime_instance, \ref yac_cget_nbr_fields_instance,

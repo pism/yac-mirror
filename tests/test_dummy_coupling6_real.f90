@@ -151,7 +151,7 @@ CONTAINS
     CALL yac_fdef_comp('comp_A', comp_id)
 
     ! get communicator that contains both components
-    CALL yac_fget_pair_rootcomm(pair_comm, 'comp_A', 'comp_B')
+    CALL yac_fget_comps_comm(pair_comm, (/'comp_A', 'comp_B'/), 2)
 
     ! check the pair_comm
     CALL check_pair_comm(pair_comm, 'A')
@@ -259,8 +259,8 @@ CONTAINS
     CALL yac_fdef_comp(default_instance_id, 'comp_B', comp_id)
 
     ! get communicator that contains both components
-    CALL yac_fget_pair_rootcomm( &
-      default_instance_id, pair_comm, 'comp_A', 'comp_B')
+    CALL yac_fget_comps_comm( &
+      default_instance_id, pair_comm, (/'comp_A', 'comp_B'/), 2)
 
     ! check the pair_comm
     CALL check_pair_comm(pair_comm, 'B')

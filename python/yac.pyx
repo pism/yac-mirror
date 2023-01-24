@@ -115,9 +115,10 @@ cdef extern from "yac_interface.h":
   void yac_cdef_datetime_instance ( int yac_instance_id,
                                        const char * start_datetime,
                                        const char * end_datetime )
-  void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator,
-                                const char * comp_name1,
-                                const char * comp_name2 )
+  void yac_cget_comps_comm_instance( int yac_instance_id,
+                                     MPI_Comm * comps_comm,
+                                     const char ** comp_names,
+                                     int num_comps)
   void yac_cdef_calendar ( int calendar )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
   int yac_cget_nbr_comps_instance ( int yac_instance_id )
@@ -540,6 +541,21 @@ class YAC:
                                                       grid_name.encode(),
                                                       field_name.encode())).decode('UTF-8')
 
+    def get_comps_comm(self, comp_names):
+        """
+        see @ref yac_cget_comps_comm
+        """
+        from mpi4py import MPI
+        cdef MPI_Comm comm
+        cptr = [c.encode() for c in comp_names]
+        cdef const char ** comp_names_c_ptr = <const char **>malloc(len(comp_names) * sizeof(const char *))
+        for i in range(len(comp_names)):
+            comp_names_c_ptr[i] = cptr[i]
+        yac_cget_comps_comm_instance(self.instance_id, &comm, comp_names_c_ptr, len(comp_names))
+        free(comp_names_c_ptr)
+        # convert to mpi4py communicator
+        return MPI.Comm.f2py(MPI_Comm_c2f(comm))
+
 class Component:
     """
     Stores the component_id and provides further functionality
@@ -557,16 +573,6 @@ class Component:
         yac_cget_localcomm(&comm, self.comp_id)
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
-
-def get_pair_rootcomm(comp_name1 : str, comp_name2 : str):
-    """
-    see @ref yac_cget_pair_rootcomm
-    """
-    from mpi4py import MPI
-    cdef MPI_Comm comm
-    yac_cget_pair_rootcomm(&comm, comp_name1.encode(), comp_name2.encode())
-    # convert to mpi4py communicator
-    return MPI.Comm.f2py(MPI_Comm_c2f(comm))
 
 class Grid:
     """

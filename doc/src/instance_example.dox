@@ -170,7 +170,7 @@ same way as described in \ref yinstance_example_other_single.
 \section yinstance_example_comms Generating communicators
 
 Using the YAC interfaces \ref yac_cget_localcomm and
-\ref yac_cget_pair_rootcomm "yac_cget_pair_rootcomm"(\ref yac_cget_pair_rootcomm_instance "_instance"),
+\ref yac_cget_comps_comm "yac_cget_comps_comm"(\ref yac_cget_comps_comm_instance "_instance"),
 it is possible to generate various MPI communicators.
 
 In case a communicator that contains all processes of a registered component
@@ -190,9 +190,9 @@ yac_cget_localcomm( &atm_all_comm, comp_atm_all_id );
 \endcode
 
 It is also possible to generate a communicator that contains all processes
-that registered at least one of two components registered in the same
+that registered at least one component registered in the same
 YAC instance. The respective call for the default YAC instance is
-\ref yac_cget_pair_rootcomm and \ref yac_cget_pair_rootcomm_instance for any
+\ref yac_cget_comps_comm and \ref yac_cget_comps_comm_instance for any
 other YAC instance.
 
 \code
@@ -200,11 +200,10 @@ other YAC instance.
 MPI_Comm atm_compute_rad_comm;
 
 
-char * comp_name_1 = "ATM_compute";
-char * comp_name_2 = "ATM_rad";
+char const * comp_names[2] = {"ATM_compute", "ATM_rad"};
 
-yac_cget_pair_rootcomm_instance (
-  atm_instance_id, &atm_compute_rad_comm, comp_name_1, comp_name_2 );
+yac_cget_comps_comm_instance (
+  atm_instance_id, &atm_compute_rad_comm, comp_names, 2 );
 
 \endcode
 

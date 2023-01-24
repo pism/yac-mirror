@@ -3158,81 +3158,114 @@ end subroutine yac_fset_comp_io_proc_step
 
 ! ----------------------------------------------------------------------
 
-subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
+subroutine yac_fget_comps_comm ( comps_comm, comp_names, num_comps )
 
-   use, intrinsic :: iso_c_binding, only : c_null_char
-   use mo_yac_finterface, dummy => yac_fget_pair_rootcomm
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_pair_rootcomm ( local_communicator, &
-                                         comp_name1,         &
-                                         comp_name2 )        &
-    &      bind ( c, name='yac_cget_pair_rootcomm_f2c' )
-
-       use, intrinsic :: iso_c_binding, only : c_char
-       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
-
-       integer ( kind=YAC_MPI_FINT_KIND )     :: local_communicator
-       character ( kind=c_char), dimension(*) :: comp_name1
-       character ( kind=c_char), dimension(*) :: comp_name2
-
-     end subroutine yac_cget_pair_rootcomm
-
-   end interface
-
-   integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
-   character(len=*), intent(in) :: comp_name1  !< [IN]  first component name
-   character(len=*), intent(in) :: comp_name2  !< [IN]  second component name
-
-   call yac_cget_pair_rootcomm ( local_communicator,              &
-                                 TRIM(comp_name1) // c_null_char, &
-                                 TRIM(comp_name2) // c_null_char  )
-
-end subroutine yac_fget_pair_rootcomm
-
-subroutine yac_fget_pair_rootcomm_instance ( yac_instance_id,    &
-                                             local_communicator, &
-                                             comp_name1, comp_name2 )
-
-   use, intrinsic :: iso_c_binding, only : c_null_char
-   use mo_yac_finterface, dummy => yac_fget_pair_rootcomm_instance
+   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
+   use mo_yac_finterface, dummy => yac_fget_comps_comm
+   use mo_yac_iso_c_helpers
 
    implicit none
 
    interface
 
-     subroutine yac_cget_pair_rootcomm_instance ( yac_instance_id,    &
-                                                  local_communicator, &
-                                                  comp_name1,         &
-                                                  comp_name2 )        &
-    &      bind ( c, name='yac_cget_pair_rootcomm_instance_f2c' )
+     subroutine yac_cget_comps_comm ( comps_comm, &
+                                      comp_names, &
+                                      num_comps ) &
+    &      bind ( c, name='yac_cget_comps_comm_f2c' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
-       integer   ( kind=c_int ), value        :: yac_instance_id
-       integer ( kind=YAC_MPI_FINT_KIND )     :: local_communicator
-       character ( kind=c_char), dimension(*) :: comp_name1
-       character ( kind=c_char), dimension(*) :: comp_name2
+       integer ( kind=YAC_MPI_FINT_KIND ) :: comps_comm
+       type ( c_ptr )                     :: comp_names(*)
+       integer ( kind=c_int ), value      :: num_comps
 
-     end subroutine yac_cget_pair_rootcomm_instance
+     end subroutine yac_cget_comps_comm
 
    end interface
 
-   integer, intent(in)          :: yac_instance_id    !< [IN]  YAC instance identifier
-   integer, intent(out)         :: local_communicator !< [OUT] component MPI communicator
-   character(len=*), intent(in) :: comp_name1         !< [IN]  first component name
-   character(len=*), intent(in) :: comp_name2         !< [IN]  second component name
+   integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
+   integer, intent(in)   :: num_comps             !< [IN]  number of components
+   character(kind=c_char, len=*), intent(in) :: &
+                            comp_names(num_comps) !< [IN]  component names
 
-   call yac_cget_pair_rootcomm_instance ( yac_instance_id,                 &
-                                          local_communicator,              &
-                                          TRIM(comp_name1) // c_null_char, &
-                                          TRIM(comp_name2) // c_null_char  )
+   integer :: i, j
+   character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
+   type(c_ptr) :: comp_name_ptrs(num_comps)
 
-end subroutine yac_fget_pair_rootcomm_instance
+   comp_names_cpy = c_null_char
+
+   do i = 1, num_comps
+     call yac_check_strlength(comp_names(i))
+     do j = 1, len_trim(comp_names(i))
+       comp_names_cpy(j,i) = comp_names(i)(j:j)
+     end do
+     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
+   end do
+
+   call yac_cget_comps_comm ( comps_comm,     &
+                              comp_name_ptrs, &
+                              num_comps )
+
+end subroutine yac_fget_comps_comm
+
+subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
+                                          comps_comm,      &
+                                          comp_names,      &
+                                          num_comps )
+
+   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
+   use mo_yac_finterface, dummy => yac_fget_comps_comm_instance
+   use mo_yac_iso_c_helpers
+
+   implicit none
+
+   interface
+
+     subroutine yac_cget_comps_comm_instance ( yac_instance_id, &
+                                               comps_comm,      &
+                                               comp_names,      &
+                                               num_comps )      &
+    &      bind ( c, name='yac_cget_comps_comm_instance_f2c' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+
+       integer   ( kind=c_int ), value    :: yac_instance_id
+       integer ( kind=YAC_MPI_FINT_KIND ) :: comps_comm
+       type ( c_ptr )                     :: comp_names(*)
+       integer ( kind=c_int ), value      :: num_comps
+
+     end subroutine yac_cget_comps_comm_instance
+
+   end interface
+
+   integer, intent(in)   :: yac_instance_id       !< [IN]  YAC instance identifier
+   integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
+   integer, intent(in)   :: num_comps             !< [IN]  number of components
+   character(kind=c_char, len=*), intent(in) :: &
+                            comp_names(num_comps) !< [IN]  component names
+
+   integer :: i, j
+   character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
+   type(c_ptr) :: comp_name_ptrs(num_comps)
+
+   comp_names_cpy = c_null_char
+
+   do i = 1, num_comps
+     call yac_check_strlength(comp_names(i))
+     do j = 1, len_trim(comp_names(i))
+       comp_names_cpy(j,i) = comp_names(i)(j:j)
+     end do
+     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
+   end do
+
+   call yac_cget_comps_comm_instance ( yac_instance_id, &
+                                       comps_comm,      &
+                                       comp_name_ptrs,  &
+                                       num_comps )
+
+end subroutine yac_fget_comps_comm_instance
 
 ! ------------------- search/end of definition -------------------------
 

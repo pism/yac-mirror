@@ -1462,35 +1462,43 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting back a MPI communicator for
-  !!   communication between a pair of component root proceses
+  !!   communication between components
   !!
   !----------------------------------------------------------------------
 
-  interface yac_fget_pair_rootcomm
+  interface yac_fget_comps_comm
 
-     subroutine yac_fget_pair_rootcomm ( local_communicator, &
-                                         comp_name1,          &
-                                         comp_name2 )
+     subroutine yac_fget_comps_comm ( comps_comm, &
+                                      comp_names, &
+                                      num_comps )
 
-       character(len=*), intent(in) :: comp_name1  !< [IN]  first component name
-       character(len=*), intent(in) :: comp_name2  !< [IN]  second component name
-       integer, intent (out) :: local_communicator !< [OUT] MPI communicator
+       use, intrinsic :: iso_c_binding, only : c_char
+       import :: YAC_MAX_CHARLEN
 
-     end subroutine yac_fget_pair_rootcomm
+       character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                                comp_names(num_comps)  !< [IN]  name of components
+       integer, intent(in)   :: num_comps              !< [IN]  number of components
+       integer, intent (out) :: comps_comm             !< [OUT] MPI communicator
 
-     subroutine yac_fget_pair_rootcomm_instance ( yac_instance_id,    &
-                                                  local_communicator, &
-                                                  comp_name1,         &
-                                                  comp_name2 )
+     end subroutine yac_fget_comps_comm
 
-       integer, intent(in)          :: yac_instance_id    !< [IN]  YAC instance identifier
-       integer, intent(out)         :: local_communicator !< [OUT] component MPI communicator
-       character(len=*), intent(in) :: comp_name1         !< [IN]  first component name
-       character(len=*), intent(in) :: comp_name2         !< [IN]  second component name
+     subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
+                                               comps_comm,      &
+                                               comp_names,      &
+                                               num_comps )
 
-     end subroutine yac_fget_pair_rootcomm_instance
+       use, intrinsic :: iso_c_binding, only : c_char
+       import :: YAC_MAX_CHARLEN
 
-  end interface yac_fget_pair_rootcomm
+       integer, intent(in)          :: yac_instance_id !< [IN]  YAC instance identifier
+       character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                                comp_names(num_comps)  !< [IN]  name of components
+       integer, intent(in)   :: num_comps              !< [IN]  number of components
+       integer, intent (out) :: comps_comm             !< [OUT] MPI communicator
+
+     end subroutine yac_fget_comps_comm_instance
+
+  end interface yac_fget_comps_comm
 
 
   !----------------------------------------------------------------------

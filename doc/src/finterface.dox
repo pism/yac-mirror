@@ -8,7 +8,7 @@ Initialisation
 - \ref yac_finit_comm "yac_finit_comm (*)"
 - \ref yac_fget_groupcomm "yac_fget_groupcomm (*)"
 - \ref yac_fget_localcomm
-- \ref yac_fget_pair_rootcomm "yac_fget_pair_rootcomm (*)"
+- \ref yac_fget_comps_comm "yac_fget_comps_comm (*)"
 
 Definition
 
@@ -187,6 +187,8 @@ Now, we have the possibility to redirect the standard out and standard error out
   CALL yac_redirstdout ( TRIM(comp_name), 1, rank, npes )
 \endcode
 
+In addition, YAC can provide a communicator which encompasses
+all processes of a provided list of components ( see \ref yac_fget_comps_comm ).
 
 
 \subsection FDefGrid Grid Definition
@@ -393,9 +395,6 @@ by
 
   CALL yac_fsearch ( ierror )                  ! [OUT]
 \endcode
-
-Upon return from yac_fsearch YAC can provide a communicator which encompasses
-the root processes of of a pair of components ( see \ref yac_fget_pair_rootcomm ).
 
 \section FExchange Data Exchange
 
