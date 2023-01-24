@@ -47,7 +47,6 @@
 from yac import *
 import sys
 import numpy as np
-from mpi4py import MPI
 try:
     import matplotlib.pyplot as plt
 except:
@@ -63,10 +62,6 @@ yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
 def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 
 comp = yac.def_comp(f"C{rank}")
-
-common_comm = yac.get_comps_comm(["C0", "C1"])
-# check that the common comm contails all procs
-assert(common_comm.size == MPI.COMM_WORLD.size)
 
 x = np.linspace(-np.pi,np.pi,100)
 y = np.linspace(-0.5*np.pi,0.5*np.pi,50)
