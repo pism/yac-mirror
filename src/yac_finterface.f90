@@ -3162,7 +3162,7 @@ end subroutine yac_fset_comp_io_proc_step
 
 ! ----------------------------------------------------------------------
 
-subroutine yac_fget_comps_comm ( comps_comm, comp_names, num_comps )
+subroutine yac_fget_comps_comm ( comp_names, num_comps, comps_comm )
 
    use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
    use mo_yac_finterface, dummy => yac_fget_comps_comm
@@ -3172,26 +3172,26 @@ subroutine yac_fget_comps_comm ( comps_comm, comp_names, num_comps )
 
    interface
 
-     subroutine yac_cget_comps_comm ( comps_comm, &
-                                      comp_names, &
-                                      num_comps ) &
+     subroutine yac_cget_comps_comm ( comp_names, &
+                                      num_comps,  &
+                                      comps_comm) &
     &      bind ( c, name='yac_cget_comps_comm_f2c' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
-       integer ( kind=YAC_MPI_FINT_KIND ) :: comps_comm
        type ( c_ptr )                     :: comp_names(*)
        integer ( kind=c_int ), value      :: num_comps
+       integer ( kind=YAC_MPI_FINT_KIND ) :: comps_comm
 
      end subroutine yac_cget_comps_comm
 
    end interface
 
-   integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
    integer, intent(in)   :: num_comps             !< [IN]  number of components
    character(kind=c_char, len=*), intent(in) :: &
                             comp_names(num_comps) !< [IN]  component names
+   integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
 
    integer :: i, j
    character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
@@ -3207,16 +3207,16 @@ subroutine yac_fget_comps_comm ( comps_comm, comp_names, num_comps )
      comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
    end do
 
-   call yac_cget_comps_comm ( comps_comm,     &
-                              comp_name_ptrs, &
-                              num_comps )
+   call yac_cget_comps_comm ( comp_name_ptrs, &
+                              num_comps,      &
+                              comps_comm )
 
 end subroutine yac_fget_comps_comm
 
 subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
-                                          comps_comm,      &
                                           comp_names,      &
-                                          num_comps )
+                                          num_comps,       &
+                                          comps_comm )
 
    use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
    use mo_yac_finterface, dummy => yac_fget_comps_comm_instance
@@ -3227,28 +3227,28 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
    interface
 
      subroutine yac_cget_comps_comm_instance ( yac_instance_id, &
-                                               comps_comm,      &
                                                comp_names,      &
-                                               num_comps )      &
+                                               num_comps,       &
+                                               comps_comm)      &
     &      bind ( c, name='yac_cget_comps_comm_instance_f2c' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
        integer   ( kind=c_int ), value    :: yac_instance_id
-       integer ( kind=YAC_MPI_FINT_KIND ) :: comps_comm
        type ( c_ptr )                     :: comp_names(*)
        integer ( kind=c_int ), value      :: num_comps
+       integer ( kind=YAC_MPI_FINT_KIND ) :: comps_comm
 
      end subroutine yac_cget_comps_comm_instance
 
    end interface
 
    integer, intent(in)   :: yac_instance_id       !< [IN]  YAC instance identifier
-   integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
    integer, intent(in)   :: num_comps             !< [IN]  number of components
    character(kind=c_char, len=*), intent(in) :: &
                             comp_names(num_comps) !< [IN]  component names
+   integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
 
    integer :: i, j
    character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
@@ -3265,9 +3265,9 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
    end do
 
    call yac_cget_comps_comm_instance ( yac_instance_id, &
-                                       comps_comm,      &
                                        comp_name_ptrs,  &
-                                       num_comps )
+                                       num_comps,       &
+                                       comps_comm )
 
 end subroutine yac_fget_comps_comm_instance
 

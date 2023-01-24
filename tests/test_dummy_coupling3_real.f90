@@ -887,7 +887,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   ! get the communicator for the component pair
   comp_names(1) = comp_pair_names(1)
   comp_names(2) = comp_pair_names(2)
-  CALL yac_fget_comps_comm( comp_pair_comm, comp_names, 2 )
+  CALL yac_fget_comps_comm( comp_names, 2, comp_pair_comm )
 
   WRITE (yaml_file_name, '(A15,A,A1,A,A5)' ) 'coupling_test3_', &
        TRIM(comp_pair_names(1)), '_', TRIM(comp_pair_names(2)), '.yaml'

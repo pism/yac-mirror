@@ -1468,9 +1468,9 @@ module mo_yac_finterface
 
   interface yac_fget_comps_comm
 
-     subroutine yac_fget_comps_comm ( comps_comm, &
-                                      comp_names, &
-                                      num_comps )
+     subroutine yac_fget_comps_comm ( comp_names, &
+                                      num_comps,  &
+                                      comps_comm)
 
        use, intrinsic :: iso_c_binding, only : c_char
        import :: YAC_MAX_CHARLEN
@@ -1483,9 +1483,9 @@ module mo_yac_finterface
      end subroutine yac_fget_comps_comm
 
      subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
-                                               comps_comm,      &
                                                comp_names,      &
-                                               num_comps )
+                                               num_comps,       &
+                                               comps_comm)
 
        use, intrinsic :: iso_c_binding, only : c_char
        import :: YAC_MAX_CHARLEN

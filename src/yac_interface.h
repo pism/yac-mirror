@@ -518,35 +518,35 @@ void yac_cread_config_yaml(const char * yaml_file);
 /** Generates an MPI communicator that contains all processes of the provided
  *  components
 
-     @param[out] comps_comm generated communicator
      @param[in]  comp_names name of components
      @param[in]  num_comps  number of components
+     @param[out] comps_comm generated communicator
      @remark the components have to defined in the default YAC instance
      @remark the local process has to be in at least one of the provided
              components
      @remark this call is collective for all processes in the provided
              components
 */
-     void yac_cget_comps_comm ( MPI_Comm * comps_comm,
-                                const char ** comp_names,
-                                int num_comps);
+     void yac_cget_comps_comm ( const char ** comp_names,
+                                int num_comps,
+                                MPI_Comm * comps_comm);
 
 /** Generates an MPI communicator that contains all processes of the provided
  *  components
 
      @param[in]  yac_instance_id    id of the YAC instance
-     @param[out] comps_comm generated communicator
      @param[in]  comp_names name of components
      @param[in]  num_comps  number of components
+     @param[out] comps_comm generated communicator
      @remark the local process has to be in at least one of the provided
              components
      @remark this call is collective for all processes in the provided
              components
 */
      void yac_cget_comps_comm_instance ( int yac_instance_id,
-                                         MPI_Comm * comps_comm,
                                          const char ** comp_names,
-                                         int num_comps );
+                                         int num_comps,
+                                         MPI_Comm * comps_comm );
 
 /* -------------------------------------------------------------------------------- */
 

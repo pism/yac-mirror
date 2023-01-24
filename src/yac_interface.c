@@ -746,7 +746,7 @@ void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
 void yac_cget_comps_comm_instance(
   int yac_instance_id,
-  MPI_Comm * comps_comm, char const ** comp_names, int num_comps) {
+  char const ** comp_names, int num_comps, MPI_Comm * comps_comm) {
 
   *comps_comm =
     yac_instance_get_comps_comm(
@@ -755,30 +755,30 @@ void yac_cget_comps_comm_instance(
 }
 
 void yac_cget_comps_comm(
-  MPI_Comm * comps_comm, const char ** comp_names, int num_comps) {
+  const char ** comp_names, int num_comps, MPI_Comm * comps_comm) {
 
   check_default_instance_id("yac_cget_comps_comm");
   yac_cget_comps_comm_instance(
-    default_instance_id, comps_comm, comp_names, num_comps);
+    default_instance_id, comp_names, num_comps, comps_comm);
 }
 
 /* internal routine to serve the Fortran interface */
 
 void yac_cget_comps_comm_instance_f2c(
   int yac_instance_id,
-  MPI_Fint *comps_comm_f, char const ** comp_names, int num_comps) {
+  char const ** comp_names, int num_comps, MPI_Fint * comps_comm_f) {
 
   MPI_Comm comps_comm;
   yac_cget_comps_comm_instance(
-    yac_instance_id, &comps_comm, comp_names, num_comps);
+    yac_instance_id, comp_names, num_comps, &comps_comm);
   *comps_comm_f = MPI_Comm_c2f(comps_comm);
 }
 
 void yac_cget_comps_comm_f2c(
-  MPI_Fint *comps_comm_f, char const ** comp_names, int num_comps) {
+  char const ** comp_names, int num_comps, MPI_Fint *comps_comm_f) {
 
   MPI_Comm comps_comm;
-  yac_cget_comps_comm(&comps_comm, comp_names, num_comps);
+  yac_cget_comps_comm(comp_names, num_comps, &comps_comm);
   *comps_comm_f = MPI_Comm_c2f(comps_comm);
 }
 

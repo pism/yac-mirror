@@ -98,7 +98,7 @@ static void run_comp_a() {
 
   // get communicator that contains both components
   MPI_Comm pair_comm;
-  yac_cget_comps_comm(&pair_comm, (char const*[]){"comp_A", "comp_B"}, 2);
+  yac_cget_comps_comm((char const*[]){"comp_A", "comp_B"}, 2, &pair_comm);
 
   // check the pair_comm
   {
@@ -195,7 +195,7 @@ static void run_comp_b() {
   // get communicator that contains both components
   MPI_Comm pair_comm;
   yac_cget_comps_comm_instance(
-    default_instance_id, &pair_comm, (char const *[]){"comp_B", "comp_A"}, 2);
+    default_instance_id, (char const *[]){"comp_B", "comp_A"}, 2, &pair_comm);
 
   // check the pair_comm
   {

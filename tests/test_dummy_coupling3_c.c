@@ -650,8 +650,8 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
   // get the communicator for the component pair
   MPI_Comm comp_pair_comm;
   yac_cget_comps_comm(
-    &comp_pair_comm,
-    (char const *[]){comp_pair_names[0], comp_pair_names[1]}, 2);
+    (char const *[]){comp_pair_names[0], comp_pair_names[1]}, 2,
+    &comp_pair_comm);
 
   char yaml_file_name[256];
   sprintf(yaml_file_name, "coupling_test3_%s_%s.yaml",

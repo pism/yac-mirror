@@ -116,9 +116,9 @@ cdef extern from "yac_interface.h":
                                        const char * start_datetime,
                                        const char * end_datetime )
   void yac_cget_comps_comm_instance( int yac_instance_id,
-                                     MPI_Comm * comps_comm,
                                      const char ** comp_names,
-                                     int num_comps)
+                                     int num_comps,
+                                     MPI_Comm * comps_comm)
   void yac_cdef_calendar ( int calendar )
   void yac_csearch_instance ( int yac_instance_id, int * ierror )
   int yac_cget_nbr_comps_instance ( int yac_instance_id )
@@ -551,7 +551,7 @@ class YAC:
         cdef const char ** comp_names_c_ptr = <const char **>malloc(len(comp_names) * sizeof(const char *))
         for i in range(len(comp_names)):
             comp_names_c_ptr[i] = cptr[i]
-        yac_cget_comps_comm_instance(self.instance_id, &comm, comp_names_c_ptr, len(comp_names))
+        yac_cget_comps_comm_instance(self.instance_id, comp_names_c_ptr, len(comp_names), &comm)
         free(comp_names_c_ptr)
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
