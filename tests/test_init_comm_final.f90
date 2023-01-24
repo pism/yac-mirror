@@ -76,7 +76,7 @@ program test_init_comm_finalize
 
     call yac_fdef_comp(MERGE('comp_a','comp_b', mype < 3), comp_id)
 
-    call yac_fget_localcomm(comp_communicator, comp_id)
+    call yac_fget_comp_comm(comp_communicator, comp_id)
     call MPI_COMM_SIZE(comp_communicator, comp_npes, ierror)
     call test(comp_npes == MERGE(3, 2, mype < 3))
     call MPI_COMM_FREE(comp_communicator, ierror)

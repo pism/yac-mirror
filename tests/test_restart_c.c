@@ -93,7 +93,7 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
 
   MPI_Comm local_comm;
   int local_rank, local_size;
-  yac_cget_localcomm(&local_comm, comp_id);
+  yac_cget_comp_comm(&local_comm, comp_id);
   MPI_Comm_rank(local_comm, &local_rank);
   MPI_Comm_size(local_comm, &local_size);
   MPI_Comm_free(&local_comm);

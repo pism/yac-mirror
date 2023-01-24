@@ -1426,12 +1426,12 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_fget_localcomm ( local_communicator, comp_id )
+     subroutine yac_fget_comp_comm ( comp_comm, comp_id )
 
-       integer, intent (out) :: local_communicator             !< [OUT] MPI communicator
-       integer, intent (in)  :: comp_id                        !< [IN]  component ID
+       integer, intent (out) :: comp_comm !< [OUT] component MPI communicator
+       integer, intent (in)  :: comp_id   !< [IN]  component ID
 
-     end subroutine yac_fget_localcomm
+     end subroutine yac_fget_comp_comm
 
   end interface
 

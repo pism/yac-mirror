@@ -37,7 +37,7 @@ PROGRAM dummy_io
 
   USE mpi
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fget_localcomm,      &
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fget_comp_comm,      &
        &                       yac_fdef_grid, yac_fdef_points,     &
        &                       yac_fset_global_index,              &
        &                       yac_fset_core_mask,                 &
@@ -100,7 +100,7 @@ PROGRAM dummy_io
   comp_name = "dummy_io"
   CALL yac_fdef_comp ( comp_name, comp_id )
 
-  CALL yac_fget_localcomm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )

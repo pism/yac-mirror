@@ -503,13 +503,14 @@ void yac_cread_config_yaml(const char * yaml_file);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Providing the local MPI communicator
+/** Providing the component MPI communicator
 
-     @param[in]  comp_id            - local component ID (from yac_cdef_comp), handle to the component struct
-     @param[out] local_communicator - returned local communicator
+     @param[in]  comp_id   local component ID (from yac_cdef_comp),
+                           handle to the component struct
+     @param[out] comp_comm component communicator
 
 */
-     void yac_cget_localcomm ( MPI_Comm *local_communicator,
+     void yac_cget_comp_comm ( MPI_Comm *comp_comm,
                                int comp_id );
 
 /* -------------------------------------------------------------------------------- */

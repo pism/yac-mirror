@@ -107,7 +107,7 @@ int main () {
 
   MPI_Comm local_comm;
 
-  yac_cget_localcomm(&local_comm, comp_id);
+  yac_cget_comp_comm(&local_comm, comp_id);
 
   int rank, size;
 

@@ -222,7 +222,7 @@ int main (void) {
 
   MPI_Comm default_comp_comms[2];
   for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
-    yac_cget_localcomm(
+    yac_cget_comp_comm(
       &(default_comp_comms[comp_idx]), default_comp_ids[comp_idx]);
 
   // generate and register grid, global ids, core mask, and points

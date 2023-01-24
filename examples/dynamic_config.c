@@ -92,7 +92,7 @@ int main () {
 #endif
 
   MPI_Comm localcomm;
-  yac_cget_localcomm(&localcomm, comp_id);
+  yac_cget_comp_comm(&localcomm, comp_id);
   int comp_size;
   MPI_Comm_size(localcomm, &comp_size);
 #ifdef VERBOSE

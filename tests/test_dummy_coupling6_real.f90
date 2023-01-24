@@ -311,7 +311,7 @@ CONTAINS
     ! run internal instance
     !-----------------------------------------------------
 
-      CALL yac_fget_localcomm(internal_comm, comp_id)
+      CALL yac_fget_comp_comm(internal_comm, comp_id)
 
       ! initialise internal YAC instance
       CALL yac_finit_comm(internal_comm, internal_instance_id)

@@ -694,7 +694,7 @@ void yac_cget_groupcomm_c2f(MPI_Fint *group_comm_f) {
 
 /* c interface routine */
 
-void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
+void yac_cget_comp_comm ( MPI_Comm *comp_comm, int comp_id ) {
 
   struct user_input_data_component * comp_info =
     yac_unique_id_to_pointer(comp_id, "comp_id");
@@ -702,17 +702,17 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
   MPI_Comm_dup(
     yac_component_get_communicator(
       yac_instance_get_component(
-        comp_info->instance, comp_info->component_index)), comm);
+        comp_info->instance, comp_info->component_index)), comp_comm);
 }
 
 /* internal routine to serve the Fortran interface */
 
-void yac_get_localcomm_f2c ( MPI_Fint *comm_f, int comp_id ) {
+void yac_get_comp_comm_f2c ( MPI_Fint *comp_comm_f, int comp_id ) {
 
-  MPI_Comm comm;
-  yac_cget_localcomm(&comm, comp_id);
+  MPI_Comm comp_comm;
+  yac_cget_comp_comm(&comp_comm, comp_id);
 
-  *comm_f = MPI_Comm_c2f(comm);
+  *comp_comm_f = MPI_Comm_c2f(comp_comm);
 }
 
 /* ---------------------------------------------------------------------- */

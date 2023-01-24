@@ -117,7 +117,7 @@ it much cleaner and easier to handle.
 To implement the coupling between the **compute** and **out** subcomponents, a
 MPI communicator that only contains the processes of the respective main
 components is required. It can be generated through the use of
-\ref yac_cget_localcomm (see \ref yinstance_example_comms).
+\ref yac_cget_comp_comm (see \ref yinstance_example_comms).
 
 Using this communicator an additional YAC instance can be instantiated with the
 following call (in this case for the Atmosphere component):
@@ -169,12 +169,12 @@ same way as described in \ref yinstance_example_other_single.
 
 \section yinstance_example_comms Generating communicators
 
-Using the YAC interfaces \ref yac_cget_localcomm and
+Using the YAC interfaces \ref yac_cget_comp_comm and
 \ref yac_cget_comps_comm "yac_cget_comps_comm"(\ref yac_cget_comps_comm_instance "_instance"),
 it is possible to generate various MPI communicators.
 
 In case a communicator that contains all processes of a registered component
-is needed, you can use \ref yac_cget_localcomm. This call is collective for
+is needed, you can use \ref yac_cget_comp_comm. This call is collective for
 all processes that registered the respective component.
 
 \code
@@ -185,7 +185,7 @@ int comp_atm_all_id;
 
 MPI_Comm atm_all_comm;
 
-yac_cget_localcomm( &atm_all_comm, comp_atm_all_id );
+yac_cget_comp_comm( &atm_all_comm, comp_atm_all_id );
 
 \endcode
 

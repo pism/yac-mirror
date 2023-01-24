@@ -175,7 +175,7 @@ SUBROUTINE dummy_atmosphere ( )
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
 
-  CALL yac_fget_localcomm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
@@ -525,7 +525,7 @@ SUBROUTINE dummy_ocean ( )
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
 
-  CALL yac_fget_localcomm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
@@ -764,7 +764,7 @@ SUBROUTINE dummy_io ( )
 
   USE mpi
 
-  USE mo_yac_finterface, ONLY: yac_fget_localcomm
+  USE mo_yac_finterface, ONLY: yac_fget_comp_comm
 
   USE mo_dummy_coupling_real, ONLY: comp_name, comp_id
 
@@ -777,7 +777,7 @@ SUBROUTINE dummy_io ( )
   comp_name = "dummy_io"
   CALL yac_fdef_comp ( comp_name, comp_id )
 
-  CALL yac_fget_localcomm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )

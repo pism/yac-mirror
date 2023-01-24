@@ -13,7 +13,7 @@ Hard dependencies for the python bindings are the packages
 - `cython`
 - `numpy`
 For the test suite also `xarray` and `matplotlib` are recommended.
-For the function `Component.localcomm` and `get_comps_comm` the module `mpi4py` is required.
+For the function `Component.comp_comm` and `get_comps_comm` the module `mpi4py` is required.
 `mpi4py` must be compiled with the same MPI version as YAC to function properly.
 To convert the iso8601 date/time strings returned by YAC functions, e.g. `YAC.start_datetime` to a python datetime format we recommend
 [isodate](https://github.com/gweis/isodate/) or the pythonbindings of [mtime](https://gitlab.dkrz.de/icon-libraries/libmtime).

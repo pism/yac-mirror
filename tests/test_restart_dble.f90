@@ -163,7 +163,7 @@ CONTAINS
     ! register component
     CALL yac_fdef_comp(MERGE('icon', 'cube', is_icon), comp_id)
 
-    CALL yac_fget_localcomm(local_comm, comp_id)
+    CALL yac_fget_comp_comm(local_comm, comp_id)
     CALL MPI_Comm_rank(local_comm, local_rank, ierror)
     CALL MPI_Comm_size(local_comm, local_size, ierror)
     CALL MPI_Comm_free(local_comm, ierror)

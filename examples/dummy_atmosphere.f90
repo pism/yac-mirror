@@ -37,7 +37,7 @@ PROGRAM dummy_atmosphere
 
   USE mpi
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_localcomm, &
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_comp_comm, &
        &                       yac_fdef_grid, yac_fdef_points,               &
        &                       yac_fset_global_index, yac_fset_core_mask,    &
        &                       yac_fset_mask, yac_fdef_field, yac_fsearch,   &
@@ -110,7 +110,7 @@ PROGRAM dummy_atmosphere
 
   print *, "YAC Version: ", TRIM(yac_fget_version())
 
-  CALL yac_fget_localcomm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( local_comm, comp_id )
   print *, 'Local Comm', local_comm
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )

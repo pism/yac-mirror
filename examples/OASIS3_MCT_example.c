@@ -140,7 +140,7 @@ int main (void) {
   int component_ranks[3], component_sizes[3];
   for (unsigned i = 0; i < num_components; ++i) {
     MPI_Comm component_comm;
-    yac_cget_localcomm(&component_comm, component_ids[i]);
+    yac_cget_comp_comm(&component_comm, component_ids[i]);
     MPI_Comm_rank(component_comm, &component_ranks[i]);
     MPI_Comm_size(component_comm, &component_sizes[i]);
   }
