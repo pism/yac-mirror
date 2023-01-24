@@ -1081,8 +1081,8 @@ MPI_Comm yac_instance_get_pair_rootcomm(
   char const * comp_name1, char const * comp_name2) {
   CHECK_MIN_STAGE(yac_instance_get_pair_rootcomm, INSTANCE_DEFINED);
   return
-    yac_component_config_get_pair_rootcomm(
-      instance->comp_config, comp_name1, comp_name2);
+    yac_component_config_get_comps_comm(
+      instance->comp_config, (char const *[]){comp_name1, comp_name2}, 2);
 }
 
 void yac_instance_dummy_new(MPI_Comm comm) {

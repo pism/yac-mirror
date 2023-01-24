@@ -77,14 +77,14 @@ int main (void) {
   //----------------------------------------------------------------------------
 
   // names of all components
-  char * all_comp_names[] = {"comp_a", "comp_b", "comp_c"};
+  char const * all_comp_names[] = {"comp_a", "comp_b", "comp_c"};
   // ranks for each component
   int comp_ranks[3][4] = {{0, 1, 2, 4}, {0, 1, 3, 5}, {0, 2, 3, 6}};
   // number of ranks per component
   int num_comp_ranks[3] = {4, 4, 4};
 
   // get the names of all components that are to be defined on the local process
-  char * local_comp_names[3];
+  char const * local_comp_names[3];
   size_t num_local_comps = 0;
   for (int i = 0; i < 3; ++i)
     for (int j = 0; j < num_comp_ranks[i]; ++j)
@@ -110,7 +110,7 @@ int main (void) {
 
   // generate reference communicators for each component and for each
   // component pair
-  MPI_Comm ref_comp_comm[3], ref_comp_pair_comm[3];
+  MPI_Comm ref_comp_comm[3], ref_comp_pair_comm[3], ref_all_comps_comm;
   {
     MPI_Group world_group, comp_group[3];
     yac_mpi_call(
@@ -136,6 +136,23 @@ int main (void) {
           MPI_COMM_WORLD);
         yac_mpi_call(MPI_Group_free(&comp_pair_group), MPI_COMM_WORLD);
       }
+    }
+    {
+      MPI_Group all_comps_group = MPI_GROUP_EMPTY;
+      for (int i = 0; i < 3; ++i) {
+        MPI_Group merge_group;
+        yac_mpi_call(
+          MPI_Group_union(all_comps_group, comp_group[i], &merge_group),
+          MPI_COMM_WORLD);
+        if (all_comps_group != MPI_GROUP_EMPTY)
+          yac_mpi_call(MPI_Group_free(&all_comps_group), MPI_COMM_WORLD);
+        all_comps_group = merge_group;
+      }
+      yac_mpi_call(
+        MPI_Comm_create(
+          MPI_COMM_WORLD, all_comps_group, &ref_all_comps_comm),
+        MPI_COMM_WORLD);
+      yac_mpi_call(MPI_Group_free(&all_comps_group), MPI_COMM_WORLD);
     }
     for (int i = 0; i < 3; ++i)
       yac_mpi_call(MPI_Group_free(&comp_group[i]), MPI_COMM_WORLD);
@@ -182,18 +199,32 @@ int main (void) {
     for (int j = i + 1; j < 3; ++j, ++k) { // for all remaining components
       if ((comp_flags & (1 << i)) || (comp_flags & (1 << j))) {
         MPI_Comm comp_pair_comm =
-          yac_component_config_get_pair_rootcomm(
-            comp_config, all_comp_names[i], all_comp_names[j]);
+          yac_component_config_get_comps_comm(
+            comp_config,
+            (char const *[]){all_comp_names[i], all_comp_names[j]}, 2);
         int compare_result;
         yac_mpi_call(
           MPI_Comm_compare(
             ref_comp_pair_comm[k], comp_pair_comm, &compare_result),
           MPI_COMM_WORLD);
         if (compare_result != MPI_CONGRUENT)
-          PUT_ERR("error in yac_component_config_get_pair_rootcomm");
+          PUT_ERR("error in yac_component_config_get_comps_comm");
         yac_mpi_call(MPI_Comm_free(&comp_pair_comm), MPI_COMM_WORLD);
       }
     }
+  }
+
+  // check communicators containing all processes
+  if (ref_all_comps_comm != MPI_COMM_NULL) {
+    MPI_Comm all_comps_comm =
+      yac_component_config_get_comps_comm(comp_config, all_comp_names, 3);
+    int compare_result;
+    yac_mpi_call(
+      MPI_Comm_compare(ref_all_comps_comm, all_comps_comm, &compare_result),
+      MPI_COMM_WORLD);
+    if (compare_result != MPI_CONGRUENT)
+      PUT_ERR("error in yac_component_config_get_comps_comm");
+    yac_mpi_call(MPI_Comm_free(&all_comps_comm), MPI_COMM_WORLD);
   }
 
   //----------------------------------------------------------------------------
@@ -202,6 +233,8 @@ int main (void) {
 
   yac_component_config_delete(comp_config);
 
+  if (ref_all_comps_comm != MPI_COMM_NULL)
+    yac_mpi_call(MPI_Comm_free(&ref_all_comps_comm), MPI_COMM_WORLD);
   for (int i = 0; i < 3; ++i) {
     if (ref_comp_comm[i] != MPI_COMM_NULL)
       yac_mpi_call(MPI_Comm_free(&ref_comp_comm[i]), MPI_COMM_WORLD);

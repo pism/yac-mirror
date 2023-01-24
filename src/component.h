@@ -68,9 +68,9 @@ struct component ** yac_component_config_get_components(
   struct yac_component_config * comp_config);
 size_t yac_component_config_get_num_components(
   struct yac_component_config * comp_config);
-MPI_Comm yac_component_config_get_pair_rootcomm(
+MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
-  const char * comp_name1, const char * comp_name2);
+  const char ** names, size_t num_names);
 
 const char * yac_component_get_name(struct component * component);
 MPI_Comm yac_component_get_communicator(struct component * comp);

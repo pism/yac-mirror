@@ -257,46 +257,66 @@ unsigned yac_component_get_io_proc_step(struct component * comp) {
    return comp->io_proc_step;
 }
 
-MPI_Comm yac_component_config_get_pair_rootcomm(
+static inline int compare_size_t(const void * a, const void * b) {
+
+  size_t const * a_ = a, * b_ = b;
+
+  return (*a_ > *b_) - (*b_ > *a_);
+}
+
+MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
-  const char * comp_name1, const char * comp_name2) {
+  const char ** names, size_t num_names) {
 
-  YAC_ASSERT(
-    strcmp(comp_name1, comp_name2),
-    "ERROR(yac_component_config_get_pair_rootcomm): "
-    "both component names are identical")
+  if (num_names == 0) return MPI_COMM_NULL;
 
-  size_t comp_idx1 = SIZE_MAX, comp_idx2 = SIZE_MAX;
-
-  for (size_t i = 0; i < comp_config->num_comp_groups; ++i) {
-
-    if (!strcmp(comp_config->comp_groups[i].name, comp_name1)) comp_idx1 = i;
-    if (!strcmp(comp_config->comp_groups[i].name, comp_name2)) comp_idx2 = i;
+  size_t * comp_idxs = xmalloc(num_names * sizeof(*comp_idxs));
+  for (size_t i = 0, comp_idx; i < num_names; ++i) {
+    comp_idx = SIZE_MAX;
+    for (size_t j = 0;
+         (j < comp_config->num_comp_groups) && (comp_idx == SIZE_MAX); ++j)
+      if (!strcmp(comp_config->comp_groups[j].name, names[i])) comp_idx = j;
+    YAC_ASSERT_F(
+      comp_idx != SIZE_MAX,
+      "ERROR(yac_component_config_get_comps_comm): "
+      "invalid component name: \"%s\"", names[i]);
+    comp_idxs[i] = comp_idx;
   }
 
-  YAC_ASSERT_F(
-    (comp_idx1 != SIZE_MAX) && (comp_idx2 != SIZE_MAX),
-    "ERROR(yac_component_config_get_pair_rootcomm): "
-    "invalid component name: \"%s\"",
-    (comp_idx1 == SIZE_MAX)?comp_name1:comp_name2);
+  qsort(comp_idxs, num_names, sizeof(*comp_idxs), compare_size_t);
 
-  MPI_Group root_group;
+  MPI_Group comps_group = MPI_GROUP_EMPTY;
+  size_t tag = 0;
+  int group_rank = MPI_UNDEFINED;
+  for (size_t i = 0; i < num_names; ++i) {
+    size_t comp_idx = comp_idxs[i];
+    MPI_Group comp_group = comp_config->comp_groups[comp_idx].group;
+    MPI_Group union_group;
+    yac_mpi_call(
+      MPI_Group_union(comps_group, comp_group, &union_group),
+      comp_config->comm);
+    if (comps_group != MPI_GROUP_EMPTY)
+      yac_mpi_call(MPI_Group_free(&comps_group), comp_config->comm);
+    comps_group = union_group;
+    tag |= 1 << comp_idx;
+    if (group_rank == MPI_UNDEFINED)
+      yac_mpi_call(MPI_Group_rank(comp_group, &group_rank), comp_config->comm);
+  }
+  free(comp_idxs);
 
-  yac_mpi_call(
-    MPI_Group_union(
-      comp_config->comp_groups[MIN(comp_idx1, comp_idx2)].group,
-      comp_config->comp_groups[MAX(comp_idx1, comp_idx2)].group,
-      &root_group), comp_config->comm);
+  YAC_ASSERT(
+    group_rank != MPI_UNDEFINED,
+    "ERROR(yac_component_config_get_comps_comm): "
+    "local process not included in any component provided to this routine");
 
-  MPI_Comm root_comm;
-  int tag = (1 << comp_idx1) | (1 << comp_idx2);
+  MPI_Comm comps_comm;
   yac_mpi_call(
     MPI_Comm_create_group(
-      comp_config->comm, root_group, tag, &root_comm), comp_config->comm);
+      comp_config->comm, comps_group, tag, &comps_comm), comp_config->comm);
 
-  yac_mpi_call(MPI_Group_free(&root_group), comp_config->comm);
+  yac_mpi_call(MPI_Group_free(&comps_group), comp_config->comm);
 
-  return root_comm;
+  return comps_comm;
 }
 
 static void yac_component_delete(struct component * comp) {
