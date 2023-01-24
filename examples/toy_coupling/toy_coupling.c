@@ -1,5 +1,5 @@
 /**
- * @file test_grid_coupling.c
+ * @file test_coupling.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -51,6 +51,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 
 #include "yac_interface.h"
@@ -60,9 +61,6 @@
 
 const char * fieldName[] = { "AtoB",
                              "BtoA"};
-
-char * xml_filename = "coupling_grid.xml";
-char * xsd_filename = "coupling.xsd";
 
 const int no_of_fields = 2;
 
@@ -86,12 +84,24 @@ int * cell_core_mask;
 
 int * field_id;
 
-static void dummy_compA ();
-static void dummy_compB ();
+static void dummy_compA (char const * configFilename, char const * gridPath);
+static void dummy_compB (char const * configFilename);
+
+#define STR_USAGE "Usage: %s -c configFilename -g gridPath\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilenamem, char const ** gridPath);
 
 /* -------------------------------------------------------------------- */
 
-int main (void) {
+int main (int argc, char *argv[]) {
   int size, rank;
 
   MPI_Init (0, NULL);
@@ -101,8 +111,12 @@ int main (void) {
 
   YAC_ASSERT(size == 2, "Too many processes have been launched")
 
-  if (rank == 0) dummy_compA();
-  else           dummy_compB();
+  char const * configFilename = "toy_coupling.yaml"; // default configuration file
+  char const * gridPath = ".";
+  parse_arguments(argc, argv, &configFilename, &gridPath);
+
+  if (rank == 0) dummy_compA(configFilename, gridPath);
+  else           dummy_compB(configFilename);
 
   MPI_Finalize ();
 
@@ -208,7 +222,8 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
    *temp_nbr_vertices = new_nbr_vertices;
 }
 
-static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
+static void read_compA_grid_data(char const * gridPath,
+                                 int * nbr_vertices, int * nbr_cells,
                                  int ** num_vertices_per_cell, int ** cell_to_vertex,
                                  double ** buffer_lonv, double ** buffer_latv,
                                  double ** buffer_lon, double ** buffer_lat) {
@@ -222,13 +237,15 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
 
   // Read in grid data
 
-  FILE *inData;
-
+  char * gridFilename =
 #ifdef EXACT
-  char * inputFile = "mesh_compA_exact.txt";
+  "mesh_compA_exact.txt";
 #else
-  char * inputFile = "mesh_compA_convex.txt";
+  "mesh_compA_convex.txt";
 #endif
+
+  char * full_gridFilename = xmalloc(strlen(gridPath) + strlen(gridFilename) + 2);
+  sprintf(full_gridFilename, "%s/%s", gridPath, gridFilename);
 
   char* inFormat0 = "%s %*s %*s";
   char* inFormat1 = "%*10c %lf";
@@ -240,10 +257,10 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
   enum {num_entries_in_inFormat2 = 7};
 #endif
 
-  if ((inData=fopen(inputFile, "r")) == NULL) {
-      printf("Cannot open file.\n");
-      exit(1);
-  }
+  FILE *inData = fopen(full_gridFilename, "r");
+  YAC_ASSERT_F(
+    inData, "Cannot open file \"%s\"", full_gridFilename);
+  free(full_gridFilename);
 
   char dummy_string[32];
 
@@ -357,7 +374,7 @@ static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
   free(old_to_new_id);
 }
 
-static void dummy_compA () {
+static void dummy_compA (char const * configFilename, char const * gridPath) {
 
   int size, rank;
 
@@ -368,7 +385,8 @@ static void dummy_compA () {
 
   // Initialise the coupler
   yac_cinit();
-  yac_cread_config_xml(xml_filename, xsd_filename);
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml(configFilename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -383,7 +401,7 @@ static void dummy_compA () {
   double * buffer_lonv, * buffer_latv, * buffer_lon, * buffer_lat;
 
 
-  read_compA_grid_data(&nbr_vertices, &nbr_cells, &num_vertices_per_cell,
+  read_compA_grid_data(gridPath, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
                        &cell_to_vertex, &buffer_lonv, &buffer_latv,
                        &buffer_lon, &buffer_lat);
 
@@ -524,7 +542,7 @@ static void dummy_compA () {
 
 /* -------------------------------------------------------------------- */
 
-static void dummy_compB () {
+static void dummy_compB (char const * configFilename) {
 
   int size, rank;
 
@@ -535,7 +553,8 @@ static void dummy_compB () {
 
   // Initialise the coupler
   yac_cinit();
-  yac_cread_config_xml(xml_filename, xsd_filename);
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cread_config_yaml(configFilename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -748,3 +767,23 @@ static void dummy_compB () {
 
 /* -------------------------------------------------------------------- */
 
+
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridPath) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT_ARGS((opt == 'c') || (opt == 'g'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'g':
+        *gridPath = optarg;
+        break;
+    }
+  }
+}

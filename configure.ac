@@ -822,7 +822,7 @@ AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
 
 AC_CONFIG_FILES([
         examples/OASIS3_MCT_example.sh
-        examples/toy_coupling.sh
+        examples/toy_coupling/toy_coupling.sh
         examples/toy_multi.sh
         python/examples/ex0_simple_reg2d/run.sh
         python/examples/ex1_read_structured_netcdf/run.sh
@@ -910,7 +910,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling.xml
         coupling.xsd
         coupling_OASIS3_MCT.xml
-        coupling_grid.xml
         coupling_test.yaml
         coupling_test2.yaml
         coupling_test3_comp_a_comp_b.yaml
@@ -942,8 +941,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         instance_test_1_7.yaml
         instance_test_1_8.yaml
         instance_test_1_9.yaml
-        mesh_compA_convex.txt
-        mesh_compA_exact.txt
         perf_toy.xml
         test_def_datetime.yaml
         toy_callback.xml

@@ -9,7 +9,7 @@ noinst_PROGRAMS =              \
         dynamic_config.x       \
         perf_toy_cube.x        \
         perf_toy_icon.x        \
-        toy_coupling.x         \
+        toy_coupling/toy_coupling.x \
         toy_icon_atm.x         \
         toy_icon_ocn.x         \
         toy_icon_callback.x    \
@@ -78,7 +78,7 @@ perf_toy_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 perf_toy_icon_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_coupling_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_coupling_toy_coupling_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_icon_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
