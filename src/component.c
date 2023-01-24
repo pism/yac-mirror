@@ -287,7 +287,6 @@ MPI_Comm yac_component_config_get_comps_comm(
 
   MPI_Group comps_group = MPI_GROUP_EMPTY;
   size_t tag = 0;
-  int group_rank = MPI_UNDEFINED;
   for (size_t i = 0; i < num_names; ++i) {
     size_t comp_idx = comp_idxs[i];
     MPI_Group comp_group = comp_config->comp_groups[comp_idx].group;
@@ -299,11 +298,11 @@ MPI_Comm yac_component_config_get_comps_comm(
       yac_mpi_call(MPI_Group_free(&comps_group), comp_config->comm);
     comps_group = union_group;
     tag |= 1 << comp_idx;
-    if (group_rank == MPI_UNDEFINED)
-      yac_mpi_call(MPI_Group_rank(comp_group, &group_rank), comp_config->comm);
   }
   free(comp_idxs);
 
+  int group_rank;
+  yac_mpi_call(MPI_Group_rank(comps_group, &group_rank), comp_config->comm);
   YAC_ASSERT(
     group_rank != MPI_UNDEFINED,
     "ERROR(yac_component_config_get_comps_comm): "
