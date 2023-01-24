@@ -244,14 +244,14 @@ void yac_instance_enddef(struct yac_instance * instance);
 void yac_instance_setup(struct yac_instance * instance);
 
 /**
- * returns a communicator for communicating between pairs of components
+ * returns a communicator containing all processes of the provided components
  *
  * @param[in]  instance   yac instance
- * @param[in]  comp_name1 name of first component
- * @param[in]  comp_name2 name of second component
+ * @param[in]  comp_names component names
+ * @param[in]  num_comp_names
  */
-MPI_Comm yac_instance_get_pair_rootcomm(
+MPI_Comm yac_instance_get_comps_comm(
   struct yac_instance * instance,
-  char const * comp_name1, char const * comp_name2 );
+  char const ** comp_names, size_t num_comp_names);
 
 #endif // INSTANCE_H

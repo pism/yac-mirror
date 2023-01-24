@@ -1076,13 +1076,13 @@ void yac_instance_setup(struct yac_instance * instance) {
   generate_interpolations(instance);
 }
 
-MPI_Comm yac_instance_get_pair_rootcomm(
+MPI_Comm yac_instance_get_comps_comm(
   struct yac_instance * instance,
-  char const * comp_name1, char const * comp_name2) {
-  CHECK_MIN_STAGE(yac_instance_get_pair_rootcomm, INSTANCE_DEFINED);
+  char const ** comp_names, size_t num_comp_names) {
+  CHECK_MIN_STAGE(yac_instance_get_comps_comm, INSTANCE_DEFINED);
   return
     yac_component_config_get_comps_comm(
-      instance->comp_config, (char const *[]){comp_name1, comp_name2}, 2);
+      instance->comp_config, comp_names, num_comp_names);
 }
 
 void yac_instance_dummy_new(MPI_Comm comm) {

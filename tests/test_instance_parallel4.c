@@ -60,7 +60,7 @@ static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 
 void check_comm(
   struct yac_instance * instance,
-  int comp_1_idx, int comp_2_idx, int ref_size);
+  size_t * comp_idxs, size_t num_comps, int ref_size) ;
 
 int main (void) {
 
@@ -85,14 +85,18 @@ int main (void) {
     yac_instance_def_components(
       instance, &(component_names[rank / 3]), 1);
 
-    // root comm between comp_1 and comp_2
-    if (rank < 6) check_comm(instance, 0, 1, 6);
+    // comm between comp_1 and comp_2
+    if (rank < 6) check_comm(instance, (size_t[]){0, 1}, 2, 6);
 
-    // root comm between comp_1 and comp_3
-    if ((rank < 3) || (rank >= 6)) check_comm(instance, 0, 2, 6);
+    // comm between comp_1 and comp_3
+    if ((rank < 3) || (rank >= 6))
+      check_comm(instance, (size_t[]){0, 2}, 2, 6);
 
-    // root comm between comp_2 and comp_3
-    if (rank >= 3) check_comm(instance, 1, 2, 6);
+    // comm between comp_2 and comp_3
+    if (rank >= 3) check_comm(instance, (size_t[]){1, 2}, 2, 6);
+
+    // comm between comp_1, comp_2, and comp_3
+    check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
 
     yac_instance_delete(instance);
   }
@@ -104,7 +108,7 @@ int main (void) {
     char const * comp_names[2] = {component_names[0], component_names[1]};
     yac_instance_def_components(instance, comp_names, 2);
 
-    check_comm(instance, 0, 1, 9);
+    check_comm(instance, (size_t[]){0, 1}, 2, 9);
 
     yac_instance_delete(instance);
   }
@@ -130,14 +134,18 @@ int main (void) {
 
     yac_instance_def_components(instance, comp_names, num_comps);
 
-    // root comm between comp_1 and comp_2
-    check_comm(instance, 0, 1, 9);
+    // comm between comp_1 and comp_2
+    check_comm(instance, (size_t[]){0, 1}, 2, 9);
 
-    // root comm between comp_1 and comp_3
-    check_comm(instance, 0, 2, 9);
+    // comm between comp_1 and comp_3
+    check_comm(instance, (size_t[]){0, 2}, 2, 9);
 
-    // root comm between comp_2 and comp_3
-    if ((rank < 3) || (rank >= 6)) check_comm(instance, 1, 2, 6);
+    // comm between comp_2 and comp_3
+    if ((rank < 3) || (rank >= 6))
+      check_comm(instance, (size_t[]){1, 2}, 2, 6);
+
+    // comm between comp_1, comp_2, and comp_3
+    check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
 
     yac_instance_delete(instance);
   }
@@ -156,14 +164,18 @@ int main (void) {
 
     yac_instance_def_components(instance, comp_names, num_comps);
 
-    // root comm between comp_1 and comp_2
-    if (rank < 8) check_comm(instance, 0, 1, 8);
+    // comm between comp_1 and comp_2
+    if (rank < 8) check_comm(instance, (size_t[]){0, 1}, 2, 8);
 
-    // root comm between comp_1 and comp_3
-    if ((rank < 3) || (rank >= 6)) check_comm(instance, 0, 2, 6);
+    // comm between comp_1 and comp_3
+    if ((rank < 3) || (rank >= 6))
+      check_comm(instance, (size_t[]){0, 2}, 2, 6);
 
-    // root comm between comp_2 and comp_3
-    if (rank >= 3) check_comm(instance, 1, 2, 6);
+    // comm between comp_2 and comp_3
+    if (rank >= 3) check_comm(instance, (size_t[]){1, 2}, 2, 6);
+
+    // comm between comp_1, comp_2, and comp_3
+    check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
 
     yac_instance_delete(instance);
   }
@@ -183,8 +195,8 @@ int main (void) {
 
       yac_instance_def_components(instance, comp_names, 1);
 
-      // root comm between comp_1 and comp_2
-      check_comm(instance, 0, 1, 6);
+      // comm between comp_1 and comp_2
+      check_comm(instance, (size_t[]){0, 1}, 2, 6);
 
       yac_instance_delete(instance);
     }
@@ -198,15 +210,21 @@ int main (void) {
 
 void check_comm(
   struct yac_instance * instance,
-  int comp_1_idx, int comp_2_idx, int ref_size) {
+  size_t * comp_idxs, size_t num_comps, int ref_size) {
 
-  MPI_Comm rootcomm =
-    yac_instance_get_pair_rootcomm(
-      instance, component_names[comp_1_idx], component_names[comp_2_idx]);
-  int rootcomm_size;
-  yac_mpi_call(MPI_Comm_size(rootcomm, &rootcomm_size), MPI_COMM_WORLD);
+  char const ** comp_names = xmalloc(num_comps * sizeof(*comp_names));
+  for (size_t i = 0; i < num_comps; ++i)
+    comp_names[i] = component_names[comp_idxs[i]];
 
-  if (rootcomm_size != ref_size) PUT_ERR("invalid size of rootcomm");
+  MPI_Comm comps_comm =
+    yac_instance_get_comps_comm(instance, comp_names, num_comps);
 
-  yac_mpi_call(MPI_Comm_free(&rootcomm), MPI_COMM_WORLD);
+  free(comp_names);
+
+  int comps_comm_size;
+  yac_mpi_call(MPI_Comm_size(comps_comm, &comps_comm_size), MPI_COMM_WORLD);
+
+  if (comps_comm_size != ref_size) PUT_ERR("invalid size of comps_comm");
+
+  yac_mpi_call(MPI_Comm_free(&comps_comm), MPI_COMM_WORLD);
 }

@@ -749,9 +749,9 @@ void yac_cget_pair_rootcomm_instance(
   const char * comp_name1, const char * comp_name2 ) {
 
   *comm =
-    yac_instance_get_pair_rootcomm(
+    yac_instance_get_comps_comm(
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      comp_name1, comp_name2);
+      (char const *[]){comp_name1, comp_name2}, 2);
 }
 
 void yac_cget_pair_rootcomm ( MPI_Comm *comm,
