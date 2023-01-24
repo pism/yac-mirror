@@ -3074,7 +3074,7 @@ end subroutine yac_fexchange_single_pointset_r8
 
 ! ----------------------------------------------------------------------
 
-subroutine yac_fget_comp_comm ( comp_comm, comp_id )
+subroutine yac_fget_comp_comm ( comp_id, comp_comm )
 
    use mo_yac_finterface, dummy => yac_fget_comp_comm
 
@@ -3082,23 +3082,23 @@ subroutine yac_fget_comp_comm ( comp_comm, comp_id )
 
    interface
 
-     subroutine yac_get_comp_comm ( comp_comm, comp_id ) &
+     subroutine yac_get_comp_comm ( comp_id, comp_comm ) &
        bind ( c, name='yac_get_comp_comm_f2c' )
 
        use, intrinsic :: iso_c_binding, only : c_int
        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
-       integer ( kind=YAC_MPI_FINT_KIND ) :: comp_comm
        integer ( kind=c_int ), value      :: comp_id
+       integer ( kind=YAC_MPI_FINT_KIND ) :: comp_comm
 
      end subroutine yac_get_comp_comm
 
    end interface
 
-   integer, intent (out) :: comp_comm !< [OUT] component MPI communicator
    integer, intent (in)  :: comp_id   !< [IN] component identifier
+   integer, intent (out) :: comp_comm !< [OUT] component MPI communicator
 
-   call yac_get_comp_comm ( comp_comm, comp_id )
+   call yac_get_comp_comm ( comp_id, comp_comm )
 
 end subroutine yac_fget_comp_comm
 

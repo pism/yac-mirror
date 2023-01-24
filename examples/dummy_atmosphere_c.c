@@ -109,7 +109,7 @@ int main () {
 
   printf ( "YAC Version %s\n", yac_cget_version() );
 
-  yac_cget_comp_comm ( &local_comm, comp_id );
+  yac_cget_comp_comm ( comp_id, &local_comm );
 
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );

@@ -152,7 +152,7 @@ static void dummy_atmosphere () {
   yac_cdef_comp ( comp_name, &comp_id );
   comp_ids[0] = comp_id;
 
-  yac_cget_comp_comm ( &local_comm, comp_id );
+  yac_cget_comp_comm ( comp_id, &local_comm );
 
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
@@ -424,7 +424,7 @@ static void dummy_ocean () {
   yac_cdef_comp ( comp_name, &comp_id );
   comp_ids[0] = comp_id;
 
-  yac_cget_comp_comm ( &local_comm, comp_id );
+  yac_cget_comp_comm ( comp_id, &local_comm );
 
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
@@ -644,7 +644,7 @@ static void dummy_io () {
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
 
-  yac_cget_comp_comm ( &local_comm, comp_id );
+  yac_cget_comp_comm ( comp_id, &local_comm );
 
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );

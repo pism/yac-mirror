@@ -510,8 +510,8 @@ void yac_cread_config_yaml(const char * yaml_file);
      @param[out] comp_comm component communicator
 
 */
-     void yac_cget_comp_comm ( MPI_Comm *comp_comm,
-                               int comp_id );
+     void yac_cget_comp_comm ( int comp_id,
+                               MPI_Comm *comp_comm );
 
 /* -------------------------------------------------------------------------------- */
 

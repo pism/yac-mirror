@@ -100,7 +100,7 @@ PROGRAM dummy_io
   comp_name = "dummy_io"
   CALL yac_fdef_comp ( comp_name, comp_id )
 
-  CALL yac_fget_comp_comm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( comp_id, local_comm )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )

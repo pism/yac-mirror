@@ -73,7 +73,7 @@ program test_init_finalize
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
-  call yac_fget_comp_comm ( local_communicator, comp_id )
+  call yac_fget_comp_comm ( comp_id, local_communicator )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )

@@ -185,7 +185,7 @@ int comp_atm_all_id;
 
 MPI_Comm atm_all_comm;
 
-yac_cget_comp_comm( &atm_all_comm, comp_atm_all_id );
+yac_cget_comp_comm( comp_atm_all_id, &atm_all_comm );
 
 \endcode
 

@@ -271,7 +271,7 @@ static void run_comp_b() {
   { // run internal instance
 
     MPI_Comm internal_comm;
-    yac_cget_comp_comm(&internal_comm, comp_id);
+    yac_cget_comp_comm(comp_id, &internal_comm);
 
     // initialise internal YAC instance
     int internal_instance_id;

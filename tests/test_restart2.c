@@ -203,7 +203,7 @@ static void run_component(
 
   MPI_Comm comp_comm;
   int comp_rank, comp_size;
-  yac_cget_comp_comm(&comp_comm, comp_id);
+  yac_cget_comp_comm(comp_id, &comp_comm);
   MPI_Comm_rank(comp_comm, &comp_rank);
   MPI_Comm_size(comp_comm, &comp_size);
   MPI_Comm_free(&comp_comm);

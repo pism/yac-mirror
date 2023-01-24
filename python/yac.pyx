@@ -111,7 +111,7 @@ cdef extern from "yac_interface.h":
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
                                 int * comp_id )
-  void yac_cget_comp_comm ( MPI_Comm* comp_comm, int comp_id )
+  void yac_cget_comp_comm ( int comp_id, MPI_Comm* comp_comm )
   void yac_cdef_datetime_instance ( int yac_instance_id,
                                        const char * start_datetime,
                                        const char * end_datetime )
@@ -570,7 +570,7 @@ class Component:
         """
         from mpi4py import MPI
         cdef MPI_Comm comm
-        yac_cget_comp_comm(&comm, self.comp_id)
+        yac_cget_comp_comm(self.comp_id, &comm)
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
 

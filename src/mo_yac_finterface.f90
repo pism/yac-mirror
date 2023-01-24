@@ -1426,10 +1426,10 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_fget_comp_comm ( comp_comm, comp_id )
+     subroutine yac_fget_comp_comm ( comp_id, comp_comm )
 
-       integer, intent (out) :: comp_comm !< [OUT] component MPI communicator
        integer, intent (in)  :: comp_id   !< [IN]  component ID
+       integer, intent (out) :: comp_comm !< [OUT] component MPI communicator
 
      end subroutine yac_fget_comp_comm
 

@@ -276,7 +276,7 @@ PROGRAM main
   CALL yac_fdef_comps(local_comp_names, default_num_comps, default_comp_ids)
 
   DO comp_idx = 1, num_local_comps
-    CALL yac_fget_comp_comm ( default_comp_comms(comp_idx), default_comp_ids(comp_idx) )
+    CALL yac_fget_comp_comm ( default_comp_ids(comp_idx), default_comp_comms(comp_idx) )
   END DO
 
   ! generate and register grid, global ids, core mask, and points

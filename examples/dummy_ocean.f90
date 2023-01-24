@@ -76,7 +76,7 @@ PROGRAM dummy_ocean
 
   print *, "YAC Version: ", TRIM(yac_fget_version())
 
-  CALL yac_fget_comp_comm ( local_comm, comp_id )
+  CALL yac_fget_comp_comm ( comp_id, local_comm )
   print *, 'Local Comm', local_comm
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
