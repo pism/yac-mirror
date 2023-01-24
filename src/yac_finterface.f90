@@ -898,6 +898,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
   use mo_yac_finterface, dummy => yac_fdef_comps
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -928,6 +929,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
   comp_names_cpy = c_null_char
 
   do i = 1, num_comps
+     call yac_check_strlength(comp_names(i))
     do j = 1, len_trim(comp_names(i))
       comp_names_cpy(j,i) = comp_names(i)(j:j)
     end do
@@ -945,6 +947,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
   use mo_yac_finterface, dummy => yac_fdef_comps_instance
+  use mo_yac_iso_c_helpers
 
   implicit none
 
@@ -980,6 +983,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
   comp_names_cpy = c_null_char
 
   do i = 1, num_comps
+     call yac_check_strlength(comp_names(i))
     do j = 1, len_trim(comp_names(i))
       comp_names_cpy(j,i) = comp_names(i)(j:j)
     end do
