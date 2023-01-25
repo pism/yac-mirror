@@ -47,10 +47,10 @@
 
 #include "yac_config.h"
 
-#if defined YAC_NETCDF_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "fields.h"
@@ -83,13 +83,27 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_2_rbf_field_out",
                             "cube_rbf_field_out"};
 
-int main () {
+// redefine YAC assert macros
+#undef YAC_ASSERT
+#define STR_USAGE "Usage: %s -c configFilename -n cube edge length\n"
+#define YAC_ASSERT(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename, size_t * cube_n);
+
+int main (int argc, char *argv[]) {
 
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
 
-  /* The initialisation phase includes the reading of the XML file */
+  /* The initialisation phase includes the reading of the configuration file */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif
@@ -100,7 +114,11 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_toy_multi.xml", "coupling.xsd");
+  char const * configFilename = "toy_multi.yaml"; // default configuration file
+  size_t cube_n = 50; // default cube edge length
+  parse_arguments(argc, argv, &configFilename, &cube_n);
+  yac_cinit ();
+  yac_cread_config_yaml(configFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -133,8 +151,6 @@ int main () {
   int field_ids[20];
   int grid_id;
 
-  unsigned n = 50;
-
   unsigned nbr_vertices;
   unsigned nbr_cells;
   unsigned * num_vertices_per_cell;
@@ -149,7 +165,7 @@ int main () {
   int * global_cell_id;
   int * global_corner_id;
 
-  generate_part_cube_grid_information(n, &nbr_vertices, &nbr_cells,
+  generate_part_cube_grid_information(cube_n, &nbr_vertices, &nbr_cells,
                                       &num_vertices_per_cell, &cell_to_vertex,
                                       &x_vertices, &y_vertices, &x_cells,
                                       &y_cells, &global_cell_id,
@@ -690,12 +706,22 @@ int main () {
   return EXIT_SUCCESS;
 }
 
-#else
-#include <stdlib.h>
-#include <stdio.h>
-int main () {
-  printf ("Examples requires compiling with NetCDF.\n");
-  return EXIT_FAILURE;
-}
-#endif
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, size_t * cube_n) {
 
+  int opt;
+  while ((opt = getopt(argc, argv, "c:n:")) != -1) {
+    YAC_ASSERT((opt == 'c') || (opt == 'n'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'n':
+        *cube_n = atoi(optarg);
+        YAC_ASSERT(*cube_n > 0, "invalid cube edge length");
+        break;
+    }
+  }
+}

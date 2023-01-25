@@ -17,10 +17,10 @@ noinst_PROGRAMS =              \
         toy_icon_runoff/toy_icon_runoff_atm.x  \
         toy_icon_runoff/toy_icon_runoff_ocn.x  \
         toy_mpiom_ocn.x        \
-        toy_multi_cube.x       \
-        toy_multi_reg2d.x      \
-        toy_multi_unstruct.x   \
-        toy_multi_unstruct_2.x \
+        toy_multi/toy_multi_cube.x       \
+        toy_multi/toy_multi_reg2d.x      \
+        toy_multi/toy_multi_unstruct.x   \
+        toy_multi/toy_multi_unstruct_2.x \
         toy_reg2d_atm.x        \
         toy_reg2d_ocn.x        \
         toy_scrip.x            \
@@ -89,13 +89,10 @@ toy_icon_runoff_toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.
 
 toy_mpiom_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_multi_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_reg2d_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 

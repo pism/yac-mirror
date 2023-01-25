@@ -48,6 +48,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "fields.h"
@@ -59,7 +60,7 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 8 fields that are in the xml file */
+/* For simplicity we define the same 8 fields that are in the configuration file */
 
 const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_conserv_field_out",
@@ -82,13 +83,28 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_2_rbf_field_out",
                             "cube_rbf_field_out"};
 
-int main () {
+// redefine YAC assert macros
+#undef YAC_ASSERT
+#define STR_USAGE "Usage: %s -c configFilename -x num_cells_x -y num_cells_y\n"
+#define YAC_ASSERT(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, size_t * num_cells_x, size_t * num_cells_y);
+
+int main (int argc, char *argv[]) {
 
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
 
-  /* The initialisation phase includes the reading of the XML file */
+  /* The initialisation phase includes the reading of the configuration file */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif
@@ -99,7 +115,12 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_toy_multi.xml", "coupling.xsd");
+  char const * configFilename = "toy_multi.yaml"; // default configuration file
+  size_t num_cells_x = 256; // default horizontal resolution
+  size_t num_cells_y = 128; // default vertical resolution
+  parse_arguments(argc, argv, &configFilename, &num_cells_x, &num_cells_y);
+  yac_cinit ();
+  yac_cread_config_yaml(configFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -134,10 +155,7 @@ int main () {
 
   /* Grid definition for the second component (ECHAM) */
 
-#define NUM_CELLS_X (256)
-#define NUM_CELLS_Y (128)
-
-  int total_nbr_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
+  int total_nbr_cells[2] = {num_cells_x, num_cells_y};
   int num_procs[2];
 
   generate_reg2d_decomp(total_nbr_cells, size, num_procs);
@@ -149,10 +167,10 @@ int main () {
   int nbr_points[2];
   block_pos[0] = rank%num_procs[0];
   block_pos[1] = rank/num_procs[0];
-  block_size[0] = (NUM_CELLS_X + num_procs[0] - 1)/num_procs[0];
-  block_size[1] = (NUM_CELLS_Y + num_procs[1] - 1)/num_procs[1];
-  nbr_cells[0] = MIN(block_size[0], NUM_CELLS_X - block_size[0] * block_pos[0]);
-  nbr_cells[1] = MIN(block_size[1], NUM_CELLS_Y - block_size[1] * block_pos[1]);
+  block_size[0] = (num_cells_x + num_procs[0] - 1)/num_procs[0];
+  block_size[1] = (num_cells_y + num_procs[1] - 1)/num_procs[1];
+  nbr_cells[0] = MIN(block_size[0], num_cells_x - block_size[0] * block_pos[0]);
+  nbr_cells[1] = MIN(block_size[1], num_cells_y - block_size[1] * block_pos[1]);
   cyclic[0] = num_procs[0] == 1;
   cyclic[1] = 0;
 
@@ -174,20 +192,20 @@ int main () {
 
   nbr_points[1] = nbr_cells[1] + 1;
 
-  double * global_x_vertices = xmalloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = xmalloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
+  double * global_x_vertices = xmalloc((num_cells_x+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = xmalloc((num_cells_y+1) * sizeof(*global_y_vertices));;
   double * x_vertices;
   double * y_vertices;
   double * x_corner_points;
   double * y_corner_points;
 
-  for (int i = 0; i < NUM_CELLS_X+3; ++i)
+  for (int i = 0; i < num_cells_x+3; ++i)
     global_x_vertices[i] =
-      0.0 + (2.0 * M_PI / ((double)NUM_CELLS_X)) * (double)(i-1);
-  for (int i = 0; i < NUM_CELLS_Y; ++i)
+      0.0 + (2.0 * M_PI / ((double)num_cells_x)) * (double)(i-1);
+  for (int i = 0; i < num_cells_y; ++i)
     global_y_vertices[i] =
-      -M_PI_2 + (M_PI / ((double)NUM_CELLS_Y)) * (double)i;
-  global_y_vertices[NUM_CELLS_Y] = M_PI_2;
+      -M_PI_2 + (M_PI / ((double)num_cells_y)) * (double)i;
+  global_y_vertices[num_cells_y] = M_PI_2;
 
   if (cyclic[0])
     x_vertices = x_corner_points = global_x_vertices + 1;
@@ -211,37 +229,37 @@ int main () {
 
   yac_cdef_grid_reg2d ( "echam_grid", nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
 
-  int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  int * global_global_corner_id = xmalloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
+  int * global_global_cell_id = xmalloc(num_cells_y * (num_cells_x + 2) * sizeof(*global_global_cell_id));
+  int * global_global_corner_id = xmalloc((num_cells_y + 1) * (num_cells_x + 3) * sizeof(*global_global_corner_id));
 
-  for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j)
-    for (int i = 1; i <= NUM_CELLS_X; ++i)
-      global_global_cell_id[j * (NUM_CELLS_X + 2) + i] = id++;
-  for (int i = 0; i < NUM_CELLS_Y; ++i) {
-    global_global_cell_id[i * (NUM_CELLS_X + 2) + 0] = global_global_cell_id[i * (NUM_CELLS_X + 2) + NUM_CELLS_X];
-    global_global_cell_id[i * (NUM_CELLS_X + 2) + NUM_CELLS_X+1] = global_global_cell_id[i * (NUM_CELLS_X + 2) + 1];
+  for (int j = 0, id = 0; j < num_cells_y; ++j)
+    for (int i = 1; i <= num_cells_x; ++i)
+      global_global_cell_id[j * (num_cells_x + 2) + i] = id++;
+  for (int i = 0; i < num_cells_y; ++i) {
+    global_global_cell_id[i * (num_cells_x + 2) + 0] = global_global_cell_id[i * (num_cells_x + 2) + num_cells_x];
+    global_global_cell_id[i * (num_cells_x + 2) + num_cells_x+1] = global_global_cell_id[i * (num_cells_x + 2) + 1];
   }
 
   if (num_procs[0] == 1) {
 
-    for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j)
-      for (int i = 1; i <= NUM_CELLS_X; ++i)
-        global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
+    for (int j = 0, id = 0; j < num_cells_y + 1; ++j)
+      for (int i = 1; i <= num_cells_x; ++i)
+        global_global_corner_id[j * (num_cells_x + 3) + i] = id++;
 
   } else {
 
-    for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j)
-      for (int i = 0; i < NUM_CELLS_X; ++i)
-        global_global_corner_id[j * (NUM_CELLS_X + 3) + (i + 1)] = id++;
+    for (int j = 0, id = 0; j < num_cells_y + 1; ++j)
+      for (int i = 0; i < num_cells_x; ++i)
+        global_global_corner_id[j * (num_cells_x + 3) + (i + 1)] = id++;
 
-    for (int i = 0; i < NUM_CELLS_Y + 1; ++i) {
+    for (int i = 0; i < num_cells_y + 1; ++i) {
 
-      global_global_corner_id[i * (NUM_CELLS_X + 3) + 0] =
-        global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X];
-      global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 1] =
-        global_global_corner_id[i * (NUM_CELLS_X + 3) + 1];
-      global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 2] =
-        global_global_corner_id[i * (NUM_CELLS_X + 3) + 2];
+      global_global_corner_id[i * (num_cells_x + 3) + 0] =
+        global_global_corner_id[i * (num_cells_x + 3) + num_cells_x];
+      global_global_corner_id[i * (num_cells_x + 3) + num_cells_x + 1] =
+        global_global_corner_id[i * (num_cells_x + 3) + 1];
+      global_global_corner_id[i * (num_cells_x + 3) + num_cells_x + 2] =
+        global_global_corner_id[i * (num_cells_x + 3) + 2];
     }
   }
 
@@ -261,14 +279,14 @@ int main () {
   for (int j = 0; j < nbr_cells[1]; ++j)
     for (int i = 0; i < nbr_cells[0]; ++i)
       local_global_cell_id[j * nbr_cells[0] + i] =
-        global_global_cell_id[(j+offset_y) * (NUM_CELLS_X + 2) + i+offset_x];
+        global_global_cell_id[(j+offset_y) * (num_cells_x + 2) + i+offset_x];
 
   free(global_global_cell_id);
 
   for (int j = 0; j < nbr_points[1]; ++j)
     for (int i = 0; i < nbr_points[0]; ++i)
       local_global_corner_id[j * nbr_points[0] + i] =
-        global_global_corner_id[(j+offset_y) * (NUM_CELLS_X + 3) +i+offset_x];
+        global_global_corner_id[(j+offset_y) * (num_cells_x + 3) +i+offset_x];
 
   free(global_global_corner_id);
 
@@ -629,3 +647,26 @@ int main () {
   return EXIT_SUCCESS;
 }
 
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, size_t * num_cells_x, size_t * num_cells_y) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:x:y:")) != -1) {
+    YAC_ASSERT((opt == 'c') || (opt == 'x') || (opt == 'y'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'x':
+        *num_cells_x = atoi(optarg);
+        YAC_ASSERT(*num_cells_x > 0, "invalid horizontal resolution");
+        break;
+      case 'y':
+        *num_cells_y = atoi(optarg);
+        YAC_ASSERT(*num_cells_y > 0, "invalid vertical resolution");
+        break;
+    }
+  }
+}

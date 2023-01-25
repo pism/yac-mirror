@@ -160,7 +160,7 @@ b) perf_toy_icon.c
   components or all). Each component can be run with an arbitrary number of
   processes, as long as enough cells per process is available.
 
-  The coupling configuration for this example is in coupling_toy_multi.xml. It
+  The coupling configuration for this example is in toy_multi.yaml. It
   contains for all two component pairs multiple different interpolations in both
   directions each.
 
