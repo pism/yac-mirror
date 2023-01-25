@@ -485,20 +485,59 @@ static void get_field_configuration(
     MPI_Allreduce(MPI_IN_PLACE, fields_available,
                   2 * total_num_fields,
                   MPI_INT, MPI_MAX, comm), comm);
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   size_t new_total_num_fields = 0;
-  for (size_t i = 0; i < total_num_fields; ++i)
-    if (fields_available[i][0] && fields_available[i][1])
-      ++new_total_num_fields;
+  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples;
+       ++couple_idx) {
+    size_t curr_num_fields =
+      yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
+    for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
+         ++field_couple_idx, ++i) {
+      if (fields_available[i][0] && fields_available[i][1]) {
+        ++new_total_num_fields;
+      } else if (comm_rank == 0) {
+        char const * src_component_name;
+        char const * tgt_component_name;
+        char const * src_grid_name;
+        char const * tgt_grid_name;
+        const char * src_field_name;
+        const char * tgt_field_name;
+        yac_couple_config_get_field_couple_component_names(
+          couple_config, couple_idx, field_couple_idx,
+          &src_component_name, &tgt_component_name);
+        yac_couple_config_get_field_grid_names(
+          couple_config, couple_idx, field_couple_idx,
+          &src_grid_name, &tgt_grid_name);
+        yac_couple_config_get_field_names(
+          couple_config, couple_idx, field_couple_idx,
+            &src_field_name, &tgt_field_name);
+        fprintf(stderr, "WARNING: couple defined for field: \n"
+                        "  source (%s):\n"
+                        "    component name: %s\n"
+                        "    grid name:      %s\n"
+                        "    field name:     %s\n"
+                        "  target(%s):\n"
+                        "    component name: %s\n"
+                        "    grid name:      %s\n"
+                        "    field name:     %s\n",
+                (fields_available[i][0])?"defined":"not defined",
+                src_component_name, src_grid_name, src_field_name,
+                (fields_available[i][1])?"defined":"not defined",
+                tgt_component_name, tgt_grid_name, tgt_field_name);
+      }
+    }
+  }
   total_num_fields = new_total_num_fields;
 
   struct field_config * field_configs =
     xmalloc(total_num_fields * sizeof(*field_configs));
 
-  size_t i = 0;
+  size_t field_config_idx = 0;
 
   // extract component, grid configurations from all fields in
   // the coupling configuration
-  for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
+  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
 
     size_t curr_num_fields =
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
@@ -540,24 +579,25 @@ static void get_field_configuration(
           couple_config, src_config.comp_name, src_config.grid_name,
           src_field_name);
 
-      field_configs[i].comp_grid_pair.config[src_comp_idx] = src_config;
-      field_configs[i].comp_grid_pair.config[src_comp_idx^1] = tgt_config;
-      field_configs[i].src_comp_idx = src_comp_idx;
-      field_configs[i].src_interp_config =
+      field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] = src_config;
+      field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx^1] = tgt_config;
+      field_configs[field_config_idx].src_comp_idx = src_comp_idx;
+      field_configs[field_config_idx].src_interp_config =
         get_src_interp_config(couple_config, couple_idx, field_couple_idx);
-      field_configs[i].src_interp_config.field = src_field;
-      field_configs[i].tgt_interp_config.field = tgt_field;
-      field_configs[i].reorder_type =
+      field_configs[field_config_idx].src_interp_config.field = src_field;
+      field_configs[field_config_idx].tgt_interp_config.field = tgt_field;
+      field_configs[field_config_idx].reorder_type =
         (yac_couple_config_mapping_on_source(
            couple_config, couple_idx, field_couple_idx))?
         (MAPPING_ON_SRC):(MAPPING_ON_TGT);
-      field_configs[i].src_interp_config.event_data =
+      field_configs[field_config_idx].src_interp_config.event_data =
         get_event_data(instance, couple_idx, field_couple_idx, SRC);
-      field_configs[i].tgt_interp_config.event_data =
+      field_configs[field_config_idx].tgt_interp_config.event_data =
         get_event_data(instance, couple_idx, field_couple_idx, TGT);
-      field_configs[i].collection_size = collection_size;
-      field_configs[i].src_interp_config.name = src_field_name;
-      field_configs[i].tgt_interp_config.name = tgt_field_name;
+      field_configs[field_config_idx].collection_size = collection_size;
+      field_configs[field_config_idx].src_interp_config.name = src_field_name;
+      field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
+      ++field_config_idx;
     }
   }
 

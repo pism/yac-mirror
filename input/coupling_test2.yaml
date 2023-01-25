@@ -13,7 +13,7 @@ coupling:
           weighted: barycentric_coordinate
       - fixed:
           user_value: -1.0
-    field: icon_to_cube
+    field: [ icon_to_cube, dummy1 ]
   - src_component: comp2
     src_grid: cube
     tgt_component: comp1
@@ -25,4 +25,4 @@ coupling:
           weighted: barycentric_coordinate
       - fixed:
           user_value: -10.0
-    field: cube_to_icon
+    field: [ cube_to_icon, dummy2 ]
