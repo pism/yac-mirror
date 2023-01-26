@@ -543,10 +543,6 @@ double yac_huiliers_area_info(
                          cell.coordinates_xyz[2],
                          barycenter, sign);
 
-  YAC_ASSERT(
-    !lat_flag || (sign >= 0.0),
-    "ERROR(yac_huiliers_area_info): lat edges are not support for sign < 0.0")
-
   // sum areas around cell
   double area = 0.0;
 
@@ -570,7 +566,7 @@ double yac_huiliers_area_info(
 
         area += lat_edge_correction(cell.coordinates_xyz[0],
                                     cell.coordinates_xyz[i],
-                                    cell.coordinates_xyz[i_]);
+                                    cell.coordinates_xyz[i_]) * sign;
       }
     }
   }

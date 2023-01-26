@@ -638,6 +638,64 @@ int main (void) {
     check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
   }
 
+  { // test reproducing an issue found in toy_multi example
+    struct grid_cell cells[2] =
+      {{.coordinates_xyz =
+          (double[4][3])
+            {{-0.67635734277981696,
+              -0.34044967630401168,
+               0.65317284295377664},
+             {-0.66779858328675834,
+              -0.35694577933893479,
+               0.65317284295377664},
+             {-0.65346055329338182,
+              -0.34928194263987855,
+               0.67155895484701855},
+             {-0.66183555116521386,
+              -0.33314002067992043,
+               0.67155895484701855}},
+        .edge_type =
+          (enum yac_edge_type[4])
+            {LAT_CIRCLE_EDGE,
+             LON_CIRCLE_EDGE,
+             LAT_CIRCLE_EDGE,
+             LON_CIRCLE_EDGE},
+        .num_corners = 4,
+        .array_size = 4},
+       {.coordinates_xyz =
+          (double[4][3])
+            {{-0.659061024045835,
+              -0.36232186404812883,
+               0.65906102404583489},
+             {-0.66524659712730871,
+              -0.33896007142593126,
+               0.66524659712730871},
+              {-0.64171186251713952,
+               -0.34818611452313608,
+                0.68335372623412638},
+              {-0.63542071129861122,
+               -0.37199386619312252,
+                0.67665433063526625}},
+        .edge_type =
+          (enum yac_edge_type[4])
+            {GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE},
+        .num_corners = 4,
+        .array_size = 4}};
+    struct grid_cell overlap_buffer =
+      {.coordinates_xyz = NULL,
+       .edge_type = NULL,
+       .num_corners = 0,
+       .array_size = 0};
+    yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
+    double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
+    double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
+    yac_free_grid_cell(&overlap_buffer);
+    check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
+  }
+
   return TEST_EXIT_CODE;
 }
 
