@@ -185,7 +185,10 @@ void yac_compute_overlap_info (size_t N,
           overlap_areas[i] =
             yac_huiliers_area_info(
               overlap_buffer[i], overlap_barycenters[i], 1.0);
-          normalise_vector(overlap_barycenters[i]);
+          if ((overlap_barycenters[i][0] != 0.0) ||
+              (overlap_barycenters[i][1] != 0.0) ||
+              (overlap_barycenters[i][2] != 0.0))
+            normalise_vector(overlap_barycenters[i]);
           if (overlap_areas[i] < 0.0) {
             overlap_areas[i] = -overlap_areas[i];
             overlap_barycenters[i][0] = -overlap_barycenters[i][0];
@@ -281,7 +284,10 @@ void yac_compute_overlap_info (size_t N,
 
   if (overlap_barycenters != NULL)
     for (size_t n = 0; n < N; n++)
-      if (overlap_areas[n] > 0.0)
+      if ((overlap_areas[n] > 0.0) &&
+          ((overlap_barycenters[n][0] != 0.0) ||
+           (overlap_barycenters[n][1] != 0.0) ||
+           (overlap_barycenters[n][2] != 0.0)))
         normalise_vector(overlap_barycenters[n]);
 
 #ifdef YAC_VERBOSE_CLIPPING

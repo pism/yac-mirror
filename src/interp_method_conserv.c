@@ -808,7 +808,7 @@ static coordinate_pointer compute_src_cell_centroids(
 
     if (!(skip_src_cell[i] =
           (fabs(src_cell_area_diff) > src_cell_area * AREA_TOL_FACTOR))) {
-    
+
       normalise_vector(src_cell_centroid);
       src_cell_centroids[i][0] = src_cell_centroid[0];
       src_cell_centroids[i][1] = src_cell_centroid[1];

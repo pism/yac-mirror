@@ -46,6 +46,7 @@
 #include "geometry.h"
 #include "area.h"
 #include "test_common.h"
+#include "vtk_output.h"
 
 static enum yac_edge_type gc_edges[] =
   {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
@@ -61,6 +62,9 @@ static enum yac_edge_type gc_edges[] =
 static void check_overlap(
   double * lon_a, double * lat_a, int count_a,
   double * lon_b, double * lat_b, int count_b, double ref_area,
+  double const * ref_barycenter);
+static void check_overlap_polygons(
+  struct grid_cell * Polygons, double ref_area,
   double const * ref_barycenter);
 
 //#define VERBOSE
@@ -522,15 +526,163 @@ int main (void) {
       ref_area, ref_barycenter);
   }
 
+  { // test reproducing an issue found in toy_multi example
+    struct grid_cell cells[2] =
+      {{.coordinates_xyz =
+          (double[3][3])
+            {{-0.11609962857526578,
+               0.1297445660881493,
+              -0.98472697932740894},
+             {-0.1873171704582404,
+               0.13116089479097318,
+              -0.97350351685504954},
+             {-0.16162842294547278,
+               0.064722709158966607,
+              -0.98472697932740894}},
+        .edge_type =
+          (enum yac_edge_type[3])
+            {GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE},
+        .num_corners = 3,
+        .array_size = 3},
+       {.coordinates_xyz =
+          (double[4][3])
+            {{-0.10626911810438046,
+               0.10117661128547845,
+              -0.98917650996478101},
+             {-0.10872011017156734,
+               0.098538164069449888,
+              -0.98917650996478101},
+             {-0.12667440386975459,
+               0.11481098733454023,
+              -0.98527764238894122},
+             {-0.12381864923052141,
+               0.11788515390505606,
+              -0.98527764238894122}},
+        .edge_type =
+          (enum yac_edge_type[4])
+            {LAT_CIRCLE_EDGE,
+             LON_CIRCLE_EDGE,
+             LAT_CIRCLE_EDGE,
+             LON_CIRCLE_EDGE},
+        .num_corners = 4,
+        .array_size = 4}};
+    struct grid_cell overlap_buffer =
+      {.coordinates_xyz = NULL,
+       .edge_type = NULL,
+       .num_corners = 0,
+       .array_size = 0};
+    yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
+    double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
+    double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
+    check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
+    yac_free_grid_cell(&overlap_buffer);
+  }
+
+  { // test reproducing an issue found in toy_multi example
+    struct grid_cell cells[2] =
+      {{.coordinates_xyz =
+          (double[4][3])
+            {{0.12226322617998441,
+              0.0060064071448744901,
+              0.99247953459870997},
+             {0.12207899817177321,
+              0.0090050879009709785,
+              0.99247953459870997},
+             {0.097751558641606923,
+              0.0072105881536315003,
+              0.99518472667219682},
+             {0.097899074391390048,
+              0.0048094731201957178,
+              0.99518472667219682}},
+        .edge_type =
+          (enum yac_edge_type[4])
+            {LAT_CIRCLE_EDGE,
+             LON_CIRCLE_EDGE,
+             LAT_CIRCLE_EDGE,
+             LON_CIRCLE_EDGE},
+        .num_corners = 4,
+        .array_size = 4},
+       {.coordinates_xyz =
+          (double[4][3])
+            {{ 0.13173419827179747,
+              -0.0024316641355669943,
+               0.99128209305687476},
+             { 0.12602575200455376,
+               0.0081957056315718202,
+               0.99199311501687715},
+             { 0.11521731465958367,
+               0.0019341931455107773,
+               0.99333842636812875},
+             { 0.12147807203778695,
+              -0.0083897691028181811,
+               0.99255865810962707}},
+        .edge_type =
+          (enum yac_edge_type[4])
+            {GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE},
+        .num_corners = 4,
+        .array_size = 4}};
+    struct grid_cell overlap_buffer =
+      {.coordinates_xyz = NULL,
+       .edge_type = NULL,
+       .num_corners = 0,
+       .array_size = 0};
+    yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
+    double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
+    double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
+    yac_free_grid_cell(&overlap_buffer);
+    check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
+  }
+
   return TEST_EXIT_CODE;
+}
+
+static void check_overlap_polygons(
+  struct grid_cell * Polygons, double ref_area,
+  double const * ref_barycenter) {
+
+  double area_tolerance = MAX(ref_area * 1e-6, 1e-10);
+
+  for (int test_order = 0; test_order < 2; ++test_order) {
+    double area;
+    if (ref_barycenter) {
+      double barycenter[3] = {0.0,0.0,0.0};
+      yac_compute_overlap_info(
+        1, &Polygons[test_order], Polygons[test_order^1],
+        &area, &barycenter);
+      if (fabs(ref_area-area) > area_tolerance)
+        PUT_ERR("error in yac_compute_overlap_info "
+                "area difference is too large.\n");
+      if ((barycenter[0] != barycenter[0]) ||
+          (barycenter[1] != barycenter[1]) ||
+          (barycenter[2] != barycenter[2]))
+        PUT_ERR("error in yac_compute_overlap_info "
+                "barycenter contains nan's.\n");
+      if ((ref_barycenter[0] != 0.0) &&
+          (ref_barycenter[1] != 0.0) &&
+          (ref_barycenter[2] != 0.0)) {
+        double angle_diff = get_vector_angle(ref_barycenter, barycenter);
+        if (fabs(angle_diff) > 1e-9)
+          PUT_ERR("error in yac_compute_overlap_info "
+                  "barycenter difference is too large.\n");
+      }
+    }
+    yac_compute_overlap_areas(
+      1, &Polygons[test_order], Polygons[test_order^1], &area);
+    if (fabs(ref_area-area) > area_tolerance)
+      PUT_ERR("error in yac_compute_overlap_areas "
+              "area difference is too large.\n");
+  }
 }
 
 static void check_overlap(
   double * lon_a, double * lat_a, int count_a,
   double * lon_b, double * lat_b, int count_b, double ref_area,
   double const * ref_barycenter) {
-
-  double area_tolerance = MAX(ref_area * 1e-6, 1e-10);
 
   for (int order_a = -1; order_a <=1; order_a += 2) {
     for (int order_b = -1; order_b <=1; order_b += 2) {
@@ -555,27 +707,7 @@ static void check_overlap(
             generate_cell_deg(curr_lon_a, curr_lat_a, gc_edges, count_a),
             generate_cell_deg(curr_lon_b, curr_lat_b, gc_edges, count_b)};
 
-          for (int test_order = 0; test_order < 2; ++test_order) {
-            double area;
-            if (ref_barycenter) {
-              double barycenter[3] = {0.0,0.0,0.0};
-              yac_compute_overlap_info(
-                1, &Polygons[test_order], Polygons[test_order^1],
-                &area, &barycenter);
-              if (fabs(ref_area-area) > area_tolerance)
-                PUT_ERR("error in yac_compute_overlap_info "
-                        "area difference is too large.\n");
-              double angle_diff = get_vector_angle(ref_barycenter, barycenter);
-              if (fabs(angle_diff) > 1e-9)
-                PUT_ERR("error in yac_compute_overlap_info "
-                        "barycenter difference is too large.\n");
-            }
-            yac_compute_overlap_areas(
-              1, &Polygons[test_order], Polygons[test_order^1], &area);
-            if (fabs(ref_area-area) > area_tolerance)
-              PUT_ERR("error in yac_compute_overlap_areas "
-                      "area difference is too large.\n");
-          }
+          check_overlap_polygons(Polygons, ref_area, ref_barycenter);
 
           for (int i = 0; i < 2; ++i) yac_free_grid_cell(&Polygons[i]);
         }
