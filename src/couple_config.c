@@ -2314,10 +2314,12 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
                     ((input_element = input + input_idx * element_size)),
                     recved_element))) < 0)) {
 
-        if (input_idx != input_len_new)
+        if (input_idx != input_len_new) {
           memcpy(
             input + input_len_new * element_size,
             input_element, element_size);
+          idx[input_len_new] = idx[input_idx];
+        }
         ++input_len_new;
         ++input_idx;
       }
@@ -2351,12 +2353,12 @@ static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm co
         vtable->merge(arr_new + i*element_size, NULL, comm);
     // pack remaining elements in input list
     for (; input_idx < input_len; ++input_idx, ++input_len_new) {
-      if (input_idx != input_len_new)
+      if (input_idx != input_len_new) {
         memcpy(
           input + input_len_new * element_size,
           input + input_idx * element_size, element_size);
-      // update index
-      (*idx_old_to_new)[idx[input_idx]] = i;
+        idx[input_len_new] = idx[input_idx];
+      }
     }
     // update length of input list
     input_len = input_len_new;

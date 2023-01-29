@@ -83,6 +83,21 @@ int main(void) {
     generate_couple_config_from_YAML(
       "couple_config_test.yaml"));
 
+  { // reproduces a bug in routine dist_merge
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    yac_couple_config_def_couple(
+      couple_config, "comp_a", "grid_a", "field_a",
+      "comp_b", "grid_b", "field_b", "1", YAC_REDUCTION_INSTANT,
+      interp_stack_config, 0, 0, NULL, 0);
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_couple_config_add_component(
+      couple_config, (rank == 0)?"comp_c":"comp_d");
+    yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+  }
+
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 
   return TEST_EXIT_CODE;
