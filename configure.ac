@@ -821,7 +821,7 @@ AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
   [YAC_PKGCONF_CLIBS='-lyac'])
 
 AC_CONFIG_FILES([
-        examples/OASIS3_MCT_example.sh
+        examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
         examples/toy_coupling/toy_coupling.sh
         examples/toy_icon_runoff/toy_icon_runoff.sh
         examples/toy_multi/toy_multi.sh
@@ -910,7 +910,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         couple_config_test.xml
         coupling.xml
         coupling.xsd
-        coupling_OASIS3_MCT.xml
         coupling_test.yaml
         coupling_test2.yaml
         coupling_test3_comp_a_comp_b.yaml

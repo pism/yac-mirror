@@ -1,5 +1,5 @@
 noinst_PROGRAMS =              \
-        OASIS3_MCT_example.x   \
+        OASIS3_MCT_example/OASIS3_MCT_example.x   \
         dummy_atmosphere.x     \
         dummy_atmosphere_c.x   \
         dummy_io.x             \
@@ -57,7 +57,7 @@ FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 AM_DEFAULT_SOURCE_EXT = .c
 EXTRA_DIST = toy_common.h
 
-OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+OASIS3_MCT_example_OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 dummy_atmosphere_x_LDADD = $(FCLDADD)
 dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90

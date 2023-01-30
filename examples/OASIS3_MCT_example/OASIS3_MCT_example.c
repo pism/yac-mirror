@@ -54,6 +54,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 
 #include "yac_interface.h"
@@ -111,13 +112,30 @@ static void setup_process_config();
 
 /* -------------------------------------------------------------------- */
 
-int main (void) {
+// redefine YAC assert macros
+#undef YAC_ASSERT
+#define STR_USAGE "Usage: %s -c configFilename -x num_cells_x -y num_cells_y\n"
+#define YAC_ASSERT(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename);
+
+int main (int argc, char *argv[]) {
 #ifdef YAC_NETCDF_ENABLED
 
   setup_process_config();
 
   yac_cinit ();
-  yac_cread_config_xml("coupling_OASIS3_MCT.xml", "coupling.xsd");
+
+  char const * configFilename = "toy_OASIS3_MCT.yaml"; // default configuration file
+  parse_arguments(argc, argv, &configFilename);
+  yac_cread_config_yaml(configFilename);
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
@@ -334,5 +352,20 @@ static void setup_process_config() {
     config_per_global_rank[rank].component_idx[0] = 6;
     config_per_global_rank[rank].num_components = 1;
     config_per_global_rank[rank].grid_idx[0] = -1;
+  }
+}
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:")) != -1) {
+    YAC_ASSERT((opt == 'c'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+    }
   }
 }
