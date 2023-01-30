@@ -865,6 +865,9 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
   /* Pointer to an array of month_specific_delta_in_months. */
   const int (*msdinm)[NO_OF_MONTHS_IN_A_YEAR+1];
 
+  /* We simply assume this routines returns a "normalized" timedelta. */
+  td_return->flag_std_form = 1;
+
   /* Set parameter according to calender. */
   switch (getCalendarType())
     {
@@ -1092,6 +1095,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->second     = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
           td_return->ms         =  (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
         }
+        td_return->flag_std_form = 1;
 
       return td_return;
 
@@ -1722,11 +1726,11 @@ addTimeDeltaToDateTime(struct _datetime* dt, struct _timedelta* td, struct _date
 
     if ( td->sign == '+' )
       {
-        jd = addJulianDelta(jd1, jd2, jd);
+        jd = addJulianDeltaToJulianDay(jd1, jd2, jd);
       }
     else if ( td->sign == '-' )
       {
-        jd = substractJulianDelta(jd1, jd2, jd);
+        jd = substractJulianDeltaFromJulianDay(jd1, jd2, jd);
       }
     else
       return NULL; /* ERROR: Sign of timedelta is not defined. Should never happen. */
@@ -1823,7 +1827,7 @@ moduloTimeDeltaFromDateTime(struct _datetime* start_dt, struct _timedelta* times
  *         A pointer to struct _timedelta. The element-wise product of lambda and base_td is stored here.
  *
  * @return scaled_td
- *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.
+ *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.    
  */
 struct _timedelta*
 elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, struct _timedelta* scaled_td)
@@ -1913,7 +1917,7 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
  *         A pointer to struct _timedelta. The element-wise product of lambda and base_td is stored here.
  *
  * @return scaled_td
- *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.
+ *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.    
  */
 struct _timedelta*
 elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta* base_td, double lambda, struct _timedelta* scaled_td)
@@ -1978,7 +1982,7 @@ elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta* base_td, double lambda, 
  *         A pointer to struct _timedelta. The element-wise sum of td1 and td2 is stored here.
  *
  * @return td_return
- *         A pointer to struct _timedelta. The filled structure containing the added timedelta values.
+ *         A pointer to struct _timedelta. The filled structure containing the added timedelta values.   
  */
 struct _timedelta*
 elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td2,  struct _timedelta* td_return)
@@ -2009,7 +2013,7 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
             {
 	      int remainder, amount;
 	      remainder = td_return->second % 60;
-	      amount    = td_return->second / 60;
+	      amount    = td_return->second / 60; 
               td_return->second = remainder;
               td_return->minute = amount;
             }
@@ -2019,7 +2023,7 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
             {
 	      int remainder, amount;
 	      remainder = td_return->minute % 60;
-	      amount    = td_return->minute / 60;
+	      amount    = td_return->minute / 60; 
               td_return->minute = remainder;
               td_return->hour = amount;
             }

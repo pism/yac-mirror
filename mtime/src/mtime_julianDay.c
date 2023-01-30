@@ -141,6 +141,34 @@ newJulianDay(int64_t _day, int64_t _ms)
     return NULL;
 }
 
+/**
+ * @brief COPY a JulianDay object.
+ *
+ * Routine replaceJulianDay copies the contents of source JulianDay into a destination JulianDay object.
+ *
+ * @param  jdsrc         
+ *         A pointer to struct _julianday. Copy "FROM" JulianDay object.
+ *
+ * @param  jddest
+ *         A pointer to struct _julianday. Copy "TO" JulianDay object.
+ *
+ * @return jddest
+ *         A pointer to 'copied' JulianDay Object.
+ */
+
+struct _julianday*
+replaceJulianday(struct _julianday* jdsrc, struct _julianday* jddest)
+{
+  if ((jddest != NULL) && (jdsrc != NULL)) {
+
+    jddest->day = jdsrc->day;
+    jddest->ms  = jdsrc->ms;
+
+    return jddest;
+  }
+  else
+    return NULL;
+}
 
 /*! \cond PRIVATE */
 /* Internal data structure. */
@@ -192,8 +220,6 @@ deallocateJulianDay(struct _julianday* jd)
 }
 
 
-/*! \cond PRIVATE */
-/*Internal function.*/
 /* Destructor of JulianDelta.*/
 
 void
@@ -206,12 +232,8 @@ deallocateJulianDelta(struct _juliandelta* jd)
     }
 }
 
-
-/* Internal Function. */
-/* Add a lib defined julian delta to a Julian Day. */
-
 struct _julianday*
-addJulianDelta(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd)
+addJulianDeltaToJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd)
 {
   if ((jd1 != NULL ) && (jd2 != NULL) && (jd != NULL) ){
 
@@ -230,11 +252,8 @@ return NULL;
 }
 
 
-/* Internal Function. */
-/* Substract a lib defined julian delta from a Julian Day. */
-
 struct _julianday*
-substractJulianDelta(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd)
+substractJulianDeltaFromJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd)
 {
   if ((jd1 != NULL )&& (jd2 != NULL) && (jd != NULL) ){
 
@@ -257,12 +276,45 @@ else
   return NULL;
 }
 
+int
+compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
+{
+  int iret = compare_error;
+    
+  if (jd1->day == jd2->day)
+    {
+      if (jd1->ms == jd2->ms)
+        {
+          iret = equal_to;
+        }
+      else if (jd1->ms > jd2->ms)
+        {
+          iret = greater_than;
+          
+        }
+      else
+        {
+          iret = less_than;
+        }
+    }
+  else if (jd1->day < jd2->day)
+    {
+      iret = less_than;
+    }
+  else
+    {
+      iret = greater_than;
+    }
+    
+  return iret;
+}
 
-/* Internal function. */
+/*! \cond PRIVATE */
+/*Internal function.*/
 /* Return jd1 >= jd2 */
 
 bool
-compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
+internal_compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
 {
   if (jd1->day > jd2->day)
     return true;
@@ -276,7 +328,6 @@ compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
     return true;
 }
 /*! \endcond */
-
 
 /**
  * @brief Get the JulianDelta between two JulianDays as (jd1-jd2).
@@ -299,7 +350,7 @@ substractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _julia
 {
   if ((jd1 != NULL )&& (jd2 != NULL) && (jd != NULL) ){
 
-  if ( compareJulianDay(jd1,jd2) == true )
+  if ( internal_compareJulianDay(jd1,jd2) == true )
     {
       /*JD1 >= JD2*/
 

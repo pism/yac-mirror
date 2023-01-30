@@ -56,13 +56,13 @@ newJulianDelta(char _sign, int64_t _day, int64_t _ms);
 void
 deallocateJulianDelta(struct _juliandelta* jd);
 
+struct _julianday*
+addJulianDeltaToJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
+
+struct _julianday*
+substractJulianDeltaFromJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
+
 /*! \cond PRIVATE */
-struct _julianday*
-addJulianDelta(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
-
-struct _julianday*
-substractJulianDelta(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
-
 struct _juliandelta*
 substractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _juliandelta* jd);
 /*! \endcond */
