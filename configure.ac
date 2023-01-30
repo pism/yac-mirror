@@ -825,6 +825,7 @@ AC_CONFIG_FILES([
         examples/toy_coupling/toy_coupling.sh
         examples/toy_icon_runoff/toy_icon_runoff.sh
         examples/toy_multi/toy_multi.sh
+        examples/perf_toy/perf_toy.sh
         python/examples/ex0_simple_reg2d/run.sh
         python/examples/ex1_read_structured_netcdf/run.sh
         python/examples/ex2_read_unstructured_netcdf/run.sh
@@ -939,7 +940,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         instance_test_1_7.yaml
         instance_test_1_8.yaml
         instance_test_1_9.yaml
-        perf_toy.xml
         test_def_datetime.yaml
         toy_callback.xml
 , [examples/file:input/file tests/file:input/file ]))

@@ -51,6 +51,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "fields.h"
@@ -71,11 +72,29 @@
 
 const char * fieldName[] = {"icon_out", "cube_out"};
 
-int main () {
+// redefine YAC assert macros
+#undef YAC_ASSERT
+#define STR_USAGE "Usage: %s -c configFilename -g gridFilename\n"
+#define YAC_ASSERT(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename, char const ** gridFilename);
+
+int main (int argc, char *argv[]) {
 
   // Initialisation of MPI
 
   MPI_Init (NULL, NULL);
+
+  char const * configFilename = "perf_toy.yaml"; // default configuration file
+  char const * gridFilename = "iconR2B06-grid.nc"; // default grid file
+  parse_arguments(argc, argv, &configFilename, &gridFilename);
 
   xt_initialize(MPI_COMM_WORLD);
 
@@ -90,22 +109,9 @@ int main () {
 
   tic=MPI_Wtime();
 
-  // move xml and xsd file to node cache
+  // move yaml file to node cache
   {
-    FILE *f = fopen("perf_toy.xml", "rb");
-    fseek(f, 0, SEEK_END);
-    long fsize = ftell(f);
-    fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
-
-    char *string = xmalloc(fsize + 1);
-    size_t dummy = fread(string, 1, fsize, f);
-    UNUSED(dummy);
-    fclose(f);
-    free(string);
-  }
-
-  {
-    FILE *f = fopen("coupling.xsd", "rb");
+    FILE *f = fopen(configFilename, "rb");
     fseek(f, 0, SEEK_END);
     long fsize = ftell(f);
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
@@ -117,7 +123,7 @@ int main () {
     free(string);
   }
   yac_cinit ();
-  yac_cread_config_xml("perf_toy.xml", "coupling.xsd");
+  yac_cread_config_yaml(configFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -154,11 +160,6 @@ int main () {
 
   /* Grid definition for the first component (ICON) */
 
-  // char * filename = "iconR2B04-grid.nc";
-  // char * filename = "iconR2B06-grid.nc";
-  // char * filename = "icon_grid_R02B02.nc";
-  char * filename = "iconR2B06-grid.nc";
-  //char * filename = "icon_grid_R02B07.nc";
   int num_vertices;
   int num_cells;
   int * num_vertices_per_cell;
@@ -174,7 +175,7 @@ int main () {
   int * global_corner_id;
   int * corner_core_mask;
 
-  read_part_icon_grid_information(filename, &num_vertices, &num_cells,
+  read_part_icon_grid_information(gridFilename, &num_vertices, &num_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
                                   &x_vertices, &y_vertices, &x_cells,
                                   &y_cells, &global_cell_id,
@@ -366,6 +367,27 @@ int main () {
   free(corner_out);
 
   return EXIT_SUCCESS;
+}
+
+
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT((opt == 'c') || (opt == 'g'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'g':
+        *gridFilename = optarg;
+        break;
+    }
+  }
 }
 
 #else
