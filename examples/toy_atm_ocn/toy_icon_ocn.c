@@ -1,5 +1,5 @@
 /**
- * @file toy_icon_atm.c
+ * @file toy_icon_ocn.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -51,6 +51,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "fields.h"
@@ -65,6 +66,19 @@
 /* For simplicity we define the same 4 fields that are in the xml file */
 
 #include "toy_common.h"
+
+#define STR_USAGE "Usage: %s -c configFilename -g gridFilename\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename);
 
 int main (int argc, char *argv[]) {
 
@@ -85,13 +99,11 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
-#ifdef VERBOSE
-  const char * configFilename = xml_filename;
-  if ( argc > 2 ) configFilename = argv[2];
-  printf ( "coupling configuration file: %s\n",configFilename);
-#endif
+  char const * configFilename = "toy_atm_ocn.yaml"; // default configuration file
+  char const * gridFilename = "icon_grid_R02B03_O.nc";
+  parse_arguments(argc, argv, &configFilename, &gridFilename);
   yac_cinit ();
-  yac_cread_config_xml(xml_filename, xsd_filename);
+  yac_cread_config_yaml(configFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -100,11 +112,11 @@ int main (int argc, char *argv[]) {
 #endif
 
   int comp_id;
-  char * comp_name = "ATMOS";
+  char * comp_name = "OCEAN";
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "toy-icon-atmosphere", comp_id );
+  printf ( ". main: defined %s with local comp ID %i \n", "toy-icon-ocean", comp_id );
 #endif
 
   MPI_Comm local_comm;
@@ -123,11 +135,7 @@ int main (int argc, char *argv[]) {
   int field_ids[8];
   int grid_id;
 
-  /* Grid definition for the first component (toy-icon-atmosphere) */
-  char * filename = "icon_grid_R02B03_G.nc";
-
-  if ( argc > 1 ) filename = argv[1];
-  printf ( "atmo input grid file: %s\n",filename );
+  /* Grid definition for the first component (toy-icon-ocean) */
 
   int num_vertices;
   int num_cells;
@@ -140,12 +148,12 @@ int main (int argc, char *argv[]) {
 
   int * cell_mask;
   int * cell_mask_own;
-  int * global_cell_id;
   int * cell_core_mask;
-  int * global_corner_id;
+  int * global_cell_id;
   int * corner_core_mask;
+  int * global_corner_id;
 
-  read_part_icon_grid_information(filename, &num_vertices, &num_cells,
+  read_part_icon_grid_information(gridFilename, &num_vertices, &num_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
                                   &x_vertices, &y_vertices, &x_cells,
                                   &y_cells, &global_cell_id,
@@ -158,7 +166,7 @@ int main (int argc, char *argv[]) {
   x_center = x_cells;
   y_center = y_cells;
 
-  yac_cdef_grid_unstruct ( "grid1", num_vertices, num_cells, num_vertices_per_cell,
+  yac_cdef_grid_unstruct ( "grid2", num_vertices, num_cells, num_vertices_per_cell,
                            x_vertices, y_vertices, cell_to_vertex, &grid_id );
 
   yac_cset_global_index(global_cell_id, CELL, grid_id);
@@ -193,7 +201,7 @@ int main (int argc, char *argv[]) {
 
   yac_cset_mask ( cell_mask_own, point_id );
 
-  /* Field definition for the first component (toy-icon-atmosphere) */
+  /* Field definition for the first component (toy-icon-ocean) */
 
   yac_cdef_field(
     fieldName[0], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
@@ -219,7 +227,7 @@ int main (int argc, char *argv[]) {
   time_ave /= (double) size;
 
   if ( rank == 0 )
-    printf ("toy-icon-atmosphere: Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
+    printf ("toy-icon-ocean:      Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -243,7 +251,7 @@ int main (int argc, char *argv[]) {
   time_ave /= (double) size;
 
   if ( rank == 0 )
-    printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
+    printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
   double * cell_data_field = xmalloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
@@ -298,7 +306,7 @@ int main (int argc, char *argv[]) {
   }
   
   for ( int i = 0; i < num_cells; ++i ) {
-    if ( !cell_mask_own[i] ) {
+    if ( !cell_mask[i] ) {
       cell_out_conserv_data[i] = -99999;
       cell_out_hcsbb_data[i]   = -99999;
       cell_in_conserv_data[i]  = -999;
@@ -329,11 +337,11 @@ int main (int argc, char *argv[]) {
       double **collection_data[1] = {point_set_data};
 
       point_set_data[0] = cell_out_conserv_data;
-      yac_cput(field_ids[0], 1, collection_data, &info, &err);
+      yac_cput(field_ids[2], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
 
       point_set_data[0] = cell_out_hcsbb_data;
-      yac_cput(field_ids[1], 1, collection_data, &info, &err);
+      yac_cput(field_ids[3], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
     }
 
@@ -341,12 +349,11 @@ int main (int argc, char *argv[]) {
       double *collection_data[1];
 
       collection_data[0] = cell_in_conserv_data;
-
-      yac_cget(field_ids[2], 1, collection_data, &info, &err);
+      yac_cget(field_ids[0], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
 
       collection_data[0] = cell_in_hcsbb_data;
-      yac_cget(field_ids[3], 1, collection_data, &info, &err);
+      yac_cget(field_ids[1], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
     }
 
@@ -425,11 +432,11 @@ int main (int argc, char *argv[]) {
     // write field to vtk output file
     //----------------------------------------------------------
 
-    char vtk_filename[36];
+    char vtk_filename[32];
 
-    sprintf(vtk_filename, "toy-icon-atmosphere_out_%d_%d.vtk", rank, step);
+    sprintf(vtk_filename, "toy-icon-ocean_out_%d_%d.vtk", rank, step);
 
-    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-atmosphere_out");
+    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-ocean_out");
 
     // mask out land points
 
@@ -446,7 +453,7 @@ int main (int argc, char *argv[]) {
     vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                                "global_cell_id");
 
-    vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "mask");
+    vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_data, num_cells, "cell_in_hcsbb");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
@@ -492,7 +499,7 @@ int main (int argc, char *argv[]) {
   free(cell_out_conserv_data);
   free(cell_out_hcsbb_data);
   free(cell_data_field);
-  free(cell_mask_own);
+  free (cell_mask_own);
 
   delete_icon_grid_data ( &cell_mask,
                           &global_cell_id,
@@ -509,6 +516,25 @@ int main (int argc, char *argv[]) {
   return EXIT_SUCCESS;
 }
 
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT_ARGS((opt == 'c') || (opt == 'g'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'g':
+        *gridFilename = optarg;
+        break;
+    }
+  }
+}
+
 #else
 #include <stdlib.h>
 #include <stdio.h>
@@ -517,4 +543,3 @@ int main () {
   return EXIT_FAILURE;
 }
 #endif
-

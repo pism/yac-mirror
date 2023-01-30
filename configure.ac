@@ -826,6 +826,7 @@ AC_CONFIG_FILES([
         examples/toy_icon_runoff/toy_icon_runoff.sh
         examples/toy_multi/toy_multi.sh
         examples/perf_toy/perf_toy.sh
+        examples/toy_atm_ocn/toy_atm_ocn.sh
         python/examples/ex0_simple_reg2d/run.sh
         python/examples/ex1_read_structured_netcdf/run.sh
         python/examples/ex2_read_unstructured_netcdf/run.sh
@@ -924,10 +925,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_test5.yaml
         coupling_test6.yaml
         coupling_test6_local.yaml
-        coupling_toy.xml
-        coupling_woa_step1.xml
-        coupling_woa_step2.xml
-        coupling_woa_step3.xml
         cube_10x10.csv
         dummy_coupling.xml
         instance_test_1_1.yaml

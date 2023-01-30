@@ -10,21 +10,21 @@ noinst_PROGRAMS =              \
         perf_toy/perf_toy_cube.x \
         perf_toy/perf_toy_icon.x \
         toy_coupling/toy_coupling.x \
-        toy_icon_atm.x         \
-        toy_icon_ocn.x         \
         toy_icon_callback.x    \
         toy_cube_callback.x    \
         toy_icon_runoff/toy_icon_runoff_atm.x  \
         toy_icon_runoff/toy_icon_runoff_ocn.x  \
-        toy_mpiom_ocn.x        \
         toy_multi/toy_multi_cube.x       \
         toy_multi/toy_multi_reg2d.x      \
         toy_multi/toy_multi_unstruct.x   \
         toy_multi/toy_multi_unstruct_2.x \
-        toy_reg2d_atm.x        \
-        toy_reg2d_ocn.x        \
         toy_scrip.x            \
-        toy_woa_ocn.x
+        toy_atm_ocn/toy_icon_atm.x         \
+        toy_atm_ocn/toy_icon_ocn.x         \
+        toy_atm_ocn/toy_reg2d_atm.x        \
+        toy_atm_ocn/toy_reg2d_ocn.x        \
+        toy_atm_ocn/toy_mpiom_ocn.x        \
+        toy_atm_ocn/toy_woa_ocn.x
 
 if HAVE_NETCDF
 noinst_PROGRAMS +=                 \
@@ -79,27 +79,22 @@ perf_toy_perf_toy_icon_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_coupling_toy_coupling_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_icon_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_icon_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_icon_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_icon_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_reg2d_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_mpiom_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_icon_runoff_toy_icon_runoff_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_icon_runoff_toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_mpiom_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_multi_toy_multi_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_multi_toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_reg2d_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
 toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 generate_OASIS_mask_file_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 

@@ -1,5 +1,5 @@
 /**
- * @file toy_icon_ocn.c
+ * @file toy_mpiom_ocn.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -51,13 +51,14 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
 #include "vtk_output.h"
-#include "read_icon_grid.h"
+#include "read_mpiom_grid.h"
 #include "test_function.h"
 
 /* ------------------------------------------------- */
@@ -65,6 +66,19 @@
 /* For simplicity we define the same 4 fields that are in the xml file */
 
 #include "toy_common.h"
+
+#define STR_USAGE "Usage: %s -c configFilename -g gridFilename\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename);
 
 int main (int argc, char *argv[]) {
 
@@ -79,19 +93,21 @@ int main (int argc, char *argv[]) {
 
   double tic, toc, time;
   double time_min, time_max, time_ave;
-  double time_min_acc, time_max_acc, time_ave_acc;
-
+  double time_min_acc = 0.0, time_max_acc = 0.0, time_ave_acc = 0.0;
+  
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
-#ifdef VERBOSE
-  const char * configFilename = xml_filename;
-  if ( argc > 2 ) configFilename = argv[2];
-  printf ( "coupling configuration file: %s\n",configFilename);
-#endif
+  char const * configFilename = "toy_atm_ocn.yaml"; // default configuration file
+  //char const * gridFilename = "TP04_lsm.nc";
+  //char const * gridFilename = "TP10_lsm.nc";
+  //char const * gridFilename = "GR15_lsm.nc";
+  char const * gridFilename = "GR30_lsm.nc";
+  //char const * gridFilename = "TOY_lsm.nc";
+  parse_arguments(argc, argv, &configFilename, &gridFilename);
   yac_cinit ();
-  yac_cread_config_xml(xml_filename, xsd_filename);
+  yac_cread_config_yaml(configFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -104,7 +120,7 @@ int main (int argc, char *argv[]) {
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "toy-icon-ocean", comp_id );
+  printf ( ". main: defined %s with local comp ID %i \n", "toy-mpiom-ocn", comp_id );
 #endif
 
   MPI_Comm local_comm;
@@ -120,20 +136,16 @@ int main (int argc, char *argv[]) {
 
   int point_id;
 
-  int field_ids[8];
+  int field_ids[4];
   int grid_id;
 
-  /* Grid definition for the first component (toy-icon-ocean) */
-
-  char * filename = "icon_grid_R02B03_O.nc";
-
-  if ( argc > 1 ) filename = argv[1];
-  printf ( "ocean input grid file: %s\n",filename );
+  /* Grid definition for the third component (toy-mpiom-ocean) */
 
   int num_vertices;
   int num_cells;
   int * num_vertices_per_cell;
   int * cell_to_vertex;
+
   double * x_vertices;
   double * y_vertices;
   double * x_cells;
@@ -141,18 +153,18 @@ int main (int argc, char *argv[]) {
 
   int * cell_mask;
   int * cell_mask_own;
-  int * cell_core_mask;
   int * global_cell_id;
-  int * corner_core_mask;
+  int * cell_core_mask;
   int * global_corner_id;
+  int * corner_core_mask;
 
-  read_part_icon_grid_information(filename, &num_vertices, &num_cells,
-                                  &num_vertices_per_cell, &cell_to_vertex,
-                                  &x_vertices, &y_vertices, &x_cells,
-                                  &y_cells, &global_cell_id,
-                                  &cell_mask,
-                                  &cell_core_mask, &global_corner_id,
-                                  &corner_core_mask, rank, size);
+  read_part_mpiom_grid_information(gridFilename, &num_vertices, &num_cells,
+                                   &num_vertices_per_cell, &cell_to_vertex,
+                                   &x_vertices, &y_vertices, &x_cells,
+                                   &y_cells, &global_cell_id,
+                                   &cell_mask, &cell_core_mask,
+                                   &global_corner_id, &corner_core_mask,
+                                   rank, size);
 
   double * x_center, * y_center;
 
@@ -169,46 +181,19 @@ int main (int argc, char *argv[]) {
 
   cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
 
-  // negative value represent sea, positive values represent land
-  // -+2 inner, -+1 boundary
-  //
-  // Here we mask out land points:
-  //
-  // ICON mask values of 0 are left untouched!
-  // In case the whole mask is 0 we set all values to true!
-
-  int checksum_mask = 0;
+  // water : 0 ; land  : 1
 
   for ( int i = 0; i < num_cells; ++i )
-     checksum_mask += abs(cell_mask[i]);
-
-  if ( checksum_mask > 0 ) {
-     for ( int i = 0; i < num_cells; ++i ) {
-        cell_mask_own[i] = cell_core_mask[i] && (cell_mask[i] < 0);
-     }
-  }
-  else {
-     for ( int i = 0; i < num_cells; ++i )
-        cell_mask_own[i] = cell_core_mask[i];
-  }
+     cell_mask_own[i] = !cell_mask[i];
 
   yac_cset_mask ( cell_mask_own, point_id );
 
-  /* Field definition for the first component (toy-icon-ocean) */
+  /* Field definition for the ocean component (toy-mpiom-ocean) */
 
-  yac_cdef_field(
-    fieldName[0], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-    &field_ids[0]);
-  yac_cdef_field(
-    fieldName[2], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-    &field_ids[2]);
-
-  yac_cdef_field(
-    fieldName[1], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-    &field_ids[1]);
-  yac_cdef_field(
-    fieldName[3], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-    &field_ids[3]);
+  for ( int i = 0; i < num_fields; i++ )
+    yac_cdef_field(
+      fieldName[i], comp_id, &point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
+      &field_ids[i]);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -220,7 +205,7 @@ int main (int argc, char *argv[]) {
   time_ave /= (double) size;
 
   if ( rank == 0 )
-    printf ("toy-icon-ocean:      Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
+    printf ("toy-mpiom-ocn:       Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -241,20 +226,15 @@ int main (int argc, char *argv[]) {
   MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
   MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-  time_ave /= (double) size;
+  time_ave /= size;
 
   if ( rank == 0 )
-    printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
+    printf ("toy-mpiom-ocn:       Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-  double * cell_data_field = xmalloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_hcsbb_data = xmalloc(num_cells * sizeof(*cell_out_hcsbb_data));
   double * cell_in_conserv_data = xmalloc(num_cells * sizeof(*cell_in_conserv_data));
   double * cell_in_hcsbb_data = xmalloc(num_cells * sizeof(*cell_in_hcsbb_data));
-  double * cell_in_conserv_err_abs = xmalloc(num_cells * sizeof(*cell_in_conserv_err_abs));
-  double * cell_in_hcsbb_err_abs = xmalloc(num_cells * sizeof(*cell_in_hcsbb_err_abs));
-  double * cell_in_conserv_err_rel = xmalloc(num_cells * sizeof(*cell_in_conserv_err_rel));
-  double * cell_in_hcsbb_err_rel = xmalloc(num_cells * sizeof(*cell_in_hcsbb_err_rel));
 
   int err;
   int info;
@@ -278,8 +258,8 @@ int main (int argc, char *argv[]) {
       middle_point[2] += curr_point[2];
     }
 
-    double scale = 1.0 / sqrt(middle_point[0] * middle_point[0] + 
-                              middle_point[1] * middle_point[1] + 
+    double scale = 1.0 / sqrt(middle_point[0] * middle_point[0] +
+                              middle_point[1] * middle_point[1] +
                               middle_point[2] * middle_point[2]);
 
     middle_point[0] *= scale;
@@ -292,32 +272,24 @@ int main (int argc, char *argv[]) {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_in_conserv_data[i] = -10;
-    cell_in_hcsbb_data[i] = -10;
-
-    cell_data_field[i] =  test_func(lon, lat);
+    cell_in_conserv_data[i]  = -10;
+    cell_in_hcsbb_data[i]    = -10;
+    cell_out_conserv_data[i] = (cell_out_hcsbb_data[i] = test_func(lon, lat));
   }
-  
+
   for ( int i = 0; i < num_cells; ++i ) {
-    if ( !cell_mask[i] ) {
+    if ( !cell_mask_own[i] ) {
       cell_out_conserv_data[i] = -99999;
       cell_out_hcsbb_data[i]   = -99999;
       cell_in_conserv_data[i]  = -999;
       cell_in_hcsbb_data[i]    = -999;
-    } else {
-      cell_out_conserv_data[i] = cell_data_field[i];
-      cell_out_hcsbb_data[i]   = cell_data_field[i];
     }
   }
 
   double point_data[num_vertices][3];
   for (int i = 0; i < num_vertices; ++i) {
-    LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
+   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
-
-  time_min_acc = 0.0;
-  time_max_acc = 0.0;
-  time_ave_acc = 0.0;
 
   for (int step = 0; step < num_steps; ++step) {
 
@@ -332,7 +304,6 @@ int main (int argc, char *argv[]) {
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[2], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
-
       point_set_data[0] = cell_out_hcsbb_data;
       yac_cput(field_ids[3], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
@@ -344,7 +315,6 @@ int main (int argc, char *argv[]) {
       collection_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[0], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
-
       collection_data[0] = cell_in_hcsbb_data;
       yac_cget(field_ids[1], 1, collection_data, &info, &err);
       YAC_ASSERT(info, "check coupling period")
@@ -366,99 +336,31 @@ int main (int argc, char *argv[]) {
     }
 
     //----------------------------------------------------------
-    // compute error
-    //----------------------------------------------------------
-
-    for ( int i = 0; i < num_cells; ++i ) {
-
-      cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
-      cell_in_hcsbb_err_abs[i] = fabs(cell_in_hcsbb_data[i] - cell_data_field[i]);
-      cell_in_conserv_err_rel[i] = fabs(cell_in_conserv_err_abs[i] / cell_data_field[i]);
-      cell_in_hcsbb_err_rel[i] = fabs(cell_in_hcsbb_err_abs[i] / cell_data_field[i]);
-    }
-
-#if 0
-
-    double f1err_1 = 0.0;
-    double f1err_100 = 0.0;
-    int if1err_1 = 0;
-    int if1err_100 = 0;
-
-    double f2err_1 = 0.0;
-    double f2err_100 = 0.0;
-    int if2err_1 = 0;
-    int if2err_100 = 0;
-
-    for ( int i = 0; i < num_cells; ++i ) {
-
-      if ( cell_in_conserv_err_rel[i] < 100.0 ) {
-    	  f1err_1 += cell_in_conserv_err_rel[i];
-    	  if1err_1++;
-      } else {
-    	  f1err_100 += cell_in_conserv_err_rel[i];
-    	  if1err_100++;
-      }
-
-      if ( cell_in_hcsbb_err_rel[i] < 100.0 ) {
-    	  f2err_1 += cell_in_hcsbb_err_rel[i];
-    	  if2err_1++;
-      } else {
-    	  f2err_100 += cell_in_hcsbb_err_rel[i];
-    	  if2err_100++;
-      }
-    }
-
-    if (if1err_1 > 0.0) f1err_1 = f1err_1 / (double)if1err_1;
-    if (if1err_1 > 0.0) f2err_1 = f2err_1 / (double)if2err_1;
-
-    if (if1err_100 > 0.0) f1err_100 = f1err_100 / (double)if1err_100;
-    if (if2err_100 > 0.0) f2err_100 = f2err_100 / (double)if2err_100;
-
-    printf ("avg. rel err. for 1st field %f\n", f1err_1);
-    printf ("avg. rel err. for 2nd field %f\n", f2err_1);
-
-    printf ("extreme avg. rel err. for 1st field %f\n", f1err_100);
-    printf ("extreme avg. rel err. for 2nd field %f\n", f2err_100);
-#endif
-
-    //----------------------------------------------------------
     // write field to vtk output file
     //----------------------------------------------------------
 
     char vtk_filename[32];
 
-    sprintf(vtk_filename, "toy-icon-ocean_out_%d_%d.vtk", rank, step);
+    sprintf(vtk_filename, "toy-mpiom-ocean_out_%d_%d.vtk", rank, step);
 
-    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-ocean_out");
-
-    // mask out land points
-
+    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-mpiom-ocean");
     vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
-
     vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                         (unsigned*)num_vertices_per_cell, num_cells);
-    vtk_write_point_scalars_int(vtk_file, corner_core_mask, num_vertices,
-                                "corner_core_mask");
     vtk_write_point_scalars_int(vtk_file, global_corner_id, num_vertices,
                                 "global_corner_id");
-    vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells,
-                               "cell_core_mask");
     vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                                "global_cell_id");
-
-    vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
+    vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "cell_mask_own");
+    vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells, "cell_core_mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_data, num_cells, "cell_in_hcsbb");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_out_hcsbb_data, num_cells, "cell_out_hcsbb");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_err_abs, num_cells, "cell_in_hcsbb_err_abs");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_err_rel, num_cells, "cell_in_hcsbb_err_rel");
     vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
-      if ( cell_mask[i] > 0 ) {
+      if ( !cell_mask_own[i] ) {
         cell_out_conserv_data[i] = -99999;
         cell_out_hcsbb_data[i]   = -99999;
         cell_in_conserv_data[i]  = -999;
@@ -466,8 +368,8 @@ int main (int argc, char *argv[]) {
       } else {
         cell_out_conserv_data[i] = cell_in_conserv_data[i];
         cell_out_hcsbb_data[i]   = cell_in_hcsbb_data[i];
-        cell_in_conserv_data[i] = -10;
-        cell_in_hcsbb_data[i] = -10;
+        cell_in_conserv_data[i]  = -10;
+        cell_in_hcsbb_data[i]    = -10;
       }
     }
   }
@@ -476,37 +378,43 @@ int main (int argc, char *argv[]) {
     time_min_acc /= (double) num_steps;
     time_max_acc /= (double) num_steps;
     time_ave_acc /= (double) num_steps;
-    printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
+    printf ("toy-mpiom-ocn:       Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
   }
 
   yac_cfinalize();
 
   MPI_Finalize();
 
-  free(cell_in_hcsbb_err_rel);
-  free(cell_in_conserv_err_rel);
-  free(cell_in_hcsbb_err_abs);
-  free(cell_in_conserv_err_abs);
+  free(cell_mask_own);
+  free(cell_core_mask);
+  free(corner_core_mask);
+  free(global_cell_id);
+  free(global_corner_id);
   free(cell_in_conserv_data);
   free(cell_in_hcsbb_data);
   free(cell_out_conserv_data);
   free(cell_out_hcsbb_data);
-  free(cell_data_field);
-  free (cell_mask_own);
-
-  delete_icon_grid_data ( &cell_mask,
-                          &global_cell_id,
-                          &cell_core_mask,
-                          &num_vertices_per_cell,
-                          &global_corner_id,
-                          &corner_core_mask,
-                          &cell_to_vertex,
-                          &x_cells,
-                          &y_cells,
-                          &x_vertices,
-                          &y_vertices );
 
   return EXIT_SUCCESS;
+}
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT_ARGS((opt == 'c') || (opt == 'g'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'g':
+        *gridFilename = optarg;
+        break;
+    }
+  }
 }
 
 #else
@@ -517,4 +425,3 @@ int main () {
   return EXIT_FAILURE;
 }
 #endif
-
