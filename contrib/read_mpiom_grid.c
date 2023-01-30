@@ -386,11 +386,11 @@ static void get_mpiom_vertices(
   // get variable ids
   status = nc_inq_varid(ncid, "lon_bounds", &glon_id);
   if (status != NC_NOERR)
-    handle_error(nc_inq_varid(ncid, "lon_bnds", &glon_id));
+    yac_nc_inq_varid(ncid, "lon_bnds", &glon_id);
 
   status = nc_inq_varid(ncid, "lat_bounds", &glat_id);
   if (status != NC_NOERR)
-    handle_error(nc_inq_varid(ncid, "lat_bnds", &glat_id));
+    yac_nc_inq_varid(ncid, "lat_bnds", &glat_id);
 
   int glon_ndims;
   int glat_ndims;
@@ -444,8 +444,8 @@ static void get_mpiom_cell_center ( int ncid,
   int glat_id;
 
   // get variable ids
-  handle_error(nc_inq_varid (ncid, "lon", &glon_id));
-  handle_error(nc_inq_varid (ncid, "lat", &glat_id));
+  yac_nc_inq_varid (ncid, "lon", &glon_id);
+  yac_nc_inq_varid (ncid, "lat", &glat_id);
 
   int glon_ndims;
   int glat_ndims;
@@ -495,7 +495,7 @@ static void get_mpiom_cell_mask(
   // get variable id
   int mask_id;
   status = nc_inq_varid (ncid, "var1", &mask_id);
-  if (status != NC_NOERR) handle_error(nc_inq_varid(ncid, "zo", &mask_id));
+  if (status != NC_NOERR) yac_nc_inq_varid(ncid, "zo", &mask_id);
 
   // get number of mask dimensions
   int mask_ndims;

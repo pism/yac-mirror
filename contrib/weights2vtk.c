@@ -305,7 +305,7 @@ static void read_link_data(
 
   // get source locations
   *src_locations = xmalloc(num_pointsets * sizeof(**src_locations));
-  handle_error(nc_inq_varid(ncid, "src_locations", &var_id));
+  yac_nc_inq_varid(ncid, "src_locations", &var_id);
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
 
@@ -320,7 +320,7 @@ static void read_link_data(
   }
 
   // get target location
-  handle_error(nc_inq_varid(ncid, "dst_location", &var_id));
+  yac_nc_inq_varid(ncid, "dst_location", &var_id);
   {
     char loc_str[YAC_MAX_LOC_STR_LEN];
     handle_error(nc_get_var_text(ncid, var_id, loc_str));
@@ -330,7 +330,7 @@ static void read_link_data(
   // get number of links per pointset
   unsigned * num_links_per_pointset =
     xmalloc(num_pointsets * sizeof(*num_links_per_pointset));
-  handle_error(nc_inq_varid(ncid, "num_links_per_src_field", &var_id));
+  yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
   handle_error(nc_get_var_uint(ncid, var_id, num_links_per_pointset));
 
   for (unsigned points_idx = 0, link_idx = 0; points_idx < num_pointsets;
@@ -342,7 +342,7 @@ static void read_link_data(
 
   // get links
   int * address = xmalloc(num_links_in_file * sizeof(*address));
-  handle_error(nc_inq_varid(ncid, "src_address", &var_id));
+  yac_nc_inq_varid(ncid, "src_address", &var_id);
   handle_error(nc_get_var_int(ncid, var_id, address));
   *max_src_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
@@ -352,7 +352,7 @@ static void read_link_data(
     (*links)[i].src_idx = (unsigned)idx;
   }
 
-  handle_error(nc_inq_varid(ncid, "dst_address", &var_id));
+  yac_nc_inq_varid(ncid, "dst_address", &var_id);
   handle_error(nc_get_var_int(ncid, var_id, address));
   *max_tgt_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
@@ -364,7 +364,7 @@ static void read_link_data(
   free(address);
 
   double * weights = xmalloc(num_links_in_file * sizeof(*weights));
-  handle_error(nc_inq_varid(ncid, "remap_matrix", &var_id));
+  yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
   handle_error(nc_get_var_double(ncid, var_id, weights));
   for (size_t i = 0; i < num_links_in_file; ++i)
     (*links)[i].weight = weights[i];

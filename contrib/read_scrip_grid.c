@@ -106,10 +106,10 @@ void read_scrip_basic_grid_information(
   int clo_var_id;
   int lat_var_id;
   int lon_var_id;
-  handle_error(nc_inq_varid(ncid, cla_var_name, &cla_var_id));
-  handle_error(nc_inq_varid(ncid, clo_var_name, &clo_var_id));
-  handle_error(nc_inq_varid(ncid, lat_var_name, &lat_var_id));
-  handle_error(nc_inq_varid(ncid, lon_var_name, &lon_var_id));
+  yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
+  yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
+  yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
+  yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
 
   // allocate variables
   double * cla = xmalloc(num_vertices * sizeof(*cla));
@@ -215,7 +215,7 @@ void read_scrip_mask_information(
 
   // get variable id
   int msk_var_id;
-  handle_error(nc_inq_varid(ncid, msk_var_name, &msk_var_id));
+  yac_nc_inq_varid(ncid, msk_var_name, &msk_var_id);
 
   // allocate variable
   *cell_mask = xmalloc(num_cells * sizeof(**cell_mask));

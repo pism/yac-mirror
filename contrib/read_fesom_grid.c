@@ -225,11 +225,8 @@ static void get_fesom_vertices ( int ncid,
 
   size_t nbr_vertices;
 
-  status = nc_inq_varid (ncid, "lon_vertices", &glon_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid (ncid, "lat_vertices", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
+  yac_nc_inq_varid (ncid, "lon_vertices", &glon_id);
+  yac_nc_inq_varid (ncid, "lat_vertices", &glat_id);
 
   status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
   if (status != NC_NOERR) handle_error(status);
@@ -306,11 +303,8 @@ static void get_fesom_cell_center ( int ncid,
 
   int nbr_atts;                       // number of attributes
 
-  status = nc_inq_varid (ncid, "lon", &glon_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid (ncid, "lat", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
+  yac_nc_inq_varid (ncid, "lon", &glon_id);
+  yac_nc_inq_varid (ncid, "lat", &glat_id);
 
   status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
   if (status != NC_NOERR) handle_error(status);

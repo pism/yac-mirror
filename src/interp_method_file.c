@@ -266,7 +266,7 @@ static void read_weight_file(
   // get source locations
   enum yac_location * tmp_src_locations =
     xmalloc(num_src_fields * sizeof(*tmp_src_locations));
-  handle_error(nc_inq_varid(ncid, "src_locations", &var_id));
+  yac_nc_inq_varid(ncid, "src_locations", &var_id);
 
   for (size_t i = 0; i < num_src_fields; ++i) {
 
@@ -293,7 +293,7 @@ static void read_weight_file(
   free(tmp_src_locations);
 
   // get target location
-  handle_error(nc_inq_varid(ncid, "dst_location", &var_id));
+  yac_nc_inq_varid(ncid, "dst_location", &var_id);
   {
     char loc_str[YAC_MAX_LOC_STR_LEN];
     handle_error(nc_get_var_text(ncid, var_id, loc_str));
@@ -308,7 +308,7 @@ static void read_weight_file(
     // get number of links per source field
     unsigned * num_links_per_src_field =
       xmalloc(num_src_fields * sizeof(*num_links_per_src_field));
-    handle_error(nc_inq_varid(ncid, "num_links_per_src_field", &var_id));
+    yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
     handle_error(nc_get_var_uint(ncid, var_id, num_links_per_src_field));
 
     size_t offset =
@@ -350,12 +350,12 @@ static void read_weight_file(
 
     // get links
     int * address = xmalloc(count * sizeof(*address));
-    handle_error(nc_inq_varid(ncid, "src_address", &var_id));
+    yac_nc_inq_varid(ncid, "src_address", &var_id);
     handle_error(nc_get_vara_int(ncid, var_id, &offset, &count, address));
     for (unsigned i = 0; i < count; ++i)
       (*links)[i].src.global_id = (yac_int)(address[i] - 1);
 
-    handle_error(nc_inq_varid(ncid, "dst_address", &var_id));
+    yac_nc_inq_varid(ncid, "dst_address", &var_id);
     handle_error(nc_get_vara_int(ncid, var_id, &offset, &count, address));
     for (unsigned i = 0; i < count; ++i)
       (*links)[i].tgt.global_id = (yac_int)(address[i] - 1);
@@ -363,7 +363,7 @@ static void read_weight_file(
 
     double * weights = xmalloc(count * sizeof(*weights));
 
-    handle_error(nc_inq_varid(ncid, "remap_matrix", &var_id));
+    yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
     size_t offsets[2] = {offset, 0};
     size_t counts[2] = {count, 1};
     handle_error(nc_get_vara_double(ncid, var_id, offsets, counts, weights));
@@ -425,14 +425,14 @@ static void read_weight_file(
     int * global_tgt_indices = xmalloc(count * sizeof(*global_tgt_indices));
 
     // get number of fixed target points per fixed value
-    handle_error(nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id));
+    yac_nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id);
     handle_error(nc_get_var_int(ncid, var_id, num_tgt_indices_per_fixed_value));
 
     // read data
-    handle_error(nc_inq_varid(ncid, "fixed_values", &var_id));
+    yac_nc_inq_varid(ncid, "fixed_values", &var_id);
     handle_error(nc_get_var_double(ncid, var_id, fixed_values));
 
-    handle_error(nc_inq_varid(ncid, "dst_address_fixed", &var_id));
+    yac_nc_inq_varid(ncid, "dst_address_fixed", &var_id);
     handle_error(
       nc_get_vara_int(ncid, var_id, &offset, &count, global_tgt_indices));
 

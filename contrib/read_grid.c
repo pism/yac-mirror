@@ -107,8 +107,8 @@ void read_coords(
   double ** lon, double ** lat, size_t * len) {
 
   int vlonid, vlatid;
-  handle_error(nc_inq_varid(ncid, lon_name, &vlonid));
-  handle_error(nc_inq_varid(ncid, lat_name, &vlatid));
+  yac_nc_inq_varid(ncid, lon_name, &vlonid);
+  yac_nc_inq_varid(ncid, lat_name, &vlatid);
 
   size_t varlen = (*len = check_dimension(ncid, (int[]){vlonid, vlatid}));
   *lon = read_coord(ncid, vlonid, varlen);

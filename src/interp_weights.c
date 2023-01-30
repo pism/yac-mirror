@@ -4594,7 +4594,7 @@ void yac_interp_weights_write_to_file(
 
     // inquire variable ids
     int var_dst_add_fixed_id;
-    handle_error(nc_inq_varid(ncid, "dst_address_fixed", &var_dst_add_fixed_id));
+    yac_nc_inq_varid(ncid, "dst_address_fixed", &var_dst_add_fixed_id);
 
     // target ids that receive a fixed value to file
     for (size_t i = 0, offset = 0; i < num_fixed_values; ++i) {
@@ -4623,9 +4623,9 @@ void yac_interp_weights_write_to_file(
       src_address_link, tgt_address_link, w);
 
     int var_src_add_id, var_dst_add_id, var_weight_id;
-    handle_error(nc_inq_varid(ncid, "src_address", &var_src_add_id));
-    handle_error(nc_inq_varid(ncid, "dst_address", &var_dst_add_id));
-    handle_error(nc_inq_varid(ncid, "remap_matrix", &var_weight_id));
+    yac_nc_inq_varid(ncid, "src_address", &var_src_add_id);
+    yac_nc_inq_varid(ncid, "dst_address", &var_dst_add_id);
+    yac_nc_inq_varid(ncid, "remap_matrix", &var_weight_id);
 
     for (size_t i = 0, offset = 0; i < num_src_fields; ++i) {
 

@@ -82,7 +82,7 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
 
   // get id of variable
   int varId;
-  handle_error(nc_inq_varid(fileId, fieldName, &varId));
+  yac_nc_inq_varid(fileId, fieldName, &varId);
   fieldInfo->varId   = varId;
 
   // check type of variable

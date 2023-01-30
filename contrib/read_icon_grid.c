@@ -343,22 +343,22 @@ void read_icon_grid_information_parallel(
     read_dist_cells_of_vertex =
       xmalloc(read_num_local_vertices * 6 * sizeof(*read_dist_cells_of_vertex));
     int varid;
-    handle_error(nc_inq_varid(ncid, "clon", &varid));
+    yac_nc_inq_varid(ncid, "clon", &varid);
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
                                     &read_num_local_cells, read_cell_lon));
     convert_to_rad(ncid, varid, read_cell_lon, read_num_local_cells);
-    handle_error(nc_inq_varid(ncid, "clat", &varid));
+    yac_nc_inq_varid(ncid, "clat", &varid);
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
                                     &read_num_local_cells, read_cell_lat));
     convert_to_rad(ncid, varid, read_cell_lat, read_num_local_cells);
-    handle_error(nc_inq_varid(ncid, "cell_sea_land_mask", &varid));
+    yac_nc_inq_varid(ncid, "cell_sea_land_mask", &varid);
     handle_error(nc_get_vara_int(ncid, varid, &read_local_start_cell,
                                  &read_num_local_cells, read_cell_mask));
-    handle_error(nc_inq_varid(ncid, "vlon", &varid));
+    yac_nc_inq_varid(ncid, "vlon", &varid);
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lon));
     convert_to_rad(ncid, varid, read_vertex_lon, read_num_local_vertices);
-    handle_error(nc_inq_varid(ncid, "vlat", &varid));
+    yac_nc_inq_varid(ncid, "vlat", &varid);
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lat));
     convert_to_rad(ncid, varid, read_vertex_lat, read_num_local_vertices);
@@ -368,7 +368,7 @@ void read_icon_grid_information_parallel(
       {
         size_t tmp_start[2] = {0, read_local_start_cell};
         size_t tmp_count[2] = {3, read_num_local_cells};
-        handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+        yac_nc_inq_varid(ncid, "vertex_of_cell", &varid);
         handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_cells; ++i)
           for (int j = 0; j < 3; ++j)
@@ -378,7 +378,7 @@ void read_icon_grid_information_parallel(
       {
         size_t tmp_start[2] = {0, read_local_start_vertex};
         size_t tmp_count[2] = {6, read_num_local_vertices};
-        handle_error(nc_inq_varid(ncid, "cells_of_vertex", &varid));
+        yac_nc_inq_varid(ncid, "cells_of_vertex", &varid);
         handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_vertices; ++i)
           for (int j = 0; j < 6; ++j)
@@ -974,11 +974,11 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     read_dist_edge_vertices =
       xmalloc(read_num_local_edges * 2 * sizeof(*read_dist_edge_vertices));
     int varid;
-    handle_error(nc_inq_varid(ncid, "vlon", &varid));
+    yac_nc_inq_varid(ncid, "vlon", &varid);
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lon));
     convert_to_rad(ncid, varid, read_vertex_lon, read_num_local_vertices);
-    handle_error(nc_inq_varid(ncid, "vlat", &varid));
+    yac_nc_inq_varid(ncid, "vlat", &varid);
     handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lat));
     convert_to_rad(ncid, varid, read_vertex_lat, read_num_local_vertices);
@@ -990,13 +990,13 @@ struct basic_grid_data read_icon_grid_information_parallel2(
       {
         size_t tmp_start[2] = {0, read_local_start_cell};
         size_t tmp_count[2] = {3, read_num_local_cells};
-        handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+        yac_nc_inq_varid(ncid, "vertex_of_cell", &varid);
         handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_cells; ++i)
           for (int j = 0; j < 3; ++j)
             read_dist_vertex_of_cell[i * 3 + j] =
               buffer[i + j * read_num_local_cells];
-        handle_error(nc_inq_varid(ncid, "edge_of_cell", &varid));
+        yac_nc_inq_varid(ncid, "edge_of_cell", &varid);
         handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_cells; ++i)
           for (int j = 0; j < 3; ++j)
@@ -1006,7 +1006,7 @@ struct basic_grid_data read_icon_grid_information_parallel2(
       {
         size_t tmp_start[2] = {0, read_local_start_edge};
         size_t tmp_count[2] = {2, read_num_local_edges};
-        handle_error(nc_inq_varid(ncid, "edge_vertices", &varid));
+        yac_nc_inq_varid(ncid, "edge_vertices", &varid);
         handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_edges; ++i)
           for (int j = 0; j < 2; ++j)
@@ -1489,7 +1489,7 @@ static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
 
   // get variable id
   int mask_id;
-  handle_error(nc_inq_varid (ncid, "cell_sea_land_mask", &mask_id));
+  yac_nc_inq_varid (ncid, "cell_sea_land_mask", &mask_id);
 
   // check number of dimension (has to be 1)
   int ndims;
@@ -1527,7 +1527,7 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
 
   // get variable id
   int conn_id;
-  handle_error(nc_inq_varid(ncid, "vertex_of_cell", &conn_id));
+  yac_nc_inq_varid(ncid, "vertex_of_cell", &conn_id);
 
   // check number of dimension (has to be 1)
   int ndims;

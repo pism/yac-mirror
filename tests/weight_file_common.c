@@ -347,20 +347,20 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
 
   // read data
   if (contains_links) {
-    handle_error(nc_inq_varid(ncid, "src_address", &var_id));
+    yac_nc_inq_varid(ncid, "src_address", &var_id);
     handle_error(nc_get_var_int(ncid, var_id, src_address));
 
-    handle_error(nc_inq_varid(ncid, "dst_address", &var_id));
+    yac_nc_inq_varid(ncid, "dst_address", &var_id);
     handle_error(nc_get_var_int(ncid, var_id, tgt_address));
 
-    handle_error(nc_inq_varid(ncid, "remap_matrix", &var_id));
+    yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
     handle_error(nc_get_var_double(ncid, var_id, weights));
 
-    handle_error(nc_inq_varid(ncid, "num_links_per_src_field", &var_id));
+    yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
     handle_error(nc_get_var_int(ncid, var_id, num_links_per_src_field));
   }
 
-  handle_error(nc_inq_varid(ncid, "src_locations", &var_id));
+  yac_nc_inq_varid(ncid, "src_locations", &var_id);
   for (unsigned i = 0; i < num_src_fields; ++i) {
     char loc_str[YAC_MAX_LOC_STR_LEN];
     size_t str_start[2] = {i, 0};
@@ -369,7 +369,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     src_locations[i] = yac_str2loc(loc_str);
   }
 
-  handle_error(nc_inq_varid(ncid, "dst_location", &var_id));
+  yac_nc_inq_varid(ncid, "dst_location", &var_id);
   {
     char loc_str[YAC_MAX_LOC_STR_LEN];
     handle_error(nc_get_var_text(ncid, var_id, loc_str));
@@ -378,13 +378,13 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
 
   if (contains_fixed_dst) {
 
-    handle_error(nc_inq_varid(ncid, "fixed_values", &var_id));
+    yac_nc_inq_varid(ncid, "fixed_values", &var_id);
     handle_error(nc_get_var_double(ncid, var_id, fixed_values));
 
-    handle_error(nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id));
+    yac_nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id);
     handle_error(nc_get_var_int(ncid, var_id, num_tgt_per_fixed_value));
 
-    handle_error(nc_inq_varid(ncid, "dst_address_fixed", &var_id));
+    yac_nc_inq_varid(ncid, "dst_address_fixed", &var_id);
     handle_error(nc_get_var_int(ncid, var_id, tgt_address_fixed));
   }
 
