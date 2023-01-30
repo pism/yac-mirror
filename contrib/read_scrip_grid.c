@@ -75,7 +75,7 @@ void read_scrip_basic_grid_information(
   snprintf(lon_var_name, 4 + grid_name_len, "%s.lon", grid_name);
 
   int ncid;
-  handle_error(nc_open(filename, NC_NOWRITE, &ncid));
+  yac_nc_open(filename, NC_NOWRITE, &ncid);
 
   // get dimension ids
   int crn_dim_id;
@@ -197,7 +197,7 @@ void read_scrip_mask_information(
   snprintf(msk_var_name, 4 + grid_name_len, "%s.msk", grid_name);
 
   int ncid;
-  handle_error(nc_open(filename, NC_NOWRITE, &ncid));
+  yac_nc_open(filename, NC_NOWRITE, &ncid);
 
   // get dimension ids
   int x_dim_id;

@@ -84,3 +84,17 @@ int yac_is_io_proc(
   *io_idx = comm_rank / io_proc_step;
   return !(comm_rank % io_proc_step);
 }
+
+void yac_nc_open(const char * path, int omode, int * ncidp) {
+
+  YAC_ASSERT_F(
+    yac_file_exists(path),
+    "ERROR(yac_nc_open): file \"%s\" does not exist", path);
+#ifdef YAC_NETCDF_ENABLED
+  handle_error(nc_open(path, omode, ncidp));
+#else
+  yac_internal_abort_message(
+    "ERROR(yac_nc_open): YAC was compiled without support for NETCDF",
+    __FILE__, __LINE__);
+#endif
+}

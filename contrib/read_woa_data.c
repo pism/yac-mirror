@@ -55,7 +55,7 @@
 int open_woa_output(char const * input_file) {
 
   int ncid;
-  handle_error(nc_open(input_file, NC_NOWRITE, &ncid));
+  yac_nc_open(input_file, NC_NOWRITE, &ncid);
   return ncid;
 }
 

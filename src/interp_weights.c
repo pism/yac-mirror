@@ -4584,7 +4584,7 @@ void yac_interp_weights_write_to_file(
   int ncid;
 
   // open weight file
-  handle_error(nc_open(filename, NC_WRITE | NC_SHARE, &ncid));
+  yac_nc_open(filename, NC_WRITE | NC_SHARE, &ncid);
 
   if (num_fixed_tgt > 0) {
 

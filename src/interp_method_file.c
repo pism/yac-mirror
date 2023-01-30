@@ -152,7 +152,7 @@ static void read_weight_file(
 
   // open weight file on io processes
   int ncid;
-  handle_error(nc_open(weight_file_name, NC_NOWRITE, &ncid));
+  yac_nc_open(weight_file_name, NC_NOWRITE, &ncid);
 
   //\todo use parallel netcdf if available
 

@@ -575,7 +575,7 @@ static int * read_mask(
   if (!yac_file_exists(filename)) return NULL;
 
   int ncid, status;
-  handle_error(nc_open(filename, 0, &ncid));
+  yac_nc_open(filename, 0, &ncid);
 
   int mask_var_id;
   status = nc_inq_varid(ncid, mask_var_name, &mask_var_id);

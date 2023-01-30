@@ -214,7 +214,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
    /* Open file */
    int ncid;
-   handle_error(nc_open(filename, NC_NOWRITE, &ncid));
+   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
    /* Get vertex longitudes and latitudes of cells */
    size_t nbr_vertices_;
@@ -311,7 +311,7 @@ void read_icon_grid_information_parallel(
 
     // open file
     int ncid;
-    handle_error(nc_open(filename, NC_NOWRITE, &ncid));
+    yac_nc_open(filename, NC_NOWRITE, &ncid);
 
     // get number of cells and vertices
     int dim_id;
@@ -936,7 +936,7 @@ struct basic_grid_data read_icon_grid_information_parallel2(
 
     // open file
     int ncid;
-    handle_error(nc_open(filename, NC_NOWRITE, &ncid));
+    yac_nc_open(filename, NC_NOWRITE, &ncid);
 
     // get number of cells and vertices
     int dim_id;

@@ -626,7 +626,7 @@ static void get_basic_grid_data(
 
   int ncid;
 
-  handle_error(nc_open(filename, NC_NOWRITE, &ncid));
+  yac_nc_open(filename, NC_NOWRITE, &ncid);
 
   int dimid;
   handle_error(nc_inq_dimid(ncid, "cell", &dimid));

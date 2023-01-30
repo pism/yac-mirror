@@ -233,7 +233,7 @@ static void read_link_data(
   unsigned * max_tgt_idx) {
 
   int ncid, dimid, var_id;
-  handle_error(nc_open(weight_filename, NC_NOWRITE, &ncid));
+  yac_nc_open(weight_filename, NC_NOWRITE, &ncid);
 
   // global attributes
   size_t version_len;

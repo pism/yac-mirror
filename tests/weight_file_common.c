@@ -224,7 +224,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   int ncid;
 
   // open file
-  handle_error(nc_open(file_name, NC_NOWRITE, &ncid));
+  yac_nc_open(file_name, NC_NOWRITE, &ncid);
 
   int dimid, var_id;
   size_t num_wgts;

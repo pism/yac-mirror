@@ -124,7 +124,7 @@ static void get_grid_dimensions(
   char const * grid_names[], size_t count, size_t (*grid_sizes)[2]) {
 
   int ncid;
-  handle_error(nc_open(grids_file_name, NC_NOWRITE, &ncid));
+  yac_nc_open(grids_file_name, NC_NOWRITE, &ncid);
 
   for (size_t i = 0; i < count; ++i) {
 

@@ -354,14 +354,9 @@ struct basic_grid_data read_mpiom_grid(char * filename) {
 
 static void open_mpiom_file (int *ncid, const char *filename) {
 
-  int id, status;
-
   /* open netCDF dataset */
 
-  status = nc_open(filename, NC_NOWRITE, &id);
-  if (status != NC_NOERR) handle_error(status);
-
-  *ncid = id;
+  yac_nc_open(filename, NC_NOWRITE, ncid);
 
 }
 
