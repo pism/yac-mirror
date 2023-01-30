@@ -2,7 +2,37 @@
  * \page configuration Configuration examples for different systems
 
 \tableofcontents
+   - levante
    - macOS
+
+\section levante Levante
+
+Load toolchain
+
+module load gcc/11.2.0-gcc-11.2.0 openmpi/4.1.2-gcc-11.2.0
+spack load libfyaml /fvbhgoq
+
+YAXT installation with
+
+\code
+autoreconf -i
+./configure
+make -j
+\endcode
+
+For YAC run
+
+\code
+autoreconf -i
+
+./configure \
+  CC=mpicc \
+  FC=mpif90 \
+  --with-yaxt-lib=$(pwd)/../yaxt/src/.libs \
+  --with-yaxt-include=$(pwd)/../yaxt/inst_headers
+
+make -j8
+\endcode
 
 \section macOS macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
