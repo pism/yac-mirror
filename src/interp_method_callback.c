@@ -268,7 +268,7 @@ static size_t do_search_callback (struct interp_method * method,
     xmalloc(num_src_fields * (request_count + temp_result_count) *
             sizeof(*uint64_t_buffer));
   uint64_t * temp_num_results_per_src_field_per_tgt = uint64_t_buffer;
-  uint64_t * num_results_per_src_field_per_tgt =
+  uint64_t * num_results_per_src_field_per_tgt_uint64 =
     uint64_t_buffer + num_src_fields * request_count;
   yac_int * temp_global_ids = NULL;
   size_t temp_global_ids_array_size = 0;
@@ -327,7 +327,7 @@ static size_t do_search_callback (struct interp_method * method,
   }
   yac_alltoallv_uint64_p2p(
     temp_num_results_per_src_field_per_tgt, recvcounts, rdispls,
-    num_results_per_src_field_per_tgt, sendcounts, sdispls,  comm);
+    num_results_per_src_field_per_tgt_uint64, sendcounts, sdispls,  comm);
 
   // set up comm buffers for exchanging of the interpolation results and
   // count the total number of weights per source field
@@ -336,7 +336,7 @@ static size_t do_search_callback (struct interp_method * method,
     xcalloc(num_src_fields, sizeof(*total_num_results_per_src_field));
   {
     uint64_t * curr_num_send_results = temp_num_results_per_src_field_per_tgt;
-    uint64_t * curr_num_recv_results = num_results_per_src_field_per_tgt;
+    uint64_t * curr_num_recv_results = num_results_per_src_field_per_tgt_uint64;
     for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
       int num_send_results = recvcounts[i] / int_num_src_fields;
       int num_recv_results = sendcounts[i] / int_num_src_fields;
@@ -388,13 +388,13 @@ static size_t do_search_callback (struct interp_method * method,
   for (size_t i = 0, k = 0; i < temp_result_count; ++i) {
     int flag = 0;
     for (size_t j = 0; j < num_src_fields; ++j, ++k)
-      flag |= (num_results_per_src_field_per_tgt[k] > 0);
+      flag |= (num_results_per_src_field_per_tgt_uint64[k] > 0);
     if (flag) {
       if (result_count != i)
         memmove(
-          num_results_per_src_field_per_tgt + result_count * num_src_fields,
-          num_results_per_src_field_per_tgt + i * num_src_fields,
-          num_src_fields * sizeof(*num_results_per_src_field_per_tgt));
+          num_results_per_src_field_per_tgt_uint64 + result_count * num_src_fields,
+          num_results_per_src_field_per_tgt_uint64 + i * num_src_fields,
+          num_src_fields * sizeof(*num_results_per_src_field_per_tgt_uint64));
       interpolated_flag[i] = result_count++;
     } else {
       interpolated_flag[i] = SIZE_MAX;
@@ -412,6 +412,9 @@ static size_t do_search_callback (struct interp_method * method,
     xmalloc((num_weights + num_src_fields) * sizeof(*global_id_reorder_idx));
   size_t * src_field_displ = global_id_reorder_idx + num_weights;
   size_t max_num_results_per_src_field = 0;
+  size_t * num_results_per_src_field_per_tgt =
+    xmalloc(result_count * num_src_fields *
+            sizeof(*num_results_per_src_field_per_tgt));
   for (size_t i = 0, accu = 0; i < num_src_fields; ++i) {
     src_field_displ[i] = accu;
     accu += total_num_results_per_src_field[i];
@@ -420,13 +423,17 @@ static size_t do_search_callback (struct interp_method * method,
   }
   for (size_t i = 0, k = 0, l = 0; i < result_count; ++i) {
     for (size_t j = 0; j < num_src_fields; ++j, ++k) {
-      size_t curr_count = num_results_per_src_field_per_tgt[k];
+      num_results_per_src_field_per_tgt[k] =
+        (size_t)(num_results_per_src_field_per_tgt_uint64[k]);
+      size_t curr_count =
+        (size_t)(num_results_per_src_field_per_tgt_uint64[k]);
       for (size_t m = 0; m < curr_count; ++m, ++l)
         global_id_reorder_idx[l] = src_field_displ[j]++;
     }
   }
   yac_quicksort_index_size_t_yac_int(
     global_id_reorder_idx, num_weights, global_ids);
+  free(uint64_t_buffer);
   free(global_id_reorder_idx);
 
   // get remote data for all required source points
@@ -459,8 +466,8 @@ static size_t do_search_callback (struct interp_method * method,
 
   free(tgts.data);
   for (size_t i = 0; i < num_src_fields; ++i) free(srcs_per_field[i]);
+  free(num_results_per_src_field_per_tgt);
   free(w);
-  free(uint64_t_buffer);
 
   return result_count;
 }
