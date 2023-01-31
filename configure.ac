@@ -829,6 +829,7 @@ AC_CONFIG_FILES([
         examples/toy_atm_ocn/toy_atm_ocn.sh
         examples/toy_dummy/dummy_c.sh
         examples/toy_dummy/dummy.sh
+        examples/toy_callback/toy_callback.sh
         python/examples/ex0_simple_reg2d/run.sh
         python/examples/ex1_read_structured_netcdf/run.sh
         python/examples/ex2_read_unstructured_netcdf/run.sh
@@ -939,7 +940,6 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         instance_test_1_8.yaml
         instance_test_1_9.yaml
         test_def_datetime.yaml
-        toy_callback.xml
 , [examples/file:input/file tests/file:input/file ]))
 
 AC_CONFIG_LINKS([

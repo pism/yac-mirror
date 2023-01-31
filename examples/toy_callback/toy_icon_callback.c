@@ -49,6 +49,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "component.h"
@@ -66,8 +67,6 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 8 fields that are in the xml file */
-
 const char fieldName[] = "icon_to_cube";
 
 struct grid_info {
@@ -84,15 +83,35 @@ static void compute_weights_callback(
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
 
-int main () {
+#define STR_USAGE "Usage: %s -c configFilename -g gridFilename\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename);
+
+int main (int argc, char *argv[]) {
 
   // Initialisation of MPI
 
   MPI_Init(0, NULL);
   xt_initialize(MPI_COMM_WORLD);
 
-  /* The initialisation phase includes the reading of the XML file */
-  yac_cinit ("toy_callback.xml", "coupling.xsd");
+  char const * configFilename = "toy_callback.yaml"; // default configuration file
+  char const * gridFilename = "iconR2B04-grid.nc"; // default grid file
+  //char const * gridFilename = "iconR2B06-grid.nc";
+  //char const * gridFilename = "icon_grid_R02B02.nc";
+  //char const * gridFilename = "iconR2B06-grid.nc";
+  //char const * gridFilename = "icon_grid_R02B07.nc";
+  parse_arguments(argc, argv, &configFilename, &gridFilename);
+  yac_cinit ();
+  yac_cread_config_yaml(configFilename);
 
   int comp_id;
   char * comp_name = "ICON";
@@ -118,13 +137,6 @@ int main () {
 
   /* Grid definition for the first component (ICON) */
 
-  char * filename = "iconR2B04-grid.nc";
-  // char * filename = "iconR2B06-grid.nc";
-  // char * filename = "icon_grid_R02B02.nc";
-  // char * filename = "iconR2B06-grid.nc";
-  //char * filename = "icon_grid_R02B07.nc";
-
-
   int num_vertices;
   int num_cells;
   int * num_vertices_per_cell;
@@ -141,7 +153,7 @@ int main () {
   int * global_corner_id;
   int * corner_core_mask;
 
-  read_part_icon_grid_information(filename, &num_vertices, &num_cells,
+  read_part_icon_grid_information(gridFilename, &num_vertices, &num_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
                                   &x_vertices, &y_vertices, &x_cells,
                                   &y_cells, &global_cell_id,
@@ -345,6 +357,25 @@ static void compute_weights_callback(
   result_weights[1] = vertex_weights;
   result_count[0] = 1;
   result_count[1] = 4;
+}
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, char const ** gridFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT_ARGS((opt == 'c') || (opt == 'g'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'g':
+        *gridFilename = optarg;
+        break;
+    }
+  }
 }
 
 #else

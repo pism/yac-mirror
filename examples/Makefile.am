@@ -10,8 +10,8 @@ noinst_PROGRAMS =              \
         perf_toy/perf_toy_cube.x \
         perf_toy/perf_toy_icon.x \
         toy_coupling/toy_coupling.x \
-        toy_icon_callback.x    \
-        toy_cube_callback.x    \
+        toy_callback/toy_icon_callback.x    \
+        toy_callback/toy_cube_callback.x    \
         toy_icon_runoff/toy_icon_runoff_atm.x  \
         toy_icon_runoff/toy_icon_runoff_ocn.x  \
         toy_multi/toy_multi_cube.x       \
@@ -68,9 +68,8 @@ toy_dummy_dummy_ocean_x_SOURCES = toy_dummy/dummy_ocean.f90
 
 dynamic_config_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_cube_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-toy_icon_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_callback_toy_cube_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_callback_toy_icon_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 perf_toy_perf_toy_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 perf_toy_perf_toy_icon_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)

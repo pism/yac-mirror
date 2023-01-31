@@ -49,6 +49,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <math.h>
 #include "utils.h"
 #include "component.h"
@@ -68,13 +69,29 @@
 
 const char fieldName[] = "icon_to_cube";
 
-int main () {
+#define STR_USAGE "Usage: %s -c configFilename -n cube edge length\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename, size_t * cube_n);
+
+int main (int argc, char *argv[]) {
 
   // Initialisation of MPI
   MPI_Init (0, NULL);
   xt_initialize(MPI_COMM_WORLD);
 
-  yac_cinit ("toy_callback.xml", "coupling.xsd");
+  char const * configFilename = "toy_callback.yaml"; // default configuration file
+  size_t cube_n = 202; // default cube edge length
+  parse_arguments(argc, argv, &configFilename, &cube_n);
+  yac_cinit ();
+  yac_cread_config_yaml(configFilename);
 
   int comp_id;
   char * comp_name = "CUBE";
@@ -97,8 +114,6 @@ int main () {
   int field_id;
   int grid_id;
 
-  unsigned n = 202;
-
   unsigned nbr_vertices;
   unsigned nbr_cells;
   unsigned * num_vertices_per_cell;
@@ -109,16 +124,16 @@ int main () {
   double * y_cells;
 
   int * global_cell_id;
-  int * global_cell_id_rank;
+  int * cell_core_mask;
   int * global_corner_id;
-  int * global_corner_id_rank;
+  int * corner_core_mask;
 
-  generate_part_cube_grid_information(n, &nbr_vertices, &nbr_cells,
+  generate_part_cube_grid_information((unsigned)cube_n, &nbr_vertices, &nbr_cells,
                                       &num_vertices_per_cell, &cell_to_vertex,
                                       &x_vertices, &y_vertices, &x_cells,
                                       &y_cells, &global_cell_id,
-                                      &global_cell_id_rank, &global_corner_id,
-                                      &global_corner_id_rank, rank, size);
+                                      &cell_core_mask, &global_corner_id,
+                                      &corner_core_mask, rank, size);
 
   double * x_points, * y_points;
 
@@ -129,12 +144,11 @@ int main () {
     "cube_grid", nbr_vertices, nbr_cells, (int*)num_vertices_per_cell,
     x_vertices, y_vertices, (int*)cell_to_vertex, &grid_id);
 
-  int * corner_core_mask = xmalloc(nbr_vertices * sizeof(*corner_core_mask));
-  for (int i = 0; i < nbr_vertices; ++i)
-    corner_core_mask[i] = global_corner_id_rank[i] == -1;
 
-  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
-  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_global_index(global_cell_id, CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_corner_id, CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
 
   yac_cdef_points_unstruct(
     grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_points, y_points, &corner_point_id);
@@ -190,9 +204,8 @@ int main () {
 #endif // VTK_OUTPUT
 
   free(corner_core_mask);
-  free(global_corner_id_rank);
   free(global_corner_id);
-  free(global_cell_id_rank);
+  free(cell_core_mask);
   free(global_cell_id);
   free(x_cells);
   free(y_cells);
@@ -212,6 +225,27 @@ int main () {
   return EXIT_SUCCESS;
 }
 
+
+static void parse_arguments(
+  int argc, char ** argv,
+  char const ** configFilename, size_t * cube_n) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:n:")) != -1) {
+    YAC_ASSERT((opt == 'c') || (opt == 'n'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+      case 'n':
+        *cube_n = atoi(optarg);
+        YAC_ASSERT_ARGS(*cube_n > 0, "invalid cube edge length");
+        break;
+    }
+  }
+}
+
 #else
 #include <stdlib.h>
 #include <stdio.h>
@@ -220,4 +254,3 @@ int main () {
   return EXIT_FAILURE;
 }
 #endif
-
