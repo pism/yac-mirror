@@ -62,6 +62,7 @@ int main () {
   // start with an empty config
   yac_cinit ();
   yac_cdef_datetime("2022-11-11T13:18:00", "2022-11-12T13:18:00");
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD,&global_rank);
