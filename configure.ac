@@ -945,7 +945,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         instance_test_1_8.yaml
         instance_test_1_9.yaml
         test_def_datetime.yaml
-, [examples/file:input/file tests/file:input/file ]))
+, [tests/file:input/file ]))
 
 AC_CONFIG_LINKS([
         examples/GR30_lsm.nc:grids/GR30_lsm.nc
