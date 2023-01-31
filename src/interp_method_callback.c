@@ -76,13 +76,6 @@ struct interp_method_callback {
   void * user_data;
 };
 
-static inline int compare_size_t(const void * a, const void * b) {
-
-  size_t const * a_ = a, * b_ = b;
-
-  return (*a_ > *b_) - (*b_ > *a_);
-}
-
 static void get_orig_data(
   struct remote_point const * remote_point,
   int * owner_rank, size_t * orig_pos) {

@@ -193,7 +193,6 @@ void generate_cubed_sphere_grid_information(
 
   // Move face 1 to final Vertices array
   unsigned Fstart  = Eend;
-  unsigned Fend    = Fstart + num_inner_coords;
   for (unsigned i = 0; i < num_inner_coords; ++i) {
     (*x_vertices)[i + Fstart] = cube_inner_x_vertices[i];
     (*y_vertices)[i + Fstart] = cube_inner_y_vertices[i];
@@ -212,7 +211,6 @@ void generate_cubed_sphere_grid_information(
 
   // Move face 2 to final Vertices array
   Fstart += num_inner_coords;
-  Fend   += num_inner_coords;
   for (unsigned i = 0; i < num_inner_coords; ++i) {
     (*x_vertices)[i + Fstart] = cube_inner_x_vertices[i];
     (*y_vertices)[i + Fstart] = cube_inner_y_vertices[i];
@@ -231,7 +229,6 @@ void generate_cubed_sphere_grid_information(
 
   // Move face 3 to final Vertices array
   Fstart += num_inner_coords;
-  Fend   += num_inner_coords;
   for (unsigned i = 0; i < num_inner_coords; ++i) {
     (*x_vertices)[i + Fstart] = cube_inner_x_vertices[i];
     (*y_vertices)[i + Fstart] = cube_inner_y_vertices[i];
@@ -250,7 +247,6 @@ void generate_cubed_sphere_grid_information(
 
   // Move face 4 to final Vertices array
   Fstart += num_inner_coords;
-  Fend   += num_inner_coords;
   for (unsigned i = 0; i < num_inner_coords; ++i) {
     (*x_vertices)[i + Fstart] = cube_inner_x_vertices[i];
     (*y_vertices)[i + Fstart] = cube_inner_y_vertices[i];
@@ -269,7 +265,6 @@ void generate_cubed_sphere_grid_information(
 
   // Move face 5 to final Vertices array
   Fstart += num_inner_coords;
-  Fend   += num_inner_coords;
   for (unsigned i = 0; i < num_inner_coords; ++i) {
     (*x_vertices)[i + Fstart] = cube_inner_x_vertices[i];
     (*y_vertices)[i + Fstart] = cube_inner_y_vertices[i];
@@ -288,7 +283,6 @@ void generate_cubed_sphere_grid_information(
 
   // Move face 6 to final Vertices array
   Fstart += num_inner_coords;
-  Fend   += num_inner_coords;
   for (unsigned i = 0; i < num_inner_coords; ++i) {
     (*x_vertices)[i + Fstart] = cube_inner_x_vertices[i];
     (*y_vertices)[i + Fstart] = cube_inner_y_vertices[i];

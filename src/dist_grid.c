@@ -4870,11 +4870,6 @@ void yac_dist_grid_pair_do_nnn_search(
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  int num_src_msg = 0, num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    num_src_msg += (recvcounts[i] > 0);
-    num_dst_msg += (sendcounts[i] > 0);
-  }
 
   size_t recv_count =
     (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);

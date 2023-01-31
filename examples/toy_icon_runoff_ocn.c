@@ -187,10 +187,10 @@ int main () {
         cell_mask_own[i] = 1;
   }
 
+#ifdef VERBOSE
   unsigned num_valid_cells = 0;
   for ( int i = 0; i < num_cells; ++i )
 	  num_valid_cells += cell_mask_own[i];
-#ifdef VERBOSE
   printf (". main: number of valid cells is %i\n", num_valid_cells );
 #endif
 
