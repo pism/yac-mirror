@@ -64,8 +64,7 @@ PROGRAM dummy_io
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp ! M_PI / 180
 
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
-  CHARACTER(LEN=max_char_length) :: xml_filename
-  CHARACTER(LEN=max_char_length) :: xsd_filename
+  CHARACTER(LEN=max_char_length) :: yaml_filename
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
 
@@ -91,10 +90,10 @@ PROGRAM dummy_io
   CALL mpi_init (ierror)
 
   ! Initialise the coupler
-  xml_filename = "dummy_coupling.xml"
-  xsd_filename = "coupling.xsd"
-  CALL yac_finit ()
-  CALL yac_fread_config_xml( xml_filename, xsd_filename )
+  CALL yac_finit ( )
+  yaml_filename = "toy_dummy.yaml" ! default configuration file name
+  CALL parse_arguments(yaml_filename)
+  CALL yac_fread_config_yaml(yaml_filename)
 
   ! Inform the coupler about what we are
   comp_name = "dummy_io"
@@ -256,5 +255,47 @@ PROGRAM dummy_io
   CALL yac_ffinalize
 
   CALL mpi_finalize (ierror)
+
+CONTAINS
+
+  SUBROUTINE parse_arguments(configFilename)
+
+    CHARACTER(LEN=max_char_length) :: configFilename
+
+    CHARACTER(LEN=max_char_length) :: arg
+    INTEGER :: i
+    LOGICAL :: skip_arg = .false.
+
+    DO i = 1, command_argument_count()
+
+      IF (.NOT. skip_arg) THEN
+
+        CALL get_command_argument(i, arg)
+
+        SELECT CASE (arg)
+
+          CASE ('-c')
+            IF (i == command_argument_count()) THEN
+              print '(2a, /)', 'missing parameter for command-line option: ', arg
+              print '(a, /)', 'command-line options:'
+              print '(a)',    '  -c configFilename'
+              STOP
+            ELSE
+              CALL get_command_argument(i+1, configFilename)
+              skip_arg = .true.
+            END IF
+
+          CASE default
+            print '(2a, /)', 'unrecognised command-line option: ', arg
+            print '(a, /)', 'command-line options:'
+            print '(a)',    '  -c configFilename'
+            STOP
+        END SELECT
+      ELSE
+        skip_arg = .false.
+      END IF
+    END DO
+
+  END SUBROUTINE parse_arguments
 
 END PROGRAM dummy_io

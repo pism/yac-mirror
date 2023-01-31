@@ -38,6 +38,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 #include "yac_interface.h"
 #include "utils.h"
@@ -46,7 +47,19 @@
 #define NBR_VERTICES 4
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-int main () {
+#define STR_USAGE "Usage: %s -c configFilename\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename);
+
+int main (int argc, char *argv[]) {
 
    int no_of_fields = 8;
 
@@ -58,9 +71,6 @@ int main () {
                                 "ocean_out2",
                                 "ocean_out3",
                                 "ocean_out4"};
-
-  char * xml_filename = "dummy_coupling.xml";
-  char * xsd_filename = "coupling.xsd";
 
   char * comp_name = "dummy_io";
 
@@ -95,8 +105,10 @@ int main () {
   MPI_Init (0, NULL);
 
   // Initialise the coupler
-  yac_cinit (  );
-  yac_cread_config_xml(xml_filename, xsd_filename);
+  char const * configFilename = "toy_dummy.yaml"; // default configuration file
+  parse_arguments(argc, argv, &configFilename);
+  yac_cinit ();
+  yac_cread_config_yaml(configFilename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -223,3 +235,17 @@ int main () {
   return 0;
 }
 
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:")) != -1) {
+    YAC_ASSERT_ARGS((opt == 'c'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+    }
+  }
+}

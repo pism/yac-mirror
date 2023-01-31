@@ -38,6 +38,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 #include "yac_interface.h"
 #include "utils.h"
@@ -46,7 +47,19 @@
 #define NBR_VERTICES 4
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-int main () {
+#define STR_USAGE "Usage: %s -c configFilename\n"
+#define YAC_ASSERT_ARGS(exp, msg) \
+  { \
+    if(!((exp))) { \
+      fprintf(stderr, "ERROR: %s\n" STR_USAGE, msg, argv[0]); \
+      exit(EXIT_FAILURE); \
+    } \
+  }
+
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename);
+
+int main (int argc, char *argv[]) {
 
   const int no_of_fields = 14;
 
@@ -64,9 +77,21 @@ int main () {
                                "ocean_out2",                        // output field
                                "ocean_out3",                        // output field
                                "ocean_out4"};                       // output field
-
-  char * xml_filename = "dummy_coupling.xml";
-  char * xsd_filename = "coupling.xsd";
+  int field_collection_size[] = {
+    2,
+    2,
+    3,
+    1,
+    4,
+    4,
+    1,
+    1,
+    1,
+    5,
+    1,
+    1,
+    1,
+    1};
 
   char * comp_name = "dummy_ocean";
   char * grid_name = "dummy_ocean_grid";
@@ -101,8 +126,10 @@ int main () {
   MPI_Init (0, NULL);
 
   // Initialise the coupler
-  yac_cinit ( );
-  yac_cread_config_xml(xml_filename, xsd_filename);
+  char const * configFilename = "toy_dummy.yaml"; // default configuration file
+  parse_arguments(argc, argv, &configFilename);
+  yac_cinit ();
+  yac_cread_config_yaml(configFilename);
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
@@ -190,7 +217,8 @@ int main () {
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      cell_point_ids,
-                     1,1,"1",YAC_TIME_UNIT_SECOND,
+                     1,field_collection_size[i],
+                     "1",YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
   yac_csearch ( &ierror );
@@ -325,3 +353,17 @@ int main () {
   return 0;
 }
 
+static void parse_arguments(
+  int argc, char ** argv, char const ** configFilename) {
+
+  int opt;
+  while ((opt = getopt(argc, argv, "c:")) != -1) {
+    YAC_ASSERT_ARGS((opt == 'c'), "invalid command argument")
+    switch (opt) {
+      default:
+      case 'c':
+        *configFilename = optarg;
+        break;
+    }
+  }
+}

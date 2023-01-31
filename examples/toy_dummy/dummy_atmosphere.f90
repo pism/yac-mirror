@@ -68,8 +68,8 @@ PROGRAM dummy_atmosphere
 
   CHARACTER(LEN=max_char_length) :: dummy_name
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
-  CHARACTER(LEN=max_char_length) :: xml_filename
-  CHARACTER(LEN=max_char_length) :: xsd_filename
+  INTEGER                        :: field_collection_size(no_of_fields)
+  CHARACTER(LEN=max_char_length) :: yaml_filename
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
   CHARACTER(LEN=max_char_length) :: timestep_string
@@ -98,10 +98,10 @@ PROGRAM dummy_atmosphere
   CALL mpi_init (ierror)
 
   ! Initialise the coupler
-  xml_filename = "dummy_coupling.xml"
-  xsd_filename = "coupling.xsd"
   CALL yac_finit ( )
-  CALL yac_fread_config_xml(xml_filename, xsd_filename)
+  yaml_filename = "toy_dummy.yaml" ! default configuration file name
+  CALL parse_arguments(yaml_filename)
+  CALL yac_fread_config_yaml(yaml_filename)
 
   ! Inform the coupler about what we are
   comp_name = "dummy_atmosphere"
@@ -224,33 +224,48 @@ PROGRAM dummy_atmosphere
   field_name(13) = "atmos_out3"                        ! output field
   field_name(14) = "atmos_out4"                        ! output field
 
+  field_collection_size(1) =  2
+  field_collection_size(2) =  2
+  field_collection_size(3) =  3
+  field_collection_size(4) =  1
+  field_collection_size(5) =  4
+  field_collection_size(6) =  4
+  field_collection_size(7) =  1
+  field_collection_size(8) =  1
+  field_collection_size(9) =  1
+  field_collection_size(10) = 5
+  field_collection_size(11) = 1
+  field_collection_size(12) = 1
+  field_collection_size(13) = 1
+  field_collection_size(14) = 1
+
   ALLOCATE(field_id(no_of_fields))
 
   ! fields for coupling
 
   DO i = 1, no_of_fields-4
-     CALL yac_fdef_field (        &
-          & field_name(i),        &
-          & comp_id,              &
-          & cell_point_ids,       &
-          & 1,                    &
-          & 1,                    &
-          & "1",                  &
-          & YAC_TIME_UNIT_SECOND, &
+     CALL yac_fdef_field (            &
+          & field_name(i),            &
+          & comp_id,                  &
+          & cell_point_ids,           &
+          & 1,                        &
+          & field_collection_size(i), &
+          & "1",                      &
+          & YAC_TIME_UNIT_SECOND,     &
           & field_id(i) )
   ENDDO
 
   ! fields for output server
 
   DO i = no_of_fields-3, no_of_fields
-     CALL yac_fdef_field (        &
-          & field_name(i),        &
-          & comp_id,              &
-          & cell_point_ids,       &
-          & 1,                    &
-          & 1,                    &
-          & "1",                  &
-          & YAC_TIME_UNIT_SECOND, &
+     CALL yac_fdef_field (            &
+          & field_name(i),            &
+          & comp_id,                  &
+          & cell_point_ids,           &
+          & 1,                        &
+          & field_collection_size(i), &
+          & "1",                      &
+          & YAC_TIME_UNIT_SECOND,     &
           & field_id(i) )
   ENDDO
 
@@ -380,5 +395,47 @@ PROGRAM dummy_atmosphere
   CALL yac_ffinalize
 
   CALL mpi_finalize (ierror)
+
+CONTAINS
+
+  SUBROUTINE parse_arguments(configFilename)
+
+    CHARACTER(LEN=max_char_length) :: configFilename
+
+    CHARACTER(LEN=max_char_length) :: arg
+    INTEGER :: i
+    LOGICAL :: skip_arg = .false.
+
+    DO i = 1, command_argument_count()
+
+      IF (.NOT. skip_arg) THEN
+
+        CALL get_command_argument(i, arg)
+
+        SELECT CASE (arg)
+
+          CASE ('-c')
+            IF (i == command_argument_count()) THEN
+              print '(2a, /)', 'missing parameter for command-line option: ', arg
+              print '(a, /)', 'command-line options:'
+              print '(a)',    '  -c configFilename'
+              STOP
+            ELSE
+              CALL get_command_argument(i+1, configFilename)
+              skip_arg = .true.
+            END IF
+
+          CASE default
+            print '(2a, /)', 'unrecognised command-line option: ', arg
+            print '(a, /)', 'command-line options:'
+            print '(a)',    '  -c configFilename'
+            STOP
+        END SELECT
+      ELSE
+        skip_arg = .false.
+      END IF
+    END DO
+
+  END SUBROUTINE parse_arguments
 
 END PROGRAM dummy_atmosphere
