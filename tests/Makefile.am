@@ -340,7 +340,7 @@ test_instance_parallel1_x_SOURCES = test_instance_parallel1.c weight_file_common
 test_instance_parallel2_x_SOURCES = test_instance_parallel2.c tests.c \
                                     test_common.c test_common.h
 
-test_instance_parallel3_x_SOURCES = test_instance_parallel3.c tests.c test_instance_3_xml_string.h \
+test_instance_parallel3_x_SOURCES = test_instance_parallel3.c tests.c \
                                     test_common.c test_common.h
 
 test_instance_parallel4_x_SOURCES = test_instance_parallel4.c tests.c \
