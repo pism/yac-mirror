@@ -1,5 +1,5 @@
 /**
- * @file main.c
+ * @file generate_OASIS_mask_file.c
  *
  * @copyright Copyright  (C)  2020 DKRZ
  *
@@ -61,38 +61,37 @@ static void write_mask(
 
 int main(int argc, char* argv[]) {
 
-  char const vtk_path[] = "/home/dkrz/k202077/build/YAC_intel/examples";
-  char const grids_file_name[] =
-    "/home/dkrz/k202077/build/YAC_intel/examples/OASIS-grid/grids.nc";
+  char const vtk_path[] = "./output";
+  char const grids_file_name[] = "./input/grids.nc";
 
   char const * ocean_names[] = {
     "nogt", "torc"
   };
-
   char const * atmo_names[] = {
     "bggd", "icos", "sse7", "icoh"
   };
-
-  size_t ocean_count = 2;
-  size_t atmo_count = 4;
+  enum {
+    OCEAN_COUNT = sizeof(ocean_names) / sizeof(ocean_names[0]),
+    ATMO_COUNT = sizeof(atmo_names) / sizeof(atmo_names[0])
+  };
 
   double const threshold = 0.001;
 
   // get dimensions from atmosphere grid file
-  size_t atmo_sizes_2d[atmo_count][2];
+  size_t atmo_sizes_2d[ATMO_COUNT][2];
   get_grid_dimensions(
-    grids_file_name, atmo_names, atmo_count, atmo_sizes_2d);
+    grids_file_name, atmo_names, ATMO_COUNT, atmo_sizes_2d);
 
-  for (size_t i = 0; i < ocean_count; ++i) {
+  for (size_t i = 0; i < OCEAN_COUNT; ++i) {
 
     // create mask file
-    int var_ids[atmo_count][2];
+    int var_ids[ATMO_COUNT][2];
     int mask_file_ncid =
       create_mask_file(
-        ocean_names[i], atmo_names, atmo_count, atmo_sizes_2d, threshold,
+        ocean_names[i], atmo_names, ATMO_COUNT, atmo_sizes_2d, threshold,
         var_ids);
 
-    for (size_t j = 0; j < atmo_count; ++j) {
+    for (size_t j = 0; j < ATMO_COUNT; ++j) {
 
       size_t atmo_size = atmo_sizes_2d[j][0] * atmo_sizes_2d[j][1];
 
@@ -158,7 +157,7 @@ static int create_mask_file(
 
   char mask_file_name[128];
   snprintf(
-    mask_file_name, sizeof(mask_file_name), "masks_%s_yac.nc",
+    mask_file_name, sizeof(mask_file_name), "./output/masks_%s_yac.nc",
     ocean_grid_name);
 
   int ncid;

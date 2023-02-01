@@ -18,7 +18,7 @@ noinst_PROGRAMS =              \
         toy_multi/toy_multi_reg2d.x      \
         toy_multi/toy_multi_unstruct.x   \
         toy_multi/toy_multi_unstruct_2.x \
-        toy_scrip.x            \
+        interpolation_benchmark/toy_scrip.x \
         toy_atm_ocn/toy_icon_atm.x         \
         toy_atm_ocn/toy_icon_ocn.x         \
         toy_atm_ocn/toy_reg2d_atm.x        \
@@ -28,7 +28,7 @@ noinst_PROGRAMS =              \
 
 if HAVE_NETCDF
 noinst_PROGRAMS +=                 \
-        generate_OASIS_mask_file.x
+        interpolation_benchmark/generate_OASIS_mask_file.x
 endif
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
@@ -91,9 +91,8 @@ toy_multi_toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
-toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
-generate_OASIS_mask_file_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+interpolation_benchmark_generate_OASIS_mask_file_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 clean-local:
 	-rm -rf *.x.dSYM *.vtk *.0 *.i

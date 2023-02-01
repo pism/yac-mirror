@@ -831,6 +831,10 @@ AC_CONFIG_FILES([
         examples/toy_dummy/dummy.sh
         examples/toy_callback/toy_callback.sh
         examples/dynamic_config/dynamic_config.sh
+        examples/interpolation_benchmark/toy_scrip_GEN_MASK.sh
+        examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
+        examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh
+        examples/interpolation_benchmark/toy_scrip_NOICOH.sh
         python/examples/ex0_simple_reg2d/run.sh
         python/examples/ex1_read_structured_netcdf/run.sh
         python/examples/ex2_read_unstructured_netcdf/run.sh
