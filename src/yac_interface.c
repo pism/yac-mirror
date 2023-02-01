@@ -461,7 +461,7 @@ void yac_cinit_group ( const char * group_name ) {
   yac_cinit_comm_group(MPI_COMM_WORLD, group_name);
 }
 
-void yac_cinit (  ) {
+void yac_cinit ( void ) {
 
   // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
   yac_mpi_init();
@@ -484,7 +484,7 @@ void yac_cinit_comm_dummy_f2c ( MPI_Fint comm_f ) {
   yac_cinit_comm_dummy(MPI_Comm_f2c(comm_f));
 }
 
-void yac_cinit_dummy() {
+void yac_cinit_dummy( void ) {
 
   // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
   yac_mpi_init();
@@ -626,7 +626,7 @@ char * yac_cget_start_datetime_instance(int yac_instance_id) {
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
 }
 
-char * yac_cget_start_datetime () {
+char * yac_cget_start_datetime ( void ) {
 
   check_default_instance_id("yac_cget_start_datetime");
   return yac_cget_start_datetime_instance(default_instance_id);
@@ -641,7 +641,7 @@ char * yac_cget_end_datetime_instance(int yac_instance_id) {
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
 }
 
-char * yac_cget_end_datetime () {
+char * yac_cget_end_datetime ( void ) {
 
   check_default_instance_id("yac_cget_end_datetime");
   return yac_cget_end_datetime_instance(default_instance_id);
@@ -652,7 +652,7 @@ char * yac_cget_end_datetime () {
 /* The YAC version number is provided in version.h
  */
 
-char * yac_cget_version () {
+char * yac_cget_version ( void ) {
   return yac_version;
 }
 
@@ -2008,7 +2008,7 @@ int yac_cget_nbr_comps_instance ( int yac_instance_id ) {
   return yac_couple_config_get_num_components(couple_config);
 }
 
-int yac_cget_nbr_comps ( ){
+int yac_cget_nbr_comps ( void ) {
   check_default_instance_id("yac_cget_nbr_comps");
   return yac_cget_nbr_comps_instance(default_instance_id);
 }

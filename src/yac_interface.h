@@ -173,7 +173,7 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
      @remark In case a process in MPI_COMM_WORLD does not wish to initialise
              YAC, it can call \ref yac_cinit_dummy instead.
 */
-    void yac_cinit ();
+    void yac_cinit (void);
 
 /** Elementary initialisation of the whole system
 
@@ -286,7 +286,7 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
              \ref yac_cinit_instance, if the local process does not wish to
              initialise a YAC instance.
 */
-    void yac_cinit_dummy();
+    void yac_cinit_dummy(void);
 
 /** Dummy initialisation of the whole system using a user-provided
  *  MPI world communicator
@@ -1142,7 +1142,7 @@ void yac_csearch_instance ( int yac_instance_id, int * ierror );
 /** query routine for the start datetime of the job of the default YAC instance
 */
 
-char * yac_cget_start_datetime ();
+char * yac_cget_start_datetime ( void );
 
 /** query routine for the start datetime of the job
 
@@ -1154,7 +1154,7 @@ char * yac_cget_start_datetime_instance ( int yac_instance_id );
 /** query routine for the end datetime of the job of the default YAC instance
 */
 
-char * yac_cget_end_datetime ();
+char * yac_cget_end_datetime ( void );
 
 /** query routine for the end datetime of the job
 
@@ -1166,7 +1166,7 @@ char * yac_cget_end_datetime_instance ( int yac_instance_id );
 /** query routine for the yac version
 */
 
-char * yac_cget_version ();
+char * yac_cget_version ( void );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1217,7 +1217,7 @@ void yac_cget_field_ids_instance ( int yac_instance_id, int nbr_fields,
      @return   number of components
 
 */
-int yac_cget_nbr_comps ( );
+int yac_cget_nbr_comps ( void );
 
 /** query routine for number of components
 
