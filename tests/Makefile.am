@@ -411,7 +411,7 @@ test_restart_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top
 test_restart_dble_x_SOURCES = test_restart_dble.f90 utest.f90 test_macros.inc
 
 test_restart2_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
-test_restart2_x_SOURCES = test_restart2.c tests.c test_common.c test_common.h test_restart2_xml_string.h
+test_restart2_x_SOURCES = test_restart2.c tests.c test_common.c test_common.h
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
 
