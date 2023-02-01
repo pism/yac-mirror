@@ -114,6 +114,42 @@ data in the get operation.)
 
 \endcode
 
+\subsection example_conservative_2nd_1st Conservative 2nd + 1st
+
+\subsubsection desc_conservative_2nd_1st Description
+
+A interpolation stack for conservative interpolation. It first tries to
+interpolate using a second order conservative method. It uses a bigger
+stencil, which can fail at the edges of grids or masks. As a backup
+a first order conservative method is used. It is more robust the 2nd order.
+It is followed by a n-nearest neighbor method for all remaining cells. The
+fixed method is not required as nnn will already fill all remaining data
+points. It is for safety in case the nnn fails for some reason.
+
+\subsubsection xml_conservative_2nd_1st XML
+
+\code {.xml}
+
+<interpolation_requirements>
+  <interpolation method="conservative"
+                 enforced_conservation="true"
+                 normalisation="DESTAREA"
+                 order="2"
+                 partial_coverage="false"/>
+  <interpolation method="conservative"
+                 enforced_conservation="true"
+                 normalisation="FRACAREA"
+                 order="1"
+                 partial_coverage="false"/>
+  <interpolation method="n-nearest_neighbor"
+                 n="4"
+                 weighted="DISTANCE_WEIGHTED"/>
+  <interpolation method="fixed_value"
+                 user_value="-999.0"/>
+</interpolation_requirements>
+
+\endcode
+
 \section write_stack Interpolation stack to file
 
 YAC support the writing of the results of any interpolation stack to
