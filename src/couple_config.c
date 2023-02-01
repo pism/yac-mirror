@@ -663,16 +663,18 @@ static size_t yac_couple_config_component_add_field_(
       // if no collection size is defined for the field
       if (component->fields[i].collection_size == SIZE_MAX)
           component->fields[i].collection_size = collection_size;
-      YAC_ASSERT(
+      YAC_ASSERT_F(
         !timestep ||
         !strcmp(timestep, component->fields[i].timestep),
         "ERROR(yac_couple_config_component_add_field): "
-        "inconsistent timestep definition");
-      YAC_ASSERT(
+        "inconsistent timestep definition (\"%s\" != \"%s\")",
+        timestep, component->fields[i].timestep);
+      YAC_ASSERT_F(
         collection_size == SIZE_MAX ||
         collection_size == component->fields[i].collection_size,
         "ERROR(yac_couple_config_component_add_field): "
-        "inconsistent collection_size definition");
+        "inconsistent collection_size definition (%zu != %zu)",
+        collection_size, component->fields[i].collection_size);
       return i;
     }
   }
