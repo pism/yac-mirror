@@ -1,5 +1,5 @@
 /**
- * @file test_coupling.c
+ * @file toy_coupling.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
