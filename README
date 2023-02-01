@@ -31,24 +31,14 @@ These examples can also be used to study the behaviour
 of the various interpolations and the interpolation
 stack.
 
-
-IV.) Access to the GUI
-----------------------
-
-https://dkrz-sw.gitlab-pages.dkrz.de/yac/
-
-See "Related Pages",
-"Description of how to build and run the Java GUI"
-
-
-V.) Contact
+IV.) Contact
 -----------
 
 Moritz Hanke - hanke at dkrz.de
 Rene Redler  - rene.redler at mpimet.mpg.de
 
 
-VI.) License
+V.) License
 ------------
 
 BSD License

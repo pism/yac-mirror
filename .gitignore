@@ -41,7 +41,6 @@ Makefile.in
 /tests/*.xml
 /tests/*.xsd
 Makefile
-!/gui/manual/Makefile
 
 # Build stage files
 *.a
@@ -74,12 +73,6 @@ Makefile
 # Files of additional manual stages
 /doc/doxygen_sqlite3.db
 /doc/html
-/gui/bin
-/gui/doc
-/gui/manual/*.aux
-/gui/manual/*.log
-/gui/manual/*.out
-/gui/manual/*.pdf
 
 # VIM files:
 .*.swp
