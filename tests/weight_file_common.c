@@ -69,7 +69,7 @@ void write_weight_file(char const * file_name, int const * src_id,
   int ncid;
 
   // create file
-  handle_error(nc_create(file_name, NC_CLOBBER, &ncid));
+  yac_nc_create(file_name, NC_CLOBBER, &ncid);
 
   int dim_weight_id[6];
 

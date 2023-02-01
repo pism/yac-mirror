@@ -98,3 +98,22 @@ void yac_nc_open(const char * path, int omode, int * ncidp) {
     __FILE__, __LINE__);
 #endif
 }
+
+void yac_nc_create(const char * path, int cmode, int * ncidp) {
+
+#ifdef YAC_NETCDF_ENABLED
+  int status = nc_create(path, cmode, ncidp);
+  YAC_ASSERT_F(
+    status == NC_NOERR,
+    "ERROR(yac_nc_create): failed to create file \"%s\" "
+    "(NetCDF error message: \"%s\")", path, nc_strerror(status));
+#else
+  UNUSED(path);
+  UNUSED(cmode);
+  UNUSED(ncidp);
+  yac_internal_abort_message(
+    "ERROR(yac_nc_create): YAC was compiled without support for NETCDF",
+    __FILE__, __LINE__);
+#endif
+}
+

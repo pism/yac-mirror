@@ -3895,7 +3895,7 @@ static void create_weight_file(
   int ncid;
 
   // create file
-  handle_error(nc_create(filename, NC_CLOBBER, &ncid));
+  yac_nc_create(filename, NC_CLOBBER, &ncid);
 
   int dim_weight_id[6];
 

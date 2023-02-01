@@ -106,7 +106,7 @@ static void write_dummy_grid_file(
     int ncid;
 
     // create file
-    handle_error(nc_create(grid_filename, NC_CLOBBER, &ncid));
+    yac_nc_create(grid_filename, NC_CLOBBER, &ncid);
 
     char crn_dim_name[128];
     char x_dim_name[128];
@@ -217,7 +217,7 @@ static void write_dummy_grid_file(
     int ncid;
 
     // create file
-    handle_error(nc_create(mask_filename, NC_CLOBBER, &ncid));
+    yac_nc_create(mask_filename, NC_CLOBBER, &ncid);
 
     char x_dim_name[128];
     char y_dim_name[128];

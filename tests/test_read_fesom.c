@@ -82,7 +82,7 @@ static void write_dummy_grid_file(char * file_name) {
   int ncid;
 
   // create file
-  handle_error(nc_create(file_name, NC_CLOBBER, &ncid));
+  yac_nc_create(file_name, NC_CLOBBER, &ncid);
 
   int dim_ncells_id;
   int dim_nv_id;

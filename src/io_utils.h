@@ -60,6 +60,7 @@ int yac_is_io_proc(
   int * io_proc_step, MPI_Comm comm, int * num_io_procs, int * io_idx);
 
 void yac_nc_open(const char * path, int omode, int * ncidp);
+void yac_nc_create(const char * path, int cmode, int * ncidp);
 
 #ifdef YAC_NETCDF_ENABLED
 static void inline handle_error(int status) {
