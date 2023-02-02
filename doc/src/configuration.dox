@@ -1,51 +1,8 @@
 /**
  * \page configuration Configuration examples for different systems
 \tableofcontents
-   - <A HREF="https://www.dkrz.de/pdfs/docs/docu-mistral">Mistral</A>
    - Stretch Linux
    - macOS
-
-\section Mistral Mistral bullx B700 DLC Intel Xeon E5-2680 v3 12-core (Haswell) Cluster
-
-For YAC with Intel run
-
-\code
-module load intel/18.0.4
-module load openmpi/2.0.2p2_hpcx-intel14
-
-module load intel/18.0.4
-module load openmpi/2.0.2p2_hpcx-intel14
-
-configure \
---with-yaxt-root=<path_to_yaxt> \
---with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib64 \
-CC=/sw/rhel6-x64/mpi/openmpi-2.0.2p2_hpcx-intel14/bin/mpicc \
-FC=/sw/rhel6-x64/mpi/openmpi-2.0.2p2_hpcx-intel14/bin/mpif90 \
-CFLAGS="-g"  \
-FCFLAGS="-g"  \
-MPI_LAUNCH="$(which mpirun)"
-\endcode
-
-For YAC with NAG run
-
-\code
-module load nag/6.2
-module load openmpi/2.0.2p2_hpcx-nag62
-
-configure \
---with-yaxt-root=<path_to_yaxt> \
---with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.6.1-parallel-openmpi2-nag62 \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib64 \
-CC=/sw/rhel6-x64/mpi/openmpi-2.0.2p2_hpcx-nag62/bin/mpicc \
-FC=/sw/rhel6-x64/mpi/openmpi-2.0.2p2_hpcx-nag62/bin/mpif90 \
-CFLAGS="-g -Wall"  \
-FCFLAGS="-g -nan"  \
-MPI_LAUNCH="$(which mpirun)"
-\endcode
-
 
 \section Stretch Linux PC Debian 9 (Stretch) (gcc 7.2.0, MPICH 3.2.1, netcdf 4.6.1)
 
@@ -74,8 +31,6 @@ autoreconf -i
 
 ./configure \
 --with-netcdf-root=/sw/stretch-x64/netcdf/netcdf_c-4.6.1 \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib \
 --with-yaxt-root=<path_to_yaxt> \
 --disable-lib-only \
 --enable-silent-rules \
@@ -106,8 +61,6 @@ autoreconf -i
 
 configure \
 --with-netcdf-root=/opt/homebrew \
---with-xml2-include=/opt/homebrew/opt/libxml2/include \
---with-xml2-lib=/opt/homebrew/opt/libxml2/lib \
 --with-yaxt-root=<path_to_yaxt> \
 --disable-lib-only \
 --without-external-mtime \
