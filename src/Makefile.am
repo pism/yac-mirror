@@ -77,8 +77,6 @@ libyac_a_SOURCES = \
         clipping.h \
         component.c \
         component.h \
-        config_xml.c \
-        config_xml.h \
         config_yaml.c \
         config_yaml.h \
         core/core.c \
@@ -174,7 +172,6 @@ AM_CFLAGS = \
         $(MPI_CFLAGS) \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \
-        $(XML2_CFLAGS) \
         $(FYAML_CFLAGS) \
         $(MTIME_CFLAGS) \
         $(LAPACK_CFLAGS)

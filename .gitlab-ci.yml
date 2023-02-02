@@ -132,8 +132,6 @@ gen_cov_data:
       CFLAGS="-O0 -g -Wall -fprofile-arcs -ftest-coverage"
       LDFLAGS=-lm
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-xml2-include=/usr/include/libxml2
-      --with-xml2-lib=/usr/lib64
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
@@ -174,8 +172,6 @@ run_test_gcc:
       FCFLAGS="-O0 -g -cpp -Wall"
       LDFLAGS=-lm
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-xml2-include=/usr/include/libxml2
-      --with-xml2-lib=/usr/lib64
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
@@ -212,8 +208,6 @@ run_test_gcc_long_double_64:
       FCFLAGS="-O0 -g -cpp"
       LDFLAGS=-lm
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-xml2-include=/usr/include/libxml2
-      --with-xml2-lib=/usr/lib64
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
@@ -251,8 +245,6 @@ run_test_gcc_O3:
       FCFLAGS="-O3 -g -cpp"
       LDFLAGS=-lm
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-xml2-include=/usr/include/libxml2
-      --with-xml2-lib=/usr/lib64
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt

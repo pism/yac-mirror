@@ -64,7 +64,6 @@
 #include "instance.h"
 #include "fields.h"
 #include "couple_config.h"
-#include "config_xml.h"
 #include "config_yaml.h"
 
 int const YAC_LOCATION_CELL   = CELL;
@@ -489,22 +488,6 @@ void yac_cinit_dummy( void ) {
   // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
   yac_mpi_init();
   yac_cinit_comm_dummy(MPI_COMM_WORLD);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cread_config_xml_instance( int yac_instance_id,
-  const char * xml_filename, const char * schema_filename){
-  struct yac_instance * instance =
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  struct yac_couple_config * cc =
-    yac_couple_config_xml_new(xml_filename, schema_filename);
-  yac_instance_set_couple_config(instance, cc);
-}
-
-void yac_cread_config_xml( const char * xml_filename, const char * schema_filename){
-  check_default_instance_id("read_config_xml");
-  yac_cread_config_xml_instance(default_instance_id, xml_filename, schema_filename);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1367,7 +1350,8 @@ static struct interpolation * yac_cget_pre_processing(
   *info = (int)((action == RESTART)?GET_FOR_RESTART:action);
 
   /* --------------------------------------------------------------------
-     add one model time step (as provided in coupling.xml) to the current event date
+     add one model time step (as provided in coupling configuration) to
+     the current event date
      -------------------------------------------------------------------- */
 
   yac_event_update ( event );
@@ -1392,7 +1376,7 @@ static struct interpolation * yac_cget_pre_processing(
 
   YAC_ASSERT(
     collection_size == yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR: collection size does not match with xml.")
+    "ERROR: collection size does not match with coupling configuration.")
 
   return yac_get_coupling_field_get_op_interpolation(cpl_field);
 }
@@ -1537,7 +1521,8 @@ static struct interpolation * yac_cput_pre_processing(
   *info = (int)((action == RESTART)?PUT_FOR_RESTART:action);
 
   /* ------------------------------------------------------------------
-     add one model time step (as provided in coupling.xml) to the current event date
+     add one model time step (as provided in coupling configuration) to
+     the current event date
      ------------------------------------------------------------------ */
 
   yac_event_update(event);
@@ -1715,7 +1700,7 @@ void yac_cput ( int const field_id,
 
   YAC_ASSERT(
     collection_size == yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR: collection size does not match with xml.")
+    "ERROR: collection size does not match with coupling configuration.")
 
   for (unsigned put_idx = 0;
        put_idx < yac_get_coupling_field_num_puts(cpl_field); ++put_idx) {
@@ -1846,7 +1831,8 @@ void yac_cexchange ( int const send_field_id,
 
   YAC_ASSERT(
     collection_size == yac_get_coupling_field_collection_size(send_cpl_field),
-    "ERROR(yac_cexchange): collection size does not match with xml.")
+    "ERROR(yac_cexchange): "
+    "collection size does not match with coupling configuration.")
 
   YAC_ASSERT(
     yac_get_coupling_field_num_puts(send_cpl_field) == 1,

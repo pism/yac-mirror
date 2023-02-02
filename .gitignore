@@ -23,8 +23,6 @@ Makefile.in
 /examples/*.nc
 /examples/*.sh
 !/examples/toy_slurm_batch.sh
-/examples/*.xml
-/examples/*.xsd
 /examples/mesh_compA_convex.txt
 /examples/mesh_compA_exact.txt
 /python/examples/**/run.sh
@@ -38,8 +36,6 @@ Makefile.in
 /tests/*.nc
 /tests/*.sh
 /tests/*.txt
-/tests/*.xml
-/tests/*.xsd
 Makefile
 
 # Build stage files

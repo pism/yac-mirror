@@ -2,7 +2,6 @@ AM_CFLAGS = -I$(top_srcdir)/src $(MPI_CFLAGS)
 LDADD = $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
-        $(XML2_CLIBS) \
         $(FYAML_CLIBS) \
         $(NETCDF_CLIBS) \
         $(LONG_DOUBLE_CLIBS) \

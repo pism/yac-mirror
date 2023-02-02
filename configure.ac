@@ -465,35 +465,6 @@ AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
 AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
 AM_CONDITIONAL([TEST_NETCDF], [test x"$enable_netcdf" = xyes])
 
-dnl Checks for XML library.
-
-ACX_LANG_PACKAGE_INIT([xml2], [-I], [-L], [/include/libxml2])
-
-yac_save_CFLAGS=$CFLAGS
-XML2_CFLAGS=${XML2_CFLAGS-$acx_c_xml2_inc_search_args}
-CFLAGS="$XML2_CFLAGS $CFLAGS"
-AC_CHECK_HEADER([libxml/xmlversion.h],
-  [AC_COMPILE_IFELSE(
-     [AC_LANG_PROGRAM([#include <libxml/xmlversion.h>], [
-#if defined(LIBXML_VERSION) && LIBXML_VERSION >= 20911 && LIBXML_VERSION <= 20914
-choke me
-#endif])], [],
-     [AC_MSG_WARN([
-The version of your libxml2 library is known to raise the Invalid Operation
-floating-point exception, which might affect the runtime of the user
-application. This is valid for versions from 2.9.11 through 2.9.14
-(see https://gitlab.gnome.org/GNOME/libxml2/-/merge_requests/186)
-])
-      sleep 1])
-   ACX_LANG_LIB_SEARCH([XML2_CLIBS], [xmlReadFile],
-     [ASX_PREPEND_LDFLAGS([$acx_c_xml2_lib_search_args], [-lxml2])],
-     [XML2_CLIBS=$acx_cv_c_lib_func_xmlReadFile
-      AS_IF([test -n "$XML2_CLIBS"],
-        [YAC_PKGCONF_CLIBS="$XML2_CLIBS $YAC_PKGCONF_CLIBS"])],
-     [AC_MSG_FAILURE([cannot link to libxml2 library])])],
-  [AC_MSG_FAILURE([libxml/xmlversion.h not found])], [//])
-CFLAGS=$yac_save_CFLAGS
-
 dnl Checks for fyaml.
 
 ACX_LANG_PACKAGE_INIT([fyaml], [-I], [-L])
@@ -917,9 +888,6 @@ AC_CONFIG_FILES([
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
         couple_config_test.yaml
-        couple_config_test.xml
-        coupling.xml
-        coupling.xsd
         coupling_test.yaml
         coupling_test2.yaml
         coupling_test3_comp_a_comp_b.yaml

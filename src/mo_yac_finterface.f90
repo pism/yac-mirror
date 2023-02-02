@@ -329,19 +329,6 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  interface yac_fread_config_xml
-     subroutine yac_fread_config_xml (xml_filename, schema_filename)
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
-     end subroutine yac_fread_config_xml
-
-     subroutine yac_fread_config_xml_instance (yac_instance_id, xml_filename, schema_filename)
-       integer, intent(in) :: yac_instance_id !< [IN] YAC instance identifier
-       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
-     end subroutine yac_fread_config_xml_instance
-  end interface yac_fread_config_xml
-
   interface yac_fread_config_yaml
      subroutine yac_fread_config_yaml (yaml_filename)
        character(len=*), intent(in) :: yaml_filename !< [IN] yaml config file

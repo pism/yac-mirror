@@ -300,23 +300,6 @@ extern int const COUPLE_CONFIG_DUMMY_ID;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Function for reading configuration from XML configuration file for a specific
- *  YAC instance
-
-     @param[in] yac_instance_id YAC instance id
-     @param[in] xml_file        XML configuration file
-     @param[in] xsd_file        XSD schema file
-*/
-void yac_cread_config_xml_instance( int yac_instance_id,
-  const char * xml_file, const char * xsd_file);
-
-/** Function for reading configuration from XML configuration file
-
-     @param[in] xml_file        XML configuration file
-     @param[in] xsd_file        XSD schema file
-*/
-void yac_cread_config_xml( const char * xml_file, const char * xsd_file);
-
 /** Function for reading configuration from YAML configuration file for a specific
  *  YAC instance
 
@@ -1799,7 +1782,7 @@ typedef void (*yac_func_compute_weights)(
      @param[in] key                      key for identifing the callback routine
      @remark the callback has to be set on all source processes taking part in
              respective coupling
-     @remark the key has to match the one provided in XML configuration file
+     @remark the key has to match the one provided in coupling configuration
 */
 void yac_add_compute_weights_callback(
   yac_func_compute_weights compute_weights_callback,
