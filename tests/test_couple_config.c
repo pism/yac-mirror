@@ -50,15 +50,12 @@
 
 #include "tests.h"
 #include "utils.h"
-#include "config_xml.h"
 #include "config_yaml.h"
 #include "instance.h"
 #include "yac_mpi.h"
 #include "event.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
-static struct yac_couple_config * generate_couple_config_from_XML(
-  char const * xml, char const * xsd);
 static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename);
 
@@ -75,9 +72,7 @@ int main(void) {
     exit(EXIT_FAILURE);
   }
 
-  check_couple_config(
-    generate_couple_config_from_XML(
-      "couple_config_test.xml", "coupling.xsd"));
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
   check_couple_config(
     generate_couple_config_from_YAML(
@@ -96,6 +91,7 @@ int main(void) {
     yac_couple_config_add_component(
       couple_config, (rank == 0)?"comp_c":"comp_d");
     yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+    yac_couple_config_delete(couple_config);
   }
 
   yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
@@ -434,50 +430,6 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   }
 
   yac_couple_config_delete(couple_config);
-}
-
-static struct yac_couple_config * generate_couple_config_from_XML(
-  char const * xml, char const * xsd) {
-
-  int size, rank;
-  MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
-  MPI_Comm_size ( MPI_COMM_WORLD, &size );
-
-  struct yac_couple_config * couple_config =
-    yac_couple_config_xml_new(xml, xsd);
-
-  if (rank == 0)
-    yac_couple_config_grid_set_metadata(
-      couple_config, "grid1", "grid1_meta");
-  if (rank == 1)
-    yac_couple_config_grid_set_metadata(
-      couple_config, "grid2", "grid2_meta");
-
-  // add couple by hand
-  if (rank == 0) {
-    yac_couple_config_component_add_field(
-      couple_config, "ICON-O", "grid2", "manual_field",
-      yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), 2);
-    struct yac_interp_stack_config * interp_stack =
-      yac_interp_stack_config_new();
-    yac_interp_stack_config_add_average(interp_stack, AVG, 0);
-    yac_interp_stack_config_add_fixed(interp_stack, -1.0);
-    yac_couple_config_def_couple(
-      couple_config, "DUMMY", "grid4", "manual_field",
-      "ICON-O", "grid2", "manual_field",
-      yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), INSTANT,
-      interp_stack, 0, 0, NULL, 0);
-    yac_interp_stack_config_delete(interp_stack);
-  } else if (rank == 1) {
-    yac_couple_config_component_add_field(
-      couple_config, "DUMMY", "grid4", "manual_field",
-      yac_time_to_ISO("6", YAC_TIME_UNIT_SECOND), 2);
-  }
-
-  // synchronise coupling configuration across all processes
-  yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
-
-  return couple_config;
 }
 
 static struct yac_couple_config * generate_couple_config_from_YAML(
