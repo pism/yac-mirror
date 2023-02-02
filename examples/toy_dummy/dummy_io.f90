@@ -44,7 +44,6 @@ PROGRAM dummy_io
        &                       yac_fset_mask, yac_fdef_field,      &
        &                       yac_fsearch, yac_ffinalize,         &
        &                       YAC_LOCATION_CELL,                  &
-       &                       yac_fread_config_xml,               &
        &                       YAC_TIME_UNIT_SECOND
 
   IMPLICIT NONE

@@ -12,8 +12,7 @@ PROGRAM dummy_ocean
        &                       yac_fget_field_role,                          &
        &                       yac_fget_field_name_from_field_id,            &
        &                       yac_abort_message, YAC_LOCATION_CELL,         &
-       &                       yac_fget_version, yac_fread_config_xml,       &
-       &                       YAC_TIME_UNIT_SECOND
+       &                       yac_fget_version, YAC_TIME_UNIT_SECOND
 
 
   IMPLICIT NONE
@@ -259,7 +258,7 @@ PROGRAM dummy_ocean
   !
   !   field_id(11) - field_id(14) represent output fields
   !
-  !   Get some info back from the xml files
+  !   Get some info back from the coupling configuration
   !
   CALL yac_fget_nbr_field_ids ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))

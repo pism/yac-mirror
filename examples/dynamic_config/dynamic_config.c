@@ -54,7 +54,7 @@ int main () {
 
   MPI_Init (0, NULL);
 
-  /* The initialisation phase includes the reading of the XML file */
+  /* The initialisation phase */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif
@@ -68,9 +68,7 @@ int main () {
   MPI_Comm_rank(MPI_COMM_WORLD,&global_rank);
   MPI_Comm_size(MPI_COMM_WORLD,&global_size);
 
-  /* Dynamic component definition. ICON-atmosphere and ICON-ocean are configured in
-     the xml file. The third and fourth component OUTPUT and VIZ are configured
-     on-the-fly */
+  /* Dynamic component definition. */
 
 #ifdef VERBOSE
   printf (". main: calling yac_cdef_comp\n");

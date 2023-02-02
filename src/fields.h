@@ -89,12 +89,10 @@ yac_coupling_field_new(char const * field_name, struct component * component,
   unsigned num_interp_fields, size_t collection_size, const char* timestep);
 
 /**
- * gets the number of vertical levels or bundles for a field. This info
- * is comming from the coupling.xml file and is only available if the
- * field is selected for coupling in the xml config fiĺe.
+ * gets the number of vertical levels or bundles for a field.
  *
  * @param[in] field
- * @return collection size of the field as specified in coupling.xml
+ * @return collection size of the field
  */
 unsigned yac_get_coupling_field_collection_size(
   struct coupling_field * field);

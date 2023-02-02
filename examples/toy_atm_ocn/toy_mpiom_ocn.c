@@ -63,7 +63,8 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 4 fields that are in the xml file */
+/* For simplicity we define the same 4 fields that are in the
+ * coupling configuration */
 
 #include "toy_common.h"
 
@@ -86,7 +87,8 @@ int main (int argc, char *argv[]) {
 
   MPI_Init (0, NULL);
 
-  /* The initialisation phase includes the reading of the XML file */
+  /* The initialisation phase includes the reading of the
+   * coupling configuration */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif

@@ -68,7 +68,8 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 8 fields that are in the xml file */
+/* For simplicity we define the same 8 fields that are in the
+ * coupling configuration */
 
 const char * fieldName[] = {"icon_out", "cube_out"};
 
@@ -98,7 +99,8 @@ int main (int argc, char *argv[]) {
 
   xt_initialize(MPI_COMM_WORLD);
 
-  /* The initialisation phase includes the reading of the XML file */
+  /* The initialisation phase includes the reading of the
+   * coupling configuration */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif

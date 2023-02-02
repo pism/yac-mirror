@@ -96,7 +96,8 @@ int main (int argc, char *argv[]) {
 
   xt_initialize(MPI_COMM_WORLD);
 
-  /* The initialisation phase includes the reading of the XML file */
+  /* The initialisation phase includes the reading of the
+   * coupling configuration */
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif

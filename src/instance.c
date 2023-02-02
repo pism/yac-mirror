@@ -65,7 +65,6 @@
 #include "interp_grid.h"
 #include "interp_weights.h"
 #include "interp_method.h"
-#include "config_xml.h"
 
 enum yac_instance_sync_stage {
   INSTANCE_INITIALIZED = 0, // after yac_cinit
