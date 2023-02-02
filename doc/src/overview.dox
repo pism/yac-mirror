@@ -11,8 +11,10 @@ calculation of weights. The data exchange consists of pairs of calls to send and
 receive routines while the end of the coupling is announced with a single finalising
 call.</p>
 
-<p>The coupling configuration, e.g. the definition of exchange timesteps or the interpolation
-method that shall be applied for a data exchange is specified in an xml configuration file.</p>
+<p>The coupling configuration, e.g. the definition of exchange timesteps or
+the interpolation method that shall be applied for a data exchange is
+specified through the interface and/or in a
+\ref yaml_file "configuration file".</p>
 
 <p>We use the git version control system, inline Doxygen documentation, and autoconf
 for the configuration management.</p>

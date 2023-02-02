@@ -152,7 +152,8 @@
 
 \section version_230 Version 2.3.0 (Aug 2021)
 
-- improved doxygen documentation (\ref interp_main, \ref xml_file)
+- improved doxygen documentation (\ref interp_main, documentation
+  of XML configuration file)
 - new interpolation: creep fill (\ref interp_method_creep)
 - support for restarting of YAC (\ref CRestart and \ref FortranRestart)
 - new interface that cleans up YAC without finalising MPI, which is

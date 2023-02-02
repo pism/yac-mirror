@@ -8,7 +8,8 @@
 With \ref version_230 the concept of YAC instances was introduced. This new
 feature allows the user to instantiate YAC multiple times in the same
 application. Additionally, each instance can be initialised with a different
-MPI communicator and different \ref xml_file "XML configuration file".
+MPI communicator and a different coupling configuration (via interface
+and/or \ref yaml_file "configuration file").
 
 In case an application uses YAC for different purposes, individual YAC
 instances can be used for each of them without interfering with each other. A
@@ -18,7 +19,7 @@ has some dedicated processes that are responsible for writing out a regional
 part of the data using a different grid, YAC could be used to provide the
 respective data to these output processes. Using a dedicated YAC instance for
 the coupling between the atmosphere and its output processes could use its own
-\ref xml_file "XML configuration file", which might simplify the setup of the
+\ref yaml_file "configuration file", which might simplify the setup of the
 model run. Both YAC instances could be initialised using dedicated MPI
 communicators, which reduces complexity even further.
 
@@ -46,20 +47,20 @@ A YAC instance is initialised by a call to \ref yac_cinit_instance or
 \ref yac_cinit_comm_instance.
 
 \code
-  char * xml_filename = "coupling_aquaplanet.xml";
-  char * xsd_filename = "coupling.xsd";
+  char * yaml_filename = "coupling_aquaplanet.yaml";
   int yac_instance_id;
 
-  yac_cinit_instance ( xml_filename, xsd_filename, &yac_instance_id );
+  yac_cinit_instance ( &yac_instance_id );
+  yac_cread_config_yaml_instance ( yac_instance_id, yaml_filename );
 \endcode
 
 \code
-  char * xml_filename = "coupling_aquaplanet.xml";
-  char * xsd_filename = "coupling.xsd";
+  char * yaml_filename = "coupling_aquaplanet.yaml";
   MPI_Comm comm = MPI_COMM_WORLD;
   int yac_instance_id;
 
-  yac_cinit_comm_instance ( xml_filename, xsd_filename, comm, &yac_instance_id );
+  yac_cinit_comm_instance ( comm, &yac_instance_id );
+  yac_cread_config_yaml_instance ( yac_instance_id, yaml_filename );
 \endcode
 
 \subsection inst_def_phase Definition Phase
