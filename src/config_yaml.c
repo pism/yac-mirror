@@ -331,7 +331,7 @@ DEF_INTERP_METHOD(conservative,
   DEF_ENUM_PARAM(
     normalisation, CONSERV_DESTAREA,
     DEF_NAME_TYPE_PAIR(fracarea, CONSERV_FRACAREA),
-    DEF_NAME_TYPE_PAIR(destarea,CONSERV_DESTAREA)));
+    DEF_NAME_TYPE_PAIR(destarea, CONSERV_DESTAREA)));
 
 // interpolation method source to target mapping
 DEF_INTERP_METHOD(source_to_target_map,
