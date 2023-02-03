@@ -47,17 +47,16 @@ help to debug potential problems.\n
 \image html avg_fixed_stack_tgt_1.png "Target field after AVG"
 \image html avg_fixed_stack_tgt_2.png "Target field after FIXED"
 
-\subsubsection xml_avg_fixed XML
+\subsubsection yaml_avg_fixed YAML
 
-\code {.xml}
+\code {.yaml}
 
-<interpolation_requirements>
-  <interpolation method="average"
-                weighted="BARYCENTRIC_COORDINATE"
-                partial_coverage="false"/>
-  <interpolation method="fixed_value"
-                 user_value="-1.0"/>
-</interpolation_requirements>
+interpolation:
+  - average:
+      weighted: barycentric_coordinate
+      partial_coverage: false
+  - fixed:
+      user_value: -1.0
 
 \endcode
 
@@ -74,15 +73,14 @@ extrapolation of target points not covered by the source grid.\n
 \image html hcsbb_nnn_stack_tgt_1.png "Target field after HCSBB"
 \image html hcsbb_nnn_stack_tgt_2.png "Target field after NNN"
 
-\subsubsection xml_hcsbb_nnn XML
+\subsubsection yaml_hcsbb_nnn YAML
 
-\code {.xml}
+\code {.yaml}
 
-<interpolation_requirements>
-  <interpolation method="bernstein_bezier"/>
-  <interpolation method="n-nearest_neighbor"
-                 n="1"/>
-</interpolation_requirements>
+interpolation:
+  - bernstein_bezier
+  - nnn:
+      n: 1
 
 \endcode
 
@@ -100,17 +98,17 @@ data in the get operation.)
 \image html spmap_fixed_stack_tgt_1.png "Target field after SPMAP"
 \image html spmap_fixed_stack_tgt_2.png "Target field after FIXED"
 
-\subsubsection xml_spmap_fixed XML
+\subsubsection yaml_spmap_fixed YAML
 
-\code {.xml}
+\code {.yaml}
 
-<interpolation_requirements>
-  <interpolation method="source_to_target_map"
-                 weighted="ARITHMETIC_AVERAGE"
-                 spread_distance="0.5"/>
-  <interpolation method="fixed_value"
-                 user_value="0.0"/>
-</interpolation_requirements>
+
+interpolation:
+  - source_to_target_map:
+      weighted: arithmetic_average
+      spread_distance: 0.5
+  - fixed:
+      user_value: 0.0
 
 \endcode
 
@@ -126,27 +124,26 @@ It is followed by a n-nearest neighbor method for all remaining cells. The
 fixed method is not required as nnn will already fill all remaining data
 points. It is for safety in case the nnn fails for some reason.
 
-\subsubsection xml_conservative_2nd_1st XML
+\subsubsection yaml_conservative_2nd_1st YAML
 
-\code {.xml}
+\code {.yaml}
 
-<interpolation_requirements>
-  <interpolation method="conservative"
-                 enforced_conservation="true"
-                 normalisation="DESTAREA"
-                 order="2"
-                 partial_coverage="false"/>
-  <interpolation method="conservative"
-                 enforced_conservation="true"
-                 normalisation="FRACAREA"
-                 order="1"
-                 partial_coverage="false"/>
-  <interpolation method="n-nearest_neighbor"
-                 n="4"
-                 weighted="DISTANCE_WEIGHTED"/>
-  <interpolation method="fixed_value"
-                 user_value="-999.0"/>
-</interpolation_requirements>
+interpolation:
+  - conservative:
+      enforced_conservation: true
+      normalisation: destarea
+      order: 2
+      partial_coverage: false
+  - conservative:
+      enforced_conservation: true
+      normalisation: fracarea
+      order: 1
+      partial_coverage: false
+  - nnn:
+      n: 4
+      weighted: distance_weighted
+  - fixed:
+      user_value: -999.0
 
 \endcode
 
@@ -175,33 +172,31 @@ format or the weight file would have to be converted, if possible.
 Writing is activated through the use of the
 \c &lsaquo;enforce_write_weight_file&rsaquo; tag.
 
-\subsection xml_weight_file XML
+\subsection yaml_weight_file YAML
 
-\subsubsection xml_weight_file_write Writing
+\subsubsection yaml_weight_file_write Writing
 
-\code {.xml}
+\code {.yaml}
 
-<interpolation_requirements>
-  <interpolation method="conservative"
-                 order="1"
-                 enforced_conservation="false"
-                 partial_coverage="false"
-                 normalisation="FRACAREA"/>
-  <interpolation method="fixed_value"
-                 user_value="-9999.0"/>
-</interpolation_requirements>
-<enforce_write_weight_file filename="my_weight_file.nc">true</enforce_write_weight_file>
+weight_file_name: my_weight_file.nc
+interpolation:
+  conservative:
+    order: 1
+    enforced_conservation: false
+    partial_coverage: false
+    normalisation: fracarea
+  fixed:
+    user_value: -9999.0
 
 \endcode
 
-\subsubsection xml_weight_file_read Reading
+\subsubsection yaml_weight_file_read Reading
 
-\code {.xml}
+\code {.yaml}
 
-<interpolation_requirements>
-  <interpolation method="user_file"
-                 filename="my_weight_file.nc"/>
-</interpolation_requirements>
+interpolation:
+  - user_file:
+      filename: my_weight_file.nc
 
 \endcode
 
