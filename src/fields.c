@@ -137,6 +137,13 @@ size_t yac_coupling_field_get_num_interp_fields(struct coupling_field * field) {
   return field->num_interp_fields;
 }
 
+enum yac_location
+yac_get_coupling_field_get_interp_field_location(
+  struct coupling_field * field, size_t interp_field_idx) {
+
+  return field->interp_fields[interp_field_idx].location;
+}
+
 const char * yac_get_coupling_field_name(struct coupling_field * field) {
 
   return field->name;

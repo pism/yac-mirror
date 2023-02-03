@@ -137,14 +137,14 @@ struct yac_basic_grid * yac_coupling_field_get_basic_grid(
   struct coupling_field * field);
 
 /**
- * get point set data location
+ * get interpolation field data location
  * @param[in] field
- * @param[in] points_idx index of point set
- * @return data location of requested point set
+ * @param[in] interp_field_idx index of interpolation field
+ * @return data location of requested interpolation field
  */
 enum yac_location
-yac_get_coupling_field_pointset_location(struct coupling_field * field,
-                                         unsigned points_idx);
+yac_get_coupling_field_get_interp_field_location(
+  struct coupling_field * field, size_t interp_field_idx);
 
 /**
  * gets the interpolation fields of the coupling field
