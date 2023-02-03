@@ -1183,6 +1183,70 @@ void yac_cdef_couple(
 
 /* ---------------------------------------------------------------------- */
 
+void yac_ccheck_field_dimensions ( int field_id,
+                                   int collection_size,
+                                   int num_interp_fields,
+                                   int const * interp_field_sizes ) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  YAC_ASSERT_F(
+    collection_size ==
+    (int)yac_get_coupling_field_collection_size(cpl_field),
+    "ERROR(yac_ccheck_field_dimensions): mismatching collection sizes "
+    "for component %s grid %s field %s (%d != %d)",
+    yac_component_get_name(
+      yac_get_coupling_field_component(cpl_field)),
+    yac_basic_grid_get_name(
+      yac_coupling_field_get_basic_grid(cpl_field)),
+    yac_get_coupling_field_name(cpl_field),
+    collection_size, (int)yac_get_coupling_field_collection_size(cpl_field));
+
+  if (num_interp_fields != -1) {
+
+    YAC_ASSERT_F(
+      (size_t)num_interp_fields ==
+      yac_coupling_field_get_num_interp_fields(cpl_field),
+    "ERROR(yac_ccheck_field_dimensions): mismatching number of interp fields "
+    "for component %s grid %s field %s (%d != %zu)",
+    yac_component_get_name(
+      yac_get_coupling_field_component(cpl_field)),
+    yac_basic_grid_get_name(
+      yac_coupling_field_get_basic_grid(cpl_field)),
+    yac_get_coupling_field_name(cpl_field),
+    num_interp_fields, yac_coupling_field_get_num_interp_fields(cpl_field));
+
+    if (interp_field_sizes) {
+      for (int interp_field_idx = 0; interp_field_idx < num_interp_fields;
+          ++interp_field_idx) {
+
+        YAC_ASSERT_F(
+          (size_t)interp_field_sizes[interp_field_idx] ==
+          yac_coupling_field_get_data_size(
+            cpl_field,
+            yac_get_coupling_field_get_interp_field_location(
+              cpl_field, (size_t)interp_field_idx)),
+          "ERROR(yac_ccheck_field_dimensions): mismatching interp field size "
+          "for component %s grid %s field %s interp_field_idx %d (%d != %zu)",
+          yac_component_get_name(
+            yac_get_coupling_field_component(cpl_field)),
+          yac_basic_grid_get_name(
+            yac_coupling_field_get_basic_grid(cpl_field)),
+          yac_get_coupling_field_name(cpl_field),
+          interp_field_idx,
+          interp_field_sizes[interp_field_idx],
+          yac_coupling_field_get_data_size(
+            cpl_field,
+            yac_get_coupling_field_get_interp_field_location(
+              cpl_field, (size_t)interp_field_idx)));
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cget_action(int field_id, int * action) {
 
   struct coupling_field * cpl_field =
@@ -1318,6 +1382,8 @@ void yac_cget_ ( int const field_id,
                  int    *info,
                  int    *ierr ) {
 
+  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
   /* Needed to transfer from Fortran data structure to C */
   double ** recv_field_ =
     get_recv_field_pointers(field_id, collection_size, recv_field);
@@ -1387,6 +1453,8 @@ void yac_cget ( int const field_id,
                 int    *info,
                 int    *ierr ) {
 
+  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
   struct interpolation * interpolation =
     yac_cget_pre_processing(field_id, collection_size, info, ierr);
 
@@ -1441,6 +1509,8 @@ void yac_cput_ ( int const field_id,
                  int    *info,
                  int    *ierr ) {
 
+  yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
+
   /* Needed to transfer from Fortran data structure to C */
   double *** send_field_ =
     get_send_field_pointers(field_id, collection_size, send_field);
@@ -1492,6 +1562,8 @@ void yac_cput_ptr_ ( int const field_id,
                                              //            nPointSets][Points]
                      int    *info,
                      int    *ierr ) {
+
+  yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
 
   /* Needed to transfer from Fortran data structure to C */
   double *** send_field_ =
@@ -1689,6 +1761,8 @@ void yac_cput ( int const field_id,
                 int    *info,
                 int    *ierr ) {
 
+  yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
+
   *info = NONE;
   *ierr = -1;
 
@@ -1764,6 +1838,9 @@ void yac_cexchange_ ( int const send_field_id,
                       int    *recv_info,
                       int    *ierr ) {
 
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+
   /* Needed to transfer from Fortran data structure to C */
   double *** send_field_ =
     get_send_field_pointers(send_field_id, collection_size, send_field);
@@ -1792,6 +1869,9 @@ void yac_cexchange_ptr_ ( int const send_field_id,
                           int    *recv_info,
                           int    *ierr ) {
 
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+
 
   /* Needed to transfer from Fortran data structure to C */
   double *** send_field_ =
@@ -1817,6 +1897,9 @@ void yac_cexchange ( int const send_field_id,
                      int    *send_info,
                      int    *recv_info,
                      int    *ierr ) {
+
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
 
   *send_info = NONE;
   *ierr = -1;

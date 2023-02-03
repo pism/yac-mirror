@@ -997,6 +997,30 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for checking the dimensions of a field
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+    subroutine yac_fcheck_field_dimensions( field_id,          &
+                                            collection_size,   &
+                                            num_interp_fields, &
+                                            interp_field_sizes )
+
+      integer, intent (in) :: field_id                              !<[IN] field handle
+      integer, intent (in) :: collection_size                       !<[IN] collection size
+      integer, intent (in) :: num_interp_fields                     !<[IN] number of interpolation fields
+                                                                    !!     (number of pointsets)
+      integer, intent (in) :: interp_field_sizes(num_interp_fields) !<[IN] data size of each
+                                                                    !!     interpolation field
+
+    end subroutine yac_fcheck_field_dimensions
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for sending coupling fields
   !!
   !----------------------------------------------------------------------

@@ -143,6 +143,7 @@ CONTAINS
     LOGICAL :: receives_data
     INTEGER :: t, i
     INTEGER :: interp_stack_id
+    INTEGER, PARAMETER :: collection_size = 1
 
     CALL yac_finit()
     CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
@@ -226,10 +227,14 @@ CONTAINS
 
     DO t = 1, 10
 
-      CALL yac_fput(field_out_id, 1, 1, field_out_data, info, ierror)
+      CALL yac_fput( &
+        field_out_id, SIZE(field_out_data, 1), collection_size, &
+        field_out_data, info, ierror)
 
       field_in_data = DUMMY_VALUE
-      CALL yac_fget(field_in_id, 1, 1, field_in_data, info, ierror)
+      CALL yac_fget( &
+        field_in_id, SIZE(field_in_data, 1), collection_size, &
+        field_in_data, info, ierror)
 
       DO i = 1, field_data_size
 

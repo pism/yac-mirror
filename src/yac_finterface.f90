@@ -2102,6 +2102,51 @@ subroutine yac_fdef_field_mask ( field_name,      &
 
 end subroutine yac_fdef_field_mask
 
+! -----------------------------------------------------------------------
+
+subroutine yac_fcheck_field_dimensions( field_id,          &
+                                        collection_size,   &
+                                        num_interp_fields, &
+                                        interp_field_sizes )
+
+  use mo_yac_finterface, dummy => yac_fcheck_field_dimensions
+  use, intrinsic :: iso_c_binding, only : c_int
+
+  implicit none
+
+  interface
+
+     subroutine yac_ccheck_field_dimensions ( field_id,            &
+                                              collection_size,     &
+                                              num_interp_fields,   &
+                                              interp_field_sizes ) &
+       bind ( c, name='yac_ccheck_field_dimensions' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int ), value :: collection_size
+       integer ( kind=c_int ), value :: num_interp_fields
+       integer ( kind=c_int ), dimension(*) :: interp_field_sizes
+
+     end subroutine yac_ccheck_field_dimensions
+
+  end interface
+
+  integer, intent (in) :: field_id                              !<[IN] field handle
+  integer, intent (in) :: collection_size                       !<[IN] collection size
+  integer, intent (in) :: num_interp_fields                     !<[IN] number of interpolation fields
+                                                                !!     (number of pointsets)
+  integer, intent (in) :: interp_field_sizes(num_interp_fields) !<[IN] data size of each
+                                                                !!     interpolation field
+
+  call yac_ccheck_field_dimensions(field_id,          &
+                                   collection_size,   &
+                                   num_interp_fields, &
+                                   interp_field_sizes)
+
+end subroutine yac_fcheck_field_dimensions
+
 ! ---------------------------------- put --------------------------------
 
 !>
@@ -2135,6 +2180,11 @@ subroutine yac_fput_r4 ( field_id,         &
   integer, intent (out) :: ierror
 
   double precision :: send_buffer(nbr_hor_points, nbr_pointsets, collection_size)
+  integer :: i
+
+  call yac_fcheck_field_dimensions(           &
+    field_id, collection_size, nbr_pointsets, &
+    (/(nbr_hor_points,i=1,nbr_pointsets)/) )
 
   send_buffer = DBLE(send_field)
 
@@ -2176,6 +2226,10 @@ subroutine yac_fput_r4_ptr ( field_id,         &
 
   integer :: i, j
   type(yac_r8_ptr) :: send_field_r8(nbr_pointsets, collection_size)
+
+  call yac_fcheck_field_dimensions(           &
+    field_id, collection_size, nbr_pointsets, &
+    (/(SIZE(send_field(i, 1)%p),i=1,nbr_pointsets)/) )
 
   do i = 1, collection_size
     do j = 1, nbr_pointsets
@@ -2226,6 +2280,9 @@ subroutine yac_fput_single_pointset_r4 ( field_id,         &
   integer, intent (out)         :: ierror
 
   double precision :: send_buffer(nbr_hor_points, collection_size)
+
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size, 1, (/nbr_hor_points/) )
 
   send_buffer = DBLE(send_field)
 
@@ -2288,6 +2345,12 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (out)         :: info
   integer, intent (out)         :: ierror
 
+  integer :: i
+
+  call yac_fcheck_field_dimensions(           &
+    field_id, collection_size, nbr_pointsets, &
+    (/(nbr_hor_points,i=1,nbr_pointsets)/) )
+
   call yac_cput_ ( field_id,         &
                    collection_size,  &
                    send_field,       &
@@ -2344,6 +2407,10 @@ subroutine yac_fput_r8_ptr ( field_id,         &
 
   integer :: i, j
   type(c_ptr) :: send_field_(nbr_pointsets, collection_size)
+
+  call yac_fcheck_field_dimensions(           &
+    field_id, collection_size, nbr_pointsets, &
+    (/(SIZE(send_field(i, 1)%p),i=1,nbr_pointsets)/) )
 
   do i = 1, collection_size
     do j = 1, nbr_pointsets
@@ -2405,6 +2472,9 @@ subroutine yac_fput_single_pointset_r8 ( field_id,         &
   integer, intent (out)         :: info
   integer, intent (out)         :: ierror
 
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size, 1, (/nbr_hor_points/) )
+
   call yac_cput_ ( field_id,         &
      &             collection_size,  &
      &             send_field,       &
@@ -2435,6 +2505,9 @@ subroutine yac_fget_r4 ( field_id,         &
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
   double precision :: recv_buffer(nbr_hor_points, collection_size)
+
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size, 1, (/nbr_hor_points/) )
 
   recv_buffer = DBLE(recv_field)
 
@@ -2467,6 +2540,9 @@ subroutine yac_fget_r4_ptr ( field_id,         &
 
   integer :: i
   type(yac_r8_ptr) :: recv_field_r8(collection_size)
+
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size,  1, (/SIZE(recv_field(1)%p, 1)/) )
 
   do i = 1, collection_size
     allocate(recv_field_r8(i)%p(SIZE(recv_field(i)%p)))
@@ -2525,6 +2601,9 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size, 1, (/nbr_hor_points/) )
+
   call yac_cget_ ( field_id,         &
                    collection_size,  &
                    recv_field,       &
@@ -2572,6 +2651,9 @@ subroutine yac_fget_r8_ptr ( field_id,         &
 
   integer :: i
   type(c_ptr) :: recv_field_(collection_size)
+
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
   do i = 1, collection_size
     recv_field_(i) = c_loc(recv_field(i)%p(1))
@@ -2626,6 +2708,14 @@ subroutine yac_fexchange_r4 ( send_field_id,       &
   double precision :: recv_buffer(recv_nbr_hor_points, &
                                   collection_size)
 
+  integer :: i
+
+  call yac_fcheck_field_dimensions(                     &
+    send_field_id, collection_size, send_nbr_pointsets, &
+    (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
+  call yac_fcheck_field_dimensions( &
+    recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
+
   send_buffer = DBLE(send_field)
   recv_buffer = DBLE(recv_field)
 
@@ -2676,6 +2766,12 @@ subroutine yac_fexchange_r4_ptr ( send_field_id,      &
   integer :: i, j
   type(yac_r8_ptr) :: send_field_r8(send_nbr_pointsets, collection_size)
   type(yac_r8_ptr) :: recv_field_r8(collection_size)
+
+  call yac_fcheck_field_dimensions(                     &
+    send_field_id, collection_size, send_nbr_pointsets, &
+    (/(SIZE(send_field(i,1)%p),i=1,send_nbr_pointsets)/) )
+  call yac_fcheck_field_dimensions( &
+    recv_field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
@@ -2742,6 +2838,11 @@ subroutine yac_fexchange_single_pointset_r4 ( send_field_id,       &
 
   double precision :: send_buffer(send_nbr_hor_points, collection_size)
   double precision :: recv_buffer(recv_nbr_hor_points, collection_size)
+
+  call yac_fcheck_field_dimensions( &
+    send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
+  call yac_fcheck_field_dimensions( &
+    recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
 
   send_buffer = DBLE(send_field)
   recv_buffer = DBLE(recv_field)
@@ -2835,6 +2936,14 @@ subroutine yac_fexchange_r8 ( send_field_id,       &
   integer, intent (out) :: recv_info
   integer, intent (out) :: ierror
 
+  integer :: i
+
+  call yac_fcheck_field_dimensions( &
+    send_field_id, collection_size, send_nbr_pointsets, &
+    (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
+  call yac_fcheck_field_dimensions( &
+    recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
+
   call yac_cexchange_ ( send_field_id,   &
                         recv_field_id,   &
                         collection_size, &
@@ -2913,6 +3022,12 @@ subroutine yac_fexchange_r8_ptr ( send_field_id,      &
   integer :: i, j
   type(c_ptr) :: send_field_(send_nbr_pointsets, collection_size)
   type(c_ptr) :: recv_field_(collection_size)
+
+  call yac_fcheck_field_dimensions(                     &
+    send_field_id, collection_size, send_nbr_pointsets, &
+    (/(SIZE(send_field(i,1)%p),i=1,send_nbr_pointsets)/) )
+  call yac_fcheck_field_dimensions( &
+    recv_field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
@@ -3001,6 +3116,11 @@ subroutine yac_fexchange_single_pointset_r8 ( send_field_id,       &
   integer, intent (out) :: send_info
   integer, intent (out) :: recv_info
   integer, intent (out) :: ierror
+
+  call yac_fcheck_field_dimensions( &
+    send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
+  call yac_fcheck_field_dimensions( &
+    recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
 
   call yac_cexchange_ ( send_field_id,   &
                         recv_field_id,   &

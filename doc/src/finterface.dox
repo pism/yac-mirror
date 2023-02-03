@@ -67,6 +67,7 @@ Auxillary routines
 - \ref yac_fget_version
 - \ref yac_abort_message
 - \ref yac_redirstdout
+- \ref yac_fcheck_field_dimensions
 
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.f90 for details.
 

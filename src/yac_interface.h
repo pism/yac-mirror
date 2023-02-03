@@ -921,6 +921,23 @@ void yac_cdef_couple(
 
 /* -------------------------------------------------------------------------------- */
 
+/** Checks whether the field dimensions match with field definition and aborts if
+ *  there is a mismatch
+
+     @param[in] field_id
+     @param[in] collection_size collection size
+     @param[in] num_pointsets   number of pointsets
+     @param[in] pointset_sizes  size of each pointset
+     @remark if num_pointsets is -1, its value will not be checked
+     @remark if pointset_sizes is NULL, its values will not be checked
+*/
+     void yac_ccheck_field_dimensions ( int field_id,
+                                        int collection_size,
+                                        int num_pointsets,
+                                        int const * pointset_sizes );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Receiving of the coupling fields
 
      @param[in]  field_id           -
