@@ -117,8 +117,6 @@ extern int const YAC_CONSERV_FRACAREA;
 extern int const YAC_SPMAP_AVG;
 extern int const YAC_SPMAP_DIST;
 
-extern int const COUPLE_CONFIG_DUMMY_ID;
-
 #define YAC_MAX_CHARLEN (132)
 
 /** \example test_dummy_coupling_c.c

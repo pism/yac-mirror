@@ -119,8 +119,6 @@ int const YAC_CONSERV_FRACAREA = CONSERV_FRACAREA;
 int const YAC_SPMAP_AVG = SPMAP_AVG;
 int const YAC_SPMAP_DIST = SPMAP_DIST;
 
-int const COUPLE_CONFIG_DUMMY_ID = INT_MAX;
-
 struct user_input_data_component {
   struct yac_instance * instance;
   size_t component_index;
