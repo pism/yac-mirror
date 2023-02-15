@@ -1178,7 +1178,7 @@
         int interp_stack_id;
         yac_cget_interp_stack_config( &interp_stack_id )
         yac_cadd_interp_stack_config_average(
-          interp_stack_id, YAC_AVG, 1)
+          interp_stack_id, YAC_AVG_ARITHMETIC, 1)
         yac_cadd_interp_stack_config_fixed(
           interp_stack_id, -1.0 );
       \endcode
@@ -1188,7 +1188,7 @@
         CALL yac_fget_interp_stack_config(         &
           interp_stack_id )
         CALL yac_fadd_interp_stack_config_average( &
-          interp_stack_id, YAC_AVG, 1)
+          interp_stack_id, YAC_AVG_ARITHMETIC, 1)
         CALL yac_fadd_interp_stack_config_fixed(   &
           interp_stack_id, -1)
       \endcode

@@ -299,10 +299,10 @@ DEF_INTERP_METHOD(average,
   DEF_INTERP_STACK_ADD(average,
     parameters[0].enum_value, parameters[1].bool_value),
   DEF_ENUM_PARAM(
-    weighted, AVG,
-    DEF_NAME_TYPE_PAIR(distance_weighted, DIST),
-    DEF_NAME_TYPE_PAIR(arithmetic_average, AVG),
-    DEF_NAME_TYPE_PAIR(barycentric_coordinate, BARY)),
+    weighted, AVG_ARITHMETIC,
+    DEF_NAME_TYPE_PAIR(distance_weighted, AVG_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, AVG_ARITHMETIC),
+    DEF_NAME_TYPE_PAIR(barycentric_coordinate, AVG_BARY)),
   DEF_BOOL_PARAM(partial_coverage, false));
 
 // interpolation method n-nearest neighbor

@@ -582,7 +582,7 @@ static void generate_interp_stacks(void) {
         interp_stacks[interp_stack_type].name = strdup("AVG_DIST");
         yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
         yac_cadd_interp_stack_config_average(
-          interp_stacks[interp_stack_type].id, YAC_AVG, 1);
+          interp_stacks[interp_stack_type].id, YAC_AVG_ARITHMETIC, 1);
         yac_cadd_interp_stack_config_nnn(
           interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 2, -1.0);
         break;

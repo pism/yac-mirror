@@ -237,7 +237,7 @@ int main(int argc, char *argv[]) {
 
     size_t const num_method_stacks = 3;
     struct interp_method * method_stacks[3][3] =
-      {{yac_interp_method_avg_new(AVG, 0),
+      {{yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
         yac_interp_method_fixed_new(1337),
         NULL},
        {yac_interp_method_nnn_new(

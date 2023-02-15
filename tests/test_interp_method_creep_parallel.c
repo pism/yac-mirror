@@ -165,7 +165,7 @@ int main(void) {
     for (int creep_distance = -1; creep_distance <= 7; ++creep_distance) {
 
       struct interp_method * method_stack[] =
-        {yac_interp_method_avg_new(AVG, 0),
+        {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
          yac_interp_method_creep_new(creep_distance),
          yac_interp_method_fixed_new(-1.0), NULL};
 
@@ -370,7 +370,7 @@ int main(void) {
     for (int creep_distance = -1; creep_distance <= 3; ++creep_distance) {
 
       struct interp_method * method_stack[] =
-        {yac_interp_method_avg_new(AVG, 0),
+        {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
          yac_interp_method_creep_new(creep_distance),
          yac_interp_method_fixed_new(-1.0), NULL};
 

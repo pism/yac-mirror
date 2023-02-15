@@ -90,9 +90,9 @@ cdef extern from "yac_interface.h":
   cdef const int _TIME_UNIT_YEAR "YAC_TIME_UNIT_YEAR"
   cdef const int _TIME_UNIT_ISO_FORMAT "YAC_TIME_UNIT_ISO_FORMAT"
 
-  cdef const int _AVG "YAC_AVG"
-  cdef const int _DIST "YAC_DIST"
-  cdef const int _BARY "YAC_BARY"
+  cdef const int _AVG_ARITHMETIC "YAC_AVG_ARITHMETIC"
+  cdef const int _AVG_DIST "YAC_AVG_DIST"
+  cdef const int _AVG_BARY "YAC_AVG_BARY"
 
   cdef const int _NNN_AVG "YAC_NNN_AVG"
   cdef const int _NNN_DIST "YAC_NNN_DIST"
@@ -316,9 +316,9 @@ class AverageReductionType(Enum):
     """
     Reduction type for average interpolation
     """
-    AVG = _AVG
-    DIST = _DIST
-    BARY = _BARY
+    AVG_ARITHMETIC = _AVG_ARITHMETIC
+    AVG_DIST = _AVG_DIST
+    AVG_BARY = _AVG_BARY
 
 class NNNReductionType(Enum):
     """

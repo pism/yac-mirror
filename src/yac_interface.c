@@ -104,9 +104,9 @@ int const YAC_PROLEPTIC_GREGORIAN = PROLEPTIC_GREGORIAN;
 int const YAC_YEAR_OF_365_DAYS = YEAR_OF_365_DAYS;
 int const YAC_YEAR_OF_360_DAYS = YEAR_OF_360_DAYS;
 
-int const YAC_AVG = AVG;
-int const YAC_DIST = DIST;
-int const YAC_BARY = BARY;
+int const YAC_AVG_ARITHMETIC = AVG_ARITHMETIC;
+int const YAC_AVG_DIST = AVG_DIST;
+int const YAC_AVG_BARY = AVG_BARY;
 
 int const YAC_NNN_AVG = NNN_AVG;
 int const YAC_NNN_DIST = NNN_DIST;
@@ -2498,9 +2498,9 @@ void yac_cadd_interp_stack_config_average(
       interp_stack_config_id, "interp_stack_config_id");
 
   YAC_ASSERT(
-    (reduction_type == AVG) ||
-    (reduction_type == DIST) ||
-    (reduction_type == BARY),
+    (reduction_type == AVG_ARITHMETIC) ||
+    (reduction_type == AVG_DIST) ||
+    (reduction_type == AVG_BARY),
     "ERROR(yac_add_interp_stack_config_average): invalid reduction type")
 
   yac_interp_stack_config_add_average(

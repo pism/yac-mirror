@@ -254,11 +254,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -352,11 +352,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -450,11 +450,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -561,11 +561,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     }
 
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -668,11 +668,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     }
 
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -891,11 +891,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -989,11 +989,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 0),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -1087,11 +1087,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -1198,11 +1198,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     }
 
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
@@ -1305,11 +1305,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     }
 
     struct interp_method * method_stack_in[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337),
        NULL};
     struct interp_method * method_stack_out[] =
-      {yac_interp_method_avg_new(AVG, 1),
+      {yac_interp_method_avg_new(AVG_ARITHMETIC, 1),
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 

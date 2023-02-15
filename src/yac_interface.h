@@ -102,9 +102,9 @@ extern int const YAC_PROLEPTIC_GREGORIAN;
 extern int const YAC_YEAR_OF_365_DAYS;
 extern int const YAC_YEAR_OF_360_DAYS;
 
-extern int const YAC_AVG;
-extern int const YAC_DIST;
-extern int const YAC_BARY;
+extern int const YAC_AVG_ARITHMETIC;
+extern int const YAC_AVG_DIST;
+extern int const YAC_AVG_BARY;
 
 extern int const YAC_NNN_AVG;
 extern int const YAC_NNN_DIST;

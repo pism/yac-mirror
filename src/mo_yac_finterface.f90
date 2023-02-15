@@ -177,9 +177,9 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
   enum, bind(c)
-     enumerator :: YAC_AVG    = 0
-     enumerator :: YAC_DIST   = 1
-     enumerator :: YAC_BARY   = 2
+     enumerator :: YAC_AVG_ARITHMETIC = 0
+     enumerator :: YAC_AVG_DIST       = 1
+     enumerator :: YAC_AVG_BARY       = 2
   end enum
 
   enum, bind(c)
