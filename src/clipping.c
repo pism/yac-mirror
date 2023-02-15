@@ -1920,9 +1920,6 @@ static void generate_cell(struct point_list * list,
     return;
   }
 
-  //! \todo test whether all points of the cell are on a single
-  //!       great circle --> empty cell
-
   size_t num_edges = remove_zero_length_edges(list);
 
   if (is_empty_gc_cell(list, num_edges)) {
