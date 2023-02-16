@@ -2,25 +2,25 @@
  * \page configuration Configuration examples for different systems
 
 \tableofcontents
-   - levante
-   - macOS
 
-\section levante Levante
+\section levante Levante (gcc 11.2.0, OpenMPI 4.1.2)
 
-Load toolchain
+\subsection levante_toolchain Load toolchain
 
+\code
 module load gcc/11.2.0-gcc-11.2.0 openmpi/4.1.2-gcc-11.2.0
 spack load libfyaml /fvbhgoq
+\endcode
 
-YAXT installation with
+\subsection levante_yaxt Building YAXT
 
 \code
 autoreconf -i
 ./configure
-make -j
+make -j8
 \endcode
 
-For YAC run
+\subsection levante_yac Building YAC
 
 \code
 autoreconf -i
@@ -36,12 +36,11 @@ make -j8
 
 \section macOS macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
-YAXT installation with
+\subsection macOS_yaxt Building YAXT
 
 \code
 ./configure \
-MPI_LAUNCH="/opt/homebrew/bin/mpirun \
-  --map-by socket:OVERSUBSCRIBE" \
+  MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" \
   --prefix=<path_to_yaxt> \
   --disable-shared
 
@@ -49,7 +48,7 @@ make -j 4
 make install
 \endcode
 
-For YAC run
+\subsection macOS_yac Building YAC
 
 \code
 autoreconf -i
@@ -69,6 +68,8 @@ autoreconf -i
   CFLAGS="-g -Wall" \
   FCFLAGS="-g -Wall -fimplicit-none" \
   MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
+
+make -j 4
 \endcode
 
 */
