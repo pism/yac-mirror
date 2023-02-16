@@ -65,6 +65,7 @@
 #include "interp_method_hcsbb.h"
 #include "interp_method_spmap.h"
 #include "interp_method_callback.h"
+#include "mtime_calendar.h"
 
 struct yac_couple_config_grid {
   char const * name;
@@ -304,6 +305,24 @@ static void couple_config_sync_string(
       "(\"%s\" != \"%s\")", string_name, string_bak, *string);
     free((void*)string_bak);
   }
+}
+
+static void couple_config_sync_calendar(MPI_Comm comm) {
+
+  int calendar = (int)getCalendarType();
+  if (calendar == CALENDAR_NOT_SET) calendar = INT_MAX;
+
+  // broadcast calendar
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &calendar, 1, MPI_INT, MPI_MIN, comm), comm);
+
+  // if no process has defined a calendar
+  if (calendar == INT_MAX) return;
+
+  // set calendar (if local process has already defined a calendar,
+  // the definition is checked for consistency)
+  yac_cdef_calendar(calendar);
 }
 
 static void yac_couple_config_component_merge(
@@ -2193,6 +2212,7 @@ void yac_couple_config_def_couple(
 static void couple_config_sync_time(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
+  couple_config_sync_calendar(comm);
   couple_config_sync_string(
     "start_datetime", (char**)&(couple_config->start_datetime), comm);
   couple_config_sync_string(
