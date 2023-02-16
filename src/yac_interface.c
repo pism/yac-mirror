@@ -594,8 +594,8 @@ void yac_cdef_calendar ( int calendar ) {
   calendarType curr_calendar = getCalendarType();
   YAC_ASSERT(
     (curr_calendar == CALENDAR_NOT_SET) ||
-    (getCalendarType() == (calendarType)calendar),
-    "ERROR(yac_cdef_calendar): calendar has already been defined")
+    (curr_calendar == (calendarType)calendar),
+    "ERROR(yac_cdef_calendar): inconsistent calendar definition")
 
   initCalendar((calendarType)calendar);
 }
