@@ -727,6 +727,11 @@ void yac_cread_config_yaml(const char * yaml_file);
      @param[in]  time_unit       time unit
      @param[out] field_id        returned field_id which has to be used to identify coupling fields
                                  in yac_cput and yac_cget.
+     @remark A calendar has to be defined before this routine is called.
+             This can be done by a call to \ref yac_cdef_calendar, by reading
+             of configuration file that defines a calendar, or by
+             synchronizing with other processes that already have defined
+             a calendar using \ref yac_cenddef.
 */
 
        void yac_cdef_field ( char const * field_name,
@@ -741,7 +746,7 @@ void yac_cread_config_yaml(const char * yaml_file);
 /* -------------------------------------------------------------------------------- */
 
 /** Definition of the coupling field
-
+¸
      @param[in]  field_name      character string providing the name of the coupling field
      @param[in]  component_id    component ID
      @param[in]  point_ids       point IDs
@@ -752,6 +757,11 @@ void yac_cread_config_yaml(const char * yaml_file);
      @param[in]  time_unit
      @param[out] field_id        returned field_id which has to be used to identify coupling fields
                                  in yac_cput and yac_cget.
+     @remark A calendar has to be defined before this routine is called.
+             This can be done by a call to \ref yac_cdef_calendar, by reading
+             of configuration file that defines a calendar, or by
+             synchronizing with other processes that already have defined
+             a calendar using \ref yac_cenddef.
 */
 
        void yac_cdef_field_mask ( char const * field_name,
