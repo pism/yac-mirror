@@ -13,7 +13,7 @@ call.</p>
 
 <p>The coupling configuration, e.g. the definition of exchange timesteps or
 the interpolation method that shall be applied for a data exchange is
-specified through the interface and/or in a
+specified through the interface via a call of \ref yac_cdef_couple and/or in a
 \ref yaml_file "configuration file".</p>
 
 <p>We use the git version control system, inline Doxygen documentation, and autoconf
