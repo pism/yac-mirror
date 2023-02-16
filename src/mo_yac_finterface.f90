@@ -1735,6 +1735,30 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_field_id
+
+     function yac_fget_field_id ( comp_name, grid_name, field_name ) result(field_id)
+
+       character(len=*), intent(in)  :: comp_name
+       character(len=*), intent(in)  :: grid_name
+       character(len=*), intent(in)  :: field_name
+       integer :: field_id
+
+     end function yac_fget_field_id
+
+     function yac_fget_field_id_instance ( yac_id, comp_name, grid_name, field_name ) result(field_id)
+
+       integer, intent(in) :: yac_id
+       character(len=*), intent(in)  :: comp_name
+       character(len=*), intent(in)  :: grid_name
+       character(len=*), intent(in)  :: field_name
+       integer :: field_id
+
+     end function yac_fget_field_id_instance
+  end interface yac_fget_field_id
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_component_name
 
      function yac_fget_component_name_from_field_id ( field_id ) &

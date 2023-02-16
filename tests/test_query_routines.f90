@@ -71,7 +71,8 @@ PROGRAM test_query_routines
        yac_fget_grid_metadata, &
        yac_fdef_field_metadata, &
        yac_fget_field_metadata, &
-       yac_fget_comp_grid_names
+       yac_fget_comp_grid_names, &
+       yac_fget_field_id
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, ierror, i, j
@@ -113,6 +114,9 @@ PROGRAM test_query_routines
        YAC_TIME_UNIT_ISO_FORMAT, field_id)
   CALL yac_fdef_field(field_name, comp_id_instance, [point_id], 1, 1, "PT5M", &
        YAC_TIME_UNIT_ISO_FORMAT, field_id_instance)
+
+  CALL test(yac_fget_field_id(comp_name, grid_name, field_name) == field_id)
+  CALL test(yac_fget_field_id(yac_id, comp_name, grid_name, field_name) == field_id_instance)
 
   CALL yac_fdef_field_metadata(comp_name, grid_name, field_name,&
        TRIM(field_name) // "METADATA?!?!")

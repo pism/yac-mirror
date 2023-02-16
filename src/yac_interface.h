@@ -1430,6 +1430,28 @@ int yac_cget_collection_size_from_field_id ( int field_id );
 
 int yac_cget_role_from_field_id ( int field_id );
 
+/** query routine to get the field_id from component, grid and field
+    name (if defined on this process)
+
+     @param[in] comp_name   component name
+     @param[in] grid_name   grid name
+     @param[in] field_name  field name
+     @return field_id
+*/
+int yac_cget_field_id(const char* comp_name, const char* grid_name, const char* field_name);
+
+/** query routine to get the field_id from component, grid and field
+    name (if defined on this process)
+
+     @param[in] yac_instance_id
+     @param[in] comp_name   component name
+     @param[in] grid_name   grid name
+     @param[in] field_name  field name
+     @return field_id
+*/
+int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name);
+
 /* ---------------------------------------------------------------------- */
 
 /** Get metadata for a component

@@ -3896,6 +3896,80 @@ end subroutine yac_fget_field_ids_instance
 
 ! ---------------------------------------------------------------------
 
+function yac_fget_field_id ( comp_name, grid_name, field_name ) &
+     result(field_id)
+
+  use mo_yac_finterface, dummy => yac_fget_field_id
+  use, intrinsic :: iso_c_binding, only : c_null_char
+
+  implicit none
+
+  interface
+
+     function yac_cget_field_id ( comp_name, grid_name, field_name ) &
+          result(field_id) &
+          bind ( c, name='yac_cget_field_id' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: comp_name
+       character ( kind=c_char ), dimension(*) :: grid_name
+       character ( kind=c_char ), dimension(*) :: field_name
+       integer ( kind=c_int ) :: field_id
+
+     end function yac_cget_field_id
+
+  end interface
+
+  character(len=*), intent (in)  :: comp_name
+  character(len=*), intent (in)  :: grid_name
+  character(len=*), intent (in)  :: field_name
+  integer :: field_id
+
+  field_id = yac_cget_field_id ( TRIM(comp_name)//c_null_char,&
+       TRIM(grid_name)//c_null_char, TRIM(field_name)//c_null_char )
+
+end function yac_fget_field_id
+
+function yac_fget_field_id_instance ( yac_id, comp_name, grid_name, field_name ) &
+     result(field_id)
+
+  use mo_yac_finterface, dummy => yac_fget_field_id_instance
+  use, intrinsic :: iso_c_binding, only : c_null_char
+
+  implicit none
+
+  interface
+
+     function yac_cget_field_id_instance ( yac_id, comp_name, grid_name, field_name ) &
+          result(field_id) &
+          bind ( c, name='yac_cget_field_id_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer( kind=c_int ), value, intent(in) :: yac_id
+       character ( kind=c_char ), dimension(*) :: comp_name
+       character ( kind=c_char ), dimension(*) :: grid_name
+       character ( kind=c_char ), dimension(*) :: field_name
+       integer ( kind=c_int )  :: field_id
+
+     end function yac_cget_field_id_instance
+
+  end interface
+
+  integer, intent(in) :: yac_id
+  character(len=*), intent (in)  :: comp_name
+  character(len=*), intent (in)  :: grid_name
+  character(len=*), intent (in)  :: field_name
+  integer :: field_id
+
+  field_id = yac_cget_field_id_instance ( yac_id, TRIM(comp_name)//c_null_char, &
+       TRIM(grid_name)//c_null_char, TRIM(field_name)//c_null_char )
+
+end function yac_fget_field_id_instance
+! ---------------------------------------------------------------------
+
+
 subroutine yac_fget_action ( field_id, action )
 
    use mo_yac_finterface, dummy => yac_fget_action

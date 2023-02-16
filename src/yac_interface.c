@@ -2067,6 +2067,25 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
   yac_cget_field_ids_instance(default_instance_id, nbr_fields, field_ids);
 }
 
+int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name){
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct coupling_field* cpl_field =
+    yac_instance_get_field(instance, comp_name, grid_name, field_name);
+  YAC_ASSERT_F(cpl_field != NULL,
+    "ERROR(yac_cget_field_id_instance): "
+    "no field '%s' defined on the local process for "
+    "component '%s' and grid '%s'", field_name, comp_name, grid_name);
+  return yac_lookup_pointer(cpl_field);
+}
+
+int yac_cget_field_id(const char* comp_name, const char* grid_name, const char* field_name){
+  check_default_instance_id("yac_cget_field_id");
+  return yac_cget_field_id_instance(default_instance_id, comp_name,
+      grid_name, field_name);
+}
+
 /* ---------------------------------------------------------------------- */
 
 int yac_cget_nbr_comps_instance ( int yac_instance_id ) {
