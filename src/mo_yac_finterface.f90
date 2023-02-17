@@ -1486,9 +1486,9 @@ module mo_yac_finterface
        use, intrinsic :: iso_c_binding, only : c_char
        import :: YAC_MAX_CHARLEN
 
+       integer, intent(in)   :: num_comps              !< [IN]  number of components
        character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
                                 comp_names(num_comps)  !< [IN]  name of components
-       integer, intent(in)   :: num_comps              !< [IN]  number of components
        integer, intent (out) :: comps_comm             !< [OUT] MPI communicator
 
      end subroutine yac_fget_comps_comm
@@ -1502,9 +1502,9 @@ module mo_yac_finterface
        import :: YAC_MAX_CHARLEN
 
        integer, intent(in)          :: yac_instance_id !< [IN]  YAC instance identifier
+       integer, intent(in)   :: num_comps              !< [IN]  number of components
        character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
                                 comp_names(num_comps)  !< [IN]  name of components
-       integer, intent(in)   :: num_comps              !< [IN]  number of components
        integer, intent (out) :: comps_comm             !< [OUT] MPI communicator
 
      end subroutine yac_fget_comps_comm_instance
