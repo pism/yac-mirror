@@ -155,7 +155,7 @@
 - improved doxygen documentation (\ref interp_main, documentation
   of XML configuration file)
 - new interpolation: creep fill (\ref interp_method_creep)
-- support for restarting of YAC (\ref CRestart and \ref FortranRestart)
+- support for restarting of YAC (\ref phase_restart)
 - new interface that cleans up YAC without finalising MPI, which is
   required for restarting (\ref yac_ccleanup and \ref yac_fcleanup)
 - new interface that allow YAC to be initialised with MPI communicator other

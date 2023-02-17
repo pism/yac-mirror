@@ -2,9 +2,8 @@
  * @file yac_interface.h
  * @brief C User Interface
  *
- * An overview of the C User Interface can be found \ref cinterface "here".
- * For a detailed description of the Fortran interface please see
- * \ref mo_yac_finterface.f90 and \ref yac_finterface.f90
+ * An overview of the C and Fortran User Interface can be found
+ * \ref interface "here".
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -23,8 +22,8 @@
  *
  * @par C User API
  *
- * For a detailed description of the C interface please see \ref cinterface.
- * Information on the Fortran interface can be found here \ref finterface.
+ * For a detailed description of the C and Fortran interface please
+ * see \ref interface.
  */
 /*
  * Keywords:
@@ -317,7 +316,8 @@ void yac_cread_config_yaml(const char * yaml_file);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see \ref CRestart)
+/** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see
+ *  \ref phase_restart)
      @remark In case the user initialised yaxt himself, he has to finalise it after
              yac_ccleanup in order to be able to call yac_cinit again.
      @remark cleans up default YAC instance
@@ -325,7 +325,7 @@ void yac_cread_config_yaml(const char * yaml_file);
      void yac_ccleanup ();
 
 /** Clean-up YAC (same as yac_cfinalize_instance but without MPI_Finalize;
- *  see \ref CRestart)
+ *  see \ref phase_restart)
      @param[in] yac_instance_id id of the YAC instance to be cleaned up
      @remark In case the user initialised yaxt himself, he has to finalise it after
              yac_ccleanup in order to be able to call yac_cinit again.

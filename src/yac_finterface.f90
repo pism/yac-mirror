@@ -18,9 +18,8 @@
 !!
 !! @par Fortran User API
 !!
-!! For a detailed description of the Fortran interface please see
-!! \ref finterface. Information on the C interface can be found here
-!! \ref cinterface.
+!! For a detailed description of the Fortran and C interface please see
+!! \ref interface.
 !!
 
 !
