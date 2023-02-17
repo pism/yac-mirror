@@ -83,6 +83,9 @@ static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
     xmalloc(nbr_cells * sizeof(*cell_to_vertex_offsets));
   for (size_t i = 0; i < nbr_cells; ++i) {
     cell_to_vertex_offsets[i] = total_num_cell_corners;
+    YAC_ASSERT_F(num_vertices_per_cell[i] > 2,
+      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+      "Cell %zu has less than 3 vertices", i);
     total_num_cell_corners += (size_t)(num_vertices_per_cell[i]);
   }
 
