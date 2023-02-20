@@ -273,6 +273,8 @@ run_test_gcc_O3:
 
 gen_doxy_html:
   stage: documentation
+  variables:
+    PLANTUML_JAR: '/usr/share/java/plantuml.jar'
   needs:
     - job: gen_cov_data
       artifacts: false
