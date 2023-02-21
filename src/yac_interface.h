@@ -1211,7 +1211,7 @@ void yac_cget_field_ids_instance ( int yac_instance_id, int nbr_fields,
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routine for number of components defined of the default YAC
+/** query routine for number of components defined in the default YAC
  *  instance
 
      @return   number of components
@@ -1226,7 +1226,7 @@ int yac_cget_nbr_comps ( void );
 */
 int yac_cget_nbr_comps_instance ( int yac_instance_id );
 
-/** query routine for number of grids defined in the given component of the default YAC
+/** query routine for number of grids defined in the default YAC
  *  instance
 
      @return                  number of fields defined on the calling process
@@ -1234,21 +1234,24 @@ int yac_cget_nbr_comps_instance ( int yac_instance_id );
 */
 int yac_cget_nbr_grids ( );
 
-/** query routine for number of grids in the given component
+/** query routine for number of grids
 
     @param[in] yac_instance_id   id of the YAC instance
     @return                      number of fields defined on the calling process
 */
 int yac_cget_nbr_grids_instance ( int yac_instance_id );
 
-/** query routine for number of grids for that a given components has defined fields.
+/** query routine for number of grids defined in the default YAC
+ *  instance for a given components that is referenced by at least
+ *  one defined field.
 
     @param[in] comp_name
     @return                      number of components
 */
 int yac_cget_comp_nbr_grids ( const char* comp_name );
 
-/** query routine for number of grids for that a given components has defined fields.
+/** query routine for number of grids defined for a given components
+ *  that is referenced by at least one defined field.
 
     @param[in] yac_instance_id   id of the YAC instance
     @param[in] comp_name
