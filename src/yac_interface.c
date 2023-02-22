@@ -2020,53 +2020,6 @@ void yac_csearch ( int * ierror ) {
                    query functions
    ----------------------------------------------------------------------*/
 
-void yac_cget_nbr_field_ids_instance(int yac_instance_id, int *nbr_fields) {
-
-  struct coupling_field ** fields;
-  size_t num_fields;
-  yac_instance_get_fields(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    &fields, &num_fields);
-
-  *nbr_fields = (int)num_fields;
-}
-
-void yac_cget_nbr_field_ids ( int *nbr_fields ) {
-
-  check_default_instance_id("yac_cget_nbr_field_ids");
-  yac_cget_nbr_field_ids_instance(default_instance_id, nbr_fields);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_field_ids_instance(
-  int yac_instance_id, int nbr_fields, int *field_ids) {
-
-  struct coupling_field ** fields;
-  size_t num_fields;
-  yac_instance_get_fields(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    &fields, &num_fields);
-
-  YAC_ASSERT(
-    nbr_fields == (int)num_fields,
-    "ERROR(yac_cget_field_ids_instance): nbr of fields does not match.")
-
-  for ( size_t i = 0; i < num_fields; ++i ) {
-    int temp_field_id = yac_lookup_pointer(fields[i]);
-    YAC_ASSERT(
-      temp_field_id != INT_MAX,
-      "ERROR(yac_cget_field_ids_instance): invalid field id")
-    field_ids[i] = (int)temp_field_id;
-  }
-}
-
-void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
-
-  check_default_instance_id("yac_cget_field_ids");
-  yac_cget_field_ids_instance(default_instance_id, nbr_fields, field_ids);
-}
-
 int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name){
   struct yac_instance * instance =

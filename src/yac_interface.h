@@ -1170,47 +1170,6 @@ char * yac_cget_version ( void );
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routine for number of coupling fields defined of the default YAC
- *  instance
-
-     @param[in] nbr_field_ids         - number of field ids defined on the calling process
-
-*/
-
-void yac_cget_nbr_field_ids ( int *nbr_field_ids );
-
-/** query routine for number of coupling fields defined
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] nbr_field_ids      number of fields defined on the calling process
-
-*/
-
-void yac_cget_nbr_field_ids_instance ( int yac_instance_id, int *nbr_field_ids );
-
-
-/** query routine to get the list of field IDs for defined fields of the
- *  default YAC instance
-
-     @param[in] nbr_fields number of fields defined on the calling process
-     @param[in] field_ids  list of delivered field IDs
-*/
-
-void yac_cget_field_ids ( int nbr_fields, int *field_ids );
-
-/** query routine to get the list of field IDs for defined fields of the
- *  default YAC instance
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[in] nbr_fields number of fields defined on the calling process
-     @param[in] field_ids  list of delivered field IDs
-*/
-
-void yac_cget_field_ids_instance ( int yac_instance_id, int nbr_fields,
-  int *field_ids );
-
-/* -------------------------------------------------------------------------------- */
-
 /** query routine for number of components defined in the default YAC
  *  instance
 

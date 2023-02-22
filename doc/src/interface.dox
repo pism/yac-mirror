@@ -290,22 +290,6 @@
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
-        <li> \ref yac_cget_nbr_field_ids
-        <li> \ref yac_cget_nbr_field_ids_instance
-    <td style="vertical-align:top;width:50%">
-      <ul style="margin:0px">
-        <li> \ref yac_fget_nbr_field_ids "yac_fget_nbr_fields (*)"
-  <tr>
-    <td style="vertical-align:top;width:50%">
-      <ul style="margin:0px">
-        <li> \ref yac_cget_field_ids
-        <li> \ref yac_cget_field_ids_instance
-    <td style="vertical-align:top;width:50%">
-      <ul style="margin:0px">
-        <li> \ref yac_fget_field_ids "yac_fget_field_ids (*)"
-  <tr>
-    <td style="vertical-align:top;width:50%">
-      <ul style="margin:0px">
         <li> \ref yac_cget_role_from_field_id
         <li> \ref yac_cget_field_name_from_field_id
         <li> \ref yac_cget_timestep_from_field_id
@@ -1100,25 +1084,6 @@
                                    timestep,                 & ! [IN]
                                    YAC_TIME_UNIT_ISO_FORMAT, & ! [IN]
                                    field_id )                  ! [OUT]
-      \endcode
-  <tr>
-    <td colspan="2" style="padding-top:10px;padding-bottom:10px">
-      After the definition of the fields, YAC provides the option to retrieve
-      the total number of locally defined fields and their ids.
-  <tr>
-    <td style="vertical-align:top;width:50%">
-      \code{.c}
-        int nbr_defined_fields;
-        yac_cget_nbr_field_ids ( &nbr_defined_fields );
-
-        int * defined_field_ids =
-          malloc ( (size_t)nbr_defined_fields * sizeof(*defined_field_ids) )
-
-        yac_cget_field_ids ( nbr_defined_fields, defined_field_ids );
-
-        ...
-
-        free ( defined_field_ids );
       \endcode
 </table>
 

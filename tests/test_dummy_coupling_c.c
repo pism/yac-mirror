@@ -89,7 +89,6 @@ int cell_mask_ids[1];
 
 int grid_id;
 
-int nbr_fields;
 int global_index[NBR_CELLS];
 int cell_core_mask[NBR_CELLS];
 
@@ -255,16 +254,6 @@ static void dummy_atmosphere () {
   yac_csearch ( &ierror );
 
   // these queries can only be fulfilled once the search has been completed.
-
-  int temp_nbr_fields;
-  yac_cget_nbr_field_ids ( &temp_nbr_fields );
-  if (temp_nbr_fields != no_of_fields) PUT_ERR("wrong number of fields\n");
-
-  int * temp_field_id = xmalloc ( temp_nbr_fields * sizeof(*temp_field_id ));
-  yac_cget_field_ids ( temp_nbr_fields, temp_field_id );
-  for (int i = 0; i < temp_nbr_fields; ++i)
-    if (temp_field_id[i] != field_id[i]) PUT_ERR("wrong field ID\n");
-  free(temp_field_id);
 
   for (unsigned i = 0; i < no_of_fields; ++i ) {
     const char* timestep_string = yac_cget_timestep_from_field_id ( field_id[i] );
@@ -524,8 +513,6 @@ static void dummy_ocean () {
 
   yac_csearch ( &ierror );
 
-  free ( field_id );
-
   // Data exchange
 
   buffer = xmalloc (5 * nbr_cells * sizeof (*buffer));
@@ -542,11 +529,6 @@ static void dummy_ocean () {
      field_id[8] represents "OCEANV" v component of ocean surface current
      field_id[9]represents "ICEOCE" ice thickness, concentration and temperatures
   */
-
-  yac_cget_nbr_field_ids ( &nbr_fields );
-  field_id = xmalloc ( nbr_fields * sizeof(*field_id));
-
-  yac_cget_field_ids ( nbr_fields, field_id );
 
   // Send fields from ocean to atmosphere
   // ------------------------------------

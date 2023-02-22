@@ -73,7 +73,6 @@ MODULE mo_dummy_coupling_dble
   INTEGER :: cell_point_ids(1)
   INTEGER :: cell_mask_ids(1)
 
-  INTEGER :: nbr_fields
   INTEGER :: glb_index(nbr_cells)
   INTEGER :: core_mask(nbr_cells)
   INTEGER :: nbr_vertices_per_cell
@@ -150,17 +149,17 @@ SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
   USE mo_dummy_coupling_dble
-  USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
-       &                       yac_fdef_points, yac_fset_global_index,      &
-       &                       yac_fset_core_mask, yac_fset_mask,           &
-       &                       yac_fdef_mask, yac_fdef_field,               &
-       &                       yac_fdef_field_mask, yac_fsearch,            &
-       &                       yac_fput, yac_fget, yac_fget_nbr_field_ids,     &
-       &                       yac_fget_field_ids, yac_fget_timestep_from_field_id, &
-       &                       yac_fget_collection_size_from_field_id,      &
-       &                       yac_fget_role_from_field_id,                 &
-       &                       yac_fget_field_name_from_field_id,                 &
-       &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND,     &
+  USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,            &
+       &                       yac_fdef_points, yac_fset_global_index,  &
+       &                       yac_fset_core_mask, yac_fset_mask,       &
+       &                       yac_fdef_mask, yac_fdef_field,           &
+       &                       yac_fdef_field_mask, yac_fsearch,        &
+       &                       yac_fput, yac_fget,                      &
+       &                       yac_fget_timestep_from_field_id,         &
+       &                       yac_fget_collection_size_from_field_id,  &
+       &                       yac_fget_role_from_field_id,             &
+       &                       yac_fget_field_name_from_field_id,       &
+       &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND, &
        &                       YAC_PROLEPTIC_GREGORIAN
   USE utest
 
@@ -329,14 +328,8 @@ SUBROUTINE dummy_atmosphere ( )
 
   CALL yac_fsearch ( ierror )
 
-  DEALLOCATE(field_id)
-
   !these queries can only be fulfilled once the search has been completed.
-  CALL yac_fget_nbr_field_ids ( nbr_fields )
-  ALLOCATE(field_id(nbr_fields))
-  CALL yac_fget_field_ids ( nbr_fields, field_id )
-
-  DO i = 1, nbr_fields
+  DO i = 1, no_of_fields
     timestep_string = yac_fget_timestep_from_field_id ( field_id(i) )
     IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
        WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
@@ -344,7 +337,7 @@ SUBROUTINE dummy_atmosphere ( )
     ENDIF
   ENDDO
 
-  DO i = 1, nbr_fields
+  DO i = 1, no_of_fields
     collection_size = yac_fget_collection_size_from_field_id ( field_id(i) )
     IF ( collection_size .NE. ref_collection_size(i) ) THEN
        WRITE ( 6 , * ) "Wrong collection size ", TRIM(field_name(i)), " ", collection_size
@@ -352,7 +345,7 @@ SUBROUTINE dummy_atmosphere ( )
     ENDIF
   ENDDO
 
-  DO i = 1, nbr_fields
+  DO i = 1, no_of_fields
     role = yac_fget_role_from_field_id ( field_id(i) )
     dummy_name = yac_fget_field_name_from_field_id ( field_id(i) )
     IF ( i < 7 .AND. role .NE. 1 ) THEN
@@ -511,8 +504,7 @@ SUBROUTINE dummy_ocean ( )
        &                       yac_fset_core_mask, yac_fset_mask,           &
        &                       yac_fdef_mask, yac_fsearch,                  &
        &                       yac_fdef_field, yac_fdef_field_mask,         &
-       &                       yac_fput, yac_fget, yac_fget_nbr_field_ids,  &
-       &                       yac_fget_field_ids, YAC_LOCATION_CELL,       &
+       &                       yac_fput, yac_fget, YAC_LOCATION_CELL,       &
        &                       YAC_TIME_UNIT_SECOND, YAC_PROLEPTIC_GREGORIAN
 
   IMPLICIT NONE
@@ -614,7 +606,7 @@ SUBROUTINE dummy_ocean ( )
        & grid_id,           &
        & nbr_cells,         &
        & YAC_LOCATION_CELL, &
-       & cell_mask == 1,    &
+       & cell_mask,         &
        & cell_mask_ids(1) );
 
   CALL yac_fset_mask ( &
@@ -679,8 +671,6 @@ SUBROUTINE dummy_ocean ( )
 
   CALL yac_fsearch ( ierror )
 
-  DEALLOCATE(field_id)
-
   ! Data exchange
 
   ALLOCATE(buffer(nbr_cells,5))
@@ -698,9 +688,6 @@ SUBROUTINE dummy_ocean ( )
   !   field_id(9) represents "OCEANV" v component of ocean surface current
   !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
   !
-  CALL yac_fget_nbr_field_ids ( nbr_fields )
-  ALLOCATE(field_id(nbr_fields))
-  CALL yac_fget_field_ids ( nbr_fields, field_id )
   !
   ! Send fields from ocean to atmosphere
   ! ------------------------------------

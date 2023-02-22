@@ -3430,58 +3430,6 @@ end subroutine yac_fsearch_instance
 
 ! ------------------------ query routines -----------------------------
 
-subroutine yac_fget_nbr_field_ids ( nbr_field_ids )
-
-   use mo_yac_finterface, dummy => yac_fget_nbr_field_ids
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_nbr_field_ids ( nbr_field_ids ) &
-           bind ( c, name='yac_cget_nbr_field_ids' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int ) :: nbr_field_ids !< [OUT]  number of components
-
-     end subroutine yac_cget_nbr_field_ids
-
-   end interface
-
-   integer, intent (out) :: nbr_field_ids !< [OUT] number of coupling fields
-
-   call yac_cget_nbr_field_ids ( nbr_field_ids )
-
-end subroutine yac_fget_nbr_field_ids
-
-subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
-
-   use mo_yac_finterface, dummy => yac_fget_nbr_field_ids_instance
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids ) &
-           bind ( c, name='yac_cget_nbr_field_ids_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int ), value :: yac_instance_id
-       integer ( kind=c_int )        :: nbr_field_ids
-
-     end subroutine yac_cget_nbr_field_ids_instance
-
-   end interface
-
-   integer, intent(in)   :: yac_instance_id !< [IN]  YAC instance identifier
-   integer, intent (out) :: nbr_field_ids      !< [OUT] number of coupling fields
-
-   call yac_cget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
-
- end subroutine yac_fget_nbr_field_ids_instance
-
  function yac_fget_comp_names ( ) result( comp_names )
 
    use mo_yac_finterface, dummy => yac_fget_comp_names
@@ -3830,71 +3778,6 @@ subroutine yac_fget_nbr_field_ids_instance ( yac_instance_id, nbr_field_ids )
 
 ! ---------------------------------------------------------------------
 
-
-subroutine yac_fget_field_ids ( nbr_fields, field_ids )
-
-   use mo_yac_finterface, dummy => yac_fget_field_ids
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_field_ids ( nbr_fields, field_ids ) &
-       bind ( c, name='yac_cget_field_ids' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int ), value :: nbr_fields
-       integer ( kind=c_int )        :: field_ids(nbr_fields)
-
-     end subroutine yac_cget_field_ids
-
-   end interface
-
-   integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
-   integer, intent (out) :: field_ids(nbr_fields) !< [OUT] list of field IDs
-
-   call yac_cget_field_ids ( nbr_fields, field_ids )
-
-end subroutine yac_fget_field_ids
-
-subroutine yac_fget_field_ids_instance ( yac_instance_id, &
-                                         nbr_fields,      &
-                                         field_ids )
-
-   use mo_yac_finterface, dummy => yac_fget_field_ids_instance
-
-   implicit none
-
-   interface
-
-     subroutine yac_cget_field_ids_instance ( yac_instance_id, &
-                                              nbr_fields,      &
-                                              field_ids )      &
-       bind ( c, name='yac_cget_field_ids_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int ), value :: yac_instance_id
-       integer ( kind=c_int ), value :: nbr_fields
-       integer ( kind=c_int )        :: field_ids(nbr_fields)
-
-     end subroutine yac_cget_field_ids_instance
-
-   end interface
-
-   integer, intent(in)   :: yac_instance_id       !< [IN]  YAC instance identifier
-   integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
-   integer, intent (out) :: field_ids(nbr_fields) !< [OUT] list of field IDs
-
-   call yac_cget_field_ids_instance ( yac_instance_id, &
-                                      nbr_fields,      &
-                                      field_ids )
-
-end subroutine yac_fget_field_ids_instance
-
-! ---------------------------------------------------------------------
-
 function yac_fget_field_id ( comp_name, grid_name, field_name ) &
      result(field_id)
 
@@ -3966,8 +3849,8 @@ function yac_fget_field_id_instance ( yac_id, comp_name, grid_name, field_name )
        TRIM(grid_name)//c_null_char, TRIM(field_name)//c_null_char )
 
 end function yac_fget_field_id_instance
-! ---------------------------------------------------------------------
 
+! ---------------------------------------------------------------------
 
 subroutine yac_fget_action ( field_id, action )
 

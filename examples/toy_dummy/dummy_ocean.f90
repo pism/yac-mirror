@@ -7,7 +7,6 @@ PROGRAM dummy_ocean
        &                       yac_fset_global_index, yac_fset_core_mask,    &
        &                       yac_fset_mask, yac_fdef_field, yac_fsearch,   &
        &                       yac_ffinalize, yac_fput, yac_fget,            &
-       &                       yac_fget_nbr_field_ids, yac_fget_field_ids,   &
        &                       yac_fget_field_timestep,                      &
        &                       yac_fget_field_role,                          &
        &                       yac_fget_field_name_from_field_id,            &
@@ -45,7 +44,6 @@ PROGRAM dummy_ocean
   INTEGER :: cell_point_ids(1)
   INTEGER :: grid_id
 
-  INTEGER :: nbr_fields
   INTEGER :: glb_index(nbr_cells)
   INTEGER :: cell_core_mask(nbr_cells)
   INTEGER :: nbr_vertices_per_cell
@@ -237,8 +235,6 @@ PROGRAM dummy_ocean
 
   CALL yac_fsearch ( ierror )
 
-  DEALLOCATE(field_id)
-
   ! Data exchange
 
   ALLOCATE(buffer(nbr_cells,5))
@@ -260,16 +256,12 @@ PROGRAM dummy_ocean
   !
   !   Get some info back from the coupling configuration
   !
-  CALL yac_fget_nbr_field_ids ( nbr_fields )
-  ALLOCATE(field_id(nbr_fields))
-  CALL yac_fget_field_ids ( nbr_fields, field_id )
-
-  DO i = 1, nbr_fields
+  DO i = 1, no_of_fields
     timestep_string = yac_fget_field_timestep ( field_id(i) )
     WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
   ENDDO
 
-  DO i = 1, nbr_fields
+  DO i = 1, no_of_fields
     role = yac_fget_field_role ( field_id(i) )
     dummy_name = yac_fget_field_name_from_field_id ( field_id(i) )
     WRITE ( 6 , * ) "Requested role for ", TRIM(dummy_name) , " is ", role

@@ -107,7 +107,6 @@ int main (int argc, char *argv[]) {
 
   int grid_id;
 
-  int nbr_fields;
   int global_index[NBR_CELLS];
   int cell_core_mask[NBR_CELLS];
 
@@ -239,8 +238,6 @@ int main (int argc, char *argv[]) {
     printf ( "Field ID %d: model step %s \n", field_id[i], timestep_string);
   }
 
-  free ( field_id );
-
   // Data exchange
 
   buffer = xmalloc (5 * nbr_cells * sizeof (*buffer));
@@ -257,11 +254,6 @@ int main (int argc, char *argv[]) {
      field_id[8] represents "OCEANV" v component of ocean surface current
      field_id[9]represents "ICEOCE" ice thickness, concentration and temperatures
   */
-
-  yac_cget_nbr_field_ids ( &nbr_fields );
-  field_id = xmalloc ( nbr_fields * sizeof(*field_id));
-
-  yac_cget_field_ids ( nbr_fields, field_id );
 
   // Send fields from atmosphere to ocean
   // ------------------------------------

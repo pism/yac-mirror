@@ -156,17 +156,6 @@ static void run_comp_a() {
   int ierror;
   yac_csearch(&ierror);
 
-  { // some checks
-    int nbr_fields;
-    int field_ids[1];
-
-    yac_cget_nbr_field_ids(&nbr_fields);
-    yac_cget_field_ids(1, field_ids);
-
-    if (nbr_fields != 1) PUT_ERR("ERROR in yac_cget_nbr_fields");
-    if (field_ids[0] != field_id) PUT_ERR("ERROR in yac_cget_field_ids");
-  }
-
   // move data from comp_A to comp_B
   int collection_size = 1;
   double send_field_data[2] = {3.0, 4.0};
@@ -248,19 +237,6 @@ static void run_comp_b() {
   int ierror;
   yac_csearch_instance(default_instance_id, &ierror);
 
-  { // some checks
-    int nbr_fields;
-    int field_ids[1];
-
-    yac_cget_nbr_field_ids_instance(default_instance_id, &nbr_fields);
-    yac_cget_field_ids_instance(default_instance_id, 1, field_ids);
-
-    if (nbr_fields != 1)
-      PUT_ERR("ERROR in yac_cget_nbr_fields_instance");
-    if (field_ids[0] != field_id)
-      PUT_ERR("ERROR in yac_cget_field_ids_instance");
-  }
-
   // get data from comp_A
   int collection_size = 1;
   double recv_field_data[2] = {-1.0, -1.0};
@@ -327,19 +303,6 @@ static void run_comp_b() {
     // generate internal coupling
     int ierror;
     yac_csearch_instance(internal_instance_id, &ierror);
-
-    { // some checks
-      int nbr_fields;
-      int field_ids[2];
-
-      yac_cget_nbr_field_ids_instance(internal_instance_id, &nbr_fields);
-      yac_cget_field_ids_instance(internal_instance_id, 2, field_ids);
-
-      if (nbr_fields != 2)
-        PUT_ERR("ERROR in yac_cget_nbr_fields_instance");
-      if ((field_ids[0] != field_id_src) || (field_ids[1] != field_id_tgt))
-        PUT_ERR("ERROR in yac_cget_field_ids_instance");
-    }
 
     // move data from grid B to grid C
     int send_info, recv_info;

@@ -134,9 +134,6 @@ CONTAINS
     REAL(wp), DIMENSION(2), PARAMETER :: &
       y_cells = (/-0.5 * YAC_RAD, 0.5 * YAC_RAD/)
 
-    INTEGER :: nbr_fields
-    INTEGER, DIMENSION(1) :: field_ids
-
     INTEGER, PARAMETER :: nbr_hor_points = 2
     INTEGER, PARAMETER :: collection_size = 1
     INTEGER, PARAMETER :: nbr_pointsets = 1
@@ -184,16 +181,6 @@ CONTAINS
     ! generate coupling
     CALL yac_fsearch(ierror)
 
-    !-----------------------------------------------------
-    ! some check
-    !-----------------------------------------------------
-    CALL yac_fget_nbr_field_ids(nbr_fields)
-    CALL yac_fget_field_ids(1, field_ids)
-    CALL test(nbr_fields == 1)
-    CALL test(ALL(field_ids(1:1) == (/field_id/)))
-
-    !-----------------------------------------------------
-
     ! move data from comp_A to comp_B
     CALL yac_fput(                                                               &
       field_id, nbr_hor_points, collection_size, nbr_pointsets,                  &
@@ -237,9 +224,6 @@ CONTAINS
         RESHAPE((/-0.7 * YAC_RAD, -0.7 * YAC_RAD, &
                    0.0 * YAC_RAD,  0.0 * YAC_RAD, &
                    0.8 * YAC_RAD,  0.8 * YAC_RAD/), (/2,3/))
-
-    INTEGER :: nbr_fields
-    INTEGER, DIMENSION(2) :: field_ids
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
     INTEGER, PARAMETER :: nbr_pointsets = 1
@@ -292,16 +276,6 @@ CONTAINS
     ! generate coupling
     CALL yac_fsearch(default_instance_id, ierror)
 
-    !-----------------------------------------------------
-    ! some check
-    !-----------------------------------------------------
-      CALL yac_fget_nbr_field_ids(default_instance_id, nbr_fields)
-      CALL yac_fget_field_ids(default_instance_id, 1, field_ids)
-      CALL test(nbr_fields == 1)
-      CALL test(ALL(field_ids(1:1) == (/field_id/)))
-
-    !-----------------------------------------------------
-
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE
     CALL yac_fget( &
@@ -351,16 +325,6 @@ CONTAINS
 
       ! generate internal coupling
       CALL yac_fsearch(internal_instance_id, ierror)
-
-      !-----------------------------------------------------
-      ! some check
-      !-----------------------------------------------------
-        CALL yac_fget_nbr_field_ids(internal_instance_id, nbr_fields)
-        CALL yac_fget_field_ids(internal_instance_id, 2, field_ids)
-        CALL test(nbr_fields == 2)
-        CALL test(ALL(field_ids(1:2) == (/field_id_src, field_id_tgt/)))
-
-      !-----------------------------------------------------
 
       ! move data from grid B to grid C
       recv_field_C = DUMMY_VALUE
