@@ -1688,7 +1688,9 @@ static size_t_2_pointer generate_edge_to_cell(
         YAC_ASSERT(
           *curr_edge_to_cell == SIZE_MAX,
           "ERROR(generate_edge_to_cell): "
-          "more than two cells point to a single edge")
+          "more than two cells point to a single edge "
+          "(does the grid contain degenrated cells (less than 3 corners); "
+          "these can be masked out using the core mask)")
         *curr_edge_to_cell = i;
       }
     }
