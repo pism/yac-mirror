@@ -145,14 +145,23 @@ int main (void) {
 
   // define fields
   int field_ids[2];
-  if (is_target)
+  int dummy_field_ids[2];
+  if (is_target) {
     yac_cdef_field(
       "field", comp_id, &point_ids[0], 1, 1, "3", YAC_TIME_UNIT_SECOND,
       &field_ids[0]);
-  if (is_source)
+    yac_cdef_field(
+      "dummy_field", comp_id, &point_ids[0], 1, 1, "3", YAC_TIME_UNIT_SECOND,
+      &dummy_field_ids[0]);
+  }
+  if (is_source) {
     yac_cdef_field(
       "field", comp_id, &point_ids[1], 1, 1, "2", YAC_TIME_UNIT_SECOND,
       &field_ids[1]);
+    yac_cdef_field(
+      "dummy_field", comp_id, &point_ids[1], 1, 1, "2", YAC_TIME_UNIT_SECOND,
+      &dummy_field_ids[1]);
+  }
 
   int io_proc_step = 1;
   yac_cset_comp_io_proc_step(comp_id, io_proc_step);
@@ -222,9 +231,27 @@ int main (void) {
       (is_target_timestep)?recv_field_data:NULL;
     double * recv_field_collection_data[1] = {recv_field_vertex};
 
-    int send_info = YAC_ACTION_NONE;
-    int recv_info = YAC_ACTION_NONE;
-    int send_action, recv_action;
+    int send_info, recv_info, send_action, recv_action;
+    int dummy_send_ierr, dummy_recv_ierr;
+
+    if (is_source) {
+      yac_cget_action(dummy_field_ids[1], &send_action);
+      yac_cput(
+        dummy_field_ids[1], collection_size, send_field_collection_data,
+        &send_info, &dummy_send_ierr);
+      if (dummy_send_ierr != 0) PUT_ERR("ERROR in dummy_send_ierr");
+      if (send_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_action");
+      if (send_info != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_info");
+    }
+    if (is_target) {
+      yac_cget_action(dummy_field_ids[0], &recv_action);
+      yac_cget(
+        dummy_field_ids[0], collection_size, recv_field_collection_data,
+        &recv_info, &dummy_recv_ierr);
+      if (dummy_recv_ierr != 0) PUT_ERR("ERROR in dummy_recv_ierr");
+      if (recv_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_action");
+      if (recv_info != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_info");
+    }
 
     int ierr = 0;
     if (is_source_timestep && !is_target_timestep) {

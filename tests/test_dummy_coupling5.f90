@@ -61,7 +61,8 @@ PROGRAM main
 
   IMPLICIT NONE
 
-  INTEGER :: instance_id, comp_id, grid_ids(2), point_ids(2), field_ids(2)
+  INTEGER :: instance_id, comp_id, grid_ids(2), point_ids(2), field_ids(2), &
+             dummy_field_ids(2)
   INTEGER :: global_rank, global_size
   LOGICAL :: is_target, is_source
 
@@ -101,6 +102,9 @@ PROGRAM main
   REAL(wp), TARGET :: recv_field_data(9)
   INTEGER :: send_info, recv_info
   INTEGER :: send_action, recv_action
+  INTEGER :: dummy_send_info, dummy_recv_info
+  INTEGER :: dummy_send_action, dummy_recv_action
+  INTEGER :: dummy_send_ierror, dummy_recv_ierror
 
   INTEGER :: put_idx, get_idx
 
@@ -208,11 +212,17 @@ PROGRAM main
     CALL yac_fdef_field( &
       "field", comp_id, point_ids(1), 1, 1, "3", YAC_TIME_UNIT_SECOND, &
       field_ids(1))
+    CALL yac_fdef_field( &
+      "dummy_field", comp_id, point_ids(1), 1, 1, "3", YAC_TIME_UNIT_SECOND, &
+      dummy_field_ids(1))
   END IF
   IF (is_source) THEN
     CALL yac_fdef_field( &
       "field", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
       field_ids(2))
+    CALL yac_fdef_field( &
+      "dummy_field", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
+      dummy_field_ids(2))
   END IF
 
   CALL yac_fset_comp_io_proc_step(comp_id, io_proc_step)
@@ -284,6 +294,26 @@ PROGRAM main
       recv_field(1)%p => recv_field_data
     ELSE
       recv_field(1)%p => NULL()
+    END IF
+
+    IF (is_source_timestep) THEN
+      CALL yac_fget_action(dummy_field_ids(2), dummy_send_action)
+      CALL yac_fput(                                        &
+        dummy_field_ids(2), 1, collection_size, send_field, &
+        dummy_send_info, dummy_send_ierror)
+      CALL test(dummy_send_ierror == 0)
+      CALL test(dummy_send_info == YAC_ACTION_NONE)
+      CALL test(dummy_send_action == YAC_ACTION_NONE)
+    END IF
+
+    IF (is_target_timestep) THEN
+      CALL yac_fget_action(dummy_field_ids(1), dummy_recv_action)
+      CALL yac_fget(                                     &
+        dummy_field_ids(1), collection_size, recv_field, &
+        dummy_recv_info, dummy_recv_ierror)
+      CALL test(dummy_recv_ierror == 0)
+      CALL test(dummy_recv_info == YAC_ACTION_NONE)
+      CALL test(dummy_recv_action == YAC_ACTION_NONE)
     END IF
 
     ierror = 0

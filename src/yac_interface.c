@@ -1762,7 +1762,7 @@ void yac_cput ( int const field_id,
   yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
 
   *info = NONE;
-  *ierr = -1;
+  *ierr = 0;
 
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
