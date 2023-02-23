@@ -54,6 +54,8 @@ MODULE mo_dummy_coupling3_real
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
 
+  IMPLICIT NONE
+
   TYPE grid_data
 
     CHARACTER (LEN=128)       :: name
@@ -147,11 +149,12 @@ PROGRAM main
 
   USE yaxt
 
+  IMPLICIT NONE
+
   CHARACTER (LEN=6)               :: global_comp_names(4)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: local_comp_names(2)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_pair_names(2)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: timestep_string
-  INTEGER                         :: collection_size
 
   INTEGER                         :: i, j, jj, k, t
   INTEGER                         :: ierror
@@ -194,12 +197,15 @@ PROGRAM main
   TYPE(intra_comp_yac_info)       :: yac_intra_infos(2)
   TYPE(comp_pair_yac_info)        :: yac_comp_pair_infos(3)
 
-  REAL, ALLOCATABLE               :: out_field_data(:,:)
+  REAL, ALLOCATABLE               :: out_field_data(:,:,:)
   REAL, ALLOCATABLE               :: in_field_data(:,:)
   REAL, ALLOCATABLE               :: regional_data(:,:)
 
+  INTEGER, PARAMETER              :: collection_size = 4
+  INTEGER                         :: temp_collection_size
+
   TYPE field_data
-    REAL, ALLOCATABLE :: data(:,:)
+    REAL, ALLOCATABLE :: data(:,:,:)
   END TYPE field_data
 
   TYPE(field_data) :: out_field(2)
@@ -395,7 +401,8 @@ PROGRAM main
            default_comp_comms(comp_idx), &
            local_comp_names(comp_idx),   &
            cell_point_ids(comp_idx),     &
-           regional_point_id )
+           regional_point_id,            &
+           collection_size )
     END DO
 
     ! register in and out fields
@@ -406,7 +413,8 @@ PROGRAM main
            local_comp_names(comp_idx),       &
            cell_point_ids(comp_idx),         &
            default_in_field_ids(:,comp_idx), &
-           default_out_field_ids(comp_idx) )
+           default_out_field_ids(comp_idx),  &
+           collection_size )
     END DO
 
   ENDIF ! .NOT. is_dummy
@@ -448,7 +456,8 @@ PROGRAM main
            setup_comp_pair_yac ( comp_pair_names, &
                                  cell_point_ids,  &
                                  nbr_cells,       &
-                                 local_comp_idx )
+                                 local_comp_idx,  &
+                                 collection_size )
 
       k = k + 1
 
@@ -465,22 +474,25 @@ PROGRAM main
       timestep_string = yac_fget_timestep_from_field_id( &
         default_out_field_ids(comp_idx));
       CALL test(TRIM(timestep_string) == "PT01.000S")
-      collection_size = yac_fget_collection_size_from_field_id( &
-        default_out_field_ids(comp_idx));
-      CALL test(collection_size == 1)
+      temp_collection_size = &
+        yac_fget_collection_size_from_field_id(default_out_field_ids(comp_idx));
+      CALL test(temp_collection_size == collection_size)
 
     END DO
 
     DO comp_idx = 1, num_local_comps
-      ALLOCATE(in_field(comp_idx)%data(comp_grid_data(comp_idx)%nbr_cells,1))
-      ALLOCATE(out_field(comp_idx)%data(comp_grid_data(comp_idx)%nbr_cells,1))
+      ALLOCATE(                                                  &
+        in_field(comp_idx)%data(                                 &
+          comp_grid_data(comp_idx)%nbr_cells,1,collection_size), &
+        out_field(comp_idx)%data(                                &
+          comp_grid_data(comp_idx)%nbr_cells,1,collection_size))
       DO i = 1, comp_grid_data(comp_idx)%nbr_cells
         IF ( comp_grid_data(comp_idx)%cell_core_mask(i) == 1 ) THEN
-          out_field(comp_idx)%data(i,1) = &
+          out_field(comp_idx)%data(i,:,:) = &
             test_harmonic(comp_grid_data(comp_idx)%x_cells(i), &
                           comp_grid_data(comp_idx)%y_cells(i))
         ELSE
-          out_field(comp_idx)%data(i,1) = DUMMY_VALUE
+          out_field(comp_idx)%data(i,:,:) = DUMMY_VALUE
         END IF
       END DO
     END DO
@@ -491,19 +503,19 @@ PROGRAM main
 
       DO comp_idx = 1, num_local_comps
         id = default_out_field_ids(comp_idx)
-        CALL yac_fput(                               &
-          id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+        CALL yac_fput(                                                &
+          id, comp_grid_data(comp_idx)%nbr_cells, 1, collection_size, &
           out_field(comp_idx)%data, info, ierror )
       END DO
 
       DO comp_idx = 1, num_local_comps
         DO field_idx = 1, 2
           id = default_in_field_ids(field_idx, comp_idx)
-          in_field(comp_idx)%data(1:comp_grid_data(comp_idx)%nbr_cells,1) = &
+          in_field(comp_idx)%data(1:comp_grid_data(comp_idx)%nbr_cells,:,:) = &
             DUMMY_VALUE
-          CALL yac_fget(                               &
-            id, comp_grid_data(comp_idx)%nbr_cells, 1, &
-            in_field(comp_idx)%data, info, ierror )
+          CALL yac_fget(                                             &
+            id, comp_grid_data(comp_idx)%nbr_cells, collection_size, &
+            in_field(comp_idx)%data(:,1,:), info, ierror )
         END DO
       END DO
 
@@ -519,15 +531,16 @@ PROGRAM main
         out_id = yac_intra_infos(comp_idx)%out_field_id
         in_id = yac_intra_infos(comp_idx)%in_field_id
 
-        ALLOCATE ( regional_data(nbr_vertices_regional,1) )
-        regional_data(1: nbr_vertices_regional,1) = DUMMY_VALUE;
+        ALLOCATE ( regional_data(nbr_vertices_regional,collection_size) )
+        regional_data = DUMMY_VALUE;
 
         CALL yac_fexchange (                            &
                     out_id,                             &
                     in_id,                              &
                     comp_grid_data(comp_idx)%nbr_cells, &
-                    nbr_vertices_regional,              &
                     1,                                  &
+                    nbr_vertices_regional,              &
+                    collection_size,                    &
                     in_field(comp_idx)%data,            &
                     regional_data,                      &
                     out_info, in_info, ierror )
@@ -538,7 +551,7 @@ PROGRAM main
 
         id = yac_intra_infos(comp_idx)%out_field_id;
         CALL yac_fput( &
-          id, comp_grid_data(comp_idx)%nbr_cells, 1, &
+          id, comp_grid_data(comp_idx)%nbr_cells, 1, collection_size, &
           in_field(comp_idx)%data, info, ierror )
 
       END IF
@@ -567,10 +580,10 @@ PROGRAM main
 
         DO j = 1, 2
           num_cells = yac_comp_pair_infos(i)%nbr_cells(j)
-          ALLOCATE(out_field(j)%data(num_cells,1))
-          ALLOCATE(in_field(j)%data(num_cells,1))
-          out_field(j)%data(1:num_cells,1) = 0.0;
-          in_field(j)%data(1:num_cells,1) = DUMMY_VALUE
+          ALLOCATE(out_field(j)%data(num_cells,1,collection_size), &
+                   in_field(j)%data(num_cells,1,collection_size))
+          out_field(j)%data(1:num_cells,:,:) = 0.0;
+          in_field(j)%data(1:num_cells,:,:) = DUMMY_VALUE
         END DO
 
         DO j = 1, 2
@@ -583,10 +596,11 @@ PROGRAM main
           CALL yac_fexchange ( out_id,                               &
                                in_id,                                &
                                yac_comp_pair_infos(i)%nbr_cells(j),  &
-                               yac_comp_pair_infos(i)%nbr_cells(jj), &
                                1,                                    &
+                               yac_comp_pair_infos(i)%nbr_cells(jj), &
+                               collection_size,                      &
                                out_field(j)%data,                    &
-                               in_field(jj)%data,                    &
+                               in_field(jj)%data(:,1,:),             &
                                out_info, in_info, ierror )
         END DO
 
@@ -605,10 +619,11 @@ PROGRAM main
             num_cells = yac_comp_pair_infos(i)%nbr_cells(j)
 
             ! send some dummy data
-            ALLOCATE(out_field_data(num_cells,1))
-            out_field_data(1:num_cells,1) = 0.0
+            ALLOCATE(out_field_data(num_cells,1,collection_size))
+            out_field_data = 0.0
             id = yac_comp_pair_infos(i)%out_field_ids(j)
-            CALL yac_fput ( id, num_cells, 1, out_field_data, info, ierror )
+            CALL yac_fput ( id, num_cells, 1, collection_size, &
+                            out_field_data, info, ierror )
             DEALLOCATE(out_field_data)
 
           ELSE
@@ -616,10 +631,11 @@ PROGRAM main
             num_cells = yac_comp_pair_infos(i)%nbr_cells(MERGE(1, 2, j == 2))
 
             ! receive data
-            ALLOCATE(in_field_data(num_cells,1))
+            ALLOCATE(in_field_data(num_cells,collection_size))
             id = yac_comp_pair_infos(i)%in_field_ids(MERGE(1, 2, j == 2))
-            in_field_data(1:num_cells,1) = DUMMY_VALUE
-            CALL yac_fget ( id, num_cells, 1, in_field_data, info, ierror )
+            in_field_data = DUMMY_VALUE
+            CALL yac_fget ( id, num_cells, collection_size, in_field_data, &
+                            info, ierror )
             DEALLOCATE(in_field_data)
 
           END IF
@@ -670,15 +686,19 @@ SUBROUTINE def_default_fields ( comp_id,       &
                                 comp_name,     &
                                 cell_point_id, &
                                 in_field_ids,  &
-                                out_field_id )
+                                out_field_id,  &
+                                collection_size)
 
   USE mo_yac_finterface, ONLY : yac_fdef_field, YAC_TIME_UNIT_SECOND
+
+  IMPLICIT NONE
 
   INTEGER             :: comp_id
   INTEGER             :: cell_point_id
   INTEGER             :: in_field_ids(2)
   INTEGER             :: out_field_id
   CHARACTER (LEN=*)   :: comp_name
+  INTEGER             :: collection_size
 
   INTEGER             :: i
   INTEGER             :: num_in_fields
@@ -700,7 +720,7 @@ SUBROUTINE def_default_fields ( comp_id,       &
          comp_id,               &
          point_ids,             &
          1,                     &
-         1,                     &
+         collection_size,       &
          "1",                   &
          YAC_TIME_UNIT_SECOND,  &
          field_id )
@@ -723,6 +743,8 @@ SUBROUTINE error_exit ()
   USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
   USE utest
 
+  IMPLICIT NONE
+
   INTEGER :: ierror
 
   CALL test ( .FALSE. )
@@ -737,7 +759,8 @@ END SUBROUTINE error_exit
 FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                 comp_name,         &
                                 base_point_id,     &
-                                regional_point_id ) RESULT ( yac_intra_info )
+                                regional_point_id, &
+                                collection_size) RESULT ( yac_intra_info )
 
   USE mo_yac_finterface, ONLY  : yac_finit_comm_instance,    &
                                  yac_fdef_comps_instance,    &
@@ -755,10 +778,13 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   USE mo_dummy_coupling3_real, ONLY : intra_comp_yac_info
   USE utest
 
+  IMPLICIT NONE
+
   INTEGER           :: comp_comm
   CHARACTER (LEN=*) :: comp_name
   INTEGER           :: base_point_id
   INTEGER           :: regional_point_id
+  INTEGER           :: collection_size
 
   ! Return Type
   TYPE(intra_comp_yac_info) :: yac_intra_info
@@ -768,11 +794,11 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
   CHARACTER (LEN=128)             :: yaml_file_name
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_names(2)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: timestep_string
-  INTEGER                         :: collection_size
   INTEGER                         :: comp_ids(2)
   INTEGER                         :: field_ids(2)
 
   INTEGER                         :: point_ids(1)
+  INTEGER                         :: temp_collection_size
   INTEGER                         :: ierror
 
   WRITE ( yaml_file_name , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra.yaml'
@@ -799,7 +825,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                         comp_ids(1),          &
                         point_ids,            &
                         1,                    &
-                        1,                    &
+                        collection_size,      &
                         "1",                  &
                         YAC_TIME_UNIT_SECOND, &
                         field_ids(1) )
@@ -810,11 +836,11 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                          comp_ids(2),          &
                          point_ids,            &
                          1,                    &
-                         1,                    &
+                         collection_size,      &
                          "1",                  &
                          YAC_TIME_UNIT_SECOND, &
                          field_ids(2) )
- ENDIF
+  ENDIF
 
   CALL yac_fenddef(yac_id)
 
@@ -832,8 +858,8 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   timestep_string = yac_fget_timestep_from_field_id(field_ids(1));
   CALL test(TRIM(timestep_string) == "PT01.000S")
-  collection_size = yac_fget_collection_size_from_field_id(field_ids(1));
-  CALL test(collection_size == 1)
+  temp_collection_size = yac_fget_collection_size_from_field_id(field_ids(1))
+  CALL test(temp_collection_size == collection_size)
 END FUNCTION setup_intra_comp_yac
 
 ! ----------------------------------------------------------
@@ -841,7 +867,8 @@ END FUNCTION setup_intra_comp_yac
 FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                point_ids,          &
                                nbr_cells,          &
-                               local_comp_indices ) RESULT ( yac_info )
+                               local_comp_indices, &
+                               collection_size) RESULT ( yac_info )
 
   USE mo_yac_finterface, ONLY  : yac_fget_comps_comm,         &
                                  yac_finit_comm_instance,     &
@@ -855,10 +882,13 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
 
   USE mo_dummy_coupling3_real, ONLY : comp_pair_yac_info
 
-  CHARACTER (LEN=*)      :: comp_pair_names(2)
+  IMPLICIT NONE
+
+  CHARACTER (LEN=*)        :: comp_pair_names(2)
   INTEGER                  :: point_ids(2)
   INTEGER                  :: nbr_cells(2)
   INTEGER                  :: local_comp_indices(2)
+  INTEGER                  :: collection_size
 
   ! Return Type
   TYPE(comp_pair_yac_info) :: yac_info
@@ -924,7 +954,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                             comp_ids(k),          &
                             point_ids(comp_idx),  &
                             1,                    &
-                            1,                    &
+                            collection_size,      &
                             "1",                  &
                             YAC_TIME_UNIT_SECOND, &
                             field_ids(i,j) )
@@ -1036,6 +1066,8 @@ SUBROUTINE generate_icon_grid_data ( comm, grid )
 
   USE mo_dummy_coupling3_real, ONLY : grid_data
   USE iso_c_binding, ONLY : c_loc
+
+  IMPLICIT NONE
 
   INTEGER          :: comm
   TYPE (grid_data) :: grid
@@ -1233,6 +1265,8 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
   USE mo_dummy_coupling3_real, ONLY : grid_data
   USE iso_c_binding, ONLY : c_loc
 
+  IMPLICIT NONE
+
   INTEGER          :: comm
   TYPE (grid_data) :: grid
 
@@ -1417,6 +1451,8 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid )
 
   USE mo_dummy_coupling3_real, ONLY : grid_data
   USE iso_c_binding, ONLY : c_loc
+
+  IMPLICIT NONE
 
   INTEGER          :: comm
   TYPE (grid_data) :: grid

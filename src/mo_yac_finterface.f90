@@ -1084,8 +1084,8 @@ module mo_yac_finterface
 
      subroutine yac_fput_r8 ( field_id,         &
                               nbr_hor_points,   &
-                              collection_size,  &
                               nbr_pointsets,    &
+                              collection_size,  &
                               send_field,       &
                               info,             &
                               ierror )

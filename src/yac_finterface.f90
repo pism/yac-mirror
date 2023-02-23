@@ -2305,8 +2305,8 @@ end subroutine yac_fput_single_pointset_r4
 !! @param[out] ierror          returned error
 subroutine yac_fput_r8 ( field_id,         &
      &                   nbr_hor_points,   &
-     &                   collection_size,  &
      &                   nbr_pointsets,    &
+     &                   collection_size,  &
      &                   send_field,       &
      &                   info,             &
      &                   ierror )
