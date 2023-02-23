@@ -45,7 +45,7 @@
 #
 
 from enum import Enum
-cimport numpy as np
+cimport numpy as cnp
 import numpy as np
 
 from libc.stdlib cimport malloc, free
@@ -248,6 +248,11 @@ cdef extern from "yac_interface.h":
       int interp_stack_config_id, char * constructor_key, char * do_search_key)
   void yac_add_interp_stack_config_creep(
       int interp_stack_config_id, int creep_distance)
+  void yac_cset_core_mask ( const int * is_core,
+                            int location,
+                            int grid_id);
+  void yac_cset_mask ( const int * is_valid,
+                       int points_id );
 
 class Location(Enum):
     """
@@ -613,6 +618,15 @@ class Grid:
         """
         return yac_get_grid_size ( Location.EDGE.value, self.grid_id )
 
+    def set_core_mask(self, is_core, location : Location):
+        """
+        see @ref yac_cset_core_mask
+        """
+        cdef size_t len_is_core = len(is_core)
+        assert(len_is_core == yac_get_grid_size( location.value, self.grid_id ) )
+        cdef int[::1] np_mask = np.ascontiguousarray(is_core, dtype=np.int32)
+        yac_cset_core_mask ( &np_mask[0], location.value, self.grid_id)
+
 class Points:
     """
     Stores the points_id and provides further functionality
@@ -626,6 +640,16 @@ class Points:
         see @ref yac_get_points_size (`int`, read-only)
         """
         return yac_get_points_size ( self.points_id )
+
+    def set_mask(self, is_valid):
+        """
+        see @ref yac_cset_mask
+        """
+        cdef size_t len_is_valid = len(is_valid)
+        assert(len_is_valid==self.size)
+        cdef int[::1] np_mask = np.ascontiguousarray(is_valid, dtype=np.int32)
+        yac_cset_mask ( &np_mask[0],
+                        self.points_id )
 
 class Reg2dGrid(Grid):
     """

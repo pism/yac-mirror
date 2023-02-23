@@ -69,8 +69,12 @@ y = np.linspace(-0.5*np.pi,0.5*np.pi,50)
 grid = Reg2dGrid(f"grid{rank}", x, y)
 print(f"The grid has {grid.nbr_corners} corners, {grid.nbr_edges} edges and {grid.nbr_cells} cells")
 
+grid.set_core_mask([True]*grid.nbr_cells, Location.CELL)
+
 points = grid.def_points(Location.CORNER, x, y)
 print(f"The points have size {points.size}")
+
+points.set_mask([1]*points.size)
 
 grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 
