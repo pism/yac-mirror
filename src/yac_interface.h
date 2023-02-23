@@ -1610,19 +1610,19 @@ size_t yac_get_points_size ( int points_id  );
 /** gets an empty stack trace
      @param[out] interp_stack_config_id interpolation stack
 */
-void yac_get_interp_stack_config(int * interp_stack_config_id);
+void yac_cget_interp_stack_config(int * interp_stack_config_id);
 
 /** frees a stack trace
      @param[in] interp_stack_config_id interpolation stack
 */
-void yac_free_interp_stack_config(int interp_stack_config_id);
+void yac_cfree_interp_stack_config(int interp_stack_config_id);
 
 /** adds average interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] reduction_type         reduction type
      @param[in] partial_coverage       allow partial coverage
 */
-void yac_add_interp_stack_config_average(
+void yac_cadd_interp_stack_config_average(
   int interp_stack_config_id, int reduction_type, int partial_coverage);
 
 /** adds n-nearest-neighbour interpolation to the buttom of a
@@ -1633,7 +1633,7 @@ void yac_add_interp_stack_config_average(
      @param[in] scale                  scale parameter required by some
                                        reduction types
 */
-void yac_add_interp_stack_config_nnn(
+void yac_cadd_interp_stack_config_nnn(
   int interp_stack_config_id, int type, size_t n, double scale);
 
 /** adds conservative interpolation to the buttom of a interpolation stack
@@ -1643,7 +1643,7 @@ void yac_add_interp_stack_config_nnn(
      @param[in] partial_coverage       allow partial coverage
      @param[in] normalisation          normalisation type
 */
-void yac_add_interp_stack_config_conservative(
+void yac_cadd_interp_stack_config_conservative(
   int interp_stack_config_id, int order, int enforced_conserv,
   int partial_coverage, int normalisation);
 
@@ -1654,14 +1654,14 @@ void yac_add_interp_stack_config_conservative(
      @param[in] max_search_distance    maximum search distance
      @param[in] weight_type            reduction type
 */
-void yac_add_interp_stack_config_spmap(
+void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
   double max_search_distance, int weight_type);
 
 /** adds HCSBB interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
 */
-void yac_add_interp_stack_config_hcsbb(int interp_stack_config_id);
+void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
 
 /** adds user weight file interpolation to the buttom
     of a interpolation stack
@@ -1671,7 +1671,7 @@ void yac_add_interp_stack_config_hcsbb(int interp_stack_config_id);
      @param[in] tgt_grid_name          name of target grid
      @param[in] io_proc_step           stride between process ranks that do I/O
 */
-void yac_add_interp_stack_config_user_file(
+void yac_cadd_interp_stack_config_user_file(
   int interp_stack_config_id, char * filename, char * src_grid_name,
   char * tgt_grid_name, int io_proc_step);
 
@@ -1679,7 +1679,7 @@ void yac_add_interp_stack_config_user_file(
      @param[in] interp_stack_config_id interpolation stack
      @param[in] value                  fixed value
 */
-void yac_add_interp_stack_config_fixed(
+void yac_cadd_interp_stack_config_fixed(
   int interp_stack_config_id, double value);
 
 /** adds fixed interpolation to the buttom of a interpolation stack
@@ -1691,23 +1691,23 @@ void yac_add_interp_stack_config_fixed(
                                        \ref yac_interp_method_check_add_do_search_callback
                                        for a do_search callback routine
 */
-void yac_add_interp_stack_config_check(
+void yac_cadd_interp_stack_config_check(
   int interp_stack_config_id, char * constructor_key, char * do_search_key);
 
 /** adds creep interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] creep_distance         creep distance
 */
-void yac_add_interp_stack_config_creep(
+void yac_cadd_interp_stack_config_creep(
   int interp_stack_config_id, int creep_distance);
 
 /** adds user callback interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id   interpolation stack
      @param[in] func_compute_weights_key key provided to
-                                         \ref yac_add_compute_weights_callback
+                                         \ref yac_cadd_compute_weights_callback
                                          for a compute_weights callback routine
 */
-void yac_add_interp_stack_config_user_callback(
+void yac_cadd_interp_stack_config_user_callback(
   int interp_stack_config_id, char * func_compute_weights_key);
 
 /** method signature for weight compuation function used by
@@ -1770,7 +1770,7 @@ void yac_add_interp_stack_config_user_callback(
                                     for the interpolation of the target point
                                     per pointset
   @param[in]  user_data             user_data pointer provided to
-                                    \ref yac_add_compute_weights_callback
+                                    \ref yac_cadd_compute_weights_callback
   @remark The size of the first dimension of the arrays global_results_points,
           result_weights, and result_count has to be equal to num_pointsets
           provided to \ref yac_cdef_field or \ref yac_cdef_field_mask that was
@@ -1794,7 +1794,7 @@ typedef void (*yac_func_compute_weights)(
              respective coupling
      @remark the key has to match the one provided in coupling configuration
 */
-void yac_add_compute_weights_callback(
+void yac_cadd_compute_weights_callback(
   yac_func_compute_weights compute_weights_callback,
   void * user_data, char const * key);
 

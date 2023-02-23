@@ -206,7 +206,7 @@ int main (int argc, char *argv[]) {
   grid_info.cell_to_vertex_offset = cell_to_vertex_offset;
   grid_info.cell_core_mask = cell_core_mask;
   grid_info.num_vertices_per_cell = num_vertices_per_cell;
-  yac_add_compute_weights_callback(
+  yac_cadd_compute_weights_callback(
     compute_weights_callback, (void*)&grid_info, "compute_weights_callback");
 
   /* Search. */

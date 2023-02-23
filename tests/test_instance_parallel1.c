@@ -647,7 +647,7 @@ int main (void) {
 
       // register weight computation callback routine
       if (comp_idx == 0)
-        yac_add_compute_weights_callback(
+        yac_cadd_compute_weights_callback(
           compute_weights_callback, NULL, "compute_weights_callback");
 
       char * field_name[] = {"AVG_ARITHMETIC",

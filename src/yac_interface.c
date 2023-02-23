@@ -2455,7 +2455,9 @@ size_t yac_get_points_size ( int points_id  ) {
   return yac_basic_grid_get_data_size(grid, location);
 }
 
-void yac_get_interp_stack_config(int * interp_stack_config_id) {
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_interp_stack_config(int * interp_stack_config_id) {
 
   interp_stack_configs =
     xrealloc(
@@ -2469,7 +2471,7 @@ void yac_get_interp_stack_config(int * interp_stack_config_id) {
   num_interp_stack_configs++;
 }
 
-void yac_free_interp_stack_config(int interp_stack_config_id) {
+void yac_cfree_interp_stack_config(int interp_stack_config_id) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -2489,7 +2491,7 @@ void yac_free_interp_stack_config(int interp_stack_config_id) {
   }
 }
 
-void yac_add_interp_stack_config_average(
+void yac_cadd_interp_stack_config_average(
   int interp_stack_config_id,
   int reduction_type, int partial_coverage) {
 
@@ -2508,7 +2510,7 @@ void yac_add_interp_stack_config_average(
     partial_coverage);
 }
 
-void yac_add_interp_stack_config_nnn(
+void yac_cadd_interp_stack_config_nnn(
   int interp_stack_config_id,
   int type, size_t n, double scale) {
 
@@ -2527,7 +2529,7 @@ void yac_add_interp_stack_config_nnn(
     interp_stack_config, (enum yac_interp_nnn_weight_type)type, n, scale);
 }
 
-void yac_add_interp_stack_config_conservative(
+void yac_cadd_interp_stack_config_conservative(
   int interp_stack_config_id, int order, int enforced_conserv,
   int partial_coverage, int normalisation) {
 
@@ -2546,7 +2548,7 @@ void yac_add_interp_stack_config_conservative(
     (enum yac_interp_method_conserv_normalisation)normalisation);
 }
 
-void yac_add_interp_stack_config_spmap(
+void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
   double max_search_distance, int weight_type) {
 
@@ -2565,7 +2567,7 @@ void yac_add_interp_stack_config_spmap(
     (enum yac_interp_spmap_weight_type)weight_type);
 }
 
-void yac_add_interp_stack_config_hcsbb(int interp_stack_config_id) {
+void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -2574,7 +2576,7 @@ void yac_add_interp_stack_config_hcsbb(int interp_stack_config_id) {
   yac_interp_stack_config_add_hcsbb(interp_stack_config);
 }
 
-void yac_add_interp_stack_config_user_file(
+void yac_cadd_interp_stack_config_user_file(
   int interp_stack_config_id, char * filename, char * src_grid_name,
   char * tgt_grid_name, int io_proc_step) {
 
@@ -2587,7 +2589,7 @@ void yac_add_interp_stack_config_user_file(
     tgt_grid_name, io_proc_step);
 }
 
-void yac_add_interp_stack_config_fixed(
+void yac_cadd_interp_stack_config_fixed(
   int interp_stack_config_id, double value) {
 
   struct yac_interp_stack_config * interp_stack_config =
@@ -2597,7 +2599,7 @@ void yac_add_interp_stack_config_fixed(
   yac_interp_stack_config_add_fixed(interp_stack_config, value);
 }
 
-void yac_add_interp_stack_config_check(
+void yac_cadd_interp_stack_config_check(
   int interp_stack_config_id, char * constructor_key, char * do_search_key) {
 
   struct yac_interp_stack_config * interp_stack_config =
@@ -2608,7 +2610,7 @@ void yac_add_interp_stack_config_check(
     interp_stack_config, constructor_key, do_search_key);
 }
 
-void yac_add_interp_stack_config_creep(
+void yac_cadd_interp_stack_config_creep(
   int interp_stack_config_id, int creep_distance) {
 
   struct yac_interp_stack_config * interp_stack_config =
@@ -2618,7 +2620,7 @@ void yac_add_interp_stack_config_creep(
   yac_interp_stack_config_add_creep(interp_stack_config, creep_distance);
 }
 
-void yac_add_interp_stack_config_user_callback(
+void yac_cadd_interp_stack_config_user_callback(
   int interp_stack_config_id, char * func_compute_weights_key) {
 
   struct yac_interp_stack_config * interp_stack_config =
@@ -2631,7 +2633,7 @@ void yac_add_interp_stack_config_user_callback(
 
 /* ---------------------------------------------------------------------- */
 
-void yac_add_compute_weights_callback(
+void yac_cadd_compute_weights_callback(
   yac_func_compute_weights compute_weights_callback,
   void * user_data, char const * key) {
 

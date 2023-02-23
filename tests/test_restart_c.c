@@ -130,8 +130,8 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
 
   // generate an interpolation interpolation stack
   int interp_stack_id;
-  yac_get_interp_stack_config(&interp_stack_id);
-  yac_add_interp_stack_config_conservative(interp_stack_id, 1, 0, 0, 0);
+  yac_cget_interp_stack_config(&interp_stack_id);
+  yac_cadd_interp_stack_config_conservative(interp_stack_id, 1, 0, 0, 0);
 
   // generate couplings
   if (icon_to_cube && !is_icon)
@@ -147,7 +147,7 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
       "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
       interp_stack_id, 0, 0, NULL, 1);
 
-  yac_free_interp_stack_config(interp_stack_id);
+  yac_cfree_interp_stack_config(interp_stack_id);
 
   int ierror;
   yac_csearch(&ierror);

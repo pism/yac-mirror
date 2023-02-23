@@ -695,14 +695,14 @@ cell in their local grid data. The weights returned by this function will
 later be used for the interpolation.
 
 The weight computation function is provided through the
-\ref yac_add_compute_weights_callback interface. In addition,
+\ref yac_cadd_compute_weights_callback interface. In addition,
 he can also provide a data pointer, which is later passed to the function.
 
 \section callback_opt Options
 
 - Callback function key
 
-  Key that that was passed to \ref yac_add_compute_weights_callback, which
+  Key that that was passed to \ref yac_cadd_compute_weights_callback, which
   allows YAC to identify the weight computation function to be used.
 
 \section callback_yaml YAML example

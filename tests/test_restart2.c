@@ -187,15 +187,15 @@ static void run_component(
   sprintf(field_out_name, "field_%c_to_%c", local_comp_id, remote_comp_id);
   sprintf(field_in_name, "field_%c_to_%c", remote_comp_id, local_comp_id);
   int interp_stack_config_id;
-  yac_get_interp_stack_config(&interp_stack_config_id);
-  yac_add_interp_stack_config_nnn(
+  yac_cget_interp_stack_config(&interp_stack_config_id);
+  yac_cadd_interp_stack_config_nnn(
     interp_stack_config_id, YAC_NNN_AVG, 1, -1.0);
   yac_cdef_couple(
     local_comp_name, local_grid_name, field_out_name,
     remote_comp_name, remote_grid_name, field_out_name,
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
     interp_stack_config_id, 0, 0, NULL, 1);
-  yac_free_interp_stack_config(interp_stack_config_id);
+  yac_cfree_interp_stack_config(interp_stack_config_id);
 
   // define component
   int comp_id;

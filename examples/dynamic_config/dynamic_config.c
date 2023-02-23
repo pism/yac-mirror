@@ -127,8 +127,8 @@ int main () {
 
   if(global_rank == 0){
     int interp_stack_config_id;
-    yac_get_interp_stack_config(&interp_stack_config_id);
-    yac_add_interp_stack_config_nnn(interp_stack_config_id,
+    yac_cget_interp_stack_config(&interp_stack_config_id);
+    yac_cadd_interp_stack_config_nnn(interp_stack_config_id,
 		YAC_NNN_AVG, 1,1.);
     if(global_size > 1){
       yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
@@ -143,12 +143,12 @@ int main () {
         "ICON-atmosphere", "ICON-atmosphere", "s", // target (comp, grid, field)
         "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
         interp_stack_config_id,  0, 0, NULL, 1);
-      yac_free_interp_stack_config(interp_stack_config_id);
+      yac_cfree_interp_stack_config(interp_stack_config_id);
     }
   }else if (global_rank == 2){
     int interp_stack_config_id;
-    yac_get_interp_stack_config(&interp_stack_config_id);
-    yac_add_interp_stack_config_nnn(interp_stack_config_id,
+    yac_cget_interp_stack_config(&interp_stack_config_id);
+    yac_cadd_interp_stack_config_nnn(interp_stack_config_id,
 		YAC_NNN_AVG, 1,1.);
     yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
       "VIZ", "VIZ", "t", // target (comp, grid, field)
@@ -159,7 +159,7 @@ int main () {
         "OUTPUT", "OUTPUT", "t", // target (comp, grid, field)
         "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,
         interp_stack_config_id,  0, 0, NULL, 1);
-    yac_free_interp_stack_config(interp_stack_config_id);
+    yac_cfree_interp_stack_config(interp_stack_config_id);
   }
 
   int ierr;

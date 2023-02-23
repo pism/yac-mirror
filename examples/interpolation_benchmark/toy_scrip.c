@@ -535,55 +535,55 @@ static void generate_interp_stacks(void) {
       default:
       case(INTERP_STACK_CONSERV_DESTAREA):
         interp_stacks[interp_stack_type].name = strdup("CONSERV_DESTAREA");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_conservative(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_conservative(
           interp_stacks[interp_stack_type].id, 1, 1, 1, YAC_CONSERV_DESTAREA);
-        yac_add_interp_stack_config_fixed(
+        yac_cadd_interp_stack_config_fixed(
           interp_stacks[interp_stack_type].id, 0.0);
         break;
       case(INTERP_STACK_CONSERV_FRACAREA):
         interp_stacks[interp_stack_type].name = strdup("CONSERV_FRACAREA");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_conservative(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_conservative(
           interp_stacks[interp_stack_type].id, 1, 1, 1, YAC_CONSERV_FRACAREA);
-        yac_add_interp_stack_config_fixed(
+        yac_cadd_interp_stack_config_fixed(
           interp_stacks[interp_stack_type].id, 0.0);
         break;
       case(INTERP_STACK_CONS2ND_FRACAREA):
         interp_stacks[interp_stack_type].name = strdup("CONS2ND_FRACAREA");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_conservative(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_conservative(
           interp_stacks[interp_stack_type].id, 2, 0, 1, YAC_CONSERV_FRACAREA);
-        yac_add_interp_stack_config_fixed(
+        yac_cadd_interp_stack_config_fixed(
           interp_stacks[interp_stack_type].id, 0.0);
         break;
       case(INTERP_STACK_DISTWGT_4):
         interp_stacks[interp_stack_type].name = strdup("DISTWGT_4");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_nnn(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_nnn(
           interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 4, -1.0);
         break;
       case(INTERP_STACK_DISTWGT_1):
         interp_stacks[interp_stack_type].name = strdup("DISTWGT_1");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_nnn(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_nnn(
           interp_stacks[interp_stack_type].id, YAC_NNN_AVG, 1, -1.0);
         break;
       case(INTERP_STACK_HCSBB):
         interp_stacks[interp_stack_type].name = strdup("HCSBB");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_hcsbb(interp_stacks[interp_stack_type].id);
-        yac_add_interp_stack_config_nnn(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_hcsbb(interp_stacks[interp_stack_type].id);
+        yac_cadd_interp_stack_config_nnn(
           interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 4, -1.0);
-        yac_add_interp_stack_config_fixed(
+        yac_cadd_interp_stack_config_fixed(
           interp_stacks[interp_stack_type].id, 0.0);
         break;
       case(INTERP_STACK_AVG_DIST):
         interp_stacks[interp_stack_type].name = strdup("AVG_DIST");
-        yac_get_interp_stack_config(&(interp_stacks[interp_stack_type].id));
-        yac_add_interp_stack_config_average(
+        yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
+        yac_cadd_interp_stack_config_average(
           interp_stacks[interp_stack_type].id, YAC_AVG, 1);
-        yac_add_interp_stack_config_nnn(
+        yac_cadd_interp_stack_config_nnn(
           interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 2, -1.0);
         break;
     }
@@ -594,7 +594,7 @@ static void free_interp_stacks(void) {
   for (int interp_stack_type = 0; interp_stack_type < NUM_INTERP_STACK_TYPES;
        ++interp_stack_type) {
     free((void*)(interp_stacks[interp_stack_type].name));
-    yac_free_interp_stack_config(interp_stacks[interp_stack_type].id);
+    yac_cfree_interp_stack_config(interp_stacks[interp_stack_type].id);
   }
 }
 
