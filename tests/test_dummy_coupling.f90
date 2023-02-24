@@ -41,6 +41,9 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
+#ifndef WP
+#error "WP is not defined"
+#endif
 
 MODULE mo_dummy_coupling_dble
 
@@ -48,8 +51,7 @@ MODULE mo_dummy_coupling_dble
 
   PUBLIC
 
-  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
-  INTEGER, PARAMETER :: wp = dp                          !< selected working precision
+  INTEGER, PARAMETER :: wp = WP                          !< selected working precision
 
   INTEGER, PARAMETER :: no_of_fields = 10
   INTEGER, PARAMETER :: nbr_cells = 2
