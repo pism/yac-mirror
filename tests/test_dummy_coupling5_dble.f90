@@ -84,8 +84,8 @@ PROGRAM main
   INTEGER :: t, ierror
 
   LOGICAL :: is_source_timestep, is_target_timestep
-  TYPE(yac_r8_ptr) :: send_field(1, collection_size)
-  TYPE(yac_r8_ptr) :: recv_field(collection_size)
+  TYPE(yac_dble_ptr) :: send_field(1, collection_size)
+  TYPE(yac_dble_ptr) :: recv_field(collection_size)
   DOUBLE PRECISION, TARGET :: recv_field_data(9)
   INTEGER :: send_info, recv_info
   INTEGER :: send_action, recv_action
