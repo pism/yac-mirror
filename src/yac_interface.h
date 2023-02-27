@@ -1449,7 +1449,8 @@ int yac_cget_role_from_field_id ( int field_id );
      @param[in] field_name  field name
      @return field_id
 */
-int yac_cget_field_id(const char* comp_name, const char* grid_name, const char* field_name);
+int yac_cget_field_id(const char* comp_name, const char* grid_name,
+                      const char* field_name);
 
 /** query routine to get the field_id from component, grid and field
     name (if defined on this process)

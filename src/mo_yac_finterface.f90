@@ -1984,6 +1984,20 @@ module mo_yac_finterface
      end subroutine yac_fdef_component_metadata_instance
   end interface yac_fdef_component_metadata
 
+  interface yac_fcomponent_has_metadata
+    function yac_fcomponent_has_metadata(comp_name) result( has_metadata )
+      character(len=*), intent(in) :: comp_name
+      logical :: has_metadata
+    end function yac_fcomponent_has_metadata
+
+    function yac_fcomponent_has_metadata_instance(yac_instance_id, comp_name) &
+      result( has_metadata )
+      integer, intent(in) :: yac_instance_id
+      character(len=*), intent(in) :: comp_name
+      logical :: has_metadata
+    end function yac_fcomponent_has_metadata_instance
+  end interface yac_fcomponent_has_metadata
+
   interface yac_fget_component_metadata
      function yac_fget_component_metadata(comp_name) result( metadata )
        character(len=*), intent(in)  :: comp_name
@@ -2010,6 +2024,20 @@ module mo_yac_finterface
        character(len=*), intent(in)    :: metadata
      end subroutine yac_fdef_grid_metadata_instance
   end interface yac_fdef_grid_metadata
+
+  interface yac_fgrid_has_metadata
+    function yac_fgrid_has_metadata(grid_name) result( has_metadata )
+      character(len=*), intent(in) :: grid_name
+      logical :: has_metadata
+    end function yac_fgrid_has_metadata
+
+    function yac_fgrid_has_metadata_instance(yac_instance_id, grid_name) &
+      result( has_metadata )
+      integer, intent(in) :: yac_instance_id
+      character(len=*), intent(in) :: grid_name
+      logical :: has_metadata
+    end function yac_fgrid_has_metadata_instance
+  end interface yac_fgrid_has_metadata
 
   interface yac_fget_grid_metadata
      function yac_fget_grid_metadata(grid_name) result( metadata )
@@ -2042,6 +2070,26 @@ module mo_yac_finterface
        character(len=*), intent(in)    :: metadata
      end subroutine yac_fdef_field_metadata_instance
   end interface yac_fdef_field_metadata
+
+  interface yac_ffield_has_metadata
+    function yac_ffield_has_metadata(comp_name, grid_name, field_name) &
+        result( has_metadata )
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       logical :: has_metadata
+    end function yac_ffield_has_metadata
+
+    function yac_ffield_has_metadata_instance( &
+        yac_instance_id, comp_name, grid_name, field_name) &
+      result( has_metadata )
+      integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       logical :: has_metadata
+    end function yac_ffield_has_metadata_instance
+  end interface yac_ffield_has_metadata
 
   interface yac_fget_field_metadata
      function yac_fget_field_metadata(comp_name, grid_name, field_name) &

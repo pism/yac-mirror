@@ -4860,8 +4860,163 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
         TRIM(metadata) // c_null_char)
  end subroutine yac_fdef_field_metadata_instance
 
+ function yac_fcomponent_has_metadata(comp_name) result( has_metadata )
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
+   use mo_yac_finterface, dummy => yac_fcomponent_has_metadata
+   use mo_yac_iso_c_helpers
+   implicit none
+
+   interface
+      function yac_cget_component_metadata (comp_name) result(metadata) &
+           bind( c, name="yac_cget_component_metadata")
+        use, intrinsic :: iso_c_binding, only: c_char, c_ptr
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        type(c_ptr) :: metadata
+      end function yac_cget_component_metadata
+   end interface
+   character(len=*), intent(in) :: comp_name
+   logical :: has_metadata
+   has_metadata = &
+    c_associated(yac_cget_component_metadata(TRIM(comp_name) // c_null_char))
+ end function yac_fcomponent_has_metadata
+
+ function yac_fcomponent_has_metadata_instance(yac_instance_id, comp_name) &
+      result( has_metadata )
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
+   use mo_yac_finterface, dummy => yac_fcomponent_has_metadata_instance
+   use mo_yac_iso_c_helpers
+   implicit none
+
+   interface
+      function yac_cget_component_metadata_instance (yac_instance_id, comp_name) &
+           result(metadata) &
+           bind( c, name="yac_cget_component_metadata_instance")
+        use, intrinsic :: iso_c_binding, only: c_char, c_ptr, c_int
+        integer(kind=c_int), intent(in), value :: yac_instance_id
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        type(c_ptr) :: metadata
+      end function yac_cget_component_metadata_instance
+   end interface
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   logical :: has_metadata
+   has_metadata = &
+     c_associated( &
+       yac_cget_component_metadata_instance( &
+         yac_instance_id, TRIM(comp_name) // c_null_char))
+ end function yac_fcomponent_has_metadata_instance
+
+ function yac_fgrid_has_metadata(grid_name) result( has_metadata )
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
+   use mo_yac_finterface, dummy => yac_fgrid_has_metadata
+   use mo_yac_iso_c_helpers
+   implicit none
+
+   interface
+      function yac_cget_grid_metadata (grid_name) result(metadata) &
+           bind( c, name="yac_cget_grid_metadata")
+        use, intrinsic :: iso_c_binding, only: c_char, c_ptr
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        type(c_ptr) :: metadata
+      end function yac_cget_grid_metadata
+   end interface
+   character(len=*), intent(in) :: grid_name
+   logical :: has_metadata
+   has_metadata = &
+    c_associated(yac_cget_grid_metadata(TRIM(grid_name) // c_null_char))
+ end function yac_fgrid_has_metadata
+
+ function yac_fgrid_has_metadata_instance(yac_instance_id, grid_name) &
+      result( has_metadata )
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
+   use mo_yac_finterface, dummy => yac_fgrid_has_metadata_instance
+   use mo_yac_iso_c_helpers
+   implicit none
+
+   interface
+      function yac_cget_grid_metadata_instance (yac_instance_id, grid_name) &
+           result(metadata) &
+           bind( c, name="yac_cget_grid_metadata_instance")
+        use, intrinsic :: iso_c_binding, only: c_char, c_ptr, c_int
+        integer(kind=c_int), intent(in), value :: yac_instance_id
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        type(c_ptr) :: metadata
+      end function yac_cget_grid_metadata_instance
+   end interface
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: grid_name
+   logical :: has_metadata
+   has_metadata = &
+     c_associated( &
+       yac_cget_grid_metadata_instance( &
+         yac_instance_id, TRIM(grid_name) // c_null_char))
+ end function yac_fgrid_has_metadata_instance
+
+ function yac_ffield_has_metadata(comp_name, grid_name, field_name) &
+      result( has_metadata )
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
+   use mo_yac_finterface, dummy => yac_ffield_has_metadata
+   use mo_yac_iso_c_helpers
+   implicit none
+
+   interface
+      function yac_cget_field_metadata (comp_name, grid_name, field_name) &
+           result(metadata) &
+           bind( c, name="yac_cget_field_metadata")
+        use, intrinsic :: iso_c_binding, only: c_char, c_ptr
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        character(kind=c_char), dimension(*), intent(in) :: field_name
+        type(c_ptr) :: metadata
+      end function yac_cget_field_metadata
+   end interface
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   logical :: has_metadata
+   has_metadata = &
+     c_associated( &
+       yac_cget_field_metadata( &
+         TRIM(comp_name) // c_null_char, &
+         TRIM(grid_name) // c_null_char, &
+         TRIM(field_name) // c_null_char))
+ end function yac_ffield_has_metadata
+
+ function yac_ffield_has_metadata_instance( &
+      yac_instance_id, comp_name, grid_name, field_name) &
+      result( has_metadata )
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
+   use mo_yac_finterface, dummy => yac_ffield_has_metadata_instance
+   use mo_yac_iso_c_helpers
+   implicit none
+
+   interface
+      function yac_cget_field_metadata_instance (yac_instance_id, comp_name, &
+           grid_name, field_name) result(metadata) &
+           bind( c, name="yac_cget_field_metadata_instance")
+        use, intrinsic :: iso_c_binding, only: c_char, c_ptr, c_int
+        integer(kind=c_int), intent(in), value :: yac_instance_id
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        character(kind=c_char), dimension(*), intent(in) :: field_name
+        type(c_ptr) :: metadata
+      end function yac_cget_field_metadata_instance
+   end interface
+   integer, intent(in) :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   logical :: has_metadata
+   has_metadata = &
+     c_associated( &
+       yac_cget_field_metadata_instance( yac_instance_id, &
+         TRIM(comp_name) // c_null_char, &
+         TRIM(grid_name) // c_null_char, &
+         TRIM(field_name) // c_null_char))
+ end function yac_ffield_has_metadata_instance
+
  function yac_fget_component_metadata(comp_name) result( metadata )
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
    use mo_yac_finterface, dummy => yac_fget_component_metadata
    use mo_yac_iso_c_helpers
    implicit none
@@ -4876,19 +5031,27 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    end interface
    character(len=*), intent(in) :: comp_name
    character(len=:), allocatable :: metadata
-   metadata = yac_internal_cptr2char( yac_cget_component_metadata(TRIM(comp_name) // c_null_char))
+   type(c_ptr) :: c_metadata
+   c_metadata = yac_cget_component_metadata(TRIM(comp_name) // c_null_char)
+   if (.NOT. c_associated(c_metadata)) then
+     call yac_abort_message ( &
+       "ERROR(yac_fget_component_metadata): no metadata defined for component " &
+       // TRIM(comp_name), __FILE__, __LINE__ )
+   endif
+   metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_component_metadata
 
  function yac_fget_component_metadata_instance(yac_instance_id, comp_name) &
       result( metadata )
 
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
    use mo_yac_finterface, dummy => yac_fget_component_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
    interface
-      function yac_cget_component_metadata_instance (yac_instance_id, comp_name) result(metadata) &
+      function yac_cget_component_metadata_instance (yac_instance_id, comp_name) &
+           result(metadata) &
            bind( c, name="yac_cget_component_metadata_instance")
         use, intrinsic :: iso_c_binding, only: c_char, c_ptr, c_int
         integer(kind=c_int), intent(in), value :: yac_instance_id
@@ -4899,12 +5062,20 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    integer, intent(in) :: yac_instance_id
    character(len=*), intent(in) :: comp_name
    character(len=:), allocatable :: metadata
-   metadata = yac_internal_cptr2char( &
-        yac_cget_component_metadata_instance(yac_instance_id, TRIM(comp_name) // c_null_char))
+   type(c_ptr) :: c_metadata
+   c_metadata = &
+     yac_cget_component_metadata_instance( &
+       yac_instance_id, TRIM(comp_name) // c_null_char)
+   if (.NOT. c_associated(c_metadata)) then
+     call yac_abort_message ( &
+       "ERROR(yac_fget_component_metadata_instance): no metadata defined for component " &
+       // TRIM(comp_name), __FILE__, __LINE__ )
+   endif
+   metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_component_metadata_instance
 
  function yac_fget_grid_metadata(grid_name) result( metadata )
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
    use mo_yac_finterface, dummy => yac_fget_grid_metadata
    use mo_yac_iso_c_helpers
    implicit none
@@ -4919,13 +5090,20 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    end interface
    character(len=*), intent(in) :: grid_name
    character(len=:), allocatable :: metadata
-   metadata = yac_internal_cptr2char( yac_cget_grid_metadata(TRIM(grid_name) // c_null_char))
+   type(c_ptr) :: c_metadata
+   c_metadata = yac_cget_grid_metadata(TRIM(grid_name) // c_null_char)
+   if (.NOT. c_associated(c_metadata)) then
+     call yac_abort_message ( &
+       "ERROR(yac_fget_grid_metadata): no metadata defined for grid " &
+       // TRIM(grid_name), __FILE__, __LINE__ )
+   endif
+   metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_grid_metadata
 
  function yac_fget_grid_metadata_instance(yac_instance_id, grid_name) &
       result( metadata )
 
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
    use mo_yac_finterface, dummy => yac_fget_grid_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
@@ -4942,13 +5120,21 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    integer, intent(in) :: yac_instance_id
    character(len=*), intent(in) :: grid_name
    character(len=:), allocatable :: metadata
-   metadata = yac_internal_cptr2char( &
-        yac_cget_grid_metadata_instance(yac_instance_id, TRIM(grid_name) // c_null_char))
+   type(c_ptr) :: c_metadata
+   c_metadata = &
+     yac_cget_grid_metadata_instance( &
+       yac_instance_id, TRIM(grid_name) // c_null_char)
+   if (.NOT. c_associated(c_metadata)) then
+     call yac_abort_message ( &
+       "ERROR(yac_fget_grid_metadata_instance): no metadata defined for grid " &
+       // TRIM(grid_name), __FILE__, __LINE__ )
+   endif
+   metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_grid_metadata_instance
 
  function yac_fget_field_metadata(comp_name, grid_name, field_name) &
       result( metadata )
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
    use mo_yac_finterface, dummy => yac_fget_field_metadata
    use mo_yac_iso_c_helpers
    implicit none
@@ -4968,18 +5154,25 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
    character(len=:), allocatable :: metadata
-
-   metadata = yac_internal_cptr2char( &
-        yac_cget_field_metadata(&
+   type(c_ptr) :: c_metadata
+   c_metadata = &
+    yac_cget_field_metadata(&
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
-        TRIM(field_name) // c_null_char))
+        TRIM(field_name) // c_null_char)
+   if (.NOT. c_associated(c_metadata)) then
+     call yac_abort_message ( &
+       "ERROR(yac_fget_field_metadata): no metadata defined for field " &
+       // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name), &
+       __FILE__, __LINE__ )
+   endif
+   metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_field_metadata
 
  function yac_fget_field_metadata_instance(yac_instance_id, comp_name, &
       grid_name, field_name) result( metadata )
 
-   use, intrinsic :: iso_c_binding, only: c_null_char
+   use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
    use mo_yac_finterface, dummy => yac_fget_field_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
@@ -5001,11 +5194,19 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
    character(len=:), allocatable :: metadata
-   metadata = yac_internal_cptr2char( &
-        yac_cget_field_metadata_instance(yac_instance_id, &
+   type(c_ptr) :: c_metadata
+   c_metadata = &
+    yac_cget_field_metadata_instance(yac_instance_id, &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
-        TRIM(field_name) // c_null_char))
+        TRIM(field_name) // c_null_char)
+   if (.NOT. c_associated(c_metadata)) then
+     call yac_abort_message ( &
+       "ERROR(yac_fget_field_metadata_instance): no metadata defined for field " &
+       // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name), &
+       __FILE__, __LINE__ )
+   endif
+   metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_field_metadata_instance
 
  ! ---------------------------------------------------------------------
