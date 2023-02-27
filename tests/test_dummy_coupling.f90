@@ -51,6 +51,7 @@ MODULE mo_dummy_coupling_dble
 
   PUBLIC
 
+  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
   INTEGER, PARAMETER :: wp = WP                          !< selected working precision
 
   INTEGER, PARAMETER :: no_of_fields = 10
