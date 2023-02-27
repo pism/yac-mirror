@@ -41,18 +41,29 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
-#ifndef WP
-#error "WP is not defined"
+#ifndef TEST_PRECISION
+#error "TEST_PRECISION is not defined"
 #endif
 
-MODULE mo_dummy_coupling_dble
+#ifdef __GFORTRAN__
+#define PASTE(a) a
+#define CONCAT(a,b) PASTE(a)b
+#else
+#define PASTE(a,b) a ## b
+#define CONCAT(a,b) PASTE(a,b)
+#endif
+
+#define mod_name CONCAT(mo_test_dummy_coupling_,TEST_PRECISION)
+
+MODULE mod_name
 
   IMPLICIT NONE
 
   PUBLIC
 
+  INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
   INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
-  INTEGER, PARAMETER :: wp = WP                          !< selected working precision
+  INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   INTEGER, PARAMETER :: no_of_fields = 10
   INTEGER, PARAMETER :: nbr_cells = 2
@@ -88,7 +99,7 @@ MODULE mo_dummy_coupling_dble
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-END MODULE mo_dummy_coupling_dble
+END MODULE mod_name
 
 ! ------------------------------------------------------------------------
 
@@ -104,7 +115,7 @@ PROGRAM dummy_coupling
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
 
-  USE mo_dummy_coupling_dble
+  USE mod_name
 
   IMPLICIT NONE
 
@@ -151,19 +162,8 @@ END PROGRAM dummy_coupling
 SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
-  USE mo_dummy_coupling_dble
-  USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,            &
-       &                       yac_fdef_points, yac_fset_global_index,  &
-       &                       yac_fset_core_mask, yac_fset_mask,       &
-       &                       yac_fdef_mask, yac_fdef_field,           &
-       &                       yac_fdef_field_mask, yac_fsearch,        &
-       &                       yac_fput, yac_fget,                      &
-       &                       yac_fget_timestep_from_field_id,         &
-       &                       yac_fget_collection_size_from_field_id,  &
-       &                       yac_fget_role_from_field_id,             &
-       &                       yac_fget_field_name_from_field_id,       &
-       &                       YAC_LOCATION_CELL, YAC_TIME_UNIT_SECOND, &
-       &                       YAC_PROLEPTIC_GREGORIAN
+  USE mod_name
+  USE mo_yac_finterface
   USE utest
 
   IMPLICIT NONE
@@ -500,7 +500,7 @@ END SUBROUTINE dummy_atmosphere
 SUBROUTINE dummy_ocean ( )
 
   USE mpi
-  USE mo_dummy_coupling_dble
+  USE mod_name
 
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
@@ -756,7 +756,7 @@ SUBROUTINE dummy_io ( )
 
   USE mo_yac_finterface, ONLY: yac_fget_comp_comm
 
-  USE mo_dummy_coupling_dble, ONLY: comp_name, comp_id
+  USE mod_name
 
   IMPLICIT NONE
 

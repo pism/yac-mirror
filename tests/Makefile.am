@@ -376,11 +376,11 @@ test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.
 
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
-test_dummy_coupling_dble_x_FCFLAGS = $(AM_FCFLAGS) -DWP=dp
+test_dummy_coupling_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
 
 test_dummy_coupling_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling_real_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
-test_dummy_coupling_real_x_FCFLAGS = $(AM_FCFLAGS) -DWP=4
+test_dummy_coupling_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
 
 test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.f90 utest.f90 test_macros.inc
