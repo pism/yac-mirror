@@ -1070,7 +1070,7 @@ void yac_cdef_component_metadata_instance(int yac_instance_id,
 }
 
 void yac_cdef_component_metadata(const char* comp_name, const char* metadata) {
-  check_default_instance_id("yac_cdef_grid_metadata");
+  check_default_instance_id("yac_cdef_component_metadata");
   yac_cdef_component_metadata_instance(default_instance_id, comp_name, metadata);
 }
 
@@ -1084,7 +1084,7 @@ void yac_cdef_grid_metadata_instance(int yac_instance_id, const char* grid_name,
 }
 
 void yac_cdef_grid_metadata(const char* grid_name, const char* metadata) {
-  check_default_instance_id("yac_cdef_grid_metadata_instance");
+  check_default_instance_id("yac_cdef_grid_metadata");
   yac_cdef_grid_metadata_instance(default_instance_id, grid_name, metadata);
 }
 
@@ -1099,7 +1099,7 @@ void yac_cdef_field_metadata_instance(int yac_instance_id, const char* comp_name
 
 void yac_cdef_field_metadata(const char* comp_name, const char* grid_name,
   const char* field_name, const char* metadata) {
-  check_default_instance_id("yac_cdef_field_metadata_instance");
+  check_default_instance_id("yac_cdef_field_metadata");
   yac_cdef_field_metadata_instance(default_instance_id, comp_name, grid_name,
     field_name, metadata);
 }
