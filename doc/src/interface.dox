@@ -163,6 +163,30 @@
         <li> \ref yac_fdef_mask "yac_fdef_mask (*)"
         <li> \ref yac_fdef_field
         <li> \ref yac_fdef_field_mask
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_cdef_component_metadata
+        <li> \ref yac_cdef_component_metadata_instance
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fdef_component_metadata "yac_fdef_component_metadata (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_cdef_grid_metadata
+        <li> \ref yac_cdef_grid_metadata_instance
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fdef_grid_metadata "yac_fdef_grid_metadata (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_cdef_field_metadata
+        <li> \ref yac_cdef_field_metadata_instance
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fdef_field_metadata "yac_fdef_field_metadata (*)"
 </table>
 
 \subsection routine_ref_sync Synchronization of definitions and definition of couples
@@ -371,6 +395,37 @@
       <ul style="margin-top:5px;margin-bottom:0px">
         <li> \ref yac_get_grid_size "yac_get_grid_size (**)"
         <li> \ref yac_get_points_size "yac_get_points_size (**)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fcomponent_has_metadata "yac_fcomponent_has_metadata (*)"
+        <li> \ref yac_fgrid_has_metadata "yac_fgrid_has_metadata (*)"
+        <li> \ref yac_ffield_has_metadata "yac_ffield_has_metadata (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul>
+        <li> \ref yac_cget_component_metadata
+        <li> \ref yac_cget_component_metadata_instance
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fget_component_metadata "yac_fget_component_metadata (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul>
+        <li> \ref yac_cget_grid_metadata
+        <li> \ref yac_cget_grid_metadata_instance
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fget_grid_metadata "yac_fget_grid_metadata (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul>
+        <li> \ref yac_cget_field_metadata
+        <li> \ref yac_cget_field_metadata_instance
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li> \ref yac_fget_field_metadata "yac_fget_field_metadata (*)"
 </table>
 
 \subsection routine_ref_aux Auxillary routines
@@ -1067,20 +1122,72 @@
       \endcode
 </table>
 
-\subsection phase_def_meta Defintion of Meta data
+\subsection phase_def_meta Defintion of Metadata
 
 <table style="border: none;border-collapse: collapse;width:1000px">
   <tr>
     <td colspan="2" style="padding-top:10px;padding-bottom:10px">
-      TODO: document meta data
+      Once a component, grid, or field is defined, it is possible to
+      attach metadata to it. In YAC metadata comes in the form of a
+      string.
+
+      It is sufficient if at least one process defines the metadata for
+      a component, grid, or field. If multiple processes define metadata,
+      it has to be consistent across all of these processes.
+
+      The metadata will be synchronised and made available for all other
+      processes by the
+      \ref phase_enddef "the end of the definition phase" and/or
+      \ref phase_search "the start of the search".
   <tr>
     <td style="vertical-align:top;width:50%">
       \code{.c}
-        dummy_def_meta();
+        char const * comp_metadata = "some metadata";
+
+        yac_cdef_component_metadata(comp_name, comp_metadata);
       \endcode
     <td style="vertical-align:top;width:50%">
       \code{.f90}
-        CALL dummy_def_meta()
+        CHARACTER (LEN=256) :: comp_metadata
+
+        ...
+
+        comp_metadata = "some metadata"
+        CALL yac_fdef_component_metadata(comp_name, comp_metadata)
+      \endcode
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      \code{.c}
+        char const * grid_metadata = "some metadata";
+
+        yac_cdef_grid_metadata(grid_name, grid_metadata);
+      \endcode
+    <td style="vertical-align:top;width:50%">
+      \code{.f90}
+        CHARACTER (LEN=256) :: grid_metadata
+
+        ...
+
+        grid_metadata = "some metadata"
+        CALL yac_fdef_grid_metadata(grid_name, grid_metadata)
+      \endcode
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      \code{.c}
+        char const * field_metadata = "some metadata";
+
+        yac_cdef_field_metadata(
+          comp_name, grid_name, field_name, field_metadata);
+      \endcode
+    <td style="vertical-align:top;width:50%">
+      \code{.f90}
+        CHARACTER (LEN=256) :: field_metadata
+
+        ...
+
+        field_metadata = "some metadata"
+        CALL yac_fdef_field_metadata( &
+          comp_name, grid_name, field_name, field_metadata)
       \endcode
 </table>
 
@@ -1230,9 +1337,6 @@
       the option to query the definitons done by all processes in that phase.
 
       YAC provides a number of routines for this task.
-
-      TODO: check that the example code is actully working
-            (requires test for query routines)
   <tr>
     <td style="vertical-align:top;width:50%">
       \code{.c}
@@ -1243,12 +1347,24 @@
 
         for (int comp_idx = 0; comp_idx < nbr_comps; ++comp_idx) {
 
+          char const * comp_metadata =
+            yac_cget_component_metadata(comp_names[comp_idx]);
+          if (comp_metadata)
+            printf("%s (%s)\n", comp_names[comp_idx], comp_metadata);
+
           int nbr_grids = yac_cget_comp_nbr_grids(comp_names[comp_idx]);
           char const ** grid_names =
             malloc((size_t)nbr_grids * sizeof(*grid_names));
           yac_cget_comp_grid_names(comp_names[comp_idx], nbr_grids, grid_names);
 
           for (int grid_idx = 0; grid_idx < nbr_grids; ++grid_idx) {
+
+            char const * grid_metadata =
+              yac_cget_grid_metadata(grid_names[grid_idx]);
+            if (grid_metadata)
+              printf(
+                "%s::%s (%s)\n", comp_names[comp_idx], grid_names[grid_idx],
+                grid_metadata);
 
             int nbr_fields =
               yac_cget_nbr_fields(comp_names[comp_idx], grid_names[grid_idx]);
@@ -1259,6 +1375,16 @@
               nbr_fields, field_names);
 
             for (int field_idx = 0; field_idx < nbr_fields; ++field_idx) {
+
+              char const * field_metadata =
+                yac_cget_field_metadata(
+                  comp_names[comp_idx], grid_names[grid_idx],
+                  field_names[field_idx]);
+              if (field_metadata)
+                printf(
+                  "%s::%s::%s (%s)\n", comp_names[comp_idx],
+                  grid_names[grid_idx], field_names[field_idx],
+                  field_metadata);
 
               char const * field_timestep =
                 yac_cget_field_timestep(
@@ -1304,11 +1430,26 @@
 
         DO comp_idx = 1, SIZE(comp_names)
 
+          IF (yac_fcomponent_has_metadata(    &
+                comp_names(comp_idx)%string)) &
+            WRITE (*, "(A,' (',A,')')")       &
+              comp_names(comp_idx)%string,    &
+              yac_fget_component_metadata(    &
+                comp_names(comp_idx)%string)
+
           grid_names =              &
           yac_fget_comp_grid_names( &
           comp_names(comp_idx)%string)
 
           DO grid_idx = 1, SIZE(grid_names)
+
+          IF (yac_fgrid_has_metadata(          &
+                grid_names(grid_idx)%string))  &
+            WRITE (*, "(A,'::',A,' (',A,')')") &
+              comp_names(comp_idx)%string,     &
+              grid_names(grid_idx)%string,     &
+              yac_fget_grid_metadata(          &
+                grid_names(grid_idx)%string)
 
             field_names =                      &
             yac_fget_field_names(              &
@@ -1316,6 +1457,19 @@
                   grid_names(grid_idx)%string)
 
             DO field_idx = 1, SIZE(field_names)
+
+              IF (yac_ffield_has_metadata(                &
+                    comp_names(comp_idx)%string,          &
+                    grid_names(grid_idx)%string,          &
+                    field_names(field_idx)%string))       &
+                WRITE (*, "(A,'::',A,'::',A,' (',A,')')") &
+                  comp_names(comp_idx)%string,            &
+                  grid_names(grid_idx)%string,            &
+                  field_names(field_idx)%string,          &
+                  yac_fget_field_metadata(                &
+                    comp_names(comp_idx)%string,          &
+                    grid_names(grid_idx)%string,          &
+                    field_names(field_idx)%string)
 
               field_timestep =                 &
                 yac_fget_field_timestep(       &

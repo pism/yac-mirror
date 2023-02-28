@@ -1468,28 +1468,28 @@ int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
 
 /** Get metadata for a component
     @param[in] comp_name
-    @return metadata
+    @return metadata (NULL if no metadata is defined)
 */
 const char* yac_cget_component_metadata(const char* comp_name);
 
 /** Get metadata for a component
     @param[in] yac_instance_id
     @param[in] comp_name
-    @return metadata
+    @return metadata (NULL if no metadata is defined)
 */
 const char* yac_cget_component_metadata_instance(int yac_instance_id,
   const char* comp_name);
 
 /** Get metadata for a grid
     @param[in] grid_name
-    @return metadata
+    @return metadata (NULL if no metadata is defined)
 */
 const char* yac_cget_grid_metadata(const char* grid_name);
 
 /** Get metadata for a grid
     @param[in] yac_instance_id
     @param[in] grid_name
-    @return metadata
+    @return metadata (NULL if no metadata is defined)
 */
 const char* yac_cget_grid_metadata_instance(int yac_instance_id,
   const char* grid_name);
@@ -1498,7 +1498,7 @@ const char* yac_cget_grid_metadata_instance(int yac_instance_id,
     @param[in] comp_name
     @param[in] grid_name
     @param[in] field_name
-    @return metadata
+    @return metadata (NULL if no metadata is defined)
 */
 const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name,
   const char* field_name);
@@ -1508,7 +1508,7 @@ const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name
     @param[in] comp_name
     @param[in] grid_name
     @param[in] field_name
-    @return metadata
+    @return metadata (NULL if no metadata is defined)
 */
 const char* yac_cget_field_metadata_instance(int yac_instance_id,
   const char* comp_name, const char* grid_name, const char* field_name);
